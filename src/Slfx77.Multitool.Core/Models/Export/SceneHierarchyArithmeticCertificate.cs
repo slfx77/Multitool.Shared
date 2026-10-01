@@ -56,11 +56,49 @@ public static class SceneHierarchyArithmeticCertificate
         if (sourceWorlds.Count > MaximumNodes)
             throw new NotSupportedException("Stored-world certification exceeds the node budget.");
         var worlds = new SceneAffineMatrixEnvelope[sourceWorlds.Count];
-        var nodes = new SceneHierarchyDestinationNode[worlds.Length];
         for (var index = 0; index < worlds.Length; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             worlds[index] = SceneAffineMatrixEnvelope.FromMatrix(sourceWorlds[index]);
+        }
+        return EncloseSourceWorlds(worlds, destinationNodes, outputTransform, cancellationToken);
+    }
+
+    /// <summary>Compares an ordinary destination hierarchy with already enclosed source world outputs.</summary>
+    /// <param name="sourceWorlds">Complete source runtime ranges in original node order and document space.</param>
+    /// <param name="destinationNodes">Matching destination identities, parents and executed local factor ranges.</param>
+    /// <param name="outputTransform">Optional ideal source post-transform and actual executed destination root.</param>
+    /// <param name="cancellationToken">Cancels bounded copying, traversal and publication.</param>
+    /// <returns>Immutable source-reference and destination-difference evidence in original node order.</returns>
+    /// <exception cref="ArgumentNullException">A list is null.</exception>
+    /// <exception cref="ArgumentException">Counts, null entries, parent indices or cycles are invalid.</exception>
+    /// <exception cref="NotSupportedException">The node budget or finite Float32 matrix domain cannot be admitted.</exception>
+    /// <exception cref="OperationCanceledException">No partial evidence is published.</exception>
+    /// <remarks>Source generation, clock correspondence and whole-domain definedness are caller premises.
+    /// Source arithmetic is already enclosed, so zero additional source error does not imply ideal arithmetic.
+    /// Independent box subtraction is conservative and can require narrower synchronized windows. No local
+    /// source recurrence or correlation is manufactured. Work is O(nodes * factors), space O(nodes), with
+    /// the existing node/factor budgets. Input collections must remain stable during the snapshot copy.</remarks>
+    public static IReadOnlyList<SceneHierarchyNodeError> EncloseSourceWorlds(
+        IReadOnlyList<SceneAffineMatrixEnvelope> sourceWorlds,
+        IReadOnlyList<SceneHierarchyDestinationNode> destinationNodes,
+        SceneHierarchyOutputTransform? outputTransform = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(sourceWorlds);
+        ArgumentNullException.ThrowIfNull(destinationNodes);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (sourceWorlds.Count != destinationNodes.Count)
+            throw new ArgumentException("Source world ranges must match every destination node.", nameof(destinationNodes));
+        if (sourceWorlds.Count > MaximumNodes)
+            throw new NotSupportedException("Source-world certification exceeds the node budget.");
+        var worlds = new SceneAffineMatrixEnvelope[sourceWorlds.Count];
+        var nodes = new SceneHierarchyDestinationNode[worlds.Length];
+        for (var index = 0; index < worlds.Length; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            worlds[index] = sourceWorlds[index] ??
+                throw new ArgumentException("A source world range is null.", nameof(sourceWorlds));
+            SceneHierarchyArithmetic.RequireFloatMatrix(SceneHierarchyArithmetic.Nodes(worlds[index]));
             var node = destinationNodes[index] ??
                 throw new ArgumentException("A destination hierarchy node is null.", nameof(destinationNodes));
             if (node.ParentIndex is { } parent && (parent < 0 || parent >= worlds.Length))
@@ -91,7 +129,7 @@ public static class SceneHierarchyArithmeticCertificate
                 cancellationToken.ThrowIfCancellationRequested();
                 var current = stack[--depth];
                 var node = nodes[current];
-                results[current] = EncloseStoredWorldNode(worlds[current], node,
+                results[current] = EncloseSourceWorldNode(worlds[current], node,
                     node.ParentIndex is { } parent ? results[parent] : null, outputTransform, cancellationToken);
                 state[current] = 2;
             }
@@ -100,14 +138,14 @@ public static class SceneHierarchyArithmeticCertificate
         return Array.AsReadOnly(results);
     }
 
-    /// <summary>Executes only the destination factor schedule and compares its runtime image with the stored source world.</summary>
-    /// <param name="sourceWorld">One finite affine Float32 source snapshot, never recomposed from another node.</param>
+    /// <summary>Executes only the destination factor schedule and compares its runtime image with the source world range.</summary>
+    /// <param name="sourceWorld">A completed source-runtime range, never recomposed from another node.</param>
     /// <param name="node">The actual destination factor chain.</param>
     /// <param name="parent">Completed destination-parent evidence, or null for a root.</param>
     /// <param name="output">Ideal source output and actual destination root, or null.</param>
     /// <param name="token">Cancellation before each factor and before returning completed evidence.</param>
     /// <returns>Complete finite matrix bounds without a source-local point recurrence.</returns>
-    private static SceneHierarchyNodeError EncloseStoredWorldNode(SceneAffineMatrixEnvelope sourceWorld,
+    private static SceneHierarchyNodeError EncloseSourceWorldNode(SceneAffineMatrixEnvelope sourceWorld,
         SceneHierarchyDestinationNode node, SceneHierarchyNodeError? parent,
         SceneHierarchyOutputTransform? output, CancellationToken token)
     {

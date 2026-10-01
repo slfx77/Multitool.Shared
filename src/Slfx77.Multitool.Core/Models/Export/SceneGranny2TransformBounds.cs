@@ -11,7 +11,8 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// They preserve its flag dispatch, operation order, precision and explicit Float32 stores. They do not
 /// prove that every interior input is in the source arithmetic's domain, or bound destination interpolation.
 /// Inputs enclose stored Float32 values; endpoints need not themselves be Float32 values. All operations
-/// take constant time and auxiliary space. No quaternion normalization or generic matrix product is added.</remarks>
+/// on individual frames take constant time and auxiliary space; complete hierarchy traversal is O(nodes).
+/// No quaternion normalization or generic matrix product is added.</remarks>
 public static class SceneGranny2TransformBounds
 {
     /// <summary>Encloses the native local composite export, which always reads translation and rotation.</summary>
@@ -64,6 +65,76 @@ public static class SceneGranny2TransformBounds
         }
         cancellationToken.ThrowIfCancellationRequested();
         return new SceneAffineMatrixEnvelope(result);
+    }
+
+    /// <summary>Composes a bounded native-frame forest without recursion, retaining original node indices.</summary>
+    /// <param name="frames">One immutable native frame enclosure per node for the same source window.</param>
+    /// <param name="parents">Original parent indices, or null for roots; input ordering is unrestricted.</param>
+    /// <param name="rootParent">The explicit model-root range shared by roots; null executes an identity parent.</param>
+    /// <param name="cancellationToken">Cancels snapshot copying, each traversal step and publication.</param>
+    /// <returns>Immutable completed world ranges in the unchanged input order.</returns>
+    /// <exception cref="ArgumentNullException">A list is null.</exception>
+    /// <exception cref="ArgumentException">Counts differ, a frame is null, or a parent or cycle is invalid.</exception>
+    /// <exception cref="NotSupportedException">The existing hierarchy node budget is exceeded.</exception>
+    /// <exception cref="ArithmeticException">A required endpoint operation or store is not finite.</exception>
+    /// <exception cref="OperationCanceledException">No partial hierarchy is published after cancellation.</exception>
+    /// <remarks>Work and owned space are O(nodes), bounded by the existing hierarchy certificate budget.
+    /// Callers supply already enclosed synchronized frames and their actual native parent forest. This method
+    /// does not infer clock domains, ordinary matrix nodes, rigid palette attachments or complete source
+    /// definedness. Input lists must not be concurrently mutated during their bounded snapshot copy.</remarks>
+    public static IReadOnlyList<SceneAffineMatrixEnvelope> ComposeWorlds(IReadOnlyList<SceneGranny2FrameBounds> frames,
+        IReadOnlyList<int?> parents, SceneAffineMatrixEnvelope? rootParent = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(frames);
+        ArgumentNullException.ThrowIfNull(parents);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (frames.Count != parents.Count)
+            throw new ArgumentException("Every native frame requires a parent declaration.", nameof(parents));
+        if (frames.Count > SceneHierarchyArithmeticCertificate.MaximumNodes)
+            throw new NotSupportedException("Granny 2 world ranges exceed the hierarchy node budget.");
+        var source = new SceneGranny2FrameBounds[frames.Count];
+        var parentIndices = new int?[source.Length];
+        for (var index = 0; index < source.Length; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            source[index] = frames[index] ?? throw new ArgumentException("A native frame range is null.", nameof(frames));
+            var parent = parents[index];
+            if (parent is { } value && (value < 0 || value >= source.Length))
+                throw new ArgumentException("A native parent is outside the original node array.", nameof(parents));
+            parentIndices[index] = parent;
+        }
+        var root = rootParent ?? SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+        var results = new SceneAffineMatrixEnvelope[source.Length];
+        var state = new byte[source.Length];
+        var stack = new int[source.Length];
+        for (var index = 0; index < source.Length; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (state[index] == 2) continue;
+            var cursor = index;
+            var depth = 0;
+            while (state[cursor] != 2)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (state[cursor] == 1)
+                    throw new ArgumentException("The native hierarchy contains a parent cycle.", nameof(parents));
+                state[cursor] = 1;
+                stack[depth++] = cursor;
+                if (parentIndices[cursor] is not { } parent) break;
+                cursor = parent;
+            }
+            while (depth > 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var current = stack[--depth];
+                var parent = parentIndices[current] is { } parentIndex ? results[parentIndex] : root;
+                results[current] = ComposeWorld(source[current], parent, cancellationToken);
+                state[current] = 2;
+            }
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        return Array.AsReadOnly(results);
     }
 
     /// <summary>Encloses the original inverse-bind product with the native palette dispatch.</summary>

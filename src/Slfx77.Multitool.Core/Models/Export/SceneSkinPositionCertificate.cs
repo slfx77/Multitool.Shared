@@ -20,6 +20,8 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// palette with ordinary multiplication. Its point and destination arithmetic retain the same stated profile.
 /// EncloseGranny2Stored explicitly replaces the generic source point schedule with the qualified four-byte
 /// Granny 2 kernel for one exact stored pose, retaining the ordinary destination profile.
+/// PrepareSourcePalettes and EncloseGranny2Ranges additionally retain already enclosed native source ranges;
+/// their complete source domain and source/destination clock correspondence remain caller premises.
 /// </remarks>
 public static class SceneSkinPositionCertificate
 {
@@ -92,10 +94,45 @@ public static class SceneSkinPositionCertificate
     /// execute inverseBind * destinationWorld in the existing binary32 profile, including the output root. Bind-space
     /// correlation for ordinary source multiplication is deliberately absent. Work and owned space are O(joints),
     /// bounded by MaximumJoints. No source matrix, weight or destination inverse bind is changed.</remarks>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
-        "An output root must have exactly zero translation; a tolerance would admit unproved homogeneous-weight behavior.")]
     public static SceneSkinPositionPalette PrepareStoredPalettes(IReadOnlyList<SceneHierarchyNodeError> joints,
         IReadOnlyList<Matrix4x4> inverseBinds, IReadOnlyList<Matrix4x4> sourcePalettes,
+        SceneHierarchyOutputTransform? output = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(joints);
+        ArgumentNullException.ThrowIfNull(inverseBinds);
+        ArgumentNullException.ThrowIfNull(sourcePalettes);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (joints.Count is < 1 or > MaximumJoints)
+            throw new NotSupportedException("Stored skin palette certification requires one to 65,536 joints.");
+        if (joints.Count != inverseBinds.Count || joints.Count != sourcePalettes.Count)
+            throw new ArgumentException("Every joint requires one destination inverse bind and one stored source palette matrix.");
+        var ranges = new SceneAffineMatrixEnvelope[sourcePalettes.Count];
+        for (var index = 0; index < ranges.Length; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ranges[index] = SceneAffineMatrixEnvelope.FromMatrix(sourcePalettes[index]);
+        }
+        return PrepareSourcePalettes(joints, inverseBinds, ranges, output, cancellationToken);
+    }
+
+    /// <summary>Compares already enclosed source skin matrices with ordinary destination inverse-bind products.</summary>
+    /// <param name="joints">Destination hierarchy evidence in unchanged joint order and the same output context.</param>
+    /// <param name="inverseBinds">Actual stored destination inverse binds in unchanged palette order.</param>
+    /// <param name="sourcePalettes">Complete source runtime palette ranges before ideal output conversion.</param>
+    /// <param name="output">The hierarchy's optional linear output conversion.</param>
+    /// <param name="cancellationToken">Cancels each validated joint and publication.</param>
+    /// <returns>Owned source and destination palette evidence with no invented bind correlation.</returns>
+    /// <exception cref="ArgumentNullException">An input list is null.</exception>
+    /// <exception cref="ArgumentException">Counts, matrices, null entries or output correspondence are invalid.</exception>
+    /// <exception cref="NotSupportedException">Budgets, Float32 ranges or linear output requirements are not met.</exception>
+    /// <exception cref="OperationCanceledException">No partial palette is published.</exception>
+    /// <remarks>Source ranges must enclose the same synchronized parameter domain as destination evidence.
+    /// Their original arithmetic and whole-domain definedness are caller premises; no generic source bind
+    /// multiplication is substituted. Generic point/direction certificates retain their own source policies.
+    /// Use EncloseGranny2Ranges for the qualified four-byte kernel. Work and owned space are O(joints),
+    /// bounded by MaximumJoints. Lists must not be concurrently mutated during preparation.</remarks>
+    public static SceneSkinPositionPalette PrepareSourcePalettes(IReadOnlyList<SceneHierarchyNodeError> joints,
+        IReadOnlyList<Matrix4x4> inverseBinds, IReadOnlyList<SceneAffineMatrixEnvelope> sourcePalettes,
         SceneHierarchyOutputTransform? output = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(joints);
@@ -118,7 +155,8 @@ public static class SceneSkinPositionCertificate
             cancellationToken.ThrowIfCancellationRequested();
             var evidence = joints[joint] ?? throw new ArgumentException("A joint certificate is null.", nameof(joints));
             SceneHierarchyPositionCertificate.RequireMatchingOutput(evidence, output);
-            var sourceRuntime = SceneAffineMatrixEnvelope.FromMatrix(sourcePalettes[joint]);
+            var sourceRuntime = sourcePalettes[joint] ??
+                throw new ArgumentException("A source palette range is null.", nameof(sourcePalettes));
             var source = SceneHierarchyArithmetic.Nodes(sourceRuntime);
             SceneHierarchyArithmetic.RequireFloatMatrix(source);
             var reference = output is null ? source : SceneHierarchyArithmetic.ExactProduct(source,
@@ -179,7 +217,30 @@ public static class SceneSkinPositionCertificate
     public static SceneHierarchyPositionError EncloseGranny2Stored(SceneSkinPositionPalette palette,
         ReadOnlySpan<int> jointIndices, ReadOnlySpan<byte> sourceWeights, ReadOnlySpan<float> destinationWeights,
         Vector3 position, CancellationToken cancellationToken = default) =>
-        SceneGranny2StoredSkinPosition.Enclose(palette, jointIndices, sourceWeights, destinationWeights,
+        SceneGranny2SkinPosition.Enclose(palette, jointIndices, sourceWeights, destinationWeights,
+            position, cancellationToken);
+
+    /// <summary>Compares original four-byte Granny 2 skinning over source palette ranges with both destination groupings.</summary>
+    /// <param name="palette">Prepared synchronized source and destination palette ranges.</param>
+    /// <param name="jointIndices">Four unchanged ordered palette indices, retaining duplicates and zero-weight slots.</param>
+    /// <param name="sourceWeights">Four original bytes, without normalization or merging.</param>
+    /// <param name="destinationWeights">Four actual finite written weights in the same slot order.</param>
+    /// <param name="position">The unchanged finite stored local point.</param>
+    /// <param name="cancellationToken">Cancels validation, arithmetic and publication.</param>
+    /// <returns>Displacement evidence relative to the native runtime point range after ideal output conversion.</returns>
+    /// <exception cref="ArgumentException">The source point, slots or written weights are invalid.</exception>
+    /// <exception cref="ArithmeticException">A required native endpoint operation cannot remain finite.</exception>
+    /// <exception cref="NotSupportedException">Destination or comparison-space arithmetic is unbounded.</exception>
+    /// <exception cref="OperationCanceledException">No partial evidence is published.</exception>
+    /// <remarks>The supplied ranges must enclose the actual matching source and destination parameter window.
+    /// This method bounds successful native evaluations; complete source definedness and clock correspondence
+    /// remain caller premises. Source arithmetic is already inside the reference range, so no additional
+    /// source error is charged. Both ordinary binary32 destination grouping profiles remain included.
+    /// Work and auxiliary storage are constant for four slots; no direction or interpolation proof is inferred.</remarks>
+    public static SceneHierarchyPositionError EncloseGranny2Ranges(SceneSkinPositionPalette palette,
+        ReadOnlySpan<int> jointIndices, ReadOnlySpan<byte> sourceWeights, ReadOnlySpan<float> destinationWeights,
+        Vector3 position, CancellationToken cancellationToken = default) =>
+        SceneGranny2SkinPosition.EncloseRanges(palette, jointIndices, sourceWeights, destinationWeights,
             position, cancellationToken);
 
     /// <summary>Certifies one exact Float32 position and its complete source/written influence vector.</summary>

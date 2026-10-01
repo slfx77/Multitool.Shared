@@ -44,6 +44,18 @@ internal static class ScenePositionDeformation
     internal static Vector3 Skin(Vector3 position, SceneSkinInfluences influences, int vertex,
         ReadOnlySpan<Matrix4x4> palette, CancellationToken cancellationToken)
     {
+        if (influences.Granny2FourWeightBytes is { } raw)
+        {
+            Span<int> joints = stackalloc int[4];
+            Span<byte> weights = stackalloc byte[4];
+            var start = vertex * 4;
+            for (var slot = 0; slot < 4; slot++)
+            {
+                joints[slot] = influences.JointIndices[start + slot];
+                weights[slot] = raw[start + slot];
+            }
+            return SceneGranny2SkinMath.TransformPosition(position, joints, weights, palette, cancellationToken);
+        }
         double x = 0, y = 0, z = 0;
         var offset = vertex * influences.InfluencesPerVertex;
         for (var slot = 0; slot < influences.InfluencesPerVertex; slot++)

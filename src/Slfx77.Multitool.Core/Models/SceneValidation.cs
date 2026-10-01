@@ -111,6 +111,7 @@ public static class SceneValidation
             ValidateRestWeights(mesh.MorphWeights, targetCounts[meshIndex], cancellationToken);
             foreach (var primitive in mesh.Primitives)
                 ValidatePrimitive(primitive, document.Materials, targetCounts[meshIndex], requireLegacyInterpretation,
+                    retainSourcePresentation && primitive.SkinInfluences?.Granny2FourWeightBytes is not null,
                     cancellationToken);
             SceneSourceGeometryValidation.ValidatePointDomains(mesh, cancellationToken);
         }
@@ -124,7 +125,8 @@ public static class SceneValidation
                 cancellationToken);
         }
 
-        SceneSkinValidation.Validate(document, cancellationToken, requireLegacyInterpretation);
+        SceneSkinValidation.Validate(document, cancellationToken, requireLegacyInterpretation,
+            retainSourcePresentation);
         SceneAnimationValidation.Validate(document, targetCounts, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
     }
@@ -326,9 +328,15 @@ public static class SceneValidation
     }
 
     /// <summary>Checks complete triangle indices and all parallel vertex and morph buffers without deduplication.</summary>
+    /// <param name="primitive">The complete immutable source primitive.</param>
+    /// <param name="materials">Document materials addressed by the primitive.</param>
+    /// <param name="targetCount">The containing mesh's common morph-target count.</param>
+    /// <param name="requireLegacyInterpretation">Whether ordinary attributes must already use legacy interpretation.</param>
+    /// <param name="retainSourceNormals">Whether the declared source skin policy retains authored normal amplitude.</param>
+    /// <param name="cancellationToken">Cancels vertex and attribute traversal.</param>
     private static void ValidatePrimitive(ScenePrimitive primitive, IReadOnlyList<SceneMaterial> materials,
         int targetCount,
-        bool requireLegacyInterpretation, CancellationToken cancellationToken)
+        bool requireLegacyInterpretation, bool retainSourceNormals, CancellationToken cancellationToken)
     {
         SceneSourceGeometryValidation.Validate(primitive, requireLegacyInterpretation, cancellationToken);
         if (primitive.MaterialIndex is { } material)
@@ -373,7 +381,7 @@ public static class SceneValidation
                 Fail("Portable vertex colors must remain within the unit range.");
             // Native adapters normalize before this boundary. Permit single-precision roundoff,
             // but never invent a direction for a zero vector or silently rescale authored data.
-            if (requireLegacyInterpretation && primitive.NormalMode == SceneNormalMode.Vertex &&
+            if (requireLegacyInterpretation && !retainSourceNormals && primitive.NormalMode == SceneNormalMode.Vertex &&
                 MathF.Abs(vertex.Normal.LengthSquared() - 1) > 0.0001f)
                 Fail("Vertex normals must be unit length within 0.0001 squared-length tolerance.");
         }

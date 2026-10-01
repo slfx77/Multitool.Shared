@@ -12,10 +12,11 @@ internal static class SceneSkinValidation
     ///     Whether inverse binds and normalized, nonnegative, distinct
     ///     nonzero joint contributions are required by the consuming writer or renderer.
     /// </param>
+    /// <param name="retainSourceSkinArithmetic">Whether pose evaluation implements explicitly declared source skin arithmetic.</param>
     /// <exception cref="InvalidDataException">A palette, influence domain or requested legacy interpretation is invalid.</exception>
     /// <exception cref="OperationCanceledException">Validation was canceled.</exception>
     internal static void Validate(ModelDocument document, CancellationToken cancellationToken,
-        bool requireLegacyInterpretation = true)
+        bool requireLegacyInterpretation = true, bool retainSourceSkinArithmetic = false)
     {
         var hierarchy = new SceneHierarchyIndex(document.Nodes, cancellationToken);
         var commonRoots = new int[document.Skins.Count];
@@ -41,8 +42,11 @@ internal static class SceneSkinValidation
                     continue;
                 }
 
+                var sourceArithmetic = influences.Granny2FourWeightBytes is not null;
+                if (sourceArithmetic && requireLegacyInterpretation && !retainSourceSkinArithmetic)
+                    Fail("Granny 2 four-weight SSE skin arithmetic requires explicit lowering before legacy consumption.");
                 maximumJoints[mesh] = Math.Max(maximumJoints[mesh],
-                    ValidateInfluences(influences, primitive.Vertices.Count, requireLegacyInterpretation,
+                    ValidateInfluences(influences, primitive.Vertices.Count, requireLegacyInterpretation && !sourceArithmetic,
                         cancellationToken));
             }
         }

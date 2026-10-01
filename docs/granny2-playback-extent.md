@@ -130,6 +130,33 @@ Existing build trees were reused. Both complete logs are retained as verified
 lossless gzip replacements; one identical runner was removed. Combined run
 records occupy 52,158 bytes. This does not resolve older accumulated storage.
 
+## Native animation candidates
+
+Canonical `66f9a9dd`, checked at `7273ab4f`, samples original Granny 2 tracks
+through the existing nested clocks and native selector partition. Both adjacent
+Float32 sides of transitions are retained. Caller refinement keys form a bounded
+union; native `SampleFrame(...).ComposeWorld(identity)` produces owned matrix
+chords without inverse-parent reconstruction or source normalization.
+
+Those candidates now use the existing two-TRS factorizer and shared helper
+channel emitter. Explicit origins distinguish qualified Granny 1, exact singleton
+matrices and raw candidates. Candidate source/clock/combined-error getters refuse
+access, and legacy local certification and fidelity rows reject candidates.
+Track ownership retains factors independently of a source-qualified destination;
+singleton metadata no longer classifies every non-Granny-1 input as a singleton.
+
+Full Media/tests builds pass with 201/254 existing warnings, zero errors and no
+new findings. All 122 affected cases pass, including 19 new cases. Saved GLB
+readback checks the actual helper path at retained native sample keys. Continuous
+source/written geometry, engine GPU/pixel parity and full animated publication
+are not established by those samples. Raw writer refusals and AWE's pin remain
+unchanged. The initial fixture enum error and iterator warning are recorded.
+
+[Validation and scoped callable review](validation/granny2-candidate-animation-20261001.json).
+Existing build directories were reused. Both complete logs are losslessly
+compressed with verified decoded hashes; the duplicate runner was removed.
+Combined execution folders occupy 50,658 bytes; no fixture directories remain.
+
 ## Remaining writer integration
 
 Feed these source worlds into
@@ -155,8 +182,10 @@ Feed original raw normal ranges into `EncloseStoredNormalRange` alongside the
 actual destination map and errors; a frozen-pose normal is insufficient for an
 animated window. Use the retained original-to-prepared and original-to-final map when standard
 and property-only clips occupy different output domains.
-Raw candidate matrix chords must remain distinct from already-certified Granny 1
-conversions and exact singleton matrices; missing prior evidence is not zero loss.
+The explicit candidate origin above keeps sampled chords separate from already-
+certified Granny 1 conversions and exact singleton matrices; missing prior evidence
+remains unavailable. Production admission must now consume complete source/written
+geometry evidence before these candidate factors become publishable animation.
 
 Complete animated deformation integration, independent animated writers and
 consumer/render acceptance remain unfinished. Existing raw writer refusals
@@ -165,9 +194,17 @@ stay in place until the complete conversion path is integrated.
 Candidate factorization can use `SampleFrame(mappedTime).ComposeWorld(identity)`
 without inverse-parent reconstruction. The outer acceptance still compares
 authoritative source worlds with actual written worlds, including arithmetic
-differences and singular parents. Candidate tracks must own factor buffers
-without fabricating the existing source-local destination certificate, and must
-be excluded from singleton metadata classification. Factorizer subdivision only
+differences and singular parents. Candidate tracks now own factor buffers
+without fabricating the existing source-local destination certificate and are
+excluded from singleton metadata classification. Factorizer subdivision only
 refines its retained matrix chord; source approximation failures require new
 native sample keys, not merely smaller proof windows. Blender needs its own
 actual emitted-buffer/timeline provider.
+
+Reuse `ModelGltfGranny2StaticEvidence` selection, parent mapping and preflight,
+and `ModelGltfGranny2StaticMeasurement` geometry visits for synchronized windows.
+Prepared output uses the prepared clip index before pointer-channel insertion.
+Keep one refinement budget in lowering, and retain the final accepted factors
+for metadata instead of the initial plan. Mixed ordinary-local bounds, complete
+vertex-domain definedness and original animated curve/clock metadata remain
+required; successful-value ranges alone do not establish those obligations.

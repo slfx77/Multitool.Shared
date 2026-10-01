@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | GLB clip correspondence `aa979dd5` / `add19d1f`: 197 focused Media cases pass. Source/prepared/final identities now explicit. AWE runtime `b3613aa`, docs `c63e7e7`, pin `056372df` unchanged. Raw animated writers, independent Blender, consumer/render/release gates remain open. Owned checks terminal; no Shared API claim. |
+| `foundation` | Shared foundation and AWE migration | Native Granny 2 candidate path `66f9a9dd` / `7273ab4f`: 122 affected Media cases pass, including 19 new cases. Raw source sampling now reuses factorization and helper emission with explicit absent source-local evidence. AWE runtime `b3613aa`, docs `c63e7e7`, pin `056372df` unchanged. Complete animated geometry admission, independent Blender and consumer/render/release gates remain open. Owned checks terminal; no Shared API claim. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,8 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Native Granny 2 animation candidates checked (October 1):** Shared `66f9a9dd` / `7273ab4f` connects original clock/selector/native-frame samples to existing factorization and helper-channel emission, with explicit candidate origin and guarded absent source-local evidence. Full Media/tests builds retain 201/254 existing warnings; all 122 affected cases pass, including 19 new cases and saved GLB readback. Initial fixture/analyzer corrections are recorded. Full animated geometry admission and independent Blender remain open; production refusals and AWE pins unchanged. Owned checks terminal, claim released; peer changes preserved. Build trees reused, complete logs losslessly compressed with verified decoded hashes, duplicate runner and temporary fixture directories removed; both execution folders total 50,658 bytes. Exact evidence and next work linked from WORKING-STATE. M1-M6/TB1-TB6 remain active.
 
 - **GLB clip correspondence checked (October 1):** Shared `aa979dd5` / `add19d1f` retains original/prepared/final identities across standard and pointer output, source-only metadata and duplicate names. Full Media/tests builds retain 201/254 existing warnings; all 197 focused cases pass. Invalid initial fixtures and new warnings were corrected; prior failed evidence retained. Raw Granny 2 emission, complete geometry comparison and independent Blender remain next. AWE pins unchanged. Owned runs terminal, component claim released. Existing build trees reused; both logs compressed with verified decoded hashes and duplicate runner removed; combined run records 52,158 bytes. Details and remaining M1-M6/TB1-TB6 work are linked from WORKING-STATE.
 

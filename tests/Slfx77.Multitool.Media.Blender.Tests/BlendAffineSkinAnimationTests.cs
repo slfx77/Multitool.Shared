@@ -4,6 +4,7 @@ using System.Numerics;
 using System.Text.Json;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
+using Slfx77.Multitool.Media.Blender.Package;
 using Xunit;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
@@ -32,7 +33,9 @@ public sealed class BlendAffineSkinAnimationTests
         Assert.DoesNotContain(plan.Fidelity.Rows,
             row => row.Target.Kind == SceneElementKind.Animation && row.Outcome == ModelFidelityOutcome.Dropped);
         using var package = await BlendTestPackage.WriteAsync(tree, source);
-        Assert.Equal(4, package.Root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationSourceMetadataPackageVersion,
+            package.Root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, package.Root.GetProperty("evaluationVersion").GetInt32());
         var skin = package.Root.GetProperty("skins")[0];
         Assert.True(!skin.TryGetProperty("bindProjection", out var projection) ||
                     projection.ValueKind == JsonValueKind.Null);

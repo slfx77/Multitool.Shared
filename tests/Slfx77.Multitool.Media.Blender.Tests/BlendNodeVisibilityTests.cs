@@ -3,6 +3,7 @@
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
+using Slfx77.Multitool.Media.Blender.Package;
 using Xunit;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
@@ -15,7 +16,7 @@ public sealed class BlendNodeVisibilityTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task HiddenRestRetainsItsSourceValueAndSelectsVersionNine(bool animated)
+    public async Task HiddenRestRetainsItsSourceValueAndSelectsRequiredPackageVersion(bool animated)
     {
         using var tree = new BlendTestTree();
         var source = Document(false, animated);
@@ -23,7 +24,8 @@ public sealed class BlendNodeVisibilityTests
         Assert.Contains(plan.Fidelity.Rows,
             row => row.ReasonCode == "node.hidden-rest" && row.Outcome == ModelFidelityOutcome.Converted);
         using var package = await BlendTestPackage.WriteAsync(tree, source);
-        Assert.Equal(9, package.Root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(animated ? BlenderPackageManifest.AnimationSourceMetadataPackageVersion : BlenderPackageManifest.NodeVisibilityPackageVersion,
+            package.Root.GetProperty("packageVersion").GetInt32());
         Assert.Equal(animated ? 4 : 2, package.Root.GetProperty("evaluationVersion").GetInt32());
         var nodes = package.Root.GetProperty("nodes");
         Assert.False(nodes[0].GetProperty("visible").GetBoolean());

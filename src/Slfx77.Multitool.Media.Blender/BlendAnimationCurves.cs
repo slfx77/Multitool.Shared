@@ -157,6 +157,17 @@ internal static class BlendAnimationCurves
     internal static IEnumerable<BlendAnimationCurve> Enumerate(SceneAnimation clip)
     {
         var duration = BlendAnimationAdmission.Duration(clip);
+        foreach (var curve in EnumerateSource(clip, duration)) yield return curve;
+    }
+
+    /// <summary>Enumerates original declarations without deriving a playback extent or evaluating unsupported clocks.</summary>
+    /// <param name="clip">The unchanged original clip, including metadata-only or unadmitted playback.</param>
+    /// <returns>Source views whose unused playback extent is zero; these are for source metadata only.</returns>
+    internal static IEnumerable<BlendAnimationCurve> EnumerateMetadata(SceneAnimation clip) => EnumerateSource(clip, 0);
+
+    /// <summary>Shares original channel ordering while keeping executable duration derivation outside metadata traversal.</summary>
+    private static IEnumerable<BlendAnimationCurve> EnumerateSource(SceneAnimation clip, float duration)
+    {
         for (var i = 0; i < clip.TransformTracks.Count; i++)
         {
             var track = clip.TransformTracks[i];

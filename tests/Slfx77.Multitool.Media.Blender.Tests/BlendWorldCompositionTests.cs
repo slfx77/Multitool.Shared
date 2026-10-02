@@ -31,7 +31,8 @@ public sealed class BlendWorldCompositionTests
         Assert.Equal(2, plan.Fidelity.Rows.Count(static value => value.FeatureId == "transform/world-composition"));
         var manifest = BlenderPackageWriter.BuildManifest(
             new BlenderPackageRequest(plan.Document, plan.Options, plan.Fidelity, []), token);
-        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, manifest.PackageVersion);
+        Assert.Equal(BlenderPackageManifest.AnimationSourceMetadataPackageVersion, manifest.PackageVersion);
+        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, manifest.EvaluationVersion);
         Assert.Single(manifest.Animations!);
         Assert.Equal(SceneWorldComposition.Standard, document.Nodes[1].WorldComposition);
     }

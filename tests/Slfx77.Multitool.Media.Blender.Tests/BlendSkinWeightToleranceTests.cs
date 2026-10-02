@@ -2,6 +2,7 @@
 
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
+using Slfx77.Multitool.Media.Blender.Package;
 using Xunit;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
@@ -36,7 +37,9 @@ public sealed class BlendSkinWeightToleranceTests
         Assert.Equal(Math.Pow(2, -12) / (1 - Math.Pow(2, -12)), row.Bounds.MaximumError);
         Assert.Contains("of 2 vertices", row.Description, StringComparison.Ordinal);
         using var package = await BlendTestPackage.WriteAsync(tree, source);
-        Assert.Equal(4, package.Root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationSourceMetadataPackageVersion,
+            package.Root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, package.Root.GetProperty("evaluationVersion").GetInt32());
         Assert.Equal([0, 1],
             package.Root.GetProperty("animations").EnumerateArray()
                 .Select(clip => clip.GetProperty("sourceIndex").GetInt32()));

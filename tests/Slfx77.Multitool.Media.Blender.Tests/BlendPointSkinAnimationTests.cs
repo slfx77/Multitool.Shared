@@ -33,7 +33,9 @@ public sealed class BlendPointSkinAnimationTests
         Assert.True(bind.Outcome is ModelFidelityOutcome.Exact or ModelFidelityOutcome.Converted, bind.ToString());
         using var package =
             await BlendTestPackage.WriteAsync(plan, Path.Combine(tree.OutputDirectory, "point-skin.zip"));
-        Assert.Equal(4, package.Root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationSourceMetadataPackageVersion,
+            package.Root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, package.Root.GetProperty("evaluationVersion").GetInt32());
         Assert.Equal([0, 1],
             package.Root.GetProperty("animations").EnumerateArray()
                 .Select(clip => clip.GetProperty("sourceIndex").GetInt32()));

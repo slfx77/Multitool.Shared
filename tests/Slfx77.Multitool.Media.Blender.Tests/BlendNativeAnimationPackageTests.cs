@@ -31,7 +31,9 @@ public sealed class BlendNativeAnimationPackageTests
         var source = Document([new SceneAnimation("ordinary", [], transformTracks: [track])]);
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree, source);
-        Assert.Equal(4, package.Root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationSourceMetadataPackageVersion,
+            package.Root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, package.Root.GetProperty("evaluationVersion").GetInt32());
         var clip = Assert.Single(package.Root.GetProperty("animations").EnumerateArray());
         var channel = Assert.Single(clip.GetProperty("channels").EnumerateArray());
         Assert.Equal(0, clip.GetProperty("sourceIndex").GetInt32());
@@ -224,7 +226,9 @@ public sealed class BlendNativeAnimationPackageTests
         ]);
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree, source);
-        Assert.Equal(2, package.Root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationSourceMetadataPackageVersion,
+            package.Root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.CurrentPackageVersion, package.Root.GetProperty("evaluationVersion").GetInt32());
         Assert.True(!package.Root.TryGetProperty("animations", out var clips) || clips.GetArrayLength() == 0);
         Assert.DoesNotContain(package.Names, name => name.Contains("animation", StringComparison.Ordinal));
         var plan = await BlendTestWriter.PlanAsync(tree, source);
@@ -376,7 +380,8 @@ public sealed class BlendNativeAnimationPackageTests
         var clip = new SceneAnimation("bounded individually", [], transformTracks: [track]);
         var single =
             BlenderPackageWriter.BuildManifest(Request(Document([clip])), TestContext.Current.CancellationToken);
-        Assert.Equal(4, single.PackageVersion);
+        Assert.Equal(BlenderPackageManifest.AnimationSourceMetadataPackageVersion, single.PackageVersion);
+        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, single.EvaluationVersion);
         var source = Document([clip, clip]);
         using var tree = new BlendTestTree();
         var request = Request(source);

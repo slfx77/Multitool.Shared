@@ -9,7 +9,8 @@ namespace Slfx77.Multitool.Media.Blender;
 /// <summary>Retains bounded animation declarations separately from native editable playback curves.</summary>
 internal static class BlendAnimationMetadata
 {
-    private const int MaximumBytes = 4 * 1024 * 1024;
+    /// <summary>Maximum encoded UTF-8 bytes for one original clip's metadata object.</summary>
+    internal const int MaximumBytes = 4 * 1024 * 1024;
     private static readonly UTF8Encoding StrictUtf8 = new(false, true);
 
     /// <summary>
@@ -20,7 +21,16 @@ internal static class BlendAnimationMetadata
     /// <param name="token">Cancels every declaration and parameter traversal.</param>
     /// <returns>One object-shaped JSON payload.</returns>
     /// <exception cref="NotSupportedException">Metadata exceeds its budget or contains text JSON cannot preserve exactly.</exception>
-    internal static string Create(SceneAnimation clip, CancellationToken token)
+    internal static string Create(SceneAnimation clip, CancellationToken token) => Create(clip, token, true);
+
+    /// <summary>Retains original declarations even when no executable window can be admitted, without sampling or analysis.</summary>
+    /// <param name="clip">Every original clip, independent of executable output selection.</param>
+    /// <param name="token">Cancels declaration traversal and final publication.</param>
+    /// <returns>Bounded source-only JSON without inferred playback or destination approximation measurements.</returns>
+    internal static string CreateSource(SceneAnimation clip, CancellationToken token) => Create(clip, token, false);
+
+    /// <summary>Shares exact source encoding while executable metadata may include its existing qualified approximation result.</summary>
+    private static string Create(SceneAnimation clip, CancellationToken token, bool executable)
     {
         ArgumentNullException.ThrowIfNull(clip);
         token.ThrowIfCancellationRequested();
@@ -80,7 +90,7 @@ internal static class BlendAnimationMetadata
 
         writer.WriteEndArray();
         writer.WriteStartArray("channels");
-        foreach (var curve in BlendAnimationCurves.Enumerate(clip))
+        foreach (var curve in executable ? BlendAnimationCurves.Enumerate(clip) : BlendAnimationCurves.EnumerateMetadata(clip))
         {
             token.ThrowIfCancellationRequested();
             writer.WriteStartObject();
@@ -171,7 +181,7 @@ internal static class BlendAnimationMetadata
                 Text(writer, "gamebryoSquadPolicy", squadPolicy.ToString());
                 // The Xbox 360 policy's keys are the unit-normalization center; the largest certified reach of the hardware
                 // estimate from it is the one number the native curve cannot show.
-                if (squadPolicy == SceneGamebryoSquadPolicy.Xbox360Estimate &&
+                if (executable && squadPolicy == SceneGamebryoSquadPolicy.Xbox360Estimate &&
                     BlendAnimationGamebryoSquadCurves.IsSquad(curve))
                     writer.WriteNumber("gamebryoSquadEstimateDegrees",
                         BlendAnimationGamebryoSquadCurves.Analyze(curve, token).MaximumEstimateDegrees);

@@ -46,7 +46,9 @@ public sealed class BlendQuaternionPolynomialTests
         Assert.Equal("degrees", certificate.Bounds.Unit);
         Assert.Contains("excludes", certificate.Description, StringComparison.Ordinal);
         using var package = await BlendTestPackage.WriteAsync(tree, source);
-        Assert.Equal(4, package.Root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationSourceMetadataPackageVersion,
+            package.Root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, package.Root.GetProperty("evaluationVersion").GetInt32());
         var clip = Assert.Single(package.Root.GetProperty("animations").EnumerateArray());
         var channel = Assert.Single(clip.GetProperty("channels").EnumerateArray());
         Assert.Equal(0, clip.GetProperty("sourceIndex").GetInt32());

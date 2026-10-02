@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
+using Slfx77.Multitool.Media.Blender.Package;
 using Xunit;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
@@ -52,7 +53,9 @@ public sealed class BlendBillboardAnimationTests
 
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree, document);
-        Assert.Equal(4, package.Root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationSourceMetadataPackageVersion,
+            package.Root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, package.Root.GetProperty("evaluationVersion").GetInt32());
         var clip = Assert.Single(package.Root.GetProperty("animations").EnumerateArray());
         Assert.Equal(6, clip.GetProperty("channels").GetArrayLength());
     }

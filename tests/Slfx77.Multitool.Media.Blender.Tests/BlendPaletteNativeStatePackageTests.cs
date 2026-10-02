@@ -2,6 +2,7 @@
 
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Media.Blender.Package;
 using Xunit;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
@@ -12,8 +13,8 @@ public sealed class BlendPaletteNativeStatePackageTests
     private const string Payload = "{ \"sourceName\" : \"same\", \"ordinal\": 1, \"ordinal\": 2 }";
 
     /// <summary>
-    ///     Only palette native targets select version eight; existing evaluation, facing and reflection data remain
-    ///     intact.
+    ///     Palette native targets require their schema while animation metadata selects its newer schema; existing
+    ///     evaluation, facing and reflection data remain intact.
     /// </summary>
     /// <param name="existingVersion">The construction or evaluation revision required before palette native rows are added.</param>
     [Theory]
@@ -23,7 +24,7 @@ public sealed class BlendPaletteNativeStatePackageTests
     [InlineData(5)]
     [InlineData(6)]
     [InlineData(7)]
-    public async Task PaletteNativeTargetsSelectVersionEightWithoutChangingExistingEvaluation(int existingVersion)
+    public async Task PaletteNativeTargetsSelectRequiredVersionWithoutChangingExistingEvaluation(int existingVersion)
     {
         using var tree = new BlendTestTree();
         using var original =
@@ -31,10 +32,14 @@ public sealed class BlendPaletteNativeStatePackageTests
         using var package =
             await BlendTestPackage.WriteAsync(tree, Document(existingVersion, true), name: "palette.zip");
 
-        Assert.Equal(existingVersion, original.Root.GetProperty("packageVersion").GetInt32());
-        if (existingVersion < 5) Assert.False(original.Root.TryGetProperty("evaluationVersion", out _));
+        Assert.Equal(existingVersion == 4 ? BlenderPackageManifest.AnimationSourceMetadataPackageVersion : existingVersion,
+            original.Root.GetProperty("packageVersion").GetInt32());
+        if (existingVersion == 4)
+            Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, original.Root.GetProperty("evaluationVersion").GetInt32());
+        else if (existingVersion < 5) Assert.False(original.Root.TryGetProperty("evaluationVersion", out _));
         else Assert.Equal(2, original.Root.GetProperty("evaluationVersion").GetInt32());
-        Assert.Equal(8, package.Root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(existingVersion == 4 ? BlenderPackageManifest.AnimationSourceMetadataPackageVersion : BlenderPackageManifest.PaletteNativeStatePackageVersion,
+            package.Root.GetProperty("packageVersion").GetInt32());
         Assert.Equal(existingVersion is 3 or 4 ? existingVersion : 2,
             package.Root.GetProperty("evaluationVersion").GetInt32());
         Assert.Equal(original.Root.GetProperty("nodes").GetRawText(), package.Root.GetProperty("nodes").GetRawText());

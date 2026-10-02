@@ -118,6 +118,7 @@ internal static class BlenderPackageManifestBuilder
         }
 
         var animations = BlenderPackageAnimationMapper.Map(document, streams, cancellationToken, request.GrannySrtPreparation);
+        var animationSources = BlenderPackageAnimationSourceMapper.Map(document.Animations, animations, cancellationToken);
         var evaluationVersion = animations.Count != 0 || nativeHierarchy
             ? BlenderPackageManifest.AnimationPackageVersion
             : request.BindProjections.Any(static projection => projection is not null)
@@ -133,7 +134,8 @@ internal static class BlenderPackageManifestBuilder
         var hiddenRest = document.Nodes.Any(static node => !node.Visible);
         var cameras = MapCameras(document, root.Scale, cancellationToken);
         var sourceTransmission = document.Materials.Any(BlendTransmission.HasSourceDeclaration);
-        var version = sourceTransmission ? BlenderPackageManifest.SourceTransmissionPackageVersion
+        var version = animationSources.Count != 0 ? BlenderPackageManifest.AnimationSourceMetadataPackageVersion
+            : sourceTransmission ? BlenderPackageManifest.SourceTransmissionPackageVersion
             : cameras.Count != 0 ? BlenderPackageManifest.CameraPackageVersion
             : hiddenRest ? BlenderPackageManifest.NodeVisibilityPackageVersion
             : paletteNativeStates ? BlenderPackageManifest.PaletteNativeStatePackageVersion
@@ -148,9 +150,10 @@ internal static class BlenderPackageManifestBuilder
             document.Animations.Count, fidelity.AsReadOnly(), document.ExtrasJson,
             animations.Count == 0 ? null : animations)
         {
+            AnimationSources = animationSources.Count == 0 ? null : animationSources,
             Cameras = cameras.Count == 0 ? null : cameras,
             EvaluationVersion =
-                sourceTransmission || cameras.Count != 0 || hiddenRest || paletteNativeStates || typedFacing ||
+                animationSources.Count != 0 || sourceTransmission || cameras.Count != 0 || hiddenRest || paletteNativeStates || typedFacing ||
                 extendedFacing
                     ? evaluationVersion
                     : null,

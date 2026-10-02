@@ -14,7 +14,7 @@ public sealed class BlendPropertyAnimationTests
 {
     private static readonly float[] SampleTimes = [0, .125f, .5f, .875f, 1, 1.25f, 1.75f, 2];
 
-    /// <summary>Every supported binding retains its exact target domain and original source ordinal in package v4.</summary>
+    /// <summary>Every supported binding retains its exact target domain and original source ordinal in the unchanged evaluation layout.</summary>
     /// <param name="kind">The declared material, layer or visibility binding.</param>
     [Theory]
     [InlineData(ScenePropertyKind.MaterialBaseColor)]
@@ -47,7 +47,9 @@ public sealed class BlendPropertyAnimationTests
         Assert.DoesNotContain(plan.Fidelity.Rows,
             row => row.Target.Kind == SceneElementKind.Animation && row.Outcome == ModelFidelityOutcome.Dropped);
         using var package = await BlendTestPackage.WriteAsync(tree, document);
-        Assert.Equal(4, package.Root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationSourceMetadataPackageVersion,
+            package.Root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, package.Root.GetProperty("evaluationVersion").GetInt32());
         var exported = Assert.Single(package.Root.GetProperty("animations").EnumerateArray());
         var channel = Assert.Single(exported.GetProperty("channels").EnumerateArray());
         AssertIdentity(channel, target, 0, width);

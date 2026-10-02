@@ -34,7 +34,9 @@ public sealed class BlendBSplineAnimationTests
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree,
             Document([new SceneAnimation("spline", [], transformTracks: [track, scale])]));
-        Assert.Equal(4, package.Root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationSourceMetadataPackageVersion,
+            package.Root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, package.Root.GetProperty("evaluationVersion").GetInt32());
         var clip = Assert.Single(package.Root.GetProperty("animations").EnumerateArray());
         Assert.Equal(spline.StopSeconds, clip.GetProperty("durationSeconds").GetSingle());
         var channels = clip.GetProperty("channels").EnumerateArray().ToArray();

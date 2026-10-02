@@ -39,8 +39,8 @@ authority; the names below are their camelCase JSON names, nulls omitted.
 
 Top level: ``packageVersion`` (2 static; 3 bind projection; 4 native numeric animation;
 5 retained extended facing; 6 native typed facing; 7 reflected faces; 8 palette native targets;
-9 hidden node rest; 10 cameras; 11 source transmission;
-versions 5–11 have required ``evaluationVersion`` 2/3/4), ``name``, ``sourceFormat``,
+9 hidden node rest; 10 cameras; 11 source transmission; 12 all-original-animation metadata;
+versions 5–12 have required ``evaluationVersion`` 2/3/4), ``name``, ``sourceFormat``,
 ``sourceIdentity``, ``units{metersPerUnit, provenance, evidence,
 declared}``, ``basis{up, forward, right, handedness, normalizedByReader,
 provenance, evidence, declared}``, ``root{matrix[16], scale,
@@ -50,6 +50,10 @@ metersPerUnit, optionScale, rotation}``, ``layerSelection{mode, ids}``,
 ``layerSets[]``, ``nativeStates[]``, ``animationCount``, ``fidelity[]``,
 ``extras``. Versions 2 and 3 count animations but carry none. Version 4
 requires ``animations[]{sourceIndex,name,durationSeconds,channels,extras,metadata}``.
+Version 12 carries every original clip in ``animationSources[]{sourceIndex,name,
+outputAnimationIndex,metadata,extras}``, ordered by source index, including clips without numeric
+playback. A nonnull output index addresses the executable ``animations`` array exactly. These
+records persist once on the scene as ``mt_animation_sources``; absent numeric clips create no action.
 Each channel retains ``sourceDomain,sourceTrack,node,property,componentOffset,
 width,interpolation,times,values`` and optional ``segmentInterpolations``
 (one STEP/LINEAR/CUBICSPLINE policy per key interval). Times and values are
@@ -221,6 +225,10 @@ ANIMATION_FPS = 32
 ANIMATION_MAXIMUM_FRAME = 1_048_574
 ANIMATION_MAXIMUM_KEYS = 1_048_576
 ANIMATION_MAXIMUM_BYTES = 128 * 1024 * 1024
+ANIMATION_SOURCE_MAXIMUM_BYTES = 128 * 1024 * 1024
+ANIMATION_SOURCE_MAXIMUM_METADATA_BYTES = 4 * 1024 * 1024
+ANIMATION_SOURCE_MAXIMUM_VISITS = 1_048_576
+ANIMATION_SOURCE_MAXIMUM_DEPTH = 64
 ANIMATION_MAXIMUM_QUATERNION_PROOF_NODES = 4_194_304
 ANIMATION_MAXIMUM_QUATERNION_PROOF_DEPTH = 32
 ANIMATION_COLOR_PROPERTIES = ("MaterialBaseColor", "MaterialSpecularColor", "MaterialAmbientColor", "MaterialEmissiveColor")
@@ -1821,10 +1829,10 @@ def _culling(entry):
 def _reflection_rule(manifest):
     """Retain version-seven reflection construction when palette metadata selects version eight."""
     version = manifest.get("packageVersion")
-    if version not in (7, 8, 9, 10, 11):
+    if version not in (7, 8, 9, 10, 11, 12):
         return None
     declaration = manifest.get("reflectedFaces")
-    if version in (8, 9, 10, 11) and declaration is None:
+    if version in (8, 9, 10, 11, 12) and declaration is None:
         return None
     if not isinstance(declaration, dict) or declaration.get("rule") not in ("AuthoredFront", "DrawnWinding"):
         raise PackageError("Package version %d requires an explicit AuthoredFront or DrawnWinding rule." % version)
@@ -4271,7 +4279,7 @@ def _create_node_object(ctx, index, entry, world):
     offset = _billboard_offset(entry)
     single = (len(primitives) == 1 and entry.get("skin") is None and _is_identity(residual) and offset is None
               and not ctx.visibility_enabled and not facing
-              and not (ctx.manifest.get("packageVersion") in (7, 8, 9, 10, 11) and ctx.manifest.get("reflectedFaces") is not None
+              and not (ctx.manifest.get("packageVersion") in (7, 8, 9, 10, 11, 12) and ctx.manifest.get("reflectedFaces") is not None
                        and _never_drawn(ctx, entry, primitives[0])))
     data = ctx.geometry[(int(mesh_index), 0)].mesh if single else None
     obj = bpy.data.objects.new(name, data)
@@ -4826,7 +4834,7 @@ def _typed_billboard_constraints(ctx, record, billboard):
 
     BlendBillboardConstraints.Typed restates which constraint this builds, for admission and the fidelity rows.
     """
-    if ctx is not None and getattr(ctx, "manifest", {}).get("packageVersion") in (6, 7, 8, 9, 10, 11):
+    if ctx is not None and getattr(ctx, "manifest", {}).get("packageVersion") in (6, 7, 8, 9, 10, 11, 12):
         kind = _typed_facing_kind(billboard)
         if kind != "None":
             return _typed_facing_constraints(ctx, record, billboard, kind)
@@ -5029,8 +5037,8 @@ def _native_owners(ctx, target):
     if kind == "Document":
         return [ctx.root]
     if kind == "Palette":
-        if ctx.manifest.get("packageVersion") not in (8, 9, 10, 11):
-            raise PackageError("Palette native-state targets require package version 8 through 11.")
+        if ctx.manifest.get("packageVersion") not in (8, 9, 10, 11, 12):
+            raise PackageError("Palette native-state targets require package version 8 through 12.")
         if (isinstance(target.get("index"), bool) or not isinstance(target.get("index"), int) or index < 0
                 or primitive is not None or target.get("morphTargetIndex") is not None):
             raise PackageError("A palette native-state row requires its original nonnegative palette index.")
@@ -5083,7 +5091,7 @@ def _attach_native_states(ctx):
 
 
 def _apply_document_metadata(ctx):
-    """Scene-level records: samplers, missing images, the animation count and the package version."""
+    """Store document metadata and every v12 source clip once on the scene, independently of executable actions."""
     scene = bpy.context.scene
     manifest = ctx.manifest
     _set_prop(scene, "mt_package_version", int(manifest.get("packageVersion")))
@@ -5094,6 +5102,8 @@ def _apply_document_metadata(ctx):
     count = _optional_int(manifest.get("animationCount"), 0)
     _set_prop(scene, "mt_animation_count", count)
     _set_prop(ctx.root, "mt_animation_count", count)
+    if manifest.get("packageVersion") == 12:
+        _set_prop(scene, "mt_animation_sources", manifest["animationSources"])
 
 
 def _summary(ctx, output_path):
@@ -5124,6 +5134,125 @@ def _summary(ctx, output_path):
 # ---------------------------------------------------------------------------
 # Native numeric animation: strict preflight, scalar FCurves and persistent clips
 # ---------------------------------------------------------------------------
+
+
+def _animation_sources_string_bytes(value, maximum, quoted=True):
+    """Count exact persisted UTF-8 text with bounded chunks, rejecting unmatched Unicode before serialization."""
+    if not isinstance(value, str) or len(value) > maximum:
+        raise PackageError("Animation source text is malformed or exceeds its bounded UTF-8 budget.")
+    size = 2 if quoted else 0
+    try:
+        for first in range(0, len(value), 4096):
+            part = value[first:first + 4096]
+            if quoted:
+                part = json.dumps(part, ensure_ascii=False)[1:-1]
+            size += len(part.encode("utf-8", errors="strict"))
+            if size > maximum:
+                raise PackageError("Animation source text exceeds its bounded UTF-8 budget.")
+    except UnicodeError as error:
+        raise PackageError("Animation source text contains invalid Unicode.") from error
+    return size
+
+
+def _animation_sources_json_bytes(value, maximum, visits, depth=0):
+    """Preflight JSON sizes and finite scalars without materializing a second complete metadata string."""
+    visits[0] -= 1
+    if visits[0] < 0 or depth > ANIMATION_SOURCE_MAXIMUM_DEPTH:
+        raise PackageError("Animation source metadata exceeds its bounded visit or nesting allowance.")
+    if isinstance(value, RawJson):
+        return _animation_sources_string_bytes(value, maximum, quoted=False)
+    if isinstance(value, str):
+        return _animation_sources_string_bytes(value, maximum)
+    if isinstance(value, (dict, list)):
+        if len(value) > visits[0]:
+            raise PackageError("Animation source metadata exceeds its bounded visit allowance.")
+        size = 2 + max(0, len(value) - 1)
+        if isinstance(value, dict):
+            for key, item in value.items():
+                size += _animation_sources_string_bytes(key, maximum - size) + 1
+                size += _animation_sources_json_bytes(item, maximum - size, visits, depth + 1)
+        else:
+            for item in value:
+                size += _animation_sources_json_bytes(item, maximum - size, visits, depth + 1)
+    elif value is None or type(value) in (int, float, bool):
+        try:
+            size = len(json.dumps(value, allow_nan=False))
+        except (ValueError, OverflowError) as error:
+            raise PackageError("Animation source metadata contains an unsupported numeric value.") from error
+    else:
+        raise PackageError("Animation source metadata contains a value that JSON cannot preserve.")
+    if size > maximum:
+        raise PackageError("Animation source metadata exceeds its bounded UTF-8 budget.")
+    return size
+
+
+def _animation_sources_equal(left, right):
+    """Compare already bounded JSON trees without equating booleans, number types or opposite signed zeros."""
+    if type(left) is not type(right):
+        return False
+    if isinstance(left, dict):
+        return left.keys() == right.keys() and all(_animation_sources_equal(item, right[key])
+                                                 for key, item in left.items())
+    if isinstance(left, list):
+        return len(left) == len(right) and all(_animation_sources_equal(a, b) for a, b in zip(left, right))
+    if isinstance(left, float) and left == 0 and right == 0:
+        return math.copysign(1, left) == math.copysign(1, right)
+    return left == right
+
+
+def _animation_sources_validate(manifest):
+    """Admit every v12 original identity and its exact playable correspondence before streams or scene mutation."""
+    if manifest.get("packageVersion") != 12:
+        if "animationSources" in manifest:
+            raise PackageError("All-original-animation metadata requires package version 12.")
+        return
+    _evaluation_version(manifest)
+    count = _animation_integer(manifest.get("animationCount"), "animationCount", minimum=1)
+    sources = manifest.get("animationSources")
+    outputs = manifest.get("animations")
+    if outputs is None:
+        outputs = []
+    if (count > ANIMATION_SOURCE_MAXIMUM_VISITS or not isinstance(sources, list) or len(sources) != count
+            or not isinstance(outputs, list) or len(outputs) > count):
+        raise PackageError("Version 12 requires one ordered source record per original animation within its bounded domain.")
+    visits = [ANIMATION_SOURCE_MAXIMUM_VISITS - count]
+    total_bytes = 0
+    seen_outputs = set()
+    for source_index, source in enumerate(sources):
+        if not isinstance(source, dict) or type(source.get("sourceIndex")) is not int or source["sourceIndex"] != source_index:
+            raise PackageError("Animation source identities must be exactly ordered from zero through animationCount minus one.")
+        if any(key not in ("sourceIndex", "name", "outputAnimationIndex", "metadata", "extras") for key in source):
+            raise PackageError("An animation source record contains an unknown unbounded field.")
+        metadata = source.get("metadata")
+        extras = source.get("extras")
+        if not isinstance(metadata, dict):
+            raise PackageError("Every animation source requires an object-shaped metadata record.")
+        if extras is not None and not isinstance(extras, dict) and not (isinstance(extras, RawJson)
+                and extras.lstrip().startswith("{") and extras.rstrip().endswith("}")):
+            raise PackageError("Animation source extras must be an object or null.")
+        remaining = ANIMATION_SOURCE_MAXIMUM_BYTES - total_bytes
+        size = _animation_sources_string_bytes(source.get("name"), remaining, quoted=False)
+        size += _animation_sources_json_bytes(metadata, min(remaining - size,
+                                                          ANIMATION_SOURCE_MAXIMUM_METADATA_BYTES), visits)
+        if extras is not None:
+            size += _animation_sources_json_bytes(extras, remaining - size, visits)
+        output_index = source.get("outputAnimationIndex")
+        if output_index is not None:
+            if type(output_index) is not int or not 0 <= output_index < len(outputs) or output_index in seen_outputs:
+                raise PackageError("Animation source output indices must identify unique executable clips.")
+            output = outputs[output_index]
+            if (not isinstance(output, dict) or type(output.get("sourceIndex")) is not int
+                    or output["sourceIndex"] != source_index or source.get("name") != output.get("name")
+                    or not _animation_sources_equal(metadata, output.get("metadata"))
+                    or not _animation_sources_equal(extras, output.get("extras"))):
+                raise PackageError("An executable animation does not match its retained original source record.")
+            seen_outputs.add(output_index)
+            size *= 2  # Both source metadata and executable metadata are serialized in the package.
+        total_bytes += size
+        if total_bytes > ANIMATION_SOURCE_MAXIMUM_BYTES:
+            raise PackageError("Aggregate animation source text exceeds its 128 MiB UTF-8 budget.")
+    if len(seen_outputs) != len(outputs):
+        raise PackageError("Every executable animation requires its exact retained source mapping.")
 
 
 def _animation_integer(value, what, minimum=0):
@@ -5850,7 +5979,7 @@ def _animation_native_hierarchy(manifest):
 
 def _static_native_hierarchy(manifest):
     """Admit empty direct-matrix payloads only with explicit source policies and complete bounded node reports."""
-    if manifest.get("animations") or manifest.get("animationCount", 0) != 0:
+    if manifest.get("animations") or (manifest.get("packageVersion") != 12 and manifest.get("animationCount", 0) != 0):
         return False
     nodes = manifest.get("nodes") or []
     if not any(node.get("worldComposition") == "Granny1Pc53" for node in nodes):
@@ -5863,6 +5992,7 @@ def _static_native_hierarchy(manifest):
 
 def _animation_prepare(manifest, package):
     """Validate all v4 identities, streams, coordinates and budgets before touching any Blender scene data."""
+    _animation_sources_validate(manifest)
     if _evaluation_version(manifest) != 4:
         return []
     entries = manifest.get("animations")
@@ -6345,10 +6475,11 @@ def _make_animations(ctx):
     scene.frame_end = max(1, math.ceil(max(clip["duration"] for clip in ctx.animations) * ANIMATION_FPS))
     _set_prop(scene, "mt_animation_fps", ANIMATION_FPS)
     _set_prop(scene, "mt_active_animation_index", first_clip)
-    _set_prop(scene, "mt_animation_sources", [
-        {"sourceIndex": clip["sourceIndex"], "name": clip["source"].get("name"),
-         "durationSeconds": clip["duration"], "metadata": clip["source"].get("metadata"),
-         "extras": clip["source"].get("extras")} for clip in ctx.animations])
+    if ctx.manifest.get("packageVersion") != 12:
+        _set_prop(scene, "mt_animation_sources", [
+            {"sourceIndex": clip["sourceIndex"], "name": clip["source"].get("name"),
+             "durationSeconds": clip["duration"], "metadata": clip["source"].get("metadata"),
+             "extras": clip["source"].get("extras")} for clip in ctx.animations])
     scene.frame_set(0)
 
 
@@ -6361,26 +6492,26 @@ def _evaluation_version(manifest):
     """Resolve the established evaluation layout without letting an older importer ignore new facing semantics."""
     version = manifest.get("packageVersion")
     evaluation = manifest.get("evaluationVersion")
-    if version in (5, 6, 7, 8, 9, 10, 11) and not isinstance(version, bool):
+    if version in (5, 6, 7, 8, 9, 10, 11, 12) and not isinstance(version, bool):
         if isinstance(evaluation, bool) or not isinstance(evaluation, int) or evaluation not in (2, 3, 4):
-            raise PackageError("Package version 5 through 11 requires evaluationVersion 2, 3 or 4.")
+            raise PackageError("Package version 5 through 12 requires evaluationVersion 2, 3 or 4.")
         return evaluation
     if evaluation is not None:
-        raise PackageError("evaluationVersion requires package version 5 through 11.")
+        raise PackageError("evaluationVersion requires package version 5 through 12.")
     return version
 
 
 def _check_manifest(manifest):
     """Gate static/bind-projection/numeric-animation protocols before any scene data is touched."""
     version = manifest.get("packageVersion")
-    if isinstance(version, bool) or version not in (PACKAGE_VERSION, BIND_PROJECTION_PACKAGE_VERSION, 4, 5, 6, 7, 8, 9, 10, 11):
-        raise PackageError("Package version 2 through 11 is required; the package declares %r." % version)
+    if isinstance(version, bool) or version not in (PACKAGE_VERSION, BIND_PROJECTION_PACKAGE_VERSION, 4, 5, 6, 7, 8, 9, 10, 11, 12):
+        raise PackageError("Package version 2 through 12 is required; the package declares %r." % version)
     cameras = manifest.get("cameras") or []
-    if bool(cameras) and version not in (10, 11) or version == 10 and not cameras:
-        raise PackageError("Camera declarations require package version 10 or 11, and version 10 requires cameras.")
+    if bool(cameras) and version not in (10, 11, 12) or version == 10 and not cameras:
+        raise PackageError("Camera declarations require package version 10 through 12, and version 10 requires cameras.")
     source_transmission = any(_source_transmission_declared(entry) for entry in manifest.get("materials") or [])
-    if source_transmission != (version == 11):
-        raise PackageError("Source transmission requires package version 11, and version 11 requires source transmission.")
+    if source_transmission and version not in (11, 12) or version == 11 and not source_transmission:
+        raise PackageError("Source transmission requires package version 11 or 12, and version 11 requires source transmission.")
     for index, camera in enumerate(cameras):
         if not isinstance(camera, dict) or (camera.get("perspective") is None) == (camera.get("orthographic") is None):
             raise PackageError("Camera %d requires exactly one authored projection." % index)
@@ -6390,19 +6521,20 @@ def _check_manifest(manifest):
             raise PackageError("Node camera index names an absent camera.")
     palette_native = any(str((row.get("target") or {}).get("kind") or "").replace("_", "").replace("-", "").lower()
                          == "palette" for row in manifest.get("nativeStates") or [])
-    if palette_native and version not in (8, 9, 10, 11) or version == 8 and not palette_native:
-        raise PackageError("Palette native-state targets require package version 8 through 11; version 8 requires a palette native-state target.")
+    if palette_native and version not in (8, 9, 10, 11, 12) or version == 8 and not palette_native:
+        raise PackageError("Palette native-state targets require package version 8 through 12; version 8 requires a palette native-state target.")
     hidden_rest = any(_animation_visibility_rest(node) == 0 for node in manifest.get("nodes") or [])
-    if hidden_rest and version not in (9, 10, 11) or version == 9 and not hidden_rest:
-        raise PackageError("Hidden node rest requires package version 9 through 11, and version 9 requires hidden node rest.")
+    if hidden_rest and version not in (9, 10, 11, 12) or version == 9 and not hidden_rest:
+        raise PackageError("Hidden node rest requires package version 9 through 12, and version 9 requires hidden node rest.")
     extended = manifest.get("reflectedFaces") is not None or any(
         billboard.get("lockedAxisFrame") is not None or billboard.get("reflection") is not None or
         billboard.get("planeFallbackCosine") is not None or billboard.get("unfacedDistanceSquared") is not None or
         str(billboard.get("roll") or "").lower() in ("nodeup", "cameraswung")
         for node in manifest.get("nodes") or [] for billboard in [node.get("billboard") or {}])
-    if extended and version not in (5, 6, 7, 8, 9, 10, 11):
-        raise PackageError("Extended facing declarations require package version 5 through 11.")
+    if extended and version not in (5, 6, 7, 8, 9, 10, 11, 12):
+        raise PackageError("Extended facing declarations require package version 5 through 12.")
     _reflection_rule(manifest)
+    _animation_sources_validate(manifest)
     version = _evaluation_version(manifest)
     projected = any(skin.get("bindProjection") is not None for skin in manifest.get("skins") or [])
     if projected != (version == BIND_PROJECTION_PACKAGE_VERSION):
@@ -6411,8 +6543,11 @@ def _check_manifest(manifest):
         raise PackageError("Version 4 requires numeric clips or a complete bounded native static hierarchy; ordinary static packages remain version 2 or 3.")
     count = _optional_int(manifest.get("animationCount"), 0)
     if count and version != 4:
-        _progress("import_model: %d animation(s) are counted but not packaged (Dropped later-cut(1b)); "
-                  "importing the static scene" % count)
+        if manifest.get("packageVersion") == 12:
+            _progress("import_model: retaining %d source animation(s) as metadata without numeric actions" % count)
+        else:
+            _progress("import_model: %d animation(s) are counted but not packaged (Dropped later-cut(1b)); "
+                      "importing the static scene" % count)
     pending = sum(1 for row in manifest.get("fidelity") or [] if row.get("pending"))
     if pending:
         _progress("import_model: warning: %d fidelity row(s) are still pending" % pending)

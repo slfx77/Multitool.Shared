@@ -239,7 +239,9 @@ public sealed class BlendQuaternionSkinAnimationTests
         var source = SkinDocument(mode);
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree, source);
-        Assert.Equal(4, package.Root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationSourceMetadataPackageVersion,
+            package.Root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, package.Root.GetProperty("evaluationVersion").GetInt32());
         var clips = package.Root.GetProperty("animations").EnumerateArray().ToArray();
         Assert.Equal([0, 1], clips.Select(clip => clip.GetProperty("sourceIndex").GetInt32()));
         Assert.Equal(4, clips[0].GetProperty("channels").GetArrayLength());

@@ -4,6 +4,7 @@ using System.Numerics;
 using System.Text.Json;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
+using Slfx77.Multitool.Media.Blender.Package;
 using Xunit;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
@@ -39,7 +40,9 @@ public sealed class BlendMatrixAnimationTests
         var source = Document([new SceneAnimation("matrix", [], matrixTracks: [track], durationSeconds: 2)]);
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree, source);
-        Assert.Equal(4, package.Root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationSourceMetadataPackageVersion,
+            package.Root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, package.Root.GetProperty("evaluationVersion").GetInt32());
         var clip = Assert.Single(package.Root.GetProperty("animations").EnumerateArray());
         Assert.Equal(2, clip.GetProperty("durationSeconds").GetSingle());
         var channel = Assert.Single(clip.GetProperty("channels").EnumerateArray());
@@ -124,7 +127,9 @@ public sealed class BlendMatrixAnimationTests
         BlendFidelityRows.Expect(BlendFidelityRows.Single(plan, BlendFidelityRows.Animation(), "clip"),
             ModelFidelityOutcome.Converted, BlendReasonCodes.AnimationNativeCurves);
         using var package = await BlendTestPackage.WriteAsync(tree, Source(1));
-        Assert.Equal(4, package.Root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationSourceMetadataPackageVersion,
+            package.Root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, package.Root.GetProperty("evaluationVersion").GetInt32());
         var error = await Assert.ThrowsAsync<NotSupportedException>(() => BlendTestWriter.PlanAsync(tree, Source(0)));
         Assert.EndsWith(BlendAnimationPresentationAdmission.MatrixBasisReason, error.Message, StringComparison.Ordinal);
     }

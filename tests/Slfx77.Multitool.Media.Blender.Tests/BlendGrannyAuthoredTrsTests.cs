@@ -25,7 +25,8 @@ public sealed class BlendGrannyAuthoredTrsTests
         var track = source.Animations[0].MatrixTracks[0];
         var plan = await BlendTestWriter.PlanAsync(tree, source);
         var manifest = BlenderPackageWriter.BuildManifest(new BlenderPackageRequest(source, plan.Options, plan.Fidelity, []), token);
-        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, manifest.EvaluationVersion ?? manifest.PackageVersion);
+        Assert.Equal(BlenderPackageManifest.AnimationSourceMetadataPackageVersion, manifest.PackageVersion);
+        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, manifest.EvaluationVersion);
         Assert.Equal(2, manifest.Animations!.Count);
         Assert.Equal("LocalMatrix", Assert.Single(manifest.Animations[0].Channels).Property);
         Assert.Equal("NodeVisibility", Assert.Single(manifest.Animations[1].Channels).Property);

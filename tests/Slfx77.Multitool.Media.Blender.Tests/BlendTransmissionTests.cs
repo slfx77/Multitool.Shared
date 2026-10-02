@@ -82,7 +82,8 @@ public sealed class BlendTransmissionTests
             Assert.Single(plan.Fidelity.Rows, row => row.FeatureId == "transmission").Outcome);
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree, document);
-        Assert.Equal(11, package.Root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationSourceMetadataPackageVersion,
+            package.Root.GetProperty("packageVersion").GetInt32());
         Assert.Equal(4, package.Root.GetProperty("evaluationVersion").GetInt32());
         var source = Assert.Single(package.Root.GetProperty("materials").EnumerateArray()).GetProperty("source");
         Assert.Equal(.625f, source.GetProperty("transmissionFactor").GetSingle());

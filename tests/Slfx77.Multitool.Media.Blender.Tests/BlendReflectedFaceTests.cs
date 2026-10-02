@@ -3,6 +3,7 @@
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
+using Slfx77.Multitool.Media.Blender.Package;
 using Xunit;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
@@ -165,14 +166,14 @@ public sealed class BlendReflectedFaceTests
     }
 
     /// <summary>
-    ///     Reflection construction is version seven while the established static or numeric evaluation layout remains
-    ///     explicit.
+    ///     Reflection construction and original clip metadata select their required package schema while the established
+    ///     static or numeric evaluation layout remains explicit.
     /// </summary>
     /// <param name="animated">Whether the document supplies a native numeric clip.</param>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task ReflectionPackagesSelectVersionSevenAndRetainExactEvidence(bool animated)
+    public async Task ReflectionPackagesSelectRequiredVersionAndRetainExactEvidence(bool animated)
     {
         var evidence = "  renderer evidence\r\n" + new string('x', 9000) + "\t";
         var document = Document(Material(), evidence: evidence, animated: animated);
@@ -182,7 +183,8 @@ public sealed class BlendReflectedFaceTests
         Assert.True(declaration.Description.Length < 8192);
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree, document);
-        Assert.Equal(7, package.Root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(animated ? BlenderPackageManifest.AnimationSourceMetadataPackageVersion : BlenderPackageManifest.ReflectedFacesPackageVersion,
+            package.Root.GetProperty("packageVersion").GetInt32());
         Assert.Equal(animated ? 4 : 2, package.Root.GetProperty("evaluationVersion").GetInt32());
         Assert.Equal(evidence, package.Root.GetProperty("reflectedFaces").GetProperty("evidence").GetString());
     }

@@ -67,6 +67,7 @@ internal static class ModelGltfHierarchyTrsRotation
         Quaternion first, Quaternion last, B amount, double fractionError,
         out double[] sourceComponents, out double[] destinationComponents)
     {
+        sourceComponents = destinationComponents = [];
         var source = SceneTrsRotationBounds.Linear(first, last, amount, fractionError);
         var reference = source.Reference;
         var norm = source.Norm;

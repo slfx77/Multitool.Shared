@@ -116,7 +116,8 @@ public sealed class BlendArmatureStaticBounds
     /// <exception cref="ArgumentException">The source association, skin index or scale differs.</exception>
     public void RequireSource(ModelDocument source, int skinIndex, double optionScale)
     {
-        if (!ReferenceEquals(Source, source) || SkinIndex != skinIndex || !OptionScale.Equals(optionScale))
+        if (!ReferenceEquals(Source, source) || SkinIndex != skinIndex ||
+            BitConverter.DoubleToInt64Bits(OptionScale) != BitConverter.DoubleToInt64Bits(optionScale))
             throw new ArgumentException("Static Blender armature bounds belong to their exact original source, skin and output scale.", nameof(source));
     }
 
@@ -147,11 +148,11 @@ public sealed class BlendArmatureStaticBounds
 
     /// <summary>Snapshots both exact interval endpoints in the package's canonical row-vector order.</summary>
     private static (IReadOnlyList<IReadOnlyList<double>> Low, IReadOnlyList<IReadOnlyList<double>> High)
-        Endpoints(IReadOnlyList<SceneAffineMatrixEnvelope> matrices, CancellationToken token)
+        Endpoints(SceneAffineMatrixEnvelope[] matrices, CancellationToken token)
     {
-        var low = new IReadOnlyList<double>[matrices.Count];
-        var high = new IReadOnlyList<double>[matrices.Count];
-        for (var joint = 0; joint < matrices.Count; joint++)
+        var low = new IReadOnlyList<double>[matrices.Length];
+        var high = new IReadOnlyList<double>[matrices.Length];
+        for (var joint = 0; joint < matrices.Length; joint++)
         {
             token.ThrowIfCancellationRequested();
             var minimum = new double[16];

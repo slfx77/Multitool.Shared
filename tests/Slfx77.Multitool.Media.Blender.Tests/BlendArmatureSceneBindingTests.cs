@@ -238,7 +238,8 @@ public sealed class BlendArmatureSceneBindingTests
             skins: [new SceneSkin("same", JointNode, InverseBinds)],
             animations: [new SceneAnimation("same", [], transformTracks:
                     [new SceneTransformTrack(1, SceneTransformProperty.Translation, Times, Translation)], durationSeconds: 1),
-                new SceneAnimation("same", [], durationSeconds: 1)],
+                new SceneAnimation("same", [], durationSeconds: 1,
+                    clock: new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Clamp))],
             units: new SceneUnits(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.ZUp);
     }
 

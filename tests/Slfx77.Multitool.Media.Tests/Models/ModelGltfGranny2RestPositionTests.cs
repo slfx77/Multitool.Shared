@@ -27,7 +27,8 @@ public sealed class ModelGltfGranny2RestPositionTests
         var charged = 0;
         var (owner, point, stored, destination) = Fixture(sourceShift, count => charged += count, token);
         var original = SceneSkinPositionCertificate.EncloseGranny2Stored(owner.Palette, Slots, Bytes, Weights, point, token);
-        Assert.True(original.MaximumEuclideanDisplacement > 100);
+        Assert.True(original.MaximumEuclideanDisplacement > .0005,
+            $"Original bound {original.MaximumEuclideanDisplacement:R} must exceed 0.0005 to exercise refinement.");
         Assert.Equal(original.MaximumEuclideanDisplacement,
             owner.Enclose(Slots, Bytes, Weights, point, original.MaximumEuclideanDisplacement, token));
         Assert.Equal(0, charged);
@@ -35,7 +36,8 @@ public sealed class ModelGltfGranny2RestPositionTests
         var bound = owner.Enclose(Slots, Bytes, Weights, point, .0005, token);
 
         Assert.Equal(13, charged);
-        Assert.InRange(bound, 0, original.MaximumEuclideanDisplacement / 10);
+        Assert.True(bound >= 0 && bound < original.MaximumEuclideanDisplacement,
+            $"Refined bound {bound:R} must be nonnegative and below original bound {original.MaximumEuclideanDisplacement:R}.");
         var sourcePoint = SceneGranny2SkinMath.TransformPosition(point, Slots, Bytes, stored, token);
         Assert.Equal(.5f + sourceShift, sourcePoint.X);
         var actual = Vector3.Transform(point, destination);

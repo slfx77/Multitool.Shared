@@ -145,7 +145,7 @@ internal sealed class BlendNativeHierarchyPreparation
                 accepted++;
                 continue;
             }
-            if (interval.First.Equals(interval.Last) || MathF.BitIncrement(interval.First) >= interval.Last)
+            if (MathF.BitIncrement(interval.First) >= interval.Last)
                 throw Irreducible(animationIndex, interval.First, interval.Last);
             var middle = (float)(((double)interval.First + interval.Last) * .5);
             if (middle <= interval.First || middle >= interval.Last || pending.Count > MaximumPendingWindows - 2)

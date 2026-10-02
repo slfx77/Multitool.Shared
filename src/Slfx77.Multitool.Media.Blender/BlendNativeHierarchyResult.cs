@@ -37,11 +37,18 @@ internal sealed class BlendNativeHierarchyResult
     /// <exception cref="ArgumentException">Another owner could emit different prepared keys.</exception>
     /// <exception cref="InvalidOperationException">The owner has refined keys after this result was completed.</exception>
     internal void RequireCurrentPreparation(BlendGrannySrtPreparation preparation)
+        => ExecuteWithCurrentPreparation(preparation, static () => { });
+
+    /// <summary>Publishes synchronously under the exact candidate owner's revision guard.</summary>
+    /// <param name="preparation">The candidate owner used by the package mapper.</param>
+    /// <param name="publication">Completed output publication; it must not start asynchronous work.</param>
+    /// <exception cref="ArgumentException">The supplied owner differs from the completed hierarchy owner.</exception>
+    /// <exception cref="InvalidOperationException">Native candidates are being refined or have changed.</exception>
+    internal void ExecuteWithCurrentPreparation(BlendGrannySrtPreparation preparation, Action publication)
     {
         if (!ReferenceEquals(_preparation, preparation))
             throw new ArgumentException("Native hierarchy evidence requires its exact candidate owner.", nameof(preparation));
-        if (NativeRevision != preparation.NativeRevision)
-            throw new InvalidOperationException("Native hierarchy evidence is stale after candidate refinement.");
+        preparation.ExecuteAtNativeRevision(NativeRevision, publication);
     }
 
     /// <summary>The exact unchanged original source document and clip collection.</summary>

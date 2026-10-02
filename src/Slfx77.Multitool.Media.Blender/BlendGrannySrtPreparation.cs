@@ -24,6 +24,7 @@ internal sealed class BlendGrannySrtPreparation
     private long _nativeRevision;
     private int _activePreparations;
     private bool _refining;
+    private bool _publishingNative;
 
     /// <summary>Sets finite retention limits without changing the converter's separate working-memory limits.</summary>
     /// <param name="maximumBytes">Retained buffer and metadata allowance; zero disables retention.</param>
@@ -53,6 +54,24 @@ internal sealed class BlendGrannySrtPreparation
     internal long NativeRevision
     {
         get { lock (_gate) return _nativeRevision; }
+    }
+
+    /// <summary>Checks candidate freshness and performs one synchronous publication without permitting refinement between them.</summary>
+    /// <param name="revision">The exact revision retained by completed hierarchy evidence.</param>
+    /// <param name="publication">A synchronous publication action; asynchronous work must finish before this call.</param>
+    /// <exception cref="ArgumentNullException">The publication action is null.</exception>
+    /// <exception cref="InvalidOperationException">Refinement is active or has replaced the certified candidate keys.</exception>
+    internal void ExecuteAtNativeRevision(long revision, Action publication)
+    {
+        ArgumentNullException.ThrowIfNull(publication);
+        lock (_gate)
+        {
+            if (_refining || _publishingNative || _nativeRevision != revision)
+                throw new InvalidOperationException("Native candidates are changing or differ from completed hierarchy evidence.");
+            _publishingNative = true;
+            try { publication(); }
+            finally { _publishingNative = false; }
+        }
     }
 
     /// <summary>Returns the exact source/window/clock result, preparing it only when not retained.</summary>
@@ -163,7 +182,7 @@ internal sealed class BlendGrannySrtPreparation
         lock (_gate)
         {
             token.ThrowIfCancellationRequested();
-            if (_refining || _activePreparations != 0)
+            if (_refining || _publishingNative || _activePreparations != 0)
                 throw new InvalidOperationException("Native refinement requires exclusive preparation ownership.");
             previous = FindGranny2Entry(curve);
             retained = RefinementMemory(retainedBytes, _retainedBytes);

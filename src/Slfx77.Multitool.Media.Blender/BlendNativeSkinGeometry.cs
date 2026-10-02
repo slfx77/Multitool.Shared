@@ -1,0 +1,113 @@
+// SPDX-License-Identifier: 0BSD
+
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
+using B = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
+
+namespace Slfx77.Multitool.Media.Blender;
+
+/// <summary>Reuses one original primitive's prepared package weights for synchronized position and normal comparisons.</summary>
+/// <remarks>Source vertices, original normal slots and emitted position groups retain their independent identities.
+/// Preparation visits the influence buffers once; each query visits all original vertices with fixed stack scratch.
+/// The caller retains this owner under its complete-scene storage allowance and supplies the same persistent work
+/// counter used by the armature binding. This owner borrows immutable buffers and retains at most 512 additional
+/// bytes; it never stores palettes or windows. Whole-scene selection and covering all clips remain caller obligations.</remarks>
+internal sealed class BlendNativeSkinGeometry
+{
+    /// <summary>Additional constant-size owner storage for complete-scene retained-memory accounting.</summary>
+    internal const long RetainedBytes = 512;
+
+    private readonly BlendArmatureSceneBinding _binding;
+    private readonly ScenePrimitive _primitive;
+    private readonly BlendNativeSkinWeights _weights;
+    private readonly int _node;
+    private readonly int _primitiveIndex;
+    private readonly Action<int>? _chargeWork;
+
+    /// <summary>Retains validated original identities and immutable prepared group inputs without copying geometry.</summary>
+    private BlendNativeSkinGeometry(BlendArmatureSceneBinding binding, ScenePrimitive primitive,
+        BlendNativeSkinWeights weights, int node, int primitiveIndex, Action<int>? chargeWork)
+    {
+        _binding = binding;
+        _primitive = primitive;
+        _weights = weights;
+        _node = node;
+        _primitiveIndex = primitiveIndex;
+        _chargeWork = chargeWork;
+    }
+
+    /// <summary>Validates original placement and actual package lanes before preparing reusable stored groups.</summary>
+    /// <param name="binding">Exact source/layout and native measured static armature owner.</param>
+    /// <param name="nodeIndex">Original mesh placement bound to this armature.</param>
+    /// <param name="primitiveIndex">Original primitive index within the placement's mesh.</param>
+    /// <param name="lanes">The original and emitted influence buffers selected by package lane lowering.</param>
+    /// <param name="token">Cancels validation and weight preparation before publication.</param>
+    /// <param name="chargeWork">The existing complete-export work owner, charged before proportional traversal.</param>
+    /// <returns>A source-bound immutable query owner; no geometry error is accepted during preparation.</returns>
+    /// <exception cref="ArgumentException">The placement or lane buffers belong to another original source.</exception>
+    /// <exception cref="NotSupportedException">The primitive requires unsupported morph, point-remapping or normal behavior.</exception>
+    internal static BlendNativeSkinGeometry Prepare(BlendArmatureSceneBinding binding, int nodeIndex,
+        int primitiveIndex, BlendSkinPrimitiveLanes lanes, CancellationToken token, Action<int>? chargeWork = null)
+    {
+        ArgumentNullException.ThrowIfNull(binding);
+        ArgumentNullException.ThrowIfNull(lanes);
+        token.ThrowIfCancellationRequested();
+        var source = binding.Layout.Source;
+        if ((uint)nodeIndex >= (uint)source.Nodes.Count) throw new ArgumentOutOfRangeException(nameof(nodeIndex));
+        var node = source.Nodes[nodeIndex];
+        if (node.SkinIndex != binding.StaticBounds.SkinIndex || node.MeshIndex is not { } mesh)
+            throw new ArgumentException("The original placement must use this prepared skin.", nameof(nodeIndex));
+        var primitives = source.Meshes[mesh].Primitives;
+        if ((uint)primitiveIndex >= (uint)primitives.Count) throw new ArgumentOutOfRangeException(nameof(primitiveIndex));
+        var primitive = primitives[primitiveIndex];
+        if (!ReferenceEquals(primitive.SkinInfluences, lanes.Source))
+            throw new ArgumentException("Geometry comparison requires the original primitive's exact source lanes.", nameof(lanes));
+        if (primitive.NormalMode != SceneNormalMode.Vertex || primitive.MorphTargets.Count != 0 ||
+            primitive.PointIndices is not null)
+            throw new NotSupportedException("Native skin geometry comparison requires original Vertex normals and unchanged positions without morphs or point remapping.");
+        var weights = BlendNativeSkinWeights.Prepare(lanes.Source, lanes.Emitted, primitive.Vertices.Count,
+            binding.StaticBounds.JointNodeIndices.Count, token, chargeWork);
+        token.ThrowIfCancellationRequested();
+        return new BlendNativeSkinGeometry(binding, primitive, weights, nodeIndex, primitiveIndex, chargeWork);
+    }
+
+    /// <summary>Measures all original vertices against actual position groups and original-slot native normal transport.</summary>
+    /// <param name="window">The current original source and destination hierarchy interval.</param>
+    /// <param name="palette">The palette prepared by this binding for exactly that window.</param>
+    /// <param name="token">Cancels admission and every vertex before any result is returned.</param>
+    /// <returns>Complete primitive maxima, which may exceed admission limits and require subdivision or refusal.</returns>
+    /// <exception cref="ArgumentException">The palette belongs to another binding or window.</exception>
+    /// <exception cref="NotSupportedException">A stored execution or comparison has no finite supported bound.</exception>
+    /// <exception cref="ArithmeticException">Original source execution cannot be enclosed as defined finite values.</exception>
+    internal BlendNativeSkinGeometryWindow Enclose(BlendNativeHierarchyWindow window,
+        BlendArmatureDestinationPalette palette, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(window);
+        ArgumentNullException.ThrowIfNull(palette);
+        token.ThrowIfCancellationRequested();
+        palette.RequireWindow(_binding, window);
+        var position = 0d;
+        var angle = 0d;
+        var length = 0d;
+        var zero = 0;
+        Span<B> differences = stackalloc B[3];
+        for (var vertex = 0; vertex < _primitive.Vertices.Count; vertex++)
+        {
+            token.ThrowIfCancellationRequested();
+            _chargeWork?.Invoke(1);
+            token.ThrowIfCancellationRequested();
+            var point = _primitive.Vertices[vertex].Position;
+            position = Math.Max(position, BlendNativeSkinPositionBounds.Enclose(_weights, vertex, point, point,
+                window.SourcePose.SkinMatrices[_binding.StaticBounds.SkinIndex], palette,
+                window.Output.IdealSourceTransform, _binding.MeshWorld, differences, token));
+            var normal = _binding.EncloseNormal(window, palette, _node, _primitiveIndex, vertex, token);
+            angle = Math.Max(angle, normal.MaximumErrorDegrees);
+            length = Math.Max(length, (normal.SourceDocumentLength - B.Exact(1)).Magnitude());
+            if (normal.BothZero) zero++;
+        }
+        token.ThrowIfCancellationRequested();
+        if (!double.IsFinite(position) || !double.IsFinite(angle) || !double.IsFinite(length))
+            throw new NotSupportedException("Native primitive geometry has no finite complete displacement or normal bound.");
+        return new BlendNativeSkinGeometryWindow(_primitive.Vertices.Count, position, angle, length, zero);
+    }
+}

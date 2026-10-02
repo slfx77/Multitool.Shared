@@ -28,6 +28,7 @@ internal static class BlenderPackageManifestBuilder
     /// </exception>
     internal static BlenderPackageLayout Build(BlenderPackageRequest request, CancellationToken cancellationToken)
     {
+        request.RequireCurrentHierarchy(cancellationToken);
         var document = request.Document;
         SceneValidation.ValidateStructure(document, cancellationToken);
         SceneValidation.RequirePreparedMaterials(document, cancellationToken);
@@ -177,6 +178,7 @@ internal static class BlenderPackageManifestBuilder
         };
         var imageEntries = new List<BlenderPackageEntry>(images.Count);
         foreach (var entry in images.Values) imageEntries.Add(entry);
+        request.RequireCurrentHierarchy(cancellationToken);
         return new BlenderPackageLayout(manifest, streams.AsReadOnly(), imageEntries.AsReadOnly(), primitiveCount);
     }
 

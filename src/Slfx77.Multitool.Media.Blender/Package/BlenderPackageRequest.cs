@@ -65,6 +65,7 @@ public sealed class BlenderPackageRequest
     /// <param name="grannySrtPreparation">Optional bounded preparation owner retained from the writer plan.</param>
     /// <param name="nativeHierarchyLayout">Optional exact-source per-node layout; complete hierarchy evidence is required at packaging.</param>
     /// <param name="staticArmatureBounds">Optional complete static armature recipes checked by the version-fourteen importer.</param>
+    /// <param name="nativeHierarchyResult">Optional completed transform-only evidence retaining the exact layout and candidate revision.</param>
     /// <exception cref="ArgumentNullException">An argument is null.</exception>
     /// <exception cref="ArgumentException">
     ///     Packing, projection or display counts, values or fidelity decisions do not match
@@ -74,7 +75,8 @@ public sealed class BlenderPackageRequest
         IEnumerable<BlenderPackageImagePacking> imagePacking, IEnumerable<BlendBindProjection?>? bindProjections,
         IEnumerable<BlendDisplayRecipe?>? displayBlends, BlendGrannySrtPreparation? grannySrtPreparation = null,
         BlendNativeHierarchyLayout? nativeHierarchyLayout = null,
-        IReadOnlyList<BlendArmatureStaticBounds>? staticArmatureBounds = null)
+        IReadOnlyList<BlendArmatureStaticBounds>? staticArmatureBounds = null,
+        BlendNativeHierarchyResult? nativeHierarchyResult = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(options);
@@ -127,7 +129,12 @@ public sealed class BlenderPackageRequest
         NativeHierarchyLayout = nativeHierarchyLayout;
         StaticArmatureBounds = ValidateStaticArmatureBounds(document, options, nativeHierarchyLayout,
             BindProjections, staticArmatureBounds);
+        NativeHierarchyResult = nativeHierarchyResult;
+        ValidateNativeHierarchyResult(nativeHierarchyResult);
     }
+
+    /// <summary>Optional completed transform evidence; geometry, raw-source admission and static armature checks remain separate.</summary>
+    internal BlendNativeHierarchyResult? NativeHierarchyResult { get; }
 
     /// <summary>Complete immutable static recipes in original skin order; null retains the historical package protocol.</summary>
     internal IReadOnlyList<BlendArmatureStaticBounds>? StaticArmatureBounds { get; }
@@ -137,6 +144,44 @@ public sealed class BlenderPackageRequest
 
     /// <summary>Bounded completed source conversions; requests from a plan retain the same owner.</summary>
     internal BlendGrannySrtPreparation GrannySrtPreparation { get; }
+
+    /// <summary>Rejects candidate mutation before mapping and before using the completed package.</summary>
+    /// <param name="token">Cancels before checking the retained hierarchy owner.</param>
+    /// <exception cref="InvalidOperationException">The hierarchy's native candidate keys have changed or are being refined.</exception>
+    internal void RequireCurrentHierarchy(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        NativeHierarchyResult?.RequireCurrentPreparation(GrannySrtPreparation);
+    }
+
+    /// <summary>Requires exact source, layout, scale, complete phase coverage and reported observed transform maxima.</summary>
+    /// <param name="nativeHierarchyResult">Optional immutable completed result supplied by the internal caller.</param>
+    /// <remarks>The immutable report is checked once here. Freshness remains a separate repeated check because the
+    /// preparation owner can refine later. Neither check establishes complete geometry or permits raw source admission.</remarks>
+    private void ValidateNativeHierarchyResult(BlendNativeHierarchyResult? nativeHierarchyResult)
+    {
+        if (nativeHierarchyResult is not { } result) return;
+        if (!ReferenceEquals(result.Source, Document) || !ReferenceEquals(result.Layout, NativeHierarchyLayout) ||
+            BitConverter.DoubleToInt64Bits(result.OptionScale) != BitConverter.DoubleToInt64Bits(Options.Scale) ||
+            result.MaximumAbsoluteComponentErrors.Count != Document.Nodes.Count ||
+            (long)result.PhaseCount != (long)Document.Animations.Count + 1 || result.AcceptedWindowCount < result.PhaseCount)
+            throw new ArgumentException("Completed hierarchy evidence must match the package's exact source, layout, scale and complete phase domain.",
+                nameof(nativeHierarchyResult));
+        result.RequireCurrentPreparation(GrannySrtPreparation);
+        result.Layout.RequireFidelity(Fidelity, CancellationToken.None);
+        foreach (var row in Fidelity.Rows)
+        {
+            if (row.FeatureId != "transform/world-composition") continue;
+            if (row.Target.Kind != SceneElementKind.Node || row.Target.Index is not { } node ||
+                (uint)node >= (uint)result.MaximumAbsoluteComponentErrors.Count)
+                throw new ArgumentException("A package hierarchy row must identify an original source node.", nameof(nativeHierarchyResult));
+            var completed = result.MaximumAbsoluteComponentErrors[node];
+            if (row.Bounds?.ObservedError is not { } observed ||
+                BitConverter.DoubleToInt64Bits(observed) != BitConverter.DoubleToInt64Bits(completed))
+                throw new ArgumentException("A package hierarchy row must retain its completed original-node observed maximum.",
+                    nameof(nativeHierarchyResult));
+        }
+    }
 
     /// <summary>The exact source document, never modified by packaging.</summary>
     public ModelDocument Document { get; }

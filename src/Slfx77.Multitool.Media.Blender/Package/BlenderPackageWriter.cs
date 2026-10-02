@@ -13,8 +13,9 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 /// <remarks>
 ///     Entry order is fixed (<c>manifest.json</c>, streams in document order, images by SHA-256), every entry is
 ///     stored uncompressed with the MS-DOS epoch timestamp, and identical documents produce identical bytes. The plan
-///     is built completely before the file is created; any failure after that deletes the partial file. No image is
-///     decoded or re-encoded, and no process is started.
+///     is built completely before the file is created; any failure after that deletes the partial file. Requests carrying
+///     completed hierarchy evidence stage beside their destination and atomically publish under its candidate revision
+///     guard. No image is decoded or re-encoded, and no process is started.
 /// </remarks>
 public static class BlenderPackageWriter
 {
@@ -34,6 +35,7 @@ public static class BlenderPackageWriter
     ///     image.
     /// </exception>
     /// <exception cref="NotSupportedException">A source material still requires reader preparation.</exception>
+    /// <exception cref="InvalidOperationException">Retained hierarchy candidates have changed or are being refined.</exception>
     public static BlenderPackageManifest BuildManifest(BlenderPackageRequest request,
         CancellationToken cancellationToken = default)
     {
@@ -72,6 +74,7 @@ public static class BlenderPackageWriter
     ///     The file already exists (it is left untouched) or the file system fails after the file
     ///     was created (the partial file is removed).
     /// </exception>
+    /// <exception cref="InvalidOperationException">Retained hierarchy candidates change before package publication.</exception>
     public static async Task<BlenderPackageWriteResult> WriteAsync(BlenderPackageRequest request, string zipPath,
         IProgress<ModelWriteProgress>? progress = null, CancellationToken cancellationToken = default)
     {
@@ -86,10 +89,15 @@ public static class BlenderPackageWriter
             BlenderPackageJsonContext.Default.BlenderPackageManifest);
         var fullPath = Path.GetFullPath(zipPath);
         var entryCount = 1 + layout.Streams.Count + layout.Images.Count;
+        var hierarchy = request.NativeHierarchyResult;
+        if (hierarchy is not null && File.Exists(fullPath))
+            throw new IOException("The package destination already exists.");
+        var writePath = hierarchy is null ? fullPath : BlendOutputCommit.CreateStagedPath(fullPath);
 
         // CreateNew throws when the path already exists; that file is not ours, so it is never deleted. Only once this
-        // call has created the file does a later failure remove the partial package.
-        var file = new FileStream(fullPath, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, 1 << 16, true);
+        // call has created the file does a later failure remove the partial package. Completed hierarchy requests stage
+        // beside the destination so the candidate owner's revision check and final publication are one guarded action.
+        var file = new FileStream(writePath, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, 1 << 16, true);
         ZipArchive? archive = null;
         try
         {
@@ -124,6 +132,14 @@ public static class BlenderPackageWriter
             cancellationToken.ThrowIfCancellationRequested();
             await file.DisposeAsync().ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
+            if (hierarchy is not null)
+            {
+                hierarchy.ExecuteWithCurrentPreparation(request.GrannySrtPreparation, () =>
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    File.Move(writePath, fullPath);
+                });
+            }
             return result;
         }
         catch
@@ -146,7 +162,7 @@ public static class BlenderPackageWriter
                 /* A failed flush must not prevent deletion or replace cancellation. */
             }
 
-            TryDelete(fullPath);
+            TryDelete(writePath);
             throw;
         }
     }

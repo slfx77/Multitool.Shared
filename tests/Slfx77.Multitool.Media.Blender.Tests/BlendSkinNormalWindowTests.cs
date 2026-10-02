@@ -95,6 +95,69 @@ public sealed class BlendSkinNormalWindowTests
         Assert.InRange(binding.EncloseNormal(first, palette, 2, 0, 0, token).MaximumErrorDegrees, 0, .01);
     }
 
+    /// <summary>Complete primitive comparison includes a later partial-weight point and preserves raw normal amplitudes and zeros.</summary>
+    [Fact]
+    public void GeometryWindowIncludesEveryOriginalPositionAndNormal()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = Source();
+        var layout = BlendNativeHierarchyLayout.Create(source, Mesh, token);
+        var factors = BlendArmatureStaticBounds.Create(source, 0, 1, Identity, Identity, token);
+        var binding = BlendArmatureSceneBinding.Prepare(layout, factors, token);
+        var primitive = source.Meshes[0].Primitives[0];
+        var raw = primitive.SkinInfluences!;
+        var lanes = new BlendSkinPrimitiveLanes(raw, raw, [], [], 0, 0, 0, null);
+        var geometry = BlendNativeSkinGeometry.Prepare(binding, 2, 0, lanes, token);
+        var phase = BlendNativeHierarchyPhase.Prepare(ScenePoseEvaluator.CreateSourceSpace(source, token),
+            layout, null, new BlendGrannySrtPreparation(), 1, token);
+        var window = phase.Enclose(0, 0, token);
+        var palette = binding.Enclose(window, token);
+
+        var comparison = geometry.Enclose(window, palette, token);
+
+        Assert.Equal(3, comparison.VertexCount);
+        Assert.Equal(Vector3.Zero, primitive.Vertices[0].Position);
+        // The last point keeps its original byte sum of 200; Blender's group division moves it to unit Y.
+        Assert.InRange(comparison.MaximumPositionError, .215, .22);
+        Assert.InRange(comparison.MaximumNormalErrorDegrees, 0, .01);
+        Assert.InRange(comparison.MaximumRawNormalLengthChange, 1.29, 1.30);
+        Assert.Equal(1, comparison.UndefinedZeroNormalCount);
+        Assert.Equal(Bytes, raw.Granny2FourWeightBytes);
+        Assert.Equal(new Vector3(2, 1, .5f), primitive.Vertices[0].Normal);
+    }
+
+    /// <summary>Prepared primitive comparisons retain exact source lanes and reject foreign or stale palette ownership and cancellation.</summary>
+    [Fact]
+    public void GeometryPreparationAndQueriesRequireExactOwners()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = Source();
+        var layout = BlendNativeHierarchyLayout.Create(source, Mesh, token);
+        var factors = BlendArmatureStaticBounds.Create(source, 0, 1, Identity, Identity, token);
+        var binding = BlendArmatureSceneBinding.Prepare(layout, factors, token);
+        var other = BlendArmatureSceneBinding.Prepare(layout, factors, token);
+        var raw = source.Meshes[0].Primitives[0].SkinInfluences!;
+        var lanes = new BlendSkinPrimitiveLanes(raw, raw, [], [], 0, 0, 0, null);
+        var foreign = lanes with { Source = Source().Meshes[0].Primitives[0].SkinInfluences! };
+        Assert.Throws<ArgumentException>(() => BlendNativeSkinGeometry.Prepare(binding, 2, 0, foreign, token));
+        var geometry = BlendNativeSkinGeometry.Prepare(binding, 2, 0, lanes, token);
+        var phase = BlendNativeHierarchyPhase.Prepare(ScenePoseEvaluator.CreateSourceSpace(source, token),
+            layout, 0, new BlendGrannySrtPreparation(), 1, token);
+        var first = phase.Enclose(0, 0, token);
+        var second = phase.Enclose(1, 1, token);
+        var palette = binding.Enclose(first, token);
+        var foreignPalette = other.Enclose(first, token);
+
+        Assert.Throws<ArgumentException>(() => geometry.Enclose(second, palette, token));
+        Assert.Throws<ArgumentException>(() => geometry.Enclose(first, foreignPalette, token));
+        var canceled = new CancellationToken(true);
+        Assert.Equal(canceled, Assert.Throws<OperationCanceledException>(() =>
+            BlendNativeSkinGeometry.Prepare(binding, 2, 0, lanes, canceled)).CancellationToken);
+        Assert.Equal(canceled, Assert.Throws<OperationCanceledException>(() =>
+            geometry.Enclose(first, palette, canceled)).CancellationToken);
+        Assert.Equal(3, geometry.Enclose(first, palette, token).VertexCount);
+    }
+
     /// <summary>Preserves original raw slots, a nonunit normal, a zero normal and two distinct original clip identities.</summary>
     private static ModelDocument Source()
     {

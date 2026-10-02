@@ -12,15 +12,15 @@ namespace Slfx77.Multitool.Media.Blender.Tests;
 /// <summary>Drives preflight through an isolated settings store and the write path through a stubbed Blender run.</summary>
 public sealed class ModelBlendWriterTests : IDisposable
 {
+    private readonly BlendTestTree _tree = new();
     private readonly string _directory;
     private readonly ModelBlendWriter _writer;
 
     /// <summary>Creates an isolated store with discovery disabled, so no developer installation is found.</summary>
     public ModelBlendWriterTests()
     {
-        var (directory, settings) = IsolatedSettings();
-        _directory = directory;
-        _writer = new ModelBlendWriter(settings)
+        _directory = Directory.CreateDirectory(_tree.Root).FullName;
+        _writer = new ModelBlendWriter(_tree.Settings)
         {
             SearchOptions = new ExternalToolSearchOptions { SearchPath = false, KnownInstallDirectories = [] }
         };
@@ -29,7 +29,7 @@ public sealed class ModelBlendWriterTests : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
-        Directory.Delete(_directory, true);
+        _tree.Dispose();
     }
 
     private static Dictionary<string, string> Bag(params (string Key, string Value)[] pairs)
@@ -69,7 +69,7 @@ public sealed class ModelBlendWriterTests : IDisposable
     [Fact]
     public async Task StaleSavedPathFailsPreflight()
     {
-        var (_, settings) = IsolatedSettings();
+        var settings = _tree.Settings;
         var missing = Path.Combine(_directory, "gone", "blender.exe");
         settings.SetPath(BlenderToolDescriptor.ToolId, missing);
         var writer = new ModelBlendWriter(settings)
@@ -205,7 +205,7 @@ public sealed class ModelBlendWriterTests : IDisposable
     public async Task StubbedRunCommitsAndCleansUp()
     {
         string? packagePath = null;
-        var writer = new ModelBlendWriter(IsolatedSettings().Settings)
+        var writer = new ModelBlendWriter(_tree.Settings)
         {
             RunOverride = (_, package, staged, _) =>
             {
@@ -247,7 +247,7 @@ public sealed class ModelBlendWriterTests : IDisposable
     {
         string? packagePath = null;
         string? stagedPath = null;
-        var writer = new ModelBlendWriter(IsolatedSettings().Settings)
+        var writer = new ModelBlendWriter(_tree.Settings)
         {
             RunOverride = (_, package, staged, _) =>
             {
@@ -284,7 +284,7 @@ public sealed class ModelBlendWriterTests : IDisposable
     public async Task DestinationAppearingDuringRunIsSkipped()
     {
         var output = Path.Combine(_directory, "out", "model.blend");
-        var writer = new ModelBlendWriter(IsolatedSettings().Settings)
+        var writer = new ModelBlendWriter(_tree.Settings)
         {
             RunOverride = (_, _, staged, _) =>
             {
@@ -307,7 +307,7 @@ public sealed class ModelBlendWriterTests : IDisposable
     [Fact]
     public async Task RegistryAcceptsTheWriterUnderAStubbedRun()
     {
-        var writer = new ModelBlendWriter(IsolatedSettings().Settings)
+        var writer = new ModelBlendWriter(_tree.Settings)
         {
             RunOverride = (_, _, staged, _) =>
             {

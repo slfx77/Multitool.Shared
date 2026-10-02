@@ -47,7 +47,8 @@ internal static class BlendAnimationCurves
     {
         if (curve.MatrixTrack?.Granny2Srt is not null)
         {
-            var candidate = BlendGranny2AnimationPreparation.Prepare(curve, cancellationToken: token).Destination;
+            var candidate = (preparation?.GetGranny2(curve, token) ??
+                BlendGranny2AnimationPreparation.Prepare(curve, cancellationToken: token)).Destination;
             return (candidate.Times, candidate.Values, SceneInterpolation.Linear, candidate.SegmentInterpolations, default);
         }
         if (curve.MatrixTrack?.GrannySrt is not null)

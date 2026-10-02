@@ -3,7 +3,6 @@
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
-using Slfx77.Multitool.Core.Settings;
 using Slfx77.Multitool.Media.Processing.Tools;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
@@ -84,20 +83,14 @@ internal static class BlendTestDocuments
         return new ModelConvertOptions("blend", scale, overwrite, layers, writerOptions);
     }
 
-    /// <summary>An isolated settings store under a fresh temporary directory.</summary>
-    public static (string Directory, ExternalToolSettings Settings) IsolatedSettings()
-    {
-        var directory = Directory.CreateTempSubdirectory("multitool-blender-tests-").FullName;
-        return (directory, new ExternalToolSettings(Path.Combine(directory, "external-tools.json")));
-    }
-
     /// <summary>Plans a document through the writer with the supplied environment.</summary>
     public static BlendWritePlan Plan(ModelDocument document, BlendWriterEnvironment? environment = null,
         ModelConvertOptions? options = null)
     {
         environment ??= UnlocatedEnvironment();
         options ??= Options();
-        return (BlendWritePlan)new ModelBlendWriter(IsolatedSettings().Settings).Plan(document, environment, options);
+        using var tree = new BlendTestTree();
+        return (BlendWritePlan)new ModelBlendWriter(tree.Settings).Plan(document, environment, options);
     }
 
     /// <summary>The single row with the given target kind and feature id.</summary>

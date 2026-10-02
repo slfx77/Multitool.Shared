@@ -234,6 +234,28 @@ also incomplete; this component does not establish M6 completion.
 
 ## Independent Blender conversion: implemented foundation and remaining work
 
+`04afee99` shares one bounded preparation cache across the two native animation
+paths and replaces leaking planning-test settings directories with disposable
+test ownership. `598eda38` adds package version 13 with per-node direct matrix
+layouts, allowing ordinary component descendants to retain their own layout and
+absent-track resets. It requires complete indexed hierarchy report rows; checking
+those rows is not a new arithmetic proof or permission to export raw animation.
+
+`04664497` extracts ordinary source-local TRS bounds and their numeric kernels
+into Core. The GLB source callback delegates to this owner; destination sanitation,
+comparison and GLB-specific admission remain in Media. `b0c4406b` corrects three
+new analyzer findings. Final Core passes 45 focused cases. Media initially passes
+123/124; `057e9c66` restores empty optional outputs before validation can fail,
+and all 14 cases in the unchanged affected class pass. Combined passing evidence
+covers all 124 selected Media cases. Blender `b9a7e1af` passes all 305 cases;
+Python passes 149 with one existing native Blender storage skip. Full runtime/test
+warnings are 197/314, 201/254 and 103/112, with no earlier complete Core.Tests
+warning count for comparison. No test settings directories remain. Verified
+compressed execution records occupy 147,674 bytes, with existing build trees
+reused and no new backups, checkouts or payload copies. See the
+[source and execution receipt](validation/blender-mixed-layout-20261001.json).
+Complete Blender hierarchy/skin integration and actual saved readback remain open.
+
 `eaa20508` extracts the existing native sample preparation into Core, retaining
 original source identity, clocks, selector boundaries, cancellation and work/memory
 limits. The GLB wrapper delegates to it. Blender independently prepares native
@@ -251,7 +273,7 @@ The importer keeps the collection once on the scene; numeric actions remain a
 separate collection. Older package versions and zero-animation schema selection
 remain supported.
 
-Final Blender source `982d0960` passes all 277 affected managed cases. The shared
+At the earlier checkpoint, Blender source `982d0960` passes all 277 affected managed cases. The shared
 sampler extraction passes 23 Core and nine Media cases. Python source `3e67a39e`
 passes 145 tests with one native-Blender-storage skip. The importer preserves the
 original JSON spelling for byte accounting and persistence, and rejects stale

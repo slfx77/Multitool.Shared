@@ -263,6 +263,7 @@ public sealed class ModelGltfGranny2WindowEvidenceTests
     {
         var token = TestContext.Current.CancellationToken;
         var fixture = Prepare(WeightBytes, 1f / 16384, token);
+        Assert.Same(fixture.Source.Animations, fixture.Plan.GrannySrt.SourceAnimations);
         var original = fixture.Plan.GrannySrt.Tracks.Single(static track => track.AnimationIndex == 1);
         var originalTimes = original.Factors.Input.Times.ToArray();
         var changed = ChangeWrittenTranslation(fixture.Written, .01f, interiorOnly: true);
@@ -342,7 +343,7 @@ public sealed class ModelGltfGranny2WindowEvidenceTests
             var input = ModelGltfGranny2AnimationInput.Prepare(clip, track, null, token);
             tracks.Add(new ModelGltfGrannySrtTrack(clipIndex, 0, track, ModelGltfAnimatedAffineConversion.Lower(input, token)));
         }
-        var factors = new ModelGltfGrannySrtPlan(recipes, tracks, [], [0]);
+        var factors = new ModelGltfGrannySrtPlan(recipes, tracks, [], [0], source);
         var nodes = source.Nodes.Select(node => new SceneNode(node.Name, node.LocalTransform,
             node.Children, node.MeshIndex, skinIndex: node.SkinIndex)).ToArray();
         var meshes = source.Meshes.Select(mesh => new SceneMesh(mesh.Name, mesh.Primitives.Select(primitive =>

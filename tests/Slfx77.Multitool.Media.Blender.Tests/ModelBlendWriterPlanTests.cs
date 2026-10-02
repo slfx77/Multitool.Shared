@@ -42,10 +42,9 @@ public sealed class ModelBlendWriterPlanTests
         var writer = BlendTestWriter.Create(tree);
         var environment = await BlendTestWriter.NullEnvironmentAsync(writer);
         var broken = new ModelDocument(BlendTestScenes.SourceFormat, "broken", [new SceneDefinition("scene", [0])],
-            [new SceneNode("root", Matrix4x4.Identity, [5], 0)], [new SceneMesh("mesh", [BlendTestScenes.Quad()])],
+            [new SceneNode("root", Matrix4x4.Identity, children: [5], meshIndex: 0)], [new SceneMesh("mesh", [BlendTestScenes.Quad()])],
             units: BlendTestScenes.NifUnits, sourceBasis: BlendTestScenes.ZUp);
-        Assert.Throws<InvalidDataException>(() =>
-            writer.Plan(broken, environment, BlendTestWriter.Options(), TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() => writer.Plan(broken, environment, BlendTestWriter.Options(), TestContext.Current.CancellationToken));
     }
 
     /// <summary>An explicit layer selection naming an absent set fails in Plan through the base contract.</summary>
@@ -55,10 +54,8 @@ public sealed class ModelBlendWriterPlanTests
         using var tree = new BlendTestTree();
         var writer = BlendTestWriter.Create(tree);
         var environment = await BlendTestWriter.NullEnvironmentAsync(writer);
-        var options =
-            BlendTestWriter.Options(layers: new ModelLayerSelection(ModelLayerSelectionMode.Explicit, ["absent"]));
-        Assert.Throws<InvalidDataException>(() => writer.Plan(BlendTestScenes.WithLayerSets(), environment, options,
-            TestContext.Current.CancellationToken));
+        var options = BlendTestWriter.Options(layers: new ModelLayerSelection(ModelLayerSelectionMode.Explicit, ["absent"]));
+        Assert.Throws<InvalidDataException>(() => writer.Plan(BlendTestScenes.WithLayerSets(), environment, options, TestContext.Current.CancellationToken));
     }
 
     /// <summary>A request must be absolute and end in .blend; other extensions and relative paths throw.</summary>
@@ -69,10 +66,8 @@ public sealed class ModelBlendWriterPlanTests
         var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.Minimal());
         var request = new ModelWriteRequest(plan, Path.Combine(tree.OutputDirectory, "model.blend"));
         Assert.Same(plan, request.Plan);
-        Assert.Throws<ArgumentException>(() =>
-            new ModelWriteRequest(plan, Path.Combine(tree.OutputDirectory, "model.glb")));
-        Assert.Throws<ArgumentException>(() =>
-            new ModelWriteRequest(plan, Path.Combine(tree.OutputDirectory, "model")));
+        Assert.Throws<ArgumentException>(() => new ModelWriteRequest(plan, Path.Combine(tree.OutputDirectory, "model.glb")));
+        Assert.Throws<ArgumentException>(() => new ModelWriteRequest(plan, Path.Combine(tree.OutputDirectory, "model")));
         Assert.Throws<ArgumentException>(() => new ModelWriteRequest(plan, "model.blend"));
     }
 
@@ -81,19 +76,13 @@ public sealed class ModelBlendWriterPlanTests
     public async Task ConvertedResultsRefusePendingRowsAndSkipsNeedAReason()
     {
         using var tree = new BlendTestTree();
-        var plan = await BlendTestWriter.PlanAsync(tree,
-            BlendTestScenes.Single(BlendTestScenes.Quad(additionalUvSets: 8)));
+        var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.Single(BlendTestScenes.Quad(additionalUvSets: 8)));
         var output = Path.Combine(tree.OutputDirectory, "model.blend");
-        var pending = new ModelFidelityReport([
-            new ModelFidelityRow(new SceneElementRef(SceneElementKind.Document), "probe", null, "blender-not-located",
-                "Waiting for the version.")
-        ]);
+        var pending = new ModelFidelityReport([new ModelFidelityRow(new SceneElementRef(SceneElementKind.Document), "probe", null, "blender-not-located", "Waiting for the version.")]);
         Assert.Throws<ArgumentException>(() => new ModelWriteResult(ModelItemOutcome.Converted, output, 1, pending));
-        Assert.Throws<ArgumentException>(() =>
-            new ModelWriteResult(ModelItemOutcome.Skipped, output, 0, plan.Fidelity));
+        Assert.Throws<ArgumentException>(() => new ModelWriteResult(ModelItemOutcome.Skipped, output, 0, plan.Fidelity));
         if (plan.Fidelity.PendingCount > 0)
-            Assert.Throws<ArgumentException>(() =>
-                new ModelWriteResult(ModelItemOutcome.Converted, output, 1, plan.Fidelity));
+            Assert.Throws<ArgumentException>(() => new ModelWriteResult(ModelItemOutcome.Converted, output, 1, plan.Fidelity));
     }
 
     /// <summary>Without a located Blender, WriteAsync fails before creating the output tree or invoking Blender.</summary>
@@ -112,8 +101,7 @@ public sealed class ModelBlendWriterPlanTests
             }
         };
         var environment = await BlendTestWriter.NullEnvironmentAsync(writer);
-        var plan = writer.Plan(BlendTestScenes.Minimal(), environment, BlendTestWriter.Options(),
-            TestContext.Current.CancellationToken);
+        var plan = writer.Plan(BlendTestScenes.Minimal(), environment, BlendTestWriter.Options(), TestContext.Current.CancellationToken);
         var outputRoot = Path.Combine(tree.Root, "not-created");
         var output = Path.Combine(outputRoot, "nested", "model.blend");
         Assert.False(Directory.Exists(outputRoot));

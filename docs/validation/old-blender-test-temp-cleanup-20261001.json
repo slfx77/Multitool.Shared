@@ -1,0 +1,32 @@
+{
+  "date": "2026-10-01",
+  "scope": "Windows Temp/multitool-blender-tests-*",
+  "inventory": {
+    "directories": 4313,
+    "emptyDirectories": 4261,
+    "files": 104,
+    "payloadBytes": 8060,
+    "allowedContents": [
+      "external-tools.json",
+      "external-tools.json.lock"
+    ],
+    "reparsePoints": 0,
+    "enumerationErrors": 0,
+    "createdSinceCurrentRun": 0,
+    "creationRangeUtc": [
+      "2026-09-24T05:45:02Z",
+      "2026-10-01T17:00:39Z"
+    ],
+    "filesystemOverheadMeasured": false
+  },
+  "attempt": {
+    "status": "rejected-before-process-start",
+    "source": "automatic approval review",
+    "reason": "blocked by policy",
+    "commandKind": "Validate all resolved roots as direct Temp children; reject reparse points, unexpected names or recent contents; remove only known direct files and then empty directories without recursive deletion."
+  },
+  "directoriesRemoved": 0,
+  "bytesRemoved": 0,
+  "retryOrAlternateMethodAttempted": false,
+  "priorBlockedGalleryPathsTouched": false
+}

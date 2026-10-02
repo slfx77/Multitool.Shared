@@ -232,15 +232,46 @@ No AWE pin or application source changed. Actual consumer, private-corpus,
 rendered-pixel and release checks remain open. Full-program quality coverage is
 also incomplete; this component does not establish M6 completion.
 
-## Remaining independent Blender integration
+## Independent Blender conversion: implemented foundation and remaining work
 
-Blender must supply destination envelopes covering its own emitted matrix buffers,
-frame rounding, key snapping, hierarchy and output transform. Its existing
-16-component `LocalMatrix` channels write `matrix_parent_inverse`; GLB helper
-factorization and GLB output are not prerequisites. Extract destination-only
-LINEAR/STEP bounds from `BlendGrannySrtDestinationCertificate`, preserving the
-existing Granny 1 wrapper, then prepare raw native candidate keys through the
-original clocks and `SceneGranny2SourceWindows.Partition`.
+`eaa20508` extracts the existing native sample preparation into Core, retaining
+original source identity, clocks, selector boundaries, cancellation and work/memory
+limits. The GLB wrapper delegates to it. Blender independently prepares native
+matrix candidates and destination-only LINEAR/STEP bounds that include frame
+rounding, fuzzy key selection, native arithmetic and held tails. The existing
+Granny 1 wrapper retains its source-error admission. These are conversion
+components; they do not yet admit raw Granny 2 animation to the Blender writer.
+
+`219a01fd` adds Blender package version 12 for documents containing original
+animations. Every original clip has a source-ordered metadata record, including
+clips with no executable action. Explicit source/output indices preserve duplicate
+names and differing action order. Raw native controls and rest bits, both clocks,
+events and extras are retained without deriving playback for source-only records.
+The importer keeps the collection once on the scene; numeric actions remain a
+separate collection. Older package versions and zero-animation schema selection
+remain supported.
+
+Final Blender source `982d0960` passes all 277 affected managed cases. The shared
+sampler extraction passes 23 Core and nine Media cases. Python source `3e67a39e`
+passes 145 tests with one native-Blender-storage skip. The importer preserves the
+original JSON spelling for byte accounting and persistence, and rejects stale
+decoded mutations. This avoids rejecting writer-admitted metadata when Python
+expands a scientific number during serialization.
+
+Full Release builds pass; Blender runtime/tests report 103/112 warnings and zero
+errors. Core runtime retains 197 warnings; Media runtime/tests retain 201/254.
+Core.Tests compiler capture is incomplete, so its warning total is unverified.
+Earlier admission, harness and obsolete-expectation failures remain in the
+[execution record](validation/granny2-blender-candidates-20261001.json). These
+checks do not establish saved `.blend`, consumer or rendering acceptance. Existing
+build trees were reused; the two execution folders retain 84,376 bytes after
+verified log compression, with no current-run fixture leftovers. Separately,
+[old test Temp cleanup](validation/old-blender-test-temp-cleanup-20261001.json)
+was rejected before execution; no old directories were removed or retry attempted.
+
+Blender still needs complete destination hierarchy and output-transform envelopes.
+Its existing 16-component `LocalMatrix` channels write `matrix_parent_inverse`;
+GLB helper factorization and GLB output are not prerequisites.
 
 Use `SceneSourcePoseBounds.Enclose` and
 `SceneHierarchyArithmeticCertificate.EncloseSourceWorlds` to compare authoritative
@@ -261,9 +292,9 @@ when a later branch ignores that local matrix.
 
 Blender armature weighting, bind helpers and normal evaluation require independent
 destination evidence. Reuse original raw skin/source ranges where applicable,
-without substituting GLB's destination arithmetic. Add all-original-clip metadata
-separately from executable actions, retaining original controls, clocks, rest
-frames, rigid bindings and byte-weight slots in the saved `.blend`.
+without substituting GLB's destination arithmetic. Verify all-original-clip
+metadata through saved `.blend` readback, including original controls, clocks,
+rest frames, rigid bindings and byte-weight slots.
 
 Blender raw admission stays closed until these paths are integrated. GLB also
 retains explicit refusals for unsupported source policies, tangent/morph content,

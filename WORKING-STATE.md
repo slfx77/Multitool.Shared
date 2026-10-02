@@ -9,6 +9,38 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Active: complete independent Blender native animation conversion.**
+
+Shared `eaa20508` extracts native sampling into Core and prepares independent
+Blender matrix bounds/candidates. `219a01fd` adds the version-12 original-clip
+metadata carrier; `3e67a39e` preserves original JSON bytes at importer limits.
+Final Blender source `982d0960` corrects schema selection diagnostics and an
+obsolete camera-facing test expectation. Raw production animation admission stays
+closed pending complete native hierarchy, skin and whole-clip evidence.
+
+Checks pass: **23 Core, 9 Media, 277 Blender and 145 Python cases**. Python skips
+one native Blender RNA storage check; its existing malformed-number warning
+remains. Full Release builds pass. Blender runtime/tests report 103/112 warnings,
+Media 201/254 and Core runtime 197. Core.Tests compiler capture is incomplete;
+its warning count is unverified. Earlier admission and test failures remain in
+the [receipt](docs/validation/granny2-blender-candidates-20261001.json).
+
+Current component files are `SceneGranny2AnimationSampling`, the delegating GLB
+wrapper, Blender matrix destination/candidate classes, animation metadata/package
+mapping and `Python/import_model.py`, with focused tests. All code is committed.
+Next: connect independent Blender world/skin/normal bounds and complete clip
+refinement, then saved `.blend` readback and deliberate AWE adoption. No new
+GUI/render/release acceptance. AWE runtime `b3613aa`, docs `c63e7e7`, pin `056372df`
+remain unchanged. All owned checks are terminal; this component claim is released.
+M1-M6/TB1-TB6 and complete callable/quality review remain open.
+
+Existing build trees reused; compressed execution records total 84,376 bytes.
+No current-run fixture leftovers, payload copies, backups or new checkouts.
+A bounded inventory found 4,313 old test Temp directories with 8,060 payload
+bytes; automatic approval review rejected their nonrecursive guarded removal
+before process start ("blocked by policy"). Zero deleted; no retry. The earlier
+blocked gallery cleanup was untouched. [Cleanup record](docs/validation/old-blender-test-temp-cleanup-20261001.json).
+
 **Completed: shared native timeline caption correction.** Canonical runtime
 `d3954a9a` rounds reconstructed ticks before whole-second formatting. Its source
 matches BMT's corrected Windows28 input. Full isolated WinUI compilation passes
@@ -35,9 +67,9 @@ set was observed. Throughput and private-corpus acceptance remain open.
 [Implementation and next work](docs/granny2-playback-extent.md) and
 [exact attempts and payloads](docs/validation/granny2-complete-clips-20261001.json).
 
-Next: independent Blender matrix-channel conversion, destination bounds and
-all-original-clip metadata. Preserve Blender's own hierarchy/armature arithmetic;
-GLB output is not its input. AWE runtime `b3613aa`, docs `c63e7e7`, pin `056372df`
+Next: complete independent Blender hierarchy/armature, skin and whole-clip
+conversion using the checked candidate and metadata components above. GLB output
+is not its input. AWE runtime `b3613aa`, docs `c63e7e7`, pin `056372df`
 remain unchanged. No new consumer/GUI/render/release acceptance. Checks terminal,
 component claim released; all M1-M6/TB1-TB6 and remaining callable reviews stay open.
 

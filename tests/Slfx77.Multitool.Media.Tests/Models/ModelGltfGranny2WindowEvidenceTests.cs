@@ -145,11 +145,55 @@ public sealed class ModelGltfGranny2WindowEvidenceTests
         var evidence = new ModelGltfGranny2StaticEvidence(fixture.Plan, fixture.Written, token);
         using var canceled = CancellationTokenSource.CreateLinkedTokenSource(token);
         canceled.Cancel();
-        Assert.Equal(canceled.Token, Assert.Throws<OperationCanceledException>(() =>
-            evidence.MeasureWindow(fixture.Written, fixture.Map, 1, .5f, .5f, canceled.Token)).CancellationToken);
+        var failure = Assert.Throws<OperationCanceledException>(() =>
+            evidence.MeasureWindow(fixture.Written, fixture.Map, 1, .5f, .5f, canceled.Token));
+        Assert.Equal(canceled.Token, failure.CancellationToken);
+        var data = Assert.IsType<Dictionary<string, object?>>(failure.Data[ModelGltfHierarchyProgress.DataKey]);
+        Assert.Equal(1, data["clip"]);
+        Assert.Equal("admission", data["stage"]);
+        Assert.Equal(new[] { .5f, .5f }, Assert.IsType<float[]>(data["window"]));
+        Assert.Equal(0, data["attempts"]);
+        Assert.Null(data["node"]);
         Assert.Equal(0, evidence.Attempts);
         Assert.InRange(evidence.MeasureWindow(fixture.Written, fixture.Map, 1, .5f, .5f, token).MaximumPositionError, 0, .0005);
         Assert.Equal(1, evidence.Attempts);
+        Assert.Equal(WeightBytes, fixture.Source.Meshes[0].Primitives[0].SkinInfluences!.Granny2FourWeightBytes);
+    }
+
+    /// <summary>Real source, written hierarchy and vertex visits feed diagnostics without accepting a partial clip.</summary>
+    [Fact]
+    public void WindowProgressUsesOriginalGeometryAndClearsItBeforeCanceledRest()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var fixture = Prepare(token);
+        var evidence = new ModelGltfGranny2StaticEvidence(fixture.Plan, fixture.Written, token);
+        _ = evidence.MeasureWindow(fixture.Written, fixture.Map, 2, .5f, .5f, 3, token);
+        var snapshot = new OperationCanceledException();
+        evidence.Progress.Attach(snapshot);
+        var data = Assert.IsType<Dictionary<string, object?>>(snapshot.Data[ModelGltfHierarchyProgress.DataKey]);
+        Assert.Equal(2, data["clip"]);
+        Assert.Equal(3, data["pendingSiblings"]);
+        Assert.Equal("geometry", data["stage"]);
+        Assert.Equal(6, data["node"]);
+        Assert.Equal(0, data["primitive"]);
+        Assert.Equal(2, data["vertex"]);
+        Assert.Equal(6L, data["visitedVertices"]);
+        Assert.True(Assert.IsType<int>(data["sourceWork"]) > 0);
+        Assert.Equal(0, data["acceptedWindows"]);
+
+        using var canceled = CancellationTokenSource.CreateLinkedTokenSource(token);
+        canceled.Cancel();
+        var failure = Assert.Throws<OperationCanceledException>(() => evidence.MeasureRest(fixture.Written, canceled.Token));
+        Assert.Equal(canceled.Token, failure.CancellationToken);
+        var rest = Assert.IsType<Dictionary<string, object?>>(failure.Data[ModelGltfHierarchyProgress.DataKey]);
+        Assert.Equal(-1, rest["clip"]);
+        Assert.Null(rest["window"]);
+        Assert.Equal("source", rest["stage"]);
+        Assert.Null(rest["node"]);
+        Assert.Null(rest["primitive"]);
+        Assert.Null(rest["vertex"]);
+        Assert.Equal(2, rest["attempts"]);
+        Assert.Equal(1, data["attempts"]);
         Assert.Equal(WeightBytes, fixture.Source.Meshes[0].Primitives[0].SkinInfluences!.Granny2FourWeightBytes);
     }
 

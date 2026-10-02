@@ -14,6 +14,9 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
     private long _stamp = Stopwatch.GetTimestamp();
     private long _localTicks;
     private long _geometryTicks;
+    private long _sourceTicks;
+    private long _destinationTicks;
+    private long _paletteTicks;
     private long _otherTicks;
     private string _stage = "preparation";
     private int _clip = -1;
@@ -29,6 +32,10 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
     private int? _refusedNode;
     private int? _refusedVertex;
     private double? _refusedBound;
+    private int? _node;
+    private int? _primitive;
+    private int? _vertex;
+    private long _visitedVertices;
 
     /// <summary>Records the next proof domain before its unchanged work admission and execution.</summary>
     /// <param name="clip">Original clip index, or minus one for rest.</param>
@@ -40,6 +47,7 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
         _clip = clip;
         _window = window;
         _pending = pending;
+        LocateNode(null);
     }
 
     /// <summary>Accumulates elapsed work under the preceding stage and records the next fixed planner stage.</summary>
@@ -50,9 +58,38 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
         var elapsed = now - _stamp;
         if (_stage == "locals") _localTicks += elapsed;
         else if (_stage == "geometry") _geometryTicks += elapsed;
+        else if (_stage == "source") _sourceTicks += elapsed;
+        else if (_stage == "destination") _destinationTicks += elapsed;
+        else if (_stage == "palette") _paletteTicks += elapsed;
         else _otherTicks += elapsed;
         _stamp = now;
         _stage = stage;
+    }
+
+    /// <summary>Records an original node before its work and clears identities from the preceding placement.</summary>
+    /// <param name="node">Original node index, or null outside a particular placement.</param>
+    internal void LocateNode(int? node)
+    {
+        _node = node;
+        _primitive = null;
+        _vertex = null;
+    }
+
+    /// <summary>Records an original mesh primitive before its work and clears the preceding vertex.</summary>
+    /// <param name="primitive">Primitive index in the original node's mesh, not its retained output ordinal.</param>
+    internal void LocatePrimitive(int primitive)
+    {
+        _primitive = primitive;
+        _vertex = null;
+    }
+
+    /// <summary>Records a vertex immediately before its existing cancellation check and numerical work.</summary>
+    /// <param name="vertex">Original vertex index within the current primitive.</param>
+    /// <remarks>The counter describes visits started, including interrupted and abandoned attempts.</remarks>
+    internal void VisitVertex(int vertex)
+    {
+        _vertex = vertex;
+        _visitedVertices++;
     }
 
     /// <summary>Counts only a complete admitted window after its maxima have been retained.</summary>
@@ -67,17 +104,24 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
     /// <param name="failure">The original refusal being handled by the unchanged subdivision policy.</param>
     internal void Refined(NotSupportedException failure)
     {
+        Refined(failure.Message);
+        if (failure.Data[ModelGltfSkinPositionFailure.DataKey] is not IReadOnlyDictionary<string, object> point) return;
+        if (point.TryGetValue("node", out var node) && node is int nodeIndex) _refusedNode = nodeIndex;
+        if (point.TryGetValue("vertex", out var vertex) && vertex is int vertexIndex) _refusedVertex = vertexIndex;
+        if (point.TryGetValue("vertexBound", out var bound) && bound is double displacement) _refusedBound = displacement;
+    }
+
+    /// <summary>Records a measured-window rejection without manufacturing a numerical exception.</summary>
+    /// <param name="reason">Bounded diagnostic reason; it does not change the coordinator's admission decision.</param>
+    internal void Refined(string reason)
+    {
         _refined++;
-        _lastRefusal = failure.Message.Length <= 512 ? failure.Message : failure.Message[..512];
+        _lastRefusal = reason.Length <= 512 ? reason : reason[..512];
         _refusedClip = _clip;
         _refusedWindow = _window;
         _refusedNode = null;
         _refusedVertex = null;
         _refusedBound = null;
-        if (failure.Data[ModelGltfSkinPositionFailure.DataKey] is not IReadOnlyDictionary<string, object> point) return;
-        if (point.TryGetValue("node", out var node) && node is int nodeIndex) _refusedNode = nodeIndex;
-        if (point.TryGetValue("vertex", out var vertex) && vertex is int vertexIndex) _refusedVertex = vertexIndex;
-        if (point.TryGetValue("vertexBound", out var bound) && bound is double displacement) _refusedBound = displacement;
     }
 
     /// <summary>Adds an owned snapshot to the original cancellation exception without replacing it or its token.</summary>
@@ -90,14 +134,22 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
         failure.Data[DataKey] = new Dictionary<string, object?>(StringComparer.Ordinal)
         {
             ["attempts"] = work.Attempts,
+            ["sourceWork"] = Slfx77.Multitool.Core.Models.Export.SceneSourcePoseBounds.MaximumWorkItems - work.RemainingSourceWork,
             ["acceptedWindows"] = _accepted,
             ["refinedAttempts"] = _refined,
             ["clip"] = _clip,
             ["window"] = _window is { } window ? new[] { window.First, window.Last } : null,
             ["pendingSiblings"] = _pending,
             ["stage"] = _stage,
+            ["node"] = _node,
+            ["primitive"] = _primitive,
+            ["vertex"] = _vertex,
+            ["visitedVertices"] = _visitedVertices,
             ["localMilliseconds"] = _localTicks * 1000d / Stopwatch.Frequency,
             ["geometryMilliseconds"] = _geometryTicks * 1000d / Stopwatch.Frequency,
+            ["sourceMilliseconds"] = _sourceTicks * 1000d / Stopwatch.Frequency,
+            ["destinationMilliseconds"] = _destinationTicks * 1000d / Stopwatch.Frequency,
+            ["paletteMilliseconds"] = _paletteTicks * 1000d / Stopwatch.Frequency,
             ["otherMilliseconds"] = _otherTicks * 1000d / Stopwatch.Frequency,
             ["lastRefusal"] = _lastRefusal,
             ["lastAcceptedClip"] = _acceptedClip,

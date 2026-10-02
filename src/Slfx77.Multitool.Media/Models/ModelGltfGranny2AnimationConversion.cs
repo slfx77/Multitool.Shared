@@ -22,10 +22,24 @@ internal static class ModelGltfGranny2AnimationConversion
         Apply(ModelGlbPlan plan, ModelDocument derived, ModelGltfAnimationMap map, CancellationToken token)
     {
         var context = new ModelGltfGranny2StaticEvidence(plan, derived, token);
+        try { return ApplyCore(plan, derived, map, context, token); }
+        catch (OperationCanceledException failure)
+        {
+            if (!failure.Data.Contains(ModelGltfHierarchyProgress.DataKey)) context.Progress.Attach(failure);
+            throw;
+        }
+    }
+
+    /// <summary>Completes the original rest and clip traversal inside one cancellation-context boundary.</summary>
+    private static (ModelDocument Document, ModelGltfGrannySrtPlan Factors, IReadOnlyList<ModelFidelityRow> Rows)
+        ApplyCore(ModelGlbPlan plan, ModelDocument derived, ModelGltfAnimationMap map,
+            ModelGltfGranny2StaticEvidence context, CancellationToken token)
+    {
         var rows = new List<ModelFidelityRow>(context.MeasureRest(derived, token));
         var factors = plan.GrannySrt;
         for (var clip = 0; clip < plan.Document.Animations.Count; clip++)
         {
+            context.Progress.Begin(clip, null, 0);
             token.ThrowIfCancellationRequested();
             if (map.PreparedIndex(clip) is not { } prepared)
             {
@@ -35,6 +49,7 @@ internal static class ModelGltfGranny2AnimationConversion
             }
             while (true)
             {
+                context.Progress.Begin(clip, null, 0);
                 token.ThrowIfCancellationRequested();
                 var keys = new SortedSet<float>();
                 var nativeTracks = factors.Tracks.Where(track => track.AnimationIndex == clip &&
@@ -45,11 +60,16 @@ internal static class ModelGltfGranny2AnimationConversion
                     rows.AddRange(Rows(clip, bounds, plan.Options.Scale));
                     break;
                 }
+                context.Progress.Begin(clip, null, 0);
+                context.Progress.SetStage("refinement");
                 factors = ModelGltfGrannySrtAnimation.Refine(factors, plan.Document, clip,
                     keys.ToArray(), token, context.ChargeRefinementWork, plan.GrannySrt);
+                context.Progress.SetStage("destination");
                 derived = ModelGltfLowering.WithAnimation(plan, derived, factors, map, clip, token);
             }
         }
+        context.Progress.SetStage("completion");
+        context.Progress.LocateNode(null);
         token.ThrowIfCancellationRequested();
         return (derived, factors, rows.AsReadOnly());
     }
@@ -70,6 +90,7 @@ internal static class ModelGltfGranny2AnimationConversion
         ModelGltfAnimationMap map, ModelGltfGranny2StaticEvidence context, int clip, int prepared,
         IReadOnlyList<ModelGltfGrannySrtTrack> nativeTracks, SortedSet<float> keys, CancellationToken token)
     {
+        context.Progress.SetStage("partition");
         var extent = ModelGltfGrannySrtInput.Window(plan.Document.Animations[clip], token).Seconds;
         var stop = (float)extent;
         if (!double.IsFinite(extent) || !((double)stop).Equals(extent))
@@ -81,10 +102,11 @@ internal static class ModelGltfGranny2AnimationConversion
             pending.Push(initial);
             while (pending.TryPop(out var window))
             {
+                context.Progress.Begin(clip, window, pending.Count);
                 token.ThrowIfCancellationRequested();
                 ModelGltfGranny2GeometryWindow? measured = null;
                 NotSupportedException? failure = null;
-                try { measured = context.MeasureWindow(derived, map, clip, window.First, window.Last, token); }
+                try { measured = context.MeasureWindow(derived, map, clip, window.First, window.Last, pending.Count, token); }
                 catch (NotSupportedException error) { failure = error; }
                 if (measured is not null && Admitted(measured, plan.Options.Scale))
                 {
@@ -94,8 +116,11 @@ internal static class ModelGltfGranny2AnimationConversion
                         MaximumNormalErrorDegrees = Math.Max(total.MaximumNormalErrorDegrees, measured.MaximumNormalErrorDegrees),
                         MaximumRawNormalLengthChange = Math.Max(total.MaximumRawNormalLengthChange, measured.MaximumRawNormalLengthChange)
                     };
+                    context.Progress.Accepted();
                     continue;
                 }
+                if (failure is null) context.Progress.Refined("Native geometry window exceeds its fixed allowance.");
+                else context.Progress.Refined(failure);
                 if (!ModelGltfHierarchyWindows.TryRefine(window, out var left, out var right))
                 {
                     if (measured is null) throw failure!;
@@ -105,7 +130,7 @@ internal static class ModelGltfGranny2AnimationConversion
                 // An interior point distinguishes independent interval slack from actual candidate error.
                 // It is a diagnostic for refinement, never a replacement for complete-window evidence.
                 var point = left.Last;
-                var singleton = context.MeasureWindow(derived, map, clip, point, point, token);
+                var singleton = context.MeasureWindow(derived, map, clip, point, point, pending.Count, token);
                 if (!Admitted(singleton, plan.Options.Scale))
                 {
                     RequestKey(nativeTracks, point, keys, token);
@@ -114,6 +139,8 @@ internal static class ModelGltfGranny2AnimationConversion
                 pending.Push(right);
                 pending.Push(left);
             }
+            context.Progress.Begin(clip, null, 0);
+            context.Progress.SetStage("partition");
         }
         return total;
     }

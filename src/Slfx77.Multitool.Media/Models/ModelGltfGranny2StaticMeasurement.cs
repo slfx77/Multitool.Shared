@@ -22,6 +22,7 @@ internal sealed class ModelGltfGranny2StaticMeasurement
     private readonly SceneSourcePoseEnclosure? _sourceRange;
     private readonly IReadOnlyDictionary<int, SceneHierarchyNodeError> _hierarchy;
     private readonly SceneHierarchyOutputTransform _output;
+    private readonly ModelGltfHierarchyProgress? _progress;
     private double _position;
     private double _normal;
     private double _length;
@@ -32,9 +33,11 @@ internal sealed class ModelGltfGranny2StaticMeasurement
     /// <param name="pose">One completed source rest publication retained throughout measurement.</param>
     /// <param name="hierarchy">Complete destination evidence keyed by original node identity against that rest publication.</param>
     /// <param name="output">The identical ideal-source and actual-destination output context.</param>
+    /// <param name="progress">Optional scalar cancellation context owned by the complete conversion.</param>
     internal ModelGltfGranny2StaticMeasurement(ModelGlbPlan plan, ModelDocument derived, ScenePoseWorkspace pose,
-        IReadOnlyDictionary<int, SceneHierarchyNodeError> hierarchy, SceneHierarchyOutputTransform output)
-        : this(plan, derived, hierarchy, output)
+        IReadOnlyDictionary<int, SceneHierarchyNodeError> hierarchy, SceneHierarchyOutputTransform output,
+        ModelGltfHierarchyProgress? progress = null)
+        : this(plan, derived, hierarchy, output, progress)
     {
         ArgumentNullException.ThrowIfNull(pose);
         _pose = pose;
@@ -46,12 +49,14 @@ internal sealed class ModelGltfGranny2StaticMeasurement
     /// <param name="sourceRange">Complete source transform ranges for this same original document and output window.</param>
     /// <param name="hierarchy">Original-node-keyed destination comparison over exactly the source range's time window.</param>
     /// <param name="output">The same output context retained by the hierarchy and prepared palettes.</param>
+    /// <param name="progress">Optional scalar cancellation context owned by the complete conversion.</param>
     /// <exception cref="ArgumentException">The range belongs to another original document.</exception>
     /// <remarks>Time/clip correspondence of destination evidence remains the coordinator's obligation.
     /// Finite maxima may exceed acceptance limits so the coordinator can narrow the window or refine a candidate.</remarks>
     internal ModelGltfGranny2StaticMeasurement(ModelGlbPlan plan, ModelDocument derived, SceneSourcePoseEnclosure sourceRange,
-        IReadOnlyDictionary<int, SceneHierarchyNodeError> hierarchy, SceneHierarchyOutputTransform output)
-        : this(plan, derived, hierarchy, output)
+        IReadOnlyDictionary<int, SceneHierarchyNodeError> hierarchy, SceneHierarchyOutputTransform output,
+        ModelGltfHierarchyProgress? progress = null)
+        : this(plan, derived, hierarchy, output, progress)
     {
         ArgumentNullException.ThrowIfNull(sourceRange);
         if (!ReferenceEquals(plan.Document, sourceRange.Document))
@@ -62,8 +67,10 @@ internal sealed class ModelGltfGranny2StaticMeasurement
     /// <summary>Retains shared geometry and comparison owners without cloning source or written payloads.</summary>
     /// <param name="plan">The source-bound writer plan.</param><param name="derived">Final written geometry.</param>
     /// <param name="hierarchy">Matching source-world/destination evidence.</param><param name="output">Shared output context.</param>
+    /// <param name="progress">Optional original-index progress, without retaining any additional source buffers.</param>
     private ModelGltfGranny2StaticMeasurement(ModelGlbPlan plan, ModelDocument derived,
-        IReadOnlyDictionary<int, SceneHierarchyNodeError> hierarchy, SceneHierarchyOutputTransform output)
+        IReadOnlyDictionary<int, SceneHierarchyNodeError> hierarchy, SceneHierarchyOutputTransform output,
+        ModelGltfHierarchyProgress? progress)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(derived);
@@ -73,6 +80,7 @@ internal sealed class ModelGltfGranny2StaticMeasurement
         _derived = derived;
         _hierarchy = hierarchy;
         _output = output;
+        _progress = progress;
     }
 
     /// <summary>Maximum output-coordinate displacement from successful visits; complete only after every planned visit succeeds.</summary>
@@ -93,6 +101,7 @@ internal sealed class ModelGltfGranny2StaticMeasurement
     internal void VisitNode(int node, SceneSkinPositionPalette? palette, Matrix4x4[] stored,
         ModelGltfSkinInfluenceCache? cache, ModelGltfGranny2RestPosition? restPosition, CancellationToken token)
     {
+        _progress?.LocateNode(node);
         token.ThrowIfCancellationRequested();
         if (_pose is null) throw new InvalidOperationException("A range measurement requires its source palette range entry point.");
         if (restPosition is not null && !ReferenceEquals(palette, restPosition.Palette))
@@ -111,6 +120,7 @@ internal sealed class ModelGltfGranny2StaticMeasurement
     internal void VisitNodeRange(int node, SceneSkinPositionPalette? palette,
         IReadOnlyList<SceneAffineMatrixEnvelope> sourcePalettes, ModelGltfSkinInfluenceCache? cache, CancellationToken token)
     {
+        _progress?.LocateNode(node);
         token.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(sourcePalettes);
         if (_sourceRange is null) throw new InvalidOperationException("A static measurement requires its stored-palette entry point.");
@@ -137,6 +147,7 @@ internal sealed class ModelGltfGranny2StaticMeasurement
         var prepared = _derived.Meshes[_derived.Nodes[node].MeshIndex!.Value];
         for (var ordinal = 0; ordinal < prepared.Primitives.Count; ordinal++)
         {
+            _progress?.LocatePrimitive(_plan.Draw.KeptPrimitiveIndices[mesh][ordinal]);
             token.ThrowIfCancellationRequested();
             var source = _plan.Document.Meshes[mesh].Primitives[_plan.Draw.KeptPrimitiveIndices[mesh][ordinal]];
             VisitPrimitive(node, source, prepared.Primitives[ordinal], palette, stored, cache, restPosition, token);
@@ -172,6 +183,7 @@ internal sealed class ModelGltfGranny2StaticMeasurement
         var positive = new HashSet<int>();
         for (var vertex = 0; vertex < source.Vertices.Count; vertex++)
         {
+            _progress?.VisitVertex(vertex);
             token.ThrowIfCancellationRequested();
             var original = source.Vertices[vertex];
             var prepared = written.Vertices[vertex];

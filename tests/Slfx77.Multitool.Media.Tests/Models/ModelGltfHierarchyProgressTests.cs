@@ -108,4 +108,44 @@ public sealed class ModelGltfHierarchyProgressTests
         Assert.Equal("directions", data["lastRefusal"]);
         Assert.Equal(2, data["lastRefusedClip"]);
     }
+
+    /// <summary>Current geometry and work counters are copied, while a new window clears stale placement identities.</summary>
+    [Fact]
+    public void NativeStageSnapshotOwnsCurrentGeometryAndCumulativeWork()
+    {
+        var work = new ModelGltfHierarchyWorkBudget(1, 1, 4, 1);
+        var progress = new ModelGltfHierarchyProgress(work);
+        progress.Begin(2, (.25f, .5f), 3);
+        work.Charge();
+        work.ChargeSourceWork(17);
+        progress.SetStage("source");
+        progress.SetStage("destination");
+        progress.SetStage("palette");
+        progress.SetStage("geometry");
+        progress.LocateNode(82);
+        progress.LocatePrimitive(7);
+        progress.VisitVertex(155);
+        var failure = new OperationCanceledException();
+        progress.Attach(failure);
+        var data = Assert.IsType<Dictionary<string, object?>>(failure.Data[ModelGltfHierarchyProgress.DataKey]);
+
+        progress.Begin(3, (.5f, .75f), 1);
+        work.ChargeSourceWork(2);
+        var later = new OperationCanceledException();
+        progress.Attach(later);
+        var next = Assert.IsType<Dictionary<string, object?>>(later.Data[ModelGltfHierarchyProgress.DataKey]);
+        Assert.Equal(82, data["node"]);
+        Assert.Equal(7, data["primitive"]);
+        Assert.Equal(155, data["vertex"]);
+        Assert.Equal(1L, data["visitedVertices"]);
+        Assert.Equal(17, data["sourceWork"]);
+        Assert.Equal("geometry", data["stage"]);
+        Assert.Equal(19, next["sourceWork"]);
+        Assert.Equal("admission", next["stage"]);
+        Assert.Null(next["node"]);
+        Assert.Null(next["primitive"]);
+        Assert.Null(next["vertex"]);
+        ReadOnlySpan<string> timingNames = ["sourceMilliseconds", "destinationMilliseconds", "paletteMilliseconds"];
+        foreach (var name in timingNames) Assert.True(Assert.IsType<double>(data[name]) >= 0);
+    }
 }

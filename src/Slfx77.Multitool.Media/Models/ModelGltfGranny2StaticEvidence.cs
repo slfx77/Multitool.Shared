@@ -43,16 +43,29 @@ internal sealed class ModelGltfGranny2StaticEvidence
         _selected = Selected(plan, token);
         _parents = Parents(plan, candidate, _selected, token);
         Preflight(plan, derived, _selected, token, out _budget);
+        Progress = new ModelGltfHierarchyProgress(_budget);
         _budget.ChargeSourceWork(plan.Granny2PreparationWork);
-        _indices = _selected.Order().ToArray();
-        _compact = new Dictionary<int, int>(_indices.Length);
-        for (var index = 0; index < _indices.Length; index++) _compact.Add(_indices[index], index);
-        _output = ModelGltfHierarchyLocals.Output(plan.Coordinates, token);
-        _evaluator = ScenePoseEvaluator.CreateSourceSpace(plan.Document, token);
+        try
+        {
+            Progress.SetStage("source");
+            _indices = _selected.Order().ToArray();
+            _compact = new Dictionary<int, int>(_indices.Length);
+            for (var index = 0; index < _indices.Length; index++) _compact.Add(_indices[index], index);
+            _output = ModelGltfHierarchyLocals.Output(plan.Coordinates, token);
+            _evaluator = ScenePoseEvaluator.CreateSourceSpace(plan.Document, token);
+        }
+        catch (OperationCanceledException failure)
+        {
+            Progress.Attach(failure);
+            throw;
+        }
     }
 
     /// <summary>Number of charged window/rest attempts, including attempts that subsequently failed.</summary>
     internal int Attempts => _budget.Attempts;
+
+    /// <summary>Constant-space cancellation context shared by rest, all clips and abandoned attempts.</summary>
+    internal ModelGltfHierarchyProgress Progress { get; }
 
     /// <summary>Charges actual native resampling and factor work against this export's persistent source allowance.</summary>
     /// <param name="count">Nonnegative work about to execute, including abandoned preparation.</param>
@@ -82,7 +95,25 @@ internal sealed class ModelGltfGranny2StaticEvidence
     /// <returns>The unchanged static fidelity rows, including explicit raw normal-amplitude loss.</returns>
     internal IReadOnlyList<ModelFidelityRow> MeasureRest(ModelDocument derived, CancellationToken token)
     {
+        Progress.Begin(-1, null, 0);
+        try
+        {
+            var rows = MeasureRestCore(derived, token);
+            Progress.Accepted();
+            return rows;
+        }
+        catch (OperationCanceledException failure)
+        {
+            Progress.Attach(failure);
+            throw;
+        }
+    }
+
+    /// <summary>Runs the unchanged rest proof inside its cancellation-context boundary.</summary>
+    private IReadOnlyList<ModelFidelityRow> MeasureRestCore(ModelDocument derived, CancellationToken token)
+    {
         _budget.Charge();
+        Progress.SetStage("source");
         ScenePoseWorkspace pose;
         try
         {
@@ -110,6 +141,29 @@ internal sealed class ModelGltfGranny2StaticEvidence
     /// Broad independent ranges may require narrower windows; a persistent conversion error instead requires
     /// new native samples. A caller must not combine failed-attempt maxima into accepted clip evidence.</remarks>
     internal ModelGltfGranny2GeometryWindow MeasureWindow(ModelDocument derived, ModelGltfAnimationMap animationMap,
+        int sourceAnimation, float first, float last, CancellationToken token) =>
+        MeasureWindow(derived, animationMap, sourceAnimation, first, last, 0, token);
+
+    /// <summary>Retains the coordinator's pending sibling count without changing the synchronized window proof.</summary>
+    /// <param name="derived">Current actual written destination.</param><param name="animationMap">Original clip correspondence.</param>
+    /// <param name="sourceAnimation">Original animation index.</param><param name="first">Inclusive output start.</param>
+    /// <param name="last">Inclusive output end.</param><param name="pendingSiblings">Already retained traversal siblings.</param>
+    /// <param name="token">Original cancellation owner, preserved in any attached exception.</param>
+    /// <returns>Only the same complete window maxima as the ordinary entry point.</returns>
+    internal ModelGltfGranny2GeometryWindow MeasureWindow(ModelDocument derived, ModelGltfAnimationMap animationMap,
+        int sourceAnimation, float first, float last, int pendingSiblings, CancellationToken token)
+    {
+        Progress.Begin(sourceAnimation, (first, last), pendingSiblings);
+        try { return MeasureWindowCore(derived, animationMap, sourceAnimation, first, last, token); }
+        catch (OperationCanceledException failure)
+        {
+            Progress.Attach(failure);
+            throw;
+        }
+    }
+
+    /// <summary>Runs the unchanged source and destination window comparison within its diagnostic boundary.</summary>
+    private ModelGltfGranny2GeometryWindow MeasureWindowCore(ModelDocument derived, ModelGltfAnimationMap animationMap,
         int sourceAnimation, float first, float last, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(derived);
@@ -120,6 +174,7 @@ internal sealed class ModelGltfGranny2StaticEvidence
             throw new NotSupportedException("Original animated geometry has no prepared clip identity.");
         _budget.Charge();
         Preflight(_plan, derived, _selected, token, out _);
+        Progress.SetStage("source");
         var clip = _plan.Document.Animations[sourceAnimation];
         if (clip.EulerRotationTracks.Count != 0 || clip.TransformBases.Count != 0 ||
             clip.MorphTracks.Count != 0 || clip.MorphTargetTracks.Count != 0)
@@ -176,6 +231,8 @@ internal sealed class ModelGltfGranny2StaticEvidence
     {
         var first = ranges?.StartSeconds ?? 0;
         var last = ranges?.StopSeconds ?? 0;
+        Progress.SetStage("destination");
+        Progress.LocateNode(null);
         var nodes = ModelGltfWrittenHierarchyBounds.Enclose(derived, _indices, preparedAnimation, first, last, _output, token);
         var worlds = new SceneAffineMatrixEnvelope[_indices.Length];
         for (var index = 0; index < _indices.Length; index++)
@@ -192,11 +249,13 @@ internal sealed class ModelGltfGranny2StaticEvidence
         var hierarchy = new Dictionary<int, SceneHierarchyNodeError>(_indices.Length);
         for (var index = 0; index < _indices.Length; index++) hierarchy.Add(_indices[index], completed[index]);
         var measurement = ranges is null
-            ? new ModelGltfGranny2StaticMeasurement(_plan, derived, pose!, hierarchy, _output)
-            : new ModelGltfGranny2StaticMeasurement(_plan, derived, ranges, hierarchy, _output);
+            ? new ModelGltfGranny2StaticMeasurement(_plan, derived, pose!, hierarchy, _output, Progress)
+            : new ModelGltfGranny2StaticMeasurement(_plan, derived, ranges, hierarchy, _output, Progress);
         var drawn = _indices.Where(node => _plan.Draw.NodeMeshIndices[node] is not null).ToArray();
+        Progress.SetStage("geometry");
         foreach (var node in drawn)
         {
+            Progress.LocateNode(node);
             token.ThrowIfCancellationRequested();
             if (_plan.Document.Nodes[node].SkinIndex is not null) continue;
             if (ranges is null) measurement.VisitNode(node, null, [], null, null, token);
@@ -205,6 +264,8 @@ internal sealed class ModelGltfGranny2StaticEvidence
         foreach (var group in drawn.Where(node => _plan.Document.Nodes[node].SkinIndex is not null)
                      .GroupBy(node => _plan.Document.Nodes[node].SkinIndex!.Value))
         {
+            Progress.SetStage("palette");
+            Progress.LocateNode(group.First());
             token.ThrowIfCancellationRequested();
             var skin = derived.Skins[derived.Nodes[group.First()].SkinIndex!.Value];
             var joints = new SceneHierarchyNodeError[skin.JointNodeIndices.Count];
@@ -225,6 +286,7 @@ internal sealed class ModelGltfGranny2StaticEvidence
                     _budget.ChargeSourceWork, token);
                 var palette = restPosition.Palette;
                 var cache = new ModelGltfSkinInfluenceCache(palette);
+                Progress.SetStage("geometry");
                 foreach (var node in group) measurement.VisitNode(node, palette, stored, cache, restPosition, token);
             }
             else
@@ -232,6 +294,7 @@ internal sealed class ModelGltfGranny2StaticEvidence
                 var original = ranges.SkinMatrices[group.Key];
                 var palette = SceneSkinPositionCertificate.PrepareSourcePalettes(joints, binds, original, _output, token);
                 var cache = new ModelGltfSkinInfluenceCache(palette);
+                Progress.SetStage("geometry");
                 foreach (var node in group) measurement.VisitNodeRange(node, palette, original, cache, token);
             }
         }

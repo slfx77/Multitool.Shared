@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
 using Xunit;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
@@ -88,6 +89,25 @@ public sealed class BlendGranny2PreparationOwnerTests
         Assert.Same(result, owner.GetGranny2(curve, token));
         Assert.Equal(bytes, owner.RetainedBytes);
         Assert.Equal(1, owner.Count);
+    }
+
+    /// <summary>A phase's live buffers and persistent accounting apply on retained hits as well as conversion misses.</summary>
+    [Fact]
+    public void RetainedHitsPreserveExternalWorkAndMemoryAdmission()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var curve = Raw(1);
+        var owner = new BlendGrannySrtPreparation();
+        var result = owner.GetGranny2(curve, token);
+        var charged = 0;
+        Assert.Same(result, owner.GetGranny2(curve, token, chargeWork: count => charged += count));
+        Assert.Equal(result.Samples.Times.Count, charged);
+        Assert.Throws<NotSupportedException>(() => owner.GetGranny2(curve, token,
+            SceneGranny2AnimationSampling.MaximumWorkingBytes));
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
+        Assert.Throws<OperationCanceledException>(() => owner.GetGranny2(curve, cancellation.Token,
+            chargeWork: _ => cancellation.Cancel()));
+        Assert.Same(result, owner.GetGranny2(curve, token));
     }
 
     /// <summary>Creates exact original raw ownership with a cheap constant source and one-second playback window.</summary>

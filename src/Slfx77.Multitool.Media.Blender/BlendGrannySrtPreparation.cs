@@ -72,27 +72,41 @@ internal sealed class BlendGrannySrtPreparation
     /// <summary>Reuses a raw native candidate's exact buffers without treating destination bounds as source fidelity.</summary>
     /// <param name="curve">The original Granny 2 clip and matrix-track context.</param>
     /// <param name="token">Cancels hits, preparation and final retention.</param>
+    /// <param name="retainedBytes">Other live phase buffers charged independently of this cache.</param>
+    /// <param name="chargeWork">Optional persistent sampling charge, including retained sample visits on a hit.</param>
     /// <returns>An immutable candidate shared by comparison and package mapping.</returns>
     /// <exception cref="OperationCanceledException">Cancellation prevents a hit or publication.</exception>
     /// <exception cref="NotSupportedException">Preparation cannot admit the source or remaining memory allowance.</exception>
-    internal BlendGranny2AnimationCandidate GetGranny2(BlendAnimationCurve curve, CancellationToken token)
+    internal BlendGranny2AnimationCandidate GetGranny2(BlendAnimationCurve curve, CancellationToken token,
+        long retainedBytes = 0, Action<int>? chargeWork = null)
     {
         token.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(curve);
+        ArgumentOutOfRangeException.ThrowIfNegative(retainedBytes);
         long retained;
+        BlendGranny2AnimationCandidate? existing;
         lock (_gate)
         {
             token.ThrowIfCancellationRequested();
-            if (FindGranny2(curve) is { } existing) return existing;
+            existing = FindGranny2(curve);
             retained = _retainedBytes;
         }
+        if (retainedBytes > SceneGranny2AnimationSampling.MaximumWorkingBytes - retained)
+            throw new NotSupportedException("Native Blender phase and cache buffers exceed the working-memory allowance.");
+        if (existing is not null)
+        {
+            chargeWork?.Invoke(existing.Samples.Times.Count);
+            token.ThrowIfCancellationRequested();
+            return existing;
+        }
 
-        var result = BlendGranny2AnimationPreparation.Prepare(curve, retainedBytes: retained, cancellationToken: token);
+        var result = BlendGranny2AnimationPreparation.Prepare(curve, retainedBytes: retained + retainedBytes,
+            chargeWork: chargeWork, cancellationToken: token);
         var bytes = RetainedSize(result);
         lock (_gate)
         {
             token.ThrowIfCancellationRequested();
-            if (FindGranny2(curve) is { } existing) return existing;
+            if (FindGranny2(curve) is { } completed) return completed;
             Retain(new BlendGranny2PreparationEntry(curve, result, bytes));
             return result;
         }

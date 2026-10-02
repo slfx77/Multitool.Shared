@@ -1,0 +1,253 @@
+// SPDX-License-Identifier: 0BSD
+
+using System.Numerics;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
+
+namespace Slfx77.Multitool.Media.Blender;
+
+/// <summary>Connects one original rest or clip phase to its actual mixed Blender matrix/component hierarchy.</summary>
+/// <remarks>One owner retains one phase. Original source evaluation and native destination arithmetic remain
+/// independent. Work charges survive failed window queries; the owner is intentionally not concurrent. Whole-clip
+/// refinement, armature deformation and final package admission remain the caller's separate obligations.</remarks>
+internal sealed class BlendNativeHierarchyPhase
+{
+    private const int MaximumWork = SceneSourcePoseBounds.MaximumWorkItems;
+    private const long MaximumBytes = 256L * 1024 * 1024;
+    private const long CurveWorkingBytes = 16L * 1024 * 1024;
+    private const long OrdinarySourceWorkingBytes = 96L * 1024 * 1024;
+    private static readonly SceneAffineMatrixEnvelope Identity = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+    private readonly ScenePoseEvaluator _evaluator;
+    private readonly BlendNativeHierarchyLayout _layout;
+    private readonly SceneHierarchyOutputTransform _output;
+    private readonly int?[] _parents;
+    private readonly SceneAffineMatrixEnvelope[] _rest;
+    private readonly BlendOrdinaryLocalDestinationBounds?[] _ordinary;
+    private readonly Dictionary<int, BlendMatrixDestinationResult> _matrices = [];
+    private readonly Dictionary<int, SceneAffineMatrixEnvelope> _granny1Sources = [];
+    private SceneOrdinaryTrsSourceBounds? _ordinarySource;
+    private int _queryCurveVisits;
+
+    /// <summary>Allocates bounded phase metadata only after exact ownership and source-domain admission.</summary>
+    private BlendNativeHierarchyPhase(ScenePoseEvaluator evaluator, BlendNativeHierarchyLayout layout,
+        int? animationIndex, double optionScale, CancellationToken token)
+    {
+        _evaluator = evaluator;
+        _layout = layout;
+        AnimationIndex = animationIndex;
+        _output = BlendRootPrecision.Context(evaluator.Document, optionScale);
+        var count = Source.Nodes.Count;
+        // Includes one live query's world, palette and comparison arrays as well as retained phase metadata.
+        RetainedBytes = CurveWorkingBytes + count * 6144L;
+        foreach (var skin in Source.Skins)
+        {
+            token.ThrowIfCancellationRequested();
+            RetainedBytes = checked(RetainedBytes + skin.JointNodeIndices.Count * 1024L);
+        }
+        RequireMemory(0);
+        Spend(count, token);
+        _parents = new int?[count];
+        _rest = new SceneAffineMatrixEnvelope[count];
+        _ordinary = new BlendOrdinaryLocalDestinationBounds?[count];
+        for (var node = 0; node < count; node++)
+        {
+            token.ThrowIfCancellationRequested();
+            _rest[node] = SceneAffineMatrixEnvelope.FromMatrix(Source.Nodes[node].LocalTransform);
+            foreach (var child in Source.Nodes[node].Children) _parents[child] = node;
+        }
+    }
+
+    /// <summary>The exact source retained by the validated source-space evaluator and layout.</summary>
+    internal ModelDocument Source => _evaluator.Document;
+    /// <summary>The original clip index, or null for independent true rest.</summary>
+    internal int? AnimationIndex { get; }
+    /// <summary>The complete original playback extent; rest uses the singleton zero window.</summary>
+    internal float PlaybackDurationSeconds { get; private set; }
+    /// <summary>Conservative preparation and query visits, retained even after an unsuccessful query.</summary>
+    internal int WorkItems { get; private set; }
+    /// <summary>Conservative live-buffer charge including one query, excluding borrowed immutable source buffers.</summary>
+    internal long RetainedBytes { get; private set; }
+
+    /// <summary>Prepares exact source associations, native controls and independently evaluated ordinary destination components.</summary>
+    /// <param name="evaluator">A source-space evaluator retaining the exact original document.</param>
+    /// <param name="layout">The persistent per-node layout used by the package importer.</param>
+    /// <param name="animationIndex">An original clip index, or null for independent rest.</param>
+    /// <param name="preparation">The bounded candidate owner also used by native package mapping.</param>
+    /// <param name="optionScale">The package's output-root scale.</param>
+    /// <param name="token">Cancels all preparation before a phase is published.</param>
+    /// <returns>A complete phase without advancing production export admission.</returns>
+    /// <exception cref="NotSupportedException">A source path, finite destination policy, storage or work bound is unavailable.</exception>
+    internal static BlendNativeHierarchyPhase Prepare(ScenePoseEvaluator evaluator, BlendNativeHierarchyLayout layout,
+        int? animationIndex, BlendGrannySrtPreparation preparation, double optionScale, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(evaluator);
+        ArgumentNullException.ThrowIfNull(layout);
+        ArgumentNullException.ThrowIfNull(preparation);
+        token.ThrowIfCancellationRequested();
+        layout.RequireSource(evaluator.Document);
+        if (animationIndex is { } index && (index < 0 || index >= evaluator.Document.Animations.Count))
+            throw new ArgumentOutOfRangeException(nameof(animationIndex));
+        var phase = new BlendNativeHierarchyPhase(evaluator, layout, animationIndex, optionScale, token);
+        var channels = new Dictionary<int, BlendNumericDestinationResult?[]>();
+        if (animationIndex is { } selected)
+            phase.PrepareClip(evaluator.Document.Animations[selected], preparation, channels, token);
+        for (var node = 0; node < phase._ordinary.Length; node++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (layout.IsDirectMatrix(node)) continue;
+            channels.TryGetValue(node, out var curves);
+            phase._ordinary[node] = BlendOrdinaryLocalDestinationBounds.Prepare(phase.Source.Nodes[node],
+                curves?[0], curves?[1], curves?[2], phase.PlaybackDurationSeconds, token);
+        }
+        phase.RequireMemory(preparation.RetainedBytes);
+        token.ThrowIfCancellationRequested();
+        return phase;
+    }
+
+    /// <summary>Compares the same inclusive stored-time window without substituting destination samples into source evaluation.</summary>
+    /// <param name="first">Finite nonnegative output seconds inside the complete phase.</param>
+    /// <param name="last">Inclusive output end, no earlier than the start.</param>
+    /// <param name="token">Cancels accounting, source execution, destination factors and result publication.</param>
+    /// <returns>Complete original-node matrix comparisons and independently retained source palettes.</returns>
+    /// <exception cref="NotSupportedException">The cumulative work allowance or a finite arithmetic premise is exhausted.</exception>
+    internal BlendNativeHierarchyWindow Enclose(float first, float last, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (!float.IsFinite(first) || BitConverter.SingleToInt32Bits(first) < 0 || first > PlaybackDurationSeconds)
+            throw new ArgumentOutOfRangeException(nameof(first));
+        if (!float.IsFinite(last) || last < first || last > PlaybackDurationSeconds)
+            throw new ArgumentOutOfRangeException(nameof(last));
+        Spend(checked(Source.Nodes.Count + _queryCurveVisits), token);
+        var source = SceneSourcePoseBounds.Enclose(_evaluator, AnimationIndex, first, last,
+            (node, start, stop) => SourceLocal(node, start, stop, token),
+            Math.Max(1, MaximumWork - WorkItems), count => Spend(count, token), token);
+        var nodes = new SceneHierarchyDestinationNode[Source.Nodes.Count];
+        for (var node = 0; node < nodes.Length; node++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (_layout.IsDirectMatrix(node))
+            {
+                var local = _matrices.TryGetValue(node, out var curve) ? curve.Enclose(first, last, token) : _rest[node];
+                nodes[node] = new SceneHierarchyDestinationNode(_parents[node], [Identity, local]);
+            }
+            else
+            {
+                var ordinary = _ordinary[node]!;
+                nodes[node] = new SceneHierarchyDestinationNode(_parents[node],
+                    [ordinary.Enclose(first, last, token), ordinary.ParentInverse]);
+            }
+        }
+        Spend(nodes.Length, token);
+        var hierarchy = SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(source.WorldMatrices, nodes, _output, token);
+        token.ThrowIfCancellationRequested();
+        return new BlendNativeHierarchyWindow(_layout, source, hierarchy);
+    }
+
+    /// <summary>Admits source policies before destination conversion and retains exact native candidate arrays by original node.</summary>
+    private void PrepareClip(SceneAnimation clip, BlendGrannySrtPreparation preparation,
+        Dictionary<int, BlendNumericDestinationResult?[]> channels, CancellationToken token)
+    {
+        var visits = (long)clip.TransformTracks.Count + clip.MatrixTracks.Count + 3L * clip.EulerRotationTracks.Count +
+            clip.TransformBases.Count + clip.MorphTracks.Count + clip.MorphTargetTracks.Count + clip.PropertyTracks.Count;
+        if (visits > MaximumWork - WorkItems)
+            throw new NotSupportedException("Mixed Blender clip traversal exceeds its cumulative work allowance.");
+        Spend((int)visits, token);
+        if (clip.EulerRotationTracks.Count != 0 || clip.TransformBases.Count != 0 ||
+            clip.MatrixTracks.Any(static track => track.GrannySrt is null && track.Granny2Srt is null))
+            throw new NotSupportedException("Mixed Blender source bounds require native matrix or ordinary TRS channels; Euler, basis and general matrix source evaluation remains separate.");
+        PlaybackDurationSeconds = BlendAnimationAdmission.Duration(clip, token);
+        if (!float.IsFinite(PlaybackDurationSeconds) || BitConverter.SingleToInt32Bits(PlaybackDurationSeconds) < 0 ||
+            PlaybackDurationSeconds > BlendAnimationAdmission.MaximumDurationSeconds)
+            throw new NotSupportedException("Mixed Blender hierarchy playback exceeds the finite native timeline.");
+        var selected = new HashSet<int>();
+        for (var node = 0; node < Source.Nodes.Count; node++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (!_layout.IsDirectMatrix(node)) selected.Add(node);
+        }
+        RequireMemory(OrdinarySourceWorkingBytes + preparation.RetainedBytes);
+        _ordinarySource = SceneOrdinaryTrsSourceBounds.Prepare(Source, clip, selected, PlaybackDurationSeconds, token);
+        RetainedBytes += _ordinarySource.Boundaries.Count * 16L;
+        foreach (var curve in BlendAnimationCurves.Enumerate(clip))
+        {
+            Spend(1, token);
+            if (curve.SourceDomain is not ("matrix-tracks" or "transform-tracks") || curve.State == SceneAnimationChannelState.NotDriven) continue;
+            Spend(curve.Times.Count, token);
+            RequireMemory(CurveWorkingBytes + preparation.RetainedBytes);
+            if (curve.MatrixTrack is not null)
+                PrepareMatrix(curve, preparation, token);
+            else
+                PrepareComponents(curve, channels, token);
+            RequireMemory(preparation.RetainedBytes);
+        }
+    }
+
+    /// <summary>Retains the exact prepared native controls; Granny 1 keeps its independent complete source hull.</summary>
+    private void PrepareMatrix(BlendAnimationCurve curve, BlendGrannySrtPreparation preparation, CancellationToken token)
+    {
+        BlendMatrixDestinationResult destination;
+        if (curve.MatrixTrack!.Granny2Srt is not null)
+        {
+            var candidate = preparation.GetGranny2(curve, token, RetainedBytes, count => Spend(count, token));
+            destination = candidate.Destination;
+            RetainedBytes += BlendGrannySrtPreparation.RetainedSize(candidate);
+        }
+        else
+        {
+            // Legacy conversion already admits its own complete 128 MiB peak. Keep that whole
+            // reservation, plus destination scratch, separate from this phase and prior cache entries.
+            RequireMemory(SceneGranny1SrtComponentConversion.MaximumWorkingBytes + CurveWorkingBytes + preparation.RetainedBytes);
+            var candidate = preparation.Get(curve, token);
+            Spend(candidate.Times.Count, token);
+            destination = BlendMatrixDestinationCertificate.Prepare(candidate.Times, candidate.Values,
+                SceneInterpolation.Linear, candidate.SegmentInterpolations, token, PlaybackDurationSeconds);
+            _granny1Sources.Add(curve.Node, candidate.SourceRuntimeLocalEnvelope);
+            RetainedBytes += 4096L + candidate.Times.Count * 160L;
+        }
+        _queryCurveVisits = checked(_queryCurveVisits + destination.Times.Count);
+        _matrices.Add(curve.Node, destination);
+    }
+
+    /// <summary>Bounds the exact emitted ordinary channels without replacing cubic channels by unapproved chords.</summary>
+    private void PrepareComponents(BlendAnimationCurve curve,
+        Dictionary<int, BlendNumericDestinationResult?[]> channels, CancellationToken token)
+    {
+        var lowered = BlendAnimationCurves.LowerNative(curve, token);
+        if (lowered.Interpolation is not (SceneInterpolation.Linear or SceneInterpolation.Step) ||
+            lowered.SegmentInterpolations?.Any(static policy => policy is not (SceneInterpolation.Linear or SceneInterpolation.Step)) == true)
+            throw new NotSupportedException("Ordinary Blender hierarchy components require their actual emitted LINEAR or STEP controls.");
+        Spend(lowered.Times.Count, token);
+        var destination = BlendNumericDestinationCertificate.Prepare(lowered.Times, lowered.Values, curve.Width,
+            lowered.Interpolation, lowered.SegmentInterpolations, token, PlaybackDurationSeconds);
+        if (!channels.TryGetValue(curve.Node, out var components))
+        {
+            components = new BlendNumericDestinationResult?[3];
+            channels.Add(curve.Node, components);
+        }
+        var index = curve.Property switch { "Translation" => 0, "Rotation" => 1, "Scale" => 2, _ => throw new NotSupportedException("Unknown ordinary component target.") };
+        if (components[index] is not null) throw new NotSupportedException("Duplicate driven ordinary component target.");
+        components[index] = destination;
+        _queryCurveVisits = checked(_queryCurveVisits + destination.Times.Count + curve.Times.Count);
+        RetainedBytes += 4096L + ((long)destination.Times.Count + destination.Values.Count) * sizeof(float) + destination.SegmentInterpolations.Count * sizeof(int);
+    }
+
+    /// <summary>Supplies only original source locals to Core's original world and palette schedule.</summary>
+    private SceneAffineMatrixEnvelope SourceLocal(int node, float first, float last, CancellationToken token) =>
+        _granny1Sources.TryGetValue(node, out var native) ? native : _ordinarySource!.EncloseLocal(node, first, last, token);
+
+    /// <summary>Charges visits before work and preserves spent work after cancellation or a later arithmetic refusal.</summary>
+    private void Spend(int count, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (count < 0 || count > MaximumWork - WorkItems)
+            throw new NotSupportedException("Mixed Blender hierarchy comparison exhausted its cumulative work allowance.");
+        WorkItems += count;
+    }
+
+    /// <summary>Admits the next temporary allocation while accounting for retained phase and cache buffers.</summary>
+    private void RequireMemory(long additional)
+    {
+        if (additional < 0 || RetainedBytes > MaximumBytes - additional)
+            throw new NotSupportedException("Mixed Blender hierarchy comparison exceeds its 256 MiB working-memory allowance.");
+    }
+}

@@ -280,7 +280,7 @@ public sealed class BlendOrdinaryLocalDestinationBoundsTests
     /// <param name="seconds">The requested output seconds between the unit-time keys.</param>
     /// <param name="quotientFirst">Whether division precedes difference multiplication.</param>
     /// <returns>The stored native scalar value.</returns>
-    private static float Linear(IReadOnlyList<float> values, int components, int lane, float seconds, bool quotientFirst)
+    private static float Linear(float[] values, int components, int lane, float seconds, bool quotientFirst)
     {
         var frame = seconds * 32f;
         var difference = values[components + lane] - values[lane];

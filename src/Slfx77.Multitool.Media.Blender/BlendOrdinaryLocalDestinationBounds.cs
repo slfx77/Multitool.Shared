@@ -50,7 +50,7 @@ internal sealed class BlendOrdinaryLocalDestinationBounds
     internal long RetainedBytes { get; }
 
     /// <summary>The ordinary object's own fixed parent-inverse factor before any inherited parent residual.</summary>
-    internal SceneAffineMatrixEnvelope ParentInverse => Identity;
+    internal SceneAffineMatrixEnvelope ParentInverse { get; } = Identity;
 
     /// <summary>Retains exact destination channels without sampling a source curve or changing its accepted policy.</summary>
     /// <param name="node">An ordinary node with explicit authored TRS rest components.</param>
@@ -109,9 +109,11 @@ internal sealed class BlendOrdinaryLocalDestinationBounds
     /// <summary>Checks only the immutable numeric contract; original source policy remains the caller's responsibility.</summary>
     private static void RequireCurve(BlendNumericDestinationResult? curve, int width, float duration)
     {
+#pragma warning disable S1244 // Prepared extent and zero chord loss require exact equality; tolerance would admit different controls.
         if (curve is not null && (curve.Components != width || !curve.PlaybackDurationSeconds.Equals(duration) ||
             !curve.ChordAbsoluteError.Equals(0d)))
             throw new NotSupportedException("An ordinary Blender destination channel has incompatible width, extent or chord loss.");
+#pragma warning restore S1244
     }
 
     /// <summary>Requires finite authored component values before retained rest storage can become executable.</summary>

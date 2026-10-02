@@ -62,7 +62,8 @@ internal static class BlendMatrixDestinationCertificate
         for (var lane = 0; lane < Width; lane++)
         {
             token.ThrowIfCancellationRequested();
-            lanes[lane] = (lane & 3) == 3 ? SceneClockInterval.Exact(lane == 15 ? 1 : 0) : components[lane];
+            var structural = SceneClockInterval.Exact(lane == 15 ? 1 : 0);
+            lanes[lane] = (lane & 3) == 3 ? structural : components[lane];
         }
         token.ThrowIfCancellationRequested();
         return new SceneAffineMatrixEnvelope(lanes);

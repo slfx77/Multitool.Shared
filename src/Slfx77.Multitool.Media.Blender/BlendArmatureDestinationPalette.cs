@@ -17,15 +17,22 @@ internal sealed class BlendArmatureDestinationPalette
     private readonly BlendMatrixEnvelope[] _channels;
     private readonly BlendArmatureSceneBinding? _binding;
     private readonly BlendNativeHierarchyWindow? _window;
+    private readonly BlendArmatureChannelPointBounds?[]? _pointBounds;
+    private readonly Action<int>? _chargeWork;
 
     /// <summary>Retains a completely validated, privately owned palette array and its object-space factors.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
+        "The channel domain, object-space factors, exact binding/window and optional proof ownership remain explicit.")]
     private BlendArmatureDestinationPalette(BlendMatrixEnvelope[] channels,
         BlendMatrixEnvelope targetToArmature, BlendMatrixEnvelope armatureToTarget,
-        BlendArmatureSceneBinding? binding = null, BlendNativeHierarchyWindow? window = null)
+        BlendArmatureSceneBinding? binding = null, BlendNativeHierarchyWindow? window = null,
+        BlendArmatureChannelPointBounds?[]? pointBounds = null, Action<int>? chargeWork = null)
     {
         _channels = channels;
         _binding = binding;
         _window = window;
+        _pointBounds = pointBounds;
+        _chargeWork = chargeWork;
         Channels = Array.AsReadOnly(channels);
         TargetToArmature = targetToArmature;
         ArmatureToTarget = armatureToTarget;
@@ -41,7 +48,8 @@ internal sealed class BlendArmatureDestinationPalette
     internal BlendMatrixEnvelope ArmatureToTarget { get; }
 
     /// <summary>Conservative retained bytes including every channel envelope even when the caller also retains it.</summary>
-    internal long RetainedBytes => 1024L + Channels.Count * 512L;
+    internal long RetainedBytes => 1024L + Channels.Count * 512L +
+        (_pointBounds is null ? 0 : Channels.Count * BlendArmatureChannelPointBounds.RetainedBytes);
 
     /// <summary>Associates this immutable palette with its exact prepared binding and inclusive hierarchy window.</summary>
     /// <param name="binding">The owner that evaluated the channel ranges.</param>
@@ -50,6 +58,35 @@ internal sealed class BlendArmatureDestinationPalette
     /// <remarks>The association retains no copied scene payload. Callers must not accumulate completed windows.</remarks>
     internal BlendArmatureDestinationPalette ForWindow(BlendArmatureSceneBinding binding,
         BlendNativeHierarchyWindow window) => new(_channels, TargetToArmature, ArmatureToTarget, binding, window);
+
+    /// <summary>Retains optional point witnesses only for the exact privately owned runtime channels.</summary>
+    internal BlendArmatureDestinationPalette WithPointBounds(BlendArmatureChannelPointBounds?[] pointBounds,
+        Action<int>? chargeWork, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(pointBounds);
+        token.ThrowIfCancellationRequested();
+        if (pointBounds.Length != _channels.Length)
+            throw new ArgumentException("Point witnesses must cover the same original channel domain.", nameof(pointBounds));
+        for (var joint = 0; joint < pointBounds.Length; joint++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (pointBounds[joint] is { } point && !ReferenceEquals(point.Channel, _channels[joint]))
+                throw new ArgumentException("A point witness belongs to its exact original runtime channel.", nameof(pointBounds));
+        }
+        return new BlendArmatureDestinationPalette(_channels, TargetToArmature, ArmatureToTarget,
+            _binding, _window, (BlendArmatureChannelPointBounds?[])pointBounds.Clone(), chargeWork);
+    }
+
+    /// <summary>Charges before optional fixed-size contraction; budget and cancellation failures cannot become numerical fallbacks.</summary>
+    internal void RefinePoint(int joint, ReadOnlySpan<SceneClockInterval> point,
+        Span<SceneClockInterval> destination, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (_pointBounds?[joint] is not { } proof) return;
+        _chargeWork?.Invoke(1);
+        token.ThrowIfCancellationRequested();
+        proof.Refine(point, destination, token);
+    }
 
     /// <summary>Rejects synthetic, foreign or stale palettes before a source/destination normal comparison.</summary>
     /// <param name="binding">The exact binding required by the comparison.</param>

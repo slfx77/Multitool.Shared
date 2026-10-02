@@ -55,6 +55,7 @@ internal static class BlendArmatureDestinationBounds
             if (group.Weight <= 0) continue;
             var weight = A.Input(B.Exact(group.Weight));
             A.Transform(palette.Channels[group.Joint], armaturePoint, transformed);
+            palette.RefinePoint(group.Joint, armaturePoint, transformed, token);
             for (var axis = 0; axis < 3; axis++)
             {
                 var difference = A.Optional(transformed[axis] - armaturePoint[axis]);

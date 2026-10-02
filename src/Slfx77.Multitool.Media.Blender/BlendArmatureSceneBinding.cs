@@ -102,7 +102,9 @@ internal sealed class BlendArmatureSceneBinding
     /// <exception cref="NotSupportedException">The joint domain or complete reservation exceeds its limit.</exception>
     internal static long EstimateRetainedBytes(int jointCount)
     {
-        var retained = 16_384L + jointCount * 4096L + BlendArmatureStaticBounds.EstimateRetainedBytes(jointCount);
+        var retained = 16_384L + BlendArmatureChannelPointBounds.WorkingBytes +
+            jointCount * (4096L + BlendArmatureChannelPointBounds.RetainedBytes) +
+            BlendArmatureStaticBounds.EstimateRetainedBytes(jointCount);
         if (retained > MaximumBytes)
             throw SceneBoundResourceFailure.Create("Blender armature preparation exceeds its 256 MiB retained and query allowance.");
         return retained;
@@ -130,8 +132,22 @@ internal sealed class BlendArmatureSceneBinding
             var parent = window.Hierarchy[StaticBounds.JointNodeIndices[joint]].DestinationRuntimeWorld;
             worlds[joint] = ChildWorld(BlendMatrixEnvelope.FromAffine(parent), _helpers[joint], token);
         }
-        return BlendArmatureDestinationPalette.FromConstraintTargets(worlds, _inverseBoneRests,
+        var palette = BlendArmatureDestinationPalette.FromConstraintTargets(worlds, _inverseBoneRests,
             _armatureWorldInverse, _targetToArmature, _armatureToTarget, token).ForWindow(this, window);
+        if (window.SourcePose.AnimationIndex is not null) return palette;
+        // The original complete graph remains authoritative. Reserve optional rest-only work before allocation;
+        // numerical fallback inside a witness must never catch this persistent budget callback's failure.
+        _chargeWork?.Invoke(checked(_helpers.Length * 4));
+        token.ThrowIfCancellationRequested();
+        var points = new BlendArmatureChannelPointBounds?[_helpers.Length];
+        for (var joint = 0; joint < points.Length; joint++)
+        {
+            token.ThrowIfCancellationRequested();
+            var parent = window.Hierarchy[StaticBounds.JointNodeIndices[joint]].DestinationRuntimeWorld;
+            points[joint] = BlendArmatureChannelPointBounds.TryCreate(_inverseBoneRests[joint], _helpers[joint],
+                BlendMatrixEnvelope.FromAffine(parent), _armatureWorldInverse, palette.Channels[joint], token);
+        }
+        return palette.WithPointBounds(points, _chargeWork, token);
     }
 
     /// <summary>Compares original raw Granny normal execution with the saved native graph over one complete window.</summary>

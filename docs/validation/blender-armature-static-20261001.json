@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "sourceCommit": "4998148e65f02e4f64ce8d6923583d91d261f7ce",
   "recordedUtc": "2026-10-02T03:55:43.536833+00:00",
-  "status": "Public raw-native Blender planning, preparation, package emission and saved-file readback pass for the admitted profile. Richer layouts, private corpora, AWE adoption and release gates remain open.",
+  "status": "Synthetic native Blender checks pass; actual AWE Reporter GLB and Blender conversion remain failing gates. AWE adopts the current shared writers; GUI, remaining profiles and release acceptance remain open.",
   "implementation": [
     "Conditional static bone references and complete helper envelopes",
     "Cached original-skin bindings in the existing scene coordinator with cumulative work and peak-memory accounting",
@@ -1107,6 +1107,56 @@
       "aweDocs": "c63e7e7",
       "sharedPin": "056372df",
       "adoption": "unchanged"
+    }
+  },
+  "aweCorpusAdoption": {
+    "recordedUtc": "2026-10-02T17:06:09.4487467Z",
+    "sharedRuntime": "11008b63de7530f18870020ac5cdfa3c1af33f19",
+    "aweSource": "519d063da728813d3bab5c7a26c31abd075bdaed",
+    "aweAdapterTests": "d1c852d65bc055161017770e26b04292ab260d5b",
+    "implementation": [
+      "AWE retains original Granny 2 raw frames, four-byte influences and external clips through the registered independent writers.",
+      "Reporter GLB and Blender are independently selectable corpus cases; original four Granny 1 cases are preserved.",
+      "fc4868cd adds a stable helper-frame candidate with full original-matrix endpoint and span admission, SVD fallback and charged fallback work.",
+      "11008b63 selects stable endpoints using the strictest existing segment magnitude, preventing a loose earlier span from stranding a tighter later span. No fixed conversion limit changed."
+    ],
+    "verification": {
+      "initialAdoption": "awe-native-adoption.json: locked portable graph restores/builds pass at e873576 / 34434e80; 546 graph and 16 test warnings, zero errors.",
+      "focusedShared": "stable-affine.json: 12 pass; stable-affine-correction.json: final 14 pass, no skips. Full runtime/tests retain 201/254 warnings and zero errors.",
+      "actualWriterGates": "awe-reporter-tests.json: two failing real Reporter cases; awe-stable-affine.json: GLB-only retry still fails (one executed, no skips, 3.680 seconds). No output published.",
+      "finalPortableBuild": "awe-affine-correction.json: Media and AWE rebuild at exact adopted pin; 201/0 warnings, zero errors. No unchanged corpus rerun after the varying-magnitude safeguard.",
+      "windowsGuiOrRelease": "No new verification in this increment."
+    },
+    "failures": {
+      "blend": "Computed static rest-position bound 0.03554255959368865 m exceeds fixed 0.0005 m; normal bound 0.008861619812132307 degrees is below 0.1 degrees. This is not measured saved-output displacement. Rest has no animation keys to refine.",
+      "glb": "Latest first reported failure: segment 60, Float32 times [0.9105521, 0.91055214], factor bound 0.2525890726135549 vs 5.228038311004638e-6, endpoint bounds 5.225879519829558e-6 and 6.591077943499114e-8. Stable-to-SVD transitions still require implementation.",
+      "separateBlenderCliAdmission": "awe-reporter-diagnostic-cli.json records a NotAttempted memory admission result, distinct from the executed registered-writer rest-bound failure."
+    },
+    "next": [
+      "Resolve factor-basis continuity across the complete retained GLB track, including stable-to-SVD transitions, without dropping raw source or weakening existing bounds.",
+      "Determine Blender rest error versus interval overestimation using actual armature arithmetic; Python mathutils inverse is not the armature runtime inverse.",
+      "Keep the Granny 2 own-animation preview gap explicit: ModelsTab and GrannyModelLoader retain Granny 1-only own-preview policy. Reader/export support does not complete that GUI path.",
+      "Continue remaining native profiles, application GUI/render parity and all M1-M6/TB1-TB6 acceptance."
+    ],
+    "storage": {
+      "executionFolder": "TestOutput/archive-waveform-20260914/BlenderNativeCandidates02",
+      "folderBytes": 761387,
+      "previousFolderBytes": 649866,
+      "netGrowthBytes": 111521,
+      "compactedFiles": 21,
+      "rawBytes": 1022750,
+      "compressedBytes": 68460,
+      "retentionReceipts": [
+        "awe-log-retention.json",
+        "stable-affine.json",
+        "awe-stable-affine.json",
+        "stable-affine-correction.json",
+        "awe-affine-correction.json"
+      ],
+      "rawLogsOrRunnersRemaining": 0,
+      "ownedTemporaryExportsRemaining": 0,
+      "newBackupsCheckoutsPayloadCopiesOrBuildTrees": 0,
+      "note": "Every decoded compressed hash verified before removing the original. Earlier rejected cleanup targets not retried; accumulated storage issue remains open."
     }
   }
 }

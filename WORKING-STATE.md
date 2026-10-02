@@ -11,38 +11,47 @@ consumer integration and release acceptance remain separate states.
 
 **Active: complete independent Blender native animation conversion.**
 
-Canonical `ecf4e989` connects raw-native planning to actual hierarchy, armature,
-geometry, package and importer execution. Corrections `60a7b862` and `57b6e1fa`
-fix the legacy-world lookup and retain empty/reset-only clips through importer
-owner preparation. Every original clip and raw rest-frame identity is retained;
-completed reports are checked before output is published. Cancellation or stale
-preparation preserves existing outputs.
+AWE now adopts canonical Shared `11008b63` at application pin commit `519d063`.
+The earlier production integration (`ecf4e989`, `60a7b862`, `57b6e1fa`) remains;
+`ff7d6ded` reports the actual fixed rest-bound refusal. `fc4868cd` adds stable
+GLB helper-frame candidates; `11008b63` prevents a loose segment from choosing
+an endpoint that strands a tighter segment. All original source values, clip
+identities and fixed conversion limits remain intact.
 
-**Verified:** all 64 affected managed cases pass. Both actual Blender save/reopen
-cases now pass, including repeated raw skin slots, custom normals, original clip
-switching and absent-track resets. The five focused Python cases pass; eight
-native-helper cases also passed before the correction. Final Full Release
-runtime/tests builds retain 103/112 existing warnings, zero errors and no new
-findings. Earlier failures remain in the receipt. These are synthetic admitted-
-profile checks, not AWE or private-corpus parity. No owned build/test is running.
+**Verified:** locked portable consumer restores and builds pass. The final AWE
+portable executable builds with zero warnings/errors; Shared Media retains 201
+existing warnings. All 14 focused affine-conversion cases pass with the existing
+254-warning test baseline. AWE's independent corpus cases (`d1c852d`) retain
+the four original Granny 1 cases and add separately selectable Reporter writers.
+The earlier synthetic Blender saved-file checks remain valid for their stated
+profiles. No new Windows GUI, visual, publish or release acceptance is claimed.
 
-**Next:** exercise current production conversion against AWE fixtures and finish
-its adapter/pin adoption. Remaining native layouts, ordinary skins, morph/point
-mapping, rigid bindings and conditional arithmetic profiles retain explicit
-limitations. Consumer/GUI/render/release acceptance and M1-M6/TB1-TB6 remain
-incomplete. Do not rerun unchanged broad suites.
+**Still failing on the actual Reporter model and idle:** Blender computes a
+rest-position bound of `0.03554255959368865` m against the fixed `0.0005` m limit;
+its normal bound is within `0.1` degrees. This is not measured saved-file error.
+GLB still fails at a stable-to-SVD factor transition at adjacent Float32 times.
+The latest GLB-only consumer check executed one case and failed in 3.680 seconds;
+no output was published. The separate Blender CLI memory-admission failure is
+recorded as NotAttempted, not a conversion test. Source and output metadata checks
+are not a substitute for a passing export.
+
+**Next:** finish continuous helper-basis handling across the original GLB track
+and distinguish actual Blender armature error from independent interval growth.
+Do not repeat unchanged corpus runs. Granny 2 own-animation preview remains a
+separate ModelsTab/GrannyModelLoader integration gap. Remaining native layouts,
+ordinary skins, morph/point mapping, rigid bindings, application parity and
+M1-M6/TB1-TB6 acceptance remain open. All owned processes are terminal and the
+component claim is released; peer source, staging and pins are preserved.
 [Exact sources, payloads and retained failures](docs/validation/blender-armature-static-20261001.json).
 
-AWE remains runtime `b3613aa`, docs `c63e7e7`, Shared pin `056372df`.
-Implementation is in canonical Shared; consumer and peer source/pins are intact.
-
-**Storage:** terminal logs and runners are losslessly compressed with decoded
-bytes verified. The reused execution folder totals **649,866 bytes**, an increase
-of **55,623 bytes** over the previous recorded checkpoint. No loose logs,
-runners or owned temporary Blender directories remain from these runs. There
-are no new backups, checkouts, copied build payloads or build trees. The larger
-accumulated storage issue remains open; previously rejected cleanup targets
-were not retried. [Retention policy](docs/storage-retention.md).
+**Storage:** 21 completed logs/runners were losslessly compressed from 1,022,750
+to 68,460 bytes, with decoded hashes verified before removing originals. The
+reused execution folder contains **761,387 bytes**, a net increase of **111,521
+bytes** since its prior checkpoint. No loose logs/runners or current-run
+Blender/export temporary directories remain. No new backups, checkouts, copied
+payloads or build trees were created. The larger accumulated storage issue is
+still open; rejected cleanup targets were not retried.
+[Retention policy](docs/storage-retention.md).
 
 **Completed: shared native timeline caption correction.** Canonical runtime
 `d3954a9a` rounds reconstructed ticks before whole-second formatting. Its source

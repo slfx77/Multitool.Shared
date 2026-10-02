@@ -1,0 +1,144 @@
+// SPDX-License-Identifier: 0BSD
+
+using Slfx77.Multitool.Core.Models.Export;
+
+namespace Slfx77.Multitool.Media.Blender;
+
+/// <summary>Restarts one original phase after native resampling while retaining the complete-scene budget.</summary>
+/// <remarks>Only complete covering windows enter the result. Point probes decide whether to add source
+/// samples; they never replace between-key evidence. The callback owns independent geometry obligations.</remarks>
+internal static class BlendNativeHierarchyRefinement
+{
+    private const int MaximumPendingWindows = 192;
+
+    /// <summary>Publishes maxima for one complete phase only after every final candidate window is accepted.</summary>
+    /// <param name="owner">Existing source, preparation and persistent budget owner.</param>
+    /// <param name="index">Original clip index, or independent true rest.</param>
+    /// <param name="acceptWindow">Complete window obligations, also queried provisionally at diagnostic points.</param>
+    /// <param name="beginPhase">Resets caller-owned provisional phase evidence before every attempt.</param>
+    /// <param name="errors">Receives the successful phase's maxima, preserving earlier complete phases.</param>
+    /// <param name="accepted">Receives only final covering-window counts.</param>
+    /// <param name="token">Cancels all attempts and publication.</param>
+    internal static long VisitPhase(BlendNativeHierarchyPreparation owner, int? index,
+        Func<int?, float, float, BlendNativeHierarchyWindow, bool> acceptWindow,
+        Action<int?> beginPhase, double[] errors, ref int accepted, CancellationToken token)
+    {
+        while (true)
+        {
+            token.ThrowIfCancellationRequested();
+            var revision = owner.NativeRevision;
+            beginPhase(index);
+            token.ThrowIfCancellationRequested();
+            owner.RequireNativeRevision(revision);
+            var phase = owner.PreparePhase(index, token);
+            owner.RequireNativeRevision(revision);
+            var maxima = new double[errors.Length];
+            var attempt = VisitAttempt(owner, phase, revision, acceptWindow, maxima, token);
+            if (attempt is null) continue;
+            owner.ChargeWork(errors.Length);
+            token.ThrowIfCancellationRequested();
+            owner.RequireNativeRevision(revision);
+            for (var node = 0; node < errors.Length; node++) errors[node] = Math.Max(errors[node], maxima[node]);
+            accepted = checked(accepted + attempt.Value);
+            return revision;
+        }
+    }
+
+    /// <summary>Returns the accepted covering count, or null after new native keys invalidate this whole attempt.</summary>
+    private static int? VisitAttempt(BlendNativeHierarchyPreparation owner, BlendNativeHierarchyPhase phase,
+        long revision, Func<int?, float, float, BlendNativeHierarchyWindow, bool> acceptWindow,
+        double[] maxima, CancellationToken token)
+    {
+        var pending = new Stack<(float First, float Last)>(MaximumPendingWindows);
+        pending.Push((0, phase.PlaybackDurationSeconds));
+        var accepted = 0;
+        var requested = new List<float>();
+        while (pending.TryPop(out var interval))
+        {
+            token.ThrowIfCancellationRequested();
+            owner.ChargeWork(1);
+            var window = BlendNativeHierarchyPreparation.TryEnclose(phase, interval.First, interval.Last, token);
+            if (window is not null && Accept(owner, phase, revision, acceptWindow, window, token))
+            {
+                Include(owner, window, maxima, token);
+                accepted++;
+                continue;
+            }
+
+            var adjacent = MathF.BitIncrement(interval.First) >= interval.Last;
+            var point = adjacent ? interval.First : (float)(((double)interval.First + interval.Last) * .5);
+            // Singleton execution failures propagate; subdividing time cannot repair undefined source execution.
+            var probe = phase.Enclose(point, point, token);
+            if (!Accept(owner, phase, revision, acceptWindow, probe, token))
+            {
+                Request(owner, requested, point, token);
+                continue;
+            }
+
+            if (adjacent)
+            {
+                Include(owner, probe, maxima, token);
+                accepted++;
+                if (interval.First.Equals(interval.Last)) continue;
+                var last = phase.Enclose(interval.Last, interval.Last, token);
+                if (!Accept(owner, phase, revision, acceptWindow, last, token))
+                {
+                    Request(owner, requested, interval.Last, token);
+                    continue;
+                }
+                // These two singleton windows cover every representable source output time in the interval.
+                Include(owner, last, maxima, token);
+                accepted++;
+                continue;
+            }
+
+            if (point <= interval.First || point >= interval.Last || pending.Count > MaximumPendingWindows - 2)
+                throw SceneBoundResourceFailure.Create("Native Blender key refinement exceeds its pending-window allowance.");
+            pending.Push((point, interval.Last));
+            pending.Push((interval.First, point));
+        }
+        owner.RequireNativeRevision(revision);
+        if (requested.Count != 0)
+        {
+            owner.RefineNative(phase.AnimationIndex, requested, phase.RetainedBytes, token);
+            return null;
+        }
+        return accepted;
+    }
+
+    /// <summary>Collects failed points across the attempt so sibling intervals share one native resampling batch.</summary>
+    private static void Request(BlendNativeHierarchyPreparation owner, List<float> requested, float seconds,
+        CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        owner.ChargeWork(1);
+        if (requested.Count >= SceneGranny2AnimationSampling.MaximumKeys)
+            throw SceneBoundResourceFailure.Create("Native Blender refinement exceeds its failed-point batch allowance.");
+        requested.Add(seconds);
+    }
+
+    /// <summary>Keeps callback failures, cancellation and candidate replacement outside subdivision handling.</summary>
+    private static bool Accept(BlendNativeHierarchyPreparation owner, BlendNativeHierarchyPhase phase, long revision,
+        Func<int?, float, float, BlendNativeHierarchyWindow, bool> acceptWindow,
+        BlendNativeHierarchyWindow window, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var result = acceptWindow(phase.AnimationIndex, (float)window.SourcePose.StartSeconds,
+            (float)window.SourcePose.StopSeconds, window);
+        token.ThrowIfCancellationRequested();
+        owner.RequireNativeRevision(revision);
+        return result;
+    }
+
+    /// <summary>Merges only an accepted covering window into this attempt's private complete-node aggregate.</summary>
+    private static void Include(BlendNativeHierarchyPreparation owner, BlendNativeHierarchyWindow window,
+        double[] maxima, CancellationToken token)
+    {
+        owner.ChargeWork(maxima.Length);
+        for (var node = 0; node < maxima.Length; node++)
+        {
+            token.ThrowIfCancellationRequested();
+            maxima[node] = Math.Max(maxima[node], window.Hierarchy[node].MaximumAbsoluteComponentError);
+        }
+    }
+}

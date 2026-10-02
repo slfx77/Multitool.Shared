@@ -7,17 +7,23 @@ namespace Slfx77.Multitool.Media.Blender;
 
 /// <summary>Reuses immutable native SRT preparation within one export plan and its package requests.</summary>
 /// <remarks>
-/// Retention is bounded by both bytes and entry count, with oldest-first eviction. Oversized results remain
-/// usable without retention. Misses compute outside the lock; concurrent misses may compute independently,
-/// but only one completed result is retained. Exceptions and canceled work never become cache entries.
+/// Retention is bounded by both bytes and entry count, with oldest-first eviction of ordinary candidates.
+/// Successful refinements remain protected so later package mapping cannot regenerate initial keys. Ordinary
+/// misses may compute concurrently; refinement requires exclusive preparation ownership. Exceptions and
+/// canceled work never replace completed candidates, and previously delivered work charges remain spent.
 /// </remarks>
 internal sealed class BlendGrannySrtPreparation
 {
     private readonly object _gate = new();
-    private readonly Queue<BlendAnimationPreparationEntry> _entries = new();
+    private const long RefinementWorkingBytes = 4096L + SceneGranny2AnimationSampling.MaximumKeys * 64L;
+    private readonly List<BlendAnimationPreparationEntry> _entries = new();
+    private readonly HashSet<BlendAnimationPreparationEntry> _protected = new(ReferenceEqualityComparer.Instance);
     private readonly long _maximumBytes;
     private readonly int _maximumEntries;
     private long _retainedBytes;
+    private long _nativeRevision;
+    private int _activePreparations;
+    private bool _refining;
 
     /// <summary>Sets finite retention limits without changing the converter's separate working-memory limits.</summary>
     /// <param name="maximumBytes">Retained buffer and metadata allowance; zero disables retention.</param>
@@ -43,6 +49,12 @@ internal sealed class BlendGrannySrtPreparation
         get { lock (_gate) return _entries.Count; }
     }
 
+    /// <summary>Changes only after successful publication of a native candidate with additional source sample keys.</summary>
+    internal long NativeRevision
+    {
+        get { lock (_gate) return _nativeRevision; }
+    }
+
     /// <summary>Returns the exact source/window/clock result, preparing it only when not retained.</summary>
     /// <param name="curve">The immutable typed SRT track and exact playback context.</param>
     /// <param name="token">Cancels misses, cache hits and publication after conversion.</param>
@@ -56,16 +68,24 @@ internal sealed class BlendGrannySrtPreparation
         {
             token.ThrowIfCancellationRequested();
             if (Find(curve) is { } existing) return existing;
+            BeginPreparation();
         }
 
-        var result = BlendGrannySrtDestinationCertificate.Analyze(curve, token);
-        var bytes = RetainedSize(result);
-        lock (_gate)
+        try
         {
-            token.ThrowIfCancellationRequested();
-            if (Find(curve) is { } existing) return existing;
-            Retain(new BlendGrannySrtPreparationEntry(curve, result, bytes));
-            return result;
+            var result = BlendGrannySrtDestinationCertificate.Analyze(curve, token);
+            var bytes = RetainedSize(result);
+            lock (_gate)
+            {
+                token.ThrowIfCancellationRequested();
+                if (Find(curve) is { } existing) return existing;
+                Retain(new BlendGrannySrtPreparationEntry(curve, result, bytes));
+                return result;
+            }
+        }
+        finally
+        {
+            lock (_gate) _activePreparations--;
         }
     }
 
@@ -90,9 +110,10 @@ internal sealed class BlendGrannySrtPreparation
             token.ThrowIfCancellationRequested();
             existing = FindGranny2(curve);
             retained = _retainedBytes;
+            if (retainedBytes > SceneGranny2AnimationSampling.MaximumWorkingBytes - retained)
+                throw new NotSupportedException("Native Blender phase and cache buffers exceed the working-memory allowance.");
+            if (existing is null) BeginPreparation();
         }
-        if (retainedBytes > SceneGranny2AnimationSampling.MaximumWorkingBytes - retained)
-            throw new NotSupportedException("Native Blender phase and cache buffers exceed the working-memory allowance.");
         if (existing is not null)
         {
             chargeWork?.Invoke(existing.Samples.Times.Count);
@@ -100,16 +121,145 @@ internal sealed class BlendGrannySrtPreparation
             return existing;
         }
 
-        var result = BlendGranny2AnimationPreparation.Prepare(curve, retainedBytes: retained + retainedBytes,
-            chargeWork: chargeWork, cancellationToken: token);
-        var bytes = RetainedSize(result);
+        try
+        {
+            var result = BlendGranny2AnimationPreparation.Prepare(curve, retainedBytes: retained + retainedBytes,
+                chargeWork: chargeWork, cancellationToken: token);
+            var bytes = RetainedSize(result);
+            lock (_gate)
+            {
+                token.ThrowIfCancellationRequested();
+                if (FindGranny2(curve) is { } completed) return completed;
+                Retain(new BlendGranny2PreparationEntry(curve, result, bytes));
+                return result;
+            }
+        }
+        finally
+        {
+            lock (_gate) _activePreparations--;
+        }
+    }
+
+    /// <summary>Resamples an original native channel while preserving every previously admitted source sample.</summary>
+    /// <param name="curve">The exact original channel, clip, clocks and complete playback context.</param>
+    /// <param name="additionalOutputTimes">Requested stored output keys; duplicates retain their visit charges.</param>
+    /// <param name="token">Cancels preparation and publication without replacing previous evidence.</param>
+    /// <param name="retainedBytes">Other live scene buffers, separate from this cache and its previous candidate.</param>
+    /// <param name="chargeWork">Persistent accounting for union visits and native resampling, including failed attempts.</param>
+    /// <returns>The same candidate if no key is new; otherwise the atomically retained protected replacement.</returns>
+    /// <exception cref="InvalidOperationException">Another preparation or refinement is active on this owner.</exception>
+    /// <exception cref="NotSupportedException">Working memory, keys or protected retention cannot admit the complete result.</exception>
+    /// <exception cref="ArgumentException">The original channel context or a requested key is invalid.</exception>
+    internal BlendGranny2AnimationCandidate RefineGranny2(BlendAnimationCurve curve,
+        IReadOnlyList<float> additionalOutputTimes, CancellationToken token, long retainedBytes = 0,
+        Action<int>? chargeWork = null)
+    {
+        token.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(curve);
+        ArgumentNullException.ThrowIfNull(additionalOutputTimes);
+        ArgumentOutOfRangeException.ThrowIfNegative(retainedBytes);
+        BlendGranny2PreparationEntry? previous;
+        long retained;
         lock (_gate)
         {
             token.ThrowIfCancellationRequested();
-            if (FindGranny2(curve) is { } completed) return completed;
-            Retain(new BlendGranny2PreparationEntry(curve, result, bytes));
-            return result;
+            if (_refining || _activePreparations != 0)
+                throw new InvalidOperationException("Native refinement requires exclusive preparation ownership.");
+            previous = FindGranny2Entry(curve);
+            retained = RefinementMemory(retainedBytes, _retainedBytes);
+            _refining = true;
         }
+        try
+        {
+            if (additionalOutputTimes.Count > SceneGranny2AnimationSampling.MaximumKeys)
+                throw SceneBoundResourceFailure.Create("Native Blender refinement exceeds 65,536 requested key visits.");
+            var current = previous?.Result ?? BlendGranny2AnimationPreparation.Prepare(curve,
+                retainedBytes: retained, chargeWork: chargeWork, cancellationToken: token);
+            if (!HasNewKeys(current, additionalOutputTimes, chargeWork, token))
+            {
+                lock (_gate)
+                {
+                    token.ThrowIfCancellationRequested();
+                    if (previous is null) Retain(new BlendGranny2PreparationEntry(curve, current, RetainedSize(current)));
+                    return current;
+                }
+            }
+            if (previous is null) retained = RefinementMemory(retained, RetainedSize(current));
+            retained = RefinementMemory(retained, RefinementWorkingBytes);
+            var keys = UnionRefinementKeys(current, additionalOutputTimes, chargeWork, token);
+            var result = BlendGranny2AnimationPreparation.Prepare(curve, keys.ToArray(), retained, chargeWork, token);
+            var entry = new BlendGranny2PreparationEntry(curve, result, RetainedSize(result));
+            lock (_gate)
+            {
+                token.ThrowIfCancellationRequested();
+                RetainRefinement(entry, previous);
+                return result;
+            }
+        }
+        finally
+        {
+            lock (_gate) _refining = false;
+        }
+    }
+
+    /// <summary>Validates every requested key before deciding that a candidate can be returned without allocation.</summary>
+    private static bool HasNewKeys(BlendGranny2AnimationCandidate current, IReadOnlyList<float> additional,
+        Action<int>? chargeWork, CancellationToken token)
+    {
+        var changed = false;
+        foreach (var time in additional)
+        {
+            token.ThrowIfCancellationRequested();
+            chargeWork?.Invoke(1);
+            token.ThrowIfCancellationRequested();
+            if (!float.IsFinite(time) || BitConverter.SingleToInt32Bits(time) < 0 || time > current.Samples.PlaybackDurationSeconds)
+                throw new ArgumentOutOfRangeException(nameof(additional), "Refinement keys must remain inside the original complete playback window.");
+            var first = 0;
+            var last = current.Samples.Times.Count - 1;
+            while (first <= last)
+            {
+                var middle = first + (last - first) / 2;
+                var existing = current.Samples.Times[middle];
+                if (existing.Equals(time)) break;
+                if (existing < time) first = middle + 1;
+                else last = middle - 1;
+            }
+            changed |= first > last;
+        }
+        return changed;
+    }
+
+    /// <summary>Reserves old candidates and caller storage before allocating a union or replacement.</summary>
+    private static long RefinementMemory(long retained, long additional)
+    {
+        if (additional > SceneGranny2AnimationSampling.MaximumWorkingBytes ||
+            retained > SceneGranny2AnimationSampling.MaximumWorkingBytes - additional)
+            throw SceneBoundResourceFailure.Create("Native Blender refinement exceeds its combined working-memory allowance.");
+        return retained + additional;
+    }
+
+    /// <summary>Visits exact prior and requested Float32 keys without normalizing signed zero or dropping old samples.</summary>
+    private static SortedSet<float> UnionRefinementKeys(BlendGranny2AnimationCandidate current,
+        IReadOnlyList<float> additional, Action<int>? chargeWork, CancellationToken token)
+    {
+        var keys = new SortedSet<float>();
+        foreach (var time in current.Samples.Times)
+        {
+            token.ThrowIfCancellationRequested();
+            chargeWork?.Invoke(1);
+            token.ThrowIfCancellationRequested();
+            keys.Add(time);
+        }
+        foreach (var time in additional)
+        {
+            token.ThrowIfCancellationRequested();
+            chargeWork?.Invoke(1);
+            token.ThrowIfCancellationRequested();
+            if (keys.Count == SceneGranny2AnimationSampling.MaximumKeys && !keys.Contains(time))
+                throw SceneBoundResourceFailure.Create("Native Blender refinement exceeds 65,536 distinct source keys.");
+            keys.Add(time);
+        }
+        return keys;
     }
 
     /// <summary>Charges raw samples, copied destination controls, segment policies, ranges and owner bookkeeping.</summary>
@@ -133,11 +283,59 @@ internal sealed class BlendGrannySrtPreparation
     /// <param name="entry">A fully prepared result; oversized entries remain usable without changing retention.</param>
     private void Retain(BlendAnimationPreparationEntry entry)
     {
-        if (_maximumEntries == 0 || entry.Bytes > _maximumBytes) return;
+        if (!CanRetain(entry, null)) return;
         while (_entries.Count >= _maximumEntries || entry.Bytes > _maximumBytes - _retainedBytes)
-            _retainedBytes -= _entries.Dequeue().Bytes;
-        _entries.Enqueue(entry);
+            RemoveOldestUnprotected();
+        _entries.Add(entry);
         _retainedBytes += entry.Bytes;
+    }
+
+    /// <summary>Checks protected capacity before evicting or replacing any previously completed candidate.</summary>
+    private bool CanRetain(BlendAnimationPreparationEntry entry, BlendAnimationPreparationEntry? replacing)
+    {
+        long protectedBytes = 0;
+        var protectedCount = 0;
+        foreach (var retained in _protected)
+        {
+            if (ReferenceEquals(retained, replacing)) continue;
+            protectedBytes += retained.Bytes;
+            protectedCount++;
+        }
+        return protectedCount < _maximumEntries && entry.Bytes <= _maximumBytes - protectedBytes;
+    }
+
+    /// <summary>Atomically publishes protected candidates only after every retention and revision check succeeds.</summary>
+    private void RetainRefinement(BlendGranny2PreparationEntry entry, BlendGranny2PreparationEntry? previous)
+    {
+        if (!CanRetain(entry, previous) || _nativeRevision == long.MaxValue)
+            throw SceneBoundResourceFailure.Create("Native Blender refinement exhausted protected candidate retention or revision capacity.");
+        if (previous is not null)
+        {
+            _entries.Remove(previous);
+            _protected.Remove(previous);
+            _retainedBytes -= previous.Bytes;
+        }
+        while (_entries.Count >= _maximumEntries || entry.Bytes > _maximumBytes - _retainedBytes)
+            RemoveOldestUnprotected();
+        _entries.Add(entry);
+        _protected.Add(entry);
+        _retainedBytes += entry.Bytes;
+        _nativeRevision++;
+    }
+
+    /// <summary>Preserves insertion order among ordinary entries while never selecting a refined candidate.</summary>
+    private void RemoveOldestUnprotected()
+    {
+        var index = _entries.FindIndex(entry => !_protected.Contains(entry));
+        _retainedBytes -= _entries[index].Bytes;
+        _entries.RemoveAt(index);
+    }
+
+    /// <summary>Allows the existing concurrent miss policy only outside exclusive native refinement.</summary>
+    private void BeginPreparation()
+    {
+        if (_refining) throw new InvalidOperationException("Native refinement does not permit a concurrent preparation miss.");
+        _activePreparations++;
     }
 
     /// <summary>Scans the bounded collection under the owner's lock using identity rather than clip display names.</summary>
@@ -150,5 +348,9 @@ internal sealed class BlendGrannySrtPreparation
     /// <param name="curve">The original source and playback context.</param>
     /// <returns>A complete retained candidate, or null.</returns>
     private BlendGranny2AnimationCandidate? FindGranny2(BlendAnimationCurve curve) =>
-        _entries.OfType<BlendGranny2PreparationEntry>().FirstOrDefault(entry => entry.Matches(curve))?.Result;
+        FindGranny2Entry(curve)?.Result;
+
+    /// <summary>Finds the exact native entry so replacement can retain its identity and protected status atomically.</summary>
+    private BlendGranny2PreparationEntry? FindGranny2Entry(BlendAnimationCurve curve) =>
+        _entries.OfType<BlendGranny2PreparationEntry>().FirstOrDefault(entry => entry.Matches(curve));
 }

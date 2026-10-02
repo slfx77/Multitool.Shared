@@ -9,16 +9,39 @@ namespace Slfx77.Multitool.Media.Blender;
 /// windows. Callback acceptance is not relabeled as a geometry, skinning or production export certificate.</remarks>
 internal sealed class BlendNativeHierarchyResult
 {
+    private readonly BlendGrannySrtPreparation _preparation;
+
     /// <summary>Takes ownership of a completed private aggregate after every phase and final cancellation check.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
+        "Retains source/layout identity, complete phase evidence and the exact candidate owner/revision separately.")]
     internal BlendNativeHierarchyResult(ModelDocument source, BlendNativeHierarchyLayout layout, double optionScale,
-        int phaseCount, int acceptedWindowCount, double[] errors)
+        int phaseCount, int acceptedWindowCount, double[] errors, BlendGrannySrtPreparation preparation, long revision)
     {
+        if (revision != preparation.NativeRevision)
+            throw new InvalidOperationException("Native candidates changed before hierarchy evidence publication.");
         Source = source;
         Layout = layout;
         OptionScale = optionScale;
         PhaseCount = phaseCount;
         AcceptedWindowCount = acceptedWindowCount;
         MaximumAbsoluteComponentErrors = Array.AsReadOnly(errors);
+        _preparation = preparation;
+        NativeRevision = revision;
+    }
+
+    /// <summary>The exact native-key revision used by all accepted complete-phase evidence.</summary>
+    internal long NativeRevision { get; }
+
+    /// <summary>Rejects stale or foreign candidate owners before the result is used for packaging.</summary>
+    /// <param name="preparation">The candidate owner that the package mapper will query.</param>
+    /// <exception cref="ArgumentException">Another owner could emit different prepared keys.</exception>
+    /// <exception cref="InvalidOperationException">The owner has refined keys after this result was completed.</exception>
+    internal void RequireCurrentPreparation(BlendGrannySrtPreparation preparation)
+    {
+        if (!ReferenceEquals(_preparation, preparation))
+            throw new ArgumentException("Native hierarchy evidence requires its exact candidate owner.", nameof(preparation));
+        if (NativeRevision != preparation.NativeRevision)
+            throw new InvalidOperationException("Native hierarchy evidence is stale after candidate refinement.");
     }
 
     /// <summary>The exact unchanged original source document and clip collection.</summary>

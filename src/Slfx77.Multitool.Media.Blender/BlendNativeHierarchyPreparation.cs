@@ -13,7 +13,8 @@ namespace Slfx77.Multitool.Media.Blender;
 /// coordinator's buffers. Source data is borrowed; any windows retained by the callback are the caller's storage.
 /// Work counts admitted node, channel, key, native-cell and window visits across all phases and all attempts on this
 /// owner. Existing callbackless converters keep their own adaptive limits and contribute actual prepared keys.
-/// Subdivision tightens windows of fixed prepared candidates; it never refines native animation controls.
+/// Analyze subdivides fixed candidates. AnalyzeRefined additionally resamples native candidates at failed
+/// stored-time points, restarting that original clip before publishing any of its provisional evidence.
 /// This owner does not certify geometry, armature deformation, normals, pixels or production export admission.</remarks>
 internal sealed class BlendNativeHierarchyPreparation
 {
@@ -33,7 +34,7 @@ internal sealed class BlendNativeHierarchyPreparation
         _preparation = preparation;
         Layout = layout;
         OptionScale = optionScale;
-        _retainedContextBytes = retainedContextBytes + 4096L + Source.Nodes.Count * sizeof(double) + MaximumPendingWindows * 16L;
+        _retainedContextBytes = RetainedBytesReservation(retainedContextBytes, Source.Nodes.Count);
     }
 
     /// <summary>The exact original document; every callback index belongs to its unchanged animation collection.</summary>
@@ -47,6 +48,14 @@ internal sealed class BlendNativeHierarchyPreparation
 
     /// <summary>Cumulative admitted work, including unsuccessful phases and windows from every call on this owner.</summary>
     internal int WorkItems { get; private set; }
+
+    /// <summary>The current retained native-key generation, distinct from source or clip identity.</summary>
+    internal long NativeRevision => _preparation.NativeRevision;
+
+    /// <summary>Reserves complete and retry-local maxima plus the bounded pending-window stack.</summary>
+    private static long RetainedBytesReservation(long context, int nodes) =>
+        context + 8192L + nodes * (2L * sizeof(double)) + MaximumPendingWindows * 16L +
+        SceneGranny2AnimationSampling.MaximumKeys * 16L;
 
     /// <summary>Creates one exact-source coordinator without preparing or certifying any output phase.</summary>
     /// <param name="evaluator">The validated source-space evaluator retaining the original document.</param>
@@ -184,6 +193,30 @@ internal sealed class BlendNativeHierarchyPreparation
     /// <exception cref="OperationCanceledException">Cancellation prevents publication; admitted work remains spent.</exception>
     internal BlendNativeHierarchyResult Analyze(
         Func<int?, float, float, BlendNativeHierarchyWindow, bool> acceptWindow, CancellationToken token)
+        => AnalyzeCore(acceptWindow, null, token);
+
+    /// <summary>Refines original native keys when singleton comparisons fail, retaining all original phases.</summary>
+    /// <param name="acceptWindow">Complete independent obligations for the exact window; singleton probes are provisional.</param>
+    /// <param name="beginPhase">Resets caller-owned provisional evidence before true rest and each clip attempt, including retries.</param>
+    /// <param name="token">Cancels callbacks, subdivision, native resampling and aggregate publication.</param>
+    /// <returns>Complete transform maxima tied to the retained final native-key revision.</returns>
+    /// <remarks>False requests tighter evidence or new native samples, never permission to omit a clip. A failure
+    /// at an existing native sample refuses the representation. No new controls are synthesized for ordinary clips.
+    /// Callbacks must not mutate preparation, and may publish their aggregate only after this method succeeds.</remarks>
+    /// <exception cref="NotSupportedException">A complete original phase or the persistent work/storage allowance refuses.</exception>
+    /// <exception cref="InvalidOperationException">Analysis is reentrant, concurrent, or a callback replaces native keys.</exception>
+    internal BlendNativeHierarchyResult AnalyzeRefined(
+        Func<int?, float, float, BlendNativeHierarchyWindow, bool> acceptWindow,
+        Action<int?> beginPhase, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(beginPhase);
+        return AnalyzeCore(acceptWindow, beginPhase, token);
+    }
+
+    /// <summary>Owns one complete analysis and publishes only the final accepted version of every original phase.</summary>
+    private BlendNativeHierarchyResult AnalyzeCore(
+        Func<int?, float, float, BlendNativeHierarchyWindow, bool> acceptWindow,
+        Action<int?>? beginPhase, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(acceptWindow);
         token.ThrowIfCancellationRequested();
@@ -194,14 +227,18 @@ internal sealed class BlendNativeHierarchyPreparation
             ChargeWork(Source.Nodes.Count);
             var errors = new double[Source.Nodes.Count];
             var accepted = 0;
-            VisitPhase(null, acceptWindow, errors, ref accepted, token);
+            var revision = VisitCompletePhase(null, acceptWindow, beginPhase, errors, ref accepted, token);
             for (var clip = 0; clip < Source.Animations.Count; clip++)
             {
                 token.ThrowIfCancellationRequested();
-                VisitPhase(clip, acceptWindow, errors, ref accepted, token);
+                RequireNativeRevision(revision);
+                revision = VisitCompletePhase(clip, acceptWindow, beginPhase, errors, ref accepted, token);
             }
             token.ThrowIfCancellationRequested();
-            return new BlendNativeHierarchyResult(Source, Layout, OptionScale, Source.Animations.Count + 1, accepted, errors);
+            RequireNativeRevision(revision);
+            return new BlendNativeHierarchyResult(Source, Layout, OptionScale, Source.Animations.Count + 1, accepted, errors,
+                _preparation, revision);
+
         }
         finally
         {
@@ -209,22 +246,108 @@ internal sealed class BlendNativeHierarchyPreparation
         }
     }
 
-    /// <summary>Retains only this phase while visiting a bounded depth-first partition of its complete playback extent.</summary>
-    private void VisitPhase(int? animationIndex, Func<int?, float, float, BlendNativeHierarchyWindow, bool> acceptWindow,
-        double[] errors, ref int accepted, CancellationToken token)
+    /// <summary>Uses the same complete-scene owner for fixed or native-refining phase traversal.</summary>
+    private long VisitCompletePhase(int? index, Func<int?, float, float, BlendNativeHierarchyWindow, bool> acceptWindow,
+        Action<int?>? beginPhase, double[] errors, ref int accepted, CancellationToken token)
+    {
+        return beginPhase is null
+            ? VisitPhase(index, acceptWindow, errors, ref accepted, token)
+            : BlendNativeHierarchyRefinement.VisitPhase(this, index, acceptWindow, beginPhase, errors, ref accepted, token);
+    }
+
+    /// <summary>Prevents a callback from replacing candidates behind the current phase's retained evidence.</summary>
+    internal void RequireNativeRevision(long revision)
+    {
+        if (NativeRevision != revision)
+            throw new InvalidOperationException("Native candidates changed during a hierarchy comparison callback.");
+    }
+
+    /// <summary>Prepares one attempt with the same persistent source, layout, cache and memory/work ownership.</summary>
+    internal BlendNativeHierarchyPhase PreparePhase(int? animationIndex, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         ChargeWork(1);
-        // Preparation failures are outside the query-refinement path. The next phase always starts from true rest.
-        var phase = BlendNativeHierarchyPhase.Prepare(_evaluator, Layout, animationIndex, _preparation, OptionScale,
+        return BlendNativeHierarchyPhase.Prepare(_evaluator, Layout, animationIndex, _preparation, OptionScale,
             ChargeWork, _retainedContextBytes, token);
+    }
+
+    /// <summary>Adds a bounded batch of failed stored output times to the original native tracks.</summary>
+    /// <param name="animationIndex">The exact original clip; rest has no refinable native keys.</param>
+    /// <param name="seconds">Failed singletons inside the clip's unchanged complete playback extent.</param>
+    /// <param name="phaseBytes">The still-live old phase, including its query scratch.</param>
+    /// <param name="token">Cancels source traversal and replacement; spent work remains charged.</param>
+    /// <exception cref="NotSupportedException">Every native track already samples this point, or replacement cannot be admitted.</exception>
+    internal void RefineNative(int? animationIndex, IReadOnlyList<float> seconds, long phaseBytes, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (seconds.Count is < 1 or > SceneGranny2AnimationSampling.MaximumKeys)
+            throw SceneBoundResourceFailure.Create("Native Blender refinement requires a bounded nonempty key batch.");
+        if (animationIndex is not { } clip) throw RefinementFailure(animationIndex, seconds[0]);
+        var absent = new bool[seconds.Count];
+        var retained = checked(_retainedContextBytes + phaseBytes);
+        foreach (var curve in BlendAnimationCurves.Enumerate(Source.Animations[clip]))
+        {
+            token.ThrowIfCancellationRequested();
+            ChargeWork(1);
+            if (curve.MatrixTrack?.Granny2Srt is null) continue;
+            var before = _preparation.GetGranny2(curve, token, retained, ChargeWork);
+            ChargeWork(seconds.Count);
+            for (var index = 0; index < seconds.Count; index++)
+            {
+                token.ThrowIfCancellationRequested();
+                absent[index] |= !Contains(before.Samples.Times, seconds[index]);
+            }
+        }
+        for (var index = 0; index < absent.Length; index++)
+            if (!absent[index]) throw RefinementFailure(animationIndex, seconds[index]);
+        foreach (var curve in BlendAnimationCurves.Enumerate(Source.Animations[clip]))
+        {
+            token.ThrowIfCancellationRequested();
+            ChargeWork(1);
+            if (curve.MatrixTrack?.Granny2Srt is not null)
+                _preparation.RefineGranny2(curve, seconds, token, retained, ChargeWork);
+        }
+    }
+
+    /// <summary>Finds exact stored sampling times without confusing native source samples with inserted destination keys.</summary>
+    private static bool Contains(IReadOnlyList<float> times, float seconds)
+    {
+        var first = 0;
+        var last = times.Count - 1;
+        while (first <= last)
+        {
+            var middle = first + (last - first) / 2;
+            if (times[middle].Equals(seconds)) return true;
+            if (times[middle] < seconds) first = middle + 1;
+            else last = middle - 1;
+        }
+        return false;
+    }
+
+    /// <summary>Reports a failed original point that more native keys cannot repair.</summary>
+    private static NotSupportedException RefinementFailure(int? index, float seconds) =>
+        new(string.Create(CultureInfo.InvariantCulture,
+            $"Blender hierarchy phase {index?.ToString(CultureInfo.InvariantCulture) ?? "rest"} exceeds its allowance at {seconds:R} seconds with no absent native sample. More keys cannot repair this representation loss."));
+
+    /// <summary>Retains only this phase while visiting a bounded depth-first partition of its complete playback extent.</summary>
+    private long VisitPhase(int? animationIndex, Func<int?, float, float, BlendNativeHierarchyWindow, bool> acceptWindow,
+        double[] errors, ref int accepted, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var revision = NativeRevision;
+        // Preparation failures are outside the query-refinement path. The next phase always starts from true rest.
+        var phase = PreparePhase(animationIndex, token);
+        RequireNativeRevision(revision);
         var pending = new Stack<(float First, float Last)>(MaximumPendingWindows);
         pending.Push((0, phase.PlaybackDurationSeconds));
         while (pending.TryPop(out var interval))
         {
             token.ThrowIfCancellationRequested();
             ChargeWork(1);
-            if (Accept(phase, interval.First, interval.Last, acceptWindow, errors, token))
+            RequireNativeRevision(revision);
+            var acceptedWindow = Accept(phase, interval.First, interval.Last, acceptWindow, errors, token);
+            RequireNativeRevision(revision);
+            if (acceptedWindow)
             {
                 accepted++;
                 continue;
@@ -238,28 +361,21 @@ internal sealed class BlendNativeHierarchyPreparation
             pending.Push((middle, interval.Last));
             pending.Push((interval.First, middle));
         }
+        RequireNativeRevision(revision);
+        return revision;
     }
 
     /// <summary>Keeps callback exceptions outside arithmetic retry handling and merges only accepted complete windows.</summary>
     private bool Accept(BlendNativeHierarchyPhase phase, float first, float last,
         Func<int?, float, float, BlendNativeHierarchyWindow, bool> acceptWindow, double[] errors, CancellationToken token)
     {
-        BlendNativeHierarchyWindow window;
-        try
-        {
-            window = phase.Enclose(first, last, token);
-        }
-        catch (NotSupportedException exception) when (!SceneBoundResourceFailure.IsResourceFailure(exception))
-        {
-            return false;
-        }
-        catch (ArithmeticException exception) when (exception is not OverflowException)
-        {
-            return false;
-        }
+        var revision = NativeRevision;
+        var window = TryEnclose(phase, first, last, token);
+        if (window is null) return false;
         token.ThrowIfCancellationRequested();
         var accepted = acceptWindow(phase.AnimationIndex, first, last, window);
         token.ThrowIfCancellationRequested();
+        RequireNativeRevision(revision);
         if (!accepted) return false;
         ChargeWork(errors.Length);
         for (var node = 0; node < errors.Length; node++)
@@ -268,6 +384,24 @@ internal sealed class BlendNativeHierarchyPreparation
             errors[node] = Math.Max(errors[node], window.Hierarchy[node].MaximumAbsoluteComponentError);
         }
         return true;
+    }
+
+    /// <summary>Separates potentially tighter interval queries from resource exhaustion and caller failures.</summary>
+    internal static BlendNativeHierarchyWindow? TryEnclose(BlendNativeHierarchyPhase phase, float first, float last,
+        CancellationToken token)
+    {
+        try
+        {
+            return phase.Enclose(first, last, token);
+        }
+        catch (NotSupportedException exception) when (!SceneBoundResourceFailure.IsResourceFailure(exception))
+        {
+            return null;
+        }
+        catch (ArithmeticException exception) when (exception is not OverflowException)
+        {
+            return null;
+        }
     }
 
     /// <summary>Reports the exact original phase and inclusive stored-time interval that could not be accepted.</summary>

@@ -17,13 +17,15 @@ package/importer checks. The existing scene owner retains the bindings and charg
 both their memory and preparation work. Older packages keep their established
 behavior; static bounds cannot be silently consumed by an older protocol.
 
-**Verification pending:** Full isolated Release compilation did not start: the
-4 GiB memory admission timed out after two minutes with about 1.5-1.8 GiB free.
-The directly executed Python importer suite passed **165/166**, with one existing
-native RNA-storage test skipped. No C# test or actual Blender execution is claimed
-for this commit. Blender 5.1.1 is installed and the explicit save/reopen test is
-ready. The [receipt](docs/validation/blender-armature-static-20261001.json)
-distinguishes the check that ran from the checks awaiting memory.
+**Partly verified:** the Blender runtime compiled at `fdf7f8ce` in Full
+isolated locked Release with 105 warnings and zero errors. The subsequent test
+project did not start: its 4 GiB memory admission timed out. `95e17efd` documents
+the two new S1244 warnings as exact structural matrix checks; the algorithm is
+unchanged, but that annotation follow-up has not been compiled. The existing
+Python result remains **165/166**, with one native RNA-storage test skipped and
+unchanged source. New managed cases and actual Blender save/reopen remain
+unexecuted. The [receipt](docs/validation/blender-armature-static-20261001.json)
+retains both admission attempts and the successful runtime payload identity.
 
 **Next:** build this committed source, run the focused managed cases and explicit
 native armature test; then complete normal comparison, native-key refinement and
@@ -42,12 +44,20 @@ checkpoint remains runtime `b3613aa`, docs `c63e7e7`, Shared pin `056372df`.
 M1-M6/TB1-TB6 and full callable, graph and quality coverage remain open.
 
 Owned code is committed in the canonical checkout; all executions are terminal.
-Current work uses the existing output directory and retains **12,982 bytes**
-of execution records. Decoded hashes were verified before removing 550 bytes of
-raw logs. No test settings directories, backups, checkouts or payload copies were
-created. Earlier blocked cleanup paths were not retried. Peer changes, intentional
-deletions and lock-file changes remain preserved. Foundation retains this narrow
-Blender preparation/package claim while its first C# verification is pending.
+Existing output directories were reused. The static-armature attempts retain
+**20,436 bytes** of execution records; **64,942 raw-log bytes** were removed
+after decoded-hash verification. No test settings directories, backups, checkouts
+or payload copies were created. Peer changes, intentional deletions and lock-file
+changes remain preserved. Foundation retains this narrow Blender claim while
+managed and native verification is pending.
+
+The normal path needs a saved Geometry Nodes transport after Armature, using
+`mt_source_normal` and original corner/slot identities rather than lowered vertex
+groups. Existing `GeometryNodeSetMeshNormal` FREE/CORNER construction and matrix
+component drivers are reusable. Evaluated palette driver dependencies, GN storage
+arithmetic and saved/reopened animated normals still require direct checks. See
+[the source-based finding](docs/granny2-playback-extent.md); no normal fidelity is
+claimed from position bounds or unexecuted tests.
 
 **Completed: shared native timeline caption correction.** Canonical runtime
 `d3954a9a` rounds reconstructed ticks before whole-second formatting. Its source

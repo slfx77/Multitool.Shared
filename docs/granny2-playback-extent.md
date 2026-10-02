@@ -378,8 +378,11 @@ inverse arithmetic. Canonical `4998148e` constructs conditional reference envelo
 and adds a mandatory version-fourteen protocol gate. The existing scene coordinator
 prepares every original skin once and includes it in aggregate storage and work.
 The Python importer suite passes 165 cases with one existing native-storage skip.
-C# compilation timed out at memory admission before starting; the new managed
-cases and explicit Blender save/reopen test remain unexecuted. See the
+The initial C# attempt timed out before compilation. The resumed runtime build
+at `fdf7f8ce` passed with 105 warnings and zero errors, but test-project admission
+then timed out. `95e17efd` records the narrow exception for the two new exact
+structural-comparison warnings; that annotation follow-up is uncompiled. The new
+managed cases and explicit Blender save/reopen test remain unexecuted. See the
 [static-preparation receipt](validation/blender-armature-static-20261001.json).
 These changes do not open raw writer admission. The static reservation and
 one-query scratch are included in complete-scene memory admission; preparation

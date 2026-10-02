@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | Canonical `4998148e` adds conditional static armature preparation, cached coordinator bindings and mandatory v14 packages. Python 165 pass/one existing RNA skip. C# build never started: 4 GiB admission timed out with about 1.5-1.8 GiB free; managed and actual Blender checks pending. Owns narrow Blender preparation/package/Python files and tests. Raw writer admission, normals, refinement and AWE adoption remain open. AWE runtime `b3613aa`, docs `c63e7e7`, pin `056372df` unchanged. Existing outputs reused; no backups/checkouts/payload copies. |
+| `foundation` | Shared foundation and AWE migration | Canonical `95e17efd`; guarded static armature runtime compiled at `fdf7f8ce` (105 warnings/zero errors). Exact structural-check annotation follow-up not compiled. Test-project 4 GiB admission timed out; new managed cases and Blender readback pending. Python 165 pass/one existing RNA skip, unchanged source. Owns narrow Blender preparation/package/Python work; native normal transport, final writer admission and AWE adoption remain open. AWE runtime `b3613aa`, docs `c63e7e7`, pin `056372df` unchanged. Existing outputs reused and logs compacted; no backups/checkouts/payload copies. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.

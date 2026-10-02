@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "sourceCommit": "4998148e65f02e4f64ce8d6923583d91d261f7ce",
   "recordedUtc": "2026-10-02T03:55:43.536833+00:00",
-  "status": "implemented; C# compilation and native execution pending",
+  "status": "runtime compiled; annotation follow-up and new test project awaiting compilation; native execution pending",
   "implementation": [
     "Conditional static bone references and complete helper envelopes",
     "Cached original-skin bindings in the existing scene coordinator with cumulative work and peak-memory accounting",
@@ -11,7 +11,7 @@
   ],
   "verification": {
     "build": {
-      "status": "not started; admission timed out",
+      "status": "initial attempt did not start; admission timed out",
       "minimumFreeGiB": 4,
       "timeoutSeconds": 120,
       "observedFreeGiB": [
@@ -23,7 +23,8 @@
       "isolated": true,
       "locked": true,
       "sourceUnchanged": true,
-      "payloadProduced": false
+      "payloadProduced": false,
+      "historical": true
     },
     "python": {
       "run": 166,
@@ -38,12 +39,44 @@
     "managedTests": "not run",
     "nativeBlender": "not run; installed Blender 5.1.1 b70da489d7f4 identified",
     "consumerIntegration": "unchanged; AWE pin remains 056372df",
-    "guiOrRender": "not performed"
+    "guiOrRender": "not performed",
+    "resumedBuild": {
+      "sourceCommit": "fdf7f8ce85629f0a8733015ef061c58a1eef66ec",
+      "sourceUnchanged": true,
+      "configuration": "Release",
+      "profile": "Full",
+      "locked": true,
+      "isolated": true,
+      "runtime": {
+        "exitCode": 0,
+        "warnings": 105,
+        "errors": 0,
+        "seconds": 28.14,
+        "payload": {
+          "file": "armature-static-resumed-build.log.gz",
+          "decodedSha256": "A74A08CF88841996A268B85C40A60CA33B6A38E05CD636257B0269DA553A4DF8",
+          "rawBytes": 64392,
+          "compressedBytes": 2649,
+          "runtimePath": "src/Slfx77.Multitool.Media.Blender/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.dll",
+          "runtimeSha256": "6F439DD7D3D371C7426A43B6ECC6D409DE62AFE1D57FB67D042AD294ED9F6220",
+          "runtimeVersion": "0.1.0-preview.20260910.1+fdf7f8ce85629f0a8733015ef061c58a1eef66ec"
+        }
+      },
+      "testProject": "not started; second-stage 4 GiB admission timed out",
+      "managedTests": "not run",
+      "nativeBlender": "not run",
+      "python": "previous 165-pass/one-skip result retained; Python source unchanged",
+      "followup": {
+        "commit": "95e17efdca348a312024358cab77c5b55a4c99c1",
+        "change": "method-scoped S1244 exception for exact affine and identity constants; runtime algorithm unchanged",
+        "compiled": false
+      }
+    }
   },
   "executionDirectory": "TestOutput\\archive-waveform-20260914\\BlenderNativeCandidates02",
   "storage": {
-    "retainedExecutionBytes": 12982,
-    "rawLogBytesRemoved": 550,
+    "retainedExecutionBytes": 20436,
+    "rawLogBytesRemoved": 64942,
     "compressedLogs": [
       {
         "file": "armature-static-build.log.gz",
@@ -56,6 +89,12 @@
         "decodedSha256": "D0691D66BBFCF02E3C8C31CA50119A0294466F6C879DDC71DF5A842CA7756B15",
         "rawBytes": 499,
         "compressedBytes": 239
+      },
+      {
+        "file": "armature-static-resumed-build.log.gz",
+        "decodedSha256": "A74A08CF88841996A268B85C40A60CA33B6A38E05CD636257B0269DA553A4DF8",
+        "rawBytes": 64392,
+        "compressedBytes": 2649
       }
     ],
     "newTestDirectories": [],
@@ -68,5 +107,7 @@
     "Run the explicit native static-armature test before claiming stored-matrix correspondence",
     "Complete normal comparison, native-key refinement, final writer admission and AWE adoption",
     "Source-hashed callable review and full M1-M6/TB1-TB6 acceptance remain open"
-  ]
+  ],
+  "latestCodeCommit": "95e17efdca348a312024358cab77c5b55a4c99c1",
+  "updatedUtc": "2026-10-02T04:36:51.172713+00:00"
 }

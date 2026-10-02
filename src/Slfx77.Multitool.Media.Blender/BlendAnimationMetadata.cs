@@ -21,16 +21,16 @@ internal static class BlendAnimationMetadata
     /// <param name="token">Cancels every declaration and parameter traversal.</param>
     /// <returns>One object-shaped JSON payload.</returns>
     /// <exception cref="NotSupportedException">Metadata exceeds its budget or contains text JSON cannot preserve exactly.</exception>
-    internal static string Create(SceneAnimation clip, CancellationToken token) => Create(clip, token, true);
+    internal static string Create(SceneAnimation clip, CancellationToken token) => Create(clip, true, token);
 
     /// <summary>Retains original declarations even when no executable window can be admitted, without sampling or analysis.</summary>
     /// <param name="clip">Every original clip, independent of executable output selection.</param>
     /// <param name="token">Cancels declaration traversal and final publication.</param>
     /// <returns>Bounded source-only JSON without inferred playback or destination approximation measurements.</returns>
-    internal static string CreateSource(SceneAnimation clip, CancellationToken token) => Create(clip, token, false);
+    internal static string CreateSource(SceneAnimation clip, CancellationToken token) => Create(clip, false, token);
 
     /// <summary>Shares exact source encoding while executable metadata may include its existing qualified approximation result.</summary>
-    private static string Create(SceneAnimation clip, CancellationToken token, bool executable)
+    private static string Create(SceneAnimation clip, bool executable, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(clip);
         token.ThrowIfCancellationRequested();

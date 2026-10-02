@@ -134,14 +134,16 @@ internal static class BlenderPackageManifestBuilder
         var hiddenRest = document.Nodes.Any(static node => !node.Visible);
         var cameras = MapCameras(document, root.Scale, cancellationToken);
         var sourceTransmission = document.Materials.Any(BlendTransmission.HasSourceDeclaration);
-        var version = animationSources.Count != 0 ? BlenderPackageManifest.AnimationSourceMetadataPackageVersion
-            : sourceTransmission ? BlenderPackageManifest.SourceTransmissionPackageVersion
-            : cameras.Count != 0 ? BlenderPackageManifest.CameraPackageVersion
-            : hiddenRest ? BlenderPackageManifest.NodeVisibilityPackageVersion
-            : paletteNativeStates ? BlenderPackageManifest.PaletteNativeStatePackageVersion
-            : document.ReflectedFaces is not null ? BlenderPackageManifest.ReflectedFacesPackageVersion
-            : typedFacing ? BlenderPackageManifest.TypedFacingPackageVersion
-            : extendedFacing ? BlenderPackageManifest.FacingDeclarationPackageVersion : evaluationVersion;
+        int version;
+        if (animationSources.Count != 0) version = BlenderPackageManifest.AnimationSourceMetadataPackageVersion;
+        else if (sourceTransmission) version = BlenderPackageManifest.SourceTransmissionPackageVersion;
+        else if (cameras.Count != 0) version = BlenderPackageManifest.CameraPackageVersion;
+        else if (hiddenRest) version = BlenderPackageManifest.NodeVisibilityPackageVersion;
+        else if (paletteNativeStates) version = BlenderPackageManifest.PaletteNativeStatePackageVersion;
+        else if (document.ReflectedFaces is not null) version = BlenderPackageManifest.ReflectedFacesPackageVersion;
+        else if (typedFacing) version = BlenderPackageManifest.TypedFacingPackageVersion;
+        else if (extendedFacing) version = BlenderPackageManifest.FacingDeclarationPackageVersion;
+        else version = evaluationVersion;
         var manifest = new BlenderPackageManifest(version, document.Name, document.SourceFormat,
             document.SourceIdentity, units, basis, root, layerSelection, document.DefaultSceneIndex,
             scenes.AsReadOnly(), nodes,

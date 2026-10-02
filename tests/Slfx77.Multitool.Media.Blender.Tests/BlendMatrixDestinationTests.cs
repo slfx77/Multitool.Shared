@@ -186,10 +186,10 @@ public sealed class BlendMatrixDestinationTests
     }
 
     /// <summary>Independently packs affine translation keys without using destination preparation.</summary>
-    private static float[] Matrices(IReadOnlyList<float> translations)
+    private static float[] Matrices(float[] translations)
     {
-        var values = new float[translations.Count * 16];
-        for (var key = 0; key < translations.Count; key++)
+        var values = new float[translations.Length * 16];
+        for (var key = 0; key < translations.Length; key++)
         {
             values[key * 16] = values[key * 16 + 5] = values[key * 16 + 10] = values[key * 16 + 15] = 1;
             values[key * 16 + 12] = translations[key];

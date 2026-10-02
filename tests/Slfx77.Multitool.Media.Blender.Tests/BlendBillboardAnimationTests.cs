@@ -470,13 +470,12 @@ public sealed class BlendBillboardAnimationTests
     }
 
     /// <summary>
-    ///     The one presentation refusal is the importer's own and its only camera-facing refusal: every
-    ///     <c>PackageError</c> string literal in <c>import_model.py</c> that mentions a camera-facing node is exactly
-    ///     <see cref="BlendAnimationPresentationAdmission.MatrixBasisReason" />, so a changed message on either side, or a
-    ///     reintroduced importer-only camera-facing refusal (the two blanket ones this gap removed included), fails here.
+    ///     Ordinary presentation uses the shared matrix-basis refusal, while bounded native hierarchy conversion
+    ///     separately rejects camera-facing transforms. Both explicit boundaries remain visible and the obsolete
+    ///     blanket refusals remain absent.
     /// </summary>
     [Fact]
-    public void PresentationMessageIsTheImportersOnlyCameraFacingRefusal()
+    public void PresentationRefusalsMatchOrdinaryAndNativeHierarchyBoundaries()
     {
         var script = File.Exists(BlendTestPaths.OutputImportScript)
             ? BlendTestPaths.OutputImportScript
@@ -488,7 +487,8 @@ public sealed class BlendBillboardAnimationTests
         var literals = Regex.Matches(File.ReadAllText(script!), "PackageError\\(\"([^\"]*)\"\\)")
             .Select(static match => match.Groups[1].Value).ToList();
         Assert.NotEmpty(literals);
-        Assert.Equal([BlendAnimationPresentationAdmission.MatrixBasisReason],
+        Assert.Equal([BlendAnimationPresentationAdmission.MatrixBasisReason,
+                "A bounded native hierarchy cannot substitute camera-facing transforms."],
             literals.Where(static text => text.Contains("camera-facing", StringComparison.Ordinal)));
         Assert.DoesNotContain("Numeric animation does not admit camera-dependent node presentation.", literals);
         Assert.DoesNotContain("Animated transform ancestry cannot contain camera-dependent transforms.", literals);

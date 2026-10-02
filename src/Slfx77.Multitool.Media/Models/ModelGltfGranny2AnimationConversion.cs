@@ -23,7 +23,7 @@ internal static class ModelGltfGranny2AnimationConversion
     {
         var context = new ModelGltfGranny2StaticEvidence(plan, derived, token);
         try { return ApplyCore(plan, derived, map, context, token); }
-        catch (OperationCanceledException failure)
+        catch (Exception failure) when (failure is OperationCanceledException or NotSupportedException)
         {
             if (!failure.Data.Contains(ModelGltfHierarchyProgress.DataKey)) context.Progress.Attach(failure);
             throw;

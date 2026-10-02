@@ -8,6 +8,27 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>Checks cancellation context without depending on timer races or changing proof admission.</summary>
 public sealed class ModelGltfHierarchyProgressTests
 {
+    /// <summary>A terminal resource refusal retains its original identity and complete consumed source-work count.</summary>
+    [Fact]
+    public void TerminalRefusalRetainsOriginalMessageAndWorkSnapshot()
+    {
+        var work = new ModelGltfHierarchyWorkBudget(1, 1, 4, 0);
+        var progress = new ModelGltfHierarchyProgress(work);
+        progress.Begin(2, (.25f, .5f), 1);
+        work.ChargeSourceWork(Slfx77.Multitool.Core.Models.Export.SceneSourcePoseBounds.MaximumWorkItems);
+        var failure = Assert.Throws<NotSupportedException>(() => work.ChargeSourceWork(1));
+        var message = failure.Message;
+        failure.Data["retained"] = "original";
+        progress.Attach(failure);
+        var data = Assert.IsType<Dictionary<string, object?>>(failure.Data[ModelGltfHierarchyProgress.DataKey]);
+        Assert.Equal(message, failure.Message);
+        Assert.Equal("original", failure.Data["retained"]);
+        Assert.Equal(Slfx77.Multitool.Core.Models.Export.SceneSourcePoseBounds.MaximumWorkItems, data["sourceWork"]);
+        Assert.Equal(2, data["clip"]);
+        Assert.Equal(new[] { .25f, .5f }, Assert.IsType<float[]>(data["window"]));
+        Assert.Equal(0, data["acceptedWindows"]);
+    }
+
     /// <summary>Accepted windows remain distinct from charged and discarded attempts, with exact last-domain context.</summary>
     [Fact]
     public void CancellationKeepsOriginalTokenAndCountsOnlyAdmittedWindows()

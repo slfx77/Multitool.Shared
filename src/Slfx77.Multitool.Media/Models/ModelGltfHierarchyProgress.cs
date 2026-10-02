@@ -4,7 +4,7 @@ using System.Diagnostics;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Retains constant-space progress for a canceled hierarchy proof without publishing partial evidence.</summary>
+/// <summary>Retains constant-space progress for an interrupted hierarchy proof without publishing partial evidence.</summary>
 /// <remarks>Only scalar counters, one current interval and the most recent refusal are retained. Timings are
 /// diagnostic wall time, not a change to work admission, numerical limits, output or cancellation ownership.</remarks>
 /// <param name="work">The existing per-plan work budget, whose completed charges remain authoritative.</param>
@@ -124,11 +124,11 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
         _refusedBound = null;
     }
 
-    /// <summary>Adds an owned snapshot to the original cancellation exception without replacing it or its token.</summary>
-    /// <param name="failure">The original cancellation exception, subsequently rethrown unchanged.</param>
-    /// <remarks>The dictionary and interval arrays are allocated only on cancellation. No animation keys,
+    /// <summary>Adds an owned snapshot to the original terminal failure without replacing it or its cancellation token.</summary>
+    /// <param name="failure">The original cancellation or terminal refusal, subsequently rethrown unchanged.</param>
+    /// <remarks>The dictionary and interval arrays are allocated only on terminal failure. No animation keys,
     /// source paths, source objects or partial successful proof are added to serialized output.</remarks>
-    internal void Attach(OperationCanceledException failure)
+    internal void Attach(Exception failure)
     {
         SetStage(_stage);
         failure.Data[DataKey] = new Dictionary<string, object?>(StringComparer.Ordinal)

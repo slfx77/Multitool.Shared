@@ -415,6 +415,20 @@ records exact source/payload identities, the initial failure and final checks.
 Execution records occupy 42,605 bytes after verified compression; 410,508 raw-log
 bytes were removed and no test settings directory was left behind.
 
+The next normal check must use evaluated corner normals after armature deformation,
+not just stored mesh attributes or vertex positions. Source inspection of Blender
+5.1.1 shows its [armature modifier](https://github.com/blender/blender/blob/v5.1.1/source/blender/modifiers/intern/MOD_armature.cc#L106-L129)
+passes positions into deformation, and [mesh evaluation](https://github.com/blender/blender/blob/v5.1.1/source/blender/blenkernel/intern/mesh_data_update.cc#L329-L353)
+invokes that position path. Its [corner-normal accessor](https://github.com/blender/blender/blob/v5.1.1/source/blender/blenkernel/intern/mesh_normals.cc#L452-L460)
+returns a Float3 corner custom-normal attribute directly. The current importer
+writes that exact attribute. This raises an unresolved animated-normal transport
+issue; it is a source-based finding, not a measured saved-output defect. Check a
+rotated single-bone triangle and a mixed-weight case before choosing the normal
+transport implementation. Preserve the Float3 storage precision and original
+source-normal attributes; reverting to quantized corner-fan storage is not a fix.
+No native run was started during the second memory check (free RAM fell from
+1.56 GiB to 0.41 GiB). The existing 4 GiB build admission was retained.
+
 Blender raw admission stays closed until these paths are integrated. GLB also
 retains explicit refusals for unsupported source policies, tangent/morph content,
 undefined normal domains and exceeded conversion limits. Successful-value ranges

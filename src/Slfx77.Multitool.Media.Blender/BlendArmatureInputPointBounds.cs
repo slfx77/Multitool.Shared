@@ -8,7 +8,7 @@ using Scalar = Slfx77.Multitool.Media.Blender.BlendArmatureChannelPointBounds.Sc
 namespace Slfx77.Multitool.Media.Blender;
 
 /// <summary>Contracts the modifier input inverse through exact true-rest channels and the complete stored displacement graph.</summary>
-/// <remarks>Only one positive group of exactly unit weight is eligible. Every original operation still runs first.
+/// <remarks>Up to four original positive groups are eligible when their stored total is certainly active. Every original operation still runs first.
 /// The optional reference preserves the inverse's common reciprocal, both homogeneous-one resets and all runtime
 /// losses. It does not cancel the input/output matrices algebraically or change either inverse profile.
 /// Borrowed owners plus this wrapper fit in 256 retained bytes; all query scratch fits in the existing 16 KiB.</remarks>
@@ -43,33 +43,29 @@ internal sealed class BlendArmatureInputPointBounds
         token.ThrowIfCancellationRequested();
     }
 
-    /// <summary>Selects the finite unit-weight branch without changing zero-group or multi-group evaluation.</summary>
-    internal static int EligibleJoint(ReadOnlySpan<BlendNativeSkinGroup> groups)
+    /// <summary>Counts actual positive destination groups without merging slots or changing their stored weights.</summary>
+    internal static int PositiveGroupCount(ReadOnlySpan<BlendNativeSkinGroup> groups)
     {
-        var joint = -1;
+        var count = 0;
         foreach (var group in groups)
-        {
-            if (group.Weight <= 0) continue;
-            if (joint >= 0 || BitConverter.SingleToInt32Bits(group.Weight) != BitConverter.SingleToInt32Bits(1f)) return -1;
-            joint = group.Joint;
-        }
-        return joint;
+            if (group.Weight > 0) count++;
+        return count;
     }
 
     /// <summary>Intersects the original completed output only after every reference, runtime loss and cancellation check succeeds.</summary>
-    internal void Refine(Vector3 position, int joint, Span<B> destination,
+    internal void Refine(Vector3 position, ReadOnlySpan<BlendNativeSkinGroup> groups, Span<B> destination,
         out BlendArmatureInputPointDiagnostic diagnostic, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         if (destination.Length < 3) throw new ArgumentException("An input contraction requires three output lanes.", nameof(destination));
         var context = new BlendArmatureInputPointDiagnostic
         {
-            Position = position, BeforeX = destination[0], BeforeY = destination[1], BeforeZ = destination[2],
+            Position = position, PositiveGroups = PositiveGroupCount(groups),
+            BeforeX = destination[0], BeforeY = destination[1], BeforeZ = destination[2],
             AfterX = destination[0], AfterY = destination[1], AfterZ = destination[2]
         };
         try
         {
-            var channel = _channels.Matrices[joint];
             Span<B> original = stackalloc B[4];
             original[0] = B.Exact(position.X); original[1] = B.Exact(position.Y); original[2] = B.Exact(position.Z); original[3] = B.Exact(1);
             Span<B> numerator = stackalloc B[3];
@@ -86,24 +82,23 @@ internal sealed class BlendArmatureInputPointBounds
             context = context with { InputX = input[0], InputY = input[1], InputZ = input[2] };
             Span<B> moved = stackalloc B[3];
             Span<B> moveError = stackalloc B[3];
-            var one = Scalar.Exact(B.Exact(1));
-            for (var axis = 0; axis < 3; axis++)
+            Span<B> effective = stackalloc B[12];
+            var active = TryMove(input, groups, effective, moved, moveError, out var total, out var scale, token);
+            context = context with { TotalWeight = total, NormalizationScale = scale };
+            if (!active)
             {
-                var transformed = Transform(input, channel, axis);
-                var difference = Scalar.Subtract(transformed, Scalar.Exact(input[axis])).Optional();
-                var delta = Scalar.Add(Scalar.Exact(B.Exact(0)), Scalar.Multiply(one, difference).Optional()).Store();
-                var value = Scalar.Add(Scalar.Exact(input[axis]), Scalar.Multiply(delta, one).Optional()).Store();
-                moved[axis] = value.Runtime;
-                moveError[axis] = B.FromBounds(-value.Error, value.Error);
+                token.ThrowIfCancellationRequested();
+                diagnostic = context;
+                return;
             }
             Span<B> channelNumerator = stackalloc B[3];
             Span<B> channelResidual = stackalloc B[3];
             Span<B> channelError = stackalloc B[3];
             for (var axis = 0; axis < 3; axis++)
             {
-                channelNumerator[axis] = Linear(numerator, channel, axis);
-                channelResidual[axis] = Linear(inverseResidual, channel, axis) + channel.Components[12 + axis];
-                channelError[axis] = Linear(inputError, channel, axis) + moveError[axis];
+                channelNumerator[axis] = Linear(numerator, effective, axis);
+                channelResidual[axis] = Linear(inverseResidual, effective, axis) + effective[9 + axis];
+                channelError[axis] = Linear(inputError, effective, axis) + moveError[axis];
             }
             Span<B> reference = stackalloc B[3];
             Span<B> errors = stackalloc B[3];
@@ -140,6 +135,62 @@ internal sealed class BlendArmatureInputPointBounds
         diagnostic = context;
     }
 
+    /// <summary>Builds the shared exact-real input coefficient and replays every ordered contribution and movement store.</summary>
+    /// <remarks>The stored reciprocal scale is an actual operand of the reference, not an ideal normalized weight.
+    /// Its interval includes division rounding and flushing. Input weight flushing and total accumulation likewise
+    /// run in their original order. Keeping these operands shared in the coefficient preserves repeated-input
+    /// cancellation without removing subtraction, weighted-product, accumulation or final movement losses.</remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification = "Fixed-size spans keep the complete modifier reference and runtime residual separate without retained allocations.")]
+    private bool TryMove(ReadOnlySpan<B> input, ReadOnlySpan<BlendNativeSkinGroup> groups,
+        Span<B> effective, Span<B> moved, Span<B> error, out B total, out B scale, CancellationToken token)
+    {
+        total = B.Exact(0);
+        scale = B.Exact(0);
+        Span<B> weights = stackalloc B[4];
+        for (var index = 0; index < groups.Length; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (groups[index].Weight <= 0) continue;
+            weights[index] = A.Input(B.Exact(groups[index].Weight));
+            total = A.Store(total + weights[index]);
+        }
+        // The original complete enclosure remains authoritative for inactive or crossing-threshold domains.
+        if (total.Low <= BlendArmatureDestinationBounds.ContributionThreshold) return false;
+        scale = A.Store(B.Exact(1) / total);
+        var scaleOperand = Scalar.Exact(scale);
+        Span<Scalar> delta = stackalloc Scalar[3];
+        delta.Clear();
+        effective.Clear();
+        for (var index = 0; index < groups.Length; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (groups[index].Weight <= 0) continue;
+            var weight = weights[index];
+            var weightOperand = Scalar.Exact(weight);
+            var channel = _channels.Matrices[groups[index].Joint];
+            for (var axis = 0; axis < 3; axis++)
+            {
+                var transformed = Transform(input, channel, axis);
+                var difference = Scalar.Subtract(transformed, Scalar.Exact(input[axis])).Optional();
+                delta[axis] = Scalar.Add(delta[axis], Scalar.Multiply(weightOperand, difference).Optional()).Store();
+                for (var component = 0; component < 3; component++)
+                    effective[component * 3 + axis] += weight *
+                        (channel.Components[component * 4 + axis] - B.Exact(component == axis ? 1 : 0));
+                effective[9 + axis] += weight * channel.Components[12 + axis];
+            }
+        }
+        for (var axis = 0; axis < 3; axis++)
+        {
+            var value = Scalar.Add(Scalar.Exact(input[axis]), Scalar.Multiply(delta[axis], scaleOperand).Optional()).Store();
+            moved[axis] = value.Runtime;
+            error[axis] = B.FromBounds(-value.Error, value.Error);
+            for (var component = 0; component < 3; component++)
+                effective[component * 3 + axis] = B.Exact(component == axis ? 1 : 0) + scale * effective[component * 3 + axis];
+            effective[9 + axis] *= scale;
+        }
+        return true;
+    }
+
     /// <summary>Replays the original transform_point stores and flushing while tracking only local absolute loss.</summary>
     private static Scalar Transform(ReadOnlySpan<B> point, BlendMatrixEnvelope matrix, int axis)
     {
@@ -155,6 +206,14 @@ internal sealed class BlendArmatureInputPointBounds
     {
         var value = B.Exact(0);
         for (var component = 0; component < 3; component++) value += point[component] * matrix.Components[component * 4 + axis];
+        return value;
+    }
+
+    /// <summary>Applies the shared three-by-three weighted movement coefficient without its separate translation.</summary>
+    private static B Linear(ReadOnlySpan<B> point, ReadOnlySpan<B> effective, int axis)
+    {
+        var value = B.Exact(0);
+        for (var component = 0; component < 3; component++) value += point[component] * effective[component * 3 + axis];
         return value;
     }
 }

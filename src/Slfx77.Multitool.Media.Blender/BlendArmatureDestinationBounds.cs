@@ -17,7 +17,7 @@ namespace Slfx77.Multitool.Media.Blender;
 /// </remarks>
 internal static class BlendArmatureDestinationBounds
 {
-    private const float ContributionThreshold = .0001f;
+    internal const float ContributionThreshold = .0001f;
 
     /// <summary>Encloses a stored vertex after the armature modifier in mesh-object local coordinates.</summary>
     /// <param name="position">The finite emitted, stored Float32 mesh position.</param>

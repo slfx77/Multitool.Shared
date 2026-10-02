@@ -95,15 +95,15 @@ internal sealed class BlendArmatureDestinationPalette
         Span<SceneClockInterval> destination, out BlendArmatureInputPointDiagnostic? diagnostic, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        var joint = BlendArmatureInputPointBounds.EligibleJoint(groups);
-        if (_inputPointBounds is not { } proof || joint < 0)
+        var positiveGroups = BlendArmatureInputPointBounds.PositiveGroupCount(groups);
+        if (_inputPointBounds is not { } proof || positiveGroups == 0)
         {
             diagnostic = null;
             return;
         }
-        _chargeWork?.Invoke(1);
+        _chargeWork?.Invoke(positiveGroups);
         token.ThrowIfCancellationRequested();
-        proof.Refine(position, joint, destination, out var completed, token);
+        proof.Refine(position, groups, destination, out var completed, token);
         diagnostic = completed;
     }
 

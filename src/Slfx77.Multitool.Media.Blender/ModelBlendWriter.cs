@@ -141,11 +141,15 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
             return new ModelWriteResult(ModelItemOutcome.Skipped, request.OutputPath, 0,
                 plan.Fidelity, "The planned output already exists.");
         if (environment.ExecutablePath is null) throw new InvalidOperationException(NotLocatedMessage);
-        plan.Recipe.RequireNativeSource(plan.Document, plan.Options.Scale, cancellationToken);
-        BlendGrannyRuntimeAdmission.RequireCandidate(plan.Document, environment.ExecutableVersion, cancellationToken);
-        var resolved = BlendAdmission.Resolve(plan, environment, cancellationToken);
+        BlendGrannyRuntimeAdmission.RequireCandidate(plan.Document, environment.ExecutableVersion,
+            plan.NativeLayout ?? plan.Recipe.NativeHierarchyLayout, cancellationToken);
         BlendTransmission.RequireSupported(plan.Document, cancellationToken);
-        BlendWorldComposition.RequireSupported(plan.Document, plan.Options.Scale, cancellationToken);
+        var recipe = await BlendNativeWriterPreparation.PrepareAsync(plan, cancellationToken).ConfigureAwait(false);
+        var resolved = plan.NativeLayout is null
+            ? BlendAdmission.Resolve(plan, environment, cancellationToken)
+            : BlendAdmission.Resolve(plan, recipe, cancellationToken);
+        if (plan.NativeLayout is null)
+            BlendWorldComposition.RequireSupported(plan.Document, plan.Options.Scale, cancellationToken);
         var outputDirectory = Path.GetDirectoryName(request.OutputPath)
                               ?? throw new ArgumentException("The output path has no directory.", nameof(request));
 
@@ -155,7 +159,7 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
         {
             temporaryDirectory = Directory.CreateTempSubdirectory(TemporaryDirectoryPrefix).FullName;
             var packagePath = Path.Combine(temporaryDirectory, PackageFileName);
-            var packageRequest = BlenderPackageRequest.FromPlan(plan, plan.Recipe.ImagePacking, resolved);
+            var packageRequest = BlenderPackageRequest.FromPreparedPlan(plan, recipe, resolved, cancellationToken);
             var package = await BlenderPackageWriter.WriteAsync(packageRequest, packagePath,
                 cancellationToken: cancellationToken).ConfigureAwait(false);
             var packageLength = package.BytesWritten;
@@ -176,10 +180,10 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
                 : null;
 
             // Publication is the last observable action; observers cannot turn a committed file into a failure.
-            if (plan.Recipe.NativeHierarchyResult is { } hierarchy)
+            if (recipe.NativeHierarchyResult is { } hierarchy)
             {
                 ModelWriteResult? committed = null;
-                hierarchy.ExecuteWithCurrentPreparation(plan.Recipe.GrannySrtPreparation, () =>
+                hierarchy.ExecuteWithCurrentPreparation(recipe.GrannySrtPreparation, () =>
                     committed = BlendOutputCommit.Commit(stagedPath, request.OutputPath, plan.Options.Overwrite,
                         resolved, run.StandardError, memory, cancellationToken));
                 return committed!;
@@ -262,7 +266,11 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
             throw new ArgumentException("The package path must be fully qualified.", nameof(packagePath));
         cancellationToken.ThrowIfCancellationRequested();
         SceneValidation.RequirePreparedMaterials(blendPlan.Document, cancellationToken);
-        var packageRequest = BlenderPackageRequest.FromPlan(blendPlan, blendPlan.Recipe.ImagePacking);
+        var recipe = BlendNativeWriterPreparation.PrepareWithoutNativeProcess(blendPlan, cancellationToken);
+        var report = blendPlan.NativeLayout is null
+            ? blendPlan.Fidelity
+            : BlendAdmission.Resolve(blendPlan, recipe, cancellationToken);
+        var packageRequest = BlenderPackageRequest.FromPreparedPlan(blendPlan, recipe, report, cancellationToken);
         return BlenderPackageWriter.WriteAsync(packageRequest, Path.GetFullPath(packagePath),
             cancellationToken: cancellationToken);
     }

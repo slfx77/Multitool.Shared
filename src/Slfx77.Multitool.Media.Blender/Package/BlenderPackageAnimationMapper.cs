@@ -13,9 +13,11 @@ internal static class BlenderPackageAnimationMapper
     /// <param name="entries">Receives the deferred, immutable numeric streams in source order.</param>
     /// <param name="token">Cancels traversal and preparation before publishing a complete layout.</param>
     /// <param name="preparation">Optional bounded reuse of the SRT buffers validated by admission.</param>
+    /// <param name="nativeGeometryResult">Exact completed native geometry, layout and emitted lanes; null retains ordinary clip admission.</param>
     /// <returns>Independent clip manifests retaining their original identities and metadata.</returns>
     /// <remarks>
-    ///     The skin and camera-facing presentation qualifications are built once here and passed to
+    ///     Completed native geometry uses its exact layout and measured emitted lanes and refuses every unsupported clip.
+    ///     Otherwise the skin and camera-facing presentation qualifications are built once here and passed to
     ///     <see cref="BlendAnimationAdmission.Unsupported" />, exactly as <see cref="BlendAnimationAdmission.Validate" /> and
     ///     the
     ///     fidelity rows do, so the manifest carries exactly the clips admission accepted; a complete-matrix track on a
@@ -23,16 +25,31 @@ internal static class BlenderPackageAnimationMapper
     ///     (<see cref="BlendAnimationPresentationAdmission.Pin" />).
     /// </remarks>
     internal static IReadOnlyList<BlenderPackageAnimationManifest> Map(ModelDocument document,
-        List<BlenderPackageEntry> entries, CancellationToken token, BlendGrannySrtPreparation? preparation = null)
+        List<BlenderPackageEntry> entries, CancellationToken token, BlendGrannySrtPreparation? preparation = null,
+        BlendNativeSceneGeometryResult? nativeGeometryResult = null)
     {
+        token.ThrowIfCancellationRequested();
+        if (nativeGeometryResult is not null)
+        {
+            ArgumentNullException.ThrowIfNull(preparation);
+            nativeGeometryResult.RequireSource(document, nativeGeometryResult.Hierarchy, preparation);
+        }
         var result = new List<BlenderPackageAnimationManifest>();
-        var skins = BlendAnimationSkinAdmission.Create(document, token);
+        var skins = nativeGeometryResult is null ? BlendAnimationSkinAdmission.Create(document, token) : null;
         var presentation = BlendAnimationPresentationAdmission.Create(document, token);
         for (var index = 0; index < document.Animations.Count; index++)
         {
             token.ThrowIfCancellationRequested();
             var clip = document.Animations[index];
-            if (BlendAnimationAdmission.Unsupported(document, clip, skins, presentation, token) is not null) continue;
+            var reason = nativeGeometryResult is { } geometry
+                ? BlendAnimationAdmission.UnsupportedForNative(document, clip, geometry.Hierarchy.Layout, presentation, token)
+                : BlendAnimationAdmission.Unsupported(document, clip, skins!, presentation, token);
+            if (reason is not null)
+            {
+                if (nativeGeometryResult is not null)
+                    throw new NotSupportedException($"Original native animation {index} cannot be packaged: {reason}");
+                continue;
+            }
             var channels = new List<BlenderPackageAnimationChannelManifest>();
             foreach (var curve in BlendAnimationCurves.Enumerate(clip))
             {
@@ -59,6 +76,9 @@ internal static class BlenderPackageAnimationMapper
                 BlendAnimationMetadata.Create(clip, token), clip.ExtrasJson));
         }
 
+        token.ThrowIfCancellationRequested();
+        if (nativeGeometryResult is not null)
+            nativeGeometryResult.RequireSource(document, nativeGeometryResult.Hierarchy, preparation!);
         return result.AsReadOnly();
     }
 

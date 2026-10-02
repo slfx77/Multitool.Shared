@@ -32,8 +32,13 @@ internal static class BlenderPackageManifestBuilder
         var document = request.Document;
         SceneValidation.ValidateStructure(document, cancellationToken);
         SceneValidation.RequirePreparedMaterials(document, cancellationToken);
-        var nativeAnimation = BlendAdmission.RequireSupportedAnimation(document, cancellationToken, request.GrannySrtPreparation);
-        var nativeHierarchy = BlendWorldComposition.RequireSupported(document, request.Options.Scale, cancellationToken) is not null;
+        var geometry = request.NativeGeometryResult;
+        geometry?.RequireSource(document, request.NativeHierarchyResult, request.GrannySrtPreparation);
+        if (geometry is not null)
+            BlendNativeFidelity.RequireComplete(geometry, request.Fidelity, request.Options.Scale, cancellationToken);
+        var nativeAnimation = BlendAnimationAdmission.Validate(document, cancellationToken, request.GrannySrtPreparation, geometry);
+        var nativeHierarchy = geometry is not null ||
+            BlendWorldComposition.RequireSupported(document, request.Options.Scale, cancellationToken) is not null;
         var explicitLayout = request.NativeHierarchyLayout;
         explicitLayout?.RequireSource(document);
         explicitLayout?.RequireFidelity(request.Fidelity, cancellationToken);
@@ -125,7 +130,8 @@ internal static class BlenderPackageManifestBuilder
                 row.Bounds?.MaximumError, row.Bounds?.ObservedError));
         }
 
-        var animations = BlenderPackageAnimationMapper.Map(document, streams, cancellationToken, request.GrannySrtPreparation);
+        var animations = BlenderPackageAnimationMapper.Map(document, streams, cancellationToken,
+            request.GrannySrtPreparation, geometry);
         var animationSources = BlenderPackageAnimationSourceMapper.Map(document.Animations, animations, cancellationToken);
         var evaluationVersion = animations.Count != 0 || nativeHierarchy || explicitLayout is not null
             ? BlenderPackageManifest.AnimationPackageVersion
@@ -259,6 +265,8 @@ internal static class BlenderPackageManifestBuilder
                 Visible = node.Visible ? null : false,
                 Camera = node.CameraIndex,
                 WorldComposition = node.WorldComposition == SceneWorldComposition.Standard ? null : Name(node.WorldComposition),
+                Granny2Transform = node.Granny2Transform is { } rawRest
+                    ? BlendGranny2RestMetadata.Create(rawRest, cancellationToken) : null,
                 DirectMatrix = layout?.IsDirectMatrix(index) == true ? true : null
             });
         }

@@ -235,6 +235,40 @@ public sealed class BlenderPackageRequest
             blendPlan?.Recipe.NativeGeometryResult);
     }
 
+    /// <summary>Packages a completed write-local recipe without changing the plan or its pending report.</summary>
+    /// <param name="plan">The exact original plan and immutable presentation decisions.</param>
+    /// <param name="recipe">The completed recipe retaining that plan's source and candidate cache.</param>
+    /// <param name="fidelity">The complete report with the same planned feature identities.</param>
+    /// <param name="token">Cancels ownership and freshness validation.</param>
+    /// <returns>A request retaining the measured bindings, geometry and lane buffers through publication.</returns>
+    /// <exception cref="ArgumentException">The recipe changes a planned decision or preparation owner.</exception>
+    /// <exception cref="InvalidDataException">The report changes a planned identity or leaves a pending feature.</exception>
+    internal static BlenderPackageRequest FromPreparedPlan(BlendWritePlan plan, BlendRecipe recipe,
+        ModelFidelityReport fidelity, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(recipe);
+        ArgumentNullException.ThrowIfNull(fidelity);
+        token.ThrowIfCancellationRequested();
+        BlendBindProjectionReceipt.RequireResolvedIdentities(plan.Fidelity, fidelity, token);
+        var original = plan.Recipe;
+        if (!ReferenceEquals(recipe.GrannySrtPreparation, original.GrannySrtPreparation) ||
+            recipe.RootMatrix != original.RootMatrix ||
+            BitConverter.DoubleToInt64Bits(recipe.RootScale) != BitConverter.DoubleToInt64Bits(original.RootScale) ||
+            recipe.RootRotationAxis != original.RootRotationAxis ||
+            BitConverter.DoubleToInt64Bits(recipe.RootRotationRadians) != BitConverter.DoubleToInt64Bits(original.RootRotationRadians) ||
+            !recipe.ImagePacking.SequenceEqual(original.ImagePacking) ||
+            !recipe.Materials.SequenceEqual(original.Materials) ||
+            !recipe.BindProjections.SequenceEqual(original.BindProjections) ||
+            (plan.NativeLayout is { } layout && !ReferenceEquals(recipe.NativeHierarchyLayout, layout)))
+            throw new ArgumentException("A completed recipe must retain the plan's exact preparation and presentation decisions.", nameof(recipe));
+        recipe.RequireNativeSource(plan.Document, plan.Options.Scale, token);
+        return new BlenderPackageRequest(plan.Document, plan.Options, fidelity, recipe.ImagePacking,
+            recipe.BindProjections, recipe.Materials.Select(static material => material?.Display),
+            recipe.GrannySrtPreparation, recipe.NativeHierarchyLayout, recipe.StaticArmatureBounds,
+            recipe.NativeHierarchyResult, recipe.NativeGeometryResult);
+    }
+
     /// <summary>Snapshots complete source-associated recipes before packaging can select the guarded importer protocol.</summary>
     /// <param name="document">The unchanged original document and skin domain.</param>
     /// <param name="options">The exact requested output scale.</param>

@@ -68,7 +68,11 @@ internal static class BlendBindProjectionReceipt
     }
 
     /// <summary>Preserves the registry's feature-identity contract and the plan's already validated source targets.</summary>
-    private static void RequireResolvedIdentities(ModelFidelityReport planned, ModelFidelityReport report, CancellationToken token)
+    /// <param name="planned">The complete original feature identities.</param>
+    /// <param name="report">The completed report to publish or package.</param>
+    /// <param name="token">Cancels bounded identity comparisons.</param>
+    /// <exception cref="InvalidDataException">Features are missing, substituted or still pending.</exception>
+    internal static void RequireResolvedIdentities(ModelFidelityReport planned, ModelFidelityReport report, CancellationToken token)
     {
         if (report.PendingCount != 0 || report.Rows.Count != planned.Rows.Count)
             throw Invalid("The resolved bind report must account for every planned feature without pending rows.");

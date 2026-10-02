@@ -214,7 +214,8 @@ public sealed class BlendNativeSceneGeometryTests
         Assert.Throws<ArgumentException>(() => BlenderPackageGeometryMapper.Map(Source(), untouched, out _, token,
             preparedSkinLanes: result.SkinLanes));
         Assert.Empty(untouched);
-        Assert.Throws<NotSupportedException>(() => BlenderPackageWriter.BuildManifest(request, token));
+        var incompleteReport = Assert.Throws<ArgumentException>(() => BlenderPackageWriter.BuildManifest(request, token));
+        Assert.Contains("complete original phase domain", incompleteReport.Message, StringComparison.Ordinal);
     }
 
     /// <summary>Same-shaped foreign lanes, independently completed hierarchy evidence and later native revisions cannot be substituted.</summary>

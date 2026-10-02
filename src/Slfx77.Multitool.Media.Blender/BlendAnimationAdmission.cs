@@ -50,10 +50,10 @@ internal static class BlendAnimationAdmission
     /// <param name="token">Cancels the Gamebryo Squad certificate traversal.</param>
     /// <returns>The unsupported behavior the base admission already reported, or null.</returns>
     private static string? OrdinaryReason(ModelDocument document, SceneAnimation clip,
-        BlendAnimationSkinAdmission skins,
-        CancellationToken token)
+        BlendAnimationSkinAdmission? skins,
+        CancellationToken token, bool requireDrivenChannel = true)
     {
-        if (skins.UnsupportedReason is { } skinReason) return skinReason;
+        if (skins?.UnsupportedReason is { } skinReason) return skinReason;
         if (BlendAnimationClockCurves.HasClock(clip) && clip.DurationSeconds is null &&
             SceneClockConversion.PlaybackWindowFailure(SceneClockConversion.PlaybackWindow(clip, token)) is
                 { } windowReason)
@@ -92,7 +92,17 @@ internal static class BlendAnimationAdmission
                 return squadReason;
         }
 
-        return driven ? null : "The clip has no implemented driven numeric channels.";
+        return driven || !requireDrivenChannel ? null : "The clip has no implemented driven numeric channels.";
+    }
+
+    /// <summary>Classifies a complete original clip for the explicit native geometry path, including metadata-only phases.</summary>
+    /// <remarks>The layout authorizes only preparation. Execution separately requires exact complete geometry;
+    /// ordinary near-one skin-weight admission is replaced by that complete raw position and normal comparison.</remarks>
+    internal static string? UnsupportedForNative(ModelDocument document, SceneAnimation clip,
+        BlendNativeHierarchyLayout layout, BlendAnimationPresentationAdmission presentation, CancellationToken token)
+    {
+        layout.RequireSource(document);
+        return OrdinaryReason(document, clip, null, token, requireDrivenChannel: false) ?? presentation.Unsupported(clip, token);
     }
 
     /// <summary>
@@ -163,6 +173,7 @@ internal static class BlendAnimationAdmission
     /// <param name="document">The structurally validated source.</param>
     /// <param name="token">Cancels before and during numeric conversion scans.</param>
     /// <param name="preparation">Optional bounded reuse of completed SRT conversions; admission still validates every clip.</param>
+    /// <param name="nativeGeometryResult">Optional complete native evidence tied to that exact source and candidate owner.</param>
     /// <returns>Whether any complete native clip will be emitted, selecting animated rather than static bind preparation.</returns>
     /// <exception cref="NotSupportedException">
     ///     A typed clip or emitted numeric payload cannot be represented, or a clip that is
@@ -170,12 +181,39 @@ internal static class BlendAnimationAdmission
     ///     <see cref="BlendAnimationPresentationAdmission" />
     ///     refuses (whatever the clip's track kinds: that refusal never drops a clip).
     /// </exception>
-    internal static bool Validate(ModelDocument document, CancellationToken token, BlendGrannySrtPreparation? preparation = null)
+    internal static bool Validate(ModelDocument document, CancellationToken token, BlendGrannySrtPreparation? preparation = null,
+        BlendNativeSceneGeometryResult? nativeGeometryResult = null)
     {
-        RequireSupportedGranny2Source(document, token);
+        if (nativeGeometryResult is null)
+        {
+            RequireSupportedGranny2Source(document, token);
+            return ValidateCore(document, preparation, null, token);
+        }
+        if (preparation is null)
+            throw new ArgumentException("Completed native animation requires its exact candidate owner.", nameof(preparation));
+        nativeGeometryResult.RequireSource(document, nativeGeometryResult.Hierarchy, preparation);
+        var result = ValidateCore(document, preparation, nativeGeometryResult.Hierarchy.Layout, token);
+        nativeGeometryResult.RequireSource(document, nativeGeometryResult.Hierarchy, preparation);
+        return result;
+    }
+
+    /// <summary>Admits bounded numeric preparation for an explicitly pending plan without granting package execution.</summary>
+    internal static bool ValidateForNativePreparation(ModelDocument document, BlendNativeHierarchyLayout layout,
+        BlendGrannySrtPreparation preparation, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(preparation);
+        layout.RequireSource(document);
+        BlendNativeAdmission.RequireGeometryProfile(document, token);
+        return ValidateCore(document, preparation, layout, token);
+    }
+
+    /// <summary>Applies the common numeric, metadata and importer resource limits after the appropriate source ownership gate.</summary>
+    private static bool ValidateCore(ModelDocument document, BlendGrannySrtPreparation? preparation,
+        BlendNativeHierarchyLayout? nativeLayout, CancellationToken token)
+    {
         long bytes = 0, keys = 0, metadataBytes = 0, nativeBytes = 0;
         var hasNativeClips = false;
-        var skins = BlendAnimationSkinAdmission.Create(document, token);
+        var skins = nativeLayout is null ? BlendAnimationSkinAdmission.Create(document, token) : null;
         var presentation = BlendAnimationPresentationAdmission.Create(document, token);
         var rotationModes = new Dictionary<int, string>();
         var owners = new HashSet<(int Node, bool Morph)>();
@@ -193,12 +231,16 @@ internal static class BlendAnimationAdmission
             // The ordinary reason comes first, so a clip the base admission already dropped or refused keeps that outcome.
             // A presentation reason on an otherwise admissible clip refuses the whole export whatever its track kinds,
             // never becoming a dropped clip.
-            var reason = OrdinaryReason(document, clip, skins, token);
+            var reason = nativeLayout is null
+                ? OrdinaryReason(document, clip, skins, token)
+                : UnsupportedForNative(document, clip, nativeLayout, presentation, token);
             if (reason is null && presentation.Unsupported(clip, token) is { } presentationReason)
                 throw new NotSupportedException(
                     $"Animation {index} animates camera-facing presentation that cannot be published: {presentationReason}");
             if (reason is not null)
             {
+                if (nativeLayout is not null)
+                    throw new NotSupportedException($"Original native animation {index} cannot be published completely: {reason}");
                 if (clip.TransformTracks.Any(static track => track.GrannyCurve is not null) ||
                     clip.MatrixTracks.Any(static track => track.GrannySrt is not null))
                     throw new NotSupportedException($"Animation {index} declares Granny controls that cannot be published: {reason}");

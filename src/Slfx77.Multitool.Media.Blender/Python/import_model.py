@@ -320,7 +320,16 @@ def _require_blender_version():
 
 
 def _require_granny_srt_runtime(manifest):
-    """Qualify typed SRT F-curve arithmetic inside the existing process before any scene mutation."""
+    """Qualify native layout, raw geometry and typed SRT arithmetic before any scene mutation."""
+    native = any(isinstance(node, dict) and (node.get("directMatrix") is True
+                 or "granny2Transform" in node
+                 or node.get("worldComposition") not in (None, "Standard"))
+                 for node in manifest.get("nodes") or [])
+    native = native or any(isinstance(primitive, dict)
+                           and isinstance(primitive.get("normalInfluences"), dict)
+                           and "granny2FourWeightBytes" in primitive["normalInfluences"]
+                           for mesh in manifest.get("meshes") or [] if isinstance(mesh, dict)
+                           for primitive in mesh.get("primitives") or [])
     for clip in manifest.get("animations") or []:
         if not isinstance(clip, dict):
             continue  # Structural validation reports malformed animation declarations.
@@ -330,17 +339,19 @@ def _require_granny_srt_runtime(manifest):
         for channel in metadata.get("channels") or []:
             if not isinstance(channel, dict):
                 continue
-            if "grannySrt" not in channel and channel.get("interpolation") != "Granny1Srt":
-                continue
-            build_hash = getattr(bpy.app, "build_hash", b"")
-            if isinstance(build_hash, bytes):
-                build_hash = build_hash.decode("ascii", errors="replace")
-            if tuple(bpy.app.version) != (5, 1, 1) or build_hash != "b70da489d7f4":
-                raise PackageError(
-                    "Qualified Granny SRT export requires Blender 5.1.1 (build b70da489d7f4); "
-                    "running %s (build %s). No scene data has been created."
-                    % (bpy.app.version_string, build_hash or "unknown"))
-            return
+            if ("grannySrt" in channel or "granny2Srt" in channel
+                    or channel.get("interpolation") in ("Granny1Srt", "Granny2Srt")):
+                native = True
+    if not native:
+        return
+    build_hash = getattr(bpy.app, "build_hash", b"")
+    if isinstance(build_hash, bytes):
+        build_hash = build_hash.decode("ascii", errors="replace")
+    if tuple(bpy.app.version) != (5, 1, 1) or build_hash != "b70da489d7f4":
+        raise PackageError(
+            "Qualified Granny SRT export requires Blender 5.1.1 (build b70da489d7f4); "
+            "running %s (build %s). No scene data has been created."
+            % (bpy.app.version_string, build_hash or "unknown"))
 
 
 def _parse_arguments(argv):
@@ -4351,6 +4362,7 @@ def _create_node_object(ctx, index, entry, world):
     if direct_matrix and entry.get("trs") is not None:
         _set_prop(obj, "mt_source_trs", entry["trs"])
     _set_prop(obj, "mt_world_composition", entry.get("worldComposition"))
+    _set_prop(obj, "mt_granny2_transform", entry.get("granny2Transform"))
     if entry.get("role") is not None:
         _set_prop(obj, "mt_role", _enum(entry.get("role"), NODE_ROLES, what="node role"))
     _set_prop(obj, "mt_presentation", entry.get("presentation"))
@@ -5652,7 +5664,7 @@ def _animation_normal_read(stream, dtype, count, components):
     return np.frombuffer(payload, dtype=dtype).reshape(count, components)
 
 
-def _animation_normal_preflight(manifest, package):
+def _animation_normal_preflight(manifest, package, require_nonzero=False):
     """Verify every original slot, finite normal and topology index before the importer clears any scene data."""
     for primitive, count, slots, joint_count, corners in _animation_normal_manifest(manifest):
         source = primitive["normalInfluences"]
@@ -5671,8 +5683,12 @@ def _animation_normal_preflight(manifest, package):
                 if (np.any(joints < 0) or np.any(joints >= joint_count) or not np.all(np.isfinite(weights))
                         or np.any(weights < 0) or np.any(weights > 1) or not np.all(np.isfinite(normals))):
                     raise PackageError("Original normal transport requires finite source values and valid unmerged slots.")
+                if require_nonzero and np.any(np.all(normals == 0, axis=1)):
+                    raise PackageError("Completed native geometry cannot publish undefined source zero normals.")
                 if len(streams) == 4:
                     raw = _animation_normal_read(streams[3], np.dtype("u1"), length, 4)
+                    if require_nonzero and np.any(np.all(raw == 0, axis=1)):
+                        raise PackageError("Completed native geometry cannot publish all-zero raw normal weights.")
                     scale = float(np.array([0x3b808081], dtype="<u4").view(F32)[0])
                     decoded = (raw.astype(np.float64) * scale).astype(F32)
                     if not np.array_equal(decoded.view("<u4"), weights.view("<u4")):
@@ -5884,7 +5900,101 @@ def _animation_skin_points(package, primitive, count, lanes):
     _animation_point_correspondence(package, influences.get("weights"), "Float32", lanes, storage, "skin weight lanes")
 
 
-def _animation_skin_weights(package, primitive, joint_count):
+def _animation_native_geometry(manifest):
+    """Validate complete original-phase evidence before changing any ordinary skin or empty-clip admission rule."""
+    fidelity = manifest.get("fidelity") or []
+    if not isinstance(fidelity, list) or any(not isinstance(row, dict) for row in fidelity):
+        raise PackageError("Native geometry evidence requires bounded fidelity row objects.")
+    specifications = {
+        "geometry/native-position": ("native-geometry-position-bounded", "position", "m"),
+        "geometry/native-normal": ("native-geometry-normal-bounded", "angle", "deg"),
+        "geometry/native-normal-amplitude": ("native-geometry-normal-amplitude",
+                                             "stored raw normal length versus emitted unit length", "normal-length"),
+        "geometry/native-zero-normals": ("native-geometry-zero-normals", "undefined stored-zero normal pairs", "count"),
+    }
+    if not any(row.get("featureId") in specifications or row.get("reasonCode") == "native-geometry-raw-weights"
+               for row in fidelity):
+        return False, frozenset()
+    if manifest.get("packageVersion") not in (13, 14, 15) or not _animation_native_layout(manifest):
+        raise PackageError("Completed native geometry requires its explicit bounded hierarchy layout.")
+    count = _animation_integer(manifest.get("animationCount"), "native geometry original clip count")
+    if count > ANIMATION_MAXIMUM_KEYS or (count + 1) * len(specifications) > len(fidelity):
+        raise PackageError("Native geometry requires complete rest and every original clip within the bounded report.")
+    root = manifest.get("root")
+    scale = root.get("optionScale") if isinstance(root, dict) else None
+    if type(scale) not in (int, float) or not math.isfinite(scale) or scale <= 0:
+        raise PackageError("Native geometry requires the exact finite positive output option scale.")
+    position_maximum = .0005 * scale
+    if not math.isfinite(position_maximum) or position_maximum <= 0:
+        raise PackageError("Native geometry position allowance is outside its finite domain.")
+    phases, raw_primitives, binds = set(), set(), set()
+    meshes, skins = manifest.get("meshes") or [], manifest.get("skins") or []
+    for row in fidelity:
+        feature = row.get("featureId")
+        target = row.get("target") or {}
+        if not isinstance(target, dict):
+            raise PackageError("Native geometry evidence requires explicit original element targets.")
+        if isinstance(feature, str) and feature.startswith("geometry/native-") and feature not in specifications:
+            raise PackageError("Native geometry evidence contains an unknown phase qualification.")
+        if feature in specifications:
+            index = target.get("index")
+            if (target.get("primitiveIndex") is not None or target.get("morphTargetIndex") is not None
+                    or not ((target.get("kind") == "Document" and index is None)
+                            or (target.get("kind") == "Animation" and type(index) is int and 0 <= index < count))):
+                raise PackageError("Native geometry phases require exact original rest and animation identities.")
+            key = (index, feature)
+            reason, domain, unit = specifications[feature]
+            if key in phases or row.get("pending") is not False or row.get("reasonCode") != reason:
+                raise PackageError("Native geometry phase evidence is duplicated, pending or unqualified.")
+            maximum, observed = row.get("maximumError"), row.get("observedError")
+            if (row.get("boundsDomain") != domain or row.get("boundsUnit") != unit
+                    or type(maximum) not in (int, float) or not math.isfinite(maximum)
+                    or type(observed) not in (int, float) or not math.isfinite(observed)
+                    or not 0 <= observed <= maximum or not isinstance(row.get("description"), str)
+                    or not row["description"]):
+                raise PackageError("Native geometry requires complete finite original-phase measurements.")
+            if unit == "normal-length":
+                allowed, outcome = observed, "Degraded" if observed > 0 else "Exact"
+            elif unit == "count":
+                allowed, outcome = 0, "Metadata"
+            else:
+                allowed, outcome = (position_maximum if domain == "position" else .1), "Approximated"
+            if maximum != allowed or row.get("outcome") != outcome:
+                raise PackageError("Native geometry cannot relax position, angle or zero-normal admission, or hide amplitude changes.")
+            phases.add(key)
+        elif feature == "skin/weightSum" and row.get("reasonCode") == "native-geometry-raw-weights":
+            mesh, primitive = target.get("index"), target.get("primitiveIndex")
+            if (target.get("kind") != "Primitive" or type(mesh) is not int or not 0 <= mesh < len(meshes)
+                    or type(primitive) is not int or not 0 <= primitive < len(meshes[mesh].get("primitives") or [])
+                    or target.get("morphTargetIndex") is not None or (mesh, primitive) in raw_primitives
+                    or row.get("pending") is not False or row.get("outcome") != "Converted"):
+                raise PackageError("Native raw skin rows require unique original primitive identities and completed measured handling.")
+            raw_primitives.add((mesh, primitive))
+        elif feature == "bind" and target.get("kind") == "Skin":
+            index = target.get("index")
+            if (type(index) is not int or not 0 <= index < len(skins) or index in binds
+                    or target.get("primitiveIndex") is not None or target.get("morphTargetIndex") is not None
+                    or row.get("pending") is not False or row.get("outcome") != "Converted"
+                    or row.get("reasonCode") != "bind-native-measured"):
+                raise PackageError("Native geometry requires every original skin's measured bind evidence.")
+            binds.add(index)
+    if len(phases) != (count + 1) * len(specifications) or len(binds) != len(skins):
+        raise PackageError("Native geometry evidence must cover rest, every original clip and every skin.")
+    if skins:
+        _armature_static_manifest(manifest)
+    for node in manifest.get("nodes") or []:
+        if node.get("skin") is None:
+            continue
+        mesh = _animation_integer(node.get("mesh"), "native skinned mesh")
+        if mesh >= len(meshes):
+            raise PackageError("Native geometry references an absent original mesh.")
+        for primitive in range(len(meshes[mesh].get("primitives") or [])):
+            if (mesh, primitive) not in raw_primitives:
+                raise PackageError("Native geometry requires measured raw-lane handling for every skinned primitive.")
+    return True, frozenset(raw_primitives)
+
+
+def _animation_skin_weights(package, primitive, joint_count, native_raw=False):
     """Stream every original influence before scene mutation, refusing duplicate-group rounding and any weight sum
     Blender's armature normalization would change by more than the writer's Float32 storage tolerance.
 
@@ -5903,36 +6013,51 @@ def _animation_skin_weights(package, primitive, joint_count):
         raise PackageError("An animated skin primitive requires explicit source influences.")
     lanes = _animation_integer(influences.get("influencesPerVertex"), "skin influence lanes", 1)
     count = _animation_integer(primitive.get("vertexCount"), "skin vertex count")
+    original = primitive.get("normalInfluences")
+    if native_raw and (lanes != 4 or not isinstance(original, dict) or "granny2FourWeightBytes" not in original
+                       or original.get("influencesPerVertex") != 4 or primitive.get("points") is not None
+                       or primitive.get("morphs") or primitive.get("normalMode", "Vertex") != "Vertex"):
+        raise PackageError("Measured native skin groups require original four-byte slots without morphs or point remapping.")
     if lanes > 65_536 or count * lanes > ANIMATION_MAXIMUM_BYTES // 4:
         raise PackageError("Posed skin influence streams exceed the bounded numeric domain.")
     # At most 1 MiB per encoded batch; scratch remains bounded even for large source palettes.
     batch_size = min(4096, max(1, (1024 * 1024) // (4 * lanes)))
-    with closing(package.open_stream(influences.get("joints"), "Int32", lanes, count, "animated skin joints")) as joints_stream:
-        with closing(package.open_stream(influences.get("weights"), "Float32", lanes, count, "animated skin weights")) as weights_stream:
-            for start in range(0, count, batch_size):
-                length = min(batch_size, count - start)
-                joint_bytes, weight_bytes = joints_stream.read(length * lanes * 4), weights_stream.read(length * lanes * 4)
-                if len(joint_bytes) != length * lanes * 4 or len(weight_bytes) != length * lanes * 4:
-                    raise PackageError("A posed skin influence stream ended before its vertex domain.")
-                joints = np.frombuffer(joint_bytes, dtype=np.dtype("<i4")).reshape(length, lanes)
-                weights = np.frombuffer(weight_bytes, dtype=F32).reshape(length, lanes)
-                if (np.any(joints < 0) or np.any(joints >= joint_count) or not np.all(np.isfinite(weights))
-                        or np.any(weights < 0) or np.any(weights > 1)):
-                    raise PackageError("Posed skin influences require finite unclamped weights and valid joint indices.")
-                sums = np.add.accumulate(weights, axis=1, dtype=np.float64)[:, -1]
-                lanes_counted = np.minimum(np.count_nonzero(weights > 0, axis=1), maximum_tolerance_lanes)
-                if not np.all(np.abs(sums - 1.0) <= lanes_counted * tolerance_per_lane):
-                    raise PackageError("Posed skin weights must sum to one within 2^-17 per positive lane (at most 2^-12); "
-                                       "larger deviations are never normalized.")
-                positive = np.sort(np.where(weights > 0, joints, -1), axis=1)
-                if np.any((positive[:, 1:] >= 0) & (positive[:, 1:] == positive[:, :-1])):
-                    raise PackageError("Posed skins cannot merge repeated positive weights for one source joint.")
-            if joints_stream.read(1) or weights_stream.read(1):
-                raise PackageError("A posed skin stream extends beyond its declared vertex domain.")
+    with ExitStack() as stack:
+        joints_stream = stack.enter_context(closing(package.open_stream(influences.get("joints"), "Int32", lanes, count, "animated skin joints")))
+        weights_stream = stack.enter_context(closing(package.open_stream(influences.get("weights"), "Float32", lanes, count, "animated skin weights")))
+        originals = [stack.enter_context(closing(package.open_stream(original[key], kind, 4, count, "native original skin " + key)))
+                     for key, kind in (("joints", "Int32"), ("weights", "Float32"))] if native_raw else []
+        for start in range(0, count, batch_size):
+            length = min(batch_size, count - start)
+            joint_bytes, weight_bytes = joints_stream.read(length * lanes * 4), weights_stream.read(length * lanes * 4)
+            if len(joint_bytes) != length * lanes * 4 or len(weight_bytes) != length * lanes * 4:
+                raise PackageError("A posed skin influence stream ended before its vertex domain.")
+            joints = np.frombuffer(joint_bytes, dtype=np.dtype("<i4")).reshape(length, lanes)
+            weights = np.frombuffer(weight_bytes, dtype=F32).reshape(length, lanes)
+            if (np.any(joints < 0) or np.any(joints >= joint_count) or not np.all(np.isfinite(weights))
+                    or np.any(weights < 0) or np.any(weights > 1)):
+                raise PackageError("Posed skin influences require finite unclamped weights and valid joint indices.")
+            if native_raw:
+                # Completed geometry models the existing _write_weights group sum/store/clamp and armature divide.
+                # Raw four-byte sources cannot use signed-lane or welded lowering, so these package inputs must
+                # retain the exact original slots already checked against their byte stream by normal preflight.
+                if originals[0].read(length * lanes * 4) != joint_bytes or originals[1].read(length * lanes * 4) != weight_bytes:
+                    raise PackageError("Measured native skin inputs differ from their exact original raw slots.")
+                continue
+            sums = np.add.accumulate(weights, axis=1, dtype=np.float64)[:, -1]
+            lanes_counted = np.minimum(np.count_nonzero(weights > 0, axis=1), maximum_tolerance_lanes)
+            if not np.all(np.abs(sums - 1.0) <= lanes_counted * tolerance_per_lane):
+                raise PackageError("Posed skin weights must sum to one within 2^-17 per positive lane (at most 2^-12); "
+                                   "larger deviations are never normalized.")
+            positive = np.sort(np.where(weights > 0, joints, -1), axis=1)
+            if np.any((positive[:, 1:] >= 0) & (positive[:, 1:] == positive[:, :-1])):
+                raise PackageError("Posed skins cannot merge repeated positive weights for one source joint.")
+        if joints_stream.read(1) or weights_stream.read(1) or any(stream.read(1) for stream in originals):
+            raise PackageError("A posed skin stream extends beyond its declared vertex domain.")
     _animation_skin_points(package, primitive, count, lanes)
 
 
-def _animation_skin_preflight(manifest, package):
+def _animation_skin_preflight(manifest, package, native_raw_primitives=frozenset()):
     """Validate finite affine binds, unmodified source weights and authored joint ancestry before scene mutation."""
     skins = manifest.get("skins") or []
     nodes = manifest.get("nodes") or []
@@ -5994,8 +6119,9 @@ def _animation_skin_preflight(manifest, package):
         if (skin_index, mesh_index) in checked:
             continue
         checked.add((skin_index, mesh_index))
-        for primitive in meshes[mesh_index].get("primitives") or []:
-            _animation_skin_weights(package, primitive, len(skins[skin_index]["joints"]))
+        for primitive_index, primitive in enumerate(meshes[mesh_index].get("primitives") or []):
+            _animation_skin_weights(package, primitive, len(skins[skin_index]["joints"]),
+                                    (mesh_index, primitive_index) in native_raw_primitives)
     return ancestors
 
 
@@ -6398,12 +6524,27 @@ def _animation_hierarchy_bounds(manifest):
     return True
 
 
+def _animation_granny2_rest(source):
+    """Validate a fixed-size source-only frame without executing or reconstructing its original native arithmetic."""
+    fields = {"version", "policy", "execution", "matrixConvention", "scalarEncoding", "components", "precision", "frameBits"}
+    if (not isinstance(source, dict) or set(source) != fields or type(source.get("version")) is not int
+            or source["version"] != 1 or source.get("policy") != "GRANNY2_2_4_0_10_NATIVE_FRAME"
+            or source.get("execution") != "sourceMetadataOnly" or source.get("matrixConvention") != "RowVector"
+            or source.get("scalarEncoding") != "Float32Int32Bits" or source.get("precision") not in ("Pc24", "Pc53")
+            or type(source.get("components")) is not int or not 0 <= source["components"] <= 7):
+        raise PackageError("Raw Granny 2 rest metadata requires its exact source-frame schema and arithmetic declarations.")
+    bits = source["frameBits"]
+    if (not isinstance(bits, list) or len(bits) != 16 or any(type(value) is not int
+            or not -(2 ** 31) <= value < 2 ** 31 or (value & 0x7f800000) == 0x7f800000 for value in bits)):
+        raise PackageError("Raw Granny 2 rest metadata requires sixteen unchanged finite Float32 component encodings.")
+
+
 def _animation_native_layout(manifest):
     """Validate explicit original-node matrix selection in versions thirteen through fifteen before scene mutation."""
     nodes = manifest.get("nodes") or []
     explicit = manifest.get("packageVersion") in (13, 14, 15)
     if not explicit:
-        if any("directMatrix" in node for node in nodes):
+        if any("directMatrix" in node or "granny2Transform" in node for node in nodes):
             raise PackageError("Explicit node matrix layouts require package version 13, 14 or 15.")
         return frozenset()
     if (_evaluation_version(manifest) != 4 or not isinstance(nodes, list) or not 0 < len(nodes) <= 65_536
@@ -6417,11 +6558,14 @@ def _animation_native_layout(manifest):
         raise PackageError("Explicit native hierarchy bounds require original node targets.")
     selected = set()
     for index, node in enumerate(nodes):
+        if "granny2Transform" in node:
+            _animation_granny2_rest(node["granny2Transform"])
         if "directMatrix" in node:
             if node["directMatrix"] is not True:
                 raise PackageError("A directMatrix declaration must be exactly true or absent.")
             selected.add(index)
-        if (node.get("trs") is None or node.get("worldComposition") not in (None, "Standard")) and index not in selected:
+        if (node.get("trs") is None or node.get("worldComposition") not in (None, "Standard")
+                or "granny2Transform" in node) and index not in selected:
             raise PackageError("Every matrix-only or native-policy node requires an explicit directMatrix declaration.")
     if not selected or not _animation_hierarchy_bounds(manifest):
         raise PackageError("An explicit native layout requires selected nodes and complete hierarchy bounds.")
@@ -6485,7 +6629,8 @@ def _animation_prepare(manifest, package):
     """Validate all v4 identities, streams, coordinates and budgets before touching any Blender scene data."""
     _animation_sources_validate(manifest)
     direct_nodes = _animation_native_layout(manifest)
-    _animation_normal_preflight(manifest, package)
+    native_geometry, native_raw_primitives = _animation_native_geometry(manifest)
+    _animation_normal_preflight(manifest, package, native_geometry)
     if _evaluation_version(manifest) != 4:
         return []
     entries = manifest.get("animations")
@@ -6498,7 +6643,7 @@ def _animation_prepare(manifest, package):
         raise PackageError("Version 4 has more packaged clips than original animation identities.")
     nodes = manifest.get("nodes") or []
     native_hierarchy = _animation_native_hierarchy(manifest)
-    _animation_skin_preflight(manifest, package)
+    _animation_skin_preflight(manifest, package, native_raw_primitives)
     for node_index, node in enumerate(nodes):
         if node.get("trs") is None or native_hierarchy or node_index in direct_nodes:
             _animation_matrix(node.get("localMatrix"), "native matrix node %d" % node_index)
@@ -6525,8 +6670,14 @@ def _animation_prepare(manifest, package):
         if duration < 0 or duration * ANIMATION_FPS > ANIMATION_MAXIMUM_FRAME:
             raise PackageError("Animation duration exceeds Blender's source-frame domain.")
         declared = entry.get("channels")
-        if not isinstance(declared, list) or not declared:
+        if not isinstance(declared, list) or (not declared and not native_geometry):
             raise PackageError("A packaged animation must contain numeric channels.")
+        if not declared:
+            metadata = entry.get("metadata")
+            source_channels = metadata.get("channels") if isinstance(metadata, dict) else None
+            if (not isinstance(source_channels, list) or any(not isinstance(channel, dict)
+                    or channel.get("state") != "NotDriven" for channel in source_channels)):
+                raise PackageError("An empty native clip must retain only original undriven channels and its complete phase evidence.")
         channels, targets = [], set()
         transform_properties = {}
         for raw in declared:

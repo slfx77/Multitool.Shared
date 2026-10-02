@@ -8,10 +8,10 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
 
-/// <summary>Refuses raw Granny 2 sources independently of the GLB writer and before any Blender package exists.</summary>
+/// <summary>Separates pending native plans from unprepared raw package refusals without using the GLB writer.</summary>
 public sealed class BlendGranny2AdmissionTests
 {
-    /// <summary>Both registered planning and package-only entry points refuse complete requests, preserving neighboring channels.</summary>
+    /// <summary>Supported raw sources plan as pending, while direct unprepared packages and unsupported rigid bindings refuse.</summary>
     /// <param name="kind">Typed rest, a present empty track, raw channels or skin, or an ordinary rigid palette binding.</param>
     [Theory]
     [InlineData("rest")]
@@ -19,7 +19,7 @@ public sealed class BlendGranny2AdmissionTests
     [InlineData("channels")]
     [InlineData("skin")]
     [InlineData("rigid")]
-    public async Task WriterAndDirectPackageRefuseCompleteGranny2Source(string kind)
+    public async Task NativePlansRequireEvidenceAndUnpreparedPackagesRefuse(string kind)
     {
         using var tree = new BlendTestTree();
         var token = TestContext.Current.CancellationToken;
@@ -27,17 +27,30 @@ public sealed class BlendGranny2AdmissionTests
         SceneValidation.ValidateStructure(source, token);
         var writer = new ModelBlendWriter(tree.Settings);
         var options = BlendTestDocuments.Options();
-        var planError = Assert.Throws<NotSupportedException>(() => writer.Plan(source,
-            BlendTestDocuments.UnlocatedEnvironment(), options, token));
-        Assert.Contains(kind == "rigid" ? "rigid palette" : "Granny 2", planError.Message, StringComparison.Ordinal);
-        var identity = kind switch { "rest" => "Node 0", "skin" => "Mesh 0 primitive 0", "rigid" => "Node 1", _ => "Animation 1" };
-        Assert.Contains(identity, planError.Message, StringComparison.Ordinal);
+        if (kind == "rigid")
+        {
+            var planError = Assert.Throws<NotSupportedException>(() => writer.Plan(source,
+                BlendTestDocuments.UnlocatedEnvironment(), options, token));
+            Assert.Contains("rigid", planError.Message, StringComparison.OrdinalIgnoreCase);
+        }
+        else
+        {
+            var plan = Assert.IsType<BlendWritePlan>(writer.Plan(source,
+                BlendTestDocuments.UnlocatedEnvironment(), options, token));
+            Assert.NotNull(plan.NativeLayout);
+            Assert.True(plan.Fidelity.PendingCount > 0);
+            Assert.Null(plan.Recipe.NativeGeometryResult);
+            Assert.Throws<InvalidOperationException>(() => writer.ResolveFidelity(plan, token));
+            Assert.True(plan.Fidelity.PendingCount > 0);
+            Assert.Same(source, plan.Document);
+        }
         var request = new BlenderPackageRequest(source, options, new ModelFidelityReport([], token), []);
         var manifestError = Assert.Throws<NotSupportedException>(() => BlenderPackageWriter.BuildManifest(request, token));
         var path = Path.Combine(tree.OutputDirectory, "unsupported-granny2.zip");
         var writeError = await Assert.ThrowsAsync<NotSupportedException>(() =>
             BlenderPackageWriter.WriteAsync(request, path, cancellationToken: token));
-        Assert.Equal(planError.Message, manifestError.Message);
+        var identity = kind switch { "rest" => "Node 0", "skin" => "Mesh 0 primitive 0", "rigid" => "Node 1", _ => "Animation 1" };
+        Assert.Contains(identity, manifestError.Message, StringComparison.Ordinal);
         Assert.Equal(manifestError.Message, writeError.Message);
         Assert.False(File.Exists(path));
         Assert.Empty(Directory.EnumerateFileSystemEntries(tree.OutputDirectory));

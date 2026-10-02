@@ -7,8 +7,8 @@ namespace Slfx77.Multitool.Media.Blender;
 
 /// <summary>The Blender writer's plan: the shared document-bound report plus the typed recipe admission produced.</summary>
 /// <remarks>
-///     No row of a cut-1a plan is pending: no feature class depends on decoded pixels or on the located
-///     Blender version, so <see cref="BlendAdmission.Resolve" /> returns the planned report unchanged.
+///     A native layout is an intended representation, not completed fidelity evidence. Native geometry and
+///     measured armature rows remain pending until the write prepares a separate, complete recipe.
 /// </remarks>
 internal sealed class BlendWritePlan : ModelWritePlan
 {
@@ -22,15 +22,35 @@ internal sealed class BlendWritePlan : ModelWritePlan
     /// <exception cref="ArgumentNullException">The recipe is null.</exception>
     public BlendWritePlan(ModelDocument document, BlendWriterEnvironment environment, ModelConvertOptions options,
         ModelFidelityReport fidelity, BlendRecipe recipe, CancellationToken cancellationToken = default)
+        : this(document, environment, options, fidelity, recipe, null, cancellationToken)
+    {
+    }
+
+    /// <summary>Retains an explicit native representation separately from the plan's incomplete recipe.</summary>
+    /// <param name="document">The exact original document.</param>
+    /// <param name="environment">The unchanged preflight result.</param>
+    /// <param name="options">The immutable conversion options.</param>
+    /// <param name="fidelity">Original feature identities, including pending preparation requirements.</param>
+    /// <param name="recipe">The ordinary decisions and shared candidate cache.</param>
+    /// <param name="nativeLayout">The source-bound proposed representation, or null for ordinary planning.</param>
+    /// <param name="cancellationToken">Cancels target and layer validation.</param>
+    internal BlendWritePlan(ModelDocument document, BlendWriterEnvironment environment, ModelConvertOptions options,
+        ModelFidelityReport fidelity, BlendRecipe recipe, BlendNativeHierarchyLayout? nativeLayout,
+        CancellationToken cancellationToken)
         : base(document, environment, options, fidelity, cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(recipe);
+        nativeLayout?.RequireSource(document);
         Recipe = recipe;
         BlendEnvironment = environment;
+        NativeLayout = nativeLayout;
     }
 
     /// <summary>The typed admission decisions the package and the script consume.</summary>
     public BlendRecipe Recipe { get; }
+
+    /// <summary>The proposed source-associated representation; completion lives in the write's local recipe.</summary>
+    internal BlendNativeHierarchyLayout? NativeLayout { get; }
 
     /// <summary>The exact preflight environment with its job limits.</summary>
     public BlendWriterEnvironment BlendEnvironment { get; }

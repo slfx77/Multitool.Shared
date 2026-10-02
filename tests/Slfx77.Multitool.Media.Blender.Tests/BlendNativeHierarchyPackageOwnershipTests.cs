@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: 0BSD
 
-using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Slfx77.Multitool.Media.Blender.Package;
@@ -55,7 +54,8 @@ public sealed class BlendNativeHierarchyPackageOwnershipTests
         var token = TestContext.Current.CancellationToken;
         var curve = Raw();
         var source = new ModelDocument("granny2", "raw hierarchy", [new SceneDefinition("scene", Root)],
-            [new SceneNode("root", Matrix4x4.Identity)], [], animations: [curve.SourceAnimation!],
+            [new SceneNode("root", new SceneGranny2Frame(SceneGrannySrt.Identity,
+                SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24))], [], animations: [curve.SourceAnimation!],
             units: new SceneUnits(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.ZUp);
         var (result, preparation) = Prepare(source);
         var request = Request(result, preparation);

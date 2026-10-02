@@ -40,6 +40,8 @@ internal sealed class BlendArmatureChannelPointBounds
     internal BlendMatrixEnvelope Channel { get; }
 
     /// <summary>Prepares only local product residuals; unsupported optional evidence preserves the original channel.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Only identical interval endpoints establish correspondence with the original executed channel graph.")]
     internal static BlendArmatureChannelPointBounds? TryCreate(BlendMatrixEnvelope inverseRest,
         BlendMatrixEnvelope helper, BlendMatrixEnvelope jointWorld, BlendMatrixEnvelope armatureInverse,
         BlendMatrixEnvelope channel, CancellationToken token)
@@ -130,7 +132,7 @@ internal sealed class BlendArmatureChannelPointBounds
     }
 
     /// <summary>Contracts a local operation residual after the preceding exact-real point products.</summary>
-    private static void Residual(ReadOnlySpan<B> point, IReadOnlyList<double> errors, Span<B> result)
+    private static void Residual(ReadOnlySpan<B> point, double[] errors, Span<B> result)
     {
         for (var column = 0; column < 4; column++)
         {
@@ -193,6 +195,8 @@ internal sealed class BlendArmatureChannelPointBounds
                 B.Exact(right.Reference.Magnitude()) * B.Exact(left.Error) + B.Exact(left.Error) * B.Exact(right.Error)).High);
 
         /// <summary>Charges nearest-even rounding and an optional flush after the actual finite store.</summary>
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+            "An exact singleton domain permits its actual rounding error; nearby endpoints must use the general bound.")]
         internal Scalar Store()
         {
             var runtime = A.Store(Runtime);

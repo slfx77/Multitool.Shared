@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Globalization;
 using Slfx77.Multitool.Core.Models.Export;
 
 namespace Slfx77.Multitool.Media.Blender;
@@ -97,7 +98,12 @@ internal sealed class BlendNativeSceneGeometry
                 return false;
             }
             if (measured.Position > positionLimit || measured.Angle > BlendFidelityBounds.AngleMaximumDegrees)
+            {
+                if (index is null)
+                    throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
+                        $"Native Blender rest geometry exceeds its fixed bounds: position {measured.Position:R} m (limit {positionLimit:R} m), normal direction {measured.Angle:R} degrees (limit {BlendFidelityBounds.AngleMaximumDegrees:R} degrees). Rest has no animation keys to refine."));
                 return false;
+            }
             ref var phase = ref phases[index is { } clip ? clip + 1 : 0];
             phase.Include(measured);
             return true;

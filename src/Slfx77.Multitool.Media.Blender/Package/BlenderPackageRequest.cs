@@ -66,6 +66,7 @@ public sealed class BlenderPackageRequest
     /// <param name="nativeHierarchyLayout">Optional exact-source per-node layout; complete hierarchy evidence is required at packaging.</param>
     /// <param name="staticArmatureBounds">Optional complete static armature recipes checked by the version-fourteen importer.</param>
     /// <param name="nativeHierarchyResult">Optional completed transform-only evidence retaining the exact layout and candidate revision.</param>
+    /// <param name="nativeGeometryResult">Optional complete geometry evidence retaining that exact hierarchy and emitted lane owner.</param>
     /// <exception cref="ArgumentNullException">An argument is null.</exception>
     /// <exception cref="ArgumentException">
     ///     Packing, projection or display counts, values or fidelity decisions do not match
@@ -76,7 +77,8 @@ public sealed class BlenderPackageRequest
         IEnumerable<BlendDisplayRecipe?>? displayBlends, BlendGrannySrtPreparation? grannySrtPreparation = null,
         BlendNativeHierarchyLayout? nativeHierarchyLayout = null,
         IReadOnlyList<BlendArmatureStaticBounds>? staticArmatureBounds = null,
-        BlendNativeHierarchyResult? nativeHierarchyResult = null)
+        BlendNativeHierarchyResult? nativeHierarchyResult = null,
+        BlendNativeSceneGeometryResult? nativeGeometryResult = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(options);
@@ -131,10 +133,15 @@ public sealed class BlenderPackageRequest
             BindProjections, staticArmatureBounds);
         NativeHierarchyResult = nativeHierarchyResult;
         ValidateNativeHierarchyResult(nativeHierarchyResult);
+        nativeGeometryResult?.RequireSource(document, nativeHierarchyResult, GrannySrtPreparation);
+        NativeGeometryResult = nativeGeometryResult;
     }
 
     /// <summary>Optional completed transform evidence; geometry, raw-source admission and static armature checks remain separate.</summary>
     internal BlendNativeHierarchyResult? NativeHierarchyResult { get; }
+
+    /// <summary>Completed conditional geometry whose exact measured emitted lanes are retained through mapping.</summary>
+    internal BlendNativeSceneGeometryResult? NativeGeometryResult { get; }
 
     /// <summary>Complete immutable static recipes in original skin order; null retains the historical package protocol.</summary>
     internal IReadOnlyList<BlendArmatureStaticBounds>? StaticArmatureBounds { get; }
@@ -152,6 +159,7 @@ public sealed class BlenderPackageRequest
     {
         token.ThrowIfCancellationRequested();
         NativeHierarchyResult?.RequireCurrentPreparation(GrannySrtPreparation);
+        NativeGeometryResult?.RequireSource(Document, NativeHierarchyResult, GrannySrtPreparation);
     }
 
     /// <summary>Requires exact source, layout, scale, complete phase coverage and reported observed transform maxima.</summary>
@@ -223,7 +231,8 @@ public sealed class BlenderPackageRequest
         return new BlenderPackageRequest(plan.Document, plan.Options, resolvedFidelity ?? plan.Fidelity, imagePacking,
             blendPlan?.Recipe.BindProjections, blendPlan?.Recipe.Materials.Select(static recipe => recipe?.Display),
             blendPlan?.Recipe.GrannySrtPreparation, blendPlan?.Recipe.NativeHierarchyLayout,
-            blendPlan?.Recipe.StaticArmatureBounds, blendPlan?.Recipe.NativeHierarchyResult);
+            blendPlan?.Recipe.StaticArmatureBounds, blendPlan?.Recipe.NativeHierarchyResult,
+            blendPlan?.Recipe.NativeGeometryResult);
     }
 
     /// <summary>Snapshots complete source-associated recipes before packaging can select the guarded importer protocol.</summary>

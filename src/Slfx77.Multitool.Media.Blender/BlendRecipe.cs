@@ -29,13 +29,15 @@ internal sealed class BlendRecipe
     /// <param name="nativeHierarchyLayout">Optional exact-source native layout, paired with completed hierarchy evidence.</param>
     /// <param name="staticArmatureBounds">Optional complete native static receipts in original skin order.</param>
     /// <param name="nativeHierarchyResult">Optional completed transform evidence tied to the same preparation owner.</param>
+    /// <param name="nativeGeometryResult">Optional completed geometry retaining that exact hierarchy and measured skin lanes.</param>
     /// <exception cref="ArgumentNullException">A list is null.</exception>
     public BlendRecipe(Matrix4x4 rootMatrix, double rootScale, Vector3 rootRotationAxis, double rootRotationRadians,
         IEnumerable<BlenderPackageImagePacking> imagePacking, IEnumerable<BlendMaterialRecipe?> materials,
         IEnumerable<BlendBindProjection?>? bindProjections = null, BlendGrannySrtPreparation? grannySrtPreparation = null,
         BlendNativeHierarchyLayout? nativeHierarchyLayout = null,
         IReadOnlyList<BlendArmatureStaticBounds>? staticArmatureBounds = null,
-        BlendNativeHierarchyResult? nativeHierarchyResult = null)
+        BlendNativeHierarchyResult? nativeHierarchyResult = null,
+        BlendNativeSceneGeometryResult? nativeGeometryResult = null)
     {
         ArgumentNullException.ThrowIfNull(imagePacking);
         ArgumentNullException.ThrowIfNull(materials);
@@ -51,6 +53,9 @@ internal sealed class BlendRecipe
         NativeHierarchyLayout = nativeHierarchyLayout;
         NativeHierarchyResult = nativeHierarchyResult;
         StaticArmatureBounds = ValidateNativeOwners(nativeHierarchyLayout, nativeHierarchyResult, staticArmatureBounds);
+        nativeGeometryResult?.RequireSource(nativeHierarchyResult?.Source ?? nativeGeometryResult.Hierarchy.Source,
+            nativeHierarchyResult, GrannySrtPreparation);
+        NativeGeometryResult = nativeGeometryResult;
     }
 
     /// <summary>Bounded successful SRT preparation reused by admission, fidelity and package construction.</summary>
@@ -64,6 +69,9 @@ internal sealed class BlendRecipe
 
     /// <summary>Completed transform evidence; full geometry admission remains a separate writer obligation.</summary>
     internal BlendNativeHierarchyResult? NativeHierarchyResult { get; }
+
+    /// <summary>Complete conditional geometry evidence and the exact lane buffers the package must consume.</summary>
+    internal BlendNativeSceneGeometryResult? NativeGeometryResult { get; }
 
     /// <summary>Requires the exact source and requested option scale before a plan consumes native recipe owners.</summary>
     /// <param name="document">The immutable document supplied by the writer plan.</param>
@@ -80,6 +88,7 @@ internal sealed class BlendRecipe
             BitConverter.DoubleToInt64Bits(result.OptionScale) != BitConverter.DoubleToInt64Bits(optionScale))
             throw new ArgumentException("Native recipe owners must retain the plan's exact source and output scale.", nameof(document));
         result.RequireCurrentPreparation(GrannySrtPreparation);
+        NativeGeometryResult?.RequireSource(document, result, GrannySrtPreparation);
     }
 
     /// <summary>Snapshots complete static owners only after every native association and retained recipe budget agrees.</summary>

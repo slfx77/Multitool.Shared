@@ -58,9 +58,8 @@ namespace Slfx77.Multitool.Media.Blender;
 ///         lanes.
 ///     </para>
 ///     <para>
-///         The lowering is deterministic and pure; admission, the fidelity rows and the package mapper each compute it
-///         from
-///         the same document, so the package writes exactly the lanes the rows describe.
+    ///         The lowering is deterministic and pure. Completed native geometry retains its exact lane owner through
+    ///         package mapping; the historical path computes the same lowering from the same document.
 ///     </para>
 /// </remarks>
 internal sealed class BlendSkinLaneLowering
@@ -90,10 +89,25 @@ internal sealed class BlendSkinLaneLowering
     private readonly SortedDictionary<(int Mesh, int Primitive), BlendSkinPrimitiveLanes> _primitives;
 
     /// <summary>Retains the lowered primitives of one document.</summary>
+    /// <param name="source">The exact original document owning every primitive.</param>
     /// <param name="primitives">Every primitive that carries influences, keyed by original mesh and primitive index.</param>
-    private BlendSkinLaneLowering(SortedDictionary<(int Mesh, int Primitive), BlendSkinPrimitiveLanes> primitives)
+    private BlendSkinLaneLowering(ModelDocument source,
+        SortedDictionary<(int Mesh, int Primitive), BlendSkinPrimitiveLanes> primitives)
     {
+        Source = source;
         _primitives = primitives;
+    }
+
+    /// <summary>The exact immutable source whose primitive indices and influence buffers this lowering retains.</summary>
+    internal ModelDocument Source { get; }
+
+    /// <summary>Refuses a same-shaped document whose original primitive and lane identities differ.</summary>
+    /// <param name="source">The document about to consume these prepared lanes.</param>
+    /// <exception cref="ArgumentException">The caller supplies a different source document.</exception>
+    internal void RequireSource(ModelDocument source)
+    {
+        if (!ReferenceEquals(Source, source))
+            throw new ArgumentException("Prepared skin lanes require their exact original source document.", nameof(source));
     }
 
     /// <summary>The primitives whose written lanes differ from the document's, in mesh then primitive order.</summary>
@@ -120,7 +134,7 @@ internal sealed class BlendSkinLaneLowering
             }
         }
 
-        return new BlendSkinLaneLowering(primitives);
+        return new BlendSkinLaneLowering(document, primitives);
     }
 
     /// <summary>The lowering of one primitive, or null when it carries no influences.</summary>

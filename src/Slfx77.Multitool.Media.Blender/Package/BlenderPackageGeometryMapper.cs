@@ -27,14 +27,18 @@ internal static class BlenderPackageGeometryMapper
     /// <param name="primitiveCount">Receives the number of primitives mapped.</param>
     /// <param name="cancellationToken">Cancellation checked per mesh and primitive.</param>
     /// <param name="staticArmatures">Complete measured factors, selecting native normal transport for bound vertex normals.</param>
+    /// <param name="preparedSkinLanes">Exact completed geometry lanes, or null to use the historical deterministic lowering.</param>
     /// <returns>Mesh manifests in document order.</returns>
     internal static IReadOnlyList<BlenderPackageMeshManifest> Map(ModelDocument document,
         List<BlenderPackageEntry> entries,
         out int primitiveCount, CancellationToken cancellationToken,
-        IReadOnlyList<BlendArmatureStaticBounds>? staticArmatures = null)
+        IReadOnlyList<BlendArmatureStaticBounds>? staticArmatures = null,
+        BlendSkinLaneLowering? preparedSkinLanes = null)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+        preparedSkinLanes?.RequireSource(document);
         var meshes = new List<BlenderPackageMeshManifest>(document.Meshes.Count);
-        var lanes = BlendSkinLaneLowering.Create(document, cancellationToken);
+        var lanes = preparedSkinLanes ?? BlendSkinLaneLowering.Create(document, cancellationToken);
         var normalPalettes = staticArmatures is null
             ? null
             : BlenderPackageNormalInfluencesMapper.PaletteSizes(document, cancellationToken);

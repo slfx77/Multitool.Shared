@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Buffers.Binary;
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
+using Slfx77.Multitool.Media.Blender.Package;
 using Xunit;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
@@ -22,6 +24,9 @@ public sealed class BlendNativeSceneGeometryTests
     private static readonly Matrix4x4[] Binds = [Matrix4x4.Identity];
     private static readonly SceneAffineMatrixEnvelope[] Identity = [SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity)];
     private static readonly int?[] PhaseIndices = [null, 0, 1];
+    private static readonly float[] NativeTimes = [0, 1];
+    private static readonly float[] NativePositions = [0, 0, 0, 1, 0, 0];
+    private static readonly float[] AddedNativeKey = [.25f];
 
     /// <summary>Rest and duplicate-named original clips include raw skin vertices and both placements of the same unskinned mesh.</summary>
     [Fact]
@@ -150,6 +155,94 @@ public sealed class BlendNativeSceneGeometryTests
         Assert.Throws<ArgumentException>(() => BlendNativePlacementGeometry.Enclose(
             current with { Layout = different.Layout, SourcePose = different.SourcePose }, 2, 0, token, charge));
         Assert.Equal(0, charged);
+    }
+
+    /// <summary>The completed geometry and exact source lane owner survive plan forwarding and produce actual package skin bytes.</summary>
+    [Fact]
+    public async Task PackageMappingRetainsCompletedGeometryAndPreparedLaneSource()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = Source();
+        var (owner, preparation, factors) = Prepare(source);
+        owner.PrepareArmatures([factors], token);
+        var result = owner.AnalyzeGeometry(token);
+        var plan = GeometryPlan(result, preparation, factors);
+        var request = BlenderPackageRequest.FromPlan(plan, []);
+
+        Assert.Same(result, plan.Recipe.NativeGeometryResult);
+        Assert.Same(result, request.NativeGeometryResult);
+        Assert.Same(result.Hierarchy, request.NativeHierarchyResult);
+        Assert.Same(source, request.NativeGeometryResult!.SkinLanes.Source);
+        Assert.Same(result.SkinLanes, request.NativeGeometryResult.SkinLanes);
+        var entries = new List<BlenderPackageEntry>();
+        var meshes = BlenderPackageGeometryMapper.Map(request.Document, entries, out var primitiveCount, token,
+            request.StaticArmatureBounds, request.NativeGeometryResult.SkinLanes);
+        Assert.Equal(2, primitiveCount);
+        var skin = Assert.IsType<BlenderPackageInfluencesManifest>(meshes[0].Primitives[0].Influences);
+        var weights = Assert.Single(entries, entry => entry.Path == skin.Weights.Path);
+        using var stream = new MemoryStream();
+        await weights.Write(stream, token);
+        var bytes = stream.ToArray();
+        var emitted = result.SkinLanes.Emitted(0, 0)!;
+        Assert.Equal(emitted.Weights.Count * sizeof(float), bytes.Length);
+        for (var index = 0; index < emitted.Weights.Count; index++)
+            Assert.Equal(BitConverter.SingleToInt32Bits(emitted.Weights[index]),
+                BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(index * sizeof(float), sizeof(float))));
+        var normals = Assert.IsType<BlenderPackageNormalInfluencesManifest>(meshes[0].Primitives[0].NormalInfluences);
+        Assert.NotNull(normals.Granny2FourWeightBytes);
+
+        var untouched = new List<BlenderPackageEntry>();
+        Assert.Throws<ArgumentException>(() => BlenderPackageGeometryMapper.Map(Source(), untouched, out _, token,
+            preparedSkinLanes: result.SkinLanes));
+        Assert.Empty(untouched);
+        Assert.Throws<NotSupportedException>(() => BlenderPackageWriter.BuildManifest(request, token));
+    }
+
+    /// <summary>Same-shaped foreign lanes, independently completed hierarchy evidence and later native revisions cannot be substituted.</summary>
+    [Fact]
+    public void GeometryPackageOwnersRejectForeignLanesMismatchedHierarchyAndStaleRevision()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var (owner, preparation, factors) = Prepare(Source());
+        owner.PrepareArmatures([factors], token);
+        var result = owner.AnalyzeGeometry(token);
+        var plan = GeometryPlan(result, preparation, factors);
+        var request = BlenderPackageRequest.FromPlan(plan, []);
+        var foreignLanes = BlendSkinLaneLowering.Create(Source(), token);
+        Assert.Throws<ArgumentException>(() => new BlendNativeSceneGeometryResult(result.Hierarchy, foreignLanes,
+            result.Phases.ToArray()));
+        var another = owner.AnalyzeGeometry(token);
+        Assert.Throws<ArgumentException>(() => new BlenderPackageRequest(owner.Source, plan.Options, plan.Fidelity,
+            [], null, null, preparation, owner.Layout, [factors], another.Hierarchy, result));
+        Assert.Throws<ArgumentException>(() => new BlendRecipe(Matrix4x4.Identity, 1, Vector3.Zero, 0, [], [],
+            grannySrtPreparation: preparation, nativeHierarchyLayout: owner.Layout, staticArmatureBounds: [factors],
+            nativeHierarchyResult: another.Hierarchy, nativeGeometryResult: result));
+        Assert.Throws<ArgumentException>(() => result.RequireSource(owner.Source, result.Hierarchy, new BlendGrannySrtPreparation()));
+
+        var raw = new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
+            new SceneGrannyCurve(1, 3, NativeTimes, NativePositions), null, null,
+            SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token);
+        var clip = new SceneAnimation("later", [], matrixTracks: [new SceneMatrixTrack(0, raw)], durationSeconds: 1);
+        preparation.RefineGranny2(Assert.Single(BlendAnimationCurves.Enumerate(clip)), AddedNativeKey, token);
+        Assert.Throws<InvalidOperationException>(() => request.RequireCurrentHierarchy(token));
+        Assert.Throws<InvalidOperationException>(() => BlenderPackageRequest.FromPlan(plan, []));
+        Assert.Throws<InvalidOperationException>(() => GeometryPlan(result, preparation, factors));
+    }
+
+    /// <summary>Retains actual completed owners with transform-only rows; this fixture does not open public raw admission.</summary>
+    private static BlendWritePlan GeometryPlan(BlendNativeSceneGeometryResult result, BlendGrannySrtPreparation preparation,
+        BlendArmatureStaticBounds factors)
+    {
+        var hierarchy = result.Hierarchy;
+        var report = new ModelFidelityReport(hierarchy.MaximumAbsoluteComponentErrors.Select((error, node) => new ModelFidelityRow(
+            new SceneElementRef(SceneElementKind.Node, node), "transform/world-composition", ModelFidelityOutcome.Approximated,
+            BlendReasonCodes.NodeWorldCompositionBounded, "Completed conditional hierarchy fixture evidence.",
+            new ModelFidelityBounds("output world", "matrix-component", 1, error))));
+        var recipe = new BlendRecipe(Matrix4x4.Identity, 1, Vector3.Zero, 0, [], [],
+            grannySrtPreparation: preparation, nativeHierarchyLayout: hierarchy.Layout, staticArmatureBounds: [factors],
+            nativeHierarchyResult: hierarchy, nativeGeometryResult: result);
+        return new BlendWritePlan(hierarchy.Source, BlendTestDocuments.UnlocatedEnvironment(), BlendTestWriter.Options(),
+            report, recipe, TestContext.Current.CancellationToken);
     }
 
     /// <summary>Creates the existing exact hierarchy and source-bound measured static recipe without preparing any geometry.</summary>

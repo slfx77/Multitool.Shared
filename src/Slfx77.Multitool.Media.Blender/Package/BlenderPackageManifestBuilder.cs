@@ -69,7 +69,7 @@ internal static class BlenderPackageManifestBuilder
 
         var nodes = MapNodes(document, explicitLayout, cancellationToken);
         var meshes = BlenderPackageGeometryMapper.Map(document, streams, out var primitiveCount, cancellationToken,
-            request.StaticArmatureBounds);
+            request.StaticArmatureBounds, request.NativeGeometryResult?.SkinLanes);
         var materials = BlenderPackageMaterialMapper.Map(document, request.DisplayBlends, cancellationToken);
         var imageRows = BlenderPackageImageMapper.Map(document, request.ImagePacking, images, cancellationToken);
 

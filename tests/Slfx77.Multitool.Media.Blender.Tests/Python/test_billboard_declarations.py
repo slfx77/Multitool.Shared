@@ -43,7 +43,7 @@ class BillboardDeclarationTests(unittest.TestCase):
         parsed = ast.parse(IMPORTER.read_text(encoding="utf-8-sig"), filename=str(IMPORTER))
         names = {"_typed_billboard_constraints", "_typed_facing_kind", "_axis",
                  "_evaluation_version", "_check_manifest", "_reflection_rule", "_optional_int", "PackageError", "_animation_visibility_rest",
-                 "_source_transmission_declared", "_enum"}
+                 "_source_transmission_declared", "_animation_sources_validate", "_enum"}
         selected = [node for node in parsed.body
                     if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in names]
         if len(selected) != len(names):

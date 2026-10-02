@@ -871,6 +871,35 @@
       "remainingRawLogsOrRunners": 0,
       "cleanupThisTurnBytes": 0,
       "note": "Ordinary source/Git checkpoints only. Completed historical logs already compressed; no process or new fixture ran. Larger accumulated storage issue remains open."
+    },
+    "laneOwnership": {
+      "sourceCommit": "909e4c9f5a88cce9c6c922a858e11331bb8a2a33",
+      "status": "committed; uncompiled and untested",
+      "change": "Recipe and request retain the exact complete geometry result. Manifest mapping consumes its measured SkinLanes instead of recomputing them. Lowerers retain exact source identity; foreign sources, mismatched hierarchy/cache owners and stale results refuse. Original normal-influence bytes and ordinary package behavior remain unchanged.",
+      "newAuthoredCases": 2,
+      "tests": [
+        "PackageMappingRetainsCompletedGeometryAndPreparedLaneSource",
+        "GeometryPackageOwnersRejectForeignLanesMismatchedHierarchyAndStaleRevision"
+      ],
+      "sourceWhitespaceCheck": "passed",
+      "remainingGate": "Build Core/Core.Tests and Blender/Blender.Tests, then run affected classes plus pending refinement/fixed-hierarchy cases before further admission changes.",
+      "executionBlocker": {
+        "condition": "free memory below existing 4 GiB admission",
+        "observedFreeGiB": [
+          2.81,
+          3.11,
+          3.09
+        ],
+        "consecutiveGoalTurns": 3,
+        "ownedBuildProcessesRunning": false,
+        "currentTurnBuildAttempted": false
+      },
+      "nextProductionHook": "After validation, prepare a local immutable recipe from the existing layout/cache, real BlendArmatureNativePreparation receipts and AnalyzeGeometry. Reserve and resolve fixed pending plan identities; pass the completed recipe to packaging and final publication. Do not open raw admission before runtime/report and saved-file prerequisites pass.",
+      "storage": {
+        "executionDirectoryBytes": 562462,
+        "netGeneratedArtifactBytes": 0,
+        "newBuildTreesBackupsCheckoutsOrPayloads": 0
+      }
     }
   }
 }

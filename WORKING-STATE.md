@@ -11,40 +11,46 @@ consumer integration and release acceptance remain separate states.
 
 **Active: complete independent Blender native animation conversion.**
 
-Canonical `f13babd8` carries exact native recipe/preparation ownership through
-`FromPlan` and final .blend publication. Bind-projection receipts preserve the
-resolved report. `3c56ace0` adds complete original-placement geometry comparison
-to the existing refined phase traversal: every vertex, rest and every original
-clip, with fixed position/angle limits and once-prepared skin lanes. Candidate
-retries and aliased clips discard stale aggregates. Rigid normals include the
-actual importer's Float32 storage; exact source/node identities are checked.
+Canonical `f13babd8` retains preparation through final .blend publication;
+`3c56ace0` compares complete scene geometry across original phases. Latest
+`909e4c9f` carries the exact geometry result and measured skin-lane buffers
+through recipe, request and manifest mapping. It rejects foreign source/lane,
+mismatched hierarchy/cache and stale revision associations. Original normal
+influence data and ordinary package behavior remain unchanged.
 
-**Validation pending:** both commits and earlier alias correction `941b9d75`
-remain uncompiled. Whitespace checks pass; 28 new focused cases are authored but
-unexecuted. No build was started this turn: measured free RAM was 2.76-2.92 GiB,
-below existing 4 GiB admission. No owned compiler/test process is running.
+**Execution blocked on build memory:** all three commits and earlier alias
+correction `941b9d75` remain uncompiled. Whitespace checks pass; 30 new focused
+cases are authored but unexecuted. Free RAM remained below existing 4 GiB
+admission across three consecutive goal turns: the alias build timed out before
+compilation, the geometry turn measured 2.76-2.92 GiB, and this turn measured
+2.81-3.11 GiB (3.09 GiB last). No compiler/test process is running; no new build
+was started. Further dependent source changes stop at the required validation
+gate. The previous turn made source progress; this turn also committed the lane
+integration, so neither is merely a status restatement.
+
 The last completed Blender builds and 34-case evidence remain `a25560aa` plus
 fixture correction `fb927d80` (103/112 existing warnings), not the current source.
 No new GUI, render, consumer or release acceptance is claimed.
 
-**Next:** build Core/Core.Tests and Blender/Blender.Tests in their existing Full
-Release directories; run the five affected classes plus pending refinement and
-fixed-hierarchy classes. Then connect complete geometry/lanes to production
-admission, package/report construction and saved Blender readback. The current
-point/normal profiles remain conditional, not a final renderer certificate. Raw
-Granny production admission is unchanged. Ordinary skins, morphs/point mapping,
-remaining layouts and rigid bindings remain open. M1-M6/TB1-TB6 remain incomplete.
+**Resume:** once memory meets normal admission, build Core/Core.Tests and
+Blender/Blender.Tests in existing Full Release directories; run the five affected
+classes plus pending refinement/fixed-hierarchy cases. Then prepare a local
+immutable writer recipe using the existing layout/cache, real native static
+receipts and complete geometry result. Resolve fixed Pending plan identities,
+use that recipe for packaging/final publication, and validate saved Blender
+output before opening raw production admission. Conditional point/normal
+profiles, ordinary skins, morphs/point mapping, remaining layouts and rigid
+bindings remain explicit unfinished work. M1-M6/TB1-TB6 remain incomplete.
 [Source, pending checks and historical evidence](docs/validation/blender-armature-static-20261001.json).
 
 AWE remains runtime `b3613aa`, docs `c63e7e7`, Shared pin `056372df`.
 No consumer or peer source/pin changed; implementation is in canonical Shared.
 
-**Storage:** the reused execution folder is unchanged at **562,462 bytes**;
-this turn added **zero generated artifact bytes**. No new build tree, runner,
-temporary payload, fixture, backup or checkout was created. Completed logs were
-already compressed; no new cleanup was needed. Source uses ordinary Git
-checkpoints. The older accumulated storage issue remains open; private fixtures,
-failure evidence and unrelated changes remain preserved.
+**Storage:** the reused execution folder remains **562,462 bytes**, with zero
+loose logs/runners and **zero generated artifact growth** this turn. No build
+copy, temporary payload, fixture, backup or checkout was created. Changes use
+ordinary Git checkpoints. Older accumulated storage usage remains open; private
+fixtures, failure evidence and unrelated edits remain preserved.
 See [storage retention](docs/storage-retention.md).
 
 **Completed: shared native timeline caption correction.** Canonical runtime

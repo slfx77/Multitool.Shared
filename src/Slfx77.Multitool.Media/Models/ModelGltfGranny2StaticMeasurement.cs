@@ -112,7 +112,7 @@ internal sealed class ModelGltfGranny2StaticMeasurement
         _progress?.LocateNode(node);
         token.ThrowIfCancellationRequested();
         if (_pose is null) throw new InvalidOperationException("A range measurement requires its source palette range entry point.");
-        if (restPosition is not null && !ReferenceEquals(palette, restPosition.Palette))
+        if (restPosition is not null && !restPosition.Matches(palette, null, null))
             throw new ArgumentException("Rest position evidence must own this exact stored skin palette.", nameof(restPosition));
         VisitNodeCore(node, palette, stored, cache, restPosition, token);
     }
@@ -122,11 +122,13 @@ internal sealed class ModelGltfGranny2StaticMeasurement
     /// <param name="palette">Prepared source/destination comparison for this node's original skin, or null when unskinned.</param>
     /// <param name="sourcePalettes">The exact source range's palette list for the original skin; empty when unskinned.</param>
     /// <param name="cache">The influence cache belonging to the supplied palette, or null when unskinned.</param>
+    /// <param name="positionRefinement">Optional destination-only witness retaining this exact singleton source phase.</param>
     /// <param name="token">Cancels before validation, every primitive/vertex and completed traversal.</param>
     /// <exception cref="ArgumentException">The palette range is not the retained original skin's exact range owner.</exception>
     /// <exception cref="InvalidOperationException">This instance holds a rest snapshot instead of a source range.</exception>
     internal void VisitNodeRange(int node, SceneSkinPositionPalette? palette,
-        IReadOnlyList<SceneAffineMatrixEnvelope> sourcePalettes, ModelGltfSkinInfluenceCache? cache, CancellationToken token)
+        IReadOnlyList<SceneAffineMatrixEnvelope> sourcePalettes, ModelGltfSkinInfluenceCache? cache,
+        ModelGltfGranny2RestPosition? positionRefinement, CancellationToken token)
     {
         _progress?.LocateNode(node);
         token.ThrowIfCancellationRequested();
@@ -140,13 +142,15 @@ internal sealed class ModelGltfGranny2StaticMeasurement
         }
         else if (sourcePalettes.Count != 0)
             throw new ArgumentException("An unskinned placement has no source palette range.", nameof(sourcePalettes));
-        VisitNodeCore(node, palette, null, cache, null, token);
+        if (positionRefinement is not null && !positionRefinement.Matches(palette, _sourceRange, _plan.Document.Nodes[node].SkinIndex))
+            throw new ArgumentException("Singleton position evidence must retain this exact source phase and palette.", nameof(positionRefinement));
+        VisitNodeCore(node, palette, null, cache, positionRefinement, token);
     }
 
     /// <summary>Shares original mesh/primitive correspondence and traversal for both source evidence kinds.</summary>
     /// <param name="node">Original placement.</param><param name="palette">Prepared skin comparison when present.</param>
     /// <param name="stored">Rest palette snapshots, or null for a retained source range.</param>
-    /// <param name="cache">Prepared influence cache.</param><param name="restPosition">Matching rest-only position owner.</param>
+    /// <param name="cache">Prepared influence cache.</param><param name="restPosition">Matching rest or singleton position owner.</param>
     /// <param name="token">Cancellation per primitive and publication.</param>
     private void VisitNodeCore(int node, SceneSkinPositionPalette? palette, Matrix4x4[]? stored,
         ModelGltfSkinInfluenceCache? cache, ModelGltfGranny2RestPosition? restPosition, CancellationToken token)
@@ -226,7 +230,7 @@ internal sealed class ModelGltfGranny2StaticMeasurement
                     if (stride != 4) throw new NotSupportedException("Raw Granny 2 source evidence requires exactly four ordered slots.");
                     for (var slot = 0; slot < 4; slot++) bytes[slot] = raw[vertex * 4 + slot];
                     double positionError;
-                    if (sourcePalettes is null && restPosition is not null)
+                    if (restPosition is not null)
                         positionError = restPosition.Enclose(indices, bytes, writtenWeights, original.Position,
                             .0005 * _plan.Options.Scale, token);
                     else

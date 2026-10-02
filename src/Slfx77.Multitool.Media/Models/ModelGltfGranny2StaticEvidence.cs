@@ -289,7 +289,7 @@ internal sealed class ModelGltfGranny2StaticEvidence
             token.ThrowIfCancellationRequested();
             if (_plan.Document.Nodes[node].SkinIndex is not null) continue;
             if (ranges is null) measurement.VisitNode(node, null, [], null, null, token);
-            else measurement.VisitNodeRange(node, null, [], null, token);
+            else measurement.VisitNodeRange(node, null, [], null, null, token);
             if (measurement.Declined) return measurement;
         }
         foreach (var group in drawn.Where(node => _plan.Document.Nodes[node].SkinIndex is not null)
@@ -323,12 +323,16 @@ internal sealed class ModelGltfGranny2StaticEvidence
             else
             {
                 var original = ranges.SkinMatrices[group.Key];
-                var palette = SceneSkinPositionCertificate.PrepareSourcePalettes(joints, binds, original, _output, token);
+                var positionRefinement = first.Equals(last)
+                    ? new ModelGltfGranny2RestPosition(joints, binds, ranges, group.Key, _output, _budget.ChargeSourceWork, token)
+                    : null;
+                var palette = positionRefinement?.Palette ??
+                    SceneSkinPositionCertificate.PrepareSourcePalettes(joints, binds, original, _output, token);
                 var cache = new ModelGltfSkinInfluenceCache(palette);
                 Progress.SetStage("geometry");
                 foreach (var node in group)
                 {
-                    measurement.VisitNodeRange(node, palette, original, cache, token);
+                    measurement.VisitNodeRange(node, palette, original, cache, positionRefinement, token);
                     if (measurement.Declined) return measurement;
                 }
             }

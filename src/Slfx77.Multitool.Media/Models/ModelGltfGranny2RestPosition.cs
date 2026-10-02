@@ -6,11 +6,11 @@ using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Retains one stored source skin and optionally tightens over-limit rest positions with destination-only evidence.</summary>
+/// <summary>Retains one source skin phase and optionally tightens over-limit rest or singleton positions with destination-only evidence.</summary>
 /// <remarks>The coordinator owns the borrowed joint/bind lists for this skin visit. Source palette construction,
 /// native byte arithmetic and every zero slot remain mandatory. The optional four-entry witness preserves slots
 /// and uses only its reference and destination errors; its generic source execution is never a raw-source claim.
-/// At most 128 ordered four-slot destination palettes are reused within this immutable rest pose. Weights,
+/// At most 128 ordered four-slot destination palettes are reused within this immutable rest or singleton phase. Weights,
 /// positions and the authoritative raw proof are evaluated for every request.</remarks>
 internal sealed class ModelGltfGranny2RestPosition
 {
@@ -21,6 +21,8 @@ internal sealed class ModelGltfGranny2RestPosition
     private readonly IReadOnlyList<Matrix4x4> _binds;
     private readonly SceneHierarchyOutputTransform _output;
     private readonly Action<int> _chargeWork;
+    private readonly SceneSourcePoseEnclosure? _sourceRange;
+    private readonly int? _sourceSkin;
     private readonly Dictionary<(int, int, int, int), SceneSkinPositionPalette> _destinations = [];
 
     /// <summary>Creates the primary authoritative palette and keeps its exact destination preparation context.</summary>
@@ -37,15 +39,54 @@ internal sealed class ModelGltfGranny2RestPosition
         _chargeWork = chargeWork;
     }
 
-    /// <summary>The same stored source palette consumed by the existing normal and influence paths.</summary>
+    /// <summary>Retains a complete singleton source range and the unchanged destination context for its original skin.</summary>
+    /// <param name="joints">Matching destination joint evidence for this same source window.</param>
+    /// <param name="binds">Actual destination inverse binds in unchanged palette order.</param>
+    /// <param name="sourceRange">The exact completed original source enclosure; broad windows are refused.</param>
+    /// <param name="sourceSkin">Original skin ordinal supplying the authoritative native palette range.</param>
+    /// <param name="output">The same ideal-source and actual-destination output context.</param>
+    /// <param name="chargeWork">Persistent optional-witness work accounting.</param><param name="token">Cancels preparation.</param>
+    /// <remarks>The borrowed range is already retained by the measurement. No extra source arrays or samples
+    /// are created, and every point still completes native defined-range admission before optional comparison.</remarks>
+    internal ModelGltfGranny2RestPosition(IReadOnlyList<SceneHierarchyNodeError> joints,
+        IReadOnlyList<Matrix4x4> binds, SceneSourcePoseEnclosure sourceRange, int sourceSkin,
+        SceneHierarchyOutputTransform output, Action<int> chargeWork, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(sourceRange);
+        ArgumentNullException.ThrowIfNull(chargeWork);
+        ArgumentNullException.ThrowIfNull(output);
+        if (!sourceRange.StartSeconds.Equals(sourceRange.StopSeconds))
+            throw new ArgumentException("Optional native position refinement requires a synchronized singleton source window.", nameof(sourceRange));
+        ArgumentOutOfRangeException.ThrowIfNegative(sourceSkin);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(sourceSkin, sourceRange.SkinMatrices.Count);
+        Palette = SceneSkinPositionCertificate.PrepareSourcePalettes(joints, binds, sourceRange.SkinMatrices[sourceSkin], output, token);
+        _joints = joints;
+        _binds = binds;
+        _output = output;
+        _chargeWork = chargeWork;
+        _sourceRange = sourceRange;
+        _sourceSkin = sourceSkin;
+    }
+
+    /// <summary>The same authoritative source palette consumed by the existing normal and influence paths.</summary>
     internal SceneSkinPositionPalette Palette { get; }
+
+    /// <summary>Requires the exact phase, palette and original skin identity before sharing this witness with a geometry visit.</summary>
+    /// <param name="palette">The visitor's primary source/destination palette.</param>
+    /// <param name="sourceRange">The exact singleton source enclosure, or null for stored rest.</param>
+    /// <param name="sourceSkin">Original skin ordinal for a singleton range, or null for stored rest.</param>
+    /// <returns>Whether every independently retained phase owner matches.</returns>
+    internal bool Matches(SceneSkinPositionPalette? palette, SceneSourcePoseEnclosure? sourceRange, int? sourceSkin) =>
+        ReferenceEquals(Palette, palette) && ReferenceEquals(_sourceRange, sourceRange) && _sourceSkin == sourceSkin;
 
     /// <summary>Completes the original raw proof before any optional work, preserving all original finite admission.</summary>
     internal double Enclose(ReadOnlySpan<int> indices, ReadOnlySpan<byte> bytes,
         ReadOnlySpan<float> writtenWeights, Vector3 position, double limit, CancellationToken token)
     {
-        var original = SceneSkinPositionCertificate.EncloseGranny2Stored(Palette, indices, bytes,
-            writtenWeights, position, token);
+        var original = _sourceRange is null
+            ? SceneSkinPositionCertificate.EncloseGranny2Stored(Palette, indices, bytes, writtenWeights, position, token)
+            : SceneSkinPositionCertificate.EncloseGranny2DefinedRanges(Palette, indices, bytes, writtenWeights, position, token);
         var error = original.MaximumEuclideanDisplacement;
         if (error <= limit) return error;
 
@@ -92,7 +133,7 @@ internal sealed class ModelGltfGranny2RestPosition
         }
     }
 
-    /// <summary>Compares the original stored raw point with the witness's independently bounded destination only.</summary>
+    /// <summary>Compares the authoritative raw point or range with the witness's independently bounded destination only.</summary>
     private static double Difference(IReadOnlyList<Bound> source, SceneHierarchyPositionError destination)
     {
         Span<double> errors = stackalloc double[3];

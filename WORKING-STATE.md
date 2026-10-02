@@ -11,14 +11,18 @@ consumer integration and release acceptance remain separate states.
 
 **Active: complete independent Blender native animation conversion.**
 
-Canonical Shared now includes `cda5a983` numeric F-curve reuse and independent
-ordinary Blender TRS evaluation; `ae15d48a` connects original rest/clip poses to
-mixed matrix/component hierarchies. Final source `8ec735fd` clears the introduced
-analyzer findings. Full isolated Release builds pass with **103 runtime and 112
-test warnings**, zero errors and no new findings. All **342 selected tests pass**
-without skips. The first run also passed 342 but exposed four runtime and one
-test analyzer findings; both runs remain recorded in the
-[receipt](docs/validation/blender-mixed-hierarchy-20261001.json).
+Canonical Shared `badebc3b` adds complete rest/all-original-clip coordination and
+independent Blender armature/group/position bounds; `315947c6` clears the new
+endpoint analyzer finding without changing the checked coverage. The files are
+`BlendNativeHierarchyPreparation`, `BlendNativeHierarchyPhase`,
+`BlendArmatureDestination*`, `BlendNativeSkin*`, and the narrow Core
+`SceneBoundResourceFailure` classification. Focused Full isolated Release checks
+pass: **96 Core and 376 Blender tests**, with no failures or skips. Core runtime/tests
+report **197/314 warnings**; final Blender runtime/tests report **103/112 warnings**,
+zero errors and no introduced Blender findings. The actual importer group tests
+pass **4/4** with explicitly mocked RNA storage. Source/payload identities and the
+initial test-filter invocation failure are retained in the
+[receipt](docs/validation/blender-native-skin-phases-20261001.json).
 
 The phase retains original clip indices, source-native frames and palettes,
 actual Blender factors, and a common output window. Work charges survive failed
@@ -28,8 +32,9 @@ one scalar/vector/matrix implementation. Ordinary quaternion normalization and
 matrix construction follow the pinned Blender arithmetic independently of Core's
 source calculations.
 
-**Next:** complete all-clip preparation/refinement and actual Blender armature,
-position and normal comparison; cover remaining source layouts and rigid bindings;
+**Next:** establish actual importer bone-rest/helper/inverse correspondence and
+normal comparison; connect native-key refinement and final writer admission;
+cover remaining source layouts and rigid bindings;
 then saved `.blend` readback and deliberate AWE adoption. Production raw Blender
 admission remains closed. This phase supports native matrices and ordinary
 LINEAR/STEP/constant TRS; Euler/basis/general matrix source channels, rigid bindings
@@ -39,12 +44,13 @@ The retained AWE checkpoint is runtime `b3613aa`, docs `c63e7e7`, pin `056372df`
 this pass changes no application source or pin. M1-M6/TB1-TB6 and full callable,
 graph and quality coverage remain open.
 
-All owned checks are terminal and this component claim is released. Existing build
-trees were reused. No new test settings directories remain. This pass retains
-**49,233 bytes** of execution records after decoded-hash verification of compressed
-logs and removal of their raw originals. No backups, checkouts or payload copies
-were created. Earlier blocked cleanup paths were not retried. Peer edits,
-intentional deletions and lock-file changes remain preserved.
+The source is committed in the canonical checkout and all owned checks are
+terminal. Existing build trees were reused. This pass retains **72,520 bytes** of
+execution records. **597,861 bytes** of raw logs were removed after verifying
+decoded SHA-256 against their compressed copies; no new test settings directories
+remain. No backups, checkouts or payload copies were created. Earlier blocked
+cleanup paths were not retried. Peer edits, intentional deletions and lock-file
+changes remain preserved. This component claim is released.
 
 **Completed: shared native timeline caption correction.** Canonical runtime
 `d3954a9a` rounds reconstructed ticks before whole-second formatting. Its source

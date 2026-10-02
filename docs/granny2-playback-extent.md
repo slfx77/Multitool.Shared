@@ -325,12 +325,22 @@ Blender still needs complete writer integration of destination hierarchy and out
 Its existing 16-component `LocalMatrix` channels write `matrix_parent_inverse`;
 GLB helper factorization and GLB output are not prerequisites.
 
-`BlendNativeHierarchyPhase` now connects `SceneSourcePoseBounds.Enclose` and
+`BlendNativeHierarchyPhase` connects `SceneSourcePoseBounds.Enclose` and
 `SceneHierarchyArithmeticCertificate.EncloseSourceWorlds` over common windows,
-including ordinary descendants and raw rest frames. Connect those phases to one
-complete all-clip work allowance and refine native samples only when the source
-comparison requires it. The production Granny-1-only hierarchy guard and rigid
-palette bindings still need explicit integration.
+including ordinary descendants and raw rest frames. `BlendNativeHierarchyPreparation`
+now visits independent rest and every original clip under one persistent work
+allowance, including zero-duration and absent-track clips. It retains one phase
+and current window, a bounded pending stack, original-node maxima and the existing
+candidate cache. Failed attempts retain their charges. Core resource refusals keep
+their exact `NotSupportedException` type and message with an explicit data marker,
+so subdivision does not retry an exhausted budget or interpret error text.
+
+The coordinator subdivides complete closed time windows of fixed candidates. It
+does not yet refine native animation keys or admit production raw conversion.
+Legacy converters without accounting callbacks retain their separate adaptive
+limits; the coordinator charges their prepared keys, not every internal operation.
+The production Granny-1-only hierarchy guard and rigid palette bindings still need
+explicit integration.
 
 The adapter's transform arithmetic argument uses actual stored Float32 frame,
 parent and inverse-bind provenance. The current
@@ -342,11 +352,33 @@ and provenance are enforced by the adapter. It also encloses the animated track'
 local composite, which the evaluator executes before world dispatch even
 when a later branch ignores that local matrix.
 
-Blender armature weighting, bind helpers and normal evaluation require independent
-destination evidence. Reuse original raw skin/source ranges where applicable,
-without substituting GLB's destination arithmetic. Verify all-original-clip
-metadata through saved `.blend` readback, including original controls, clocks,
-rest frames, rigid bindings and byte-weight slots.
+Blender's conditional armature kernel now includes actual group formation,
+Float32 weighted displacement, the strict contribution threshold, division by
+total weight, and both modifier-space transformations. Original four-slot byte
+weights remain separate and ordered in Core's native source evaluation. The
+position comparison combines those independent calculations and the exact-real
+source output transform versus the stored destination mesh world. Nonfinite
+comparisons cannot publish a zero displacement bound.
+
+This calculation requires actual runtime helper, stored edit-bone rest, inverse,
+channel and mesh-world envelopes. Deriving those factors from the importer remains
+open; the conditional kernel does not supply that correspondence. The current
+importer still rejects duplicate-positive, clamped and nonunit animation weights.
+The group projection can describe those inputs without bypassing that guard.
+Morphing point domains, point-weld correspondence and normal transport remain
+separate obligations. No GLB destination arithmetic is reused for Blender skinning.
+Verify all-original-clip metadata through saved `.blend` readback, including
+original controls, clocks, rest frames, rigid bindings and byte-weight slots.
+
+Canonical `badebc3b` and the endpoint cleanup `315947c6` pass Full isolated Release
+checks: 96 Core cases, 376 Blender cases and four actual-importer group tests, with
+no failures or skips. RNA storage is mocked in the Python group tests; no saved
+Blender session was exercised. Core runtime/tests report 197/314 warnings and
+final Blender runtime/tests 103/112. The new Blender analyzer finding was corrected.
+The [source/payload receipt](validation/blender-native-skin-phases-20261001.json)
+also records the initial invalid test-filter invocation and its reuse of the
+already built Core binaries. Execution records occupy 72,520 bytes after verified
+log compression; no new test settings directories, backups or payload copies remain.
 
 Blender raw admission stays closed until these paths are integrated. GLB also
 retains explicit refusals for unsupported source policies, tangent/morph content,

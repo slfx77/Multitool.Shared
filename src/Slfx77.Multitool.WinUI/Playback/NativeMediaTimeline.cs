@@ -105,7 +105,8 @@ internal sealed class NativeMediaTimeline : IDisposable
             || !double.IsFinite(_slider.Minimum) || !double.IsFinite(_slider.Maximum)
             || _slider.Maximum <= _slider.Minimum) return "--:--";
         var fraction = Math.Clamp((value - _slider.Minimum) / (_slider.Maximum - _slider.Minimum), 0, 1);
-        return FormatTime(TimeSpan.FromTicks((long)((decimal)fraction * duration.Ticks)));
+        var ticks = decimal.Round((decimal)fraction * duration.Ticks, 0, MidpointRounding.ToEven);
+        return FormatTime(TimeSpan.FromTicks((long)Math.Clamp(ticks, 0, duration.Ticks)));
     }
 
     /// <summary>Formats elapsed time in minutes and seconds, adding hours when the duration reaches one hour.</summary>

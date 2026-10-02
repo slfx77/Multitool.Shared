@@ -89,6 +89,9 @@ public sealed class BlendNativeSceneGeometryTests
         Assert.Contains("source position interval", failure.Message, StringComparison.Ordinal);
         Assert.Contains("destination position interval", failure.Message, StringComparison.Ordinal);
         Assert.Contains("not measured Blender displacement", failure.Message, StringComparison.Ordinal);
+        Assert.Contains("Armature stage context: palette joint", failure.Message, StringComparison.Ordinal);
+        Assert.Contains("local residual radii target/world", failure.Message, StringComparison.Ordinal);
+        Assert.Contains("maximum factor entry widths", failure.Message, StringComparison.Ordinal);
         Assert.True(owner.WorkItems > work);
         Assert.Equal(Vector3.Zero, source.Meshes[0].Primitives[0].Vertices[0].Position);
         Assert.Equal(PartialBytes, source.Meshes[0].Primitives[0].SkinInfluences!.Granny2FourWeightBytes);
@@ -125,6 +128,7 @@ public sealed class BlendNativeSceneGeometryTests
         var diagnostic = Assert.IsType<BlendNativePositionDiagnostic>(maximum.PositionDiagnostic);
         Assert.Equal(2, diagnostic.Vertex);
         Assert.True(diagnostic.ReferenceRelative);
+        Assert.Null(diagnostic.Armature);
 
         var failure = Assert.Throws<NotSupportedException>(() => owner.AnalyzeGeometry(token));
 
@@ -134,6 +138,7 @@ public sealed class BlendNativeSceneGeometryTests
         Assert.Contains($"dominant axis {(char)('X' + diagnostic.Axis)}", failure.Message, StringComparison.Ordinal);
         Assert.Contains("reference-relative source error interval", failure.Message, StringComparison.Ordinal);
         Assert.Contains("reference-relative destination error interval", failure.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("Armature stage context:", failure.Message, StringComparison.Ordinal);
     }
 
     /// <summary>Ordinary skin execution and morph geometry remain unsupported instead of being omitted.</summary>

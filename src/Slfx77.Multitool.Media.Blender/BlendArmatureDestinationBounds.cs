@@ -32,6 +32,12 @@ internal static class BlendArmatureDestinationBounds
     /// </remarks>
     internal static void EnclosePosition(Vector3 position, ReadOnlySpan<BlendNativeSkinGroup> groups,
         BlendArmatureDestinationPalette palette, Span<B> destination, CancellationToken token)
+        => EnclosePosition(position, groups, palette, destination, out _, token);
+
+    /// <summary>Retains only the widest weighted channel's existing stage operands alongside the unchanged output.</summary>
+    internal static void EnclosePosition(Vector3 position, ReadOnlySpan<BlendNativeSkinGroup> groups,
+        BlendArmatureDestinationPalette palette, Span<B> destination,
+        out BlendArmaturePointDiagnostic? diagnostic, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(palette);
         token.ThrowIfCancellationRequested();
@@ -49,13 +55,21 @@ internal static class BlendArmatureDestinationBounds
         delta.Clear();
         Span<B> transformed = stackalloc B[3];
         var total = B.Exact(0);
+        BlendArmaturePointDiagnostic? context = null;
+        var maximumWidth = -1d;
         foreach (var group in groups)
         {
             token.ThrowIfCancellationRequested();
             if (group.Weight <= 0) continue;
             var weight = A.Input(B.Exact(group.Weight));
             A.Transform(palette.Channels[group.Joint], armaturePoint, transformed);
-            palette.RefinePoint(group.Joint, armaturePoint, transformed, token);
+            palette.RefinePoint(group.Joint, armaturePoint, transformed, out var channelDiagnostic, token);
+            var width = group.Weight * BlendArmaturePointDiagnostic.Width(channelDiagnostic.After);
+            if (width > maximumWidth)
+            {
+                maximumWidth = width;
+                context = channelDiagnostic with { Joint = group.Joint, Weight = group.Weight };
+            }
             for (var axis = 0; axis < 3; axis++)
             {
                 var difference = A.Optional(transformed[axis] - armaturePoint[axis]);
@@ -63,6 +77,7 @@ internal static class BlendArmatureDestinationBounds
             }
             total = A.Store(total + weight);
         }
+        if (context is { } deltaContext) context = deltaContext with { ModifierDelta = delta[deltaContext.Axis] };
         if (total.High > ContributionThreshold)
         {
             // The predicate acts on a stored float; exclude equality using the next representable value.
@@ -74,9 +89,12 @@ internal static class BlendArmatureDestinationBounds
                 armaturePoint[axis] = total.Low > ContributionThreshold ? moved : A.Union(armaturePoint[axis], moved);
             }
         }
+        if (context is { } movedContext) context = movedContext with { ModifierMoved = armaturePoint[movedContext.Axis] };
         A.Transform(palette.ArmatureToTarget, armaturePoint, point);
+        if (context is { } outputContext) context = outputContext with { ModifierOutput = point[outputContext.Axis] };
         token.ThrowIfCancellationRequested();
         point.CopyTo(destination);
+        diagnostic = context;
     }
 
     /// <summary>Requires exact destination insertion order and validates even zero-weight group identities.</summary>

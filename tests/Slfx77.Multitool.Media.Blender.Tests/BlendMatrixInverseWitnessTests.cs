@@ -61,6 +61,25 @@ public sealed class BlendMatrixInverseWitnessTests
         var output = new B[3];
         BlendArmatureDestinationBounds.EnclosePosition(point, Active, refinedPalette, output, token);
         Assert.Equal(2, charged);
+        var diagnosticOutput = new B[3];
+        BlendArmatureDestinationBounds.EnclosePosition(point, Active,
+            palette.WithPointBounds([proof], null, token), diagnosticOutput, out var diagnostic, token);
+        Assert.Equal(output, diagnosticOutput);
+        var stages = Assert.IsType<BlendArmaturePointDiagnostic>(diagnostic);
+        Assert.True(stages.PointProof);
+        Assert.True(stages.InverseWitness);
+        Assert.True(stages.Completed);
+        Assert.Equal(0, stages.Joint);
+        Assert.Equal(1, stages.Weight);
+        Assert.Equal(0, stages.HelperWidth);
+        Assert.Equal(0, stages.JointWorldWidth);
+        Assert.Equal(0, stages.ArmatureInverseWidth);
+        Assert.True(stages.InverseRestWidth > 0);
+        Assert.InRange(BlendArmaturePointDiagnostic.Width(stages.ReferenceAfter), 0,
+            BlendArmaturePointDiagnostic.Width(stages.ReferenceBefore));
+        Assert.InRange(stages.After.Low, stages.Before.Low, stages.Before.High);
+        Assert.InRange(stages.After.High, stages.Before.Low, stages.Before.High);
+        Assert.Equal(output[stages.Axis], stages.ModifierOutput);
         var nativeInverse = NativeInverse(x, w, refined);
         var expectedReference = Reference(input, BlendMatrixEnvelope.FromMatrix(nativeInverse), helper, joint, armature);
         for (var axis = 0; axis < 4; axis++)
@@ -112,11 +131,14 @@ public sealed class BlendMatrixInverseWitnessTests
         var failing = palette.WithPointBounds([proof], _ => throw failure, token);
         B[] input = [B.Exact(1), B.Exact(2), B.Exact(3)];
         B[] destination = [B.Exact(17), B.Exact(17), B.Exact(17)];
-        Assert.Same(failure, Assert.Throws<NotSupportedException>(() => failing.RefinePoint(0, input, destination, token)));
+        var diagnostic = new BlendArmaturePointDiagnostic { Joint = 19 };
+        Assert.Same(failure, Assert.Throws<NotSupportedException>(() => failing.RefinePoint(0, input, destination, out diagnostic, token)));
+        Assert.Equal(19, diagnostic.Joint);
         using var canceled = CancellationTokenSource.CreateLinkedTokenSource(token);
         var charged = 0;
         var canceling = palette.WithPointBounds([proof], count => { charged += count; canceled.Cancel(); }, token);
-        Assert.Throws<OperationCanceledException>(() => canceling.RefinePoint(0, input, destination, canceled.Token));
+        Assert.Throws<OperationCanceledException>(() => canceling.RefinePoint(0, input, destination, out diagnostic, canceled.Token));
+        Assert.Equal(19, diagnostic.Joint);
         Assert.Equal(2, charged);
         Assert.All(destination, value => { Assert.Equal(17, value.Low); Assert.Equal(17, value.High); });
         Assert.Throws<OperationCanceledException>(() => BlendMatrixInverseBounds.Enclose(Identity, out _, canceled.Token));

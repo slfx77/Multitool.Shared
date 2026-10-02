@@ -82,7 +82,8 @@ internal static class BlendNativeSkinPositionBounds
         Span<B> source = stackalloc B[3];
         SceneGranny2SkinBounds.TransformPositionDefined(sourcePosition, joints, bytes, sourcePalette, source, token);
         Span<B> localDestination = stackalloc B[3];
-        BlendArmatureDestinationBounds.EnclosePosition(emittedPosition, groups[..count], destinationPalette, localDestination, token);
+        BlendArmatureDestinationBounds.EnclosePosition(emittedPosition, groups[..count], destinationPalette,
+            localDestination, out var armatureDiagnostic, token);
         Span<B> worldDestination = stackalloc B[3];
         BlendArmatureDestinationArithmetic.Transform(destinationMeshWorld, localDestination, worldDestination);
 
@@ -99,7 +100,7 @@ internal static class BlendNativeSkinPositionBounds
                 throw new NotSupportedException("Blender skin displacement has no finite axis bound.");
             if (axis == 0 || result[axis].Magnitude() > maximum)
                 context = new BlendNativePositionDiagnostic(vertex, axis, original, worldDestination[axis],
-                    result[axis].Magnitude(), false);
+                    result[axis].Magnitude(), false) { Armature = armatureDiagnostic };
             maximum = Math.Max(maximum, result[axis].Magnitude());
         }
         var norm = 0d;

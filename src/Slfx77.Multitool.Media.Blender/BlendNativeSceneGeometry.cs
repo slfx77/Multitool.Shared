@@ -187,7 +187,7 @@ internal sealed class BlendNativeSceneGeometry
         var destinationLabel = point.ReferenceRelative ? "reference-relative destination error" : "destination position";
         var skin = maximum.Skin?.ToString(CultureInfo.InvariantCulture) ?? "none";
         return string.Create(CultureInfo.InvariantCulture,
-            $" Maximum position context: node {maximum.Node}, mesh {maximum.Mesh}, primitive {maximum.Primitive}, vertex {point.Vertex}, skin {skin}; output comparison space (meters), dominant axis {(char)('X' + point.Axis)}, axis bound {point.AxisBound:R} m; {sourceLabel} interval [{point.Source.Low:R}, {point.Source.High:R}] m; {destinationLabel} interval [{point.Destination.Low:R}, {point.Destination.High:R}] m. These are conservative interval bounds, not measured Blender displacement.");
+            $" Maximum position context: node {maximum.Node}, mesh {maximum.Mesh}, primitive {maximum.Primitive}, vertex {point.Vertex}, skin {skin}; output comparison space (meters), dominant axis {(char)('X' + point.Axis)}, axis bound {point.AxisBound:R} m; {sourceLabel} interval [{point.Source.Low:R}, {point.Source.High:R}] m; {destinationLabel} interval [{point.Destination.Low:R}, {point.Destination.High:R}] m. These are conservative interval bounds, not measured Blender displacement.") + point.Armature?.Describe();
     }
 
     /// <summary>Prevents nonfinite, negative or incomplete primitive evidence from entering any phase aggregate.</summary>

@@ -13,10 +13,14 @@ namespace Slfx77.Multitool.Media.Blender;
 /// <param name="AxisBound">The unchanged certificate's absolute displacement bound on this axis.</param>
 /// <param name="ReferenceRelative">Whether the ranges describe errors about a common reference rather than positions.</param>
 /// <remarks>Diagnostic only: these operands do not establish measured displacement or replace admission evidence.
-/// The value uses less than 64 bytes; only the current primitive and scene maximum survive a vertex query.</remarks>
+/// The optional fixed-size armature stages and this value fit within the existing 16 KiB query reservation;
+/// only the current primitive and scene maximum survive a vertex query.</remarks>
 internal readonly record struct BlendNativePositionDiagnostic(int Vertex, int Axis, B Source, B Destination,
     double AxisBound, bool ReferenceRelative)
 {
+    /// <summary>One influencing channel's local stage context, distinct from this diagnostic's output-space axis.</summary>
+    internal BlendArmaturePointDiagnostic? Armature { get; init; }
+
     /// <summary>Copies the dominant axis's existing rigid error allowances without re-evaluating the point or hierarchy.</summary>
     internal static BlendNativePositionDiagnostic FromRigid(int vertex, SceneHierarchyPositionError error)
     {

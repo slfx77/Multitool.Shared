@@ -10,11 +10,11 @@ namespace Slfx77.Multitool.Media.Blender;
 /// <summary>Contracts an actual channel's factors against a point before taking independent matrix-lane magnitudes.</summary>
 /// <remarks>This optional destination-only proof keeps every matrix product and transform rounding loss. It does
 /// not replace an inverse with its ideal value, assume an affine inverse border, or compare against source skinning.
-/// Four sixteen-lane local residual arrays and borrowed immutable factors use at most 2048 retained bytes per joint;
+/// Four sixteen-lane local residual arrays, borrowed factors and four diagnostic widths use at most 2080 retained bytes per joint;
 /// preparation and a query use at most 16 KiB fixed scratch. The binding reserves and charges these costs first.</remarks>
 internal sealed class BlendArmatureChannelPointBounds
 {
-    internal const long RetainedBytes = 2048;
+    internal const long RetainedBytes = 2080;
     internal const long WorkingBytes = 16_384;
     private static readonly BlendMatrixEnvelope Identity = BlendMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
     private readonly BlendMatrixEnvelope _inverseRest;
@@ -23,6 +23,10 @@ internal sealed class BlendArmatureChannelPointBounds
     private readonly BlendMatrixEnvelope _armatureInverse;
     private readonly double[][] _residuals;
     private readonly BlendMatrixInverseWitness? _inverseWitness;
+    private readonly double _inverseRestWidth;
+    private readonly double _helperWidth;
+    private readonly double _jointWorldWidth;
+    private readonly double _armatureInverseWidth;
 
     /// <summary>Borrows the exact graph factors and owns four complete local residual arrays.</summary>
     private BlendArmatureChannelPointBounds(BlendMatrixEnvelope inverseRest, BlendMatrixEnvelope helper,
@@ -36,6 +40,10 @@ internal sealed class BlendArmatureChannelPointBounds
         Channel = channel;
         _residuals = residuals;
         _inverseWitness = inverseWitness;
+        _inverseRestWidth = BlendArmaturePointDiagnostic.MatrixWidth(inverseRest);
+        _helperWidth = BlendArmaturePointDiagnostic.MatrixWidth(helper);
+        _jointWorldWidth = BlendArmaturePointDiagnostic.MatrixWidth(jointWorld);
+        _armatureInverseWidth = BlendArmaturePointDiagnostic.MatrixWidth(armatureInverse);
     }
 
     /// <summary>The exact original completed runtime channel whose point result may be refined.</summary>
@@ -89,9 +97,22 @@ internal sealed class BlendArmatureChannelPointBounds
 
     /// <summary>Intersects only a complete finite independent destination enclosure, leaving output unchanged on failure.</summary>
     internal void Refine(ReadOnlySpan<B> point, Span<B> destination, CancellationToken token)
+        => Refine(point, destination, out _, token);
+
+    /// <summary>Copies existing terms for one local axis; the original arithmetic and intersection remain unchanged.</summary>
+    internal void Refine(ReadOnlySpan<B> point, Span<B> destination,
+        out BlendArmaturePointDiagnostic diagnostic, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         if (point.Length != 3 || destination.Length < 3) throw new ArgumentException("A channel point requires three coordinates.");
+        var start = BlendArmaturePointDiagnostic.Start(point, destination);
+        var context = start with
+        {
+            PointProof = true, InverseWitness = _inverseWitness is not null,
+            InverseRestWidth = _inverseRestWidth, HelperWidth = _helperWidth,
+            JointWorldWidth = _jointWorldWidth, ArmatureInverseWidth = _armatureInverseWidth
+        };
+        var selected = context.Axis;
         try
         {
             Span<B> original = stackalloc B[4];
@@ -104,7 +125,9 @@ internal sealed class BlendArmatureChannelPointBounds
             ExactTransform(restPoint, _helper, reference);
             ExactTransform(reference, _jointWorld, next);
             ExactTransform(next, _armatureInverse, reference);
+            context = context with { ReferenceBefore = reference[selected] };
             _inverseWitness?.RefineReference(original, _helper, _jointWorld, _armatureInverse, reference, token);
+            context = context with { ReferenceAfter = reference[selected] };
 
             Span<B> beforeArmature = stackalloc B[4];
             Residual(restPoint, _residuals[0], beforeArmature);
@@ -113,26 +136,39 @@ internal sealed class BlendArmatureChannelPointBounds
             for (var axis = 0; axis < 4; axis++) beforeArmature[axis] += term[axis];
             ExactTransform(beforeArmature, _armatureInverse, next);
             Residual(restPoint, _residuals[2], term);
+            context = context with { TargetWorldResidual = next[selected].Magnitude(), PoseResidual = term[selected].Magnitude() };
             for (var axis = 0; axis < 4; axis++) reference[axis] += next[axis] + term[axis];
             Residual(original, _residuals[3], term);
+            context = context with { ChannelResidual = term[selected].Magnitude() };
 
             Span<B> candidate = stackalloc B[3];
+            var complete = true;
             for (var axis = 0; axis < 3; axis++)
             {
                 token.ThrowIfCancellationRequested();
                 var value = reference[axis] + term[axis];
                 var error = TransformError(point, Channel, axis);
                 value += B.FromBounds(-error, error);
+                if (axis == selected) context = context with { TransformResidual = error, Candidate = value };
                 var low = Math.Max(destination[axis].Low, value.Low);
                 var high = Math.Min(destination[axis].High, value.High);
-                if (!double.IsFinite(low) || !double.IsFinite(high) || low > high) return;
+                if (!double.IsFinite(low) || !double.IsFinite(high) || low > high)
+                {
+                    complete = false;
+                    break;
+                }
                 candidate[axis] = B.FromBounds(low, high);
             }
             token.ThrowIfCancellationRequested();
-            candidate.CopyTo(destination);
+            if (complete)
+            {
+                candidate.CopyTo(destination);
+                context = context with { Completed = true, After = candidate[selected] };
+            }
         }
         catch (NotSupportedException) { token.ThrowIfCancellationRequested(); }
         catch (ArithmeticException) { token.ThrowIfCancellationRequested(); }
+        diagnostic = context;
     }
 
     /// <summary>Uses all four intermediate coordinates; an inverse's fourth coordinate is never reset to one.</summary>

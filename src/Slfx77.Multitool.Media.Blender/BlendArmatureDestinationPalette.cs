@@ -78,12 +78,23 @@ internal sealed class BlendArmatureDestinationPalette
     /// <summary>Charges before optional fixed-size contraction; budget and cancellation failures cannot become numerical fallbacks.</summary>
     internal void RefinePoint(int joint, ReadOnlySpan<SceneClockInterval> point,
         Span<SceneClockInterval> destination, CancellationToken token)
+        => RefinePoint(joint, point, destination, out _, token);
+
+    /// <summary>Retains optional evidence presence and existing scalar stage operands for bounded failure diagnosis.</summary>
+    internal void RefinePoint(int joint, ReadOnlySpan<SceneClockInterval> point,
+        Span<SceneClockInterval> destination, out BlendArmaturePointDiagnostic diagnostic, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (_pointBounds?[joint] is not { } proof) return;
+        if (_pointBounds?[joint] is not { } proof)
+        {
+            var context = BlendArmaturePointDiagnostic.Start(point, destination);
+            token.ThrowIfCancellationRequested();
+            diagnostic = context;
+            return;
+        }
         _chargeWork?.Invoke(proof.QueryWorkItems);
         token.ThrowIfCancellationRequested();
-        proof.Refine(point, destination, token);
+        proof.Refine(point, destination, out diagnostic, token);
     }
 
     /// <summary>Rejects synthetic, foreign or stale palettes before a source/destination normal comparison.</summary>

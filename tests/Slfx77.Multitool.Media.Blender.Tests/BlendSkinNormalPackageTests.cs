@@ -137,12 +137,13 @@ public sealed class BlendSkinNormalPackageTests
             nativeHierarchyLayout: layout, staticArmatureBounds: conditions);
     }
 
-    /// <summary>Builds positive ordinary source slots, optional welded copies and authored quaternion sample keys.</summary>
+    /// <summary>Builds original slots and optional welded copies; the animated pose fixture uses required unit normals.</summary>
     internal static ModelDocument Source(bool seam = false, bool animated = false, SceneNormalMode normalMode = SceneNormalMode.Vertex)
     {
         Vector3[] positions = [Vector3.Zero, Vector3.UnitX, new(1, 1, 0), seam ? Vector3.Zero : Vector3.UnitY];
         var primitive = new ScenePrimitive("original normal slots", positions.Select((position, index) =>
-            new SceneVertex(position, Normals[index], Vector4.One, Vector2.Zero)), seam ? SeamCorners : QuadTriangles,
+            new SceneVertex(position, animated ? Vector3.Normalize(Normals[index]) : Normals[index], Vector4.One,
+                Vector2.Zero)), seam ? SeamCorners : QuadTriangles,
             skinInfluences: new SceneSkinInfluences(4, Slots, seam ? SeamWeights : OrdinaryWeights), normalMode: normalMode)
         {
             Faces = seam ? new SceneFaceList(SeamSizes, SeamCorners) : null,

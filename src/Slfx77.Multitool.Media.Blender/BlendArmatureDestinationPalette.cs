@@ -21,8 +21,6 @@ internal sealed class BlendArmatureDestinationPalette
     private readonly Action<int>? _chargeWork;
 
     /// <summary>Retains a completely validated, privately owned palette array and its object-space factors.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
-        "The channel domain, object-space factors, exact binding/window and optional proof ownership remain explicit.")]
     private BlendArmatureDestinationPalette(BlendMatrixEnvelope[] channels,
         BlendMatrixEnvelope targetToArmature, BlendMatrixEnvelope armatureToTarget,
         BlendArmatureSceneBinding? binding = null, BlendNativeHierarchyWindow? window = null,

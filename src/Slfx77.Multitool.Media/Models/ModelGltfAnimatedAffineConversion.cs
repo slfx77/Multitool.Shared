@@ -70,17 +70,11 @@ internal static class ModelGltfAnimatedAffineConversion
             throw new NotSupportedException("Retained affine plan buffers exceed the 128 MiB working allowance.");
         chargeWork?.Invoke(source.Segments.Count);
         token.ThrowIfCancellationRequested();
-        var inputBytes = checked(InputBytes(source, out var stableMagnitude, token) + retainedBytes);
+        var inputBytes = checked(InputBytes(source, token) + retainedBytes);
         CheckBudget(inputBytes, 2);
         chargeWork?.Invoke(1);
         token.ThrowIfCancellationRequested();
-        var first = StablePoint(source, 0, source.Times[0], null, stableMagnitude);
-        if (first is null)
-        {
-            chargeWork?.Invoke(1);
-            token.ThrowIfCancellationRequested();
-            first = Point(source, 0, source.Times[0], null);
-        }
+        var first = Point(source, 0, source.Times[0], null);
         var firstBound = PointBound(source, first);
         var keys = new List<ModelGltfAnimatedAffineEndpoint> { first };
         var segments = new List<ModelGltfAnimatedAffineSegment>();
@@ -99,18 +93,8 @@ internal static class ModelGltfAnimatedAffineConversion
                 chargeWork?.Invoke(1);
                 token.ThrowIfCancellationRequested();
                 var start = keys[^1];
-                var end = StablePoint(source, sourceIndex, stop, start, stableMagnitude);
-                var error = double.PositiveInfinity;
-                Bound[] child = [], parent = [];
-                var admitted = end is not null && TryAdmit(original, start, end, out error, out child, out parent);
-                if (!admitted)
-                {
-                    chargeWork?.Invoke(1);
-                    token.ThrowIfCancellationRequested();
-                    end = Point(source, sourceIndex, stop, start);
-                    admitted = TryAdmit(original, start, end, out error, out child, out parent);
-                }
-                if (admitted)
+                var end = Point(source, sourceIndex, stop, start);
+                if (TryAdmit(original, start, end, out var error, out var child, out var parent))
                 {
                     if (keys.Count >= MaximumKeys)
                         throw new NotSupportedException("Animated affine conversion exceeded 65,536 derived keys.");
@@ -120,7 +104,7 @@ internal static class ModelGltfAnimatedAffineConversion
                         original.HasSourceEvidence ? original.MaximumAbsoluteBridgeError : 0,
                         original.HasSourceEvidence ? original.MaximumBoundaryShiftSeconds : 0,
                         error, original.ReferenceMagnitude, child, parent, original.HasSourceEvidence));
-                    keys.Add(end!);
+                    keys.Add(end);
                     continue;
                 }
                 if (original.IsSelectorBridge || original.LinearBridge)
@@ -128,7 +112,7 @@ internal static class ModelGltfAnimatedAffineConversion
                 var middle = (float)(((double)start.Seconds + stop) * .5);
                 if (!(middle > start.Seconds && middle < stop))
                     throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
-                        $"Animated affine factor continuity cannot be certified at Float32 time resolution: segment {sourceIndex}, [{start.Seconds:R}, {stop:R}], factor error {error:R}, limit {(Bound.Exact(MaximumNormalizedFactorError) * Bound.Exact(original.ReferenceMagnitude)).Low:R}, endpoint errors [{start.MaximumError:R}, {end!.MaximumError:R}]."));
+                        $"Animated affine factor continuity cannot be certified at Float32 time resolution: segment {sourceIndex}, [{start.Seconds:R}, {stop:R}], factor error {error:R}, limit {(Bound.Exact(MaximumNormalizedFactorError) * Bound.Exact(original.ReferenceMagnitude)).Low:R}, endpoint errors [{start.MaximumError:R}, {end.MaximumError:R}]."));
                 pending.Push(stop);
                 pending.Push(middle);
             }
@@ -150,7 +134,7 @@ internal static class ModelGltfAnimatedAffineConversion
         return new ModelGltfAnimatedAffineResult(source, times, children, parents, firstBound, segments.ToArray());
     }
 
-    /// <summary>Applies the unchanged endpoint/curvature allowance and original selector policy to either candidate.</summary>
+    /// <summary>Applies the unchanged endpoint/curvature allowance and original selector policy to the aligned SVD factors.</summary>
     private static bool TryAdmit(ModelGltfAnimatedAffineInputSegment original, ModelGltfAnimatedAffineEndpoint start,
         ModelGltfAnimatedAffineEndpoint end, out double error, out Bound[] child, out Bound[] parent)
     {
@@ -160,20 +144,6 @@ internal static class ModelGltfAnimatedAffineConversion
                 out error, out child, out parent);
         var limit = Bound.Exact(MaximumNormalizedFactorError) * Bound.Exact(original.ReferenceMagnitude);
         return bounded && (original.LinearBridge || error <= limit.Low);
-    }
-
-    /// <summary>Keeps a preceding child basis only when its candidate reconstructs the complete original chord value.</summary>
-    private static ModelGltfAnimatedAffineEndpoint? StablePoint(ModelGltfAnimatedAffineInput source,
-        int segment, float seconds, ModelGltfAnimatedAffineEndpoint? previous, double magnitude)
-    {
-        var reference = Reference(source, segment, seconds);
-        if (!ModelGltfAffineFactorization.TryFactorStableAnimated(StoredMatrix(reference),
-            previous?.Child.Rotation ?? Quaternion.Identity, out var child, out var parent)) return null;
-        var error = ModelGltfAnimatedAffineCertificate.EndpointError(child, parent, reference);
-        var limit = Bound.Exact(MaximumNormalizedFactorError) * Bound.Exact(magnitude);
-        return double.IsFinite(error) && error <= limit.Low
-            ? new ModelGltfAnimatedAffineEndpoint(seconds, child, parent, reference, error)
-            : null;
     }
 
     /// <summary>Factors a stored source endpoint or an outward interval of its original matrix chord.</summary>
@@ -239,13 +209,11 @@ internal static class ModelGltfAnimatedAffineConversion
 
     /// <summary>Charges both retained converter evidence and all original raw source controls.</summary>
     /// <param name="source">Complete retained input and optional prior source certificate.</param>
-    /// <param name="stableMagnitude">The strictest existing magnitude used to select reusable stable endpoint factors.</param>
     /// <param name="token">Cancels each segment-evidence check.</param>
     /// <returns>Conservative retained input bytes before allocating factorization workspaces.</returns>
     /// <exception cref="NotSupportedException">Key shape or segment evidence conflicts with the input's declared origin.</exception>
-    private static long InputBytes(ModelGltfAnimatedAffineInput source, out double stableMagnitude, CancellationToken token)
+    private static long InputBytes(ModelGltfAnimatedAffineInput source, CancellationToken token)
     {
-        stableMagnitude = source.Magnitude;
         if (source.Times.Count == 0 || source.Times.Count > MaximumKeys ||
             source.Values.Count != checked(16 * source.Times.Count) || source.Segments.Count != source.Times.Count - 1)
             throw new NotSupportedException("Animated affine conversion requires a bounded complete local converter result.");
@@ -268,8 +236,6 @@ internal static class ModelGltfAnimatedAffineConversion
             token.ThrowIfCancellationRequested();
             if (segment.HasSourceEvidence != source.HasSourceEvidence || !segment.HasSourceEvidence && segment.LinearBridge)
                 throw new NotSupportedException("Affine chord source evidence is inconsistent with its retained input kind.");
-            // A projected endpoint cannot consume a loose span's budget and later strand a tighter span.
-            stableMagnitude = Math.Min(stableMagnitude, segment.ReferenceMagnitude);
         }
         return bytes;
     }

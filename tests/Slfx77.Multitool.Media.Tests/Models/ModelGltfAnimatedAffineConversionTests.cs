@@ -12,13 +12,13 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>Exercises analytic helper conversion against source playback and actual standard GLB channel storage.</summary>
 public sealed class ModelGltfAnimatedAffineConversionTests
 {
-    /// <summary>Small native rotation changes keep one helper basis despite Float32 noise in nearly repeated singular values.</summary>
+    /// <summary>Nearly repeated singular values retain certified complete matrix chords despite opposing helper rotations.</summary>
     /// <param name="angle">The nontrivial initial rotation around an oblique axis.</param>
     [Theory]
     [InlineData(.31f)]
     [InlineData(.73f)]
     [InlineData(1.27f)]
-    public void NearlyIsotropicRawRotationKeepsCertifiedStableFactors(float angle)
+    public void NearlyIsotropicRawRotationKeepsCertifiedMatrixChords(float angle)
     {
         var token = TestContext.Current.CancellationToken;
         var axis = Vector3.Normalize(new Vector3(1, 2, 3));
@@ -45,50 +45,35 @@ public sealed class ModelGltfAnimatedAffineConversionTests
         Assert.False(result.Input.HasSourceEvidence);
         Assert.Equal(controls, source.Rotation!.ControlPoints);
         Assert.Equal(values, input.Values);
-        Assert.Equal(times, result.Times);
-        Assert.All(result.Children, static child => Assert.Equal(Quaternion.Identity, child.Rotation));
-        foreach (var segment in result.Segments)
-            Assert.InRange(segment.MaximumAbsoluteFactorError, 0,
-                ModelGltfAnimatedAffineConversion.MaximumNormalizedFactorError * segment.ReferenceMagnitude);
-        for (var key = 0; key < result.Times.Count; key++)
-        {
-            var actual = Multiply(Ideal(result.Children[key], result.Children[key], 0),
-                Ideal(result.Parents[key], result.Parents[key], 0));
-            var bound = key == 0 ? result.FirstPoint.MaximumAbsoluteFactorError : result.Segments[key - 1].MaximumAbsoluteFactorError;
-            for (var lane = 0; lane < 16; lane++)
-                Assert.InRange(Math.Abs(actual[lane] - values[key * 16 + lane]), 0, bound);
-        }
+        Assert.Equal(times, input.Times);
+        AssertChordBounds(result, token);
     }
 
-    /// <summary>A plausible TRS projection cannot displace the existing SVD when its discarded shear exceeds the fixed allowance.</summary>
+    /// <summary>Singleton factors reconstruct actual shear whose omission would exceed the fixed allowance.</summary>
     [Fact]
-    public void StableProjectionResidualStillRequiresFullReferenceAdmission()
+    public void SingletonShearRetainsItsCompleteOriginalResidual()
     {
         var token = TestContext.Current.CancellationToken;
         var matrix = Matrix4x4.Identity;
         matrix.M12 = .0001f;
-        Assert.True(ModelGltfAffineFactorization.TryFactorStableAnimated(matrix, Quaternion.Identity,
-            out var stableChild, out var stableParent));
-        var reference = SceneAffineMatrixEnvelope.FromMatrix(matrix);
-        Assert.True(ModelGltfAnimatedAffineCertificate.EndpointError(stableChild, stableParent, reference.Components.ToArray()) >
-            ModelGltfAnimatedAffineConversion.MaximumNormalizedFactorError);
+        Assert.True(matrix.M12 > ModelGltfAnimatedAffineConversion.MaximumNormalizedFactorError);
         var track = new SceneMatrixTrack(0, [0], [matrix], SceneMatrixInterpolation.LinearClamped);
         var input = new ModelGltfAnimatedAffineInput(track, 0, token);
 
         var result = ModelGltfAnimatedAffineConversion.Lower(input, token);
 
         Assert.Equal(matrix, Assert.Single(track.Matrices));
-        Assert.NotEqual(stableChild.Rotation, Assert.Single(result.Children).Rotation);
-        Assert.InRange(result.FirstPoint.MaximumAbsoluteFactorError, 0,
-            ModelGltfAnimatedAffineConversion.MaximumNormalizedFactorError * input.Magnitude);
+        Assert.Same(input, result.Input);
+        Assert.Same(track, input.OrdinaryMatrix);
+        AssertChordBounds(result, token);
     }
 
-    /// <summary>A global or preceding large translation cannot select projected factors that strand a tighter shear span.</summary>
+    /// <summary>A preceding or following large translation cannot relax reconstruction of shear in a tighter span.</summary>
     /// <param name="largeFirst">Whether the large translation precedes the shared knot instead of following the first span.</param>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void StableEndpointsRespectTheTightestSourceSegment(bool largeFirst)
+    public void MixedMagnitudesRespectEverySourceSegmentAllowance(bool largeFirst)
     {
         var token = TestContext.Current.CancellationToken;
         float[] translations = largeFirst ? [1000, 0, 0, 0, 0, 0, 0, 0, 0] : [0, 0, 0, 0, 0, 0, 1000, 0, 0];
@@ -98,19 +83,15 @@ public sealed class ModelGltfAnimatedAffineConversionTests
         var local = SceneGranny1SrtComponentConversion.LowerWindow(source, 0, 2, token);
         var minimumMagnitude = local.Segments.Min(static segment => segment.ReferenceMagnitude);
         Assert.True(minimumMagnitude < local.Magnitude / 10);
-        var first = source.Sample(0, token);
-        Assert.True(ModelGltfAffineFactorization.TryFactorStableAnimated(first, Quaternion.Identity,
-            out var stableChild, out var stableParent));
-        var residual = ModelGltfAnimatedAffineCertificate.EndpointError(stableChild, stableParent,
-            SceneAffineMatrixEnvelope.FromMatrix(first).Components.ToArray());
-        Assert.True(residual > ModelGltfAnimatedAffineConversion.MaximumNormalizedFactorError * minimumMagnitude);
-        Assert.True(residual < ModelGltfAnimatedAffineConversion.MaximumNormalizedFactorError * local.Magnitude);
+        var shear = source.Sample(0, token).M12;
+        Assert.True(shear > ModelGltfAnimatedAffineConversion.MaximumNormalizedFactorError * minimumMagnitude);
+        Assert.True(shear < ModelGltfAnimatedAffineConversion.MaximumNormalizedFactorError * local.Magnitude);
 
         var result = ModelGltfAnimatedAffineConversion.Lower(local, token);
 
         Assert.Same(local, result.Source);
         Assert.Equal(translations, source.Translation!.ControlPoints);
-        Assert.NotEqual(Quaternion.Identity, result.Children[0].Rotation);
+        AssertChordBounds(result, token);
         AssertBounds(result, token);
     }
 
@@ -135,6 +116,7 @@ public sealed class ModelGltfAnimatedAffineConversionTests
         Assert.Equal(local.Times[^1], result.Times[^1]);
         Assert.Equal(result.Times.Count - 1, result.Segments.Count);
         Assert.All(result.Parents, static factor => Assert.True((double)factor.Scale.X * factor.Scale.Y * factor.Scale.Z < 0));
+        AssertChordBounds(result, token);
         AssertBounds(result, token);
     }
 
@@ -270,6 +252,51 @@ public sealed class ModelGltfAnimatedAffineConversionTests
         new SceneGrannyCurve(1, 4, [0, 1], [0, 0, 0, 2, 0, 0, 0, 1.5f]),
         [new(1, 3, [0, 1], [2, .125f, 0, 2, .375f, 0]),
          new(1, 3, [0, 1], [0, 3, 0, 0, 3, 0]), new(1, 3, [0, 1], [0, 0, -1, 0, 0, -1])], token);
+
+    /// <summary>Checks every factor segment at endpoints and interior real times against the unchanged original matrix chord.</summary>
+    private static void AssertChordBounds(ModelGltfAnimatedAffineResult result, CancellationToken token)
+    {
+        var input = result.Input;
+        Assert.Equal(input.Times[0], result.Times[0]);
+        Assert.Equal(input.Times[^1], result.Times[^1]);
+        Assert.Equal(result.Times.Count - 1, result.Segments.Count);
+        Assert.InRange(result.FirstPoint.MaximumAbsoluteFactorError, 0,
+            ModelGltfAnimatedAffineConversion.MaximumNormalizedFactorError * input.Magnitude);
+        var first = Multiply(Ideal(result.Children[0], result.Children[0], 0),
+            Ideal(result.Parents[0], result.Parents[0], 0));
+        for (var lane = 0; lane < 16; lane++)
+            Assert.InRange(Math.Abs(first[lane] - input.Values[lane]), 0, result.FirstPoint.MaximumAbsoluteFactorError);
+        var original = 0;
+        for (var leaf = 0; leaf < result.Segments.Count; leaf++)
+        {
+            token.ThrowIfCancellationRequested();
+            var segment = result.Segments[leaf];
+            while (original + 1 < input.Segments.Count && segment.StartSeconds >= input.Times[original + 1]) original++;
+            Assert.InRange(segment.StartSeconds, input.Times[original], input.Times[original + 1]);
+            Assert.InRange(segment.StopSeconds, segment.StartSeconds, input.Times[original + 1]);
+            Assert.Equal(input.Segments[original].ReferenceMagnitude, segment.ReferenceMagnitude);
+            Assert.InRange(segment.MaximumAbsoluteFactorError, 0,
+                ModelGltfAnimatedAffineConversion.MaximumNormalizedFactorError * segment.ReferenceMagnitude);
+            for (var step = 0; step <= 8; step++)
+            {
+                var u = step / 8d;
+                var time = (1 - u) * segment.StartSeconds + u * segment.StopSeconds;
+                var sourceU = (time - input.Times[original]) / ((double)input.Times[original + 1] - input.Times[original]);
+                var child = Ideal(result.Children[leaf], result.Children[leaf + 1], u);
+                var parent = Ideal(result.Parents[leaf], result.Parents[leaf + 1], u);
+                var actual = Multiply(child, parent);
+                for (var lane = 0; lane < 16; lane++)
+                {
+                    var start = input.Values[original * 16 + lane];
+                    var stop = input.Values[(original + 1) * 16 + lane];
+                    var expected = (1 - sourceU) * start + sourceU * stop;
+                    Assert.InRange(Math.Abs(actual[lane] - expected), 0, segment.MaximumAbsoluteFactorError);
+                    Assert.InRange(child[lane], segment.ChildMatrixEnclosure[lane].Low, segment.ChildMatrixEnclosure[lane].High);
+                    Assert.InRange(parent[lane], segment.ParentMatrixEnclosure[lane].Low, segment.ParentMatrixEnclosure[lane].High);
+                }
+            }
+        }
+    }
 
     /// <summary>Compares independently evaluated ideal helper interpolation with native samples and both factor envelopes.</summary>
     private static void AssertBounds(ModelGltfAnimatedAffineResult result, CancellationToken token)

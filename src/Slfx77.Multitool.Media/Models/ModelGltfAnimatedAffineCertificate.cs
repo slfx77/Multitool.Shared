@@ -33,7 +33,8 @@ internal static class ModelGltfAnimatedAffineCertificate
     /// <remarks>For A=Rchild D Rparent, ||A''|| is at most
     /// 4(thetaChild+thetaParent)^2 max|D| + 4(thetaChild+thetaParent) max|D'| in normalized segment time.
     /// The distance from A to its endpoint chord is at most max||A''||/8. Translation is exactly linear.
-    /// Quaternion angles are bounded by 2 tan(theta/2), using the shared outward normalized geometry proof.</remarks>
+    /// Quaternion angles are bounded by 2 tan(theta/2), using the shared outward normalized geometry proof.
+    /// A separate coupled-rotation certificate can tighten this bound while retaining every diagonal residual.</remarks>
     internal static bool TryBound(ModelGltfAnimatedAffineEndpoint first, ModelGltfAnimatedAffineEndpoint last,
         bool step, out double error, out Bound[] child, out Bound[] parent)
     {
@@ -51,6 +52,8 @@ internal static class ModelGltfAnimatedAffineCertificate
             (Bound.Exact(last.Parent.Scale.Z) - Bound.Exact(first.Parent.Scale.Z)).Magnitude()));
         var curvature = Bound.Exact(4) * angle.Square() * Bound.Exact(scale) +
             Bound.Exact(4) * angle * Bound.Exact(change);
+        if (!step && ModelGltfAnimatedAffineRotationBounds.TryBound(first, last, out var coupledCurvature))
+            curvature = Bound.Exact(Math.Min(curvature.High, coupledCurvature));
         error = (Bound.Exact(Math.Max(first.MaximumError, last.MaximumError)) +
             curvature / Bound.Exact(8)).High;
         if (!double.IsFinite(error)) return false;

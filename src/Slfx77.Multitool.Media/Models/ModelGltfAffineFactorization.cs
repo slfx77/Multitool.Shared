@@ -48,36 +48,6 @@ internal static class ModelGltfAffineFactorization
         out double maximumElementError)
         => TryFactorCore(matrix, true, out child, out parent, out maximumElementError);
 
-    /// <summary>Offers a TRS candidate in the preceding child frame without independently choosing singular axes.</summary>
-    /// <param name="matrix">The complete finite affine chord value, without dropping any original component.</param>
-    /// <param name="childRotation">The preceding stored child rotation, or identity at the first key.</param>
-    /// <param name="child">The unchanged child rotation with unit scale and zero translation.</param>
-    /// <param name="parent">A finite nonsingular TRS candidate for the remaining map.</param>
-    /// <returns>Whether candidate generation succeeds; this does not establish reconstruction or interpolation accuracy.</returns>
-    /// <remarks>Decomposition may omit a residual. The caller must certify every original component and the complete
-    /// helper span under its existing allowance, falling back to SVD when this candidate cannot meet that allowance.</remarks>
-    internal static bool TryFactorStableAnimated(Matrix4x4 matrix, Quaternion childRotation,
-        out SceneTrs child, out SceneTrs parent)
-    {
-        child = default;
-        parent = default;
-        if (!SceneAffineTransform.IsFiniteAffine(matrix)) return false;
-        var basis = Matrix4x4.CreateFromQuaternion(Quaternion.Normalize(childRotation));
-        var remaining = Matrix4x4.Transpose(basis) * matrix;
-        if (!SceneAffineTransform.IsFiniteAffine(remaining) ||
-            !Matrix4x4.Decompose(remaining, out var scale, out var rotation, out var translation)) return false;
-        var maximum = Math.Max(Math.Abs((double)scale.X), Math.Max(Math.Abs((double)scale.Y), Math.Abs((double)scale.Z)));
-        var minimum = Math.Min(Math.Abs((double)scale.X), Math.Min(Math.Abs((double)scale.Y), Math.Abs((double)scale.Z)));
-        if (!double.IsFinite(maximum) || maximum == 0 || minimum < maximum * MinimumSingularValueRatio) return false;
-        var candidateChild = new SceneTrs(Vector3.Zero, childRotation, Vector3.One);
-        var candidateParent = new SceneTrs(translation, Quaternion.Normalize(rotation), scale);
-        if (!SceneAffineTransform.IsFiniteAffine(candidateChild.ToMatrix()) ||
-            !SceneAffineTransform.IsFiniteAffine(candidateParent.ToMatrix())) return false;
-        child = candidateChild;
-        parent = candidateParent;
-        return true;
-    }
-
     /// <summary>Shares the original static SVD while isolating animated rank-completion candidate generation.</summary>
     private static bool TryFactorCore(Matrix4x4 matrix, bool completeRank, out SceneTrs child,
         out SceneTrs parent, out double maximumElementError)

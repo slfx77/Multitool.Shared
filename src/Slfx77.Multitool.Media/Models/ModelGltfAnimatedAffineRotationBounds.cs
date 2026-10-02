@@ -64,7 +64,9 @@ internal static class ModelGltfAnimatedAffineRotationBounds
 
     /// <summary>Encloses a shortest-arc generator using the correct side of each row-matrix increment.</summary>
     /// <remarks>Row matrices reverse Hamilton multiplication. U0 transpose times U1 uses b*conjugate(a),
-    /// whereas V1 times V0 transpose uses conjugate(a)*b. Both vectors consequently live between U0 and V0.</remarks>
+    /// whereas V1 times V0 transpose uses conjugate(a)*b. Both vectors consequently live between U0 and V0.
+    /// For half-angle tangent t and its reduced tangent r, the vector coefficient is
+    /// 4(1+t squared) atan(r)/(r(1+sqrt(1+t squared))), with its continuous value at zero.</remarks>
     private static bool TryVelocity(Quaternion first, Quaternion last, bool rightIncrement, Span<Bound> velocity)
     {
         if (first == last || first == -last)
@@ -103,9 +105,7 @@ internal static class ModelGltfAnimatedAffineRotationBounds
         var reduction = Bound.Exact(1) + (Bound.Exact(1) + halfTangentSquared).Sqrt();
         var reducedSquared = halfTangentSquared / reduction.Square();
         var ratio = AtanRatio(reducedSquared);
-        // With t=tan(alpha/2), r=t/(1+sqrt(1+t^2)), the rotation generator is
-        // 2 alpha v/sin(alpha) = 4(1+t^2)/(1+sqrt(1+t^2)) * atan(r)/r * v.
-        // This expression remains defined at zero and requires no approximate acos/atan evaluation.
+        // The reduced ratio remains defined at zero without an approximate inverse-trigonometric call.
         var coefficient = Bound.Exact(4) * (Bound.Exact(1) + halfTangentSquared) / reduction * ratio;
         for (var lane = 0; lane < 3; lane++)
         {

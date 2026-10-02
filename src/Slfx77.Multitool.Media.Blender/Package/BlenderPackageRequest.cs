@@ -62,6 +62,7 @@ public sealed class BlenderPackageRequest
     ///     whose rows the report omits entirely (a hand-built report) by the recipe alone.
     /// </param>
     /// <param name="grannySrtPreparation">Optional bounded preparation owner retained from the writer plan.</param>
+    /// <param name="nativeHierarchyLayout">Optional exact-source per-node layout; complete hierarchy evidence is required at packaging.</param>
     /// <exception cref="ArgumentNullException">An argument is null.</exception>
     /// <exception cref="ArgumentException">
     ///     Packing, projection or display counts, values or fidelity decisions do not match
@@ -69,7 +70,8 @@ public sealed class BlenderPackageRequest
     /// </exception>
     internal BlenderPackageRequest(ModelDocument document, ModelConvertOptions options, ModelFidelityReport fidelity,
         IEnumerable<BlenderPackageImagePacking> imagePacking, IEnumerable<BlendBindProjection?>? bindProjections,
-        IEnumerable<BlendDisplayRecipe?>? displayBlends, BlendGrannySrtPreparation? grannySrtPreparation = null)
+        IEnumerable<BlendDisplayRecipe?>? displayBlends, BlendGrannySrtPreparation? grannySrtPreparation = null,
+        BlendNativeHierarchyLayout? nativeHierarchyLayout = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(options);
@@ -118,7 +120,12 @@ public sealed class BlenderPackageRequest
         BindProjections = Array.AsReadOnly(projections);
         DisplayBlends = Array.AsReadOnly(ValidateDisplays(document, fidelity, displayBlends));
         GrannySrtPreparation = grannySrtPreparation ?? new BlendGrannySrtPreparation();
+        nativeHierarchyLayout?.RequireSource(document);
+        NativeHierarchyLayout = nativeHierarchyLayout;
     }
+
+    /// <summary>The exact-source explicit local layout, independently gated by complete hierarchy fidelity rows.</summary>
+    internal BlendNativeHierarchyLayout? NativeHierarchyLayout { get; }
 
     /// <summary>Bounded completed source conversions; requests from a plan retain the same owner.</summary>
     internal BlendGrannySrtPreparation GrannySrtPreparation { get; }

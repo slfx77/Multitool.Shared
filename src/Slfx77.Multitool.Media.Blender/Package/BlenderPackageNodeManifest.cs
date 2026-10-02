@@ -46,4 +46,7 @@ public sealed record BlenderPackageNodeManifest(
 
     /// <summary>Original nonstandard source parent arithmetic, retained as provenance independently of bounded destination evaluation.</summary>
     public string? WorldComposition { get; init; }
+
+    /// <summary>Version thirteen's explicit identity-component and complete parent-inverse layout; null keeps authored TRS.</summary>
+    public bool? DirectMatrix { get; init; }
 }

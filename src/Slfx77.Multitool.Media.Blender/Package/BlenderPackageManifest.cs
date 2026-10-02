@@ -6,7 +6,7 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 
 /// <summary>The versioned <c>manifest.json</c>: the document graph, streams, images and explicit writer projections.</summary>
 /// <param name="PackageVersion">
-///     The required schema and construction revision; versions five through twelve name their
+///     The required schema and construction revision; versions five through thirteen name their
 ///     evaluation layout separately.
 /// </param>
 /// <param name="Name">The document label.</param>
@@ -99,6 +99,9 @@ public sealed record BlenderPackageManifest(
     /// <summary>Requires every original clip's metadata and explicit correspondence to any executable animation.</summary>
     public const int AnimationSourceMetadataPackageVersion = 12;
 
+    /// <summary>Requires explicitly indexed direct matrix node layouts and complete hierarchy evidence.</summary>
+    public const int NativeHierarchyLayoutPackageVersion = 13;
+
     /// <summary>All original clips in source order, including metadata-only clips without executable numeric actions.</summary>
     public IReadOnlyList<BlenderPackageAnimationSourceManifest>? AnimationSources { get; init; }
 
@@ -109,7 +112,7 @@ public sealed record BlenderPackageManifest(
     public IReadOnlyList<BlenderPackageCameraManifest>? Cameras { get; init; }
 
     /// <summary>
-    ///     Required in versions five through twelve: the static (2), projected-bind (3) or numeric-animation (4)
+    ///     Required in versions five through thirteen: the static (2), projected-bind (3) or numeric-animation (4)
     ///     evaluation layout.
     /// </summary>
     public int? EvaluationVersion { get; init; }

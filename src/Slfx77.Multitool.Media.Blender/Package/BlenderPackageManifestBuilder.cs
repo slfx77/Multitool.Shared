@@ -33,9 +33,12 @@ internal static class BlenderPackageManifestBuilder
         SceneValidation.RequirePreparedMaterials(document, cancellationToken);
         var nativeAnimation = BlendAdmission.RequireSupportedAnimation(document, cancellationToken, request.GrannySrtPreparation);
         var nativeHierarchy = BlendWorldComposition.RequireSupported(document, request.Options.Scale, cancellationToken) is not null;
+        var explicitLayout = request.NativeHierarchyLayout;
+        explicitLayout?.RequireSource(document);
+        explicitLayout?.RequireFidelity(request.Fidelity, cancellationToken);
         if (nativeAnimation && request.BindProjections.Any(static projection => projection is not null))
             throw new NotSupportedException("Animated Blender bindings cannot use a static rest-only bind projection.");
-        if (nativeHierarchy && request.BindProjections.Any(static projection => projection is not null))
+        if ((nativeHierarchy || explicitLayout is not null) && request.BindProjections.Any(static projection => projection is not null))
             throw new NotSupportedException("Native direct-matrix hierarchy layout cannot change a static rest-only bind projection; this combination requires a separate binding certificate.");
         ValidateLayerSelection(document, request.Options.Layers, cancellationToken);
 
@@ -63,7 +66,7 @@ internal static class BlenderPackageManifestBuilder
             scenes.Add(new BlenderPackageSceneManifest(scene.Name, scene.RootNodeIndices, scene.ExtrasJson));
         }
 
-        var nodes = MapNodes(document, cancellationToken);
+        var nodes = MapNodes(document, explicitLayout, cancellationToken);
         var meshes = BlenderPackageGeometryMapper.Map(document, streams, out var primitiveCount, cancellationToken);
         var materials = BlenderPackageMaterialMapper.Map(document, request.DisplayBlends, cancellationToken);
         var imageRows = BlenderPackageImageMapper.Map(document, request.ImagePacking, images, cancellationToken);
@@ -119,7 +122,7 @@ internal static class BlenderPackageManifestBuilder
 
         var animations = BlenderPackageAnimationMapper.Map(document, streams, cancellationToken, request.GrannySrtPreparation);
         var animationSources = BlenderPackageAnimationSourceMapper.Map(document.Animations, animations, cancellationToken);
-        var evaluationVersion = animations.Count != 0 || nativeHierarchy
+        var evaluationVersion = animations.Count != 0 || nativeHierarchy || explicitLayout is not null
             ? BlenderPackageManifest.AnimationPackageVersion
             : request.BindProjections.Any(static projection => projection is not null)
                 ? BlenderPackageManifest.BindProjectionPackageVersion
@@ -135,7 +138,8 @@ internal static class BlenderPackageManifestBuilder
         var cameras = MapCameras(document, root.Scale, cancellationToken);
         var sourceTransmission = document.Materials.Any(BlendTransmission.HasSourceDeclaration);
         int version;
-        if (animationSources.Count != 0) version = BlenderPackageManifest.AnimationSourceMetadataPackageVersion;
+        if (explicitLayout is not null) version = BlenderPackageManifest.NativeHierarchyLayoutPackageVersion;
+        else if (animationSources.Count != 0) version = BlenderPackageManifest.AnimationSourceMetadataPackageVersion;
         else if (sourceTransmission) version = BlenderPackageManifest.SourceTransmissionPackageVersion;
         else if (cameras.Count != 0) version = BlenderPackageManifest.CameraPackageVersion;
         else if (hiddenRest) version = BlenderPackageManifest.NodeVisibilityPackageVersion;
@@ -155,7 +159,7 @@ internal static class BlenderPackageManifestBuilder
             AnimationSources = animationSources.Count == 0 ? null : animationSources,
             Cameras = cameras.Count == 0 ? null : cameras,
             EvaluationVersion =
-                animationSources.Count != 0 || sourceTransmission || cameras.Count != 0 || hiddenRest || paletteNativeStates || typedFacing ||
+                explicitLayout is not null || animationSources.Count != 0 || sourceTransmission || cameras.Count != 0 || hiddenRest || paletteNativeStates || typedFacing ||
                 extendedFacing
                     ? evaluationVersion
                     : null,
@@ -171,10 +175,12 @@ internal static class BlenderPackageManifestBuilder
 
     /// <summary>Maps nodes with their parents derived once from the document's child lists.</summary>
     /// <param name="document">The validated document.</param>
+    /// <param name="layout">The independently validated optional per-node execution layout.</param>
     /// <param name="cancellationToken">Cancellation checked per node.</param>
     /// <returns>Node manifests in index order.</returns>
     /// <exception cref="InvalidDataException">A child index is out of range or a node is claimed by two parents.</exception>
     private static ReadOnlyCollection<BlenderPackageNodeManifest> MapNodes(ModelDocument document,
+        BlendNativeHierarchyLayout? layout,
         CancellationToken cancellationToken)
     {
         var parents = new int?[document.Nodes.Count];
@@ -243,7 +249,8 @@ internal static class BlenderPackageManifestBuilder
             {
                 Visible = node.Visible ? null : false,
                 Camera = node.CameraIndex,
-                WorldComposition = node.WorldComposition == SceneWorldComposition.Standard ? null : Name(node.WorldComposition)
+                WorldComposition = node.WorldComposition == SceneWorldComposition.Standard ? null : Name(node.WorldComposition),
+                DirectMatrix = layout?.IsDirectMatrix(index) == true ? true : null
             });
         }
 

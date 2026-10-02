@@ -187,6 +187,88 @@ public sealed class ModelGltfWrittenHierarchyBoundsTests
         Assert.Equal(3, SelectedNodes[1]);
     }
 
+    /// <summary>Repeated prepared windows retain fresh bounds and enclose actual encoded animated helper locals.</summary>
+    [Fact]
+    public void PreparedWindowsMatchFreshEvidenceAndEncodedPlayback()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var written = Written();
+        var output = Output(2);
+        var prepared = ModelGltfWrittenHierarchyBounds.Prepare(written, SelectedNodes, 1, output, token);
+        var encoded = Encode(written);
+        Assert.True(prepared.Matches(written, 1, output));
+        Assert.False(prepared.Matches(written, 0, output));
+        foreach (var window in Windows)
+        {
+            var actual = prepared.Enclose(window.First, window.Last, token);
+            var fresh = ModelGltfWrittenHierarchyBounds.Enclose(written, SelectedNodes, 1, window.First, window.Last, output, token);
+            for (var node = 0; node < actual.Count; node++)
+            {
+                Assert.Equal(fresh[node].ParentIndex, actual[node].ParentIndex);
+                Assert.Equal(fresh[node].DestinationFactors.Count, actual[node].DestinationFactors.Count);
+                for (var factor = 0; factor < actual[node].DestinationFactors.Count; factor++)
+                    Assert.Equal(fresh[node].DestinationFactors[factor].Components, actual[node].DestinationFactors[factor].Components);
+            }
+            for (var factor = 0; factor < 3; factor++)
+            {
+                AssertInside(encoded.LogicalNodes[factor].GetLocalTransform(encoded.LogicalAnimations[1], window.First).Matrix,
+                    actual[0].DestinationFactors[factor]);
+                AssertInside(encoded.LogicalNodes[factor].GetLocalTransform(encoded.LogicalAnimations[1], window.Last).Matrix,
+                    actual[0].DestinationFactors[factor]);
+            }
+        }
+    }
+
+    /// <summary>Static factors are reused only within one exact owner, with copied selected identities and reachable-only admission.</summary>
+    [Fact]
+    public void PreparedRestOwnsSelectionAndReusesOnlyReachableStaticFactors()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var original = Written();
+        var raw = new SceneGranny2Frame(SceneGrannySrt.Identity, SceneGranny2TransformComponents.Translation, SceneGranny2Precision.Pc24);
+        var written = Document([.. original.Nodes, new SceneNode("unselected raw", raw)], [4], original.Animations.ToArray());
+        var output = Output(2);
+        int[] selected = [0, 3];
+        var prepared = ModelGltfWrittenHierarchyBounds.Prepare(written, selected, null, output, token);
+        selected[0] = 4;
+        var first = prepared.Enclose(0, 0, token);
+        var later = prepared.Enclose(.25f, .75f, token);
+        Assert.Equal(1, later[0].ParentIndex);
+        Assert.Equal(3, later[0].DestinationFactors.Count);
+        for (var node = 0; node < first.Count; node++)
+            for (var factor = 0; factor < first[node].DestinationFactors.Count; factor++)
+                Assert.Same(first[node].DestinationFactors[factor], later[node].DestinationFactors[factor]);
+        Assert.True(prepared.Matches(written, null, output));
+        Assert.False(prepared.Matches(original, null, output));
+        Assert.False(prepared.Matches(written, 0, output));
+        Assert.False(prepared.Matches(written, null, Output(2)));
+        int[] rawSelection = [5];
+        Assert.Throws<NotSupportedException>(() => ModelGltfWrittenHierarchyBounds.Prepare(written, rawSelection, null, null, token));
+    }
+
+    /// <summary>Prepared locals own their grouping and retain cancellation, malformed-key admission and subsequent usability.</summary>
+    [Fact]
+    public void PreparedLocalKeepsOwnedChannelsAndCancellationSemantics()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var written = Written();
+        var node = written.Nodes[0];
+        var track = written.Animations[1].TransformTracks[0];
+        var grouping = new List<SceneTransformTrack> { track };
+        var prepared = ModelGltfWrittenLocalBounds.Prepare(node, grouping, token);
+        var expected = prepared.Enclose(.25f, .75f, token);
+        grouping.Clear();
+        Assert.Equal(expected.Components, prepared.Enclose(.25f, .75f, token).Components);
+        var canceled = new CancellationToken(true);
+        Assert.Equal(canceled, Assert.Throws<OperationCanceledException>(() => prepared.Enclose(0, 1, canceled)).CancellationToken);
+        Assert.Equal(canceled, Assert.Throws<OperationCanceledException>(() =>
+            ModelGltfWrittenLocalBounds.Prepare(node, grouping, canceled)).CancellationToken);
+        Assert.Equal(expected.Components, prepared.Enclose(.25f, .75f, token).Components);
+        grouping.Add(new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, float.NaN, 0, 0]));
+        Assert.Throws<ArgumentException>(() => ModelGltfWrittenLocalBounds.Prepare(node, grouping, token));
+        Assert.Equal(expected.Components, prepared.Enclose(.25f, .75f, token).Components);
+    }
+
     /// <summary>Constructs the exact ordinary hierarchy supplied to the encoder, including two selected identities and two helper factors.</summary>
     /// <returns>A five-node graph with a separate matrix coordinate root and two same-named clips.</returns>
     private static ModelDocument Written() => Document(

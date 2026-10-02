@@ -106,7 +106,7 @@ internal static class ModelGltfGranny2AnimationConversion
                 token.ThrowIfCancellationRequested();
                 ModelGltfGranny2GeometryWindow? measured = null;
                 NotSupportedException? failure = null;
-                try { measured = context.MeasureWindow(derived, map, clip, window.First, window.Last, pending.Count, token); }
+                try { measured = context.MeasureWindowForAdmission(derived, map, clip, window.First, window.Last, pending.Count, token); }
                 catch (NotSupportedException error) { failure = error; }
                 if (measured is not null && Admitted(measured, plan.Options.Scale))
                 {
@@ -123,15 +123,16 @@ internal static class ModelGltfGranny2AnimationConversion
                 else context.Progress.Refined(failure);
                 if (!ModelGltfHierarchyWindows.TryRefine(window, out var left, out var right))
                 {
-                    if (measured is null) throw failure!;
+                    if (failure is not null) throw failure;
                     RequestKey(nativeTracks, window.First, keys, token);
                     continue;
                 }
                 // An interior point distinguishes independent interval slack from actual candidate error.
                 // It is a diagnostic for refinement, never a replacement for complete-window evidence.
+                // A finite early decline supplies no evidence and requests the same absent native key.
                 var point = left.Last;
-                var singleton = context.MeasureWindow(derived, map, clip, point, point, pending.Count, token);
-                if (!Admitted(singleton, plan.Options.Scale))
+                var singleton = context.MeasureWindowForAdmission(derived, map, clip, point, point, pending.Count, token);
+                if (singleton is null || !Admitted(singleton, plan.Options.Scale))
                 {
                     RequestKey(nativeTracks, point, keys, token);
                     continue;

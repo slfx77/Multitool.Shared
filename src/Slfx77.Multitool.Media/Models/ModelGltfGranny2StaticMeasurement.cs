@@ -23,6 +23,7 @@ internal sealed class ModelGltfGranny2StaticMeasurement
     private readonly IReadOnlyDictionary<int, SceneHierarchyNodeError> _hierarchy;
     private readonly SceneHierarchyOutputTransform _output;
     private readonly ModelGltfHierarchyProgress? _progress;
+    private readonly bool _stopAfterExceededAllowance;
     private double _position;
     private double _normal;
     private double _length;
@@ -50,18 +51,22 @@ internal sealed class ModelGltfGranny2StaticMeasurement
     /// <param name="hierarchy">Original-node-keyed destination comparison over exactly the source range's time window.</param>
     /// <param name="output">The same output context retained by the hierarchy and prepared palettes.</param>
     /// <param name="progress">Optional scalar cancellation context owned by the complete conversion.</param>
+    /// <param name="stopAfterExceededAllowance">Stops rejected admission attempts after one complete finite vertex.</param>
     /// <exception cref="ArgumentException">The range belongs to another original document.</exception>
     /// <remarks>Time/clip correspondence of destination evidence remains the coordinator's obligation.
-    /// Finite maxima may exceed acceptance limits so the coordinator can narrow the window or refine a candidate.</remarks>
+    /// Finite maxima may exceed acceptance limits so the coordinator can narrow the window or refine a candidate.
+    /// Admission-only early decline can change which errors are reached in rejected work. Declined maxima
+    /// are incomplete and must never be exposed as a completed geometry window.</remarks>
     internal ModelGltfGranny2StaticMeasurement(ModelGlbPlan plan, ModelDocument derived, SceneSourcePoseEnclosure sourceRange,
         IReadOnlyDictionary<int, SceneHierarchyNodeError> hierarchy, SceneHierarchyOutputTransform output,
-        ModelGltfHierarchyProgress? progress = null)
+        ModelGltfHierarchyProgress? progress = null, bool stopAfterExceededAllowance = false)
         : this(plan, derived, hierarchy, output, progress)
     {
         ArgumentNullException.ThrowIfNull(sourceRange);
         if (!ReferenceEquals(plan.Document, sourceRange.Document))
             throw new ArgumentException("Geometry ranges must retain the exact original source document.", nameof(sourceRange));
         _sourceRange = sourceRange;
+        _stopAfterExceededAllowance = stopAfterExceededAllowance;
     }
 
     /// <summary>Retains shared geometry and comparison owners without cloning source or written payloads.</summary>
@@ -91,6 +96,9 @@ internal sealed class ModelGltfGranny2StaticMeasurement
 
     /// <summary>Maximum original raw document-space normal length-to-unit change, separately from directional error.</summary>
     internal double MaximumRawNormalLengthChange => _length;
+
+    /// <summary>Whether a finite over-limit vertex ended an admission attempt without complete window evidence.</summary>
+    internal bool Declined { get; private set; }
 
     /// <summary>Visits every kept primitive in one original placement with its single shared palette phase.</summary>
     /// <param name="node">Original placement and matching written node.</param><param name="palette">Prepared rest-palette comparison.</param>
@@ -151,6 +159,7 @@ internal sealed class ModelGltfGranny2StaticMeasurement
             token.ThrowIfCancellationRequested();
             var source = _plan.Document.Meshes[mesh].Primitives[_plan.Draw.KeptPrimitiveIndices[mesh][ordinal]];
             VisitPrimitive(node, source, prepared.Primitives[ordinal], palette, stored, cache, restPosition, token);
+            if (Declined) return;
         }
         token.ThrowIfCancellationRequested();
     }
@@ -262,6 +271,13 @@ internal sealed class ModelGltfGranny2StaticMeasurement
             Require(_position, _pose is null ? double.PositiveInfinity : .0005 * _plan.Options.Scale, "output-position displacement");
             Require(_normal, _pose is null ? double.PositiveInfinity : ModelGltfHierarchyDirections.MaximumDegrees, "normal direction (degrees)");
             if (!double.IsFinite(_length)) throw new NotSupportedException("Static Granny 2 source normal length has no finite bound.");
+            if (_stopAfterExceededAllowance &&
+                (_position > .0005 * _plan.Options.Scale || _normal > ModelGltfHierarchyDirections.MaximumDegrees))
+            {
+                token.ThrowIfCancellationRequested();
+                Declined = true;
+                return;
+            }
         }
     }
 

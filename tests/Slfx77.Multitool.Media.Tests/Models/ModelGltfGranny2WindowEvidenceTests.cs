@@ -13,11 +13,13 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 public sealed class ModelGltfGranny2WindowEvidenceTests
 {
     private static readonly float[] Times = [0, 1];
+    private static readonly float[] InteriorTimes = [0, .5f, 1];
     private static readonly int[] PreparedSources = [1, 2];
     private static readonly int[] WrongPreparedSources = [0, 1];
     private static readonly int[] JointNodes = [1, 2, 3, 4];
     private static readonly int[] Slots = [0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3];
     private static readonly byte[] WeightBytes = [128, 64, 32, 31, 128, 64, 32, 31, 128, 64, 32, 31];
+    private static readonly byte[] ZeroSlotWeightBytes = [128, 96, 31, 0, 128, 96, 31, 0, 128, 96, 31, 0];
     private static readonly int[] DrawnNodes = [5, 6];
 
     /// <summary>Missing prepared clips and duplicate names cannot confuse the original and encoded playback identities.</summary>
@@ -197,10 +199,134 @@ public sealed class ModelGltfGranny2WindowEvidenceTests
         Assert.Equal(WeightBytes, fixture.Source.Meshes[0].Primitives[0].SkinInfluences!.Granny2FourWeightBytes);
     }
 
-    /// <summary>Builds the actual native-sample, factor, helper-channel and coordinate-root path with retained source maps.</summary>
-    private static Fixture Prepare(CancellationToken token)
+    /// <summary>Broad and singleton admission failures stop geometry visits without exposing incomplete maxima.</summary>
+    [Fact]
+    public void RejectedAdmissionStopsVisitsWhileCompleteMeasurementRetainsAllVertices()
     {
-        var source = CreateSource(token);
+        var token = TestContext.Current.CancellationToken;
+        var fixture = Prepare(token);
+        var complete = new ModelGltfGranny2StaticEvidence(fixture.Plan, fixture.Written, token);
+        var admission = new ModelGltfGranny2StaticEvidence(fixture.Plan, fixture.Written, token);
+        Assert.True(complete.MeasureWindow(fixture.Written, fixture.Map, 1, 0, 1, token).MaximumPositionError > .0005);
+        Assert.Null(admission.MeasureWindowForAdmission(fixture.Written, fixture.Map, 1, 0, 1, 0, token));
+        Assert.Equal(6L, ProgressData(complete)["visitedVertices"]);
+        Assert.Equal(1L, ProgressData(admission)["visitedVertices"]);
+
+        var changed = ChangeWrittenTranslation(fixture.Written, .01f);
+        Assert.True(complete.MeasureWindow(changed, fixture.Map, 1, .5f, .5f, token).MaximumPositionError > .009);
+        Assert.Null(admission.MeasureWindowForAdmission(changed, fixture.Map, 1, .5f, .5f, 0, token));
+        var completeData = ProgressData(complete);
+        var admissionData = ProgressData(admission);
+        Assert.Equal(12L, completeData["visitedVertices"]);
+        Assert.Equal(2L, admissionData["visitedVertices"]);
+        Assert.Equal(2, admission.Attempts);
+        Assert.Equal(complete.Attempts, admission.Attempts);
+        Assert.Equal(completeData["sourceWork"], admissionData["sourceWork"]);
+        Assert.Equal(0, admissionData["acceptedWindows"]);
+    }
+
+    /// <summary>Admitted ranges and points retain exact complete bounds and validate even zero-weight joint slots.</summary>
+    [Fact]
+    public void AcceptedAdmissionMatchesCompleteEvidenceIncludingZeroSlots()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var fixture = Prepare(ZeroSlotWeightBytes, 1, token);
+        var complete = new ModelGltfGranny2StaticEvidence(fixture.Plan, fixture.Written, token);
+        var admission = new ModelGltfGranny2StaticEvidence(fixture.Plan, fixture.Written, token);
+        ReadOnlySpan<float> stops = [.5f, .500001f];
+        foreach (var stop in stops)
+        {
+            var expected = complete.MeasureWindow(fixture.Written, fixture.Map, 1, .5f, stop, token);
+            var actual = admission.MeasureWindowForAdmission(fixture.Written, fixture.Map, 1, .5f, stop, 0, token);
+            Assert.NotNull(actual);
+            Assert.Equal(expected, actual);
+        }
+        Assert.Equal(12L, ProgressData(admission)["visitedVertices"]);
+        var meshes = fixture.Written.Meshes.ToArray();
+        var primitive = meshes[0].Primitives[0];
+        var lanes = primitive.SkinInfluences!;
+        var indices = lanes.JointIndices.ToArray();
+        Assert.Equal(0f, lanes.Weights[3]);
+        indices[3] = 2;
+        meshes[0] = new SceneMesh("changed zero slot", [new ScenePrimitive(primitive.Name, primitive.Vertices, primitive.Indices,
+            skinInfluences: new SceneSkinInfluences(4, indices, lanes.Weights))]);
+        var changed = Copy(fixture.Written, meshes: meshes);
+        var expectedFailure = Assert.Throws<NotSupportedException>(() => complete.MeasureWindow(changed, fixture.Map, 1, .5f, .5f, token));
+        var actualFailure = Assert.Throws<NotSupportedException>(() => admission.MeasureWindowForAdmission(changed, fixture.Map, 1, .5f, .5f, 0, token));
+        Assert.Equal(expectedFailure.Message, actualFailure.Message);
+        Assert.Equal(ZeroSlotWeightBytes, fixture.Source.Meshes[0].Primitives[0].SkinInfluences!.Granny2FourWeightBytes);
+    }
+
+    /// <summary>A declined singleton drives native resampling, followed by complete accepted replacement evidence.</summary>
+    [Fact]
+    public void SingletonDeclineRequestsNativeKeysBeforeCompletingTheClip()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var fixture = Prepare(WeightBytes, 1f / 16384, token);
+        var original = fixture.Plan.GrannySrt.Tracks.Single(static track => track.AnimationIndex == 1);
+        var originalTimes = original.Factors.Input.Times.ToArray();
+        var changed = ChangeWrittenTranslation(fixture.Written, .01f, interiorOnly: true);
+        var admission = new ModelGltfGranny2StaticEvidence(fixture.Plan, changed, token);
+        Assert.Null(admission.MeasureWindowForAdmission(changed, fixture.Map, 1, .5f, .5f, 0, token));
+
+        var result = ModelGltfGranny2AnimationConversion.Apply(fixture.Plan, changed, fixture.Map, token);
+        var refined = result.Factors.Tracks.Single(static track => track.AnimationIndex == 1);
+        Assert.Contains(refined.Factors.Input.Times, time => !originalTimes.Contains(time));
+        Assert.Same(original.Source, refined.Source);
+        Assert.Equal(originalTimes, original.Factors.Input.Times);
+        var positions = result.Rows.Where(static row => row.FeatureId == "transform/granny2-animated-position").ToArray();
+        Assert.Collection(positions, static row => Assert.Equal(1, row.Target.Index), static row => Assert.Equal(2, row.Target.Index));
+        Assert.All(positions, static row => Assert.InRange(Assert.IsType<double>(row.Bounds!.ObservedError), 0, .0005));
+        Assert.Same(fixture.Source, fixture.Plan.Document);
+    }
+
+    /// <summary>Cancellation and reached normal checks retain their failures even when position already exceeds its limit.</summary>
+    [Fact]
+    public void AdmissionPreservesCancellationAndCompletesTheCurrentVertexChecks()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var fixture = Prepare(token);
+        var admission = new ModelGltfGranny2StaticEvidence(fixture.Plan, fixture.Written, token);
+        using var canceled = CancellationTokenSource.CreateLinkedTokenSource(token);
+        canceled.Cancel();
+        var cancellation = Assert.Throws<OperationCanceledException>(() =>
+            admission.MeasureWindowForAdmission(fixture.Written, fixture.Map, 1, .5f, .5f, 0, canceled.Token));
+        Assert.Equal(canceled.Token, cancellation.CancellationToken);
+        Assert.Equal(0, admission.Attempts);
+
+        var moved = ChangeWrittenTranslation(fixture.Written, .01f);
+        var meshes = moved.Meshes.ToArray();
+        var primitive = meshes[1].Primitives[0];
+        var vertices = primitive.Vertices.ToArray();
+        var first = vertices[0];
+        vertices[0] = new SceneVertex(first.Position, Vector3.UnitX, first.Color, first.TexCoord);
+        meshes[1] = new SceneMesh("changed normal", [new ScenePrimitive(primitive.Name, vertices, primitive.Indices)]);
+        var changed = Copy(moved, meshes: meshes);
+        var complete = new ModelGltfGranny2StaticEvidence(fixture.Plan, fixture.Written, token);
+        var expected = Assert.Throws<NotSupportedException>(() => complete.MeasureWindow(changed, fixture.Map, 1, .5f, .5f, token));
+        var actual = Assert.Throws<NotSupportedException>(() => admission.MeasureWindowForAdmission(changed, fixture.Map, 1, .5f, .5f, 0, token));
+        Assert.Equal(expected.Message, actual.Message);
+        Assert.Equal(1, admission.Attempts);
+        Assert.NotNull(admission.MeasureWindowForAdmission(fixture.Written, fixture.Map, 1, .5f, .5f, 0, token));
+        Assert.Equal(2, admission.Attempts);
+        Assert.Equal(7L, ProgressData(admission)["visitedVertices"]);
+    }
+
+    /// <summary>Reads an owned diagnostic snapshot without changing the evidence owner's work or acceptance state.</summary>
+    private static Dictionary<string, object?> ProgressData(ModelGltfGranny2StaticEvidence evidence)
+    {
+        var snapshot = new OperationCanceledException();
+        evidence.Progress.Attach(snapshot);
+        return Assert.IsType<Dictionary<string, object?>>(snapshot.Data[ModelGltfHierarchyProgress.DataKey]);
+    }
+
+    /// <summary>Builds the actual native-sample, factor, helper-channel and coordinate-root path with retained source maps.</summary>
+    private static Fixture Prepare(CancellationToken token) => Prepare(WeightBytes, 1, token);
+
+    /// <summary>Varies only original raw weights or motion magnitude while retaining the complete existing fixture pipeline.</summary>
+    private static Fixture Prepare(byte[] weights, float distance, CancellationToken token)
+    {
+        var source = CreateSource(weights, distance, token);
         SceneValidation.ValidateStructure(source, token);
         var options = new ModelConvertOptions();
         var coordinates = ModelGltfCoordinates.Plan(source, options, token);
@@ -237,7 +363,7 @@ public sealed class ModelGltfGranny2WindowEvidenceTests
     }
 
     /// <summary>Provides opposed native motion shared by a raw palette and an ordinary drawn descendant.</summary>
-    private static ModelDocument CreateSource(CancellationToken token)
+    private static ModelDocument CreateSource(byte[] weights, float distance, CancellationToken token)
     {
         var frame = new SceneGranny2Frame(SceneGrannySrt.Identity,
             SceneGranny2TransformComponents.Translation | SceneGranny2TransformComponents.Rotation, SceneGranny2Precision.Pc53);
@@ -248,7 +374,7 @@ public sealed class ModelGltfGranny2WindowEvidenceTests
             new(Vector3.UnitY, Vector3.UnitZ * 2, Vector4.One, Vector2.UnitY)
         };
         var skinned = new ScenePrimitive("raw skin", vertices, [0, 1, 2],
-            skinInfluences: SceneSkinInfluences.FromGranny2FourWeightSse(Slots, WeightBytes));
+            skinInfluences: SceneSkinInfluences.FromGranny2FourWeightSse(Slots, weights));
         var unskinned = new ScenePrimitive("descendant", vertices.Select(static vertex =>
             new SceneVertex(vertex.Position, Vector3.UnitZ, vertex.Color, vertex.TexCoord)), [0, 1, 2]);
         return new ModelDocument("granny2", "animated geometry", [new SceneDefinition("scene", [0, 6])],
@@ -259,7 +385,7 @@ public sealed class ModelGltfGranny2WindowEvidenceTests
                 new SceneNode("skinned", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0)],
             [new SceneMesh("skin", [skinned]), new SceneMesh("rigid", [unskinned])], animations:
             [new SceneAnimation("same name", [], durationSeconds: 1,
-                events: [new SceneAnimationEvent(0, "metadata-only source")]), RawClip(1, token), RawClip(-1, token)],
+                events: [new SceneAnimationEvent(0, "metadata-only source")]), RawClip(distance, token), RawClip(-distance, token)],
             skins: [new SceneSkin("skin", JointNodes, Enumerable.Repeat(Matrix4x4.Identity, 4), 0)],
             units: new SceneUnits(1, SceneValueProvenance.Authored),
             sourceBasis: new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ, SceneHandedness.RightHanded,
@@ -273,16 +399,30 @@ public sealed class ModelGltfGranny2WindowEvidenceTests
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token))], durationSeconds: 1);
 
     /// <summary>Edits the actual prepared helper translation while leaving the original source and its factor plan intact.</summary>
-    private static ModelDocument ChangeWrittenTranslation(ModelDocument written, float offset)
+    private static ModelDocument ChangeWrittenTranslation(ModelDocument written, float offset, bool interiorOnly = false)
     {
         var animations = written.Animations.ToArray();
         var original = animations[0];
         var channels = original.TransformTracks.Select(track =>
         {
             if (track.Property != SceneTransformProperty.Translation) return track;
+            IReadOnlyList<float> times = track.Times;
             var values = track.Values.ToArray();
-            for (var key = 0; key < track.Times.Count; key++) values[key * 3] += offset;
-            return new SceneTransformTrack(track.NodeIndex, track.Property, track.Times, values, track.Interpolation);
+            if (interiorOnly)
+            {
+                times = InteriorTimes;
+                values = new float[9];
+                for (var axis = 0; axis < 3; axis++)
+                {
+                    values[axis] = track.Values[axis];
+                    values[6 + axis] = track.Values[track.Values.Count - 3 + axis];
+                    values[3 + axis] = (values[axis] + values[6 + axis]) * .5f;
+                }
+                values[3] += offset;
+            }
+            else
+                for (var key = 0; key < track.Times.Count; key++) values[key * 3] += offset;
+            return new SceneTransformTrack(track.NodeIndex, track.Property, times, values, track.Interpolation);
         });
         animations[0] = new SceneAnimation(original.Name, [], transformTracks: channels, durationSeconds: original.DurationSeconds);
         return Copy(written, animations: animations);

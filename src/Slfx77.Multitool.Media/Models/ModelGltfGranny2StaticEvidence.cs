@@ -126,7 +126,7 @@ internal sealed class ModelGltfGranny2StaticEvidence
             throw new NotSupportedException("Static Granny 2 source pose preparation exceeds the existing 512 MiB numeric workspace budget.", failure);
         }
         _evaluator.EvaluateRest(pose, token);
-        return MeasureGeometry(derived, pose, null, null, token).Rows();
+        return MeasureGeometry(derived, pose, null, null, false, token).Rows();
     }
 
     /// <summary>Measures actual written geometry against every defined original source value in one common time window.</summary>
@@ -152,10 +152,30 @@ internal sealed class ModelGltfGranny2StaticEvidence
     /// <param name="token">Original cancellation owner, preserved in any attached exception.</param>
     /// <returns>Only the same complete window maxima as the ordinary entry point.</returns>
     internal ModelGltfGranny2GeometryWindow MeasureWindow(ModelDocument derived, ModelGltfAnimationMap animationMap,
-        int sourceAnimation, float first, float last, int pendingSiblings, CancellationToken token)
+        int sourceAnimation, float first, float last, int pendingSiblings, CancellationToken token) =>
+        MeasureWindowAttempt(derived, animationMap, sourceAnimation, (first, last), pendingSiblings, false, token)!;
+
+    /// <summary>Produces complete admissible evidence or declines a finite over-limit attempt without partial evidence.</summary>
+    /// <param name="derived">Current actual written destination.</param><param name="animationMap">Original clip correspondence.</param>
+    /// <param name="sourceAnimation">Original animation index.</param><param name="first">Inclusive output start.</param>
+    /// <param name="last">Inclusive output end.</param><param name="pendingSiblings">Already retained traversal siblings.</param>
+    /// <param name="token">Cancels preparation, all reached checks and any early decline.</param>
+    /// <returns>Complete window maxima, or null after a complete finite vertex exceeds the fixed writer allowance.</returns>
+    /// <remarks>Both broad and singleton attempts may decline early. A singleton decline requests refinement;
+    /// it never establishes accepted evidence. Every accepted window still visits every retained vertex and slot.
+    /// Reached exceptions propagate unchanged, but errors in skipped rejected work can occur in a different order
+    /// or only on later attempts. Full-attempt work charges are retained even when geometry traversal stops early.</remarks>
+    internal ModelGltfGranny2GeometryWindow? MeasureWindowForAdmission(ModelDocument derived, ModelGltfAnimationMap animationMap,
+        int sourceAnimation, float first, float last, int pendingSiblings, CancellationToken token) =>
+        MeasureWindowAttempt(derived, animationMap, sourceAnimation, (first, last), pendingSiblings, true, token);
+
+    /// <summary>Shares original cancellation ownership between complete measurement and admission-only attempts.</summary>
+    private ModelGltfGranny2GeometryWindow? MeasureWindowAttempt(ModelDocument derived, ModelGltfAnimationMap animationMap,
+        int sourceAnimation, (float First, float Last) window, int pendingSiblings, bool stopAfterExceededAllowance,
+        CancellationToken token)
     {
-        Progress.Begin(sourceAnimation, (first, last), pendingSiblings);
-        try { return MeasureWindowCore(derived, animationMap, sourceAnimation, first, last, token); }
+        Progress.Begin(sourceAnimation, window, pendingSiblings);
+        try { return MeasureWindowCore(derived, animationMap, sourceAnimation, window.First, window.Last, stopAfterExceededAllowance, token); }
         catch (OperationCanceledException failure)
         {
             Progress.Attach(failure);
@@ -163,9 +183,9 @@ internal sealed class ModelGltfGranny2StaticEvidence
         }
     }
 
-    /// <summary>Runs the unchanged source and destination window comparison within its diagnostic boundary.</summary>
-    private ModelGltfGranny2GeometryWindow MeasureWindowCore(ModelDocument derived, ModelGltfAnimationMap animationMap,
-        int sourceAnimation, float first, float last, CancellationToken token)
+    /// <summary>Runs original source/destination preparation and constructs evidence only for fully visited geometry.</summary>
+    private ModelGltfGranny2GeometryWindow? MeasureWindowCore(ModelDocument derived, ModelGltfAnimationMap animationMap,
+        int sourceAnimation, float first, float last, bool stopAfterExceededAllowance, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(derived);
         ArgumentNullException.ThrowIfNull(animationMap);
@@ -186,8 +206,9 @@ internal sealed class ModelGltfGranny2StaticEvidence
         var ranges = SceneSourcePoseBounds.Enclose(_evaluator, sourceAnimation, first, last,
             (node, start, stop) => OrdinaryLocal(node, start, stop, token),
             _budget.RemainingSourceWork, _budget.ChargeSourceWork, token);
-        var measurement = MeasureGeometry(derived, null, ranges, prepared, token);
+        var measurement = MeasureGeometry(derived, null, ranges, prepared, stopAfterExceededAllowance, token);
         token.ThrowIfCancellationRequested();
+        if (measurement.Declined) return null;
         return new ModelGltfGranny2GeometryWindow(sourceAnimation, prepared, first, last,
             measurement.MaximumPositionError, measurement.MaximumNormalErrorDegrees, measurement.MaximumRawNormalLengthChange);
     }
@@ -228,7 +249,7 @@ internal sealed class ModelGltfGranny2StaticEvidence
 
     /// <summary>Uses the same selected hierarchy, palette identities and geometry visitor for rest and range evidence.</summary>
     private ModelGltfGranny2StaticMeasurement MeasureGeometry(ModelDocument derived, ScenePoseWorkspace? pose,
-        SceneSourcePoseEnclosure? ranges, int? preparedAnimation, CancellationToken token)
+        SceneSourcePoseEnclosure? ranges, int? preparedAnimation, bool stopAfterExceededAllowance, CancellationToken token)
     {
         var first = ranges?.StartSeconds ?? 0;
         var last = ranges?.StopSeconds ?? 0;
@@ -251,7 +272,7 @@ internal sealed class ModelGltfGranny2StaticEvidence
         for (var index = 0; index < _indices.Length; index++) hierarchy.Add(_indices[index], completed[index]);
         var measurement = ranges is null
             ? new ModelGltfGranny2StaticMeasurement(_plan, derived, pose!, hierarchy, _output, Progress)
-            : new ModelGltfGranny2StaticMeasurement(_plan, derived, ranges, hierarchy, _output, Progress);
+            : new ModelGltfGranny2StaticMeasurement(_plan, derived, ranges, hierarchy, _output, Progress, stopAfterExceededAllowance);
         var drawn = _indices.Where(node => _plan.Draw.NodeMeshIndices[node] is not null).ToArray();
         Progress.SetStage("geometry");
         foreach (var node in drawn)
@@ -261,6 +282,7 @@ internal sealed class ModelGltfGranny2StaticEvidence
             if (_plan.Document.Nodes[node].SkinIndex is not null) continue;
             if (ranges is null) measurement.VisitNode(node, null, [], null, null, token);
             else measurement.VisitNodeRange(node, null, [], null, token);
+            if (measurement.Declined) return measurement;
         }
         foreach (var group in drawn.Where(node => _plan.Document.Nodes[node].SkinIndex is not null)
                      .GroupBy(node => _plan.Document.Nodes[node].SkinIndex!.Value))
@@ -296,7 +318,11 @@ internal sealed class ModelGltfGranny2StaticEvidence
                 var palette = SceneSkinPositionCertificate.PrepareSourcePalettes(joints, binds, original, _output, token);
                 var cache = new ModelGltfSkinInfluenceCache(palette);
                 Progress.SetStage("geometry");
-                foreach (var node in group) measurement.VisitNodeRange(node, palette, original, cache, token);
+                foreach (var node in group)
+                {
+                    measurement.VisitNodeRange(node, palette, original, cache, token);
+                    if (measurement.Declined) return measurement;
+                }
             }
         }
         token.ThrowIfCancellationRequested();

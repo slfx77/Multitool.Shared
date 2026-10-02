@@ -6431,7 +6431,23 @@ def _animation_material_default(entry, kind, layer):
     return _vec(entry.get(portable_member) if value is None else value, 3, fallback)
 
 
-def _animation_owner_reserve(manifest, entries):
+def _animation_declared_channels(entry, native_geometry):
+    """Share numeric and certified-empty clip admission before owner reservation or stream preparation."""
+    if not isinstance(entry, dict):
+        raise PackageError("An animation clip must be an object.")
+    declared = entry.get("channels")
+    if not isinstance(declared, list) or (not declared and not native_geometry):
+        raise PackageError("A packaged animation must contain numeric channels.")
+    if not declared:
+        metadata = entry.get("metadata")
+        source_channels = metadata.get("channels") if isinstance(metadata, dict) else None
+        if (not isinstance(source_channels, list) or any(not isinstance(channel, dict)
+                or channel.get("state") != "NotDriven" for channel in source_channels)):
+            raise PackageError("An empty native clip must retain only original undriven channels and its complete phase evidence.")
+    return declared
+
+
+def _animation_owner_reserve(manifest, entries, native_geometry=False):
     """Bound the complete owner-by-clip rest reset before allocating any animation stream or native action."""
     owners = {}
     rest_points = 0
@@ -6441,9 +6457,7 @@ def _animation_owner_reserve(manifest, entries):
     variants = None
     properties = set()
     for entry in entries:
-        if not isinstance(entry, dict) or not isinstance(entry.get("channels"), list) or not entry["channels"]:
-            raise PackageError("A packaged animation must contain numeric channels.")
-        for raw in entry["channels"]:
+        for raw in _animation_declared_channels(entry, native_geometry):
             if not isinstance(raw, dict):
                 raise PackageError("An animation channel must be an object.")
             node_index, target = _animation_channel_target(manifest, raw)
@@ -6654,7 +6668,7 @@ def _animation_prepare(manifest, package):
         if node.get("morphWeights") is not None:
             _animation_morph_defaults(manifest, node_index)
     clips, identities = [], set()
-    global_owners, point_bytes = _animation_owner_reserve(manifest, entries)
+    global_owners, point_bytes = _animation_owner_reserve(manifest, entries, native_geometry)
     rotation_modes = {}
     presentation = _animation_presentation_qualification(nodes)
     numeric_bytes = 0
@@ -6669,15 +6683,7 @@ def _animation_prepare(manifest, package):
         duration = _animation_number(entry.get("durationSeconds"), "animation durationSeconds")
         if duration < 0 or duration * ANIMATION_FPS > ANIMATION_MAXIMUM_FRAME:
             raise PackageError("Animation duration exceeds Blender's source-frame domain.")
-        declared = entry.get("channels")
-        if not isinstance(declared, list) or (not declared and not native_geometry):
-            raise PackageError("A packaged animation must contain numeric channels.")
-        if not declared:
-            metadata = entry.get("metadata")
-            source_channels = metadata.get("channels") if isinstance(metadata, dict) else None
-            if (not isinstance(source_channels, list) or any(not isinstance(channel, dict)
-                    or channel.get("state") != "NotDriven" for channel in source_channels)):
-                raise PackageError("An empty native clip must retain only original undriven channels and its complete phase evidence.")
+        declared = _animation_declared_channels(entry, native_geometry)
         channels, targets = [], set()
         transform_properties = {}
         for raw in declared:

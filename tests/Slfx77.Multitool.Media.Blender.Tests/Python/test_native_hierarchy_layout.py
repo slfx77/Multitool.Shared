@@ -114,6 +114,50 @@ class NativeHierarchyLayoutTests(unittest.TestCase):
         self.assertEqual(0, package.opens)
         self.assertNotIn("animationSources", source)
 
+    def test_certified_empty_clip_reserves_and_executes_all_original_owner_resets(self):
+        """Actual preparation admits a complete empty phase, but missing evidence or hidden driven content refuses it."""
+        package = Package()
+        source = source_manifest(package)
+        reset = clip(2, [], duration=0)
+        reset["metadata"].update(channels=[], events=[{"timeBits": 0, "text": "rest event"}])
+        source["animations"].append(reset)
+        source["animationSources"].append({"sourceIndex": 2, "name": reset["name"], "outputAnimationIndex": 2,
+                                           "metadata": copy.deepcopy(reset["metadata"])})
+        source.update(animationCount=3, root={"optionScale": 1})
+        rows = (("position", "Approximated", "native-geometry-position-bounded", "position", "m", .0005),
+                ("normal", "Approximated", "native-geometry-normal-bounded", "angle", "deg", .1),
+                ("normal-amplitude", "Exact", "native-geometry-normal-amplitude",
+                 "stored raw normal length versus emitted unit length", "normal-length", 0),
+                ("zero-normals", "Metadata", "native-geometry-zero-normals",
+                 "undefined stored-zero normal pairs", "count", 0))
+        for phase in range(-1, 3):
+            target = {"kind": "Document"} if phase < 0 else {"kind": "Animation", "index": phase}
+            for feature, outcome, reason, domain, unit, maximum in rows:
+                source["fidelity"].append({"target": target, "featureId": "geometry/native-" + feature,
+                                           "pending": False, "outcome": outcome, "reasonCode": reason,
+                                           "description": "Complete original synthetic phase.",
+                                           "boundsDomain": domain, "boundsUnit": unit,
+                                           "maximumError": maximum, "observedError": 0})
+        context = self.object_context(source, package)
+        self.module["_make_animations"](context)
+        self.assertEqual(6, len(self.actions))
+        self.assertEqual(source["nodes"][0]["localMatrix"], self.values(self.action(2, 0), "matrix_parent_inverse"))
+        self.assertEqual([3, 4, 5], self.values(self.action(2, 1), "location"))
+        self.assertEqual([1, 2, 3], self.values(self.action(2, 1), "scale"))
+        for invalid in ("unqualified", "incomplete", "driven"):
+            changed = copy.deepcopy(source)
+            if invalid == "unqualified":
+                changed["fidelity"] = changed["fidelity"][:2]
+            elif invalid == "incomplete":
+                changed["fidelity"].pop()
+            else:
+                for metadata in (changed["animations"][2]["metadata"], changed["animationSources"][2]["metadata"]):
+                    metadata["channels"] = [{"state": "Driven"}]
+            unread = Package()
+            with self.subTest(case=invalid), self.assertRaises(self.module["PackageError"]):
+                self.module["_animation_prepare"](changed, unread)
+            self.assertEqual(0, unread.opens)
+
     def test_selected_node_conflicts_in_later_clips_fail_before_streams(self):
         """All component and basis families conflict with a selected node even when the first clip is valid."""
         for prop in ("Translation", "Rotation", "Scale", "EulerRotation", "PostTransform"):

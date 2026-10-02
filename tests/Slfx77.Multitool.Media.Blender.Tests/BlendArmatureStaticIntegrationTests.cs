@@ -68,7 +68,7 @@ public sealed class BlendArmatureStaticIntegrationTests
         Assert.True(File.Exists(path));
         var receipt = await ReadAsync(tree, executable, path, token);
         using var document = JsonDocument.Parse(receipt);
-        Assert.Equal(14, document.RootElement.GetProperty("version").GetInt32());
+        Assert.Equal(16, document.RootElement.GetProperty("version").GetInt32());
         var rows = document.RootElement.GetProperty("bones");
         Assert.Equal(3, rows.GetArrayLength());
         for (var joint = 0; joint < 3; joint++)

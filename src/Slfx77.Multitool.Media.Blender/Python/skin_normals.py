@@ -16,6 +16,8 @@ SUPPORTED_BLENDER_VERSION = (5, 1, 1)
 MAXIMUM_JOINTS = 1024  # Nine scalar drivers per joint; avoid an unbounded saved native graph.
 MAXIMUM_SLOTS = 4     # The current qualified original raw pipeline has at most four ordered slots.
 MAXIMUM_BYTES = 64 * 1024 * 1024
+MAXIMUM_ANIMATION_ACTIONS = 1024
+MAXIMUM_ANIMATION_ITEMS = 65536  # Aggregate tracks, strips, layers, bags, F-curves and drivers on both children.
 SOURCE_ATTRIBUTE = "mt_source_normal"
 RAW_ATTRIBUTE = "mt_skin_normal_raw"
 MODIFIER_NAME = "mt_skin_normal_transport"
@@ -34,26 +36,79 @@ def _identity(matrix):
                for row in range(4) for column in range(4))
 
 
+def _animation_items(items, remaining):
+    """Charge complete collections before inspecting any member, including muted or unmapped animation."""
+    remaining[0] -= len(items)
+    if remaining[0] < 0:
+        raise SkinNormalError("Normal transport exceeds its bounded animation inspection allowance.")
+    return items
+
+
+def _pose_curves(curves, remaining):
+    """Object-owned animation may change bones, but cannot invalidate either identity child transform."""
+    for curve in _animation_items(curves, remaining):
+        if not curve.data_path.startswith("pose.bones["):
+            raise SkinNormalError("Normal transport child animation must target pose bones only.")
+
+
+def _action(action, seen, remaining):
+    """Check every action bag, independently of the currently assigned slot or NLA evaluation state."""
+    if action is None:
+        return
+    identity = action.as_pointer()
+    if identity in seen:
+        return
+    if len(seen) >= MAXIMUM_ANIMATION_ACTIONS:
+        raise SkinNormalError("Normal transport exceeds its bounded action count.")
+    seen.add(identity)
+    if action.is_empty:
+        return
+    # Blender 5.1.1 converts legacy F-curves to layered actions on load; only empty actions remain legacy.
+    # Visit all channelbags rather than selecting the active slot, so an unmapped slot cannot hide a transform.
+    if not action.is_action_layered:
+        raise SkinNormalError("Normal transport cannot inspect this nonempty action representation.")
+    for layer in _animation_items(action.layers, remaining):
+        for strip in _animation_items(layer.strips, remaining):
+            if strip.type != "KEYFRAME":
+                raise SkinNormalError("Normal transport requires inspectable keyframe action strips.")
+            for bag in _animation_items(strip.channelbags, remaining):
+                _pose_curves(bag.fcurves, remaining)
+
+
+def _animation(owner, seen, remaining):
+    """Inspect active actions, every NLA clip and object drivers without mutating animation or following META trees."""
+    data = owner.animation_data
+    if data is None:
+        return
+    _pose_curves(data.drivers, remaining)
+    _action(data.action, seen, remaining)
+    for track in _animation_items(data.nla_tracks, remaining):
+        for strip in _animation_items(track.strips, remaining):
+            if strip.type != "CLIP" or strip.action is None:
+                raise SkinNormalError("Normal transport requires explicit NLA action clips; META strips are unsupported.")
+            _action(strip.action, seen, remaining)
+
+
 def _objects(obj, armature):
     """Admit the importer's common-root identity children so no root or object transform is reapplied."""
     if obj.type != "MESH" or armature.type != "ARMATURE":
         raise SkinNormalError("Normal transport requires a mesh object and an armature object.")
     if obj.parent != armature.parent:
         raise SkinNormalError("Normal transport requires the same mesh and armature parent.")
+    seen, remaining = set(), [MAXIMUM_ANIMATION_ITEMS]
     for owner in (obj, armature):
         if (owner.parent_type != "OBJECT" or len(owner.constraints)
                 or not _identity(owner.matrix_basis) or not _identity(owner.matrix_parent_inverse)):
             raise SkinNormalError("Normal transport requires unconstrained identity child transforms.")
+        _animation(owner, seen, remaining)
     if armature.data.pose_position != "POSE":
         raise SkinNormalError("Normal transport requires evaluated pose channels.")
-    matches = [modifier for modifier in obj.modifiers if modifier.type == "ARMATURE"]
-    if (len(matches) != 1 or matches[0].object != armature or not matches[0].use_vertex_groups
-            or matches[0].use_bone_envelopes or matches[0].use_deform_preserve_volume):
-        raise SkinNormalError("Normal transport requires one preceding linear vertex-group Armature modifier.")
-    if obj.modifiers[-1] != matches[0]:
-        raise SkinNormalError("Install normal transport immediately after the Armature modifier.")
-    if obj.modifiers.get(MODIFIER_NAME) is not None:
-        raise SkinNormalError("Normal transport is already installed on this object.")
+    if len(obj.modifiers) != 1 or obj.modifiers[0].type != "ARMATURE":
+        raise SkinNormalError("Normal transport requires Armature as the only existing modifier.")
+    modifier = obj.modifiers[0]
+    if (modifier.object != armature or not modifier.use_vertex_groups
+            or modifier.use_bone_envelopes or modifier.use_deform_preserve_volume):
+        raise SkinNormalError("Normal transport requires a linear vertex-group Armature modifier.")
 
 
 def _palette(armature, names):
@@ -151,7 +206,9 @@ def _matrices(group, armature, paths):
         for row in range(3):
             for column in range(3):
                 socket = node.inputs["Column %d Row %d" % (column + 1, row + 1)]
-                _scalar_driver(socket, armature, "%s[%d][%d]" % (path, row, column))
+                # SINGLE_PROP indexes the RNA matrix's raw column-major array, unlike mathutils[row][column].
+                # Feed Column C Row R from RNA[C][R]; native saved/reopen rotation readback detects a transpose.
+                _scalar_driver(socket, armature, "%s[%d][%d]" % (path, column, row))
         matrices.append(node.outputs["Matrix"])
     return matrices
 
@@ -229,8 +286,10 @@ def install(obj, armature, bone_names, corner_joints, corner_weights):
     joints, normalizes a weight row, prunes zero slots, or reads vertex groups. Weights must lie in [0, 1], but
     their sum can be any value, including zero. Finite ``mt_source_normal`` CORNER vectors retain raw amplitude.
 
-    Mesh and armature must be identity children of the same parent, without object constraints. Their shared
-    root therefore cancels between spaces; the graph reads the final native deformation matrix_channel and
+    Armature must be the only existing modifier. Mesh and armature must be identity children of the same parent,
+    without object constraints. Their existing active/NLA actions and drivers may target pose bones only; every
+    channelbag, including unmapped slots, is inspected within the action/item caps. Unknown or META strips fail.
+    Their shared root therefore cancels between spaces; the graph reads the final native deformation matrix_channel and
     leaves the one outer root normal transformation to Blender. No matrix inverse or TRS reconstruction occurs.
     Execution is Float32 transform-each-slot, scale, ordered add, then normalize: this is the destination schedule,
     not bitidentical Granny SSE weighted-matrix arithmetic. Final writer comparison and error bounds remain open.

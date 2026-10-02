@@ -65,6 +65,7 @@ public sealed class BlendSkinNormalIntegrationTests
         obj.parent = root
         obj.vertex_groups.new(name=names[0]).add([0, 1, 2, 3], 1.0, "REPLACE")
         obj.vertex_groups.new(name=names[1])
+        topology = obj.modifiers.new("fixture_topology", "TRIANGULATE")
         modifier = obj.modifiers.new("positions_only", "ARMATURE")
         modifier.object = armature
         modifier.use_vertex_groups = True
@@ -80,6 +81,18 @@ public sealed class BlendSkinNormalIntegrationTests
                          bpy.app.handlers.depsgraph_update_pre, bpy.app.handlers.depsgraph_update_post,
                          bpy.app.handlers.load_post)
         handlers = [tuple(values) for values in handler_lists]
+        assert [item.type for item in obj.modifiers] == ["TRIANGULATE", "ARMATURE"]
+        try:
+            try:
+                skin_normals.install(obj, armature, names, joints, weights)
+            except skin_normals.SkinNormalError:
+                pass
+            else:
+                raise AssertionError("Preceding topology modification was admitted")
+            assert len(obj.modifiers) == 2
+        finally:
+            obj.modifiers.remove(topology)
+        assert len(obj.modifiers) == 1 and obj.modifiers[0] == modifier
         count = len(obj.modifiers)
         try:
             skin_normals.install(obj, armature, names, joints, weights.astype(np.float64))
@@ -98,6 +111,27 @@ public sealed class BlendSkinNormalIntegrationTests
         finally:
             obj.parent = root
         assert len(obj.modifiers) == count
+        obj.location.x = 0.0
+        obj.keyframe_insert(data_path="location", index=0, frame=0)
+        obj.location.x = 1.0
+        obj.keyframe_insert(data_path="location", index=0, frame=10)
+        mesh_action = obj.animation_data.action
+        bpy.context.scene.frame_set(0)
+        bpy.context.view_layer.update()
+        assert obj.matrix_basis == Matrix.Identity(4)
+        try:
+            try:
+                skin_normals.install(obj, armature, names, joints, weights)
+            except skin_normals.SkinNormalError:
+                pass
+            else:
+                raise AssertionError("Animated object transform was admitted at an identity frame")
+            assert len(obj.modifiers) == count
+        finally:
+            obj.animation_data_clear()
+            if mesh_action.users == 0:
+                bpy.data.actions.remove(mesh_action)
+        assert obj.animation_data is None and armature.animation_data.action == action
         skin_normals.install(obj, armature, names, joints, weights)
         assert handlers == [tuple(values) for values in handler_lists]
         bpy.context.scene.frame_set(0)

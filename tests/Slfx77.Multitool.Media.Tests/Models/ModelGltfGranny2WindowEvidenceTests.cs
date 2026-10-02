@@ -213,6 +213,8 @@ public sealed class ModelGltfGranny2WindowEvidenceTests
         Assert.Null(admission.MeasureWindowForAdmission(fixture.Written, fixture.Map, 1, 0, 1, 0, token));
         Assert.Equal(6L, ProgressData(complete)["visitedVertices"]);
         Assert.Equal(1L, ProgressData(admission)["visitedVertices"]);
+        var broadWork = Assert.IsType<int>(ProgressData(complete)["sourceWork"]);
+        Assert.Equal(broadWork, Assert.IsType<int>(ProgressData(admission)["sourceWork"]));
 
         var changed = ChangeWrittenTranslation(fixture.Written, .01f);
         Assert.True(complete.MeasureWindow(changed, fixture.Map, 1, .5f, .5f, token).MaximumPositionError > .009);
@@ -223,7 +225,11 @@ public sealed class ModelGltfGranny2WindowEvidenceTests
         Assert.Equal(2L, admissionData["visitedVertices"]);
         Assert.Equal(2, admission.Attempts);
         Assert.Equal(complete.Attempts, admission.Attempts);
-        Assert.Equal(completeData["sourceWork"], admissionData["sourceWork"]);
+        var completeWork = Assert.IsType<int>(completeData["sourceWork"]);
+        var admissionWork = Assert.IsType<int>(admissionData["sourceWork"]);
+        Assert.True(admissionWork > broadWork);
+        // Full measurement reaches the skin's optional singleton witness; early decline stops at the rigid placement.
+        Assert.True(completeWork > admissionWork);
         Assert.Equal(0, admissionData["acceptedWindows"]);
     }
 

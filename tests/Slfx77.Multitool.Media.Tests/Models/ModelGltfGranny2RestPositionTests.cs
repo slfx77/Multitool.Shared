@@ -19,6 +19,7 @@ public sealed class ModelGltfGranny2RestPositionTests
     private static readonly float[] PointTime = [0];
     private static readonly float[] ZeroTranslation = [0, 0, 0];
     private static readonly int[] RootNode = [0];
+    private static readonly int[] ChildNode = [1];
     private static readonly int[] PairNodes = [0, 1];
     private static readonly int[] FinalJoint = [7];
 
@@ -105,15 +106,15 @@ public sealed class ModelGltfGranny2RestPositionTests
 
         var identity = Matrix4x4.Identity;
         var scale = Matrix4x4.CreateScale(2, 1, 1);
-        var source = new ModelDocument("fixture", "zero-slot source overflow", [new SceneDefinition("scene", PairNodes)],
-            [new SceneNode("identity", identity), new SceneNode("overflow", scale)], [],
-            skins: [new SceneSkin("two slots", PairNodes, [identity, identity])]);
+        var source = new ModelDocument("fixture", "zero-slot source overflow", [new SceneDefinition("scene", RootNode)],
+            [new SceneNode("identity", identity, ChildNode), new SceneNode("overflow", scale)], [],
+            skins: [new SceneSkin("two slots", PairNodes, [identity, identity], 0)]);
         var sourceRange = SceneSourcePoseBounds.Enclose(ScenePoseEvaluator.CreateSourceSpace(source, token), null, 0, 0,
             cancellationToken: token);
         var output = Output();
         var hierarchy = SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(sourceRange.WorldMatrices,
             [new SceneHierarchyDestinationNode(null, [SceneAffineMatrixEnvelope.FromMatrix(identity)]),
-             new SceneHierarchyDestinationNode(null, [SceneAffineMatrixEnvelope.FromMatrix(scale)])], output, token);
+             new SceneHierarchyDestinationNode(0, [SceneAffineMatrixEnvelope.FromMatrix(scale)])], output, token);
         var overflow = new ModelGltfGranny2RestPosition(hierarchy, [identity, identity], sourceRange, 0, output,
             count => charged += count, token);
         Assert.Throws<ArithmeticException>(() => overflow.Enclose(InvalidZeroSlot, Bytes, Weights,

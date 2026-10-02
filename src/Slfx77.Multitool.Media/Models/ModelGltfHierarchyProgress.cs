@@ -24,6 +24,8 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
     private int _pending;
     private int _accepted;
     private int _refined;
+    private int _requestedKeys;
+    private int _refinementPasses;
     private int? _acceptedClip;
     private (float First, float Last)? _acceptedWindow;
     private string? _lastRefusal;
@@ -100,6 +102,12 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
         _acceptedWindow = _window;
     }
 
+    /// <summary>Counts a distinct native sample request in its candidate pass, including abandoned passes.</summary>
+    internal void RequestedKey() => _requestedKeys++;
+
+    /// <summary>Counts a completed native factor refinement and matching destination replacement before full-clip retry.</summary>
+    internal void RefinementCompleted() => _refinementPasses++;
+
     /// <summary>Records one discarded broad proof without retaining its exception, source arrays or scratch buffers.</summary>
     /// <param name="failure">The original refusal being handled by the unchanged subdivision policy.</param>
     internal void Refined(NotSupportedException failure)
@@ -137,6 +145,8 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
             ["sourceWork"] = Slfx77.Multitool.Core.Models.Export.SceneSourcePoseBounds.MaximumWorkItems - work.RemainingSourceWork,
             ["acceptedWindows"] = _accepted,
             ["refinedAttempts"] = _refined,
+            ["requestedKeys"] = _requestedKeys,
+            ["refinementPasses"] = _refinementPasses,
             ["clip"] = _clip,
             ["window"] = _window is { } window ? new[] { window.First, window.Last } : null,
             ["pendingSiblings"] = _pending,

@@ -281,6 +281,39 @@ public sealed class ModelGltfGranny2WindowEvidenceTests
         Assert.Same(fixture.Source, fixture.Plan.Document);
     }
 
+    /// <summary>A bounded repair replaces obsolete failed windows before their entire pass, then certifies both complete original clips.</summary>
+    [Fact]
+    public void SixtyFourRequestedKeysRepairBeforeTheRemainingFailedWindows()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var fixture = Prepare(WeightBytes, 1f / 16384, token);
+        var original = fixture.Plan.GrannySrt.Tracks.Single(static track => track.AnimationIndex == 1);
+        var originalTimes = original.Factors.Input.Times.ToArray();
+        var changed = ChangeWrittenTranslation(fixture.Written, .01f, interiorOnly: true, interiorIntervals: 128);
+        var admission = new ModelGltfGranny2StaticEvidence(fixture.Plan, changed, token);
+        for (var index = 0; index < 65; index++)
+        {
+            var seconds = (index + .5f) / 128;
+            Assert.DoesNotContain(seconds, original.Factors.Input.Times);
+            Assert.Null(admission.MeasureWindowForAdmission(changed, fixture.Map, 1, seconds, seconds, 0, token));
+        }
+
+        var result = ModelGltfGranny2AnimationConversion.Apply(fixture.Plan, changed, fixture.Map, token);
+        var refined = result.Factors.Tracks.Single(static track => track.AnimationIndex == 1);
+        Assert.Equal(64, refined.Factors.Input.Times.Count(time => !original.Factors.Times.Contains(time)));
+        Assert.DoesNotContain(64.5f / 128, refined.Factors.Input.Times);
+        Assert.All(original.Factors.Times, time => Assert.Contains(time, refined.Factors.Input.Times));
+        Assert.Equal(originalTimes, original.Factors.Input.Times);
+        Assert.Same(original.Source, refined.Source);
+        Assert.Same(fixture.Source.Animations, result.Factors.SourceAnimations);
+        var positions = result.Rows.Where(static row => row.FeatureId == "transform/granny2-animated-position").ToArray();
+        Assert.Collection(positions, static row => Assert.Equal(1, row.Target.Index), static row => Assert.Equal(2, row.Target.Index));
+        Assert.All(positions, static row => Assert.InRange(Assert.IsType<double>(row.Bounds!.ObservedError), 0, .0005));
+        var completed = new ModelGltfGranny2StaticEvidence(fixture.Plan, result.Document, token);
+        Assert.NotNull(completed.MeasureWindowForAdmission(result.Document, fixture.Map, 1, .75f, 1, 0, token));
+        Assert.NotNull(completed.MeasureWindowForAdmission(result.Document, fixture.Map, 2, 0, 1, 0, token));
+    }
+
     /// <summary>Cancellation and reached normal checks retain their failures even when position already exceeds its limit.</summary>
     [Fact]
     public void AdmissionPreservesCancellationAndCompletesTheCurrentVertexChecks()
@@ -400,7 +433,8 @@ public sealed class ModelGltfGranny2WindowEvidenceTests
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token))], durationSeconds: 1);
 
     /// <summary>Edits the actual prepared helper translation while leaving the original source and its factor plan intact.</summary>
-    private static ModelDocument ChangeWrittenTranslation(ModelDocument written, float offset, bool interiorOnly = false)
+    private static ModelDocument ChangeWrittenTranslation(ModelDocument written, float offset, bool interiorOnly = false,
+        int interiorIntervals = 2)
     {
         var animations = written.Animations.ToArray();
         var original = animations[0];
@@ -411,15 +445,19 @@ public sealed class ModelGltfGranny2WindowEvidenceTests
             var values = track.Values.ToArray();
             if (interiorOnly)
             {
-                times = InteriorTimes;
-                values = new float[9];
-                for (var axis = 0; axis < 3; axis++)
+                times = interiorIntervals == 2 ? InteriorTimes :
+                    Enumerable.Range(0, interiorIntervals + 1).Select(index => index / (float)interiorIntervals).ToArray();
+                values = new float[3 * times.Count];
+                for (var key = 0; key < times.Count; key++)
                 {
-                    values[axis] = track.Values[axis];
-                    values[6 + axis] = track.Values[track.Values.Count - 3 + axis];
-                    values[3 + axis] = (values[axis] + values[6 + axis]) * .5f;
+                    for (var axis = 0; axis < 3; axis++)
+                    {
+                        var first = track.Values[axis];
+                        var last = track.Values[track.Values.Count - 3 + axis];
+                        values[key * 3 + axis] = first + (last - first) * times[key];
+                    }
+                    if (key > 0 && key < times.Count - 1) values[key * 3] += offset;
                 }
-                values[3] += offset;
             }
             else
                 for (var key = 0; key < track.Times.Count; key++) values[key * 3] += offset;

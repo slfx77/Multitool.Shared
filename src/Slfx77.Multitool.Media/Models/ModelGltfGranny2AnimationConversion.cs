@@ -11,6 +11,8 @@ namespace Slfx77.Multitool.Media.Models;
 /// discarded for a clip whose factors change. Source work and geometry visits never reset on retries.</remarks>
 internal static class ModelGltfGranny2AnimationConversion
 {
+    private const int MaximumRefinementBatchKeys = 64;
+
     /// <summary>Certifies rest and every actual geometry clip, refining native keys only when required.</summary>
     /// <param name="plan">Original source, immutable draw maps and initial candidate factors.</param>
     /// <param name="derived">Actual destination geometry, helper topology and initial emitted channels.</param>
@@ -66,6 +68,7 @@ internal static class ModelGltfGranny2AnimationConversion
                     keys.ToArray(), token, context.ChargeRefinementWork, plan.GrannySrt);
                 context.Progress.SetStage("destination");
                 derived = ModelGltfLowering.WithAnimation(plan, derived, factors, map, clip, token);
+                context.Progress.RefinementCompleted();
             }
         }
         context.Progress.SetStage("completion");
@@ -74,7 +77,7 @@ internal static class ModelGltfGranny2AnimationConversion
         return (derived, factors, rows.AsReadOnly());
     }
 
-    /// <summary>Visits a full clip with gap-free windows, collecting failed native sample positions for one refinement batch.</summary>
+    /// <summary>Visits gap-free clip windows until completion or a bounded batch of failed native sample positions needs repair.</summary>
     /// <param name="plan">Source-bound output allowances.</param><param name="derived">Current actual destination.</param>
     /// <param name="map">Original and prepared identities.</param><param name="context">Persistent evidence/work owner.</param>
     /// <param name="clip">Original clip index.</param><param name="prepared">Matching destination clip index.</param>
@@ -82,6 +85,8 @@ internal static class ModelGltfGranny2AnimationConversion
     /// <param name="keys">Receives only native refinement requests; any request invalidates this pass's aggregate.</param>
     /// <param name="token">Cancels window traversal.</param>
     /// <returns>Maxima of accepted windows, publishable only when no keys were requested.</returns>
+    /// <remarks>A full request batch abandons pending windows and provisional maxima. The caller repairs the
+    /// candidate and retries the complete original clip under the same cumulative work budget.</remarks>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
         "The coordinator passes original identity, actual destination and persistent evidence separately to prevent source/candidate substitution.")]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
@@ -110,12 +115,7 @@ internal static class ModelGltfGranny2AnimationConversion
                 catch (NotSupportedException error) { failure = error; }
                 if (measured is not null && Admitted(measured, plan.Options.Scale))
                 {
-                    total = total with
-                    {
-                        MaximumPositionError = Math.Max(total.MaximumPositionError, measured.MaximumPositionError),
-                        MaximumNormalErrorDegrees = Math.Max(total.MaximumNormalErrorDegrees, measured.MaximumNormalErrorDegrees),
-                        MaximumRawNormalLengthChange = Math.Max(total.MaximumRawNormalLengthChange, measured.MaximumRawNormalLengthChange)
-                    };
+                    total = Accumulate(total, measured);
                     context.Progress.Accepted();
                     continue;
                 }
@@ -124,27 +124,43 @@ internal static class ModelGltfGranny2AnimationConversion
                 if (!ModelGltfHierarchyWindows.TryRefine(window, out var left, out var right))
                 {
                     if (failure is not null) throw failure;
-                    RequestKey(nativeTracks, window.First, keys, token);
+                    if (RequestKey(nativeTracks, window.First, keys, token)) context.Progress.RequestedKey();
+                    if (keys.Count >= MaximumRefinementBatchKeys) return total;
                     continue;
                 }
                 // An interior point distinguishes independent interval slack from actual candidate error.
-                // It is a diagnostic for refinement, never a replacement for complete-window evidence.
+                // Only an adjacent-Float32 left child is identical to this complete singleton proof.
                 // A finite early decline supplies no evidence and requests the same absent native key.
                 var point = left.Last;
                 var singleton = context.MeasureWindowForAdmission(derived, map, clip, point, point, pending.Count, token);
                 if (singleton is null || !Admitted(singleton, plan.Options.Scale))
                 {
-                    RequestKey(nativeTracks, point, keys, token);
+                    if (RequestKey(nativeTracks, point, keys, token)) context.Progress.RequestedKey();
+                    if (keys.Count >= MaximumRefinementBatchKeys) return total;
                     continue;
                 }
                 pending.Push(right);
-                pending.Push(left);
+                if (left.First.Equals(left.Last))
+                {
+                    total = Accumulate(total, singleton);
+                    context.Progress.Accepted();
+                }
+                else pending.Push(left);
             }
             context.Progress.Begin(clip, null, 0);
             context.Progress.SetStage("partition");
         }
         return total;
     }
+
+    /// <summary>Retains only complete admitted evidence; the caller discards all maxima when any native key is requested.</summary>
+    private static ModelGltfGranny2GeometryWindow Accumulate(ModelGltfGranny2GeometryWindow total,
+        ModelGltfGranny2GeometryWindow measured) => total with
+        {
+            MaximumPositionError = Math.Max(total.MaximumPositionError, measured.MaximumPositionError),
+            MaximumNormalErrorDegrees = Math.Max(total.MaximumNormalErrorDegrees, measured.MaximumNormalErrorDegrees),
+            MaximumRawNormalLengthChange = Math.Max(total.MaximumRawNormalLengthChange, measured.MaximumRawNormalLengthChange)
+        };
 
     /// <summary>Checks fixed published position/direction allowances and requires finite separately reported amplitude loss.</summary>
     private static bool Admitted(ModelGltfGranny2GeometryWindow value, double scale) =>
@@ -156,7 +172,8 @@ internal static class ModelGltfGranny2AnimationConversion
     /// <param name="tracks">Current factors retaining original native sampling times separately from factor-inserted keys.</param>
     /// <param name="seconds">Failed singleton output time.</param><param name="keys">Bounded shared refinement batch.</param>
     /// <param name="token">Cancels target/channel scans.</param>
-    private static void RequestKey(IReadOnlyList<ModelGltfGrannySrtTrack> tracks, float seconds,
+    /// <returns>Whether this pass added a distinct request, rather than revisiting an already requested point.</returns>
+    private static bool RequestKey(IReadOnlyList<ModelGltfGrannySrtTrack> tracks, float seconds,
         SortedSet<float> keys, CancellationToken token)
     {
         var absent = false;
@@ -169,7 +186,8 @@ internal static class ModelGltfGranny2AnimationConversion
             throw new NotSupportedException("Native animation geometry exceeds its allowance at an existing source sample; more keys cannot repair the measured representation loss.");
         if (keys.Count >= ModelGltfAnimatedAffineConversion.MaximumKeys)
             throw new NotSupportedException("Native animation refinement exceeds 65,536 requested keys.");
-        keys.Add(seconds);
+        token.ThrowIfCancellationRequested();
+        return keys.Add(seconds);
     }
 
     /// <summary>Finds an exact stored native sample in ordered candidate input keys without scanning factor-inserted keys.</summary>

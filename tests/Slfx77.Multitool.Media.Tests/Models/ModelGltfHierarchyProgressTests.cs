@@ -146,12 +146,17 @@ public sealed class ModelGltfHierarchyProgressTests
         progress.LocateNode(82);
         progress.LocatePrimitive(7);
         progress.VisitVertex(155);
+        progress.RequestedKey();
+        progress.RequestedKey();
+        progress.RefinementCompleted();
         var failure = new OperationCanceledException();
         progress.Attach(failure);
         var data = Assert.IsType<Dictionary<string, object?>>(failure.Data[ModelGltfHierarchyProgress.DataKey]);
 
         progress.Begin(3, (.5f, .75f), 1);
         work.ChargeSourceWork(2);
+        progress.RequestedKey();
+        progress.RefinementCompleted();
         var later = new OperationCanceledException();
         progress.Attach(later);
         var next = Assert.IsType<Dictionary<string, object?>>(later.Data[ModelGltfHierarchyProgress.DataKey]);
@@ -160,8 +165,12 @@ public sealed class ModelGltfHierarchyProgressTests
         Assert.Equal(155, data["vertex"]);
         Assert.Equal(1L, data["visitedVertices"]);
         Assert.Equal(17, data["sourceWork"]);
+        Assert.Equal(2, data["requestedKeys"]);
+        Assert.Equal(1, data["refinementPasses"]);
         Assert.Equal("geometry", data["stage"]);
         Assert.Equal(19, next["sourceWork"]);
+        Assert.Equal(3, next["requestedKeys"]);
+        Assert.Equal(2, next["refinementPasses"]);
         Assert.Equal("admission", next["stage"]);
         Assert.Null(next["node"]);
         Assert.Null(next["primitive"]);

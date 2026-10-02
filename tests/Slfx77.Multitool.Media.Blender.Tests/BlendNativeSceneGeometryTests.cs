@@ -99,7 +99,9 @@ public sealed class BlendNativeSceneGeometryTests
     public void RestDiagnosticIdentifiesTheActualMaximumAcrossPlacements()
     {
         var token = TestContext.Current.CancellationToken;
-        var (owner, _, factors) = Prepare(Source(profile: 5), 1.00000001);
+        // An exactly representable nonidentity root retains the existing evaluated-root precision allowance.
+        // A scale that rounds to identity receives zero allowance and cannot exercise this diagnostic case.
+        var (owner, _, factors) = Prepare(Source(profile: 5), 2);
         owner.PrepareArmatures([factors], token);
         var expectedNode = -1;
         BlendNativeSkinGeometryWindow? expected = null;
@@ -118,7 +120,8 @@ public sealed class BlendNativeSceneGeometryTests
             return true;
         }, token);
         var maximum = Assert.IsType<BlendNativeSkinGeometryWindow>(expected);
-        Assert.True(maximum.MaximumPositionError > .5);
+        Assert.True(maximum.MaximumPositionError > .5,
+            $"Expected the large rigid point to dominate the raw skin: {maximum.MaximumPositionError:R} m.");
         var diagnostic = Assert.IsType<BlendNativePositionDiagnostic>(maximum.PositionDiagnostic);
         Assert.Equal(2, diagnostic.Vertex);
         Assert.True(diagnostic.ReferenceRelative);
@@ -328,7 +331,7 @@ public sealed class BlendNativeSceneGeometryTests
 
     /// <summary>Retains one raw skin placement, two unskinned instances and absent-track/zero-duration original phases.</summary>
     /// <param name="profile">Zero is qualified; one through three select unsupported domains; four retains partial raw byte sums;
-    /// five adds a large rigid point whose stored output scale produces a later placement maximum.</param>
+    /// five adds a large rigid point whose evaluated-root precision allowance produces a later placement maximum.</param>
     /// <returns>A small source-only scene with observably different original normal amplitudes.</returns>
     private static ModelDocument Source(int profile = 0)
     {

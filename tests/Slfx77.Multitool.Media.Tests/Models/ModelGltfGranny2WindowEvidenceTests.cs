@@ -151,7 +151,7 @@ public sealed class ModelGltfGranny2WindowEvidenceTests
         var data = Assert.IsType<Dictionary<string, object?>>(failure.Data[ModelGltfHierarchyProgress.DataKey]);
         Assert.Equal(1, data["clip"]);
         Assert.Equal("admission", data["stage"]);
-        Assert.Equal(new[] { .5f, .5f }, Assert.IsType<float[]>(data["window"]));
+        Assert.Collection(Assert.IsType<float[]>(data["window"]), first => Assert.Equal(.5f, first), last => Assert.Equal(.5f, last));
         Assert.Equal(0, data["attempts"]);
         Assert.Null(data["node"]);
         Assert.Equal(0, evidence.Attempts);

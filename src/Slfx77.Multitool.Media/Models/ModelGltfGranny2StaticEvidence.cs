@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Collections.ObjectModel;
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -110,7 +111,7 @@ internal sealed class ModelGltfGranny2StaticEvidence
     }
 
     /// <summary>Runs the unchanged rest proof inside its cancellation-context boundary.</summary>
-    private IReadOnlyList<ModelFidelityRow> MeasureRestCore(ModelDocument derived, CancellationToken token)
+    private ReadOnlyCollection<ModelFidelityRow> MeasureRestCore(ModelDocument derived, CancellationToken token)
     {
         _budget.Charge();
         Progress.SetStage("source");

@@ -82,10 +82,10 @@ public sealed class SceneOrdinaryTrsSourceBounds
             if (node < 0 || node >= source.Nodes.Count) throw new ArgumentOutOfRangeException(nameof(selectedNodes));
         }
         var matrixNodes = new HashSet<int>();
-        foreach (var track in clip.MatrixTracks)
+        foreach (var node in clip.MatrixTracks.Select(static track => track.NodeIndex))
         {
             token.ThrowIfCancellationRequested();
-            if (selectedNodes.Contains(track.NodeIndex)) matrixNodes.Add(track.NodeIndex);
+            if (selectedNodes.Contains(node)) matrixNodes.Add(node);
         }
         var otherLocals = new HashSet<int>();
         foreach (var track in clip.EulerRotationTracks)
@@ -96,10 +96,10 @@ public sealed class SceneOrdinaryTrsSourceBounds
                  track.Y.State != SceneAnimationChannelState.NotDriven ||
                  track.Z.State != SceneAnimationChannelState.NotDriven)) otherLocals.Add(track.NodeIndex);
         }
-        foreach (var basis in clip.TransformBases)
+        foreach (var node in clip.TransformBases.Select(static basis => basis.NodeIndex))
         {
             token.ThrowIfCancellationRequested();
-            if (selectedNodes.Contains(basis.NodeIndex)) otherLocals.Add(basis.NodeIndex);
+            if (selectedNodes.Contains(node)) otherLocals.Add(node);
         }
         var groups = new Dictionary<int, List<SceneTransformTrack>>();
         var boundaries = new SortedSet<float> { 0, playbackDurationSeconds };

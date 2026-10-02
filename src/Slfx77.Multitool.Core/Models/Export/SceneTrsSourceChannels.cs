@@ -68,6 +68,8 @@ public static class SceneTrsSourceChannels
     /// <param name="last">Last included stored time on the same branch.</param>
     /// <returns>Common reference, source vector error, pointwise reference norm and optional normalized/raw images.</returns>
     /// <exception cref="NotSupportedException">The source interpolation or normalization profile cannot be proved.</exception>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Only equal stored endpoints select a held source sample; a tolerance could erase an interpolation interval.")]
     public static (B[] Reference, double Error, double ReferenceNorm, B[]? Images, B[] Raw) Rotation(
         SceneTransformTrack? track, Quaternion rest, float first, float last)
     {

@@ -824,5 +824,53 @@
       "Whole-scene retained geometry/lane memory, remaining layouts and rigid bindings, morphs/point remapping and ordinary-source geometry correspondence.",
       "Native saved-file geometry integration, AWE adoption, consumer/visual acceptance and remaining M1-M6/TB1-TB6 quality/release gates."
     ]
+  },
+  "nativeSceneIntegration": {
+    "status": "implemented and committed; compilation and tests pending",
+    "sourceCommits": [
+      "f13babd85c76958b67c82ab826716655b2c28f3b",
+      "3c56ace0c0c53ec813923c5ecb73e91f0d2389c8"
+    ],
+    "implementation": [
+      "Native recipes and FromPlan retain exact completed hierarchy, candidate cache and measured static armature owners. Final .blend publication uses the same revision guard as package publication.",
+      "Bind projection receipt resolution preserves the complete caller report and replaces only its projected-bind rows after checking planned feature identities.",
+      "AnalyzeGeometry reuses the existing complete/refined phase traversal with actual once-prepared skin lanes and primitive owners. Every original placement and vertex is compared across rest and every original clip, under fixed scaled position and angular limits.",
+      "Phase aggregates reset after every candidate retry and alias-driven whole-pass restart; retained owners, phases and current palettes share the existing memory/work limits.",
+      "Rigid normals use the actual importer Float32 storage envelope and an extension of the existing direction certificate for stored destination ranges. Source document and node-world identities are checked before geometry work."
+    ],
+    "validation": {
+      "sourceWhitespaceCheck": "passed",
+      "build": "not attempted this turn; free RAM measured 2.76-2.92 GiB, below existing 4 GiB admission",
+      "tests": "not executed; prior alias correction also remains uncompiled",
+      "newAuthoredCases": 28,
+      "affectedClasses": [
+        "SceneDirectionTransportCertificateTests",
+        "BlendNativeSceneGeometryTests",
+        "BlendStoredNormalBoundsTests",
+        "BlendBindProjectionReceiptTests",
+        "ModelBlendNativeOwnershipTests"
+      ],
+      "nextChecks": [
+        "Build Core, Core.Tests, Media.Blender and Media.Blender.Tests in existing Full Release directories with matching profiles and locked restore.",
+        "Run affected classes plus pending BlendNativeHierarchyRefinementTests and existing BlendNativeHierarchyPreparationTests; no duplicate broad suite needed."
+      ]
+    },
+    "limits": [
+      "Geometry evidence remains conditional on the documented point/normal arithmetic profiles; it is not native saved-file or render validation.",
+      "Raw production admission is unchanged. Full resolved geometry/lanes still need integration into production admission, packaging/report construction and saved Blender readback.",
+      "Ordinary skin arithmetic, morphs, point remapping, remaining native layouts and rigid bindings remain explicit unfinished geometry domains.",
+      "AWE runtime, documents and Shared pin remain b3613aa, c63e7e7 and 056372df. No consumer, GUI, render or release acceptance added."
+    ],
+    "storage": {
+      "executionDirectory": "TestOutput/archive-waveform-20260914/BlenderNativeCandidates02",
+      "beforeBytes": 562462,
+      "afterBytes": 562462,
+      "netGeneratedArtifactBytes": 0,
+      "newBuildTreesOrBackupsOrCheckouts": 0,
+      "newTemporaryPayloadsOrRunners": 0,
+      "remainingRawLogsOrRunners": 0,
+      "cleanupThisTurnBytes": 0,
+      "note": "Ordinary source/Git checkpoints only. Completed historical logs already compressed; no process or new fixture ran. Larger accumulated storage issue remains open."
+    }
   }
 }

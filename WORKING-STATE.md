@@ -11,44 +11,40 @@ consumer integration and release acceptance remain separate states.
 
 **Active: complete independent Blender native animation conversion.**
 
-Canonical implementation `a25560aa` connects exact completed hierarchy ownership
-to package mapping and atomic ZIP publication. Stale/refining candidates cannot
-publish; failed or canceled writes retire their stage. Prepared native primitives
-now compare every original position and normal, including later-vertex weight
-normalization loss, original raw amplitude and undefined zero normals.
+Canonical `f13babd8` carries exact native recipe/preparation ownership through
+`FromPlan` and final .blend publication. Bind-projection receipts preserve the
+resolved report. `3c56ace0` adds complete original-placement geometry comparison
+to the existing refined phase traversal: every vertex, rest and every original
+clip, with fixed position/angle limits and once-prepared skin lanes. Candidate
+retries and aliased clips discard stale aggregates. Rigid normals include the
+actual importer's Float32 storage; exact source/node identities are checked.
 
-**Verified:** Full isolated locked Release builds pass with **103 runtime / 112
-test warnings**, zero errors and no new findings. **34 distinct focused cases
-pass across two runs**. The initial 33/34 result exposed one malformed raw-node
-fixture; test-only correction `fb927d80` passes that case without rerunning the
-others. Earlier native-refinement fixture/analyzer corrections also pass here.
+**Validation pending:** both commits and earlier alias correction `941b9d75`
+remain uncompiled. Whitespace checks pass; 28 new focused cases are authored but
+unexecuted. No build was started this turn: measured free RAM was 2.76-2.92 GiB,
+below existing 4 GiB admission. No owned compiler/test process is running.
+The last completed Blender builds and 34-case evidence remain `a25560aa` plus
+fixture correction `fb927d80` (103/112 existing warnings), not the current source.
 No new GUI, render, consumer or release acceptance is claimed.
 
-**Latest source:** `941b9d75` fixes a further correctness gap: a later occurrence
-of the same animation object can refine keys already used by an earlier original
-clip index. It now restarts complete traversal and discards stale maxima/counts;
-distinct clips keep local retries. One regression was added. This correction is
-**committed but unbuilt**: the single two-minute 4 GiB admission attempt timed out
-before compilation. All owned processes are terminal.
-
-**Next:** compile `941b9d75` and run the refinement/fixed-hierarchy classes. Then
-connect complete scene geometry evidence to production admission, retained plan
-ownership, bind-projection report resolution and final .blend publication. Raw
-Granny Blender admission remains closed. Remaining layouts, rigid bindings,
-morphs/point mapping and aggregate geometry memory remain open. The full program,
-source-hashed callable reviews and M1-M6/TB1-TB6 acceptance remain incomplete.
-[Exact attempts, source files and payloads](docs/validation/blender-armature-static-20261001.json).
+**Next:** build Core/Core.Tests and Blender/Blender.Tests in their existing Full
+Release directories; run the five affected classes plus pending refinement and
+fixed-hierarchy classes. Then connect complete geometry/lanes to production
+admission, package/report construction and saved Blender readback. The current
+point/normal profiles remain conditional, not a final renderer certificate. Raw
+Granny production admission is unchanged. Ordinary skins, morphs/point mapping,
+remaining layouts and rigid bindings remain open. M1-M6/TB1-TB6 remain incomplete.
+[Source, pending checks and historical evidence](docs/validation/blender-armature-static-20261001.json).
 
 AWE remains runtime `b3613aa`, docs `c63e7e7`, Shared pin `056372df`.
 No consumer or peer source/pin changed; implementation is in canonical Shared.
 
-**Storage:** This turn's completed logs/runner were compressed with decoded
-SHA-256 verification and raw copies removed: 223,530 raw bytes became 12,861
-compressed bytes plus a 1,150-byte receipt. Compaction freed 209,519 logical
-bytes; including new results, the existing execution folder grew **17,894 bytes**
-to 562,462 bytes. No raw runner/log, new test temporary directory, build tree,
-backup or checkout remains. The larger accumulated storage issue remains open;
-private fixtures, failure evidence and unrelated changes are preserved.
+**Storage:** the reused execution folder is unchanged at **562,462 bytes**;
+this turn added **zero generated artifact bytes**. No new build tree, runner,
+temporary payload, fixture, backup or checkout was created. Completed logs were
+already compressed; no new cleanup was needed. Source uses ordinary Git
+checkpoints. The older accumulated storage issue remains open; private fixtures,
+failure evidence and unrelated changes remain preserved.
 See [storage retention](docs/storage-retention.md).
 
 **Completed: shared native timeline caption correction.** Canonical runtime

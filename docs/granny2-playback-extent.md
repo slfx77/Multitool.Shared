@@ -360,11 +360,27 @@ position comparison combines those independent calculations and the exact-real
 source output transform versus the stored destination mesh world. Nonfinite
 comparisons cannot publish a zero displacement bound.
 
-This calculation requires actual runtime helper, stored edit-bone rest, inverse,
-channel and mesh-world envelopes. Deriving those factors from the importer remains
-open; the conditional kernel does not supply that correspondence. The current
-importer still rejects duplicate-positive, clamped and nonunit animation weights.
-The group projection can describe those inputs without bypassing that guard.
+`BlendArmatureSceneBinding` now connects the hierarchy window to actual helper,
+constraint, pose-channel and modifier-space products. Skinned primitive and
+armature objects both retain their identity placement under `mt_root`; the mesh
+scene node is not applied again. Object inverses preserve Blender's perturbation
+and identity fallbacks, while direct bone/modifier inverses retain the singular
+zero result. Complete sixteen-component runtime matrices preserve inverse
+roundoff. C hierarchy/constraint pair reductions and C++ modifier ordered
+reductions remain distinct. The inverse profile covers the documented Blender
+5.1.1 Windows x86 arithmetic; other architecture/compiler profiles are not implied.
+
+`BlendArmatureStaticBounds` carries source-associated conditional envelopes for
+actual post-edit-mode bone rests and helper parent inverses. The importer validates
+the recipe before scene mutation and checks all stored components before saving.
+This avoids claiming that supplied envelopes predict edit-bone projection or NumPy
+inverse arithmetic. Constructing the reference envelopes and imposing a protocol
+gate that older importers cannot ignore remain open. The static reservation and
+one-query scratch are included in complete-scene memory admission; preparation
+and query charges survive failures.
+
+The current importer still rejects duplicate-positive, clamped and nonunit
+animation weights. Group projection does not bypass that guard.
 Morphing point domains, point-weld correspondence and normal transport remain
 separate obligations. No GLB destination arithmetic is reused for Blender skinning.
 Verify all-original-clip metadata through saved `.blend` readback, including
@@ -379,6 +395,19 @@ The [source/payload receipt](validation/blender-native-skin-phases-20261001.json
 also records the initial invalid test-filter invocation and its reuse of the
 already built Core binaries. Execution records occupy 72,520 bytes after verified
 log compression; no new test settings directories, backups or payload copies remain.
+
+The runtime binding at `d3cda286` plus correction `aa107885` passes 133 focused
+managed tests and 161 Python importer tests. One existing native Blender RNA
+storage test remains skipped. Initial binding tests failed on an invalid empty-clip
+fixture before entering the runtime path; an explicit identity Clamp clock fixes
+that fixture without changing its assertions. Final Full isolated Release builds
+retain Core runtime 197 and Blender runtime/tests 103/112 warnings, zero errors
+and no new findings. Core tests were not repeated for the additive getter-visibility
+change; dependent integration tests exercise that getter. No actual Blender or
+consumer was run. The [binding receipt](validation/blender-armature-binding-20261001.json)
+records exact source/payload identities, the initial failure and final checks.
+Execution records occupy 42,605 bytes after verified compression; 410,508 raw-log
+bytes were removed and no test settings directory was left behind.
 
 Blender raw admission stays closed until these paths are integrated. GLB also
 retains explicit refusals for unsupported source policies, tangent/morph content,

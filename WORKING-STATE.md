@@ -11,46 +11,44 @@ consumer integration and release acceptance remain separate states.
 
 **Active: complete independent Blender native animation conversion.**
 
-Canonical Shared `badebc3b` adds complete rest/all-original-clip coordination and
-independent Blender armature/group/position bounds; `315947c6` clears the new
-endpoint analyzer finding without changing the checked coverage. The files are
-`BlendNativeHierarchyPreparation`, `BlendNativeHierarchyPhase`,
-`BlendArmatureDestination*`, `BlendNativeSkin*`, and the narrow Core
-`SceneBoundResourceFailure` classification. Focused Full isolated Release checks
-pass: **96 Core and 376 Blender tests**, with no failures or skips. Core runtime/tests
-report **197/314 warnings**; final Blender runtime/tests report **103/112 warnings**,
-zero errors and no introduced Blender findings. The actual importer group tests
-pass **4/4** with explicitly mocked RNA storage. Source/payload identities and the
-initial test-filter invocation failure are retained in the
-[receipt](docs/validation/blender-native-skin-phases-20261001.json).
+Canonical Shared `d3cda286` connects actual Blender armature calculations to the
+original hierarchy windows. `aa107885` resolves the new analyzer findings and
+corrects the absent-track test fixture. Full isolated Release builds pass:
+Core runtime **197 warnings**, Blender runtime/tests **103/112 warnings**, zero
+errors and no new findings. All **133 focused managed tests pass**, with zero
+skips. The Python importer suite passes **161/162**, with its existing native
+Blender RNA-storage test skipped. The initial five fixture-validation failures,
+correction, exact source and payloads are retained in the
+[receipt](docs/validation/blender-armature-binding-20261001.json).
 
-The phase retains original clip indices, source-native frames and palettes,
-actual Blender factors, and a common output window. Work charges survive failed
-queries. The 256 MiB aggregate reservation includes the existing legacy converter
-peak; Granny 2 sampling keeps its own 128 MiB admission. Native F-curves now have
-one scalar/vector/matrix implementation. Ordinary quaternion normalization and
-matrix construction follow the pinned Blender arithmetic independently of Core's
-source calculations.
+The current files are `BlendArmatureSceneBinding`, `BlendArmatureStaticBounds`,
+`BlendMatrixEnvelope`, `BlendMatrixInverseBounds`, the existing destination
+palette/arithmetic and hierarchy owners, `Package/BlenderPackageSkinManifest`,
+and `Python/import_model.py`. Runtime products preserve all sixteen inverse
+components and Blender's distinct C/C++ accumulation orders. The importer checks
+every actual stored bone-rest and helper-parent-inverse component against the
+supplied static recipe before saving. The binding and its temporary palettes
+participate in complete-scene memory and persistent work accounting.
 
-**Next:** establish actual importer bone-rest/helper/inverse correspondence and
-normal comparison; connect native-key refinement and final writer admission;
-cover remaining source layouts and rigid bindings;
-then saved `.blend` readback and deliberate AWE adoption. Production raw Blender
-admission remains closed. This phase supports native matrices and ordinary
-LINEAR/STEP/constant TRS; Euler/basis/general matrix source channels, rigid bindings
-and billboards remain outside its admission. Granny 1 currently retains a complete
-clip-wide source hull. No new consumer, GUI, rendering or release acceptance.
+**Next:** construct the static reference envelopes and mandatory importer protocol
+gate; complete normal comparison, native-key refinement and final writer admission;
+cover remaining source layouts and rigid bindings; then saved `.blend` readback
+and deliberate AWE adoption. Production raw Blender admission remains closed.
+Tests use conditional static envelopes and mocked Python storage; no actual
+Blender, GUI, render or release acceptance is claimed. The native phase still
+supports native matrices and ordinary LINEAR/STEP/constant TRS; Euler/basis/general
+matrix source channels, rigid bindings and billboards remain outside admission.
 The retained AWE checkpoint is runtime `b3613aa`, docs `c63e7e7`, pin `056372df`;
 this pass changes no application source or pin. M1-M6/TB1-TB6 and full callable,
 graph and quality coverage remain open.
 
-The source is committed in the canonical checkout and all owned checks are
-terminal. Existing build trees were reused. This pass retains **72,520 bytes** of
-execution records. **597,861 bytes** of raw logs were removed after verifying
-decoded SHA-256 against their compressed copies; no new test settings directories
-remain. No backups, checkouts or payload copies were created. Earlier blocked
-cleanup paths were not retried. Peer edits, intentional deletions and lock-file
-changes remain preserved. This component claim is released.
+Owned source is committed in the canonical checkout and all checks are terminal.
+Existing build trees were reused. This pass retains **42,605 bytes** of execution
+records; **410,508 raw-log bytes** were removed after verifying decoded SHA-256
+against compressed copies. No new test settings directories, backups, checkouts
+or payload copies remain. Earlier blocked cleanup paths were not retried. Peer
+edits, intentional deletions and lock-file changes remain preserved. This
+component claim is released.
 
 **Completed: shared native timeline caption correction.** Canonical runtime
 `d3954a9a` rounds reconstructed ticks before whole-second formatting. Its source

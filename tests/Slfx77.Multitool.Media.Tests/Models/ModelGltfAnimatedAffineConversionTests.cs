@@ -83,6 +83,37 @@ public sealed class ModelGltfAnimatedAffineConversionTests
             ModelGltfAnimatedAffineConversion.MaximumNormalizedFactorError * input.Magnitude);
     }
 
+    /// <summary>A global or preceding large translation cannot select projected factors that strand a tighter shear span.</summary>
+    /// <param name="largeFirst">Whether the large translation precedes the shared knot instead of following the first span.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void StableEndpointsRespectTheTightestSourceSegment(bool largeFirst)
+    {
+        var token = TestContext.Current.CancellationToken;
+        float[] translations = largeFirst ? [1000, 0, 0, 0, 0, 0, 0, 0, 0] : [0, 0, 0, 0, 0, 0, 1000, 0, 0];
+        var source = new SceneGranny1SrtCurve(SceneGrannySrt.Identity,
+            new SceneGrannyCurve(1, 3, [0, 1, 2], translations), null,
+            [new(0, 3, [0], [1, .0001f, 0]), new(0, 3, [0], [0, 1, 0]), new(0, 3, [0], [0, 0, 1])], token);
+        var local = SceneGranny1SrtComponentConversion.LowerWindow(source, 0, 2, token);
+        var minimumMagnitude = local.Segments.Min(static segment => segment.ReferenceMagnitude);
+        Assert.True(minimumMagnitude < local.Magnitude / 10);
+        var first = source.Sample(0, token);
+        Assert.True(ModelGltfAffineFactorization.TryFactorStableAnimated(first, Quaternion.Identity,
+            out var stableChild, out var stableParent));
+        var residual = ModelGltfAnimatedAffineCertificate.EndpointError(stableChild, stableParent,
+            SceneAffineMatrixEnvelope.FromMatrix(first).Components.ToArray());
+        Assert.True(residual > ModelGltfAnimatedAffineConversion.MaximumNormalizedFactorError * minimumMagnitude);
+        Assert.True(residual < ModelGltfAnimatedAffineConversion.MaximumNormalizedFactorError * local.Magnitude);
+
+        var result = ModelGltfAnimatedAffineConversion.Lower(local, token);
+
+        Assert.Same(local, result.Source);
+        Assert.Equal(translations, source.Translation!.ControlPoints);
+        Assert.NotEqual(Quaternion.Identity, result.Children[0].Rotation);
+        AssertBounds(result, token);
+    }
+
     /// <summary>Real varying reflected shear requires helper refinement and retains original quaternion amplitudes and all prior bounds.</summary>
     [Fact]
     public void AnimatedShearRetainsCompleteSourceAndCertifiedHelperMotion()

@@ -70,11 +70,11 @@ internal static class ModelGltfAnimatedAffineConversion
             throw new NotSupportedException("Retained affine plan buffers exceed the 128 MiB working allowance.");
         chargeWork?.Invoke(source.Segments.Count);
         token.ThrowIfCancellationRequested();
-        var inputBytes = checked(InputBytes(source, token) + retainedBytes);
+        var inputBytes = checked(InputBytes(source, out var stableMagnitude, token) + retainedBytes);
         CheckBudget(inputBytes, 2);
         chargeWork?.Invoke(1);
         token.ThrowIfCancellationRequested();
-        var first = StablePoint(source, 0, source.Times[0], null, source.Magnitude);
+        var first = StablePoint(source, 0, source.Times[0], null, stableMagnitude);
         if (first is null)
         {
             chargeWork?.Invoke(1);
@@ -99,7 +99,7 @@ internal static class ModelGltfAnimatedAffineConversion
                 chargeWork?.Invoke(1);
                 token.ThrowIfCancellationRequested();
                 var start = keys[^1];
-                var end = StablePoint(source, sourceIndex, stop, start, original.ReferenceMagnitude);
+                var end = StablePoint(source, sourceIndex, stop, start, stableMagnitude);
                 var error = double.PositiveInfinity;
                 Bound[] child = [], parent = [];
                 var admitted = end is not null && TryAdmit(original, start, end, out error, out child, out parent);
@@ -239,11 +239,13 @@ internal static class ModelGltfAnimatedAffineConversion
 
     /// <summary>Charges both retained converter evidence and all original raw source controls.</summary>
     /// <param name="source">Complete retained input and optional prior source certificate.</param>
+    /// <param name="stableMagnitude">The strictest existing magnitude used to select reusable stable endpoint factors.</param>
     /// <param name="token">Cancels each segment-evidence check.</param>
     /// <returns>Conservative retained input bytes before allocating factorization workspaces.</returns>
     /// <exception cref="NotSupportedException">Key shape or segment evidence conflicts with the input's declared origin.</exception>
-    private static long InputBytes(ModelGltfAnimatedAffineInput source, CancellationToken token)
+    private static long InputBytes(ModelGltfAnimatedAffineInput source, out double stableMagnitude, CancellationToken token)
     {
+        stableMagnitude = source.Magnitude;
         if (source.Times.Count == 0 || source.Times.Count > MaximumKeys ||
             source.Values.Count != checked(16 * source.Times.Count) || source.Segments.Count != source.Times.Count - 1)
             throw new NotSupportedException("Animated affine conversion requires a bounded complete local converter result.");
@@ -266,6 +268,8 @@ internal static class ModelGltfAnimatedAffineConversion
             token.ThrowIfCancellationRequested();
             if (segment.HasSourceEvidence != source.HasSourceEvidence || !segment.HasSourceEvidence && segment.LinearBridge)
                 throw new NotSupportedException("Affine chord source evidence is inconsistent with its retained input kind.");
+            // A projected endpoint cannot consume a loose span's budget and later strand a tighter span.
+            stableMagnitude = Math.Min(stableMagnitude, segment.ReferenceMagnitude);
         }
         return bytes;
     }

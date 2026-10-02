@@ -85,9 +85,58 @@ public sealed class ModelGltfGranny2RestPositionTests
         Assert.Equal(13, charged);
     }
 
+    /// <summary>Reusing a palette saves only joint preparation; changed positions and weights still receive fresh proofs.</summary>
+    [Fact]
+    public void RepeatedSlotsReusePreparationWithoutReusingPointOrWeightEvidence()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var charged = 0;
+        var (owner, point, _, _) = Fixture(.25f, count => charged += count, token);
+        var first = owner.Enclose(Slots, Bytes, Weights, point, 0, token);
+        Assert.Equal(13, charged);
+        Assert.Equal(first, owner.Enclose(Slots, Bytes, Weights, point, 0, token));
+        Assert.Equal(22, charged);
+
+        var otherPoint = point + new Vector3(1, 0, 0);
+        float[] otherWeights = [.5f, 0, 0, 0];
+        var actual = owner.Enclose(Slots, Bytes, otherWeights, otherPoint, 0, token);
+        var (fresh, _, _, _) = Fixture(.25f, _ => { }, token);
+        Assert.Equal(fresh.Enclose(Slots, Bytes, otherWeights, otherPoint, 0, token), actual);
+        Assert.Equal(31, charged);
+        Assert.NotEqual(first, actual);
+        Assert.Throws<ArgumentException>(() => owner.Enclose(InvalidZeroSlot, Bytes, Weights, point, 0, token));
+        Assert.Equal(31, charged);
+    }
+
+    /// <summary>A full cache retains its existing entries while later distinct and reordered requests remain uncached.</summary>
+    [Fact]
+    public void CacheCapacityAndOrderedZeroSlotsRemainBounded()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var charged = 0;
+        var (owner, point, _, _) = Fixture(0, count => charged += count, token, 129);
+        int[] request = [0, 0, 0, 0];
+        for (var joint = 0; joint < 129; joint++)
+        {
+            request[0] = joint;
+            owner.Enclose(request, Bytes, Weights, point, 0, token);
+        }
+        Assert.Equal(129 * 13, charged);
+        request[0] = 0;
+        owner.Enclose(request, Bytes, Weights, point, 0, token);
+        Assert.Equal(129 * 13 + 9, charged);
+        request[0] = 128;
+        owner.Enclose(request, Bytes, Weights, point, 0, token);
+        Assert.Equal(130 * 13 + 9, charged);
+        request[0] = 0;
+        request[1] = 1;
+        owner.Enclose(request, Bytes, Weights, point, 0, token);
+        Assert.Equal(131 * 13 + 9, charged);
+    }
+
     /// <summary>Builds stored-world evidence using eight actual destination scale edges and a large unchanged inverse bind.</summary>
     private static (ModelGltfGranny2RestPosition Owner, Vector3 Point, Matrix4x4[] Stored, Matrix4x4 Destination)
-        Fixture(float sourceShift, Action<int> chargeWork, CancellationToken token)
+        Fixture(float sourceShift, Action<int> chargeWork, CancellationToken token, int jointCount = 1)
     {
         const float center = 262144;
         var worlds = Enumerable.Repeat(Matrix4x4.Identity, 8).ToArray();
@@ -103,8 +152,9 @@ public sealed class ModelGltfGranny2RestPositionTests
         var output = Output();
         var hierarchy = SceneHierarchyArithmeticCertificate.EncloseStoredWorlds(worlds, nodes, output, token);
         var bind = Matrix4x4.CreateTranslation(-center, 0, 0);
-        Matrix4x4[] stored = [bind with { M41 = -center + sourceShift }];
-        var owner = new ModelGltfGranny2RestPosition([hierarchy[^1]], [bind], stored, output, chargeWork, token);
+        var stored = Enumerable.Repeat(bind with { M41 = -center + sourceShift }, jointCount).ToArray();
+        var owner = new ModelGltfGranny2RestPosition(Enumerable.Repeat(hierarchy[^1], jointCount).ToArray(),
+            Enumerable.Repeat(bind, jointCount).ToArray(), stored, output, chargeWork, token);
         return (owner, new Vector3(center + .5f, 0, 0), stored, bind * world);
     }
 

@@ -9,48 +9,62 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: complete independent Blender native animation conversion.**
+**Active: complete independent native conversion; establish current-reader correspondence first.**
 
-AWE now adopts canonical Shared `11008b63` at application pin commit `519d063`.
-The earlier production integration (`ecf4e989`, `60a7b862`, `57b6e1fa`) remains;
-`ff7d6ded` reports the actual fixed rest-bound refusal. `fc4868cd` adds stable
-GLB helper-frame candidates; `11008b63` prevents a loose segment from choosing
-an endpoint that strands a tighter segment. All original source values, clip
-identities and fixed conversion limits remain intact.
+AWE `f759a5e` pins Shared `7d3793e1`. Shared `beeddc92` uses aligned SVD
+factors throughout, and `7d3793e1` certifies their coupled rotation with actual
+scale-axis correspondence. Original source controls and fixed limits are unchanged.
+Full isolated Media/test builds retain 201/254 warnings, zero errors; all 43
+focused cases pass. The earlier broad run timed out after 24 passing cases in
+`OriginalRawAnimationReceivesIndependentWriterAdmission`; that case remains
+unverified and was excluded from the focused run, not counted as passing.
 
-**Verified:** locked portable consumer restores and builds pass. The final AWE
-portable executable builds with zero warnings/errors; Shared Media retains 201
-existing warnings. All 14 focused affine-conversion cases pass with the existing
-254-warning test baseline. AWE's independent corpus cases (`d1c852d`) retain
-the four original Granny 1 cases and add separately selectable Reporter writers.
-The earlier synthetic Blender saved-file checks remain valid for their stated
-profiles. No new Windows GUI, visual, publish or release acceptance is claimed.
+The actual AWE Reporter GLB check now clears the previous affine-factor failures
+and reaches a **rest-position bound failure: 0.0005606039184917348 m > 0.0005 m**.
+One case ran and failed in 4.174 seconds; no output was published. Consumer
+Media/application/test builds pass with 201/0/16 existing warnings and zero errors.
+The separate Blender rest bound remains 0.03554255959368865 m > 0.0005 m,
+unrerun. Neither bound is a measured saved-file displacement.
 
-**Still failing on the actual Reporter model and idle:** Blender computes a
-rest-position bound of `0.03554255959368865` m against the fixed `0.0005` m limit;
-its normal bound is within `0.1` degrees. This is not measured saved-file error.
-GLB still fails at a stable-to-SVD factor transition at adjacent Float32 times.
-The latest GLB-only consumer check executed one case and failed in 3.680 seconds;
-no output was published. The separate Blender CLI memory-admission failure is
-recorded as NotAttempted, not a conversion test. Source and output metadata checks
-are not a substitute for a passing export.
+**Current code:** canonical `fa4bcfed` adds a bounded, optional destination-only
+bind-space proof after the original raw rest proof. Four transient slots preserve
+duplicates and zeros; native source arithmetic, limits and cancellation remain.
+It is **not adopted by AWE**. Full builds pass with 201/254 existing warnings;
+16 of 18 initial cases pass. Two new cases stopped at an unsupported fixture
+magnitude assertion. Test-only `366e9d79` corrects that assertion and builds, but
+the four-case retry did not start because 4 GiB memory admission timed out. No actual export
+retry will precede the reader/runtime comparison below. Changed implementation:
+`ModelGltfGranny2RestPosition`, `ModelGltfGranny2StaticEvidence`,
+`ModelGltfGranny2StaticMeasurement`, and the new focused rest-position tests.
 
-**Next:** finish continuous helper-basis handling across the original GLB track
-and distinguish actual Blender armature error from independent interval growth.
-Do not repeat unchanged corpus runs. Granny 2 own-animation preview remains a
-separate ModelsTab/GrannyModelLoader integration gap. Remaining native layouts,
-ordinary skins, morph/point mapping, rigid bindings, application parity and
-M1-M6/TB1-TB6 acceptance remain open. All owned processes are terminal and the
-component claim is released; peer source, staging and pins are preserved.
-[Exact sources, payloads and retained failures](docs/validation/blender-armature-static-20261001.json).
+**Reader/runtime gate:** the owner reiterated that Granny support began as WIP
+and that the shipped game DLL should anchor uncertain interpretation. Existing
+LCP 2.4.0.10 disassembly and native captures are retained, and the local DLL hash
+still matches `bf8352a753a7b769faa3fdd4b10ed1b95bf5de2b5432ff5c097a7d87bfb6fb33`.
+However, the previous 1,395-vertex managed comparison constructed its source from
+captured native frames; it did not exercise AWE parsing. AWE `58ad78d` adds `Granny2NativeReaderCorpusTests`, an actual-reader
+corpus check against existing `LcpNativeVertex03/samples.json`
+without copying it or recapturing native output. Its test build and execution
+were not attempted: 4 GiB admission timed out with free memory later at 1.80 GiB.
+Set `AWT_LCP_NATIVE_VERTEX_CAPTURE` to that existing capture. Check original frames, curves,
+vertices, inverse binds, ordered weights and palette identity before conversion.
+Keep PC24/PC53 binding/sample qualifications, the explicit Y-up presentation root,
+and eight untested rigid attachments visible; do not infer complete game parity.
 
-**Storage:** 21 completed logs/runners were losslessly compressed from 1,022,750
-to 68,460 bytes, with decoded hashes verified before removing originals. The
-reused execution folder contains **761,387 bytes**, a net increase of **111,521
-bytes** since its prior checkpoint. No loose logs/runners or current-run
-Blender/export temporary directories remain. No new backups, checkouts, copied
-payloads or build trees were created. The larger accumulated storage issue is
-still open; rejected cleanup targets were not retried.
+**Next:** complete that source correspondence check, fix any reader/adapter
+mismatch at its source, then qualify the independent GLB/Blender rest and complete
+clip outputs. Granny 2 own-animation preview, remaining native layouts, ordinary
+skins, morph/point mapping, rigid bindings, GUI/platform/release acceptance and
+all M1-M6/TB1-TB6 remain open. Peer changes and pins are preserved.
+[Retained source/payload evidence](docs/validation/blender-armature-static-20261001.json).
+
+**Storage:** all owned checks are terminal. Fifteen completed logs/runners were
+losslessly compressed from 1,374,384 to 83,596 bytes with decoded hashes checked.
+The reused execution folder contains 863,236 bytes: **101,849 bytes added** since
+its prior checkpoint. No loose logs/runners or new Granny/export temporary roots
+remain. Existing build trees and the native capture were reused; no new backups,
+checkouts, payload copies or build trees. The larger storage issue remains open;
+previously rejected cleanup targets were not retried.
 [Retention policy](docs/storage-retention.md).
 
 **Completed: shared native timeline caption correction.** Canonical runtime

@@ -1158,5 +1158,70 @@
       "newBackupsCheckoutsPayloadCopiesOrBuildTrees": 0,
       "note": "Every decoded compressed hash verified before removing the original. Earlier rejected cleanup targets not retried; accumulated storage issue remains open."
     }
+  },
+  "affineCorrelation": {
+    "recordedUtc": "2026-10-02T18:16:54.400688+00:00",
+    "sharedRuntime": "7d3793e1c52aaaca2c29343c9c14d1f3b2d0495b",
+    "aweSource": "f759a5ed9e2d8755d47ec09c6842b26ea08b458a",
+    "implementation": [
+      "beeddc92 replaces mixed stable/SVD endpoints with aligned SVD throughout and bounds coupled helper rotations.",
+      "f6dd09fd changes XML documentation only.",
+      "7d3793e1 preserves actual rotation-axis/scale correspondence with an independent commutator curvature bound.",
+      "Original values, clips, factor envelopes, STEP/bridge handling and fixed conversion limits remain unchanged."
+    ],
+    "checks": {
+      "initial": "coupled-affine.json: build passes; 24 cases pass before 120-second timeout in OriginalRawAnimationReceivesIndependentWriterAdmission. Aborted run is not a pass.",
+      "focused": "coupled-affine-focused.json: 41 pass in 1.253 seconds; excludes only the timed-out whole-writer case.",
+      "final": "commutator-affine.json: 43 pass in 1.246 seconds. Full runtime/tests 201/254 existing warnings, zero errors.",
+      "consumer": "awe-commutator-affine.json: Full Media/application/tests pass with 201/0/16 warnings, zero errors. One actual GLB corpus case fails in 4.174 seconds; no output published."
+    },
+    "failureProgression": [
+      {
+        "receipt": "awe-coupled-affine.json",
+        "failure": "Factor continuity at adjacent Float32 times",
+        "firstBound": 1.0105907976952353e-05,
+        "limit": 5.228038311004638e-06
+      },
+      {
+        "receipt": "awe-commutator-affine.json",
+        "failure": "Previous affine-factor refusals clear; static rest-position comparison fails",
+        "boundMeters": 0.0005606039184917348,
+        "limitMeters": 0.0005
+      }
+    ],
+    "pendingRestRefinement": {
+      "runtime": "fa4bcfed",
+      "implementation": "Optional four-entry destination-only bind-space witness after complete authoritative raw proof; unchanged source, zero slots, limits, cancellation; finite bounded extra work and storage.",
+      "adoptedByAwe": false,
+      "initialCheck": "raw-rest-position.json: Full builds pass at 201/254 warnings; 16/18 tests pass. Two new theory cases stop at an unsupported fixture magnitude assertion; correction pending.",
+      "testCorrection": "366e9d79",
+      "correctedCheck": "raw-rest-position-correction.json: test build passes with254 existing warnings; four-case retry NotAttempted at default4GiB admission. No actual AWE adoption/retry."
+    },
+    "readerRuntimeGate": {
+      "priority": "Verify actual current AWE reader and adapter against retained original-runtime data before further corpus export tuning.",
+      "dllSha256": "bf8352a753a7b769faa3fdd4b10ed1b95bf5de2b5432ff5c097a7d87bfb6fb33",
+      "dllHashRechecked": true,
+      "capture": "TestOutput/archive-waveform-20260914/LcpNativeVertex03/samples.json",
+      "captureSha256": "54c36f90a6e8e39f7928429e25aca7f3a3aadf95762f5e259bb844dcd31e82ad",
+      "historicalLimitation": "Previous managed deformation comparison constructs source from native captured frames and does not exercise AWE parsing.",
+      "currentCheck": "Granny2NativeReaderCorpusTests implemented, but test compilation and execution NotAttempted: default4GiB admission timeout. Exact original fields and17-lane frames are the primary gate; post-Y-up mesh differences are diagnostic only.",
+      "aweTestSource": "58ad78d998a70bf43c994bdc79130369e9e36c71",
+      "receipt": "awe-native-reader.json",
+      "environmentVariable": "AWT_LCP_NATIVE_VERTEX_CAPTURE",
+      "lastObservedFreeGiB": 1.8
+    },
+    "remaining": "Complete independent GLB and Blender conversion, current-reader qualification, actual saved readback, source animation preview and all remaining M1-M6/TB1-TB6 acceptance. No new GUI, render or release evidence.",
+    "storage": {
+      "executionFolderBytes": 863236,
+      "growthFromPreviousCheckpointBytes": 101849,
+      "compressedFiles": 15,
+      "originalLogAndRunnerBytes": 1374384,
+      "compressedLogAndRunnerBytes": 83596,
+      "decodedHashesVerified": true,
+      "rawLogsAndRunnersRemaining": 0,
+      "newGrannyTemporaryRootsRemaining": [],
+      "newBuildTreesBackupsCheckoutsOrPayloadCopies": 0
+    },
+    "ownedProcesses": "All terminal; no further corpus retry until actual-reader/native comparison."
   }
 }

@@ -826,7 +826,7 @@
     ]
   },
   "nativeSceneIntegration": {
-    "status": "implemented and committed; compilation and tests pending",
+    "status": "compiled with focused validation; fixture and analyzer corrections committed, awaiting targeted recheck",
     "sourceCommits": [
       "f13babd85c76958b67c82ab826716655b2c28f3b",
       "3c56ace0c0c53ec813923c5ecb73e91f0d2389c8"
@@ -853,7 +853,8 @@
       "nextChecks": [
         "Build Core, Core.Tests, Media.Blender and Media.Blender.Tests in existing Full Release directories with matching profiles and locked restore.",
         "Run affected classes plus pending BlendNativeHierarchyRefinementTests and existing BlendNativeHierarchyPreparationTests; no duplicate broad suite needed."
-      ]
+      ],
+      "historical": true
     },
     "limits": [
       "Geometry evidence remains conditional on the documented point/normal arithmetic profiles; it is not native saved-file or render validation.",
@@ -874,7 +875,7 @@
     },
     "laneOwnership": {
       "sourceCommit": "909e4c9f5a88cce9c6c922a858e11331bb8a2a33",
-      "status": "committed; uncompiled and untested",
+      "status": "compiled; both lane ownership cases passed in the 92 passing Blender cases; subsequent mechanical corrections await recheck",
       "change": "Recipe and request retain the exact complete geometry result. Manifest mapping consumes its measured SkinLanes instead of recomputing them. Lowerers retain exact source identity; foreign sources, mismatched hierarchy/cache owners and stale results refuse. Original normal-influence bytes and ordinary package behavior remain unchanged.",
       "newAuthoredCases": 2,
       "tests": [
@@ -892,7 +893,8 @@
         ],
         "consecutiveGoalTurns": 3,
         "ownedBuildProcessesRunning": false,
-        "currentTurnBuildAttempted": false
+        "currentTurnBuildAttempted": false,
+        "resolved": "Memory recovered on October 2; all four builds and both focused test runs executed. See execution20261002."
       },
       "nextProductionHook": "After validation, prepare a local immutable recipe from the existing layout/cache, real BlendArmatureNativePreparation receipts and AnalyzeGeometry. Reserve and resolve fixed pending plan identities; pass the completed recipe to packaging and final publication. Do not open raw admission before runtime/report and saved-file prerequisites pass.",
       "storage": {
@@ -900,6 +902,99 @@
         "netGeneratedArtifactBytes": 0,
         "newBuildTreesBackupsCheckoutsOrPayloads": 0
       }
+    },
+    "execution20261002": {
+      "sourceCommit": "9ef117b983ae82a6c336952f1939a2fc51fc6656",
+      "startedUtc": "2026-10-02T15:02:35.6264697Z",
+      "finishedUtc": "2026-10-02T15:09:27.56999Z",
+      "profile": "Full Release, isolated; existing build trees; 4 GiB admission",
+      "builds": [
+        {
+          "project": "src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj",
+          "exitCode": 0
+        },
+        {
+          "project": "tests/Slfx77.Multitool.Core.Tests/Slfx77.Multitool.Core.Tests.csproj",
+          "exitCode": 0
+        },
+        {
+          "project": "src/Slfx77.Multitool.Media.Blender/Slfx77.Multitool.Media.Blender.csproj",
+          "exitCode": 0
+        },
+        {
+          "project": "tests/Slfx77.Multitool.Media.Blender.Tests/Slfx77.Multitool.Media.Blender.Tests.csproj",
+          "exitCode": 0
+        }
+      ],
+      "warnings": {
+        "Core": 198,
+        "Core.Tests": 314,
+        "Media.Blender": 107,
+        "Media.Blender.Tests": 113
+      },
+      "coreTests": {
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      },
+      "blenderTests": {
+        "passed": 92,
+        "failed": 1,
+        "skipped": 0
+      },
+      "failure": "Point-domain test expected AnalyzeGeometry refusal, but CreateSourceSpace correctly rejects the fixture earlier. Runtime refusal preserved; corrected test asserts the actual earliest boundary.",
+      "payload": [
+        {
+          "path": "src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+          "sha256": "B8152B91B14CE20CFE61D0B8239ECB6EDC6730590B5503C9BAFFD55239AD2DBB",
+          "version": "0.1.0-preview.20260910.1+9ef117b983ae82a6c336952f1939a2fc51fc6656"
+        },
+        {
+          "path": "tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.Tests.dll",
+          "sha256": "42624D046E671C1EB832910A470E2E95ABD7A1A9924F57CD91EB46310603FF49",
+          "version": "0.1.0-preview.20260910.1+9ef117b983ae82a6c336952f1939a2fc51fc6656"
+        },
+        {
+          "path": "src/Slfx77.Multitool.Media.Blender/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.dll",
+          "sha256": "34E957C0C15D23DB115F8F9EFB3FD7C3435920BC021C6395EBAD1ABA2076A014",
+          "version": "0.1.0-preview.20260910.1+9ef117b983ae82a6c336952f1939a2fc51fc6656"
+        },
+        {
+          "path": "tests/Slfx77.Multitool.Media.Blender.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.Tests.dll",
+          "sha256": "7E2D69DB949090FCACE51F7C8744CD9351DCC588E7CAC0BDFB7100869073FCEC",
+          "version": "0.1.0-preview.20260910.1+9ef117b983ae82a6c336952f1939a2fc51fc6656"
+        }
+      ],
+      "correctiveCommit": "05e76280125c7de604371cd1acc77d2e55dae612",
+      "correctiveValidation": "Scoped diff check passed; no rebuild or test rerun yet. Fixes method grouping, concrete private return, nullable expression, token ordering, collection projection and the point-domain fixture.",
+      "remainingChecks": "Rebuild changed Core and Blender runtime plus Blender.Tests in current Full directories; rerun affected Blender geometry cases. Initial 11 Core and remaining 92 Blender cases already passed; no repeat broad suite required.",
+      "executionRecord": "TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/native-integration.json",
+      "storage": {
+        "retention": [
+          {
+            "original": "native-integration.log",
+            "sha256": "42ADB848AE35402443CD6AFE766F3736074E8733EF66C3F3D56C0415EB90EC8F",
+            "originalBytes": 450038,
+            "replacement": "native-integration.log.gz",
+            "replacementBytes": 26521,
+            "decodedSha256": "42ADB848AE35402443CD6AFE766F3736074E8733EF66C3F3D56C0415EB90EC8F"
+          },
+          {
+            "original": "native-package-geometry-runner.ps1",
+            "sha256": "BF29E4C9DC7D962D9741C7AB0B01CFE453EC6421AB0B6448EF91504AE4E12022",
+            "originalBytes": 4419,
+            "replacement": "native-integration-runner.ps1.gz",
+            "replacementBytes": 1645,
+            "decodedSha256": "BF29E4C9DC7D962D9741C7AB0B01CFE453EC6421AB0B6448EF91504AE4E12022"
+          }
+        ],
+        "netFreedByCompactionBytes": 425551,
+        "executionFolderBytes": 594243,
+        "growthFromPreRunBytes": 31781,
+        "newBuildTreesBackupsCheckoutsOrPayloadCopies": 0,
+        "rawLogsAndRunnersRemaining": 0
+      },
+      "limits": "No native saved-file, renderer, consumer, GUI or release acceptance. Production raw admission unchanged."
     }
   }
 }

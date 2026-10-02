@@ -40,7 +40,8 @@ internal static class ModelGltfHierarchyTrsLocals
     /// <remarks>The caller performs written-channel admission. Shared branch evaluation retains the
     /// original reference and finite-domain checks; only optional source refinement and source/target
     /// comparison work are omitted. Key boundaries, held samples, sanitation and matrix arithmetic
-    /// remain identical. Work is O(K log K) and auxiliary storage O(K) for K intersecting keys.</remarks>
+    /// remain identical. Work is O(log N + K log K) and auxiliary storage O(K) for N retained
+    /// keys and K intersecting keys across at most three admitted tracks.</remarks>
     /// <exception cref="NotSupportedException">The authored rest or original finite arithmetic is unsupported.</exception>
     /// <exception cref="OperationCanceledException">Cancellation is requested before publication.</exception>
     internal static SceneAffineMatrixEnvelope EncloseDestination(SceneNode node,
@@ -68,9 +69,8 @@ internal static class ModelGltfHierarchyTrsLocals
         float first, float last, CancellationToken token)
     {
         var boundaries = new SortedSet<float> { first, last };
-        foreach (var track in tracks)
+        foreach (var times in tracks.Select(static track => track.Times))
         {
-            var times = track.Times;
             for (var key = Upper(times, first); key < times.Count && times[key] < last; key++)
             {
                 token.ThrowIfCancellationRequested();

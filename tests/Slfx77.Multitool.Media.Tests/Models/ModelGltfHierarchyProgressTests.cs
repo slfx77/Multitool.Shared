@@ -25,7 +25,8 @@ public sealed class ModelGltfHierarchyProgressTests
         Assert.Equal("original", failure.Data["retained"]);
         Assert.Equal(Slfx77.Multitool.Core.Models.Export.SceneSourcePoseBounds.MaximumWorkItems, data["sourceWork"]);
         Assert.Equal(2, data["clip"]);
-        Assert.Equal(new[] { .25f, .5f }, Assert.IsType<float[]>(data["window"]));
+        var expectedWindow = new[] { .25f, .5f };
+        Assert.Equal(expectedWindow, Assert.IsType<float[]>(data["window"]));
         Assert.Equal(0, data["acceptedWindows"]);
     }
 

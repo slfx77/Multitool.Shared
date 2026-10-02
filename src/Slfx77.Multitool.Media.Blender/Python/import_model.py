@@ -286,6 +286,17 @@ class RawJson(str):
     __slots__ = ()
 
 
+class AnimationMetadataJson(dict):
+    """Keep decoded metadata available to native admission alongside its original bounded JSON spelling."""
+
+    __slots__ = ("_animation_source_json",)
+
+    def __init__(self, decoded, original):
+        """Own the top-level object and original text; validation rejects later changes anywhere in its tree."""
+        super().__init__(decoded)
+        self._animation_source_json = original
+
+
 # ---------------------------------------------------------------------------
 # Startup checks and arguments
 # ---------------------------------------------------------------------------
@@ -420,7 +431,10 @@ def _parse_manifest_text(text):
             elif key in _FAST_MEMBERS:
                 result[key], index = leaf(index)
             else:
+                start = index
                 result[key], index = value(index)
+                if key == "metadata" and isinstance(result[key], dict):
+                    result[key] = AnimationMetadataJson(result[key], text[start:index])
             index = skip(index)
             if text.startswith(",", index):
                 index += 1
@@ -597,6 +611,9 @@ def _json_write(value, out):
     if isinstance(value, RawJson):
         out.append(str(value))
     elif isinstance(value, dict):
+        if getattr(value, "_animation_source_json", None) is not None:
+            out.append(_animation_sources_original_json(value))
+            return
         out.append("{")
         for position, (key, item) in enumerate(value.items()):
             if position:
@@ -5156,6 +5173,12 @@ def _animation_sources_string_bytes(value, maximum, quoted=True):
 
 def _animation_sources_json_bytes(value, maximum, visits, depth=0):
     """Preflight JSON sizes and finite scalars without materializing a second complete metadata string."""
+    original = getattr(value, "_animation_source_json", None) if isinstance(value, dict) else None
+    if original is not None:
+        size = _animation_sources_string_bytes(original, maximum, quoted=False)
+        _animation_sources_json_values(value, visits, depth)
+        _animation_sources_original_json(value)
+        return size
     visits[0] -= 1
     if visits[0] < 0 or depth > ANIMATION_SOURCE_MAXIMUM_DEPTH:
         raise PackageError("Animation source metadata exceeds its bounded visit or nesting allowance.")
@@ -5184,6 +5207,38 @@ def _animation_sources_json_bytes(value, maximum, visits, depth=0):
     if size > maximum:
         raise PackageError("Animation source metadata exceeds its bounded UTF-8 budget.")
     return size
+
+
+def _animation_sources_json_values(value, visits, depth):
+    """Validate decoded original metadata without charging a different serializer's numeric spelling as input bytes."""
+    visits[0] -= 1
+    if visits[0] < 0 or depth > ANIMATION_SOURCE_MAXIMUM_DEPTH:
+        raise PackageError("Animation source metadata exceeds its bounded visit or nesting allowance.")
+    if isinstance(value, (dict, list)):
+        if len(value) > visits[0]:
+            raise PackageError("Animation source metadata exceeds its bounded visit allowance.")
+        if isinstance(value, dict):
+            for key, item in value.items():
+                _animation_sources_string_bytes(key, ANIMATION_SOURCE_MAXIMUM_BYTES, quoted=False)
+                _animation_sources_json_values(item, visits, depth + 1)
+        else:
+            for item in value:
+                _animation_sources_json_values(item, visits, depth + 1)
+    elif isinstance(value, str):
+        _animation_sources_string_bytes(value, ANIMATION_SOURCE_MAXIMUM_BYTES, quoted=False)
+    elif type(value) is float:
+        if not math.isfinite(value):
+            raise PackageError("Animation source metadata contains an unsupported numeric value.")
+    elif value is not None and type(value) not in (int, bool):
+        raise PackageError("Animation source metadata contains a value that JSON cannot preserve.")
+
+
+def _animation_sources_original_json(value):
+    """Reject stale retained spelling after decoded mutation, using one temporary bounded original object at a time."""
+    original = value._animation_source_json
+    if not _animation_sources_equal(dict(value), _parse_manifest_text(original)):
+        raise PackageError("Decoded animation metadata no longer matches its retained original JSON.")
+    return original
 
 
 def _animation_sources_equal(left, right):

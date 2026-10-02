@@ -17,7 +17,7 @@ def load_sources_module():
     module, actions = load_module()
     path = Path(__file__).resolve().parents[3] / "src/Slfx77.Multitool.Media.Blender/Python/import_model.py"
     parsed = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
-    names = {"RawJson", "_parse_manifest_text", "_json", "_json_write", "_set_prop", "_is_number_list",
+    names = {"RawJson", "AnimationMetadataJson", "_parse_manifest_text", "_json", "_json_write", "_set_prop", "_is_number_list",
              "_apply_document_metadata", "_native_owners"}
     selected = [node for node in parsed.body if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in names]
     module.update(json=json, re=re, _RAW_MEMBERS=frozenset(("payload", "extras", "details")),
@@ -118,6 +118,44 @@ class AnimationSourceTests(unittest.TestCase):
         self.assertEqual([None, 1, 0], [entry.get("outputAnimationIndex") for entry in saved])
         self.assertEqual(2, scene["mt_active_animation_index"])
         self.assertEqual({1, 2}, {action["mt_animation_index"] for action in self.actions})
+
+    def test_original_metadata_bytes_survive_number_spelling_expansion_at_limits(self):
+        """Actual package parsing budgets and persists the writer's JSON while standalone dictionaries use their own spelling."""
+        original = '{"value":1E+10,"negative":-0.0}'
+        source = source_manifest()
+        source["animationSources"][0]["metadata"] = "replace-original-metadata"
+        text = json.dumps(source).replace('"replace-original-metadata"', original)
+        parsed = self.module["_parse_manifest_text"](text)
+        self.module["ANIMATION_SOURCE_MAXIMUM_METADATA_BYTES"] = len(original.encode("utf-8"))
+        self.module["ANIMATION_SOURCE_MAXIMUM_BYTES"] = len(original.encode("utf-8")) + len("same")
+        self.module["_check_manifest"](parsed)
+        context = self.context(parsed, Package())
+        self.module["_apply_document_metadata"](context)
+        self.assertIn(original, self.module["bpy"].context.scene["mt_animation_sources"])
+        plain = source_manifest()
+        plain["animationSources"][0]["metadata"] = json.loads(original)
+        with self.assertRaises(self.module["PackageError"]):
+            self.module["_animation_sources_validate"](plain)
+        self.module["ANIMATION_SOURCE_MAXIMUM_METADATA_BYTES"] -= 1
+        with self.assertRaises(self.module["PackageError"]):
+            self.module["_animation_sources_validate"](parsed)
+
+    def test_mutated_decoded_metadata_cannot_reuse_old_byte_counts_or_persist_old_text(self):
+        """Top-level, nested and signed-zero changes are rejected even when a caller mutates both playable copies alike."""
+        for mutation in (lambda metadata: metadata.update(extra="new"),
+                         lambda metadata: metadata["nested"].append(2),
+                         lambda metadata: metadata.update(zero=0.0)):
+            with self.subTest(mutation=mutation):
+                source = source_manifest(Package())
+                for metadata in (source["animationSources"][1]["metadata"], source["animations"][0]["metadata"]):
+                    metadata.update(nested=[1], zero=-0.0)
+                parsed = self.module["_parse_manifest_text"](json.dumps(source))
+                for metadata in (parsed["animationSources"][1]["metadata"], parsed["animations"][0]["metadata"]):
+                    mutation(metadata)
+                with self.assertRaises(self.module["PackageError"]):
+                    self.module["_animation_sources_validate"](parsed)
+                with self.assertRaises(self.module["PackageError"]):
+                    self.module["_json"](parsed["animationSources"])
 
     def test_invalid_source_shapes_and_mappings_fail_before_numeric_streams(self):
         """Unordered, missing, duplicate and incorrectly mapped identities never become partial native playback."""

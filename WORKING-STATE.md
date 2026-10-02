@@ -9,54 +9,61 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: original Granny export failures are localized; conversion fixes are checked.**
+**Active: source-reader evidence is qualified; original export conversion remains open.**
 
-Canonical Shared now contains GLB runtime `c4379523` / fixture `aea3c365` and
-Blender runtime `1fdbf922` (correlation at `2eb0e6b6`). Diagnostics are `be5beb81`
-and `02743714`. Full portable builds pass with the existing 201/254 Media and
-103/112 Blender warning counts, zero errors. All **20 Media and 44 Blender cases
-pass**, including production GLB readback, cancellation and independent stored
-Blender arithmetic checks. Earlier fixture/oracle failures and the initial test
-batch's two-minute abort remain recorded; the corrected Media run took 2m40.616s.
+Canonical Shared runtime `eba4da20` prepares written GLB hierarchies once and
+repairs requested native animation keys in batches of 64. Test correction
+`37dad1ef` restores the 254-warning test baseline; runtime retains 201 warnings.
+All 41 affected Media cases pass, including saved synthetic GLB readback and
+publication cancellation; the final test-only correction passes its five cases.
+Earlier prepared-owner checks passed 67 cases. Terminal failures now preserve
+progress, including requested keys and completed repair passes.
 
-**Original Reporter remains incomplete.** Hash-matched production reader runs
-finish in roughly 2-3 seconds. GLB still cancels at the unchanged two-minute
-limit: early decline reduces vertex visits from 602,318 to 15,181, with 3,936
-attempts instead of 853. Only rest is accepted in both runs; no clip is certified.
-Geometry time falls from 92.054s to 3.632s, while destination hierarchy evaluation
-now accounts for 90.504s. These are bounded diagnostic measurements, not a
-completed-export speedup. Rejected attempts publish no partial evidence; accepted
-windows still visit every vertex and original slot, with unchanged fixed limits.
+**Original Reporter still does not export.** Its current GLB diagnostic reads in
+1.105 seconds, requests 64 keys across 129 attempts, then reaches the existing
+128 MiB candidate-sampling allowance before completing a repair. Rest alone is
+accepted. This is conversion admission after a successful read, not an observed
+parser failure or a completed-export speedup. The prior prepared-only pass
+exhausted source work after 5,311 attempts; both results remain recorded. Fixed
+accuracy/work limits, complete original clips, source bytes and scale are intact.
 
-Blender's bound improves only from 0.03386333840846049 m to 0.03381045127636774 m,
-still above 0.0005 m. Its maximum is node 42 / mesh 0 / primitive 0 / vertex 497 /
-skin 0. The dominant Y destination interval remains [-26.77107048034668,
--26.71696662902832] m against an essentially exact source -26.7440185546875 m.
-The optional inverse witness preserves original rounding, flushing, all sixteen
-lanes and prepaid costs; it does not resolve this remaining destination slack.
-These are conservative bounds, not observed Blender displacement. Neither
-original writer reached saved readback. Source bytes, scale and clips are intact.
+Blender runtime `e86cf4eb` now uses the actual evaluated root transform through
+all hierarchy phases and an exact final package-16 correspondence check. Its
+original Reporter rest bound falls from 0.03381045127636774 m to
+0.0028453198872230813 m, still above 0.0005 m. This is a conservative destination
+arithmetic bound, not measured mesh displacement. The maximum remains node 42 /
+vertex 497 / palette joint 5, with the rest channel matrix as the largest
+remaining diagnosed uncertainty. Original Blender output/readback remains open.
+All 190 selected managed cases have passing evidence, including explicit actual
+Blender save/reopen and refusal checks; 57 Python cases pass. Runtime/test
+warnings remain 103/112, zero errors. Invalid filter and omitted-explicit runner
+attempts are retained as harness mistakes; the corrected runs pass.
 
-AWE stays at `886c49f`, runtime `dc10e59`, test-comment `330d533`, exact Shared pin
-`535f8b87586d09cc009cc6e552236e8583dbd03b`. The diagnostics load identified canonical
-Shared binaries with the current AWE reader; they do not establish consumer/GUI
-adoption. Earlier reader/DLL evidence remains qualified to Reporter rest/0/0.5,
-PC53 binding and PC24 sampling, with 16,704 counted exact lanes and original
-vertex/normal/influence checks. Other revisions, unsampled poses and rendered
-parity remain open. The WIP reader is not presumed universally correct.
+AWE stays clean at `886c49f`, runtime `dc10e59`, test-comment `330d533`, exact
+Shared pin `535f8b87586d09cc009cc6e552236e8583dbd03b`. These diagnostics use identified
+canonical Shared binaries and the current AWE reader; they do not establish
+consumer/GUI adoption. The original Granny/Granny 2 WIP status remains relevant:
+Capstone disassembly and guarded execution of the exact game DLL previously
+identified and corrected source curve, matrix and deformer behavior. The current
+registered reader matches 16,704 counted source/frame/matrix lanes at Reporter
+rest/0/0.5, with PC53 binding and PC24 sampling explicit. Other revisions,
+unsampled poses, additional control paths and rendered parity remain open.
 
-Next: close GLB destination/window/refinement cost and isolate the remaining
-Blender destination factors at that vertex, then adopt Shared deliberately and
-complete original exports/readback and own-clip GUI/render acceptance. All
+Next: inspect GLB candidate retention and admission without enlarging its
+budget; capture production-equivalent evaluated rest channel matrices for
+Blender, with exact final correspondence before animation and unchanged complete
+animated coverage. Then deliberately adopt Shared and finish original exports,
+saved readback and AWE own-clip GUI/render acceptance. No installed Blender CPU
+inverse branch is proven; retain its existing arithmetic coverage. All
 M1-M6/TB1-TB6 and platform/release gates remain active.
 [Exact source, attempts and payload evidence](docs/validation/blender-armature-static-20261001.json).
 
-Owned runs are terminal. The existing execution directory contains 1,743,694
-bytes: 146,603 added record bytes this turn. Thirteen completed logs/runners were
-compressed with decoded SHA-256 verification (1,302,638 to 73,502 bytes). No loose
-logs/runners, new backups, checkouts, payload copies, build trees or owned fixture
-leftovers. Peer source and pins remain untouched; historical storage cleanup is
-still open. [Retention policy](docs/storage-retention.md).
+Owned execution checks are terminal. The reused directory contains 1,912,954
+bytes, 169,260 added record bytes. Verified compression/runner retirement freed
+1,369,506 bytes after its receipt. No loose logs/runners, owned fixture leftovers,
+new backups, checkouts, payload copies or build trees remain from this increment.
+Peer source and pins remain untouched; historical storage cleanup is still open.
+[Retention policy](docs/storage-retention.md).
 
 **Completed: shared native timeline caption correction.** Canonical runtime
 `d3954a9a` rounds reconstructed ticks before whole-second formatting. Its source

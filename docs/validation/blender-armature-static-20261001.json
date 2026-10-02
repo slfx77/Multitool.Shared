@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "sourceCommit": "4998148e65f02e4f64ce8d6923583d91d261f7ce",
   "recordedUtc": "2026-10-02T03:55:43.536833+00:00",
-  "status": "Synthetic native Blender checks pass; actual AWE Reporter GLB and Blender conversion remain failing gates. AWE adopts the current shared writers; GUI, remaining profiles and release acceptance remain open.",
+  "status": "Canonical Shared conversion improvements are built and checked. Original Reporter still fails GLB candidate-memory admission and Blender rest geometry bounds; no saved original readback or new AWE pin/GUI acceptance.",
   "implementation": [
     "Conditional static bone references and complete helper envelopes",
     "Cached original-skin bindings in the existing scene coordinator with cumulative work and peak-memory accounting",
@@ -239,8 +239,8 @@
     "Account for aggregate final scene preparation memory separately from the per-primitive normal transport allowance.",
     "Source-hashed callable reviews and full M1-M6/TB1-TB6 acceptance remain open."
   ],
-  "latestCodeCommit": "57b6e1fa53891b9e8e29a4e10f8b8430c0daf9df",
-  "updatedUtc": "2026-10-02T16:12:05.603571+00:00",
+  "latestCodeCommit": "37dad1ef9999042e42ee0bd09e57626e4e23c21e",
+  "updatedUtc": "2026-10-02T22:39:43.554862+00:00",
   "retirementAndNativeNormals": {
     "sourceCommit": "8005f1c2cafd6f2fb48f7716d29090242b6c55e4",
     "runtimeCommit": "0518e42eaf62e8ef027936c57af5cc4a4a4db82c",
@@ -2170,5 +2170,222 @@
       "qualification": "This run record cleanup does not resolve historical machine-wide storage use."
     },
     "next": "Resolve GLB destination-hierarchy/window/refinement cost under the unchanged complete-clip budget. Isolate remaining Blender node42/vertex497 destination factor uncertainty; common-reciprocal contraction only slightly improved the total and did not narrow dominantY. Then deliberately adopt exact Shared in AWE and complete original-file saved readback and own-clip GUI/render checks. All M1-M6/TB1-TB6 remain active."
+  },
+  "preparedHierarchyAndMeasuredRoot": {
+    "recordedUtc": "2026-10-02T22:39:43.554862+00:00",
+    "commits": {
+      "destinationOnlyBounds": "2aab0dbe",
+      "preparedWrittenHierarchy": "45217286",
+      "armatureStageDiagnostic": "81e20c1d",
+      "preparedHierarchyTests": "62f8d6fd",
+      "keyProjectionStyle": "5c32dca5",
+      "terminalProgress": "0a6a9fd2",
+      "measuredRoot": "e86cf4eb",
+      "nativePackageExpectation": "1a2c827f",
+      "boundedRefinement": "eba4da20",
+      "testWarningCorrection": "37dad1ef"
+    },
+    "scope": "Canonical Shared source and identified current AWE reader in mixed-payload diagnostics. AWE 886c49f5a48b55aa7457477a74b92cc966672a57, runtime dc10e59, test comment 330d533, pin535f8b87586d09cc009cc6e552236e8583dbd03b remain unchanged. No new GUI, publish, platform or consumer-adoption result.",
+    "implementation": [
+      "Written GLB local bounds skip discarded source comparisons. Per-candidate prepared hierarchy owners validate channels once and cache only unanimated locals with explicit 128 MiB admission; no per-window evidence retained.",
+      "GLB repairs after 64 distinct requested native keys, then restarts complete original-clip certification under cumulative budgets. Exact adjacent singleton evidence can be reused. Cancellation and resource refusal preserve terminal progress.",
+      "Blender stage diagnostics identify dominant armature factor and modifier intervals with bounded storage.",
+      "Native Blender preparation captures the actual evaluated root; all phases use the same immutable measured Float32 root, package16 stores it and final import checks exact correspondence. Legacy14/15 remain supported; source, clip, scale and limits are unchanged."
+    ],
+    "verification": {
+      "profile": "Full Release, isolated compiler, default4GiB admission, existing bin/obj reused",
+      "currentPayload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "sha256": "03ED13CB9EE4234B9EDE3FE424955938CE6E636CE04F8B6CB34BB78616A6BCC2",
+          "version": "0.1.0-preview.20260910.1+0696a7333977dc32690f035ab640b24246e5eb29"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+          "sha256": "7D4697D35DD3477A3195A224F6AE6BB8B1B8C8C6772DEE441BA6ABA350EFC9E9",
+          "version": "0.1.0-preview.20260910.1+eba4da208f622685963a671f275edfe1795c2df3"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.dll",
+          "sha256": "D96FFA136E3D963F1E16FCF3BD1A46DC108C0EEC3A353A70A683CBD86845FBD4",
+          "version": "0.1.0-preview.20260910.1+e86cf4eba9b472aa5b0e5bcb557bd5eba2933f7f"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.dll",
+          "sha256": "3B1D786EF7CE937E2F969EABBC798EBEFDE90B075C0A645B5829E0226377E9FF",
+          "version": "0.1.0-preview.20260910.1+37dad1ef9999042e42ee0bd09e57626e4e23c21e"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Blender.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.Tests.dll",
+          "sha256": "CFA1EAD987B6893EB21EB14616D71594C3F3ADE78759E5A02D94F2663E809D90",
+          "version": "0.1.0-preview.20260910.1+1a2c827ffe6d37a48dba96b41fa7d03bba313215"
+        }
+      ],
+      "media": [
+        {
+          "receipt": "written-preparation-build.json",
+          "passed": 67,
+          "runtimeWarnings": 202,
+          "testWarnings": 254,
+          "note": "One introduced runtime style warning corrected at5c32dca5."
+        },
+        {
+          "receipt": "written-preparation-final.json",
+          "passed": 33,
+          "runtimeWarnings": 201,
+          "testWarnings": 255,
+          "note": "The new CA1861 test-only warning was subsequently fixed at37dad1ef."
+        },
+        {
+          "receipt": "native-batch-build.json",
+          "passed": 41,
+          "runtimeWarnings": 201,
+          "testWarnings": 255
+        },
+        {
+          "receipt": "native-batch-final.json",
+          "passed": 5,
+          "testWarnings": 254,
+          "note": "Test-only array naming correction; unchanged eba4da20 runtime, no redundant full rerun."
+        }
+      ],
+      "blender": [
+        {
+          "receipt": "armature-stage-build.json",
+          "passed": 44
+        },
+        {
+          "receipt": "measured-root-tests.json",
+          "passed": 189,
+          "explicitExcluded": 1
+        },
+        {
+          "receipt": "measured-root-native-final.json",
+          "passed": 1,
+          "note": "Explicit actual Blender save/reopen and false-condition refusal."
+        }
+      ],
+      "blenderWarnings": {
+        "runtime": 103,
+        "tests": 112
+      },
+      "blenderDistinctLatestManagedPasses": 190,
+      "python": {
+        "log": "measured-root-python.log.gz",
+        "passed": 57,
+        "seconds": 9.457
+      },
+      "errors": 0,
+      "harnessAttempts": [
+        "measured-root-build.json compiled successfully but invalid internal wildcard filters selected no tests; corrected in measured-root-tests.json.",
+        "measured-root-native-test.json omitted --explicit and excluded the sole test; corrected in measured-root-native-final.json."
+      ],
+      "limits": "Targeted passing checks do not certify every Granny revision or whole original exports. No accuracy/work limits were relaxed."
+    },
+    "originalGlb": {
+      "receipt": "native-batch-glb.json",
+      "status": "failed",
+      "stage": "writer-execution",
+      "readMilliseconds": 1105.1353,
+      "planMilliseconds": 3990.9432,
+      "elapsedSeconds": 9.4739,
+      "failure": "Granny 2 candidate sampling exceeds the existing 128 MiB working allowance.",
+      "progress": {
+        "attempts": 129,
+        "sourceWork": 269001,
+        "acceptedWindows": 1,
+        "refinedAttempts": 64,
+        "requestedKeys": 64,
+        "refinementPasses": 0,
+        "clip": 0,
+        "window": null,
+        "pendingSiblings": 0,
+        "stage": "refinement",
+        "node": null,
+        "primitive": null,
+        "vertex": null,
+        "visitedVertices": 2205,
+        "localMilliseconds": 0.0,
+        "geometryMilliseconds": 1002.1717,
+        "sourceMilliseconds": 113.4135,
+        "destinationMilliseconds": 1397.6735,
+        "paletteMilliseconds": 453.2446,
+        "otherMilliseconds": 1753.251,
+        "lastRefusal": "Direction transport cannot prove a finite nonzero vector and invariant determinant; narrow the parameter window or retain the diagnostic.",
+        "lastAcceptedClip": -1,
+        "lastAcceptedWindow": null,
+        "lastRefusedClip": 0,
+        "lastRefusedWindow": [
+          0.07975912,
+          0.081711434
+        ],
+        "lastRefusedNode": null,
+        "lastRefusedVertex": null,
+        "lastRefusedBound": null
+      },
+      "savedReadbackPassed": false,
+      "interpretation": "Reading succeeds. The first64-key repair reaches existing candidate-memory admission before any repair completes; rest alone is accepted. This is neither an observed parser failure nor complete-export speedup. Prior prepared-only run exhausted source-work allowance at5311 attempts and1048576 work; exact record written-progress-glb.json."
+    },
+    "originalBlender": {
+      "receipt": "measured-root-blend.json",
+      "status": "failed",
+      "stage": "writer-execution",
+      "readMilliseconds": 1202.0587,
+      "positionBoundMeters": 0.0028453198872230813,
+      "previousPositionBoundMeters": 0.03381045127636774,
+      "positionLimitMeters": 0.0005,
+      "normalBoundDegrees": 0.000806059369306282,
+      "normalLimitDegrees": 0.1,
+      "maximum": {
+        "node": 42,
+        "mesh": 0,
+        "primitive": 0,
+        "vertex": 497,
+        "skin": 0,
+        "paletteJoint": 5,
+        "weight": 1,
+        "dominantAxis": "Y",
+        "axisBoundMeters": 0.0021419525146555434
+      },
+      "sourceY": [
+        -26.744018554687507,
+        -26.744018554687493
+      ],
+      "destinationY": [
+        -26.74616050720215,
+        -26.7419376373291
+      ],
+      "savedReadbackPassed": false,
+      "interpretation": "Conservative destination arithmetic bound, not observed mesh displacement or evidence of a parser error. Measured root removes substantial uncertainty; rest channels remain the largest diagnosed contribution."
+    },
+    "sourceBoundary": {
+      "reference": "../AweMultitool/docs/shared-granny2-static-export.md:73-83; docs/validation/lcp-native-runtime-20261001.json and later native hierarchy/deformation receipts",
+      "facts": "Capstone disassembly and guarded execution of the exact LCP executable/Granny2.4.0.10 DLL previously drove source curve, quaternion, hierarchy and deformer fixes. Actual registered reader matches16704 counted source/frame/matrix lanes at Reporter rest/0/0.5 with explicit PC53 binding/PC24 sampling. This is qualified evidence, not universal WIP reader certification. No Ghidra execution claimed.",
+      "open": "Other revisions, unsampled poses, additional control/deformer paths, rendered parity and complete original saved exports remain open."
+    },
+    "next": [
+      "Inspect retained candidate storage/reservation at the first64-key GLB repair under the existing128MiB allowance; do not increase limits to conceal the failure.",
+      "Implement production-equivalent measured rest channel matrices only for the static phase, with final exact channel correspondence before animations; animated phases retain complete interval coverage. No CPU inverse branch has been proven for the installed Blender binary.",
+      "Deliberately adopt exact Shared in AWE after original export/readback and own-clip GUI/render acceptance. Continue all M1-M6/TB1-TB6."
+    ],
+    "storage": {
+      "manifest": "prepared-writer-log-retention.json",
+      "terminalLogs": 15,
+      "newCompressedReplacements": 16,
+      "existingVerifiedRunnerReplacement": 1,
+      "removedRawBytes": 1459427,
+      "addedCompressedBytes": 82787,
+      "manifestBytes": 7134,
+      "netCleanupReclaimedBytes": 1369506,
+      "baselineDirectoryBytes": 1743694,
+      "executionDirectoryBytes": 1912954,
+      "addedRecordBytes": 169260,
+      "decodedSha256Verified": true,
+      "looseLogsOrRunners": 0,
+      "newBackupsCheckoutsPayloadCopiesBuildTrees": 0,
+      "ownedProcesses": "terminal",
+      "temporaryFixtureLeftovers": 0,
+      "qualification": "Small owned-run compaction; historical machine-wide storage cleanup is not complete."
+    }
   }
 }

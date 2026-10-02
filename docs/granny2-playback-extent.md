@@ -234,6 +234,36 @@ also incomplete; this component does not establish M6 completion.
 
 ## Independent Blender conversion: implemented foundation and remaining work
 
+`cda5a983` extracts one width-aware native F-curve implementation for scalar,
+vector and matrix destinations. The matrix wrapper retains affine validation and
+exact border lanes. Ordinary TRS now encloses Blender's own quaternion
+normalization, binary64 rotation-matrix construction and stored component basis;
+it does not reuse the source sampler as a destination approximation.
+
+`ae15d48a` adds original rest/clip phases connecting `SceneSourcePoseBounds` to
+the actual mixed Blender factors and conditional output root. Original clip
+indices, source frames/palettes and the common output window remain independent
+of destination controls. The phase preserves cumulative work across failed
+queries and reserves source preparation, retained caches, legacy conversion peaks
+and destination scratch before allocation. Its aggregate limit is 256 MiB; the
+existing Granny 2 sampling limit remains 128 MiB. This is transform evidence,
+not an armature or deformation certificate.
+
+Final `8ec735fd` passes Full isolated Release builds with 103/112 runtime/test
+warnings, zero errors/new findings, and all 342 selected tests pass without skips.
+The first run also passed 342; four runtime and one test analyzer findings were
+corrected. Existing build outputs were reused, no new test settings directories
+remain, and this pass's compressed execution records occupy 49,233 bytes.
+[Exact source, payloads, attempts and limits](validation/blender-mixed-hierarchy-20261001.json).
+
+Production raw Blender admission remains closed. The new phase admits native
+matrix and ordinary LINEAR/STEP/constant TRS source paths. General matrix source
+channels, Euler/basis execution, rigid bindings and billboards need corresponding
+integration. Wide independent quaternion boxes can require refinement; Granny 1
+currently retains its complete source hull across every phase query. Whole-clip
+refinement/global accounting, actual armature/skin/normal comparison, saved
+Blender readback and deliberate AWE adoption remain outstanding.
+
 `04afee99` shares one bounded preparation cache across the two native animation
 paths and replaces leaking planning-test settings directories with disposable
 test ownership. `598eda38` adds package version 13 with per-node direct matrix
@@ -291,16 +321,16 @@ verified log compression, with no current-run fixture leftovers. Separately,
 [old test Temp cleanup](validation/old-blender-test-temp-cleanup-20261001.json)
 was rejected before execution; no old directories were removed or retry attempted.
 
-Blender still needs complete destination hierarchy and output-transform envelopes.
+Blender still needs complete writer integration of destination hierarchy and output-transform envelopes.
 Its existing 16-component `LocalMatrix` channels write `matrix_parent_inverse`;
 GLB helper factorization and GLB output are not prerequisites.
 
-Use `SceneSourcePoseBounds.Enclose` and
-`SceneHierarchyArithmeticCertificate.EncloseSourceWorlds` to compare authoritative
-source worlds with the actual Blender factors over common windows. Retain one
-work allowance and refine native samples only when the source comparison requires
-it. The current Granny-1-only hierarchy guard, ordinary component descendants,
-raw rest frames and rigid palette bindings need explicit integration.
+`BlendNativeHierarchyPhase` now connects `SceneSourcePoseBounds.Enclose` and
+`SceneHierarchyArithmeticCertificate.EncloseSourceWorlds` over common windows,
+including ordinary descendants and raw rest frames. Connect those phases to one
+complete all-clip work allowance and refine native samples only when the source
+comparison requires it. The production Granny-1-only hierarchy guard and rigid
+palette bindings still need explicit integration.
 
 The adapter's transform arithmetic argument uses actual stored Float32 frame,
 parent and inverse-bind provenance. The current

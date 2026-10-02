@@ -11,36 +11,40 @@ consumer integration and release acceptance remain separate states.
 
 **Active: complete independent Blender native animation conversion.**
 
-Implemented and checked in canonical Shared: `04afee99` reuses bounded native
-candidate buffers and retires temporary planning-test settings; `598eda38` adds
-per-node Blender layouts and package v13; `04664497` extracts ordinary source
-TRS bounds into Core with Media delegation. Final checked sources are Core
-`b0c4406b`, Media `057e9c66` and Blender `b9a7e1af`.
+Canonical Shared now includes `cda5a983` numeric F-curve reuse and independent
+ordinary Blender TRS evaluation; `ae15d48a` connects original rest/clip poses to
+mixed matrix/component hierarchies. Final source `8ec735fd` clears the introduced
+analyzer findings. Full isolated Release builds pass with **103 runtime and 112
+test warnings**, zero errors and no new findings. All **342 selected tests pass**
+without skips. The first run also passed 342 but exposed four runtime and one
+test analyzer findings; both runs remain recorded in the
+[receipt](docs/validation/blender-mixed-hierarchy-20261001.json).
 
-Full Release builds pass. **45 Core cases pass; all 124 selected Media cases
-have passing evidence; 305 Blender and 149 Python cases pass.** The Media run
-first passed 123/124, then its unchanged failure-contract test caught uncleared
-output arrays; the repaired class passes all 14 cases. Python retains one native
-Blender storage skip. Runtime/test warnings are Core 197/314, Media 201/254 and
-Blender 103/112. Earlier complete Core.Tests warning count is unavailable; no
-comparison is claimed. Introduced analyzer findings were corrected. Exact
-commits, payloads, earlier attempts and limitations are in the
-[receipt](docs/validation/blender-mixed-layout-20261001.json).
+The phase retains original clip indices, source-native frames and palettes,
+actual Blender factors, and a common output window. Work charges survive failed
+queries. The 256 MiB aggregate reservation includes the existing legacy converter
+peak; Granny 2 sampling keeps its own 128 MiB admission. Native F-curves now have
+one scalar/vector/matrix implementation. Ordinary quaternion normalization and
+matrix construction follow the pinned Blender arithmetic independently of Core's
+source calculations.
 
-Raw Granny 2 Blender admission stays closed. The per-node report contract does
-not establish arithmetic fidelity. Next: connect authoritative source bounds,
-actual Blender component/matrix factors, raw rest, rigid bindings and skin/normal
-comparison across every clip; then saved `.blend` readback and deliberate AWE
-adoption. No new GUI, rendering or release acceptance. AWE's retained checkpoint
-is runtime `b3613aa`, docs `c63e7e7`, Shared pin `056372df`; no consumer pin changed.
-M1-M6/TB1-TB6 and full callable, graph and quality coverage remain open.
+**Next:** complete all-clip preparation/refinement and actual Blender armature,
+position and normal comparison; cover remaining source layouts and rigid bindings;
+then saved `.blend` readback and deliberate AWE adoption. Production raw Blender
+admission remains closed. This phase supports native matrices and ordinary
+LINEAR/STEP/constant TRS; Euler/basis/general matrix source channels, rigid bindings
+and billboards remain outside its admission. Granny 1 currently retains a complete
+clip-wide source hull. No new consumer, GUI, rendering or release acceptance.
+The retained AWE checkpoint is runtime `b3613aa`, docs `c63e7e7`, pin `056372df`;
+this pass changes no application source or pin. M1-M6/TB1-TB6 and full callable,
+graph and quality coverage remain open.
 
-All owned checks are terminal and this component claim is released. Existing
-build trees were reused. No new test settings directories remain. This pass's
-execution records total **147,674 bytes**: completed raw logs were removed only
-after verifying their compressed contents, and no backups, checkouts or payload
-copies were created. Prior blocked cleanup paths were not retried. Peer source,
-tracking edits, intentional deletions and lock-file changes remain preserved.
+All owned checks are terminal and this component claim is released. Existing build
+trees were reused. No new test settings directories remain. This pass retains
+**49,233 bytes** of execution records after decoded-hash verification of compressed
+logs and removal of their raw originals. No backups, checkouts or payload copies
+were created. Earlier blocked cleanup paths were not retried. Peer edits,
+intentional deletions and lock-file changes remain preserved.
 
 **Completed: shared native timeline caption correction.** Canonical runtime
 `d3954a9a` rounds reconstructed ticks before whole-second formatting. Its source

@@ -1,0 +1,244 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-02T02:16:22.9610591Z",
+  "canonicalRepository": "C:/dev/Multitool/Multitool.Shared",
+  "sourceCommit": "8ec735fd6ef96ea923819b07c11d624ee5239aba",
+  "implementation": [
+    "cda5a983: one numeric destination implementation and independent ordinary Blender TRS evaluation",
+    "ae15d48a: source-bound mixed hierarchy phases and retained cache accounting",
+    "8ec735fd: analyzer corrections with unchanged test expectations"
+  ],
+  "verification": {
+    "configuration": "Release",
+    "analyzerProfile": "Full",
+    "locked": true,
+    "isolated": true,
+    "buildProjectReferences": false,
+    "minFreeGiB": 4,
+    "first": {
+      "sourceCommit": "ae15d48a0a80d4ab23ca311333d575911fc64273",
+      "runtimeWarnings": 107,
+      "testWarnings": 113,
+      "errors": 0,
+      "passed": 342,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 11.564,
+      "stages": [
+        {
+          "project": "src/Slfx77.Multitool.Media.Blender/Slfx77.Multitool.Media.Blender.csproj",
+          "startedUtc": "2026-10-02T02:11:28.1532652Z",
+          "status": "completed",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-02T02:11:54.3810862Z"
+        },
+        {
+          "project": "tests/Slfx77.Multitool.Media.Blender.Tests/Slfx77.Multitool.Media.Blender.Tests.csproj",
+          "startedUtc": "2026-10-02T02:11:54.3824524Z",
+          "status": "completed",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-02T02:12:33.0187909Z"
+        },
+        {
+          "tests": "Media.Blender",
+          "startedUtc": "2026-10-02T02:12:33.7070233Z",
+          "status": "completed",
+          "started": true,
+          "admittedFreeGiB": 5.919525146484375,
+          "exitCode": 0,
+          "finishedUtc": "2026-10-02T02:12:49.0911559Z"
+        }
+      ]
+    },
+    "final": {
+      "sourceCommit": "8ec735fd6ef96ea923819b07c11d624ee5239aba",
+      "runtimeWarnings": 103,
+      "testWarnings": 112,
+      "errors": 0,
+      "introducedWarnings": 0,
+      "passed": 342,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 9.783,
+      "stages": [
+        {
+          "project": "src/Slfx77.Multitool.Media.Blender/Slfx77.Multitool.Media.Blender.csproj",
+          "startedUtc": "2026-10-02T02:13:40.6066291Z",
+          "status": "completed",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-02T02:14:07.5285955Z"
+        },
+        {
+          "project": "tests/Slfx77.Multitool.Media.Blender.Tests/Slfx77.Multitool.Media.Blender.Tests.csproj",
+          "startedUtc": "2026-10-02T02:14:07.5303441Z",
+          "status": "completed",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-02T02:14:44.7126332Z"
+        },
+        {
+          "tests": "Media.Blender",
+          "startedUtc": "2026-10-02T02:14:45.3872446Z",
+          "status": "completed",
+          "started": true,
+          "admittedFreeGiB": 6.562252044677734,
+          "exitCode": 0,
+          "finishedUtc": "2026-10-02T02:14:58.9373609Z"
+        }
+      ],
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.dll",
+          "sha256": "44CB171F15654068245429AC343CC0C3E63B4AA9D0E755B545042C95436DDAD1",
+          "version": "0.1.0-preview.20260910.1+8ec735fd6ef96ea923819b07c11d624ee5239aba"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Blender.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.Tests.dll",
+          "sha256": "FB6A76E4D8B3761156066583A16693827B2035CAE00CF11CF31A39B6D917EB23",
+          "version": "0.1.0-preview.20260910.1+8ec735fd6ef96ea923819b07c11d624ee5239aba"
+        }
+      ],
+      "sourceUnchanged": true
+    }
+  },
+  "scope": [
+    "Shared numeric F-curves support 1-16 lanes; matrix wrappers keep affine borders and prior admission.",
+    "Ordinary Blender Float32 quaternion normalization and binary64 matrix construction are independent of source sampling.",
+    "Original clip indices, native source frames and actual per-node Blender factors share one output window.",
+    "G1 retains its independent full-clip source hull; G2 retains native frame ranges and source clocks.",
+    "Phase work persists across failed queries; 256 MiB aggregate reservation includes legacy converter peak, with the existing G2 128 MiB admission unchanged."
+  ],
+  "limitations": [
+    "Production raw Granny 2 Blender admission remains closed.",
+    "This is transform evidence, not armature, weighted position, normal, morph or rendered fidelity.",
+    "Euler, transform bases, general matrix source channels, rigid bindings and billboards remain outside this new phase admission.",
+    "One phase work budget does not yet establish a global all-clip conversion budget or adaptive candidate refinement.",
+    "Wide independent quaternion boxes may need refinement; no unproved normalization floor is accepted.",
+    "Saved Blender readback, private-corpus validation, AWE adoption, consumer GUI and release checks were not run.",
+    "Python importer source is unchanged; its prior 149-pass/one-skip result was not rerun.",
+    "Full source-hashed callable/graph and remaining M1-M6/TB1-TB6 acceptance stay open."
+  ],
+  "sourceHashes": [
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendGrannySrtPreparation.cs",
+      "sha256": "6AD11C16937BC4BEBF4E631F84DF6318629119726709477534C86DBCC86BDF47"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendMatrixDestinationCertificate.cs",
+      "sha256": "421CD26A1BEA4288C268DE3FBC8DAB386AC52575F468816A328AEBD936F070C7"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendMatrixDestinationResult.cs",
+      "sha256": "564C5B9EDCA82DF7BAEBEADCCA66550B387F623D8B4B78A450386F5856A2AEC8"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendMatrixDestinationWindow.cs",
+      "sha256": "1189D2EF52DA6CFEB0C27547C57AF983080DDF9317D457954C9D28E8AFB17A8D"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNativeHierarchyPhase.cs",
+      "sha256": "5FE45946996246FFB7FEAF4310D5C3718266B6407048C756AC77C59A099A7EBA"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNativeHierarchyWindow.cs",
+      "sha256": "A6777E429CABDF2FB9F02384512F203ADE5FEBDAEEE60F8188C03E7A5F074073"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNumericDestinationCertificate.cs",
+      "sha256": "6E83C6B90F2CDD3CAAB7E4AE5159CD05FE14A584006275FAFAEC08D3F8B7832A"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNumericDestinationResult.cs",
+      "sha256": "6979DBE4941B70E79BB1394ADC68837C2756144D5917B8F560A4F0E9B46974DC"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNumericDestinationWindow.cs",
+      "sha256": "C1FA271537170CF82CD4AB033CD6546A8C46C3BC1FCAAED27F0B7E78912B42EB"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendOrdinaryLocalDestinationArithmetic.cs",
+      "sha256": "59D9F08E54266B41A3D27579DC6A474A361D47473F349C61345D1B5ABC4CDA1D"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendOrdinaryLocalDestinationBounds.cs",
+      "sha256": "A53FA7709C98D70CB1535FA889773FE8B744392B3FA33EBCE71946EF5A31D9AD"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendGranny2PreparationOwnerTests.cs",
+      "sha256": "681AD80C690F6B349914501CB8ED98CD7D82265F3128FA3A40C0DBBAFE4FBEDC"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendNativeHierarchyPhaseTests.cs",
+      "sha256": "C9A52D0DD984CFF87E5CDD25321C08955D841CB740F4A10985C3D345BCF20509"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendNumericDestinationTests.cs",
+      "sha256": "4EB3A3C26ED837D88327FE99AF709C064F741D5F5ADBA66C82F3FB05E2D72F28"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendOrdinaryLocalDestinationBoundsTests.cs",
+      "sha256": "466399219747D188F49DE78C44519D98CE229D9184DA867E4151DCE3497C3205"
+    }
+  ],
+  "storage": {
+    "existingBuildTreesReused": true,
+    "newCheckouts": 0,
+    "newBackups": 0,
+    "newPayloadCopies": 0,
+    "newBlenderTestDirectories": [],
+    "logs": [
+      {
+        "log": "mixed-hierarchy-build.log",
+        "originalBytes": 144096,
+        "sha256": "85A9482FD74DFB066B2E905BC36FB6D492E1EE5629D33D5EB31A717FE4362917",
+        "compressedFile": "mixed-hierarchy-build.log.gz",
+        "compressedBytes": 7717,
+        "decodedSha256": "85A9482FD74DFB066B2E905BC36FB6D492E1EE5629D33D5EB31A717FE4362917",
+        "verified": true
+      },
+      {
+        "log": "mixed-hierarchy-final-build.log",
+        "originalBytes": 140335,
+        "sha256": "F832BE4CD2B9192301D00DA6AA23F5E2324B2058D7849F042125301AE6CEC418",
+        "compressedFile": "mixed-hierarchy-final-build.log.gz",
+        "compressedBytes": 6467,
+        "decodedSha256": "F832BE4CD2B9192301D00DA6AA23F5E2324B2058D7849F042125301AE6CEC418",
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "path": "TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/executed-hierarchy-script.ps1",
+        "bytes": 6834,
+        "sha256": "91D15EF73E0ADB8C666DECA4792E44209994CC087C0D33149659EF98EEAD148C"
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/mixed-hierarchy-build.log.gz",
+        "bytes": 7717,
+        "sha256": "2886E3B13FA0F83283F5EB30CD4F2CA9A268F58DFC5858C015DA7D8D5C824C1B"
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/mixed-hierarchy-final-build.log.gz",
+        "bytes": 6467,
+        "sha256": "E46DEA009C13C32B795437CA1C9884D50FDFB79AFD03891FEA0E980DB634D2D7"
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/mixed-hierarchy-log-retention.json",
+        "bytes": 741,
+        "sha256": "77386C6996C69C8E7F45B53AA06342B4339BB7710BAAF47B488EC5C36EADE2C4"
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/result-Media.Blendermixed-hierarchy.json",
+        "bytes": 13737,
+        "sha256": "117892F1757778E0F3EA4FBFBF95A44A3130E1C5873410187DBAEB7526582956"
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/result-Media.Blendermixed-hierarchy-final.json",
+        "bytes": 13737,
+        "sha256": "B312A384BDB5B574C6B37080EC29C030B9BCA925EA3EDDE2438399C2DB5F78A8"
+      }
+    ],
+    "artifactBytes": 49233.0,
+    "oldBlockedCleanupRetried": false
+  },
+  "consumerAdoption": "No application source or submodule pin changed by this pass."
+}

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Numerics;
+using System.Diagnostics.CodeAnalysis;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using A = Slfx77.Multitool.Media.Blender.BlendArmatureDestinationArithmetic;
@@ -119,6 +120,7 @@ internal static class BlendArmatureStaticPreparation
     }
 
     /// <summary>Reads exact source Float32 lanes, validating even the retained optional identity-mode matrices.</summary>
+    [SuppressMessage("Sonar", "S1244", Justification = "Affine borders and joint-local identity binds require exact zero/one structural constants; tolerances would admit a different transform.")]
     private static void ReadInverseBind(SceneSkin skin, int joint, Span<double> destination)
     {
         var matrix = skin.InverseBindMatrices.Count == 0 ? Matrix4x4.Identity : skin.InverseBindMatrices[joint];

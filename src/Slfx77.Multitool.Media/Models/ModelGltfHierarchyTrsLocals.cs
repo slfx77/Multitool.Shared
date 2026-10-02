@@ -18,32 +18,74 @@ internal static class ModelGltfHierarchyTrsLocals
         token.ThrowIfCancellationRequested();
         if (node.LocalTrs is not { } rest)
             throw new NotSupportedException("Ordinary animated hierarchy nodes require their authored TRS rest.");
+        var source = new B[16];
+        var destination = new B[16];
+        var maximum = new double[16];
+        var initial = true;
+        foreach (var window in Windows(tracks, first, last, token))
+            Accumulate(rest, tracks, written, window.First, window.Last,
+                source, destination, maximum, ref initial, token);
+        token.ThrowIfCancellationRequested();
+        return new SceneHierarchyConversionNode(parent, new SceneAffineMatrixEnvelope(source), maximum,
+            [new SceneAffineMatrixEnvelope(destination)], node.WorldComposition);
+    }
+
+    /// <summary>Encloses only the emitted runtime, omitting discarded source images and comparison bounds.</summary>
+    /// <param name="node">The admitted written node with its unchanged authored rest.</param>
+    /// <param name="tracks">Admitted immutable emitted channels for this node.</param>
+    /// <param name="first">Inclusive finite stored-Float32 window start.</param>
+    /// <param name="last">Inclusive finite stored-Float32 window end.</param>
+    /// <param name="token">Cancels partitioning, branch evaluation and publication.</param>
+    /// <returns>The same destination envelope produced by the paired enclosure.</returns>
+    /// <remarks>The caller performs written-channel admission. Shared branch evaluation retains the
+    /// original reference and finite-domain checks; only optional source refinement and source/target
+    /// comparison work are omitted. Key boundaries, held samples, sanitation and matrix arithmetic
+    /// remain identical. Work is O(K log K) and auxiliary storage O(K) for K intersecting keys.</remarks>
+    /// <exception cref="NotSupportedException">The authored rest or original finite arithmetic is unsupported.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation is requested before publication.</exception>
+    internal static SceneAffineMatrixEnvelope EncloseDestination(SceneNode node,
+        IReadOnlyList<SceneTransformTrack> tracks, float first, float last, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (node.LocalTrs is not { } rest)
+            throw new NotSupportedException("Ordinary animated hierarchy nodes require their authored TRS rest.");
+        var destination = new B[16];
+        var initial = true;
+        foreach (var window in Windows(tracks, first, last, token))
+            Accumulate(rest, tracks, tracks, window.First, window.Last,
+                null, destination, null, ref initial, token);
+        token.ThrowIfCancellationRequested();
+        return new SceneAffineMatrixEnvelope(destination);
+    }
+
+    /// <summary>Partitions identical keyed playback into boundary points and their stored-time interiors.</summary>
+    /// <param name="tracks">Admitted channels with sorted stored key times.</param>
+    /// <param name="first">Inclusive playback start.</param>
+    /// <param name="last">Inclusive playback end.</param>
+    /// <param name="token">Cancels key traversal and each yielded window.</param>
+    /// <returns>Ordered disjoint windows covering every stored time in the requested interval.</returns>
+    private static IEnumerable<(float First, float Last)> Windows(IReadOnlyList<SceneTransformTrack> tracks,
+        float first, float last, CancellationToken token)
+    {
         var boundaries = new SortedSet<float> { first, last };
-        foreach (var times in tracks.Select(static track => track.Times))
+        foreach (var track in tracks)
         {
+            var times = track.Times;
             for (var key = Upper(times, first); key < times.Count && times[key] < last; key++)
             {
                 token.ThrowIfCancellationRequested();
                 boundaries.Add(times[key]);
             }
         }
-        var source = new B[16];
-        var destination = new B[16];
-        var maximum = new double[16];
-        var initial = true;
         float? previous = null;
         foreach (var boundary in boundaries)
         {
             token.ThrowIfCancellationRequested();
             if (previous is { } start && MathF.BitIncrement(start) <= MathF.BitDecrement(boundary))
-                Accumulate(rest, tracks, written, MathF.BitIncrement(start), MathF.BitDecrement(boundary),
-                    source, destination, maximum, ref initial, token);
-            Accumulate(rest, tracks, written, boundary, boundary, source, destination, maximum, ref initial, token);
+                yield return (MathF.BitIncrement(start), MathF.BitDecrement(boundary));
+            yield return (boundary, boundary);
             previous = boundary;
         }
-        token.ThrowIfCancellationRequested();
-        return new SceneHierarchyConversionNode(parent, new SceneAffineMatrixEnvelope(source), maximum,
-            [new SceneAffineMatrixEnvelope(destination)], node.WorldComposition);
     }
 
     /// <summary>Merges one complete stable key branch, charging source and destination arithmetic against one reference.</summary>
@@ -52,9 +94,9 @@ internal static class ModelGltfHierarchyTrsLocals
     /// <param name="written">Corresponding emitted channels with unchanged keys.</param>
     /// <param name="first">First included stored playback time.</param>
     /// <param name="last">Last included stored playback time.</param>
-    /// <param name="source">Accumulated source local matrix images.</param>
+    /// <param name="source">Accumulated source images, or null when only destination evidence is retained.</param>
     /// <param name="destination">Accumulated destination local matrix images.</param>
-    /// <param name="maximum">Accumulated independent per-lane comparison bounds.</param>
+    /// <param name="maximum">Accumulated comparison bounds, or null with an omitted source output.</param>
     /// <param name="initial">Whether this branch initializes rather than widens the accumulators.</param>
     /// <param name="token">Cancels optional bounded source-matrix enumeration before merging the branch.</param>
     /// <exception cref="NotSupportedException">The original complete local proof cannot establish finite admitted arithmetic.</exception>
@@ -62,8 +104,8 @@ internal static class ModelGltfHierarchyTrsLocals
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
         "The bounded accumulator keeps source and destination evidence buffers and publication state explicit; no sampler or ownership context is hidden.")]
     private static void Accumulate(SceneTrs rest, IReadOnlyList<SceneTransformTrack> tracks,
-        IReadOnlyList<SceneTransformTrack> written, float first, float last, B[] source, B[] destination,
-        double[] maximum, ref bool initial, CancellationToken token)
+        IReadOnlyList<SceneTransformTrack> written, float first, float last, B[]? source, B[] destination,
+        double[]? maximum, ref bool initial, CancellationToken token)
     {
         var translation = Vector(Find(tracks, SceneTransformProperty.Translation), rest.Translation, first, last);
         var scale = Vector(Find(tracks, SceneTransformProperty.Scale), rest.Scale, first, last);
@@ -73,19 +115,21 @@ internal static class ModelGltfHierarchyTrsLocals
         var matrix = ModelGltfTrsMatrixArithmetic.Matrix(rotation.Reference);
         var sourceRotation = ModelGltfTrsMatrixArithmetic.RotationErrors(rotation.Reference, rotation.SourceError, rotation.ReferenceNorm);
         var targetRotation = ModelGltfTrsMatrixArithmetic.RotationErrors(rotation.Reference, rotation.DestinationError, rotation.ReferenceNorm);
-        var sourceQuaternion = rotation.SourceImages ?? ModelGltfHierarchyTrsImages.RotationBox(rotation.Reference, rotation.SourceError);
+        var compare = source is not null && maximum is not null;
         var targetQuaternion = rotation.DestinationImages ?? ModelGltfHierarchyTrsImages.RotationBox(rotation.Reference, rotation.DestinationError);
-        var hasSourceImage = ModelGltfHierarchyTrsImages.TryEnclose(sourceQuaternion,
-            translation.SourceImages, scale.SourceImages, out var sourceImages);
+        B[] sourceImages = [];
+        var hasSourceImage = compare && ModelGltfHierarchyTrsImages.TryEnclose(
+            rotation.SourceImages ?? ModelGltfHierarchyTrsImages.RotationBox(rotation.Reference, rotation.SourceError),
+            translation.SourceImages, scale.SourceImages, out sourceImages);
         var hasTargetImage = ModelGltfHierarchyTrsImages.TryEnclose(targetQuaternion,
             translation.DestinationImages, scale.DestinationImages, out var targetImages);
         if (hasSourceImage && rawSource.Length == 4)
             sourceImages = ModelGltfHierarchyTrsImages.RefineNormalizedSource(sourceImages, rawSource,
                 translation.SourceImages, scale.SourceImages, token);
-        var comparison = WeightedComparisonErrors(Find(tracks, SceneTransformProperty.Rotation), first, last,
-            scale.Reference, scale.SourceError, scale.DestinationError);
-        var componentComparison = ComponentComparisonErrors(rotation.Reference, rotation.ReferenceNorm,
-            sourceComponents, destinationComponents, scale.Reference, scale.SourceError, scale.DestinationError);
+        var comparison = compare ? WeightedComparisonErrors(Find(tracks, SceneTransformProperty.Rotation), first, last,
+            scale.Reference, scale.SourceError, scale.DestinationError) : null;
+        var componentComparison = compare ? ComponentComparisonErrors(rotation.Reference, rotation.ReferenceNorm,
+            sourceComponents, destinationComponents, scale.Reference, scale.SourceError, scale.DestinationError) : null;
         if (componentComparison is not null)
         {
             if (comparison is null) comparison = componentComparison;
@@ -109,7 +153,7 @@ internal static class ModelGltfHierarchyTrsLocals
                 translation.DestinationError[row], source, destination, maximum, initial,
                 hasSourceImage ? sourceImages[12 + row] : null, hasTargetImage ? targetImages[12 + row] : null);
         }
-        source[15] = B.Exact(1);
+        if (source is not null) source[15] = B.Exact(1);
         destination[15] = B.Exact(1);
         initial = false;
     }
@@ -358,8 +402,8 @@ internal static class ModelGltfHierarchyTrsLocals
     /// <exception cref="NotSupportedException">An original runtime range cannot remain finite Float32.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
         "Separate reference, source error, destination error and output buffers preserve the proof's error domains explicitly.")]
-    private static void Merge(int lane, B reference, double sourceError, double targetError, B[] source,
-        B[] destination, double[] maximum, bool initial, B? sourceImage, B? destinationImage,
+    private static void Merge(int lane, B reference, double sourceError, double targetError, B[]? source,
+        B[] destination, double[]? maximum, bool initial, B? sourceImage, B? destinationImage,
         double? comparisonError = null)
     {
         var a = sourceError == 0 ? reference : reference + B.Around(0, sourceError);
@@ -368,15 +412,16 @@ internal static class ModelGltfHierarchyTrsLocals
             throw new NotSupportedException("An ordinary animated local matrix may leave finite binary32.");
         // Each optional image encloses the same executed local lane. Intersect only after the original
         // finite admission; keep earlier branch maxima separate from this branch's refined evidence.
-        a = Intersect(a, sourceImage);
         b = Intersect(b, destinationImage);
+        destination[lane] = initial ? b : ModelGltfHierarchyTrsRotation.Hull(Math.Min(destination[lane].Low, b.Low), Math.Max(destination[lane].High, b.High));
+        if (source is null || maximum is null) return;
+        a = Intersect(a, sourceImage);
         var error = A.Add(sourceError, targetError);
         if (sourceImage is not null || destinationImage is not null)
             error = Math.Min(error, (b - a).Magnitude());
         if (comparisonError is { } compared && double.IsFinite(compared) && compared >= 0)
             error = Math.Min(error, compared);
         source[lane] = initial ? a : ModelGltfHierarchyTrsRotation.Hull(Math.Min(source[lane].Low, a.Low), Math.Max(source[lane].High, a.High));
-        destination[lane] = initial ? b : ModelGltfHierarchyTrsRotation.Hull(Math.Min(destination[lane].Low, b.Low), Math.Max(destination[lane].High, b.High));
         maximum[lane] = Math.Max(maximum[lane], error);
     }
 

@@ -12,6 +12,77 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>Exercises analytic helper conversion against source playback and actual standard GLB channel storage.</summary>
 public sealed class ModelGltfAnimatedAffineConversionTests
 {
+    /// <summary>Small native rotation changes keep one helper basis despite Float32 noise in nearly repeated singular values.</summary>
+    /// <param name="angle">The nontrivial initial rotation around an oblique axis.</param>
+    [Theory]
+    [InlineData(.31f)]
+    [InlineData(.73f)]
+    [InlineData(1.27f)]
+    public void NearlyIsotropicRawRotationKeepsCertifiedStableFactors(float angle)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var axis = Vector3.Normalize(new Vector3(1, 2, 3));
+        var first = Quaternion.CreateFromAxisAngle(axis, angle) * 1.0000001f;
+        var last = Quaternion.CreateFromAxisAngle(axis, angle + .0001f) * 1.0000001f;
+        float[] controls = [first.X, first.Y, first.Z, first.W, last.X, last.Y, last.Z, last.W];
+        var source = new SceneGranny2SrtCurve(SceneGrannySrt.Identity, null,
+            new SceneGrannyCurve(1, 4, [0, 1], controls), null,
+            SceneGranny2Precision.Pc24, SceneGranny2Precision.Pc24, token);
+        var track = new SceneMatrixTrack(0, source);
+        float[] times = [0, .5f, 1];
+        var values = new float[times.Length * 16];
+        for (var key = 0; key < times.Length; key++)
+        {
+            var matrix = source.SampleFrame(times[key], token).ComposeWorld(Matrix4x4.Identity, token);
+            for (var lane = 0; lane < 16; lane++) values[key * 16 + lane] = matrix[lane / 4, lane % 4];
+        }
+        var input = new ModelGltfAnimatedAffineInput(track, times, values, token);
+
+        var result = ModelGltfAnimatedAffineConversion.Lower(input, token);
+
+        Assert.Same(input, result.Input);
+        Assert.Same(track, input.CandidateSource);
+        Assert.False(result.Input.HasSourceEvidence);
+        Assert.Equal(controls, source.Rotation!.ControlPoints);
+        Assert.Equal(values, input.Values);
+        Assert.Equal(times, result.Times);
+        Assert.All(result.Children, static child => Assert.Equal(Quaternion.Identity, child.Rotation));
+        foreach (var segment in result.Segments)
+            Assert.InRange(segment.MaximumAbsoluteFactorError, 0,
+                ModelGltfAnimatedAffineConversion.MaximumNormalizedFactorError * segment.ReferenceMagnitude);
+        for (var key = 0; key < result.Times.Count; key++)
+        {
+            var actual = Multiply(Ideal(result.Children[key], result.Children[key], 0),
+                Ideal(result.Parents[key], result.Parents[key], 0));
+            var bound = key == 0 ? result.FirstPoint.MaximumAbsoluteFactorError : result.Segments[key - 1].MaximumAbsoluteFactorError;
+            for (var lane = 0; lane < 16; lane++)
+                Assert.InRange(Math.Abs(actual[lane] - values[key * 16 + lane]), 0, bound);
+        }
+    }
+
+    /// <summary>A plausible TRS projection cannot displace the existing SVD when its discarded shear exceeds the fixed allowance.</summary>
+    [Fact]
+    public void StableProjectionResidualStillRequiresFullReferenceAdmission()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var matrix = Matrix4x4.Identity;
+        matrix.M12 = .0001f;
+        Assert.True(ModelGltfAffineFactorization.TryFactorStableAnimated(matrix, Quaternion.Identity,
+            out var stableChild, out var stableParent));
+        var reference = SceneAffineMatrixEnvelope.FromMatrix(matrix);
+        Assert.True(ModelGltfAnimatedAffineCertificate.EndpointError(stableChild, stableParent, reference.Components.ToArray()) >
+            ModelGltfAnimatedAffineConversion.MaximumNormalizedFactorError);
+        var track = new SceneMatrixTrack(0, [0], [matrix], SceneMatrixInterpolation.LinearClamped);
+        var input = new ModelGltfAnimatedAffineInput(track, 0, token);
+
+        var result = ModelGltfAnimatedAffineConversion.Lower(input, token);
+
+        Assert.Equal(matrix, Assert.Single(track.Matrices));
+        Assert.NotEqual(stableChild.Rotation, Assert.Single(result.Children).Rotation);
+        Assert.InRange(result.FirstPoint.MaximumAbsoluteFactorError, 0,
+            ModelGltfAnimatedAffineConversion.MaximumNormalizedFactorError * input.Magnitude);
+    }
+
     /// <summary>Real varying reflected shear requires helper refinement and retains original quaternion amplitudes and all prior bounds.</summary>
     [Fact]
     public void AnimatedShearRetainsCompleteSourceAndCertifiedHelperMotion()

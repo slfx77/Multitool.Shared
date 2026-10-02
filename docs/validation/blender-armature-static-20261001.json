@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "sourceCommit": "4998148e65f02e4f64ce8d6923583d91d261f7ce",
   "recordedUtc": "2026-10-02T03:55:43.536833+00:00",
-  "status": "native static preparation and saved matrix checks pass; complete Blender animation conversion and consumer adoption remain open",
+  "status": "Public raw-native Blender planning, preparation, package emission and saved-file readback pass for the admitted profile. Richer layouts, private corpora, AWE adoption and release gates remain open.",
   "implementation": [
     "Conditional static bone references and complete helper envelopes",
     "Cached original-skin bindings in the existing scene coordinator with cumulative work and peak-memory accounting",
@@ -239,8 +239,8 @@
     "Account for aggregate final scene preparation memory separately from the per-primitive normal transport allowance.",
     "Source-hashed callable reviews and full M1-M6/TB1-TB6 acceptance remain open."
   ],
-  "latestCodeCommit": "662c5e2cfa17322f1d6084ba924e450191a95d8f",
-  "updatedUtc": "2026-10-02T06:59:20.059835+00:00",
+  "latestCodeCommit": "57b6e1fa53891b9e8e29a4e10f8b8430c0daf9df",
+  "updatedUtc": "2026-10-02T16:12:05.603571+00:00",
   "retirementAndNativeNormals": {
     "sourceCommit": "8005f1c2cafd6f2fb48f7716d29090242b6c55e4",
     "runtimeCommit": "0518e42eaf62e8ef027936c57af5cc4a4a4db82c",
@@ -995,6 +995,118 @@
         "rawLogsAndRunnersRemaining": 0
       },
       "limits": "No native saved-file, renderer, consumer, GUI or release acceptance. Production raw admission unchanged."
+    }
+  },
+  "productionWriterIntegration": {
+    "sourceCommits": [
+      "ecf4e9895ac99ad8cddca966812c745d55c85656",
+      "60a7b862efc5edfc46e340a784c6bfd87b1c28f0",
+      "57b6e1fa53891b9e8e29a4e10f8b8430c0daf9df"
+    ],
+    "implementation": [
+      "Native source layout remains pending in the immutable plan until complete write-time hierarchy, armature and geometry preparation.",
+      "Public blend/package calls preserve original clip identities, raw rest-frame bits, fixed geometric bounds and measured skin lanes; completed report identities are validated before packaging.",
+      "Empty/reset-only original clips use shared importer validation and retain complete owner reset actions; no clips are silently removed.",
+      "Native skin preparation uses actual Blender measurements. Package-only export refuses native skins requiring an external process. Ordinary export behavior remains separate.",
+      "Cancellation and stale refinement preserve existing destination files and retire temporary packages and staged output."
+    ],
+    "checks": {
+      "priorCorrection": {
+        "sourceCommit": "74deb6f198e6f28d10047858f94c86e21a786338",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "warnings": [
+          197,
+          103,
+          112
+        ],
+        "record": "native-integration-repair.json"
+      },
+      "initialProduction": {
+        "sourceCommit": "ecf4e9895ac99ad8cddca966812c745d55c85656",
+        "passed": 83,
+        "failed": 8,
+        "skipped": 2,
+        "warnings": [
+          106,
+          112
+        ],
+        "failure": "Native planning accidentally indexed the empty legacy world array. Two explicit native cases were also selected but skipped.",
+        "record": "native-writer-integration.json"
+      },
+      "correctedManaged": {
+        "sourceCommit": "60a7b862efc5edfc46e340a784c6bfd87b1c28f0",
+        "passed": 64,
+        "failed": 0,
+        "skipped": 0,
+        "warnings": [
+          103,
+          112
+        ],
+        "record": "native-writer-repair.json"
+      },
+      "initialNative": {
+        "sourceCommit": "60a7b862efc5edfc46e340a784c6bfd87b1c28f0",
+        "passed": 0,
+        "failed": 2,
+        "skipped": 0,
+        "failure": "The importer owner-reservation validator still rejected empty clips despite the later native admission.",
+        "record": "native-writer-readback.json"
+      },
+      "correctedNative": {
+        "sourceCommit": "57b6e1fa53891b9e8e29a4e10f8b8430c0daf9df",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "warnings": [
+          103,
+          112
+        ],
+        "record": "native-writer-readback-final.json",
+        "evidence": "Actual Blender 5.1.1 b70da489d7f4 saves and reopens both unskinned and repeated-slot raw four-byte skinned triangles. Every vertex and corner normal is compared with the original evaluator and reported bounds at rest and clip sequence 0,1,0, including absent-track resets and exact retained raw-rest metadata."
+      },
+      "python": {
+        "initialNativeHelpersPassed": 8,
+        "correctedNativeHierarchyPassed": 5,
+        "skipped": 0,
+        "logs": [
+          "native-writer-python.log.gz",
+          "native-empty-clips-python.log.gz"
+        ]
+      },
+      "profile": "Full Release, isolated compiler, default 4 GiB admission; existing build trees reused. No Core rebuild for the production corrections.",
+      "payload": [
+        {
+          "path": "src/Slfx77.Multitool.Media.Blender/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.dll",
+          "sha256": "49134BB06B18C744463FDD60B4C539AF7A96698218D9E3F42B5397469CECDE2C",
+          "version": "0.1.0-preview.20260910.1+57b6e1fa53891b9e8e29a4e10f8b8430c0daf9df"
+        },
+        {
+          "path": "tests/Slfx77.Multitool.Media.Blender.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.Tests.dll",
+          "sha256": "750B32F57994D5CAB279E713B0BB135254E30B14625320D5681DB395EFDB62ED",
+          "version": "0.1.0-preview.20260910.1+57b6e1fa53891b9e8e29a4e10f8b8430c0daf9df"
+        }
+      ]
+    },
+    "limits": [
+      "Synthetic admitted-profile readback does not establish private-corpus, AWE GUI or renderer parity.",
+      "Ordinary skin conversion in mixed native scenes, morph/point remapping, rigid bindings, remaining layouts and conditional arithmetic profiles remain open.",
+      "Callable review, wider quality, other consumers and platform/release acceptance remain incomplete."
+    ],
+    "storage": {
+      "executionFolderBytes": 649866,
+      "growthFromPreviousCheckpointBytes": 55623,
+      "rawLogsAndRunnersRemaining": 0,
+      "ownedTemporaryRootsRemaining": [],
+      "newBuildTreesBackupsCheckoutsOrPayloadCopies": 0,
+      "retention": "All terminal logs and runners compressed losslessly and verified byte-for-byte after decoding; original failures retained. Earlier policy-rejected cleanup targets were not retried."
+    },
+    "consumer": {
+      "aweRuntime": "b3613aa",
+      "aweDocs": "c63e7e7",
+      "sharedPin": "056372df",
+      "adoption": "unchanged"
     }
   }
 }

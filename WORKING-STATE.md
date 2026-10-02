@@ -11,38 +11,38 @@ consumer integration and release acceptance remain separate states.
 
 **Active: complete independent Blender native animation conversion.**
 
-Canonical `f13babd8`/`3c56ace0` retain preparation through final publication and
-compare complete geometry across original phases; `909e4c9f` reuses the exact
-measured skin lanes through packaging. At source `9ef117b9`, all four Full
-Release builds succeeded after memory recovered. Core passed all 11 selected
-cases; Blender passed 92 of 93, with zero skips. The remaining point-domain
-fixture correctly refused during source preparation, before its old assertion.
+Canonical `ecf4e989` connects raw-native planning to actual hierarchy, armature,
+geometry, package and importer execution. Corrections `60a7b862` and `57b6e1fa`
+fix the legacy-world lookup and retain empty/reset-only clips through importer
+owner preparation. Every original clip and raw rest-frame identity is retained;
+completed reports are checked before output is published. Cancellation or stale
+preparation preserves existing outputs.
 
-Correction `05e76280` preserves that refusal and tests its actual boundary. It
-also addresses the six introduced analyzer findings without changing admission
-limits. Scoped diff checks pass; these corrections have not been rebuilt or
-rerun. Initial warning counts were 198/314 (Core/runtime tests) and 107/113
-(Blender/runtime tests). The earlier alias fix and both lane ownership cases
-passed in this run. No build or test remains running.
+**Verified:** all 64 affected managed cases pass. Both actual Blender save/reopen
+cases now pass, including repeated raw skin slots, custom normals, original clip
+switching and absent-track resets. The five focused Python cases pass; eight
+native-helper cases also passed before the correction. Final Full Release
+runtime/tests builds retain 103/112 existing warnings, zero errors and no new
+findings. Earlier failures remain in the receipt. These are synthetic admitted-
+profile checks, not AWE or private-corpus parity. No owned build/test is running.
 
-**Next:** recheck the changed runtime projects and Blender geometry cases in the
-existing Full Release trees, then complete production recipe/report integration
-and saved Blender readback. Do not repeat the unchanged broad suite. Raw
-production admission remains closed. Conditional arithmetic profiles, ordinary
-skins, morphs/point mapping, remaining layouts and rigid bindings remain open.
-M1-M6/TB1-TB6 and consumer/GUI/render/release acceptance remain incomplete.
-[Exact results and retained failure evidence](docs/validation/blender-armature-static-20261001.json).
+**Next:** exercise current production conversion against AWE fixtures and finish
+its adapter/pin adoption. Remaining native layouts, ordinary skins, morph/point
+mapping, rigid bindings and conditional arithmetic profiles retain explicit
+limitations. Consumer/GUI/render/release acceptance and M1-M6/TB1-TB6 remain
+incomplete. Do not rerun unchanged broad suites.
+[Exact sources, payloads and retained failures](docs/validation/blender-armature-static-20261001.json).
 
 AWE remains runtime `b3613aa`, docs `c63e7e7`, Shared pin `056372df`.
 Implementation is in canonical Shared; consumer and peer source/pins are intact.
 
-**Storage:** completed logs and the temporary runner were losslessly compacted
-with decoded hashes verified. This reclaimed **425,551 bytes**; the reused run
-folder is **594,243 bytes**, a **31,781-byte** increase over its pre-run size.
-There are no loose run logs/runners or new backups, checkouts, payload copies or
-build trees. The larger accumulated storage issue remains open; ongoing cleanup
-must preserve private fixtures, useful failure evidence and active payloads.
-See [storage retention](docs/storage-retention.md).
+**Storage:** terminal logs and runners are losslessly compressed with decoded
+bytes verified. The reused execution folder totals **649,866 bytes**, an increase
+of **55,623 bytes** over the previous recorded checkpoint. No loose logs,
+runners or owned temporary Blender directories remain from these runs. There
+are no new backups, checkouts, copied build payloads or build trees. The larger
+accumulated storage issue remains open; previously rejected cleanup targets
+were not retried. [Retention policy](docs/storage-retention.md).
 
 **Completed: shared native timeline caption correction.** Canonical runtime
 `d3954a9a` rounds reconstructed ticks before whole-second formatting. Its source

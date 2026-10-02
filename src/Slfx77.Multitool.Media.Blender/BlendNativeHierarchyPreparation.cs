@@ -93,21 +93,15 @@ internal sealed class BlendNativeHierarchyPreparation
         WorkItems += count;
     }
 
-    /// <summary>Prepares and retains every original armature once, sharing this export's work and memory allowance.</summary>
-    /// <param name="token">Cancels admission, static reference construction and publication of the complete palette.</param>
-    /// <returns>Immutable bindings in original skin order; repeated successful calls return the same owners.</returns>
-    /// <remarks>Call before Analyze. Failed attempts retain work charges but publish neither partial bindings nor a
-    /// retained-memory charge. Importer static checks and final whole-clip geometry/normal admission remain required.</remarks>
-    /// <exception cref="InvalidOperationException">This owner is already preparing or analyzing a scene.</exception>
-    /// <exception cref="NotSupportedException">A source binding or the complete storage/work budget is unsupported.</exception>
-    internal IReadOnlyList<BlendArmatureSceneBinding> PrepareArmatures(CancellationToken token)
-        => PrepareArmaturesCore(null, token);
-
     /// <summary>Retains native measured static factors under the same scene allowance before complete-window comparison.</summary>
     /// <param name="bounds">Complete original-order native receipts, tied to this exact source and output scale.</param>
     /// <param name="token">Cancels validation and publication of the complete binding batch.</param>
     /// <returns>Cached bindings whose singleton static values must be checked again by the final importer.</returns>
+    /// <remarks>Call before Analyze. Failed attempts retain work charges but publish neither partial bindings nor a
+    /// retained-memory charge. Geometry and normal comparisons remain separate from static storage validation.</remarks>
     /// <exception cref="ArgumentException">Receipts differ from this source or from previously retained factors.</exception>
+    /// <exception cref="InvalidOperationException">This owner is already preparing or analyzing a scene.</exception>
+    /// <exception cref="NotSupportedException">A binding or the complete storage/work budget is unsupported.</exception>
     internal IReadOnlyList<BlendArmatureSceneBinding> PrepareArmatures(
         IReadOnlyList<BlendArmatureStaticBounds> bounds, CancellationToken token)
     {
@@ -118,9 +112,9 @@ internal sealed class BlendNativeHierarchyPreparation
         return PrepareArmaturesCore(bounds, token);
     }
 
-    /// <summary>Shares source validation, persistent charging and atomic publication across conditional and measured inputs.</summary>
+    /// <summary>Validates measured factors, charges persistent work and atomically publishes every binding.</summary>
     private ReadOnlyCollection<BlendArmatureSceneBinding> PrepareArmaturesCore(
-        IReadOnlyList<BlendArmatureStaticBounds>? measured, CancellationToken token)
+        IReadOnlyList<BlendArmatureStaticBounds> measured, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         if (Interlocked.CompareExchange(ref _analyzing, 1, 0) != 0)
@@ -129,35 +123,28 @@ internal sealed class BlendNativeHierarchyPreparation
         {
             if (_armatures is not null)
             {
-                if (measured is not null)
-                    for (var skin = 0; skin < measured.Count; skin++)
-                    {
-                        token.ThrowIfCancellationRequested();
-                        if (!ReferenceEquals(measured[skin], _armatures[skin].StaticBounds))
-                            throw new ArgumentException("Static armature factors cannot be replaced after binding preparation.", nameof(measured));
-                    }
+                for (var skin = 0; skin < measured.Count; skin++)
+                {
+                    token.ThrowIfCancellationRequested();
+                    if (!ReferenceEquals(measured[skin], _armatures[skin].StaticBounds))
+                        throw new ArgumentException("Static armature factors cannot be replaced after binding preparation.", nameof(measured));
+                }
                 return _armatures;
             }
             ChargeWork(Source.Skins.Count);
             var retained = 4096L + Source.Skins.Count * (long)IntPtr.Size;
-            long preparationPeak = 0;
             for (var skin = 0; skin < Source.Skins.Count; skin++)
             {
                 token.ThrowIfCancellationRequested();
                 retained += BlendArmatureSceneBinding.EstimateRetainedBytes(Source.Skins[skin].JointNodeIndices.Count);
-                if (measured is null)
-                    preparationPeak = Math.Max(preparationPeak,
-                        BlendArmatureStaticPreparation.EstimateWorkingBytes(Source.Skins[skin].JointNodeIndices.Count));
-                RequireArmatureMemory(retained + preparationPeak);
+                RequireArmatureMemory(retained);
             }
-            RequireArmatureMemory(retained + preparationPeak);
+            RequireArmatureMemory(retained);
             var pending = new BlendArmatureSceneBinding[Source.Skins.Count];
             for (var skin = 0; skin < pending.Length; skin++)
             {
                 token.ThrowIfCancellationRequested();
-                var bounds = measured is null
-                    ? BlendArmatureStaticPreparation.Prepare(Layout, skin, OptionScale, token, ChargeWork)
-                    : measured[skin] ?? throw new ArgumentException("A native static armature receipt is missing.", nameof(measured));
+                var bounds = measured[skin] ?? throw new ArgumentException("A native static armature receipt is missing.", nameof(measured));
                 bounds.RequireSource(Source, skin, OptionScale);
                 pending[skin] = BlendArmatureSceneBinding.Prepare(Layout, bounds, token, ChargeWork);
             }
@@ -174,7 +161,7 @@ internal sealed class BlendNativeHierarchyPreparation
     }
 
     /// <summary>Includes existing external owners and prepared native curves before allocating an armature batch.</summary>
-    /// <param name="additional">The complete binding reservation plus peak static preparation scratch.</param>
+    /// <param name="additional">The complete binding reservation, including retained measured factors and query scratch.</param>
     /// <exception cref="NotSupportedException">The peak exceeds the aggregate 256 MiB scene allowance.</exception>
     private void RequireArmatureMemory(long additional)
     {

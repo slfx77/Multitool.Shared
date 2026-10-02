@@ -1,0 +1,119 @@
+// SPDX-License-Identifier: 0BSD
+
+using System.Numerics;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
+using Xunit;
+
+namespace Slfx77.Multitool.Media.Blender.Tests;
+
+/// <summary>Connects complete source phases to the saved normal graph through the existing prepared armature owner.</summary>
+/// <remarks>Static identity factors are explicit synthetic conditions, not native storage measurement evidence.</remarks>
+public sealed class BlendSkinNormalWindowTests
+{
+    private static readonly int[] Joint = [1];
+    private static readonly int[] Mesh = [2];
+    private static readonly int[] Roots = [0, 2];
+    private static readonly int[] Triangle = [0, 1, 2];
+    private static readonly int[] Slots = new int[12];
+    private static readonly byte[] Bytes = [64, 64, 64, 63, 255, 0, 0, 0, 100, 100, 0, 0];
+    private static readonly float[] Times = [0, 1];
+    private static readonly float[] Scales = [1, 1, 1, 2, 1, 1];
+    private static readonly Matrix4x4[] Binds = [Matrix4x4.Identity];
+    private static readonly SceneAffineMatrixEnvelope[] Identity = [SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity)];
+    private static readonly int?[] Phases = [null, 0, 1];
+
+    /// <summary>Varying scale forces subdivision while both nonunit source amplitude and zero-normal behavior remain explicit.</summary>
+    [Fact]
+    public void CompletePhasesCompareOriginalNormalsWithoutPositionGroups()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = Source();
+        var layout = BlendNativeHierarchyLayout.Create(source, Mesh, token);
+        var coordinator = BlendNativeHierarchyPreparation.Create(ScenePoseEvaluator.CreateSourceSpace(source, token),
+            layout, new BlendGrannySrtPreparation(), 1, token);
+        var factors = BlendArmatureStaticBounds.Create(source, 0, 1, Identity, Identity, token);
+        var binding = Assert.Single(coordinator.PrepareArmatures([factors], token));
+        var accepted = new List<int?>();
+        var rejected = 0;
+        var result = coordinator.Analyze((phase, first, last, window) =>
+        {
+            var palette = binding.Enclose(window, token);
+            var before = coordinator.WorkItems;
+            var comparison = binding.EncloseNormal(window, palette, 2, 0, 0, token);
+            Assert.Equal(before + 1, coordinator.WorkItems);
+            Assert.False(comparison.BothZero);
+            Assert.True(comparison.SourceDocumentLength.Low > 1);
+            Assert.InRange(1d, comparison.DestinationObjectLength.Low, comparison.DestinationObjectLength.High);
+            var zero = binding.EncloseNormal(window, palette, 2, 0, 1, token);
+            Assert.True(zero.BothZero);
+            Assert.Equal(0, zero.SourceDocumentLength.High);
+            Assert.Equal(0, zero.DestinationObjectLength.High);
+            if (comparison.MaximumErrorDegrees > 4)
+            {
+                Assert.Equal(0, phase);
+                Assert.True(first < last);
+                rejected++;
+                return false;
+            }
+            accepted.Add(phase);
+            return true;
+        }, token);
+        Assert.Equal(3, result.PhaseCount);
+        Assert.Equal(Phases, accepted.Distinct());
+        Assert.Equal(accepted.Count, result.AcceptedWindowCount);
+        Assert.True(rejected > 0);
+        Assert.Equal(Bytes, source.Meshes[0].Primitives[0].SkinInfluences!.Granny2FourWeightBytes);
+        Assert.Equal(Slots, source.Meshes[0].Primitives[0].SkinInfluences!.JointIndices);
+        Assert.Equal(new Vector3(2, 1, .5f), source.Meshes[0].Primitives[0].Vertices[0].Normal);
+    }
+
+    /// <summary>Foreign bindings, stale windows, invalid placements and cancellation cannot reuse a current palette.</summary>
+    [Fact]
+    public void NormalComparisonRequiresExactWindowAndPlacementOwnership()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = Source();
+        var layout = BlendNativeHierarchyLayout.Create(source, Mesh, token);
+        var factors = BlendArmatureStaticBounds.Create(source, 0, 1, Identity, Identity, token);
+        var binding = BlendArmatureSceneBinding.Prepare(layout, factors, token);
+        var other = BlendArmatureSceneBinding.Prepare(layout, factors, token);
+        var phase = BlendNativeHierarchyPhase.Prepare(ScenePoseEvaluator.CreateSourceSpace(source, token),
+            layout, 0, new BlendGrannySrtPreparation(), 1, token);
+        var first = phase.Enclose(0, 0, token);
+        var second = phase.Enclose(1, 1, token);
+        var palette = binding.Enclose(first, token);
+        var foreign = other.Enclose(first, token);
+        Assert.Throws<ArgumentException>(() => binding.EncloseNormal(second, palette, 2, 0, 0, token));
+        Assert.Throws<ArgumentException>(() => binding.EncloseNormal(first, foreign, 2, 0, 0, token));
+        Assert.Throws<ArgumentException>(() => binding.EncloseNormal(first, palette, 0, 0, 0, token));
+        Assert.Throws<ArgumentOutOfRangeException>(() => binding.EncloseNormal(first, palette, 2, 1, 0, token));
+        Assert.Throws<ArgumentOutOfRangeException>(() => binding.EncloseNormal(first, palette, 2, 0, 3, token));
+        var canceled = new CancellationToken(true);
+        Assert.Equal(canceled, Assert.Throws<OperationCanceledException>(() =>
+            binding.EncloseNormal(first, palette, 2, 0, 0, canceled)).CancellationToken);
+        Assert.InRange(binding.EncloseNormal(first, palette, 2, 0, 0, token).MaximumErrorDegrees, 0, .01);
+    }
+
+    /// <summary>Preserves original raw slots, a nonunit normal, a zero normal and two distinct original clip identities.</summary>
+    private static ModelDocument Source()
+    {
+        var identity = new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
+        SceneVertex[] vertices =
+        [new(Vector3.Zero, new Vector3(2, 1, .5f), Vector4.One, Vector2.Zero),
+            new(Vector3.UnitX, Vector3.Zero, Vector4.One, Vector2.Zero),
+            new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)];
+        var primitive = new ScenePrimitive("raw normals", vertices, Triangle,
+            skinInfluences: SceneSkinInfluences.FromGranny2FourWeightSse(Slots, Bytes));
+        return new ModelDocument("fixture", "normal windows", [new SceneDefinition("scene", Roots)],
+            [new SceneNode("root", identity, Joint), new SceneNode("joint", identity),
+                new SceneNode("mesh", new SceneTrs(new Vector3(100, 0, 0), Quaternion.Identity, Vector3.One),
+                    meshIndex: 0, skinIndex: 0)], [new SceneMesh("mesh", [primitive])],
+            skins: [new SceneSkin("skin", Joint, Binds)],
+            animations: [new SceneAnimation("same", [], transformTracks:
+                    [new SceneTransformTrack(1, SceneTransformProperty.Scale, Times, Scales)], durationSeconds: 1),
+                new SceneAnimation("same", [], durationSeconds: 1,
+                    clock: new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Clamp))],
+            units: new SceneUnits(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.ZUp);
+    }
+}

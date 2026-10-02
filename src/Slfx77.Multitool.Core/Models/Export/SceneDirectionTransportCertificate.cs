@@ -20,6 +20,8 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// EncloseStoredNormal instead accepts one completed source normal store; it makes no source-map or continuous-source claim.
 /// EncloseStoredNormalRange accepts complete stored-source component ranges; their derivation and common source/destination
 /// time domain remain caller premises. Neither entry substitutes inverse-transpose arithmetic for source deformation.
+/// EncloseStoredNormalPair compares two completed stores with optional ideal coordinate conversions; it makes no claim
+/// about the arithmetic that produced either store or about a destination shader's normal transport.
 /// </remarks>
 [SuppressMessage("Sonar", "S107", Justification = "The numeric overloads keep original/written vectors, source/destination evidence, output ownership and cancellation explicit; forwarding overloads preserve those distinct contracts.")]
 public static class SceneDirectionTransportCertificate
@@ -100,17 +102,7 @@ public static class SceneDirectionTransportCertificate
         ArgumentNullException.ThrowIfNull(sourceDocumentNormal);
         ArgumentNullException.ThrowIfNull(destinationReference);
         cancellationToken.ThrowIfCancellationRequested();
-        if (sourceDocumentNormal.Count != 3)
-            throw new ArgumentException("A stored normal range requires exactly three component envelopes.", nameof(sourceDocumentNormal));
-        var source = new SceneClockInterval[3];
-        for (var lane = 0; lane < source.Length; lane++)
-        {
-            var value = sourceDocumentNormal[lane];
-            if (!double.IsFinite(value.Low) || !double.IsFinite(value.High) || value.Low > value.High ||
-                value.Low < -float.MaxValue || value.High > float.MaxValue)
-                throw new ArgumentOutOfRangeException(nameof(sourceDocumentNormal), "Each range must enclose finite Float32 stores.");
-            source[lane] = value;
-        }
+        var source = CopyStoredNormalRange(sourceDocumentNormal, nameof(sourceDocumentNormal));
         ValidateErrors(destinationErrors);
         ValidateVector(destinationNormal);
         if (!double.IsFinite(minimumReciprocalCondition) || minimumReciprocalCondition < 0 || minimumReciprocalCondition >= 1)
@@ -123,6 +115,42 @@ public static class SceneDirectionTransportCertificate
         cancellationToken.ThrowIfCancellationRequested();
         return new SceneStoredNormalRangeError(Array.AsReadOnly(source), comparison.SourceLength, comparison.Degrees,
             destination.Normal, destination.Condition, destination.Sign);
+    }
+
+    /// <summary>Compares two complete stored normal boxes after optional ideal coordinate conversions.</summary>
+    /// <param name="sourceDocumentNormal">Three finite Float32-bounded components after the completed source document-space store.</param>
+    /// <param name="destinationObjectNormal">Three finite Float32-bounded components after the completed destination object-space store.</param>
+    /// <param name="sourceToComparison">Optional ideal inverse-transpose conversion from source document space to comparison space.</param>
+    /// <param name="destinationToComparison">Optional ideal inverse-transpose conversion from destination object space to comparison space.</param>
+    /// <param name="cancellationToken">Cancels before bounded stages and final publication.</param>
+    /// <returns>Immutable original boxes and lengths, plus a conservative comparison-space angular bound or an explicit both-zero result.</returns>
+    /// <exception cref="ArgumentNullException">Either required component collection is null.</exception>
+    /// <exception cref="ArgumentException">Either component collection does not contain exactly three entries.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A component interval is unordered, nonfinite or outside the finite Float32 range.</exception>
+    /// <exception cref="NotSupportedException">A nonzero direction or a supplied ideal map's invariant nonzero determinant cannot be proved.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation is requested before publication.</exception>
+    /// <remarks>
+    /// The caller must enclose every completed source and destination store over the same domain, including all execution
+    /// error. The boxes and optional maps are treated independently, without an assumed time or component correlation.
+    /// Maps change only the ideal comparison coordinates; they do not qualify shader, normalization or deformation arithmetic.
+    /// Both original amplitudes remain unchanged. Exactly zero boxes produce BothZero with zero lengths and zero maximum
+    /// error as a stored-zero agreement, not as defined directions. Any other zero-inclusive box requires caller subdivision
+    /// or an unsupported report. Supplied maps must remain provably invertible even for the both-zero case. Work and space are O(1).
+    /// </remarks>
+    public static SceneStoredNormalPairError EncloseStoredNormalPair(IReadOnlyList<SceneClockInterval> sourceDocumentNormal,
+        IReadOnlyList<SceneClockInterval> destinationObjectNormal, SceneAffineMatrixEnvelope? sourceToComparison = null,
+        SceneAffineMatrixEnvelope? destinationToComparison = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(sourceDocumentNormal);
+        ArgumentNullException.ThrowIfNull(destinationObjectNormal);
+        cancellationToken.ThrowIfCancellationRequested();
+        var source = CopyStoredNormalRange(sourceDocumentNormal, nameof(sourceDocumentNormal));
+        var destination = CopyStoredNormalRange(destinationObjectNormal, nameof(destinationObjectNormal));
+        cancellationToken.ThrowIfCancellationRequested();
+        var comparison = Arithmetic.CompareStoredNormalPair(source, destination, sourceToComparison, destinationToComparison);
+        cancellationToken.ThrowIfCancellationRequested();
+        return new SceneStoredNormalPairError(Array.AsReadOnly(source), Array.AsReadOnly(destination),
+            comparison.SourceLength, comparison.DestinationLength, comparison.BothZero, comparison.Degrees);
     }
 
     /// <summary>Bounds two actual maps against the same correlated affine reference in one coordinate space.</summary>
@@ -257,6 +285,26 @@ public static class SceneDirectionTransportCertificate
             if (!double.IsFinite(errors[lane]) || errors[lane] < 0) throw new ArgumentOutOfRangeException(nameof(errors));
             if ((lane & 3) == 3 && errors[lane] > 0) throw new ArgumentException("Structural affine-border errors must be zero.", nameof(errors));
         }
+    }
+
+    /// <summary>Owns three validated stored-component bounds without normalizing or changing their endpoints.</summary>
+    /// <param name="normal">The nonnull original component collection.</param>
+    /// <param name="parameterName">The public source or destination parameter to identify in validation failures.</param>
+    /// <returns>A private copy of exactly three finite Float32-bounded intervals.</returns>
+    private static SceneClockInterval[] CopyStoredNormalRange(IReadOnlyList<SceneClockInterval> normal, string parameterName)
+    {
+        if (normal.Count != 3)
+            throw new ArgumentException("A stored normal range requires exactly three component envelopes.", parameterName);
+        var result = new SceneClockInterval[3];
+        for (var lane = 0; lane < result.Length; lane++)
+        {
+            var value = normal[lane];
+            if (!double.IsFinite(value.Low) || !double.IsFinite(value.High) || value.Low > value.High ||
+                value.Low < -float.MaxValue || value.High > float.MaxValue)
+                throw new ArgumentOutOfRangeException(parameterName, "Each range must enclose finite Float32 stores.");
+            result[lane] = value;
+        }
+        return result;
     }
 
     /// <summary>Requires an actual nonzero authored/written direction instead of inventing a reconstruction.</summary>

@@ -14,11 +14,18 @@ namespace Slfx77.Multitool.Media.Blender;
 internal sealed class BlendArmatureDestinationPalette
 {
     internal const int MaximumJoints = 65_536;
+    private readonly BlendMatrixEnvelope[] _channels;
+    private readonly BlendArmatureSceneBinding? _binding;
+    private readonly BlendNativeHierarchyWindow? _window;
 
     /// <summary>Retains a completely validated, privately owned palette array and its object-space factors.</summary>
     private BlendArmatureDestinationPalette(BlendMatrixEnvelope[] channels,
-        BlendMatrixEnvelope targetToArmature, BlendMatrixEnvelope armatureToTarget)
+        BlendMatrixEnvelope targetToArmature, BlendMatrixEnvelope armatureToTarget,
+        BlendArmatureSceneBinding? binding = null, BlendNativeHierarchyWindow? window = null)
     {
+        _channels = channels;
+        _binding = binding;
+        _window = window;
         Channels = Array.AsReadOnly(channels);
         TargetToArmature = targetToArmature;
         ArmatureToTarget = armatureToTarget;
@@ -35,6 +42,24 @@ internal sealed class BlendArmatureDestinationPalette
 
     /// <summary>Conservative retained bytes including every channel envelope even when the caller also retains it.</summary>
     internal long RetainedBytes => 1024L + Channels.Count * 512L;
+
+    /// <summary>Associates this immutable palette with its exact prepared binding and inclusive hierarchy window.</summary>
+    /// <param name="binding">The owner that evaluated the channel ranges.</param>
+    /// <param name="window">The unchanged source/destination window used for that evaluation.</param>
+    /// <returns>A constant-size owner sharing the private immutable channel array.</returns>
+    /// <remarks>The association retains no copied scene payload. Callers must not accumulate completed windows.</remarks>
+    internal BlendArmatureDestinationPalette ForWindow(BlendArmatureSceneBinding binding,
+        BlendNativeHierarchyWindow window) => new(_channels, TargetToArmature, ArmatureToTarget, binding, window);
+
+    /// <summary>Rejects synthetic, foreign or stale palettes before a source/destination normal comparison.</summary>
+    /// <param name="binding">The exact binding required by the comparison.</param>
+    /// <param name="window">The exact source/destination window required by the comparison.</param>
+    /// <exception cref="ArgumentException">The palette was not produced by this owner for this window.</exception>
+    internal void RequireWindow(BlendArmatureSceneBinding binding, BlendNativeHierarchyWindow window)
+    {
+        if (!ReferenceEquals(_binding, binding) || !ReferenceEquals(_window, window))
+            throw new ArgumentException("A normal comparison requires the palette from its exact binding and hierarchy window.");
+    }
 
     /// <summary>Copies and validates already established runtime channel and object-space ranges.</summary>
     /// <param name="channels">Actual stored chan_mat ranges; one to 65,536 skin joints.</param>

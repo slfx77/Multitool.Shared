@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Numerics;
+using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using A = Slfx77.Multitool.Media.Blender.BlendArmatureDestinationArithmetic;
+using B = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 
 namespace Slfx77.Multitool.Media.Blender;
 
@@ -11,8 +13,9 @@ namespace Slfx77.Multitool.Media.Blender;
 /// armatures both have identity local transforms under mt_root; their world inverses and modifier products are
 /// still executed and never algebraically canceled. Animated joint worlds come from the same hierarchy window.
 /// One query's temporary matrices and the retained static recipe are included in the memory charge. Callers must
-/// add this charge to complete-scene preparation and retain at most one query per owner. Normals, morph positions,
-/// primitive modifiers, source-weight fidelity and final writer admission remain separate obligations.</remarks>
+/// add this charge to complete-scene preparation and retain at most one query per owner. EncloseNormal compares
+/// raw source and saved graph normals for that exact query; complete vertex/phase coverage, morph positions,
+/// primitive modifiers, source-weight fidelity and final writer admission remain caller obligations.</remarks>
 internal sealed class BlendArmatureSceneBinding
 {
     private const long MaximumBytes = 256L * 1024 * 1024;
@@ -22,6 +25,7 @@ internal sealed class BlendArmatureSceneBinding
     private readonly BlendMatrixEnvelope _armatureWorldInverse;
     private readonly BlendMatrixEnvelope _armatureToTarget;
     private readonly BlendMatrixEnvelope _targetToArmature;
+    private readonly SceneAffineMatrixEnvelope _normalOutput;
     private readonly Action<int>? _chargeWork;
 
     /// <summary>Builds complete static factors only after source, storage and work admission.</summary>
@@ -34,6 +38,7 @@ internal sealed class BlendArmatureSceneBinding
         _chargeWork = chargeWork;
         var root = BlendMatrixEnvelope.FromAffine(BlendRootPrecision.Context(bounds.Source, bounds.OptionScale).ActualDestinationRoot);
         MeshWorld = ChildWorld(root, Identity, token);
+        _normalOutput = DirectionMap(MeshWorld);
         // Separate actual inversion/product steps remain even though both objects have the same input transform.
         _armatureWorldInverse = BlendMatrixInverseBounds.EncloseObjectWorld(MeshWorld, token);
         _armatureToTarget = A.ProductSequential(MeshWorld, _armatureWorldInverse, token);
@@ -126,7 +131,81 @@ internal sealed class BlendArmatureSceneBinding
             worlds[joint] = ChildWorld(BlendMatrixEnvelope.FromAffine(parent), _helpers[joint], token);
         }
         return BlendArmatureDestinationPalette.FromConstraintTargets(worlds, _inverseBoneRests,
-            _armatureWorldInverse, _targetToArmature, _armatureToTarget, token);
+            _armatureWorldInverse, _targetToArmature, _armatureToTarget, token).ForWindow(this, window);
+    }
+
+    /// <summary>Compares original raw Granny normal execution with the saved native graph over one complete window.</summary>
+    /// <param name="window">The exact current original source and Blender hierarchy window.</param>
+    /// <param name="palette">The runtime palette obtained once from Enclose for this same binding and window.</param>
+    /// <param name="nodeIndex">Original mesh placement bound to this skin; names are not used for identity.</param>
+    /// <param name="primitiveIndex">Original primitive within that placement's mesh.</param>
+    /// <param name="vertexIndex">Original vertex before point welding or corner reordering.</param>
+    /// <param name="token">Cancels admission, source/native arithmetic and immutable result publication.</param>
+    /// <returns>Both stored normal ranges and amplitudes with a complete ideal comparison-space angular bound.</returns>
+    /// <exception cref="ArgumentException">A placement, palette, window or original vertex does not correspond.</exception>
+    /// <exception cref="NotSupportedException">The normal policy, complete arithmetic or nonzero direction cannot be proved.</exception>
+    /// <remarks>Uses the original four-byte slots for the source and their original decoded weights for the graph,
+    /// never position groups or point representatives. Matrix ranges, clocks and static storage come from the existing
+    /// prepared owner. Output conversion is ideal inverse transpose of each side's own map; this is not a claim about
+    /// shader arithmetic, tangents, morph normals or pixels. A refusal can require subdivision by the existing coordinator.</remarks>
+    internal SceneStoredNormalPairError EncloseNormal(BlendNativeHierarchyWindow window,
+        BlendArmatureDestinationPalette palette, int nodeIndex, int primitiveIndex, int vertexIndex,
+        CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(window);
+        ArgumentNullException.ThrowIfNull(palette);
+        token.ThrowIfCancellationRequested();
+        palette.RequireWindow(this, window);
+        var source = Layout.Source;
+        if ((uint)nodeIndex >= (uint)source.Nodes.Count)
+            throw new ArgumentOutOfRangeException(nameof(nodeIndex));
+        var node = source.Nodes[nodeIndex];
+        if (node.SkinIndex != StaticBounds.SkinIndex || node.MeshIndex is not { } meshIndex)
+            throw new ArgumentException("The original mesh placement must use this prepared skin.", nameof(nodeIndex));
+        var primitives = source.Meshes[meshIndex].Primitives;
+        if ((uint)primitiveIndex >= (uint)primitives.Count)
+            throw new ArgumentOutOfRangeException(nameof(primitiveIndex));
+        var primitive = primitives[primitiveIndex];
+        if ((uint)vertexIndex >= (uint)primitive.Vertices.Count)
+            throw new ArgumentOutOfRangeException(nameof(vertexIndex));
+        if (primitive.NormalMode != SceneNormalMode.Vertex || primitive.SkinInfluences is not { } influences ||
+            influences.InfluencesPerVertex != 4 || influences.Granny2FourWeightBytes is not { } bytes ||
+            primitive.MorphTargets.Any(static morph => morph.NormalDeltas is not null))
+            throw new NotSupportedException("Complete native normal comparison requires original four-byte Vertex-normal inputs without morph normals.");
+        _chargeWork?.Invoke(1);
+        token.ThrowIfCancellationRequested();
+        Span<int> joints = stackalloc int[4];
+        Span<byte> originalBytes = stackalloc byte[4];
+        Span<float> originalWeights = stackalloc float[4];
+        for (var slot = 0; slot < 4; slot++)
+        {
+            var index = vertexIndex * 4 + slot;
+            joints[slot] = influences.JointIndices[index];
+            originalBytes[slot] = bytes[index];
+            originalWeights[slot] = influences.Weights[index];
+        }
+        var normal = primitive.Vertices[vertexIndex].Normal;
+        Span<B> original = stackalloc B[3];
+        Span<B> raw = stackalloc B[3];
+        Span<B> stored = stackalloc B[3];
+        SceneGranny2SkinBounds.TransformDirectionDefined(normal, joints, originalBytes,
+            window.SourcePose.SkinMatrices[StaticBounds.SkinIndex], original, token);
+        BlendSkinNormalDestinationBounds.Enclose(normal, joints, originalWeights, palette, raw, stored, token);
+        return SceneDirectionTransportCertificate.EncloseStoredNormalPair(original.ToArray(), stored.ToArray(),
+            window.Output.IdealSourceTransform, _normalOutput, token);
+    }
+
+    /// <summary>Retains the actual upper block for ideal normal conversion without altering or inverting runtime matrix storage.</summary>
+    /// <param name="matrix">The actual mesh world including the executed conversion root.</param>
+    /// <returns>An affine carrier of only the nine direction-map lanes; translation and homogeneous terms are not consumed.</returns>
+    private static SceneAffineMatrixEnvelope DirectionMap(BlendMatrixEnvelope matrix)
+    {
+        var lanes = new B[16];
+        for (var row = 0; row < 3; row++)
+            for (var column = 0; column < 3; column++)
+                lanes[row * 4 + column] = matrix.Components[row * 4 + column];
+        lanes[15] = B.Exact(1);
+        return new SceneAffineMatrixEnvelope(lanes);
     }
 
     /// <summary>Matches solve_parenting: row-vector identity-basis times the stored parent-inverse/parent-world product.</summary>

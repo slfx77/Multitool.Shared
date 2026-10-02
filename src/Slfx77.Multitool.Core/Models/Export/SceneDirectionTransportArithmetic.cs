@@ -99,14 +99,45 @@ internal static class SceneDirectionTransportArithmetic
     internal static (Bound SourceLength, double Degrees) CompareStoredNormalRange(ReadOnlySpan<Bound> sourceDocumentNormal,
         SceneAffineMatrixEnvelope destinationReference, Vector3 destinationNormal, SceneAffineMatrixEnvelope? idealOutput)
     {
-        var source = new Scalar[3];
-        for (var lane = 0; lane < source.Length; lane++)
-            source[lane] = new Scalar(sourceDocumentNormal[lane], Bound.Exact(0), Bound.Exact(0), 0);
+        var source = Vector(sourceDocumentNormal);
         var length = NormInterval(source);
         if (!(length.Low > 0)) throw Unresolved();
         if (idealOutput is not null) source = IdealNormal(idealOutput, source);
         var destination = IdealNormal(destinationReference, Vector(destinationNormal));
         return (length, InputChange(source, destination, 1));
+    }
+
+    /// <summary>Compares independent completed stores without charging or inventing either side's execution arithmetic.</summary>
+    /// <param name="sourceDocumentNormal">Three admitted original source component intervals.</param>
+    /// <param name="destinationObjectNormal">Three admitted original destination component intervals.</param>
+    /// <param name="sourceToComparison">Optional ideal source inverse-transpose coordinate conversion.</param>
+    /// <param name="destinationToComparison">Optional ideal destination inverse-transpose coordinate conversion.</param>
+    /// <returns>Original lengths, explicit zero agreement and the complete ideal comparison-space angular bound.</returns>
+    internal static (Bound SourceLength, Bound DestinationLength, bool BothZero, double Degrees) CompareStoredNormalPair(
+        ReadOnlySpan<Bound> sourceDocumentNormal, ReadOnlySpan<Bound> destinationObjectNormal,
+        SceneAffineMatrixEnvelope? sourceToComparison, SceneAffineMatrixEnvelope? destinationToComparison)
+    {
+        var source = Vector(sourceDocumentNormal);
+        var destination = Vector(destinationObjectNormal);
+        var bothZero = IsZero(sourceDocumentNormal) && IsZero(destinationObjectNormal);
+        var sourceLength = bothZero ? Bound.Exact(0) : NormInterval(source);
+        var destinationLength = bothZero ? Bound.Exact(0) : NormInterval(destination);
+        if (!bothZero && (!(sourceLength.Low > 0) || !(destinationLength.Low > 0))) throw Unresolved();
+        if (sourceToComparison is not null) source = IdealNormal(sourceToComparison, source);
+        if (destinationToComparison is not null) destination = IdealNormal(destinationToComparison, destination);
+        return (sourceLength, destinationLength, bothZero, bothZero ? 0 : InputChange(source, destination, 1));
+    }
+
+    /// <summary>Recognizes an identically zero box; signed zeros agree here while the original endpoints remain retained.</summary>
+    /// <param name="normal">Three validated component intervals, retaining either sign of exact zero.</param>
+    /// <returns>Whether every endpoint is exactly zero.</returns>
+    private static bool IsZero(ReadOnlySpan<Bound> normal)
+    {
+        foreach (var component in normal)
+        {
+            if (!component.Low.Equals(0d) || !component.High.Equals(0d)) return false;
+        }
+        return true;
     }
 
     /// <summary>Retains an exact ideal inverse-transpose direction, including reflection sign, without normalization or runtime rounding.</summary>
@@ -271,7 +302,7 @@ internal static class SceneDirectionTransportArithmetic
         return degrees;
     }
 
-    /// <summary>Bounds the angular change of two finite fixed input directions through an invertible common map.</summary>
+    /// <summary>Bounds the angular change of two independently enclosed nonzero inputs through an invertible common map.</summary>
     /// <param name="first">Original exact input expression.</param><param name="last">Written exact input expression.</param>
     /// <param name="condition">Map spectral-condition upper bound.</param><returns>Conservative mapped angle in degrees.</returns>
     private static double InputChange(Scalar[] first, Scalar[] last, double condition)
@@ -290,6 +321,13 @@ internal static class SceneDirectionTransportArithmetic
     /// <summary>Captures unchanged Float32 vector components as exact real constants.</summary>
     /// <param name="vector">Finite original or written vector.</param><returns>Three constant scalar nodes.</returns>
     private static Scalar[] Vector(Vector3 vector) => [Scalar.Constant(vector.X), Scalar.Constant(vector.Y), Scalar.Constant(vector.Z)];
+
+    /// <summary>Retains completed component ranges as exact-real expressions without an additional runtime store.</summary>
+    /// <param name="vector">Three validated stored-component intervals.</param><returns>Three independent scalar nodes.</returns>
+    private static Scalar[] Vector(ReadOnlySpan<Bound> vector) =>
+        [new(vector[0], Bound.Exact(0), Bound.Exact(0), 0),
+         new(vector[1], Bound.Exact(0), Bound.Exact(0), 0),
+         new(vector[2], Bound.Exact(0), Bound.Exact(0), 0)];
 
     /// <summary>Charges one explicitly qualified operation and rejects possible nonfinite binary32 arithmetic.</summary>
     /// <param name="value">Reference operation and propagated errors.</param><param name="unit">Relative rounding unit, or zero for exact reference.</param>

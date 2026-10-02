@@ -8,6 +8,7 @@ using Slfx77.Multitool.Core.Models.Export;
 using Slfx77.Multitool.Media.Blender.Package;
 using Slfx77.Multitool.Media.Processes;
 using Xunit;
+using B = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
 
@@ -98,29 +99,41 @@ public sealed class BlendSkinNormalPackageIntegrationTests
         await BlenderRun.RunAsync(environment, packagePath, blendPath, token);
         Assert.True(File.Exists(blendPath));
         using var receipt = await ReadAsync(tree, executable, blendPath, token);
-        AssertReceipt(source.Meshes[0].Primitives[0], receipt.RootElement);
+        var phase = BlendNativeHierarchyPhase.Prepare(ScenePoseEvaluator.CreateSourceSpace(source, token),
+            layout, 0, curves, 1, token);
+        AssertReceipt(source.Meshes[0].Primitives[0], receipt.RootElement, binding, phase);
     }
 
-    /// <summary>Checks stored original slot identity, source amplitude and independent analytic rotations at authored keys only.</summary>
-    private static void AssertReceipt(ScenePrimitive source, JsonElement receipt)
+    /// <summary>Checks saved values against both independent analytic rotations and the actual prepared graph bounds.</summary>
+    private static void AssertReceipt(ScenePrimitive source, JsonElement receipt, BlendArmatureSceneBinding binding,
+        BlendNativeHierarchyPhase phase)
     {
         Assert.Equal(15, receipt.GetProperty("version").GetInt32());
         Assert.True(receipt.GetProperty("withoutHelperModule").GetBoolean());
         Assert.Equal(ModifierTypes, receipt.GetProperty("modifiers").EnumerateArray().Select(static value => value.GetString()));
         var rows = receipt.GetProperty("rows");
         var influences = source.SkinInfluences!;
+        var token = TestContext.Current.CancellationToken;
+        Span<int> joints = stackalloc int[4];
+        Span<float> weights = stackalloc float[4];
+        Span<B> rawBounds = stackalloc B[3];
+        Span<B> storedBounds = stackalloc B[3];
         Assert.Equal(Times.Length, rows.GetArrayLength());
         for (var sample = 0; sample < Times.Length; sample++)
         {
             var row = rows[sample];
             Assert.Equal(Times[sample], row.GetProperty("time").GetDouble());
             Assert.True(row.GetProperty("driversValid").GetBoolean());
+            var window = phase.Enclose((float)Times[sample], (float)Times[sample], token);
+            var palette = binding.Enclose(window, token);
             Assert.Equal(source.Indices.Count, row.GetProperty("raw").GetArrayLength());
             for (var corner = 0; corner < source.Indices.Count; corner++)
             {
                 var vertex = source.Indices[corner];
                 for (var slot = 0; slot < 4; slot++)
                 {
+                    joints[slot] = influences.JointIndices[vertex * 4 + slot];
+                    weights[slot] = influences.Weights[vertex * 4 + slot];
                     Assert.Equal(influences.JointIndices[vertex * 4 + slot], row.GetProperty("joints")[corner][slot].GetInt32());
                     Assert.Equal(BitConverter.SingleToInt32Bits(influences.Weights[vertex * 4 + slot]),
                         BitConverter.SingleToInt32Bits(row.GetProperty("weights")[corner][slot].GetSingle()));
@@ -128,6 +141,11 @@ public sealed class BlendSkinNormalPackageIntegrationTests
                 for (var lane = 0; lane < 3; lane++)
                     Assert.Equal(BitConverter.SingleToInt32Bits(source.Vertices[vertex].Normal[lane]),
                         BitConverter.SingleToInt32Bits(row.GetProperty("source")[corner][lane].GetSingle()));
+                BlendSkinNormalDestinationBounds.Enclose(source.Vertices[vertex].Normal, joints, weights,
+                    palette, rawBounds, storedBounds, token);
+                Contains(rawBounds, row.GetProperty("raw")[corner]);
+                Contains(storedBounds, row.GetProperty("custom")[corner]);
+                Contains(storedBounds, row.GetProperty("corners")[corner]);
                 var raw = Expected(source, vertex, Times[sample]);
                 Contains(raw, row.GetProperty("raw")[corner]);
                 var length = Math.Sqrt(raw.X * raw.X + raw.Y * raw.Y + raw.Z * raw.Z);
@@ -137,6 +155,14 @@ public sealed class BlendSkinNormalPackageIntegrationTests
                 Contains(normal, row.GetProperty("corners")[corner]);
             }
         }
+    }
+
+    /// <summary>Requires native saved-file components to remain inside the derived intervals without adding a tolerance.</summary>
+    private static void Contains(ReadOnlySpan<B> expected, JsonElement actual)
+    {
+        Assert.Equal(3, actual.GetArrayLength());
+        for (var lane = 0; lane < 3; lane++)
+            Assert.InRange(actual[lane].GetDouble(), expected[lane].Low, expected[lane].High);
     }
 
     /// <summary>Applies analytic Z-positive and Y-negative rotations to the unchanged original weighted normal slots.</summary>

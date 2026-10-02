@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "sourceCommit": "4998148e65f02e4f64ce8d6923583d91d261f7ce",
   "recordedUtc": "2026-10-02T03:55:43.536833+00:00",
-  "status": "Canonical Shared conversion improvements are built and checked. Original Reporter still fails GLB candidate-memory admission and Blender rest geometry bounds; no saved original readback or new AWE pin/GUI acceptance.",
+  "status": "Dynamic sampling/key-union storage and measured Blender rest channels are committed and checked in canonical Shared. Original Reporter GLB now reaches factorization memory admission; Blender rest remains above its accuracy limit. No saved original readback or new AWE pin/GUI acceptance.",
   "implementation": [
     "Conditional static bone references and complete helper envelopes",
     "Cached original-skin bindings in the existing scene coordinator with cumulative work and peak-memory accounting",
@@ -239,8 +239,8 @@
     "Account for aggregate final scene preparation memory separately from the per-primitive normal transport allowance.",
     "Source-hashed callable reviews and full M1-M6/TB1-TB6 acceptance remain open."
   ],
-  "latestCodeCommit": "37dad1ef9999042e42ee0bd09e57626e4e23c21e",
-  "updatedUtc": "2026-10-02T22:39:43.554862+00:00",
+  "latestCodeCommit": "d01db0fc",
+  "updatedUtc": "2026-10-02T23:09:27.121088+00:00",
   "retirementAndNativeNormals": {
     "sourceCommit": "8005f1c2cafd6f2fb48f7716d29090242b6c55e4",
     "runtimeCommit": "0518e42eaf62e8ef027936c57af5cc4a4a4db82c",
@@ -2386,6 +2386,203 @@
       "ownedProcesses": "terminal",
       "temporaryFixtureLeftovers": 0,
       "qualification": "Small owned-run compaction; historical machine-wide storage cleanup is not complete."
+    }
+  },
+  "dynamicStorageAndMeasuredRestChannels": {
+    "recordedUtc": "2026-10-02T23:09:27.121088+00:00",
+    "commits": {
+      "actualSamplingStorage": "0e7d3f6b",
+      "measuredRestChannels": "5e95db00",
+      "actualKeyUnionStorage": "d01db0fc"
+    },
+    "scope": "Canonical Shared processing with current AWE reader in identified mixed-payload diagnostics. AWE886c49f/runtime dc10e59/test330d533/pin535f8b87586d09cc009cc6e552236e8583dbd03b unchanged; no consumer build, GUI, render, publish or platform acceptance added.",
+    "implementation": [
+      "Core sampling replaces blanket40MiB reservation with conservative admission before each actual partition-cell or unique-key allocation. The same128MiB/key/work limits, native bits, owners, complete clocks, cancellation and duplicate visit charges remain.",
+      "GLB key union replaces blanket8MiB reservation with admission before actual unique tree/array growth. Original/current factor owners and completed replacements remain fully charged.",
+      "Blender preparation request/response2 retains exact original rest matrices/TRS/direct layout and evaluated native rest channels. Package17 preserves all16 Float32 lanes per original joint and checks exact final correspondence before animations. Only true rest narrows after containment in the existing full native graph; animated and modifier arithmetic remain unchanged. Legacy14/15/16 continue to work.",
+      "Completed Blender hierarchy evidence retains exact static receipt ownership. Static reservations include the additional channel storage before allocation."
+    ],
+    "verification": {
+      "profile": "Full Release, isolated compiler,4GiB default admission; current bin/obj reused without restore or dependency rebuilds",
+      "core": {
+        "receipt": "actual-sampling-storage.json",
+        "passed": 27,
+        "runtimeWarnings": 197,
+        "testWarnings": 314,
+        "errors": 0
+      },
+      "mediaIntegration": {
+        "receipt": "actual-sampling-media.json",
+        "passed": 21,
+        "testWarnings": 254,
+        "note": "Includes actual complete-file GLB readback and publication cancellation under Core0e7d3f6b with unchanged Mediaeba4da20."
+      },
+      "mediaKeyUnion": {
+        "receipt": "actual-key-union.json",
+        "passed": 17,
+        "runtimeWarnings": 201,
+        "testWarnings": 254,
+        "errors": 0
+      },
+      "blender": {
+        "receipt": "measured-rest-channels.json",
+        "passed": 194,
+        "explicitExcluded": 1,
+        "runtimeWarnings": 103,
+        "testWarnings": 112,
+        "errors": 0
+      },
+      "nativeBlender": {
+        "receipt": "measured-rest-native.json",
+        "passed": 1,
+        "seconds": 8.117,
+        "note": "Explicit Blender5.1.1 save/reopen and false-condition refusal; package17 and measured channel containment exercised."
+      },
+      "python": {
+        "command": "python -B -m unittest test_armature_preparation_request test_armature_static_bounds test_granny_runtime test_normal_influences",
+        "passed": 62,
+        "seconds": 11.816,
+        "finalPreparationRerunPassed": 26,
+        "evidence": "Delegated worker terminal result; no separate test artifact created."
+      },
+      "latestPayload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "sha256": "2AFBF5D500F94783D2BF56645C0990EB8D53503E0E19F283AB690D7F9D5392BD",
+          "version": "0.1.0-preview.20260910.1+0e7d3f6b12018a544891065161a6dd75e82a2e4c"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+          "sha256": "09C8C78ACDD47A741F829C2494842A2ECB5C77FB44FC7118E5323D2A38C28445",
+          "version": "0.1.0-preview.20260910.1+d01db0fc776950b1389645c72164aa830a91aa42"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.dll",
+          "sha256": "069400DFA11387C85E18C042E85F80E86757D30261CF7EC9128A0465203C8AE7",
+          "version": "0.1.0-preview.20260910.1+5e95db008971335baa0f4bdb7af4f05d4baded3b"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+          "sha256": "E2106BBBA13A7D44A4DF514B24BBDB4635A2416E0227F8598F25E3CD323EFD25",
+          "version": "0.1.0-preview.20260910.1+0e7d3f6b12018a544891065161a6dd75e82a2e4c"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.dll",
+          "sha256": "E0188969038B081955653E1DB11D2B29DD0D28C77FA4497160B83CE15276F0EF",
+          "version": "0.1.0-preview.20260910.1+d01db0fc776950b1389645c72164aa830a91aa42"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Blender.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.Tests.dll",
+          "sha256": "53EC8A199BC641D08E78B6E8534D497B9C9C84180B0CB4DE793E234A8A7C7F42",
+          "version": "0.1.0-preview.20260910.1+5e95db008971335baa0f4bdb7af4f05d4baded3b"
+        }
+      ],
+      "limits": "No fidelity, source scale, original clips or resource ceilings changed. No new analyzer findings; existing warnings remain."
+    },
+    "originalGlb": {
+      "receipt": "actual-key-union-glb.json",
+      "status": "failed",
+      "stage": "writer-execution",
+      "readMilliseconds": 1059.4348,
+      "planMilliseconds": 4170.2954,
+      "failure": "Animated affine conversion exceeded its128MiB working allowance during actual factor-key growth (ModelGltfAnimatedAffineConversion.Lower line90).",
+      "progress": {
+        "attempts": 129,
+        "sourceWork": 338084,
+        "acceptedWindows": 1,
+        "refinedAttempts": 64,
+        "requestedKeys": 64,
+        "refinementPasses": 0,
+        "clip": 0,
+        "window": null,
+        "pendingSiblings": 0,
+        "stage": "refinement",
+        "node": null,
+        "primitive": null,
+        "vertex": null,
+        "visitedVertices": 2205,
+        "localMilliseconds": 0.0,
+        "geometryMilliseconds": 941.9068,
+        "sourceMilliseconds": 107.5716,
+        "destinationMilliseconds": 1349.7071,
+        "paletteMilliseconds": 454.2049,
+        "otherMilliseconds": 2700.7177,
+        "lastRefusal": "Direction transport cannot prove a finite nonzero vector and invariant determinant; narrow the parameter window or retain the diagnostic.",
+        "lastAcceptedClip": -1,
+        "lastAcceptedWindow": null,
+        "lastRefusedClip": 0,
+        "lastRefusedWindow": [
+          0.07975912,
+          0.081711434
+        ],
+        "lastRefusedNode": null,
+        "lastRefusedVertex": null,
+        "lastRefusedBound": null
+      },
+      "savedReadbackPassed": false,
+      "earlier": "actual-sampling-glb.json passed the former sampling reservation but reached the separate blanket key-union guard at ModelGltfGrannySrtAnimation.Refine line175; that guard was then repaired.",
+      "interpretation": "The current refusal is actual growing-factor admission, not another maximum-capacity sampling/union reservation. Rest alone is accepted, and no complete repair/clip/export has been certified."
+    },
+    "originalBlender": {
+      "receipt": "measured-rest-channels-blend.json",
+      "status": "failed",
+      "stage": "writer-execution",
+      "positionBoundMeters": 0.0025094975162747047,
+      "previousPositionBoundMeters": 0.0028453198872230813,
+      "positionLimitMeters": 0.0005,
+      "normalBoundDegrees": 3.841050181986027e-05,
+      "normalLimitDegrees": 0.1,
+      "maximum": {
+        "node": 42,
+        "mesh": 0,
+        "primitive": 0,
+        "vertex": 497,
+        "skin": 0,
+        "paletteJoint": 5,
+        "weight": 1,
+        "dominantAxis": "Y",
+        "axisBoundMeters": 0.0021114349365305434
+      },
+      "sourceY": [
+        -26.744018554687507,
+        -26.744018554687493
+      ],
+      "destinationY": [
+        -26.746129989624023,
+        -26.74198341369629
+      ],
+      "armatureInputY": [
+        -26.744110107421875,
+        -26.743907928466797
+      ],
+      "channelPointY": [
+        256.9397277832031,
+        256.9416809082031
+      ],
+      "savedReadbackPassed": false,
+      "interpretation": "Conservative bound, not observed Blender displacement. Channel matrices are now exact; independently enclosed input coordinates and later modifier transforms still enlarge the point domain. Old factor witness cannot be attached to an unrelated measured channel owner."
+    },
+    "next": [
+      "Inspect and implement narrowly qualified constant native-track reuse during GLB refinement, sharing its eligibility rule with key requests, preserving exact prior factors/keys and complete geometry coverage. This removes real redundant allocations; Reporter eligibility is not yet confirmed.",
+      "Retain the TargetToArmature inverse witness and contract the original stored point through the exact rest channel before independent coordinate boxes form. Preserve transform_point homogeneous-one reset and all store/flush residuals; preserve shared input through weight-one displacement via Clinear-I, intersecting only the existing complete enclosure. Add bounded inputXYZ/channel operands and residual attribution; improvement remains unverified.",
+      "Adopt exact Shared deliberately in AWE and complete original saved exports/readback plus own-clip GUI/render checks. All six milestones andTB1-TB6 remain active."
+    ],
+    "storage": {
+      "manifest": "actual-storage-rest-channel-retention.json",
+      "verifiedReplacementEntries": 10,
+      "removedRawBytes": 933978,
+      "addedCompressedBytes": 53394,
+      "manifestBytes": 4170,
+      "netCleanupReclaimedBytes": 876414,
+      "baselineDirectoryBytes": 1912954,
+      "executionDirectoryBytes": 2014386,
+      "addedRecordBytes": 101432,
+      "decodedSha256Verified": true,
+      "looseLogsOrRunners": 0,
+      "newBackupsCheckoutsPayloadCopiesBuildTrees": 0,
+      "ownedProcesses": "terminal",
+      "temporaryFixtureLeftovers": 0,
+      "qualification": "Owned-run compaction only; historical machine-wide storage cleanup remains open."
     }
   }
 }

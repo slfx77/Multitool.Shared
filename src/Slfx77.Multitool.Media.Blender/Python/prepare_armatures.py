@@ -1,0 +1,171 @@
+# SPDX-License-Identifier: 0BSD
+"""Measure static native armature storage without producing or admitting an exported scene."""
+
+import hashlib
+import json
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bpy
+import numpy as np
+from mathutils import Matrix
+import import_model as model
+
+MAXIMUM_BYTES = 64 * 1024 * 1024
+MAXIMUM_ITEMS = 65536
+
+
+def _object(pairs):
+    """Reject repeated properties before any scene mutation or source identity is interpreted."""
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise model.PackageError("A static preparation property is repeated: %s." % key)
+        result[key] = value
+    return result
+
+
+def _index(value, count, label):
+    """Require an original nonnegative integer identity inside its declared source domain."""
+    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value < count:
+        raise model.PackageError("Invalid static preparation %s." % label)
+    return value
+
+
+def _validate(request):
+    """Bound complete input, validate parent topology and preserve exact original skin/slot identities."""
+    if not isinstance(request, dict) or type(request.get("version")) is not int or request["version"] != 1:
+        raise model.PackageError("Static preparation requires request version 1.")
+    scale = model._animation_number(request.get("rootScale"), "static preparation root scale")
+    if scale <= 0:
+        raise model.PackageError("Static preparation requires a finite positive root scale.")
+    nodes, skins = request.get("nodes"), request.get("skins")
+    if not isinstance(nodes, list) or not 1 <= len(nodes) <= MAXIMUM_ITEMS:
+        raise model.PackageError("Static preparation node count is outside its bounded domain.")
+    if not isinstance(skins, list) or not 1 <= len(skins) <= MAXIMUM_ITEMS:
+        raise model.PackageError("Static preparation skin count is outside its bounded domain.")
+    for node in nodes:
+        if not isinstance(node, dict) or (node.get("name") is not None and not isinstance(node["name"], str)):
+            raise model.PackageError("Invalid static preparation node.")
+        if node.get("parent") is not None:
+            _index(node["parent"], len(nodes), "node parent")
+    # Each edge is visited once across the complete forest, including unused nodes.
+    done = set()
+    for node_index in range(len(nodes)):
+        path = set()
+        while node_index is not None and node_index not in done:
+            if node_index in path:
+                raise model.PackageError("Static preparation node parents contain a cycle.")
+            path.add(node_index)
+            node_index = nodes[node_index].get("parent")
+        done.update(path)
+    total = 0
+    for index, skin in enumerate(skins):
+        if not isinstance(skin, dict) or type(skin.get("skinIndex")) is not int or skin["skinIndex"] != index:
+            raise model.PackageError("Static preparation skins must retain original order.")
+        if not isinstance(skin.get("name"), str):
+            raise model.PackageError("Static preparation requires a skin name.")
+        joints = skin.get("joints")
+        if not isinstance(joints, list) or not 1 <= len(joints) <= MAXIMUM_ITEMS:
+            raise model.PackageError("Static preparation requires a bounded complete joint palette.")
+        for joint in joints:
+            _index(joint, len(nodes), "joint")
+        if len(set(joints)) != len(joints):
+            raise model.PackageError("Static preparation joints are repeated.")
+        total += len(joints)
+        if total > MAXIMUM_ITEMS:
+            raise model.PackageError("Static preparation exceeds its aggregate joint allowance.")
+        mode, binds = skin.get("bindMode"), skin.get("inverseBinds")
+        if mode not in ("InverseBind", "JointLocalIdentity") or not isinstance(binds, list):
+            raise model.PackageError("Invalid static preparation bind mode.")
+        if len(binds) != len(joints) and not (mode == "JointLocalIdentity" and len(binds) == 0):
+            raise model.PackageError("Static preparation inverse binds are incomplete.")
+        for bind in binds:
+            matrix = model._animation_matrix(bind, "static inverse bind")
+            if mode == "JointLocalIdentity" and not np.array_equal(matrix, np.eye(4)):
+                raise model.PackageError("Joint-local identity binds must retain exact identity.")
+    return nodes, skins, scale
+
+
+def _parents(nodes, joints):
+    """Resolve nearest palette ancestors once per traversed source node, without recursion."""
+    positions = {node: index for index, node in enumerate(joints)}
+    nearest = dict(positions)
+    result = []
+    for joint in joints:
+        node = nodes[joint].get("parent")
+        path = []
+        while node is not None and node not in nearest:
+            path.append(node)
+            node = nodes[node].get("parent")
+        parent = nearest.get(node)
+        for visited in path:
+            nearest[visited] = parent
+        result.append(parent)
+    return result
+
+
+def _lanes(matrix):
+    """Return exact stored Float32 values in the host's row-vector matrix order."""
+    return [float(matrix[row][column]) for column in range(4) for row in range(4)]
+
+
+def prepare(request):
+    """Use production bone/helper construction and retire each completed skin's native objects."""
+    nodes, skins, scale = _validate(request)
+    if tuple(bpy.app.version) != (5, 1, 1):
+        raise model.PackageError("Static armature preparation currently requires Blender 5.1.1.")
+    model._clear_scene()
+    length = model.BONE_DISPLAY_METERS / max(scale, 1e-30)
+    result = []
+    for skin in skins:
+        joints = skin["joints"]
+        binds = ([np.eye(4) for _ in joints] if skin["bindMode"] == "JointLocalIdentity" else
+                 [model._animation_matrix(value, "static inverse bind") for value in skin["inverseBinds"]])
+        rests = [model._animation_skin_rest(bind) for bind in binds]
+        names = model._bone_names(SimpleNamespace(manifest={"nodes": nodes}), joints)
+        obj, names = model._create_armature_rest(skin.get("name") or "static skin", names,
+                                                _parents(nodes, joints), rests, length, None, True)
+        data = obj.data
+        row = {"skinIndex": skin["skinIndex"], "joints": joints, "rest": [], "helper": []}
+        try:
+            for index, name in enumerate(names):
+                stored_rest = data.bones[name].matrix_local
+                helper = model._animation_skin_helper(binds[index], model._from_matrix(stored_rest))
+                target = model._create_armature_helper(name, None, Matrix.Identity(4), helper, length)
+                try:
+                    row["rest"].append(_lanes(stored_rest))
+                    row["helper"].append(_lanes(target.matrix_parent_inverse))
+                finally:
+                    bpy.data.objects.remove(target, do_unlink=True)
+        finally:
+            bpy.data.objects.remove(obj, do_unlink=True)
+            bpy.data.armatures.remove(data)
+        result.append(row)
+    return result
+
+
+def main():
+    """Read one bounded request and write one hash-associated receipt; no blend file is produced."""
+    arguments = sys.argv[sys.argv.index("--") + 1:]
+    if len(arguments) != 2:
+        raise model.PackageError("Static preparation requires request and receipt paths.")
+    with open(arguments[0], "rb") as stream:
+        raw = stream.read(MAXIMUM_BYTES + 1)
+    if len(raw) > MAXIMUM_BYTES:
+        raise model.PackageError("Static preparation request exceeds its byte allowance.")
+    request = json.loads(raw, object_pairs_hook=_object)
+    response = {"version": 1, "requestHash": hashlib.sha256(raw).hexdigest(),
+                "blenderVersion": list(bpy.app.version), "skins": prepare(request)}
+    encoded = json.dumps(response, allow_nan=False, separators=(",", ":")).encode("utf-8")
+    if len(encoded) > MAXIMUM_BYTES:
+        raise model.PackageError("Static preparation receipt exceeds its byte allowance.")
+    with open(arguments[1], "xb") as stream:
+        stream.write(encoded)
+
+
+if __name__ == "__main__":
+    main()

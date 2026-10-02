@@ -3747,39 +3747,56 @@ def _joint_parent(ctx, joints, joint_index):
     return None
 
 
-def _make_armature(ctx, skin_index, skin):
-    """One armature per skin under mt_root; bones rest at the rigid bind pose and copy their joints."""
-    static_bounds = _armature_static_bounds(ctx.manifest, skin_index, skin) if skin.get("staticBounds") is not None else None
-    mode, joints, binds, plan = _skin_joint_plan(ctx, skin_index, skin)
-    name = str(skin.get("name") or ("skin_%04d" % skin_index))
+def _create_armature_rest(name, names, parents, rests, length, root, numeric):
+    """Use the same native edit-bone construction for preparation and final import, including parent finalization."""
     data = bpy.data.armatures.new(name)
     obj = bpy.data.objects.new(name, data)
     bpy.context.scene.collection.objects.link(obj)
-    obj.parent = ctx.root
-    names = _bone_names(ctx, joints)
-    length = BONE_DISPLAY_METERS / max(_root_scale(ctx.manifest), 1e-30)
-
-    view_layer = bpy.context.view_layer
-    view_layer.objects.active = obj
+    obj.parent = root
+    bpy.context.view_layer.objects.active = obj
     bpy.ops.object.mode_set(mode="EDIT")
     try:
         created = []
-        for joint_index, bone_name in enumerate(names):
+        for index, bone_name in enumerate(names):
             bone = data.edit_bones.new(bone_name)
             bone.head = (0.0, 0.0, 0.0)
             bone.tail = (0.0, length, 0.0)
-            bone.matrix = _to_matrix(plan[joint_index][0])
+            bone.matrix = _to_matrix(rests[index])
             created.append(bone)
-        for joint_index, bone in enumerate(created):
-            parent = _joint_parent(ctx, joints, joint_index)
-            if parent is not None:
-                bone.parent = created[parent]
-            if _evaluation_version(ctx.manifest) == 4:
+        for index, bone in enumerate(created):
+            if parents[index] is not None:
+                bone.parent = created[parents[index]]
+            if numeric:
                 bone.use_connect = False
                 bone.inherit_scale = "NONE"
         names = [bone.name for bone in created]
     finally:
         bpy.ops.object.mode_set(mode="OBJECT")
+    return obj, names
+
+
+def _create_armature_helper(bone_name, parent, child_inverse, helper_matrix, length):
+    """Store the actual helper parent inverse through native RNA in both preparation and final import."""
+    target = bpy.data.objects.new(_clip_name("%s mt_bind" % bone_name), None)
+    target.empty_display_type = "PLAIN_AXES"
+    target.empty_display_size = length
+    bpy.context.scene.collection.objects.link(target)
+    target.parent = parent
+    target.matrix_parent_inverse = child_inverse @ _to_matrix(helper_matrix)
+    return target
+
+
+def _make_armature(ctx, skin_index, skin):
+    """One armature per skin under mt_root; bones rest at the rigid bind pose and copy their joints."""
+    static_bounds = _armature_static_bounds(ctx.manifest, skin_index, skin) if skin.get("staticBounds") is not None else None
+    mode, joints, binds, plan = _skin_joint_plan(ctx, skin_index, skin)
+    name = str(skin.get("name") or ("skin_%04d" % skin_index))
+    names = _bone_names(ctx, joints)
+    length = BONE_DISPLAY_METERS / max(_root_scale(ctx.manifest), 1e-30)
+    parents = [_joint_parent(ctx, joints, index) for index in range(len(joints))]
+    obj, names = _create_armature_rest(name, names, parents, [row[0] for row in plan], length, ctx.root,
+                                     _evaluation_version(ctx.manifest) == 4)
+    data = obj.data
 
     joint_rows = []
     for joint_index, bone_name in enumerate(names):
@@ -3797,12 +3814,7 @@ def _make_armature(ctx, skin_index, skin):
         # under it, whose world already composes the residual that record.child_inverse (now identity) used to add.
         target = record.attach
         if helper_matrix is not None:
-            target = bpy.data.objects.new(_clip_name("%s mt_bind" % bone_name), None)
-            target.empty_display_type = "PLAIN_AXES"
-            target.empty_display_size = length
-            bpy.context.scene.collection.objects.link(target)
-            target.parent = record.attach
-            target.matrix_parent_inverse = record.child_inverse @ _to_matrix(helper_matrix)
+            target = _create_armature_helper(bone_name, record.attach, record.child_inverse, helper_matrix, length)
             if static_bounds is not None:
                 _verify_armature_static_matrix(static_bounds, joint_index, target.matrix_parent_inverse, True)
             _set_prop(target, "mt_name", bone_name)
@@ -5333,9 +5345,15 @@ def _animation_integer(value, what, minimum=0):
 
 def _animation_number(value, what):
     """Read one finite authored scalar without normalization or clamping."""
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise PackageError("%s requires a finite number." % what)
-    return float(value)
+    try:
+        number = float(value)
+    except OverflowError as error:
+        raise PackageError("%s requires a finite number." % what) from error
+    if not math.isfinite(number):
+        raise PackageError("%s requires a finite number." % what)
+    return number
 
 
 def _animation_rest_trs(trs):
@@ -5359,7 +5377,7 @@ def _animation_matrix(values, what):
     if not isinstance(values, list) or len(values) != 16:
         raise PackageError("%s requires sixteen source matrix values." % what)
     scalars = [_animation_number(value, what) for value in values]
-    if any(abs(value) > np.finfo(np.float32).max for value in scalars):
+    if any(abs(value) > float(np.finfo(np.float32).max) for value in scalars):
         raise PackageError("%s exceeds Float32 representation." % what)
     matrix = np.asarray(scalars, dtype=F32).astype(np.float64).reshape(4, 4).T
     if not np.array_equal(matrix[3], np.array([0, 0, 0, 1])):
@@ -5496,8 +5514,8 @@ def _verify_armature_static_matrix(bounds, joint_index, matrix, helper):
         value = float(matrix[lane % 4][lane // 4])
         if (not math.isfinite(value) or abs(value) > storage_maximum or float(np.float32(value)) != value
                 or value < minimum[lane] or value > maximum[lane]):
-            raise PackageError("Skin %d joint %d actual %s component %d exceeds its declared static bound." %
-                               (bounds["skinIndex"], joint_index, prefix, lane))
+            raise PackageError("Skin %d joint %d actual %s component %d (%.17g) exceeds its declared static bound [%.17g, %.17g]." %
+                               (bounds["skinIndex"], joint_index, prefix, lane, value, minimum[lane], maximum[lane]))
 
 
 def _animation_skin_groups(obj, names):

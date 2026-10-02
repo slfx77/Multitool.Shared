@@ -18,5 +18,7 @@
           TargetPath="notices/Slfx77.Multitool.Media.Blender/%(RecursiveDir)%(Filename)%(Extension)" />
     <None Update="Python/import_model.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
           TargetPath="blender/import_model.py" />
+    <None Update="Python/prepare_armatures.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="blender/prepare_armatures.py" />
   </ItemGroup>
 </Project>

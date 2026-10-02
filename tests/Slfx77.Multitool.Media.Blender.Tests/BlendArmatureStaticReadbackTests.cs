@@ -1,0 +1,241 @@
+// SPDX-License-Identifier: 0BSD
+
+using System.Numerics;
+using System.Text;
+using System.Text.Json;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
+using Xunit;
+
+namespace Slfx77.Multitool.Media.Blender.Tests;
+
+/// <summary>Validates exact native static receipts without simulating edit-bone conversion or launching a process.</summary>
+public sealed class BlendArmatureStaticReadbackTests
+{
+    private const string RequestHash = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    private static readonly int[] Nodes = [0, 1];
+    private static readonly int[] ReversedNodes = [1, 0];
+    private static readonly int[] RootNode = [0];
+    private static readonly Matrix4x4[] IdentityPair = [Matrix4x4.Identity, Matrix4x4.Identity];
+    private static readonly Matrix4x4[] IdentitySingle = [Matrix4x4.Identity];
+    private static readonly string[] InvalidHashes = ["", "a", new('A', 64), new('g', 64)];
+    private static readonly double[] InvalidScales = [0, -1, double.NaN, double.PositiveInfinity];
+    private static readonly Matrix4x4 SavedRest = new(1, 1.7005948e-6f, 0, 0,
+        BitConverter.Int32BitsToSingle(int.MinValue), 1, 0, 0, 0, 0, 1, 0, 6, -8, 2, 1);
+    private static readonly Matrix4x4 SavedHelper = Matrix4x4.CreateScale(-2, 3, .5f) * Matrix4x4.CreateTranslation(4, -2, .5f);
+
+    /// <summary>Actual stored values beyond the old guessed rest width remain exact, source-associated and independently owned.</summary>
+    [Fact]
+    public void CompleteReadbackOwnsExactStoredMatricesAndOriginalIdentities()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = Document();
+        var layout = BlendNativeHierarchyLayout.Create(source, Nodes, token);
+        var response = Response();
+        var bounds = BlendArmatureStaticReadback.Parse(layout, .125, RequestHash, response, token);
+        Array.Fill(response, (byte)' ');
+
+        Assert.Equal(2, bounds.Count);
+        Assert.Equal(ReversedNodes, bounds[0].JointNodeIndices);
+        Assert.Equal(RootNode, bounds[1].JointNodeIndices);
+        for (var skin = 0; skin < bounds.Count; skin++)
+        {
+            bounds[skin].RequireSource(source, skin, .125);
+            Assert.Same(source, bounds[skin].Source);
+            Exact(bounds[skin].RestMatrices[0], SavedRest);
+            Exact(bounds[skin].HelperParentInverses[0], SavedHelper);
+        }
+        Assert.True(bounds[0].RestMinimum[0][1] > 1e-6);
+        Assert.Equal(BitConverter.DoubleToInt64Bits((double)SavedRest.M21),
+            BitConverter.DoubleToInt64Bits(bounds[0].RestMatrices[0].Components[4].Low));
+        Assert.Equal(IdentityPair, source.Skins[0].InverseBindMatrices);
+        Assert.All(source.Nodes, static node => Assert.Equal(Matrix4x4.Identity, node.LocalTransform));
+        Assert.Throws<NotSupportedException>(() => Assert.IsAssignableFrom<IList<BlendArmatureStaticBounds>>(bounds).Clear());
+        Assert.Throws<ArgumentException>(() => bounds[0].RequireSource(Document(), 0, .125));
+        Assert.Throws<ArgumentException>(() => bounds[0].RequireSource(source, 0, Math.BitIncrement(.125)));
+    }
+
+    /// <summary>Every root and skin field is mandatory, unique and exact; JSON member order itself carries no meaning.</summary>
+    /// <param name="original">A complete response fragment to replace.</param>
+    /// <param name="replacement">The malformed, absent, duplicate or mismatched replacement.</param>
+    [Theory]
+    [InlineData("\"version\":1", "\"version\":2")]
+    [InlineData("\"version\":1", "\"version\":1.0")]
+    [InlineData("\"version\":1,", "")]
+    [InlineData("\"version\":1", "\"version\":1,\"version\":1")]
+    [InlineData("\"version\":1", "\"version\":1,\"v\\u0065rsion\":1")]
+    [InlineData("\"version\":1", "\"version\":1,\"unknown\":0")]
+    [InlineData("\"blenderVersion\":[5,1,1]", "\"blenderVersion\":[5,1,2]")]
+    [InlineData("\"blenderVersion\":[5,1,1]", "\"blenderVersion\":[5,1]")]
+    [InlineData("\"blenderVersion\":[5,1,1]", "\"blenderVersion\":[5,1,1,0]")]
+    [InlineData("\"blenderVersion\":[5,1,1],", "")]
+    [InlineData("\"skinIndex\":0", "\"skinIndex\":1")]
+    [InlineData("\"skinIndex\":0", "\"skinIndex\":false")]
+    [InlineData("\"skinIndex\":0", "\"skinIndex\":0,\"skinIndex\":0")]
+    [InlineData(",\"skinIndex\":0", "")]
+    [InlineData("\"joints\":[1,0]", "\"joints\":[0,1]")]
+    [InlineData("\"joints\":[1,0]", "\"joints\":[1,1]")]
+    [InlineData("\"joints\":[1,0]", "\"joints\":[1]")]
+    [InlineData("\"joints\":[1,0]", "\"joints\":[1,0,0]")]
+    [InlineData("\"joints\":[1,0]", "\"joints\":[1,\"0\"]")]
+    [InlineData("\"joints\":[1,0]", "\"joints\":[1,0],\"extra\":[]")]
+    [InlineData("\"joints\":[1,0],", "")]
+    [InlineData("\"helper\":", "\"rest\":")]
+    public void MalformedSchemaCannotPublishReadback(string original, string replacement)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var layout = BlendNativeHierarchyLayout.Create(Document(), Nodes, token);
+        var json = Encoding.UTF8.GetString(Response());
+        Assert.Contains(original, json, StringComparison.Ordinal);
+        var changed = Encoding.UTF8.GetBytes(json.Replace(original, replacement, StringComparison.Ordinal));
+        IReadOnlyList<BlendArmatureStaticBounds>? published = null;
+        Assert.Throws<InvalidDataException>(() => published = BlendArmatureStaticReadback.Parse(layout, 1, RequestHash, changed, token));
+        Assert.Null(published);
+    }
+
+    /// <summary>Both actual factor families reject incomplete, extra, nonfinite, non-Float32 and nonaffine numeric lanes.</summary>
+    /// <param name="helper">Whether to corrupt helper storage rather than the stored rest.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void EveryMatrixRequiresCompleteExactAffineFloat32Storage(bool helper)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var layout = BlendNativeHierarchyLayout.Create(Document(), Nodes, token);
+        foreach (var malformed in InvalidMatrices())
+        {
+            var response = Response(helper ? null : malformed, helper ? malformed : null);
+            Assert.Throws<InvalidDataException>(() => BlendArmatureStaticReadback.Parse(layout, 1, RequestHash, response, token));
+        }
+    }
+
+    /// <summary>Request association, exact skin coverage and complete JSON framing are checked independently of matrix validity.</summary>
+    [Fact]
+    public void HashCoverageAndTrailingDataCannotBeSubstituted()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var layout = BlendNativeHierarchyLayout.Create(Document(), Nodes, token);
+        Assert.Throws<InvalidDataException>(() => BlendArmatureStaticReadback.Parse(layout, 1, new string('b', 64), Response(), token));
+        Assert.Throws<InvalidDataException>(() => BlendArmatureStaticReadback.Parse(layout, 1, RequestHash, Response(skinCount: 1), token));
+        Assert.Throws<InvalidDataException>(() => BlendArmatureStaticReadback.Parse(layout, 1, RequestHash, Response(skinCount: 3), token));
+        var json = Encoding.UTF8.GetString(Response());
+        Assert.Throws<InvalidDataException>(() => BlendArmatureStaticReadback.Parse(layout, 1, RequestHash,
+            Encoding.UTF8.GetBytes(json + "{}"), token));
+        Assert.Throws<InvalidDataException>(() => BlendArmatureStaticReadback.Parse(layout, 1, RequestHash,
+            Encoding.UTF8.GetBytes(json[..^1]), token));
+        Assert.Throws<InvalidDataException>(() => BlendArmatureStaticReadback.Parse(layout, 1, RequestHash, ReadOnlyMemory<byte>.Empty, token));
+    }
+
+    /// <summary>Local argument and memory admission fail before parser allocation, while cancellation publishes no partial palette.</summary>
+    [Fact]
+    public void CancellationArgumentsAndRetainedBudgetAreAdmittedBeforeParsing()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var layout = BlendNativeHierarchyLayout.Create(Document(), Nodes, token);
+        foreach (var hash in InvalidHashes)
+            Assert.Throws<ArgumentException>(() => BlendArmatureStaticReadback.Parse(layout, 1, hash, Response(), token));
+        foreach (var scale in InvalidScales)
+            Assert.Throws<ArgumentOutOfRangeException>(() => BlendArmatureStaticReadback.Parse(layout, scale, RequestHash, Response(), token));
+        Assert.Throws<ArgumentNullException>(() => BlendArmatureStaticReadback.Parse(null!, 1, RequestHash, Response(), token));
+        Assert.Throws<ArgumentNullException>(() => BlendArmatureStaticReadback.Parse(layout, 1, null!, Response(), token));
+        var canceled = new CancellationToken(true);
+        IReadOnlyList<BlendArmatureStaticBounds>? published = null;
+        Assert.Equal(canceled, Assert.Throws<OperationCanceledException>(() => published =
+            BlendArmatureStaticReadback.Parse(layout, 1, RequestHash, Response(), canceled)).CancellationToken);
+        Assert.Null(published);
+
+        var original = Document();
+        var excessive = new ModelDocument("fixture", "bounded readback", original.Scenes, original.Nodes, [],
+            skins: Enumerable.Repeat(original.Skins[0], 16_385));
+        var tooLarge = BlendNativeHierarchyLayout.Create(excessive, Nodes, token);
+        var failure = Assert.Throws<NotSupportedException>(() =>
+            BlendArmatureStaticReadback.Parse(tooLarge, 1, RequestHash, ReadOnlyMemory<byte>.Empty, token));
+        Assert.True(SceneBoundResourceFailure.IsResourceFailure(failure));
+        Assert.Same(layout.Source, BlendArmatureStaticReadback.Parse(layout, 1, RequestHash, Response(), token)[0].Source);
+    }
+
+    /// <summary>Builds duplicate-name skins whose different original palette order cannot be inferred from labels.</summary>
+    private static ModelDocument Document() => new("fixture", "actual rest receipt", [new SceneDefinition("same", Nodes)],
+        [new SceneNode("same", Matrix4x4.Identity), new SceneNode("same", Matrix4x4.Identity)], [],
+        skins: [new SceneSkin("same", ReversedNodes, IdentityPair), new SceneSkin("same", RootNode, IdentitySingle)]);
+
+    /// <summary>Writes native-style binary64 JSON spellings of exact Float32 values, with deliberately reordered skin fields.</summary>
+    private static byte[] Response(string? restMatrix = null, string? helperMatrix = null, int skinCount = 2)
+    {
+        using var stream = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(stream))
+        {
+            writer.WriteStartObject();
+            writer.WriteString("requestHash", RequestHash);
+            writer.WriteNumber("version", 1);
+            writer.WriteStartArray("blenderVersion");
+            writer.WriteNumberValue(5);
+            writer.WriteNumberValue(1);
+            writer.WriteNumberValue(1);
+            writer.WriteEndArray();
+            writer.WriteStartArray("skins");
+            for (var index = 0; index < skinCount; index++)
+            {
+                var joints = index == 0 ? ReversedNodes : RootNode;
+                writer.WriteStartObject();
+                WritePalette(writer, "helper", SavedHelper, joints.Length, helperMatrix);
+                writer.WriteStartArray("joints");
+                foreach (var joint in joints) writer.WriteNumberValue(joint);
+                writer.WriteEndArray();
+                WritePalette(writer, "rest", SavedRest, joints.Length, restMatrix);
+                writer.WriteNumber("skinIndex", index);
+                writer.WriteEndObject();
+            }
+            writer.WriteEndArray();
+            writer.WriteEndObject();
+        }
+        return stream.ToArray();
+    }
+
+    /// <summary>Emits a complete factor palette or an intentionally malformed first matrix without normalizing its bytes.</summary>
+    private static void WritePalette(Utf8JsonWriter writer, string name, Matrix4x4 first, int count, string? replacement)
+    {
+        writer.WriteStartArray(name);
+        for (var joint = 0; joint < count; joint++)
+        {
+            if (joint == 0 && replacement is not null)
+            {
+                writer.WriteRawValue(replacement, skipInputValidation: true);
+                continue;
+            }
+            writer.WriteStartArray();
+            var matrix = joint == 0 ? first : Matrix4x4.Identity;
+            for (var row = 0; row < 4; row++)
+                for (var column = 0; column < 4; column++) writer.WriteNumberValue((double)matrix[row, column]);
+            writer.WriteEndArray();
+        }
+        writer.WriteEndArray();
+    }
+
+    /// <summary>Produces distinct structural, numeric and affine failures without allocating a large hostile response.</summary>
+    private static IEnumerable<string> InvalidMatrices()
+    {
+        yield return "null";
+        yield return "[1,0,0,0,0,1,0,0,0,0,1,0,0,0,1]";
+        yield return "[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1,0]";
+        yield return "[1e999,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]";
+        yield return "[1e100,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]";
+        yield return "[0.1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]";
+        yield return "[1,0,0,0.125,0,1,0,0,0,0,1,0,0,0,0,1]";
+        yield return "[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0]";
+        yield return "[true,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]";
+        yield return "[\"1\",0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]";
+    }
+
+    /// <summary>Requires singleton domains for all exact returned stored components.</summary>
+    private static void Exact(SceneAffineMatrixEnvelope envelope, Matrix4x4 matrix)
+    {
+        for (var row = 0; row < 4; row++)
+            for (var column = 0; column < 4; column++)
+            {
+                var lane = envelope.Components[row * 4 + column];
+                Assert.Equal((double)matrix[row, column], lane.Low);
+                Assert.Equal(lane.Low, lane.High);
+            }
+    }
+}

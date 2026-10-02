@@ -101,13 +101,43 @@ internal sealed class BlendNativeHierarchyPreparation
     /// <exception cref="InvalidOperationException">This owner is already preparing or analyzing a scene.</exception>
     /// <exception cref="NotSupportedException">A source binding or the complete storage/work budget is unsupported.</exception>
     internal IReadOnlyList<BlendArmatureSceneBinding> PrepareArmatures(CancellationToken token)
+        => PrepareArmaturesCore(null, token);
+
+    /// <summary>Retains native measured static factors under the same scene allowance before complete-window comparison.</summary>
+    /// <param name="bounds">Complete original-order native receipts, tied to this exact source and output scale.</param>
+    /// <param name="token">Cancels validation and publication of the complete binding batch.</param>
+    /// <returns>Cached bindings whose singleton static values must be checked again by the final importer.</returns>
+    /// <exception cref="ArgumentException">Receipts differ from this source or from previously retained factors.</exception>
+    internal IReadOnlyList<BlendArmatureSceneBinding> PrepareArmatures(
+        IReadOnlyList<BlendArmatureStaticBounds> bounds, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(bounds);
+        token.ThrowIfCancellationRequested();
+        if (bounds.Count != Source.Skins.Count)
+            throw new ArgumentException("Native static receipts must cover every original skin.", nameof(bounds));
+        return PrepareArmaturesCore(bounds, token);
+    }
+
+    /// <summary>Shares source validation, persistent charging and atomic publication across conditional and measured inputs.</summary>
+    private IReadOnlyList<BlendArmatureSceneBinding> PrepareArmaturesCore(
+        IReadOnlyList<BlendArmatureStaticBounds>? measured, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         if (Interlocked.CompareExchange(ref _analyzing, 1, 0) != 0)
             throw new InvalidOperationException("Complete Blender preparation is not concurrent or reentrant.");
         try
         {
-            if (_armatures is not null) return _armatures;
+            if (_armatures is not null)
+            {
+                if (measured is not null)
+                    for (var skin = 0; skin < measured.Count; skin++)
+                    {
+                        token.ThrowIfCancellationRequested();
+                        if (!ReferenceEquals(measured[skin], _armatures[skin].StaticBounds))
+                            throw new ArgumentException("Static armature factors cannot be replaced after binding preparation.", nameof(measured));
+                    }
+                return _armatures;
+            }
             ChargeWork(Source.Skins.Count);
             var retained = 4096L + Source.Skins.Count * (long)IntPtr.Size;
             long preparationPeak = 0;
@@ -115,8 +145,9 @@ internal sealed class BlendNativeHierarchyPreparation
             {
                 token.ThrowIfCancellationRequested();
                 retained += BlendArmatureSceneBinding.EstimateRetainedBytes(Source.Skins[skin].JointNodeIndices.Count);
-                preparationPeak = Math.Max(preparationPeak,
-                    BlendArmatureStaticPreparation.EstimateWorkingBytes(Source.Skins[skin].JointNodeIndices.Count));
+                if (measured is null)
+                    preparationPeak = Math.Max(preparationPeak,
+                        BlendArmatureStaticPreparation.EstimateWorkingBytes(Source.Skins[skin].JointNodeIndices.Count));
                 RequireArmatureMemory(retained + preparationPeak);
             }
             RequireArmatureMemory(retained + preparationPeak);
@@ -124,7 +155,10 @@ internal sealed class BlendNativeHierarchyPreparation
             for (var skin = 0; skin < pending.Length; skin++)
             {
                 token.ThrowIfCancellationRequested();
-                var bounds = BlendArmatureStaticPreparation.Prepare(Layout, skin, OptionScale, token, ChargeWork);
+                var bounds = measured is null
+                    ? BlendArmatureStaticPreparation.Prepare(Layout, skin, OptionScale, token, ChargeWork)
+                    : measured[skin] ?? throw new ArgumentException("A native static armature receipt is missing.", nameof(measured));
+                bounds.RequireSource(Source, skin, OptionScale);
                 pending[skin] = BlendArmatureSceneBinding.Prepare(Layout, bounds, token, ChargeWork);
             }
             token.ThrowIfCancellationRequested();

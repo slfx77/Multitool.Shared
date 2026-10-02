@@ -14,6 +14,7 @@ namespace Slfx77.Multitool.Media.Blender.Tests;
 /// <summary>Reopens actual guarded bone storage, including parented, reflected, sheared and singular source binds.</summary>
 public sealed class BlendArmatureStaticIntegrationTests
 {
+    private static readonly int[] DirectNodes = [0];
     private const string Readback = """
         import bpy, json, sys
         path, receipt = sys.argv[sys.argv.index("--") + 1:]
@@ -44,20 +45,22 @@ public sealed class BlendArmatureStaticIntegrationTests
         var token = cancellation.Token;
         using var tree = new BlendTestTree();
         var source = Fixture();
-        var layout = BlendNativeHierarchyLayout.Create(source, new[] { 0 }, token);
+        var layout = BlendNativeHierarchyLayout.Create(source, DirectNodes, token);
         var preparation = BlendNativeHierarchyPreparation.Create(ScenePoseEvaluator.CreateSourceSpace(source, token),
             layout, new BlendGrannySrtPreparation(), 1, token);
-        var binding = Assert.Single(preparation.PrepareArmatures(token));
-        var hierarchy = preparation.Analyze(static (_, _, _, _) => true, token);
-        var report = new ModelFidelityReport(hierarchy.MaximumAbsoluteComponentErrors.Select((error, index) =>
-            new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index), "transform/world-composition",
-                ModelFidelityOutcome.Approximated, BlendReasonCodes.NodeWorldCompositionBounded, "Complete static hierarchy bound.",
-                new ModelFidelityBounds("output world", "matrix-component", error, error))));
         var options = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["blender"] = executable, ["blender-memory"] = "2", ["blender-timeout"] = "1"
         };
         var environment = Assert.IsType<BlendWriterEnvironment>(await BlendTestWriter.Create(tree).PreflightAsync(options, token));
+        var measured = await BlendArmatureNativePreparation.PrepareAsync(layout, 1, environment, token, preparation.ChargeWork);
+        var binding = Assert.Single(preparation.PrepareArmatures(measured, token));
+        Assert.Same(binding, Assert.Single(preparation.PrepareArmatures(measured, token)));
+        var hierarchy = preparation.Analyze(static (_, _, _, _) => true, token);
+        var report = new ModelFidelityReport(hierarchy.MaximumAbsoluteComponentErrors.Select((error, index) =>
+            new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index), "transform/world-composition",
+                ModelFidelityOutcome.Approximated, BlendReasonCodes.NodeWorldCompositionBounded, "Complete static hierarchy bound.",
+                new ModelFidelityBounds("output world", "matrix-component", error, error))));
         var path = Path.Combine(tree.OutputDirectory, "guarded.blend");
         var request = new BlenderPackageRequest(source, BlendTestWriter.Options(), report, [], null, null,
             nativeHierarchyLayout: layout, staticArmatureBounds: new[] { binding.StaticBounds });

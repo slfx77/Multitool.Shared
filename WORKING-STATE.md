@@ -11,55 +11,55 @@ consumer integration and release acceptance remain separate states.
 
 **Active: complete independent Blender native animation conversion.**
 
-Canonical `3e9cd989` measures native static bone/helper construction using the
-same constructors as final import. Runtime `f9f244e4` fixes package numeric
-precision; test-only `721778e4` updates a legacy decimal-text assertion without
-relaxing field, ordering, type or value checks. All owned source is committed.
+Canonical `0518e42e` removes the superseded conditional armature predictor;
+all bindings now require measured static factors. `8005f1c2` completes the
+saved native normal-transport component and corrects its RNA matrix indexing.
+All owned source is committed in the canonical repository.
 
-**Verified:** actual Blender 5.1.1 save/reopen passes for three parented joints
-with reflected, sheared and singular inverse binds. Every stored rest/helper
-component matches its measured bound; deliberately false bounds prevent saving.
-The first native run exposed a parented-rest prediction failure. The replacement
-then exposed a shortest-decimal serialization error on .NET 10.0.12; typed G17/G9
-numbers now preserve exact values and signed zero while retaining raw source JSON.
-Neither failure was hidden by widening the allowed error.
+**Verified:** Full isolated locked Release builds pass with **103 runtime /
+112 test warnings**, zero errors and no new findings. All **21 affected managed
+cases pass**, including complete phases, position subdivision, cancellation,
+source identity, immutable bindings and persistent budgets. The original
+hierarchy-coordinator test file is unchanged; only obsolete predictor-specific
+cases were retired.
 
-Full isolated locked Release builds pass with **103 runtime / 112 test warnings**,
-zero errors and no new findings. The broad managed run passed 243/244; its one
-legacy decimal-text assertion is repaired and all 11 affected display/numeric
-cases pass against the unchanged runtime. Thus 244 distinct cases have passing
-evidence across those runs, not a second full run. Python passed 187/188 with one
-existing native-only skip; the final error-message change passes all 12 static
-Python guard cases. The actual native case passes separately in 15.109 seconds.
-Exact failures, built payloads, scope and execution records are in the
-[receipt](docs/validation/blender-armature-static-20261001.json).
+The native component now passes a **separate-process Blender 5.1.1 save/reopen**
+check in 10.020 seconds. Five samples (0, 2.5, 5, 10, then 0) match independent
+rotation math for original mixed/duplicate slots, raw amplitudes and normalized
+Float3 normals. Zero-weight rows remain zero; source normal bits remain intact.
+Saved simple-expression drivers work without the helper module or playback
+handlers. Invalid input storage, topology modifiers and child-transform animation
+are refused before mutation. The initial native run caught transposed RNA matrix
+indices; the correction preserved the analytic expectation and tolerance.
+Only the changed native case was rerun, with the unchanged managed runtime.
+[Exact sources, payloads, failed attempt and passing checks](docs/validation/blender-armature-static-20261001.json).
 
-**Next:** retire the superseded conditional predictor while preserving the
-coordinator's cancellation, cumulative accounting and position-window cases.
-Then complete saved animated normal transport/comparison, native-key refinement
-and final writer admission; cover remaining source layouts and rigid bindings,
-and deliberately adopt in AWE. Production raw Blender admission remains closed.
-The current native phase supports native matrices and ordinary LINEAR/STEP/constant
-TRS; Euler/basis/general matrix channels, rigid bindings and billboards remain
-outside admission. Static matrix correspondence alone does not certify geometry,
-full animations or consumer parity.
+**Next:** map the original normal slots into the package independently of
+lowered position groups, invoke `Python/skin_normals.py` from actual importer
+binding construction, and bound the saved graph's arithmetic over complete
+source-normal windows. Then finish native-key refinement and final writer
+admission, remaining layouts and deliberate AWE adoption. **Production raw
+Blender admission remains closed.** The component is executable and native-tested,
+but is not yet invoked by production import/export. Its current limits are
+Blender 5.1.1, 1,024 joints, four ordered slots and 64 MiB of arrays/stored fields;
+pose-bone animation is allowed while independent child transforms are refused.
+Full clip, morph-normal and rendered fidelity remain separate obligations.
 
-The normal path needs saved Geometry Nodes transport after Armature, using
-`mt_source_normal` and original corner/slot identities rather than lowered vertex
-groups. Existing FREE/CORNER normal-node construction and matrix drivers are
-reusable. Evaluated palette dependencies, native arithmetic and saved/reopened
-animated normals need direct checks. See [implementation and evidence](docs/granny2-playback-extent.md).
+Prior measured static bone/helper storage remains verified for parented reflected,
+sheared and singular binds. Native hierarchy currently admits native matrices and
+ordinary LINEAR/STEP/constant TRS; Euler/basis/general matrix channels, rigid
+bindings and billboards still need completion. AWE remains runtime `b3613aa`,
+docs `c63e7e7`, Shared pin `056372df`. M1-M6/TB1-TB6 and full quality/release
+acceptance remain incomplete.
 
-AWE remains runtime `b3613aa`, docs `c63e7e7`, Shared pin `056372df`.
-M1-M6/TB1-TB6 and full callable, graph and quality coverage remain open.
-All owned executions are terminal. Existing build/output directories were reused;
-six completed logs were compacted after decoded-hash verification, removing
-304,856 raw bytes and retaining 20,731 compressed bytes. The entire reused
-`BlenderNativeCandidates02` directory retains 468,545 bytes across 74 files.
-No new test/preparation Temp directories, backups, checkouts or binary payload
-trees remain. Peer changes, intentional deletions and lock-file changes are
-preserved. Foundation retains the narrow Blender conversion claim for the next
-implementation step. Follow [per-run cleanup](docs/storage-retention.md).
+All owned executions are terminal. Existing build/output directories were reused.
+Both native attempts removed their owned temporary files. Completed logs and the
+runner were compressed with decoded-hash verification: **224,801 raw bytes removed,
+13,021 compressed bytes retained**. With compact receipts, this run adds **18,609
+bytes** of execution records; the reused directory totals 487,154 bytes. These
+figures cover execution records, not total repository or machine storage. No new
+build tree, backup, checkout or payload copy was made. Peer edits and pins remain
+untouched. Foundation retains the narrow Blender conversion claim.
 
 **Completed: shared native timeline caption correction.** Canonical runtime
 `d3954a9a` rounds reconstructed ticks before whole-second formatting. Its source

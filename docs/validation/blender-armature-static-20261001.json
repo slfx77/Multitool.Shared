@@ -234,11 +234,134 @@
     }
   },
   "pending": [
-    "Retire the superseded conditional static predictor and adapt its surviving coordinator tests to measured factors.",
-    "Complete saved animated normal transport and comparisons, native-key refinement and final writer admission.",
+    "Map original normal slots into the package and invoke the tested native helper from actual importer binding construction.",
+    "Complete source/destination normal-window bounds, native-key refinement and final writer admission.",
     "Cover remaining source layouts and rigid bindings; deliberately adopt in AWE with actual consumer evidence.",
     "Source-hashed callable reviews and full M1-M6/TB1-TB6 acceptance remain open."
   ],
-  "latestCodeCommit": "721778e4697b9e6252fa50ec97d1fc3e4b425af6",
-  "updatedUtc": "2026-10-02T05:23:26.972123+00:00"
+  "latestCodeCommit": "8005f1c2cafd6f2fb48f7716d29090242b6c55e4",
+  "updatedUtc": "2026-10-02T05:48:38.656352+00:00",
+  "retirementAndNativeNormals": {
+    "sourceCommit": "8005f1c2cafd6f2fb48f7716d29090242b6c55e4",
+    "runtimeCommit": "0518e42eaf62e8ef027936c57af5cc4a4a4db82c",
+    "scope": "Conditional predictor removed. Native saved normal transport component implemented; package mapping, numerical bounds, writer admission and AWE adoption remain pending.",
+    "sourceHashes": {
+      "src/Slfx77.Multitool.Media.Blender/BlendNativeHierarchyPreparation.cs": "c3a402fcaf34a3684fa3f7381459d00a8f64cbe9356e09c758457e9ff12139a3",
+      "src/Slfx77.Multitool.Media.Blender/Python/skin_normals.py": "ccfc8cdce42057572514ab60ec5c54f63594a5fabf3a35a34761cc7da8d48e6d",
+      "tests/Slfx77.Multitool.Media.Blender.Tests/BlendArmatureBindingPreparationTests.cs": "82f5ff0b7c0c875b54d8ed90a229dcec641b1a9b842a5150c087637c67e65287",
+      "tests/Slfx77.Multitool.Media.Blender.Tests/BlendSkinNormalIntegrationTests.cs": "9a56db13710833fb2d11982510c2a3ffc6b2b0b41534973fc9ed4ddbb6fc166b"
+    },
+    "builds": {
+      "first": {
+        "runtimeWarnings": 103,
+        "testWarnings": 112,
+        "errors": 0
+      },
+      "corrected": {
+        "testWarnings": 112,
+        "errors": 0,
+        "runtimeRebuilt": false,
+        "reason": "Only Python component and native test changed; C# runtime source unchanged. Existing Python payload refreshed and copied-script hashes checked."
+      }
+    },
+    "managed": {
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 1.169,
+      "sourceCommit": "0518e42eaf62e8ef027936c57af5cc4a4a4db82c",
+      "repeatRun": false
+    },
+    "nativeAttempts": [
+      {
+        "sourceCommit": "0518e42eaf62e8ef027936c57af5cc4a4a4db82c",
+        "passed": 0,
+        "failed": 1,
+        "durationSeconds": 6.984,
+        "failure": "At frame 2.5 expected Y +0.38268343236508978, actual -0.38268345594406128. RNA matrix SINGLE_PROP indices require column,row; mathutils indexing uses row,column."
+      },
+      {
+        "sourceCommit": "8005f1c2cafd6f2fb48f7716d29090242b6c55e4",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "durationSeconds": 10.02,
+        "frames": [
+          0,
+          2.5,
+          5,
+          10,
+          0
+        ],
+        "maximumAllowedComponentDifference": 2e-06
+      }
+    ],
+    "verified": [
+      "Fresh process reopens .blend and evaluates without importing helper module.",
+      "Original ordered mixed and duplicate slots drive normals independently from deliberately different vertex groups.",
+      "Stored raw amplitudes, normalized Float3 custom and corner normals match independent Rz/Ry analytic values; zero rows remain exact zero.",
+      "Source normal Float32 bits unchanged at every sample.",
+      "Saved drivers valid and simple, no install-time handler additions.",
+      "Wrong weight dtype, different parents, preceding topology modifier and child-transform animation refuse before modifier mutation.",
+      "Original coordinator suite retained byte-for-byte; adapted binding cases retain complete phases, subdivision, source weights, cancellation/retry, immutable cache, identity and persistent budget checks."
+    ],
+    "componentLimits": {
+      "blender": "5.1.1",
+      "maximumJoints": 1024,
+      "maximumOrderedSlots": 4,
+      "arrayAndStoredFieldBudgetBytes": 67108864,
+      "maximumActions": 1024,
+      "maximumAnimationItems": 65536,
+      "weights": "Finite Float32 [0,1], arbitrary sum including zero; original slot decoding/corner correspondence remains caller-owned.",
+      "objects": "Identity children of same parent; linear Armature is sole preceding modifier; only pose-bone animation accepted.",
+      "notClaimed": "Complete clip/engine arithmetic equivalence, morph-normal behavior, arbitrary later edits, native image fidelity or application integration."
+    },
+    "payloads": [
+      {
+        "path": "src/Slfx77.Multitool.Media.Blender/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.dll",
+        "sha256": "4CCFBEC23D2F9B5984E6A359B4E6589EAC78FE398E8B4FACCEA332E7912CAED5",
+        "version": "0.1.0-preview.20260910.1+0518e42eaf62e8ef027936c57af5cc4a4a4db82c"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Blender.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.Tests.dll",
+        "sha256": "C36F15DC6CF06753A54BCCB035E8060F35905EF9C2F0766D383F68CB29D32F26",
+        "version": "0.1.0-preview.20260910.1+8005f1c2cafd6f2fb48f7716d29090242b6c55e4"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Blender.Tests\\bin\\Release\\net10.0\\blender\\skin_normals.py",
+        "sha256": "CCFC8CDCE42057572514AB60EC5C54F63594A5FABF3A35A34761CC7DA8D48E6D"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Blender.Tests\\bin\\Release\\net10.0\\blender\\import_model.py",
+        "sha256": "C7A559D69F654F738F8994BAC49E9DE4E34C16F8D07D38CD8A7D61CAB7629498"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Blender.Tests\\bin\\Release\\net10.0\\blender\\prepare_armatures.py",
+        "sha256": "4B82E5C4E8607947922350D1B1F8475DCD9481DB9DA559DF945C83662EA99F89"
+      }
+    ],
+    "records": [
+      "normal-transport.json",
+      "normal-transport-corrected.json",
+      "normal-transport-retention.json"
+    ],
+    "storage": {
+      "newTemporaryDirectoriesFirst": [],
+      "newTemporaryDirectoriesCorrected": [],
+      "removedRawBytes": 224801,
+      "retainedCompressedBytes": 13021,
+      "decodedHashesVerified": true,
+      "executionDirectoryBeforeBytes": 468545,
+      "executionDirectoryAfterBytes": 487154,
+      "netExecutionRecordIncreaseBytes": 18609,
+      "newBuildTrees": 0,
+      "newBackupsOrCheckouts": 0
+    },
+    "pending": [
+      "Map original normal slots into the package independently of lowered position groups.",
+      "Invoke the shared native helper from actual importer binding construction with explicit package version/admission.",
+      "Enclose destination graph arithmetic and compare complete source-normal windows.",
+      "Finish native-key refinement and final writer admission, remaining layouts and deliberate AWE adoption."
+    ]
+  }
 }

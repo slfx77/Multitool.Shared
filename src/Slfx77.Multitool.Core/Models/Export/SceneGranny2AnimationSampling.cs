@@ -69,7 +69,7 @@ public static class SceneGranny2AnimationSampling
         var source = track.Granny2Srt;
         if (source is null || track.Interpolation != SceneMatrixInterpolation.Granny2Srt || track.NodeIndex < 0)
             throw new ArgumentException("Candidate sampling requires a raw Granny 2 matrix track.", nameof(track));
-        Preflight(clip, track, additionalOutputTimes?.Count ?? 0, retainedBytes, chargeWork, cancellationToken);
+        var fixedBytes = Preflight(clip, track, additionalOutputTimes?.Count ?? 0, retainedBytes, chargeWork, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         var stop = playbackDurationSeconds();
         if (!float.IsFinite(stop) || BitConverter.SingleToInt32Bits(stop) < 0)
@@ -84,16 +84,20 @@ public static class SceneGranny2AnimationSampling
                 if (!float.IsFinite(seconds) || BitConverter.SingleToInt32Bits(seconds) < 0 || seconds > stop)
                     throw new ArgumentOutOfRangeException(nameof(additionalOutputTimes),
                         "Refinement keys must lie inside the complete nonnegative output window.");
-                Add(keys, seconds, chargeWork, cancellationToken);
+                Add(keys, seconds, fixedBytes, 0, chargeWork, cancellationToken);
             }
         }
 
         IReadOnlyList<SceneGranny2SourceWindow> windows;
         var workRejected = false;
-        Action<int>? partitionCharge = chargeWork is null ? null : count =>
+        var windowCount = 0;
+        Action<int> partitionCharge = count =>
         {
-            try { chargeWork(count); }
+            CheckBudget(fixedBytes, checked(windowCount + count), keys.Count);
+            try { chargeWork?.Invoke(count); }
             catch (ArgumentOutOfRangeException) { workRejected = true; throw; }
+            cancellationToken.ThrowIfCancellationRequested();
+            windowCount = checked(windowCount + count);
         };
         try
         {
@@ -106,8 +110,8 @@ public static class SceneGranny2AnimationSampling
         }
         foreach (var window in windows)
         {
-            Add(keys, window.OutputStartSeconds, chargeWork, cancellationToken);
-            Add(keys, window.OutputStopSeconds, chargeWork, cancellationToken);
+            Add(keys, window.OutputStartSeconds, fixedBytes, windows.Count, chargeWork, cancellationToken);
+            Add(keys, window.OutputStopSeconds, fixedBytes, windows.Count, chargeWork, cancellationToken);
         }
 
         var times = new float[keys.Count];
@@ -128,14 +132,15 @@ public static class SceneGranny2AnimationSampling
         return new SceneGranny2AnimationSamples(clip, track, stop, times, values);
     }
 
-    /// <summary>Checks all visit and conservative live-storage budgets before traversing clip channels or allocating seeds.</summary>
+    /// <summary>Admits fixed storage and the minimum result before traversing clip channels or allocating seeds.</summary>
     /// <param name="clip">The original clip supplying the shared playback window.</param>
     /// <param name="track">The exact retained raw source track.</param>
     /// <param name="refinements">Number of caller key visits, including duplicates.</param>
     /// <param name="retainedBytes">Other live plan buffers retained throughout sampling.</param>
     /// <param name="chargeWork">Persistent accounting before proportional channel work.</param>
     /// <param name="token">Cancels each bounded track-identity check.</param>
-    private static void Preflight(SceneAnimation clip, SceneMatrixTrack track, int refinements, long retainedBytes,
+    /// <returns>Retained caller/source/channel storage; growing cells and sample keys are admitted separately before allocation.</returns>
+    private static long Preflight(SceneAnimation clip, SceneMatrixTrack track, int refinements, long retainedBytes,
         Action<int>? chargeWork, CancellationToken token)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(retainedBytes);
@@ -148,16 +153,13 @@ public static class SceneGranny2AnimationSampling
         var source = track.Granny2Srt!;
         var bytes = checked(retainedBytes + 64 * 1024L + channels * 32 + Bytes(source.Translation) + Bytes(source.Rotation));
         foreach (var row in source.ScaleRows) bytes = checked(bytes + Bytes(row));
-        // Reserve full partition capacity, sorted-set nodes, sampled buffers and constructor-owned copies/segments.
-        bytes = checked(bytes + MaximumKeys * 640L);
-        if (bytes > MaximumWorkingBytes)
-            throw new NotSupportedException("Granny 2 candidate sampling exceeds the existing 128 MiB working allowance.");
+        CheckBudget(bytes, 1, 1);
         chargeWork?.Invoke(checked((int)channels));
         token.ThrowIfCancellationRequested();
         foreach (var candidate in clip.MatrixTracks)
         {
             token.ThrowIfCancellationRequested();
-            if (ReferenceEquals(candidate, track)) return;
+            if (ReferenceEquals(candidate, track)) return bytes;
         }
         throw new ArgumentException("The clip must retain the exact candidate source track.", nameof(track));
     }
@@ -168,16 +170,32 @@ public static class SceneGranny2AnimationSampling
     private static long Bytes(SceneGrannyCurve? curve) => curve is null ? 0 :
         checked(256L + sizeof(float) * ((long)curve.Times.Count + curve.ControlPoints.Count));
 
+    /// <summary>Admits actual live cell and key growth before the associated allocation.</summary>
+    /// <param name="fixedBytes">Already admitted retained caller, channel and original source storage.</param>
+    /// <param name="windows">Cells including the pending append; 128 bytes each covers objects and overlapping list capacities.</param>
+    /// <param name="keys">Distinct keys including a pending insertion; 512 bytes each covers tree nodes, samples and consumer chord copies/segments.</param>
+    /// <exception cref="NotSupportedException">Combined storage exceeds the unchanged 128 MiB working allowance.</exception>
+    private static void CheckBudget(long fixedBytes, int windows, int keys)
+    {
+        if (checked(fixedBytes + windows * 128L + keys * 512L) > MaximumWorkingBytes)
+            throw new NotSupportedException("Granny 2 candidate sampling exceeds the existing 128 MiB working allowance.");
+    }
+
     /// <summary>Adds an exact output instant without permitting a partially truncated candidate key domain.</summary>
     /// <param name="keys">The privately owned ordered union.</param>
     /// <param name="seconds">A validated stored Float32 output instant.</param>
+    /// <param name="fixedBytes">Admitted original/caller storage retained throughout this preparation.</param>
+    /// <param name="windows">Already allocated source partition cells.</param>
     /// <param name="chargeWork">Persistent accounting for each attempted insertion, including duplicate visits.</param>
     /// <param name="token">Cancels before each bounded insertion.</param>
-    private static void Add(SortedSet<float> keys, float seconds, Action<int>? chargeWork, CancellationToken token)
+    private static void Add(SortedSet<float> keys, float seconds, long fixedBytes, int windows,
+        Action<int>? chargeWork, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (keys.Count == MaximumKeys && !keys.Contains(seconds))
+        var exists = keys.Contains(seconds);
+        if (keys.Count == MaximumKeys && !exists)
             throw new NotSupportedException("Granny 2 candidate sampling exceeds 65,536 distinct output keys.");
+        CheckBudget(fixedBytes, windows, checked(keys.Count + (exists ? 0 : 1)));
         chargeWork?.Invoke(1);
         token.ThrowIfCancellationRequested();
         keys.Add(seconds);

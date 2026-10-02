@@ -15,6 +15,7 @@ public sealed class SceneGranny2AnimationSamplingTests
     private static readonly float[] PointTime = [0];
     private static readonly float[] RawRotation = [.25f, -.5f, .75f, 1.25f];
     private static readonly float[] Refinements = [1.5f, .25f, .25f];
+    private static readonly float[] SingleRefinement = [.25f];
     private static readonly float[] Midpoint = [2];
     private static readonly float[] PlateauTimes = [0, 1, 2, 3, 4];
     private static readonly float[] PlateauTranslations = [0, 0, 0, 1, 0, 0, 2, 0, 0, 3, 0, 0, 4, 0, 0];
@@ -176,6 +177,77 @@ public sealed class SceneGranny2AnimationSamplingTests
         Assert.Equal(cancellation.Token, canceled.CancellationToken);
         Assert.True(charged > previousCharge);
         Assert.Null(published);
+    }
+
+    /// <summary>A small native partition shares the existing allowance with large retained buffers without changing samples.</summary>
+    [Fact]
+    public void TinySamplingBesideLargeRetainedBuffersPreservesEveryNativeBit()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var raw = Source(new SceneGrannyCurve(1, 3, SourceTimes, SourceTranslations),
+            new SceneGrannyCurve(0, 4, PointTime, RawRotation), SceneGranny2Precision.Pc24);
+        var track = new SceneMatrixTrack(0, raw);
+        var clip = new SceneAnimation("retained buffers", [], matrixTracks: [track]);
+        var expected = SceneGranny2AnimationSampling.Prepare(clip, track, 2, Refinements, cancellationToken: token);
+        var actual = SceneGranny2AnimationSampling.Prepare(clip, track, 2, Refinements,
+            retainedBytes: 120L * 1024 * 1024, cancellationToken: token);
+        Assert.Same(clip, actual.Clip);
+        Assert.Same(track, actual.Track);
+        Assert.Equal(expected.Times, actual.Times);
+        Assert.Equal(expected.Values.Select(BitConverter.SingleToInt32Bits), actual.Values.Select(BitConverter.SingleToInt32Bits));
+        AssertNativeSamples(actual, token);
+    }
+
+    /// <summary>Actual key or selector-cell growth can exhaust retained headroom without publishing partial samples.</summary>
+    /// <param name="requestedKeys">Whether caller keys or original native selectors supply the growing domain.</param>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void GrowingSamplingRefusesAtomicallyWithOrWithoutAWorkCallback(bool requestedKeys)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var times = Enumerable.Range(0, 2048).Select(static index => (float)index).ToArray();
+        var raw = requestedKeys ? Source() : Source(new SceneGrannyCurve(0, 3, times, new float[times.Length * 3]));
+        var track = new SceneMatrixTrack(0, raw);
+        var clip = new SceneAnimation("growing buffers", [], matrixTracks: [track]);
+        IReadOnlyList<float>? refinements = requestedKeys ? times : null;
+        var retainedBytes = SceneGranny2AnimationSampling.MaximumWorkingBytes - 256L * 1024;
+        var calls = 0;
+        var charged = 0;
+        Func<float> duration = () => { calls++; return times[^1]; };
+        SceneGranny2AnimationSamples? published = null;
+        var failure = Assert.Throws<NotSupportedException>(() => published = SceneGranny2AnimationSampling.Prepare(
+            clip, track, duration, refinements, retainedBytes, count => charged += count, token));
+        Assert.Contains("128 MiB working allowance", failure.Message, StringComparison.Ordinal);
+        Assert.Equal(1, calls);
+        Assert.InRange(charged, 2, times.Length);
+        Assert.Null(published);
+        var withoutCallback = Assert.Throws<NotSupportedException>(() => published = SceneGranny2AnimationSampling.Prepare(
+            clip, track, duration, refinements, retainedBytes, cancellationToken: token));
+        Assert.Equal(failure.Message, withoutCallback.Message);
+        Assert.Equal(2, calls);
+        Assert.Null(published);
+    }
+
+    /// <summary>Duplicate requests consume their original visit work while sharing one retained sample key.</summary>
+    [Fact]
+    public void DuplicateRequestsShareStorageButRetainEveryWorkCharge()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var track = new SceneMatrixTrack(0, Source());
+        var clip = new SceneAnimation("duplicate requests", [], matrixTracks: [track]);
+        var requested = Enumerable.Repeat(SingleRefinement[0], 2048).ToArray();
+        var retainedBytes = SceneGranny2AnimationSampling.MaximumWorkingBytes - 256L * 1024;
+        var singleWork = 0;
+        var repeatedWork = 0;
+        var expected = SceneGranny2AnimationSampling.Prepare(clip, track, 2, SingleRefinement, retainedBytes,
+            count => singleWork += count, token);
+        var actual = SceneGranny2AnimationSampling.Prepare(clip, track, 2, requested, retainedBytes,
+            count => repeatedWork += count, token);
+        Assert.Equal(expected.Times, actual.Times);
+        Assert.Equal(expected.Values.Select(BitConverter.SingleToInt32Bits), actual.Values.Select(BitConverter.SingleToInt32Bits));
+        Assert.Equal(requested.Length - SingleRefinement.Length, repeatedWork - singleWork);
+        AssertNativeSamples(actual, token);
     }
 
     /// <summary>Creates immutable native controls with explicit source arithmetic policy.</summary>

@@ -21,7 +21,20 @@ internal static class BlendArmatureDestinationArithmetic
     internal static void Validate(SceneAffineMatrixEnvelope matrix, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(matrix);
-        foreach (var component in matrix.Components)
+        Validate(matrix.Components, token);
+    }
+
+    /// <summary>Validates a complete runtime matrix without replacing its computed homogeneous border.</summary>
+    internal static void Validate(BlendMatrixEnvelope matrix, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(matrix);
+        Validate(matrix.Components, token);
+    }
+
+    /// <summary>Checks immutable sixteen-lane runtime operands before using them in stored arithmetic.</summary>
+    private static void Validate(IReadOnlyList<B> components, CancellationToken token)
+    {
+        foreach (var component in components)
         {
             token.ThrowIfCancellationRequested();
             if (component.Low < -float.MaxValue || component.High > float.MaxValue)
@@ -30,8 +43,8 @@ internal static class BlendArmatureDestinationArithmetic
     }
 
     /// <summary>Encloses the C four-term pair reduction for a stored row-vector matrix product.</summary>
-    internal static SceneAffineMatrixEnvelope Product(SceneAffineMatrixEnvelope left,
-        SceneAffineMatrixEnvelope right, CancellationToken token)
+    internal static BlendMatrixEnvelope Product(BlendMatrixEnvelope left,
+        BlendMatrixEnvelope right, CancellationToken token)
     {
         var result = new B[16];
         var a = left.Components;
@@ -49,13 +62,54 @@ internal static class BlendArmatureDestinationArithmetic
             }
         }
         token.ThrowIfCancellationRequested();
-        return new SceneAffineMatrixEnvelope(result);
+        return new BlendMatrixEnvelope(result);
+    }
+
+    /// <summary>Encloses Blender's C++ MatBase product, which accumulates four terms sequentially from positive zero.</summary>
+    /// <param name="left">The left operand in scene row-vector order.</param>
+    /// <param name="right">The right operand in scene row-vector order.</param>
+    /// <param name="token">Cancels fixed sixteen-lane execution before publication.</param>
+    /// <returns>All sixteen stored product lanes, without enforcing an affine border.</returns>
+    /// <remarks>
+    /// BLI_math_matrix_types.hh detail::matrix_mul_impl initializes result to zero and adds terms in index order.
+    /// This is distinct from C mul_m4_m4m4's pair reduction. The optional product store includes permitted scalar
+    /// contraction while retaining the ordered accumulated sums; arbitrary reassociation is excluded.
+    /// </remarks>
+    internal static BlendMatrixEnvelope ProductSequential(BlendMatrixEnvelope left,
+        BlendMatrixEnvelope right, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(left);
+        ArgumentNullException.ThrowIfNull(right);
+        token.ThrowIfCancellationRequested();
+        var result = new B[16];
+        var a = left.Components;
+        var b = right.Components;
+        for (var row = 0; row < 4; row++)
+        {
+            token.ThrowIfCancellationRequested();
+            for (var column = 0; column < 4; column++)
+            {
+                var sum = B.Exact(0);
+                for (var term = 0; term < 4; term++)
+                    sum = Store(sum + Optional(Input(a[row * 4 + term]) * Input(b[term * 4 + column])));
+                result[row * 4 + column] = sum;
+            }
+        }
+        token.ThrowIfCancellationRequested();
+        return new BlendMatrixEnvelope(result);
     }
 
     /// <summary>Encloses the ordered three products from positive zero, followed by translation and a vector store.</summary>
     internal static void Transform(SceneAffineMatrixEnvelope matrix, ReadOnlySpan<B> point, Span<B> result)
+        => Transform(matrix.Components, point, result);
+
+    /// <summary>Applies the modifier's three-coordinate transform without an invented perspective division.</summary>
+    internal static void Transform(BlendMatrixEnvelope matrix, ReadOnlySpan<B> point, Span<B> result)
+        => Transform(matrix.Components, point, result);
+
+    /// <summary>Uses the consumed three columns of the complete runtime matrix; spans must not overlap.</summary>
+    private static void Transform(IReadOnlyList<B> lanes, ReadOnlySpan<B> point, Span<B> result)
     {
-        var lanes = matrix.Components;
         for (var axis = 0; axis < 3; axis++)
         {
             var sum = B.Exact(0);

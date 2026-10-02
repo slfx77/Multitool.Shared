@@ -36,6 +36,18 @@ internal static class BlendNativeSkinPositionBounds
         BlendArmatureDestinationPalette destinationPalette, SceneAffineMatrixEnvelope idealSourceOutput,
         SceneAffineMatrixEnvelope destinationMeshWorld, Span<B> differences, CancellationToken token)
     {
+        token.ThrowIfCancellationRequested();
+        return Enclose(weights, vertex, sourcePosition, emittedPosition, sourcePalette, destinationPalette,
+            idealSourceOutput, BlendMatrixEnvelope.FromAffine(destinationMeshWorld), differences, token);
+    }
+
+    /// <summary>Compares complete runtime destination matrices without imposing an ideal homogeneous border.</summary>
+    [SuppressMessage("Sonar", "S107", Justification = "Keeps original and emitted points, palettes and output spaces independently associated.")]
+    internal static double Enclose(BlendNativeSkinWeights weights, int vertex, Vector3 sourcePosition,
+        Vector3 emittedPosition, IReadOnlyList<SceneAffineMatrixEnvelope> sourcePalette,
+        BlendArmatureDestinationPalette destinationPalette, SceneAffineMatrixEnvelope idealSourceOutput,
+        BlendMatrixEnvelope destinationMeshWorld, Span<B> differences, CancellationToken token)
+    {
         ArgumentNullException.ThrowIfNull(weights);
         ArgumentNullException.ThrowIfNull(sourcePalette);
         ArgumentNullException.ThrowIfNull(destinationPalette);

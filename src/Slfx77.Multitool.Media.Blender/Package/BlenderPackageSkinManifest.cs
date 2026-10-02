@@ -26,4 +26,11 @@ public sealed record BlenderPackageSkinManifest(
     int? SkeletonRoot,
     [property: JsonConverter(typeof(BlenderPackageRawJsonConverter))]
     string? Extras,
-    BlendBindProjection? BindProjection = null);
+    BlendBindProjection? BindProjection = null)
+{
+    /// <summary>Optional exact conditional bounds checked against actual stored rests and helper parent inverses before saving.</summary>
+    /// <remarks>Only a separately qualified writer may supply these bounds. They do not themselves admit raw skin
+    /// execution, and older importers do not enforce this optional field; production integration needs a protocol gate.</remarks>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public BlendArmatureStaticBounds? StaticBounds { get; init; }
+}

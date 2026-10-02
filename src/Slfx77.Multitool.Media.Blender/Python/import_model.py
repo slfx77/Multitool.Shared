@@ -3748,6 +3748,7 @@ def _joint_parent(ctx, joints, joint_index):
 
 def _make_armature(ctx, skin_index, skin):
     """One armature per skin under mt_root; bones rest at the rigid bind pose and copy their joints."""
+    static_bounds = _armature_static_bounds(ctx.manifest, skin_index, skin) if skin.get("staticBounds") is not None else None
     mode, joints, binds, plan = _skin_joint_plan(ctx, skin_index, skin)
     name = str(skin.get("name") or ("skin_%04d" % skin_index))
     data = bpy.data.armatures.new(name)
@@ -3787,6 +3788,8 @@ def _make_armature(ctx, skin_index, skin):
         if _evaluation_version(ctx.manifest) == 4:
             inverse_bind = (np.eye(4) if mode == "JointLocalIdentity" else
                             _animation_matrix(binds[joint_index], "animated inverse bind"))
+            if static_bounds is not None:
+                _verify_armature_static_matrix(static_bounds, joint_index, data.bones[bone_name].matrix_local, False)
             helper_matrix = _animation_skin_helper(inverse_bind, _from_matrix(data.bones[bone_name].matrix_local))
         # A joint follows the node's attach object: the controller of an ordinary node; for a camera-facing node the
         # presentation child (which carried the node's constraint before the controller split), or the pivot empty
@@ -3799,6 +3802,8 @@ def _make_armature(ctx, skin_index, skin):
             bpy.context.scene.collection.objects.link(target)
             target.parent = record.attach
             target.matrix_parent_inverse = record.child_inverse @ _to_matrix(helper_matrix)
+            if static_bounds is not None:
+                _verify_armature_static_matrix(static_bounds, joint_index, target.matrix_parent_inverse, True)
             _set_prop(target, "mt_name", bone_name)
             _set_prop(target, "mt_bind", "helper")
             _set_prop(target, "mt_skin_index", skin_index)
@@ -5387,6 +5392,96 @@ def _animation_skin_helper(inverse_bind, stored_rest):
     return helper
 
 
+def _armature_static_number(value, what):
+    """Read an exact finite binary64 recipe endpoint or scale without accepting JSON booleans or strings."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise PackageError("%s must be a finite number." % what)
+    try:
+        number = float(value)
+    except (OverflowError, ValueError):
+        raise PackageError("%s must be a finite number." % what) from None
+    if not math.isfinite(number):
+        raise PackageError("%s must be a finite number." % what)
+    return number
+
+
+def _armature_static_palette(bounds, low_name, high_name, count):
+    """Validate every exact affine endpoint and nonempty Float32 image before any scene data is changed."""
+    lows, highs = bounds.get(low_name), bounds.get(high_name)
+    if not isinstance(lows, list) or not isinstance(highs, list) or len(lows) != count or len(highs) != count:
+        raise PackageError("Static armature bounds require complete original-joint palettes.")
+    maximum = float(np.finfo(np.float32).max)
+    for minimum, maximum_values in zip(lows, highs):
+        if not isinstance(minimum, list) or not isinstance(maximum_values, list) or len(minimum) != 16 or len(maximum_values) != 16:
+            raise PackageError("Every static armature matrix bound requires sixteen endpoints.")
+        for lane, (low, high) in enumerate(zip(minimum, maximum_values)):
+            low = _armature_static_number(low, "static armature minimum")
+            high = _armature_static_number(high, "static armature maximum")
+            if low > high or low < -maximum or high > maximum:
+                raise PackageError("Static armature endpoints must be ordered inside finite Float32 storage.")
+            if lane % 4 == 3 and (low != (1.0 if lane == 15 else 0.0) or high != low):
+                raise PackageError("Static armature bounds require an exact affine border.")
+            first, last = np.float32(low), np.float32(high)
+            if float(first) < low:
+                first = np.nextafter(first, np.float32(math.inf))
+            if float(last) > high:
+                last = np.nextafter(last, np.float32(-math.inf))
+            if first > last:
+                raise PackageError("A static armature lane contains no stored Float32 value.")
+
+
+def _armature_static_bounds(manifest, skin_index, skin):
+    """Admit optional supplied conditional evidence without changing historical unguarded skin construction."""
+    bounds = skin.get("staticBounds")
+    if bounds is None:
+        return None
+    if not isinstance(bounds, dict) or _evaluation_version(manifest) != 4:
+        raise PackageError("Static armature bounds require an evaluation-version-four skin.")
+    skins, nodes = manifest.get("skins"), manifest.get("nodes")
+    if (isinstance(skin_index, bool) or not isinstance(skin_index, int) or not isinstance(skins, list)
+            or not 0 <= skin_index < len(skins) or skins[skin_index] is not skin or not isinstance(nodes, list)):
+        raise PackageError("Static armature bounds require their exact original skin and node domain.")
+    claimed_index = bounds.get("skinIndex")
+    if isinstance(claimed_index, bool) or not isinstance(claimed_index, int) or claimed_index != skin_index:
+        raise PackageError("Static armature bounds name a different original skin.")
+    root = manifest.get("root")
+    if not isinstance(root, dict):
+        raise PackageError("Static armature bounds require the exact package output scale.")
+    scale = _armature_static_number(bounds.get("optionScale"), "static armature optionScale")
+    output_scale = _armature_static_number(root.get("optionScale"), "root optionScale")
+    if scale <= 0 or scale != output_scale:
+        raise PackageError("Static armature bounds name a different package output scale.")
+    joints, claimed = skin.get("joints"), bounds.get("jointNodeIndices")
+    if (not isinstance(joints, list) or not 1 <= len(joints) <= 65_536
+            or not isinstance(claimed, list) or len(claimed) != len(joints)):
+        raise PackageError("Static armature bounds require one through 65,536 original joints.")
+    seen = set()
+    for joint, expected in zip(joints, claimed):
+        if (isinstance(joint, bool) or not isinstance(joint, int) or not 0 <= joint < len(nodes)
+                or isinstance(expected, bool) or not isinstance(expected, int) or joint != expected or joint in seen):
+            raise PackageError("Static armature bounds must match unique present original joint nodes in order.")
+        seen.add(joint)
+    _armature_static_palette(bounds, "restMinimum", "restMaximum", len(joints))
+    _armature_static_palette(bounds, "helperMinimum", "helperMaximum", len(joints))
+    return bounds
+
+
+def _verify_armature_static_matrix(bounds, joint_index, matrix, helper):
+    """Check the complete actual stored static value; these bounds are not sampled animation evidence."""
+    prefix = "helper" if helper else "rest"
+    minimum, maximum = bounds[prefix + "Minimum"][joint_index], bounds[prefix + "Maximum"][joint_index]
+    if len(matrix) != 4 or any(len(row) != 4 for row in matrix):
+        raise PackageError("An actual static armature matrix must contain sixteen stored components.")
+    storage_maximum = float(np.finfo(np.float32).max)
+    for lane in range(16):
+        # Package matrices are row-vector/row-major; Blender exposes column-vector rows.
+        value = float(matrix[lane % 4][lane // 4])
+        if (not math.isfinite(value) or abs(value) > storage_maximum or float(np.float32(value)) != value
+                or value < minimum[lane] or value > maximum[lane]):
+            raise PackageError("Skin %d joint %d actual %s component %d exceeds its declared static bound." %
+                               (bounds["skinIndex"], joint_index, prefix, lane))
+
+
 def _animation_skin_groups(obj, names):
     """Reuse an exact shared native palette, or isolate and rebuild a different palette before writing its weights."""
     groups = obj.vertex_groups
@@ -6662,6 +6757,9 @@ def _check_manifest(manifest):
     _animation_sources_validate(manifest)
     _animation_native_layout(manifest)
     version = _evaluation_version(manifest)
+    for skin_index, skin in enumerate(manifest.get("skins") or []):
+        if skin.get("staticBounds") is not None:
+            _armature_static_bounds(manifest, skin_index, skin)
     projected = any(skin.get("bindProjection") is not None for skin in manifest.get("skins") or [])
     if projected != (version == BIND_PROJECTION_PACKAGE_VERSION):
         raise PackageError("Bind projection requires package version 3, and version 3 requires a bind projection.")

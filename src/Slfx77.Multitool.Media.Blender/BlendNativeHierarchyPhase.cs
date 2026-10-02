@@ -42,6 +42,7 @@ internal sealed class BlendNativeHierarchyPhase
         _chargeWork = chargeWork;
         _retainedContextBytes = retainedContextBytes;
         AnimationIndex = animationIndex;
+        OptionScale = optionScale;
         _output = BlendRootPrecision.Context(evaluator.Document, optionScale);
         var count = Source.Nodes.Count;
         // Includes one live query's world, palette and comparison arrays as well as retained phase metadata.
@@ -69,6 +70,8 @@ internal sealed class BlendNativeHierarchyPhase
     internal ModelDocument Source => _evaluator.Document;
     /// <summary>The original clip index, or null for independent true rest.</summary>
     internal int? AnimationIndex { get; }
+    /// <summary>The exact package scale retained with every output window and static binding check.</summary>
+    internal double OptionScale { get; }
     /// <summary>The complete original playback extent; rest uses the singleton zero window.</summary>
     internal float PlaybackDurationSeconds { get; private set; }
     /// <summary>Conservative preparation and query visits, retained even after an unsuccessful query.</summary>
@@ -167,7 +170,7 @@ internal sealed class BlendNativeHierarchyPhase
         Spend(nodes.Length, token);
         var hierarchy = SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(source.WorldMatrices, nodes, _output, token);
         token.ThrowIfCancellationRequested();
-        return new BlendNativeHierarchyWindow(_layout, source, hierarchy);
+        return new BlendNativeHierarchyWindow(_layout, source, hierarchy, _output, OptionScale);
     }
 
     /// <summary>Admits source policies before destination conversion and retains exact native candidate arrays by original node.</summary>

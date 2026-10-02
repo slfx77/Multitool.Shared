@@ -25,13 +25,13 @@ internal sealed class BlendNativeHierarchyPreparation
 
     /// <summary>Retains exact immutable owners without keeping any phase or previously completed comparison arrays.</summary>
     private BlendNativeHierarchyPreparation(ScenePoseEvaluator evaluator, BlendNativeHierarchyLayout layout,
-        BlendGrannySrtPreparation preparation, double optionScale)
+        BlendGrannySrtPreparation preparation, double optionScale, long retainedContextBytes)
     {
         _evaluator = evaluator;
         _preparation = preparation;
         Layout = layout;
         OptionScale = optionScale;
-        _retainedContextBytes = 4096L + Source.Nodes.Count * sizeof(double) + MaximumPendingWindows * 16L;
+        _retainedContextBytes = retainedContextBytes + 4096L + Source.Nodes.Count * sizeof(double) + MaximumPendingWindows * 16L;
     }
 
     /// <summary>The exact original document; every callback index belongs to its unchanged animation collection.</summary>
@@ -52,25 +52,29 @@ internal sealed class BlendNativeHierarchyPreparation
     /// <param name="preparation">The same bounded candidate cache used for native package mapping.</param>
     /// <param name="optionScale">The finite positive scale used by the package output root.</param>
     /// <param name="token">Cancels ownership and extent admission.</param>
+    /// <param name="retainedContextBytes">Additional live geometry or static-binding owners, including their query scratch.</param>
     /// <returns>A nonconcurrent owner with one persistent work allowance.</returns>
     /// <exception cref="ArgumentNullException">A required owner is null.</exception>
     /// <exception cref="ArgumentException">The layout belongs to another document.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The scale is not finite and positive.</exception>
     /// <exception cref="NotSupportedException">The complete original phase count exceeds the bounded work profile.</exception>
     internal static BlendNativeHierarchyPreparation Create(ScenePoseEvaluator evaluator, BlendNativeHierarchyLayout layout,
-        BlendGrannySrtPreparation preparation, double optionScale, CancellationToken token)
+        BlendGrannySrtPreparation preparation, double optionScale, CancellationToken token, long retainedContextBytes = 0)
     {
         ArgumentNullException.ThrowIfNull(evaluator);
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(preparation);
         token.ThrowIfCancellationRequested();
+        ArgumentOutOfRangeException.ThrowIfNegative(retainedContextBytes);
+        if (retainedContextBytes > 256L * 1024 * 1024)
+            throw SceneBoundResourceFailure.Create("Complete Blender preparation exceeds its retained-context memory allowance.");
         layout.RequireSource(evaluator.Document);
         if (!double.IsFinite(optionScale) || optionScale <= 0)
             throw new ArgumentOutOfRangeException(nameof(optionScale));
         if ((long)evaluator.Document.Animations.Count + 1 > MaximumWork)
             throw SceneBoundResourceFailure.Create("Complete Blender hierarchy preparation exceeds 1,048,576 original phases.");
         token.ThrowIfCancellationRequested();
-        return new BlendNativeHierarchyPreparation(evaluator, layout, preparation, optionScale);
+        return new BlendNativeHierarchyPreparation(evaluator, layout, preparation, optionScale, retainedContextBytes);
     }
 
     /// <summary>Charges shared geometry or hierarchy work without resetting prior attempts or partially accepting a block.</summary>

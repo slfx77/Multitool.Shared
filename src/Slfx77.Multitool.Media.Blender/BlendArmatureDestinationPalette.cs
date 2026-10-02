@@ -16,8 +16,8 @@ internal sealed class BlendArmatureDestinationPalette
     internal const int MaximumJoints = 65_536;
 
     /// <summary>Retains a completely validated, privately owned palette array and its object-space factors.</summary>
-    private BlendArmatureDestinationPalette(SceneAffineMatrixEnvelope[] channels,
-        SceneAffineMatrixEnvelope targetToArmature, SceneAffineMatrixEnvelope armatureToTarget)
+    private BlendArmatureDestinationPalette(BlendMatrixEnvelope[] channels,
+        BlendMatrixEnvelope targetToArmature, BlendMatrixEnvelope armatureToTarget)
     {
         Channels = Array.AsReadOnly(channels);
         TargetToArmature = targetToArmature;
@@ -25,13 +25,13 @@ internal sealed class BlendArmatureDestinationPalette
     }
 
     /// <summary>Actual stored pose-channel chan_mat ranges in exact skin joint order.</summary>
-    internal IReadOnlyList<SceneAffineMatrixEnvelope> Channels { get; }
+    internal IReadOnlyList<BlendMatrixEnvelope> Channels { get; }
 
     /// <summary>Actual inverse of ArmatureToTarget as evaluated by Blender's modifier setup.</summary>
-    internal SceneAffineMatrixEnvelope TargetToArmature { get; }
+    internal BlendMatrixEnvelope TargetToArmature { get; }
 
     /// <summary>Actual mesh-world inverse multiplied by armature world, including both evaluation errors.</summary>
-    internal SceneAffineMatrixEnvelope ArmatureToTarget { get; }
+    internal BlendMatrixEnvelope ArmatureToTarget { get; }
 
     /// <summary>Conservative retained bytes including every channel envelope even when the caller also retains it.</summary>
     internal long RetainedBytes => 1024L + Channels.Count * 512L;
@@ -45,6 +45,13 @@ internal sealed class BlendArmatureDestinationPalette
     internal static BlendArmatureDestinationPalette FromRuntimeMatrices(
         IReadOnlyList<SceneAffineMatrixEnvelope> channels, SceneAffineMatrixEnvelope targetToArmature,
         SceneAffineMatrixEnvelope armatureToTarget, CancellationToken token)
+        => FromRuntimeMatrices(ConvertAffine(channels, token), BlendMatrixEnvelope.FromAffine(targetToArmature),
+            BlendMatrixEnvelope.FromAffine(armatureToTarget), token);
+
+    /// <summary>Retains all sixteen actual runtime lanes, including inverse roundoff and explicit singular fallbacks.</summary>
+    internal static BlendArmatureDestinationPalette FromRuntimeMatrices(
+        IReadOnlyList<BlendMatrixEnvelope> channels, BlendMatrixEnvelope targetToArmature,
+        BlendMatrixEnvelope armatureToTarget, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(channels);
         token.ThrowIfCancellationRequested();
@@ -52,7 +59,7 @@ internal sealed class BlendArmatureDestinationPalette
             throw new NotSupportedException("A Blender armature palette requires one to 65,536 joints.");
         BlendArmatureDestinationArithmetic.Validate(targetToArmature, token);
         BlendArmatureDestinationArithmetic.Validate(armatureToTarget, token);
-        var copy = new SceneAffineMatrixEnvelope[channels.Count];
+        var copy = new BlendMatrixEnvelope[channels.Count];
         for (var joint = 0; joint < copy.Length; joint++)
         {
             token.ThrowIfCancellationRequested();
@@ -82,6 +89,15 @@ internal sealed class BlendArmatureDestinationPalette
         IReadOnlyList<SceneAffineMatrixEnvelope> inverseBoneRests,
         SceneAffineMatrixEnvelope armatureWorldInverse, SceneAffineMatrixEnvelope targetToArmature,
         SceneAffineMatrixEnvelope armatureToTarget, CancellationToken token)
+        => FromConstraintTargets(ConvertAffine(helperWorlds, token), ConvertAffine(inverseBoneRests, token),
+            BlendMatrixEnvelope.FromAffine(armatureWorldInverse), BlendMatrixEnvelope.FromAffine(targetToArmature),
+            BlendMatrixEnvelope.FromAffine(armatureToTarget), token);
+
+    /// <summary>Composes full runtime constraint and inverse matrices without silently normalizing their affine border.</summary>
+    internal static BlendArmatureDestinationPalette FromConstraintTargets(
+        IReadOnlyList<BlendMatrixEnvelope> helperWorlds, IReadOnlyList<BlendMatrixEnvelope> inverseBoneRests,
+        BlendMatrixEnvelope armatureWorldInverse, BlendMatrixEnvelope targetToArmature,
+        BlendMatrixEnvelope armatureToTarget, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(helperWorlds);
         ArgumentNullException.ThrowIfNull(inverseBoneRests);
@@ -91,7 +107,7 @@ internal sealed class BlendArmatureDestinationPalette
         BlendArmatureDestinationArithmetic.Validate(armatureWorldInverse, token);
         BlendArmatureDestinationArithmetic.Validate(targetToArmature, token);
         BlendArmatureDestinationArithmetic.Validate(armatureToTarget, token);
-        var channels = new SceneAffineMatrixEnvelope[helperWorlds.Count];
+        var channels = new BlendMatrixEnvelope[helperWorlds.Count];
         for (var joint = 0; joint < channels.Length; joint++)
         {
             token.ThrowIfCancellationRequested();
@@ -102,5 +118,22 @@ internal sealed class BlendArmatureDestinationPalette
         }
         token.ThrowIfCancellationRequested();
         return new BlendArmatureDestinationPalette(channels, targetToArmature, armatureToTarget);
+    }
+
+    /// <summary>Adapts a bounded affine input palette to complete runtime lanes without asserting inverse border exactness.</summary>
+    private static BlendMatrixEnvelope[] ConvertAffine(IReadOnlyList<SceneAffineMatrixEnvelope> matrices, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(matrices);
+        token.ThrowIfCancellationRequested();
+        if (matrices.Count is < 1 or > MaximumJoints)
+            throw new NotSupportedException("A Blender armature palette requires one to 65,536 joints.");
+        var result = new BlendMatrixEnvelope[matrices.Count];
+        for (var index = 0; index < result.Length; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            BlendArmatureDestinationArithmetic.Validate(matrices[index], token);
+            result[index] = BlendMatrixEnvelope.FromAffine(matrices[index]);
+        }
+        return result;
     }
 }

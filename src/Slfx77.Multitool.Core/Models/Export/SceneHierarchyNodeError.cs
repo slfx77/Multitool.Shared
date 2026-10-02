@@ -98,7 +98,7 @@ public sealed class SceneHierarchyNodeError
     /// <summary>Actual stored source world image retained independently of the common exact-real reference.</summary>
     internal SceneAffineMatrixEnvelope SourceDocumentRuntimeWorld { get; }
     /// <summary>Actual stored destination world image, retaining asymmetric component intervals through descendants and skin palettes.</summary>
-    internal SceneAffineMatrixEnvelope DestinationRuntimeWorld { get; }
+    public SceneAffineMatrixEnvelope DestinationRuntimeWorld { get; }
     /// <summary>Sixteen direct actual destination-minus-source comparison-space bounds, retaining the shared hierarchy dependency.
     /// Source ideal output conversion is included; absent optional evidence uses the unchanged source-plus-destination sum.</summary>
     internal IReadOnlyList<double> RuntimeComparisonErrors { get; }

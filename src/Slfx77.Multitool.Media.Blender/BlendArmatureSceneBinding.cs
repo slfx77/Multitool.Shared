@@ -21,6 +21,7 @@ internal sealed class BlendArmatureSceneBinding
     private const long MaximumBytes = 256L * 1024 * 1024;
     private static readonly BlendMatrixEnvelope Identity = BlendMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
     private readonly BlendMatrixEnvelope[] _inverseBoneRests;
+    private readonly BlendMatrixInverseWitness?[] _inverseBoneWitnesses;
     private readonly BlendMatrixEnvelope[] _helpers;
     private readonly BlendMatrixEnvelope _armatureWorldInverse;
     private readonly BlendMatrixEnvelope _armatureToTarget;
@@ -44,11 +45,13 @@ internal sealed class BlendArmatureSceneBinding
         _armatureToTarget = A.ProductSequential(MeshWorld, _armatureWorldInverse, token);
         _targetToArmature = BlendMatrixInverseBounds.Enclose(_armatureToTarget, token);
         _inverseBoneRests = new BlendMatrixEnvelope[bounds.JointNodeIndices.Count];
+        _inverseBoneWitnesses = new BlendMatrixInverseWitness?[_inverseBoneRests.Length];
         _helpers = new BlendMatrixEnvelope[_inverseBoneRests.Length];
         for (var joint = 0; joint < _helpers.Length; joint++)
         {
             token.ThrowIfCancellationRequested();
-            _inverseBoneRests[joint] = BlendMatrixInverseBounds.Enclose(BlendMatrixEnvelope.FromAffine(bounds.RestMatrices[joint]), token);
+            _inverseBoneRests[joint] = BlendMatrixInverseBounds.Enclose(BlendMatrixEnvelope.FromAffine(bounds.RestMatrices[joint]),
+                out _inverseBoneWitnesses[joint], token);
             _helpers[joint] = BlendMatrixEnvelope.FromAffine(bounds.HelperParentInverses[joint]);
         }
     }
@@ -79,7 +82,7 @@ internal sealed class BlendArmatureSceneBinding
         layout.RequireSource(bounds.Source);
         bounds.RequireSource(layout.Source, bounds.SkinIndex, bounds.OptionScale);
         var retained = EstimateRetainedBytes(bounds);
-        chargeWork?.Invoke(bounds.JointNodeIndices.Count);
+        chargeWork?.Invoke(checked(bounds.JointNodeIndices.Count * 2));
         token.ThrowIfCancellationRequested();
         var result = new BlendArmatureSceneBinding(layout, bounds, retained, chargeWork, token);
         token.ThrowIfCancellationRequested();
@@ -103,7 +106,7 @@ internal sealed class BlendArmatureSceneBinding
     internal static long EstimateRetainedBytes(int jointCount)
     {
         var retained = 16_384L + BlendArmatureChannelPointBounds.WorkingBytes +
-            jointCount * (4096L + BlendArmatureChannelPointBounds.RetainedBytes) +
+            jointCount * (4096L + BlendArmatureChannelPointBounds.RetainedBytes + BlendMatrixInverseWitness.RetainedBytes) +
             BlendArmatureStaticBounds.EstimateRetainedBytes(jointCount);
         if (retained > MaximumBytes)
             throw SceneBoundResourceFailure.Create("Blender armature preparation exceeds its 256 MiB retained and query allowance.");
@@ -145,7 +148,8 @@ internal sealed class BlendArmatureSceneBinding
             token.ThrowIfCancellationRequested();
             var parent = window.Hierarchy[StaticBounds.JointNodeIndices[joint]].DestinationRuntimeWorld;
             points[joint] = BlendArmatureChannelPointBounds.TryCreate(_inverseBoneRests[joint], _helpers[joint],
-                BlendMatrixEnvelope.FromAffine(parent), _armatureWorldInverse, palette.Channels[joint], token);
+                BlendMatrixEnvelope.FromAffine(parent), _armatureWorldInverse, palette.Channels[joint],
+                _inverseBoneWitnesses[joint], token);
         }
         return palette.WithPointBounds(points, _chargeWork, token);
     }

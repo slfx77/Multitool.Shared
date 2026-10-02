@@ -37,6 +37,25 @@ internal static class BlendMatrixInverseBounds
         return result ?? BlendMatrixEnvelope.FromMatrix(default);
     }
 
+    /// <summary>Retains the same direct inverse and optional evidence of its single packet reciprocal operand.</summary>
+    /// <param name="matrix">Actual stored input ranges, including all sixteen lanes.</param>
+    /// <param name="witness">Optional same-owner evidence; a singular return has no reciprocal witness.</param>
+    /// <param name="token">Cancels the original graph and optional fixed-size evidence before publication.</param>
+    /// <returns>The unchanged direct inverse enclosure, including the original singular policy.</returns>
+    internal static BlendMatrixEnvelope Enclose(BlendMatrixEnvelope matrix,
+        out BlendMatrixInverseWitness? witness, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(matrix);
+        token.ThrowIfCancellationRequested();
+        witness = null;
+        Span<B> numerator = stackalloc B[16];
+        var result = Checked(matrix, numerator, out var reciprocal, token);
+        var candidate = result is null ? null : BlendMatrixInverseWitness.TryCreate(result, numerator, reciprocal, token);
+        token.ThrowIfCancellationRequested();
+        witness = candidate;
+        return result ?? BlendMatrixEnvelope.FromMatrix(default);
+    }
+
     /// <summary>Encloses object world_to_object's direct attempt, stored diagonal perturbation, and final identity fallback.</summary>
     /// <param name="matrix">The complete evaluated object-to-world matrix domain.</param>
     /// <param name="token">Cancels either fixed inverse attempt before publication.</param>
@@ -59,11 +78,17 @@ internal static class BlendMatrixInverseBounds
     }
 
     /// <summary>Uses the actual stored scalar determinant solely to select the inverse or singular return.</summary>
-    private static BlendMatrixEnvelope? Checked(BlendMatrixEnvelope matrix, CancellationToken token)
+    private static BlendMatrixEnvelope? Checked(BlendMatrixEnvelope matrix, CancellationToken token) =>
+        Checked(matrix, [], out _, token);
+
+    /// <summary>Captures optional operands only after the unchanged scalar predicate selects the packet inverse.</summary>
+    private static BlendMatrixEnvelope? Checked(BlendMatrixEnvelope matrix, Span<B> numerator,
+        out B reciprocal, CancellationToken token)
     {
+        reciprocal = default;
         var determinant = PredicateDeterminant(matrix.Components);
         token.ThrowIfCancellationRequested();
-        if (determinant.Low > 0 || determinant.High < 0) return Inverse(matrix.Components, token);
+        if (determinant.Low > 0 || determinant.High < 0) return Inverse(matrix.Components, numerator, out reciprocal, token);
         if (determinant.Low.Equals(0d) && determinant.High.Equals(0d)) return null;
         throw new NotSupportedException("The Blender inverse determinant predicate is not stable throughout this matrix domain.");
     }
@@ -95,7 +120,8 @@ internal static class BlendMatrixInverseBounds
         MultiplyAdd(matrix[8 + first], a, MultiplyAdd(Negate(matrix[8 + second]), b, Multiply(matrix[8 + third], c)));
 
     /// <summary>Executes the pinned packet graph expressed as four ordered two-by-two blocks.</summary>
-    private static BlendMatrixEnvelope Inverse(IReadOnlyList<B> matrix, CancellationToken token)
+    private static BlendMatrixEnvelope Inverse(IReadOnlyList<B> matrix, Span<B> numerator,
+        out B reciprocal, CancellationToken token)
     {
         var a = new Block(matrix[0], matrix[1], matrix[4], matrix[5]);
         var b = new Block(matrix[2], matrix[3], matrix[6], matrix[7]);
@@ -110,7 +136,7 @@ internal static class BlendMatrixInverseBounds
         var firstTrace = Add(Multiply(dc.X00, ab.X00), Multiply(dc.X01, ab.X10));
         var secondTrace = Add(Multiply(dc.X10, ab.X01), Multiply(dc.X11, ab.X11));
         var divisor = Subtract(Add(Multiply(da, dd), Multiply(db, dcValue)), Add(firstTrace, secondTrace));
-        var reciprocal = Reciprocal(divisor);
+        reciprocal = Reciprocal(divisor);
         token.ThrowIfCancellationRequested();
         var upperLeft = Difference(Scale(a, dd), Product(b, dc));
         var upperRight = Difference(Scale(c, db), RightAdjacentProduct(d, ab));
@@ -121,6 +147,13 @@ internal static class BlendMatrixInverseBounds
         Write(output, 0, 2, upperRight, reciprocal);
         Write(output, 2, 0, lowerLeft, reciprocal);
         Write(output, 2, 2, lowerRight, reciprocal);
+        if (!numerator.IsEmpty)
+        {
+            WriteNumerator(numerator, 0, 0, upperLeft);
+            WriteNumerator(numerator, 0, 2, upperRight);
+            WriteNumerator(numerator, 2, 0, lowerLeft);
+            WriteNumerator(numerator, 2, 2, lowerRight);
+        }
         token.ThrowIfCancellationRequested();
         return new BlendMatrixEnvelope(output);
     }
@@ -171,6 +204,15 @@ internal static class BlendMatrixInverseBounds
         output[row * 4 + column + 1] = Multiply(block.X01, Negate(reciprocal));
         output[(row + 1) * 4 + column] = Multiply(block.X10, Negate(reciprocal));
         output[(row + 1) * 4 + column + 1] = Multiply(block.X00, reciprocal);
+    }
+
+    /// <summary>Moves only the exact reciprocal sign mask onto the same permuted packet numerator lanes.</summary>
+    private static void WriteNumerator(Span<B> output, int row, int column, Block block)
+    {
+        output[row * 4 + column] = block.X11;
+        output[row * 4 + column + 1] = Negate(block.X01);
+        output[(row + 1) * 4 + column] = Negate(block.X10);
+        output[(row + 1) * 4 + column + 1] = block.X00;
     }
 
     /// <summary>Encloses division and the pinned optional RCPPS/two-FMA reciprocal refinement on a wholly normal domain.</summary>

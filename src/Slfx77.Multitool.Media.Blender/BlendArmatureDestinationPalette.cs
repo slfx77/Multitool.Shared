@@ -81,7 +81,7 @@ internal sealed class BlendArmatureDestinationPalette
     {
         token.ThrowIfCancellationRequested();
         if (_pointBounds?[joint] is not { } proof) return;
-        _chargeWork?.Invoke(1);
+        _chargeWork?.Invoke(proof.QueryWorkItems);
         token.ThrowIfCancellationRequested();
         proof.Refine(point, destination, token);
     }

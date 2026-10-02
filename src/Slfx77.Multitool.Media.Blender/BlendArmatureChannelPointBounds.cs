@@ -22,11 +22,12 @@ internal sealed class BlendArmatureChannelPointBounds
     private readonly BlendMatrixEnvelope _jointWorld;
     private readonly BlendMatrixEnvelope _armatureInverse;
     private readonly double[][] _residuals;
+    private readonly BlendMatrixInverseWitness? _inverseWitness;
 
     /// <summary>Borrows the exact graph factors and owns four complete local residual arrays.</summary>
     private BlendArmatureChannelPointBounds(BlendMatrixEnvelope inverseRest, BlendMatrixEnvelope helper,
         BlendMatrixEnvelope jointWorld, BlendMatrixEnvelope armatureInverse, BlendMatrixEnvelope channel,
-        double[][] residuals)
+        double[][] residuals, BlendMatrixInverseWitness? inverseWitness)
     {
         _inverseRest = inverseRest;
         _helper = helper;
@@ -34,19 +35,29 @@ internal sealed class BlendArmatureChannelPointBounds
         _armatureInverse = armatureInverse;
         Channel = channel;
         _residuals = residuals;
+        _inverseWitness = inverseWitness;
     }
 
     /// <summary>The exact original completed runtime channel whose point result may be refined.</summary>
     internal BlendMatrixEnvelope Channel { get; }
 
+    /// <summary>Fixed work charged before either the original or additional inverse contraction begins.</summary>
+    internal int QueryWorkItems => _inverseWitness is null ? 1 : 2;
+
     /// <summary>Prepares only local product residuals; unsupported optional evidence preserves the original channel.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
-        "Only identical interval endpoints establish correspondence with the original executed channel graph.")]
     internal static BlendArmatureChannelPointBounds? TryCreate(BlendMatrixEnvelope inverseRest,
         BlendMatrixEnvelope helper, BlendMatrixEnvelope jointWorld, BlendMatrixEnvelope armatureInverse,
-        BlendMatrixEnvelope channel, CancellationToken token)
+        BlendMatrixEnvelope channel, CancellationToken token) =>
+        TryCreate(inverseRest, helper, jointWorld, armatureInverse, channel, null, token);
+
+    /// <summary>Associates optional inverse evidence only with its exact original factor and completed channel graph.</summary>
+    internal static BlendArmatureChannelPointBounds? TryCreate(BlendMatrixEnvelope inverseRest,
+        BlendMatrixEnvelope helper, BlendMatrixEnvelope jointWorld, BlendMatrixEnvelope armatureInverse,
+        BlendMatrixEnvelope channel, BlendMatrixInverseWitness? inverseWitness, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
+        if (inverseWitness is not null && !ReferenceEquals(inverseWitness.Inverse, inverseRest))
+            throw new ArgumentException("An inverse witness belongs to its exact original inverse envelope.", nameof(inverseWitness));
         try
         {
             var residuals = new double[4][];
@@ -59,7 +70,8 @@ internal sealed class BlendArmatureChannelPointBounds
                 if (!actual.Components[lane].Low.Equals(channel.Components[lane].Low) ||
                     !actual.Components[lane].High.Equals(channel.Components[lane].High)) return null;
             token.ThrowIfCancellationRequested();
-            return new BlendArmatureChannelPointBounds(inverseRest, helper, jointWorld, armatureInverse, channel, residuals);
+            return new BlendArmatureChannelPointBounds(inverseRest, helper, jointWorld, armatureInverse,
+                channel, residuals, inverseWitness);
         }
         catch (NotSupportedException)
         {
@@ -90,6 +102,7 @@ internal sealed class BlendArmatureChannelPointBounds
             ExactTransform(restPoint, _helper, reference);
             ExactTransform(reference, _jointWorld, next);
             ExactTransform(next, _armatureInverse, reference);
+            _inverseWitness?.RefineReference(original, _helper, _jointWorld, _armatureInverse, reference, token);
 
             Span<B> beforeArmature = stackalloc B[4];
             Residual(restPoint, _residuals[0], beforeArmature);

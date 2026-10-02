@@ -31,8 +31,8 @@ public sealed class BlendNativeHierarchyLayoutTests
         Assert.False(layout.IsDirectMatrix(1));
         layout.RequireSource(source);
         Assert.Throws<ArgumentException>(() => layout.RequireSource(Document()));
-        Assert.Throws<ArgumentException>(() => BlendNativeHierarchyLayout.Create(source, DuplicateNodes));
-        Assert.Throws<ArgumentException>(() => BlendNativeHierarchyLayout.Create(source, AbsentNode));
+        Assert.Throws<ArgumentException>(() => BlendNativeHierarchyLayout.Create(source, DuplicateNodes, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() => BlendNativeHierarchyLayout.Create(source, AbsentNode, TestContext.Current.CancellationToken));
         Assert.Throws<OperationCanceledException>(() => BlendNativeHierarchyLayout.Create(source, RootNode, new CancellationToken(true)));
     }
 
@@ -52,7 +52,7 @@ public sealed class BlendNativeHierarchyLayoutTests
             _ => new SceneAnimation("same", [], transformBases: [new SceneTransformBasis(0, Matrix4x4.Identity)], durationSeconds: 1)
         };
         var source = Document([Motion(), conflict]);
-        Assert.Throws<NotSupportedException>(() => BlendNativeHierarchyLayout.Create(source, RootNode));
+        Assert.Throws<NotSupportedException>(() => BlendNativeHierarchyLayout.Create(source, RootNode, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Native-policy and matrix-only nodes cannot silently revert to an ordinary component layout.</summary>
@@ -61,8 +61,8 @@ public sealed class BlendNativeHierarchyLayoutTests
     {
         var source = new ModelDocument("test", "layout", [new SceneDefinition("scene", [0])],
             [new SceneNode("same", Matrix4x4.Identity, [1]), new SceneNode("same", IdentityTrs)], []);
-        Assert.Throws<NotSupportedException>(() => BlendNativeHierarchyLayout.Create(source, ChildNode));
-        var layout = BlendNativeHierarchyLayout.Create(source, RootNode);
+        Assert.Throws<NotSupportedException>(() => BlendNativeHierarchyLayout.Create(source, ChildNode, TestContext.Current.CancellationToken));
+        var layout = BlendNativeHierarchyLayout.Create(source, RootNode, TestContext.Current.CancellationToken);
         Assert.Throws<ArgumentException>(() => layout.RequireFidelity(new ModelFidelityReport([]), TestContext.Current.CancellationToken));
         Assert.Throws<ArgumentException>(() => layout.RequireFidelity(Report(1), TestContext.Current.CancellationToken));
         layout.RequireFidelity(Report(2), TestContext.Current.CancellationToken);
@@ -76,7 +76,7 @@ public sealed class BlendNativeHierarchyLayoutTests
     public void PackageUsesExplicitVersionAndOnlySelectedNodeDeclaration(bool animated)
     {
         var source = Document(animated ? [Motion()] : []);
-        var layout = BlendNativeHierarchyLayout.Create(source, RootNode);
+        var layout = BlendNativeHierarchyLayout.Create(source, RootNode, TestContext.Current.CancellationToken);
         var request = new BlenderPackageRequest(source, BlendTestWriter.Options(), Report(2), [], null, null,
             nativeHierarchyLayout: layout);
         var manifest = BlenderPackageWriter.BuildManifest(request, TestContext.Current.CancellationToken);

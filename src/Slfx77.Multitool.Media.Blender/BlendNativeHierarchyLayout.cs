@@ -97,10 +97,10 @@ internal sealed class BlendNativeHierarchyLayout
             foreach (var track in clip.TransformTracks) RequireComponentNode(track.NodeIndex, direct, cancellationToken);
             foreach (var track in clip.EulerRotationTracks) RequireComponentNode(track.NodeIndex, direct, cancellationToken);
             foreach (var basis in clip.TransformBases) RequireComponentNode(basis.NodeIndex, direct, cancellationToken);
-            foreach (var track in clip.MatrixTracks)
+            foreach (var index in clip.MatrixTracks.Select(static track => track.NodeIndex))
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if ((uint)track.NodeIndex >= (uint)direct.Length || !direct[track.NodeIndex])
+                if ((uint)index >= (uint)direct.Length || !direct[index])
                     throw new NotSupportedException("Every complete local matrix channel requires its explicit direct matrix node.");
             }
         }

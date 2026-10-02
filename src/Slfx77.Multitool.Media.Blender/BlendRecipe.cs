@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Collections.ObjectModel;
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -92,13 +93,13 @@ internal sealed class BlendRecipe
     }
 
     /// <summary>Snapshots complete static owners only after every native association and retained recipe budget agrees.</summary>
-    private IReadOnlyList<BlendArmatureStaticBounds>? ValidateNativeOwners(BlendNativeHierarchyLayout? layout,
+    private ReadOnlyCollection<BlendArmatureStaticBounds>? ValidateNativeOwners(BlendNativeHierarchyLayout? layout,
         BlendNativeHierarchyResult? result, IReadOnlyList<BlendArmatureStaticBounds>? bounds)
     {
         if (layout is null && result is null && bounds is null) return null;
         if (result is null || !ReferenceEquals(result.Layout, layout))
             throw new ArgumentException("A native writer recipe requires its exact completed hierarchy and layout.", nameof(result));
-        layout!.RequireSource(result.Source);
+        result.Layout.RequireSource(result.Source);
         result.RequireCurrentPreparation(GrannySrtPreparation);
         var rootScale = (result.Source.Units?.MetersPerUnit ?? 1) * result.OptionScale;
         if (BitConverter.DoubleToInt64Bits(rootScale) != BitConverter.DoubleToInt64Bits(RootScale) ||

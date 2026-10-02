@@ -19,13 +19,13 @@ internal static class BlendNativePlacementGeometry
     /// <param name="window">The complete source/destination hierarchy for a common original phase interval.</param>
     /// <param name="nodeIndex">Original unskinned mesh placement identity.</param>
     /// <param name="primitiveIndex">Original primitive within that placement's mesh.</param>
-    /// <param name="token">Cancels each vertex and publication; no partial result escapes.</param>
     /// <param name="chargeWork">The complete-export owner's persistent counter, charged before each point and direction.</param>
+    /// <param name="token">Cancels each vertex and publication; no partial result escapes.</param>
     /// <returns>All original vertex bounds under the declared arithmetic, independently of admission limits.</returns>
     /// <exception cref="ArgumentException">The placement does not identify complete unskinned hierarchy evidence.</exception>
     /// <exception cref="NotSupportedException">Geometry requires skinning, reconstructed normals, morphs or point remapping.</exception>
     internal static BlendNativeSkinGeometryWindow Enclose(BlendNativeHierarchyWindow window, int nodeIndex,
-        int primitiveIndex, CancellationToken token, Action<int> chargeWork)
+        int primitiveIndex, Action<int> chargeWork, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(window);
         ArgumentNullException.ThrowIfNull(chargeWork);

@@ -146,7 +146,7 @@ internal sealed class BlendNativeSceneGeometry
                     geometry = placement.Raw!.Enclose(window, palette, token);
                 }
                 else
-                    geometry = BlendNativePlacementGeometry.Enclose(window, placement.Node, placement.Primitive, token, _owner.ChargeWork);
+                    geometry = BlendNativePlacementGeometry.Enclose(window, placement.Node, placement.Primitive, _owner.ChargeWork, token);
                 RequireFinite(geometry);
                 vertices = checked(vertices + geometry.VertexCount);
                 result.Position = Math.Max(result.Position, geometry.MaximumPositionError);

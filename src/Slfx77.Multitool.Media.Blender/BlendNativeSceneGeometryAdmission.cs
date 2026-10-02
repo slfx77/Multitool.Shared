@@ -23,10 +23,10 @@ internal readonly record struct BlendNativeSceneGeometryAdmission(long RetainedB
         // Phase accumulation, immutable result records, publication arrays and retained palette references overlap.
         var bytes = 16_384L + phases * 160L + source.Skins.Count * 16L;
         Spend(owner, source.Meshes.Count, token);
-        foreach (var mesh in source.Meshes)
+        foreach (var primitives in source.Meshes.Select(static mesh => mesh.Primitives))
         {
-            Spend(owner, mesh.Primitives.Count, token);
-            foreach (var primitive in mesh.Primitives)
+            Spend(owner, primitives.Count, token);
+            foreach (var primitive in primitives)
             {
                 token.ThrowIfCancellationRequested();
                 RequirePrimitive(primitive);

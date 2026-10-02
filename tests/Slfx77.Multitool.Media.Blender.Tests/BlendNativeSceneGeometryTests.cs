@@ -86,12 +86,11 @@ public sealed class BlendNativeSceneGeometryTests
         Assert.Equal(PartialBytes, source.Meshes[0].Primitives[0].SkinInfluences!.Granny2FourWeightBytes);
     }
 
-    /// <summary>Ordinary skin execution, morph geometry and explicit point domains remain unsupported instead of being omitted.</summary>
-    /// <param name="profile">Ordinary skin, a morph target or an explicit original point mapping.</param>
+    /// <summary>Ordinary skin execution and morph geometry remain unsupported instead of being omitted.</summary>
+    /// <param name="profile">Ordinary skin or a morph target.</param>
     [Theory]
     [InlineData(1)]
     [InlineData(2)]
-    [InlineData(3)]
     public void UnsupportedGeometryProfilesRefuseBeforeAnyPhaseCanBePublished(int profile)
     {
         var token = TestContext.Current.CancellationToken;
@@ -99,6 +98,26 @@ public sealed class BlendNativeSceneGeometryTests
         owner.PrepareArmatures([factors], token);
         BlendNativeSceneGeometryResult? published = null;
         Assert.Throws<NotSupportedException>(() => published = owner.AnalyzeGeometry(token));
+        Assert.Null(published);
+    }
+
+    /// <summary>Explicit point geometry fails source validation before a hierarchy owner or geometry result can be published.</summary>
+    [Fact]
+    public void PointGeometryRequiresLoweringBeforeOwnerPreparation()
+    {
+        var token = TestContext.Current.CancellationToken;
+        BlendNativeHierarchyPreparation? owner = null;
+        BlendNativeSceneGeometryResult? published = null;
+        var failure = Assert.Throws<InvalidDataException>(() =>
+        {
+            var prepared = Prepare(Source(3));
+            owner = prepared.Owner;
+            owner.PrepareArmatures([prepared.Factors], token);
+            published = owner.AnalyzeGeometry(token);
+        });
+
+        Assert.Equal("Source geometry requires explicit lowering before legacy scene validation or pose evaluation.", failure.Message);
+        Assert.Null(owner);
         Assert.Null(published);
     }
 
@@ -149,11 +168,11 @@ public sealed class BlendNativeSceneGeometryTests
         Action<int> charge = count => charged += count;
 
         Assert.Throws<ArgumentException>(() => BlendNativePlacementGeometry.Enclose(
-            current with { Layout = different.Layout }, 2, 0, token, charge));
+            current with { Layout = different.Layout }, 2, 0, charge, token));
         Assert.Throws<ArgumentException>(() => BlendNativePlacementGeometry.Enclose(
-            current with { SourcePose = different.SourcePose }, 2, 0, token, charge));
+            current with { SourcePose = different.SourcePose }, 2, 0, charge, token));
         Assert.Throws<ArgumentException>(() => BlendNativePlacementGeometry.Enclose(
-            current with { Layout = different.Layout, SourcePose = different.SourcePose }, 2, 0, token, charge));
+            current with { Layout = different.Layout, SourcePose = different.SourcePose }, 2, 0, charge, token));
         Assert.Equal(0, charged);
     }
 
@@ -272,9 +291,10 @@ public sealed class BlendNativeSceneGeometryTests
         [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
             new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.Zero),
             new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)];
+        var rawBytes = profile == 4 ? PartialBytes : FullBytes;
         var influences = profile == 1
             ? new SceneSkinInfluences(4, Slots, OrdinaryWeights)
-            : SceneSkinInfluences.FromGranny2FourWeightSse(Slots, profile == 4 ? PartialBytes : FullBytes);
+            : SceneSkinInfluences.FromGranny2FourWeightSse(Slots, rawBytes);
         var primitive = new ScenePrimitive("raw", profile == 1 ? plain : skinned, Triangle, skinInfluences: influences,
             morphTargets: profile == 2 ? [new SceneMorphTarget("morph", ZeroDeltas)] : null)
         {

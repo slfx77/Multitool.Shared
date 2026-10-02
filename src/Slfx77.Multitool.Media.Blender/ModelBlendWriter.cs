@@ -141,6 +141,7 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
             return new ModelWriteResult(ModelItemOutcome.Skipped, request.OutputPath, 0,
                 plan.Fidelity, "The planned output already exists.");
         if (environment.ExecutablePath is null) throw new InvalidOperationException(NotLocatedMessage);
+        plan.Recipe.RequireNativeSource(plan.Document, plan.Options.Scale, cancellationToken);
         BlendGrannyRuntimeAdmission.RequireCandidate(plan.Document, environment.ExecutableVersion, cancellationToken);
         var resolved = BlendAdmission.Resolve(plan, environment, cancellationToken);
         BlendTransmission.RequireSupported(plan.Document, cancellationToken);
@@ -167,7 +168,7 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
                 ? await stub(environment, packagePath, stagedPath, cancellationToken).ConfigureAwait(false)
                 : await BlenderRun.RunAsync(environment, packagePath, stagedPath, cancellationToken)
                     .ConfigureAwait(false);
-            resolved = BlendBindProjectionReceipt.Resolve(plan, run, cancellationToken);
+            resolved = BlendBindProjectionReceipt.Resolve(plan, run, resolved, cancellationToken);
             ReportMemory(request.Progress, run);
             var memory = run.MemoryUsage is { } observed
                 ? new ModelWriterMemoryUsage(observed.PeakPrivateMemoryBytes, observed.PeakWorkingSetBytes,
@@ -175,6 +176,14 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
                 : null;
 
             // Publication is the last observable action; observers cannot turn a committed file into a failure.
+            if (plan.Recipe.NativeHierarchyResult is { } hierarchy)
+            {
+                ModelWriteResult? committed = null;
+                hierarchy.ExecuteWithCurrentPreparation(plan.Recipe.GrannySrtPreparation, () =>
+                    committed = BlendOutputCommit.Commit(stagedPath, request.OutputPath, plan.Options.Overwrite,
+                        resolved, run.StandardError, memory, cancellationToken));
+                return committed!;
+            }
             return BlendOutputCommit.Commit(stagedPath, request.OutputPath, plan.Options.Overwrite, resolved,
                 run.StandardError, memory, cancellationToken);
         }

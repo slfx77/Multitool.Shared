@@ -24,6 +24,70 @@ public sealed class BlendBindProjectionReceiptTests
         Assert.Same(plan.Fidelity, Resolve(plan, "ordinary Blender logs, no summary"));
     }
 
+    /// <summary>Already resolved unrelated evidence remains the exact caller-owned report when no bind is projected.</summary>
+    [Fact]
+    public void SuppliedResolvedReportIsPreservedWithoutReadmission()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var plan = BlendAdmission.Plan(BlendTestScenes.Skinned(Matrix4x4.Identity),
+            BlendTestDocuments.UnlocatedEnvironment(), BlendTestWriter.Options(), token);
+        var rows = plan.Fidelity.Rows.Reverse().ToArray();
+        var original = rows[0];
+        rows[0] = new ModelFidelityRow(original.Target, original.FeatureId, original.Outcome, original.ReasonCode,
+            original.Description + " Additional completed evidence.", original.Bounds);
+        var resolved = new ModelFidelityReport(rows, token);
+        var actual = BlendBindProjectionReceipt.Resolve(plan, new BlenderRunResult("", "ordinary logs", null), resolved, token);
+        Assert.Same(resolved, actual);
+        Assert.Same(rows[0], actual.Rows[0]);
+        Assert.NotSame(plan.Fidelity, actual);
+    }
+
+    /// <summary>Measured bind replacement keeps every unrelated row from the supplied report rather than the initial plan.</summary>
+    [Fact]
+    public void SuppliedResolvedRowsSurviveProjectedBindReplacement()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var plan = Plan();
+        var rows = plan.Fidelity.Rows.ToArray();
+        var index = Array.FindIndex(rows, static row => row.ReasonCode != BlendReasonCodes.BindProjected);
+        var original = rows[index];
+        var replacement = new ModelFidelityRow(original.Target, original.FeatureId, original.Outcome, original.ReasonCode,
+            original.Description + " Retained completed evidence.", original.Bounds);
+        rows[index] = replacement;
+        var resolved = new ModelFidelityReport(rows, token);
+        var run = new BlenderRunResult("", Summary(Record(0, .0001) + "," + Record(2, .0002)), null);
+        var actual = BlendBindProjectionReceipt.Resolve(plan, run, resolved, token);
+        Assert.Same(replacement, actual.Rows[index]);
+        for (var row = 0; row < rows.Length; row++)
+            if (rows[row].ReasonCode != BlendReasonCodes.BindProjected) Assert.Same(rows[row], actual.Rows[row]);
+        Assert.Same(original, plan.Fidelity.Rows[index]);
+        Assert.Equal(.0001, Assert.Single(actual.Rows, static row =>
+            row.Target.Kind == SceneElementKind.Skin && row.Target.Index == 0 && row.FeatureId == "bind").Bounds!.ObservedError);
+    }
+
+    /// <summary>A supplied report cannot add targets, remove identities or retain unresolved rows.</summary>
+    /// <param name="fault">An independent resolved-report contract violation.</param>
+    [Theory]
+    [InlineData("target")]
+    [InlineData("feature")]
+    [InlineData("missing")]
+    [InlineData("pending")]
+    public void SuppliedReportPreservesPlannedTargetAndIdentityValidation(string fault)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var plan = Plan();
+        var rows = plan.Fidelity.Rows.ToList();
+        var original = rows[0];
+        if (fault == "missing") rows.RemoveAt(0);
+        else rows[0] = new ModelFidelityRow(
+            fault == "target" ? new SceneElementRef(SceneElementKind.Node, plan.Document.Nodes.Count) : original.Target,
+            fault == "feature" ? "unexpected-feature" : original.FeatureId,
+            fault == "pending" ? null : original.Outcome, original.ReasonCode, original.Description, original.Bounds);
+        var report = new ModelFidelityReport(rows, token);
+        Assert.Throws<InvalidDataException>(() => BlendBindProjectionReceipt.Resolve(plan,
+            new BlenderRunResult("", Summary(Record(0, 0) + "," + Record(2, 0)), null), report, token));
+    }
+
     /// <summary>
     ///     Only projected rows receive actual scaled-meter evidence; row order, reasons and the original plan remain
     ///     unchanged.

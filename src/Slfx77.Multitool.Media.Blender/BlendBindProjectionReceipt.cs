@@ -30,6 +30,24 @@ internal static class BlendBindProjectionReceipt
         ArgumentNullException.ThrowIfNull(run);
         token.ThrowIfCancellationRequested();
         var report = BlendAdmission.Resolve(plan, plan.BlendEnvironment, token);
+        return Resolve(plan, run, report, token);
+    }
+
+    /// <summary>Replaces only measured bind evidence while preserving the caller's already resolved report.</summary>
+    /// <param name="plan">The exact source, original feature identities and skin-ordered projection decisions.</param>
+    /// <param name="run">The completed process's bounded retained stdout.</param>
+    /// <param name="report">The complete report used to construct this output package, with unchanged planned targets.</param>
+    /// <param name="token">Cancels identity validation, receipt parsing and result publication.</param>
+    /// <returns>The same report without projections; otherwise its unchanged rows plus measured projected-bind rows.</returns>
+    /// <exception cref="InvalidDataException">Report identities, projection evidence or the measured receipt are inconsistent.</exception>
+    internal static ModelFidelityReport Resolve(BlendWritePlan plan, BlenderRunResult run, ModelFidelityReport report,
+        CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(run);
+        ArgumentNullException.ThrowIfNull(report);
+        token.ThrowIfCancellationRequested();
+        RequireResolvedIdentities(plan.Fidelity, report, token);
         var rowIndices = ValidatePlan(plan, report, token);
         if (rowIndices.All(static index => index < 0)) return report;
         var errors = ReadReceipt(run.StandardOutput, plan.Recipe.BindProjections, token);
@@ -47,6 +65,26 @@ internal static class BlendBindProjectionReceipt
         }
 
         return new ModelFidelityReport(rows, token);
+    }
+
+    /// <summary>Preserves the registry's feature-identity contract and the plan's already validated source targets.</summary>
+    private static void RequireResolvedIdentities(ModelFidelityReport planned, ModelFidelityReport report, CancellationToken token)
+    {
+        if (report.PendingCount != 0 || report.Rows.Count != planned.Rows.Count)
+            throw Invalid("The resolved bind report must account for every planned feature without pending rows.");
+        if (ReferenceEquals(planned, report)) return;
+        var identities = new HashSet<(SceneElementRef Target, string Feature)>();
+        foreach (var row in planned.Rows)
+        {
+            token.ThrowIfCancellationRequested();
+            identities.Add((row.Target, row.FeatureId));
+        }
+        foreach (var row in report.Rows)
+        {
+            token.ThrowIfCancellationRequested();
+            if (!identities.Remove((row.Target, row.FeatureId)))
+                throw Invalid("The resolved bind report changes a planned source target or feature identity.");
+        }
     }
 
     /// <summary>Maps every projection to its exact approximated bind row and rejects stale recipe lengths or bounds.</summary>
@@ -70,7 +108,8 @@ internal static class BlendBindProjectionReceipt
                 continue;
             }
 
-            var skin = row.Target.Index!.Value;
+            if (row.Target.Index is not { } skin || (uint)skin >= (uint)projections.Count)
+                throw Invalid("A bind row must retain a valid original skin identity.");
             if (projections[skin] is not { } projection)
             {
                 if (projectedReason) throw Invalid("A projected bind row has no corresponding projection.");

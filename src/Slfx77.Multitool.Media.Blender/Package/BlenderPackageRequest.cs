@@ -219,9 +219,11 @@ public sealed class BlenderPackageRequest
     {
         ArgumentNullException.ThrowIfNull(plan);
         var blendPlan = plan as BlendWritePlan;
+        blendPlan?.Recipe.RequireNativeSource(plan.Document, plan.Options.Scale, CancellationToken.None);
         return new BlenderPackageRequest(plan.Document, plan.Options, resolvedFidelity ?? plan.Fidelity, imagePacking,
             blendPlan?.Recipe.BindProjections, blendPlan?.Recipe.Materials.Select(static recipe => recipe?.Display),
-            blendPlan?.Recipe.GrannySrtPreparation);
+            blendPlan?.Recipe.GrannySrtPreparation, blendPlan?.Recipe.NativeHierarchyLayout,
+            blendPlan?.Recipe.StaticArmatureBounds, blendPlan?.Recipe.NativeHierarchyResult);
     }
 
     /// <summary>Snapshots complete source-associated recipes before packaging can select the guarded importer protocol.</summary>

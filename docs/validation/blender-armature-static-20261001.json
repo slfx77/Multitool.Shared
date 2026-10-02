@@ -1223,5 +1223,87 @@
       "newBuildTreesBackupsCheckoutsOrPayloadCopies": 0
     },
     "ownedProcesses": "All terminal; no further corpus retry until actual-reader/native comparison."
+  },
+  "readerAndOwnAnimation": {
+    "aweCommit": "ed35184eeceb31ab1076027dcaeaff4dc3ba8054",
+    "sharedPin": "7d3793e1c52aaaca2c29343c9c14d1f3b2d0495b",
+    "receipts": [
+      "awe-native-reader-resume.json",
+      "awe-own-animation.json",
+      "awe-own-animation-correction.json",
+      "awe-own-animation-windows.json",
+      "raw-rest-position-resume.json"
+    ],
+    "implementation": "Native G2 own clips from one parsed source; complete declared/parsed/bound clip accounting; Models selection, metadata, source checks/export and capture wired; parsed format prevents renamed G2 web fallback. Legacy conversion unchanged.",
+    "builds": {
+      "profile": "Full",
+      "portableAppWarnings": 0,
+      "windowsAppWarnings": 0,
+      "testWarnings": 16,
+      "errors": 0,
+      "sourceFileHashesMatchCommittedSource": true,
+      "baseAssemblyVersionCommit": "a1fb4da9d4431d3a3dad5002c27eed895ec50fe0"
+    },
+    "reader": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 1.678,
+      "countedExactLanes": 16704,
+      "differingLanes": 0,
+      "originalVertexNormalAndInfluenceFields": "direct exact checks pass",
+      "positionsPerSample": 1395,
+      "sampleSeconds": [
+        "rest",
+        0,
+        0.5
+      ],
+      "maximumDiagnosticPositionDifferences": [
+        3.053247564999031e-05,
+        3.211844276246817e-05,
+        3.259278772475254e-05
+      ],
+      "units": "source coordinates after outer Y-up presentation",
+      "binding": "PC53",
+      "sampling": "PC24",
+      "evaluatedNormals": "Unavailable for original unlit material; no document change or invented zero error",
+      "outsideGate": [
+        "eight rigid attachments",
+        "PC53 output rows",
+        "unsampled playback",
+        "other revisions",
+        "rendered parity"
+      ]
+    },
+    "focused": {
+      "passed": 60,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 1.161,
+      "initialPasses": 58,
+      "countsAreNotAdditive": true
+    },
+    "earlierFailure": "Initial actual-reader case stopped at harness Defined-normal assertion against original Unlit material. Source/frame assertions unchanged by correction.",
+    "restRefinement": {
+      "runtime": "fa4bcfed",
+      "tests": "366e9d79",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 2.935,
+      "rebuilt": false,
+      "payloadHashesChecked": true,
+      "adoptedByAwe": false,
+      "originalAssetExportRetried": false
+    },
+    "remaining": "Adopt refinement and retry independent original-asset exports; actual own-clip GUI interaction; all remaining M1-M6/TB1-TB6 and platform/release gates.",
+    "storage": {
+      "folderBytes": 891041,
+      "addedBytes": 27805,
+      "looseLogsOrRunners": 0,
+      "newBackupsCheckoutsPayloadCopiesOrBuildTrees": 0,
+      "decodedLogHashesVerified": true
+    },
+    "ownedProcesses": "terminal"
   }
 }

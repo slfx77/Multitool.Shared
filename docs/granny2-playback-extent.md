@@ -436,3 +436,46 @@ Blender raw admission stays closed until these paths are integrated. GLB also
 retains explicit refusals for unsupported source policies, tangent/morph content,
 undefined normal domains and exceeded conversion limits. Successful-value ranges
 alone never establish complete geometry coverage or rendered fidelity.
+
+## Native static construction and package number precision
+
+The first actual static-armature run at `9282950f` rejected the parented singular
+bind fixture: Blender's object-mode bone finalization moved a rest component
+outside the conditional reference width. Changing parenting order did not change
+that result. The width was not increased to admit the result.
+
+`3e9cd989` instead invokes the same native bone/helper constructors used by final
+import. Its bounded request carries only topology, original joint identities,
+binds and display scale; no provisional scene or geometry copy is created.
+The response identifies its exact request hash and Blender 5.1.1 profile. The
+host validates every original skin, joint and affine Float32 component before
+retaining immutable singleton bounds. Final import must check the actual stored
+matrices against those bounds again before saving. Cancellation drains the native
+process before the owned request/response files are retired.
+
+That run passed 171 managed cases and 187 Python cases (one existing native-only
+skip), but actual import exposed a numeric serialization defect. On the installed
+.NET 10.0.12, binary64 bits `3E60000000000000` formatted as
+`2.980232238769531E-08`; both .NET and Blender's Python read that token as
+`3E5FFFFFFFFFFFFF`. An exact singleton Float32 interval therefore no longer
+contained its original stored value. This was reproduced independently of bone
+construction. `f9f244e4` writes typed binary64 and binary32 package fields with
+explicit G17/G9 precision and preserves negative zero as `-0.0`. Source JSON
+payloads remain verbatim. The native preparation request uses the same writer.
+
+This replaces the intended static preparation path; the older conditional
+predictor remains temporarily for its existing managed consumers/tests and must
+be retired after replacement checks pass. Complete animated normal transport,
+native-key refinement, production writer admission and AWE adoption remain open.
+Native matrix correspondence alone does not certify geometry or animation.
+
+The corrected runtime passes the actual Blender save/reopen and false-condition
+rejection case in 15.109 seconds. Full isolated locked Release builds retain
+103/112 runtime/test warnings and zero errors. The expanded managed run passed
+243/244 cases; its legacy display-decimal assertion was repaired at `721778e4`,
+and all 11 affected display/numeric cases pass against the unchanged runtime.
+All 244 distinct cases therefore have passing evidence across those runs. The
+final Python guard check passes 12 cases; the earlier complete Python run passed
+187 with one existing native-only skip. The initial invalid test-filter invocation
+is recorded separately and did not execute tests. See the
+[static-armature receipt](validation/blender-armature-static-20261001.json).

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "sourceCommit": "4998148e65f02e4f64ce8d6923583d91d261f7ce",
   "recordedUtc": "2026-10-02T03:55:43.536833+00:00",
-  "status": "runtime compiled; annotation follow-up and new test project awaiting compilation; native execution pending",
+  "status": "native static preparation and saved matrix checks pass; complete Blender animation conversion and consumer adoption remain open",
   "implementation": [
     "Conditional static bone references and complete helper envelopes",
     "Cached original-skin bindings in the existing scene coordinator with cumulative work and peak-memory accounting",
@@ -71,6 +71,82 @@
         "change": "method-scoped S1244 exception for exact affine and identity constants; runtime algorithm unchanged",
         "compiled": false
       }
+    },
+    "nativeReadback": {
+      "implementationCommit": "3e9cd98989f2bd71b4e660a30b8229885d5357d6",
+      "runtimeCommit": "f9f244e4f227390bd4065b78e5cdde5c98646e8e",
+      "testCorrectionCommit": "721778e4697b9e6252fa50ec97d1fc3e4b425af6",
+      "build": {
+        "profile": "Full",
+        "configuration": "Release",
+        "isolated": true,
+        "locked": true,
+        "minimumFreeGiB": 4,
+        "runtimeWarnings": 103,
+        "testWarnings": 112,
+        "errors": 0,
+        "records": [
+          "result-Media.Blenderarmature-static-precision.json",
+          "result-armature-static-precision-repair.json"
+        ],
+        "repairCompilerCapture": "Compiler warnings/summary observed in terminal; repair log captures command and checks, not complete child compiler output."
+      },
+      "managed": {
+        "broadRun": 244,
+        "broadPassed": 243,
+        "broadFailed": 1,
+        "repairPassed": 11,
+        "distinctCasesWithPassingEvidence": 244,
+        "failure": "Legacy exact decimal text assertion; typed values passed. Replaced with field/order/type/value assertions.",
+        "initialInvocation": "Invalid internal-wildcard filter rejected before tests; corrected invocation reused identical built payloads."
+      },
+      "python": {
+        "fullAtReadbackCommit": {
+          "run": 188,
+          "passed": 187,
+          "skipped": 1,
+          "seconds": 37.674
+        },
+        "changedStaticGuardCases": {
+          "passed": 12,
+          "seconds": 4.226
+        },
+        "skip": "Existing native RNA integer-pair test requires bpy. Final Python change only enriches the static guard error text."
+      },
+      "native": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 15.109,
+        "blenderVersion": "5.1.1",
+        "blenderBuild": "b70da489d7f4",
+        "scope": "Three parented joints with reflected, sheared and singular inverse binds; all rest/helper components checked after actual save/reopen. False bounds reject before output is saved.",
+        "runtimeSha256": "2112887F672AE92316040523927870ACEAD4889AB336FD1E89A02D58B71382E5",
+        "record": "armature-static-precision-native.log.gz",
+        "notEstablished": "Geometry, animated normals, full clips, other source profiles and application integration."
+      },
+      "previousFailures": [
+        {
+          "source": "9282950faef54f82e8724f5e7d1c37e2e79e3267",
+          "finding": "Parented native rest storage exceeds conditional predictor width."
+        },
+        {
+          "source": "3e9cd98989f2bd71b4e660a30b8229885d5357d6",
+          "finding": "Shortest-decimal serialization moves an exact singleton one binary64 ULP downward."
+        }
+      ],
+      "numberInterop": {
+        "runtime": ".NET 10.0.12",
+        "originalBits": "3E60000000000000",
+        "shortestToken": "2.980232238769531E-08",
+        "parsedBits": "3E5FFFFFFFFFFFFF",
+        "correctG17Token": "2.9802322387695312E-08",
+        "checkedReaders": [
+          ".NET Double.Parse",
+          "Blender 5.1.1 Python 3.13.9 json.loads"
+        ],
+        "fix": "G17/G9 for typed package numbers and preparation requests; -0.0 retains signed zero; verbatim source JSON is unchanged."
+      }
     }
   },
   "executionDirectory": "TestOutput\\archive-waveform-20260914\\BlenderNativeCandidates02",
@@ -100,14 +176,69 @@
     "newTestDirectories": [],
     "newBackups": 0,
     "newCheckouts": 0,
-    "newPayloadCopies": 0
+    "newPayloadCopies": 0,
+    "nativeReadback": {
+      "completedLogReplacement": [
+        {
+          "original": "armature-static-readback-build.log",
+          "replacement": "armature-static-readback-build.log.gz",
+          "decodedSha256": "85244F7A3ACBF5FF18223BFE0FC4765C00140AA1035A2B7477C8675FA192F2D6",
+          "rawBytes": 145435,
+          "compressedBytes": 8175
+        },
+        {
+          "original": "armature-static-readback-diagnostic.log",
+          "replacement": "armature-static-readback-diagnostic.log.gz",
+          "decodedSha256": "B2D9F2E98B8AF8029DF4F8797B70F352E737C783751A99345A284AC157A207D7",
+          "rawBytes": 2251,
+          "compressedBytes": 824
+        },
+        {
+          "original": "armature-static-precision-build.log",
+          "replacement": "armature-static-precision-build.log.gz",
+          "decodedSha256": "8891E134314C7301F8F46F483D3BAC48AB93229407B5B83F92CE456D4EFD6FD9",
+          "rawBytes": 153512,
+          "compressedBytes": 10315
+        },
+        {
+          "original": "armature-static-precision-checks.log",
+          "replacement": "armature-static-precision-checks.log.gz",
+          "decodedSha256": "616D87359009913945F5BA2B3884A6B8C6DFF67C8B254E2BA3FE0927D12CCFBB",
+          "rawBytes": 1295,
+          "compressedBytes": 589
+        },
+        {
+          "original": "armature-static-precision-native.log",
+          "replacement": "armature-static-precision-native.log.gz",
+          "decodedSha256": "EB643933047BDD8F8300ADA394496A7ED5F2E83479D1A579F669AB81D84B9118",
+          "rawBytes": 1436,
+          "compressedBytes": 361
+        },
+        {
+          "original": "armature-static-precision-repair.log",
+          "replacement": "armature-static-precision-repair.log.gz",
+          "decodedSha256": "039BB68322890C83A5D315A184D6E84F32A67B3CDF1D0DB04C7C3943E895413A",
+          "rawBytes": 927,
+          "compressedBytes": 467
+        }
+      ],
+      "rawBytesRemoved": 304856,
+      "compressedBytesRetained": 20731,
+      "retainedExecutionDirectoryBytes": 468545,
+      "retainedExecutionDirectoryFiles": 74,
+      "newTemporaryDirectories": [],
+      "newBackups": 0,
+      "newCheckouts": 0,
+      "newPayloadTrees": 0,
+      "note": "Existing runtime/test outputs reused. One importer file in the existing test output was refreshed for the diagnostic and replaced by the final build; no extra binary tree."
+    }
   },
   "pending": [
-    "Compile the committed C# changes, resolve any diagnostics and run the focused managed cases",
-    "Run the explicit native static-armature test before claiming stored-matrix correspondence",
-    "Complete normal comparison, native-key refinement, final writer admission and AWE adoption",
-    "Source-hashed callable review and full M1-M6/TB1-TB6 acceptance remain open"
+    "Retire the superseded conditional static predictor and adapt its surviving coordinator tests to measured factors.",
+    "Complete saved animated normal transport and comparisons, native-key refinement and final writer admission.",
+    "Cover remaining source layouts and rigid bindings; deliberately adopt in AWE with actual consumer evidence.",
+    "Source-hashed callable reviews and full M1-M6/TB1-TB6 acceptance remain open."
   ],
-  "latestCodeCommit": "95e17efdca348a312024358cab77c5b55a4c99c1",
-  "updatedUtc": "2026-10-02T04:36:51.172713+00:00"
+  "latestCodeCommit": "721778e4697b9e6252fa50ec97d1fc3e4b425af6",
+  "updatedUtc": "2026-10-02T05:23:26.972123+00:00"
 }

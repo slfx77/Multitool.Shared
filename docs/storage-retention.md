@@ -43,6 +43,20 @@ retain the original hash, replacement path and sizes in the compact run receipt.
 This keeps full diagnostic evidence without accumulating repeated uncompressed
 analyzer output. Do not compress or retire logs belonging to a live process.
 
+The owner's October 1 reminder applies to every run, including delegated work.
+Reuse an existing output directory and current build trees. Before ending a run,
+remove owned disposable inputs and redundant payloads, compact completed logs,
+and report actual net storage changes. Do not create a new audit tree, backup,
+checkout or payload copy merely to document progress or cleanup.
+
+The October 1 static-armature build and diagnostic logs were compacted with
+decoded SHA-256 verification: 148,973 raw bytes were replaced by 8,323 compressed
+bytes and a 576-byte receipt, freeing 140,074 logical bytes. The reused
+`TestOutput/archive-waveform-20260914/BlenderNativeCandidates02` directory then
+contained 415,751 bytes across 61 files. This small cleanup does not establish
+that the accumulated storage problem is resolved. The replacement map is
+`armature-static-final-log-retention.json` in that directory.
+
 ## Measured locations
 
 The initial September 13 metadata inventory, before duplicate cleanup, found

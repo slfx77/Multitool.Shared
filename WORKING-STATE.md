@@ -1,6 +1,6 @@
 # Current implementation work
 
-Updated October 1, 2026. The six-milestone completion program, original
+Updated October 2, 2026. The six-milestone completion program, original
 requirement identifiers and TB1-TB6 remain active and incomplete. AWE is the
 active Foundation consumer; migrate AWE, then Neversoft, Bethesda and Oregon Trail.
 The owner authorized Foundation to take pending Shared work on September 27;
@@ -11,53 +11,55 @@ consumer integration and release acceptance remain separate states.
 
 **Active: complete independent Blender native animation conversion.**
 
-Canonical Shared `4998148e` adds conditional static armature reference
-generation, cached complete-skin binding preparation and mandatory version-fourteen
-package/importer checks. The existing scene owner retains the bindings and charges
-both their memory and preparation work. Older packages keep their established
-behavior; static bounds cannot be silently consumed by an older protocol.
+Canonical `3e9cd989` measures native static bone/helper construction using the
+same constructors as final import. Runtime `f9f244e4` fixes package numeric
+precision; test-only `721778e4` updates a legacy decimal-text assertion without
+relaxing field, ordering, type or value checks. All owned source is committed.
 
-**Partly verified:** the Blender runtime compiled at `fdf7f8ce` in Full
-isolated locked Release with 105 warnings and zero errors. The subsequent test
-project did not start: its 4 GiB memory admission timed out. `95e17efd` documents
-the two new S1244 warnings as exact structural matrix checks; the algorithm is
-unchanged, but that annotation follow-up has not been compiled. The existing
-Python result remains **165/166**, with one native RNA-storage test skipped and
-unchanged source. New managed cases and actual Blender save/reopen remain
-unexecuted. The [receipt](docs/validation/blender-armature-static-20261001.json)
-retains both admission attempts and the successful runtime payload identity.
+**Verified:** actual Blender 5.1.1 save/reopen passes for three parented joints
+with reflected, sheared and singular inverse binds. Every stored rest/helper
+component matches its measured bound; deliberately false bounds prevent saving.
+The first native run exposed a parented-rest prediction failure. The replacement
+then exposed a shortest-decimal serialization error on .NET 10.0.12; typed G17/G9
+numbers now preserve exact values and signed zero while retaining raw source JSON.
+Neither failure was hidden by widening the allowed error.
 
-**Next:** build this committed source, run the focused managed cases and explicit
-native armature test; then complete normal comparison, native-key refinement and
-final writer admission, cover remaining source layouts and rigid bindings, and
-perform deliberate AWE adoption. Production raw Blender admission remains closed.
-Static guards are conditional checks of actual stored values, not a claim that
-reference calculations predict NumPy or EditBone output exactly. The native phase
-supports native matrices and ordinary LINEAR/STEP/constant TRS; Euler/basis/general
-matrix source channels, rigid bindings and billboards remain outside admission.
+Full isolated locked Release builds pass with **103 runtime / 112 test warnings**,
+zero errors and no new findings. The broad managed run passed 243/244; its one
+legacy decimal-text assertion is repaired and all 11 affected display/numeric
+cases pass against the unchanged runtime. Thus 244 distinct cases have passing
+evidence across those runs, not a second full run. Python passed 187/188 with one
+existing native-only skip; the final error-message change passes all 12 static
+Python guard cases. The actual native case passes separately in 15.109 seconds.
+Exact failures, built payloads, scope and execution records are in the
+[receipt](docs/validation/blender-armature-static-20261001.json).
 
-The previously verified slice is runtime `d3cda286` plus `aa107885`: 133 focused
-managed passes, Python 161 passes/one skip, Full isolated Release builds with
-Core runtime 197 and Blender runtime/tests 103/112 warnings, zero errors or new
-findings. That evidence does not validate the newer C# changes. The retained AWE
-checkpoint remains runtime `b3613aa`, docs `c63e7e7`, Shared pin `056372df`.
-M1-M6/TB1-TB6 and full callable, graph and quality coverage remain open.
+**Next:** retire the superseded conditional predictor while preserving the
+coordinator's cancellation, cumulative accounting and position-window cases.
+Then complete saved animated normal transport/comparison, native-key refinement
+and final writer admission; cover remaining source layouts and rigid bindings,
+and deliberately adopt in AWE. Production raw Blender admission remains closed.
+The current native phase supports native matrices and ordinary LINEAR/STEP/constant
+TRS; Euler/basis/general matrix channels, rigid bindings and billboards remain
+outside admission. Static matrix correspondence alone does not certify geometry,
+full animations or consumer parity.
 
-Owned code is committed in the canonical checkout; all executions are terminal.
-Existing output directories were reused. The static-armature attempts retain
-**20,436 bytes** of execution records; **64,942 raw-log bytes** were removed
-after decoded-hash verification. No test settings directories, backups, checkouts
-or payload copies were created. Peer changes, intentional deletions and lock-file
-changes remain preserved. Foundation retains this narrow Blender claim while
-managed and native verification is pending.
-
-The normal path needs a saved Geometry Nodes transport after Armature, using
+The normal path needs saved Geometry Nodes transport after Armature, using
 `mt_source_normal` and original corner/slot identities rather than lowered vertex
-groups. Existing `GeometryNodeSetMeshNormal` FREE/CORNER construction and matrix
-component drivers are reusable. Evaluated palette driver dependencies, GN storage
-arithmetic and saved/reopened animated normals still require direct checks. See
-[the source-based finding](docs/granny2-playback-extent.md); no normal fidelity is
-claimed from position bounds or unexecuted tests.
+groups. Existing FREE/CORNER normal-node construction and matrix drivers are
+reusable. Evaluated palette dependencies, native arithmetic and saved/reopened
+animated normals need direct checks. See [implementation and evidence](docs/granny2-playback-extent.md).
+
+AWE remains runtime `b3613aa`, docs `c63e7e7`, Shared pin `056372df`.
+M1-M6/TB1-TB6 and full callable, graph and quality coverage remain open.
+All owned executions are terminal. Existing build/output directories were reused;
+six completed logs were compacted after decoded-hash verification, removing
+304,856 raw bytes and retaining 20,731 compressed bytes. The entire reused
+`BlenderNativeCandidates02` directory retains 468,545 bytes across 74 files.
+No new test/preparation Temp directories, backups, checkouts or binary payload
+trees remain. Peer changes, intentional deletions and lock-file changes are
+preserved. Foundation retains the narrow Blender conversion claim for the next
+implementation step. Follow [per-run cleanup](docs/storage-retention.md).
 
 **Completed: shared native timeline caption correction.** Canonical runtime
 `d3954a9a` rounds reconstructed ticks before whole-second formatting. Its source

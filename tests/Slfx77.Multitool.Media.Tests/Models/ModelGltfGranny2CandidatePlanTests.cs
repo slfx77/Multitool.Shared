@@ -17,6 +17,8 @@ public sealed class ModelGltfGranny2CandidatePlanTests
     private static readonly float[] RawRotation = [.25f, -.5f, .75f, 1.25f];
     private static readonly float[] AdditionalTimes = [.75f, .25f, .25f];
     private static readonly float[] MoreTimes = [.5f];
+    private static readonly float[] MergePriorTimes = [0, MathF.BitIncrement(.5f), 1];
+    private static readonly float[] ExpectedMergedTimes = [0, .25f, MathF.BitIncrement(.5f), .75f, 1];
     private static readonly float[][] InvalidTimes =
         [[float.NaN], [float.PositiveInfinity], [-1], [BitConverter.Int32BitsToSingle(int.MinValue)], [1.01f]];
     private static readonly Matrix4x4[] SingletonMatrices = [Matrix4x4.CreateTranslation(0, 1, 0)];
@@ -162,6 +164,59 @@ public sealed class ModelGltfGranny2CandidatePlanTests
         Assert.True(charges > priorCharge);
         Assert.Same(originalTrack, plan.Tracks[0]);
         Assert.DoesNotContain(.5f, originalTrack.Factors.Input.Times);
+    }
+
+    /// <summary>A small exact union fits beside large retained factor owners without reserving the maximum possible tree.</summary>
+    [Fact]
+    public void TinyKeyUnionBesideLargeRetainedFactorsPreservesOriginalBits()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var prior = MergePriorTimes.ToArray();
+        var additional = AdditionalTimes.ToArray();
+        var charged = 0;
+        var keys = ModelGltfGrannySrtAnimation.MergeKeys(prior, additional,
+            ModelGltfAnimatedAffineConversion.MaximumWorkingBytes - 1024L * 1024, count => charged += count, token);
+        Assert.Equal(ExpectedMergedTimes.Select(BitConverter.SingleToInt32Bits), keys.Select(BitConverter.SingleToInt32Bits));
+        Assert.Equal(prior.Length + additional.Length, charged);
+        keys[0] = float.NaN;
+        Assert.Equal(MergePriorTimes, prior);
+        Assert.Equal(AdditionalTimes, additional);
+    }
+
+    /// <summary>Unique-key growth still refuses atomically when live retained factors leave insufficient space.</summary>
+    [Fact]
+    public void GrowingKeyUnionPreservesChargesAndInputsOnMemoryRefusal()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var requested = Enumerable.Range(0, 2048).Select(static index => index / 2048f).ToArray();
+        var before = requested.ToArray();
+        var charged = 0;
+        float[]? published = null;
+        var failure = Assert.Throws<NotSupportedException>(() => published = ModelGltfGrannySrtAnimation.MergeKeys(
+            SourceTimes, requested, ModelGltfAnimatedAffineConversion.MaximumWorkingBytes - 128L * 1024,
+            count => charged += count, token));
+        Assert.Contains("128 MiB working allowance", failure.Message, StringComparison.Ordinal);
+        Assert.InRange(charged, SourceTimes.Length + 1, SourceTimes.Length + requested.Length - 1);
+        Assert.Null(published);
+        Assert.Equal(before, requested);
+    }
+
+    /// <summary>Repeated key requests share union storage while every original visit remains charged.</summary>
+    [Fact]
+    public void DuplicateKeyRequestsRetainVisitChargesWithoutInflatingUnionStorage()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var requested = Enumerable.Repeat(MoreTimes[0], 2048).ToArray();
+        var retainedBytes = ModelGltfAnimatedAffineConversion.MaximumWorkingBytes - 128L * 1024;
+        var singleWork = 0;
+        var repeatedWork = 0;
+        var expected = ModelGltfGrannySrtAnimation.MergeKeys(SourceTimes, MoreTimes, retainedBytes,
+            count => singleWork += count, token);
+        var actual = ModelGltfGrannySrtAnimation.MergeKeys(SourceTimes, requested, retainedBytes,
+            count => repeatedWork += count, token);
+        Assert.Equal(expected.Select(BitConverter.SingleToInt32Bits), actual.Select(BitConverter.SingleToInt32Bits));
+        Assert.Equal(requested.Length - MoreTimes.Length, repeatedWork - singleWork);
+        Assert.All(requested, static seconds => Assert.Equal(MoreTimes[0], seconds));
     }
 
     /// <summary>Creates exact native source owners and a same-index ordinary rest candidate sharing those original clips.</summary>

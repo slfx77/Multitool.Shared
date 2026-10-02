@@ -172,8 +172,7 @@ internal static class ModelGltfGrannySrtAnimation
                 continue;
             }
             // The original plan stays live; earlier replacement factors remain live until complete publication.
-            RequireBudget(checked(retainedBytes + 128L * ModelGltfAnimatedAffineConversion.MaximumKeys));
-            var keys = MergeKeys(track.Factors.Times, additionalOutputTimes, chargeWork, token);
+            var keys = MergeKeys(track.Factors.Times, additionalOutputTimes, retainedBytes, chargeWork, token);
             var heldBytes = checked(retainedBytes + sizeof(float) * (long)keys.Length);
             var input = ModelGltfGranny2AnimationInput.Prepare(originalDocument.Animations[clipIndex], track.Source,
                 keys, heldBytes, chargeWork, token);
@@ -189,11 +188,19 @@ internal static class ModelGltfGrannySrtAnimation
 
     /// <summary>Retains all original output key bits while bounding union visits and new allocation.</summary>
     /// <param name="prior">Previous factor keys.</param><param name="additional">Requested raw output instants.</param>
+    /// <param name="retainedBytes">All original and current live factor storage, retained throughout the union.</param>
     /// <param name="chargeWork">Persistent key-visit accounting.</param><param name="token">Cancels each insertion.</param>
     /// <returns>Sorted unique keys for native resampling, without treating prior factor values as source samples.</returns>
-    private static float[] MergeKeys(IReadOnlyList<float> prior, IReadOnlyList<float> additional,
+    /// <remarks>Each distinct key reserves 128 bytes before insertion for its tree node and completed array;
+    /// duplicate requests retain their original work charges without allocating another retained key.</remarks>
+    internal static float[] MergeKeys(IReadOnlyList<float> prior, IReadOnlyList<float> additional, long retainedBytes,
         Action<int>? chargeWork, CancellationToken token)
     {
+        token.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(prior);
+        ArgumentNullException.ThrowIfNull(additional);
+        ArgumentOutOfRangeException.ThrowIfNegative(retainedBytes);
+        RequireBudget(retainedBytes);
         var keys = new SortedSet<float>();
         foreach (var sequence in new[] { prior, additional })
         {
@@ -205,12 +212,19 @@ internal static class ModelGltfGrannySrtAnimation
                 var seconds = sequence[index];
                 if (!float.IsFinite(seconds) || BitConverter.SingleToInt32Bits(seconds) < 0)
                     throw new ArgumentOutOfRangeException(nameof(additional), "Refinement instants must be finite nonnegative output seconds.");
-                if (keys.Count == ModelGltfAnimatedAffineConversion.MaximumKeys && !keys.Contains(seconds))
-                    throw new NotSupportedException("Native refinement exceeds 65,536 distinct retained output keys.");
+                if (!keys.Contains(seconds))
+                {
+                    if (keys.Count == ModelGltfAnimatedAffineConversion.MaximumKeys)
+                        throw new NotSupportedException("Native refinement exceeds 65,536 distinct retained output keys.");
+                    RequireBudget(checked(retainedBytes + 128L * (keys.Count + 1)));
+                }
                 keys.Add(seconds);
             }
         }
-        return keys.ToArray();
+        token.ThrowIfCancellationRequested();
+        var result = keys.ToArray();
+        token.ThrowIfCancellationRequested();
+        return result;
     }
 
     /// <summary>Charges source owners, helper descriptors and all original matrix controls before proportional plan growth.</summary>

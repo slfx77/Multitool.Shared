@@ -20,7 +20,7 @@ def load_functions():
     path = Path(__file__).resolve().parents[3] / "src/Slfx77.Multitool.Media.Blender/Python/import_model.py"
     parsed = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
     required = {"PackageError", "_evaluation_version", "_armature_static_bounds", "_armature_static_manifest",
-                "_verify_armature_static_matrix"}
+                "_verify_armature_static_matrix", "_verify_armature_evaluated_root"}
     selected = [node for node in parsed.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
                 and (node.name in required or node.name.startswith("_armature_static_"))]
     if not required.issubset({node.name for node in selected}):
@@ -84,14 +84,14 @@ class ArmatureStaticBoundsTests(unittest.TestCase):
 
     def test_nonnull_bounds_require_a_supported_guarded_version(self):
         """Older importers cannot silently ignore a condition, and a future version cannot reuse this protocol."""
-        for version in (*range(2, 14), 16, True):
+        for version in (*range(2, 14), 17, True):
             source = manifest()
             source["packageVersion"] = version
             with self.subTest(version=version), self.assertRaises(self.module["PackageError"]):
                 self.read_bounds(source)
             with self.subTest(manifest_version=version), self.assertRaises(self.module["PackageError"]):
                 self.module["_armature_static_manifest"](source)
-        for version in (16, True):
+        for version in (17, True):
             source = manifest()
             source["packageVersion"] = version
             with self.subTest(future_version=version), self.assertRaises(self.module["PackageError"]):
@@ -128,6 +128,61 @@ class ArmatureStaticBoundsTests(unittest.TestCase):
                 source["skins"][0]["staticBounds"] = None
             with self.subTest(absent=absent), self.assertRaises(self.module["PackageError"]):
                 self.read_bounds(source)
+
+    def test_measured_root_requires_version_sixteen_and_identical_complete_skin_measurements(self):
+        """The additive protocol accepts exact stored roots and rejects missing, coerced or differing skin claims."""
+        source = manifest()
+        source["packageVersion"] = 16
+        root = np.eye(4).ravel().tolist()
+        source["skins"][0]["staticBounds"]["evaluatedRoot"] = root
+        second = copy.deepcopy(source["skins"][0])
+        second["staticBounds"]["skinIndex"] = 1
+        source["skins"].append(second)
+        self.module["_check_manifest"](source)
+        for version in (14, 15):
+            old = copy.deepcopy(source)
+            old["packageVersion"] = version
+            for value in (root, None):
+                old["skins"][0]["staticBounds"]["evaluatedRoot"] = value
+                with self.subTest(version=version, value=value), self.assertRaises(self.module["PackageError"]):
+                    self.module["_armature_static_manifest"](old)
+        mutations = [lambda b: b.pop("evaluatedRoot"), lambda b: b.update(evaluatedRoot=None),
+                     lambda b: b.update(evaluatedRoot=root[:15]),
+                     lambda b: b["evaluatedRoot"].__setitem__(0, True),
+                     lambda b: b["evaluatedRoot"].__setitem__(0, 1 + 2 ** -30),
+                     lambda b: b["evaluatedRoot"].__setitem__(0, math.inf),
+                     lambda b: b["evaluatedRoot"].__setitem__(3, .25),
+                     lambda b: b["evaluatedRoot"].__setitem__(1, -0.0),
+                     lambda b: b["evaluatedRoot"].__setitem__(0, float(np.nextafter(np.float32(1), np.float32(2))))]
+        for index, mutate in enumerate(mutations):
+            candidate = copy.deepcopy(source)
+            mutate(candidate["skins"][1]["staticBounds"])
+            with self.subTest(case=index), self.assertRaises(self.module["PackageError"]):
+                self.module["_check_manifest"](candidate)
+
+    def test_actual_evaluated_root_matches_every_measured_float32_bit(self):
+        """Final native root readback cannot differ by one ULP or a zero sign before hierarchy construction."""
+        self.source["packageVersion"] = 16
+        root = np.eye(4).ravel().tolist()
+        root[1], root[12] = -0.0, 3.5
+        self.bounds["evaluatedRoot"] = root
+        # The package's NumberWriter deliberately spells the signed zero as -0.0.
+        encoded = json.dumps(self.source)
+        self.assertIn("-0.0", encoded)
+        decoded = self.module["_parse_manifest_text"](encoded)
+        self.assertEqual(-1, math.copysign(1, decoded["skins"][0]["staticBounds"]["evaluatedRoot"][1]))
+        actual = np.asarray(root, dtype="<f4").reshape(4, 4).T.copy()
+        verify = self.module["_verify_armature_evaluated_root"]
+        verify(decoded, actual)
+        for lane in range(16):
+            changed = actual.copy()
+            row, column = lane % 4, lane // 4
+            changed[row, column] = np.nextafter(changed[row, column], np.float32(math.inf))
+            with self.subTest(lane=lane), self.assertRaises(self.module["PackageError"]):
+                verify(self.source, changed)
+        actual[1, 0] = 0.0
+        with self.assertRaises(self.module["PackageError"]):
+            verify(self.source, actual)
 
     def test_static_protocol_inherits_explicit_layout_and_zero_clip_rules(self):
         """A zero-clip version fourteen package still needs evaluation four, selected nodes and all hierarchy bounds."""

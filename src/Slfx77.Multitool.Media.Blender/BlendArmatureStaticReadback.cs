@@ -129,6 +129,7 @@ internal static class BlendArmatureStaticReadback
         var joints = layout.Source.Skins[skinIndex].JointNodeIndices;
         SceneAffineMatrixEnvelope[]? rests = null;
         SceneAffineMatrixEnvelope[]? helpers = null;
+        SceneAffineMatrixEnvelope? evaluatedRoot = null;
         var seen = 0;
         while (Next(ref reader, token) != JsonTokenType.EndObject)
         {
@@ -155,35 +156,51 @@ internal static class BlendArmatureStaticReadback
                 Claim(ref seen, 8);
                 helpers = ReadMatrices(ref reader, joints.Count, token);
             }
+            else if (reader.ValueTextEquals("evaluatedRoot"u8))
+            {
+                Claim(ref seen, 16);
+                evaluatedRoot = ReadMatrix(ref reader, token);
+            }
             else throw Invalid("A native armature skin contains an unknown property.");
         }
-        if (seen != 15 || rests is null || helpers is null) throw Invalid("A native armature skin is incomplete.");
-        return BlendArmatureStaticBounds.Create(layout.Source, skinIndex, optionScale, rests, helpers, token);
+        if ((seen & 15) != 15 || rests is null || helpers is null) throw Invalid("A native armature skin is incomplete.");
+        try
+        {
+            return BlendArmatureStaticBounds.Create(layout.Source, skinIndex, optionScale, rests, helpers, evaluatedRoot, token);
+        }
+        catch (ArgumentException error)
+        {
+            throw new InvalidDataException("Native static factors or measured root storage do not match the request.", error);
+        }
     }
 
     /// <summary>Copies complete matrices as singleton intervals, preserving every exact stored Float32 value and affine border.</summary>
-    [SuppressMessage("Sonar", "S1244", Justification = "Readback must be exact Float32 storage with exact affine zero/one lanes; an epsilon would accept invented stored components.")]
     private static SceneAffineMatrixEnvelope[] ReadMatrices(ref Utf8JsonReader reader, int count, CancellationToken token)
     {
         RequireNext(ref reader, JsonTokenType.StartArray, token);
         var result = new SceneAffineMatrixEnvelope[count];
-        var lanes = new SceneClockInterval[16];
         for (var joint = 0; joint < count; joint++)
-        {
-            RequireNext(ref reader, JsonTokenType.StartArray, token);
-            for (var lane = 0; lane < lanes.Length; lane++)
-            {
-                RequireNext(ref reader, JsonTokenType.Number, token);
-                if (!reader.TryGetDouble(out var value) || !double.IsFinite(value) || !float.IsFinite((float)value) ||
-                    !value.Equals((double)(float)value) || ((lane & 3) == 3 && !value.Equals(lane == 15 ? 1d : 0d)))
-                    throw Invalid("A native armature matrix must contain sixteen exact finite affine Float32 values.");
-                lanes[lane] = SceneClockInterval.Exact(value);
-            }
-            RequireNext(ref reader, JsonTokenType.EndArray, token);
-            result[joint] = new SceneAffineMatrixEnvelope(lanes);
-        }
+            result[joint] = ReadMatrix(ref reader, token);
         RequireNext(ref reader, JsonTokenType.EndArray, token);
         return result;
+    }
+
+    /// <summary>Reads one exact affine stored matrix for either a bone/helper factor or the measured output root.</summary>
+    [SuppressMessage("Sonar", "S1244", Justification = "Only exact Float32 storage and exact affine structural lanes establish native readback correspondence.")]
+    private static SceneAffineMatrixEnvelope ReadMatrix(ref Utf8JsonReader reader, CancellationToken token)
+    {
+        var lanes = new SceneClockInterval[16];
+        RequireNext(ref reader, JsonTokenType.StartArray, token);
+        for (var lane = 0; lane < lanes.Length; lane++)
+        {
+            RequireNext(ref reader, JsonTokenType.Number, token);
+            if (!reader.TryGetDouble(out var value) || !double.IsFinite(value) || !float.IsFinite((float)value) ||
+                !value.Equals((double)(float)value) || ((lane & 3) == 3 && !value.Equals(lane == 15 ? 1d : 0d)))
+                throw Invalid("A native armature matrix must contain sixteen exact finite affine Float32 values.");
+            lanes[lane] = SceneClockInterval.Exact(value);
+        }
+        RequireNext(ref reader, JsonTokenType.EndArray, token);
+        return new SceneAffineMatrixEnvelope(lanes);
     }
 
     /// <summary>Rejects duplicate decoded property names without allocating a set of caller-controlled strings.</summary>

@@ -24,6 +24,50 @@ public sealed class BlendArmatureStaticReadbackTests
         BitConverter.Int32BitsToSingle(int.MinValue), 1, 0, 0, 0, 0, 1, 0, 6, -8, 2, 1);
     private static readonly Matrix4x4 SavedHelper = Matrix4x4.CreateScale(-2, 3, .5f) * Matrix4x4.CreateTranslation(4, -2, .5f);
 
+    /// <summary>Actual root storage narrows only destination input while retaining the ideal scale and exact final condition.</summary>
+    [Fact]
+    public void MeasuredRootRetainsExactStorageAndRequestedScale()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = Document();
+        var layout = BlendNativeHierarchyLayout.Create(source, Nodes, token);
+        var root = Matrix4x4.CreateScale(2);
+        root.M11 = MathF.BitIncrement(root.M11);
+        var response = Response(evaluatedRoot: root);
+        var receipts = BlendArmatureStaticReadback.Parse(layout, 2, RequestHash, response, token);
+        foreach (var receipt in receipts)
+        {
+            var measured = Assert.IsType<SceneAffineMatrixEnvelope>(receipt.EvaluatedRootEnvelope);
+            Exact(measured, root);
+            Assert.Equal((double)root.M11, receipt.EvaluatedRoot![0]);
+            var output = BlendRootPrecision.Context(source, 2, measured);
+            Exact(output.ActualDestinationRoot, root);
+            Assert.Equal(2, output.IdealSourceTransform.Components[0].Low);
+            Assert.InRange(root.M11 - 2d, 0, output.MaximumRootComponentErrors[0]);
+            Assert.Equal(0, output.MaximumRootComponentErrors[15]);
+        }
+        Assert.Throws<InvalidDataException>(() => BlendArmatureStaticReadback.Parse(layout, 1, RequestHash, response, token));
+        Assert.Throws<InvalidDataException>(() => BlendArmatureStaticReadback.Parse(layout, 2, new string('b', 64), response, token));
+        Assert.Null(BlendArmatureStaticReadback.Parse(layout, 2, RequestHash, Response(), token)[0].EvaluatedRoot);
+    }
+
+    /// <summary>Malformed, duplicate and out-of-allowance measured roots cannot enter an owned static receipt.</summary>
+    [Fact]
+    public void MeasuredRootRequiresCompleteExactAffineStorage()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var layout = BlendNativeHierarchyLayout.Create(Document(), Nodes, token);
+        foreach (var malformed in InvalidMatrices())
+            Assert.Throws<InvalidDataException>(() => BlendArmatureStaticReadback.Parse(layout, 1, RequestHash,
+                Response(rootReplacement: malformed), token));
+        Assert.Throws<InvalidDataException>(() => BlendArmatureStaticReadback.Parse(layout, 1, RequestHash,
+            Response(evaluatedRoot: Matrix4x4.CreateScale(2)), token));
+        var json = Encoding.UTF8.GetString(Response(evaluatedRoot: Matrix4x4.Identity));
+        var duplicate = json.Replace("\"evaluatedRoot\":", "\"evaluatedRoot\":[],\"evaluatedRoot\":", StringComparison.Ordinal);
+        Assert.Throws<InvalidDataException>(() => BlendArmatureStaticReadback.Parse(layout, 1, RequestHash,
+            Encoding.UTF8.GetBytes(duplicate), token));
+    }
+
     /// <summary>Actual stored values beyond the old guessed rest width remain exact, source-associated and independently owned.</summary>
     [Fact]
     public void CompleteReadbackOwnsExactStoredMatricesAndOriginalIdentities()
@@ -160,7 +204,8 @@ public sealed class BlendArmatureStaticReadbackTests
         skins: [new SceneSkin("same", ReversedNodes, IdentityPair), new SceneSkin("same", RootNode, IdentitySingle)]);
 
     /// <summary>Writes native-style binary64 JSON spellings of exact Float32 values, with deliberately reordered skin fields.</summary>
-    private static byte[] Response(string? restMatrix = null, string? helperMatrix = null, int skinCount = 2)
+    private static byte[] Response(string? restMatrix = null, string? helperMatrix = null, int skinCount = 2,
+        Matrix4x4? evaluatedRoot = null, string? rootReplacement = null)
     {
         using var stream = new MemoryStream();
         using (var writer = new Utf8JsonWriter(stream))
@@ -184,6 +229,18 @@ public sealed class BlendArmatureStaticReadbackTests
                 writer.WriteEndArray();
                 WritePalette(writer, "rest", SavedRest, joints.Length, restMatrix);
                 writer.WriteNumber("skinIndex", index);
+                if (rootReplacement is not null)
+                {
+                    writer.WritePropertyName("evaluatedRoot");
+                    writer.WriteRawValue(rootReplacement, skipInputValidation: true);
+                }
+                else if (evaluatedRoot is { } root)
+                {
+                    writer.WriteStartArray("evaluatedRoot");
+                    for (var row = 0; row < 4; row++)
+                        for (var column = 0; column < 4; column++) writer.WriteNumberValue((double)root[row, column]);
+                    writer.WriteEndArray();
+                }
                 writer.WriteEndObject();
             }
             writer.WriteEndArray();

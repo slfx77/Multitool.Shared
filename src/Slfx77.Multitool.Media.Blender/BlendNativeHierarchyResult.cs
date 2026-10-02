@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
 
 namespace Slfx77.Multitool.Media.Blender;
 
@@ -15,7 +16,8 @@ internal sealed class BlendNativeHierarchyResult
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
         "Retains source/layout identity, complete phase evidence and the exact candidate owner/revision separately.")]
     internal BlendNativeHierarchyResult(ModelDocument source, BlendNativeHierarchyLayout layout, double optionScale,
-        int phaseCount, int acceptedWindowCount, double[] errors, BlendGrannySrtPreparation preparation, long revision)
+        int phaseCount, int acceptedWindowCount, double[] errors, BlendGrannySrtPreparation preparation, long revision,
+        SceneAffineMatrixEnvelope? evaluatedRoot = null)
     {
         if (revision != preparation.NativeRevision)
             throw new InvalidOperationException("Native candidates changed before hierarchy evidence publication.");
@@ -27,10 +29,25 @@ internal sealed class BlendNativeHierarchyResult
         MaximumAbsoluteComponentErrors = Array.AsReadOnly(errors);
         _preparation = preparation;
         NativeRevision = revision;
+        EvaluatedRoot = evaluatedRoot;
     }
 
     /// <summary>The exact native-key revision used by all accepted complete-phase evidence.</summary>
     internal long NativeRevision { get; }
+
+    /// <summary>The exact static destination-root condition consumed by every completed phase, when measured.</summary>
+    internal SceneAffineMatrixEnvelope? EvaluatedRoot { get; }
+
+    /// <summary>Prevents a package from dropping or exchanging the static root used by completed hierarchy evidence.</summary>
+    internal void RequireRoot(IReadOnlyList<BlendArmatureStaticBounds>? bounds)
+    {
+        if (EvaluatedRoot is null) return;
+        if (bounds is null || bounds.Count != Source.Skins.Count || bounds.Count == 0)
+            throw new ArgumentException("Completed measured-root hierarchy evidence requires every original static armature receipt.", nameof(bounds));
+        foreach (var receipt in bounds)
+            BlendRootPrecision.RequireSame(EvaluatedRoot,
+                receipt?.EvaluatedRootEnvelope ?? throw new ArgumentException("A measured root receipt is missing.", nameof(bounds)));
+    }
 
     /// <summary>Rejects stale or foreign candidate owners before the result is used for packaging.</summary>
     /// <param name="preparation">The candidate owner that the package mapper will query.</param>

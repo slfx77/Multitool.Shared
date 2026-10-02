@@ -112,6 +112,9 @@ public sealed record BlenderPackageManifest(
     /// position vertex groups remain independent of the ordered original normal slots.</remarks>
     public const int NormalTransportPackageVersion = 15;
 
+    /// <summary>Requires exact revalidation of the measured static output root consumed by native hierarchy bounds.</summary>
+    public const int MeasuredRootPackageVersion = 16;
+
     /// <summary>All original clips in source order, including metadata-only clips without executable numeric actions.</summary>
     public IReadOnlyList<BlenderPackageAnimationSourceManifest>? AnimationSources { get; init; }
 

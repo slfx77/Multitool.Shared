@@ -48,6 +48,13 @@ class GrannyRuntimeTests(unittest.TestCase):
         module = _load((5, 2, 0), b"future")
         module["_require_granny_srt_runtime"]({"animations": [{"metadata": {"channels": [{"interpolation": "Linear"}]}}]})
 
+    def test_measured_root_requires_the_exact_runtime_without_typed_animation(self):
+        """A version-sixteen static root measurement is conditional on the pinned native build too."""
+        _load()["_require_granny_srt_runtime"]({"packageVersion": 16})
+        module = _load((5, 1, 1), b"different")
+        with self.assertRaisesRegex(module["PackageError"], "5.1.1.*b70da489d7f4"):
+            module["_require_granny_srt_runtime"]({"packageVersion": 16})
+
     def test_execution_gate_precedes_scene_data_and_closes_package(self):
         """A metadata-only candidate cannot create Blender data before its runtime fingerprint is checked."""
         module = _load((5, 1, 0))

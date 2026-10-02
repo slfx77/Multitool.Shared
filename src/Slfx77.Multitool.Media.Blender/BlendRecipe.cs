@@ -89,6 +89,7 @@ internal sealed class BlendRecipe
             BitConverter.DoubleToInt64Bits(result.OptionScale) != BitConverter.DoubleToInt64Bits(optionScale))
             throw new ArgumentException("Native recipe owners must retain the plan's exact source and output scale.", nameof(document));
         result.RequireCurrentPreparation(GrannySrtPreparation);
+        result.RequireRoot(StaticArmatureBounds);
         NativeGeometryResult?.RequireSource(document, result, GrannySrtPreparation);
     }
 
@@ -101,6 +102,7 @@ internal sealed class BlendRecipe
             throw new ArgumentException("A native writer recipe requires its exact completed hierarchy and layout.", nameof(result));
         result.Layout.RequireSource(result.Source);
         result.RequireCurrentPreparation(GrannySrtPreparation);
+        result.RequireRoot(bounds);
         var rootScale = (result.Source.Units?.MetersPerUnit ?? 1) * result.OptionScale;
         if (BitConverter.DoubleToInt64Bits(rootScale) != BitConverter.DoubleToInt64Bits(RootScale) ||
             BindProjections.Any(static projection => projection is not null))

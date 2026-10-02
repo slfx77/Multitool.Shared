@@ -26,6 +26,35 @@ public sealed class BlendArmatureStaticPackageTests
     private static readonly double[] ProjectedWorld = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 3, 0, 0, 1];
     private static readonly SceneAnimationEvent[] Events = [new(BitConverter.Int32BitsToSingle(int.MinValue), "kept\r\n")];
 
+    /// <summary>Measured root conditions require a new protocol and complete identical original-skin coverage.</summary>
+    [Fact]
+    public void MeasuredRootSelectsVersionSixteenAndCannotBePartiallyCarried()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = Document();
+        var layout = Layout(source);
+        var historical = Recipes(source);
+        var root = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale((float)Scale));
+        var measured = historical.Select(receipt => BlendArmatureStaticBounds.Create(source, receipt.SkinIndex, Scale,
+            receipt.RestMatrices, receipt.HelperParentInverses, root, token)).ToArray();
+        var manifest = BlenderPackageWriter.BuildManifest(Request(source, layout, measured), token);
+        Assert.Equal(BlenderPackageManifest.MeasuredRootPackageVersion, manifest.PackageVersion);
+        Assert.Equal(16, manifest.PackageVersion);
+        var json = JsonSerializer.SerializeToElement(manifest, BlenderPackageJsonContext.Default.BlenderPackageManifest);
+        var stored = json.GetProperty("skins")[0].GetProperty("staticBounds").GetProperty("evaluatedRoot");
+        Assert.Equal(16, stored.GetArrayLength());
+        Assert.Equal(Scale, stored[0].GetDouble());
+        Assert.Equal(1, stored[15].GetDouble());
+        Assert.Throws<ArgumentException>(() => Request(source, layout, [measured[0], historical[1]]));
+        var changed = Matrix4x4.CreateScale((float)Scale);
+        changed.M11 = MathF.BitIncrement(changed.M11);
+        var foreign = BlendArmatureStaticBounds.Create(source, 1, Scale,
+            historical[1].RestMatrices, historical[1].HelperParentInverses,
+            SceneAffineMatrixEnvelope.FromMatrix(changed), token);
+        Assert.Throws<ArgumentException>(() => Request(source, layout, [measured[0], foreign]));
+        Assert.Equal(14, BlenderPackageWriter.BuildManifest(Request(source, layout, historical), token).PackageVersion);
+    }
+
     /// <summary>Only complete recipes select version fourteen, preserving exact endpoints, source identities and legacy version thirteen.</summary>
     /// <param name="animated">Whether duplicate-named source clips include an executable and a clock-only original.</param>
     [Theory]

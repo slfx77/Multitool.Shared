@@ -35,7 +35,7 @@ internal sealed class BlendNativeHierarchyPhase
     [SuppressMessage("Sonar", "S107", Justification = "Includes the exact phase context plus independently retained coordinator and cache memory before allocation.")]
     private BlendNativeHierarchyPhase(ScenePoseEvaluator evaluator, BlendNativeHierarchyLayout layout,
         int? animationIndex, double optionScale, Action<int>? chargeWork, long retainedContextBytes, long cacheBytes,
-        CancellationToken token)
+        SceneAffineMatrixEnvelope? evaluatedRoot, CancellationToken token)
     {
         _evaluator = evaluator;
         _layout = layout;
@@ -43,7 +43,7 @@ internal sealed class BlendNativeHierarchyPhase
         _retainedContextBytes = retainedContextBytes;
         AnimationIndex = animationIndex;
         OptionScale = optionScale;
-        _output = BlendRootPrecision.Context(evaluator.Document, optionScale);
+        _output = BlendRootPrecision.Context(evaluator.Document, optionScale, evaluatedRoot);
         var count = Source.Nodes.Count;
         // Includes one live query's world, palette and comparison arrays as well as retained phase metadata.
         RetainedBytes = CurveWorkingBytes + count * 6144L;
@@ -107,6 +107,13 @@ internal sealed class BlendNativeHierarchyPhase
     internal static BlendNativeHierarchyPhase Prepare(ScenePoseEvaluator evaluator, BlendNativeHierarchyLayout layout,
         int? animationIndex, BlendGrannySrtPreparation preparation, double optionScale, Action<int>? chargeWork,
         long retainedContextBytes, CancellationToken token)
+        => Prepare(evaluator, layout, animationIndex, preparation, optionScale, chargeWork, retainedContextBytes, null, token);
+
+    /// <summary>Uses the same guarded static root as armature preparation, with unchanged source evaluation and clocks.</summary>
+    [SuppressMessage("Sonar", "S107", Justification = "Adds exact measured static root storage to the existing source, phase and accounting context.")]
+    internal static BlendNativeHierarchyPhase Prepare(ScenePoseEvaluator evaluator, BlendNativeHierarchyLayout layout,
+        int? animationIndex, BlendGrannySrtPreparation preparation, double optionScale, Action<int>? chargeWork,
+        long retainedContextBytes, SceneAffineMatrixEnvelope? evaluatedRoot, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(evaluator);
         ArgumentNullException.ThrowIfNull(layout);
@@ -117,7 +124,7 @@ internal sealed class BlendNativeHierarchyPhase
         if (animationIndex is { } index && (index < 0 || index >= evaluator.Document.Animations.Count))
             throw new ArgumentOutOfRangeException(nameof(animationIndex));
         var phase = new BlendNativeHierarchyPhase(evaluator, layout, animationIndex, optionScale, chargeWork,
-            retainedContextBytes, preparation.RetainedBytes, token);
+            retainedContextBytes, preparation.RetainedBytes, evaluatedRoot, token);
         var channels = new Dictionary<int, BlendNumericDestinationResult?[]>();
         if (animationIndex is { } selected)
             phase.PrepareClip(evaluator.Document.Animations[selected], preparation, channels, token);

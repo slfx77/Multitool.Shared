@@ -27,6 +27,44 @@ public sealed class BlendArmatureSceneBindingTests
     private static readonly SceneAffineMatrixEnvelope[] ConditionalHelpers =
         [SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity)];
 
+    /// <summary>One measured static root reaches every original phase and cannot be dropped or exchanged after completion.</summary>
+    [Fact]
+    public void MeasuredRootIsSharedAcrossBindingPhasesAndCompletedEvidence()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = Document();
+        var (evaluator, layout) = Context(source);
+        var conditional = StaticBounds(source, 2);
+        var root = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(2));
+        var measured = BlendArmatureStaticBounds.Create(source, 0, 2,
+            conditional.RestMatrices, conditional.HelperParentInverses, root, token);
+        var original = BlendArmatureSceneBinding.Prepare(layout, conditional, token);
+        var cache = new BlendGrannySrtPreparation();
+        var owner = BlendNativeHierarchyPreparation.Create(evaluator, layout, cache, 2, token);
+        var binding = Assert.Single(owner.PrepareArmatures([measured], token));
+        Assert.All(binding.MeshWorld.Components, lane => Assert.Equal(lane.Low, lane.High));
+        Assert.Contains(original.MeshWorld.Components, lane => lane.High > lane.Low);
+        var phases = new List<int?>();
+        var result = owner.Analyze((phase, _, _, window) =>
+        {
+            Assert.Equal(root.Components, window.Output.ActualDestinationRoot.Components);
+            _ = binding.Enclose(window, token);
+            phases.Add(phase);
+            return true;
+        }, token);
+        Assert.Equal(PhaseIndices, phases.Distinct());
+        result.RequireRoot([measured]);
+        Assert.Throws<ArgumentException>(() => result.RequireRoot([conditional]));
+        Assert.Throws<ArgumentException>(() => result.RequireRoot(null));
+        var changed = Matrix4x4.CreateScale(2);
+        changed.M11 = MathF.BitIncrement(changed.M11);
+        var foreign = BlendArmatureStaticBounds.Create(source, 0, 2, conditional.RestMatrices,
+            conditional.HelperParentInverses, SceneAffineMatrixEnvelope.FromMatrix(changed), token);
+        Assert.Throws<ArgumentException>(() => result.RequireRoot([foreign]));
+        var unmeasuredWindow = BlendNativeHierarchyPhase.Prepare(evaluator, layout, null, cache, 2, token).Enclose(0, 0, token);
+        Assert.Throws<ArgumentException>(() => binding.Enclose(unmeasuredWindow, token));
+    }
+
     /// <summary>The helper follows joint parents while the skinned mesh follows only mt_root, for singleton and moving windows.</summary>
     /// <param name="first">Inclusive original playback start.</param>
     /// <param name="last">Inclusive original playback end.</param>

@@ -37,7 +37,8 @@ internal sealed class BlendArmatureSceneBinding
         StaticBounds = bounds;
         RetainedBytes = retainedBytes;
         _chargeWork = chargeWork;
-        var root = BlendMatrixEnvelope.FromAffine(BlendRootPrecision.Context(bounds.Source, bounds.OptionScale).ActualDestinationRoot);
+        var root = BlendMatrixEnvelope.FromAffine(BlendRootPrecision.Context(bounds.Source, bounds.OptionScale,
+            bounds.EvaluatedRootEnvelope).ActualDestinationRoot);
         MeshWorld = ChildWorld(root, Identity, token);
         _normalOutput = DirectionMap(MeshWorld);
         // Separate actual inversion/product steps remain even though both objects have the same input transform.
@@ -126,6 +127,8 @@ internal sealed class BlendArmatureSceneBinding
             !ReferenceEquals(StaticBounds.Source, window.SourcePose.Document))
             throw new ArgumentException("The Blender armature window must retain its exact prepared hierarchy layout.", nameof(window));
         StaticBounds.RequireSource(window.Layout.Source, StaticBounds.SkinIndex, window.OptionScale);
+        if (StaticBounds.EvaluatedRootEnvelope is { } measuredRoot)
+            BlendRootPrecision.RequireSame(measuredRoot, window.Output.ActualDestinationRoot);
         _chargeWork?.Invoke(_helpers.Length);
         token.ThrowIfCancellationRequested();
         var worlds = new BlendMatrixEnvelope[_helpers.Length];

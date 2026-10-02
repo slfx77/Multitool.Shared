@@ -42,6 +42,7 @@ def _validate(request):
     scale = model._animation_number(request.get("rootScale"), "static preparation root scale")
     if scale <= 0:
         raise model.PackageError("Static preparation requires a finite positive root scale.")
+    model._armature_static_root(request.get("rootMatrix"), "static preparation root matrix")
     nodes, skins = request.get("nodes"), request.get("skins")
     if not isinstance(nodes, list) or not 1 <= len(nodes) <= MAXIMUM_ITEMS:
         raise model.PackageError("Static preparation node count is outside its bounded domain.")
@@ -118,7 +119,20 @@ def prepare(request):
     nodes, skins, scale = _validate(request)
     if tuple(bpy.app.version) != (5, 1, 1):
         raise model.PackageError("Static armature preparation currently requires Blender 5.1.1.")
+    model._require_granny_srt_runtime({"packageVersion": 16})
     model._clear_scene()
+    try:
+        root = model._make_root({"root": {"matrix": request["rootMatrix"], "scale": scale}})
+        bpy.context.view_layer.update()
+        evaluated = root.evaluated_get(bpy.context.evaluated_depsgraph_get()).matrix_world
+        evaluated_root = model._armature_static_root(_lanes(evaluated))
+        return _prepare_skins(nodes, skins, scale, evaluated_root)
+    finally:
+        model._clear_scene()
+
+
+def _prepare_skins(nodes, skins, scale, evaluated_root):
+    """Retain the original local bone/helper construction alongside the measured production root."""
     length = model.BONE_DISPLAY_METERS / max(scale, 1e-30)
     result = []
     for skin in skins:
@@ -130,7 +144,8 @@ def prepare(request):
         obj, names = model._create_armature_rest(skin.get("name") or "static skin", names,
                                                 _parents(nodes, joints), rests, length, None, True)
         data = obj.data
-        row = {"skinIndex": skin["skinIndex"], "joints": joints, "rest": [], "helper": []}
+        row = {"skinIndex": skin["skinIndex"], "joints": joints, "rest": [], "helper": [],
+               "evaluatedRoot": list(evaluated_root)}
         try:
             for index, name in enumerate(names):
                 stored_rest = data.bones[name].matrix_local

@@ -176,6 +176,7 @@ public sealed class BlenderPackageRequest
             throw new ArgumentException("Completed hierarchy evidence must match the package's exact source, layout, scale and complete phase domain.",
                 nameof(nativeHierarchyResult));
         result.RequireCurrentPreparation(GrannySrtPreparation);
+        result.RequireRoot(StaticArmatureBounds);
         result.Layout.RequireFidelity(Fidelity, CancellationToken.None);
         foreach (var row in Fidelity.Rows)
         {
@@ -295,6 +296,7 @@ public sealed class BlenderPackageRequest
         {
             var recipe = bounds[index] ?? throw new ArgumentException("A static armature recipe is missing.", nameof(bounds));
             recipe.RequireSource(document, index, options.Scale);
+            if (index > 0) BlendRootPrecision.RequireSame(copy[0].EvaluatedRootEnvelope, recipe.EvaluatedRootEnvelope);
             retained += recipe.RetainedBytes;
             if (retained > maximumBytes)
                 throw SceneBoundResourceFailure.Create("Static armature package recipes exceed the 256 MiB retained allowance.");

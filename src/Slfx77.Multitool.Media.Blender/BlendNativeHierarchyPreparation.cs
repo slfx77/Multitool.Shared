@@ -28,6 +28,7 @@ internal sealed class BlendNativeHierarchyPreparation
     private readonly BlendGrannySrtPreparation _preparation;
     private long _retainedContextBytes;
     private ReadOnlyCollection<BlendArmatureSceneBinding>? _armatures;
+    private SceneAffineMatrixEnvelope? _evaluatedRoot;
     private BlendNativeSceneGeometry? _geometry;
     private int _analyzing;
 
@@ -154,6 +155,14 @@ internal sealed class BlendNativeHierarchyPreparation
                 RequireRetainedMemory(retained);
             }
             RequireRetainedMemory(retained);
+            var evaluatedRoot = measured.Count == 0 ? null :
+                (measured[0] ?? throw new ArgumentException("A native static armature receipt is missing.", nameof(measured))).EvaluatedRootEnvelope;
+            foreach (var receipt in measured)
+            {
+                token.ThrowIfCancellationRequested();
+                if (receipt is null) throw new ArgumentException("A native static armature receipt is missing.", nameof(measured));
+                BlendRootPrecision.RequireSame(evaluatedRoot, receipt.EvaluatedRootEnvelope);
+            }
             var pending = new BlendArmatureSceneBinding[Source.Skins.Count];
             for (var skin = 0; skin < pending.Length; skin++)
             {
@@ -166,6 +175,7 @@ internal sealed class BlendNativeHierarchyPreparation
             var complete = Array.AsReadOnly(pending);
             _retainedContextBytes += retained;
             _armatures = complete;
+            _evaluatedRoot = evaluatedRoot;
             return complete;
         }
         finally
@@ -293,7 +303,7 @@ internal sealed class BlendNativeHierarchyPreparation
             token.ThrowIfCancellationRequested();
             RequireNativeRevision(revision);
             return new BlendNativeHierarchyResult(Source, Layout, OptionScale, Source.Animations.Count + 1, accepted, errors,
-                _preparation, revision);
+                _preparation, revision, _evaluatedRoot);
         }
     }
 
@@ -357,7 +367,7 @@ internal sealed class BlendNativeHierarchyPreparation
         token.ThrowIfCancellationRequested();
         ChargeWork(1);
         return BlendNativeHierarchyPhase.Prepare(_evaluator, Layout, animationIndex, _preparation, OptionScale,
-            ChargeWork, _retainedContextBytes, token);
+            ChargeWork, _retainedContextBytes, _evaluatedRoot, token);
     }
 
     /// <summary>Adds a bounded batch of failed stored output times to the original native tracks.</summary>

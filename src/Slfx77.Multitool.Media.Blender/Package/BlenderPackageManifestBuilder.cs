@@ -149,7 +149,9 @@ internal static class BlenderPackageManifestBuilder
         var cameras = MapCameras(document, root.Scale, cancellationToken);
         var sourceTransmission = document.Materials.Any(BlendTransmission.HasSourceDeclaration);
         int version;
-        if (meshes.Any(static mesh => mesh.Primitives.Any(static primitive => primitive.NormalInfluences is not null)))
+        if (request.StaticArmatureBounds?.Any(static bounds => bounds.EvaluatedRoot is not null) == true)
+            version = BlenderPackageManifest.MeasuredRootPackageVersion;
+        else if (meshes.Any(static mesh => mesh.Primitives.Any(static primitive => primitive.NormalInfluences is not null)))
             version = BlenderPackageManifest.NormalTransportPackageVersion;
         else if (request.StaticArmatureBounds is not null) version = BlenderPackageManifest.StaticArmatureBoundsPackageVersion;
         else if (explicitLayout is not null) version = BlenderPackageManifest.NativeHierarchyLayoutPackageVersion;

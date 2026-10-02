@@ -47,7 +47,7 @@ internal static class BlendArmatureNativePreparation
         var receiptPath = Path.Combine(directory, "receipt.json");
         try
         {
-            var hash = await WriteRequestAsync(layout.Source, root.Scale, requestPath, token).ConfigureAwait(false);
+            var hash = await WriteRequestAsync(layout.Source, root, requestPath, token).ConfigureAwait(false);
             var start = new ProcessStartInfo(executable)
             {
                 UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true
@@ -67,7 +67,10 @@ internal static class BlendArmatureNativePreparation
                 throw new InvalidDataException("The native static armature receipt exceeds its byte allowance.");
             var bytes = new byte[checked((int)stream.Length)];
             await stream.ReadExactlyAsync(bytes, token).ConfigureAwait(false);
-            return BlendArmatureStaticReadback.Parse(layout, optionScale, hash, bytes, token);
+            var measured = BlendArmatureStaticReadback.Parse(layout, optionScale, hash, bytes, token);
+            if (measured.Any(static skin => skin.EvaluatedRootEnvelope is null))
+                throw new InvalidDataException("Native static preparation did not return the requested evaluated output root.");
+            return measured;
         }
         finally
         {
@@ -81,7 +84,7 @@ internal static class BlendArmatureNativePreparation
         if (source.Skins.Count is < 1 or > 65_536 || source.Nodes.Count is < 1 or > 65_536)
             throw new NotSupportedException("Native static preparation requires bounded nonempty node and skin domains.");
         long retained = 4096;
-        long work = source.Nodes.Count + source.Skins.Count;
+        long work = source.Nodes.Count + source.Skins.Count + 1L;
         long joints = 0;
         foreach (var skin in source.Skins)
         {
@@ -112,7 +115,7 @@ internal static class BlendArmatureNativePreparation
     }
 
     /// <summary>Writes only source topology, binds and display scale, then hashes the exact completed request bytes.</summary>
-    private static async Task<string> WriteRequestAsync(ModelDocument source, double rootScale, string path, CancellationToken token)
+    private static async Task<string> WriteRequestAsync(ModelDocument source, BlenderPackageRootManifest root, string path, CancellationToken token)
     {
         var parents = new int?[source.Nodes.Count];
         for (var node = 0; node < source.Nodes.Count; node++)
@@ -129,7 +132,10 @@ internal static class BlendArmatureNativePreparation
             writer.WriteStartObject();
             writer.WriteNumber("version", 1);
             writer.WritePropertyName("rootScale");
-            BlenderPackageNumberWriter.Write(writer, rootScale, "G17");
+            BlenderPackageNumberWriter.Write(writer, root.Scale, "G17");
+            writer.WriteStartArray("rootMatrix");
+            foreach (var value in root.Matrix) BlenderPackageNumberWriter.Write(writer, value, "G17");
+            writer.WriteEndArray();
             writer.WriteStartArray("nodes");
             for (var node = 0; node < source.Nodes.Count; node++)
             {

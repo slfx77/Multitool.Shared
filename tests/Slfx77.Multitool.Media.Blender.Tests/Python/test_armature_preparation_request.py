@@ -20,7 +20,7 @@ def load_functions():
     namespace = {"math": math, "np": np, "F32": np.dtype("<f4")}
     path = directory / "import_model.py"
     parsed = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
-    required = {"PackageError", "_animation_number", "_animation_matrix"}
+    required = {"PackageError", "_animation_number", "_animation_matrix", "_armature_static_number", "_armature_static_root"}
     selected = [node for node in parsed.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
                 and node.name in required]
     if required != {node.name for node in selected}:
@@ -30,7 +30,7 @@ def load_functions():
 
     path = directory / "prepare_armatures.py"
     parsed = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
-    required = {"_object", "_index", "_validate", "_parents", "main"}
+    required = {"_object", "_index", "_validate", "_parents", "_lanes", "prepare", "main"}
     selected = [node for node in parsed.body if isinstance(node, ast.FunctionDef) and node.name in required]
     constants = [node for node in parsed.body if isinstance(node, ast.Assign)
                  and all(isinstance(target, ast.Name) and target.id in {"MAXIMUM_BYTES", "MAXIMUM_ITEMS"}
@@ -44,7 +44,7 @@ def load_functions():
 
 def request(parents=(None, 0, 1, 2, 2, None), joints=(3, 0, 4)):
     """Use duplicate display names, skipped ancestors, a reordered palette and an unused root."""
-    return {"version": 1, "rootScale": .125,
+    return {"version": 1, "rootScale": .125, "rootMatrix": np.eye(4).ravel().tolist(),
             "nodes": [{"name": "same", "parent": parent} for parent in parents],
             "skins": [{"skinIndex": 0, "name": "same", "joints": list(joints),
                        "bindMode": "JointLocalIdentity", "inverseBinds": []}]}
@@ -177,6 +177,55 @@ class ArmaturePreparationRequestTests(unittest.TestCase):
             self.source["nodes"][0]["name"] = value
             with self.subTest(name=value), self.assertRaises(self.error):
                 self.validate()
+
+    def test_root_matrix_requires_exact_float32_affine_storage(self):
+        """The production root request must not silently round, coerce or invent a matrix."""
+        for value in (None, [], [0] * 15, [0] * 17, "matrix"):
+            source = request()
+            source["rootMatrix"] = value
+            with self.subTest(value=value), self.assertRaises(self.error):
+                self.validate(source)
+        for lane, value in ((0, True), (0, math.inf), (0, 1 + 2 ** -30), (0, 1e39), (3, .25), (15, 0)):
+            source = request()
+            source["rootMatrix"][lane] = value
+            with self.subTest(lane=lane, value=value), self.assertRaises(self.error):
+                self.validate(source)
+        source = request()
+        source.pop("rootMatrix")
+        with self.assertRaises(self.error):
+            self.validate(source)
+        self.source["rootMatrix"][1] = -0.0
+        # Match NumberWriter's explicit -0.0 spelling, including the request reader's duplicate guard.
+        encoded = json.dumps(self.source)
+        self.assertIn("-0.0", encoded)
+        decoded = json.loads(encoded, object_pairs_hook=self.module["_object"])
+        self.validate(decoded)
+        self.assertEqual(-1, math.copysign(1, decoded["rootMatrix"][1]))
+
+    def test_preparation_measures_production_evaluated_root_and_always_retires_scene(self):
+        """Use the real orchestration with native object boundaries stubbed, retaining evaluated rather than input lanes."""
+        measured = np.eye(4, dtype="<f4")
+        measured[0, 0] = np.nextafter(np.float32(1), np.float32(2))
+        root = SimpleNamespace(evaluated_get=Mock(return_value=SimpleNamespace(matrix_world=measured)))
+        clear, make, runtime, skins = Mock(), Mock(return_value=root), Mock(), Mock(return_value=["completed"])
+        update = Mock()
+        bpy = SimpleNamespace(app=SimpleNamespace(version=(5, 1, 1)), context=SimpleNamespace(
+            view_layer=SimpleNamespace(update=update), evaluated_depsgraph_get=Mock(return_value="graph")))
+        with patch.object(self.module["model"], "_clear_scene", clear, create=True), \
+                patch.object(self.module["model"], "_make_root", make, create=True), \
+                patch.object(self.module["model"], "_require_granny_srt_runtime", runtime, create=True), \
+                patch.dict(self.module, bpy=bpy, _prepare_skins=skins):
+            self.assertEqual(["completed"], self.module["prepare"](self.source))
+            make.assert_called_once_with({"root": {"matrix": self.source["rootMatrix"], "scale": .125}})
+            runtime.assert_called_once_with({"packageVersion": 16})
+            self.assertEqual(measured.T.ravel().tolist(), skins.call_args.args[3])
+            self.assertEqual(2, clear.call_count)
+            update.assert_called_once()
+            clear.reset_mock()
+            make.side_effect = self.error("root failed")
+            with self.assertRaisesRegex(self.error, "root failed"):
+                self.module["prepare"](self.source)
+            self.assertEqual(2, clear.call_count)
 
     def test_skin_names_require_explicit_text(self):
         """Missing or nontext names fail before native construction can interpret them as display labels."""

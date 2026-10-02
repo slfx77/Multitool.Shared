@@ -47,14 +47,19 @@ internal static class BlendNativePlacementGeometry
             throw new NotSupportedException("Rigid native comparison requires authored Vertex normals and unchanged unskinned positions without morphs or point remapping.");
         var position = 0d;
         var angle = 0d;
+        BlendNativePositionDiagnostic? positionDiagnostic = null;
         Span<B> storedNormal = stackalloc B[3];
-        foreach (var vertex in primitive.Vertices)
+        for (var vertexIndex = 0; vertexIndex < primitive.Vertices.Count; vertexIndex++)
         {
             token.ThrowIfCancellationRequested();
             chargeWork(1);
             token.ThrowIfCancellationRequested();
-            position = Math.Max(position, SceneHierarchyPositionCertificate.Enclose(window.Hierarchy[nodeIndex],
-                vertex.Position, window.Output, token).MaximumEuclideanDisplacement);
+            var vertex = primitive.Vertices[vertexIndex];
+            var point = SceneHierarchyPositionCertificate.Enclose(window.Hierarchy[nodeIndex],
+                vertex.Position, window.Output, token);
+            if (positionDiagnostic is null || point.MaximumEuclideanDisplacement > position)
+                positionDiagnostic = BlendNativePositionDiagnostic.FromRigid(vertexIndex, point);
+            position = Math.Max(position, point.MaximumEuclideanDisplacement);
             chargeWork(1);
             token.ThrowIfCancellationRequested();
             if (vertex.Normal == Vector3.Zero)
@@ -67,6 +72,7 @@ internal static class BlendNativePlacementGeometry
         token.ThrowIfCancellationRequested();
         if (!double.IsFinite(position) || !double.IsFinite(angle))
             throw new NotSupportedException("Rigid geometry has no finite complete displacement or normal bound.");
-        return new BlendNativeSkinGeometryWindow(primitive.Vertices.Count, position, angle, 0, 0);
+        return new BlendNativeSkinGeometryWindow(primitive.Vertices.Count, position, angle, 0, 0)
+        { PositionDiagnostic = positionDiagnostic };
     }
 }

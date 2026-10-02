@@ -11,4 +11,8 @@ namespace Slfx77.Multitool.Media.Blender;
 /// <remarks>This record is conditional on measured static armature factors. It does not certify other primitives,
 /// complete clips, generated normals, morphs, tangents, material lighting or pixels.</remarks>
 internal sealed record BlendNativeSkinGeometryWindow(int VertexCount, double MaximumPositionError,
-    double MaximumNormalErrorDegrees, double MaximumRawNormalLengthChange, int UndefinedZeroNormalCount);
+    double MaximumNormalErrorDegrees, double MaximumRawNormalLengthChange, int UndefinedZeroNormalCount)
+{
+    /// <summary>One maximum original vertex's comparison operands, absent only for an empty primitive.</summary>
+    internal BlendNativePositionDiagnostic? PositionDiagnostic { get; init; }
+}

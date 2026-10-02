@@ -14,6 +14,40 @@ public sealed class BlendNativeSkinPositionBoundsTests
     private static readonly SceneAffineMatrixEnvelope Identity = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
     private static readonly int[] Joints = [0, 0, 0, 0];
 
+    /// <summary>Same-query diagnostic operands retain the dominant axis without changing the original displacement or publication rules.</summary>
+    [Fact]
+    public void DiagnosticOperandsPreserveTheOriginalBoundAndCancellationAtomicity()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var weights = Weights([0, 0, 0, 0]);
+        var palette = BlendArmatureDestinationPalette.FromRuntimeMatrices([Identity], Identity, Identity, token);
+        var world = BlendMatrixEnvelope.FromAffine(Identity);
+        var point = new Vector3(3, 4, 0);
+        var originalDifferences = new B[3];
+        var differences = new B[3];
+        var original = BlendNativeSkinPositionBounds.Enclose(weights, 0, point, point,
+            [Identity], palette, Identity, world, originalDifferences, token);
+
+        var measured = BlendNativeSkinPositionBounds.Enclose(weights, 0, point, point,
+            [Identity], palette, Identity, world, differences, out var diagnostic, token);
+
+        Assert.Equal(BitConverter.DoubleToInt64Bits(original), BitConverter.DoubleToInt64Bits(measured));
+        Assert.Equal(originalDifferences, differences);
+        Assert.Equal(0, diagnostic.Vertex);
+        Assert.Equal(1, diagnostic.Axis);
+        Assert.False(diagnostic.ReferenceRelative);
+        Contains(diagnostic.Source, 0);
+        Contains(diagnostic.Destination, 4);
+        Assert.Equal(differences[1].Magnitude(), diagnostic.AxisBound);
+        var previous = diagnostic;
+        var canceled = new CancellationToken(true);
+        Assert.Equal(canceled, Assert.Throws<OperationCanceledException>(() =>
+            BlendNativeSkinPositionBounds.Enclose(weights, 0, point, point,
+                [Identity], palette, Identity, world, differences, out diagnostic, canceled)).CancellationToken);
+        Assert.Equal(previous, diagnostic);
+        Assert.Equal(originalDifferences, differences);
+    }
+
     /// <summary>Blender preserves an unweighted point whereas the qualified original kernel produces zero.</summary>
     [Fact]
     public void ZeroWeightsExposeTheActualSourceDestinationDifference()

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Buffers.Binary;
+using System.Globalization;
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -78,12 +79,58 @@ public sealed class BlendNativeSceneGeometryTests
         var work = owner.WorkItems;
         BlendNativeSceneGeometryResult? published = null;
 
-        Assert.Throws<NotSupportedException>(() => published = owner.AnalyzeGeometry(token));
+        var failure = Assert.Throws<NotSupportedException>(() => published = owner.AnalyzeGeometry(token));
 
         Assert.Null(published);
+        Assert.StartsWith("Native Blender rest geometry exceeds its fixed bounds:", failure.Message, StringComparison.Ordinal);
+        Assert.Contains("Rest has no animation keys to refine.", failure.Message, StringComparison.Ordinal);
+        Assert.Contains("node 1, mesh 0, primitive 0, vertex 2, skin 0", failure.Message, StringComparison.Ordinal);
+        Assert.Contains("output comparison space (meters), dominant axis Y", failure.Message, StringComparison.Ordinal);
+        Assert.Contains("source position interval", failure.Message, StringComparison.Ordinal);
+        Assert.Contains("destination position interval", failure.Message, StringComparison.Ordinal);
+        Assert.Contains("not measured Blender displacement", failure.Message, StringComparison.Ordinal);
         Assert.True(owner.WorkItems > work);
         Assert.Equal(Vector3.Zero, source.Meshes[0].Primitives[0].Vertices[0].Position);
         Assert.Equal(PartialBytes, source.Meshes[0].Primitives[0].SkinInfluences!.Granny2FourWeightBytes);
+    }
+
+    /// <summary>A later unskinned placement can own the scene maximum without being labeled as the earlier raw-skin loss.</summary>
+    [Fact]
+    public void RestDiagnosticIdentifiesTheActualMaximumAcrossPlacements()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var (owner, _, factors) = Prepare(Source(profile: 5), 1.00000001);
+        owner.PrepareArmatures([factors], token);
+        var expectedNode = -1;
+        BlendNativeSkinGeometryWindow? expected = null;
+        owner.Analyze((phase, _, _, window) =>
+        {
+            if (phase is not null) return true;
+            for (var node = 2; node <= 3; node++)
+            {
+                var measured = BlendNativePlacementGeometry.Enclose(window, node, 0, owner.ChargeWork, token);
+                if (expected is null || measured.MaximumPositionError > expected.MaximumPositionError)
+                {
+                    expectedNode = node;
+                    expected = measured;
+                }
+            }
+            return true;
+        }, token);
+        var maximum = Assert.IsType<BlendNativeSkinGeometryWindow>(expected);
+        Assert.True(maximum.MaximumPositionError > .5);
+        var diagnostic = Assert.IsType<BlendNativePositionDiagnostic>(maximum.PositionDiagnostic);
+        Assert.Equal(2, diagnostic.Vertex);
+        Assert.True(diagnostic.ReferenceRelative);
+
+        var failure = Assert.Throws<NotSupportedException>(() => owner.AnalyzeGeometry(token));
+
+        Assert.Contains($"position {maximum.MaximumPositionError.ToString("R", CultureInfo.InvariantCulture)} m",
+            failure.Message, StringComparison.Ordinal);
+        Assert.Contains($"node {expectedNode}, mesh 1, primitive 0, vertex 2, skin none", failure.Message, StringComparison.Ordinal);
+        Assert.Contains($"dominant axis {(char)('X' + diagnostic.Axis)}", failure.Message, StringComparison.Ordinal);
+        Assert.Contains("reference-relative source error interval", failure.Message, StringComparison.Ordinal);
+        Assert.Contains("reference-relative destination error interval", failure.Message, StringComparison.Ordinal);
     }
 
     /// <summary>Ordinary skin execution and morph geometry remain unsupported instead of being omitted.</summary>
@@ -280,7 +327,8 @@ public sealed class BlendNativeSceneGeometryTests
     }
 
     /// <summary>Retains one raw skin placement, two unskinned instances and absent-track/zero-duration original phases.</summary>
-    /// <param name="profile">Zero is qualified; one through three select unsupported domains; four retains partial raw byte sums.</param>
+    /// <param name="profile">Zero is qualified; one through three select unsupported domains; four retains partial raw byte sums;
+    /// five adds a large rigid point whose stored output scale produces a later placement maximum.</param>
     /// <returns>A small source-only scene with observably different original normal amplitudes.</returns>
     private static ModelDocument Source(int profile = 0)
     {
@@ -291,8 +339,8 @@ public sealed class BlendNativeSceneGeometryTests
         SceneVertex[] plain =
         [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
             new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-            new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)];
-        var rawBytes = profile == 4 ? PartialBytes : FullBytes;
+            new(profile == 5 ? new Vector3(100_000_000, 1, 0) : Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)];
+        var rawBytes = profile is 4 or 5 ? PartialBytes : FullBytes;
         var influences = profile == 1
             ? new SceneSkinInfluences(4, Slots, OrdinaryWeights)
             : SceneSkinInfluences.FromGranny2FourWeightSse(Slots, rawBytes);

@@ -47,6 +47,18 @@ internal static class BlendNativeSkinPositionBounds
         Vector3 emittedPosition, IReadOnlyList<SceneAffineMatrixEnvelope> sourcePalette,
         BlendArmatureDestinationPalette destinationPalette, SceneAffineMatrixEnvelope idealSourceOutput,
         BlendMatrixEnvelope destinationMeshWorld, Span<B> differences, CancellationToken token)
+        => Enclose(weights, vertex, sourcePosition, emittedPosition, sourcePalette, destinationPalette,
+            idealSourceOutput, destinationMeshWorld, differences, out _, token);
+
+    /// <summary>Copies the dominant comparison-axis operands from this exact query for bounded failure attribution.</summary>
+    /// <remarks>The diagnostic and differences publish together after cancellation checks. No arithmetic graph,
+    /// admission bound, matrix evaluation or persistent work charge is added by this fixed-size snapshot.</remarks>
+    [SuppressMessage("Sonar", "S107", Justification = "Preserves independent comparison inputs and atomically returns their diagnostic operands.")]
+    internal static double Enclose(BlendNativeSkinWeights weights, int vertex, Vector3 sourcePosition,
+        Vector3 emittedPosition, IReadOnlyList<SceneAffineMatrixEnvelope> sourcePalette,
+        BlendArmatureDestinationPalette destinationPalette, SceneAffineMatrixEnvelope idealSourceOutput,
+        BlendMatrixEnvelope destinationMeshWorld, Span<B> differences, out BlendNativePositionDiagnostic diagnostic,
+        CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(weights);
         ArgumentNullException.ThrowIfNull(sourcePalette);
@@ -76,6 +88,7 @@ internal static class BlendNativeSkinPositionBounds
 
         Span<B> result = stackalloc B[3];
         var maximum = 0d;
+        var context = default(BlendNativePositionDiagnostic);
         for (var axis = 0; axis < 3; axis++)
         {
             var original = idealSourceOutput.Components[12 + axis];
@@ -84,6 +97,9 @@ internal static class BlendNativeSkinPositionBounds
             result[axis] = worldDestination[axis] - original;
             if (!double.IsFinite(result[axis].Low) || !double.IsFinite(result[axis].High) || result[axis].Low > result[axis].High)
                 throw new NotSupportedException("Blender skin displacement has no finite axis bound.");
+            if (axis == 0 || result[axis].Magnitude() > maximum)
+                context = new BlendNativePositionDiagnostic(vertex, axis, original, worldDestination[axis],
+                    result[axis].Magnitude(), false);
             maximum = Math.Max(maximum, result[axis].Magnitude());
         }
         var norm = 0d;
@@ -98,6 +114,7 @@ internal static class BlendNativeSkinPositionBounds
         }
         token.ThrowIfCancellationRequested();
         result.CopyTo(differences);
+        diagnostic = context;
         return norm;
     }
 }

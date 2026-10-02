@@ -90,6 +90,7 @@ internal sealed class BlendNativeSkinGeometry
         var angle = 0d;
         var length = 0d;
         var zero = 0;
+        BlendNativePositionDiagnostic? positionDiagnostic = null;
         Span<B> differences = stackalloc B[3];
         for (var vertex = 0; vertex < _primitive.Vertices.Count; vertex++)
         {
@@ -97,9 +98,11 @@ internal sealed class BlendNativeSkinGeometry
             _chargeWork?.Invoke(1);
             token.ThrowIfCancellationRequested();
             var point = _primitive.Vertices[vertex].Position;
-            position = Math.Max(position, BlendNativeSkinPositionBounds.Enclose(_weights, vertex, point, point,
+            var vertexPosition = BlendNativeSkinPositionBounds.Enclose(_weights, vertex, point, point,
                 window.SourcePose.SkinMatrices[_binding.StaticBounds.SkinIndex], palette,
-                window.Output.IdealSourceTransform, _binding.MeshWorld, differences, token));
+                window.Output.IdealSourceTransform, _binding.MeshWorld, differences, out var diagnostic, token);
+            if (positionDiagnostic is null || vertexPosition > position) positionDiagnostic = diagnostic;
+            position = Math.Max(position, vertexPosition);
             var normal = _binding.EncloseNormal(window, palette, _node, _primitiveIndex, vertex, token);
             angle = Math.Max(angle, normal.MaximumErrorDegrees);
             length = Math.Max(length, (normal.SourceDocumentLength - B.Exact(1)).Magnitude());
@@ -108,6 +111,7 @@ internal sealed class BlendNativeSkinGeometry
         token.ThrowIfCancellationRequested();
         if (!double.IsFinite(position) || !double.IsFinite(angle) || !double.IsFinite(length))
             throw new NotSupportedException("Native primitive geometry has no finite complete displacement or normal bound.");
-        return new BlendNativeSkinGeometryWindow(_primitive.Vertices.Count, position, angle, length, zero);
+        return new BlendNativeSkinGeometryWindow(_primitive.Vertices.Count, position, angle, length, zero)
+        { PositionDiagnostic = positionDiagnostic };
     }
 }

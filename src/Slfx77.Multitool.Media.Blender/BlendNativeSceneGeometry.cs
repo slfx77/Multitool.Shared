@@ -85,9 +85,10 @@ internal sealed class BlendNativeSceneGeometry
         {
             token.ThrowIfCancellationRequested();
             Accumulator measured;
+            PositionContext? positionContext;
             try
             {
-                measured = Measure(window, palettes, token);
+                measured = Measure(window, palettes, out positionContext, token);
             }
             catch (NotSupportedException error) when (first < last && !SceneBoundResourceFailure.IsResourceFailure(error))
             {
@@ -101,7 +102,7 @@ internal sealed class BlendNativeSceneGeometry
             {
                 if (index is null)
                     throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
-                        $"Native Blender rest geometry exceeds its fixed bounds: position {measured.Position:R} m (limit {positionLimit:R} m), normal direction {measured.Angle:R} degrees (limit {BlendFidelityBounds.AngleMaximumDegrees:R} degrees). Rest has no animation keys to refine."));
+                        $"Native Blender rest geometry exceeds its fixed bounds: position {measured.Position:R} m (limit {positionLimit:R} m), normal direction {measured.Angle:R} degrees (limit {BlendFidelityBounds.AngleMaximumDegrees:R} degrees). Rest has no animation keys to refine.") + Describe(positionContext));
                 return false;
             }
             ref var phase = ref phases[index is { } clip ? clip + 1 : 0];
@@ -132,7 +133,7 @@ internal sealed class BlendNativeSceneGeometry
 
     /// <summary>Compares every original placement and vertex even after an earlier primitive exceeds a limit.</summary>
     private Accumulator Measure(BlendNativeHierarchyWindow window, BlendArmatureDestinationPalette?[] palettes,
-        CancellationToken token)
+        out PositionContext? positionContext, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         // Prepay cleanup so cancellation or a query failure cannot retain the previous window's palette.
@@ -140,6 +141,7 @@ internal sealed class BlendNativeSceneGeometry
         try
         {
             var result = new Accumulator();
+            PositionContext? maximumPosition = null;
             var vertices = 0;
             foreach (var placement in _placements)
             {
@@ -155,6 +157,10 @@ internal sealed class BlendNativeSceneGeometry
                     geometry = BlendNativePlacementGeometry.Enclose(window, placement.Node, placement.Primitive, _owner.ChargeWork, token);
                 RequireFinite(geometry);
                 vertices = checked(vertices + geometry.VertexCount);
+                if (geometry.PositionDiagnostic is { } diagnostic &&
+                    (maximumPosition is null || geometry.MaximumPositionError > result.Position))
+                    maximumPosition = new PositionContext(placement.Node, _owner.Source.Nodes[placement.Node].MeshIndex!.Value,
+                        placement.Primitive, placement.Skin, diagnostic);
                 result.Position = Math.Max(result.Position, geometry.MaximumPositionError);
                 result.Angle = Math.Max(result.Angle, geometry.MaximumNormalErrorDegrees);
                 result.Length = Math.Max(result.Length, geometry.MaximumRawNormalLengthChange);
@@ -163,12 +169,25 @@ internal sealed class BlendNativeSceneGeometry
             if (vertices != _vertices) throw new InvalidOperationException("Complete native geometry lost an original vertex placement.");
             result.Seen = true;
             token.ThrowIfCancellationRequested();
+            positionContext = maximumPosition;
             return result;
         }
         finally
         {
             Array.Clear(palettes);
         }
+    }
+
+    /// <summary>Formats only the final refused window's maximum; operands are interval evidence, not measured displacement.</summary>
+    private static string Describe(PositionContext? context)
+    {
+        if (context is not { } maximum) return string.Empty;
+        var point = maximum.Diagnostic;
+        var sourceLabel = point.ReferenceRelative ? "reference-relative source error" : "source position";
+        var destinationLabel = point.ReferenceRelative ? "reference-relative destination error" : "destination position";
+        var skin = maximum.Skin?.ToString(CultureInfo.InvariantCulture) ?? "none";
+        return string.Create(CultureInfo.InvariantCulture,
+            $" Maximum position context: node {maximum.Node}, mesh {maximum.Mesh}, primitive {maximum.Primitive}, vertex {point.Vertex}, skin {skin}; output comparison space (meters), dominant axis {(char)('X' + point.Axis)}, axis bound {point.AxisBound:R} m; {sourceLabel} interval [{point.Source.Low:R}, {point.Source.High:R}] m; {destinationLabel} interval [{point.Destination.Low:R}, {point.Destination.High:R}] m. These are conservative interval bounds, not measured Blender displacement.");
     }
 
     /// <summary>Prevents nonfinite, negative or incomplete primitive evidence from entering any phase aggregate.</summary>
@@ -183,6 +202,11 @@ internal sealed class BlendNativeSceneGeometry
 
     /// <summary>Retains exact original node/primitive and optional raw skin preparation identities.</summary>
     private readonly record struct Placement(int Node, int Primitive, int? Skin, BlendNativeSkinGeometry? Raw);
+
+    /// <summary>Constant-size maximum context; the existing 16 KiB fixed query reservation covers these stack values.
+    /// Phase accumulators and published fidelity records do not retain diagnostic contexts.</summary>
+    private readonly record struct PositionContext(int Node, int Mesh, int Primitive, int? Skin,
+        BlendNativePositionDiagnostic Diagnostic);
 
     /// <summary>Stores provisional scalar maxima without allocating one record for every diagnostic query.</summary>
     private struct Accumulator

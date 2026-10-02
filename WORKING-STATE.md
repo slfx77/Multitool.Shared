@@ -11,44 +11,43 @@ consumer integration and release acceptance remain separate states.
 
 **Active: complete independent Blender native animation conversion.**
 
-Canonical Shared `d3cda286` connects actual Blender armature calculations to the
-original hierarchy windows. `aa107885` resolves the new analyzer findings and
-corrects the absent-track test fixture. Full isolated Release builds pass:
-Core runtime **197 warnings**, Blender runtime/tests **103/112 warnings**, zero
-errors and no new findings. All **133 focused managed tests pass**, with zero
-skips. The Python importer suite passes **161/162**, with its existing native
-Blender RNA-storage test skipped. The initial five fixture-validation failures,
-correction, exact source and payloads are retained in the
-[receipt](docs/validation/blender-armature-binding-20261001.json).
+Canonical Shared `4998148e` adds conditional static armature reference
+generation, cached complete-skin binding preparation and mandatory version-fourteen
+package/importer checks. The existing scene owner retains the bindings and charges
+both their memory and preparation work. Older packages keep their established
+behavior; static bounds cannot be silently consumed by an older protocol.
 
-The current files are `BlendArmatureSceneBinding`, `BlendArmatureStaticBounds`,
-`BlendMatrixEnvelope`, `BlendMatrixInverseBounds`, the existing destination
-palette/arithmetic and hierarchy owners, `Package/BlenderPackageSkinManifest`,
-and `Python/import_model.py`. Runtime products preserve all sixteen inverse
-components and Blender's distinct C/C++ accumulation orders. The importer checks
-every actual stored bone-rest and helper-parent-inverse component against the
-supplied static recipe before saving. The binding and its temporary palettes
-participate in complete-scene memory and persistent work accounting.
+**Verification pending:** Full isolated Release compilation did not start: the
+4 GiB memory admission timed out after two minutes with about 1.5-1.8 GiB free.
+The directly executed Python importer suite passed **165/166**, with one existing
+native RNA-storage test skipped. No C# test or actual Blender execution is claimed
+for this commit. Blender 5.1.1 is installed and the explicit save/reopen test is
+ready. The [receipt](docs/validation/blender-armature-static-20261001.json)
+distinguishes the check that ran from the checks awaiting memory.
 
-**Next:** construct the static reference envelopes and mandatory importer protocol
-gate; complete normal comparison, native-key refinement and final writer admission;
-cover remaining source layouts and rigid bindings; then saved `.blend` readback
-and deliberate AWE adoption. Production raw Blender admission remains closed.
-Tests use conditional static envelopes and mocked Python storage; no actual
-Blender, GUI, render or release acceptance is claimed. The native phase still
+**Next:** build this committed source, run the focused managed cases and explicit
+native armature test; then complete normal comparison, native-key refinement and
+final writer admission, cover remaining source layouts and rigid bindings, and
+perform deliberate AWE adoption. Production raw Blender admission remains closed.
+Static guards are conditional checks of actual stored values, not a claim that
+reference calculations predict NumPy or EditBone output exactly. The native phase
 supports native matrices and ordinary LINEAR/STEP/constant TRS; Euler/basis/general
 matrix source channels, rigid bindings and billboards remain outside admission.
-The retained AWE checkpoint is runtime `b3613aa`, docs `c63e7e7`, pin `056372df`;
-this pass changes no application source or pin. M1-M6/TB1-TB6 and full callable,
-graph and quality coverage remain open.
 
-Owned source is committed in the canonical checkout and all checks are terminal.
-Existing build trees were reused. This pass retains **42,605 bytes** of execution
-records; **410,508 raw-log bytes** were removed after verifying decoded SHA-256
-against compressed copies. No new test settings directories, backups, checkouts
-or payload copies remain. Earlier blocked cleanup paths were not retried. Peer
-edits, intentional deletions and lock-file changes remain preserved. This
-component claim is released.
+The previously verified slice is runtime `d3cda286` plus `aa107885`: 133 focused
+managed passes, Python 161 passes/one skip, Full isolated Release builds with
+Core runtime 197 and Blender runtime/tests 103/112 warnings, zero errors or new
+findings. That evidence does not validate the newer C# changes. The retained AWE
+checkpoint remains runtime `b3613aa`, docs `c63e7e7`, Shared pin `056372df`.
+M1-M6/TB1-TB6 and full callable, graph and quality coverage remain open.
+
+Owned code is committed in the canonical checkout; all executions are terminal.
+Current work uses the existing output directory and retains **12,982 bytes**
+of execution records. Decoded hashes were verified before removing 550 bytes of
+raw logs. No test settings directories, backups, checkouts or payload copies were
+created. Earlier blocked cleanup paths were not retried. Peer changes, intentional
+deletions and lock-file changes remain preserved. Foundation retains this narrow
+Blender preparation/package claim while its first C# verification is pending.
 
 **Completed: shared native timeline caption correction.** Canonical runtime
 `d3954a9a` rounds reconstructed ticks before whole-second formatting. Its source

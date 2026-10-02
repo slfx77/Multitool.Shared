@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "4998148e65f02e4f64ce8d6923583d91d261f7ce",
+  "recordedUtc": "2026-10-02T03:55:43.536833+00:00",
+  "status": "implemented; C# compilation and native execution pending",
+  "implementation": [
+    "Conditional static bone references and complete helper envelopes",
+    "Cached original-skin bindings in the existing scene coordinator with cumulative work and peak-memory accounting",
+    "Mandatory version-14 package checks, with legacy version behavior retained",
+    "Explicit Blender save/reopen and false-condition rejection test added but not executed"
+  ],
+  "verification": {
+    "build": {
+      "status": "not started; admission timed out",
+      "minimumFreeGiB": 4,
+      "timeoutSeconds": 120,
+      "observedFreeGiB": [
+        1.48,
+        1.81
+      ],
+      "requestedProfile": "Full",
+      "requestedConfiguration": "Release",
+      "isolated": true,
+      "locked": true,
+      "sourceUnchanged": true,
+      "payloadProduced": false
+    },
+    "python": {
+      "run": 166,
+      "passed": 165,
+      "skipped": 1,
+      "failed": 0,
+      "seconds": 37.603,
+      "skip": "Existing native RNA integer-pair storage test requires bpy",
+      "warning": "Existing NumPy overflow warning in malformed-input coverage",
+      "command": "python -B -m unittest discover -s tests/Slfx77.Multitool.Media.Blender.Tests/Python -p 'test_*.py'"
+    },
+    "managedTests": "not run",
+    "nativeBlender": "not run; installed Blender 5.1.1 b70da489d7f4 identified",
+    "consumerIntegration": "unchanged; AWE pin remains 056372df",
+    "guiOrRender": "not performed"
+  },
+  "executionDirectory": "TestOutput\\archive-waveform-20260914\\BlenderNativeCandidates02",
+  "storage": {
+    "retainedExecutionBytes": 12982,
+    "rawLogBytesRemoved": 550,
+    "compressedLogs": [
+      {
+        "file": "armature-static-build.log.gz",
+        "decodedSha256": "43FC0B0E2D8DBE8D7D449F7DF6266C3BFA3DE2FFBB7717C5760BACE9C82443A6",
+        "rawBytes": 51,
+        "compressedBytes": 71
+      },
+      {
+        "file": "armature-static-python.log.gz",
+        "decodedSha256": "D0691D66BBFCF02E3C8C31CA50119A0294466F6C879DDC71DF5A842CA7756B15",
+        "rawBytes": 499,
+        "compressedBytes": 239
+      }
+    ],
+    "newTestDirectories": [],
+    "newBackups": 0,
+    "newCheckouts": 0,
+    "newPayloadCopies": 0
+  },
+  "pending": [
+    "Compile the committed C# changes, resolve any diagnostics and run the focused managed cases",
+    "Run the explicit native static-armature test before claiming stored-matrix correspondence",
+    "Complete normal comparison, native-key refinement, final writer admission and AWE adoption",
+    "Source-hashed callable review and full M1-M6/TB1-TB6 acceptance remain open"
+  ]
+}

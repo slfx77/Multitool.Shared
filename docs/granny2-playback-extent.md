@@ -374,8 +374,14 @@ reductions remain distinct. The inverse profile covers the documented Blender
 actual post-edit-mode bone rests and helper parent inverses. The importer validates
 the recipe before scene mutation and checks all stored components before saving.
 This avoids claiming that supplied envelopes predict edit-bone projection or NumPy
-inverse arithmetic. Constructing the reference envelopes and imposing a protocol
-gate that older importers cannot ignore remain open. The static reservation and
+inverse arithmetic. Canonical `4998148e` constructs conditional reference envelopes
+and adds a mandatory version-fourteen protocol gate. The existing scene coordinator
+prepares every original skin once and includes it in aggregate storage and work.
+The Python importer suite passes 165 cases with one existing native-storage skip.
+C# compilation timed out at memory admission before starting; the new managed
+cases and explicit Blender save/reopen test remain unexecuted. See the
+[static-preparation receipt](validation/blender-armature-static-20261001.json).
+These changes do not open raw writer admission. The static reservation and
 one-query scratch are included in complete-scene memory admission; preparation
 and query charges survive failures.
 

@@ -9,60 +9,54 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: close original Granny exports; authoring metadata and native range reuse are checked.**
+**Active: original Granny export failures are localized; conversion fixes are checked.**
 
-AWE `62bb92c` adopted exact Shared `535f8b87`. Full portable Media/Blender/
-application/test builds pass with 201/103/0/16 existing warnings, zero errors.
-The original Reporter GLB still aborts at two minutes with zero completed cases
-or published output. Blender still refuses rest geometry: position bound
-0.03386333840846049 m against 0.0005 m; normal bound 0.008861619812132307 degrees
-against 0.1 degrees. The small bound improvement is not a successful conversion.
-Neither writer reached saved readback. Original inputs, scale, clips and limits
-remain unchanged. The older fifteen-second profile predates the new rest cache;
-it does not locate the current timeout.
+Canonical Shared now contains GLB runtime `c4379523` / fixture `aea3c365` and
+Blender runtime `1fdbf922` (correlation at `2eb0e6b6`). Diagnostics are `be5beb81`
+and `02743714`. Full portable builds pass with the existing 201/254 Media and
+103/112 Blender warning counts, zero errors. All **20 Media and 44 Blender cases
+pass**, including production GLB readback, cancellation and independent stored
+Blender arithmetic checks. Earlier fixture/oracle failures and the initial test
+batch's two-minute abort remain recorded; the corrected Media run took 2m40.616s.
 
-**AWE metadata completed:** runtime `dc10e59`, test-comment correction `330d533`,
-at the same pin. Existing model/animation container rows now retain bounded tool
-identity and exact authoring-unit bits without changing raw packets or row order.
-All 23 focused cases pass. Runtime compilation has zero warnings/errors; the
-corrected test build restores sixteen existing warnings and zero errors. Three
-invalid local-function XML comments were corrected without repeating unchanged
-behavior tests. Unknown defaults, explicit Assumed units and missing-conversion-
-scale refusal remain intact. ArtToolInfo is not a verified game-world unit scale.
+**Original Reporter remains incomplete.** Hash-matched production reader runs
+finish in roughly 2-3 seconds. GLB still cancels at the unchanged two-minute
+limit: early decline reduces vertex visits from 602,318 to 15,181, with 3,936
+attempts instead of 853. Only rest is accepted in both runs; no clip is certified.
+Geometry time falls from 92.054s to 3.632s, while destination hierarchy evaluation
+now accounts for 90.504s. These are bounded diagnostic measurements, not a
+completed-export speedup. Rejected attempts publish no partial evidence; accepted
+windows still visit every vertex and original slot, with unchanged fixed limits.
 
-**Shared range reuse completed:** `0696a733` removes duplicate native source
-position-range evaluation from GLB animation comparison. The new defined-range
-entry retains every four-slot/finite check and consumes the same result in the
-unchanged destination comparison; the older successful-output API stays intact.
-All 27 Core and 14 Media cases pass, including six new cases. Full Core/tests and
-Media/tests builds retain 197/314 and 201/254 warnings, zero errors. Loaded runtime
-hashes match the built outputs. This change is not adopted by AWE yet; no whole-
-export speedup is claimed. Annotation-only `fc87422b` removes an unnecessary S107
-suppression from the seven-parameter Blender constructor.
+Blender's bound improves only from 0.03386333840846049 m to 0.03381045127636774 m,
+still above 0.0005 m. Its maximum is node 42 / mesh 0 / primitive 0 / vertex 497 /
+skin 0. The dominant Y destination interval remains [-26.77107048034668,
+-26.71696662902832] m against an essentially exact source -26.7440185546875 m.
+The optional inverse witness preserves original rounding, flushing, all sixteen
+lanes and prepaid costs; it does not resolve this remaining destination slack.
+These are conservative bounds, not observed Blender displacement. Neither
+original writer reached saved readback. Source bytes, scale and clips are intact.
 
-Raw animated comparisons currently use independent source/destination ranges
-inside matching time windows. Existing generic correlated APIs use different
-source arithmetic and cannot substitute for raw G2. This code finding is not the
-measured cause of the current timeout. Next: identify the post-cache GLB phase,
-close the independent Blender rest bound, adopt the tested range reuse, then
-complete original-file readback and native own-clip GUI/render acceptance.
+AWE stays at `886c49f`, runtime `dc10e59`, test-comment `330d533`, exact Shared pin
+`535f8b87586d09cc009cc6e552236e8583dbd03b`. The diagnostics load identified canonical
+Shared binaries with the current AWE reader; they do not establish consumer/GUI
+adoption. Earlier reader/DLL evidence remains qualified to Reporter rest/0/0.5,
+PC53 binding and PC24 sampling, with 16,704 counted exact lanes and original
+vertex/normal/influence checks. Other revisions, unsampled poses and rendered
+parity remain open. The WIP reader is not presumed universally correct.
 
-Prior actual-reader/native-DLL evidence remains qualified to Reporter rest/0/0.5,
-PC53 binding and PC24 sampling: 16,704 counted exact lanes plus original vertex,
-normal and ordered influence checks. It does not qualify other revisions, eight
-rigid attachments, unlit evaluated normals or rendered parity. Native own-clip
-selection's earlier 60 cases and Windows build remain separate from uncompleted
-actual GUI interaction. All M1-M6/TB1-TB6/platform/release gates remain open.
-[Exact source, failures and payload evidence](docs/validation/blender-armature-static-20261001.json).
+Next: close GLB destination/window/refinement cost and isolate the remaining
+Blender destination factors at that vertex, then adopt Shared deliberately and
+complete original exports/readback and own-clip GUI/render acceptance. All
+M1-M6/TB1-TB6 and platform/release gates remain active.
+[Exact source, attempts and payload evidence](docs/validation/blender-armature-static-20261001.json).
 
-Owned processes are terminal. This run retains 31,875 added record bytes in the
-existing execution directory (1,597,091 total). Completed logs/runners were
-compressed with decoded SHA-256 verification; zero loose logs/runners, new
-backups, checkouts, payload copies or build trees. Two runner logs lack complete
-native compiler stdout because Out-Host bypassed stream redirection; terminal
-counts and exact built payloads are recorded, and tests were captured. Peer
-changes/pins are untouched; historical storage cleanup remains open.
-[Retention policy](docs/storage-retention.md).
+Owned runs are terminal. The existing execution directory contains 1,743,694
+bytes: 146,603 added record bytes this turn. Thirteen completed logs/runners were
+compressed with decoded SHA-256 verification (1,302,638 to 73,502 bytes). No loose
+logs/runners, new backups, checkouts, payload copies, build trees or owned fixture
+leftovers. Peer source and pins remain untouched; historical storage cleanup is
+still open. [Retention policy](docs/storage-retention.md).
 
 **Completed: shared native timeline caption correction.** Canonical runtime
 `d3954a9a` rounds reconstructed ticks before whole-second formatting. Its source

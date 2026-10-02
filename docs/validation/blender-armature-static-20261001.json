@@ -1584,5 +1584,591 @@
     },
     "next": "Identify post-cache GLB phase with bounded profiling, close independent Blender rest bound, adopt the tested native-range reuse, then original exports/readback and actual own-clip GUI checks. All M1-M6/TB1-TB6/platform/release gates remain open.",
     "ownedProcesses": "terminal"
+  },
+  "originalExportDiagnosisAndAdmission": {
+    "date": "2026-10-02",
+    "commits": {
+      "blenderMaximumDiagnostic": "be5beb81",
+      "rawGlbProgress": "02743714",
+      "diagnosticFixtureCorrection": "d25ba18e",
+      "earlyDecline": "c4379523",
+      "refinementFixtureOwner": "aea3c365",
+      "inverseWitness": "2eb0e6b6",
+      "modifierOracleAndExactComparisons": "1fdbf922"
+    },
+    "scope": "Canonical Shared managed processing. AWE remains at 886c49f, runtime dc10e59, test comment 330d533, pin 535f8b87586d09cc009cc6e552236e8583dbd03b. Mixed original-source diagnostics are not clean consumer, GUI or release acceptance.",
+    "implementation": "Raw G2 now attaches original-identity cancellation progress. Blender identifies its maximum placement/vertex and comparison intervals. GLB admission can stop after a complete finite over-limit vertex, returning no partial window; complete measurement, accepted coverage, all reached source/normal checks, cancellation and full-attempt charges remain. Skipped rejected errors can surface later or in a different order. Blender optionally retains actual inverse common-reciprocal correlation with full sixteen lanes and final-store/flush residuals; primary enclosures remain mandatory, intersection is destination-only, and extra work/storage are prepaid.",
+    "baselineGlb": {
+      "receipt": "original-writer-glb.json",
+      "scope": "Managed original-source diagnostic using canonical Shared and the current AWE reader; not a rebuilt-consumer or GUI acceptance claim.",
+      "appHead": "886c49f5a48b55aa7457477a74b92cc966672a57",
+      "sharedPin": "535f8b87586d09cc009cc6e552236e8583dbd03b",
+      "status": "failed",
+      "stage": "writer-execution",
+      "startedUtc": "2026-10-02T21:03:51.4009897Z",
+      "finishedUtc": "2026-10-02T21:05:53.3522975Z",
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "bytes": 2290688,
+          "sha256": "03ED13CB9EE4234B9EDE3FE424955938CE6E636CE04F8B6CB34BB78616A6BCC2",
+          "version": "0.1.0-preview.20260910.1+0696a7333977dc32690f035ab640b24246e5eb29"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\SharpGLTF.Core.dll",
+          "bytes": 527872,
+          "sha256": "AFABDA18EC5F3E7F861DECFB7C536074B918E814C5632B2795976F64106A0FBA",
+          "version": "1.0.6+multitool.validation.1.animation-pointer.2.camera.1.rest-matrix.1.upstream.5153478a209ca2e276d8092f7166ff9d7ae4974f"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+          "bytes": 100352,
+          "sha256": "95ED8F905E156BC0AA25CCC38737ADDEC21ADE2731A9F8438F8ADB8F867A8FC9",
+          "version": "0.1.0-preview.20260910.1+c0f06c0c10fdffb87e1dc3ffebb10aaba6d7ea07"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\CommunityToolkit.HighPerformance.dll",
+          "bytes": 123176,
+          "sha256": "F8E5787B02EC9FE8A27B9DEA5F4317DD2CDCE3E32680E3E8A26673C534549DBC",
+          "version": "8.4.0.1+638b41dad3"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\BCnEncoder.dll",
+          "bytes": 264192,
+          "sha256": "D02AC0CFF808C4AF99235E14BC48388E4A7990E51F8AD939B4A7541BD7FCF86F",
+          "version": "2.2.0+924e267a9fa70bd4fc08e4a9b9c8bba96e95933c"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\SixLabors.ImageSharp.dll",
+          "bytes": 2100736,
+          "sha256": "609A57965D0A7B5CCFB79D919EA7384E7EC86C03266B0390A19BD5F2104BC353",
+          "version": "3.1.12+4224257dccf1005973ae51de06993e4b3e502c21"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+          "bytes": 1360896,
+          "sha256": "7E835E4B0DC62A678803A9971DB5A977BE9C927FEE73059F4594D39CEFFF6E78",
+          "version": "0.1.0-preview.20260910.1+027437143fe7997eab1a673c0fa21562ae70bcc5"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.dll",
+          "bytes": 1443840,
+          "sha256": "6FA12208A2C33A1B34B38F714157EF1FFE2B9056C09F920D95B9D7B7EFCB4F1E",
+          "version": "0.1.0-preview.20260910.1+027437143fe7997eab1a673c0fa21562ae70bcc5"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.dll",
+          "bytes": 2206208,
+          "sha256": "3DC967A19BC3FDFE1FDAC659F6F71BAC59F689FF1DAE570E3A9906791B3C73A2",
+          "version": "0.1.0+dc10e594e47a6b22926e8ec7aeaf5898c9fdd741"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.Tests.dll",
+          "bytes": 4087808,
+          "sha256": "C7E7203A7F41785FA78119AAE1DAA8098D461C1804BF8F99115027F996AB9589",
+          "version": "1.0.0+330d53341ce2c882bec7ced3b20bdc1e863ed46b"
+        }
+      ],
+      "source": [
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)\\DATA1\\Models\\NewsReporter\\reporter_model.GR2",
+          "bytes": 83352,
+          "sha256": "5075C22256BB07187AC2FDBB7B12F9BD950A12B2BD79DFD029B06F034288AA28",
+          "version": null
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)\\DATA1\\Models\\NewsReporter\\reporter_idle1.GR2",
+          "bytes": 36925,
+          "sha256": "E4FA9174E0B83E9537CC04A4E9466E49D9DBB586C9E8187E59CE7ACF59BDE08D",
+          "version": null
+        }
+      ],
+      "readMilliseconds": 2899.2678,
+      "planMilliseconds": 5626.1413,
+      "hierarchyProgress": {
+        "attempts": 853,
+        "sourceWork": 281240,
+        "acceptedWindows": 1,
+        "refinedAttempts": 426,
+        "clip": 0,
+        "window": [
+          0.68595177,
+          0.68595177
+        ],
+        "pendingSiblings": 0,
+        "stage": "geometry",
+        "node": 42,
+        "primitive": 0,
+        "vertex": 638,
+        "visitedVertices": 602318,
+        "localMilliseconds": 0.0,
+        "geometryMilliseconds": 92054.2825,
+        "sourceMilliseconds": 434.4038,
+        "destinationMilliseconds": 18139.1589,
+        "paletteMilliseconds": 3652.1698,
+        "otherMilliseconds": 26.673,
+        "lastRefusal": "Direction transport cannot prove a finite nonzero vector and invariant determinant; narrow the parameter window or retain the diagnostic.",
+        "lastAcceptedClip": -1,
+        "lastAcceptedWindow": null,
+        "lastRefusedClip": 0,
+        "lastRefusedWindow": [
+          0.6849756,
+          0.6869279
+        ],
+        "lastRefusedNode": null,
+        "lastRefusedVertex": null,
+        "lastRefusedBound": null
+      },
+      "savedReadbackPassed": false
+    },
+    "currentGlb": {
+      "receipt": "native-admission-glb.json",
+      "scope": "Managed original-source diagnostic using canonical Shared and the current AWE reader; not a rebuilt-consumer or GUI acceptance claim.",
+      "appHead": "886c49f5a48b55aa7457477a74b92cc966672a57",
+      "sharedPin": "535f8b87586d09cc009cc6e552236e8583dbd03b",
+      "status": "failed",
+      "stage": "writer-execution",
+      "startedUtc": "2026-10-02T21:27:59.3006470Z",
+      "finishedUtc": "2026-10-02T21:30:01.0273349Z",
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "bytes": 2290688,
+          "sha256": "03ED13CB9EE4234B9EDE3FE424955938CE6E636CE04F8B6CB34BB78616A6BCC2",
+          "version": "0.1.0-preview.20260910.1+0696a7333977dc32690f035ab640b24246e5eb29"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\SharpGLTF.Core.dll",
+          "bytes": 527872,
+          "sha256": "AFABDA18EC5F3E7F861DECFB7C536074B918E814C5632B2795976F64106A0FBA",
+          "version": "1.0.6+multitool.validation.1.animation-pointer.2.camera.1.rest-matrix.1.upstream.5153478a209ca2e276d8092f7166ff9d7ae4974f"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+          "bytes": 100352,
+          "sha256": "95ED8F905E156BC0AA25CCC38737ADDEC21ADE2731A9F8438F8ADB8F867A8FC9",
+          "version": "0.1.0-preview.20260910.1+c0f06c0c10fdffb87e1dc3ffebb10aaba6d7ea07"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\CommunityToolkit.HighPerformance.dll",
+          "bytes": 123176,
+          "sha256": "F8E5787B02EC9FE8A27B9DEA5F4317DD2CDCE3E32680E3E8A26673C534549DBC",
+          "version": "8.4.0.1+638b41dad3"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\BCnEncoder.dll",
+          "bytes": 264192,
+          "sha256": "D02AC0CFF808C4AF99235E14BC48388E4A7990E51F8AD939B4A7541BD7FCF86F",
+          "version": "2.2.0+924e267a9fa70bd4fc08e4a9b9c8bba96e95933c"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\SixLabors.ImageSharp.dll",
+          "bytes": 2100736,
+          "sha256": "609A57965D0A7B5CCFB79D919EA7384E7EC86C03266B0390A19BD5F2104BC353",
+          "version": "3.1.12+4224257dccf1005973ae51de06993e4b3e502c21"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+          "bytes": 1361920,
+          "sha256": "79D3FB4C583F3CAB5799D7F60A62E1328398F0BAFE598E0C09F1FB783D866D8D",
+          "version": "0.1.0-preview.20260910.1+c43795231b8ef9080806652c576b0a58e57ef432"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.dll",
+          "bytes": 1443840,
+          "sha256": "6FA12208A2C33A1B34B38F714157EF1FFE2B9056C09F920D95B9D7B7EFCB4F1E",
+          "version": "0.1.0-preview.20260910.1+027437143fe7997eab1a673c0fa21562ae70bcc5"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.dll",
+          "bytes": 2206208,
+          "sha256": "3DC967A19BC3FDFE1FDAC659F6F71BAC59F689FF1DAE570E3A9906791B3C73A2",
+          "version": "0.1.0+dc10e594e47a6b22926e8ec7aeaf5898c9fdd741"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.Tests.dll",
+          "bytes": 4087808,
+          "sha256": "C7E7203A7F41785FA78119AAE1DAA8098D461C1804BF8F99115027F996AB9589",
+          "version": "1.0.0+330d53341ce2c882bec7ced3b20bdc1e863ed46b"
+        }
+      ],
+      "source": [
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)\\DATA1\\Models\\NewsReporter\\reporter_model.GR2",
+          "bytes": 83352,
+          "sha256": "5075C22256BB07187AC2FDBB7B12F9BD950A12B2BD79DFD029B06F034288AA28",
+          "version": null
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)\\DATA1\\Models\\NewsReporter\\reporter_idle1.GR2",
+          "bytes": 36925,
+          "sha256": "E4FA9174E0B83E9537CC04A4E9466E49D9DBB586C9E8187E59CE7ACF59BDE08D",
+          "version": null
+        }
+      ],
+      "readMilliseconds": 2526.9028,
+      "planMilliseconds": 5547.8537,
+      "hierarchyProgress": {
+        "attempts": 3936,
+        "sourceWork": 812099,
+        "acceptedWindows": 1,
+        "refinedAttempts": 1967,
+        "clip": 0,
+        "window": [
+          2.8012812,
+          2.8051858
+        ],
+        "pendingSiblings": 0,
+        "stage": "destination",
+        "node": null,
+        "primitive": null,
+        "vertex": null,
+        "visitedVertices": 15181,
+        "localMilliseconds": 0.0,
+        "geometryMilliseconds": 3631.7762,
+        "sourceMilliseconds": 1973.2581,
+        "destinationMilliseconds": 90503.7166,
+        "paletteMilliseconds": 18185.1525,
+        "otherMilliseconds": 57.8923,
+        "lastRefusal": "Direction transport cannot prove a finite nonzero vector and invariant determinant; narrow the parameter window or retain the diagnostic.",
+        "lastAcceptedClip": -1,
+        "lastAcceptedWindow": null,
+        "lastRefusedClip": 0,
+        "lastRefusedWindow": [
+          2.7973766,
+          2.8012812
+        ],
+        "lastRefusedNode": null,
+        "lastRefusedVertex": null,
+        "lastRefusedBound": null
+      },
+      "savedReadbackPassed": false
+    },
+    "baselineBlender": {
+      "receipt": "original-writer-blend.json",
+      "scope": "Managed original-source diagnostic using canonical Shared and the current AWE reader; not a rebuilt-consumer or GUI acceptance claim.",
+      "appHead": "886c49f5a48b55aa7457477a74b92cc966672a57",
+      "sharedPin": "535f8b87586d09cc009cc6e552236e8583dbd03b",
+      "status": "failed",
+      "stage": "writer-execution",
+      "startedUtc": "2026-10-02T21:10:16.5806505Z",
+      "finishedUtc": "2026-10-02T21:10:28.4095885Z",
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "bytes": 2290688,
+          "sha256": "03ED13CB9EE4234B9EDE3FE424955938CE6E636CE04F8B6CB34BB78616A6BCC2",
+          "version": "0.1.0-preview.20260910.1+0696a7333977dc32690f035ab640b24246e5eb29"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\SharpGLTF.Core.dll",
+          "bytes": 527872,
+          "sha256": "AFABDA18EC5F3E7F861DECFB7C536074B918E814C5632B2795976F64106A0FBA",
+          "version": "1.0.6+multitool.validation.1.animation-pointer.2.camera.1.rest-matrix.1.upstream.5153478a209ca2e276d8092f7166ff9d7ae4974f"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+          "bytes": 100352,
+          "sha256": "95ED8F905E156BC0AA25CCC38737ADDEC21ADE2731A9F8438F8ADB8F867A8FC9",
+          "version": "0.1.0-preview.20260910.1+c0f06c0c10fdffb87e1dc3ffebb10aaba6d7ea07"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\CommunityToolkit.HighPerformance.dll",
+          "bytes": 123176,
+          "sha256": "F8E5787B02EC9FE8A27B9DEA5F4317DD2CDCE3E32680E3E8A26673C534549DBC",
+          "version": "8.4.0.1+638b41dad3"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\BCnEncoder.dll",
+          "bytes": 264192,
+          "sha256": "D02AC0CFF808C4AF99235E14BC48388E4A7990E51F8AD939B4A7541BD7FCF86F",
+          "version": "2.2.0+924e267a9fa70bd4fc08e4a9b9c8bba96e95933c"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\SixLabors.ImageSharp.dll",
+          "bytes": 2100736,
+          "sha256": "609A57965D0A7B5CCFB79D919EA7384E7EC86C03266B0390A19BD5F2104BC353",
+          "version": "3.1.12+4224257dccf1005973ae51de06993e4b3e502c21"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+          "bytes": 1360896,
+          "sha256": "7E835E4B0DC62A678803A9971DB5A977BE9C927FEE73059F4594D39CEFFF6E78",
+          "version": "0.1.0-preview.20260910.1+027437143fe7997eab1a673c0fa21562ae70bcc5"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.dll",
+          "bytes": 1443840,
+          "sha256": "6FA12208A2C33A1B34B38F714157EF1FFE2B9056C09F920D95B9D7B7EFCB4F1E",
+          "version": "0.1.0-preview.20260910.1+027437143fe7997eab1a673c0fa21562ae70bcc5"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.dll",
+          "bytes": 2206208,
+          "sha256": "3DC967A19BC3FDFE1FDAC659F6F71BAC59F689FF1DAE570E3A9906791B3C73A2",
+          "version": "0.1.0+dc10e594e47a6b22926e8ec7aeaf5898c9fdd741"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.Tests.dll",
+          "bytes": 4087808,
+          "sha256": "C7E7203A7F41785FA78119AAE1DAA8098D461C1804BF8F99115027F996AB9589",
+          "version": "1.0.0+330d53341ce2c882bec7ced3b20bdc1e863ed46b"
+        }
+      ],
+      "source": [
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)\\DATA1\\Models\\NewsReporter\\reporter_model.GR2",
+          "bytes": 83352,
+          "sha256": "5075C22256BB07187AC2FDBB7B12F9BD950A12B2BD79DFD029B06F034288AA28",
+          "version": null
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)\\DATA1\\Models\\NewsReporter\\reporter_idle1.GR2",
+          "bytes": 36925,
+          "sha256": "E4FA9174E0B83E9537CC04A4E9466E49D9DBB586C9E8187E59CE7ACF59BDE08D",
+          "version": null
+        }
+      ],
+      "readMilliseconds": 1744.1661,
+      "planMilliseconds": 2032.8482,
+      "harnessBaseDirectory": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\bin\\Release\\net10.0",
+      "importer": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\bin\\Release\\net10.0\\blender\\import_model.py",
+        "bytes": 396933,
+        "sha256": "690ED225FB5F686BEE468F38658551BBB52EFEA2B1EEA0107AF7B79A741468F4",
+        "version": null
+      },
+      "savedReadbackPassed": false
+    },
+    "currentBlender": {
+      "receipt": "native-inverse-blend.json",
+      "scope": "Managed original-source diagnostic using canonical Shared and the current AWE reader; not a rebuilt-consumer or GUI acceptance claim.",
+      "appHead": "886c49f5a48b55aa7457477a74b92cc966672a57",
+      "sharedPin": "535f8b87586d09cc009cc6e552236e8583dbd03b",
+      "status": "failed",
+      "stage": "writer-execution",
+      "startedUtc": "2026-10-02T21:36:03.6341721Z",
+      "finishedUtc": "2026-10-02T21:36:17.0122154Z",
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "bytes": 2290688,
+          "sha256": "03ED13CB9EE4234B9EDE3FE424955938CE6E636CE04F8B6CB34BB78616A6BCC2",
+          "version": "0.1.0-preview.20260910.1+0696a7333977dc32690f035ab640b24246e5eb29"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\SharpGLTF.Core.dll",
+          "bytes": 527872,
+          "sha256": "AFABDA18EC5F3E7F861DECFB7C536074B918E814C5632B2795976F64106A0FBA",
+          "version": "1.0.6+multitool.validation.1.animation-pointer.2.camera.1.rest-matrix.1.upstream.5153478a209ca2e276d8092f7166ff9d7ae4974f"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+          "bytes": 100352,
+          "sha256": "95ED8F905E156BC0AA25CCC38737ADDEC21ADE2731A9F8438F8ADB8F867A8FC9",
+          "version": "0.1.0-preview.20260910.1+c0f06c0c10fdffb87e1dc3ffebb10aaba6d7ea07"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\CommunityToolkit.HighPerformance.dll",
+          "bytes": 123176,
+          "sha256": "F8E5787B02EC9FE8A27B9DEA5F4317DD2CDCE3E32680E3E8A26673C534549DBC",
+          "version": "8.4.0.1+638b41dad3"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\BCnEncoder.dll",
+          "bytes": 264192,
+          "sha256": "D02AC0CFF808C4AF99235E14BC48388E4A7990E51F8AD939B4A7541BD7FCF86F",
+          "version": "2.2.0+924e267a9fa70bd4fc08e4a9b9c8bba96e95933c"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\SixLabors.ImageSharp.dll",
+          "bytes": 2100736,
+          "sha256": "609A57965D0A7B5CCFB79D919EA7384E7EC86C03266B0390A19BD5F2104BC353",
+          "version": "3.1.12+4224257dccf1005973ae51de06993e4b3e502c21"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+          "bytes": 1361920,
+          "sha256": "79D3FB4C583F3CAB5799D7F60A62E1328398F0BAFE598E0C09F1FB783D866D8D",
+          "version": "0.1.0-preview.20260910.1+c43795231b8ef9080806652c576b0a58e57ef432"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.dll",
+          "bytes": 1447424,
+          "sha256": "E10FBF8ECA2B232D6FA87A87088A6BA706E7CB317892469D2F240E37E6886928",
+          "version": "0.1.0-preview.20260910.1+1fdbf922c332c12a2a09fd1bfbb05170bdc34199"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.dll",
+          "bytes": 2206208,
+          "sha256": "3DC967A19BC3FDFE1FDAC659F6F71BAC59F689FF1DAE570E3A9906791B3C73A2",
+          "version": "0.1.0+dc10e594e47a6b22926e8ec7aeaf5898c9fdd741"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.Tests.dll",
+          "bytes": 4087808,
+          "sha256": "C7E7203A7F41785FA78119AAE1DAA8098D461C1804BF8F99115027F996AB9589",
+          "version": "1.0.0+330d53341ce2c882bec7ced3b20bdc1e863ed46b"
+        }
+      ],
+      "source": [
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)\\DATA1\\Models\\NewsReporter\\reporter_model.GR2",
+          "bytes": 83352,
+          "sha256": "5075C22256BB07187AC2FDBB7B12F9BD950A12B2BD79DFD029B06F034288AA28",
+          "version": null
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)\\DATA1\\Models\\NewsReporter\\reporter_idle1.GR2",
+          "bytes": 36925,
+          "sha256": "E4FA9174E0B83E9537CC04A4E9466E49D9DBB586C9E8187E59CE7ACF59BDE08D",
+          "version": null
+        }
+      ],
+      "readMilliseconds": 2025.1251,
+      "planMilliseconds": 2377.3745,
+      "harnessBaseDirectory": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\bin\\Release\\net10.0",
+      "importer": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\bin\\Release\\net10.0\\blender\\import_model.py",
+        "bytes": 396933,
+        "sha256": "690ED225FB5F686BEE468F38658551BBB52EFEA2B1EEA0107AF7B79A741468F4",
+        "version": null
+      },
+      "savedReadbackPassed": false
+    },
+    "blenderPositionBounds": {
+      "beforeMetres": 0.03386333840846049,
+      "afterMetres": 0.03381045127636774,
+      "limitMetres": 0.0005,
+      "normalDegrees": 0.008861619812132307,
+      "normalLimitDegrees": 0.1,
+      "node": 42,
+      "mesh": 0,
+      "primitive": 0,
+      "vertex": 497,
+      "skin": 0,
+      "dominantAxis": "Y",
+      "axisBoundMetres": 0.027051925659186796,
+      "sourceInterval": [
+        -26.744018554687507,
+        -26.744018554687493
+      ],
+      "destinationInterval": [
+        -26.77107048034668,
+        -26.71696662902832
+      ],
+      "qualification": "Conservative bounds in the explicitly supplied metersPerUnit1 output space, not measured Blender displacement. Dominant-axis interval unchanged; rest still refuses."
+    },
+    "measurement": "Both GLB runs cancel at the unchanged120s deadline. Vertex visits decrease602318 to15181, attempts increase853 to3936; rest alone is accepted in both, no clip or output published. Geometry wall time92.054s to3.632s; destination90.504s now dominates. This is a pair of bounded diagnostic runs, not a completed-export throughput benchmark.",
+    "validation": {
+      "media": {
+        "receipt": "native-admission-correction.json",
+        "sourceCommit": "aea3c36552864a007497906ee90a34cb141a9fcc",
+        "scope": "Media runtime and focused tests; other payloads are identified retained binaries",
+        "status": "completed",
+        "startedUtc": "2026-10-02T21:23:28.5581896Z",
+        "finishedUtc": "2026-10-02T21:27:25.3408668Z",
+        "payload": [
+          {
+            "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+            "sha256": "03ED13CB9EE4234B9EDE3FE424955938CE6E636CE04F8B6CB34BB78616A6BCC2",
+            "version": "0.1.0-preview.20260910.1+0696a7333977dc32690f035ab640b24246e5eb29"
+          },
+          {
+            "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+            "sha256": "79D3FB4C583F3CAB5799D7F60A62E1328398F0BAFE598E0C09F1FB783D866D8D",
+            "version": "0.1.0-preview.20260910.1+c43795231b8ef9080806652c576b0a58e57ef432"
+          },
+          {
+            "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.dll",
+            "sha256": "6FA12208A2C33A1B34B38F714157EF1FFE2B9056C09F920D95B9D7B7EFCB4F1E",
+            "version": "0.1.0-preview.20260910.1+027437143fe7997eab1a673c0fa21562ae70bcc5"
+          },
+          {
+            "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.dll",
+            "sha256": "0801AE39FF9ED477E4B97A727413578A3D1D5E147DA72F5AA520398056967242",
+            "version": "0.1.0-preview.20260910.1+aea3c36552864a007497906ee90a34cb141a9fcc"
+          },
+          {
+            "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Blender.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.Tests.dll",
+            "sha256": "1767F3CA68E0B8D80828D6034AD94488E5694B1A5881E79AA145BD3D01938847",
+            "version": "0.1.0-preview.20260910.1+d25ba18ee2a24d0230ff7d28ba5e7f2346401a58"
+          }
+        ]
+      },
+      "blender": {
+        "receipt": "native-inverse-correction.json",
+        "sourceCommit": "1fdbf922c332c12a2a09fd1bfbb05170bdc34199",
+        "scope": "Media.Blender runtime and focused tests; other payloads are identified retained binaries",
+        "status": "completed",
+        "startedUtc": "2026-10-02T21:34:10.6737853Z",
+        "finishedUtc": "2026-10-02T21:35:35.9463070Z",
+        "payload": [
+          {
+            "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+            "sha256": "03ED13CB9EE4234B9EDE3FE424955938CE6E636CE04F8B6CB34BB78616A6BCC2",
+            "version": "0.1.0-preview.20260910.1+0696a7333977dc32690f035ab640b24246e5eb29"
+          },
+          {
+            "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+            "sha256": "79D3FB4C583F3CAB5799D7F60A62E1328398F0BAFE598E0C09F1FB783D866D8D",
+            "version": "0.1.0-preview.20260910.1+c43795231b8ef9080806652c576b0a58e57ef432"
+          },
+          {
+            "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.dll",
+            "sha256": "E10FBF8ECA2B232D6FA87A87088A6BA706E7CB317892469D2F240E37E6886928",
+            "version": "0.1.0-preview.20260910.1+1fdbf922c332c12a2a09fd1bfbb05170bdc34199"
+          },
+          {
+            "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.dll",
+            "sha256": "0801AE39FF9ED477E4B97A727413578A3D1D5E147DA72F5AA520398056967242",
+            "version": "0.1.0-preview.20260910.1+aea3c36552864a007497906ee90a34cb141a9fcc"
+          },
+          {
+            "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Blender.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.Tests.dll",
+            "sha256": "751E0AC8F19E6F221AEDB91F624EBF7CA46165393879B0B2FFFF3661747829E3",
+            "version": "0.1.0-preview.20260910.1+1fdbf922c332c12a2a09fd1bfbb05170bdc34199"
+          }
+        ]
+      },
+      "finalCases": {
+        "Media": 20,
+        "Blender": 44,
+        "failed": 0,
+        "skipped": 0
+      },
+      "fullWarnings": {
+        "Media": 201,
+        "Media.Tests": 254,
+        "Blender": 103,
+        "Blender.Tests": 112
+      },
+      "errors": 0,
+      "earlierAttempts": [
+        "original-diagnostic-build.json: Media9 pass, Blender16/17; fixture scale rounded to identity.",
+        "original-diagnostic-correction.json: all17 Blender cases pass.",
+        "original-writer-blend-harness.json: PowerShell base-directory lookup missed importer before geometry; corrected standalone harness uses existing built importer without copying payloads.",
+        "native-admission-build.json:16 completed passing cases, one fixture owner failure, batch canceled at2m. Fixture retains original owners; final20-case run passes in2m40.616s under10m harness limit.",
+        "native-inverse-build.json:37/44 pass. Six new oracles omitted Blender stored displacement roundtrip; existing work expectation omitted four new prepaid work items. Corrected oracle/counts and narrow exact-equality annotations restore44pass and warning baseline."
+      ],
+      "limits": "No output limits, source bytes, original clip, scale, public CLI options or reader semantics changed. No new consumer pin, Windows GUI, rendered-image, Linux or macOS result."
+    },
+    "arithmeticReference": "https://gitlab.com/libeigen/eigen/-/raw/8a1083e9bf41b91fdea6546681f806154efdc25a/Eigen/src/LU/arch/InverseSize4.h",
+    "storage": {
+      "manifest": "original-diagnostic-log-retention.json",
+      "compressedReplacements": 13,
+      "rawBytes": 1302638,
+      "compressedBytes": 73502,
+      "decodedSha256Verified": true,
+      "executionDirectoryBytes": 1743694,
+      "baselineDirectoryBytes": 1597091,
+      "addedRecordBytes": 146603,
+      "looseLogsOrRunners": 0,
+      "newBackupsCheckoutsPayloadCopiesBuildTrees": 0,
+      "ownedProcesses": "terminal",
+      "temporaryFixtureLeftovers": 0,
+      "qualification": "This run record cleanup does not resolve historical machine-wide storage use."
+    },
+    "next": "Resolve GLB destination-hierarchy/window/refinement cost under the unchanged complete-clip budget. Isolate remaining Blender node42/vertex497 destination factor uncertainty; common-reciprocal contraction only slightly improved the total and did not narrow dominantY. Then deliberately adopt exact Shared in AWE and complete original-file saved readback and own-clip GUI/render checks. All M1-M6/TB1-TB6 remain active."
   }
 }

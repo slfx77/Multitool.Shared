@@ -55,7 +55,8 @@ internal static class ModelGltfGranny2AnimationConversion
                 token.ThrowIfCancellationRequested();
                 var keys = new SortedSet<float>();
                 var nativeTracks = factors.Tracks.Where(track => track.AnimationIndex == clip &&
-                    track.Source.Granny2Srt is not null).ToArray();
+                    track.Source.Granny2Srt is not null && ModelGltfGrannySrtAnimation.CanRefineNativeTrack(
+                        track, context.ChargeRefinementWork, token)).ToArray();
                 var bounds = MeasureClip(plan, derived, map, context, clip, prepared, nativeTracks, keys, token);
                 if (keys.Count == 0)
                 {
@@ -81,7 +82,7 @@ internal static class ModelGltfGranny2AnimationConversion
     /// <param name="plan">Source-bound output allowances.</param><param name="derived">Current actual destination.</param>
     /// <param name="map">Original and prepared identities.</param><param name="context">Persistent evidence/work owner.</param>
     /// <param name="clip">Original clip index.</param><param name="prepared">Matching destination clip index.</param>
-    /// <param name="nativeTracks">Current candidate factors with their actual native sampling times.</param>
+    /// <param name="nativeTracks">Repairable candidate factors with their actual native sampling times; invariant owners are excluded.</param>
     /// <param name="keys">Receives only native refinement requests; any request invalidates this pass's aggregate.</param>
     /// <param name="token">Cancels window traversal.</param>
     /// <returns>Maxima of accepted windows, publishable only when no keys were requested.</returns>
@@ -168,8 +169,8 @@ internal static class ModelGltfGranny2AnimationConversion
         double.IsFinite(value.MaximumNormalErrorDegrees) && value.MaximumNormalErrorDegrees <= ModelGltfHierarchyDirections.MaximumDegrees &&
         double.IsFinite(value.MaximumRawNormalLengthChange);
 
-    /// <summary>Requests an absent native key or refuses a point already represented by every raw track's exact sample.</summary>
-    /// <param name="tracks">Current factors retaining original native sampling times separately from factor-inserted keys.</param>
+    /// <summary>Requests an absent native key on a repairable track or refuses a point with no eligible resampling target.</summary>
+    /// <param name="tracks">Repairable factors retaining original native sampling times separately from factor-inserted keys.</param>
     /// <param name="seconds">Failed singleton output time.</param><param name="keys">Bounded shared refinement batch.</param>
     /// <param name="token">Cancels target/channel scans.</param>
     /// <returns>Whether this pass added a distinct request, rather than revisiting an already requested point.</returns>
@@ -183,7 +184,7 @@ internal static class ModelGltfGranny2AnimationConversion
             if (!Contains(track.Factors.Input.Times, seconds)) absent = true;
         }
         if (!absent)
-            throw new NotSupportedException("Native animation geometry exceeds its allowance at an existing source sample; more keys cannot repair the measured representation loss.");
+            throw new NotSupportedException("Native animation geometry exceeds its allowance with no absent native sample on a noninvariant candidate; further native resampling is unavailable.");
         if (keys.Count >= ModelGltfAnimatedAffineConversion.MaximumKeys)
             throw new NotSupportedException("Native animation refinement exceeds 65,536 requested keys.");
         token.ThrowIfCancellationRequested();

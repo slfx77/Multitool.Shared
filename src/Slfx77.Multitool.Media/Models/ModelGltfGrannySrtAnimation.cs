@@ -116,7 +116,10 @@ internal static class ModelGltfGrannySrtAnimation
     /// <param name="token">Cancels validation, unions, sampling and factorization.</param>
     /// <param name="chargeWork">Persistent attempt accounting, retained by the caller across successful and failed refinement.</param>
     /// <param name="retainedAdmissionPlan">Optional original admission plan that remains live beside the current plan across retries.</param>
-    /// <returns>A new plan sharing unchanged recipes, targets, fidelity and unrelated tracks; the original on an empty request.</returns>
+    /// <returns>A new plan sharing unchanged recipes, targets, fidelity and unrelated or invariant native tracks;
+    /// the original when no candidate requires resampling.</returns>
+    /// <remarks>Invariant candidates retain all existing keys and their exact factor owners. Their unchanged
+    /// Float32 channel evaluation still requires complete source-to-written geometry evidence.</remarks>
     /// <exception cref="ArgumentException">The document no longer retains the exact planned sources or requested times are invalid.</exception>
     /// <exception cref="NotSupportedException">Key visits, factor accuracy or combined old/new live storage exceed bounded allowances.</exception>
     internal static ModelGltfGrannySrtPlan Refine(ModelGltfGrannySrtPlan plan, ModelDocument originalDocument,
@@ -163,11 +166,19 @@ internal static class ModelGltfGrannySrtAnimation
         if (additionalOutputTimes.Count == 0) return plan;
         var replacements = new List<ModelGltfGrannySrtTrack>(plan.Tracks.Count);
         var changed = false;
+        float? retainedStop = null;
         foreach (var track in plan.Tracks)
         {
             token.ThrowIfCancellationRequested();
             if (track.AnimationIndex != clipIndex || track.Factors.Input.Origin != ModelGltfAnimatedAffineOrigin.Granny2Candidate)
             {
+                replacements.Add(track);
+                continue;
+            }
+            if (!CanRefineNativeTrack(track, chargeWork, token))
+            {
+                retainedStop ??= (float)ModelGltfGrannySrtInput.Window(originalDocument.Animations[clipIndex], token).Seconds;
+                ValidateRetainedRequest(additionalOutputTimes, retainedStop.Value, chargeWork, token);
                 replacements.Add(track);
                 continue;
             }
@@ -184,6 +195,77 @@ internal static class ModelGltfGrannySrtAnimation
         }
         token.ThrowIfCancellationRequested();
         return changed ? plan.WithTracks(replacements) : plan;
+    }
+
+    /// <summary>Identifies raw candidates that may need new native keys, preserving provably invariant owners.</summary>
+    /// <param name="track">The original source and exact retained candidate factors.</param>
+    /// <param name="chargeWork">Persistent accounting for qualification visits.</param>
+    /// <param name="token">Cancels source metadata and stored-key comparisons.</param>
+    /// <returns>False for nonnative tracks or singleton-component sources whose input matrices and both
+    /// stored factor sequences are bit-identical; true for every other raw candidate.</returns>
+    /// <remarks>This is a reuse decision, not an interpolation or geometry certificate. Equal endpoints can
+    /// still incur Float32 evaluation error; unchanged candidates remain subject to complete geometry admission.</remarks>
+    internal static bool CanRefineNativeTrack(ModelGltfGrannySrtTrack track, Action<int>? chargeWork, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(track);
+        chargeWork?.Invoke(1);
+        token.ThrowIfCancellationRequested();
+        var input = track.Factors.Input;
+        if (input.Origin != ModelGltfAnimatedAffineOrigin.Granny2Candidate || track.Source.Granny2Srt is not { } source)
+            return false;
+        if (source.Translation is { ControlPointCount: > 1 } || source.Rotation is { ControlPointCount: > 1 } ||
+            source.ScaleRows.Any(static row => row.ControlPointCount > 1)) return true;
+        for (var key = 1; key < input.Times.Count; key++)
+        {
+            token.ThrowIfCancellationRequested();
+            chargeWork?.Invoke(1);
+            token.ThrowIfCancellationRequested();
+            for (var lane = 0; lane < 16; lane++)
+                if (BitConverter.SingleToInt32Bits(input.Values[key * 16 + lane]) !=
+                    BitConverter.SingleToInt32Bits(input.Values[lane])) return true;
+        }
+        var factors = track.Factors;
+        for (var key = 1; key < factors.Times.Count; key++)
+        {
+            token.ThrowIfCancellationRequested();
+            chargeWork?.Invoke(1);
+            token.ThrowIfCancellationRequested();
+            if (!SameTrsBits(factors.Children[0], factors.Children[key]) ||
+                !SameTrsBits(factors.Parents[0], factors.Parents[key])) return true;
+        }
+        return false;
+    }
+
+    /// <summary>Compares every stored TRS scalar, including quaternion signs and signed zero.</summary>
+    /// <param name="first">The first stored factor.</param><param name="other">Another key's factor.</param>
+    /// <returns>Whether all ten Float32 encodings are identical.</returns>
+    private static bool SameTrsBits(SceneTrs first, SceneTrs other)
+    {
+        ReadOnlySpan<float> left = [first.Translation.X, first.Translation.Y, first.Translation.Z,
+            first.Rotation.X, first.Rotation.Y, first.Rotation.Z, first.Rotation.W, first.Scale.X, first.Scale.Y, first.Scale.Z];
+        ReadOnlySpan<float> right = [other.Translation.X, other.Translation.Y, other.Translation.Z,
+            other.Rotation.X, other.Rotation.Y, other.Rotation.Z, other.Rotation.W, other.Scale.X, other.Scale.Y, other.Scale.Z];
+        for (var lane = 0; lane < left.Length; lane++)
+            if (BitConverter.SingleToInt32Bits(left[lane]) != BitConverter.SingleToInt32Bits(right[lane])) return false;
+        return true;
+    }
+
+    /// <summary>Retains request-domain validation and duplicate visit charges when no new keys are allocated.</summary>
+    /// <param name="additional">Every requested output instant, including duplicates.</param>
+    /// <param name="stop">The unchanged original complete output extent.</param>
+    /// <param name="chargeWork">Persistent request-visit accounting.</param><param name="token">Cancels each visit.</param>
+    private static void ValidateRetainedRequest(IReadOnlyList<float> additional, float stop,
+        Action<int>? chargeWork, CancellationToken token)
+    {
+        foreach (var seconds in additional)
+        {
+            token.ThrowIfCancellationRequested();
+            chargeWork?.Invoke(1);
+            token.ThrowIfCancellationRequested();
+            if (!float.IsFinite(seconds) || BitConverter.SingleToInt32Bits(seconds) < 0 || seconds > stop)
+                throw new ArgumentOutOfRangeException(nameof(additional), "Refinement instants must fit the finite nonnegative complete output window.");
+        }
     }
 
     /// <summary>Retains all original output key bits while bounding union visits and new allocation.</summary>

@@ -115,19 +115,20 @@ public sealed class BlendSkinNormalPackageIntegrationTests
             var row = rows[sample];
             Assert.Equal(Times[sample], row.GetProperty("time").GetDouble());
             Assert.True(row.GetProperty("driversValid").GetBoolean());
-            Assert.Equal(source.Vertices.Count, row.GetProperty("raw").GetArrayLength());
-            for (var corner = 0; corner < source.Vertices.Count; corner++)
+            Assert.Equal(source.Indices.Count, row.GetProperty("raw").GetArrayLength());
+            for (var corner = 0; corner < source.Indices.Count; corner++)
             {
+                var vertex = source.Indices[corner];
                 for (var slot = 0; slot < 4; slot++)
                 {
-                    Assert.Equal(influences.JointIndices[corner * 4 + slot], row.GetProperty("joints")[corner][slot].GetInt32());
-                    Assert.Equal(BitConverter.SingleToInt32Bits(influences.Weights[corner * 4 + slot]),
+                    Assert.Equal(influences.JointIndices[vertex * 4 + slot], row.GetProperty("joints")[corner][slot].GetInt32());
+                    Assert.Equal(BitConverter.SingleToInt32Bits(influences.Weights[vertex * 4 + slot]),
                         BitConverter.SingleToInt32Bits(row.GetProperty("weights")[corner][slot].GetSingle()));
                 }
                 for (var lane = 0; lane < 3; lane++)
-                    Assert.Equal(BitConverter.SingleToInt32Bits(source.Vertices[corner].Normal[lane]),
+                    Assert.Equal(BitConverter.SingleToInt32Bits(source.Vertices[vertex].Normal[lane]),
                         BitConverter.SingleToInt32Bits(row.GetProperty("source")[corner][lane].GetSingle()));
-                var raw = Expected(source, corner, Times[sample]);
+                var raw = Expected(source, vertex, Times[sample]);
                 Contains(raw, row.GetProperty("raw")[corner]);
                 var length = Math.Sqrt(raw.X * raw.X + raw.Y * raw.Y + raw.Z * raw.Z);
                 Assert.True(length > 0);

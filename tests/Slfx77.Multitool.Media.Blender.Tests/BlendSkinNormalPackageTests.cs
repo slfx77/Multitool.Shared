@@ -12,13 +12,12 @@ namespace Slfx77.Multitool.Media.Blender.Tests;
 /// <summary>Checks original normal-slot packaging independently of the position lanes chosen for welded vertices.</summary>
 public sealed class BlendSkinNormalPackageTests
 {
-    private static readonly int[] Roots = [0, 1, 2];
+    private static readonly int[] Roots = [3];
+    private static readonly int[] RootChildren = [0, 1, 2];
     private static readonly int[] Palette = [0, 1];
     private static readonly int[] DirectMesh = [2];
     private static readonly int[] Slots = [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1];
     private static readonly int[] QuadTriangles = [0, 1, 2, 0, 2, 3];
-    private static readonly int[] QuadCorners = [0, 1, 2, 3];
-    private static readonly int[] QuadSize = [4];
     private static readonly int[] SeamCorners = [0, 1, 2, 3, 2, 1];
     private static readonly int[] SeamSizes = [3, 3];
     private static readonly int[] SeamPoints = [0, 1, 2, 0];
@@ -124,21 +123,18 @@ public sealed class BlendSkinNormalPackageTests
     internal static BlendNativeHierarchyLayout Layout(ModelDocument source) =>
         BlendNativeHierarchyLayout.Create(source, DirectMesh, TestContext.Current.CancellationToken);
 
-    /// <summary>Uses real complete-phase hierarchy comparisons; supplied static conditions make no geometry or normal fidelity claim.</summary>
+    /// <summary>Supplies conditional hierarchy rows for static package-format tests without claiming numerical hierarchy or geometry proof.</summary>
     internal static BlenderPackageRequest Request(ModelDocument source, BlendNativeHierarchyLayout layout,
-        IReadOnlyList<BlendArmatureStaticBounds>? conditions, BlendGrannySrtPreparation? curves = null)
+        IReadOnlyList<BlendArmatureStaticBounds>? conditions)
     {
         var token = TestContext.Current.CancellationToken;
-        curves ??= new BlendGrannySrtPreparation();
-        var preparation = BlendNativeHierarchyPreparation.Create(ScenePoseEvaluator.CreateSourceSpace(source, token), layout, curves, 1, token);
-        if (conditions is not null) preparation.PrepareArmatures(conditions, token);
-        var hierarchy = preparation.Analyze(static (_, _, _, _) => true, token);
-        var report = new ModelFidelityReport(hierarchy.MaximumAbsoluteComponentErrors.Select((error, index) =>
+        var report = new ModelFidelityReport(Enumerable.Range(0, source.Nodes.Count).Select(static index =>
             new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index), "transform/world-composition",
-                ModelFidelityOutcome.Approximated, BlendReasonCodes.NodeWorldCompositionBounded, "Complete hierarchy window comparison.",
-                new ModelFidelityBounds("output world", "matrix-component", error, error))), token);
+                ModelFidelityOutcome.Approximated, BlendReasonCodes.NodeWorldCompositionBounded,
+                "Conditional package test input; no numerical hierarchy proof.",
+                new ModelFidelityBounds("conditional test world", "matrix-component", 0, 0))), token);
         return new BlenderPackageRequest(source, BlendTestWriter.Options(), report, [], null, null,
-            grannySrtPreparation: curves, nativeHierarchyLayout: layout, staticArmatureBounds: conditions);
+            nativeHierarchyLayout: layout, staticArmatureBounds: conditions);
     }
 
     /// <summary>Builds positive ordinary source slots, optional welded copies and authored quaternion sample keys.</summary>
@@ -149,14 +145,15 @@ public sealed class BlendSkinNormalPackageTests
             new SceneVertex(position, Normals[index], Vector4.One, Vector2.Zero)), seam ? SeamCorners : QuadTriangles,
             skinInfluences: new SceneSkinInfluences(4, Slots, seam ? SeamWeights : OrdinaryWeights), normalMode: normalMode)
         {
-            Faces = new SceneFaceList(seam ? SeamSizes : QuadSize, seam ? SeamCorners : QuadCorners),
+            Faces = seam ? new SceneFaceList(SeamSizes, SeamCorners) : null,
             PointIndices = seam ? new ScenePointIndices(3, SeamPoints) : null
         };
         var identity = new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
         return new ModelDocument("fixture", "packaged skin normals", [new SceneDefinition("scene", Roots)],
             [new SceneNode("joint_z", identity), new SceneNode("joint_y", identity),
-                new SceneNode("mesh", identity, meshIndex: 0, skinIndex: 0)], [new SceneMesh("mesh", [primitive])],
-            skins: [new SceneSkin("skin", Palette, Binds)],
+                new SceneNode("mesh", identity, meshIndex: 0, skinIndex: 0),
+                new SceneNode("root", identity, RootChildren)], [new SceneMesh("mesh", [primitive])],
+            skins: [new SceneSkin("skin", Palette, Binds, skeletonRootNodeIndex: 3)],
             animations: animated ? [new SceneAnimation("turn", [], transformTracks:
                 [Rotation(0, Vector3.UnitZ, 1), Rotation(1, Vector3.UnitY, -1)], durationSeconds: 1)] : null,
             units: new SceneUnits(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.ZUp);

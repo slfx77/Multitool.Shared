@@ -78,10 +78,10 @@ internal static class BlenderPackageNormalInfluencesMapper
             if ((uint)source.JointIndices[index] >= (uint)paletteSize || !float.IsFinite(weight) || weight is < 0 or > 1)
                 throw new NotSupportedException("Original normal slots require present joints and finite weights in [0, 1].");
         }
-        foreach (var vertex in primitive.Vertices)
+        foreach (var normal in primitive.Vertices.Select(static vertex => vertex.Normal))
         {
             token.ThrowIfCancellationRequested();
-            if (!float.IsFinite(vertex.Normal.X) || !float.IsFinite(vertex.Normal.Y) || !float.IsFinite(vertex.Normal.Z))
+            if (!float.IsFinite(normal.X) || !float.IsFinite(normal.Y) || !float.IsFinite(normal.Z))
                 throw new NotSupportedException("Original normal directions must be finite for native transport.");
         }
         token.ThrowIfCancellationRequested();

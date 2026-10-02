@@ -56,7 +56,7 @@ internal sealed class ModelGltfGranny2RestPosition
         ArgumentNullException.ThrowIfNull(sourceRange);
         ArgumentNullException.ThrowIfNull(chargeWork);
         ArgumentNullException.ThrowIfNull(output);
-        if (!sourceRange.StartSeconds.Equals(sourceRange.StopSeconds))
+        if (BitConverter.SingleToInt32Bits(sourceRange.StartSeconds) != BitConverter.SingleToInt32Bits(sourceRange.StopSeconds))
             throw new ArgumentException("Optional native position refinement requires a synchronized singleton source window.", nameof(sourceRange));
         ArgumentOutOfRangeException.ThrowIfNegative(sourceSkin);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(sourceSkin, sourceRange.SkinMatrices.Count);

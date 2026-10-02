@@ -323,7 +323,7 @@ internal sealed class ModelGltfGranny2StaticEvidence
             else
             {
                 var original = ranges.SkinMatrices[group.Key];
-                var positionRefinement = first.Equals(last)
+                var positionRefinement = BitConverter.SingleToInt32Bits(first) == BitConverter.SingleToInt32Bits(last)
                     ? new ModelGltfGranny2RestPosition(joints, binds, ranges, group.Key, _output, _budget.ChargeSourceWork, token)
                     : null;
                 var palette = positionRefinement?.Palette ??

@@ -147,6 +147,7 @@ public sealed class ModelGltfHierarchyProgressTests
         progress.LocateNode(82);
         progress.LocatePrimitive(7);
         progress.VisitVertex(155);
+        progress.Declined(.0006, .02, .01);
         progress.RequestedKey();
         progress.RequestedKey();
         progress.RefinementCompleted();
@@ -165,6 +166,9 @@ public sealed class ModelGltfHierarchyProgressTests
         Assert.Equal(7, data["primitive"]);
         Assert.Equal(155, data["vertex"]);
         Assert.Equal(1L, data["visitedVertices"]);
+        Assert.Equal(.0006, data["declinedPositionBound"]);
+        Assert.Equal(.02, data["declinedNormalDegrees"]);
+        Assert.Equal(.01, data["declinedRawNormalLengthChange"]);
         Assert.Equal(17, data["sourceWork"]);
         Assert.Equal(2, data["requestedKeys"]);
         Assert.Equal(1, data["refinementPasses"]);
@@ -176,6 +180,9 @@ public sealed class ModelGltfHierarchyProgressTests
         Assert.Null(next["node"]);
         Assert.Null(next["primitive"]);
         Assert.Null(next["vertex"]);
+        Assert.Null(next["declinedPositionBound"]);
+        Assert.Null(next["declinedNormalDegrees"]);
+        Assert.Null(next["declinedRawNormalLengthChange"]);
         ReadOnlySpan<string> timingNames = ["sourceMilliseconds", "destinationMilliseconds", "paletteMilliseconds"];
         foreach (var name in timingNames) Assert.True(Assert.IsType<double>(data[name]) >= 0);
     }

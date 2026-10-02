@@ -276,6 +276,7 @@ internal sealed class ModelGltfGranny2StaticMeasurement
             {
                 token.ThrowIfCancellationRequested();
                 Declined = true;
+                _progress?.Declined(_position, _normal, _length);
                 return;
             }
         }

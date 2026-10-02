@@ -38,6 +38,9 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
     private int? _primitive;
     private int? _vertex;
     private long _visitedVertices;
+    private double? _declinedPosition;
+    private double? _declinedNormal;
+    private double? _declinedLength;
 
     /// <summary>Records the next proof domain before its unchanged work admission and execution.</summary>
     /// <param name="clip">Original clip index, or minus one for rest.</param>
@@ -49,6 +52,9 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
         _clip = clip;
         _window = window;
         _pending = pending;
+        _declinedPosition = null;
+        _declinedNormal = null;
+        _declinedLength = null;
         LocateNode(null);
     }
 
@@ -108,6 +114,19 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
     /// <summary>Counts a completed native factor refinement and matching destination replacement before full-clip retry.</summary>
     internal void RefinementCompleted() => _refinementPasses++;
 
+    /// <summary>Retains the incomplete finite maxima that caused the current geometry attempt to stop early.</summary>
+    /// <param name="position">Largest visited output-position bound, in output coordinate units.</param>
+    /// <param name="normal">Largest visited normal-direction bound, in degrees.</param>
+    /// <param name="length">Largest visited raw normal length-to-unit change.</param>
+    /// <remarks>These scalars describe the current window and visited prefix only. They are cleared at
+    /// the next attempt and never participate in acceptance or published fidelity evidence.</remarks>
+    internal void Declined(double position, double normal, double length)
+    {
+        _declinedPosition = position;
+        _declinedNormal = normal;
+        _declinedLength = length;
+    }
+
     /// <summary>Records one discarded broad proof without retaining its exception, source arrays or scratch buffers.</summary>
     /// <param name="failure">The original refusal being handled by the unchanged subdivision policy.</param>
     internal void Refined(NotSupportedException failure)
@@ -155,6 +174,9 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
             ["primitive"] = _primitive,
             ["vertex"] = _vertex,
             ["visitedVertices"] = _visitedVertices,
+            ["declinedPositionBound"] = _declinedPosition,
+            ["declinedNormalDegrees"] = _declinedNormal,
+            ["declinedRawNormalLengthChange"] = _declinedLength,
             ["localMilliseconds"] = _localTicks * 1000d / Stopwatch.Frequency,
             ["geometryMilliseconds"] = _geometryTicks * 1000d / Stopwatch.Frequency,
             ["sourceMilliseconds"] = _sourceTicks * 1000d / Stopwatch.Frequency,

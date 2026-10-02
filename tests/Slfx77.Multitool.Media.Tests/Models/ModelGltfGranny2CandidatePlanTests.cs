@@ -348,8 +348,10 @@ public sealed class ModelGltfGranny2CandidatePlanTests
             new SceneMatrixTrack(1, PointTime, SingletonMatrices, SceneMatrixInterpolation.LinearClamped);
         var rest = new SceneGranny2Frame(SceneGrannySrt.Identity, raw.Components, SceneGranny2Precision.Pc24);
         var ordinary = new SceneNode("ordinary", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One));
+        var extra = invariantExtra ? new SceneNode("constant raw", new SceneGranny2Frame(SceneGrannySrt.Identity,
+            SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24)) : ordinary;
         var original = new ModelDocument("granny2", "candidate planning", [new SceneDefinition("scene", [0, 1])],
-            [new SceneNode("raw", rest), ordinary], [], animations:
+            [new SceneNode("raw", rest), extra], [], animations:
             [new SceneAnimation("duplicate", [], matrixTracks: [track, singleton], durationSeconds: 1),
                 new SceneAnimation("duplicate", [], matrixTracks: [track], durationSeconds: 1)]);
         SceneValidation.ValidateStructure(original, token);

@@ -37,6 +37,8 @@ internal sealed class BlendMatrixInverseWitness
     internal BlendMatrixEnvelope Inverse { get; }
 
     /// <summary>Checks all final packet images before retaining optional common-reciprocal evidence.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Exact interval identity and singleton detection are required for runtime correspondence and rounding bounds; a tolerance would be unsound.")]
     internal static BlendMatrixInverseWitness? TryCreate(BlendMatrixEnvelope inverse,
         ReadOnlySpan<B> numerator, B reciprocal, CancellationToken token)
     {

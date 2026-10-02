@@ -70,7 +70,7 @@ public sealed class BlendMatrixInverseWitnessTests
         }
         var nativeTarget = StoredProduct(Matrix4x4.Identity, StoredProduct(helperMatrix, jointMatrix));
         var channel = StoredProduct(nativeInverse, StoredProduct(nativeTarget, armatureMatrix));
-        var destination = Vector3.Transform(point, channel);
+        var destination = StoredModifierPosition(point, channel);
         Assert.InRange(destination.X, output[0].Low, output[0].High);
         Assert.InRange(destination.Y, output[1].Low, output[1].High);
         Assert.InRange(destination.Z, output[2].Low, output[2].High);
@@ -167,6 +167,31 @@ public sealed class BlendMatrixInverseWitnessTests
                 result[row, column] = first + second;
             }
         return result;
+    }
+
+    /// <summary>Retains both object transforms and the one-weight modifier's stored displacement round trip.</summary>
+    private static Vector3 StoredModifierPosition(Vector3 point, Matrix4x4 channel)
+    {
+        var armaturePoint = StoredTransform(point, Matrix4x4.Identity);
+        var transformed = StoredTransform(armaturePoint, channel);
+        // Weight and normalized contribution are exactly one, but subtraction and addition still store Float32.
+        var delta = transformed - armaturePoint;
+        var moved = armaturePoint + delta;
+        return StoredTransform(moved, Matrix4x4.Identity);
+    }
+
+    /// <summary>Uses the admitted ordered scalar transform with each product and sum stored independently.</summary>
+    private static Vector3 StoredTransform(Vector3 point, Matrix4x4 matrix) => new(
+        StoredCoordinate(point, matrix, 0), StoredCoordinate(point, matrix, 1), StoredCoordinate(point, matrix, 2));
+
+    /// <summary>Retains the zero-started three-term reduction followed by the translation store.</summary>
+    private static float StoredCoordinate(Vector3 point, Matrix4x4 matrix, int axis)
+    {
+        var value = 0f;
+        value += point.X * matrix[0, axis];
+        value += point.Y * matrix[1, axis];
+        value += point.Z * matrix[2, axis];
+        return value + matrix[3, axis];
     }
 
     /// <summary>Computes the exact-real four-coordinate reference separately from later runtime store losses.</summary>

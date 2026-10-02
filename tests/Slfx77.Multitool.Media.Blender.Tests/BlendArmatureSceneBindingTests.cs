@@ -133,8 +133,9 @@ public sealed class BlendArmatureSceneBindingTests
         Assert.Equal(0, moving[0].First);
         Assert.Equal(1, moving[^1].Last);
         for (var index = 1; index < moving.Length; index++) Assert.Equal(moving[index - 1].Last, moving[index].First);
-        // Rest additionally prepares four local product residuals and queries each original vertex once.
-        Assert.Equal(1 + accepted.Count + rejected.Count + 4 + Positions.Length, bindingWork);
+        // The inverse witness adds one preparation charge and one charge per rest vertex (four here).
+        // Rest also prepares four local product residuals; each point now uses both contractions.
+        Assert.Equal(2 + accepted.Count + rejected.Count + 4 + 2 * Positions.Length, bindingWork);
         Assert.True(coordinator.WorkItems > bindingWork);
     }
 

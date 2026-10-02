@@ -51,6 +51,8 @@ internal sealed class BlendArmatureChannelPointBounds
         TryCreate(inverseRest, helper, jointWorld, armatureInverse, channel, null, token);
 
     /// <summary>Associates optional inverse evidence only with its exact original factor and completed channel graph.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Exact interval endpoints establish correspondence with the original channel graph; a tolerance cannot establish that identity.")]
     internal static BlendArmatureChannelPointBounds? TryCreate(BlendMatrixEnvelope inverseRest,
         BlendMatrixEnvelope helper, BlendMatrixEnvelope jointWorld, BlendMatrixEnvelope armatureInverse,
         BlendMatrixEnvelope channel, BlendMatrixInverseWitness? inverseWitness, CancellationToken token)

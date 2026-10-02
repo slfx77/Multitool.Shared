@@ -143,9 +143,9 @@ public sealed class BlendSkinNormalPackageIntegrationTests
                         BitConverter.SingleToInt32Bits(row.GetProperty("source")[corner][lane].GetSingle()));
                 BlendSkinNormalDestinationBounds.Enclose(source.Vertices[vertex].Normal, joints, weights,
                     palette, rawBounds, storedBounds, token);
-                Contains(rawBounds, row.GetProperty("raw")[corner]);
-                Contains(storedBounds, row.GetProperty("custom")[corner]);
-                Contains(storedBounds, row.GetProperty("corners")[corner]);
+                Encloses(rawBounds, row.GetProperty("raw")[corner]);
+                Encloses(storedBounds, row.GetProperty("custom")[corner]);
+                Encloses(storedBounds, row.GetProperty("corners")[corner]);
                 var raw = Expected(source, vertex, Times[sample]);
                 Contains(raw, row.GetProperty("raw")[corner]);
                 var length = Math.Sqrt(raw.X * raw.X + raw.Y * raw.Y + raw.Z * raw.Z);
@@ -158,7 +158,7 @@ public sealed class BlendSkinNormalPackageIntegrationTests
     }
 
     /// <summary>Requires native saved-file components to remain inside the derived intervals without adding a tolerance.</summary>
-    private static void Contains(ReadOnlySpan<B> expected, JsonElement actual)
+    private static void Encloses(ReadOnlySpan<B> expected, JsonElement actual)
     {
         Assert.Equal(3, actual.GetArrayLength());
         for (var lane = 0; lane < 3; lane++)

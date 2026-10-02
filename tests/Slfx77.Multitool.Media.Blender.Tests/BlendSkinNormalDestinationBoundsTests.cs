@@ -11,6 +11,8 @@ namespace Slfx77.Multitool.Media.Blender.Tests;
 public sealed class BlendSkinNormalDestinationBoundsTests
 {
     private static readonly BlendMatrixEnvelope Identity = BlendMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+    private static readonly int[] OriginalSlots = [1, 0, 1, 0];
+    private static readonly float[] OriginalWeights = [.25f, .375f, .125f, .5f];
 
     /// <summary>Original duplicate slots and a nonunit weight sum survive before normalization, without translation.</summary>
     [Fact]
@@ -37,8 +39,8 @@ public sealed class BlendSkinNormalDestinationBoundsTests
         Assert.InRange(normalized[1].High - normalized[1].Low, 0, .0001);
         Assert.Equal(71, raw[3].Low);
         Assert.Equal(73, normalized[3].Low);
-        Assert.Equal(new[] { 1, 0, 1, 0 }, joints);
-        Assert.Equal(new[] { .25f, .375f, .125f, .5f }, weights);
+        Assert.Equal(OriginalSlots, joints);
+        Assert.Equal(OriginalWeights, weights);
     }
 
     /// <summary>Actual varying matrix lanes are enclosed throughout their box, rather than only at a midpoint.</summary>

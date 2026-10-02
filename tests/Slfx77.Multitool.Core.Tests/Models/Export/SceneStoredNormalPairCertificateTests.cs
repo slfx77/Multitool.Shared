@@ -193,7 +193,7 @@ public sealed class SceneStoredNormalPairCertificateTests
     }
 
     /// <summary>Reads one independent endpoint combination without correlating the source and destination boxes.</summary>
-    private static Vector3 Corner(IReadOnlyList<Bound> box, int bits) => new(
+    private static Vector3 Corner(Bound[] box, int bits) => new(
         (float)((bits & 1) == 0 ? box[0].Low : box[0].High),
         (float)((bits & 2) == 0 ? box[1].Low : box[1].High),
         (float)((bits & 4) == 0 ? box[2].Low : box[2].High));

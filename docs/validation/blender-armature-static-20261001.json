@@ -635,7 +635,7 @@
   "nativeRefinement": {
     "implementationCommit": "7cf54f9f424c22732a08a5ea973ecbc7d5a2f5c8",
     "correctionCommit": "fdf05c8b15cd90a5fd9e81ca9216b56ed663f1b5",
-    "status": "Implemented; fixture and analyzer corrections committed but not rebuilt because the 4 GiB admission check timed out.",
+    "status": "Original fixture/analyzer corrections verified at a25560aa; later aliased-clip correction at 941b9d75 remains unbuilt.",
     "implementation": [
       "Refined native source samples remain protected in the existing bounded preparation cache and feed the same channel lowerer.",
       "Failed sibling points share one resampling batch; the complete original clip restarts before any provisional maxima or covering counts are published.",
@@ -704,6 +704,125 @@
       "Final package ownership and writer integration with complete skin/normal/geometry evidence; raw Granny production admission remains closed.",
       "Remaining layouts, rigid bindings, source geometry pose admission, morph normals and aggregate scene memory.",
       "AWE adoption, actual consumer/visual validation and outstanding M1-M6/TB1-TB6 quality/release gates."
+    ],
+    "subsequentVerification": {
+      "sourceCommit": "a25560aa89d2304d2f8ad7d7b057c33a1169c62d",
+      "runtimeWarnings": 103,
+      "testWarnings": 112,
+      "buildErrors": 0,
+      "refinementClassPassed": 13,
+      "preparationOwnerClassPassed": 5,
+      "sourceUnchanged": true,
+      "receipt": "native-package-geometry.json"
+    }
+  },
+  "nativePackageGeometry": {
+    "implementationCommit": "a25560aa89d2304d2f8ad7d7b057c33a1169c62d",
+    "fixtureCorrectionCommit": "fb927d806032f51609ec78dbe695d69d91eeee8c",
+    "aliasCorrectionCommit": "941b9d758bc92605a2b5d9d685747f852fa79674",
+    "implementation": [
+      "Package requests bind exact completed source, layout, scale, candidate owner/revision and observed hierarchy maxima; existing raw-source gates remain.",
+      "Result-bearing ZIPs stage beside the destination and publish under the existing candidate lock/revision check; failure, cancellation and collisions retain no owned stage.",
+      "Prepared native primitives compare every original position and normal with actual emitted position groups and original-slot normal transport, retaining raw length and undefined-zero counts.",
+      "Later refinement of a repeated original animation reference restarts complete traversal and discards previous maxima/counts; distinct clips retain their local retries."
+    ],
+    "verification": {
+      "configuration": "Release",
+      "profile": "Full",
+      "locked": true,
+      "isolated": true,
+      "runtimeWarnings": 103,
+      "testWarnings": 112,
+      "buildErrors": 0,
+      "introducedFindingsRemaining": 0,
+      "initialSelectedCases": 34,
+      "initialPassed": 33,
+      "initialFailed": 1,
+      "initialSeconds": 1.635,
+      "fixtureRepairPassed": 1,
+      "fixtureRepairSeconds": 0.417,
+      "distinctSelectedPassingCases": 34,
+      "skips": 0,
+      "initialFailure": "Raw animation fixture used an ordinary matrix node. Correction retains a native Granny node; production validation unchanged.",
+      "classes": [
+        "BlendNativeHierarchyRefinementTests (13 cases before alias addition)",
+        "BlendGranny2PreparationOwnerTests (5)",
+        "BlendNativeHierarchyPackageOwnershipTests (12)",
+        "BlendSkinNormalWindowTests (4)"
+      ],
+      "initialPayload": [
+        {
+          "path": "src/Slfx77.Multitool.Media.Blender/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.dll",
+          "sha256": "E40910172424AFF2879E93CBBC0F3DAC27E489B25BC6978EE0AB091DB55CAEE6",
+          "version": "0.1.0-preview.20260910.1+a25560aa89d2304d2f8ad7d7b057c33a1169c62d"
+        },
+        {
+          "path": "tests/Slfx77.Multitool.Media.Blender.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.Tests.dll",
+          "sha256": "14DEA5B05DB07B43F4C975867766C308BEC28225A01F0FFE52E21544C11637EC",
+          "version": "0.1.0-preview.20260910.1+a25560aa89d2304d2f8ad7d7b057c33a1169c62d"
+        }
+      ],
+      "fixturePayload": [
+        {
+          "path": "src/Slfx77.Multitool.Media.Blender/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.dll",
+          "sha256": "E40910172424AFF2879E93CBBC0F3DAC27E489B25BC6978EE0AB091DB55CAEE6",
+          "version": "0.1.0-preview.20260910.1+a25560aa89d2304d2f8ad7d7b057c33a1169c62d"
+        },
+        {
+          "path": "tests/Slfx77.Multitool.Media.Blender.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.Tests.dll",
+          "sha256": "AB356ED977623F26344DF33EB1EB523126887B791294F99E83A876BFC0E5226F",
+          "version": "0.1.0-preview.20260910.1+fb927d806032f51609ec78dbe695d69d91eeee8c"
+        }
+      ],
+      "sourceUnchangedDuringChecks": true
+    },
+    "aliasCorrection": {
+      "status": "committed, not compiled or tested",
+      "confirmedCause": "ModelDocument permits repeated SceneAnimation references; native cache identity includes that exact reference rather than the original index. Later refinement could invalidate earlier maxima.",
+      "regression": "LaterAliasedClipRefinementRebuildsTheCompletePhaseAggregate",
+      "build": "single 120-second admission attempt timed out below 4 GiB; no compiler or test process started",
+      "receipt": "native-clip-alias.json",
+      "sourceUnchanged": true
+    },
+    "executionDirectory": "TestOutput/archive-waveform-20260914/BlenderNativeCandidates02",
+    "records": [
+      "native-package-geometry.json",
+      "native-package-geometry.log.gz",
+      "native-package-geometry-fixture.json",
+      "native-package-geometry-fixture.log.gz",
+      "native-clip-alias.json",
+      "native-clip-alias.log.gz",
+      "native-package-geometry-runner.ps1.gz",
+      "native-package-geometry-retention.json"
+    ],
+    "sourceHashes": {
+      "src/Slfx77.Multitool.Media.Blender/BlendGrannySrtPreparation.cs": "2dae3853428d795e52b152784a3c1a1c1eba4e92058fb90c0ac13d77a9f2e245",
+      "src/Slfx77.Multitool.Media.Blender/BlendNativeHierarchyResult.cs": "fe7daa5b3db31ca9bcce1097931f37ecd4a8b95e7898a4ee134d55bebe4115aa",
+      "src/Slfx77.Multitool.Media.Blender/BlendNativeHierarchyPreparation.cs": "7da4b8e4799bc2a71028b404576a5d8c4cda1280288e72290f8419da19b78fe1",
+      "src/Slfx77.Multitool.Media.Blender/BlendNativeSkinGeometry.cs": "1a1227658840eee694e628c732fbe1cfb8fe5163a8a766a51c325a263e61f609",
+      "src/Slfx77.Multitool.Media.Blender/BlendNativeSkinGeometryWindow.cs": "a7c9575e47f182a6bc16b941447033215f5c2c326aace92506ed00b4b6e97b3b",
+      "src/Slfx77.Multitool.Media.Blender/Package/BlenderPackageRequest.cs": "db11011f6b6514ac5c4d8ccf6e62efa3a16efc3e156ba079f1fae18c5bf7921a",
+      "src/Slfx77.Multitool.Media.Blender/Package/BlenderPackageManifestBuilder.cs": "7709a28a987aa620d10102d2b0c462fdaf82c216106accb160d2447f3bae20de",
+      "src/Slfx77.Multitool.Media.Blender/Package/BlenderPackageWriter.cs": "ace5e9b6bb6fe5aff5e1ceac0ce43531a663819dae552ea2422bf88ddf1e7b5f"
+    },
+    "storage": {
+      "directoryBeforeBytes": 544568,
+      "directoryAfterBytes": 562462,
+      "netExecutionRecordGrowthBytes": 17894,
+      "rawBytesRemoved": 223530,
+      "compressedBytesRetained": 12861,
+      "retentionReceiptBytes": 1150,
+      "netLogicalBytesFreedByCompaction": 209519,
+      "decodedHashesVerified": true,
+      "remainingRawLogsOrRunners": 0,
+      "newTestTemporaryDirectoriesRemaining": 0,
+      "newBuildTreesOrBackupsOrCheckouts": 0
+    },
+    "pending": [
+      "Build 941b9d75 and run the refinement and existing fixed-hierarchy preparation classes; the archived runner carries those focused filters.",
+      "Connect exact completed geometry/clip evidence to production BlendAdmission, FromPlan, bind-projection report resolution and final .blend publication; raw Granny admission remains closed.",
+      "Whole-scene retained geometry/lane memory, remaining layouts and rigid bindings, morphs/point remapping and ordinary-source geometry correspondence.",
+      "Native saved-file geometry integration, AWE adoption, consumer/visual acceptance and remaining M1-M6/TB1-TB6 quality/release gates."
     ]
   }
 }

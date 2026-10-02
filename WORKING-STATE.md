@@ -11,40 +11,44 @@ consumer integration and release acceptance remain separate states.
 
 **Active: complete independent Blender native animation conversion.**
 
-Canonical implementation `7cf54f9f` retains refined native keys in the existing
-bounded cache and batches failed samples before restarting the complete original
-clip. Provisional windows are discarded on retry; completed results retain exact
-preparation ownership and revision. Earlier normal-window implementation and
-saved Blender evidence remain in the existing receipt. Public raw Granny Blender
-admission remains closed pending final geometry and writer integration.
+Canonical implementation `a25560aa` connects exact completed hierarchy ownership
+to package mapping and atomic ZIP publication. Stale/refining candidates cannot
+publish; failed or canceled writes retire their stage. Prepared native primitives
+now compare every original position and normal, including later-vertex weight
+normalization loss, original raw amplitude and undefined zero normals.
 
-**Verified:** Initial Full isolated locked Release builds pass, with 108 runtime
-and 124 test warnings. The focused run passed **57 of 60 cases**; three failed
-because their absent-track fixture was an invalid empty animation. Correction
-`fdf05c8b` supplies a legitimate source event and addresses five runtime/twelve
-test findings. Its build did not start: the single two-minute admission attempt
-timed out below 4 GiB free RAM (2.24 GiB observed). The corrections therefore
-remain unverified. All owned processes are terminal.
+**Verified:** Full isolated locked Release builds pass with **103 runtime / 112
+test warnings**, zero errors and no new findings. **34 distinct focused cases
+pass across two runs**. The initial 33/34 result exposed one malformed raw-node
+fixture; test-only correction `fb927d80` passes that case without rerunning the
+others. Earlier native-refinement fixture/analyzer corrections also pass here.
+No new GUI, render, consumer or release acceptance is claimed.
 
-**Next:** compile these corrections and run the failed refinement class plus the
-previously omitted preparation-owner class. Do not repeat the already passed
-broad selection. Then connect the exact completed ownership into final packaging
-and writer admission, finish remaining layouts/rigid bindings and adopt in AWE.
-Morph normals, source geometry pose admission and aggregate scene memory remain
-open. Source-hashed callable reviews and all M1-M6/TB1-TB6 acceptance remain
-incomplete. [Exact results and limits](docs/validation/blender-armature-static-20261001.json).
+**Latest source:** `941b9d75` fixes a further correctness gap: a later occurrence
+of the same animation object can refine keys already used by an earlier original
+clip index. It now restarts complete traversal and discards stale maxima/counts;
+distinct clips keep local retries. One regression was added. This correction is
+**committed but unbuilt**: the single two-minute 4 GiB admission attempt timed out
+before compilation. All owned processes are terminal.
+
+**Next:** compile `941b9d75` and run the refinement/fixed-hierarchy classes. Then
+connect complete scene geometry evidence to production admission, retained plan
+ownership, bind-projection report resolution and final .blend publication. Raw
+Granny Blender admission remains closed. Remaining layouts, rigid bindings,
+morphs/point mapping and aggregate geometry memory remain open. The full program,
+source-hashed callable reviews and M1-M6/TB1-TB6 acceptance remain incomplete.
+[Exact attempts, source files and payloads](docs/validation/blender-armature-static-20261001.json).
 
 AWE remains runtime `b3613aa`, docs `c63e7e7`, Shared pin `056372df`.
-Owned source is committed in canonical Shared. No consumer or peer pin changed.
+No consumer or peer source/pin changed; implementation is in canonical Shared.
 
-**Storage:** Current completed logs and runner were losslessly compressed with
-decoded SHA-256 verification; their raw copies were removed. 163,300 raw bytes
-became 10,103 compressed bytes plus an 847-byte replacement receipt, reclaiming
-152,350 logical bytes. Including new results, the reused execution folder grew
-by **13,342 bytes** to 544,568 bytes. No raw runner/log, new build tree, backup or
-checkout remains. Earlier cleanup reclaimed 70.83 MiB; the larger accumulated
-storage issue is still unresolved. Private fixtures, useful failure evidence and
-unrelated changes are preserved; rejected cleanup targets were not retried.
+**Storage:** This turn's completed logs/runner were compressed with decoded
+SHA-256 verification and raw copies removed: 223,530 raw bytes became 12,861
+compressed bytes plus a 1,150-byte receipt. Compaction freed 209,519 logical
+bytes; including new results, the existing execution folder grew **17,894 bytes**
+to 562,462 bytes. No raw runner/log, new test temporary directory, build tree,
+backup or checkout remains. The larger accumulated storage issue remains open;
+private fixtures, failure evidence and unrelated changes are preserved.
 See [storage retention](docs/storage-retention.md).
 
 **Completed: shared native timeline caption correction.** Canonical runtime

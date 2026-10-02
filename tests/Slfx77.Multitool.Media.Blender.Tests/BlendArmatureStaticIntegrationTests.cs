@@ -56,7 +56,11 @@ public sealed class BlendArmatureStaticIntegrationTests
         var measured = await BlendArmatureNativePreparation.PrepareAsync(layout, 1, environment, token, preparation.ChargeWork);
         var binding = Assert.Single(preparation.PrepareArmatures(measured, token));
         Assert.Same(binding, Assert.Single(preparation.PrepareArmatures(measured, token)));
-        var hierarchy = preparation.Analyze(static (_, _, _, _) => true, token);
+        var hierarchy = preparation.Analyze((_, _, _, window) =>
+        {
+            _ = binding.Enclose(window, token);
+            return true;
+        }, token);
         var report = new ModelFidelityReport(hierarchy.MaximumAbsoluteComponentErrors.Select((error, index) =>
             new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index), "transform/world-composition",
                 ModelFidelityOutcome.Approximated, BlendReasonCodes.NodeWorldCompositionBounded, "Complete static hierarchy bound.",
@@ -68,7 +72,7 @@ public sealed class BlendArmatureStaticIntegrationTests
         Assert.True(File.Exists(path));
         var receipt = await ReadAsync(tree, executable, path, token);
         using var document = JsonDocument.Parse(receipt);
-        Assert.Equal(16, document.RootElement.GetProperty("version").GetInt32());
+        Assert.Equal(17, document.RootElement.GetProperty("version").GetInt32());
         var rows = document.RootElement.GetProperty("bones");
         Assert.Equal(3, rows.GetArrayLength());
         for (var joint = 0; joint < 3; joint++)

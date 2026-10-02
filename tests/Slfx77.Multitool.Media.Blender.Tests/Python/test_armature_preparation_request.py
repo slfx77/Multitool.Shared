@@ -20,7 +20,8 @@ def load_functions():
     namespace = {"math": math, "np": np, "F32": np.dtype("<f4")}
     path = directory / "import_model.py"
     parsed = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
-    required = {"PackageError", "_animation_number", "_animation_matrix", "_armature_static_number", "_armature_static_root"}
+    required = {"PackageError", "_animation_number", "_animation_matrix", "_armature_static_number",
+                "_armature_static_root", "_armature_static_channel"}
     selected = [node for node in parsed.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
                 and node.name in required]
     if required != {node.name for node in selected}:
@@ -30,7 +31,8 @@ def load_functions():
 
     path = directory / "prepare_armatures.py"
     parsed = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
-    required = {"_object", "_index", "_validate", "_parents", "_lanes", "prepare", "main"}
+    required = {"_object", "_index", "_validate", "_validate_local", "_parents", "_lanes",
+                "prepare", "_prepare_channels", "main"}
     selected = [node for node in parsed.body if isinstance(node, ast.FunctionDef) and node.name in required]
     constants = [node for node in parsed.body if isinstance(node, ast.Assign)
                  and all(isinstance(target, ast.Name) and target.id in {"MAXIMUM_BYTES", "MAXIMUM_ITEMS"}
@@ -141,7 +143,7 @@ class ArmaturePreparationRequestTests(unittest.TestCase):
 
     def test_version_requires_integer_one_and_a_request_object(self):
         """JSON numeric coercions and missing versions cannot select a different protocol implicitly."""
-        for version in (None, True, False, 1.0, "1", 0, 2, [], {}):
+        for version in (None, True, False, 1.0, "1", 0, 3, [], {}):
             source = request()
             source["version"] = version
             with self.subTest(version=version), self.assertRaisesRegex(self.error, "version 1"):
@@ -292,6 +294,67 @@ class ArmaturePreparationRequestTests(unittest.TestCase):
         self.skin.pop("inverseBinds")
         with self.assertRaises(self.error):
             self.validate()
+
+    def test_channel_request_requires_exact_local_storage_and_complete_execution_layout(self):
+        """Version two keeps mixed direct/component ownership and rejects unqualified decomposition fallbacks."""
+        self.source["version"] = 2
+        for node in self.source["nodes"]:
+            node.update(localMatrix=np.eye(4).ravel().tolist(), directMatrix=True, trs=None)
+        self.source["nodes"][1].update(directMatrix=False, trs={
+            "translation": [3, 4, -0.0], "rotation": [0, 0, 0, 1], "scale": [1, 2, 3]})
+        self.validate()
+        mutations = [lambda n: n.pop("localMatrix"), lambda n: n["localMatrix"].__setitem__(0, 1 + 2 ** -30),
+                     lambda n: n.pop("directMatrix"), lambda n: n.update(directMatrix=1),
+                     lambda n: n.pop("trs"), lambda n: n.update(trs=None),
+                     lambda n: n["trs"].update(rotation=[0, 0, 1]),
+                     lambda n: n["trs"]["translation"].__setitem__(0, True),
+                     lambda n: n["trs"]["scale"].__setitem__(0, math.inf)]
+        for index, mutate in enumerate(mutations):
+            candidate = copy.deepcopy(self.source)
+            mutate(candidate["nodes"][1])
+            with self.subTest(case=index), self.assertRaises(self.error):
+                self.validate(candidate)
+
+    def test_channel_preparation_uses_production_graph_and_evaluated_joint_order(self):
+        """Capture evaluated channels after both production builders, retaining nonaffine lanes and zero signs."""
+        source = request((None, 0), (1, 0))
+        source["version"] = 2
+        for node in source["nodes"]:
+            node.update(localMatrix=np.eye(4).ravel().tolist(), directMatrix=True, trs=None)
+        channels = [np.eye(4, dtype="<f4"), np.eye(4, dtype="<f4")]
+        channels[0][0, 3], channels[1][3, 1], channels[1][1, 0] = 9, .125, -0.0
+        names = ["second", "first"]
+        evaluated = SimpleNamespace(pose=SimpleNamespace(bones={name: SimpleNamespace(matrix_channel=channel)
+                                                               for name, channel in zip(names, channels)}))
+        target = SimpleNamespace(matrix_parent_inverse=np.eye(4))
+        obj = SimpleNamespace(data=SimpleNamespace(bones={name: SimpleNamespace(matrix_local=np.eye(4)) for name in names}),
+                              pose=SimpleNamespace(bones={name: SimpleNamespace(constraints={"mt_joint": SimpleNamespace(target=target)})
+                                                          for name in names}), evaluated_get=Mock(return_value=evaluated))
+        events = []
+        context = SimpleNamespace(armatures={})
+        def create_context(manifest, package, directory):
+            self.assertIsNone(package)
+            self.assertIsNone(directory)
+            context.manifest = manifest
+            return context
+        def armatures(ctx):
+            events.append("armatures")
+            ctx.armatures[0] = (obj, names)
+        bpy = SimpleNamespace(context=SimpleNamespace(view_layer=SimpleNamespace(update=lambda: events.append("update")),
+                                                     evaluated_depsgraph_get=lambda: "graph"))
+        with patch.object(self.module["model"], "_BuildContext", create_context, create=True), \
+                patch.object(self.module["model"], "_make_objects", lambda ctx: events.append("objects"), create=True), \
+                patch.object(self.module["model"], "_make_armatures", armatures, create=True), \
+                patch.dict(self.module, bpy=bpy):
+            rows = self.module["_prepare_channels"](source["nodes"], source["skins"], .125, source["rootMatrix"], "root")
+        self.assertEqual(["objects", "armatures", "update"], events)
+        self.assertEqual("root", context.root)
+        self.assertEqual(frozenset((0, 1)), context.direct_matrix_nodes)
+        self.assertNotIn("animations", context.manifest)
+        self.assertEqual([1, 0], rows[0]["joints"])
+        self.assertEqual([matrix.T.ravel().tolist() for matrix in channels], rows[0]["restChannels"])
+        self.assertEqual(-1, math.copysign(1, rows[0]["restChannels"][1][1]))
+        obj.evaluated_get.assert_called_once_with("graph")
 
     def test_inverse_bind_counts_are_complete_for_the_selected_mode(self):
         """Only joint-local identity permits omitted binds; either mode accepts exactly one per joint."""

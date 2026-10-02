@@ -104,20 +104,24 @@ class NormalInfluenceTests(unittest.TestCase):
 
     def test_measured_root_version_keeps_complete_original_normal_admission(self):
         """Version sixteen upgrades either older guarded mode, but a declared normal protocol remains complete."""
-        for raw in (False, True):
-            source, package = fixture(raw)
-            source["packageVersion"] = 16
-            source["skins"][0]["staticBounds"]["evaluatedRoot"] = np.eye(4).ravel().tolist()
-            self.module["_check_manifest"](source)
-            self.preflight(source, package)
-            omitted = copy.deepcopy(source["meshes"][0]["primitives"][0])
-            omitted.pop("normalInfluences")
-            source["meshes"][0]["primitives"].append(omitted)
-            with self.subTest(raw=raw), self.assertRaisesRegex(self.error, "Every bound"):
+        for version in (16, 17):
+            for raw in (False, True):
+                source, package = fixture(raw)
+                source["packageVersion"] = version
+                bounds = source["skins"][0]["staticBounds"]
+                bounds["evaluatedRoot"] = np.eye(4).ravel().tolist()
+                if version == 17:
+                    bounds["restChannels"] = [np.eye(4).ravel().tolist() for _ in source["skins"][0]["joints"]]
+                self.module["_check_manifest"](source)
                 self.preflight(source, package)
-        source["meshes"][0]["primitives"] = [omitted]
-        self.module["_check_manifest"](source)
-        self.assertEqual([], self.module["_animation_normal_manifest"](source))
+                omitted = copy.deepcopy(source["meshes"][0]["primitives"][0])
+                omitted.pop("normalInfluences")
+                source["meshes"][0]["primitives"].append(omitted)
+                with self.subTest(version=version, raw=raw), self.assertRaisesRegex(self.error, "Every bound"):
+                    self.preflight(source, package)
+            source["meshes"][0]["primitives"] = [omitted]
+            self.module["_check_manifest"](source)
+            self.assertEqual([], self.module["_animation_normal_manifest"](source))
 
     def test_v15_requires_normal_declaration_for_every_eligible_bound_primitive(self):
         self.primitive.pop("normalInfluences")

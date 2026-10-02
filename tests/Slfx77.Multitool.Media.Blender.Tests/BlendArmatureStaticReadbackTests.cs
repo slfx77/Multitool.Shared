@@ -20,9 +20,101 @@ public sealed class BlendArmatureStaticReadbackTests
     private static readonly Matrix4x4[] IdentitySingle = [Matrix4x4.Identity];
     private static readonly string[] InvalidHashes = ["", "a", new('A', 64), new('g', 64)];
     private static readonly double[] InvalidScales = [0, -1, double.NaN, double.PositiveInfinity];
+    private static readonly string[] InvalidChannelProperties = ["\"restChannels\":[],\"restChannels\":", "\"absentChannels\":"];
     private static readonly Matrix4x4 SavedRest = new(1, 1.7005948e-6f, 0, 0,
         BitConverter.Int32BitsToSingle(int.MinValue), 1, 0, 0, 0, 0, 1, 0, 6, -8, 2, 1);
     private static readonly Matrix4x4 SavedHelper = Matrix4x4.CreateScale(-2, 3, .5f) * Matrix4x4.CreateTranslation(4, -2, .5f);
+
+    /// <summary>Version two owns complete channel storage and rejects cross-layout, skin and scale reassociation.</summary>
+    [Fact]
+    public void MeasuredRestChannelsRetainAllRuntimeLanesAndExactOwnership()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = Document();
+        var layout = BlendNativeHierarchyLayout.Create(source, Nodes, token);
+        var channel = SavedRest;
+        channel.M14 = .125f;
+        channel.M44 = MathF.BitDecrement(1);
+        var bytes = Response(evaluatedRoot: Matrix4x4.Identity, restChannel: channel, version: 2);
+        var receipts = BlendArmatureStaticReadback.Parse(layout, 1, RequestHash, bytes, token);
+        Array.Fill(bytes, (byte)' ');
+        var owner = Assert.IsType<BlendArmatureRestChannels>(receipts[0].RestChannelOwner);
+        owner.RequireLayout(layout);
+        owner.RequireSource(source, 0, 1);
+        for (var row = 0; row < 4; row++)
+            for (var column = 0; column < 4; column++)
+            {
+                var expected = BitConverter.DoubleToInt64Bits((double)channel[row, column]);
+                Assert.Equal(expected, BitConverter.DoubleToInt64Bits(owner.Matrices[0].Components[row * 4 + column].Low));
+                Assert.Equal(expected, BitConverter.DoubleToInt64Bits(receipts[0].RestChannels![0][row * 4 + column]));
+            }
+        Assert.Equal(ReversedNodes, receipts[0].JointNodeIndices);
+        Assert.Throws<ArgumentException>(() => owner.RequireLayout(BlendNativeHierarchyLayout.Create(source, Nodes, token)));
+        Assert.Throws<ArgumentException>(() => owner.RequireSource(Document(), 0, 1));
+        Assert.Throws<ArgumentException>(() => owner.RequireSource(source, 1, 1));
+        Assert.Throws<ArgumentException>(() => owner.RequireSource(source, 0, Math.BitIncrement(1)));
+        Assert.Throws<NotSupportedException>(() => Assert.IsAssignableFrom<IList<IReadOnlyList<double>>>(receipts[0].RestChannels!).Clear());
+        Assert.Throws<OperationCanceledException>(() => BlendArmatureStaticReadback.Parse(layout, 1, RequestHash,
+            Response(evaluatedRoot: Matrix4x4.Identity, restChannel: channel, version: 2), new CancellationToken(true)));
+    }
+
+    /// <summary>Measured channels cannot be absent, partial, malformed or silently carried under an older response protocol.</summary>
+    [Fact]
+    public void MeasuredRestChannelsRequireCompleteVersionTwoStorage()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var layout = BlendNativeHierarchyLayout.Create(Document(), Nodes, token);
+        Assert.Throws<InvalidDataException>(() => BlendArmatureStaticReadback.Parse(layout, 1, RequestHash,
+            Response(evaluatedRoot: Matrix4x4.Identity, version: 2), token));
+        Assert.Throws<InvalidDataException>(() => BlendArmatureStaticReadback.Parse(layout, 1, RequestHash,
+            Response(restChannel: Matrix4x4.Identity, version: 2), token));
+        Assert.Throws<InvalidDataException>(() => BlendArmatureStaticReadback.Parse(layout, 1, RequestHash,
+            Response(evaluatedRoot: Matrix4x4.Identity, restChannel: Matrix4x4.Identity), token));
+        foreach (var malformed in InvalidMatrices().Take(6))
+            Assert.Throws<InvalidDataException>(() => BlendArmatureStaticReadback.Parse(layout, 1, RequestHash,
+                Response(evaluatedRoot: Matrix4x4.Identity, channelReplacement: malformed, version: 2), token));
+        var json = Encoding.UTF8.GetString(Response(evaluatedRoot: Matrix4x4.Identity, restChannel: Matrix4x4.Identity, version: 2));
+        foreach (var replacement in InvalidChannelProperties)
+            Assert.Throws<InvalidDataException>(() => BlendArmatureStaticReadback.Parse(layout, 1, RequestHash,
+                Encoding.UTF8.GetBytes(json.Replace("\"restChannels\":", replacement, StringComparison.Ordinal)), token));
+    }
+
+    /// <summary>Preparation receives original rest matrices, authored components, parents and the exact direct-node selection.</summary>
+    [Fact]
+    public void NativeRequestPreservesOriginalMixedRestLayout()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var negativeZero = BitConverter.Int32BitsToSingle(int.MinValue);
+        var trs = new SceneTrs(new Vector3(negativeZero, 3, 2), new Quaternion(.5f, -.5f, .5f, .5f), new Vector3(2, 3, 4));
+        var source = new ModelDocument("fixture", "mixed", [new SceneDefinition("root", RootNode)],
+            [new SceneNode("matrix", SavedRest, [1]), new SceneNode("trs", trs)], []);
+        var layout = BlendNativeHierarchyLayout.Create(source, RootNode, token);
+        using var stream = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(stream))
+        {
+            writer.WriteStartObject();
+            BlendArmatureNativePreparation.WriteRestNodes(writer, layout, token);
+            writer.WriteEndObject();
+        }
+        using var json = JsonDocument.Parse(stream.ToArray());
+        var nodes = json.RootElement.GetProperty("nodes");
+        Assert.True(nodes[0].GetProperty("directMatrix").GetBoolean());
+        Assert.False(nodes[1].GetProperty("directMatrix").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, nodes[0].GetProperty("trs").ValueKind);
+        Assert.Equal(JsonValueKind.Null, nodes[0].GetProperty("parent").ValueKind);
+        Assert.Equal(0, nodes[1].GetProperty("parent").GetInt32());
+        Assert.Equal((double)SavedRest.M12, nodes[0].GetProperty("localMatrix")[1].GetDouble());
+        for (var index = 0; index < source.Nodes.Count; index++)
+            for (var row = 0; row < 4; row++)
+                for (var column = 0; column < 4; column++)
+                    Assert.Equal(BitConverter.SingleToInt32Bits(source.Nodes[index].LocalTransform[row, column]),
+                        BitConverter.SingleToInt32Bits(nodes[index].GetProperty("localMatrix")[row * 4 + column].GetSingle()));
+        var stored = nodes[1].GetProperty("trs");
+        Assert.Equal(int.MinValue, BitConverter.SingleToInt32Bits(stored.GetProperty("translation")[0].GetSingle()));
+        Assert.Equal<float>([.5f, -.5f, .5f, .5f], stored.GetProperty("rotation").EnumerateArray().Select(static value => value.GetSingle()));
+        Assert.Equal<float>([2f, 3f, 4f], stored.GetProperty("scale").EnumerateArray().Select(static value => value.GetSingle()));
+        Assert.Equal(trs, source.Nodes[1].LocalTrs);
+    }
 
     /// <summary>Actual root storage narrows only destination input while retaining the ideal scale and exact final condition.</summary>
     [Fact]
@@ -204,15 +296,17 @@ public sealed class BlendArmatureStaticReadbackTests
         skins: [new SceneSkin("same", ReversedNodes, IdentityPair), new SceneSkin("same", RootNode, IdentitySingle)]);
 
     /// <summary>Writes native-style binary64 JSON spellings of exact Float32 values, with deliberately reordered skin fields.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification = "Independent optional corruptions cover each field of the native receipt contract.")]
     private static byte[] Response(string? restMatrix = null, string? helperMatrix = null, int skinCount = 2,
-        Matrix4x4? evaluatedRoot = null, string? rootReplacement = null)
+        Matrix4x4? evaluatedRoot = null, string? rootReplacement = null,
+        Matrix4x4? restChannel = null, string? channelReplacement = null, int version = 1)
     {
         using var stream = new MemoryStream();
         using (var writer = new Utf8JsonWriter(stream))
         {
             writer.WriteStartObject();
             writer.WriteString("requestHash", RequestHash);
-            writer.WriteNumber("version", 1);
+            writer.WriteNumber("version", version);
             writer.WriteStartArray("blenderVersion");
             writer.WriteNumberValue(5);
             writer.WriteNumberValue(1);
@@ -228,6 +322,8 @@ public sealed class BlendArmatureStaticReadbackTests
                 foreach (var joint in joints) writer.WriteNumberValue(joint);
                 writer.WriteEndArray();
                 WritePalette(writer, "rest", SavedRest, joints.Length, restMatrix);
+                if (restChannel is not null || channelReplacement is not null)
+                    WritePalette(writer, "restChannels", restChannel ?? Matrix4x4.Identity, joints.Length, channelReplacement);
                 writer.WriteNumber("skinIndex", index);
                 if (rootReplacement is not null)
                 {

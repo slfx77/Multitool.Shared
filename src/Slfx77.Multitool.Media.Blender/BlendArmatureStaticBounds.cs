@@ -19,7 +19,7 @@ public sealed class BlendArmatureStaticBounds
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification = "Retains exact source/scale identity and independently measured bone, helper and root factors.")]
     private BlendArmatureStaticBounds(ModelDocument source, int skinIndex, double optionScale, int[] joints,
         SceneAffineMatrixEnvelope[] rests, SceneAffineMatrixEnvelope[] helpers,
-        SceneAffineMatrixEnvelope? evaluatedRoot, CancellationToken token)
+        SceneAffineMatrixEnvelope? evaluatedRoot, BlendArmatureRestChannels? restChannels, CancellationToken token)
     {
         Source = source;
         SkinIndex = skinIndex;
@@ -31,6 +31,7 @@ public sealed class BlendArmatureStaticBounds
         (HelperMinimum, HelperMaximum) = Endpoints(helpers, token);
         EvaluatedRootEnvelope = evaluatedRoot;
         EvaluatedRoot = evaluatedRoot is null ? null : Array.AsReadOnly(evaluatedRoot.Components.Select(static lane => lane.Low).ToArray());
+        RestChannelOwner = restChannels;
     }
 
     /// <summary>The exact original immutable source; source payloads are never duplicated into the recipe.</summary>
@@ -74,6 +75,14 @@ public sealed class BlendArmatureStaticBounds
     [JsonIgnore]
     internal SceneAffineMatrixEnvelope? EvaluatedRootEnvelope { get; }
 
+    /// <summary>Optional exact true-rest chan_mat storage; version seventeen requires its final evaluated bitwise recheck.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<IReadOnlyList<double>>? RestChannels => RestChannelOwner?.Stored;
+
+    /// <summary>Exact layout-associated runtime matrices, never used as animated phase evidence.</summary>
+    [JsonIgnore]
+    internal BlendArmatureRestChannels? RestChannelOwner { get; }
+
     /// <summary>Conservative retained endpoint, envelope, palette and wrapper bytes, counting shared immutable matrices independently.</summary>
     [JsonIgnore]
     public long RetainedBytes => EstimateRetainedBytes(JointNodeIndices.Count);
@@ -86,7 +95,7 @@ public sealed class BlendArmatureStaticBounds
     {
         if (jointCount is < 1 or > MaximumJoints)
             throw new NotSupportedException("Static Blender armature bounds require 1 through 65,536 original joints.");
-        return 5120L + jointCount * 2048L;
+        return 5120L + jointCount * 3072L;
     }
 
     /// <summary>Admits and owns exact conditional matrix domains without constructing a replacement bone rest.</summary>
@@ -111,6 +120,15 @@ public sealed class BlendArmatureStaticBounds
         IReadOnlyList<SceneAffineMatrixEnvelope> restMatrices,
         IReadOnlyList<SceneAffineMatrixEnvelope> helperParentInverses,
         SceneAffineMatrixEnvelope? evaluatedRoot, CancellationToken token)
+        => Create(source, skinIndex, optionScale, restMatrices, helperParentInverses, evaluatedRoot, null, token);
+
+    /// <summary>Retains complete measured rest channels alongside their original skin, scale and static root conditions.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
+        "Keeps exact source/skin/scale identity and independent rest/helper/root/channel conditions explicit.")]
+    internal static BlendArmatureStaticBounds Create(ModelDocument source, int skinIndex, double optionScale,
+        IReadOnlyList<SceneAffineMatrixEnvelope> restMatrices,
+        IReadOnlyList<SceneAffineMatrixEnvelope> helperParentInverses,
+        SceneAffineMatrixEnvelope? evaluatedRoot, BlendArmatureRestChannels? restChannels, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(restMatrices);
@@ -124,6 +142,9 @@ public sealed class BlendArmatureStaticBounds
             throw new NotSupportedException("Static Blender armature bounds require 1 through 65,536 original joints.");
         if (restMatrices.Count != sourceJoints.Count || helperParentInverses.Count != sourceJoints.Count)
             throw new ArgumentException("Static Blender armature bound palettes must match every original joint.");
+        if (restChannels is not null && (evaluatedRoot is null || restChannels.Matrices.Count != sourceJoints.Count))
+            throw new ArgumentException("Measured rest channels require their measured root and every original joint.", nameof(restChannels));
+        restChannels?.RequireSource(source, skinIndex, optionScale);
         var joints = new int[sourceJoints.Count];
         var used = new HashSet<int>();
         for (var joint = 0; joint < joints.Length; joint++)
@@ -136,7 +157,7 @@ public sealed class BlendArmatureStaticBounds
         }
         var rests = CopyMatrices(restMatrices, nameof(restMatrices), token);
         var helpers = CopyMatrices(helperParentInverses, nameof(helperParentInverses), token);
-        var result = new BlendArmatureStaticBounds(source, skinIndex, optionScale, joints, rests, helpers, evaluatedRoot, token);
+        var result = new BlendArmatureStaticBounds(source, skinIndex, optionScale, joints, rests, helpers, evaluatedRoot, restChannels, token);
         token.ThrowIfCancellationRequested();
         return result;
     }

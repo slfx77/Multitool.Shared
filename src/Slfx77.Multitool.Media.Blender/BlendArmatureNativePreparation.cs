@@ -47,7 +47,7 @@ internal static class BlendArmatureNativePreparation
         var receiptPath = Path.Combine(directory, "receipt.json");
         try
         {
-            var hash = await WriteRequestAsync(layout.Source, root, requestPath, token).ConfigureAwait(false);
+            var hash = await WriteRequestAsync(layout, root, requestPath, token).ConfigureAwait(false);
             var start = new ProcessStartInfo(executable)
             {
                 UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true
@@ -68,8 +68,8 @@ internal static class BlendArmatureNativePreparation
             var bytes = new byte[checked((int)stream.Length)];
             await stream.ReadExactlyAsync(bytes, token).ConfigureAwait(false);
             var measured = BlendArmatureStaticReadback.Parse(layout, optionScale, hash, bytes, token);
-            if (measured.Any(static skin => skin.EvaluatedRootEnvelope is null))
-                throw new InvalidDataException("Native static preparation did not return the requested evaluated output root.");
+            if (measured.Any(static skin => skin.EvaluatedRootEnvelope is null || skin.RestChannelOwner is null))
+                throw new InvalidDataException("Native static preparation did not return the requested root and complete rest channels.");
             return measured;
         }
         finally
@@ -84,7 +84,7 @@ internal static class BlendArmatureNativePreparation
         if (source.Skins.Count is < 1 or > 65_536 || source.Nodes.Count is < 1 or > 65_536)
             throw new NotSupportedException("Native static preparation requires bounded nonempty node and skin domains.");
         long retained = 4096;
-        long work = source.Nodes.Count + source.Skins.Count + 1L;
+        long work = source.Nodes.Count * 2L + source.Skins.Count + 1L;
         long joints = 0;
         foreach (var skin in source.Skins)
         {
@@ -99,7 +99,7 @@ internal static class BlendArmatureNativePreparation
             if (skin.JointNodeIndices.Count == 0 || joints > 65_536)
                 throw SceneBoundResourceFailure.Create("Native static preparation exceeds its complete joint allowance.");
             retained += BlendArmatureSceneBinding.EstimateRetainedBytes(skin.JointNodeIndices.Count);
-            work += skin.JointNodeIndices.Count;
+            work += skin.JointNodeIndices.Count * 2L;
         }
         foreach (var node in source.Nodes)
         {
@@ -114,40 +114,21 @@ internal static class BlendArmatureNativePreparation
         token.ThrowIfCancellationRequested();
     }
 
-    /// <summary>Writes only source topology, binds and display scale, then hashes the exact completed request bytes.</summary>
-    private static async Task<string> WriteRequestAsync(ModelDocument source, BlenderPackageRootManifest root, string path, CancellationToken token)
+    /// <summary>Writes original rest layout, topology, binds and scale, then hashes the exact completed request bytes.</summary>
+    private static async Task<string> WriteRequestAsync(BlendNativeHierarchyLayout layout, BlenderPackageRootManifest root, string path, CancellationToken token)
     {
-        var parents = new int?[source.Nodes.Count];
-        for (var node = 0; node < source.Nodes.Count; node++)
-            foreach (var child in source.Nodes[node].Children)
-            {
-                token.ThrowIfCancellationRequested();
-                if ((uint)child >= (uint)parents.Length || parents[child].HasValue)
-                    throw new InvalidDataException("Static preparation requires unique present node parents.");
-                parents[child] = node;
-            }
+        var source = layout.Source;
         await using (var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None))
         {
             await using var writer = new Utf8JsonWriter(stream);
             writer.WriteStartObject();
-            writer.WriteNumber("version", 1);
+            writer.WriteNumber("version", 2);
             writer.WritePropertyName("rootScale");
             BlenderPackageNumberWriter.Write(writer, root.Scale, "G17");
             writer.WriteStartArray("rootMatrix");
             foreach (var value in root.Matrix) BlenderPackageNumberWriter.Write(writer, value, "G17");
             writer.WriteEndArray();
-            writer.WriteStartArray("nodes");
-            for (var node = 0; node < source.Nodes.Count; node++)
-            {
-                token.ThrowIfCancellationRequested();
-                writer.WriteStartObject();
-                writer.WriteString("name", source.Nodes[node].Name);
-                if (parents[node] is { } parent) writer.WriteNumber("parent", parent);
-                else writer.WriteNull("parent");
-                writer.WriteEndObject();
-                RequireRequestSize(writer);
-            }
-            writer.WriteEndArray();
+            WriteRestNodes(writer, layout, token);
             writer.WriteStartArray("skins");
             for (var index = 0; index < source.Skins.Count; index++)
             {
@@ -183,6 +164,58 @@ internal static class BlendArmatureNativePreparation
         await using var input = File.OpenRead(path);
         var hash = await SHA256.HashDataAsync(input, token).ConfigureAwait(false);
         return Convert.ToHexStringLower(hash);
+    }
+
+    /// <summary>Writes the same original local matrix, authored TRS and direct-matrix selection as final node mapping.</summary>
+    internal static void WriteRestNodes(Utf8JsonWriter writer, BlendNativeHierarchyLayout layout, CancellationToken token)
+    {
+        var source = layout.Source;
+        var parents = new int?[source.Nodes.Count];
+        for (var node = 0; node < source.Nodes.Count; node++)
+            foreach (var child in source.Nodes[node].Children)
+            {
+                token.ThrowIfCancellationRequested();
+                if ((uint)child >= (uint)parents.Length || parents[child].HasValue)
+                    throw new InvalidDataException("Static preparation requires unique present node parents.");
+                parents[child] = node;
+            }
+        writer.WriteStartArray("nodes");
+        for (var index = 0; index < source.Nodes.Count; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            var node = source.Nodes[index];
+            writer.WriteStartObject();
+            writer.WriteString("name", node.Name);
+            if (parents[index] is { } parent) writer.WriteNumber("parent", parent);
+            else writer.WriteNull("parent");
+            writer.WriteBoolean("directMatrix", layout.IsDirectMatrix(index));
+            writer.WriteStartArray("localMatrix");
+            for (var row = 0; row < 4; row++)
+                for (var column = 0; column < 4; column++)
+                    BlenderPackageNumberWriter.Write(writer, node.LocalTransform[row, column], "G17");
+            writer.WriteEndArray();
+            if (node.LocalTrs is { } trs)
+            {
+                writer.WriteStartObject("trs");
+                WriteComponents(writer, "translation", [trs.Translation.X, trs.Translation.Y, trs.Translation.Z]);
+                WriteComponents(writer, "rotation", [trs.Rotation.X, trs.Rotation.Y, trs.Rotation.Z, trs.Rotation.W]);
+                WriteComponents(writer, "scale", [trs.Scale.X, trs.Scale.Y, trs.Scale.Z]);
+                writer.WriteEndObject();
+            }
+            else writer.WriteNull("trs");
+            writer.WriteEndObject();
+            RequireRequestSize(writer);
+        }
+        writer.WriteEndArray();
+        token.ThrowIfCancellationRequested();
+    }
+
+    /// <summary>Preserves exact authored Float32 component storage using the final package number policy.</summary>
+    private static void WriteComponents(Utf8JsonWriter writer, string name, ReadOnlySpan<float> values)
+    {
+        writer.WriteStartArray(name);
+        foreach (var value in values) BlenderPackageNumberWriter.Write(writer, value, "G17");
+        writer.WriteEndArray();
     }
 
     /// <summary>Includes buffered and committed JSON bytes in the same native input limit.</summary>

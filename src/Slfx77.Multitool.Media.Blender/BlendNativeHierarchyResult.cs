@@ -11,13 +11,14 @@ namespace Slfx77.Multitool.Media.Blender;
 internal sealed class BlendNativeHierarchyResult
 {
     private readonly BlendGrannySrtPreparation _preparation;
+    private readonly BlendArmatureStaticBounds[]? _staticBounds;
 
     /// <summary>Takes ownership of a completed private aggregate after every phase and final cancellation check.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
         "Retains source/layout identity, complete phase evidence and the exact candidate owner/revision separately.")]
     internal BlendNativeHierarchyResult(ModelDocument source, BlendNativeHierarchyLayout layout, double optionScale,
         int phaseCount, int acceptedWindowCount, double[] errors, BlendGrannySrtPreparation preparation, long revision,
-        SceneAffineMatrixEnvelope? evaluatedRoot = null)
+        SceneAffineMatrixEnvelope? evaluatedRoot = null, BlendArmatureStaticBounds[]? staticBounds = null)
     {
         if (revision != preparation.NativeRevision)
             throw new InvalidOperationException("Native candidates changed before hierarchy evidence publication.");
@@ -30,6 +31,7 @@ internal sealed class BlendNativeHierarchyResult
         _preparation = preparation;
         NativeRevision = revision;
         EvaluatedRoot = evaluatedRoot;
+        _staticBounds = staticBounds;
     }
 
     /// <summary>The exact native-key revision used by all accepted complete-phase evidence.</summary>
@@ -41,6 +43,16 @@ internal sealed class BlendNativeHierarchyResult
     /// <summary>Prevents a package from dropping or exchanging the static root used by completed hierarchy evidence.</summary>
     internal void RequireRoot(IReadOnlyList<BlendArmatureStaticBounds>? bounds)
     {
+        if (_staticBounds?.Any(static receipt => receipt.RestChannelOwner is not null) == true)
+        {
+            if (bounds is null || bounds.Count != _staticBounds.Length)
+                throw new ArgumentException("Completed rest-channel evidence requires its exact original static receipts.", nameof(bounds));
+            for (var skin = 0; skin < _staticBounds.Length; skin++)
+                if (!ReferenceEquals(bounds[skin], _staticBounds[skin]))
+                    throw new ArgumentException("Completed rest-channel evidence cannot exchange its static receipts.", nameof(bounds));
+        }
+        else if (bounds?.Any(static receipt => receipt?.RestChannelOwner is not null) == true)
+            throw new ArgumentException("Completed hierarchy evidence did not consume these measured rest channels.", nameof(bounds));
         if (EvaluatedRoot is null) return;
         if (bounds is null || bounds.Count != Source.Skins.Count || bounds.Count == 0)
             throw new ArgumentException("Completed measured-root hierarchy evidence requires every original static armature receipt.", nameof(bounds));

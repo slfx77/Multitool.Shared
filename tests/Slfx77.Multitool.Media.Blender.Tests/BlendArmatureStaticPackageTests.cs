@@ -26,6 +26,32 @@ public sealed class BlendArmatureStaticPackageTests
     private static readonly double[] ProjectedWorld = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 3, 0, 0, 1];
     private static readonly SceneAnimationEvent[] Events = [new(BitConverter.Int32BitsToSingle(int.MinValue), "kept\r\n")];
 
+    /// <summary>Measured channels require version seventeen, exact serialized lanes and complete same-layout skin coverage.</summary>
+    [Fact]
+    public void MeasuredChannelsSelectVersionSeventeenAndCannotBePartiallyCarried()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = Document();
+        var layout = Layout(source);
+        var root = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale((float)Scale));
+        var historical = Recipes(source);
+        var measured = historical.Select(receipt => BlendArmatureStaticBounds.Create(source, receipt.SkinIndex, Scale,
+            receipt.RestMatrices, receipt.HelperParentInverses, root,
+            BlendArmatureRestChannels.Create(layout, receipt.SkinIndex, Scale,
+                [BlendMatrixEnvelope.FromMatrix(Matrix4x4.Identity)], token), token)).ToArray();
+        var manifest = BlenderPackageWriter.BuildManifest(Request(source, layout, measured), token);
+        Assert.Equal(BlenderPackageManifest.MeasuredRestChannelsPackageVersion, manifest.PackageVersion);
+        Assert.Equal(17, manifest.PackageVersion);
+        var json = JsonSerializer.SerializeToElement(manifest, BlenderPackageJsonContext.Default.BlenderPackageManifest);
+        var stored = json.GetProperty("skins")[0].GetProperty("staticBounds").GetProperty("restChannels");
+        Assert.Equal(16, stored[0].GetArrayLength());
+        Assert.Equal(1, stored[0][15].GetDouble());
+        Assert.Throws<ArgumentException>(() => Request(source, Layout(source), measured));
+        var rootOnly = BlendArmatureStaticBounds.Create(source, 1, Scale,
+            historical[1].RestMatrices, historical[1].HelperParentInverses, root, token);
+        Assert.Throws<ArgumentException>(() => Request(source, layout, [measured[0], rootOnly]));
+    }
+
     /// <summary>Measured root conditions require a new protocol and complete identical original-skin coverage.</summary>
     [Fact]
     public void MeasuredRootSelectsVersionSixteenAndCannotBePartiallyCarried()

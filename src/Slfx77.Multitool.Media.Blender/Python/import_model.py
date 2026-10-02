@@ -322,7 +322,7 @@ def _require_blender_version():
 
 def _require_granny_srt_runtime(manifest):
     """Qualify native layout, raw geometry and typed SRT arithmetic before any scene mutation."""
-    native = manifest.get("packageVersion") == 16 or any(isinstance(node, dict) and (node.get("directMatrix") is True
+    native = manifest.get("packageVersion") in (16, 17) or any(isinstance(node, dict) and (node.get("directMatrix") is True
                  or "granny2Transform" in node
                  or node.get("worldComposition") not in (None, "Standard"))
                  for node in manifest.get("nodes") or [])
@@ -836,7 +836,7 @@ def _make_root(manifest):
             raise PackageError("Evaluated output root component %d exceeds its declared bound (%r > %r)." %
                                (index, error, allowance))
         root_observed = max(root_observed, error)
-    if manifest.get("packageVersion") == 16:
+    if manifest.get("packageVersion") in (16, 17):
         _verify_armature_evaluated_root(manifest, evaluated_root)
     _set_prop(obj, "mt_name", "mt_root")
     _set_prop(obj, "mt_root_matrix", _matrix_to_row_major(matrix))
@@ -1866,10 +1866,10 @@ def _culling(entry):
 def _reflection_rule(manifest):
     """Retain version-seven reflection construction when palette metadata selects version eight."""
     version = manifest.get("packageVersion")
-    if version not in (7, 8, 9, 10, 11, 12, 13, 14, 15, 16):
+    if version not in (7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17):
         return None
     declaration = manifest.get("reflectedFaces")
-    if version in (8, 9, 10, 11, 12, 13, 14, 15, 16) and declaration is None:
+    if version in (8, 9, 10, 11, 12, 13, 14, 15, 16, 17) and declaration is None:
         return None
     if not isinstance(declaration, dict) or declaration.get("rule") not in ("AuthoredFront", "DrawnWinding"):
         raise PackageError("Package version %d requires an explicit AuthoredFront or DrawnWinding rule." % version)
@@ -4327,7 +4327,7 @@ def _create_node_object(ctx, index, entry, world):
             raise PackageError("Node %d names the absent mesh %s." % (index, mesh_index))
         primitives = ctx.manifest["meshes"][int(mesh_index)].get("primitives") or []
     facing = _camera_facing(entry)
-    if ctx.manifest.get("packageVersion") in (13, 14, 15, 16):
+    if ctx.manifest.get("packageVersion") in (13, 14, 15, 16, 17):
         direct_matrix = index in ctx.direct_matrix_nodes
     else:
         direct_matrix = (_evaluation_version(ctx.manifest) == 4 and not facing
@@ -4340,7 +4340,7 @@ def _create_node_object(ctx, index, entry, world):
     offset = _billboard_offset(entry)
     single = (len(primitives) == 1 and entry.get("skin") is None and _is_identity(residual) and offset is None
               and not ctx.visibility_enabled and not facing
-              and not (ctx.manifest.get("packageVersion") in (7, 8, 9, 10, 11, 12, 13, 14, 15, 16) and ctx.manifest.get("reflectedFaces") is not None
+              and not (ctx.manifest.get("packageVersion") in (7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17) and ctx.manifest.get("reflectedFaces") is not None
                        and _never_drawn(ctx, entry, primitives[0])))
     data = ctx.geometry[(int(mesh_index), 0)].mesh if single else None
     obj = bpy.data.objects.new(name, data)
@@ -4896,7 +4896,7 @@ def _typed_billboard_constraints(ctx, record, billboard):
 
     BlendBillboardConstraints.Typed restates which constraint this builds, for admission and the fidelity rows.
     """
-    if ctx is not None and getattr(ctx, "manifest", {}).get("packageVersion") in (6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16):
+    if ctx is not None and getattr(ctx, "manifest", {}).get("packageVersion") in (6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17):
         kind = _typed_facing_kind(billboard)
         if kind != "None":
             return _typed_facing_constraints(ctx, record, billboard, kind)
@@ -5099,8 +5099,8 @@ def _native_owners(ctx, target):
     if kind == "Document":
         return [ctx.root]
     if kind == "Palette":
-        if ctx.manifest.get("packageVersion") not in (8, 9, 10, 11, 12, 13, 14, 15, 16):
-            raise PackageError("Palette native-state targets require package version 8 through 16.")
+        if ctx.manifest.get("packageVersion") not in (8, 9, 10, 11, 12, 13, 14, 15, 16, 17):
+            raise PackageError("Palette native-state targets require package version 8 through 17.")
         if (isinstance(target.get("index"), bool) or not isinstance(target.get("index"), int) or index < 0
                 or primitive is not None or target.get("morphTargetIndex") is not None):
             raise PackageError("A palette native-state row requires its original nonnegative palette index.")
@@ -5164,7 +5164,7 @@ def _apply_document_metadata(ctx):
     count = _optional_int(manifest.get("animationCount"), 0)
     _set_prop(scene, "mt_animation_count", count)
     _set_prop(ctx.root, "mt_animation_count", count)
-    if manifest.get("packageVersion") in (12, 13, 14, 15, 16):
+    if manifest.get("packageVersion") in (12, 13, 14, 15, 16, 17):
         _set_prop(scene, "mt_animation_sources", manifest.get("animationSources"))
 
 
@@ -5302,14 +5302,14 @@ def _animation_sources_equal(left, right):
 
 def _animation_sources_validate(manifest):
     """Admit every v12–v15 original identity and its exact playable correspondence before scene mutation."""
-    if manifest.get("packageVersion") not in (12, 13, 14, 15, 16):
+    if manifest.get("packageVersion") not in (12, 13, 14, 15, 16, 17):
         if "animationSources" in manifest:
-            raise PackageError("All-original-animation metadata requires package version 12 through 16.")
+            raise PackageError("All-original-animation metadata requires package version 12 through 17.")
         return
     _evaluation_version(manifest)
-    if manifest.get("packageVersion") in (13, 14, 15, 16) and manifest.get("animationCount") == 0:
+    if manifest.get("packageVersion") in (13, 14, 15, 16, 17) and manifest.get("animationCount") == 0:
         if type(manifest.get("animationCount")) is not int or "animationSources" in manifest or manifest.get("animations"):
-            raise PackageError("A static version 13 through 16 hierarchy has no animation source carrier or executable clips.")
+            raise PackageError("A static version 13 through 17 hierarchy has no animation source carrier or executable clips.")
         return
     count = _animation_integer(manifest.get("animationCount"), "animationCount", minimum=1)
     sources = manifest.get("animationSources")
@@ -5318,7 +5318,7 @@ def _animation_sources_validate(manifest):
         outputs = []
     if (count > ANIMATION_SOURCE_MAXIMUM_VISITS or not isinstance(sources, list) or len(sources) != count
             or not isinstance(outputs, list) or len(outputs) > count):
-        raise PackageError("Versions 12 through 16 require one ordered source record per original animation within its bounded domain.")
+        raise PackageError("Versions 12 through 17 require one ordered source record per original animation within its bounded domain.")
     visits = [ANIMATION_SOURCE_MAXIMUM_VISITS - count]
     total_bytes = 0
     seen_outputs = set()
@@ -5474,8 +5474,8 @@ def _armature_static_palette(bounds, low_name, high_name, count):
                                    (lane, low, high, float(first), float(last)))
 
 
-def _armature_static_root(values, what="evaluated output root"):
-    """Require sixteen exact finite Float32 affine lanes without rounding a claimed measurement."""
+def _armature_static_channel(values, what="evaluated rest channel"):
+    """Require every full runtime lane as exact finite Float32, without assuming an affine border."""
     if not isinstance(values, list) or len(values) != 16:
         raise PackageError("%s requires sixteen exact Float32 matrix values." % what)
     result = []
@@ -5484,9 +5484,15 @@ def _armature_static_root(values, what="evaluated output root"):
         value = _armature_static_number(value, what)
         if abs(value) > maximum or float(np.float32(value)) != value:
             raise PackageError("%s requires exact Float32 storage." % what)
-        if lane % 4 == 3 and value != (1.0 if lane == 15 else 0.0):
-            raise PackageError("%s must be affine." % what)
         result.append(value)
+    return result
+
+
+def _armature_static_root(values, what="evaluated output root"):
+    """Require sixteen exact finite Float32 affine lanes without rounding a claimed measurement."""
+    result = _armature_static_channel(values, what)
+    if any(value != (1.0 if lane == 15 else 0.0) for lane, value in enumerate(result) if lane % 4 == 3):
+        raise PackageError("%s must be affine." % what)
     return result
 
 
@@ -5510,11 +5516,11 @@ def _armature_static_bounds(manifest, skin_index, skin):
     """Admit guarded static factors and measured roots without changing historical unguarded skin construction."""
     bounds = skin.get("staticBounds")
     if bounds is None:
-        if manifest.get("packageVersion") in (14, 15, 16):
-            raise PackageError("Package versions 14 through 16 require complete static armature bounds for every skin.")
+        if manifest.get("packageVersion") in (14, 15, 16, 17):
+            raise PackageError("Package versions 14 through 17 require complete static armature bounds for every skin.")
         return None
-    if manifest.get("packageVersion") not in (14, 15, 16):
-        raise PackageError("Static armature bounds require package version 14, 15 or 16.")
+    if manifest.get("packageVersion") not in (14, 15, 16, 17):
+        raise PackageError("Static armature bounds require package version 14, 15, 16 or 17.")
     if not isinstance(bounds, dict) or _evaluation_version(manifest) != 4:
         raise PackageError("Static armature bounds require an evaluation-version-four skin.")
     skins, nodes = manifest.get("skins"), manifest.get("nodes")
@@ -5543,26 +5549,62 @@ def _armature_static_bounds(manifest, skin_index, skin):
         seen.add(joint)
     _armature_static_palette(bounds, "restMinimum", "restMaximum", len(joints))
     _armature_static_palette(bounds, "helperMinimum", "helperMaximum", len(joints))
-    if manifest.get("packageVersion") == 16:
+    if manifest.get("packageVersion") in (16, 17):
         _armature_static_root(bounds.get("evaluatedRoot"))
     elif "evaluatedRoot" in bounds:
-        raise PackageError("An evaluated output root requires package version 16.")
+        raise PackageError("An evaluated output root requires package version 16 or 17.")
+    if manifest.get("packageVersion") == 17:
+        channels = bounds.get("restChannels")
+        if not isinstance(channels, list) or len(channels) != len(joints):
+            raise PackageError("Measured rest channels require the complete original-joint palette.")
+        for channel in channels:
+            _armature_static_channel(channel)
+    elif "restChannels" in bounds:
+        raise PackageError("Measured rest channels require package version 17.")
     return bounds
+
+
+def _verify_armature_rest_channels(ctx):
+    """Check exact evaluated REST channels before actions exist; never substitute a clip's first frame."""
+    if ctx.manifest.get("packageVersion") != 17:
+        return
+    skins = ctx.manifest.get("skins") or []
+    if len(ctx.armatures) != len(skins):
+        raise PackageError("Measured rest channels require every original armature.")
+    bpy.context.view_layer.update()
+    graph = bpy.context.evaluated_depsgraph_get()
+    for skin_index, skin in enumerate(skins):
+        bounds = _armature_static_bounds(ctx.manifest, skin_index, skin)
+        if skin_index not in ctx.armatures:
+            raise PackageError("Measured rest channels name an absent original armature.")
+        obj, names = ctx.armatures[skin_index]
+        if len(names) != len(skin["joints"]):
+            raise PackageError("Measured rest channels require the original joint order.")
+        evaluated = obj.evaluated_get(graph)
+        for joint_index, name in enumerate(names):
+            matrix = evaluated.pose.bones[name].matrix_channel
+            if len(matrix) != 4 or any(len(row) != 4 for row in matrix):
+                raise PackageError("An evaluated rest channel requires sixteen stored components.")
+            actual = _armature_static_channel([float(matrix[lane % 4][lane // 4]) for lane in range(16)])
+            expected = bounds["restChannels"][joint_index]
+            if np.asarray(actual, dtype="<f4").tobytes() != np.asarray(expected, dtype="<f4").tobytes():
+                raise PackageError("Evaluated rest channel differs from its exact static measurement "
+                                   "for skin %d joint %d." % (skin_index, joint_index))
 
 
 def _armature_static_manifest(manifest):
     """Require a bounded nonempty complete skin declaration, with no optional guard under an older protocol."""
     skins = manifest.get("skins")
-    if manifest.get("packageVersion") in (14, 15, 16):
+    if manifest.get("packageVersion") in (14, 15, 16, 17):
         if (not isinstance(skins, list) or not 1 <= len(skins) <= 65_536
                 or any(not isinstance(skin, dict) for skin in skins)):
-            raise PackageError("Package versions 14 through 16 require one through 65,536 complete guarded skins.")
+            raise PackageError("Package versions 14 through 17 require one through 65,536 complete guarded skins.")
         if _evaluation_version(manifest) != 4:
-            raise PackageError("Package versions 14 through 16 require evaluationVersion 4.")
+            raise PackageError("Package versions 14 through 17 require evaluationVersion 4.")
     root_bits = None
     for skin_index, skin in enumerate(skins or []):
         bounds = _armature_static_bounds(manifest, skin_index, skin)
-        if manifest.get("packageVersion") == 16:
+        if manifest.get("packageVersion") in (16, 17):
             bits = np.asarray(bounds["evaluatedRoot"], dtype="<f4").tobytes()
             if root_bits is not None and root_bits != bits:
                 raise PackageError("Every skin must retain the identical exact evaluated output root.")
@@ -5602,14 +5644,14 @@ def _animation_normal_manifest(manifest):
     """Bind every declared original normal palette to every mesh instance, without inspecting native scene state."""
     version = manifest.get("packageVersion")
     meshes, nodes, skins = (manifest.get(key) or [] for key in ("meshes", "nodes", "skins"))
-    if version not in (15, 16):
+    if version not in (15, 16, 17):
         for mesh in meshes:
             if isinstance(mesh, dict):
                 for primitive in mesh.get("primitives") or []:
                     if isinstance(primitive, dict) and "normalInfluences" in primitive:
-                        raise PackageError("Original normal influences require package version 15 or 16.")
+                        raise PackageError("Original normal influences require package version 15, 16 or 17.")
         return []
-    if version == 16 and not any(isinstance(primitive, dict) and "normalInfluences" in primitive
+    if version in (16, 17) and not any(isinstance(primitive, dict) and "normalInfluences" in primitive
                                  for mesh in meshes if isinstance(mesh, dict)
                                  for primitive in mesh.get("primitives") or []):
         return []
@@ -5647,7 +5689,7 @@ def _animation_normal_manifest(manifest):
             declared = "normalInfluences" in primitive
             required = vertex_mode and primitive.get("influences") is not None and any(index is not None for index in instances)
             if required and not declared:
-                raise PackageError("Every bound Vertex-normal primitive requires original normal influences in version 15 or 16.")
+                raise PackageError("Every bound Vertex-normal primitive requires original normal influences in version 15, 16 or 17.")
             if not declared:
                 continue
             if not required:
@@ -5964,7 +6006,7 @@ def _animation_native_geometry(manifest):
     if not any(row.get("featureId") in specifications or row.get("reasonCode") == "native-geometry-raw-weights"
                for row in fidelity):
         return False, frozenset()
-    if manifest.get("packageVersion") not in (13, 14, 15, 16) or not _animation_native_layout(manifest):
+    if manifest.get("packageVersion") not in (13, 14, 15, 16, 17) or not _animation_native_layout(manifest):
         raise PackageError("Completed native geometry requires its explicit bounded hierarchy layout.")
     count = _animation_integer(manifest.get("animationCount"), "native geometry original clip count")
     if count > ANIMATION_MAXIMUM_KEYS or (count + 1) * len(specifications) > len(fidelity):
@@ -6603,12 +6645,12 @@ def _animation_granny2_rest(source):
 
 
 def _animation_native_layout(manifest):
-    """Validate explicit original-node matrix selection in versions thirteen through sixteen before scene mutation."""
+    """Validate explicit original-node matrix selection in versions thirteen through seventeen before scene mutation."""
     nodes = manifest.get("nodes") or []
-    explicit = manifest.get("packageVersion") in (13, 14, 15, 16)
+    explicit = manifest.get("packageVersion") in (13, 14, 15, 16, 17)
     if not explicit:
         if any("directMatrix" in node or "granny2Transform" in node for node in nodes):
-            raise PackageError("Explicit node matrix layouts require package version 13 through 16.")
+            raise PackageError("Explicit node matrix layouts require package version 13 through 17.")
         return frozenset()
     if (_evaluation_version(manifest) != 4 or not isinstance(nodes, list) or not 0 < len(nodes) <= 65_536
             or any(not isinstance(node, dict) for node in nodes)):
@@ -6660,8 +6702,8 @@ def _animation_native_layout(manifest):
 
 
 def _animation_native_hierarchy(manifest):
-    """Preserve the legacy all-node matrix layout; versions thirteen through sixteen choose each node explicitly."""
-    if manifest.get("packageVersion") in (13, 14, 15, 16):
+    """Preserve the legacy all-node matrix layout; versions thirteen through seventeen choose each node explicitly."""
+    if manifest.get("packageVersion") in (13, 14, 15, 16, 17):
         _animation_native_layout(manifest)
         return False
     if not _animation_hierarchy_bounds(manifest):
@@ -6675,7 +6717,7 @@ def _animation_native_hierarchy(manifest):
 
 def _static_native_hierarchy(manifest):
     """Admit empty direct-matrix payloads only with explicit source policies and complete bounded node reports."""
-    if manifest.get("packageVersion") in (13, 14, 15, 16):
+    if manifest.get("packageVersion") in (13, 14, 15, 16, 17):
         return not manifest.get("animations") and bool(_animation_native_layout(manifest))
     if manifest.get("animations") or (manifest.get("packageVersion") != 12 and manifest.get("animationCount", 0) != 0):
         return False
@@ -7174,7 +7216,7 @@ def _make_animations(ctx):
     scene.frame_end = max(1, math.ceil(max(clip["duration"] for clip in ctx.animations) * ANIMATION_FPS))
     _set_prop(scene, "mt_animation_fps", ANIMATION_FPS)
     _set_prop(scene, "mt_active_animation_index", first_clip)
-    if ctx.manifest.get("packageVersion") not in (12, 13, 14, 15, 16):
+    if ctx.manifest.get("packageVersion") not in (12, 13, 14, 15, 16, 17):
         _set_prop(scene, "mt_animation_sources", [
             {"sourceIndex": clip["sourceIndex"], "name": clip["source"].get("name"),
              "durationSeconds": clip["duration"], "metadata": clip["source"].get("metadata"),
@@ -7191,31 +7233,31 @@ def _evaluation_version(manifest):
     """Resolve the established evaluation layout without letting an older importer ignore new facing semantics."""
     version = manifest.get("packageVersion")
     evaluation = manifest.get("evaluationVersion")
-    if version in (14, 15, 16):
+    if version in (14, 15, 16, 17):
         if type(evaluation) is not int or evaluation != 4:
-            raise PackageError("Package versions 14 through 16 require evaluationVersion 4.")
+            raise PackageError("Package versions 14 through 17 require evaluationVersion 4.")
         return evaluation
     if version in (5, 6, 7, 8, 9, 10, 11, 12, 13) and not isinstance(version, bool):
         if isinstance(evaluation, bool) or not isinstance(evaluation, int) or evaluation not in (2, 3, 4):
             raise PackageError("Package version 5 through 13 requires evaluationVersion 2, 3 or 4.")
         return evaluation
     if evaluation is not None:
-        raise PackageError("evaluationVersion requires package version 5 through 16.")
+        raise PackageError("evaluationVersion requires package version 5 through 17.")
     return version
 
 
 def _check_manifest(manifest):
     """Gate static/bind-projection/numeric-animation protocols before any scene data is touched."""
     version = manifest.get("packageVersion")
-    if (isinstance(version, bool) or version in (15, 16) and type(version) is not int
-            or version not in (PACKAGE_VERSION, BIND_PROJECTION_PACKAGE_VERSION, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16)):
-        raise PackageError("Package version 2 through 16 is required; the package declares %r." % version)
+    if (isinstance(version, bool) or version in (15, 16, 17) and type(version) is not int
+            or version not in (PACKAGE_VERSION, BIND_PROJECTION_PACKAGE_VERSION, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17)):
+        raise PackageError("Package version 2 through 17 is required; the package declares %r." % version)
     cameras = manifest.get("cameras") or []
-    if bool(cameras) and version not in (10, 11, 12, 13, 14, 15, 16) or version == 10 and not cameras:
-        raise PackageError("Camera declarations require package version 10 through 16, and version 10 requires cameras.")
+    if bool(cameras) and version not in (10, 11, 12, 13, 14, 15, 16, 17) or version == 10 and not cameras:
+        raise PackageError("Camera declarations require package version 10 through 17, and version 10 requires cameras.")
     source_transmission = any(_source_transmission_declared(entry) for entry in manifest.get("materials") or [])
-    if source_transmission and version not in (11, 12, 13, 14, 15, 16) or version == 11 and not source_transmission:
-        raise PackageError("Source transmission requires package version 11 through 16, and version 11 requires source transmission.")
+    if source_transmission and version not in (11, 12, 13, 14, 15, 16, 17) or version == 11 and not source_transmission:
+        raise PackageError("Source transmission requires package version 11 through 17, and version 11 requires source transmission.")
     for index, camera in enumerate(cameras):
         if not isinstance(camera, dict) or (camera.get("perspective") is None) == (camera.get("orthographic") is None):
             raise PackageError("Camera %d requires exactly one authored projection." % index)
@@ -7225,23 +7267,23 @@ def _check_manifest(manifest):
             raise PackageError("Node camera index names an absent camera.")
     palette_native = any(str((row.get("target") or {}).get("kind") or "").replace("_", "").replace("-", "").lower()
                          == "palette" for row in manifest.get("nativeStates") or [])
-    if palette_native and version not in (8, 9, 10, 11, 12, 13, 14, 15, 16) or version == 8 and not palette_native:
-        raise PackageError("Palette native-state targets require package version 8 through 16; version 8 requires a palette native-state target.")
+    if palette_native and version not in (8, 9, 10, 11, 12, 13, 14, 15, 16, 17) or version == 8 and not palette_native:
+        raise PackageError("Palette native-state targets require package version 8 through 17; version 8 requires a palette native-state target.")
     hidden_rest = any(_animation_visibility_rest(node) == 0 for node in manifest.get("nodes") or [])
-    if hidden_rest and version not in (9, 10, 11, 12, 13, 14, 15, 16) or version == 9 and not hidden_rest:
-        raise PackageError("Hidden node rest requires package version 9 through 16, and version 9 requires hidden node rest.")
+    if hidden_rest and version not in (9, 10, 11, 12, 13, 14, 15, 16, 17) or version == 9 and not hidden_rest:
+        raise PackageError("Hidden node rest requires package version 9 through 17, and version 9 requires hidden node rest.")
     extended = manifest.get("reflectedFaces") is not None or any(
         billboard.get("lockedAxisFrame") is not None or billboard.get("reflection") is not None or
         billboard.get("planeFallbackCosine") is not None or billboard.get("unfacedDistanceSquared") is not None or
         str(billboard.get("roll") or "").lower() in ("nodeup", "cameraswung")
         for node in manifest.get("nodes") or [] for billboard in [node.get("billboard") or {}])
-    if extended and version not in (5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16):
-        raise PackageError("Extended facing declarations require package version 5 through 16.")
+    if extended and version not in (5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17):
+        raise PackageError("Extended facing declarations require package version 5 through 17.")
     _reflection_rule(manifest)
     _animation_sources_validate(manifest)
     _animation_native_layout(manifest)
     version = _evaluation_version(manifest)
-    if manifest.get("packageVersion") in (14, 15, 16) or any(skin.get("staticBounds") is not None for skin in manifest.get("skins") or []):
+    if manifest.get("packageVersion") in (14, 15, 16, 17) or any(skin.get("staticBounds") is not None for skin in manifest.get("skins") or []):
         _armature_static_manifest(manifest)
     _animation_normal_manifest(manifest)
     projected = any(skin.get("bindProjection") is not None for skin in manifest.get("skins") or [])
@@ -7251,7 +7293,7 @@ def _check_manifest(manifest):
         raise PackageError("Version 4 requires numeric clips or a complete bounded native static hierarchy; ordinary static packages remain version 2 or 3.")
     count = _optional_int(manifest.get("animationCount"), 0)
     if count and version != 4:
-        if manifest.get("packageVersion") in (12, 13, 14, 15, 16):
+        if manifest.get("packageVersion") in (12, 13, 14, 15, 16, 17):
             _progress("import_model: retaining %d source animation(s) as metadata without numeric actions" % count)
         else:
             _progress("import_model: %d animation(s) are counted but not packaged (Dropped later-cut(1b)); "
@@ -7263,8 +7305,8 @@ def _check_manifest(manifest):
 
 def _build(ctx):
     """Create the whole scene in document index order (plan section 1.14 item 2)."""
-    if ctx.manifest.get("packageVersion") in (15, 16) and tuple(bpy.app.version) != (5, 1, 1):
-        raise PackageError("Package versions 15 and 16 require Blender 5.1.1.")
+    if ctx.manifest.get("packageVersion") in (15, 16, 17) and tuple(bpy.app.version) != (5, 1, 1):
+        raise PackageError("Package versions 15 through 17 require Blender 5.1.1.")
     ctx.animations = _animation_prepare(ctx.manifest, ctx.package)
     ctx.direct_matrix_nodes = _animation_native_layout(ctx.manifest)
     ctx.native_hierarchy = (_evaluation_version(ctx.manifest) == 4
@@ -7296,6 +7338,8 @@ def _build(ctx):
     _make_layer_collections(ctx)
     _attach_native_states(ctx)
     _apply_document_metadata(ctx)
+    if ctx.manifest.get("packageVersion") == 17:
+        _verify_armature_rest_channels(ctx)
     _make_animations(ctx)
     _verify_bind_projections(ctx)
 

@@ -6,7 +6,9 @@ import copy
 import json
 import math
 from pathlib import Path
+from types import SimpleNamespace
 import unittest
+from unittest.mock import Mock
 
 import numpy as np
 
@@ -20,7 +22,7 @@ def load_functions():
     path = Path(__file__).resolve().parents[3] / "src/Slfx77.Multitool.Media.Blender/Python/import_model.py"
     parsed = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
     required = {"PackageError", "_evaluation_version", "_armature_static_bounds", "_armature_static_manifest",
-                "_verify_armature_static_matrix", "_verify_armature_evaluated_root"}
+                "_verify_armature_static_matrix", "_verify_armature_evaluated_root", "_verify_armature_rest_channels"}
     selected = [node for node in parsed.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
                 and (node.name in required or node.name.startswith("_armature_static_"))]
     if not required.issubset({node.name for node in selected}):
@@ -84,14 +86,14 @@ class ArmatureStaticBoundsTests(unittest.TestCase):
 
     def test_nonnull_bounds_require_a_supported_guarded_version(self):
         """Older importers cannot silently ignore a condition, and a future version cannot reuse this protocol."""
-        for version in (*range(2, 14), 17, True):
+        for version in (*range(2, 14), 18, True):
             source = manifest()
             source["packageVersion"] = version
             with self.subTest(version=version), self.assertRaises(self.module["PackageError"]):
                 self.read_bounds(source)
             with self.subTest(manifest_version=version), self.assertRaises(self.module["PackageError"]):
                 self.module["_armature_static_manifest"](source)
-        for version in (17, True):
+        for version in (18, True):
             source = manifest()
             source["packageVersion"] = version
             with self.subTest(future_version=version), self.assertRaises(self.module["PackageError"]):
@@ -183,6 +185,98 @@ class ArmatureStaticBoundsTests(unittest.TestCase):
         actual[1, 0] = 0.0
         with self.assertRaises(self.module["PackageError"]):
             verify(self.source, actual)
+
+    def channel_context(self):
+        """Keep distinct full runtime channels in original reordered skin slots, with evaluated readback doubles."""
+        self.source["packageVersion"] = 17
+        self.bounds["evaluatedRoot"] = np.eye(4).ravel().tolist()
+        channels = [np.eye(4, dtype="<f4"), np.eye(4, dtype="<f4")]
+        channels[0][0, 3], channels[1][3, 1], channels[1][1, 0] = 9, .125, -0.0
+        self.bounds["restChannels"] = [matrix.T.ravel().tolist() for matrix in channels]
+        bones = {name: SimpleNamespace(matrix_channel=matrix) for name, matrix in zip(("second", "first"), channels)}
+        obj = SimpleNamespace(evaluated_get=Mock(return_value=SimpleNamespace(pose=SimpleNamespace(bones=bones))))
+        self.module["bpy"].context.view_layer = SimpleNamespace(update=Mock())
+        self.module["bpy"].context.evaluated_depsgraph_get = lambda: "graph"
+        return SimpleNamespace(manifest=self.source, armatures={0: (obj, ["second", "first"])}, package=Package())
+
+    def test_rest_channels_require_version_seventeen_and_complete_exact_runtime_lanes(self):
+        """Every skin needs all full Float32 channels; older versions may not silently ignore even a null claim."""
+        self.channel_context()
+        self.module["_check_manifest"](self.source)
+        for version in (14, 15, 16):
+            for value in (None, self.bounds["restChannels"]):
+                source = copy.deepcopy(self.source)
+                source["packageVersion"] = version
+                if version < 16:
+                    source["skins"][0]["staticBounds"].pop("evaluatedRoot")
+                source["skins"][0]["staticBounds"]["restChannels"] = value
+                with self.subTest(version=version, value=value), self.assertRaises(self.module["PackageError"]):
+                    self.module["_check_manifest"](source)
+        mutations = [lambda b: b.pop("restChannels"), lambda b: b.update(restChannels=None),
+                     lambda b: b["restChannels"].pop(), lambda b: b["restChannels"].__setitem__(0, [0] * 15),
+                     lambda b: b["restChannels"][0].__setitem__(0, True),
+                     lambda b: b["restChannels"][0].__setitem__(0, math.inf),
+                     lambda b: b["restChannels"][0].__setitem__(0, 1 + 2 ** -30)]
+        second = copy.deepcopy(self.skin)
+        second["staticBounds"]["skinIndex"] = 1
+        self.source["skins"].append(second)
+        self.module["_check_manifest"](self.source)
+        for index, mutate in enumerate(mutations):
+            source = copy.deepcopy(self.source)
+            mutate(source["skins"][1]["staticBounds"])
+            with self.subTest(case=index), self.assertRaises(self.module["PackageError"]):
+                self.module["_check_manifest"](source)
+
+    def test_actual_rest_channel_checks_every_bit_and_original_skin_joint_order(self):
+        """A changed border, signed zero, joint order or missing armature fails the actual evaluated guard."""
+        ctx = self.channel_context()
+        verify = self.module["_verify_armature_rest_channels"]
+        verify(ctx)
+        obj, names = ctx.armatures[0]
+        obj.evaluated_get.assert_called_once_with("graph")
+        matrix = obj.evaluated_get.return_value.pose.bones[names[0]].matrix_channel
+        for lane in range(16):
+            row, column = lane % 4, lane // 4
+            original = matrix[row, column]
+            matrix[row, column] = np.nextafter(original, np.float32(math.inf))
+            with self.subTest(lane=lane), self.assertRaises(self.module["PackageError"]):
+                verify(ctx)
+            matrix[row, column] = original
+        names.reverse()
+        with self.assertRaises(self.module["PackageError"]):
+            verify(ctx)
+        names.reverse()
+        second = obj.evaluated_get.return_value.pose.bones[names[1]].matrix_channel
+        second[1, 0] = 0.0
+        with self.assertRaises(self.module["PackageError"]):
+            verify(ctx)
+        ctx.armatures.clear()
+        with self.assertRaises(self.module["PackageError"]):
+            verify(ctx)
+        for version in (14, 15, 16):
+            verify(SimpleNamespace(manifest={"packageVersion": version}))
+
+    def test_build_checks_rest_channels_before_creating_any_animation(self):
+        """The real build coordinator reaches the complete rest graph guard before the first action factory."""
+        ctx = self.channel_context()
+        self.module["bpy"].app = SimpleNamespace(version=(5, 1, 1))
+        events = []
+        steps = ("_clear_scene", "_apply_scene_settings", "_make_materials", "_make_meshes", "_make_objects",
+                 "_make_armatures", "_bind_all", "_apply_billboards", "_apply_reflected_faces",
+                 "_make_layer_collections", "_attach_native_states", "_apply_document_metadata",
+                 "_make_animations", "_verify_bind_projections")
+        for name in steps:
+            self.module[name] = lambda *_args, name=name: events.append(name)
+        self.module.update(_animation_prepare=lambda *_: [], _make_root=lambda _: None, _load_images=lambda _: [])
+        self.module["_build"](ctx)
+        self.assertIn("_make_animations", events)
+        events.clear()
+        self.bounds["restChannels"][0][12] = 10
+        with self.assertRaisesRegex(self.module["PackageError"], "rest channel differs"):
+            self.module["_build"](ctx)
+        self.assertIn("_make_armatures", events)
+        self.assertIn("_apply_document_metadata", events)
+        self.assertNotIn("_make_animations", events)
 
     def test_static_protocol_inherits_explicit_layout_and_zero_clip_rules(self):
         """A zero-clip version fourteen package still needs evaluation four, selected nodes and all hierarchy bounds."""

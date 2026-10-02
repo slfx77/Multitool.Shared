@@ -81,6 +81,7 @@ internal sealed class BlendArmatureSceneBinding
         ArgumentNullException.ThrowIfNull(bounds);
         token.ThrowIfCancellationRequested();
         layout.RequireSource(bounds.Source);
+        bounds.RestChannelOwner?.RequireLayout(layout);
         bounds.RequireSource(layout.Source, bounds.SkinIndex, bounds.OptionScale);
         var retained = EstimateRetainedBytes(bounds);
         chargeWork?.Invoke(checked(bounds.JointNodeIndices.Count * 2));
@@ -141,6 +142,14 @@ internal sealed class BlendArmatureSceneBinding
         var palette = BlendArmatureDestinationPalette.FromConstraintTargets(worlds, _inverseBoneRests,
             _armatureWorldInverse, _targetToArmature, _armatureToTarget, token).ForWindow(this, window);
         if (window.SourcePose.AnimationIndex is not null) return palette;
+        if (StaticBounds.RestChannelOwner is { } measured)
+        {
+            _chargeWork?.Invoke(checked(_helpers.Length * 2));
+            token.ThrowIfCancellationRequested();
+            measured.RequireContained(palette.Channels, token);
+            return BlendArmatureDestinationPalette.FromRuntimeMatrices(measured.Matrices,
+                palette.TargetToArmature, palette.ArmatureToTarget, token).ForWindow(this, window);
+        }
         // The original complete graph remains authoritative. Reserve optional rest-only work before allocation;
         // numerical fallback inside a witness must never catch this persistent budget callback's failure.
         _chargeWork?.Invoke(checked(_helpers.Length * 4));

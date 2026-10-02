@@ -37,8 +37,8 @@ def _index(value, count, label):
 
 def _validate(request):
     """Bound complete input, validate parent topology and preserve exact original skin/slot identities."""
-    if not isinstance(request, dict) or type(request.get("version")) is not int or request["version"] != 1:
-        raise model.PackageError("Static preparation requires request version 1.")
+    if not isinstance(request, dict) or type(request.get("version")) is not int or request["version"] not in (1, 2):
+        raise model.PackageError("Static preparation requires request version 1 or 2.")
     scale = model._animation_number(request.get("rootScale"), "static preparation root scale")
     if scale <= 0:
         raise model.PackageError("Static preparation requires a finite positive root scale.")
@@ -53,6 +53,8 @@ def _validate(request):
             raise model.PackageError("Invalid static preparation node.")
         if node.get("parent") is not None:
             _index(node["parent"], len(nodes), "node parent")
+        if request["version"] == 2:
+            _validate_local(node)
     # Each edge is visited once across the complete forest, including unused nodes.
     done = set()
     for node_index in range(len(nodes)):
@@ -91,6 +93,28 @@ def _validate(request):
     return nodes, skins, scale
 
 
+def _validate_local(node):
+    """Require exact source storage and explicit execution selection before constructing production nodes."""
+    model._armature_static_root(node.get("localMatrix"), "static preparation node matrix")
+    if type(node.get("directMatrix")) is not bool or "trs" not in node:
+        raise model.PackageError("Static preparation requires an explicit node layout and TRS declaration.")
+    trs = node["trs"]
+    if trs is None:
+        if not node["directMatrix"]:
+            raise model.PackageError("A component-layout preparation node requires authored TRS.")
+        return
+    if not isinstance(trs, dict):
+        raise model.PackageError("Static preparation node TRS must be an object or null.")
+    for name, count in (("translation", 3), ("rotation", 4), ("scale", 3)):
+        values = trs.get(name)
+        if not isinstance(values, list) or len(values) != count:
+            raise model.PackageError("Static preparation requires complete authored TRS components.")
+        for value in values:
+            value = model._armature_static_number(value, "static preparation TRS component")
+            if abs(value) > float(np.finfo(np.float32).max) or float(np.float32(value)) != value:
+                raise model.PackageError("Static preparation TRS components require exact Float32 storage.")
+
+
 def _parents(nodes, joints):
     """Resolve nearest palette ancestors once per traversed source node, without recursion."""
     positions = {node: index for index, node in enumerate(joints)}
@@ -126,9 +150,43 @@ def prepare(request):
         bpy.context.view_layer.update()
         evaluated = root.evaluated_get(bpy.context.evaluated_depsgraph_get()).matrix_world
         evaluated_root = model._armature_static_root(_lanes(evaluated))
+        if request["version"] == 2:
+            return _prepare_channels(nodes, skins, scale, evaluated_root, root)
         return _prepare_skins(nodes, skins, scale, evaluated_root)
     finally:
         model._clear_scene()
+
+
+def _prepare_channels(nodes, skins, scale, evaluated_root, root):
+    """Measure the evaluated production REST graph, before any action or frame-zero clip is installed."""
+    source_nodes = [{key: node.get(key) for key in ("name", "parent", "localMatrix", "trs")}
+                    for node in nodes]
+    source_skins = [{key: skin[key] for key in ("name", "joints", "bindMode", "inverseBinds")}
+                    for skin in skins]
+    manifest = {"packageVersion": 13, "evaluationVersion": 4, "nodes": source_nodes, "skins": source_skins,
+                "root": {"scale": scale}}
+    ctx = model._BuildContext(manifest, None, None)
+    ctx.root = root
+    ctx.direct_matrix_nodes = frozenset(index for index, node in enumerate(nodes) if node["directMatrix"])
+    ctx.native_hierarchy = False
+    model._make_objects(ctx)
+    model._make_armatures(ctx)
+    bpy.context.view_layer.update()
+    graph = bpy.context.evaluated_depsgraph_get()
+    result = []
+    for skin_index, skin in enumerate(skins):
+        obj, names = ctx.armatures[skin_index]
+        evaluated = obj.evaluated_get(graph)
+        row = {"skinIndex": skin_index, "joints": list(skin["joints"]), "rest": [], "helper": [],
+               "evaluatedRoot": list(evaluated_root), "restChannels": []}
+        for name in names:
+            row["rest"].append(_lanes(obj.data.bones[name].matrix_local))
+            target = obj.pose.bones[name].constraints["mt_joint"].target
+            row["helper"].append(_lanes(target.matrix_parent_inverse))
+            row["restChannels"].append(model._armature_static_channel(
+                _lanes(evaluated.pose.bones[name].matrix_channel)))
+        result.append(row)
+    return result
 
 
 def _prepare_skins(nodes, skins, scale, evaluated_root):
@@ -173,8 +231,9 @@ def main():
     if len(raw) > MAXIMUM_BYTES:
         raise model.PackageError("Static preparation request exceeds its byte allowance.")
     request = json.loads(raw, object_pairs_hook=_object)
-    response = {"version": 1, "requestHash": hashlib.sha256(raw).hexdigest(),
-                "blenderVersion": list(bpy.app.version), "skins": prepare(request)}
+    skins = prepare(request)
+    response = {"version": request["version"], "requestHash": hashlib.sha256(raw).hexdigest(),
+                "blenderVersion": list(bpy.app.version), "skins": skins}
     encoded = json.dumps(response, allow_nan=False, separators=(",", ":")).encode("utf-8")
     if len(encoded) > MAXIMUM_BYTES:
         raise model.PackageError("Static preparation receipt exceeds its byte allowance.")

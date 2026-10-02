@@ -302,8 +302,10 @@ internal sealed class BlendNativeHierarchyPreparation
             }
             token.ThrowIfCancellationRequested();
             RequireNativeRevision(revision);
+            var staticBounds = _armatures?.Select(static binding => binding.StaticBounds).ToArray();
+            token.ThrowIfCancellationRequested();
             return new BlendNativeHierarchyResult(Source, Layout, OptionScale, Source.Animations.Count + 1, accepted, errors,
-                _preparation, revision, _evaluatedRoot);
+                _preparation, revision, _evaluatedRoot, staticBounds);
         }
     }
 

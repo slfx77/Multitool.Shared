@@ -24,7 +24,7 @@ internal static class BlendArmatureStaticReadback
     /// <param name="expectedRequestHash">The lowercase SHA-256 of the caller's exact request bytes.</param>
     /// <param name="utf8">The complete bounded native response, with no trailing JSON values.</param>
     /// <param name="token">Cancels source admission, every token traversal and final result publication.</param>
-    /// <returns>Owned singleton rest/helper domains in unchanged original skin and joint order.</returns>
+    /// <returns>Owned singleton static factors and version-two rest channels in unchanged original skin and joint order.</returns>
     /// <exception cref="ArgumentException">The expected hash or source palette domain is invalid.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The requested scale is nonfinite or nonpositive.</exception>
     /// <exception cref="InvalidDataException">The response is malformed, mismatched, incomplete or outside exact affine Float32 storage.</exception>
@@ -48,13 +48,16 @@ internal static class BlendArmatureStaticReadback
             RequireNext(ref reader, JsonTokenType.StartObject, token);
             IReadOnlyList<BlendArmatureStaticBounds>? skins = null;
             var seen = 0;
+            var version = 0;
             while (Next(ref reader, token) != JsonTokenType.EndObject)
             {
                 RequireToken(reader, JsonTokenType.PropertyName);
                 if (reader.ValueTextEquals("version"u8))
                 {
                     Claim(ref seen, 1);
-                    RequireInteger(ref reader, 1, token);
+                    RequireNext(ref reader, JsonTokenType.Number, token);
+                    if (!reader.TryGetInt32(out version) || version is not (1 or 2))
+                        throw Invalid("The native armature response requires version one or two.");
                 }
                 else if (reader.ValueTextEquals("requestHash"u8))
                 {
@@ -80,6 +83,12 @@ internal static class BlendArmatureStaticReadback
                 else throw Invalid("The native armature response contains an unknown property.");
             }
             if (seen != 15 || skins is null) throw Invalid("The native armature response is incomplete.");
+            foreach (var skin in skins)
+            {
+                token.ThrowIfCancellationRequested();
+                if ((version == 2) != (skin.RestChannelOwner is not null) || version == 2 && skin.EvaluatedRoot is null)
+                    throw Invalid("Version two requires measured root and rest channels for every original skin; version one cannot carry channels.");
+            }
             token.ThrowIfCancellationRequested();
             if (reader.Read()) throw Invalid("The native armature response contains trailing JSON.");
             token.ThrowIfCancellationRequested();
@@ -130,6 +139,7 @@ internal static class BlendArmatureStaticReadback
         SceneAffineMatrixEnvelope[]? rests = null;
         SceneAffineMatrixEnvelope[]? helpers = null;
         SceneAffineMatrixEnvelope? evaluatedRoot = null;
+        BlendArmatureRestChannels? restChannels = null;
         var seen = 0;
         while (Next(ref reader, token) != JsonTokenType.EndObject)
         {
@@ -161,17 +171,48 @@ internal static class BlendArmatureStaticReadback
                 Claim(ref seen, 16);
                 evaluatedRoot = ReadMatrix(ref reader, token);
             }
+            else if (reader.ValueTextEquals("restChannels"u8))
+            {
+                Claim(ref seen, 32);
+                restChannels = ReadChannels(ref reader, layout, skinIndex, optionScale, token);
+            }
             else throw Invalid("A native armature skin contains an unknown property.");
         }
         if ((seen & 15) != 15 || rests is null || helpers is null) throw Invalid("A native armature skin is incomplete.");
         try
         {
-            return BlendArmatureStaticBounds.Create(layout.Source, skinIndex, optionScale, rests, helpers, evaluatedRoot, token);
+            return BlendArmatureStaticBounds.Create(layout.Source, skinIndex, optionScale, rests, helpers, evaluatedRoot, restChannels, token);
         }
         catch (ArgumentException error)
         {
             throw new InvalidDataException("Native static factors or measured root storage do not match the request.", error);
         }
+    }
+
+    /// <summary>Reads complete exact runtime channels without imposing an ideal affine border on native inverse output.</summary>
+    [SuppressMessage("Sonar", "S1244", Justification = "Native channel readback requires exact finite Float32 storage.")]
+    private static BlendArmatureRestChannels ReadChannels(ref Utf8JsonReader reader, BlendNativeHierarchyLayout layout,
+        int skinIndex, double optionScale, CancellationToken token)
+    {
+        RequireNext(ref reader, JsonTokenType.StartArray, token);
+        var matrices = new BlendMatrixEnvelope[layout.Source.Skins[skinIndex].JointNodeIndices.Count];
+        for (var joint = 0; joint < matrices.Length; joint++)
+        {
+            var lanes = new SceneClockInterval[16];
+            RequireNext(ref reader, JsonTokenType.StartArray, token);
+            for (var lane = 0; lane < lanes.Length; lane++)
+            {
+                RequireNext(ref reader, JsonTokenType.Number, token);
+                if (!reader.TryGetDouble(out var value) || !double.IsFinite(value) || !float.IsFinite((float)value) ||
+                    !value.Equals((double)(float)value))
+                    throw Invalid("A rest channel requires sixteen exact finite Float32 values.");
+                lanes[lane] = SceneClockInterval.Exact(value);
+            }
+            RequireNext(ref reader, JsonTokenType.EndArray, token);
+            matrices[joint] = new BlendMatrixEnvelope(lanes);
+        }
+        RequireNext(ref reader, JsonTokenType.EndArray, token);
+        return BlendArmatureRestChannels.Create(layout, skinIndex, optionScale, matrices, token);
     }
 
     /// <summary>Copies complete matrices as singleton intervals, preserving every exact stored Float32 value and affine border.</summary>

@@ -27,6 +27,56 @@ public sealed class BlendArmatureSceneBindingTests
     private static readonly SceneAffineMatrixEnvelope[] ConditionalHelpers =
         [SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity)];
 
+    /// <summary>Measured channels narrow only true rest and remain tied to the exact receipts used by completed evidence.</summary>
+    [Fact]
+    public void MeasuredChannelsNarrowOnlyTrueRestAndCannotBeExchanged()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = Document();
+        var (evaluator, layout) = Context(source);
+        var root = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+        var channels = BlendArmatureRestChannels.Create(layout, 0, 1, [BlendMatrixEnvelope.FromMatrix(Matrix4x4.Identity)], token);
+        var measured = BlendArmatureStaticBounds.Create(source, 0, 1, ConditionalRests, ConditionalHelpers, root, channels, token);
+        var ordinary = BlendArmatureStaticBounds.Create(source, 0, 1, ConditionalRests, ConditionalHelpers, root, token);
+        var baseline = BlendArmatureSceneBinding.Prepare(layout, ordinary, token);
+        var cache = new BlendGrannySrtPreparation();
+        var owner = BlendNativeHierarchyPreparation.Create(evaluator, layout, cache, 1, token);
+        var binding = Assert.Single(owner.PrepareArmatures([measured], token));
+        var phases = new List<int?>();
+        var result = owner.Analyze((phase, _, _, window) =>
+        {
+            var original = baseline.Enclose(window, token);
+            var actual = binding.Enclose(window, token);
+            if (phase is null)
+            {
+                Assert.Same(channels.Matrices[0], actual.Channels[0]);
+                Assert.All(actual.Channels[0].Components, lane => Assert.Equal(lane.Low, lane.High));
+                Assert.InRange(PositionBound(Weights(source), binding, window, actual), 0, .0005);
+            }
+            else
+            {
+                Assert.Equal(original.Channels[0].Components, actual.Channels[0].Components);
+                Assert.Contains(actual.Channels[0].Components, lane => lane.High > lane.Low);
+            }
+            phases.Add(phase);
+            return true;
+        }, token);
+        Assert.Equal(PhaseIndices, phases.Distinct());
+        result.RequireRoot([measured]);
+        Assert.Throws<ArgumentException>(() => result.RequireRoot([ordinary]));
+        var replacement = BlendArmatureStaticBounds.Create(source, 0, 1, ConditionalRests, ConditionalHelpers, root, channels, token);
+        Assert.Throws<ArgumentException>(() => result.RequireRoot([replacement]));
+        Assert.Throws<ArgumentException>(() => BlendArmatureSceneBinding.Prepare(Context(source).Layout, measured, token));
+
+        var badChannels = BlendArmatureRestChannels.Create(layout, 0, 1,
+            [BlendMatrixEnvelope.FromMatrix(Matrix4x4.CreateTranslation(100, 0, 0))], token);
+        var invalid = BlendArmatureSceneBinding.Prepare(layout,
+            BlendArmatureStaticBounds.Create(source, 0, 1, ConditionalRests, ConditionalHelpers, root, badChannels, token), token);
+        var rest = BlendNativeHierarchyPhase.Prepare(evaluator, layout, null, cache, 1, null, 0, root, token).Enclose(0, 0, token);
+        Assert.Throws<InvalidDataException>(() => invalid.Enclose(rest, token));
+        Assert.Throws<OperationCanceledException>(() => binding.Enclose(rest, new CancellationToken(true)));
+    }
+
     /// <summary>One measured static root reaches every original phase and cannot be dropped or exchanged after completion.</summary>
     [Fact]
     public void MeasuredRootIsSharedAcrossBindingPhasesAndCompletedEvidence()

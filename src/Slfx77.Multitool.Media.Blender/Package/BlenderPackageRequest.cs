@@ -296,7 +296,10 @@ public sealed class BlenderPackageRequest
         {
             var recipe = bounds[index] ?? throw new ArgumentException("A static armature recipe is missing.", nameof(bounds));
             recipe.RequireSource(document, index, options.Scale);
+            recipe.RestChannelOwner?.RequireLayout(layout);
             if (index > 0) BlendRootPrecision.RequireSame(copy[0].EvaluatedRootEnvelope, recipe.EvaluatedRootEnvelope);
+            if (index > 0 && (copy[0].RestChannelOwner is null) != (recipe.RestChannelOwner is null))
+                throw new ArgumentException("Measured rest channels must cover every original skin.", nameof(bounds));
             retained += recipe.RetainedBytes;
             if (retained > maximumBytes)
                 throw SceneBoundResourceFailure.Create("Static armature package recipes exceed the 256 MiB retained allowance.");

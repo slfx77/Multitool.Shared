@@ -225,39 +225,23 @@ internal static class ModelGltfHierarchyTrsLocals
         B[] SourceImages, B[] DestinationImages) Vector(
         SceneTransformTrack? track, Vector3 rest, float first, float last)
     {
-        var values = new B[3]; var sourceErrors = new double[3]; var targetErrors = new double[3];
-        if (track is null)
-        {
-            for (var lane = 0; lane < 3; lane++) values[lane] = B.Exact(rest[lane]);
-            return (values, sourceErrors, targetErrors, values, values);
-        }
-        if (track.State == SceneAnimationChannelState.Constant)
-        {
-            for (var lane = 0; lane < 3; lane++) values[lane] = B.Exact(track.StaticValue![lane]);
-            return (values, sourceErrors, targetErrors, values, values);
-        }
+        var source = SceneTrsSourceChannels.Vector(track, rest, first, last, false);
+        var values = source.Reference;
+        var sourceErrors = source.Errors;
+        var targetErrors = new double[3];
+        if (track is null || track.State == SceneAnimationChannelState.Constant)
+            return (values, sourceErrors, targetErrors, source.Images, source.Images);
         var upper = Upper(track.Times, first);
         var lower = Math.Max(0, upper - 1);
         if (upper == 0 || upper == track.Times.Count || track.Interpolation == SceneInterpolation.Step)
-        {
-            for (var lane = 0; lane < 3; lane++) values[lane] = B.Exact(track.Values[lower * 3 + lane]);
-            return (values, sourceErrors, targetErrors, values, values);
-        }
-        var amount = Fraction(track.Times[lower], track.Times[upper], first, last);
+            return (values, sourceErrors, targetErrors, source.Images, source.Images);
         var fractionError = A.FractionError(track.Times[lower], track.Times[upper]);
-        var sourceImages = new B[3];
+        var sourceImages = source.Images;
         var targetImages = new B[3];
         for (var lane = 0; lane < 3; lane++)
         {
             var a = track.Values[lower * 3 + lane]; var b = track.Values[upper * 3 + lane];
-            var magnitude = Math.Max(Math.Abs((double)a), Math.Abs((double)b));
-            values[lane] = B.Exact(a) + (B.Exact(b) - B.Exact(a)) * amount;
-            // Exact retained Float32 operands, two binary64 subtractions/division, weighted products/sum,
-            // then one Float32 store. 32 binary64 unit roundoffs conservatively cover all intermediate terms.
-            var sourceArithmetic = A.Multiply(magnitude, 32d / 9007199254740992);
-            sourceErrors[lane] = A.Add(sourceArithmetic, A.Round(A.Add(magnitude, sourceArithmetic)));
             targetErrors[lane] = VectorError(a, b, fractionError);
-            sourceImages[lane] = values[lane] + B.Around(0, sourceErrors[lane]);
             targetImages[lane] = values[lane] + B.Around(0, targetErrors[lane]);
             // Preserve the original arithmetic and finite-domain checks before refining a narrow window.
             // Whole-segment roundoff floors need not survive when all stored results lie in a smaller image.
@@ -342,46 +326,18 @@ internal static class ModelGltfHierarchyTrsLocals
 
     /// <summary>Executes an exactly specified held or singleton-time raw sample, before each consumer's normalization.</summary>
     private static Quaternion ReadSample(SceneTransformTrack track, float seconds, bool destination)
-    {
-        if (track.State == SceneAnimationChannelState.Constant) return Read(track.StaticValue!, 0);
-        var upper = Upper(track.Times, seconds);
-        var lower = Math.Max(0, upper - 1);
-        var first = Read(track.Values, lower);
-        if (track.Interpolation != SceneInterpolation.Linear || track.Times.Count == 1) return first;
-        if (upper == 0)
-            return destination ? Quaternion.Slerp(first, Read(track.Values, 1), 0) : first;
-        if (upper == track.Times.Count)
-            return destination ? Quaternion.Slerp(first, first, 0) : first;
-        var last = Read(track.Values, upper);
-        var amount = destination
-            ? (seconds - track.Times[lower]) / (track.Times[upper] - track.Times[lower])
-            : (float)(((double)seconds - track.Times[lower]) / ((double)track.Times[upper] - track.Times[lower]));
-        return Quaternion.Slerp(first, last, amount);
-    }
+        => SceneTrsSourceChannels.SampleRotation(track, seconds, destination);
 
     /// <summary>Constructs an outward exact-time fraction; no playback-clock conversion is inferred.</summary>
     private static B Fraction(float firstKey, float lastKey, float first, float last)
-    {
-        var numerator = ModelGltfHierarchyTrsRotation.Hull(first, last) - B.Exact(firstKey);
-        return numerator / (B.Exact(lastKey) - B.Exact(firstKey));
-    }
+        => SceneTrsSourceChannels.Fraction(firstKey, lastKey, first, last);
 
     /// <summary>Finds the exact first later key; STEP ownership and endpoint holds match both retained samplers.</summary>
     private static int Upper(IReadOnlyList<float> times, float seconds)
-    {
-        var lower = 0; var upper = times.Count;
-        while (lower < upper)
-        {
-            var middle = lower + (upper - lower) / 2;
-            if (times[middle] <= seconds) lower = middle + 1;
-            else upper = middle;
-        }
-        return lower;
-    }
+        => SceneTrsSourceChannels.Upper(times, seconds);
 
     /// <summary>Reads one raw retained XYZW key without normalization or sign changes.</summary>
-    private static Quaternion Read(IReadOnlyList<float> values, int key) =>
-        new(values[key * 4], values[key * 4 + 1], values[key * 4 + 2], values[key * 4 + 3]);
+    private static Quaternion Read(IReadOnlyList<float> values, int key) => SceneTrsSourceChannels.ReadRotationKey(values, key);
 
     /// <summary>Finds the unique driven component already checked during phase preparation.</summary>
     private static SceneTransformTrack? Find(IReadOnlyList<SceneTransformTrack> tracks, SceneTransformProperty property) =>

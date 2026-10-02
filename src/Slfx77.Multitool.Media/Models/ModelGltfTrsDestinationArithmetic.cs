@@ -27,29 +27,7 @@ internal static class ModelGltfTrsDestinationArithmetic
     /// <param name="first">Stored first second.</param><param name="last">Stored later second.</param>
     /// <returns>Maximum absolute fraction error relative to exact stored-key seconds.</returns>
     internal static double FractionError(float first, float last)
-    {
-        if (!float.IsFinite(first) || !float.IsFinite(last) || !(first < last))
-            throw new NotSupportedException("A destination sampler requires finite increasing stored seconds.");
-        // CurveSampler selects an exact stored key before forming the fraction. Adjacent binary32 keys have
-        // no representable interior playback second: the first uses 0 / delta, while the last selects its own
-        // key (or the following interval with amount zero). Both are exact endpoint interpolation, even for
-        // 0 and float.Epsilon. This says nothing about an imagined binary64 playback time between these keys.
-        if (MathF.BitIncrement(first) == last) return 0;
-        var duration = Bound.Exact(last) - Bound.Exact(first);
-        // With gradual underflow, every binary32 number is an integer multiple of float.Epsilon. A positive
-        // difference below the minimum normal value is exactly representable, as are all interior numerators.
-        // For a nonzero numerator the quotient is >= 2^-23, hence normal; only its final division rounds.
-        if (duration.High < MathF.ScaleB(1, -126)) return UnitRoundoff;
-        // Both native subtractions have this absolute error. The numerator lies in [0, duration].
-        var differenceError = Round(duration.High);
-        var lower = (Bound.Exact(duration.Low) - Bound.Exact(differenceError)).Low;
-        if (!(lower > 0)) throw new NotSupportedException("A destination sampler divisor can round to zero.");
-        var quotientMagnitude = Divide(Add(duration.High, differenceError), lower);
-        var error = Add(Divide(Add(differenceError, differenceError), lower), Round(quotientMagnitude));
-        if (error > 4 * UnitRoundoff)
-            throw new NotSupportedException("A destination time fraction exceeds the qualified four-unit-roundoff domain.");
-        return error;
-    }
+        => SceneTrsBoundArithmetic.FractionError(first, last);
 
     /// <summary>Bounds twelve local matrix components for one held point or complete STEP/LINEAR interval.</summary>
     /// <param name="first">Exact first stored factor.</param><param name="last">Exact last stored factor.</param>
@@ -236,23 +214,17 @@ internal static class ModelGltfTrsDestinationArithmetic
     /// <summary>Bounds one correctly rounded binary32 result with gradual underflow.</summary>
     /// <param name="magnitude">Finite nonnegative bound on the operation result.</param><returns>Absolute rounding error.</returns>
     internal static double Round(double magnitude)
-    {
-        RequireFloat(magnitude);
-        return Float32RoundingBound.MaximumRoundoff(-magnitude, magnitude);
-    }
+        => SceneTrsBoundArithmetic.Round(magnitude);
 
     /// <summary>Adds nonnegative bounds outward, preserving exact zero.</summary>
     /// <param name="first">First bound.</param><param name="last">Second bound.</param><returns>Outward sum.</returns>
     internal static double Add(double first, double last)
-    {
-        if (first == 0) return last;
-        return last == 0 ? first : (Bound.Exact(first) + Bound.Exact(last)).High;
-    }
+        => SceneTrsBoundArithmetic.Add(first, last);
 
     /// <summary>Multiplies nonnegative bounds outward, preserving exact zero.</summary>
     /// <param name="first">First bound.</param><param name="last">Second bound.</param><returns>Outward product.</returns>
-    internal static double Multiply(double first, double last) => first == 0 || last == 0 ? 0 :
-        (Bound.Exact(first) * Bound.Exact(last)).High;
+    internal static double Multiply(double first, double last)
+        => SceneTrsBoundArithmetic.Multiply(first, last);
 
     /// <summary>Divides by a proved positive bound.</summary>
     /// <param name="value">Nonnegative numerator.</param><param name="divisor">Positive lower bound.</param><returns>Outward quotient.</returns>

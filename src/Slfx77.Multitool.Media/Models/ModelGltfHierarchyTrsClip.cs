@@ -9,21 +9,22 @@ namespace Slfx77.Multitool.Media.Models;
 internal sealed class ModelGltfHierarchyTrsClip
 {
     private readonly ModelDocument _source;
+    private readonly SceneOrdinaryTrsSourceBounds _ordinary;
     private readonly Dictionary<int, SceneTransformTrack[]> _tracks;
     private readonly Dictionary<int, SceneTransformTrack[]> _written;
 
     /// <summary>Copies only grouping metadata; original immutable channel payloads remain borrowed.</summary>
     private ModelGltfHierarchyTrsClip(ModelDocument source, Dictionary<int, SceneTransformTrack[]> tracks,
-        Dictionary<int, SceneTransformTrack[]> written, float[] boundaries)
+        Dictionary<int, SceneTransformTrack[]> written, SceneOrdinaryTrsSourceBounds ordinary)
     {
         _source = source;
         _tracks = tracks;
         _written = written;
-        Boundaries = boundaries;
+        _ordinary = ordinary;
     }
 
     /// <summary>Actual ordinary key times plus the complete output clip endpoints, without inserted animation keys.</summary>
-    internal IReadOnlyList<float> Boundaries { get; }
+    internal IReadOnlyList<float> Boundaries => _ordinary.Boundaries;
 
     /// <summary>Whether the selected phase contains any driven ordinary component channels.</summary>
     internal bool HasTracks => _tracks.Count != 0;
@@ -37,11 +38,7 @@ internal sealed class ModelGltfHierarchyTrsClip
     /// <exception cref="NotSupportedException">The node has no admitted ordinary group.</exception>
     internal SceneAffineMatrixEnvelope EncloseSourceLocal(int node, float first, float last, CancellationToken token)
     {
-        token.ThrowIfCancellationRequested();
-        if (!_tracks.TryGetValue(node, out var tracks))
-            throw new NotSupportedException("The driven ordinary source node has no admitted TRS group.");
-        return ModelGltfHierarchyTrsLocals.Enclose(_source.Nodes[node], tracks, _written[node],
-            null, first, last, token).SourceLocal;
+        return _ordinary.EncloseLocal(node, first, last, token);
     }
 
     /// <summary>Admits only source policies whose complete local runtime is certified by this component.</summary>
@@ -55,37 +52,18 @@ internal sealed class ModelGltfHierarchyTrsClip
             track.State != SceneAnimationChannelState.NotDriven).ToArray();
         var groups = new Dictionary<int, SceneTransformTrack[]>();
         var written = new Dictionary<int, SceneTransformTrack[]>();
-        if (ordinary.Length == 0) return new ModelGltfHierarchyTrsClip(source, groups, written, [0]);
-        var boundaries = new SortedSet<float> { 0 };
+        if (ordinary.Length == 0)
+            return new ModelGltfHierarchyTrsClip(source, groups, written,
+                SceneOrdinaryTrsSourceBounds.Prepare(source, clip, selected, 0, token));
         var extent = ModelGltfGrannySrtInput.Window(clip, token).Seconds;
         if (!double.IsFinite(extent) || extent < 0 || extent > float.MaxValue || !((double)(float)extent).Equals(extent))
             throw new NotSupportedException("Ordinary hierarchy requires a finite exact Float32 output extent.");
-        boundaries.Add((float)extent);
-        long keys = 0;
+        var sourceBounds = SceneOrdinaryTrsSourceBounds.Prepare(source, clip, selected, (float)extent, token);
         foreach (var track in ordinary)
         {
             token.ThrowIfCancellationRequested();
-            if (clip.Clock is not null || track.Clock is not null ||
-                track.State == SceneAnimationChannelState.Keyed &&
-                (track.Interpolation is not (SceneInterpolation.Linear or SceneInterpolation.Step) ||
-                 track.Spline is not null || track.GrannyCurve is not null))
-                throw new NotSupportedException("Ordinary hierarchy currently certifies unclocked LINEAR, STEP and constant TRS only.");
-            if (source.Nodes[track.NodeIndex].LocalTrs is null)
-                throw new NotSupportedException("Ordinary hierarchy requires an authored TRS rest pose.");
             if (granny.Recipes.ContainsKey(track.NodeIndex))
                 throw new NotSupportedException("A component animation on a factored matrix target needs its separate reset/topology certificate.");
-            if (clip.MatrixTracks.Any(matrix => matrix.NodeIndex == track.NodeIndex))
-                throw new NotSupportedException("Simultaneous component and matrix animation on one node is not certified for GLB hierarchy output.");
-            keys += track.Times.Count;
-            if (track.Times.Count > 65_536 || keys > ModelGltfHierarchyProof.MaximumNodePhaseVisits)
-                throw new NotSupportedException("Ordinary hierarchy channel keys exceed the bounded proof budget.");
-            foreach (var time in track.Times)
-            {
-                token.ThrowIfCancellationRequested();
-                if (time < 0 || time > extent)
-                    throw new NotSupportedException("An ordinary hierarchy key lies outside the retained output extent.");
-                boundaries.Add(time);
-            }
         }
         if (ordinary.Length != 0)
         {
@@ -98,7 +76,7 @@ internal sealed class ModelGltfHierarchyTrsClip
                          .GroupBy(static track => track.NodeIndex))
                 written.Add(group.Key, group.ToArray());
         }
-        return new ModelGltfHierarchyTrsClip(source, groups, written, boundaries.ToArray());
+        return new ModelGltfHierarchyTrsClip(source, groups, written, sourceBounds);
     }
 
     /// <summary>Substitutes actual source policies and complete ordinary local bounds after restoring true rest.</summary>

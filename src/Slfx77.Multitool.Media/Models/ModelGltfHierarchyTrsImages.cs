@@ -1,14 +1,11 @@
 // SPDX-License-Identifier: 0BSD
 
+using Slfx77.Multitool.Core.Models.Export;
 using B = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Retains actual local matrix images after already-qualified ordinary TRS sampling.</summary>
-/// <remarks>Source and destination sampling and normalization remain separate caller responsibilities.
-/// Matrix construction reuses the quaternion polynomial/store kernel and diagonal scale products. The
-/// source's final pure translation product copies the finite linear lanes and stored translation exactly.
-/// Work and storage are constant per local; failed optional images leave the original proof intact.</remarks>
+/// <summary>Forwards the retained GLB proof entry points to the shared portable numeric kernel.</summary>
 internal static class ModelGltfHierarchyTrsImages
 {
     /// <summary>Constructs stored local images without recentering them on a common ideal matrix.</summary>
@@ -19,32 +16,7 @@ internal static class ModelGltfHierarchyTrsImages
     /// <returns>Whether every declared polynomial and scale schedule has a finite stored image.</returns>
     internal static bool TryEnclose(IReadOnlyList<B> rotation, IReadOnlyList<B> translation,
         IReadOnlyList<B> scale, out B[] images)
-    {
-        images = [];
-        if (rotation.Count != 4 || translation.Count != 3 || scale.Count != 3) return false;
-        try
-        {
-            var quaternion = new B[4];
-            for (var lane = 0; lane < quaternion.Length; lane++) quaternion[lane] = Stored(rotation[lane]);
-            if (!ModelGltfHeldQuaternionImages.TryRuntimeImages(quaternion, out var matrix)) return false;
-            for (var row = 0; row < 3; row++)
-            {
-                var factor = Stored(scale[row]);
-                for (var column = 0; column < 3; column++)
-                {
-                    var lane = row * 4 + column;
-                    matrix[lane] = ModelGltfHeldQuaternionImages.Store(factor * matrix[lane]);
-                }
-                matrix[12 + row] = Stored(translation[row]);
-            }
-            images = matrix;
-            return true;
-        }
-        catch (NotSupportedException)
-        {
-            return false;
-        }
-    }
+        => SceneTrsLocalImages.TryEnclose(rotation, translation, scale, out images);
 
     /// <summary>Refines an admitted source local image while retaining normalization dependencies through matrix construction.</summary>
     /// <param name="original">Sixteen finite source local images already admitted by the original proof.</param>
@@ -58,64 +30,12 @@ internal static class ModelGltfHierarchyTrsImages
     /// enumeration uses constant work and storage per local. No partial intersection is published.</remarks>
     internal static B[] RefineNormalizedSource(B[] original, IReadOnlyList<B> raw,
         IReadOnlyList<B> translation, IReadOnlyList<B> scale, CancellationToken token)
-    {
-        token.ThrowIfCancellationRequested();
-        if (original.Length != 16 || translation.Count != 3 || scale.Count != 3 ||
-            !ModelGltfNormalizedRotationMatrixImages.TryEnclose(raw, out var candidate, token)) return original;
-        try
-        {
-            for (var row = 0; row < 3; row++)
-            {
-                var factor = Stored(scale[row]);
-                for (var column = 0; column < 3; column++)
-                {
-                    var lane = row * 4 + column;
-                    candidate[lane] = ModelGltfHeldQuaternionImages.Store(factor * candidate[lane]);
-                }
-                candidate[12 + row] = Stored(translation[row]);
-            }
-            for (var lane = 0; lane < candidate.Length; lane++)
-            {
-                var low = Math.Max(original[lane].Low, candidate[lane].Low);
-                var high = Math.Min(original[lane].High, candidate[lane].High);
-                if (!double.IsFinite(low) || !double.IsFinite(high) || low > high) return original;
-                candidate[lane] = B.FromBounds(low, high);
-            }
-            token.ThrowIfCancellationRequested();
-            return candidate;
-        }
-        catch (NotSupportedException)
-        {
-            return original;
-        }
-    }
+        => SceneTrsLocalImages.RefineNormalizedSource(original, raw, translation, scale, token);
 
     /// <summary>Expands a retained rotation reference by its independently qualified Euclidean runtime error.</summary>
     /// <param name="reference">The unchanged four-component reference enclosure.</param>
     /// <param name="error">Complete nonnegative runtime vector error, hence a bound on every component.</param>
     /// <returns>Conservative actual component envelopes, without another normalization or sample evaluation.</returns>
     internal static B[] RotationBox(IReadOnlyList<B> reference, double error)
-    {
-        var result = new B[reference.Count];
-        for (var lane = 0; lane < result.Length; lane++)
-            result[lane] = error.Equals(0d) ? reference[lane] : reference[lane] + B.Around(0, error);
-        return result;
-    }
-
-    /// <summary>Restricts an already stored operand to the Float32 values inside its established enclosure.</summary>
-    /// <param name="value">A finite enclosure known to contain the actual stored operand.</param>
-    /// <returns>Inclusive Float32 endpoints with no new arithmetic store or rounding assumption.</returns>
-    /// <exception cref="NotSupportedException">The envelope is nonfinite or contains no finite Float32 operand.</exception>
-    private static B Stored(B value)
-    {
-        if (!double.IsFinite(value.Low) || !double.IsFinite(value.High) || value.Magnitude() > float.MaxValue)
-            throw new NotSupportedException("An animated TRS operand has no finite stored image.");
-        var low = (float)value.Low;
-        var high = (float)value.High;
-        if (low < value.Low) low = MathF.BitIncrement(low);
-        if (high > value.High) high = MathF.BitDecrement(high);
-        if (!float.IsFinite(low) || !float.IsFinite(high) || low > high)
-            throw new NotSupportedException("An animated TRS envelope contains no stored operand.");
-        return B.FromBounds(low, high);
-    }
+        => SceneTrsLocalImages.RotationBox(reference, error);
 }

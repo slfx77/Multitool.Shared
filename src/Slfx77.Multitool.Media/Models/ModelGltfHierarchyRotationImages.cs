@@ -1,17 +1,13 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Numerics;
+using Slfx77.Multitool.Core.Models.Export;
 using B = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 using A = Slfx77.Multitool.Media.Models.ModelGltfTrsDestinationArithmetic;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Encloses stored ordinary quaternion samples on a retained weighted or sine key branch.</summary>
-/// <remarks>Source and destination form their own stored time fractions and normalize independently.
-/// Rounded and fused weighted sums remain enclosed, with the existing four-ULP sine premise retained.
-/// These optional images refine an already admitted
-/// local proof; they do not replace its finite checks, change keys, or equate overlapping runtime images.
-/// Work and auxiliary storage are constant per branch.</remarks>
+/// <summary>Combines shared raw sampling with the pinned destination quaternion sanitation.</summary>
 internal static class ModelGltfHierarchyRotationImages
 {
     /// <summary>Bounds ordinary SLERP followed by each consumer's actual normalization policy.</summary>
@@ -40,25 +36,11 @@ internal static class ModelGltfHierarchyRotationImages
         Quaternion first, Quaternion last, out B[] source, out B[] destination, out B[] rawSource)
     {
         source = destination = rawSource = [];
-        if (!float.IsFinite(keys.First) || !float.IsFinite(keys.Last) || keys.First >= keys.Last ||
-            !float.IsFinite(window.First) || !float.IsFinite(window.Last) || window.First > window.Last ||
-            window.First < keys.First || window.Last >= keys.Last || !Finite(first) || !Finite(last)) return false;
-        var cosine = Quaternion.Dot(first, last);
-        if (!float.IsFinite(cosine)) return false;
-        if (cosine < 0)
-        {
-            last = -last;
-            cosine = -cosine;
-        }
+        if (!SceneTrsRotationImages.TrySample(keys, window, first, last, false, out var sourceRaw) ||
+            !SceneTrsRotationImages.TrySample(keys, window, first, last, true, out var destinationRaw)) return false;
         try
         {
-            var numerator = B.FromBounds(window.First, window.Last) - B.Exact(keys.First);
-            var denominator = B.Exact(keys.Last) - B.Exact(keys.First);
-            var sourceAmount = UnitDomain(Store(numerator / denominator));
-            var destinationAmount = UnitDomain(Store(Store(numerator) / Store(denominator)));
-            var sourceRaw = Sample(first, last, sourceAmount, cosine);
-            var destinationRaw = Sample(first, last, destinationAmount, cosine);
-            var sourceImages = NormalizeSource(sourceRaw);
+            var sourceImages = SceneTrsRotationImages.NormalizeSource(sourceRaw);
             var destinationImages = SanitizeDestination(destinationRaw);
             source = sourceImages;
             destination = destinationImages;
@@ -71,76 +53,12 @@ internal static class ModelGltfHierarchyRotationImages
         }
     }
 
-    /// <summary>Encloses stored weights and the mandatory quaternion result on the selected unchanged SLERP branch.</summary>
-    /// <param name="first">First retained key.</param><param name="last">Last key after exact sign alignment.</param>
-    /// <param name="amount">Actual stored interpolation fraction, enclosed within zero and one.</param>
-    /// <param name="cosine">The actual nonnegative stored key dot, after sign alignment.</param>
-    /// <returns>Four mandatory Float32 result images covering fused and separately rounded products.</returns>
-    /// <exception cref="NotSupportedException">The sine branch leaves its existing qualified constant domain.</exception>
-    private static B[] Sample(Quaternion first, Quaternion last, B amount, float cosine)
-    {
-        var leftWeight = Store(B.Exact(1) - amount);
-        var rightWeight = amount;
-        if (cosine <= 1f - 1e-6f)
-        {
-            var omega = MathF.Acos(cosine);
-            var inverseSine = 1 / MathF.Sin(omega);
-            if (!float.IsFinite(omega) || !(omega > 0) || omega > Math.PI / 2 + .001 ||
-                !float.IsFinite(inverseSine) || !(inverseSine > 0))
-                throw new NotSupportedException("Ordinary quaternion images have unqualified sine constants.");
-            leftWeight = SineWeight(leftWeight, omega, inverseSine);
-            rightWeight = SineWeight(rightWeight, omega, inverseSine);
-        }
-        var a = Values(first);
-        var b = Values(last);
-        var result = new B[4];
-        for (var lane = 0; lane < result.Length; lane++)
-            result[lane] = Store(Optional(leftWeight * a[lane]) + Optional(rightWeight * b[lane]));
-        if (cosine > 1f - 1e-6f)
-            for (var lane = 0; lane < result.Length; lane++)
-                result[lane] = ModelGltfWeightedInterpolationImages.Refine(result[lane], amount,
-                    (float)a[lane].Low, (float)b[lane].Low, false);
-        return result;
-    }
-
-    /// <summary>Bounds a stored sine weight using its actual argument domain and the unchanged four-ULP premise.</summary>
-    /// <param name="amount">A stored amount or complement within zero and one.</param>
-    /// <param name="omega">The qualified stored nonnegative angle.</param>
-    /// <param name="inverseSine">The actual stored reciprocal-sine constant used by the sampler.</param>
-    /// <returns>Every admitted Float32 sine result multiplied by the retained constant and stored again.</returns>
-    /// <exception cref="NotSupportedException">An argument, sine, or product image is not finite.</exception>
-    private static B SineWeight(B amount, float omega, float inverseSine)
-    {
-        var argument = Store(amount * B.Exact(omega));
-        var sine = ModelGltfHierarchyTrsRotation.SinRange(argument, omega);
-        // Four ulps are at most eight unit roundoffs times the local magnitude plus four
-        // minimum subnormals. A singleton argument still retains this platform allowance.
-        var error = A.Add(A.Multiply(8 * A.UnitRoundoff, sine.Magnitude()), 4d * float.Epsilon);
-        var storedSine = Store(sine + B.Around(0, error));
-        return Store(storedSine * B.Exact(inverseSine));
-    }
-
     /// <summary>Encloses Core's ordered binary64 norm and divisions, then stores the four results.</summary>
     /// <param name="raw">Actual stored SLERP component images.</param>
     /// <returns>Normalized source images without introducing the destination's sanitation threshold.</returns>
     /// <exception cref="NotSupportedException">The norm is not proved positive and finite.</exception>
     internal static B[] NormalizeSource(B[] raw)
-    {
-        var squared = raw[0].Square() + raw[1].Square() + raw[2].Square() + raw[3].Square();
-        var length = squared.Sqrt();
-        RequireLength(length);
-        var result = new B[4];
-        for (var lane = 0; lane < result.Length; lane++) result[lane] = Store(raw[lane] / length);
-        // Keep every original finite check and stored image before an independent dependency-aware proof.
-        if (ModelGltfSourceNormalizationImages.TryEnclose(raw, out var candidate))
-            for (var lane = 0; lane < result.Length; lane++)
-            {
-                var low = Math.Max(result[lane].Low, candidate[lane].Low);
-                var high = Math.Min(result[lane].High, candidate[lane].High);
-                if (low <= high) result[lane] = B.FromBounds(low, high);
-            }
-        return result;
-    }
+        => SceneTrsRotationImages.NormalizeSource(raw);
 
     /// <summary>Retains both destination outcomes when its rounded length comparison is unresolved.</summary>
     /// <param name="raw">Actual stored SLERP component images.</param>
@@ -179,31 +97,9 @@ internal static class ModelGltfHierarchyRotationImages
             throw new NotSupportedException("An ordinary rotation has no finite positive normalization image.");
     }
 
-    /// <summary>Restricts a monotone fraction to its independently known bracketed domain.</summary>
-    /// <param name="amount">Rounded quotient of nonnegative, ordered time differences.</param>
-    /// <returns>The enclosed stored amount between zero and one.</returns>
-    private static B UnitDomain(B amount) => B.FromBounds(Math.Max(0, amount.Low), Math.Min(1, amount.High));
+    /// <summary>Reuses the shared qualified monotone Float32 store with gradual underflow.</summary>
+    private static B Store(B value) => SceneTrsQuaternionImages.Store(value);
 
-    /// <summary>Allows a product store to execute or disappear through fusion.</summary>
-    /// <param name="value">The pre-store interval.</param><returns>Both execution images.</returns>
-    private static B Optional(B value) => Hull(value, Store(value));
-
-    /// <summary>Reuses the qualified monotone Float32 store with gradual underflow.</summary>
-    /// <param name="value">Complete pre-store interval.</param><returns>Actual finite stored endpoints.</returns>
-    /// <exception cref="NotSupportedException">The real input or its stored result is nonfinite.</exception>
-    private static B Store(B value) => ModelGltfHeldQuaternionImages.Store(value);
-
-    /// <summary>Contains two independently proved runtime alternatives.</summary>
-    /// <param name="first">First image.</param><param name="second">Alternative image.</param>
-    /// <returns>The smallest enclosing interval without recentering.</returns>
+    /// <summary>Contains the independently proved raw and normalized destination alternatives.</summary>
     private static B Hull(B first, B second) => B.FromBounds(Math.Min(first.Low, second.Low), Math.Max(first.High, second.High));
-
-    /// <summary>Copies a raw stored quaternion without normalization or new arithmetic.</summary>
-    /// <param name="value">Original XYZW components.</param><returns>Four singleton intervals.</returns>
-    private static B[] Values(Quaternion value) => [B.Exact(value.X), B.Exact(value.Y), B.Exact(value.Z), B.Exact(value.W)];
-
-    /// <summary>Rejects nonfinite input components before selecting a runtime branch.</summary>
-    /// <param name="value">A retained quaternion.</param><returns>Whether all four components are finite.</returns>
-    private static bool Finite(Quaternion value) =>
-        float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z) && float.IsFinite(value.W);
 }

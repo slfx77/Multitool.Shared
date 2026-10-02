@@ -317,7 +317,9 @@ internal sealed class BlendNativeHierarchyPreparation
         while (first <= last)
         {
             var middle = first + (last - first) / 2;
+#pragma warning disable S1244 // Exact stored Float32 identity determines whether this native sample already exists.
             if (times[middle].Equals(seconds)) return true;
+#pragma warning restore S1244
             if (times[middle] < seconds) first = middle + 1;
             else last = middle - 1;
         }

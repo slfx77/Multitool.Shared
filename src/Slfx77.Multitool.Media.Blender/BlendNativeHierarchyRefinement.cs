@@ -79,7 +79,9 @@ internal static class BlendNativeHierarchyRefinement
             {
                 Include(owner, probe, maxima, token);
                 accepted++;
+#pragma warning disable S1244 // Only identical stored endpoints form one singleton; adjacent Float32 values remain distinct.
                 if (interval.First.Equals(interval.Last)) continue;
+#pragma warning restore S1244
                 var last = phase.Enclose(interval.Last, interval.Last, token);
                 if (!Accept(owner, phase, revision, acceptWindow, last, token))
                 {
@@ -123,8 +125,8 @@ internal static class BlendNativeHierarchyRefinement
         BlendNativeHierarchyWindow window, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        var result = acceptWindow(phase.AnimationIndex, (float)window.SourcePose.StartSeconds,
-            (float)window.SourcePose.StopSeconds, window);
+        var result = acceptWindow(phase.AnimationIndex, window.SourcePose.StartSeconds,
+            window.SourcePose.StopSeconds, window);
         token.ThrowIfCancellationRequested();
         owner.RequireNativeRevision(revision);
         return result;

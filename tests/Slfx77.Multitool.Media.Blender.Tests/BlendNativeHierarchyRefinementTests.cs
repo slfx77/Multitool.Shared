@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -20,6 +21,7 @@ public sealed class BlendNativeHierarchyRefinementTests
 
     /// <summary>Failed sibling intervals share one native resampling pass instead of repeatedly restarting after each point.</summary>
     [Fact]
+    [SuppressMessage("Sonar", "S1244", Justification = "Exact stored Float32 endpoints identify singleton probes and the two missing dyadic keys.")]
     public void FailedSiblingPointsAreResampledInOneBatch()
     {
         var token = TestContext.Current.CancellationToken;
@@ -54,6 +56,7 @@ public sealed class BlendNativeHierarchyRefinementTests
 
     /// <summary>A failed interior native sample restarts its complete original clip and discards provisional covering windows.</summary>
     [Fact]
+    [SuppressMessage("Sonar", "S1244", Justification = "Exact stored Float32 keys identify singleton probes and the deterministic dyadic subdivision windows.")]
     public void NativeRefinementRestartsCompleteClipAndRetainsExactPackageKeys()
     {
         var token = TestContext.Current.CancellationToken;
@@ -120,7 +123,7 @@ public sealed class BlendNativeHierarchyRefinementTests
         var maxima = new double[source.Nodes.Count];
         foreach (var window in covering.Values.SelectMany(static windows => windows)) Include(maxima, window);
         Assert.Equal(maxima, result.MaximumAbsoluteComponentErrors);
-        Assert.True(Enumerable.Range(0, discarded.Length).Any(node => discarded[node] > maxima[node]));
+        Assert.Contains(Enumerable.Range(0, discarded.Length), node => discarded[node] > maxima[node]);
         Assert.All(source.Animations, static clip => Assert.Equal("same", clip.Name));
         Assert.Equal(Assert.Single(covering[-1]).SourcePose.WorldMatrices[1].Components,
             Assert.Single(covering[1]).SourcePose.WorldMatrices[1].Components);
@@ -179,6 +182,7 @@ public sealed class BlendNativeHierarchyRefinementTests
 
     /// <summary>Rejecting the same exact source key after a retry refuses without endlessly replacing identical controls.</summary>
     [Fact]
+    [SuppressMessage("Sonar", "S1244", Justification = "Identical stored Float32 endpoints define an exact singleton probe.")]
     public void ExistingNativeKeyRefusalStopsAfterOneCompleteRetry()
     {
         var token = TestContext.Current.CancellationToken;
@@ -232,6 +236,7 @@ public sealed class BlendNativeHierarchyRefinementTests
     [InlineData(0)]
     [InlineData(1)]
     [InlineData(2)]
+    [SuppressMessage("Sonar", "S1244", Justification = "Identical stored Float32 endpoints define the exact singleton where the caller must fail.")]
     public void CallbackFailuresPublishNothingAndPreserveSpentWork(int failureKind)
     {
         var token = TestContext.Current.CancellationToken;
@@ -310,6 +315,7 @@ public sealed class BlendNativeHierarchyRefinementTests
 
     /// <summary>A shared work refusal during native refinement is terminal and cannot be reset by a fresh analysis call.</summary>
     [Fact]
+    [SuppressMessage("Sonar", "S1244", Justification = "Identical stored Float32 endpoints identify the exact singleton where the persistent work budget is exhausted.")]
     public void NativeRefinementWorkFailureRetainsCandidateAndExhaustedBudget()
     {
         var token = TestContext.Current.CancellationToken;
@@ -363,7 +369,7 @@ public sealed class BlendNativeHierarchyRefinementTests
         var track = new SceneMatrixTrack(0, native);
         var active = new SceneAnimation("same", [], matrixTracks: [track], durationSeconds: 1);
         SceneAnimation[] clips = includeOtherClips
-            ? [active, new SceneAnimation("same", [], durationSeconds: 1),
+            ? [active, new SceneAnimation("same", [], durationSeconds: 1, events: [new SceneAnimationEvent(0, "marker")]),
                 new SceneAnimation("same", [], matrixTracks: [track], durationSeconds: 1,
                     clock: new SceneAnimationClock(1, 1, 0, 2, SceneAnimationCycle.Clamp)),
                 new SceneAnimation("same", [], matrixTracks: [track], durationSeconds: 0)]

@@ -220,7 +220,9 @@ internal sealed class BlendGrannySrtPreparation
             {
                 var middle = first + (last - first) / 2;
                 var existing = current.Samples.Times[middle];
+#pragma warning disable S1244 // Refinement preserves exact stored Float32 keys; nearby keys are distinct samples.
                 if (existing.Equals(time)) break;
+#pragma warning restore S1244
                 if (existing < time) first = middle + 1;
                 else last = middle - 1;
             }

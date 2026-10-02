@@ -15,6 +15,8 @@ namespace Slfx77.Multitool.Media.Blender;
 /// owner. Existing callbackless converters keep their own adaptive limits and contribute actual prepared keys.
 /// Analyze subdivides fixed candidates. AnalyzeRefined additionally resamples native candidates at failed
 /// stored-time points, restarting that original clip before publishing any of its provisional evidence.
+/// Repeated references to one original clip share candidates; refining a later occurrence restarts complete
+/// traversal so earlier occurrences cannot contribute stale maxima. Distinct clips retain their local retries.
 /// This owner does not certify geometry, armature deformation, normals, pixels or production export admission.</remarks>
 internal sealed class BlendNativeHierarchyPreparation
 {
@@ -226,24 +228,64 @@ internal sealed class BlendNativeHierarchyPreparation
         {
             ChargeWork(Source.Nodes.Count);
             var errors = new double[Source.Nodes.Count];
-            var accepted = 0;
-            var revision = VisitCompletePhase(null, acceptWindow, beginPhase, errors, ref accepted, token);
-            for (var clip = 0; clip < Source.Animations.Count; clip++)
+            while (true)
             {
                 token.ThrowIfCancellationRequested();
+                if (!TryVisitCompletePhases(acceptWindow, beginPhase, errors, out var accepted, out var revision, token))
+                {
+                    token.ThrowIfCancellationRequested();
+                    ChargeWork(errors.Length);
+                    Array.Clear(errors);
+                    continue;
+                }
+                token.ThrowIfCancellationRequested();
                 RequireNativeRevision(revision);
-                revision = VisitCompletePhase(clip, acceptWindow, beginPhase, errors, ref accepted, token);
+                return new BlendNativeHierarchyResult(Source, Layout, OptionScale, Source.Animations.Count + 1, accepted, errors,
+                    _preparation, revision);
             }
-            token.ThrowIfCancellationRequested();
-            RequireNativeRevision(revision);
-            return new BlendNativeHierarchyResult(Source, Layout, OptionScale, Source.Animations.Count + 1, accepted, errors,
-                _preparation, revision);
-
         }
         finally
         {
             Volatile.Write(ref _analyzing, 0);
         }
+    }
+
+    /// <summary>Visits every original phase, requesting a fresh pass if later refinement invalidates an earlier aliased clip.</summary>
+    /// <param name="acceptWindow">Independent obligations for each synchronized window.</param>
+    /// <param name="beginPhase">Resets provisional evidence on every phase attempt, including a restarted whole pass.</param>
+    /// <param name="errors">Private current-pass maxima, discarded by the caller when this method returns false.</param>
+    /// <param name="accepted">Receives only this pass's accepted covering count.</param>
+    /// <param name="revision">Receives the final candidate revision of this attempt.</param>
+    /// <param name="token">Cancels traversal and candidate-sharing checks.</param>
+    /// <returns>True only when no previously visited phase uses a replaced native candidate.</returns>
+    private bool TryVisitCompletePhases(Func<int?, float, float, BlendNativeHierarchyWindow, bool> acceptWindow,
+        Action<int?>? beginPhase, double[] errors, out int accepted, out long revision, CancellationToken token)
+    {
+        accepted = 0;
+        revision = VisitCompletePhase(null, acceptWindow, beginPhase, errors, ref accepted, token);
+        for (var clip = 0; clip < Source.Animations.Count; clip++)
+        {
+            token.ThrowIfCancellationRequested();
+            RequireNativeRevision(revision);
+            var previous = revision;
+            revision = VisitCompletePhase(clip, acceptWindow, beginPhase, errors, ref accepted, token);
+            if (revision != previous && HasEarlierClipAlias(clip, token)) return false;
+        }
+        return true;
+    }
+
+    /// <summary>Checks the necessary shared-candidate identity without merging names or distinct original clip indices.</summary>
+    /// <remarks>Native cache matching requires the exact SourceAnimation reference. Other clips cannot share this
+    /// candidate even if their tracks and clocks are shared. Work from discarded passes remains charged.</remarks>
+    private bool HasEarlierClipAlias(int clip, CancellationToken token)
+    {
+        for (var earlier = 0; earlier < clip; earlier++)
+        {
+            token.ThrowIfCancellationRequested();
+            ChargeWork(1);
+            if (ReferenceEquals(Source.Animations[earlier], Source.Animations[clip])) return true;
+        }
+        return false;
     }
 
     /// <summary>Uses the same complete-scene owner for fixed or native-refining phase traversal.</summary>

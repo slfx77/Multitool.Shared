@@ -14,6 +14,7 @@ public sealed class BlendNativeHierarchyRefinementTests
     private const int MaximumWork = 1_048_576;
     private static readonly int[] RootNode = [0];
     private static readonly int?[] AttemptIndices = [null, 0, 0, 1, 2, 3];
+    private static readonly int?[] AliasedAttemptIndices = [null, 0, 1, 1, null, 0, 1];
     private static readonly float[] SourceTimes = [0, 2];
     private static readonly float[] SourceRotations = [0, 0, 0, 1, 0, 0, 1, 0];
     private static readonly float[] FirstRefinement = [.75f];
@@ -151,6 +152,77 @@ public sealed class BlendNativeHierarchyRefinementTests
         Assert.DoesNotContain(.75f, separate.Samples.Times);
         Assert.NotEqual(refined.Samples.Values[0], separate.Samples.Values[0]);
         Assert.Equal(preparation.NativeRevision, result.NativeRevision);
+        result.RequireCurrentPreparation(preparation);
+    }
+
+    /// <summary>Refining a later alias of an original clip rebuilds earlier evidence against the same final retained candidate.</summary>
+    [Fact]
+    [SuppressMessage("Sonar", "S1244", Justification = "Exact stored Float32 endpoints identify singleton probes and the missing .75-second native key.")]
+    public void LaterAliasedClipRefinementRebuildsTheCompletePhaseAggregate()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = Document(duplicateReference: true);
+        var originalClip = source.Animations[0];
+        Assert.Same(originalClip, source.Animations[1]);
+        var (owner, evaluator, preparation) = Prepare(source);
+        var firstCurve = Assert.Single(BlendAnimationCurves.Enumerate(originalClip));
+        var secondCurve = Assert.Single(BlendAnimationCurves.Enumerate(source.Animations[1]));
+        var original = preparation.GetGranny2(firstCurve, token);
+        Assert.Same(original, preparation.GetGranny2(secondCurve, token));
+        Assert.DoesNotContain(.75f, original.Samples.Times);
+        var attempts = new List<int?>();
+        var firstClipRevisions = new List<long>();
+        var covering = new Dictionary<int, List<BlendNativeHierarchyWindow>>();
+        var discarded = new double[source.Nodes.Count];
+        var failedProbe = false;
+
+        var result = owner.AnalyzeRefined((index, first, last, window) =>
+        {
+            Assert.Equal(index, window.SourcePose.AnimationIndex);
+            CheckSource(evaluator, window);
+            if (index == 1 && preparation.NativeRevision == 0)
+            {
+                if (first.Equals(.75f) && last.Equals(.75f))
+                {
+                    failedProbe = true;
+                    return false;
+                }
+                if (!first.Equals(last) && (!first.Equals(0f) || !last.Equals(.5f))) return false;
+            }
+            else if (index is not null && preparation.NativeRevision != 0 && (double)last - first > .125)
+                return false;
+            if (index is null || !first.Equals(last))
+            {
+                covering[index ?? -1].Add(window);
+                if (index == 0 && preparation.NativeRevision == 0) Include(discarded, window);
+            }
+            return true;
+        }, index =>
+        {
+            attempts.Add(index);
+            covering[index ?? -1] = [];
+            if (index == 0) firstClipRevisions.Add(preparation.NativeRevision);
+        }, token);
+
+        Assert.True(failedProbe);
+        Assert.Equal(AliasedAttemptIndices, attempts);
+        Assert.Collection(firstClipRevisions, revision => Assert.Equal(0, revision), revision => Assert.Equal(1, revision));
+        Assert.Equal(3, result.PhaseCount);
+        Assert.Single(covering[-1]);
+        Assert.Equal(8, covering[0].Count);
+        Assert.Equal(8, covering[1].Count);
+        Assert.Equal(17, result.AcceptedWindowCount);
+        var maxima = new double[source.Nodes.Count];
+        foreach (var window in covering.Values.SelectMany(static windows => windows)) Include(maxima, window);
+        Assert.Equal(maxima, result.MaximumAbsoluteComponentErrors);
+        Assert.Contains(Enumerable.Range(0, discarded.Length), node => discarded[node] > maxima[node]);
+        var final = preparation.GetGranny2(firstCurve, token);
+        Assert.NotSame(original, final);
+        Assert.Same(final, preparation.GetGranny2(secondCurve, token));
+        Assert.Contains(.75f, final.Samples.Times);
+        Assert.Same(originalClip, source.Animations[0]);
+        Assert.Same(originalClip, source.Animations[1]);
+        Assert.Equal(1, result.NativeRevision);
         result.RequireCurrentPreparation(preparation);
     }
 
@@ -359,8 +431,9 @@ public sealed class BlendNativeHierarchyRefinementTests
 
     /// <summary>Creates a nonlinear native rotation with a real descendant and optionally distinct duplicate-named clip contexts.</summary>
     /// <param name="includeOtherClips">Adds absent-track, different-clock and zero-duration original clips.</param>
+    /// <param name="duplicateReference">Uses the exact active clip twice at distinct original indices instead of other clips.</param>
     /// <returns>A source-only hierarchy whose native matrix interpolation differs at interior times.</returns>
-    private static ModelDocument Document(bool includeOtherClips = false)
+    private static ModelDocument Document(bool includeOtherClips = false, bool duplicateReference = false)
     {
         var token = TestContext.Current.CancellationToken;
         var native = new SceneGranny2SrtCurve(SceneGrannySrt.Identity, null,
@@ -374,6 +447,7 @@ public sealed class BlendNativeHierarchyRefinementTests
                     clock: new SceneAnimationClock(1, 1, 0, 2, SceneAnimationCycle.Clamp)),
                 new SceneAnimation("same", [], matrixTracks: [track], durationSeconds: 0)]
             : [active];
+        if (duplicateReference) clips = [active, active];
         return new ModelDocument("fixture", "native clip refinement", [new SceneDefinition("scene", [0])],
             [new SceneNode("same", new SceneGranny2Frame(SceneGrannySrt.Identity,
                 SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24), [1]),

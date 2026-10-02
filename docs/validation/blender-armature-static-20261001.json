@@ -631,5 +631,79 @@
       "Aggregate final scene preparation memory, AWE adoption and actual consumer/visual acceptance.",
       "Source-hashed callable reviews and all outstanding M1-M6/TB1-TB6 quality/release gates."
     ]
+  },
+  "nativeRefinement": {
+    "implementationCommit": "7cf54f9f424c22732a08a5ea973ecbc7d5a2f5c8",
+    "correctionCommit": "fdf05c8b15cd90a5fd9e81ca9216b56ed663f1b5",
+    "status": "Implemented; fixture and analyzer corrections committed but not rebuilt because the 4 GiB admission check timed out.",
+    "implementation": [
+      "Refined native source samples remain protected in the existing bounded preparation cache and feed the same channel lowerer.",
+      "Failed sibling points share one resampling batch; the complete original clip restarts before any provisional maxima or covering counts are published.",
+      "Results retain the exact preparation owner and native revision; later mutation or foreign ownership is rejected."
+    ],
+    "initialVerification": {
+      "configuration": "Release",
+      "profile": "Full",
+      "locked": true,
+      "isolated": true,
+      "runtimeBuildWarnings": 108,
+      "testBuildWarnings": 124,
+      "buildErrors": 0,
+      "tests": 60,
+      "passed": 57,
+      "failed": 3,
+      "skipped": 0,
+      "seconds": 2.649,
+      "failure": "Three cases used an invalid entirely empty animation. The absent-track fixture now has a source event; production validation is unchanged.",
+      "introducedDiagnostics": "Five runtime and twelve test findings corrected in source; correction compilation remains pending.",
+      "payload": [
+        {
+          "path": "src/Slfx77.Multitool.Media.Blender/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.dll",
+          "sha256": "5174214D77DE9240FDEFC3B77DDBFD4119E6790E44B949CCA25D556C8B9F87A8",
+          "version": "0.1.0-preview.20260910.1+7cf54f9f424c22732a08a5ea973ecbc7d5a2f5c8"
+        },
+        {
+          "path": "tests/Slfx77.Multitool.Media.Blender.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.Tests.dll",
+          "sha256": "1139B12D18615E7AFF9DC0FAE196106887122603EA526ADCD62F5B1735B1CE0A",
+          "version": "0.1.0-preview.20260910.1+7cf54f9f424c22732a08a5ea973ecbc7d5a2f5c8"
+        }
+      ]
+    },
+    "correctionVerification": {
+      "status": "not executed",
+      "reason": "Timed out waiting for build admission.",
+      "minFreeGiB": 4,
+      "observedFreeGiB": 2.24,
+      "timeoutSeconds": 120,
+      "compilerStarted": false,
+      "sourceUnchanged": true
+    },
+    "executionDirectory": "TestOutput/archive-waveform-20260914/BlenderNativeCandidates02",
+    "records": [
+      "native-refinement.json",
+      "native-refinement.log.gz",
+      "native-refinement-corrected.json",
+      "native-refinement-corrected.log.gz",
+      "native-refinement-runner.ps1.gz",
+      "native-refinement-retention.json"
+    ],
+    "storage": {
+      "rawBytesRemoved": 163300,
+      "compressedBytesRetained": 10103,
+      "retentionReceiptBytes": 847,
+      "netLogicalBytesFreedByCompaction": 152350,
+      "decodedHashesVerified": true,
+      "directoryBeforeBytes": 531226,
+      "directoryAfterBytes": 544568,
+      "netExecutionRecordGrowthBytes": 13342,
+      "remainingRawLogsOrRunners": 0,
+      "newBuildTreesOrBackupsOrCheckouts": 0
+    },
+    "pending": [
+      "Build committed corrections and run BlendNativeHierarchyRefinementTests plus the previously omitted BlendGranny2PreparationOwnerTests; preserve the 57 passed cases without repeating the broad run.",
+      "Final package ownership and writer integration with complete skin/normal/geometry evidence; raw Granny production admission remains closed.",
+      "Remaining layouts, rigid bindings, source geometry pose admission, morph normals and aggregate scene memory.",
+      "AWE adoption, actual consumer/visual validation and outstanding M1-M6/TB1-TB6 quality/release gates."
+    ]
   }
 }

@@ -69,4 +69,8 @@ public sealed record BlenderPackagePrimitiveManifest(
     IReadOnlyList<BlenderPackageMorphManifest> Morphs,
     IReadOnlyList<BlenderPackageAttributeManifest> Attributes,
     [property: JsonConverter(typeof(BlenderPackageRawJsonConverter))]
-    string? Extras);
+    string? Extras)
+{
+    /// <summary>Original normal slots for the saved native graph; null retains the preceding package behavior.</summary>
+    public BlenderPackageNormalInfluencesManifest? NormalInfluences { get; init; }
+}

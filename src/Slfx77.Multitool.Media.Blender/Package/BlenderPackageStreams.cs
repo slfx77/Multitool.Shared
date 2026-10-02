@@ -126,6 +126,15 @@ public static class BlenderPackageStreams
             static (span, value) => BinaryPrimitives.WriteSingleLittleEndian(span, value), cancellationToken);
     }
 
+    /// <summary>Writes original unsigned bytes without interpreting or normalizing them.</summary>
+    /// <param name="destination">The borrowed writable stream.</param>
+    /// <param name="values">Original bytes in source order.</param>
+    /// <param name="cancellationToken">Cancels before each bounded chunk.</param>
+    /// <returns>Completion of the write; destination failures propagate unchanged.</returns>
+    public static ValueTask WriteByteAsync(Stream destination, IReadOnlyList<byte> values,
+        CancellationToken cancellationToken = default) =>
+        WriteAsync(destination, values, 1, static (span, value) => span[0] = value, cancellationToken);
+
     /// <summary>Encodes elements chunk by chunk and writes each chunk once.</summary>
     /// <typeparam name="T">The element type.</typeparam>
     /// <param name="destination">The borrowed writable stream.</param>

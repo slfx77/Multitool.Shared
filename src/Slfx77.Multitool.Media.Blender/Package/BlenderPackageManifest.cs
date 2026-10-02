@@ -6,7 +6,7 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 
 /// <summary>The versioned <c>manifest.json</c>: the document graph, streams, images and explicit writer projections.</summary>
 /// <param name="PackageVersion">
-///     The required schema and construction revision; versions five through fourteen name their
+///     The required schema and construction revision; versions five through fifteen name their
 ///     evaluation layout separately.
 /// </param>
 /// <param name="Name">The document label.</param>
@@ -107,6 +107,11 @@ public sealed record BlenderPackageManifest(
     /// its zero-animation form. Earlier importers must reject this revision rather than ignore the static guards.</remarks>
     public const int StaticArmatureBoundsPackageVersion = 14;
 
+    /// <summary>Requires original normal-influence streams and saved native transport after measured armature construction.</summary>
+    /// <remarks>Inherits version fourteen's complete static guards and native layout. Older importers reject it;
+    /// position vertex groups remain independent of the ordered original normal slots.</remarks>
+    public const int NormalTransportPackageVersion = 15;
+
     /// <summary>All original clips in source order, including metadata-only clips without executable numeric actions.</summary>
     public IReadOnlyList<BlenderPackageAnimationSourceManifest>? AnimationSources { get; init; }
 
@@ -117,8 +122,8 @@ public sealed record BlenderPackageManifest(
     public IReadOnlyList<BlenderPackageCameraManifest>? Cameras { get; init; }
 
     /// <summary>
-    ///     Required in versions five through fourteen: the static (2), projected-bind (3) or numeric-animation (4)
-    ///     evaluation layout. Versions thirteen and fourteen require layout four even without numeric clips.
+    ///     Required in versions five through fifteen: the static (2), projected-bind (3) or numeric-animation (4)
+    ///     evaluation layout. Versions thirteen through fifteen require layout four even without numeric clips.
     /// </summary>
     public int? EvaluationVersion { get; init; }
 }

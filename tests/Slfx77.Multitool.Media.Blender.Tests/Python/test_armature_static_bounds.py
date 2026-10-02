@@ -82,16 +82,16 @@ class ArmatureStaticBoundsTests(unittest.TestCase):
                 with self.subTest(version=version, skin=skin):
                     self.assertIsNone(guard({"packageVersion": version}, -99, skin))
 
-    def test_nonnull_bounds_require_exact_version_fourteen(self):
+    def test_nonnull_bounds_require_a_supported_guarded_version(self):
         """Older importers cannot silently ignore a condition, and a future version cannot reuse this protocol."""
-        for version in (*range(2, 14), 15, True):
+        for version in (*range(2, 14), 16, True):
             source = manifest()
             source["packageVersion"] = version
             with self.subTest(version=version), self.assertRaises(self.module["PackageError"]):
                 self.read_bounds(source)
             with self.subTest(manifest_version=version), self.assertRaises(self.module["PackageError"]):
                 self.module["_armature_static_manifest"](source)
-        for version in (15, True):
+        for version in (16, True):
             source = manifest()
             source["packageVersion"] = version
             with self.subTest(future_version=version), self.assertRaises(self.module["PackageError"]):

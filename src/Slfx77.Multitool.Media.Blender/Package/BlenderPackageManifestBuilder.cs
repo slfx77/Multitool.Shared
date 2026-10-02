@@ -67,7 +67,8 @@ internal static class BlenderPackageManifestBuilder
         }
 
         var nodes = MapNodes(document, explicitLayout, cancellationToken);
-        var meshes = BlenderPackageGeometryMapper.Map(document, streams, out var primitiveCount, cancellationToken);
+        var meshes = BlenderPackageGeometryMapper.Map(document, streams, out var primitiveCount, cancellationToken,
+            request.StaticArmatureBounds);
         var materials = BlenderPackageMaterialMapper.Map(document, request.DisplayBlends, cancellationToken);
         var imageRows = BlenderPackageImageMapper.Map(document, request.ImagePacking, images, cancellationToken);
 
@@ -141,7 +142,9 @@ internal static class BlenderPackageManifestBuilder
         var cameras = MapCameras(document, root.Scale, cancellationToken);
         var sourceTransmission = document.Materials.Any(BlendTransmission.HasSourceDeclaration);
         int version;
-        if (request.StaticArmatureBounds is not null) version = BlenderPackageManifest.StaticArmatureBoundsPackageVersion;
+        if (meshes.Any(static mesh => mesh.Primitives.Any(static primitive => primitive.NormalInfluences is not null)))
+            version = BlenderPackageManifest.NormalTransportPackageVersion;
+        else if (request.StaticArmatureBounds is not null) version = BlenderPackageManifest.StaticArmatureBoundsPackageVersion;
         else if (explicitLayout is not null) version = BlenderPackageManifest.NativeHierarchyLayoutPackageVersion;
         else if (animationSources.Count != 0) version = BlenderPackageManifest.AnimationSourceMetadataPackageVersion;
         else if (sourceTransmission) version = BlenderPackageManifest.SourceTransmissionPackageVersion;

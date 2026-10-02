@@ -15,7 +15,8 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 ///     copy
 ///     that takes its point's first copy's lanes.
 ///     Stream order per primitive: position, normal, color, uv0…uvN, tangent, indices, faces.sizes, faces.corners,
-///     points, skin.joints, skin.weights, every morph target (deltas or positions, normals, tangents), every attribute.
+///     points, skin.joints, skin.weights, optional original normal.skin streams, every morph target (deltas or
+///     positions, normals, tangents), every attribute. Normal slots always use the original primitive influences.
 ///     Parallel buffer lengths are re-checked here so a malformed document fails before any package byte exists.
 /// </remarks>
 internal static class BlenderPackageGeometryMapper
@@ -25,13 +26,18 @@ internal static class BlenderPackageGeometryMapper
     /// <param name="entries">The ordered stream plan to append to.</param>
     /// <param name="primitiveCount">Receives the number of primitives mapped.</param>
     /// <param name="cancellationToken">Cancellation checked per mesh and primitive.</param>
+    /// <param name="staticArmatures">Complete measured factors, selecting native normal transport for bound vertex normals.</param>
     /// <returns>Mesh manifests in document order.</returns>
     internal static IReadOnlyList<BlenderPackageMeshManifest> Map(ModelDocument document,
         List<BlenderPackageEntry> entries,
-        out int primitiveCount, CancellationToken cancellationToken)
+        out int primitiveCount, CancellationToken cancellationToken,
+        IReadOnlyList<BlendArmatureStaticBounds>? staticArmatures = null)
     {
         var meshes = new List<BlenderPackageMeshManifest>(document.Meshes.Count);
         var lanes = BlendSkinLaneLowering.Create(document, cancellationToken);
+        var normalPalettes = staticArmatures is null
+            ? null
+            : BlenderPackageNormalInfluencesMapper.PaletteSizes(document, cancellationToken);
         primitiveCount = 0;
         for (var meshIndex = 0; meshIndex < document.Meshes.Count; meshIndex++)
         {
@@ -43,7 +49,7 @@ internal static class BlenderPackageGeometryMapper
                 cancellationToken.ThrowIfCancellationRequested();
                 primitives.Add(MapPrimitive(mesh.Primitives[primitiveIndex], lanes.Emitted(meshIndex, primitiveIndex),
                     meshIndex,
-                    primitiveIndex, entries));
+                    primitiveIndex, entries, normalPalettes?[meshIndex] ?? -1, cancellationToken));
                 primitiveCount++;
             }
 
@@ -63,6 +69,8 @@ internal static class BlenderPackageGeometryMapper
     /// <param name="meshIndex">The document mesh index.</param>
     /// <param name="primitiveIndex">The primitive index within the mesh.</param>
     /// <param name="entries">The ordered stream plan to append to.</param>
+    /// <param name="normalPaletteSize">The smallest measured bound palette, or -1 without native normal transport.</param>
+    /// <param name="token">Cancels original normal-stream validation.</param>
     /// <returns>The primitive manifest referencing every planned stream.</returns>
     /// <exception cref="InvalidDataException">
     ///     A parallel buffer does not match the vertex domain or the triangle list is
@@ -70,7 +78,7 @@ internal static class BlenderPackageGeometryMapper
     /// </exception>
     private static BlenderPackagePrimitiveManifest MapPrimitive(ScenePrimitive primitive,
         SceneSkinInfluences? influences,
-        int meshIndex, int primitiveIndex, List<BlenderPackageEntry> entries)
+        int meshIndex, int primitiveIndex, List<BlenderPackageEntry> entries, int normalPaletteSize, CancellationToken token)
     {
         var label = "mesh " + Invariant(meshIndex) + " primitive " + Invariant(primitiveIndex);
         var vertices = primitive.Vertices;
@@ -164,6 +172,9 @@ internal static class BlenderPackageGeometryMapper
                 new BlenderPackageInfluencesManifest(skin.InfluencesPerVertex, jointStream, weightStream);
         }
 
+        var normalInfluences = BlenderPackageNormalInfluencesMapper.Map(primitive, normalPaletteSize, meshIndex,
+            primitiveIndex, entries, token);
+
         var morphs = new List<BlenderPackageMorphManifest>(primitive.MorphTargets.Count);
         for (var targetIndex = 0; targetIndex < primitive.MorphTargets.Count; targetIndex++)
         {
@@ -241,7 +252,10 @@ internal static class BlenderPackageGeometryMapper
             Name(primaryColor?.ColorSpaceProvenance ?? SceneValueProvenance.Unknown),
             primitive.PrimaryColorAttributeIndex, position, normal, color, uv.AsReadOnly(), tangent,
             indexStream, faces, points, influenceManifest, morphs.AsReadOnly(), attributes.AsReadOnly(),
-            primitive.ExtrasJson);
+            primitive.ExtrasJson)
+        {
+            NormalInfluences = normalInfluences
+        };
     }
 
     /// <summary>Plans one tightly packed four-byte-component stream and returns its manifest.</summary>

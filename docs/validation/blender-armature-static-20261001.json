@@ -239,8 +239,8 @@
     "Account for aggregate final scene preparation memory separately from the per-primitive normal transport allowance.",
     "Source-hashed callable reviews and full M1-M6/TB1-TB6 acceptance remain open."
   ],
-  "latestCodeCommit": "6dc62222cfcbc525e30ef23a1a02fb5c98bb5343",
-  "updatedUtc": "2026-10-02T06:21:59.295344+00:00",
+  "latestCodeCommit": "662c5e2cfa17322f1d6084ba924e450191a95d8f",
+  "updatedUtc": "2026-10-02T06:59:20.059835+00:00",
   "retirementAndNativeNormals": {
     "sourceCommit": "8005f1c2cafd6f2fb48f7716d29090242b6c55e4",
     "runtimeCommit": "0518e42eaf62e8ef027936c57af5cc4a4a4db82c",
@@ -516,6 +516,120 @@
       "Cover remaining source layouts, source geometry pose admission and rigid bindings; deliberately adopt in AWE with actual consumer evidence.",
       "Account for aggregate final scene preparation memory separately from the per-primitive normal transport allowance.",
       "Source-hashed callable reviews and full M1-M6/TB1-TB6 acceptance remain open."
+    ]
+  },
+  "normalWindows": {
+    "runtimeCommit": "d24c1203cf9ce9782c6af2545c2882da622afc22",
+    "testAnalyzerCorrectionCommit": "662c5e2cfa17322f1d6084ba924e450191a95d8f",
+    "scope": "Conditional complete-window original-slot normal graph arithmetic, exact binding/window ownership, and source/destination stored normal pair comparison. Public raw Granny Blender admission remains closed.",
+    "implementation": [
+      "Original forward source normals retain raw amplitude and four-byte slots. Destination follows ordered native transform/scale/add and strict Float32 squared-length cutoff 0x0554AD2E.",
+      "Original source and normalized destination boxes retain separate ideal inverse-transpose output maps. Both exact-zero stores are explicit; uncertain zero directions require subdivision or refusal.",
+      "Palette association uses the existing source/window owner; one normal comparison charges one persistent work item, with fixed-size local arithmetic and no per-scene payload copy."
+    ],
+    "verification": {
+      "builds": {
+        "profile": "Full",
+        "configuration": "Release",
+        "locked": true,
+        "isolated": true,
+        "initialWarnings": [
+          197,
+          315,
+          103,
+          115
+        ],
+        "finalWarnings": {
+          "Core": 197,
+          "Core.Tests": 314,
+          "Media.Blender": 103,
+          "Media.Blender.Tests": 112
+        },
+        "errors": 0,
+        "introducedFindingsRemaining": 0
+      },
+      "managedCorePassed": 38,
+      "managedBlenderPassed": 23,
+      "nativeBlenderPassed": 1,
+      "failures": 0,
+      "skips": 0,
+      "nativeVersion": "5.1.1",
+      "nativeSeconds": 6.942,
+      "nativeAssertion": "Actual saved raw/custom/corner values at 0, .25, .5, 1 and 0 seconds are within derived intervals without added tolerance. Existing independent analytic tolerance checks also remain.",
+      "testPayloadCommit": "d24c1203cf9ce9782c6af2545c2882da622afc22",
+      "testOnlyCorrection": "Array parameter type, static expected arrays, helper naming. Both test projects rebuilt; runtime unchanged and passed tests not repeated.",
+      "newTestDirectories": [],
+      "sourceUnchangedDuringTests": true
+    },
+    "attempts": [
+      {
+        "receipt": "normal-window.json",
+        "log": "normal-window.log.gz",
+        "result": "Four builds succeeded; runner payload check failed because PowerShell concatenated two paths. No test ran in that attempt."
+      },
+      {
+        "receipt": "normal-window-tests.json",
+        "log": "normal-window-tests.log.gz",
+        "result": "Corrected runner reused all built payloads. All 62 selected cases passed."
+      },
+      {
+        "receipt": "normal-window-analyzers.json",
+        "log": "normal-window-analyzers.log.gz",
+        "result": "Test-only analyzer corrections compiled successfully; runtime source remains identical."
+      }
+    ],
+    "payload": [
+      {
+        "path": "src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+        "sha256": "A051E7CB010704C85B62409BC0982DA7209ED2CF15953CCA4488A525958A9DCC",
+        "version": "0.1.0-preview.20260910.1+d24c1203cf9ce9782c6af2545c2882da622afc22"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.Tests.dll",
+        "sha256": "EF2319A4E14BBAA08EB965873503E33EA90B3DC6D6E8637A561733476E207E76",
+        "version": "0.1.0-preview.20260910.1+d24c1203cf9ce9782c6af2545c2882da622afc22"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media.Blender/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.dll",
+        "sha256": "94969CF3268B3CD927199AFB2C5C95A6948156CD6B5B32774878254A6C032AE7",
+        "version": "0.1.0-preview.20260910.1+d24c1203cf9ce9782c6af2545c2882da622afc22"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Blender.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.Tests.dll",
+        "sha256": "ED83D229A600E2568014E5E8B3D7DD448806683E5D8DE2AF7095C2333FB80D37",
+        "version": "0.1.0-preview.20260910.1+d24c1203cf9ce9782c6af2545c2882da622afc22"
+      }
+    ],
+    "sourceHashes": {
+      "src/Slfx77.Multitool.Core/Models/Export/SceneDirectionTransportArithmetic.cs": "fad00849a0945c48cf5febdd1d339028ac9fe8f8b2de70dc889ec4060f2ab17c",
+      "src/Slfx77.Multitool.Core/Models/Export/SceneDirectionTransportCertificate.cs": "78e3ebb0b3ade5fdc64811b8953aa3fed7e73d9275b49c549cb62c3f501cd259",
+      "src/Slfx77.Multitool.Core/Models/Export/SceneStoredNormalPairError.cs": "2d450c54f8ad9c2e26cdbed2f8c6a0cf1a40a958389c321f19a206f73e1e39e7",
+      "src/Slfx77.Multitool.Media.Blender/BlendArmatureDestinationPalette.cs": "292020b7e95ba21fb437bc03bca6d3c1f4fd352434c692f5d10031b4f64d6e15",
+      "src/Slfx77.Multitool.Media.Blender/BlendArmatureSceneBinding.cs": "2a1221ef60ba192029a13b8c3b0ceee58353200e79055408bd461a4b38811ed6",
+      "src/Slfx77.Multitool.Media.Blender/BlendSkinNormalDestinationBounds.cs": "c0ff50ac956ec8ba866b00b4c5302c6fab30aafdb565049b714d5f9e2d1c2168",
+      "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneStoredNormalPairCertificateTests.cs": "a6063eb98b8b5f15fe7df26cf654160a90563ac5e6b9c84691da4e1e54a691e8",
+      "tests/Slfx77.Multitool.Media.Blender.Tests/BlendSkinNormalDestinationBoundsTests.cs": "f913f0e09ca5d710304c4099659ec7b861c2334c1dbfd70805a05006c4bf6904",
+      "tests/Slfx77.Multitool.Media.Blender.Tests/BlendSkinNormalPackageIntegrationTests.cs": "62c186037b45ec3d5a6466e4b7a40929426b0fa0ba66e996928dbac906f48475",
+      "tests/Slfx77.Multitool.Media.Blender.Tests/BlendSkinNormalWindowTests.cs": "879ec9be36e1f26369b0c568b4b3937ec732d7bf80191284ddd0d994ade2aea1"
+    },
+    "storage": {
+      "retentionReceipt": "normal-window-retention.json",
+      "rawBytesRemoved": 720242.0,
+      "compressedBytesRetained": 43327.0,
+      "decodedHashesVerified": true,
+      "directoryBeforeBytes": 481167,
+      "directoryAfterBytes": 531226,
+      "newBuildTrees": 0,
+      "newBackupsOrCheckouts": 0,
+      "earlierCleanupNetLogicalBytesFreed": 74268003,
+      "earlierCleanupManifest": "../completed-log-retention-20261002.jsonl",
+      "obsoleteBuildRemovalReceipt": "../obsolete-browser-build-retention-20261002.json"
+    },
+    "pending": [
+      "Complete native-key refinement and final writer integration/admission across original clips.",
+      "Remaining layouts, rigid bindings, source geometry pose admission and morph-normal behavior.",
+      "Aggregate final scene preparation memory, AWE adoption and actual consumer/visual acceptance.",
+      "Source-hashed callable reviews and all outstanding M1-M6/TB1-TB6 quality/release gates."
     ]
   }
 }

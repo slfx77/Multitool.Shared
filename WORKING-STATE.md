@@ -11,47 +11,45 @@ consumer integration and release acceptance remain separate states.
 
 **Active: complete independent Blender native animation conversion.**
 
-Canonical runtime `9e863904`, test fixture correction `6dc62222`: version 15 now
-carries original normal slots separately from position vertex groups and invokes
-the saved native normal graph from the actual importer. Original slot ordering
-survives welded seams and final corner reordering. Mixed skinned/unskinned
-instances are supported; older package revisions keep their established behavior.
-All owned source is committed in canonical Shared.
+Canonical runtime `d24c1203`, test-only analyzer correction `662c5e2c`: the existing
+prepared armature owner now compares original source normals with the saved native
+normal graph over complete animation windows. Original slots and amplitude remain
+intact; stale or foreign palettes are rejected. The graph's Float32 normalization
+cutoff is explicit, including zero/uncertain-direction behavior. Public raw Granny
+Blender admission remains closed pending final writer integration.
 
-**Verified:** Full isolated locked Release builds retain **103 runtime / 112 test
-warnings**, zero errors and no new findings. **108 distinct managed package cases**
-have passing evidence: 104 initially passed, four invalid new fixtures were fixed,
-and only their five-case class reran. Python ran 200 cases with one failure and
-one native skip; the translation-lane correction and added mixed-instance case
-pass all 14 targeted checks. No duplicate full suite was run.
+**Verified:** Full isolated locked Release builds pass, with runtime warnings
+**197 Core / 103 Blender** and final test warnings **314 Core / 112 Blender**.
+Four introduced test findings were corrected. **38 Core, 23 managed Blender and
+one actual Blender 5.1.1 save/reopen case pass**, without failures or skips.
+Saved raw/custom/corner normals at five authored samples are inside the derived
+intervals without added tolerance. Synthetic whole-window tests exercise original
+clip identities and subdivision; authored native samples do not prove all renders.
+The initial runner path-concatenation failure, correction without rebuilding,
+exact payloads and limits remain in the
+[existing validation receipt](docs/validation/blender-armature-static-20261001.json).
+Test-only analyzer cleanup was compiled without repeating passed cases.
 
-The **actual ZIP-to-Blender importer and fresh-process saved-file readback pass**
-in 12.847 seconds on Blender 5.1.1. Five authored-key samples (0, .25, .5, 1, then
-0 seconds) retain original corner slots/source bits and match independent raw
-and normalized normal calculations within 2e-6. Saved drivers work without the
-helper module. This ordinary pose fixture uses the required unit normals;
-nonunit and zero-weight component behavior remains covered by the earlier helper
-checks. Initial fixture failures and the corrected analyzer finding remain in the
-[exact source, payload and acceptance receipt](docs/validation/blender-armature-static-20261001.json).
+**Next:** finish native-key refinement and final writer admission, remaining
+layouts and rigid bindings, then deliberately adopt in AWE. Morph normals, source
+geometry pose admission and aggregate final scene-memory accounting remain open.
+Component limits remain Blender 5.1.1, 1,024 normal-graph joints and four original
+slots; stored-pair comparison uses ideal coordinate maps, not shader/pixel claims.
+Source-hashed callable reviews and all M1-M6/TB1-TB6 acceptance remain incomplete.
 
-**Next:** bound destination normal arithmetic over complete source windows,
-finish native-key refinement and final writer admission, remaining layouts and
-rigid bindings, then deliberately adopt in AWE. **Public raw Granny Blender
-admission remains closed.** Authored-key samples do not establish between-key
-fidelity. Morph normals, source geometry pose admission and aggregate final
-scene-memory accounting remain explicit gaps. Component limits remain Blender
-5.1.1, 1,024 joints, four original slots and 64 MiB per primitive.
+AWE remains runtime `b3613aa`, docs `c63e7e7`, Shared pin `056372df`.
+All owned checks are terminal; owned source is committed in canonical Shared.
+No other consumer or peer source/pin changed.
 
-AWE remains runtime `b3613aa`, docs `c63e7e7`, Shared pin `056372df`. All six
-milestones/TB1-TB6 and full quality/release acceptance remain incomplete.
-
-All owned checks are terminal and left **zero new test directories**. Existing
-build/output trees were reused. Cleanup removed **436,239 raw bytes** of completed
-logs and generated scripts after verifying their compressed contents; the reused
-execution directory is now **481,167 bytes**, 5,987 bytes smaller than before this
-pass. No new backups, checkouts or payload trees were created. Figures cover the
-execution directory, not total machine storage. Prior differing script history,
-private corpora and unrelated source changes are preserved.
+**Storage:** 884 terminal build/test logs were compressed with decoded SHA-256
+verification, and six obsolete ignored build folders were removed from a clean,
+merged source checkout. That cleanup reclaimed **74,268,003 logical bytes
+(70.83 MiB)** after receipts. It does not resolve the accumulated storage issue.
+This run's completed logs/runner were also compressed and their raw copies
+removed; the reused execution folder grew by about 50 KiB. No new build tree,
+backup, checkout or test temporary directory was left. Private fixtures, failure
+dumps, current reproductions and unrelated changes remain; rejected old cleanup
+was not retried. See [storage retention](docs/storage-retention.md).
 
 **Completed: shared native timeline caption correction.** Canonical runtime
 `d3954a9a` rounds reconstructed ticks before whole-second formatting. Its source

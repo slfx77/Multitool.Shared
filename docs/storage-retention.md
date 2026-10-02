@@ -59,6 +59,22 @@ that the accumulated storage problem is resolved. The replacement map is
 
 ## Measured locations
 
+The October 2 cleanup replaced 884 completed build/test logs with lossless gzip
+copies, checking every decoded SHA-256 before removing its original. Terminal
+run receipts remain alongside their logs. The replacement manifest is
+`TestOutput/archive-waveform-20260914/completed-log-retention-20261002.jsonl`:
+66,480,195 raw bytes became 4,029,769 compressed bytes plus a 356,223-byte manifest.
+
+Six obsolete ignored Core/Media build directories in the clean, merged
+`.worktrees/browser-modes-v1` checkout were also removed: 12,175,305 bytes.
+Its source commit `8a1b6087` remains in canonical main, its source checkout is
+unchanged, and the 1,505-byte removal receipt is
+`TestOutput/archive-waveform-20260914/obsolete-browser-build-retention-20261002.json`.
+Together these operations reclaimed **74,268,003 logical bytes (70.83 MiB)**,
+after their receipts. This is not a machine-wide disk-space recovery claim.
+Current build trees, private fixtures, failure dumps and unrelated work were
+retained. Previously rejected cleanup targets were not retried.
+
 The initial September 13 metadata inventory, before duplicate cleanup, found
 these separate locations. Windows values are logical file lengths; the Linux cache uses allocated bytes from
 `du -x -B1`. Values are GiB (2^30 bytes), not decimal GB.

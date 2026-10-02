@@ -48,6 +48,7 @@ internal static class BlendAnimationAdmission
     /// <param name="clip">The exact source clip to classify as a whole.</param>
     /// <param name="skins">One reusable qualification of the document's bindings and joint ancestry.</param>
     /// <param name="token">Cancels the Gamebryo Squad certificate traversal.</param>
+    /// <param name="requireDrivenChannel">Whether an empty numeric clip is unsupported; native preparation retains metadata-only and reset phases.</param>
     /// <returns>The unsupported behavior the base admission already reported, or null.</returns>
     private static string? OrdinaryReason(ModelDocument document, SceneAnimation clip,
         BlendAnimationSkinAdmission? skins,

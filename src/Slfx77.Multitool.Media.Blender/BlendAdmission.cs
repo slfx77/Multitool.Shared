@@ -1229,6 +1229,7 @@ internal static class BlendAdmission
     /// <param name="document">The unchanged source.</param><param name="nativeAnimation">Whether native animation requires direct matrix layout.</param>
     /// <param name="optionScale">The selected scale used by the actual conversion root.</param>
     /// <param name="rows">The source-indexed report receiving complete bounds or explicit limitations.</param>
+    /// <param name="nativeLayout">The proposed native layout, whose transform evidence remains pending until write-time preparation.</param>
     /// <param name="cancellationToken">Cancels local and hierarchy certification and node reporting.</param>
     private static void AddNodeRows(ModelDocument document, bool nativeAnimation, double optionScale, List<ModelFidelityRow> rows,
         BlendNativeHierarchyLayout? nativeLayout, CancellationToken cancellationToken)
@@ -1319,7 +1320,7 @@ internal static class BlendAdmission
 
             // The composition order matters only where a facing constraint may exist and something can animate under it;
             // an unconstrained camera-facing node's presentation child carries no facing and needs no order row.
-            if (nativeAnimation && BlendBillboardConstraints.EmitsConstraint(node, worlds[index]))
+            if (nativeLayout is null && nativeAnimation && BlendBillboardConstraints.EmitsConstraint(node, worlds[index]))
                 rows.Add(Row(target, "presentation/animation-order", ModelFidelityOutcome.Metadata,
                     BlendReasonCodes.BillboardAnimationOrder,
                     "The node's controller object keeps its exact transform and every action; the camera-facing constraint is on its presentation child '.mt_facing', which Blender evaluates after the animated local transforms of the node and its ancestors and before the node's children and primitives. " +
@@ -1482,6 +1483,7 @@ internal static class BlendAdmission
     /// <param name="rows">The ordered fidelity rows receiving source-indexed animation outcomes.</param>
     /// <param name="cancellationToken">Cancels between clips and source declarations.</param>
     /// <param name="preparation">The plan-owned completed SRT conversions, independent of clip labels and metadata.</param>
+    /// <param name="nativeLayout">The proposed native layout, retaining every original clip as pending until complete geometry is established.</param>
     private static void AddAnimationRows(ModelDocument document, List<ModelFidelityRow> rows,
         BlendGrannySrtPreparation preparation, BlendNativeHierarchyLayout? nativeLayout, CancellationToken cancellationToken)
     {

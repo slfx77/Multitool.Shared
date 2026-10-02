@@ -1305,5 +1305,122 @@
       "decodedLogHashesVerified": true
     },
     "ownedProcesses": "terminal"
+  },
+  "restDestinationRefinement": {
+    "recordedUtc": "2026-10-02T20:04:43.348547+00:00",
+    "aweSource": "d8d8911abbe68a552dd3bf28c3e204024bbd3e9e",
+    "awePin": "2767dae2b2e4f21377ef2a7c61dc8469bd6a8319",
+    "sharedCache": "02539b4570ecb94bb61069cc16cf8feac27feb0e",
+    "sharedBlender": "8020f285",
+    "analyzerCorrections": [
+      "cce377f8",
+      "a718fc1e"
+    ],
+    "consumer": {
+      "receipt": "awe-rest-refinement.json",
+      "buildWarnings": [
+        201,
+        0,
+        16
+      ],
+      "buildErrors": 0,
+      "testStatus": "Aborted at two-minute timeout",
+      "completedCases": 0,
+      "outputPublished": false
+    },
+    "profile": {
+      "receipt": "awe-rest-profile.json",
+      "durationSeconds": 15,
+      "bufferMiB": 4,
+      "finding": "Managed stacks locate repeated four-joint destination preparation in the rest-pose check; not a complete export or throughput benchmark.",
+      "retainedTrace": "awe-rest-profile.nettrace.gz",
+      "regenerableReportCacheRemoved": true
+    },
+    "implementation": [
+      "Bounded128-entry ordered destination-palette cache; authoritative raw proof first on every call; current weights and positions always reevaluated.",
+      "Independent rest-only Blender point contraction; full homogeneous factors and all local stored-operation residuals retained; original destination/source admission, clocks and limits unchanged."
+    ],
+    "checks": {
+      "receipt": "rest-destination-final.json",
+      "mediaCases": 6,
+      "blenderPointCases": 5,
+      "blenderBindingCases": 5,
+      "blenderModifierCases": 11,
+      "totalPassed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "fullBuildWarnings": [
+        201,
+        254,
+        103,
+        112
+      ],
+      "buildErrors": 0,
+      "introducedWarningsRemaining": 0,
+      "payload": [
+        {
+          "path": "src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+          "sha256": "EC0C82B8A65B00E458B114929270255291B0A4D6BFD8AE1270E6A828E704DEF0",
+          "version": "0.1.0-preview.20260910.1+02539b4570ecb94bb61069cc16cf8feac27feb0e"
+        },
+        {
+          "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.dll",
+          "sha256": "220FB55C0181D3338C7582382157D616C36788CDE963F2A96FDCC6DEA1DF2899",
+          "version": "0.1.0-preview.20260910.1+02539b4570ecb94bb61069cc16cf8feac27feb0e"
+        },
+        {
+          "path": "src/Slfx77.Multitool.Media.Blender/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.dll",
+          "sha256": "61DC843970B101072FB83C361DC6363ED30FA7B242E8BFEC461B8E6D5597AFD4",
+          "version": "0.1.0-preview.20260910.1+a718fc1e050d207a033a5e40f73d6c9d6a6e95fe"
+        },
+        {
+          "path": "tests/Slfx77.Multitool.Media.Blender.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.Tests.dll",
+          "sha256": "EB8898BBD041E7475324CBC1CA751B892AAECEC49C2C549555C81EACEEFA9D9D",
+          "version": "0.1.0-preview.20260910.1+a718fc1e050d207a033a5e40f73d6c9d6a6e95fe"
+        }
+      ],
+      "loadedRuntimeChecks": [
+        {
+          "sha256": "EC0C82B8A65B00E458B114929270255291B0A4D6BFD8AE1270E6A828E704DEF0",
+          "matchesBuiltRuntime": true,
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll"
+        },
+        {
+          "sha256": "61DC843970B101072FB83C361DC6363ED30FA7B242E8BFEC461B8E6D5597AFD4",
+          "matchesBuiltRuntime": true,
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Blender.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.dll"
+        }
+      ]
+    },
+    "earlierAttempts": [
+      "rest-destination-cache.json: Media build passes; next build never starts before global-slot admission timeout.",
+      "rest-destination-resume.json: remaining builds pass; runner path concatenation fails before tests. Four runtime and one test analyzer findings corrected before final run."
+    ],
+    "authoredUnits": {
+      "files": [
+        "reporter_model.GR2",
+        "reporter_idle1.GR2"
+      ],
+      "unitsPerMeter": 39.370079040527344,
+      "bits": "0x421d7af6",
+      "expandedSection": 0,
+      "expandedOffset": 104,
+      "tool": "3D Studio MAX 7.0",
+      "basis": "Z up",
+      "metersPerAuthoredUnit": 0.02539999980621338,
+      "qualification": "Read from hash-matched originals through existing managed reader. Corpus explicitly supplies assumed metersPerUnit1; typed authored-unit projection remains an adapter gap. Game physical scale remains unqualified; no source or test scale changed."
+    },
+    "remaining": "Adopt tested Shared changes in AWE, measure independent original-asset exports, saved readback, actual GUI/render and all remaining M1-M6/TB1-TB6/platform/release gates. Prior whole-writer timeout remains unverified.",
+    "storage": {
+      "folderBytes": 1565216,
+      "addedBytes": 674175,
+      "looseLogsOrRunners": 0,
+      "compressedTraceBytes": 583775,
+      "reportCacheRemovedBytes": 4247509,
+      "emptyProfileFixtureRemoved": true,
+      "newBackupsCheckoutsPayloadCopiesOrBuildTrees": 0,
+      "decodedHashesVerified": true
+    },
+    "ownedProcesses": "terminal"
   }
 }

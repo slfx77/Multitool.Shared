@@ -9,55 +9,54 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: adopt the tested rest-bound refinement, then retry independent conversion.**
+**Active: adopt tested rest-position changes and complete original-asset conversion.**
 
-AWE `ed35184` retains Shared `7d3793e1`. Native preparation and Models now
-support explicitly selecting Granny 2 embedded clips. Selection also reaches
-source inspection/export, details, thumbnails and copied capture commands.
-Every declared clip must parse and bind; native refusal is explicit. Capture
-uses the parsed generation even if a Granny 2 input is named `.grn`, and this
-new path cannot fall back to compatibility encoding. Legacy conversion behavior
-is preserved. Interactive own-clip playback remains unverified.
+AWE application `d8d8911` adopts exact Shared `2767dae2`. Full portable
+Media/application/test builds pass with 201/0/16 existing warnings, zero errors.
+The original Reporter GLB case aborted at two minutes: zero completed cases,
+no published output. This is not a rest-pose or animation acceptance result.
+A fifteen-second profile locates repeated four-joint preparation in MeasureRest.
 
-**Verified against the actual reader:** the original Reporter model/idle passed
-comparison with retained LCP Granny 2.4.0.10 DLL output. All 16,704 counted
-source/frame/matrix lanes match exactly, as do directly checked original vertex,
-normal and ordered influence fields. The test uses the current registered reader,
-not documents constructed from native observations. Qualified samples are rest,
-zero and 0.5 seconds with PC53 binding and PC24 sampling. The largest diagnostic
-post-Y-up position difference across 1,395 vertices is 3.259278772475254e-5 in
-source coordinate units. This is not a numerical mesh-parity acceptance claim.
-Evaluated normals are unavailable for the original unlit material; raw source
-normals still match. Eight rigid attachments and other revisions remain outside
-this gate. No new native capture or copied fixture was needed.
+Canonical `02539b45` reuses at most 128 ordered destination palettes per skin/rest
+owner, with reserved storage and original raw checks on every request. Current
+positions, weights, duplicate/zero slots and fixed limits remain unchanged.
+Canonical `8020f285`, with corrections through `a718fc1e`, independently
+contracts Blender's actual rest channel factors against a point. Full homogeneous
+coordinates, stored-operation residuals, original destination/source admission,
+work and cancellation remain explicit. Neither change is adopted by AWE yet.
 
-**Builds and checks:** Full portable and Windows Release application builds pass
-with zero warnings/errors. The Full test build retains 16 existing warnings,
-zero errors. The reader corpus case and all 60 focused own-animation, selection,
-capture and details cases pass, without skips. The initial reader check stopped
-at an incorrect lit-normal assumption; its diagnostic was corrected without
-changing the document or exact source/frame checks. Executable payloads retain
-base commit `a1fb4da`; recorded source-file hashes match committed `ed35184`.
-No new GUI interaction, rendered-output or release acceptance is claimed.
+**Verified:** all 27 focused cases pass without skips: six Media rest/cache,
+five Blender point, five binding and eleven modifier cases. Full Media/tests
+retain 201/254 existing warnings; Blender/tests retain 103/112, zero errors and
+no new findings. Loaded runtime hashes match built outputs. The initial slot
+admission timeout and runner path-joining failure occurred before test execution;
+both remain recorded. Five introduced analyzer findings were corrected.
 
-**Conversion remains incomplete:** AWE's last Reporter GLB run cleared affine
-factor refusals, then failed its rest-position bound of 0.0005606039184917348 m
-against 0.0005 m. Blender's separate last bound is 0.03554255959368865 m. Neither
-is measured saved-file error, and neither original-asset writer was rerun here.
-Canonical refinement `fa4bcfed` and corrected tests `366e9d79` are not yet adopted.
-All four focused rest-position cases now pass against their retained, hash-checked
-Full payload. The earlier whole-writer timeout remains unverified; no tests or
-source clips were dropped. Next move AWE's exact pin through that refinement and
-check independent original-asset exports. GUI own-clip interaction, richer native
-layouts, materials, rigid bindings and all remaining M1-M6/TB1-TB6 gates stay open.
+The prior actual-reader comparison remains qualified to the Reporter samples:
+16,704 exact source/frame/matrix lanes, plus vertex/normal/influence checks;
+rest/0/0.5, PC53 binding and PC24 sampling. Other revisions, eight rigid attachments,
+evaluated unlit normals and rendered parity remain outside that gate. Native G2
+own-clip selection is implemented; its earlier 60 focused cases and Windows build
+pass. Actual own-clip GUI interaction remains open.
+
+Both original Reporter files contain authored ArtToolInfo.UnitsPerMeter
+39.370079040527344. The corpus deliberately supplies an assumed conversion scale
+of one meter per source unit. Authored metadata is not yet projected into typed
+scene units; game-world physical scale is unqualified. No source, test scale,
+clip or tolerance was changed to make an export pass.
+
+Next: adopt the tested exact Shared commit, measure the original independent
+exports, then saved-file and GUI/render checks. Blender's last original-asset
+bound remains 0.03554255959368865 m against 0.0005 m; no new Blender corpus
+result or complete-clip claim. All remaining M1-M6/TB1-TB6 and release gates stay open.
 [Exact source/payload evidence](docs/validation/blender-armature-static-20261001.json).
 
-**Storage:** owned checks are terminal; peer changes and pins are preserved.
-All completed logs/runners are compressed with decoded hashes verified. The
-reused execution folder contains 891,041 bytes, a net increase of 27,805 bytes
-this turn, with no loose logs/runners. Existing build directories and the original
-DLL capture were reused. No new backups, checkouts, payload copies or build trees.
-The accumulated storage issue remains open; rejected cleanup targets were not retried.
+Owned checks are terminal. Completed logs/runners and the short trace are
+compressed with decoded hashes verified; the regenerable report cache and empty
+profile fixture were removed. Existing execution records total 1,565,216 bytes,
+a net increase of 674,175 bytes, including the 583,775-byte compressed trace.
+Zero loose logs/runners, new backups, checkouts, payload copies or build trees.
+Peer changes and pins remain untouched; historical storage cleanup remains open.
 [Retention policy](docs/storage-retention.md).
 
 **Completed: shared native timeline caption correction.** Canonical runtime

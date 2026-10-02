@@ -13,6 +13,8 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 public sealed class ModelGltfGranny2WindowEvidenceTests
 {
     private static readonly float[] Times = [0, 1];
+    private static readonly float[] PointTime = [0];
+    private static readonly float[] ZeroTranslation = [0, 0, 0];
     private static readonly float[] InteriorTimes = [0, .5f, 1];
     private static readonly int[] PreparedSources = [1, 2];
     private static readonly int[] WrongPreparedSources = [0, 1];
@@ -281,6 +283,31 @@ public sealed class ModelGltfGranny2WindowEvidenceTests
         Assert.Same(fixture.Source, fixture.Plan.Document);
     }
 
+    /// <summary>A missing time on an invariant candidate cannot request a repair that would retain the same factors.</summary>
+    [Fact]
+    public void InvariantNativeCandidatesCannotDriveIneffectiveSingletonRefinement()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var fixture = Prepare(WeightBytes, 0, true, token);
+        var original = fixture.Plan.GrannySrt.Tracks.Single(static track => track.AnimationIndex == 1);
+        Assert.False(ModelGltfGrannySrtAnimation.CanRefineNativeTrack(original, null, token));
+        Assert.DoesNotContain(.25f, original.Factors.Input.Times);
+        var changed = ChangeWrittenTranslation(fixture.Written, .01f, interiorOnly: true);
+        var evidence = new ModelGltfGranny2StaticEvidence(fixture.Plan, changed, token);
+        Assert.Null(evidence.MeasureWindowForAdmission(changed, fixture.Map, 1, .25f, .25f, 0, token));
+        IReadOnlyList<ModelFidelityRow>? published = null;
+        var failure = Assert.Throws<NotSupportedException>(() =>
+            published = ModelGltfGranny2AnimationConversion.Apply(fixture.Plan, changed, fixture.Map, token).Rows);
+
+        Assert.Contains("no absent native sample on a noninvariant candidate", failure.Message, StringComparison.Ordinal);
+        var progress = Assert.IsType<Dictionary<string, object?>>(failure.Data[ModelGltfHierarchyProgress.DataKey]);
+        Assert.Equal(0, progress["requestedKeys"]);
+        Assert.Equal(0, progress["refinementPasses"]);
+        Assert.Equal(1, progress["acceptedWindows"]);
+        Assert.Null(published);
+        Assert.Same(original, fixture.Plan.GrannySrt.Tracks.Single(static track => track.AnimationIndex == 1));
+    }
+
     /// <summary>A bounded repair replaces obsolete failed windows before their entire pass, then certifies both complete original clips.</summary>
     [Fact]
     public void SixtyFourRequestedKeysRepairBeforeTheRemainingFailedWindows()
@@ -358,9 +385,12 @@ public sealed class ModelGltfGranny2WindowEvidenceTests
     private static Fixture Prepare(CancellationToken token) => Prepare(WeightBytes, 1, token);
 
     /// <summary>Varies only original raw weights or motion magnitude while retaining the complete existing fixture pipeline.</summary>
-    private static Fixture Prepare(byte[] weights, float distance, CancellationToken token)
+    private static Fixture Prepare(byte[] weights, float distance, CancellationToken token) => Prepare(weights, distance, false, token);
+
+    /// <summary>Prepares singleton or varying native controls through the same complete fixture pipeline.</summary>
+    private static Fixture Prepare(byte[] weights, float distance, bool invariantMotion, CancellationToken token)
     {
-        var source = CreateSource(weights, distance, token);
+        var source = CreateSource(weights, distance, invariantMotion, token);
         SceneValidation.ValidateStructure(source, token);
         var options = new ModelConvertOptions();
         var coordinates = ModelGltfCoordinates.Plan(source, options, token);
@@ -397,7 +427,7 @@ public sealed class ModelGltfGranny2WindowEvidenceTests
     }
 
     /// <summary>Provides opposed native motion shared by a raw palette and an ordinary drawn descendant.</summary>
-    private static ModelDocument CreateSource(byte[] weights, float distance, CancellationToken token)
+    private static ModelDocument CreateSource(byte[] weights, float distance, bool invariantMotion, CancellationToken token)
     {
         var frame = new SceneGranny2Frame(SceneGrannySrt.Identity,
             SceneGranny2TransformComponents.Translation | SceneGranny2TransformComponents.Rotation, SceneGranny2Precision.Pc53);
@@ -419,7 +449,8 @@ public sealed class ModelGltfGranny2WindowEvidenceTests
                 new SceneNode("skinned", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0)],
             [new SceneMesh("skin", [skinned]), new SceneMesh("rigid", [unskinned])], animations:
             [new SceneAnimation("same name", [], durationSeconds: 1,
-                events: [new SceneAnimationEvent(0, "metadata-only source")]), RawClip(distance, token), RawClip(-distance, token)],
+                events: [new SceneAnimationEvent(0, "metadata-only source")]),
+                RawClip(distance, invariantMotion, token), RawClip(-distance, invariantMotion, token)],
             skins: [new SceneSkin("skin", JointNodes, Enumerable.Repeat(Matrix4x4.Identity, 4), 0)],
             units: new SceneUnits(1, SceneValueProvenance.Authored),
             sourceBasis: new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ, SceneHandedness.RightHanded,
@@ -427,9 +458,10 @@ public sealed class ModelGltfGranny2WindowEvidenceTests
     }
 
     /// <summary>Retains native translation controls rather than a preconverted ordinary animation.</summary>
-    private static SceneAnimation RawClip(float distance, CancellationToken token) => new("same name", [], matrixTracks:
+    private static SceneAnimation RawClip(float distance, bool invariantMotion, CancellationToken token) => new("same name", [], matrixTracks:
         [new SceneMatrixTrack(0, new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
-            new SceneGrannyCurve(1, 3, Times, [0, 0, 0, distance, 0, 0]), null, null,
+            invariantMotion ? new SceneGrannyCurve(0, 3, PointTime, ZeroTranslation) :
+                new SceneGrannyCurve(1, 3, Times, [0, 0, 0, distance, 0, 0]), null, null,
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token))], durationSeconds: 1);
 
     /// <summary>Edits the actual prepared helper translation while leaving the original source and its factor plan intact.</summary>

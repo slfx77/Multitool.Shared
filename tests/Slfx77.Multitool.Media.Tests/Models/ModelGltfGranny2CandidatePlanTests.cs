@@ -15,6 +15,8 @@ public sealed class ModelGltfGranny2CandidatePlanTests
     private static readonly float[] SourceTranslations = [1, 2, 3, 3, 4, 5];
     private static readonly float[] PointTime = [0];
     private static readonly float[] RawRotation = [.25f, -.5f, .75f, 1.25f];
+    private static readonly float[] ConstantTranslation = [1, 2, 3];
+    private static readonly float[] RepeatedTranslation = [1, 2, 3, 1, 2, 3];
     private static readonly float[] AdditionalTimes = [.75f, .25f, .25f];
     private static readonly float[] MoreTimes = [.5f];
     private static readonly float[] MergePriorTimes = [0, MathF.BitIncrement(.5f), 1];
@@ -90,6 +92,109 @@ public sealed class ModelGltfGranny2CandidatePlanTests
         var retained = Assert.IsAssignableFrom<IList<ModelGltfGrannySrtTrack>>(second.Tracks);
         Assert.Throws<NotSupportedException>(() => retained[0] = plan.Tracks[0]);
         Assert.Same(second, ModelGltfGrannySrtAnimation.Refine(second, original, 0, [], token, retainedAdmissionPlan: plan));
+    }
+
+    /// <summary>Repair changes varying native candidates while sharing invariant inputs, keys and factor owners exactly.</summary>
+    [Fact]
+    public void RefinementReusesInvariantNativeTrackBesideVaryingOriginalMotion()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var (original, candidate) = Documents(false, true, token);
+        var plan = Plan(candidate, token);
+        var varying = plan.Tracks[0];
+        var invariant = plan.Tracks[1];
+        var priorKeys = invariant.Factors.Times.ToArray();
+        Assert.True(ModelGltfGrannySrtAnimation.CanRefineNativeTrack(varying, null, token));
+        Assert.False(ModelGltfGrannySrtAnimation.CanRefineNativeTrack(invariant, null, token));
+        var refined = ModelGltfGrannySrtAnimation.Refine(plan, original, 0, AdditionalTimes, token, retainedAdmissionPlan: plan);
+
+        Assert.NotSame(plan, refined);
+        Assert.NotSame(varying, refined.Tracks[0]);
+        Assert.Same(invariant, refined.Tracks[1]);
+        Assert.Same(plan.Tracks[2], refined.Tracks[2]);
+        Assert.Same(plan.SourceAnimations, refined.SourceAnimations);
+        Assert.Same(invariant.Source, original.Animations[0].MatrixTracks[1]);
+        Assert.Equal(priorKeys, refined.Tracks[1].Factors.Times);
+        Assert.DoesNotContain(.75f, refined.Tracks[1].Factors.Input.Times);
+        Assert.All(varying.Factors.Times, seconds => Assert.Contains(seconds, refined.Tracks[0].Factors.Input.Times));
+        Assert.All(AdditionalTimes, seconds => Assert.Contains(seconds, refined.Tracks[0].Factors.Input.Times));
+        AssertNativeSamples(refined.Tracks[0].Factors.Input, token);
+        AssertNativeSamples(refined.Tracks[1].Factors.Input, token);
+    }
+
+    /// <summary>All-invariant requests retain validation, duplicate visit charges and callback/cancellation identity without allocation.</summary>
+    [Fact]
+    public void InvariantOnlyRefinementPreservesRequestsAndFailureContracts()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var (original, candidate) = Documents(true, false, token);
+        var plan = Plan(candidate, token);
+        var originalTrack = plan.Tracks[0];
+        Assert.False(ModelGltfGrannySrtAnimation.CanRefineNativeTrack(originalTrack, null, token));
+        var once = 0;
+        var repeated = 0;
+        Assert.Same(plan, ModelGltfGrannySrtAnimation.Refine(plan, original, 0, MoreTimes, token, count => once += count));
+        var duplicates = Enumerable.Repeat(.5f, 64).ToArray();
+        Assert.Same(plan, ModelGltfGrannySrtAnimation.Refine(plan, original, 0, duplicates, token, count => repeated += count));
+        Assert.Equal(duplicates.Length - MoreTimes.Length, repeated - once);
+        Assert.True(once > 0);
+        foreach (var invalid in InvalidTimes)
+            Assert.Throws<ArgumentOutOfRangeException>(() => ModelGltfGrannySrtAnimation.Refine(plan, original, 0, invalid, token));
+
+        var failure = new NotSupportedException("Persistent invariant fixture allowance exhausted.");
+        Assert.Same(failure, Assert.Throws<NotSupportedException>(() => ModelGltfGrannySrtAnimation.Refine(
+            plan, original, 0, MoreTimes, token, _ => throw failure)));
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
+        var canceled = Assert.Throws<OperationCanceledException>(() => ModelGltfGrannySrtAnimation.Refine(
+            plan, original, 0, MoreTimes, cancellation.Token, _ => cancellation.Cancel()));
+        Assert.Equal(cancellation.Token, canceled.CancellationToken);
+        Assert.Same(plan, ModelGltfGrannySrtAnimation.Refine(plan, original, 0, [], token, _ => throw failure));
+        Assert.Same(originalTrack, plan.Tracks[0]);
+        Assert.DoesNotContain(.5f, originalTrack.Factors.Input.Times);
+        AssertNativeSamples(originalTrack.Factors.Input, token);
+    }
+
+    /// <summary>Reuse requires singleton source controls and exact stored bits in every input and both factor sequences.</summary>
+    /// <param name="difference">The independently changed source or candidate component.</param>
+    [Theory]
+    [InlineData("controls")]
+    [InlineData("input")]
+    [InlineData("child")]
+    [InlineData("parent")]
+    public void CandidateDifferencesRemainEligibleForNativeRefinement(string difference)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var (_, candidate) = Documents(true, false, token);
+        var original = Plan(candidate, token).Tracks[0];
+        Assert.False(ModelGltfGrannySrtAnimation.CanRefineNativeTrack(original, null, token));
+        var source = original.Source;
+        var factors = original.Factors;
+        var input = factors.Input;
+        var children = factors.Children.ToArray();
+        var parents = factors.Parents.ToArray();
+        if (difference == "controls")
+        {
+            source = new SceneMatrixTrack(0, new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
+                new SceneGrannyCurve(1, 3, SourceTimes, RepeatedTranslation), null, null,
+                SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token));
+            input = new ModelGltfAnimatedAffineInput(source, input.Times, input.Values, token);
+        }
+        else if (difference == "input")
+        {
+            var values = input.Values.ToArray();
+            values[28] = MathF.BitIncrement(values[28]);
+            input = new ModelGltfAnimatedAffineInput(source, input.Times, values, token);
+        }
+        else if (difference == "child")
+        {
+            Assert.Equal(0, BitConverter.SingleToInt32Bits(children[1].Translation.X));
+            children[1] = children[1] with { Translation = new Vector3(BitConverter.Int32BitsToSingle(int.MinValue), 0, 0) };
+        }
+        else parents[1] = parents[1] with { Scale = parents[1].Scale with { X = MathF.BitIncrement(parents[1].Scale.X) } };
+        var changed = new ModelGltfGrannySrtTrack(original.AnimationIndex, original.TrackIndex, source,
+            new ModelGltfAnimatedAffineResult(input, factors.Times.ToArray(), children, parents, factors.FirstPoint, factors.Segments.ToArray()));
+        Assert.True(ModelGltfGrannySrtAnimation.CanRefineNativeTrack(changed, null, token));
+        Assert.False(ModelGltfGrannySrtAnimation.CanRefineNativeTrack(original, null, token));
     }
 
     /// <summary>Changed clip owners, invalid key visits and exhausted live storage cannot publish a replacement plan.</summary>
@@ -222,14 +327,25 @@ public sealed class ModelGltfGranny2CandidatePlanTests
     /// <summary>Creates exact native source owners and a same-index ordinary rest candidate sharing those original clips.</summary>
     /// <param name="token">Cancels native source preparation and source structural validation.</param>
     /// <returns>The native source document and its ordinary rest candidate.</returns>
-    private static (ModelDocument Original, ModelDocument Candidate) Documents(CancellationToken token)
+    private static (ModelDocument Original, ModelDocument Candidate) Documents(CancellationToken token) => Documents(false, false, token);
+
+    /// <summary>Varies original native constancy while retaining exact clips in the ordinary rest candidate.</summary>
+    /// <param name="invariantSource">Uses a singleton source on the first native target.</param>
+    /// <param name="invariantExtra">Replaces the ordinary singleton track with a constant native track.</param>
+    /// <param name="token">Cancels native source preparation and source structural validation.</param>
+    /// <returns>The native source document and its ordinary rest candidate.</returns>
+    private static (ModelDocument Original, ModelDocument Candidate) Documents(bool invariantSource,
+        bool invariantExtra, CancellationToken token)
     {
         var raw = new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
-            new SceneGrannyCurve(1, 3, SourceTimes, SourceTranslations),
-            new SceneGrannyCurve(0, 4, PointTime, RawRotation), null,
+            invariantSource ? new SceneGrannyCurve(0, 3, PointTime, ConstantTranslation) :
+                new SceneGrannyCurve(1, 3, SourceTimes, SourceTranslations),
+            invariantSource ? null : new SceneGrannyCurve(0, 4, PointTime, RawRotation), null,
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token);
         var track = new SceneMatrixTrack(0, raw);
-        var singleton = new SceneMatrixTrack(1, PointTime, SingletonMatrices, SceneMatrixInterpolation.LinearClamped);
+        var singleton = invariantExtra ? new SceneMatrixTrack(1, new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
+            null, null, null, SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token)) :
+            new SceneMatrixTrack(1, PointTime, SingletonMatrices, SceneMatrixInterpolation.LinearClamped);
         var rest = new SceneGranny2Frame(SceneGrannySrt.Identity, raw.Components, SceneGranny2Precision.Pc24);
         var ordinary = new SceneNode("ordinary", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One));
         var original = new ModelDocument("granny2", "candidate planning", [new SceneDefinition("scene", [0, 1])],

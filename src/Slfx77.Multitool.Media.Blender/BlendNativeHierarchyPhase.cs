@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -20,6 +21,8 @@ internal sealed class BlendNativeHierarchyPhase
     private readonly ScenePoseEvaluator _evaluator;
     private readonly BlendNativeHierarchyLayout _layout;
     private readonly SceneHierarchyOutputTransform _output;
+    private readonly Action<int>? _chargeWork;
+    private readonly long _retainedContextBytes;
     private readonly int?[] _parents;
     private readonly SceneAffineMatrixEnvelope[] _rest;
     private readonly BlendOrdinaryLocalDestinationBounds?[] _ordinary;
@@ -29,22 +32,27 @@ internal sealed class BlendNativeHierarchyPhase
     private int _queryCurveVisits;
 
     /// <summary>Allocates bounded phase metadata only after exact ownership and source-domain admission.</summary>
+    [SuppressMessage("Sonar", "S107", Justification = "Includes the exact phase context plus independently retained coordinator and cache memory before allocation.")]
     private BlendNativeHierarchyPhase(ScenePoseEvaluator evaluator, BlendNativeHierarchyLayout layout,
-        int? animationIndex, double optionScale, CancellationToken token)
+        int? animationIndex, double optionScale, Action<int>? chargeWork, long retainedContextBytes, long cacheBytes,
+        CancellationToken token)
     {
         _evaluator = evaluator;
         _layout = layout;
+        _chargeWork = chargeWork;
+        _retainedContextBytes = retainedContextBytes;
         AnimationIndex = animationIndex;
         _output = BlendRootPrecision.Context(evaluator.Document, optionScale);
         var count = Source.Nodes.Count;
         // Includes one live query's world, palette and comparison arrays as well as retained phase metadata.
         RetainedBytes = CurveWorkingBytes + count * 6144L;
+        Spend(Source.Skins.Count, token);
         foreach (var skin in Source.Skins)
         {
             token.ThrowIfCancellationRequested();
             RetainedBytes = checked(RetainedBytes + skin.JointNodeIndices.Count * 1024L);
         }
-        RequireMemory(0);
+        RequireMemory(cacheBytes);
         Spend(count, token);
         _parents = new int?[count];
         _rest = new SceneAffineMatrixEnvelope[count];
@@ -79,15 +87,34 @@ internal sealed class BlendNativeHierarchyPhase
     /// <exception cref="NotSupportedException">A source path, finite destination policy, storage or work bound is unavailable.</exception>
     internal static BlendNativeHierarchyPhase Prepare(ScenePoseEvaluator evaluator, BlendNativeHierarchyLayout layout,
         int? animationIndex, BlendGrannySrtPreparation preparation, double optionScale, CancellationToken token)
+        => Prepare(evaluator, layout, animationIndex, preparation, optionScale, null, 0, token);
+
+    /// <summary>Prepares one phase while charging the existing complete-scene owner before admitted work.</summary>
+    /// <param name="evaluator">The exact validated source evaluator.</param><param name="layout">The exact persistent node layout.</param>
+    /// <param name="animationIndex">The original clip index, or null for independent rest.</param>
+    /// <param name="preparation">The bounded shared native candidate cache.</param><param name="optionScale">The unchanged package scale.</param>
+    /// <param name="chargeWork">Optional persistent accounting; exceptions propagate and charges are never rolled back.</param>
+    /// <param name="retainedContextBytes">Other live coordinator buffers, excluding this phase and the separately charged cache.</param>
+    /// <param name="token">Cancels preparation before publication.</param>
+    /// <returns>A complete phase with the same native controls as package preparation.</returns>
+    /// <remarks>Work units count admitted nodes, channels, keys and native source cells. Legacy Granny 1 and ordinary
+    /// quaternion converters retain their own bounded adaptive work limits and contribute their actual prepared key
+    /// counts; this callback is not a count of every operation inside those independent converters.</remarks>
+    [SuppressMessage("Sonar", "S107", Justification = "Retains the existing exact phase inputs and adds persistent work and retained-context memory accounting.")]
+    internal static BlendNativeHierarchyPhase Prepare(ScenePoseEvaluator evaluator, BlendNativeHierarchyLayout layout,
+        int? animationIndex, BlendGrannySrtPreparation preparation, double optionScale, Action<int>? chargeWork,
+        long retainedContextBytes, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(evaluator);
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(preparation);
+        ArgumentOutOfRangeException.ThrowIfNegative(retainedContextBytes);
         token.ThrowIfCancellationRequested();
         layout.RequireSource(evaluator.Document);
         if (animationIndex is { } index && (index < 0 || index >= evaluator.Document.Animations.Count))
             throw new ArgumentOutOfRangeException(nameof(animationIndex));
-        var phase = new BlendNativeHierarchyPhase(evaluator, layout, animationIndex, optionScale, token);
+        var phase = new BlendNativeHierarchyPhase(evaluator, layout, animationIndex, optionScale, chargeWork,
+            retainedContextBytes, preparation.RetainedBytes, token);
         var channels = new Dictionary<int, BlendNumericDestinationResult?[]>();
         if (animationIndex is { } selected)
             phase.PrepareClip(evaluator.Document.Animations[selected], preparation, channels, token);
@@ -150,7 +177,9 @@ internal sealed class BlendNativeHierarchyPhase
         var visits = (long)clip.TransformTracks.Count + clip.MatrixTracks.Count + 3L * clip.EulerRotationTracks.Count +
             clip.TransformBases.Count + clip.MorphTracks.Count + clip.MorphTargetTracks.Count + clip.PropertyTracks.Count;
         if (visits > MaximumWork - WorkItems)
-            throw new NotSupportedException("Mixed Blender clip traversal exceeds its cumulative work allowance.");
+        {
+            throw SceneBoundResourceFailure.Create("Mixed Blender clip traversal exceeds its cumulative work allowance.");
+        }
         Spend((int)visits, token);
         if (clip.EulerRotationTracks.Count != 0 || clip.TransformBases.Count != 0 ||
             clip.MatrixTracks.Any(static track => track.GrannySrt is null && track.Granny2Srt is null))
@@ -166,6 +195,15 @@ internal sealed class BlendNativeHierarchyPhase
             if (!_layout.IsDirectMatrix(node)) selected.Add(node);
         }
         RequireMemory(OrdinarySourceWorkingBytes + preparation.RetainedBytes);
+        // Core verifies exact clip ownership by walking original clips, then visits selected original keys.
+        // Admit these blocks before that traversal, including attempts that later refuse a source policy.
+        Spend(AnimationIndex!.Value + 1, token);
+        foreach (var track in clip.TransformTracks)
+        {
+            token.ThrowIfCancellationRequested();
+            if (selected.Contains(track.NodeIndex) && track.State != SceneAnimationChannelState.NotDriven)
+                Spend(track.Times.Count, token);
+        }
         _ordinarySource = SceneOrdinaryTrsSourceBounds.Prepare(Source, clip, selected, PlaybackDurationSeconds, token);
         RetainedBytes += _ordinarySource.Boundaries.Count * 16L;
         foreach (var curve in BlendAnimationCurves.Enumerate(clip))
@@ -188,7 +226,7 @@ internal sealed class BlendNativeHierarchyPhase
         BlendMatrixDestinationResult destination;
         if (curve.MatrixTrack!.Granny2Srt is not null)
         {
-            var candidate = preparation.GetGranny2(curve, token, RetainedBytes, count => Spend(count, token));
+            var candidate = preparation.GetGranny2(curve, token, checked(RetainedBytes + _retainedContextBytes), count => Spend(count, token));
             destination = candidate.Destination;
             RetainedBytes += BlendGrannySrtPreparation.RetainedSize(candidate);
         }
@@ -240,14 +278,19 @@ internal sealed class BlendNativeHierarchyPhase
     {
         token.ThrowIfCancellationRequested();
         if (count < 0 || count > MaximumWork - WorkItems)
-            throw new NotSupportedException("Mixed Blender hierarchy comparison exhausted its cumulative work allowance.");
+        {
+            throw SceneBoundResourceFailure.Create("Mixed Blender hierarchy comparison exhausted its cumulative work allowance.");
+        }
+        _chargeWork?.Invoke(count);
         WorkItems += count;
     }
 
     /// <summary>Admits the next temporary allocation while accounting for retained phase and cache buffers.</summary>
     private void RequireMemory(long additional)
     {
-        if (additional < 0 || RetainedBytes > MaximumBytes - additional)
-            throw new NotSupportedException("Mixed Blender hierarchy comparison exceeds its 256 MiB working-memory allowance.");
+        if (additional < 0 || _retainedContextBytes > MaximumBytes ||
+            additional > MaximumBytes - _retainedContextBytes ||
+            RetainedBytes > MaximumBytes - _retainedContextBytes - additional)
+            throw SceneBoundResourceFailure.Create("Mixed Blender hierarchy comparison exceeds its 256 MiB working-memory allowance.");
     }
 }

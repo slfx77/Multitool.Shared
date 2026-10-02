@@ -170,9 +170,9 @@ public static class SceneClockMap
                         Append(track, piece.OutputStart, piece.OutputStop, piece.SourceStart, piece.Slope, composed,
                             maximumPieces, token);
                     }
-                    catch (NotSupportedException exception) when (visibleRounding && exception.Message == BudgetMessage)
+                    catch (NotSupportedException exception) when (visibleRounding && SceneBoundResourceFailure.IsResourceFailure(exception))
                     {
-                        throw new NotSupportedException(RoundingBudgetMessage, exception);
+                        throw SceneBoundResourceFailure.Create(RoundingBudgetMessage, exception);
                     }
                 }
 
@@ -250,7 +250,7 @@ public static class SceneClockMap
     {
         token.ThrowIfCancellationRequested();
         if (++visits > (long)maximumPieces * 4 || depth > 384)
-            throw new NotSupportedException(RoundingBudgetMessage);
+            throw SceneBoundResourceFailure.Create(RoundingBudgetMessage);
         if (outer.Slope == 0 || track is { Frequency: 0 } ||
             (track is not null && track.StartSeconds.Equals(track.StopSeconds)) ||
             !(piece.OutputStop > piece.OutputStart))
@@ -520,7 +520,7 @@ public static class SceneClockMap
             if (sampleFinalClock)
                 steps = Math.Min(steps,
                     Math.Abs(Ordinal(SampleValue(range.First)) - Ordinal(SampleValue(range.Last))) + 1);
-            if (steps > maximumPieces - output.Count) throw new NotSupportedException(RoundingBudgetMessage);
+            if (steps > maximumPieces - output.Count) throw SceneBoundResourceFailure.Create(RoundingBudgetMessage);
             var instant = range.First;
             while (true)
             {
@@ -529,7 +529,7 @@ public static class SceneClockMap
                 var end = next is { } change ? change :
                     range.Last < last ? MathF.BitIncrement(range.Last) : piece.OutputStop;
                 var held = (double)SceneClockSampling.Map(clip, track, instant);
-                if (output.Count >= maximumPieces) throw new NotSupportedException(RoundingBudgetMessage);
+                if (output.Count >= maximumPieces) throw SceneBoundResourceFailure.Create(RoundingBudgetMessage);
                 output.Add(new SceneClockPiece(start, end, held, held, 0));
                 start = end;
                 if (next is not { } following) break;
@@ -713,14 +713,14 @@ public static class SceneClockMap
     {
         var count = first >= stop ? 1d : 2 + Math.Floor((stop - first) / step);
         if (!double.IsFinite(count) || count > maximumPieces - output.Count)
-            throw new NotSupportedException(BudgetMessage);
+            throw SceneBoundResourceFailure.Create(BudgetMessage);
     }
 
     /// <summary>Appends one piece, refusing output past the limit.</summary>
     private static void Add(List<SceneClockPiece> output, SceneClockPiece piece, int maximumPieces)
     {
         if (output.Count >= maximumPieces)
-            throw new NotSupportedException(BudgetMessage);
+            throw SceneBoundResourceFailure.Create(BudgetMessage);
         output.Add(piece);
     }
 

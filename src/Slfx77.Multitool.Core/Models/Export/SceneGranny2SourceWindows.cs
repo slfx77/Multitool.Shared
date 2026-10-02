@@ -76,7 +76,7 @@ public static class SceneGranny2SourceWindows
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (result.Count >= maximumWindows)
-                    throw new NotSupportedException("The Granny 2 source clock partition exceeds the window budget.");
+                    throw SceneBoundResourceFailure.Create("The Granny 2 source clock partition exceeds the window budget.");
                 var next = SceneClockSampling.NextChange(first, range.Last, selectors, cancellationToken);
                 var last = next is { } changed ? MathF.BitDecrement(changed) : range.Last;
                 chargeWork?.Invoke(1);

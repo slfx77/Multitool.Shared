@@ -1,0 +1,106 @@
+// SPDX-License-Identifier: 0BSD
+
+using Slfx77.Multitool.Core.Models.Export;
+
+namespace Slfx77.Multitool.Media.Blender;
+
+/// <summary>Owns conditional Blender armature runtime matrices for one synchronized output window.</summary>
+/// <remarks>
+/// These are actual pose-channel deformation matrices, not ideal joint-world/inverse-bind products.
+/// The caller must establish the input matrix ranges, their shared window, joint identities and inverse
+/// evaluation. Finite matrices alone do not establish that upstream evidence. Preparation copies only
+/// the palette reference array because matrix envelopes are immutable; no mesh or source lane is copied.
+/// </remarks>
+internal sealed class BlendArmatureDestinationPalette
+{
+    internal const int MaximumJoints = 65_536;
+
+    /// <summary>Retains a completely validated, privately owned palette array and its object-space factors.</summary>
+    private BlendArmatureDestinationPalette(SceneAffineMatrixEnvelope[] channels,
+        SceneAffineMatrixEnvelope targetToArmature, SceneAffineMatrixEnvelope armatureToTarget)
+    {
+        Channels = Array.AsReadOnly(channels);
+        TargetToArmature = targetToArmature;
+        ArmatureToTarget = armatureToTarget;
+    }
+
+    /// <summary>Actual stored pose-channel chan_mat ranges in exact skin joint order.</summary>
+    internal IReadOnlyList<SceneAffineMatrixEnvelope> Channels { get; }
+
+    /// <summary>Actual inverse of ArmatureToTarget as evaluated by Blender's modifier setup.</summary>
+    internal SceneAffineMatrixEnvelope TargetToArmature { get; }
+
+    /// <summary>Actual mesh-world inverse multiplied by armature world, including both evaluation errors.</summary>
+    internal SceneAffineMatrixEnvelope ArmatureToTarget { get; }
+
+    /// <summary>Conservative retained bytes including every channel envelope even when the caller also retains it.</summary>
+    internal long RetainedBytes => 1024L + Channels.Count * 512L;
+
+    /// <summary>Copies and validates already established runtime channel and object-space ranges.</summary>
+    /// <param name="channels">Actual stored chan_mat ranges; one to 65,536 skin joints.</param>
+    /// <param name="targetToArmature">The actual modifier inverse of armatureToTarget, not an algebraic cancellation.</param>
+    /// <param name="armatureToTarget">The actual modifier mesh-inverse/armature-world product.</param>
+    /// <param name="token">Cancels bounded validation before the owner is published.</param>
+    /// <returns>An immutable conditional destination owner, without an upstream palette or source proof.</returns>
+    internal static BlendArmatureDestinationPalette FromRuntimeMatrices(
+        IReadOnlyList<SceneAffineMatrixEnvelope> channels, SceneAffineMatrixEnvelope targetToArmature,
+        SceneAffineMatrixEnvelope armatureToTarget, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(channels);
+        token.ThrowIfCancellationRequested();
+        if (channels.Count is < 1 or > MaximumJoints)
+            throw new NotSupportedException("A Blender armature palette requires one to 65,536 joints.");
+        BlendArmatureDestinationArithmetic.Validate(targetToArmature, token);
+        BlendArmatureDestinationArithmetic.Validate(armatureToTarget, token);
+        var copy = new SceneAffineMatrixEnvelope[channels.Count];
+        for (var joint = 0; joint < copy.Length; joint++)
+        {
+            token.ThrowIfCancellationRequested();
+            var channel = channels[joint];
+            BlendArmatureDestinationArithmetic.Validate(channel, token);
+            copy[joint] = channel;
+        }
+        token.ThrowIfCancellationRequested();
+        return new BlendArmatureDestinationPalette(copy, targetToArmature, armatureToTarget);
+    }
+
+    /// <summary>Composes actual WORLD/REPLACE constraint targets into stored pose and deformation matrices.</summary>
+    /// <param name="helperWorlds">Actual evaluated helper target worlds in exact joint order.</param>
+    /// <param name="inverseBoneRests">Actual Blender inverses of stored edit-bone arm_mat in the same order.</param>
+    /// <param name="armatureWorldInverse">Actual evaluated armature world_to_object; its inversion is independently admitted.</param>
+    /// <param name="targetToArmature">Actual modifier target-to-armature inverse range.</param>
+    /// <param name="armatureToTarget">Actual modifier armature-to-target product range.</param>
+    /// <param name="token">Cancels bounded validation and composition before publication.</param>
+    /// <returns>Stored chan_mat bounds conditional on every supplied actual-runtime factor.</returns>
+    /// <remarks>
+    /// Blender 5.1.1 constraint.cc copies the WORLD/REPLACE target, then stores pose as inverse-armature
+    /// times target. armature_update.cc stores chan_mat as pose times inverse-rest. Row-vector order
+    /// reverses those products. This does not derive helper placement, edit-bone storage, or any inverse.
+    /// </remarks>
+    internal static BlendArmatureDestinationPalette FromConstraintTargets(
+        IReadOnlyList<SceneAffineMatrixEnvelope> helperWorlds,
+        IReadOnlyList<SceneAffineMatrixEnvelope> inverseBoneRests,
+        SceneAffineMatrixEnvelope armatureWorldInverse, SceneAffineMatrixEnvelope targetToArmature,
+        SceneAffineMatrixEnvelope armatureToTarget, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(helperWorlds);
+        ArgumentNullException.ThrowIfNull(inverseBoneRests);
+        token.ThrowIfCancellationRequested();
+        if (helperWorlds.Count is < 1 or > MaximumJoints || inverseBoneRests.Count != helperWorlds.Count)
+            throw new NotSupportedException("Blender constraint targets require matching bounded joint and inverse-rest domains.");
+        BlendArmatureDestinationArithmetic.Validate(armatureWorldInverse, token);
+        BlendArmatureDestinationArithmetic.Validate(targetToArmature, token);
+        BlendArmatureDestinationArithmetic.Validate(armatureToTarget, token);
+        var channels = new SceneAffineMatrixEnvelope[helperWorlds.Count];
+        for (var joint = 0; joint < channels.Length; joint++)
+        {
+            token.ThrowIfCancellationRequested();
+            BlendArmatureDestinationArithmetic.Validate(helperWorlds[joint], token);
+            BlendArmatureDestinationArithmetic.Validate(inverseBoneRests[joint], token);
+            var pose = BlendArmatureDestinationArithmetic.Product(helperWorlds[joint], armatureWorldInverse, token);
+            channels[joint] = BlendArmatureDestinationArithmetic.Product(inverseBoneRests[joint], pose, token);
+        }
+        token.ThrowIfCancellationRequested();
+        return new BlendArmatureDestinationPalette(channels, targetToArmature, armatureToTarget);
+    }
+}

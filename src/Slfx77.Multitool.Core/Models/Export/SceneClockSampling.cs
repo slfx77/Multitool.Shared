@@ -88,7 +88,7 @@ public static class SceneClockSampling
             while (innerFirst <= outerLast)
             {
                 token.ThrowIfCancellationRequested();
-                if (++count > maximumRanges) throw new NotSupportedException(SceneClockMap.RoundingBudgetMessage);
+                if (++count > maximumRanges) throw SceneBoundResourceFailure.Create(SceneClockMap.RoundingBudgetMessage);
                 var innerEnd = NextCell(track, clip, innerFirst, outerLast, token);
                 var innerLast = innerEnd is { } innerChange ? MathF.BitDecrement(innerChange) : outerLast;
                 yield return (innerFirst, innerLast);

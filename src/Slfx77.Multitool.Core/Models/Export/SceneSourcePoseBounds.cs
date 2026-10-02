@@ -164,7 +164,7 @@ public static class SceneSourcePoseBounds
         CancellationToken token)
     {
         if (document.Nodes.Count > SceneHierarchyArithmeticCertificate.MaximumNodes)
-            throw new NotSupportedException("Source pose bounds exceed the hierarchy node budget.");
+            throw SceneBoundResourceFailure.Create("Source pose bounds exceed the hierarchy node budget.");
         Spend(ref remaining, document.Nodes.Count, chargeWork, token);
         Spend(ref remaining, document.Skins.Count, chargeWork, token);
         foreach (var skin in document.Skins)
@@ -219,7 +219,7 @@ public static class SceneSourcePoseBounds
         SceneAnimationClock? clipClock, SceneAnimationClock? trackClock, float start, float stop,
         ref int remaining, Action<int>? chargeWork, CancellationToken token)
     {
-        if (remaining == 0) throw new NotSupportedException("Source pose bounds exhausted the source-cell budget.");
+        if (remaining == 0) throw SceneBoundResourceFailure.Create("Source pose bounds exhausted the source-cell budget.");
         var windows = SceneGranny2SourceWindows.Partition(source, clipClock, trackClock, start, stop,
             Math.Min(remaining, SceneMatrixComponentConversion.MaximumKeys), chargeWork, token);
         Spend(ref remaining, windows.Count, null, token);
@@ -269,7 +269,7 @@ public static class SceneSourcePoseBounds
     private static void Spend(ref int remaining, int count, Action<int>? chargeWork, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (count > remaining) throw new NotSupportedException("Source pose bounds exceed the aggregate work budget.");
+        if (count > remaining) throw SceneBoundResourceFailure.Create("Source pose bounds exceed the aggregate work budget.");
         remaining -= count;
         if (count > 0) chargeWork?.Invoke(count);
         token.ThrowIfCancellationRequested();

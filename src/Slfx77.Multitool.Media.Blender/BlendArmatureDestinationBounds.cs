@@ -1,0 +1,95 @@
+// SPDX-License-Identifier: 0BSD
+
+using System.Numerics;
+using B = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
+using A = Slfx77.Multitool.Media.Blender.BlendArmatureDestinationArithmetic;
+
+namespace Slfx77.Multitool.Media.Blender;
+
+/// <summary>Encloses the actual linear Blender armature weighted-position graph independently of source skinning.</summary>
+/// <remarks>
+/// Blender 5.1.1 armature_deform.cc accumulates weighted displacement from the armature-space point,
+/// then divides by the Float32 weight total only when that total exceeds 0.0001f. This owner includes
+/// both object-space transformations even for no groups. It assumes a single unmasked linear modifier,
+/// deforming ordinary single-segment bones, no envelopes, no dual quaternions and no cached previous modifier.
+/// https://github.com/blender/blender/blob/v5.1.1/source/blender/blenkernel/intern/armature_deform.cc .
+/// Palette inputs are conditional runtime enclosures; this is neither palette derivation nor source fidelity evidence.
+/// </remarks>
+internal static class BlendArmatureDestinationBounds
+{
+    private const float ContributionThreshold = .0001f;
+
+    /// <summary>Encloses a stored vertex after the armature modifier in mesh-object local coordinates.</summary>
+    /// <param name="position">The finite emitted, stored Float32 mesh position.</param>
+    /// <param name="groups">Zero to four actual stored unique groups in increasing joint insertion order.</param>
+    /// <param name="palette">Conditional actual pose-channel and modifier-space matrix bounds.</param>
+    /// <param name="destination">Receives three lanes atomically; any trailing lanes remain untouched.</param>
+    /// <param name="token">Cancels fixed-size arithmetic before the destination is changed.</param>
+    /// <remarks>
+    /// Original raw weight slots are not accepted, normalized or rewritten here. The caller separately
+    /// establishes emitted group formation and point correspondence. A zero-weight group does not evaluate
+    /// its bone transform; an empty group list still executes the modifier's object-space round trip.
+    /// </remarks>
+    internal static void EnclosePosition(Vector3 position, ReadOnlySpan<BlendNativeSkinGroup> groups,
+        BlendArmatureDestinationPalette palette, Span<B> destination, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(palette);
+        token.ThrowIfCancellationRequested();
+        if (destination.Length < 3) throw new ArgumentException("A position enclosure requires three output lanes.", nameof(destination));
+        if (!float.IsFinite(position.X) || !float.IsFinite(position.Y) || !float.IsFinite(position.Z))
+            throw new ArgumentOutOfRangeException(nameof(position));
+        ValidateGroups(groups, palette.Channels.Count);
+        Span<B> point = stackalloc B[3];
+        point[0] = B.Exact(position.X);
+        point[1] = B.Exact(position.Y);
+        point[2] = B.Exact(position.Z);
+        Span<B> armaturePoint = stackalloc B[3];
+        A.Transform(palette.TargetToArmature, point, armaturePoint);
+        Span<B> delta = stackalloc B[3];
+        delta.Clear();
+        Span<B> transformed = stackalloc B[3];
+        var total = B.Exact(0);
+        foreach (var group in groups)
+        {
+            token.ThrowIfCancellationRequested();
+            if (group.Weight <= 0) continue;
+            var weight = A.Input(B.Exact(group.Weight));
+            A.Transform(palette.Channels[group.Joint], armaturePoint, transformed);
+            for (var axis = 0; axis < 3; axis++)
+            {
+                var difference = A.Optional(transformed[axis] - armaturePoint[axis]);
+                delta[axis] = A.Store(delta[axis] + A.Optional(weight * difference));
+            }
+            total = A.Store(total + weight);
+        }
+        if (total.High > ContributionThreshold)
+        {
+            // The predicate acts on a stored float; exclude equality using the next representable value.
+            var activeTotal = B.FromBounds(Math.Max(total.Low, MathF.BitIncrement(ContributionThreshold)), total.High);
+            var scale = A.Store(B.Exact(1) / activeTotal);
+            for (var axis = 0; axis < 3; axis++)
+            {
+                var moved = A.Store(armaturePoint[axis] + A.Optional(delta[axis] * scale));
+                armaturePoint[axis] = total.Low > ContributionThreshold ? moved : A.Union(armaturePoint[axis], moved);
+            }
+        }
+        A.Transform(palette.ArmatureToTarget, armaturePoint, point);
+        token.ThrowIfCancellationRequested();
+        point.CopyTo(destination);
+    }
+
+    /// <summary>Requires exact destination insertion order and validates even zero-weight group identities.</summary>
+    private static void ValidateGroups(ReadOnlySpan<BlendNativeSkinGroup> groups, int jointCount)
+    {
+        if (groups.Length > 4) throw new NotSupportedException("The native four-slot skin path emits at most four Blender groups.");
+        var previous = -1;
+        foreach (var group in groups)
+        {
+            if (group.Joint <= previous || group.Joint >= jointCount)
+                throw new ArgumentException("Blender groups must reference unique increasing palette joints.", nameof(groups));
+            if (!float.IsFinite(group.Weight) || group.Weight < 0 || group.Weight > 1)
+                throw new ArgumentException("Blender group weights must be finite stored values in [0,1].", nameof(groups));
+            previous = group.Joint;
+        }
+    }
+}

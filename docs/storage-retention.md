@@ -59,6 +59,21 @@ that the accumulated storage problem is resolved. The replacement map is
 
 ## Measured locations
 
+The October 2 native geometry run retained **31,781 bytes** of compact new
+records in its existing output folder. Verified log/runner compression reclaimed
+**425,551 bytes**; there are no loose logs/runners or new build trees, backups,
+checkouts or payload copies from that run. No new test temporary directories
+remained. Exact replacements are in `BlenderNativeCandidates02/native-integration.json`.
+
+A separate removal of two obsolete test `bin` directories in
+`.worktrees/media-process-v1` (Core.Tests and Media.Tests, **25,541,063 bytes**)
+was rejected before execution by automatic approval review: `blocked by policy`.
+Those directories remain, as do the four previously rejected ControlGallery
+targets. Do not retry these removals through another route. Exact paths and the
+zero-deletion result are appended to
+`docs/validation/obsolete-gallery-output-cleanup-20261001.json`.
+
+
 The October 2 cleanup replaced 884 completed build/test logs with lossless gzip
 copies, checking every decoded SHA-256 before removing its original. Terminal
 run receipts remain alongside their logs. The replacement manifest is

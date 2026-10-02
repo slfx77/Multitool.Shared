@@ -23,5 +23,24 @@
     }
   ],
   "checks": "Metadata inspection found ignored, untracked generated output only, no reparse entries, clean retained source worktrees, and no observed process references. Source and historical receipts stay retained.",
-  "policy": "No alternate deletion route attempted after rejection. Routine full backups and payload copies remain suspended. Retire disposable outputs after each run when permitted; keep compact receipts and identified current reproductions."
+  "policy": "No alternate deletion route attempted after rejection. Routine full backups and payload copies remain suspended. Retire disposable outputs after each run when permitted; keep compact receipts and identified current reproductions.",
+  "additionalRejectedTestDirectories20261002": {
+    "status": "blocked-by-automatic-approval-review",
+    "reason": "Guarded PowerShell recursive removal rejected before execution: blocked by policy. No more specific reason supplied.",
+    "bytesRemoved": 0,
+    "candidateLogicalBytes": 25541063,
+    "candidates": [
+      {
+        "path": ".worktrees/media-process-v1/tests/Slfx77.Multitool.Core.Tests/bin",
+        "bytes": 12772044
+      },
+      {
+        "path": ".worktrees/media-process-v1/tests/Slfx77.Multitool.Media.Tests/bin",
+        "bytes": 12769019
+      }
+    ],
+    "sourceCommit": "1a0f8f750b94ffacca8ad62a791da566fa6ab9a4",
+    "checks": "Read-only inventory found ignored generated test output, no tracked files or reparse entries, clean source worktree, canonical ancestry and no observed process references. Removal command did not execute.",
+    "handling": "Targets retained. Do not retry through another tool, shell or path."
+  }
 }

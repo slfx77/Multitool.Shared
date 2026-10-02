@@ -243,6 +243,31 @@ public static class SceneSkinPositionCertificate
         SceneGranny2SkinPosition.EncloseRanges(palette, jointIndices, sourceWeights, destinationWeights,
             position, cancellationToken);
 
+    /// <summary>Proves finite four-byte native source skin execution and compares its range with both destination groupings.</summary>
+    /// <param name="palette">Prepared synchronized source and destination palette ranges.</param>
+    /// <param name="jointIndices">Four unchanged ordered palette indices, including duplicates and zero-weight slots.</param>
+    /// <param name="sourceWeights">Four original bytes, without normalization or merging.</param>
+    /// <param name="destinationWeights">Four actual finite written weights in the same slot order.</param>
+    /// <param name="position">The unchanged finite stored local position.</param>
+    /// <param name="cancellationToken">Cancels validation, native arithmetic, destination comparison and publication.</param>
+    /// <returns>Complete displacement evidence relative to the defined native point range after ideal output conversion.</returns>
+    /// <exception cref="ArgumentNullException">The palette is null.</exception>
+    /// <exception cref="ArgumentException">The source point, slots or written weights are invalid.</exception>
+    /// <exception cref="ArithmeticException">Any required native intermediate cannot remain finite, including zero-weight slots.</exception>
+    /// <exception cref="NotSupportedException">Destination or comparison-space arithmetic is unbounded.</exception>
+    /// <exception cref="OperationCanceledException">No partial evidence is published.</exception>
+    /// <remarks>The original four-slot kernel is evaluated once through TransformPositionDefined. This proves source
+    /// skin arithmetic over the supplied stored-palette box; upstream palette generation, complete time coverage and
+    /// source/destination clock correspondence remain caller premises. Both ordinary binary32 destination grouping
+    /// profiles and their arithmetic allowances are unchanged. Source arithmetic is already inside the reference
+    /// range, so no additional source error is charged. Work and auxiliary storage are constant for four slots.
+    /// EncloseGranny2Ranges retains its separate successful-output-range contract.</remarks>
+    public static SceneHierarchyPositionError EncloseGranny2DefinedRanges(SceneSkinPositionPalette palette,
+        ReadOnlySpan<int> jointIndices, ReadOnlySpan<byte> sourceWeights, ReadOnlySpan<float> destinationWeights,
+        Vector3 position, CancellationToken cancellationToken = default) =>
+        SceneGranny2SkinPosition.EncloseDefinedRanges(palette, jointIndices, sourceWeights, destinationWeights,
+            position, cancellationToken);
+
     /// <summary>Certifies one exact Float32 position and its complete source/written influence vector.</summary>
     /// <param name="palette">Prepared joint arithmetic for this phase.</param><param name="jointIndices">Exact shared slot identities.</param>
     /// <param name="sourceWeights">Finite original weights, including negative values and nonunit sums.</param>

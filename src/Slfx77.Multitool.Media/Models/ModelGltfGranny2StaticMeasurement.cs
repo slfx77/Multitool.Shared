@@ -204,10 +204,6 @@ internal sealed class ModelGltfGranny2StaticMeasurement
                 {
                     if (stride != 4) throw new NotSupportedException("Raw Granny 2 source evidence requires exactly four ordered slots.");
                     for (var slot = 0; slot < 4; slot++) bytes[slot] = raw[vertex * 4 + slot];
-                    // The range comparison encloses successful native values; independently admit every
-                    // reached stored-source position operation before consuming that comparison.
-                    if (sourcePalettes is not null)
-                        SceneGranny2SkinBounds.TransformPositionDefined(original.Position, indices, bytes, sourcePalettes, storedVector!, token);
                     double positionError;
                     if (sourcePalettes is null && restPosition is not null)
                         positionError = restPosition.Enclose(indices, bytes, writtenWeights, original.Position,
@@ -216,7 +212,9 @@ internal sealed class ModelGltfGranny2StaticMeasurement
                     {
                         var proof = sourcePalettes is null
                             ? SceneSkinPositionCertificate.EncloseGranny2Stored(palette!, indices, bytes, writtenWeights, original.Position, token)
-                            : SceneSkinPositionCertificate.EncloseGranny2Ranges(palette!, indices, bytes, writtenWeights, original.Position, token);
+                            // The prepared palette retains these exact original source images; admit their
+                            // complete native execution once, then consume that same range for comparison.
+                            : SceneSkinPositionCertificate.EncloseGranny2DefinedRanges(palette!, indices, bytes, writtenWeights, original.Position, token);
                         positionError = proof.MaximumEuclideanDisplacement;
                     }
                     _position = Math.Max(_position, positionError);

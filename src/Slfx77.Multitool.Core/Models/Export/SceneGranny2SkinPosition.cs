@@ -47,19 +47,42 @@ internal static class SceneGranny2SkinPosition
     /// <exception cref="NotSupportedException">Destination or output arithmetic cannot be enclosed finitely.</exception>
     internal static SceneHierarchyPositionError EncloseRanges(SceneSkinPositionPalette palette,
         ReadOnlySpan<int> indices, ReadOnlySpan<byte> sourceWeights, ReadOnlySpan<float> writtenWeights,
-        Vector3 position, CancellationToken token)
+        Vector3 position, CancellationToken token) =>
+        EncloseRanges(palette, indices, sourceWeights, writtenWeights, position, false, token);
+
+    /// <summary>Shares unchanged slot validation and destination comparison while preserving each source-range contract.</summary>
+    /// <param name="palette">Prepared original and destination images.</param><param name="indices">Four unchanged slots.</param>
+    /// <param name="sourceWeights">Original bytes.</param><param name="writtenWeights">Actual destination weights.</param>
+    /// <param name="position">Original stored point.</param><param name="requireDefined">Whether every reached source operation must be finite.</param>
+    /// <param name="token">Cancels source evaluation and result publication.</param><returns>The completed position comparison.</returns>
+    private static SceneHierarchyPositionError EncloseRanges(SceneSkinPositionPalette palette,
+        ReadOnlySpan<int> indices, ReadOnlySpan<byte> sourceWeights, ReadOnlySpan<float> writtenWeights,
+        Vector3 position, bool requireDefined, CancellationToken token)
     {
         Validate(palette, indices, sourceWeights, writtenWeights, position, token);
         var sourceMatrices = new SceneAffineMatrixEnvelope[4];
         for (var slot = 0; slot < sourceMatrices.Length; slot++)
             sourceMatrices[slot] = palette.Joint(indices[slot]).SourceRuntime;
         Span<Bound> sourcePoint = stackalloc Bound[3];
-        SceneGranny2SkinBounds.TransformPosition(position, [0, 1, 2, 3], sourceWeights, sourceMatrices, sourcePoint, token);
+        if (requireDefined)
+            SceneGranny2SkinBounds.TransformPositionDefined(position, [0, 1, 2, 3], sourceWeights, sourceMatrices, sourcePoint, token);
+        else
+            SceneGranny2SkinBounds.TransformPosition(position, [0, 1, 2, 3], sourceWeights, sourceMatrices, sourcePoint, token);
         var reference = SourceReference(sourcePoint, palette.Output);
         var destinationErrors = DestinationErrors(palette, indices, writtenWeights, position, reference, token);
         token.ThrowIfCancellationRequested();
         return new SceneHierarchyPositionError(reference, new double[3], destinationErrors);
     }
+
+    /// <summary>Admits every native source intermediate once before comparing the completed range with both destination profiles.</summary>
+    /// <param name="palette">Synchronized source and destination palette ranges.</param><param name="indices">Four original ordered slots.</param>
+    /// <param name="sourceWeights">Four original bytes.</param><param name="writtenWeights">Four finite destination weights.</param>
+    /// <param name="position">The unchanged stored source point.</param><param name="token">Cancels validation and publication.</param>
+    /// <returns>Complete displacement evidence including definedness of the source skin execution over its supplied palette box.</returns>
+    internal static SceneHierarchyPositionError EncloseDefinedRanges(SceneSkinPositionPalette palette,
+        ReadOnlySpan<int> indices, ReadOnlySpan<byte> sourceWeights, ReadOnlySpan<float> writtenWeights,
+        Vector3 position, CancellationToken token) =>
+        EncloseRanges(palette, indices, sourceWeights, writtenWeights, position, true, token);
 
     /// <summary>Validates all four slots, including zero weights, before either native comparison path.</summary>
     /// <param name="palette">Required immutable source and destination evidence.</param><param name="indices">Original identities.</param>

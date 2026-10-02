@@ -87,13 +87,17 @@ internal sealed class ModelGltfGranny2StaticMeasurement
     /// <summary>Visits every kept primitive in one original placement with its single shared palette phase.</summary>
     /// <param name="node">Original placement and matching written node.</param><param name="palette">Prepared rest-palette comparison.</param>
     /// <param name="stored">Exact completed source skin matrices, or empty when unskinned.</param>
-    /// <param name="cache">The supplied palette's influence cache.</param><param name="token">Cancellation per primitive and vertex.</param>
+    /// <param name="cache">The supplied palette's influence cache.</param>
+    /// <param name="restPosition">The same skin's optional destination-only rest refinement owner.</param>
+    /// <param name="token">Cancellation per primitive and vertex.</param>
     internal void VisitNode(int node, SceneSkinPositionPalette? palette, Matrix4x4[] stored,
-        ModelGltfSkinInfluenceCache? cache, CancellationToken token)
+        ModelGltfSkinInfluenceCache? cache, ModelGltfGranny2RestPosition? restPosition, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         if (_pose is null) throw new InvalidOperationException("A range measurement requires its source palette range entry point.");
-        VisitNodeCore(node, palette, stored, cache, token);
+        if (restPosition is not null && !ReferenceEquals(palette, restPosition.Palette))
+            throw new ArgumentException("Rest position evidence must own this exact stored skin palette.", nameof(restPosition));
+        VisitNodeCore(node, palette, stored, cache, restPosition, token);
     }
 
     /// <summary>Visits the same original geometry against complete palette ranges for this one synchronized window.</summary>
@@ -118,15 +122,16 @@ internal sealed class ModelGltfGranny2StaticMeasurement
         }
         else if (sourcePalettes.Count != 0)
             throw new ArgumentException("An unskinned placement has no source palette range.", nameof(sourcePalettes));
-        VisitNodeCore(node, palette, null, cache, token);
+        VisitNodeCore(node, palette, null, cache, null, token);
     }
 
     /// <summary>Shares original mesh/primitive correspondence and traversal for both source evidence kinds.</summary>
     /// <param name="node">Original placement.</param><param name="palette">Prepared skin comparison when present.</param>
     /// <param name="stored">Rest palette snapshots, or null for a retained source range.</param>
-    /// <param name="cache">Prepared influence cache.</param><param name="token">Cancellation per primitive and publication.</param>
+    /// <param name="cache">Prepared influence cache.</param><param name="restPosition">Matching rest-only position owner.</param>
+    /// <param name="token">Cancellation per primitive and publication.</param>
     private void VisitNodeCore(int node, SceneSkinPositionPalette? palette, Matrix4x4[]? stored,
-        ModelGltfSkinInfluenceCache? cache, CancellationToken token)
+        ModelGltfSkinInfluenceCache? cache, ModelGltfGranny2RestPosition? restPosition, CancellationToken token)
     {
         var mesh = _plan.Document.Nodes[node].MeshIndex!.Value;
         var prepared = _derived.Meshes[_derived.Nodes[node].MeshIndex!.Value];
@@ -134,14 +139,17 @@ internal sealed class ModelGltfGranny2StaticMeasurement
         {
             token.ThrowIfCancellationRequested();
             var source = _plan.Document.Meshes[mesh].Primitives[_plan.Draw.KeptPrimitiveIndices[mesh][ordinal]];
-            VisitPrimitive(node, source, prepared.Primitives[ordinal], palette, stored, cache, token);
+            VisitPrimitive(node, source, prepared.Primitives[ordinal], palette, stored, cache, restPosition, token);
         }
         token.ThrowIfCancellationRequested();
     }
 
     /// <summary>Checks actual prepared positions, normals and ordered slots before certifying each complete vertex.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
+        "The visitor keeps source and written geometry, authoritative palettes and the independently owned optional rest proof explicit.")]
     private void VisitPrimitive(int node, ScenePrimitive source, ScenePrimitive written, SceneSkinPositionPalette? palette,
-        Matrix4x4[]? stored, ModelGltfSkinInfluenceCache? cache, CancellationToken token)
+        Matrix4x4[]? stored, ModelGltfSkinInfluenceCache? cache, ModelGltfGranny2RestPosition? restPosition,
+        CancellationToken token)
     {
         if (source.Vertices.Count != written.Vertices.Count || written.MorphTargets.Count != 0 || written.Tangents is not null ||
             written.NormalMode != SceneNormalMode.Vertex)
@@ -200,10 +208,18 @@ internal sealed class ModelGltfGranny2StaticMeasurement
                     // reached stored-source position operation before consuming that comparison.
                     if (sourcePalettes is not null)
                         SceneGranny2SkinBounds.TransformPositionDefined(original.Position, indices, bytes, sourcePalettes, storedVector!, token);
-                    var proof = sourcePalettes is null
-                        ? SceneSkinPositionCertificate.EncloseGranny2Stored(palette!, indices, bytes, writtenWeights, original.Position, token)
-                        : SceneSkinPositionCertificate.EncloseGranny2Ranges(palette!, indices, bytes, writtenWeights, original.Position, token);
-                    _position = Math.Max(_position, proof.MaximumEuclideanDisplacement);
+                    double positionError;
+                    if (sourcePalettes is null && restPosition is not null)
+                        positionError = restPosition.Enclose(indices, bytes, writtenWeights, original.Position,
+                            .0005 * _plan.Options.Scale, token);
+                    else
+                    {
+                        var proof = sourcePalettes is null
+                            ? SceneSkinPositionCertificate.EncloseGranny2Stored(palette!, indices, bytes, writtenWeights, original.Position, token)
+                            : SceneSkinPositionCertificate.EncloseGranny2Ranges(palette!, indices, bytes, writtenWeights, original.Position, token);
+                        positionError = proof.MaximumEuclideanDisplacement;
+                    }
+                    _position = Math.Max(_position, positionError);
                     // Both spans intentionally describe the destination-only reference. The actual raw source
                     // normal is independent evidence; decoded raw weight amplitude is not a target map error.
                     var map = cache!.GetOrPrepare(indices, writtenWeights, writtenWeights, token).LinearMap;

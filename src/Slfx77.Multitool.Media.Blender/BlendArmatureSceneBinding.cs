@@ -88,7 +88,16 @@ internal sealed class BlendArmatureSceneBinding
     internal static long EstimateRetainedBytes(BlendArmatureStaticBounds bounds)
     {
         ArgumentNullException.ThrowIfNull(bounds);
-        var retained = 16_384L + bounds.JointNodeIndices.Count * 4096L + bounds.RetainedBytes;
+        return EstimateRetainedBytes(bounds.JointNodeIndices.Count);
+    }
+
+    /// <summary>Reserves a binding and its static recipe before either owner has allocated palette arrays.</summary>
+    /// <param name="jointCount">Original skin joint count, unchanged by preparation.</param>
+    /// <returns>Conservative retained and one-query bytes for every palette lane.</returns>
+    /// <exception cref="NotSupportedException">The joint domain or complete reservation exceeds its limit.</exception>
+    internal static long EstimateRetainedBytes(int jointCount)
+    {
+        var retained = 16_384L + jointCount * 4096L + BlendArmatureStaticBounds.EstimateRetainedBytes(jointCount);
         if (retained > MaximumBytes)
             throw SceneBoundResourceFailure.Create("Blender armature preparation exceeds its 256 MiB retained and query allowance.");
         return retained;

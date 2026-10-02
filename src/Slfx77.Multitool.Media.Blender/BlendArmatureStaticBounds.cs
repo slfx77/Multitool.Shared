@@ -10,7 +10,7 @@ namespace Slfx77.Multitool.Media.Blender;
 /// <remarks>These supplied envelopes do not predict edit-bone projection or NumPy arithmetic. The importer must
 /// check every actual stored matrix before saving. Original source identity is retained locally; serialized skin,
 /// joint and scale associations must match the emitted package. No writer admission is widened by constructing this
-/// owner. Production integration additionally requires a protocol gate that older importers cannot ignore.</remarks>
+/// owner. Packages carrying these conditions require version fourteen, which older importers reject.</remarks>
 public sealed class BlendArmatureStaticBounds
 {
     private const int MaximumJoints = 65_536;
@@ -64,7 +64,18 @@ public sealed class BlendArmatureStaticBounds
 
     /// <summary>Conservative retained endpoint, envelope, palette and wrapper bytes, counting shared immutable matrices independently.</summary>
     [JsonIgnore]
-    public long RetainedBytes => 4096L + JointNodeIndices.Count * 2048L;
+    public long RetainedBytes => EstimateRetainedBytes(JointNodeIndices.Count);
+
+    /// <summary>Admits the palette domain and reserves its immutable matrices and serialized endpoints before allocation.</summary>
+    /// <param name="jointCount">The nonempty original palette size.</param>
+    /// <returns>Conservative retained bytes counting borrowed immutable envelopes independently.</returns>
+    /// <exception cref="NotSupportedException">The palette exceeds the supported one through 65,536 joint domain.</exception>
+    internal static long EstimateRetainedBytes(int jointCount)
+    {
+        if (jointCount is < 1 or > MaximumJoints)
+            throw new NotSupportedException("Static Blender armature bounds require 1 through 65,536 original joints.");
+        return 4096L + jointCount * 2048L;
+    }
 
     /// <summary>Admits and owns exact conditional matrix domains without constructing a replacement bone rest.</summary>
     /// <param name="source">The original immutable document.</param><param name="skinIndex">Its exact skin index.</param>

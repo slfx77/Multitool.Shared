@@ -89,7 +89,10 @@ internal static class BlenderPackageManifestBuilder
             foreach (var matrix in skin.InverseBindMatrices) binds.Add(ToArray(matrix));
             skins.Add(new BlenderPackageSkinManifest(skin.Name, skin.JointNodeIndices, binds.AsReadOnly(),
                 Name(skin.BindMode),
-                skin.SkeletonRootNodeIndex, skin.ExtrasJson, request.BindProjections[skinIndex]));
+                skin.SkeletonRootNodeIndex, skin.ExtrasJson, request.BindProjections[skinIndex])
+            {
+                StaticBounds = request.StaticArmatureBounds?[skinIndex]
+            });
         }
 
         var layerSets = new List<BlenderPackageLayerSetManifest>(document.LayerSets.Count);
@@ -138,7 +141,8 @@ internal static class BlenderPackageManifestBuilder
         var cameras = MapCameras(document, root.Scale, cancellationToken);
         var sourceTransmission = document.Materials.Any(BlendTransmission.HasSourceDeclaration);
         int version;
-        if (explicitLayout is not null) version = BlenderPackageManifest.NativeHierarchyLayoutPackageVersion;
+        if (request.StaticArmatureBounds is not null) version = BlenderPackageManifest.StaticArmatureBoundsPackageVersion;
+        else if (explicitLayout is not null) version = BlenderPackageManifest.NativeHierarchyLayoutPackageVersion;
         else if (animationSources.Count != 0) version = BlenderPackageManifest.AnimationSourceMetadataPackageVersion;
         else if (sourceTransmission) version = BlenderPackageManifest.SourceTransmissionPackageVersion;
         else if (cameras.Count != 0) version = BlenderPackageManifest.CameraPackageVersion;

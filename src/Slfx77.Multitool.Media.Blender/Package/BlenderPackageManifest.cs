@@ -6,7 +6,7 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 
 /// <summary>The versioned <c>manifest.json</c>: the document graph, streams, images and explicit writer projections.</summary>
 /// <param name="PackageVersion">
-///     The required schema and construction revision; versions five through thirteen name their
+///     The required schema and construction revision; versions five through fourteen name their
 ///     evaluation layout separately.
 /// </param>
 /// <param name="Name">The document label.</param>
@@ -102,6 +102,11 @@ public sealed record BlenderPackageManifest(
     /// <summary>Requires explicitly indexed direct matrix node layouts and complete hierarchy evidence.</summary>
     public const int NativeHierarchyLayoutPackageVersion = 13;
 
+    /// <summary>Requires evaluation version four, explicit native node layouts and complete actual stored rest/helper bounds for every skin.</summary>
+    /// <remarks>At least one skin is required. All original animation metadata follows version thirteen, including
+    /// its zero-animation form. Earlier importers must reject this revision rather than ignore the static guards.</remarks>
+    public const int StaticArmatureBoundsPackageVersion = 14;
+
     /// <summary>All original clips in source order, including metadata-only clips without executable numeric actions.</summary>
     public IReadOnlyList<BlenderPackageAnimationSourceManifest>? AnimationSources { get; init; }
 
@@ -112,8 +117,8 @@ public sealed record BlenderPackageManifest(
     public IReadOnlyList<BlenderPackageCameraManifest>? Cameras { get; init; }
 
     /// <summary>
-    ///     Required in versions five through thirteen: the static (2), projected-bind (3) or numeric-animation (4)
-    ///     evaluation layout.
+    ///     Required in versions five through fourteen: the static (2), projected-bind (3) or numeric-animation (4)
+    ///     evaluation layout. Versions thirteen and fourteen require layout four even without numeric clips.
     /// </summary>
     public int? EvaluationVersion { get; init; }
 }

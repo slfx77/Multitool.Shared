@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Globalization;
+using System.Collections.ObjectModel;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 
@@ -20,7 +21,8 @@ internal sealed class BlendNativeHierarchyPreparation
     private const int MaximumPendingWindows = 192;
     private readonly ScenePoseEvaluator _evaluator;
     private readonly BlendGrannySrtPreparation _preparation;
-    private readonly long _retainedContextBytes;
+    private long _retainedContextBytes;
+    private ReadOnlyCollection<BlendArmatureSceneBinding>? _armatures;
     private int _analyzing;
 
     /// <summary>Retains exact immutable owners without keeping any phase or previously completed comparison arrays.</summary>
@@ -89,6 +91,63 @@ internal sealed class BlendNativeHierarchyPreparation
             throw SceneBoundResourceFailure.Create("Complete Blender hierarchy preparation exhausted its persistent work allowance.");
         }
         WorkItems += count;
+    }
+
+    /// <summary>Prepares and retains every original armature once, sharing this export's work and memory allowance.</summary>
+    /// <param name="token">Cancels admission, static reference construction and publication of the complete palette.</param>
+    /// <returns>Immutable bindings in original skin order; repeated successful calls return the same owners.</returns>
+    /// <remarks>Call before Analyze. Failed attempts retain work charges but publish neither partial bindings nor a
+    /// retained-memory charge. Importer static checks and final whole-clip geometry/normal admission remain required.</remarks>
+    /// <exception cref="InvalidOperationException">This owner is already preparing or analyzing a scene.</exception>
+    /// <exception cref="NotSupportedException">A source binding or the complete storage/work budget is unsupported.</exception>
+    internal IReadOnlyList<BlendArmatureSceneBinding> PrepareArmatures(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (Interlocked.CompareExchange(ref _analyzing, 1, 0) != 0)
+            throw new InvalidOperationException("Complete Blender preparation is not concurrent or reentrant.");
+        try
+        {
+            if (_armatures is not null) return _armatures;
+            ChargeWork(Source.Skins.Count);
+            var retained = 4096L + Source.Skins.Count * (long)IntPtr.Size;
+            long preparationPeak = 0;
+            for (var skin = 0; skin < Source.Skins.Count; skin++)
+            {
+                token.ThrowIfCancellationRequested();
+                retained += BlendArmatureSceneBinding.EstimateRetainedBytes(Source.Skins[skin].JointNodeIndices.Count);
+                preparationPeak = Math.Max(preparationPeak,
+                    BlendArmatureStaticPreparation.EstimateWorkingBytes(Source.Skins[skin].JointNodeIndices.Count));
+                RequireArmatureMemory(retained + preparationPeak);
+            }
+            RequireArmatureMemory(retained + preparationPeak);
+            var pending = new BlendArmatureSceneBinding[Source.Skins.Count];
+            for (var skin = 0; skin < pending.Length; skin++)
+            {
+                token.ThrowIfCancellationRequested();
+                var bounds = BlendArmatureStaticPreparation.Prepare(Layout, skin, OptionScale, token, ChargeWork);
+                pending[skin] = BlendArmatureSceneBinding.Prepare(Layout, bounds, token, ChargeWork);
+            }
+            token.ThrowIfCancellationRequested();
+            var complete = Array.AsReadOnly(pending);
+            _retainedContextBytes += retained;
+            _armatures = complete;
+            return complete;
+        }
+        finally
+        {
+            Volatile.Write(ref _analyzing, 0);
+        }
+    }
+
+    /// <summary>Includes existing external owners and prepared native curves before allocating an armature batch.</summary>
+    /// <param name="additional">The complete binding reservation plus peak static preparation scratch.</param>
+    /// <exception cref="NotSupportedException">The peak exceeds the aggregate 256 MiB scene allowance.</exception>
+    private void RequireArmatureMemory(long additional)
+    {
+        const long maximumBytes = 256L * 1024 * 1024;
+        if (_retainedContextBytes > maximumBytes || additional > maximumBytes - _retainedContextBytes ||
+            _preparation.RetainedBytes > maximumBytes - _retainedContextBytes - additional)
+            throw SceneBoundResourceFailure.Create("Complete Blender armature preparation exceeds its retained and query memory allowance.");
     }
 
     /// <summary>Visits independent true rest and every original clip, publishing maxima only after complete coverage.</summary>

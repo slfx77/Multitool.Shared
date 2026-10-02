@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Collections.ObjectModel;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 
@@ -63,6 +64,7 @@ public sealed class BlenderPackageRequest
     /// </param>
     /// <param name="grannySrtPreparation">Optional bounded preparation owner retained from the writer plan.</param>
     /// <param name="nativeHierarchyLayout">Optional exact-source per-node layout; complete hierarchy evidence is required at packaging.</param>
+    /// <param name="staticArmatureBounds">Optional complete static armature recipes checked by the version-fourteen importer.</param>
     /// <exception cref="ArgumentNullException">An argument is null.</exception>
     /// <exception cref="ArgumentException">
     ///     Packing, projection or display counts, values or fidelity decisions do not match
@@ -71,7 +73,8 @@ public sealed class BlenderPackageRequest
     internal BlenderPackageRequest(ModelDocument document, ModelConvertOptions options, ModelFidelityReport fidelity,
         IEnumerable<BlenderPackageImagePacking> imagePacking, IEnumerable<BlendBindProjection?>? bindProjections,
         IEnumerable<BlendDisplayRecipe?>? displayBlends, BlendGrannySrtPreparation? grannySrtPreparation = null,
-        BlendNativeHierarchyLayout? nativeHierarchyLayout = null)
+        BlendNativeHierarchyLayout? nativeHierarchyLayout = null,
+        IReadOnlyList<BlendArmatureStaticBounds>? staticArmatureBounds = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(options);
@@ -122,7 +125,12 @@ public sealed class BlenderPackageRequest
         GrannySrtPreparation = grannySrtPreparation ?? new BlendGrannySrtPreparation();
         nativeHierarchyLayout?.RequireSource(document);
         NativeHierarchyLayout = nativeHierarchyLayout;
+        StaticArmatureBounds = ValidateStaticArmatureBounds(document, options, nativeHierarchyLayout,
+            BindProjections, staticArmatureBounds);
     }
+
+    /// <summary>Complete immutable static recipes in original skin order; null retains the historical package protocol.</summary>
+    internal IReadOnlyList<BlendArmatureStaticBounds>? StaticArmatureBounds { get; }
 
     /// <summary>The exact-source explicit local layout, independently gated by complete hierarchy fidelity rows.</summary>
     internal BlendNativeHierarchyLayout? NativeHierarchyLayout { get; }
@@ -169,6 +177,40 @@ public sealed class BlenderPackageRequest
         return new BlenderPackageRequest(plan.Document, plan.Options, resolvedFidelity ?? plan.Fidelity, imagePacking,
             blendPlan?.Recipe.BindProjections, blendPlan?.Recipe.Materials.Select(static recipe => recipe?.Display),
             blendPlan?.Recipe.GrannySrtPreparation);
+    }
+
+    /// <summary>Snapshots complete source-associated recipes before packaging can select the guarded importer protocol.</summary>
+    /// <param name="document">The unchanged original document and skin domain.</param>
+    /// <param name="options">The exact requested output scale.</param>
+    /// <param name="layout">The admitted layout whose joint attachment parent inverses are identity.</param>
+    /// <param name="projections">Historical bind projections, which cannot be mixed with native static recipes.</param>
+    /// <param name="bounds">One immutable recipe per original skin, or null for a historical request.</param>
+    /// <returns>An owned read-only reference array, or null when no new protocol was requested.</returns>
+    /// <exception cref="ArgumentException">The layout, complete palettes, source identity, scale or binding mode disagree.</exception>
+    /// <exception cref="NotSupportedException">Retained recipes exceed the bounded package preparation allowance.</exception>
+    private static ReadOnlyCollection<BlendArmatureStaticBounds>? ValidateStaticArmatureBounds(ModelDocument document,
+        ModelConvertOptions options, BlendNativeHierarchyLayout? layout,
+        IReadOnlyList<BlendBindProjection?> projections, IReadOnlyList<BlendArmatureStaticBounds>? bounds)
+    {
+        if (bounds is null) return null;
+        if (layout is null || document.Skins.Count == 0 || bounds.Count != document.Skins.Count ||
+            projections.Any(static projection => projection is not null))
+            throw new ArgumentException("Static armature bounds require an explicit native layout and every original skin without bind projections.", nameof(bounds));
+        const long maximumBytes = 256L * 1024 * 1024;
+        if (bounds.Count > 65_536)
+            throw SceneBoundResourceFailure.Create("Static armature package recipes exceed the bounded skin domain.");
+        long retained = 4096 + (long)bounds.Count * IntPtr.Size;
+        var copy = new BlendArmatureStaticBounds[bounds.Count];
+        for (var index = 0; index < copy.Length; index++)
+        {
+            var recipe = bounds[index] ?? throw new ArgumentException("A static armature recipe is missing.", nameof(bounds));
+            recipe.RequireSource(document, index, options.Scale);
+            retained += recipe.RetainedBytes;
+            if (retained > maximumBytes)
+                throw SceneBoundResourceFailure.Create("Static armature package recipes exceed the 256 MiB retained allowance.");
+            copy[index] = recipe;
+        }
+        return Array.AsReadOnly(copy);
     }
 
     /// <summary>

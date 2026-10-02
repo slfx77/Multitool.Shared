@@ -3,29 +3,35 @@
 
 import ast
 import copy
+import json
 import math
 from pathlib import Path
 import unittest
 
 import numpy as np
 
+from test_animation_sources import load_sources_module
+import test_native_hierarchy_layout as hierarchy_tests
+from test_numeric_animation import Package
+
 
 def load_functions():
     """Load the production schema and matrix guards without importing bpy or invoking the command-line importer."""
     path = Path(__file__).resolve().parents[3] / "src/Slfx77.Multitool.Media.Blender/Python/import_model.py"
     parsed = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
-    required = {"PackageError", "_evaluation_version", "_armature_static_bounds", "_verify_armature_static_matrix"}
+    required = {"PackageError", "_evaluation_version", "_armature_static_bounds", "_armature_static_manifest",
+                "_verify_armature_static_matrix"}
     selected = [node for node in parsed.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
                 and (node.name in required or node.name.startswith("_armature_static_"))]
     if not required.issubset({node.name for node in selected}):
         raise AssertionError("The importer no longer exposes the conditional armature guard functions.")
-    namespace = {"np": np, "math": math, "F32": np.dtype("<f4")}
+    namespace, _ = load_sources_module()
     exec(compile(ast.Module(body=selected, type_ignores=[]), str(path), "exec"), namespace)
     return namespace
 
 
-def manifest():
-    """Create distinct rest/helper factors in reversed source-node order so transposition and ownership matter."""
+def manifest(package=None):
+    """Carry distinct factors in a complete version-fourteen hierarchy with exact original source identities."""
     rests = [np.eye(4), np.eye(4)]
     helpers = [np.eye(4), np.eye(4)]
     rests[0][0, 1], rests[0][3, 0], rests[1][3, 1] = .125, 3, -7
@@ -37,8 +43,9 @@ def manifest():
               "helperMinimum": helper_minimum, "helperMaximum": copy.deepcopy(helper_minimum)}
     skin = {"name": "same", "joints": [1, 0], "bindMode": "JointLocalIdentity", "inverseBinds": [],
             "staticBounds": bounds}
-    return {"packageVersion": 13, "evaluationVersion": 4, "root": {"optionScale": .125},
-            "nodes": [{"name": "same"}, {"name": "same"}], "skins": [skin]}
+    result = hierarchy_tests.source_manifest(package)
+    result.update(packageVersion=14, root={"optionScale": .125}, skins=[skin])
+    return result
 
 
 class ArmatureStaticBoundsTests(unittest.TestCase):
@@ -70,6 +77,120 @@ class ArmatureStaticBoundsTests(unittest.TestCase):
         guard = self.module["_armature_static_bounds"]
         self.assertIsNone(guard({}, -99, {}))
         self.assertIsNone(guard({"packageVersion": 2}, 42, {"staticBounds": None}))
+        for version in range(2, 14):
+            for skin in ({}, {"staticBounds": None}):
+                with self.subTest(version=version, skin=skin):
+                    self.assertIsNone(guard({"packageVersion": version}, -99, skin))
+
+    def test_nonnull_bounds_require_exact_version_fourteen(self):
+        """Older importers cannot silently ignore a condition, and a future version cannot reuse this protocol."""
+        for version in (*range(2, 14), 15, True):
+            source = manifest()
+            source["packageVersion"] = version
+            with self.subTest(version=version), self.assertRaises(self.module["PackageError"]):
+                self.read_bounds(source)
+            with self.subTest(manifest_version=version), self.assertRaises(self.module["PackageError"]):
+                self.module["_armature_static_manifest"](source)
+        for version in (15, True):
+            source = manifest()
+            source["packageVersion"] = version
+            with self.subTest(future_version=version), self.assertRaises(self.module["PackageError"]):
+                self.module["_check_manifest"](source)
+
+    def test_version_fourteen_requires_complete_bounds_for_every_original_skin(self):
+        """The full importer gate rejects missing or malformed later skins before any scene data is created."""
+        complete = manifest()
+        second = copy.deepcopy(complete["skins"][0])
+        second["staticBounds"]["skinIndex"] = 1
+        complete["skins"].append(second)
+        self.module["_check_manifest"](complete)
+        original = copy.deepcopy(complete)
+        self.module["_armature_static_manifest"](complete)
+        self.assertEqual(original, complete)
+        mutations = [lambda value: value.pop("skins"),
+                     lambda value: value.update(skins=None),
+                     lambda value: value.update(skins=[]),
+                     lambda value: value["skins"].__setitem__(1, None),
+                     lambda value: value["skins"][1].pop("staticBounds"),
+                     lambda value: value["skins"][1].update(staticBounds=None),
+                     lambda value: value["skins"][1]["staticBounds"].update(skinIndex=0),
+                     lambda value: value["skins"][1]["staticBounds"]["restMaximum"][0].__setitem__(0, math.inf)]
+        for index, mutate in enumerate(mutations):
+            source = copy.deepcopy(complete)
+            mutate(source)
+            with self.subTest(case=index), self.assertRaises(self.module["PackageError"]):
+                self.module["_check_manifest"](source)
+        for absent in (True, False):
+            source = manifest()
+            if absent:
+                source["skins"][0].pop("staticBounds")
+            else:
+                source["skins"][0]["staticBounds"] = None
+            with self.subTest(absent=absent), self.assertRaises(self.module["PackageError"]):
+                self.read_bounds(source)
+
+    def test_static_protocol_inherits_explicit_layout_and_zero_clip_rules(self):
+        """A zero-clip version fourteen package still needs evaluation four, selected nodes and all hierarchy bounds."""
+        original = copy.deepcopy(self.source)
+        self.module["_check_manifest"](self.source)
+        package = Package()
+        context = hierarchy_tests.NativeHierarchyLayoutTests.object_context(self, self.source, package)
+        self.assertEqual([], context.animations)
+        self.assertEqual(frozenset((0,)), self.module["_animation_native_layout"](self.source))
+        parent, child = [record.object for record in context.nodes]
+        self.assertEqual((0, 0, 0), parent.location)
+        self.assertEqual((3, 4, 5), child.location)
+        np.testing.assert_array_equal(parent.matrix_parent_inverse.astype("<f4").T.ravel().view("<u4"),
+                                      np.asarray(self.source["nodes"][0]["localMatrix"], dtype="<f4").view("<u4"))
+        self.module["_make_animations"](context)
+        self.assertEqual([], self.module["bpy"].data.actions)
+        self.assertEqual(0, package.opens)
+        self.assertEqual(original, self.source)
+        mutations = [lambda value: value.update(evaluationVersion=3),
+                     lambda value: value.pop("evaluationVersion"),
+                     lambda value: value["nodes"][0].pop("directMatrix"),
+                     lambda value: value["nodes"][0].update(directMatrix=False),
+                     lambda value: value.update(fidelity=value["fidelity"][:1]),
+                     lambda value: value.update(animationSources=[]),
+                     lambda value: value.update(animationCount=1)]
+        for index, mutate in enumerate(mutations):
+            source = manifest()
+            mutate(source)
+            with self.subTest(case=index), self.assertRaises(self.module["PackageError"]):
+                self.module["_check_manifest"](source)
+
+    def test_original_clip_metadata_persists_with_reordered_numeric_outputs(self):
+        """Version fourteen retains duplicate-name source identities and metadata independently of executable order."""
+        package = Package()
+        source = manifest(package)
+        for index in range(2):
+            metadata = {"original": index, "bits": [-2147483648, 1, 1065353216], "text": "kept\r\n"}
+            source["animationSources"][index]["metadata"] = copy.deepcopy(metadata)
+            source["animations"][index]["metadata"] = copy.deepcopy(metadata)
+        source["animations"].reverse()
+        source["animationSources"][0]["outputAnimationIndex"] = 1
+        source["animationSources"][1]["outputAnimationIndex"] = 0
+        source = self.module["_parse_manifest_text"](json.dumps(source))
+        self.module["_check_manifest"](source)
+        context = hierarchy_tests.NativeHierarchyLayoutTests.object_context(self, source, package)
+        self.assertEqual([1, 0], [entry["sourceIndex"] for entry in context.animations])
+        self.module["_apply_document_metadata"](context)
+        scene = self.module["bpy"].context.scene
+        self.assertEqual(14, scene["mt_package_version"])
+        before = scene["mt_animation_sources"]
+        self.module["_make_animations"](context)
+        self.assertEqual(before, scene["mt_animation_sources"])
+        self.assertEqual(4, len(self.module["bpy"].data.actions))
+        self.assertEqual({0, 1}, {action["mt_animation_index"] for action in self.module["bpy"].data.actions})
+        saved = json.loads(before)
+        self.assertEqual([0, 1], [entry["sourceIndex"] for entry in saved])
+        self.assertEqual([1, 0], [entry["outputAnimationIndex"] for entry in saved])
+        self.assertEqual(["same", "same"], [entry["name"] for entry in saved])
+        self.assertEqual([-2147483648, 1, 1065353216], saved[0]["metadata"]["bits"])
+        self.assertEqual("kept\r\n", saved[1]["metadata"]["text"])
+        source["animationSources"][1]["outputAnimationIndex"] = 1
+        with self.assertRaises(self.module["PackageError"]):
+            self.module["_check_manifest"](source)
 
     def test_complete_schema_retains_exact_owner_order_and_both_factor_families(self):
         """The accepted dictionary is the supplied conditional declaration, including all sixteen stored lanes."""

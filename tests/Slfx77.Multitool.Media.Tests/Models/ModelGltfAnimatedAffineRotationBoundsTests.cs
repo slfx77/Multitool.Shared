@@ -68,6 +68,31 @@ public sealed class ModelGltfAnimatedAffineRotationBoundsTests
         Assert.InRange(sampled, 0, Certificate(first, last));
     }
 
+    /// <summary>A distant third scale cannot charge an equal-axis rotation, while a perturbed pair still retains its loss.</summary>
+    /// <param name="perturbPair">Whether the rotating pair has a small nonzero and changing scale difference.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void PartialDegeneratePairRetainsItsAxisCorrespondence(bool perturbPair)
+    {
+        var difference = perturbPair ? .00001f : 0;
+        var rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, .8f);
+        var first = Endpoint(0, Child(Quaternion.Identity),
+            Parent(Quaternion.Identity, new Vector3(1, 1 + difference, 7)));
+        var last = Endpoint(1, Child(rotation),
+            Parent(Quaternion.Conjugate(rotation), new Vector3(1, 1 + 2 * difference, 9)));
+
+        Assert.True(ModelGltfAnimatedAffineRotationBounds.TryBound(first, last, out var curvature));
+        var sampled = MaximumSampleError(first, last);
+        if (perturbPair)
+        {
+            Assert.InRange(curvature, .000001, .001);
+            Assert.True(sampled > .0000001);
+        }
+        else Assert.InRange(curvature, 0, 1e-10);
+        Assert.InRange(sampled, 0, Certificate(first, last));
+    }
+
     /// <summary>A small combined physical rotation remains nonzero and has quadratic rather than gauge-speed curvature.</summary>
     [Fact]
     public void SmallCombinedRotationHasItsOwnCurvature()

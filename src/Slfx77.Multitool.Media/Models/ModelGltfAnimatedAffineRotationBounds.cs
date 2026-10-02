@@ -12,6 +12,8 @@ namespace Slfx77.Multitool.Media.Models;
 /// P''=exp(tX)([X,Z]+Z squared)exp(tY), where Z=X+Y. With three-dimensional generator
 /// vectors x and z, the rotation curvature is at most |x cross z|+|z| squared.
 /// The residual diagonal contributes at most S squared max|E|+2S max|E'|, S=|x|+|y|.
+/// A second bound retains the actual commutators with D and D', so a separated diagonal component
+/// does not amplify rotation confined to two equal components.
 /// All norms are operator bounds; each matrix component is therefore bounded as well. This is an
 /// independent optional certificate, never a change to source controls, factors or admission limits.</remarks>
 internal static class ModelGltfAnimatedAffineRotationBounds
@@ -58,8 +60,56 @@ internal static class ModelGltfAnimatedAffineRotationBounds
             Bound.Exact(2) * Bound.Exact(scalarChange.Magnitude()) * zNorm +
             speed.Square() * Bound.Exact(residualMaximum) +
             Bound.Exact(2) * speed * Bound.Exact(residualChange);
-        curvature = result.High;
+        var commutator = CommutatorCurvature(x, zNorm, rotationCurvature, first.Parent.Scale, last.Parent.Scale);
+        curvature = Math.Min(result.High, commutator.High);
         return double.IsFinite(curvature) && curvature >= 0;
+    }
+
+    /// <summary>Retains scale-axis correspondence instead of charging all anisotropy against every rotation.</summary>
+    /// <remarks>Writing Z=X+Y gives the exact inner second derivative
+    /// [X,[X,D]]+2[X,D]Z+D[X,Z]+DZ squared+2[X,D']+2D'Z.
+    /// The diagonal and its commutator vary linearly, so endpoint norm maxima cover the complete span.</remarks>
+    private static Bound CommutatorCurvature(ReadOnlySpan<Bound> x, Bound zNorm, Bound rotationCurvature,
+        Vector3 first, Vector3 last)
+    {
+        Span<Bound> a = stackalloc Bound[3];
+        Span<Bound> b = stackalloc Bound[3];
+        Span<Bound> delta = stackalloc Bound[3];
+        var maximum = 0d;
+        var change = 0d;
+        for (var lane = 0; lane < 3; lane++)
+        {
+            a[lane] = Bound.Exact(first[lane]);
+            b[lane] = Bound.Exact(last[lane]);
+            delta[lane] = b[lane] - a[lane];
+            maximum = Math.Max(maximum, Math.Max(a[lane].Magnitude(), b[lane].Magnitude()));
+            change = Math.Max(change, delta[lane].Magnitude());
+        }
+        var commutator = Bound.Exact(Math.Max(CommutatorNorm(x, a), CommutatorNorm(x, b)));
+        var derivativeCommutator = Bound.Exact(CommutatorNorm(x, delta));
+        return Bound.Exact(2) * Bound.Exact(Norm(x).High) * commutator +
+            Bound.Exact(2) * commutator * zNorm + Bound.Exact(maximum) * rotationCurvature +
+            Bound.Exact(2) * derivativeCommutator + Bound.Exact(2) * Bound.Exact(change) * zNorm;
+    }
+
+    /// <summary>Bounds the symmetric matrix [X,D] by its maximum absolute row sum.</summary>
+    /// <remarks>Its off-diagonal entry is Xij times (dj-di); the remaining generator-vector lane
+    /// supplies Xij up to sign. Symmetry makes this row-sum bound also a spectral-norm bound.</remarks>
+    private static double CommutatorNorm(ReadOnlySpan<Bound> generator, ReadOnlySpan<Bound> diagonal)
+    {
+        var maximum = 0d;
+        for (var row = 0; row < 3; row++)
+        {
+            var sum = Bound.Exact(0);
+            for (var column = 0; column < 3; column++)
+            {
+                if (row == column) continue;
+                var entry = generator[3 - row - column] * (diagonal[column] - diagonal[row]);
+                sum += Bound.Exact(entry.Magnitude());
+            }
+            maximum = Math.Max(maximum, sum.High);
+        }
+        return maximum;
     }
 
     /// <summary>Encloses a shortest-arc generator using the correct side of each row-matrix increment.</summary>

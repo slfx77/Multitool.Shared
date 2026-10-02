@@ -1422,5 +1422,167 @@
       "decodedHashesVerified": true
     },
     "ownedProcesses": "terminal"
+  },
+  "consumerRestAdoptionAndRangeReuse": {
+    "dateUtc": "2026-10-02",
+    "consumer": {
+      "sourceCommit": "62bb92ca1b6ad7613f0abc765b784c82be985b4c",
+      "sharedCommit": "535f8b87586d09cc009cc6e552236e8583dbd03b",
+      "receipt": "awe-rest-cached-adoption.json",
+      "buildWarnings": [
+        201,
+        103,
+        0,
+        16
+      ],
+      "buildErrors": 0,
+      "payload": [
+        {
+          "path": "tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.Tests.dll",
+          "sha256": "3893D9819C657960F55286DA1C829476A7821EECE38B6DC0AE407A8D875482E2",
+          "version": "1.0.0+62bb92ca1b6ad7613f0abc765b784c82be985b4c"
+        },
+        {
+          "path": "tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.dll",
+          "sha256": "65AD706B3142408E19DBC2CB1DE71E14E0B55867399549DF77DB608C8BE14B87",
+          "version": "0.1.0+62bb92ca1b6ad7613f0abc765b784c82be985b4c"
+        },
+        {
+          "path": "tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "sha256": "2C6C475FA28D78665CB16D32D1760C05BFF01F193C653E1B1E8918DE0065B512",
+          "version": "0.1.0-preview.20260910.1+34434e8016b1f27f943a2d6d79fef3ed745db5e4"
+        },
+        {
+          "path": "tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+          "sha256": "7AF57820673E92BDE2D086F06C3EFD48ECB6A7AC7A66796DD4AD38C508580A42",
+          "version": "0.1.0-preview.20260910.1+535f8b87586d09cc009cc6e552236e8583dbd03b"
+        },
+        {
+          "path": "tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.dll",
+          "sha256": "4AD751A1F0A77BA83115EE2A3978F8FD8BC3917273F244E95FC568A210E4C019",
+          "version": "0.1.0-preview.20260910.1+535f8b87586d09cc009cc6e552236e8583dbd03b"
+        }
+      ],
+      "glb": {
+        "outcome": "aborted at two minutes",
+        "completedCases": 0,
+        "publishedOutput": false
+      },
+      "blender": {
+        "outcome": "rest-position bound failure",
+        "positionBoundMeters": 0.03386333840846049,
+        "positionLimitMeters": 0.0005,
+        "normalBoundDegrees": 0.008861619812132307,
+        "normalLimitDegrees": 0.1,
+        "durationSeconds": 12.272,
+        "savedReadbackReached": false
+      }
+    },
+    "authoringMetadata": {
+      "sourceCommit": "dc10e594e47a6b22926e8ec7aeaf5898c9fdd741",
+      "testCommentCorrection": "330d53341ce2c882bec7ced3b20bdc1e863ed46b",
+      "sharedCommit": "535f8b87586d09cc009cc6e552236e8583dbd03b",
+      "receipt": "awe-authoring-metadata.json",
+      "correctionReceipt": "awe-authoring-comments.json",
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "initialFullWarnings": [
+        0,
+        19
+      ],
+      "finalFullWarnings": [
+        0,
+        16
+      ],
+      "newWarningsCorrected": "Three XML comments on local functions changed to ordinary comments; no behavior change or duplicate test run.",
+      "buildErrors": 0,
+      "payload": [
+        {
+          "path": "tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.Tests.dll",
+          "sha256": "5D0E2B7043691A23A76C71A73E33E8A2D6303CEA940B06330F01974E54386877",
+          "version": "1.0.0+dc10e594e47a6b22926e8ec7aeaf5898c9fdd741"
+        },
+        {
+          "path": "tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.dll",
+          "sha256": "3DC967A19BC3FDFE1FDAC659F6F71BAC59F689FF1DAE570E3A9906791B3C73A2",
+          "version": "0.1.0+dc10e594e47a6b22926e8ec7aeaf5898c9fdd741"
+        },
+        {
+          "path": "tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "sha256": "2C6C475FA28D78665CB16D32D1760C05BFF01F193C653E1B1E8918DE0065B512",
+          "version": "0.1.0-preview.20260910.1+34434e8016b1f27f943a2d6d79fef3ed745db5e4"
+        },
+        {
+          "path": "tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+          "sha256": "7AF57820673E92BDE2D086F06C3EFD48ECB6A7AC7A66796DD4AD38C508580A42",
+          "version": "0.1.0-preview.20260910.1+535f8b87586d09cc009cc6e552236e8583dbd03b"
+        },
+        {
+          "path": "tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.dll",
+          "sha256": "4AD751A1F0A77BA83115EE2A3978F8FD8BC3917273F244E95FC568A210E4C019",
+          "version": "0.1.0-preview.20260910.1+535f8b87586d09cc009cc6e552236e8583dbd03b"
+        }
+      ],
+      "semantics": "Existing model/animation container rows now retain bounded tool identity, exact UnitsPerMeter bits and finite numeric values; only positive finite values have an authored reciprocal. Packet bytes, row order/count, Unknown defaults, explicit Assumed units and missing-conversion-scale refusal remain unchanged."
+    },
+    "definedRangeReuse": {
+      "sourceCommit": "0696a7333977dc32690f035ab640b24246e5eb29",
+      "receipt": "native-defined-position.json",
+      "fullBuildWarnings": [
+        197,
+        314,
+        201,
+        254
+      ],
+      "buildErrors": 0,
+      "passedCore": 27,
+      "passedMedia": 14,
+      "failed": 0,
+      "skipped": 0,
+      "payload": [
+        {
+          "path": "src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+          "sha256": "03ED13CB9EE4234B9EDE3FE424955938CE6E636CE04F8B6CB34BB78616A6BCC2",
+          "version": "0.1.0-preview.20260910.1+0696a7333977dc32690f035ab640b24246e5eb29"
+        },
+        {
+          "path": "tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.Tests.dll",
+          "sha256": "9377AFD4CA94675264A6C7100FC3ABDF30A6A1A49988E1BD38276CED941DBF23",
+          "version": "0.1.0-preview.20260910.1+0696a7333977dc32690f035ab640b24246e5eb29"
+        },
+        {
+          "path": "src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+          "sha256": "90CE544C0B6698E92A6469424E59F23C9DD3DBE976D2E839BBF316284D22789B",
+          "version": "0.1.0-preview.20260910.1+0696a7333977dc32690f035ab640b24246e5eb29"
+        },
+        {
+          "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.dll",
+          "sha256": "6B8F2315AE550A493223B8BA6F6E99BFE9EDAB7E5E2910F92F493EA459ECE35A",
+          "version": "0.1.0-preview.20260910.1+0696a7333977dc32690f035ab640b24246e5eb29"
+        }
+      ],
+      "loadedRuntimesMatchBuilds": true,
+      "consumerAdopted": false,
+      "semantics": "The new defined-range entry performs the original native source skin calculation once and reuses that result for unchanged destination comparison. Existing successful-output API, raw zero slots, finite checks, cancellation, work limits and rest/normal paths are preserved. No measured whole-export speedup."
+    },
+    "annotationCleanup": {
+      "commit": "fc87422b",
+      "change": "Removed unnecessary S107 suppression from seven-parameter Blender constructor; no runtime change."
+    },
+    "diagnosis": "Raw GLB animation paths compare independent source/destination boxes in matching windows; generic correlated source APIs have different arithmetic and cannot replace native G2 proof. This code finding is not a measured current bottleneck. The retained profile predates the rest cache.",
+    "captureLimit": "awe-authoring-metadata and native-defined-position invoked Out-Host in the same PowerShell process; their native compiler stdout was observed in terminal but not fully retained in the log. Counts and payloads are recorded separately.",
+    "storage": {
+      "receipt": "rest-consumer-retention.json",
+      "folderBytes": 1597091,
+      "netAddedBytes": 31875,
+      "rawTerminalBytesReplaced": 247008,
+      "compressedBytes": 20155,
+      "decodedHashesVerified": true,
+      "looseLogsOrRunners": 0,
+      "newBackupsCheckoutsPayloadCopiesOrBuildTrees": 0
+    },
+    "next": "Identify post-cache GLB phase with bounded profiling, close independent Blender rest bound, adopt the tested native-range reuse, then original exports/readback and actual own-clip GUI checks. All M1-M6/TB1-TB6/platform/release gates remain open.",
+    "ownedProcesses": "terminal"
   }
 }

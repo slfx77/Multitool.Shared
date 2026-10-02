@@ -28,6 +28,7 @@ internal sealed class BlendArmatureSceneBinding
     private readonly BlendMatrixEnvelope _targetToArmature;
     private readonly SceneAffineMatrixEnvelope _normalOutput;
     private readonly Action<int>? _chargeWork;
+    private readonly BlendArmatureInputPointBounds? _inputPointBounds;
 
     /// <summary>Builds complete static factors only after source, storage and work admission.</summary>
     private BlendArmatureSceneBinding(BlendNativeHierarchyLayout layout, BlendArmatureStaticBounds bounds,
@@ -44,7 +45,12 @@ internal sealed class BlendArmatureSceneBinding
         // Separate actual inversion/product steps remain even though both objects have the same input transform.
         _armatureWorldInverse = BlendMatrixInverseBounds.EncloseObjectWorld(MeshWorld, token);
         _armatureToTarget = A.ProductSequential(MeshWorld, _armatureWorldInverse, token);
-        _targetToArmature = BlendMatrixInverseBounds.Enclose(_armatureToTarget, token);
+        if (bounds.RestChannelOwner is { } measured)
+        {
+            _targetToArmature = BlendMatrixInverseBounds.Enclose(_armatureToTarget, out var inputWitness, token);
+            if (inputWitness is not null) _inputPointBounds = new BlendArmatureInputPointBounds(measured, inputWitness, _armatureToTarget);
+        }
+        else _targetToArmature = BlendMatrixInverseBounds.Enclose(_armatureToTarget, token);
         _inverseBoneRests = new BlendMatrixEnvelope[bounds.JointNodeIndices.Count];
         _inverseBoneWitnesses = new BlendMatrixInverseWitness?[_inverseBoneRests.Length];
         _helpers = new BlendMatrixEnvelope[_inverseBoneRests.Length];
@@ -84,7 +90,7 @@ internal sealed class BlendArmatureSceneBinding
         bounds.RestChannelOwner?.RequireLayout(layout);
         bounds.RequireSource(layout.Source, bounds.SkinIndex, bounds.OptionScale);
         var retained = EstimateRetainedBytes(bounds);
-        chargeWork?.Invoke(checked(bounds.JointNodeIndices.Count * 2));
+        chargeWork?.Invoke(checked(bounds.JointNodeIndices.Count * 2 + (bounds.RestChannelOwner is null ? 0 : 1)));
         token.ThrowIfCancellationRequested();
         var result = new BlendArmatureSceneBinding(layout, bounds, retained, chargeWork, token);
         token.ThrowIfCancellationRequested();
@@ -108,6 +114,7 @@ internal sealed class BlendArmatureSceneBinding
     internal static long EstimateRetainedBytes(int jointCount)
     {
         var retained = 16_384L + BlendArmatureChannelPointBounds.WorkingBytes +
+            BlendArmatureInputPointBounds.RetainedBytes + BlendMatrixInverseWitness.RetainedBytes +
             jointCount * (4096L + BlendArmatureChannelPointBounds.RetainedBytes + BlendMatrixInverseWitness.RetainedBytes) +
             BlendArmatureStaticBounds.EstimateRetainedBytes(jointCount);
         if (retained > MaximumBytes)
@@ -144,11 +151,12 @@ internal sealed class BlendArmatureSceneBinding
         if (window.SourcePose.AnimationIndex is not null) return palette;
         if (StaticBounds.RestChannelOwner is { } measured)
         {
-            _chargeWork?.Invoke(checked(_helpers.Length * 2));
+            _chargeWork?.Invoke(checked(_helpers.Length * 3));
             token.ThrowIfCancellationRequested();
             measured.RequireContained(palette.Channels, token);
-            return BlendArmatureDestinationPalette.FromRuntimeMatrices(measured.Matrices,
+            var completed = BlendArmatureDestinationPalette.FromRuntimeMatrices(measured.Matrices,
                 palette.TargetToArmature, palette.ArmatureToTarget, token).ForWindow(this, window);
+            return _inputPointBounds is null ? completed : completed.WithInputPointBounds(_inputPointBounds, _chargeWork, token);
         }
         // The original complete graph remains authoritative. Reserve optional rest-only work before allocation;
         // numerical fallback inside a witness must never catch this persistent budget callback's failure.

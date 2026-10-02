@@ -92,6 +92,8 @@ internal static class BlendArmatureDestinationBounds
         if (context is { } movedContext) context = movedContext with { ModifierMoved = armaturePoint[movedContext.Axis] };
         A.Transform(palette.ArmatureToTarget, armaturePoint, point);
         if (context is { } outputContext) context = outputContext with { ModifierOutput = point[outputContext.Axis] };
+        palette.RefineInputPosition(position, groups, point, out var inputContext, token);
+        if (context is { } completedContext) context = completedContext with { InputContraction = inputContext };
         token.ThrowIfCancellationRequested();
         point.CopyTo(destination);
         diagnostic = context;

@@ -231,7 +231,7 @@ internal sealed class BlendArmatureChannelPointBounds
     }
 
     /// <summary>Separates exact operand expressions, executed images and absolute local loss without subtracting independent boxes.</summary>
-    private readonly record struct Scalar(B Reference, B Runtime, double Error)
+    internal readonly record struct Scalar(B Reference, B Runtime, double Error)
     {
         /// <summary>Starts an error-free reference expression.</summary>
         internal static Scalar Exact(B value) => new(value, value, 0);
@@ -240,6 +240,9 @@ internal sealed class BlendArmatureChannelPointBounds
         /// <summary>Adds exact expressions and their independent inherited allowances.</summary>
         internal static Scalar Add(Scalar left, Scalar right) => new(left.Reference + right.Reference,
             left.Runtime + right.Runtime, (B.Exact(left.Error) + B.Exact(right.Error)).High);
+        /// <summary>Retains the actual subtraction schedule while summing both inherited absolute losses.</summary>
+        internal static Scalar Subtract(Scalar left, Scalar right) => new(left.Reference - right.Reference,
+            left.Runtime - right.Runtime, (B.Exact(left.Error) + B.Exact(right.Error)).High);
         /// <summary>Includes both first-order inherited terms and their product.</summary>
         internal static Scalar Multiply(Scalar left, Scalar right) => new(left.Reference * right.Reference,
             left.Runtime * right.Runtime, (B.Exact(left.Reference.Magnitude()) * B.Exact(right.Error) +

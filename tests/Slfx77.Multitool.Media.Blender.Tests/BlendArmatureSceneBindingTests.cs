@@ -47,14 +47,19 @@ public sealed class BlendArmatureSceneBindingTests
         {
             var original = baseline.Enclose(window, token);
             var actual = binding.Enclose(window, token);
+            Span<B> point = stackalloc B[3];
+            BlendArmatureDestinationBounds.EnclosePosition(Positions[0], [new BlendNativeSkinGroup(0, 1)],
+                actual, point, out var diagnostic, token);
             if (phase is null)
             {
+                Assert.NotNull(diagnostic?.InputContraction);
                 Assert.Same(channels.Matrices[0], actual.Channels[0]);
                 Assert.All(actual.Channels[0].Components, lane => Assert.Equal(lane.Low, lane.High));
                 Assert.InRange(PositionBound(Weights(source), binding, window, actual), 0, .0005);
             }
             else
             {
+                Assert.Null(diagnostic?.InputContraction);
                 Assert.Equal(original.Channels[0].Components, actual.Channels[0].Components);
                 Assert.Contains(actual.Channels[0].Components, lane => lane.High > lane.Low);
             }

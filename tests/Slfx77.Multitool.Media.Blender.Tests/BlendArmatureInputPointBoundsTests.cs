@@ -1,0 +1,199 @@
+// SPDX-License-Identifier: 0BSD
+
+using System.Numerics;
+using System.Runtime.Intrinsics;
+using System.Runtime.Intrinsics.X86;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
+using Xunit;
+using B = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
+
+namespace Slfx77.Multitool.Media.Blender.Tests;
+
+/// <summary>Checks input reciprocal correlation and the complete stored modifier independently of source skinning.</summary>
+public sealed class BlendArmatureInputPointBoundsTests
+{
+    private const float Center = 262144;
+    private static readonly BlendMatrixEnvelope Identity = BlendMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+    private static readonly BlendNativeSkinGroup[] Active = [new(0, 1)];
+
+    /// <summary>The input reciprocal contracts before cancellation while both homogeneous resets and stored modifier losses survive.</summary>
+    /// <param name="w">Nonunit homogeneous input tests that the next transform explicitly resets its fourth coordinate.</param>
+    /// <param name="refined">Uses the native x86 reciprocal seed and two-FMA refinement instead of division.</param>
+    /// <param name="fused">Uses contracted point products in the independent stored oracle.</param>
+    [Theory]
+    [InlineData(1f, false, false)]
+    [InlineData(2f, false, false)]
+    [InlineData(2f, false, true)]
+    [InlineData(2f, true, true)]
+    public void CorrelatedInputNarrowsAndContainsStoredModifier(float w, bool refined, bool fused)
+    {
+        Assert.SkipWhen(refined && !Sse.IsSupported, "The reciprocal seed case requires x86 SSE.");
+        var token = TestContext.Current.CancellationToken;
+        var inputMatrix = new Matrix4x4(3, 0, 0, 0, 0, 5, 0, 0, 0, 0, 7, 0, Center, 0, 0, w);
+        var inverse = BlendMatrixInverseBounds.Enclose(BlendMatrixEnvelope.FromMatrix(inputMatrix), out var witness, token);
+        Assert.NotNull(witness);
+        // The channel's fourth column is deliberately nonaffine: transform_point must ignore it.
+        var channelMatrix = new Matrix4x4(0, 1, 0, .125f, -1, 0, 0, .25f, 0, 0, 1, .5f, 17, 11, -9, 3);
+        var channel = BlendMatrixEnvelope.FromMatrix(channelMatrix);
+        var outputMatrix = Matrix4x4.CreateScale(.5f, 2, 1) * Matrix4x4.CreateTranslation(4, -2, 8);
+        var output = BlendMatrixEnvelope.FromMatrix(outputMatrix);
+        var channels = Channels([channel]);
+        var original = BlendArmatureDestinationPalette.FromRuntimeMatrices(channels.Matrices, inverse, output, token);
+        var charged = 0;
+        var palette = original.WithInputPointBounds(new BlendArmatureInputPointBounds(channels, witness, output), count => charged += count, token);
+        var point = new Vector3(Center / w, 2, 3);
+        var before = new B[3];
+        var after = new B[3];
+        BlendArmatureDestinationBounds.EnclosePosition(point, Active, original, before, token);
+        BlendArmatureDestinationBounds.EnclosePosition(point, Active, palette, after, out var diagnostic, token);
+        Assert.Equal(1, charged);
+        Assert.True(Width(after) < Width(before));
+        var detail = Assert.IsType<BlendArmatureInputPointDiagnostic>(Assert.IsType<BlendArmaturePointDiagnostic>(diagnostic).InputContraction);
+        Assert.True(detail.Completed);
+        Assert.Equal(point, detail.Position);
+        Assert.Equal(after[0], detail.AfterX);
+        Assert.Equal(after[1], detail.AfterY);
+        Assert.Equal(after[2], detail.AfterZ);
+        Assert.Contains("Input-transform contraction", detail.Describe(), StringComparison.Ordinal);
+        var expected = StoredModifier(point, NativeInverse(w, refined), channelMatrix, outputMatrix, fused);
+        for (var axis = 0; axis < 3; axis++)
+        {
+            Assert.InRange(after[axis].Low, before[axis].Low, before[axis].High);
+            Assert.InRange(after[axis].High, before[axis].Low, before[axis].High);
+            Assert.InRange((double)expected[axis], after[axis].Low, after[axis].High);
+        }
+        Assert.Equal(3, channel.Components[15].Low);
+        Assert.InRange(1d / w, inverse.Components[15].Low, inverse.Components[15].High);
+    }
+
+    /// <summary>Uncovered weight patterns retain exactly the original output and spend no optional work.</summary>
+    /// <param name="first">First stored weight, including inactive and normalized nonunit cases.</param>
+    /// <param name="second">Second positive membership prevents the single-group contraction.</param>
+    [Theory]
+    [InlineData(0f, 0f)]
+    [InlineData(.5f, 0f)]
+    [InlineData(1f, .25f)]
+    public void OtherWeightPatternsKeepOriginalEnclosure(float first, float second)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var inverse = BlendMatrixInverseBounds.Enclose(Identity, out var witness, token);
+        Assert.NotNull(witness);
+        var channels = Channels([Identity, Identity]);
+        var original = BlendArmatureDestinationPalette.FromRuntimeMatrices(channels.Matrices, inverse, Identity, token);
+        var charged = 0;
+        var palette = original.WithInputPointBounds(new BlendArmatureInputPointBounds(channels, witness, Identity), count => charged += count, token);
+        BlendNativeSkinGroup[] groups = [new(0, first), new(1, second)];
+        var before = new B[3];
+        var after = new B[3];
+        BlendArmatureDestinationBounds.EnclosePosition(new Vector3(2, 3, 4), groups, original, before, token);
+        BlendArmatureDestinationBounds.EnclosePosition(new Vector3(2, 3, 4), groups, palette, after, out var diagnostic, token);
+        Assert.Equal(before, after);
+        Assert.Equal(0, charged);
+        Assert.Null(diagnostic?.InputContraction);
+    }
+
+    /// <summary>Stored subnormal input and translation retain both unflushed and fully flushed outcomes.</summary>
+    [Fact]
+    public void SubnormalStoresRemainConditional()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var tiny = BitConverter.Int32BitsToSingle(1 << 21);
+        var inverse = BlendMatrixInverseBounds.Enclose(Identity, out var witness, token);
+        Assert.NotNull(witness);
+        var channel = Matrix4x4.CreateTranslation(tiny, 0, 0);
+        var channels = Channels([BlendMatrixEnvelope.FromMatrix(channel)]);
+        var original = BlendArmatureDestinationPalette.FromRuntimeMatrices(channels.Matrices, inverse, Identity, token);
+        var palette = original.WithInputPointBounds(new BlendArmatureInputPointBounds(channels, witness, Identity), null, token);
+        var after = new B[3];
+        BlendArmatureDestinationBounds.EnclosePosition(new Vector3(tiny, 0, 0), Active, palette, after, token);
+        Assert.InRange(0d, after[0].Low, after[0].High);
+        Assert.InRange(2d * tiny, after[0].Low, after[0].High);
+    }
+
+    /// <summary>Foreign owners, exhausted work and cancellation cannot change the caller's destination or diagnostic.</summary>
+    [Fact]
+    public void OwnershipWorkAndCancellationPrecedePublication()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var inverse = BlendMatrixInverseBounds.Enclose(Identity, out var witness, token);
+        Assert.NotNull(witness);
+        var channels = Channels([Identity]);
+        var original = BlendArmatureDestinationPalette.FromRuntimeMatrices(channels.Matrices, inverse, Identity, token);
+        var proof = new BlendArmatureInputPointBounds(channels, witness, Identity);
+        var foreign = BlendArmatureDestinationPalette.FromRuntimeMatrices(channels.Matrices, new BlendMatrixEnvelope(inverse.Components), Identity, token);
+        Assert.Throws<ArgumentException>(() => foreign.WithInputPointBounds(proof, null, token));
+        var copiedChannel = BlendArmatureDestinationPalette.FromRuntimeMatrices([new BlendMatrixEnvelope(Identity.Components)], inverse, Identity, token);
+        Assert.Throws<ArgumentException>(() => copiedChannel.WithInputPointBounds(proof, null, token));
+        var copiedOutput = BlendArmatureDestinationPalette.FromRuntimeMatrices(channels.Matrices, inverse, new BlendMatrixEnvelope(Identity.Components), token);
+        Assert.Throws<ArgumentException>(() => copiedOutput.WithInputPointBounds(proof, null, token));
+        B[] result = [B.Exact(19), B.Exact(19), B.Exact(19)];
+        BlendArmaturePointDiagnostic? diagnostic = new BlendArmaturePointDiagnostic { Joint = 23 };
+        var failure = SceneBoundResourceFailure.Create("Input contraction work exhausted.");
+        var failing = original.WithInputPointBounds(proof, _ => throw failure, token);
+        Assert.Same(failure, Assert.Throws<NotSupportedException>(() =>
+            BlendArmatureDestinationBounds.EnclosePosition(Vector3.One, Active, failing, result, out diagnostic, token)));
+        using var canceled = CancellationTokenSource.CreateLinkedTokenSource(token);
+        var charged = 0;
+        var canceling = original.WithInputPointBounds(proof, count => { charged += count; canceled.Cancel(); }, token);
+        Assert.Throws<OperationCanceledException>(() =>
+            BlendArmatureDestinationBounds.EnclosePosition(Vector3.One, Active, canceling, result, out diagnostic, canceled.Token));
+        Assert.Equal(1, charged);
+        Assert.Equal(23, diagnostic?.Joint);
+        Assert.All(result, static value => Assert.Equal(19, value.Low));
+    }
+
+    /// <summary>Builds exact original-order measured ownership without an export, process or mutable scene payload.</summary>
+    private static BlendArmatureRestChannels Channels(BlendMatrixEnvelope[] matrices)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var indices = Enumerable.Range(0, matrices.Length).ToArray();
+        var source = new ModelDocument("fixture", "input contraction", [new SceneDefinition("scene", indices)],
+            indices.Select(static _ => new SceneNode("joint", Matrix4x4.Identity)), [],
+            skins: [new SceneSkin("skin", indices, indices.Select(static _ => Matrix4x4.Identity))]);
+        var layout = BlendNativeHierarchyLayout.Create(source, indices, token);
+        return BlendArmatureRestChannels.Create(layout, 0, 1, matrices, token);
+    }
+
+    /// <summary>Evaluates the pinned diagonal-block inverse packet numerators with either admitted reciprocal instruction path.</summary>
+    private static Matrix4x4 NativeInverse(float w, bool refined)
+    {
+        var second = 7 * w;
+        var determinant = 15 * second;
+        var reciprocal = 1f / determinant;
+        if (refined)
+        {
+            var seed = Sse.Reciprocal(Vector128.Create(determinant)).GetElement(0);
+            reciprocal = MathF.FusedMultiplyAdd(seed, MathF.FusedMultiplyAdd(-determinant, seed, 1), seed);
+        }
+        return new Matrix4x4(5 * second * reciprocal, 0, 0, 0, 0, 3 * second * reciprocal, 0, 0,
+            0, 0, w * 15 * reciprocal, 0, -((Center * 5) * 7) * reciprocal, 0, 0, 105 * reciprocal);
+    }
+
+    /// <summary>Executes both three-coordinate transforms and the stored weight-one subtraction/addition round trip.</summary>
+    private static Vector3 StoredModifier(Vector3 point, Matrix4x4 input, Matrix4x4 channel, Matrix4x4 output, bool fused)
+    {
+        var q = StoredTransform(point, input, fused);
+        var transformed = StoredTransform(q, channel, fused);
+        var delta = transformed - q;
+        var moved = q + delta;
+        return StoredTransform(moved, output, fused);
+    }
+
+    /// <summary>Retains ordered Float32 products or fused multiply-adds, followed by the mandatory translation store.</summary>
+    private static Vector3 StoredTransform(Vector3 point, Matrix4x4 matrix, bool fused)
+    {
+        var result = Vector3.Zero;
+        for (var axis = 0; axis < 3; axis++)
+        {
+            var sum = 0f;
+            for (var component = 0; component < 3; component++)
+                sum = fused ? MathF.FusedMultiplyAdd(point[component], matrix[component, axis], sum) : sum + point[component] * matrix[component, axis];
+            result[axis] = sum + matrix[3, axis];
+        }
+        return result;
+    }
+
+    /// <summary>Measures interval width without imposing a different fidelity tolerance.</summary>
+    private static double Width(B[] values) => values.Sum(static value => value.High - value.Low);
+}

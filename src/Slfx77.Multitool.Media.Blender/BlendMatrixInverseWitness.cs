@@ -36,6 +36,25 @@ internal sealed class BlendMatrixInverseWitness
     /// <summary>The exact original inverse whose packet operands supplied this witness.</summary>
     internal BlendMatrixEnvelope Inverse { get; }
 
+    /// <summary>Contracts an original homogeneous point with the stored inverse numerator and final-store residual.</summary>
+    /// <remarks>The returned common reciprocal multiplies only the numerator result. A transform_point consumer
+    /// uses the first three coordinates and supplies a fresh homogeneous one at its next transform.</remarks>
+    internal B TransformPointReference(ReadOnlySpan<B> point, Span<B> numerator, Span<B> residual,
+        CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (point.Length != 4 || numerator.Length != 3 || residual.Length != 3)
+            throw new ArgumentException("An input inverse contraction requires a homogeneous point and three consumed output coordinates.");
+        Span<B> completeNumerator = stackalloc B[4];
+        Span<B> completeResidual = stackalloc B[4];
+        Transform(point, _numerator, completeNumerator);
+        Transform(point, _residual, completeResidual);
+        token.ThrowIfCancellationRequested();
+        completeNumerator[..3].CopyTo(numerator);
+        completeResidual[..3].CopyTo(residual);
+        return _reciprocal;
+    }
+
     /// <summary>Checks all final packet images before retaining optional common-reciprocal evidence.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
         "Exact interval identity and singleton detection are required for runtime correspondence and rounding bounds; a tolerance would be unsound.")]

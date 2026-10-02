@@ -19,18 +19,22 @@ internal sealed class BlendArmatureDestinationPalette
     private readonly BlendNativeHierarchyWindow? _window;
     private readonly BlendArmatureChannelPointBounds?[]? _pointBounds;
     private readonly Action<int>? _chargeWork;
+    private readonly BlendArmatureInputPointBounds? _inputPointBounds;
 
     /// <summary>Retains a completely validated, privately owned palette array and its object-space factors.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification = "Retains exact phase owners and the two independent optional point witnesses.")]
     private BlendArmatureDestinationPalette(BlendMatrixEnvelope[] channels,
         BlendMatrixEnvelope targetToArmature, BlendMatrixEnvelope armatureToTarget,
         BlendArmatureSceneBinding? binding = null, BlendNativeHierarchyWindow? window = null,
-        BlendArmatureChannelPointBounds?[]? pointBounds = null, Action<int>? chargeWork = null)
+        BlendArmatureChannelPointBounds?[]? pointBounds = null, Action<int>? chargeWork = null,
+        BlendArmatureInputPointBounds? inputPointBounds = null)
     {
         _channels = channels;
         _binding = binding;
         _window = window;
         _pointBounds = pointBounds;
         _chargeWork = chargeWork;
+        _inputPointBounds = inputPointBounds;
         Channels = Array.AsReadOnly(channels);
         TargetToArmature = targetToArmature;
         ArmatureToTarget = armatureToTarget;
@@ -47,7 +51,8 @@ internal sealed class BlendArmatureDestinationPalette
 
     /// <summary>Conservative retained bytes including every channel envelope even when the caller also retains it.</summary>
     internal long RetainedBytes => 1024L + Channels.Count * 512L +
-        (_pointBounds is null ? 0 : Channels.Count * BlendArmatureChannelPointBounds.RetainedBytes);
+        (_pointBounds is null ? 0 : Channels.Count * BlendArmatureChannelPointBounds.RetainedBytes) +
+        (_inputPointBounds is null ? 0 : BlendArmatureInputPointBounds.RetainedBytes + BlendMatrixInverseWitness.RetainedBytes);
 
     /// <summary>Associates this immutable palette with its exact prepared binding and inclusive hierarchy window.</summary>
     /// <param name="binding">The owner that evaluated the channel ranges.</param>
@@ -73,6 +78,33 @@ internal sealed class BlendArmatureDestinationPalette
         }
         return new BlendArmatureDestinationPalette(_channels, TargetToArmature, ArmatureToTarget,
             _binding, _window, (BlendArmatureChannelPointBounds?[])pointBounds.Clone(), chargeWork);
+    }
+
+    /// <summary>Attaches an input witness only after its measured channels and modifier factors match this exact palette.</summary>
+    internal BlendArmatureDestinationPalette WithInputPointBounds(BlendArmatureInputPointBounds proof,
+        Action<int>? chargeWork, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(proof);
+        proof.RequirePalette(this, token);
+        return new BlendArmatureDestinationPalette(_channels, TargetToArmature, ArmatureToTarget,
+            _binding, _window, _pointBounds, chargeWork, proof);
+    }
+
+    /// <summary>Charges before optional true-rest input contraction; refusal and cancellation never become numerical fallback.</summary>
+    internal void RefineInputPosition(System.Numerics.Vector3 position, ReadOnlySpan<BlendNativeSkinGroup> groups,
+        Span<SceneClockInterval> destination, out BlendArmatureInputPointDiagnostic? diagnostic, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var joint = BlendArmatureInputPointBounds.EligibleJoint(groups);
+        if (_inputPointBounds is not { } proof || joint < 0)
+        {
+            diagnostic = null;
+            return;
+        }
+        _chargeWork?.Invoke(1);
+        token.ThrowIfCancellationRequested();
+        proof.Refine(position, joint, destination, out var completed, token);
+        diagnostic = completed;
     }
 
     /// <summary>Charges before optional fixed-size contraction; budget and cancellation failures cannot become numerical fallbacks.</summary>

@@ -1,7 +1,10 @@
 using System.Diagnostics;
+using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.WindowsRuntime;
+using System.Security.Cryptography;
 using Windows.Media.Core;
 using Windows.Media.MediaProperties;
 using Windows.Media.Playback;
@@ -27,6 +30,8 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
 {
     private const int AudioFramesPerSample = 2048;
     private const int MaximumPendingRequests = 16;
+    private const int MaximumSampleTraces = 8;
+    private static long _nextTraceSource;
     private readonly AudioStreamDescriptor? _audio;
     private readonly NativeMediaBufferBudget? _audioBudget;
     private readonly DecodedAudioFormat? _audioFormat;
@@ -37,6 +42,10 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     private readonly IDecodedMediaSession _session;
     private readonly MediaStreamSource _stream;
     private readonly Dictionary<MediaStreamSample, NativeMediaBufferReservation> _submitted = [];
+    private readonly bool _sampleTraceEnabled = Environment.GetEnvironmentVariable("BMT_DECODED_SAMPLE_TRACE") == "1";
+    private readonly long _traceSource = Interlocked.Increment(ref _nextTraceSource);
+    private readonly ConditionalWeakTable<NativeDecodedMediaRequest, SampleTrace> _requestTraces = new();
+    private readonly ConditionalWeakTable<MediaStreamSample, SampleTrace> _sampleTraces = new();
     private readonly VideoStreamDescriptor? _video;
     private readonly NativeMediaBufferBudget? _videoBudget;
     private readonly DecodedVideoFormat? _videoFormat;
@@ -56,6 +65,26 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     private NativeDecodedStartingState? _startingState;
     private long _version;
     private bool _videoReady;
+    private int _sampleTraceCount;
+    private long _clockPresentationEpoch;
+    private int _clockTraceStarted;
+    private PresentationTrace? _clockPresentation;
+
+    /// <summary>Diagnostic attachment identity; never changes native ownership.</summary>
+    private sealed record PresentationTrace(MediaPlaybackSession Session, long Epoch);
+
+    /// <summary>Bounded diagnostic metadata only; never retains decoded pixels or a native sample.</summary>
+    private sealed class SampleTrace(int order, long version, long admitted)
+    {
+        internal int Order { get; } = order;
+        internal long Version { get; } = version;
+        internal long Admitted { get; } = admitted;
+        internal long? DecodedTimestamp { get; set; }
+        internal long? DecodedDuration { get; set; }
+        internal long? Timestamp { get; set; }
+        internal long? Duration { get; set; }
+        internal string? PixelSha256 { get; set; }
+    }
 
     /// <summary>
     ///     Configures native descriptors for a session aligned at TimelineOrigin without transferring ownership on
@@ -228,6 +257,7 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
             if (_quiescence is not null) return _quiescence;
             _closed = true;
             Volatile.Write(ref _presentation, null);
+            Volatile.Write(ref _clockPresentation, null);
             var drain = _drained.Task;
             _quiescence = Task.Run(() => QuiesceCoreAsync(drain));
             return _quiescence;
@@ -370,12 +400,15 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     {
         MediaStreamSourceSampleRequestDeferral? deferral = null;
         NativeDecodedMediaRequest? request;
+        var traceVideo = IsDiagnosticVideoRequest(args.Request);
         Task ready;
         lock (_gate)
         {
             if (_closed) return;
             ready = _ready;
             request = AddRequest(() => deferral?.Complete());
+            if (request is not null && traceVideo && _sampleTraceCount < MaximumSampleTraces)
+                _requestTraces.Add(request, new SampleTrace(++_sampleTraceCount, request.Version, Stopwatch.GetTimestamp()));
         }
 
         if (request is null)
@@ -383,6 +416,8 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
             ReportRequestLimit();
             return;
         }
+
+        TraceSampleRequest(request, "admitted");
 
         try
         {
@@ -554,9 +589,11 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
         {
             request.Dispose();
             completed = true;
+            TraceSampleRequest(request, "deferral-completed");
         }
         catch (Exception error)
         {
+            TraceSampleRequest(request, "deferral-failed");
             lock (_gate) _requestRetirementFailure = Combine(_requestRetirementFailure, error);
             ReportFailure(error);
         }
@@ -611,12 +648,19 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
             await using var decoded = await _session.ReadVideoAsync(request.Token).ConfigureAwait(false);
             if (decoded is null)
             {
+                TraceSampleRequest(request, "decoded-end");
                 await HoldEndAsync(true, request.Token).ConfigureAwait(false);
                 PublishEnd(native, request, true);
                 return;
             }
 
             ValidateSample(request, decoded.Generation);
+            if (_requestTraces.TryGetValue(request, out var trace))
+            {
+                trace.DecodedTimestamp = decoded.Timestamp.Ticks;
+                trace.DecodedDuration = decoded.Duration.Ticks;
+                TraceSample(trace, "decoded");
+            }
             // The geometry check is against the stored canvas; the enlargement is this bridge's, not the decoder's.
             if (decoded.Image.Width != format.StoredWidth || decoded.Image.Height != format.StoredHeight)
                 throw new InvalidDataException("A decoded video frame changed the registered canvas geometry.");
@@ -632,6 +676,7 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
                 MediaStreamSample.CreateFromBuffer(pixels.AsBuffer(), decoded.Timestamp - Description.TimelineOrigin);
             sample.Duration = decoded.Duration;
             sample.KeyFrame = true;
+            PrepareSampleTrace(request, sample, pixels);
             PublishSample(native, request, sample, reservation, true, decoded.Timestamp - Description.TimelineOrigin,
                 decoded.Duration);
             reservation = null;
@@ -707,6 +752,60 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     internal void AttachPresentation(MediaPlaybackSession? presentation)
     {
         Volatile.Write(ref _presentation, presentation);
+        if (!_sampleTraceEnabled) return;
+        Volatile.Write(ref _clockPresentation, presentation is null ? null :
+            new PresentationTrace(presentation, Interlocked.Increment(ref _clockPresentationEpoch)));
+        if (presentation is null || Interlocked.Exchange(ref _clockTraceStarted, 1) != 0) return;
+        try { _ = Task.Run(TracePresentationClockAsync); }
+        catch (Exception) { /* Diagnostic scheduling cannot fail presentation attachment. */ }
+    }
+
+    /// <summary>Samples at most 600 native clock observations over 60 seconds without altering playback.</summary>
+    private async Task TracePresentationClockAsync()
+    {
+        try
+        {
+            var started = Stopwatch.GetTimestamp();
+            for (var ordinal = 1; ordinal <= 600 && Stopwatch.GetElapsedTime(started).TotalSeconds < 60; ordinal++)
+            {
+                var attached = Volatile.Read(ref _clockPresentation);
+                if (attached is null || Volatile.Read(ref _presentation) is null) return;
+                var begin = Stopwatch.GetTimestamp();
+                long beforeVersion;
+                lock (_gate)
+                {
+                    if (_closed) return;
+                    beforeVersion = _version;
+                }
+                long? position = null;
+                var beforeState = "Unavailable";
+                var afterState = "Unavailable";
+                var status = "observed";
+                try
+                {
+                    beforeState = attached.Session.PlaybackState.ToString();
+                    position = attached.Session.Position.Ticks;
+                    afterState = attached.Session.PlaybackState.ToString();
+                }
+                catch (Exception error) { status = error.GetType().Name; }
+                long afterVersion;
+                lock (_gate)
+                {
+                    afterVersion = _version;
+                    if (_closed) status = "retired";
+                }
+                if (!ReferenceEquals(attached, Volatile.Read(ref _clockPresentation)) ||
+                    !ReferenceEquals(attached.Session, Volatile.Read(ref _presentation))) status = "replaced";
+                if (beforeVersion != afterVersion) status = "source-version-changed";
+                var end = Stopwatch.GetTimestamp();
+                Trace.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                    $"DecodedSeek event=DiagnosticClock ticks={begin} clockEndTicks={end} qpcFrequency={Stopwatch.Frequency} " +
+                    $"source={_traceSource} presentation={attached.Epoch} ordinal={ordinal} sourceVersion={beforeVersion} sourceVersionAfter={afterVersion} " +
+                    $"nativePosition={position} nativeStateBefore={beforeState} nativeStateAfter={afterState} clockStatus={status}"));
+                await Task.Delay(100).ConfigureAwait(false);
+            }
+        }
+        catch (Exception) { /* Observation and listener failures must not become playback failures. */ }
     }
 
     /// <summary>Defers a track's end until the presentation clock has passed its last published sample.</summary>
@@ -779,11 +878,14 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
 
             // A new native Starting invalidates its earlier sample requests. Never hold the state lock
             // across assignment: Windows may synchronously dispatch Processed on another thread.
+            TraceSampleRequest(request, "assignment-enter");
             native.Sample = sample;
+            TraceSampleRequest(request, "assignment-returned");
             request.TargetSample = new NativeDecodedTargetSample(video, timestamp, duration);
         }
         catch
         {
+            TraceSampleRequest(request, "assignment-failed");
             lock (_gate) _submitted.Remove(sample);
             sample.Processed -= OnSampleProcessed;
             throw;
@@ -814,6 +916,11 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     /// <summary>Releases current-generation capacity when Windows reports that its private buffer is no longer needed.</summary>
     private void OnSampleProcessed(MediaStreamSample sender, object args)
     {
+        if (_sampleTraces.TryGetValue(sender, out var trace))
+        {
+            TraceSample(trace, "processed");
+            _sampleTraces.Remove(sender);
+        }
         NativeMediaBufferReservation? reservation;
         lock (_gate) _submitted.Remove(sender, out reservation);
         if (reservation is null) return;
@@ -829,6 +936,64 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
         {
             reservation.Dispose();
         }
+    }
+
+    /// <summary>Checks the track only for an explicitly enabled diagnostic; observation failure leaves playback alone.</summary>
+    private bool IsDiagnosticVideoRequest(MediaStreamSourceSampleRequest request)
+    {
+        if (!_sampleTraceEnabled) return false;
+        try { return request.StreamDescriptor is VideoStreamDescriptor && _video is not null; }
+        catch (Exception) { return false; }
+    }
+
+    /// <summary>Associates the first eight admitted video requests with a stable identity of the independently owned BGRA sample.</summary>
+    private void PrepareSampleTrace(NativeDecodedMediaRequest request, MediaStreamSample sample, byte[] pixels)
+    {
+        if (!_requestTraces.TryGetValue(request, out var trace)) return;
+        try
+        {
+            trace.Timestamp = sample.Timestamp.Ticks;
+            trace.Duration = sample.Duration.Ticks;
+            trace.PixelSha256 = Convert.ToHexStringLower(SHA256.HashData(pixels));
+            _sampleTraces.Add(sample, trace);
+        }
+        catch (Exception) { TraceSample(trace, "pixel-identity-unavailable"); }
+    }
+
+    /// <summary>Records one stage without retaining or changing the native request.</summary>
+    private void TraceSampleRequest(NativeDecodedMediaRequest request, string stage)
+    {
+        if (_requestTraces.TryGetValue(request, out var trace)) TraceSample(trace, stage);
+    }
+
+    /// <summary>Samples the borrowed native clock outside bridge locks; tracing failures do not become playback failures.</summary>
+    private void TraceSample(SampleTrace trace, string stage)
+    {
+        try
+        {
+            var qpc = Stopwatch.GetTimestamp();
+            long? position = null;
+            var state = "Unavailable";
+            var clockStatus = "not-attached";
+            var presentation = Volatile.Read(ref _presentation);
+            if (presentation is not null)
+            {
+                try
+                {
+                    position = presentation.Position.Ticks;
+                    state = presentation.PlaybackState.ToString();
+                    clockStatus = ReferenceEquals(presentation, Volatile.Read(ref _presentation)) ? "observed" : "replaced";
+                }
+                catch (Exception error) { clockStatus = error.GetType().Name; }
+            }
+
+            Trace.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                $"DecodedSample ticks={qpc} clockEndTicks={Stopwatch.GetTimestamp()} thread={Environment.CurrentManagedThreadId} " +
+                $"source={_traceSource} request={trace.Order} admitted={trace.Admitted} version={trace.Version} track=video stage={stage} " +
+                $"decodedTimestamp={trace.DecodedTimestamp} decodedDuration={trace.DecodedDuration} sampleTimestamp={trace.Timestamp} duration={trace.Duration} " +
+                $"pixelSha256={trace.PixelSha256} nativePosition={position} nativeState={state} clockStatus={clockStatus}"));
+        }
+        catch (Exception) { /* Diagnostic output must not change sample completion or source retirement. */ }
     }
 
     /// <summary>Retains the original failure and asks the native player to report a decoding error.</summary>

@@ -165,7 +165,7 @@ public sealed class BlendArmatureChannelPointBoundsTests
     private static double Width(IReadOnlyList<B> values) => values.Sum(static value => value.High - value.Low);
 
     /// <summary>Checks independently executed destination coordinates against every completed lane.</summary>
-    private static void Contains(IReadOnlyList<B> values, Vector3 point)
+    private static void Contains(B[] values, Vector3 point)
     {
         Assert.InRange(point.X, values[0].Low, values[0].High);
         Assert.InRange(point.Y, values[1].Low, values[1].High);

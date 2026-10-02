@@ -11,55 +11,47 @@ consumer integration and release acceptance remain separate states.
 
 **Active: complete independent Blender native animation conversion.**
 
-Canonical `0518e42e` removes the superseded conditional armature predictor;
-all bindings now require measured static factors. `8005f1c2` completes the
-saved native normal-transport component and corrects its RNA matrix indexing.
-All owned source is committed in the canonical repository.
+Canonical runtime `9e863904`, test fixture correction `6dc62222`: version 15 now
+carries original normal slots separately from position vertex groups and invokes
+the saved native normal graph from the actual importer. Original slot ordering
+survives welded seams and final corner reordering. Mixed skinned/unskinned
+instances are supported; older package revisions keep their established behavior.
+All owned source is committed in canonical Shared.
 
-**Verified:** Full isolated locked Release builds pass with **103 runtime /
-112 test warnings**, zero errors and no new findings. All **21 affected managed
-cases pass**, including complete phases, position subdivision, cancellation,
-source identity, immutable bindings and persistent budgets. The original
-hierarchy-coordinator test file is unchanged; only obsolete predictor-specific
-cases were retired.
+**Verified:** Full isolated locked Release builds retain **103 runtime / 112 test
+warnings**, zero errors and no new findings. **108 distinct managed package cases**
+have passing evidence: 104 initially passed, four invalid new fixtures were fixed,
+and only their five-case class reran. Python ran 200 cases with one failure and
+one native skip; the translation-lane correction and added mixed-instance case
+pass all 14 targeted checks. No duplicate full suite was run.
 
-The native component now passes a **separate-process Blender 5.1.1 save/reopen**
-check in 10.020 seconds. Five samples (0, 2.5, 5, 10, then 0) match independent
-rotation math for original mixed/duplicate slots, raw amplitudes and normalized
-Float3 normals. Zero-weight rows remain zero; source normal bits remain intact.
-Saved simple-expression drivers work without the helper module or playback
-handlers. Invalid input storage, topology modifiers and child-transform animation
-are refused before mutation. The initial native run caught transposed RNA matrix
-indices; the correction preserved the analytic expectation and tolerance.
-Only the changed native case was rerun, with the unchanged managed runtime.
-[Exact sources, payloads, failed attempt and passing checks](docs/validation/blender-armature-static-20261001.json).
+The **actual ZIP-to-Blender importer and fresh-process saved-file readback pass**
+in 12.847 seconds on Blender 5.1.1. Five authored-key samples (0, .25, .5, 1, then
+0 seconds) retain original corner slots/source bits and match independent raw
+and normalized normal calculations within 2e-6. Saved drivers work without the
+helper module. This ordinary pose fixture uses the required unit normals;
+nonunit and zero-weight component behavior remains covered by the earlier helper
+checks. Initial fixture failures and the corrected analyzer finding remain in the
+[exact source, payload and acceptance receipt](docs/validation/blender-armature-static-20261001.json).
 
-**Next:** map the original normal slots into the package independently of
-lowered position groups, invoke `Python/skin_normals.py` from actual importer
-binding construction, and bound the saved graph's arithmetic over complete
-source-normal windows. Then finish native-key refinement and final writer
-admission, remaining layouts and deliberate AWE adoption. **Production raw
-Blender admission remains closed.** The component is executable and native-tested,
-but is not yet invoked by production import/export. Its current limits are
-Blender 5.1.1, 1,024 joints, four ordered slots and 64 MiB of arrays/stored fields;
-pose-bone animation is allowed while independent child transforms are refused.
-Full clip, morph-normal and rendered fidelity remain separate obligations.
+**Next:** bound destination normal arithmetic over complete source windows,
+finish native-key refinement and final writer admission, remaining layouts and
+rigid bindings, then deliberately adopt in AWE. **Public raw Granny Blender
+admission remains closed.** Authored-key samples do not establish between-key
+fidelity. Morph normals, source geometry pose admission and aggregate final
+scene-memory accounting remain explicit gaps. Component limits remain Blender
+5.1.1, 1,024 joints, four original slots and 64 MiB per primitive.
 
-Prior measured static bone/helper storage remains verified for parented reflected,
-sheared and singular binds. Native hierarchy currently admits native matrices and
-ordinary LINEAR/STEP/constant TRS; Euler/basis/general matrix channels, rigid
-bindings and billboards still need completion. AWE remains runtime `b3613aa`,
-docs `c63e7e7`, Shared pin `056372df`. M1-M6/TB1-TB6 and full quality/release
-acceptance remain incomplete.
+AWE remains runtime `b3613aa`, docs `c63e7e7`, Shared pin `056372df`. All six
+milestones/TB1-TB6 and full quality/release acceptance remain incomplete.
 
-All owned executions are terminal. Existing build/output directories were reused.
-Both native attempts removed their owned temporary files. Completed logs and the
-runner were compressed with decoded-hash verification: **224,801 raw bytes removed,
-13,021 compressed bytes retained**. With compact receipts, this run adds **18,609
-bytes** of execution records; the reused directory totals 487,154 bytes. These
-figures cover execution records, not total repository or machine storage. No new
-build tree, backup, checkout or payload copy was made. Peer edits and pins remain
-untouched. Foundation retains the narrow Blender conversion claim.
+All owned checks are terminal and left **zero new test directories**. Existing
+build/output trees were reused. Cleanup removed **436,239 raw bytes** of completed
+logs and generated scripts after verifying their compressed contents; the reused
+execution directory is now **481,167 bytes**, 5,987 bytes smaller than before this
+pass. No new backups, checkouts or payload trees were created. Figures cover the
+execution directory, not total machine storage. Prior differing script history,
+private corpora and unrelated source changes are preserved.
 
 **Completed: shared native timeline caption correction.** Canonical runtime
 `d3954a9a` rounds reconstructed ticks before whole-second formatting. Its source

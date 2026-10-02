@@ -234,13 +234,13 @@
     }
   },
   "pending": [
-    "Map original normal slots into the package and invoke the tested native helper from actual importer binding construction.",
-    "Complete source/destination normal-window bounds, native-key refinement and final writer admission.",
-    "Cover remaining source layouts and rigid bindings; deliberately adopt in AWE with actual consumer evidence.",
+    "Enclose destination graph arithmetic over complete source-normal windows, then finish native-key refinement and final writer admission.",
+    "Cover remaining source layouts, source geometry pose admission and rigid bindings; deliberately adopt in AWE with actual consumer evidence.",
+    "Account for aggregate final scene preparation memory separately from the per-primitive normal transport allowance.",
     "Source-hashed callable reviews and full M1-M6/TB1-TB6 acceptance remain open."
   ],
-  "latestCodeCommit": "8005f1c2cafd6f2fb48f7716d29090242b6c55e4",
-  "updatedUtc": "2026-10-02T05:48:38.656352+00:00",
+  "latestCodeCommit": "6dc62222cfcbc525e30ef23a1a02fb5c98bb5343",
+  "updatedUtc": "2026-10-02T06:21:59.295344+00:00",
   "retirementAndNativeNormals": {
     "sourceCommit": "8005f1c2cafd6f2fb48f7716d29090242b6c55e4",
     "runtimeCommit": "0518e42eaf62e8ef027936c57af5cc4a4a4db82c",
@@ -362,6 +362,160 @@
       "Invoke the shared native helper from actual importer binding construction with explicit package version/admission.",
       "Enclose destination graph arithmetic and compare complete source-normal windows.",
       "Finish native-key refinement and final writer admission, remaining layouts and deliberate AWE adoption."
+    ]
+  },
+  "packagedNormalTransport": {
+    "sourceCommit": "6dc62222cfcbc525e30ef23a1a02fb5c98bb5343",
+    "runtimeCommit": "9e863904f70b5827879e4ea59603cb023fd5b1ec",
+    "scope": "Version 15 carries original normal slots separately from lowered position weights and installs the saved native graph through actual package import. Public raw Granny admission remains closed.",
+    "sourceHashes": {
+      "src/Slfx77.Multitool.Media.Blender/Package/BlenderPackageNormalInfluencesMapper.cs": "c426b8cb092cd4c1c1eb9d3dd0bcb1f3155bea3b06d4294e2cef61a7a14ad736",
+      "src/Slfx77.Multitool.Media.Blender/Package/BlenderPackageNormalInfluencesManifest.cs": "c5ffd4cd08b69335843c1a6bb89f216810b31c2c94ca323e4b3de5236a10ebe4",
+      "src/Slfx77.Multitool.Media.Blender/Package/BlenderPackageManifestBuilder.cs": "c727ece067ac56e951120115a50a29fb918a7a1f7ab35c246807e0f6486bcd24",
+      "src/Slfx77.Multitool.Media.Blender/Python/import_model.py": "ea61b04401398c796b51cb181ef748a4eb46c8924ccff461670b36134376f7b2",
+      "src/Slfx77.Multitool.Media.Blender/Python/skin_normals.py": "ccfc8cdce42057572514ab60ec5c54f63594a5fabf3a35a34761cc7da8d48e6d",
+      "tests/Slfx77.Multitool.Media.Blender.Tests/BlendSkinNormalPackageTests.cs": "74781412ced3f684131f7cc4d0af34c588b86d20c91f73aa312b9cf54e4e0f63",
+      "tests/Slfx77.Multitool.Media.Blender.Tests/BlendSkinNormalPackageIntegrationTests.cs": "f61d173f111ed28be657baeee94bbe9c86cb66fe3b33d52c66a2bda6c69aab15",
+      "tests/Slfx77.Multitool.Media.Blender.Tests/Python/test_normal_influences.py": "a3b4cf7bf1c17df5a407b803985caa3ca1608c11ee29a32e8798945e3e8df833"
+    },
+    "builds": {
+      "initial": {
+        "runtimeWarnings": 104,
+        "testWarnings": 112,
+        "errors": 0
+      },
+      "corrected": {
+        "runtimeWarnings": 103,
+        "testWarnings": 112,
+        "errors": 0
+      },
+      "nativeFixtureCorrection": {
+        "testWarnings": 112,
+        "errors": 0,
+        "runtimeRebuilt": false,
+        "reason": "Only the animated test fixture changed; runtime and copied Python correspondence verified."
+      }
+    },
+    "managed": {
+      "initial": {
+        "passed": 104,
+        "failed": 4,
+        "skipped": 1,
+        "note": "Four new fixtures violated existing pose geometry/common-ancestor guards. Broad class filter also selected the explicit native test, which was not run."
+      },
+      "corrected": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "note": "Only the affected package class rerun. Seam package uses explicitly conditional test-only hierarchy rows, not claimed numerical hierarchy evidence."
+      },
+      "distinctPassingCases": 108
+    },
+    "python": {
+      "initialFullSuite": {
+        "total": 200,
+        "passed": 198,
+        "failed": 1,
+        "skipped": 1
+      },
+      "correctedTargeted": {
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0
+      },
+      "note": "Existing camera-facing translation regression caught an accidental fourth location lane; restored exactly three. Thirteen normal-input checks include the added mixed skinned/unskinned instance case. One native Blender Python case remains skipped. No duplicate full run."
+    },
+    "nativeAttempts": [
+      {
+        "sourceCommit": "9e863904f70b5827879e4ea59603cb023fd5b1ec",
+        "passed": 0,
+        "failed": 1,
+        "failure": "Ordinary pose fixture required unit normals; production guard unchanged."
+      },
+      {
+        "sourceCommit": "6dc62222cfcbc525e30ef23a1a02fb5c98bb5343",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "durationSeconds": 12.847,
+        "sampleSeconds": [
+          0,
+          0.25,
+          0.5,
+          1,
+          0
+        ],
+        "maximumAllowedComponentDifference": 2e-06
+      }
+    ],
+    "verified": [
+      "Actual PackageWriter ZIP -> measured static armature construction -> Blender importer -> saved file -> fresh process readback without helper module.",
+      "Original ordered joint/weight Float32 bits and source normal bits retained in final triangle corners; saved simple-expression drivers remain valid.",
+      "Raw weighted and normalized custom/corner normals match independent analytic rotations at authored keys, including backward playback. Between-key fidelity is not claimed by these samples.",
+      "Welded-seam package keeps distinct original normal weights while existing position groups use representative weights. Isolated mapper retains original raw bytes without opening raw production admission.",
+      "Legacy versions 2, 13 and guarded flat-shaded 14 omit the new field. Importer rejects misplaced fields, unsupported morph normals, malformed streams, invalid palettes and excess per-primitive memory before scene mutation.",
+      "Mixed skinned/unskinned instances retain normal fields; each bound palette is validated. Reversed/filtered original corner order is independent of welded position representatives."
+    ],
+    "componentLimits": {
+      "packageVersion": 15,
+      "evaluationVersion": 4,
+      "blender": "5.1.1",
+      "maximumJointsPerPalette": 1024,
+      "maximumOriginalSlots": 4,
+      "perPrimitiveBytes": 67108864,
+      "budgetFormula": "original vertices * slots * (8 or 9 with raw bytes) + original corners * (slots * 16 + 40)",
+      "aggregateSceneMemory": "Still requires final coordinator accounting; external Blender process remains memory/time bounded."
+    },
+    "payloads": [
+      {
+        "path": "src/Slfx77.Multitool.Media.Blender/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.dll",
+        "sha256": "F0A99DCFAAB2E40F41F329871679E4900B050F409611CBB7358BE7DAC3002674",
+        "version": "0.1.0-preview.20260910.1+9e863904f70b5827879e4ea59603cb023fd5b1ec"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Blender.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.Tests.dll",
+        "sha256": "D6E3C4E5F1257FE9F14430884EF0919E6E3EF6DAE19DEA5A52F3FD077036A2FD",
+        "version": "0.1.0-preview.20260910.1+6dc62222cfcbc525e30ef23a1a02fb5c98bb5343"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Blender.Tests\\bin\\Release\\net10.0\\blender\\skin_normals.py",
+        "sha256": "CCFC8CDCE42057572514AB60EC5C54F63594A5FABF3A35A34761CC7DA8D48E6D"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Blender.Tests\\bin\\Release\\net10.0\\blender\\import_model.py",
+        "sha256": "EA61B04401398C796B51CB181EF748A4EB46C8924CCFF461670B36134376F7B2"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Blender.Tests\\bin\\Release\\net10.0\\blender\\prepare_armatures.py",
+        "sha256": "4B82E5C4E8607947922350D1B1F8475DCD9481DB9DA559DF945C83662EA99F89"
+      }
+    ],
+    "records": [
+      "normal-package.json",
+      "normal-package-corrected.json",
+      "normal-package-native.json",
+      "normal-package-retention.json"
+    ],
+    "storage": {
+      "newTemporaryDirectories": [
+        [],
+        [],
+        []
+      ],
+      "rawBytesRemoved": 436239.0,
+      "compressedBytesRetained": 40462.0,
+      "decodedHashesVerified": true,
+      "executionDirectoryBeforeBytes": 487154,
+      "executionDirectoryAfterBytes": 481167,
+      "newBuildTrees": 0,
+      "newBackupsOrCheckouts": 0,
+      "note": "Completed logs and generated runners compressed; different earlier armature-static script archive retained separately. No recursive cleanup or private/source removal."
+    },
+    "pending": [
+      "Enclose destination graph arithmetic over complete source-normal windows, then finish native-key refinement and final writer admission.",
+      "Cover remaining source layouts, source geometry pose admission and rigid bindings; deliberately adopt in AWE with actual consumer evidence.",
+      "Account for aggregate final scene preparation memory separately from the per-primitive normal transport allowance.",
+      "Source-hashed callable reviews and full M1-M6/TB1-TB6 acceptance remain open."
     ]
   }
 }

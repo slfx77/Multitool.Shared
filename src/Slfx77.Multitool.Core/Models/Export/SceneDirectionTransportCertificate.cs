@@ -22,6 +22,8 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// time domain remain caller premises. Neither entry substitutes inverse-transpose arithmetic for source deformation.
 /// EncloseStoredNormalPair compares two completed stores with optional ideal coordinate conversions; it makes no claim
 /// about the arithmetic that produced either store or about a destination shader's normal transport.
+/// EncloseWithStoredNormal retains original source-map execution and admits a complete destination local stored-normal
+/// box. Its derivation is a caller premise; subsequent destination transport remains conditional on DestinationRuntimeProfile.
 /// </remarks>
 [SuppressMessage("Sonar", "S107", Justification = "The numeric overloads keep original/written vectors, source/destination evidence, output ownership and cancellation explicit; forwarding overloads preserve those distinct contracts.")]
 public static class SceneDirectionTransportCertificate
@@ -192,6 +194,55 @@ public static class SceneDirectionTransportCertificate
             destinationTangent, minimumReciprocalCondition, cancellationToken);
     }
 
+    /// <summary>Retains source hierarchy execution and bounds destination transport of a complete stored-normal box.</summary>
+    /// <param name="hierarchy">Completed rigid hierarchy evidence over the same domain as the destination normal ranges.</param>
+    /// <param name="sourceNormal">Original finite nonzero authored normal before source-map execution.</param>
+    /// <param name="destinationNormal">Three finite Float32-bounded component ranges after the actual destination local store.</param>
+    /// <param name="output">The identical ideal output context used by the hierarchy, or null.</param>
+    /// <param name="minimumReciprocalCondition">Exclusive reciprocal infinity-condition threshold in [0,1).</param>
+    /// <param name="cancellationToken">Cancels before bounded stages and final publication.</param>
+    /// <returns>Source and destination normal angular evidence, runtime condition floors and determinant signs; no tangent evidence.</returns>
+    /// <exception cref="ArgumentNullException">The hierarchy is null.</exception>
+    /// <exception cref="ArgumentException">The destination range shape or recorded output context is invalid.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">An authored normal, destination component or condition threshold is invalid.</exception>
+    /// <exception cref="NotSupportedException">A finite nonzero direction, invariant determinant or runtime condition cannot be proved.</exception>
+    /// <remarks>
+    /// The caller must enclose every reached local store, including import normalization, over the hierarchy's complete
+    /// domain. Independent component ranges preserve no assumed normalization or time correlation. Source direction
+    /// arithmetic and its final Float32 store precede ideal output conversion. Every destination input is propagated
+    /// through the existing binary32 scaled-cofactor and scaled-normalization profile; this does not qualify a particular
+    /// importer, Blender normal kernel, approximate reciprocal-square-root or flush-to-zero execution. Boxes containing
+    /// the zero vector are refused. No endpoint sampling is used. Work and auxiliary space are O(1).
+    /// </remarks>
+    public static SceneDirectionTransportError EncloseWithStoredNormal(SceneHierarchyNodeError hierarchy,
+        Vector3 sourceNormal, ReadOnlySpan<SceneClockInterval> destinationNormal,
+        SceneHierarchyOutputTransform? output = null,
+        double minimumReciprocalCondition = DefaultMinimumReciprocalCondition,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(hierarchy);
+        cancellationToken.ThrowIfCancellationRequested();
+        ValidateErrors(hierarchy.SourceDocumentArithmeticErrors);
+        ValidateErrors(hierarchy.DestinationErrors);
+        ValidateVector(sourceNormal);
+        ValidateStoredNormalRange(destinationNormal, nameof(destinationNormal));
+        if (!double.IsFinite(minimumReciprocalCondition) || minimumReciprocalCondition < 0 || minimumReciprocalCondition >= 1)
+            throw new ArgumentOutOfRangeException(nameof(minimumReciprocalCondition));
+        RequireMatchingOutput(hierarchy.SourceDocumentWorld, hierarchy.ReferenceWorld, output);
+        var amplification = output is null ? 1 : Arithmetic.Condition(output.IdealSourceTransform);
+        var source = Arithmetic.Evaluate(hierarchy.SourceDocumentWorld, hierarchy.SourceDocumentArithmeticErrors,
+            sourceNormal, null, false, minimumReciprocalCondition);
+        cancellationToken.ThrowIfCancellationRequested();
+        var destination = Arithmetic.EvaluateStoredNormal(hierarchy.ReferenceWorld, hierarchy.DestinationErrors,
+            destinationNormal, minimumReciprocalCondition);
+        var changed = Arithmetic.StoredNormalInputChange(hierarchy.ReferenceWorld, sourceNormal, destinationNormal);
+        var normal = new SceneDirectionAngularError(OutputAngle(source.Normal, amplification, output is not null),
+            Arithmetic.Sum(destination.Normal, changed));
+        cancellationToken.ThrowIfCancellationRequested();
+        return new SceneDirectionTransportError(normal, null, null,
+            source.Condition, destination.Condition, source.Sign, destination.Sign);
+    }
+
     /// <summary>Reuses complete blended-map evidence without moving source direction rounding after output conversion.</summary>
     /// <param name="map">The all-influence source and target map evidence from skin preparation.</param>
     /// <param name="normal">Original finite nonzero normal.</param><param name="tangent">Optional original tangent and sign.</param>
@@ -296,15 +347,24 @@ public static class SceneDirectionTransportCertificate
         if (normal.Count != 3)
             throw new ArgumentException("A stored normal range requires exactly three component envelopes.", parameterName);
         var result = new SceneClockInterval[3];
-        for (var lane = 0; lane < result.Length; lane++)
+        for (var lane = 0; lane < result.Length; lane++) result[lane] = normal[lane];
+        ValidateStoredNormalRange(result, parameterName);
+        return result;
+    }
+
+    /// <summary>Validates borrowed stored-component bounds without retaining or changing the caller's range.</summary>
+    /// <param name="normal">Exactly three finite Float32-bounded component intervals.</param>
+    /// <param name="parameterName">The public parameter to identify in validation failures.</param>
+    private static void ValidateStoredNormalRange(ReadOnlySpan<SceneClockInterval> normal, string parameterName)
+    {
+        if (normal.Length != 3)
+            throw new ArgumentException("A stored normal range requires exactly three component envelopes.", parameterName);
+        foreach (var value in normal)
         {
-            var value = normal[lane];
             if (!double.IsFinite(value.Low) || !double.IsFinite(value.High) || value.Low > value.High ||
                 value.Low < -float.MaxValue || value.High > float.MaxValue)
                 throw new ArgumentOutOfRangeException(parameterName, "Each range must enclose finite Float32 stores.");
-            result[lane] = value;
         }
-        return result;
     }
 
     /// <summary>Requires an actual nonzero authored/written direction instead of inventing a reconstruction.</summary>

@@ -1,0 +1,200 @@
+// SPDX-License-Identifier: 0BSD
+
+using Slfx77.Multitool.Core.Models.Export;
+
+namespace Slfx77.Multitool.Media.Blender;
+
+/// <summary>Reuses exact primitive owners while the existing hierarchy coordinator refines complete original phases.</summary>
+/// <remarks>This is a supported-profile geometry obligation on the existing source, layout and work owner. It
+/// borrows immutable geometry, creates package lane lowering once, and uses one palette per skin and window.
+/// All retained and query buffers are reserved by BlendNativeSceneGeometryAdmission before construction.
+/// Point and normal bounds use the existing declared conditional arithmetic profiles; no final Blender renderer
+/// or production source-admission claim follows from completing this measurement.</remarks>
+internal sealed class BlendNativeSceneGeometry
+{
+    private readonly BlendNativeHierarchyPreparation _owner;
+    private readonly IReadOnlyList<BlendArmatureSceneBinding>? _armatures;
+    private readonly Placement[] _placements;
+    private readonly int _vertices;
+
+    /// <summary>Retains completed original placement and package lane identities without copying source geometry.</summary>
+    private BlendNativeSceneGeometry(BlendNativeHierarchyPreparation owner,
+        IReadOnlyList<BlendArmatureSceneBinding>? armatures, BlendSkinLaneLowering lanes, Placement[] placements, int vertices)
+    {
+        _owner = owner;
+        _armatures = armatures;
+        SkinLanes = lanes;
+        _placements = placements;
+        _vertices = vertices;
+    }
+
+    /// <summary>The one exact package lane lowering retained for every phase and eventual mapping.</summary>
+    private BlendSkinLaneLowering SkinLanes { get; }
+
+    /// <summary>Prepares every original placement only after the complete allocation and traversal reservation succeeds.</summary>
+    /// <param name="owner">The existing persistent complete-scene owner.</param>
+    /// <param name="armatures">Its measured original-order bindings, or null for an entirely unskinned source.</param>
+    /// <param name="admission">The already admitted complete retained and query reservation.</param>
+    /// <param name="token">Cancels lowering, raw weight preparation and atomic publication.</param>
+    /// <returns>One immutable plan reused by all geometry analyses on this hierarchy owner.</returns>
+    internal static BlendNativeSceneGeometry Prepare(BlendNativeHierarchyPreparation owner,
+        IReadOnlyList<BlendArmatureSceneBinding>? armatures, BlendNativeSceneGeometryAdmission admission, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var source = owner.Source;
+        var lanes = BlendSkinLaneLowering.Create(source, token);
+        var placements = new Placement[admission.PlacementCount];
+        var next = 0;
+        for (var node = 0; node < source.Nodes.Count; node++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (source.Nodes[node].MeshIndex is not { } mesh) continue;
+            for (var primitive = 0; primitive < source.Meshes[mesh].Primitives.Count; primitive++)
+            {
+                token.ThrowIfCancellationRequested();
+                var skin = source.Nodes[node].SkinIndex;
+                var raw = skin is { } index
+                    ? BlendNativeSkinGeometry.Prepare(armatures![index], node, primitive,
+                        lanes.Primitive(mesh, primitive)!, token, owner.ChargeWork)
+                    : null;
+                placements[next++] = new Placement(node, primitive, skin, raw);
+            }
+        }
+        token.ThrowIfCancellationRequested();
+        return new BlendNativeSceneGeometry(owner, armatures, lanes, placements, admission.VertexCount);
+    }
+
+    /// <summary>Runs complete geometry obligations inside the existing hierarchy traversal and publishes only final phase bounds.</summary>
+    /// <param name="analyze">The existing guarded AnalyzeRefined traversal with its unchanged persistent budgets.</param>
+    /// <param name="token">Cancels phase reset, palette and vertex comparisons and result publication.</param>
+    /// <returns>Complete finite geometry maxima and exact final hierarchy and package lane identities.</returns>
+    internal BlendNativeSceneGeometryResult Analyze(
+        Func<Func<int?, float, float, BlendNativeHierarchyWindow, bool>, Action<int?>, BlendNativeHierarchyResult> analyze,
+        CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        _owner.ChargeWork(_owner.Source.Animations.Count + 1);
+        _owner.ChargeWork(_owner.Source.Skins.Count);
+        var phases = new Accumulator[_owner.Source.Animations.Count + 1];
+        var palettes = new BlendArmatureDestinationPalette?[_owner.Source.Skins.Count];
+        var positionLimit = BlendFidelityBounds.PositionMaximumMeters * _owner.OptionScale;
+        if (!double.IsFinite(positionLimit) || positionLimit < 0)
+            throw new NotSupportedException("Complete native geometry requires a finite scaled position limit.");
+        var hierarchy = analyze((index, first, last, window) =>
+        {
+            token.ThrowIfCancellationRequested();
+            Accumulator measured;
+            try
+            {
+                measured = Measure(window, palettes, token);
+            }
+            catch (NotSupportedException error) when (first < last && !SceneBoundResourceFailure.IsResourceFailure(error))
+            {
+                return false;
+            }
+            catch (ArithmeticException error) when (first < last && error is not OverflowException)
+            {
+                return false;
+            }
+            if (measured.Position > positionLimit || measured.Angle > BlendFidelityBounds.AngleMaximumDegrees)
+                return false;
+            ref var phase = ref phases[index is { } clip ? clip + 1 : 0];
+            phase.Include(measured);
+            return true;
+        }, index =>
+        {
+            token.ThrowIfCancellationRequested();
+            _owner.ChargeWork(1);
+            phases[index is { } clip ? clip + 1 : 0] = default;
+        });
+
+        token.ThrowIfCancellationRequested();
+        _owner.ChargeWork(phases.Length);
+        var completed = new BlendNativeSceneGeometryPhase[phases.Length];
+        for (var phase = 0; phase < completed.Length; phase++)
+        {
+            token.ThrowIfCancellationRequested();
+            var bounds = phases[phase];
+            if (!bounds.Seen) throw new InvalidOperationException("Complete native geometry is missing an original phase.");
+            completed[phase] = new BlendNativeSceneGeometryPhase(phase == 0 ? null : phase - 1, _vertices,
+                bounds.Position, bounds.Angle, bounds.Length, bounds.Zero);
+        }
+        token.ThrowIfCancellationRequested();
+        _owner.RequireNativeRevision(hierarchy.NativeRevision);
+        return new BlendNativeSceneGeometryResult(hierarchy, SkinLanes, completed);
+    }
+
+    /// <summary>Compares every original placement and vertex even after an earlier primitive exceeds a limit.</summary>
+    private Accumulator Measure(BlendNativeHierarchyWindow window, BlendArmatureDestinationPalette?[] palettes,
+        CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        // Prepay cleanup so cancellation or a query failure cannot retain the previous window's palette.
+        _owner.ChargeWork(palettes.Length);
+        try
+        {
+            var result = new Accumulator();
+            var vertices = 0;
+            foreach (var placement in _placements)
+            {
+                token.ThrowIfCancellationRequested();
+                _owner.ChargeWork(1);
+                BlendNativeSkinGeometryWindow geometry;
+                if (placement.Skin is { } skin)
+                {
+                    var palette = palettes[skin] ??= _armatures![skin].Enclose(window, token);
+                    geometry = placement.Raw!.Enclose(window, palette, token);
+                }
+                else
+                    geometry = BlendNativePlacementGeometry.Enclose(window, placement.Node, placement.Primitive, token, _owner.ChargeWork);
+                RequireFinite(geometry);
+                vertices = checked(vertices + geometry.VertexCount);
+                result.Position = Math.Max(result.Position, geometry.MaximumPositionError);
+                result.Angle = Math.Max(result.Angle, geometry.MaximumNormalErrorDegrees);
+                result.Length = Math.Max(result.Length, geometry.MaximumRawNormalLengthChange);
+                result.Zero = checked(result.Zero + geometry.UndefinedZeroNormalCount);
+            }
+            if (vertices != _vertices) throw new InvalidOperationException("Complete native geometry lost an original vertex placement.");
+            result.Seen = true;
+            token.ThrowIfCancellationRequested();
+            return result;
+        }
+        finally
+        {
+            Array.Clear(palettes);
+        }
+    }
+
+    /// <summary>Prevents nonfinite, negative or incomplete primitive evidence from entering any phase aggregate.</summary>
+    private static void RequireFinite(BlendNativeSkinGeometryWindow geometry)
+    {
+        if (geometry.VertexCount < 0 || geometry.UndefinedZeroNormalCount < 0 || geometry.UndefinedZeroNormalCount > geometry.VertexCount ||
+            !double.IsFinite(geometry.MaximumPositionError) || geometry.MaximumPositionError < 0 ||
+            !double.IsFinite(geometry.MaximumNormalErrorDegrees) || geometry.MaximumNormalErrorDegrees is < 0 or > 180 ||
+            !double.IsFinite(geometry.MaximumRawNormalLengthChange) || geometry.MaximumRawNormalLengthChange < 0)
+            throw new NotSupportedException("Complete native geometry requires finite complete primitive bounds.");
+    }
+
+    /// <summary>Retains exact original node/primitive and optional raw skin preparation identities.</summary>
+    private readonly record struct Placement(int Node, int Primitive, int? Skin, BlendNativeSkinGeometry? Raw);
+
+    /// <summary>Stores provisional scalar maxima without allocating one record for every diagnostic query.</summary>
+    private struct Accumulator
+    {
+        internal double Position;
+        internal double Angle;
+        internal double Length;
+        internal int Zero;
+        internal bool Seen;
+
+        /// <summary>Merges only accepted current-candidate evidence into this phase attempt.</summary>
+        internal void Include(Accumulator window)
+        {
+            Position = Math.Max(Position, window.Position);
+            Angle = Math.Max(Angle, window.Angle);
+            Length = Math.Max(Length, window.Length);
+            Zero = Math.Max(Zero, window.Zero);
+            Seen = true;
+        }
+    }
+}

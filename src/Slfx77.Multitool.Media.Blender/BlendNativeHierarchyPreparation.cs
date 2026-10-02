@@ -17,7 +17,9 @@ namespace Slfx77.Multitool.Media.Blender;
 /// stored-time points, restarting that original clip before publishing any of its provisional evidence.
 /// Repeated references to one original clip share candidates; refining a later occurrence restarts complete
 /// traversal so earlier occurrences cannot contribute stale maxima. Distinct clips retain their local retries.
-/// This owner does not certify geometry, armature deformation, normals, pixels or production export admission.</remarks>
+/// Analyze and AnalyzeRefined retain transform-only evidence. AnalyzeGeometry adds complete geometry under the
+/// declared conditional point and normal arithmetic profiles; it does not certify a final Blender renderer,
+/// materials, pixels or production source admission.</remarks>
 internal sealed class BlendNativeHierarchyPreparation
 {
     private const int MaximumWork = SceneSourcePoseBounds.MaximumWorkItems;
@@ -26,6 +28,7 @@ internal sealed class BlendNativeHierarchyPreparation
     private readonly BlendGrannySrtPreparation _preparation;
     private long _retainedContextBytes;
     private ReadOnlyCollection<BlendArmatureSceneBinding>? _armatures;
+    private BlendNativeSceneGeometry? _geometry;
     private int _analyzing;
 
     /// <summary>Retains exact immutable owners without keeping any phase or previously completed comparison arrays.</summary>
@@ -148,9 +151,9 @@ internal sealed class BlendNativeHierarchyPreparation
             {
                 token.ThrowIfCancellationRequested();
                 retained += BlendArmatureSceneBinding.EstimateRetainedBytes(Source.Skins[skin].JointNodeIndices.Count);
-                RequireArmatureMemory(retained);
+                RequireRetainedMemory(retained);
             }
-            RequireArmatureMemory(retained);
+            RequireRetainedMemory(retained);
             var pending = new BlendArmatureSceneBinding[Source.Skins.Count];
             for (var skin = 0; skin < pending.Length; skin++)
             {
@@ -171,15 +174,51 @@ internal sealed class BlendNativeHierarchyPreparation
         }
     }
 
-    /// <summary>Includes existing external owners and prepared native curves before allocating an armature batch.</summary>
-    /// <param name="additional">The complete binding reservation, including retained measured factors and query scratch.</param>
+    /// <summary>Includes external owners and prepared native curves before allocating complete binding or geometry buffers.</summary>
+    /// <param name="additional">The complete additional reservation, including retained owners and current query scratch.</param>
     /// <exception cref="NotSupportedException">The peak exceeds the aggregate 256 MiB scene allowance.</exception>
-    private void RequireArmatureMemory(long additional)
+    private void RequireRetainedMemory(long additional)
     {
         const long maximumBytes = 256L * 1024 * 1024;
         if (_retainedContextBytes > maximumBytes || additional > maximumBytes - _retainedContextBytes ||
             _preparation.RetainedBytes > maximumBytes - _retainedContextBytes - additional)
-            throw SceneBoundResourceFailure.Create("Complete Blender armature preparation exceeds its retained and query memory allowance.");
+            throw SceneBoundResourceFailure.Create("Complete Blender preparation exceeds its retained and query memory allowance.");
+    }
+
+    /// <summary>Measures every original mesh placement over rest and every complete original clip under fixed geometry limits.</summary>
+    /// <param name="token">Cancels preparation, native refinement, geometry comparison and final publication.</param>
+    /// <returns>Complete original-order geometry bounds and the exact final hierarchy and package lane owners.</returns>
+    /// <remarks>Measured armature bindings must already cover all source skins. The supported profile is unchanged
+    /// unskinned geometry and original four-byte skin inputs without morphs or point remapping. This conditional
+    /// point and normal execution result does not widen production source admission or certify the final Blender
+    /// renderer, tangents, materials, lighting or pixels.</remarks>
+    /// <exception cref="InvalidOperationException">Armature preparation is missing or this owner is already active.</exception>
+    /// <exception cref="NotSupportedException">A geometry profile, fixed fidelity limit or persistent resource allowance refuses.</exception>
+    internal BlendNativeSceneGeometryResult AnalyzeGeometry(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (Interlocked.CompareExchange(ref _analyzing, 1, 0) != 0)
+            throw new InvalidOperationException("Complete Blender preparation is not concurrent or reentrant.");
+        try
+        {
+            if (Source.Skins.Count != 0 && _armatures is null)
+                throw new InvalidOperationException("Complete geometry comparison requires measured bindings for every original skin.");
+            if (_geometry is null)
+            {
+                var admission = BlendNativeSceneGeometryAdmission.Measure(this, token);
+                RequireRetainedMemory(admission.RetainedBytes);
+                var pending = BlendNativeSceneGeometry.Prepare(this, _armatures, admission, token);
+                token.ThrowIfCancellationRequested();
+                RequireRetainedMemory(admission.RetainedBytes);
+                _retainedContextBytes += admission.RetainedBytes;
+                _geometry = pending;
+            }
+            return _geometry.Analyze((accept, begin) => AnalyzeCompletePhases(accept, begin, token), token);
+        }
+        finally
+        {
+            Volatile.Write(ref _analyzing, 0);
+        }
     }
 
     /// <summary>Visits independent true rest and every original clip, publishing maxima only after complete coverage.</summary>
@@ -226,27 +265,35 @@ internal sealed class BlendNativeHierarchyPreparation
             throw new InvalidOperationException("Complete Blender hierarchy preparation is not concurrent or reentrant.");
         try
         {
-            ChargeWork(Source.Nodes.Count);
-            var errors = new double[Source.Nodes.Count];
-            while (true)
-            {
-                token.ThrowIfCancellationRequested();
-                if (!TryVisitCompletePhases(acceptWindow, beginPhase, errors, out var accepted, out var revision, token))
-                {
-                    token.ThrowIfCancellationRequested();
-                    ChargeWork(errors.Length);
-                    Array.Clear(errors);
-                    continue;
-                }
-                token.ThrowIfCancellationRequested();
-                RequireNativeRevision(revision);
-                return new BlendNativeHierarchyResult(Source, Layout, OptionScale, Source.Animations.Count + 1, accepted, errors,
-                    _preparation, revision);
-            }
+            return AnalyzeCompletePhases(acceptWindow, beginPhase, token);
         }
         finally
         {
             Volatile.Write(ref _analyzing, 0);
+        }
+    }
+
+    /// <summary>Runs the existing complete fixed or refining traversal under an already acquired owner guard.</summary>
+    private BlendNativeHierarchyResult AnalyzeCompletePhases(
+        Func<int?, float, float, BlendNativeHierarchyWindow, bool> acceptWindow,
+        Action<int?>? beginPhase, CancellationToken token)
+    {
+        ChargeWork(Source.Nodes.Count);
+        var errors = new double[Source.Nodes.Count];
+        while (true)
+        {
+            token.ThrowIfCancellationRequested();
+            if (!TryVisitCompletePhases(acceptWindow, beginPhase, errors, out var accepted, out var revision, token))
+            {
+                token.ThrowIfCancellationRequested();
+                ChargeWork(errors.Length);
+                Array.Clear(errors);
+                continue;
+            }
+            token.ThrowIfCancellationRequested();
+            RequireNativeRevision(revision);
+            return new BlendNativeHierarchyResult(Source, Layout, OptionScale, Source.Animations.Count + 1, accepted, errors,
+                _preparation, revision);
         }
     }
 

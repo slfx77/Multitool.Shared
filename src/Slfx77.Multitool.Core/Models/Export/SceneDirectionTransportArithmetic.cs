@@ -22,6 +22,28 @@ internal static class SceneDirectionTransportArithmetic
     /// <returns>Angular radii, runtime condition floor and invariant determinant sign.</returns>
     internal static (double Normal, double? Tangent, double? Bitangent, double Condition, int Sign) Evaluate(
         SceneAffineMatrixEnvelope reference, IReadOnlyList<double> errors, Vector3 normal, Vector4? tangent,
+        bool binary32, double minimumCondition) =>
+        Evaluate(reference, errors, Vector(normal), tangent, binary32, minimumCondition);
+
+    /// <summary>Bounds destination execution for every completed stored input in the supplied component box.</summary>
+    /// <param name="reference">Exact-real destination map over the complete common window.</param>
+    /// <param name="errors">Complete destination map errors relative to that reference.</param>
+    /// <param name="normal">Three validated stored-component intervals; no additional input store is charged.</param>
+    /// <param name="minimumCondition">Exclusive destination reciprocal infinity-condition threshold.</param>
+    /// <returns>Normal arithmetic radius, runtime condition floor and invariant determinant sign under the declared profile.</returns>
+    internal static (double Normal, double? Tangent, double? Bitangent, double Condition, int Sign) EvaluateStoredNormal(
+        SceneAffineMatrixEnvelope reference, IReadOnlyList<double> errors, ReadOnlySpan<Bound> normal,
+        double minimumCondition) => Evaluate(reference, errors, Vector(normal), null, true, minimumCondition);
+
+    /// <summary>Shares the qualified cofactor and normalization schedule for exact and interval normal inputs.</summary>
+    /// <param name="reference">Common exact-real affine reference.</param><param name="errors">Already charged map errors.</param>
+    /// <param name="input">Three actual normal component expressions, without an invented input store.</param>
+    /// <param name="tangent">Optional actual tangent and sign.</param>
+    /// <param name="binary32">Whether to use the declared target profile instead of the source double profile.</param>
+    /// <param name="minimumCondition">Exclusive reciprocal infinity-condition threshold.</param>
+    /// <returns>Angular radii, runtime condition floor and invariant determinant sign.</returns>
+    private static (double Normal, double? Tangent, double? Bitangent, double Condition, int Sign) Evaluate(
+        SceneAffineMatrixEnvelope reference, IReadOnlyList<double> errors, Scalar[] input, Vector4? tangent,
         bool binary32, double minimumCondition)
     {
         var unit = binary32 ? FloatUnit : DoubleUnit;
@@ -31,7 +53,7 @@ internal static class SceneDirectionTransportArithmetic
         foreach (var value in map) maximum = Math.Max(maximum, Magnitude(value));
         if (!(maximum > 0)) throw Unresolved();
         if (binary32 && (maximum > float.MaxValue ||
-            Product(8, Sum(Math.Abs((double)normal.X), Sum(Math.Abs((double)normal.Y), Math.Abs((double)normal.Z)))) > float.MaxValue))
+            Product(8, Sum(input[0].Value.Magnitude(), Sum(input[1].Value.Magnitude(), input[2].Value.Magnitude()))) > float.MaxValue))
             throw new NotSupportedException("Direction transport may overflow the actual scaled binary32 normal kernel.");
         var scale = Math.ScaleB(1, Math.ILogB(maximum) + 1);
         var scaled = new Scalar[9];
@@ -57,7 +79,6 @@ internal static class SceneDirectionTransportArithmetic
         condition = SubtractFloor(condition, Sum(Product(unit, condition), underflow));
         if (!(condition > minimumCondition))
             throw new NotSupportedException("Direction transport cannot prove the requested reciprocal condition; narrow the parameter window or retain the diagnostic.");
-        var input = Vector(normal);
         var transported = Forward(cofactor, input, unit, underflow);
         var normalFloor = ProductFloor(NormFloor(input), DivideFloor(determinantFloor, NormUpper(scaled, false)));
         var normalError = Direction(transported, normalFloor, binary32, true);
@@ -176,6 +197,15 @@ internal static class SceneDirectionTransportArithmetic
         return (normal, InputChange(ta, tb, condition),
             InputChange(Cross(source, ta, a.W, 0, 0), Cross(destination, tb, b.W, 0, 0), condition));
     }
+
+    /// <summary>Charges the complete stored normal box against its original exact authored direction.</summary>
+    /// <param name="reference">Common destination comparison-space map, including any ideal output root.</param>
+    /// <param name="sourceNormal">Original exact authored normal before source-map execution.</param>
+    /// <param name="destinationNormal">Three complete destination stored-component intervals over the same window.</param>
+    /// <returns>A conservative angular input-change bound amplified by the reference map's condition.</returns>
+    internal static double StoredNormalInputChange(SceneAffineMatrixEnvelope reference, Vector3 sourceNormal,
+        ReadOnlySpan<Bound> destinationNormal) =>
+        InputChange(Vector(sourceNormal), Vector(destinationNormal), Condition(reference));
 
     /// <summary>Amplifies an already qualified angular radius through an exact ideal output transform.</summary>
     /// <param name="degrees">The source document-space angular radius.</param><param name="condition">Spectral-condition upper bound.</param>

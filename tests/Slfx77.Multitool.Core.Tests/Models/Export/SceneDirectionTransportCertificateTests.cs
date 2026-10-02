@@ -170,6 +170,117 @@ public sealed class SceneDirectionTransportCertificateTests
             new double[16], new double[16], Vector3.UnitZ, cancellationToken: canceled.Token));
     }
 
+    /// <summary>Exact completed input boxes preserve the existing vector profile, including output order and condition evidence.</summary>
+    [Fact]
+    public void ExactStoredNormalBoxAgreesWithWrittenVector()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var local = SceneAffineMatrixEnvelope.FromMatrix(Shear(.5f));
+        var root = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(.5f, -1.5f, 2));
+        var output = new SceneHierarchyOutputTransform(root, root, new double[16]);
+        var hierarchy = Assert.Single(SceneHierarchyArithmeticCertificate.Enclose(
+            [new SceneHierarchyConversionNode(null, local, 0, [local])], output, token));
+        var source = new Vector3(1, 2, 3);
+        var written = Vector3.Normalize(source);
+        var exact = SceneDirectionTransportCertificate.Enclose(hierarchy, source, output: output,
+            destinationNormal: written, cancellationToken: token);
+        var stored = SceneDirectionTransportCertificate.EncloseWithStoredNormal(hierarchy, source,
+            [Bound.Exact(written.X), Bound.Exact(written.Y), Bound.Exact(written.Z)], output, cancellationToken: token);
+        Assert.Equal(exact.Normal.SourceErrorDegrees, stored.Normal.SourceErrorDegrees);
+        Assert.Equal(exact.Normal.DestinationErrorDegrees, stored.Normal.DestinationErrorDegrees);
+        Assert.Equal(exact.MinimumSourceReciprocalCondition, stored.MinimumSourceReciprocalCondition);
+        Assert.Equal(exact.MinimumDestinationReciprocalCondition, stored.MinimumDestinationReciprocalCondition);
+        Assert.Equal(exact.SourceDeterminantSign, stored.SourceDeterminantSign);
+        Assert.Equal(exact.DestinationDeterminantSign, stored.DestinationDeterminantSign);
+        Assert.Null(stored.Tangent);
+        Assert.Null(stored.Bitangent);
+    }
+
+    /// <summary>Independent stored components cover corners and interior execution through reflected nonuniform output maps.</summary>
+    [Fact]
+    public void StoredNormalBoxCoversChangedDirectionsThroughOutput()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var map = Shear(.5f);
+        var local = SceneAffineMatrixEnvelope.FromMatrix(map);
+        var rootMatrix = Matrix4x4.CreateScale(.5f, -1.5f, 2) * Matrix4x4.CreateRotationZ(.25f);
+        var root = SceneAffineMatrixEnvelope.FromMatrix(rootMatrix);
+        var output = new SceneHierarchyOutputTransform(root, root, new double[16]);
+        var hierarchy = Assert.Single(SceneHierarchyArithmeticCertificate.Enclose(
+            [new SceneHierarchyConversionNode(null, local, 0, [local])], output, token));
+        var source = new Vector3(1, 2, 3);
+        var center = Vector3.Normalize(source);
+        Bound[] stored = [Bound.Around(center.X, .002), Bound.Around(center.Y, .001), Bound.Around(center.Z, .003)];
+        var proof = SceneDirectionTransportCertificate.EncloseWithStoredNormal(hierarchy, source, stored,
+            output, cancellationToken: token);
+        var exact = SceneDirectionTransportCertificate.Enclose(hierarchy, source, output: output,
+            destinationNormal: center, cancellationToken: token);
+        Assert.True(proof.Normal.MaximumErrorDegrees > exact.Normal.MaximumErrorDegrees);
+        Assert.InRange(proof.Normal.MaximumErrorDegrees, 0, 30);
+        var original = SourceNormal(rootMatrix, SourceNormal(map, source));
+        for (var x = -1; x <= 1; x++)
+        {
+            for (var y = -1; y <= 1; y++)
+            {
+                for (var z = -1; z <= 1; z++)
+                {
+                    var written = center + new Vector3(x * .0019f, y * .0009f, z * .0029f);
+                    Assert.InRange(Angle(original, TargetNormal(map * rootMatrix, written)),
+                        0, proof.Normal.MaximumErrorDegrees);
+                }
+            }
+        }
+        Assert.Throws<ArgumentException>(() => SceneDirectionTransportCertificate.EncloseWithStoredNormal(
+            hierarchy, source, stored, cancellationToken: token));
+        var retained = proof.Normal.MaximumErrorDegrees;
+        stored[0] = Bound.Exact(100);
+        Assert.Equal(retained, proof.Normal.MaximumErrorDegrees);
+    }
+
+    /// <summary>Nonzero endpoints cannot admit a box containing zero; zero and singular execution remain unsupported.</summary>
+    [Fact]
+    public void StoredNormalBoxesRefuseZeroInteriorAndSingularMaps()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var local = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+        var hierarchy = Assert.Single(SceneHierarchyArithmeticCertificate.Enclose(
+            [new SceneHierarchyConversionNode(null, local, 0, [local])], cancellationToken: token));
+        Assert.Throws<NotSupportedException>(() => SceneDirectionTransportCertificate.EncloseWithStoredNormal(
+            hierarchy, Vector3.UnitX, [Bound.Around(0, 1), Bound.Exact(0), Bound.Exact(0)], cancellationToken: token));
+        Assert.Throws<NotSupportedException>(() => SceneDirectionTransportCertificate.EncloseWithStoredNormal(
+            hierarchy, Vector3.UnitX, [Bound.Exact(0), Bound.Exact(0), Bound.Exact(0)], cancellationToken: token));
+        var singular = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(1, 0, 1));
+        var singularHierarchy = Assert.Single(SceneHierarchyArithmeticCertificate.Enclose(
+            [new SceneHierarchyConversionNode(null, singular, 0, [singular])], cancellationToken: token));
+        Assert.Throws<NotSupportedException>(() => SceneDirectionTransportCertificate.EncloseWithStoredNormal(
+            singularHierarchy, Vector3.UnitX, [Bound.Exact(1), Bound.Exact(0), Bound.Exact(0)], cancellationToken: token));
+    }
+
+    /// <summary>Malformed boxes, overflowing stored input, invalid source direction and cancellation cannot publish evidence.</summary>
+    [Fact]
+    public void StoredNormalBoxValidationAndCancellationRemainExplicit()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var local = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+        var hierarchy = Assert.Single(SceneHierarchyArithmeticCertificate.Enclose(
+            [new SceneHierarchyConversionNode(null, local, 0, [local])], cancellationToken: token));
+        Assert.Throws<ArgumentException>(() => SceneDirectionTransportCertificate.EncloseWithStoredNormal(
+            hierarchy, Vector3.UnitX, [Bound.Exact(1), Bound.Exact(0)], cancellationToken: token));
+        Assert.Throws<ArgumentOutOfRangeException>(() => SceneDirectionTransportCertificate.EncloseWithStoredNormal(
+            hierarchy, Vector3.UnitX, [Bound.Exact(double.MaxValue), Bound.Exact(0), Bound.Exact(0)], cancellationToken: token));
+        Assert.Throws<ArgumentOutOfRangeException>(() => SceneDirectionTransportCertificate.EncloseWithStoredNormal(
+            hierarchy, Vector3.Zero, [Bound.Exact(1), Bound.Exact(0), Bound.Exact(0)], cancellationToken: token));
+        Assert.Throws<ArgumentOutOfRangeException>(() => SceneDirectionTransportCertificate.EncloseWithStoredNormal(
+            hierarchy, Vector3.UnitX, [Bound.Exact(1), Bound.Exact(0), Bound.Exact(0)], minimumReciprocalCondition: 1,
+            cancellationToken: token));
+        Assert.Throws<NotSupportedException>(() => SceneDirectionTransportCertificate.EncloseWithStoredNormal(
+            hierarchy, Vector3.UnitX, [Bound.Exact(float.MaxValue), Bound.Exact(0), Bound.Exact(0)], cancellationToken: token));
+        using var canceled = new CancellationTokenSource();
+        canceled.Cancel();
+        Assert.Throws<OperationCanceledException>(() => SceneDirectionTransportCertificate.EncloseWithStoredNormal(
+            hierarchy, Vector3.UnitX, [Bound.Exact(1), Bound.Exact(0), Bound.Exact(0)], cancellationToken: canceled.Token));
+    }
+
     /// <summary>Constructs finite reflected nonuniform shear with two continuously varying entries.</summary>
     private static Matrix4x4 Shear(float amount) => Matrix4x4.Identity with
     {

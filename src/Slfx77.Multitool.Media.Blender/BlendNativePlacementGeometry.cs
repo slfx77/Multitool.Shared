@@ -1,0 +1,72 @@
+// SPDX-License-Identifier: 0BSD
+
+using System.Numerics;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
+using B = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
+
+namespace Slfx77.Multitool.Media.Blender;
+
+/// <summary>Compares every vertex of one unskinned original placement against its prepared Blender hierarchy.</summary>
+/// <remarks>Position execution uses the existing conditional binary32 point profile. Normal execution uses the
+/// existing conditional cofactor and scaled-normalization profile, with the actual importer's Float32 custom-normal
+/// storage enclosed separately. These caller premises do not certify an arbitrary Blender render kernel or pixels.
+/// Source and destination normal profiles normalize directions, so no raw skin-normal amplitude claim is made.
+/// Tangents remain importer metadata. Queries take O(vertices) time and constant additional scratch storage.</remarks>
+internal static class BlendNativePlacementGeometry
+{
+    /// <summary>Measures complete rigid geometry over the window without accepting any fidelity budget.</summary>
+    /// <param name="window">The complete source/destination hierarchy for a common original phase interval.</param>
+    /// <param name="nodeIndex">Original unskinned mesh placement identity.</param>
+    /// <param name="primitiveIndex">Original primitive within that placement's mesh.</param>
+    /// <param name="token">Cancels each vertex and publication; no partial result escapes.</param>
+    /// <param name="chargeWork">The complete-export owner's persistent counter, charged before each point and direction.</param>
+    /// <returns>All original vertex bounds under the declared arithmetic, independently of admission limits.</returns>
+    /// <exception cref="ArgumentException">The placement does not identify complete unskinned hierarchy evidence.</exception>
+    /// <exception cref="NotSupportedException">Geometry requires skinning, reconstructed normals, morphs or point remapping.</exception>
+    internal static BlendNativeSkinGeometryWindow Enclose(BlendNativeHierarchyWindow window, int nodeIndex,
+        int primitiveIndex, CancellationToken token, Action<int> chargeWork)
+    {
+        ArgumentNullException.ThrowIfNull(window);
+        ArgumentNullException.ThrowIfNull(chargeWork);
+        token.ThrowIfCancellationRequested();
+        var source = window.Layout.Source;
+        if ((uint)nodeIndex >= (uint)source.Nodes.Count) throw new ArgumentOutOfRangeException(nameof(nodeIndex));
+        if (!ReferenceEquals(window.SourcePose.Document, source) || window.SourcePose.WorldMatrices.Count != source.Nodes.Count ||
+            window.Hierarchy.Count != source.Nodes.Count ||
+            !ReferenceEquals(window.Hierarchy[nodeIndex].SourceDocumentWorld, window.SourcePose.WorldMatrices[nodeIndex]))
+            throw new ArgumentException("Rigid geometry requires exact original-source and node-world hierarchy evidence.", nameof(window));
+        var node = source.Nodes[nodeIndex];
+        if (node.SkinIndex is not null || node.MeshIndex is not { } mesh)
+            throw new ArgumentException("Rigid geometry requires an unskinned mesh placement.", nameof(nodeIndex));
+        var primitives = source.Meshes[mesh].Primitives;
+        if ((uint)primitiveIndex >= (uint)primitives.Count) throw new ArgumentOutOfRangeException(nameof(primitiveIndex));
+        var primitive = primitives[primitiveIndex];
+        if (primitive.NormalMode != SceneNormalMode.Vertex || primitive.MorphTargets.Count != 0 ||
+            primitive.PointIndices is not null || primitive.SkinInfluences is not null)
+            throw new NotSupportedException("Rigid native comparison requires authored Vertex normals and unchanged unskinned positions without morphs or point remapping.");
+        var position = 0d;
+        var angle = 0d;
+        Span<B> storedNormal = stackalloc B[3];
+        foreach (var vertex in primitive.Vertices)
+        {
+            token.ThrowIfCancellationRequested();
+            chargeWork(1);
+            token.ThrowIfCancellationRequested();
+            position = Math.Max(position, SceneHierarchyPositionCertificate.Enclose(window.Hierarchy[nodeIndex],
+                vertex.Position, window.Output, token).MaximumEuclideanDisplacement);
+            chargeWork(1);
+            token.ThrowIfCancellationRequested();
+            if (vertex.Normal == Vector3.Zero)
+                throw new NotSupportedException("A zero authored normal has no defined rigid angular reference.");
+            BlendStoredNormalBounds.Enclose(vertex.Normal, storedNormal, token);
+            var direction = SceneDirectionTransportCertificate.EncloseWithStoredNormal(window.Hierarchy[nodeIndex],
+                vertex.Normal, storedNormal, window.Output, cancellationToken: token);
+            angle = Math.Max(angle, direction.Normal.MaximumErrorDegrees);
+        }
+        token.ThrowIfCancellationRequested();
+        if (!double.IsFinite(position) || !double.IsFinite(angle))
+            throw new NotSupportedException("Rigid geometry has no finite complete displacement or normal bound.");
+        return new BlendNativeSkinGeometryWindow(primitive.Vertices.Count, position, angle, 0, 0);
+    }
+}

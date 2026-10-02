@@ -26,6 +26,7 @@ namespace Slfx77.Multitool.Media.Blender;
 /// <param name="ClipClock">The original upstream clock, evaluated before the controller clock.</param>
 /// <param name="TrackClock">The original controller clock, retained separately from its derived native keys.</param>
 /// <param name="Target">The exact material, texture-layer or visibility identity; null for ordinary node channels.</param>
+/// <param name="SourceAnimation">Original clip owner for raw native sampling; not a derived or name-matched clip.</param>
 internal sealed record BlendAnimationCurve(
     string SourceDomain,
     int SourceTrack,
@@ -47,4 +48,5 @@ internal sealed record BlendAnimationCurve(
     SceneTransformTrack? TransformTrack = null,
     SceneAnimationClock? ClipClock = null,
     SceneAnimationClock? TrackClock = null,
-    ScenePropertyTarget? Target = null);
+    ScenePropertyTarget? Target = null,
+    SceneAnimation? SourceAnimation = null);

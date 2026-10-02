@@ -22,12 +22,18 @@ internal static class BlendAnimationMetadata
     /// <exception cref="NotSupportedException">Metadata exceeds its budget or contains text JSON cannot preserve exactly.</exception>
     internal static string Create(SceneAnimation clip, CancellationToken token)
     {
+        ArgumentNullException.ThrowIfNull(clip);
+        token.ThrowIfCancellationRequested();
         using var stream = new MemoryStream();
         using var writer = new Utf8JsonWriter(stream);
         writer.WriteStartObject();
         Text(writer, "sourceName", clip.Name);
         writer.WriteNumber("nativeFramesPerSecond", BlendAnimationAdmission.FramesPerSecond);
-        if (clip.DurationSeconds is { } duration) writer.WriteNumber("authoredDurationSeconds", duration);
+        if (clip.DurationSeconds is { } duration)
+        {
+            writer.WriteNumber("authoredDurationSeconds", duration);
+            writer.WriteNumber("authoredDurationBits", BitConverter.SingleToInt32Bits(duration));
+        }
         Clock(writer, clip.Clock);
         if (clip.Timing is { } timing)
         {
@@ -42,7 +48,11 @@ internal static class BlendAnimationMetadata
         if (clip.SourcePolicy is { } policy)
         {
             writer.WriteStartObject("sourcePolicy");
-            if (policy.Weight is { } weight) writer.WriteNumber("weight", weight);
+            if (policy.Weight is { } weight)
+            {
+                writer.WriteNumber("weight", weight);
+                writer.WriteNumber("weightBits", BitConverter.SingleToInt32Bits(weight));
+            }
             Evidence(writer, policy.Provenance, policy.Evidence);
             if (policy.AccumulationRoot is { } root)
             {
@@ -62,6 +72,7 @@ internal static class BlendAnimationMetadata
             token.ThrowIfCancellationRequested();
             writer.WriteStartObject();
             writer.WriteNumber("timeSeconds", item.TimeSeconds);
+            writer.WriteNumber("timeBits", BitConverter.SingleToInt32Bits(item.TimeSeconds));
             Text(writer, "text", item.Text);
             writer.WriteEndObject();
             RequireBudget(writer);
@@ -96,8 +107,12 @@ internal static class BlendAnimationMetadata
             {
                 Vector(writer, "sourceTimes", matrix.Times, token);
                 if (matrix.CurveDurationSeconds is { } curveDuration)
+                {
                     writer.WriteNumber("curveDurationSeconds", curveDuration);
+                    writer.WriteNumber("curveDurationBits", BitConverter.SingleToInt32Bits(curveDuration));
+                }
                 if (matrix.GrannySrt is { } srt) GrannySrt(writer, srt, token);
+                if (matrix.Granny2Srt is { } native) Granny2Srt(writer, native, token);
             }
 
             if (curve.StaticValue is { } fallback) Vector(writer, "staticValue", fallback, token);
@@ -179,7 +194,43 @@ internal static class BlendAnimationMetadata
         writer.WriteEndObject();
         RequireBudget(writer);
         writer.Flush();
+        token.ThrowIfCancellationRequested();
         return Encoding.UTF8.GetString(stream.GetBuffer(), 0, checked((int)stream.Length));
+    }
+
+    /// <summary>Retains original Granny 2 controls and native pose policy without sampling or changing quaternion amplitude.</summary>
+    /// <param name="writer">The bounded containing metadata writer.</param>
+    /// <param name="source">The unchanged raw source, including prepared contribution signs and both arithmetic precisions.</param>
+    /// <param name="token">Cancels every original scalar write.</param>
+    private static void Granny2Srt(Utf8JsonWriter writer, SceneGranny2SrtCurve source, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        writer.WriteStartObject("granny2Srt");
+        writer.WriteNumber("version", 1);
+        writer.WriteString("policy", "GRANNY2_2_4_0_10_NONCYCLING_UNIT_WEIGHT");
+        writer.WriteString("execution", "sourceMetadataOnly");
+        writer.WriteString("matrixConvention", "RowVector");
+        writer.WriteString("scalarEncoding", "Float32Int32Bits");
+        writer.WriteNumber("components", (int)source.Components);
+        writer.WriteString("bindingPrecision", source.BindingPrecision.ToString());
+        writer.WriteString("samplingPrecision", source.SamplingPrecision.ToString());
+        writer.WriteString("quaternionMode", source.QuaternionMode.ToString());
+        writer.WriteString("quaternionNormalization", "NativeNearUnitPolynomialOrReciprocalSquareRoot");
+        var bind = source.BindFrame;
+        var p = bind.Translation;
+        var q = bind.Rotation;
+        var s = bind.ScaleShear;
+        Bits(writer, "bindFrameBits", [p.X, p.Y, p.Z, q.X, q.Y, q.Z, q.W,
+            s.M11, s.M12, s.M13, s.M21, s.M22, s.M23, s.M31, s.M32, s.M33], token);
+        writer.WritePropertyName("translation");
+        GrannyNumeric(writer, source.Translation, token);
+        writer.WritePropertyName("rotation");
+        GrannyNumeric(writer, source.Rotation, token);
+        writer.WriteStartArray("scaleRows");
+        foreach (var row in source.ScaleRows) GrannyNumeric(writer, row, token);
+        writer.WriteEndArray();
+        writer.WriteEndObject();
+        RequireBudget(writer);
     }
 
     /// <summary>Retains exact raw SRT bits separately from derived matrix keys in the existing opaque action metadata.</summary>
@@ -253,9 +304,13 @@ internal static class BlendAnimationMetadata
         if (clock is null) return;
         writer.WriteStartObject("clock");
         writer.WriteNumber("frequency", clock.Frequency);
+        writer.WriteNumber("frequencyBits", BitConverter.SingleToInt32Bits(clock.Frequency));
         writer.WriteNumber("phaseSeconds", clock.PhaseSeconds);
+        writer.WriteNumber("phaseSecondsBits", BitConverter.SingleToInt32Bits(clock.PhaseSeconds));
         writer.WriteNumber("startSeconds", clock.StartSeconds);
+        writer.WriteNumber("startSecondsBits", BitConverter.SingleToInt32Bits(clock.StartSeconds));
         writer.WriteNumber("stopSeconds", clock.StopSeconds);
+        writer.WriteNumber("stopSecondsBits", BitConverter.SingleToInt32Bits(clock.StopSeconds));
         Text(writer, "cycle", clock.Cycle.ToString());
         writer.WriteEndObject();
     }

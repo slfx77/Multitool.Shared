@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: 0BSD
 
-using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 
@@ -12,8 +11,6 @@ namespace Slfx77.Multitool.Media.Models;
 /// Final synchronized source-world and written-geometry comparison remains required before publication.</remarks>
 internal static class ModelGltfGranny2AnimationInput
 {
-    private const int MaximumWindowChannels = 1_048_576;
-
     /// <summary>Seeds every native selector-window endpoint and adds caller-requested output-time refinement keys.</summary>
     /// <param name="clip">The unchanged original clip containing the exact track reference.</param>
     /// <param name="track">A raw Granny 2 matrix track; original controls and clock remain unchanged.</param>
@@ -44,122 +41,9 @@ internal static class ModelGltfGranny2AnimationInput
     internal static ModelGltfAnimatedAffineInput Prepare(SceneAnimation clip, SceneMatrixTrack track,
         IReadOnlyList<float>? additionalOutputTimes, long retainedBytes, Action<int>? chargeWork, CancellationToken token)
     {
-        token.ThrowIfCancellationRequested();
-        ArgumentNullException.ThrowIfNull(clip);
-        ArgumentNullException.ThrowIfNull(track);
-        var source = track.Granny2Srt;
-        if (source is null || track.Interpolation != SceneMatrixInterpolation.Granny2Srt || track.NodeIndex < 0)
-            throw new ArgumentException("Candidate sampling requires a raw Granny 2 matrix track.", nameof(track));
-        Preflight(clip, track, additionalOutputTimes?.Count ?? 0, retainedBytes, chargeWork, token);
-        var stop = (float)ModelGltfGrannySrtInput.Window(clip, token).Seconds;
-        if (!float.IsFinite(stop) || BitConverter.SingleToInt32Bits(stop) < 0)
-            throw new NotSupportedException("The complete Granny 2 output window is not a nonnegative Float32 interval.");
-        var keys = new SortedSet<float>();
-        if (additionalOutputTimes is not null)
-        {
-            for (var index = 0; index < additionalOutputTimes.Count; index++)
-            {
-                token.ThrowIfCancellationRequested();
-                var seconds = additionalOutputTimes[index];
-                if (!float.IsFinite(seconds) || BitConverter.SingleToInt32Bits(seconds) < 0 || seconds > stop)
-                    throw new ArgumentOutOfRangeException(nameof(additionalOutputTimes),
-                        "Refinement keys must lie inside the complete nonnegative output window.");
-                Add(keys, seconds, chargeWork, token);
-            }
-        }
-
-        IReadOnlyList<SceneGranny2SourceWindow> windows;
-        var workRejected = false;
-        Action<int>? partitionCharge = chargeWork is null ? null : count =>
-        {
-            try { chargeWork(count); }
-            catch (ArgumentOutOfRangeException) { workRejected = true; throw; }
-        };
-        try
-        {
-            windows = SceneGranny2SourceWindows.Partition(source, clip.Clock, track.Clock, 0, stop,
-                ModelGltfAnimatedAffineConversion.MaximumKeys, partitionCharge, token);
-        }
-        catch (ArgumentOutOfRangeException error) when (!workRejected)
-        {
-            throw new NotSupportedException("The complete output window reaches outside a native Granny 2 source domain; candidate sampling cannot shorten or hold the clip.", error);
-        }
-        foreach (var window in windows)
-        {
-            Add(keys, window.OutputStartSeconds, chargeWork, token);
-            Add(keys, window.OutputStopSeconds, chargeWork, token);
-        }
-
-        var times = new float[keys.Count];
-        var values = new float[checked(keys.Count * 16)];
-        var key = 0;
-        foreach (var seconds in keys)
-        {
-            token.ThrowIfCancellationRequested();
-            chargeWork?.Invoke(1);
-            token.ThrowIfCancellationRequested();
-            var mapped = SceneClockSampling.Map(clip.Clock, track.Clock, seconds);
-            var matrix = source.SampleFrame(mapped, token).ComposeWorld(Matrix4x4.Identity, token);
-            times[key] = seconds;
-            for (var lane = 0; lane < 16; lane++) values[key * 16 + lane] = matrix[lane / 4, lane % 4];
-            key++;
-        }
-        token.ThrowIfCancellationRequested();
-        return new ModelGltfAnimatedAffineInput(track, times, values, token);
-    }
-
-    /// <summary>Checks all visit and conservative live-storage budgets before traversing clip channels or allocating seeds.</summary>
-    /// <param name="clip">The original clip supplying the shared playback window.</param>
-    /// <param name="track">The exact retained raw source track.</param>
-    /// <param name="refinements">Number of caller key visits, including duplicates.</param>
-    /// <param name="retainedBytes">Other live plan buffers retained throughout sampling.</param>
-    /// <param name="chargeWork">Persistent accounting before proportional channel work.</param>
-    /// <param name="token">Cancels each bounded track-identity check.</param>
-    private static void Preflight(SceneAnimation clip, SceneMatrixTrack track, int refinements, long retainedBytes,
-        Action<int>? chargeWork, CancellationToken token)
-    {
-        ArgumentOutOfRangeException.ThrowIfNegative(retainedBytes);
-        if (retainedBytes > ModelGltfAnimatedAffineConversion.MaximumWorkingBytes)
-            throw new NotSupportedException("Retained animation buffers exceed the candidate working allowance.");
-        var channels = (long)clip.TransformTracks.Count + clip.EulerRotationTracks.Count + clip.MorphTracks.Count +
-            clip.MorphTargetTracks.Count + clip.PropertyTracks.Count + clip.MatrixTracks.Count;
-        if (channels > MaximumWindowChannels || refinements > ModelGltfAnimatedAffineConversion.MaximumKeys)
-            throw new NotSupportedException("Granny 2 candidate sampling exceeds its channel or refinement visit budget.");
-        var source = track.Granny2Srt!;
-        var bytes = checked(retainedBytes + 64 * 1024L + channels * 32 + Bytes(source.Translation) + Bytes(source.Rotation));
-        foreach (var row in source.ScaleRows) bytes = checked(bytes + Bytes(row));
-        // Reserve full partition capacity, sorted-set nodes, sampled buffers and constructor-owned copies/segments.
-        bytes = checked(bytes + ModelGltfAnimatedAffineConversion.MaximumKeys * 640L);
-        if (bytes > ModelGltfAnimatedAffineConversion.MaximumWorkingBytes)
-            throw new NotSupportedException("Granny 2 candidate sampling exceeds the existing 128 MiB working allowance.");
-        chargeWork?.Invoke(checked((int)channels));
-        token.ThrowIfCancellationRequested();
-        foreach (var candidate in clip.MatrixTracks)
-        {
-            token.ThrowIfCancellationRequested();
-            if (ReferenceEquals(candidate, track)) return;
-        }
-        throw new ArgumentException("The clip must retain the exact candidate source track.", nameof(track));
-    }
-
-    /// <summary>Charges complete immutable source controls, including knots outside the output window.</summary>
-    /// <param name="curve">An original channel or null for an absent component.</param>
-    /// <returns>Conservative retained scalar and fixed curve-owner storage.</returns>
-    private static long Bytes(SceneGrannyCurve? curve) => curve is null ? 0 :
-        checked(256L + sizeof(float) * ((long)curve.Times.Count + curve.ControlPoints.Count));
-
-    /// <summary>Adds an exact output instant without permitting a partially truncated candidate key domain.</summary>
-    /// <param name="keys">The privately owned ordered union.</param>
-    /// <param name="seconds">A validated stored Float32 output instant.</param>
-    /// <param name="chargeWork">Persistent accounting for each attempted insertion, including duplicate visits.</param>
-    /// <param name="token">Cancels before each bounded insertion.</param>
-    private static void Add(SortedSet<float> keys, float seconds, Action<int>? chargeWork, CancellationToken token)
-    {
-        token.ThrowIfCancellationRequested();
-        if (keys.Count == ModelGltfAnimatedAffineConversion.MaximumKeys && !keys.Contains(seconds))
-            throw new NotSupportedException("Granny 2 candidate sampling exceeds 65,536 distinct output keys.");
-        chargeWork?.Invoke(1);
-        token.ThrowIfCancellationRequested();
-        keys.Add(seconds);
+        var samples = SceneGranny2AnimationSampling.Prepare(clip, track,
+            () => (float)ModelGltfGrannySrtInput.Window(clip, token).Seconds,
+            additionalOutputTimes, retainedBytes, chargeWork, token);
+        return new ModelGltfAnimatedAffineInput(samples.Track, samples.Times, samples.Values, token);
     }
 }

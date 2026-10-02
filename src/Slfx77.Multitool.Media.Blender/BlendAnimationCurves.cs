@@ -45,6 +45,11 @@ internal static class BlendAnimationCurves
         IReadOnlyList<SceneInterpolation>? SegmentInterpolations, BlendNativeOrdinateEvidence Ordinates)
         LowerNative(BlendAnimationCurve curve, CancellationToken token, BlendGrannySrtPreparation? preparation = null)
     {
+        if (curve.MatrixTrack?.Granny2Srt is not null)
+        {
+            var candidate = BlendGranny2AnimationPreparation.Prepare(curve, cancellationToken: token).Destination;
+            return (candidate.Times, candidate.Values, SceneInterpolation.Linear, candidate.SegmentInterpolations, default);
+        }
         if (curve.MatrixTrack?.GrannySrt is not null)
         {
             var certified = preparation?.Get(curve, token) ?? BlendGrannySrtDestinationCertificate.Analyze(curve, token);
@@ -196,7 +201,8 @@ internal static class BlendAnimationCurves
             var track = clip.MatrixTracks[i];
             yield return new BlendAnimationCurve("matrix-tracks", i, track.NodeIndex, "LocalMatrix", 0, 16,
                 track.Times, [], SceneInterpolation.Linear, SceneAnimationChannelState.Keyed, null,
-                null, null, track.SourcePolicy, track, duration, ClipClock: clip.Clock, TrackClock: track.Clock);
+                null, null, track.SourcePolicy, track, duration, ClipClock: clip.Clock, TrackClock: track.Clock,
+                SourceAnimation: clip);
         }
 
         for (var i = 0; i < clip.TransformBases.Count; i++)

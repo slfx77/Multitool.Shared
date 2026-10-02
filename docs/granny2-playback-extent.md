@@ -190,16 +190,64 @@ are removed. Four execution folders total 120,920 bytes, with existing build tre
 reused and no payload copies or new checkouts. Production raw animated publication
 remains closed until complete clip refinement and metadata are wired.
 
-## Remaining writer integration
+## Complete GLB clip conversion
 
-Feed these source worlds into
-`SceneHierarchyArithmeticCertificate.EncloseSourceWorlds`. Each writer must supply
-destination factor envelopes covering its actual emitted buffers over the same
-window, including storage, snapping, helper order and the existing output
-transform. The GLB provider above is available; Blender still needs its independent
-provider. The geometry context connects qualified original ordinary-local ranges
-and the explicit prepared clip map above. Smaller common output cells can tighten bounds;
-keep aggregate cell/node visits bounded before allocation.
+Implementation `d3ea9ec8`, runtime correction `89fbfa70`, connects the retained
+geometry context to production GLB lowering. One context covers rest and every
+prepared original clip. Closed Float32 windows cover the complete source extent;
+unsupported extents and unrepresented geometry clips fail before publication.
+Successful ranges must meet the existing position and direction allowances.
+Raw normal amplitude loss is separately bounded and reported.
+
+Window subdivision tightens enclosures without changing output keys. An excessive
+singleton result requests a new native sample only if that time is absent from
+the original candidate input. Refinement rebuilds that clip through the existing
+factorizer and channel emitter; it invalidates earlier bounds for that clip.
+Existing exact-sample representation failures remain refusals. Source work and
+retained-memory charges survive retries, including original and final factor
+owners. Metadata uses the final accepted factors.
+
+Animated source metadata version 3 retains original/prepared/final clip identities,
+raw controls and their exact Float32 bits, clocks, source policies, bind frames,
+precision modes and original palette order. Metadata-only clips remain present
+without fabricated playback. Static versions 1 and 2 retain their layouts.
+The writer publishes only after all retained clips and source metadata succeed;
+cancellation and failure preserve an existing destination.
+
+Core's 104 focused cases pass. Media's 141-case run passed 136 cases; fixture
+ancestry and an obsolete blanket-refusal assertion caused the five failures.
+Test-only `f6d95bf1` corrected these and all 15 cases in the affected classes pass
+against unchanged runtime payloads. Test-only `25d05c88` clears the injected
+exception warning; all four candidate-plan cases pass. Full builds retain
+197/313 Core and 201/254 Media warnings, with zero errors or new findings.
+These combined results include production export,
+saved-GLB readback, two native clips with duplicate names, ordinary descendants,
+source bits, interior singularity refusal, work/memory limits and cancellation.
+The broad run took 6 minutes 2 seconds; the test process was observed using about
+115 MiB. This is functional evidence, not a throughput benchmark or production
+performance acceptance.
+
+[Exact attempts, payload identities and remaining checks](validation/granny2-complete-clips-20261001.json).
+No AWE pin or application source changed. Actual consumer, private-corpus,
+rendered-pixel and release checks remain open. Full-program quality coverage is
+also incomplete; this component does not establish M6 completion.
+
+## Remaining independent Blender integration
+
+Blender must supply destination envelopes covering its own emitted matrix buffers,
+frame rounding, key snapping, hierarchy and output transform. Its existing
+16-component `LocalMatrix` channels write `matrix_parent_inverse`; GLB helper
+factorization and GLB output are not prerequisites. Extract destination-only
+LINEAR/STEP bounds from `BlendGrannySrtDestinationCertificate`, preserving the
+existing Granny 1 wrapper, then prepare raw native candidate keys through the
+original clocks and `SceneGranny2SourceWindows.Partition`.
+
+Use `SceneSourcePoseBounds.Enclose` and
+`SceneHierarchyArithmeticCertificate.EncloseSourceWorlds` to compare authoritative
+source worlds with the actual Blender factors over common windows. Retain one
+work allowance and refine native samples only when the source comparison requires
+it. The current Granny-1-only hierarchy guard, ordinary component descendants,
+raw rest frames and rigid palette bindings need explicit integration.
 
 The adapter's transform arithmetic argument uses actual stored Float32 frame,
 parent and inverse-bind provenance. The current
@@ -211,31 +259,13 @@ and provenance are enforced by the adapter. It also encloses the animated track'
 local composite, which the evaluator executes before world dispatch even
 when a later branch ignores that local matrix.
 
-The geometry visitor feeds original raw normal ranges into `EncloseStoredNormalRange`
-alongside actual destination maps and errors. Use the retained original-to-prepared and original-to-final map when standard
-and property-only clips occupy different output domains.
-The explicit candidate origin above keeps sampled chords separate from already-
-certified Granny 1 conversions and exact singleton matrices; missing prior evidence
-remains unavailable. Production admission must now consume complete source/written
-geometry evidence before these candidate factors become publishable animation.
+Blender armature weighting, bind helpers and normal evaluation require independent
+destination evidence. Reuse original raw skin/source ranges where applicable,
+without substituting GLB's destination arithmetic. Add all-original-clip metadata
+separately from executable actions, retaining original controls, clocks, rest
+frames, rigid bindings and byte-weight slots in the saved `.blend`.
 
-Complete clip refinement/publication, independent animated writers and
-consumer/render acceptance remain unfinished. Existing raw writer refusals
-stay in place until the complete conversion path is integrated.
-
-Candidate factorization can use `SampleFrame(mappedTime).ComposeWorld(identity)`
-without inverse-parent reconstruction. The outer acceptance still compares
-authoritative source worlds with actual written worlds, including arithmetic
-differences and singular parents. Candidate tracks now own factor buffers
-without fabricating the existing source-local destination certificate and are
-excluded from singleton metadata classification. Factorizer subdivision only
-refines its retained matrix chord; source approximation failures require new
-native sample keys, not merely smaller proof windows. Blender needs its own
-actual emitted-buffer/timeline provider.
-
-Lowering must drive the reusable geometry context across every retained clip
-and preserve its budget through proof-window and native-key refinement.
-Retain the final accepted factors for metadata instead of the initial plan.
-Source policies beyond the admitted ordinary-local bounds, complete original
-curve/clock metadata and independent Blender destination bounds remain required.
-Successful-value ranges alone do not establish those obligations.
+Blender raw admission stays closed until these paths are integrated. GLB also
+retains explicit refusals for unsupported source policies, tangent/morph content,
+undefined normal domains and exceeded conversion limits. Successful-value ranges
+alone never establish complete geometry coverage or rendered fidelity.

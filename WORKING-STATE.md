@@ -18,33 +18,34 @@ separate from BMT's retained actual playback/seek evidence. No AWE/BMT pin moved
 
 **Active: AWE model integration and complete hierarchy conversion.**
 
-**Completed: synchronized native geometry windows.** Shared `9be73105`, runtime
-correction `833a353f`, reuses the existing static visitor for original source
-worlds/palettes and actual written animation, position and normal comparisons.
-Per-window results retain original/prepared clip identity. Whole-domain raw skin
-checks preserve byte slots and source normal amplitude. Persistent work accounting
-covers off-scene palettes, channels and native cells from failed attempts.
+**Completed: native Granny 2 GLB clip conversion.** Shared `d3ea9ec8`, runtime
+correction `89fbfa70`, integrates rest and complete original animation clips with
+bounded geometry comparisons and native-key refinement. Final factor owners and
+version-3 source metadata retain controls, clocks, palettes and independent
+original/prepared/final identities. Failure or cancellation preserves existing output.
 
-Full isolated Core/Media builds pass with 197/313 and 201/254 existing warnings,
-zero errors and no new findings. All **104 Core and 126 Media cases pass**, including
-encoded GLB readback and unchanged static conversions. Test-only `35655757` uses
-the checked `833a353f` runtimes; fixture dictionary construction, omitted source
-event and ordinary-normal mistakes were corrected without relaxing validation.
+Full isolated builds retain 197/313 Core and 201/254 Media warnings, zero errors
+and no new findings. All **104 Core cases pass**. The broad Media run passed
+136/141; five fixture/obsolete-expectation failures were corrected at `f6d95bf1`,
+whose 15 affected cases pass against unchanged runtime. Test-only `25d05c88`
+clears the remaining analyzer warning; all four candidate-plan cases pass.
+Thus 141 distinct Media cases have passing evidence across the recorded runs,
+not a second full-suite run. The broad run took 6m02s; about 115 MiB test working
+set was observed. Throughput and private-corpus acceptance remain open.
 [Implementation and next work](docs/granny2-playback-extent.md) and
-[validation/scoped source review](docs/validation/granny2-geometry-windows-20261001.json).
+[exact attempts and payloads](docs/validation/granny2-complete-clips-20261001.json).
 
-Next: drive this context from lowering across rest and every retained clip, keeping
-its budget through proof-window and native-key refinement. Retain final factors
-and complete original curve/clock metadata before opening production animated
-admission. Independent Blender remains required. AWE runtime `b3613aa`, docs
-`c63e7e7`, pin `056372df` remain unchanged; no new consumer/GUI/render/release
-acceptance. Checks are terminal and this component claim is released. M1-M6 and
-TB1-TB6 remain active; peer changes are preserved.
+Next: independent Blender matrix-channel conversion, destination bounds and
+all-original-clip metadata. Preserve Blender's own hierarchy/armature arithmetic;
+GLB output is not its input. AWE runtime `b3613aa`, docs `c63e7e7`, pin `056372df`
+remain unchanged. No new consumer/GUI/render/release acceptance. Checks terminal,
+component claim released; all M1-M6/TB1-TB6 and remaining callable reviews stay open.
 
-Storage: existing build trees reused; complete logs losslessly compressed with
-decoded hashes verified. Two identical runners were removed. Four execution
-folders total 120,920 bytes, without payload copies, new checkouts or backups.
-The older accumulated storage issue remains; blocked cleanup was not retried.
+Storage: existing build trees reused; logs compressed after decoded-hash checks.
+The first attempt's captured compiler excerpts are explicitly incomplete. Five
+execution folders total 131,027 bytes; no owned fixture directories remain.
+No payload copies, new checkouts or backups. Older storage cleanup remains
+unresolved; the blocked removal was not retried. Peer source/staging/pins preserved.
 
 **Cleanup:** the owner reiterated end-of-run cleanup. Four obsolete ignored
 ControlGallery bin/obj directories total 502,443,718 bytes; guarded removal was

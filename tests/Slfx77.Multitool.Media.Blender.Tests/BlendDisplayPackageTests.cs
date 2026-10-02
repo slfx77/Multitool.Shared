@@ -23,6 +23,7 @@ public sealed class BlendDisplayPackageTests
     private static readonly SceneBlendTerm SourceColor = Term(0, 1, SceneBlendInput.SourceColor);
     private static readonly SceneBlendTerm One = Term(1, 0, SceneBlendInput.Zero);
     private static readonly SceneBlendTerm Zero = Term(0, 0, SceneBlendInput.Zero);
+    private static readonly string[] FitProperties = ["kind", "x1", "x2", "tmax", "frac", "guard"];
 
     /// <summary>
     ///     An enabled affine blend carries its display record through the manifest's JSON: family, fit, bound and lit
@@ -71,9 +72,17 @@ public sealed class BlendDisplayPackageTests
         Assert.InRange(linear.Lit.Bound * 255, 80.1618 - 1e-3, 80.1618 + 1e-3);
 
         var json = Encoding.UTF8.GetString(bytes);
-        Assert.Contains(
-            "\"display\":{\"family\":\"over\",\"fit\":{\"kind\":\"anchored\",\"x1\":0.1004,\"x2\":0.7991,\"tmax\":1.25,\"frac\":0.6905,\"guard\":0.0625}",
-            json, StringComparison.Ordinal);
+        using var parsed = JsonDocument.Parse(bytes);
+        var emitted = parsed.RootElement.GetProperty("materials")[0].GetProperty("renderState")
+            .GetProperty("blend").GetProperty("display");
+        Assert.Equal("over", emitted.GetProperty("family").GetString());
+        var fit = emitted.GetProperty("fit");
+        Assert.Equal(FitProperties, fit.EnumerateObject().Select(static property => property.Name));
+        Assert.Equal("anchored", fit.GetProperty("kind").GetString());
+        Assert.Equal((0.1004, 0.7991, 1.25, 0.6905, 0.0625),
+            (fit.GetProperty("x1").GetDouble(), fit.GetProperty("x2").GetDouble(),
+                fit.GetProperty("tmax").GetDouble(), fit.GetProperty("frac").GetDouble(),
+                fit.GetProperty("guard").GetDouble()));
         Assert.Contains(
             "\"lit\":{\"form\":\"linear\",\"p\":1,\"m\":1,\"tau\":1,\"mAlpha\":0,\"tauAlpha\":-1,\"bound\":", json,
             StringComparison.Ordinal);

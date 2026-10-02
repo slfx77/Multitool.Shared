@@ -128,7 +128,8 @@ internal static class BlendArmatureNativePreparation
             await using var writer = new Utf8JsonWriter(stream);
             writer.WriteStartObject();
             writer.WriteNumber("version", 1);
-            writer.WriteNumber("rootScale", rootScale);
+            writer.WritePropertyName("rootScale");
+            BlenderPackageNumberWriter.Write(writer, rootScale, "G17");
             writer.WriteStartArray("nodes");
             for (var node = 0; node < source.Nodes.Count; node++)
             {
@@ -159,7 +160,8 @@ internal static class BlendArmatureNativePreparation
                     token.ThrowIfCancellationRequested();
                     writer.WriteStartArray();
                     for (var row = 0; row < 4; row++)
-                        for (var column = 0; column < 4; column++) writer.WriteNumberValue(matrix[row, column]);
+                        for (var column = 0; column < 4; column++)
+                            BlenderPackageNumberWriter.Write(writer, matrix[row, column], "G9");
                     writer.WriteEndArray();
                     RequireRequestSize(writer);
                 }

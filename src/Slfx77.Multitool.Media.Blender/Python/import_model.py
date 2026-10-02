@@ -5446,7 +5446,9 @@ def _armature_static_palette(bounds, low_name, high_name, count):
             if float(last) > high:
                 last = np.nextafter(last, np.float32(-math.inf))
             if first > last:
-                raise PackageError("A static armature lane contains no stored Float32 value.")
+                raise PackageError("A static armature lane %d contains no stored Float32 value: "
+                                   "[%.17g, %.17g], stored [%.17g, %.17g]." %
+                                   (lane, low, high, float(first), float(last)))
 
 
 def _armature_static_bounds(manifest, skin_index, skin):

@@ -119,7 +119,7 @@ internal sealed class BlendNativeHierarchyPreparation
     }
 
     /// <summary>Shares source validation, persistent charging and atomic publication across conditional and measured inputs.</summary>
-    private IReadOnlyList<BlendArmatureSceneBinding> PrepareArmaturesCore(
+    private ReadOnlyCollection<BlendArmatureSceneBinding> PrepareArmaturesCore(
         IReadOnlyList<BlendArmatureStaticBounds>? measured, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();

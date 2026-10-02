@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Diagnostics.CodeAnalysis;
+using System.Collections.ObjectModel;
 using System.Text.Json;
 using Slfx77.Multitool.Core.Models.Export;
 
@@ -107,7 +108,7 @@ internal static class BlendArmatureStaticReadback
     }
 
     /// <summary>Reads exactly one complete original-skin record per source index without publishing intermediate owners.</summary>
-    private static IReadOnlyList<BlendArmatureStaticBounds> ReadSkins(ref Utf8JsonReader reader,
+    private static ReadOnlyCollection<BlendArmatureStaticBounds> ReadSkins(ref Utf8JsonReader reader,
         BlendNativeHierarchyLayout layout, double optionScale, CancellationToken token)
     {
         RequireNext(ref reader, JsonTokenType.StartArray, token);

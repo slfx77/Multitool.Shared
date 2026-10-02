@@ -14,6 +14,7 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-    WriteIndented = false)]
+    WriteIndented = false,
+    Converters = new[] { typeof(BlenderPackageDoubleConverter), typeof(BlenderPackageSingleConverter) })]
 [JsonSerializable(typeof(BlenderPackageManifest))]
 public sealed partial class BlenderPackageJsonContext : JsonSerializerContext;

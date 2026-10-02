@@ -11,10 +11,21 @@ namespace Slfx77.Multitool.Media.Models;
 /// The supplied tracks are the actual emitted LINEAR or STEP payloads, not source curves awaiting conversion.
 /// Only destination factor ranges are returned; source reference matrices and comparison errors are discarded.
 /// Input collections must remain stable for the call, and the caller owns their association with the written node.</remarks>
-internal static class ModelGltfWrittenLocalBounds
+internal sealed class ModelGltfWrittenLocalBounds
 {
     private const int MaximumTrackKeys = 65_536;
     private const int MaximumTotalKeys = 1_048_576;
+    private readonly SceneNode _node;
+    private readonly SceneTransformTrack[] _tracks;
+    private readonly SceneAffineMatrixEnvelope? _rest;
+
+    /// <summary>Retains privately grouped immutable channels and an optional completed time-independent local.</summary>
+    private ModelGltfWrittenLocalBounds(SceneNode node, SceneTransformTrack[] tracks, SceneAffineMatrixEnvelope? rest)
+    {
+        _node = node;
+        _tracks = tracks;
+        _rest = rest;
+    }
 
     /// <summary>Encloses the written local matrix over an inclusive finite stored-Float32 playback window.</summary>
     /// <param name="node">The actual ordinary written node, with its retained matrix or authored TRS rest.</param>
@@ -40,19 +51,49 @@ internal static class ModelGltfWrittenLocalBounds
         ArgumentNullException.ThrowIfNull(tracks);
         if (!float.IsFinite(first) || first < 0) throw new ArgumentOutOfRangeException(nameof(first));
         if (!float.IsFinite(last) || last < first) throw new ArgumentOutOfRangeException(nameof(last));
+        return Prepare(node, tracks, token).Enclose(first, last, token);
+    }
+
+    /// <summary>Evaluates a new time window using admitted original channel owners without rescanning unchanged keys.</summary>
+    /// <param name="first">Finite nonnegative inclusive stored output time.</param><param name="last">Inclusive output end.</param>
+    /// <param name="token">Cancels each query and all time-dependent arithmetic.</param>
+    /// <returns>The same actual destination envelope as fresh preparation over this window.</returns>
+    internal SceneAffineMatrixEnvelope Enclose(float first, float last, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (!float.IsFinite(first) || first < 0) throw new ArgumentOutOfRangeException(nameof(first));
+        if (!float.IsFinite(last) || last < first) throw new ArgumentOutOfRangeException(nameof(last));
+        var result = _rest ?? ModelGltfHierarchyTrsLocals.EncloseDestination(_node, _tracks, first, last, token);
+        token.ThrowIfCancellationRequested();
+        return result;
+    }
+
+    /// <summary>Validates immutable written key payloads once and retains only owned grouping metadata.</summary>
+    /// <param name="node">Exact final ordinary node.</param><param name="tracks">Actual emitted immutable channels.</param>
+    /// <param name="token">Cancels complete admission and any static local evaluation.</param>
+    /// <returns>A reusable local owner; caller mutations of the grouping list cannot replace its channels.</returns>
+    internal static ModelGltfWrittenLocalBounds Prepare(SceneNode node, IReadOnlyList<SceneTransformTrack> tracks,
+        CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(node);
+        ArgumentNullException.ThrowIfNull(tracks);
         RequireOrdinaryNode(node);
         Preflight(tracks, token);
         if (tracks.Count != 0 && node.LocalTrs is null)
             throw new NotSupportedException("An animated written node requires its authored TRS rest.");
         foreach (var track in tracks) ValidateKeys(track, token);
 
-        var factors = tracks.Count == 0
-            ? ModelGltfHierarchyLocals.Rest(node, null, null, token).DestinationFactors
-            : ModelGltfHierarchyTrsLocals.Enclose(node, tracks, tracks, null, first, last, token).DestinationFactors;
-        if (factors.Count != 1)
-            throw new NotSupportedException("A written ordinary local requires one actual destination factor.");
+        SceneAffineMatrixEnvelope? rest = null;
+        if (tracks.Count == 0)
+        {
+            var factors = ModelGltfHierarchyLocals.Rest(node, null, null, token).DestinationFactors;
+            if (factors.Count != 1)
+                throw new NotSupportedException("A written ordinary local requires one actual destination factor.");
+            rest = factors[0];
+        }
         token.ThrowIfCancellationRequested();
-        return factors[0];
+        return new ModelGltfWrittenLocalBounds(node, tracks.ToArray(), rest);
     }
 
     /// <summary>Rejects nonordinary execution and validates authored rest components without decomposing a matrix node.</summary>

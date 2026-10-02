@@ -10,8 +10,27 @@ namespace Slfx77.Multitool.Media.Models;
 /// factors. Source worlds, source clocks, original-to-written clip correspondence and geometry are separate
 /// caller obligations. The arithmetic profile is ModelGltfTrsDestinationCertificate.RuntimeProfile at stored
 /// Float32 playback instants. No source sampler or conversion certificate is inferred from destination buffers.</remarks>
-internal static class ModelGltfWrittenHierarchyBounds
+internal sealed class ModelGltfWrittenHierarchyBounds
 {
+    private readonly ModelDocument _written;
+    private readonly int? _animationIndex;
+    private readonly SceneHierarchyOutputTransform? _output;
+    private readonly ModelGltfWrittenLocalBounds[] _locals;
+    private readonly int[][] _factors;
+    private readonly int?[] _parents;
+
+    /// <summary>Owns prepared grouping/topology while borrowing exact immutable destination and output owners.</summary>
+    private ModelGltfWrittenHierarchyBounds(ModelDocument written, int? animationIndex, SceneHierarchyOutputTransform? output,
+        ModelGltfWrittenLocalBounds[] locals, int[][] factors, int?[] parents)
+    {
+        _written = written;
+        _animationIndex = animationIndex;
+        _output = output;
+        _locals = locals;
+        _factors = factors;
+        _parents = parents;
+    }
+
     /// <summary>Encloses exact emitted channels and helper edges over one inclusive destination playback window.</summary>
     /// <param name="written">Immutable final ordinary destination with the same buffers passed to the GLB builder.</param>
     /// <param name="sourceNodes">Compact result order mapped to distinct actual written node indices.</param>
@@ -40,12 +59,60 @@ internal static class ModelGltfWrittenHierarchyBounds
             throw new ArgumentOutOfRangeException(nameof(first));
         if (!float.IsFinite(last) || last < first || BitConverter.SingleToInt32Bits(last) < 0)
             throw new ArgumentOutOfRangeException(nameof(last));
+        return Prepare(written, sourceNodes, animationIndex, output, token).Enclose(first, last, token);
+    }
+
+    /// <summary>Evaluates only window-dependent locals using previously admitted exact destination keys and helper chains.</summary>
+    /// <param name="first">Finite nonnegative inclusive stored output start.</param><param name="last">Inclusive output end.</param>
+    /// <param name="token">Cancels each local, factor chain and completed publication.</param>
+    /// <returns>New immutable window evidence; static local envelopes may be shared across calls.</returns>
+    internal IReadOnlyList<SceneHierarchyDestinationNode> Enclose(float first, float last, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (!float.IsFinite(first) || BitConverter.SingleToInt32Bits(first) < 0)
+            throw new ArgumentOutOfRangeException(nameof(first));
+        if (!float.IsFinite(last) || last < first || BitConverter.SingleToInt32Bits(last) < 0)
+            throw new ArgumentOutOfRangeException(nameof(last));
+        var locals = new SceneAffineMatrixEnvelope[_locals.Length];
+        for (var index = 0; index < locals.Length; index++) locals[index] = _locals[index].Enclose(first, last, token);
+        var results = new SceneHierarchyDestinationNode[_factors.Length];
+        for (var index = 0; index < results.Length; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            var chain = _factors[index];
+            var factors = new SceneAffineMatrixEnvelope[chain.Length];
+            for (var factor = 0; factor < factors.Length; factor++) factors[factor] = locals[chain[factor]];
+            results[index] = new SceneHierarchyDestinationNode(_parents[index], factors);
+        }
+        token.ThrowIfCancellationRequested();
+        return Array.AsReadOnly(results);
+    }
+
+    /// <summary>Requires a new prepared owner after any destination document, clip ordinal or output-owner change.</summary>
+    internal bool Matches(ModelDocument written, int? animationIndex, SceneHierarchyOutputTransform? output) =>
+        ReferenceEquals(_written, written) && _animationIndex == animationIndex && ReferenceEquals(_output, output);
+
+    /// <summary>Admits immutable topology, coordinate roots and all reached local keys once for one exact candidate clip.</summary>
+    /// <param name="written">Actual final ordinary document; later candidates require a separate preparation.</param>
+    /// <param name="sourceNodes">Compact original-node order copied into private helper chains.</param>
+    /// <param name="animationIndex">Exact written clip ordinal, or null for rest.</param>
+    /// <param name="output">Exact independently retained coordinate owner.</param><param name="token">Cancels all preparation.</param>
+    /// <returns>One bounded reusable owner without copying numeric channel payloads or caching animated window evidence.</returns>
+    /// <remarks>Retained metadata plus enclosure scratch are conservatively reserved under the existing 128 MiB allowance.
+    /// Static locals are time independent; every animated local still executes the original destination proof per query.</remarks>
+    internal static ModelGltfWrittenHierarchyBounds Prepare(ModelDocument written, IReadOnlyList<int> sourceNodes,
+        int? animationIndex, SceneHierarchyOutputTransform? output, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(written);
+        ArgumentNullException.ThrowIfNull(sourceNodes);
         if (animationIndex is { } clipIndex && (clipIndex < 0 || clipIndex >= written.Animations.Count))
             throw new ArgumentOutOfRangeException(nameof(animationIndex));
         if (written.Nodes.Count > SceneHierarchyArithmeticCertificate.MaximumNodes ||
             sourceNodes.Count > SceneHierarchyArithmeticCertificate.MaximumNodes ||
             written.Scenes.Count > ModelGltfHierarchyProof.MaximumNodePhaseVisits)
             throw new NotSupportedException("Written hierarchy bounds exceed the node budget.");
+        RequireWorkingStorage(written, sourceNodes.Count, animationIndex, token);
 
         var map = new Dictionary<int, int>(sourceNodes.Count);
         for (var index = 0; index < sourceNodes.Count; index++)
@@ -58,12 +125,15 @@ internal static class ModelGltfWrittenHierarchyBounds
         var parents = Parents(written, token);
         var roots = Roots(written, parents, token);
         var tracks = Tracks(written, animationIndex, token);
-        var locals = new Dictionary<int, SceneAffineMatrixEnvelope>();
-        var results = new SceneHierarchyDestinationNode[sourceNodes.Count];
-        for (var index = 0; index < results.Length; index++)
+        var localIndices = new Dictionary<int, int>();
+        var locals = new List<ModelGltfWrittenLocalBounds>();
+        var coordinates = new HashSet<int>();
+        var chains = new int[sourceNodes.Count][];
+        var mappedParents = new int?[sourceNodes.Count];
+        for (var index = 0; index < chains.Length; index++)
         {
             token.ThrowIfCancellationRequested();
-            var factors = new List<SceneAffineMatrixEnvelope>();
+            var factors = new List<int>();
             var current = sourceNodes[index];
             int? mappedParent = null;
             while (true)
@@ -73,11 +143,12 @@ internal static class ModelGltfWrittenHierarchyBounds
                     throw new NotSupportedException("A selected destination node cannot replace its coordinate root.");
                 if (factors.Count == SceneHierarchyArithmeticCertificate.MaximumFactorsPerNode)
                     throw new NotSupportedException("A written helper chain exceeds sixteen executed factors.");
-                if (!locals.TryGetValue(current, out var local))
+                if (!localIndices.TryGetValue(current, out var local))
                 {
                     IReadOnlyList<SceneTransformTrack> channels = tracks.TryGetValue(current, out var group) ? group : [];
-                    local = ModelGltfWrittenLocalBounds.Enclose(written.Nodes[current], channels, first, last, token);
-                    locals.Add(current, local);
+                    local = locals.Count;
+                    locals.Add(ModelGltfWrittenLocalBounds.Prepare(written.Nodes[current], channels, token));
+                    localIndices.Add(current, local);
                 }
                 factors.Add(local);
                 if (parents[current] is not { } parent)
@@ -93,15 +164,41 @@ internal static class ModelGltfWrittenHierarchyBounds
                 }
                 if (output is not null && roots.Contains(parent))
                 {
-                    RequireCoordinate(written.Nodes[parent], tracks.ContainsKey(parent), output, token);
+                    if (coordinates.Add(parent)) RequireCoordinate(written.Nodes[parent], tracks.ContainsKey(parent), output, token);
                     break;
                 }
                 current = parent;
             }
-            results[index] = new SceneHierarchyDestinationNode(mappedParent, factors);
+            chains[index] = factors.ToArray();
+            mappedParents[index] = mappedParent;
         }
+        var preparedLocals = locals.ToArray();
         token.ThrowIfCancellationRequested();
-        return Array.AsReadOnly(results);
+        return new ModelGltfWrittenHierarchyBounds(written, animationIndex, output, preparedLocals, chains, mappedParents);
+    }
+
+    /// <summary>Reserves owned maps, local owners/images, copied chains and peak window scratch before proportional allocation.</summary>
+    private static void RequireWorkingStorage(ModelDocument written, int selectedCount, int? animationIndex, CancellationToken token)
+    {
+        long keys = 0;
+        if (animationIndex is { } index)
+        {
+            var tracks = written.Animations[index].TransformTracks;
+            if (tracks.Count > ModelGltfHierarchyProof.MaximumNodePhaseVisits)
+                throw new NotSupportedException("Written transform channels exceed their identity or key budget.");
+            foreach (var track in tracks)
+            {
+                token.ThrowIfCancellationRequested();
+                keys += track.Times.Count;
+                if (keys > ModelGltfHierarchyProof.MaximumNodePhaseVisits - tracks.Count)
+                    throw new NotSupportedException("Written transform channels exceed their identity or key budget.");
+            }
+        }
+        // Payloads remain borrowed. One local admits at most three 65,536-key channels; its
+        // ordered boundary set is the only key-proportional scratch retained during evaluation.
+        var bytes = 64 * 1024L + written.Nodes.Count * 1024L + selectedCount * 512L + Math.Min(keys, 3 * 65_536L) * 64;
+        if (bytes > ModelGltfAnimatedAffineConversion.MaximumWorkingBytes)
+            throw new NotSupportedException("Prepared written hierarchy exceeds the existing 128 MiB working allowance.");
     }
 
     /// <summary>Checks unique parent edges and acyclicity before following any selected helper chain.</summary>

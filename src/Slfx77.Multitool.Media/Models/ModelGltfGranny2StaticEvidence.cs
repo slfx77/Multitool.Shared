@@ -24,6 +24,7 @@ internal sealed class ModelGltfGranny2StaticEvidence
     private int? _ordinaryAnimation;
     private ModelGltfHierarchyTrsClip? _ordinary;
     private Dictionary<int, ModelGltfGrannySrtTrack>? _matrixTracks;
+    private ModelGltfWrittenHierarchyBounds? _writtenHierarchy;
 
     /// <summary>Checks immutable source/candidate correspondence and retains one bounded reusable measurement context.</summary>
     /// <param name="plan">Original source, selected geometry and same-index ordinary candidate.</param>
@@ -255,7 +256,14 @@ internal sealed class ModelGltfGranny2StaticEvidence
         var last = ranges?.StopSeconds ?? 0;
         Progress.SetStage("destination");
         Progress.LocateNode(null);
-        var nodes = ModelGltfWrittenHierarchyBounds.Enclose(derived, _indices, preparedAnimation, first, last, _output, token);
+        if (_writtenHierarchy?.Matches(derived, preparedAnimation, _output) != true)
+        {
+            // Release the previous candidate's grouping before admitting its replacement. No
+            // animated window arrays or stale refined channels survive in the prepared owner.
+            _writtenHierarchy = null;
+            _writtenHierarchy = ModelGltfWrittenHierarchyBounds.Prepare(derived, _indices, preparedAnimation, _output, token);
+        }
+        var nodes = _writtenHierarchy.Enclose(first, last, token);
         var worlds = new SceneAffineMatrixEnvelope[_indices.Length];
         for (var index = 0; index < _indices.Length; index++)
         {

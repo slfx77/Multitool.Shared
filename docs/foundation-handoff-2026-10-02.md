@@ -306,3 +306,99 @@ vertex, so a complete 1395-vertex window takes on the order of a second, and the
 Process notes: in Git Bash, redirect a child `pwsh` with `> log 2>&1`, because bash
 expands `*>` as a glob. The retention record is
 `foundation-takeover-20261003-retention.json`.
+
+## Follow-up, October 3 afternoon
+
+The owner chose the first two options above and asked for a read-only multi-agent
+workflow for each: verify the game's unit scale, and qualify the installed Blender
+build's matrix-inverse branch by measurement, then add the unmeasured animated
+modifier contraction.
+
+### Unit scale
+
+The scale stays unverified. The game passes each file's own `UnitsPerMeter` to
+Granny's basis conversion, so the conversion cancels and the game never states a
+physical unit. Object sizes are consistent with centimetres, while the authored
+39.370079 units per metre is the exporter's default inch. Both adversarial
+reviewers judged the question unresolved. The position limit is applied after
+`--scale`, so adopting a unit would let exports pass by that choice alone, which
+must not be recorded as physical fidelity. If the owner wants a unit, the
+compliant route is an explicit, recorded assumption, not a verified scale.
+
+### Blender inverse qualification
+
+The official Windows x64 Blender 5.1.1 release installed here computes Eigen
+8a1083e9's four-by-four inverse reciprocal by packet division. The executable is
+`blender.exe`, 108,686,296 bytes, SHA-256
+`b952b58cafe44050ae016bda94c91de0968b028b1c7082a824d7087985619642`, build
+`b70da489d7f4`, measured on an i7-12700K. Division is correctly rounded on every
+x86 CPU, so the verdict does not depend on that machine.
+
+| Path | Discriminating inputs | Matched division | Matched RCPPS refinement |
+| --- | --- | --- | --- |
+| `EIG_invert_m4_m4`: parent inverse, Child Of inverse, `BKE_pose_bone_done` | 127 | 127 | 0 |
+| `math::invert` through the Invert Matrix node | 72 | 72 | 0 |
+| Armature modifier premat | 595 objects | 595 | 0 |
+| Armature modifier `world_to_object` | 251 objects | 251 | 0 |
+
+The source chain agrees: the build targets x86-64-v2 without FMA, so
+`EIGEN_VECTORIZE_FMA` is undefined and `preciprocal` is `pdiv`. The modifier probe
+reproduced 45,440 deformed vertices bit for bit. It also showed that
+`armature_to_target` uses the SSE pair-reduced `float4x4` product: across 688
+objects where the two orders differ, Blender matched the pair reduction every time
+and the ordered loop never. The repository had modelled the ordered loop; commit
+`2903aab6` corrects that.
+
+Receipt: `blender-inverse-qualification-20261003.tar.gz` (SHA-256
+`ab1b7e36f04ad99ddae243cc5272ede52584980e9d588de4c4ce093d4cda1a90`) with manifest
+`blender-inverse-qualification-20261003.json` in the run folder. It holds this
+session's probes, cases, Blender outputs, replay programs and reports.
+
+### State of the code
+
+Only `2903aab6` is committed. The following is written, with tests, in the working
+tree of `src/Slfx77.Multitool.Media.Blender` and its test project, but it has not
+been compiled or tested:
+
+- Exact singleton arithmetic: `Sum`, `Difference` and `Multiply` in
+  `BlendArmatureDestinationArithmetic` keep exact results single-valued, so exact
+  Float32 ties no longer split one hardware result into two. The pair product,
+  `transform_point`, the inverse packet graph, the inverse witness and the channel
+  proof's replay use them.
+- Division schedule: `BlendInverseReciprocalSchedule`, `BlendInverseProfile`,
+  `BlendRuntimeQualification` (the one measured executable) and
+  `BlendExecutableLease`. At write time the lease opens the located executable
+  with read-only sharing, requires a path without reparse points, hashes it and,
+  on an exact match, yields the division profile. It stays held through
+  `prepare_armatures` and the import. Any other executable keeps the admitted
+  eight-unit hull. The schedule reaches every binding inverse site, and position
+  and normal fidelity rows name the executable hash.
+- Modifier contraction: `BlendArmatureModifierContraction`, attached by
+  `BlendArmatureDestinationPalette.WithModifierContraction` to every palette
+  without the true-rest input witness. It counts the modifier input once through
+  the shared stored weight coefficient and uses no measured data.
+- Tests: new `BlendInverseQualificationTests` and
+  `BlendArmatureModifierContractionTests`. Additions cover four Blender-measured
+  inverses reproduced exactly under division, exact ties, schedule flow through
+  bindings and geometry, and updated work counts.
+
+It is not built because the build runner admits work only at 4 GB of free
+physical memory. From 09:22 to 11:33 free memory stayed between 1.2 and 3.2 GB
+under the desktop workload. One admission attempt timed out after 10 minutes and a
+two-hour watcher never reached the floor. The floor was not lowered.
+
+Next, once at least 4 GB is free:
+
+1. Run a scratch Media.Blender build with the armature, inverse, geometry and
+   skin-normal test classes plus the two new classes, and fix what it reports.
+2. Commit in three parts: exact arithmetic, the division schedule with its lease,
+   and the modifier contraction. Four files carry hunks of two parts:
+   `BlendMatrixInverseBounds`, `BlendArmatureInputPointBounds`,
+   `BlendArmatureSceneBinding` and its tests.
+3. Run the evidence build and one original-file Blender diagnostic. The
+   inverse-rest factor (five Float32 units at 261) and the 2.0e-4 modifier input
+   width should fall to rounding level. Whether the 0.5 mm limit then passes is
+   unknown.
+
+Unverified premises: the measurement covers only this binary, and the lease
+assumes Windows refuses to rename a directory above an open file.

@@ -202,8 +202,8 @@ public sealed class ModelGltfGranny2RestPositionTests
         var firstData = PositionData(progress);
         Assert.Equal(first, firstData["refinedBound"]);
         Assert.True(Assert.IsType<double>(firstData["originalBound"]) > first);
-        Assert.Equal(true, firstData["optionalProofUsed"]);
-        Assert.Equal(true, firstData["optionalProofCompleted"]);
+        Assert.True(Assert.IsType<bool>(firstData["optionalProofUsed"]));
+        Assert.True(Assert.IsType<bool>(firstData["optionalProofCompleted"]));
         var source = Assert.IsType<double[][]>(firstData["sourceReference"]);
         var witness = Assert.IsType<double[][]>(firstData["witnessReference"]);
         Assert.Equal(3, source.Length);

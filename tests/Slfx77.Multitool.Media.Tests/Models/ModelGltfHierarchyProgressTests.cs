@@ -211,7 +211,7 @@ public sealed class ModelGltfHierarchyProgressTests
         Assert.Equal(149, data["vertex"]);
         Assert.Equal(.75, Assert.IsType<double[][]>(point["sourceReference"])[0][0]);
         Assert.Equal(.6, point["refinedBound"]);
-        Assert.Equal(true, point["optionalProofUsed"]);
+        Assert.True(Assert.IsType<bool>(point["optionalProofUsed"]));
 
         progress.VisitVertex(150);
         var next = new NotSupportedException("next point");
@@ -224,8 +224,8 @@ public sealed class ModelGltfHierarchyProgressTests
         progress.Attach(next);
         nextData = Assert.IsType<Dictionary<string, object?>>(next.Data[ModelGltfHierarchyProgress.DataKey]);
         var partial = Assert.IsType<Dictionary<string, object?>>(nextData["nativePosition"]);
-        Assert.Equal(false, partial["optionalProofCompleted"]);
-        Assert.Equal(false, partial["optionalProofUsed"]);
+        Assert.False(Assert.IsType<bool>(partial["optionalProofCompleted"]));
+        Assert.False(Assert.IsType<bool>(partial["optionalProofUsed"]));
         Assert.Null(partial["optionalBound"]);
         Assert.Null(partial["witnessReference"]);
         Assert.Null(partial["referenceDifference"]);

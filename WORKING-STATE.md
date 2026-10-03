@@ -9,50 +9,44 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: native export corrections are committed; original GLB and Blender conversion remain incomplete.**
+**Handoff requested: implementation stopped at `78c4ef42`.**
 
-Canonical Shared is through code checkpoint `edcebc3b`. GLB reuses exact constant
-native-track owners and excludes futile resampling requests. It also reuses the
-existing bounded destination-position witness for synchronized animation sample
-points, after mandatory native defined-range and zero-slot checks. The original
-Reporter now passes the earlier failing vertex 101, then stops at vertex 149 at
-0.0016666668 seconds: position bound 0.536 mm exceeds the 0.5 mm limit; normal
-bound 0.004996 degrees is below 0.1 degrees. This is a first declined prefix,
-not a complete-clip maximum or measured output displacement. No repair completes.
+Read the [October 2 current-task handoff](docs/foundation-handoff-2026-10-02.md)
+for exact commits, remaining failures, reproduction commands and preserved work.
+All implementation changes from this run are committed. No unfinished code edits
+remain. The proposed adoption of existing Blender channel-factor bounds for
+animation windows has not been implemented or tested. All owned checks are
+terminal; worker claims are released for the replacement session.
 
-Blender's measured true-rest channels now retain input-transform correlation
-through the complete modifier, including mixed weights, their stored normalization,
-both homogeneous resets and every original rounding/store/flush residual. Its
-complete Reporter rest-position bound falls from 2.5095 mm to 1.3590 mm, still
-above 0.5 mm. The remaining reference width comes from treating the input/output
-matrix pair independently. Animated bounds and package-17 final guards remain.
-Neither original format has a saved output/readback. No source scale, clip,
-source byte, work/memory ceiling or fidelity limit was weakened.
+Original Reporter Blender conversion now passes complete rest geometry, then
+refuses clip 0 at exactly two seconds: position bound 22.678560 mm exceeds
+0.5 mm; normal bound 0.021769 degrees is below 0.1 degrees. GLB advances from
+vertex 149 to 155 at 0.0016666668 seconds but still refuses a 0.543738 mm bound.
+The small source/reference difference and larger destination residual identify
+the remaining GLB bound as destination dominated. These are conservative bounds,
+not measured output displacements. Neither original format has a saved output
+or completed readback. No scale, source bytes, clips, fidelity or resource limits
+were relaxed.
 
-Focused checks pass: 24 constant-track/geometry cases across the corrected runs;
-16 diagnostic/window cases; 20 singleton/window cases plus the final 9-case
-import cleanup; 113 Blender cases, with one existing explicit native integration
-exclusion. Counts overlap. Full runtime/test warning baselines are 201/254 Media
-and 103/112 Blender, zero errors or remaining new findings. Earlier fixture,
-invocation, filter and analyzer failures are retained in the receipt. No new
-GUI/render, native saved-readback, publish or platform validation is claimed.
-
-Next: attribute GLB's remaining point error using the already-completed source
-reference, destination reference and residual terms. For Blender, preserve the
-shared reciprocal and determinant dependence through J=inverse(W), V=W*J and
-T=inverse(V), including all native product/store losses. Do not substitute an
-ideal identity, Python mathutils inverse or unverified CPU branch.
+Latest Full Release checks pass with no new findings: Core 21 cases at 197/314
+runtime/test warnings; Media 27 at 201/254; Blender 49 at 103/112. The prior
+signed-zero Blender correction passes 65 cases, overlapping the later checks.
+Latest original receipts: `destination-point-glb.json` and
+`animation-geometry-attribution-blend.json` in the existing
+`TestOutput/archive-waveform-20260914/BlenderNativeCandidates02` folder.
+The older aggregate JSON ends at the preceding checkpoint; the handoff names
+all current receipts and their limits.
 
 AWE remains clean at `886c49f`, runtime `dc10e59`, test-comment `330d533`, Shared
-pin `535f8b87586d09cc009cc6e552236e8583dbd03b`. Shared implementation, consumer
-adoption and GUI/release acceptance remain separate. All M1-M6 and TB1-TB6 scope
-is retained. [Exact checks, original failures and next seams](docs/validation/blender-armature-static-20261001.json).
+pin `535f8b87586d09cc009cc6e552236e8583dbd03b`. No consumer adoption, new GUI/render,
+publish or platform result is claimed. All M1-M6 and TB1-TB6 remain incomplete.
 
-All owned checks are terminal and component claims released. Verified cleanup
-retired 21 raw logs/runners, reclaiming 1,465,579 bytes after compression and the
-receipt. The reused run folder contains 2,229,899 bytes, up 215,513 bytes. No new
-backups, checkouts, payload copies or build trees. Peer source/pins and historical
-storage exceptions remain preserved. [Retention policy](docs/storage-retention.md).
+Verified cleanup replaced completed logs and retired two duplicate restored
+runners, freeing 1,248,164 bytes net. The reused run folder contains 2,386,771
+bytes, up 156,872 bytes from this run's baseline. All original receipts and
+compressed runners remain. No new backups, checkouts, payload copies or build
+trees; peer edits and historical storage exceptions remain untouched.
+[Retention policy](docs/storage-retention.md).
 
 **Completed: shared native timeline caption correction.** Canonical runtime
 `d3954a9a` rounds reconstructed ticks before whole-second formatting. Its source

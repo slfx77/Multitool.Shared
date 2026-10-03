@@ -14,6 +14,7 @@ internal static class BlendNumericDestinationWindow
     /// <param name="result">Immutable completed destination preparation.</param><param name="first">Inclusive playback start.</param>
     /// <param name="last">Inclusive playback end.</param><param name="token">Cancels bounded key work and publication.</param>
     /// <returns>A complete native envelope, including both sides of every reachable STEP boundary.</returns>
+    /// <remarks>A single stored instant uses the native fuzzy key search directly; see EncloseInstant.</remarks>
     internal static IReadOnlyList<SceneClockInterval> Enclose(BlendNumericDestinationResult result, float first, float last,
         CancellationToken token)
     {
@@ -21,19 +22,85 @@ internal static class BlendNumericDestinationWindow
         if (!float.IsFinite(first) || first < 0) throw new ArgumentOutOfRangeException(nameof(first));
         if (!float.IsFinite(last) || last < first || last > result.PlaybackDurationSeconds)
             throw new ArgumentOutOfRangeException(nameof(last));
+        if (BitConverter.SingleToInt32Bits(first) == BitConverter.SingleToInt32Bits(last)) return EncloseInstant(result, first, token);
         var reach = SceneClockInterval.Exact(result.MaximumPlaybackTimeErrorSeconds);
-        var low = (SceneClockInterval.Exact(first) - reach).Low;
-        var high = (SceneClockInterval.Exact(last) + reach).High;
+        var lanes = new SceneClockInterval[result.Components];
+        IncludeChord(result, (SceneClockInterval.Exact(first) - reach).Low, (SceneClockInterval.Exact(last) + reach).High,
+            lanes, false, token);
+        AddNativeErrors(result, lanes, token);
+        token.ThrowIfCancellationRequested();
+        return Array.AsReadOnly(lanes);
+    }
+
+    /// <summary>Encloses one stored instant with the native fuzzy key search instead of treating its full reach as time displacement.</summary>
+    /// <param name="result">Immutable completed destination preparation.</param><param name="seconds">The stored instant.</param>
+    /// <param name="token">Cancels bounded key work and publication.</param>
+    /// <returns>Only the stored values of keys the search may return when one key certainly matches; otherwise the exact
+    /// chord over frame-input rounding, every key that may still match, and each lane's arithmetic error.</returns>
+    /// <remarks>Blender 5.1.1 fcurve.cc checks the first and last keys, then keeps any key whose Float32 distance certainly
+    /// passes its 1e-4-frame comparison inside the binary-search range until that key or another passing key is returned
+    /// as its stored value; a probed key between the frame and a passing key is closer and passes too. CONSTANT
+    /// extrapolation also returns an endpoint key within the same reach. Without a certain match, interpolation runs at
+    /// the actual frame in its containing span. Both results lie inside the general enclosure of the same instant.</remarks>
+    private static IReadOnlyList<SceneClockInterval> EncloseInstant(BlendNumericDestinationResult result, float seconds,
+        CancellationToken token)
+    {
+        var instant = SceneClockInterval.Exact(seconds);
+        var frameReach = SceneClockInterval.Exact(BlendNumericDestinationCertificate.FrameTimeError(result.PlaybackDurationSeconds));
+        var lanes = new SceneClockInterval[result.Components];
+        var (seeded, certain) = IncludeMatchingKeys(result, instant, frameReach, lanes, token);
+        if (!certain)
+        {
+            IncludeChord(result, (instant - frameReach).Low, (instant + frameReach).High, lanes, seeded, token);
+            AddNativeErrors(result, lanes, token);
+        }
+        token.ThrowIfCancellationRequested();
+        return Array.AsReadOnly(lanes);
+    }
+
+    /// <summary>Hulls the stored value of every key the fuzzy search may return for an instant and reports a certain match.</summary>
+    /// <param name="result">Prepared immutable keys.</param><param name="instant">The exact stored instant.</param>
+    /// <param name="frameReach">How far the native evaluation frame can lie from the instant, in seconds.</param>
+    /// <param name="lanes">Receives the hull of matched stored keys; untouched when no key is within reach.</param>
+    /// <param name="token">Cancels each visited key.</param>
+    /// <returns>Whether any key was included, and whether one key certainly passes the native comparison.</returns>
+    private static (bool Seeded, bool Certain) IncludeMatchingKeys(BlendNumericDestinationResult result, SceneClockInterval instant,
+        SceneClockInterval frameReach, SceneClockInterval[] lanes, CancellationToken token)
+    {
+        var reach = SceneClockInterval.Exact(result.MaximumPlaybackTimeErrorSeconds);
+        var low = (instant - reach).Low;
+        var high = (instant + reach).High;
+        var seeded = false;
+        var certain = false;
+        for (var key = LeftKey(result.Times, low, token); key < result.Times.Count && result.Times[key] <= high; key++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (result.Times[key] < low) continue;
+            var distance = SceneClockInterval.Exact((SceneClockInterval.Exact(result.Times[key]) - instant).Magnitude()) + frameReach;
+            certain |= distance.High <= BlendNumericDestinationCertificate.CertainKeySearchSeconds;
+            for (var lane = 0; lane < lanes.Length; lane++)
+                lanes[lane] = Include(lanes[lane], seeded, StoredLoad(result.Values[key * result.Components + lane]));
+            seeded = true;
+        }
+        return (seeded, certain);
+    }
+
+    /// <summary>Hulls the exact chord over an inclusive time range, every contained key and each contained STEP key's left limit.</summary>
+    /// <param name="result">Prepared immutable keys.</param><param name="low">Inclusive range start.</param>
+    /// <param name="high">Inclusive range end.</param><param name="lanes">Lanes to seed or widen.</param>
+    /// <param name="seeded">Whether every lane already holds a value to widen.</param><param name="token">Cancels bounded key work.</param>
+    /// <remarks>The exact chord is monotone per lane on each span. Its range endpoints and contained keys suffice; a STEP
+    /// also contributes its left limit, including when a fuzzy match can select it.</remarks>
+    private static void IncludeChord(BlendNumericDestinationResult result, double low, double high, SceneClockInterval[] lanes,
+        bool seeded, CancellationToken token)
+    {
         var lowKey = LeftKey(result.Times, low, token);
         var highKey = LeftKey(result.Times, high, token);
-        var lanes = new SceneClockInterval[result.Components];
         for (var lane = 0; lane < lanes.Length; lane++)
         {
             token.ThrowIfCancellationRequested();
-            lanes[lane] = Hull(Sample(result, lowKey, low, lane), Sample(result, highKey, high, lane));
+            lanes[lane] = Include(lanes[lane], seeded, Hull(Sample(result, lowKey, low, lane), Sample(result, highKey, high, lane)));
         }
-        // The exact chord is monotone per lane on each span. Its window endpoints and contained keys
-        // suffice; a STEP also contributes its left limit, including when a fuzzy match can select it.
         for (var key = lowKey; key < result.Times.Count && result.Times[key] <= high; key++)
         {
             token.ThrowIfCancellationRequested();
@@ -45,15 +112,33 @@ internal static class BlendNumericDestinationWindow
                     lanes[lane] = Hull(lanes[lane], SceneClockInterval.Exact(result.Values[(key - 1) * result.Components + lane]));
             }
         }
+    }
+
+    /// <summary>Adds each lane's separately retained native arithmetic error.</summary>
+    /// <param name="result">Prepared immutable errors.</param><param name="lanes">Completed ideal lanes.</param>
+    /// <param name="token">Cancels each lane.</param>
+    private static void AddNativeErrors(BlendNumericDestinationResult result, SceneClockInterval[] lanes, CancellationToken token)
+    {
         for (var lane = 0; lane < lanes.Length; lane++)
         {
             token.ThrowIfCancellationRequested();
             if (result.NativeErrors[lane] != 0)
                 lanes[lane] += SceneClockInterval.FromBounds(-result.NativeErrors[lane], result.NativeErrors[lane]);
         }
-        token.ThrowIfCancellationRequested();
-        return Array.AsReadOnly(lanes);
     }
+
+    /// <summary>A direct stored-key load, which may flush a subnormal key to zero.</summary>
+    /// <param name="value">The stored key value.</param><returns>The exact value, joined with zero for a subnormal key.</returns>
+    private static SceneClockInterval StoredLoad(float value) =>
+        Math.Abs((double)value) is > 0 and < BlendGrannySrtDestinationArithmetic.MinimumNormal
+            ? Hull(SceneClockInterval.Exact(value), SceneClockInterval.Exact(0))
+            : SceneClockInterval.Exact(value);
+
+    /// <summary>Seeds a lane or widens it, without assuming an empty interval exists.</summary>
+    /// <param name="lane">The current lane.</param><param name="seeded">Whether the lane already holds a value.</param>
+    /// <param name="value">The value to include.</param><returns>The seeded or widened lane.</returns>
+    private static SceneClockInterval Include(SceneClockInterval lane, bool seeded, SceneClockInterval value) =>
+        seeded ? Hull(lane, value) : value;
 
     /// <summary>Finds the exact ideal span in logarithmic time, clamping constant extrapolation to endpoint keys.</summary>
     /// <param name="times">Strictly increasing prepared keys.</param><param name="seconds">An expanded finite output instant.</param>

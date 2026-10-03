@@ -165,6 +165,19 @@ internal static class BlendNumericDestinationCertificate
         return Divide(Add(comparison, Add(frameError, MinimumNormal)), BlendAnimationAdmission.FramesPerSecond);
     }
 
+    /// <summary>A lower bound, in seconds, on the stored-key distance that the native Float32 fuzzy comparison always matches.</summary>
+    /// <remarks>An exact frame distance at most the threshold times one minus the unit roundoff rounds to at most the
+    /// threshold, and flushing only moves a difference toward zero, so such a key certainly passes the comparison.</remarks>
+    internal static readonly double CertainKeySearchSeconds = (SceneClockInterval.Exact(KeySearchFrames) *
+        SceneClockInterval.Exact(1 - UnitRoundoff) / SceneClockInterval.Exact(BlendAnimationAdmission.FramesPerSecond)).Low;
+
+    /// <summary>Frame-input rounding and subnormal flushing alone, in seconds, excluding the fuzzy key-search reach.</summary>
+    /// <param name="lastSeconds">The admitted playback end; its frame bounds the rounding of every earlier frame.</param>
+    /// <returns>An outward bound on how far the native evaluation frame can lie from an exact stored instant.</returns>
+    internal static double FrameTimeError(float lastSeconds) =>
+        Divide(Add(Round((double)lastSeconds * BlendAnimationAdmission.FramesPerSecond), MinimumNormal),
+            BlendAnimationAdmission.FramesPerSecond);
+
     /// <summary>Bounds displacement by smooth total slope plus all STEP variation in any overlapping snap window.</summary>
     /// <remarks>Two pointers and outward prefix sums make dense-key handling O(components times keys), without a closest-key assumption.</remarks>
     private static double Variation(float[] times, float[] values, int components,

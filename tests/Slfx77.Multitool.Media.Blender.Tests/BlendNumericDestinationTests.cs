@@ -13,6 +13,7 @@ public sealed class BlendNumericDestinationTests
     private static readonly float[] ScalarValues = [-1, 1];
     private static readonly float[] StepTimes = [0, 1, 2];
     private static readonly float[] StepValues = [0, 10, 20];
+    private static readonly float[] ProbeValues = [0, 10, -20];
     private static readonly float[] DenseTimes = [0, .000001f, .000002f, .000003f, .000004f];
     private static readonly float[] DenseValues = [0, 10, -10, 20, 0];
     private static readonly float[] CubicValues = [0, 0, 100, 100, 1, 0];
@@ -70,9 +71,19 @@ public sealed class BlendNumericDestinationTests
         var result = BlendNumericDestinationCertificate.Prepare(StepTimes, StepValues, 1,
             SceneInterpolation.Step, null, token, 4);
         Assert.Equal(4, result.PlaybackDurationSeconds);
+        // Blender 5.1.1 returns the stored key for a frame this close to frame 32; the held left value is unreachable.
         var edge = Assert.Single(result.Enclose(MathF.BitDecrement(1), MathF.BitDecrement(1), token));
-        Contains(edge, 0);
-        Contains(edge, 10);
+        Assert.Equal(10, edge.Low);
+        Assert.Equal(10, edge.High);
+        var band = Assert.Single(result.Enclose(.9999969f, .9999969f, token));
+        Contains(band, 0);
+        Contains(band, 10);
+        var held = Assert.Single(result.Enclose(.999996f, .999996f, token));
+        Assert.Equal(0, held.Low);
+        Assert.Equal(0, held.High);
+        var spanning = Assert.Single(result.Enclose(.999996f, MathF.BitDecrement(1), token));
+        Contains(spanning, 0);
+        Contains(spanning, 10);
         Assert.True(result.SnapAbsoluteError >= 10);
         Assert.Equal(0, result.EvaluationAbsoluteError);
         var tail = Assert.Single(result.Enclose(3, 4, token));
@@ -82,6 +93,30 @@ public sealed class BlendNumericDestinationTests
             SceneInterpolation.Step, null, token).Enclose(.000002f, .000002f, token);
         Contains(Assert.Single(dense), -10);
         Contains(Assert.Single(dense), 20);
+    }
+
+    /// <summary>Instants follow the measured native fuzzy search: certain matches return stored keys and misses interpolate at the frame.</summary>
+    /// <remarks>Expected values were evaluated by Blender 5.1.1 FCurve.evaluate at frames 32-2^-19 and 31.999889373779297
+    /// on LINEAR keys (0, 0), (32, 10), (64, -20).</remarks>
+    [Fact]
+    public void InstantWindowsFollowTheNativeFuzzyKeySearch()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var result = BlendNumericDestinationCertificate.Prepare(StepTimes, ProbeValues, 1, SceneInterpolation.Linear, null, token);
+        var matched = Assert.Single(result.Enclose(MathF.BitDecrement(1), MathF.BitDecrement(1), token));
+        Assert.Equal(10, matched.Low);
+        Assert.Equal(10, matched.High);
+        var missed = Assert.Single(result.Enclose(31.999889373779297f / 32, 31.999889373779297f / 32, token));
+        Contains(missed, 9.99996566772461);
+        Assert.True(missed.High < 10, $"A missed key must not admit the stored value: [{missed.Low:R}, {missed.High:R}].");
+        var between = Assert.Single(result.Enclose(.5f, .5f, token));
+        Contains(between, 5);
+        Assert.True(between.High - between.Low < .0001, $"Frame rounding alone must not widen [{between.Low:R}, {between.High:R}].");
+        var general = Assert.Single(result.Enclose(.5f, MathF.BitIncrement(.5f), token));
+        Assert.True(general.High - general.Low > between.High - between.Low);
+        Assert.True(BlendNumericDestinationCertificate.CertainKeySearchSeconds < result.MaximumPlaybackTimeErrorSeconds);
+        Assert.True(BlendNumericDestinationCertificate.FrameTimeError(result.PlaybackDurationSeconds) <
+            BlendNumericDestinationCertificate.CertainKeySearchSeconds);
     }
 
     /// <summary>Cubic loss describes the supplied curve separately; the returned runtime window encloses emitted chords.</summary>

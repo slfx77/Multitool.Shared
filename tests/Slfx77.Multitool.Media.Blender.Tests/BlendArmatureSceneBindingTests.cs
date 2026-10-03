@@ -193,11 +193,15 @@ public sealed class BlendArmatureSceneBindingTests
         var rejected = new List<(float First, float Last)>();
         SceneAffineMatrixEnvelope? rest = null;
         SceneAffineMatrixEnvelope? absent = null;
+        var expectedWork = 0;
 
         var result = coordinator.Analyze((index, first, last, window) =>
         {
             Assert.Same(source, window.SourcePose.Document);
             Assert.Equal(index, window.SourcePose.AnimationIndex);
+            var contraction = window.Hierarchy[JointNode[0]].DestinationPointComparisonWork;
+            Assert.True(contraction > 0);
+            expectedWork += 1 + 4 + Positions.Length * (2 + contraction);
             var palette = binding.Enclose(window, token);
             var bound = PositionBound(weights, binding, window, palette);
             if (bound > .1)
@@ -228,9 +232,9 @@ public sealed class BlendArmatureSceneBindingTests
         Assert.Equal(0, moving[0].First);
         Assert.Equal(1, moving[^1].Last);
         for (var index = 1; index < moving.Length; index++) Assert.Equal(moving[index - 1].Last, moving[index].First);
-        // Preparation charges two. Every window charges one helper product plus four channel-witness
-        // residual preparations, and each of the three vertex queries charges the proof's two work items.
-        Assert.Equal(2 + 11 * (accepted.Count + rejected.Count), bindingWork);
+        // Preparation charges two. Every window charges one helper product plus four channel-witness residual
+        // preparations, and each vertex query charges the inverse witness's two items plus the joint recurrence depth.
+        Assert.Equal(2 + expectedWork, bindingWork);
         Assert.True(coordinator.WorkItems > bindingWork);
     }
 
@@ -347,11 +351,15 @@ public sealed class BlendArmatureSceneBindingTests
         Span<B> point = stackalloc B[3];
         BlendArmatureDestinationBounds.EnclosePosition(Positions[0], [new BlendNativeSkinGroup(0, 1)], palette, point,
             out var diagnostic, token);
-        Assert.Equal(before + 7, charged);
+        var contraction = window.Hierarchy[JointNode[0]].DestinationPointComparisonWork;
+        Assert.True(contraction > 0);
+        Assert.Equal(before + 7 + contraction, charged);
         var context = Assert.IsType<BlendArmaturePointDiagnostic>(diagnostic);
         Assert.True(context.PointProof);
         Assert.True(context.InverseWitness);
         Assert.True(context.Completed);
+        Assert.True(context.JointContraction);
+        Assert.True(BlendArmaturePointDiagnostic.Width(context.JointStageAfter) <= BlendArmaturePointDiagnostic.Width(context.JointStageBefore));
         Assert.Null(context.InputContraction);
         Assert.True(BlendArmaturePointDiagnostic.Width(context.After) <= BlendArmaturePointDiagnostic.Width(context.Before));
         // The joint world at 0.5 s is x = 3.25 and the rest inverse removes 3, so the stored point moves by 0.25.
@@ -361,6 +369,7 @@ public sealed class BlendArmatureSceneBindingTests
         Assert.InRange((double)expected.Y, point[1].Low, point[1].High);
         Assert.InRange((double)expected.Z, point[2].Low, point[2].High);
         Assert.InRange((double)expected[context.Axis], context.After.Low, context.After.High);
+        Assert.InRange((double)expected[context.Axis], context.JointStageAfter.Low, context.JointStageAfter.High);
         var rest = binding.Enclose(BlendNativeHierarchyPhase.Prepare(evaluator, layout, null, cache, 1, null, 0, root, token)
             .Enclose(0, 0, token), token);
         Assert.Same(channels.Matrices[0], rest.Channels[0]);

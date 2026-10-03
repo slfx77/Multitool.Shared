@@ -181,10 +181,10 @@ internal sealed class BlendArmatureSceneBinding
         for (var joint = 0; joint < points.Length; joint++)
         {
             token.ThrowIfCancellationRequested();
-            var parent = window.Hierarchy[StaticBounds.JointNodeIndices[joint]].DestinationRuntimeWorld;
+            var node = window.Hierarchy[StaticBounds.JointNodeIndices[joint]];
             points[joint] = BlendArmatureChannelPointBounds.TryCreate(_inverseBoneRests[joint], _helpers[joint],
-                BlendMatrixEnvelope.FromAffine(parent), _armatureWorldInverse, palette.Channels[joint],
-                _inverseBoneWitnesses[joint], token);
+                BlendMatrixEnvelope.FromAffine(node.DestinationRuntimeWorld), _armatureWorldInverse, palette.Channels[joint],
+                _inverseBoneWitnesses[joint], node, window.Output, token);
         }
         return palette.WithPointBounds(points, _chargeWork, token);
     }

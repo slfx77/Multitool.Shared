@@ -2,6 +2,7 @@
 
 using Slfx77.Multitool.Media.Models;
 using Xunit;
+using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 
 namespace Slfx77.Multitool.Media.Tests.Models;
 
@@ -185,5 +186,56 @@ public sealed class ModelGltfHierarchyProgressTests
         Assert.Null(next["declinedRawNormalLengthChange"]);
         ReadOnlySpan<string> timingNames = ["sourceMilliseconds", "destinationMilliseconds", "paletteMilliseconds"];
         foreach (var name in timingNames) Assert.True(Assert.IsType<double>(data[name]) >= 0);
+    }
+
+    /// <summary>Point diagnostics copy scalar values and cannot survive a new vertex, partial witness or phase.</summary>
+    [Fact]
+    public void NativePositionSnapshotCannotRetainEarlierVertexOrPartialWitness()
+    {
+        var progress = new ModelGltfHierarchyProgress(new ModelGltfHierarchyWorkBudget(1, 1, 4, 1));
+        progress.Begin(0, (.5f, .5f), 0);
+        progress.SetStage("geometry");
+        progress.LocateNode(42);
+        progress.LocatePrimitive(0);
+        progress.VisitVertex(149);
+        var source = new[] { Bound.FromBounds(.75, .875), Bound.Exact(0), Bound.Exact(0) };
+        progress.NativePositionOriginal(source, .8);
+        for (var axis = 0; axis < source.Length; axis++)
+            progress.NativePositionAxis(axis, Bound.Exact(.5), .5, .125);
+        progress.NativePositionCompleted(.6, .6);
+        var failure = new NotSupportedException("current point");
+        progress.Attach(failure);
+        var data = Assert.IsType<Dictionary<string, object?>>(failure.Data[ModelGltfHierarchyProgress.DataKey]);
+        var point = Assert.IsType<Dictionary<string, object?>>(data["nativePosition"]);
+        source[0] = Bound.Exact(9);
+        Assert.Equal(149, data["vertex"]);
+        Assert.Equal(.75, Assert.IsType<double[][]>(point["sourceReference"])[0][0]);
+        Assert.Equal(.6, point["refinedBound"]);
+        Assert.Equal(true, point["optionalProofUsed"]);
+
+        progress.VisitVertex(150);
+        var next = new NotSupportedException("next point");
+        progress.Attach(next);
+        var nextData = Assert.IsType<Dictionary<string, object?>>(next.Data[ModelGltfHierarchyProgress.DataKey]);
+        Assert.Equal(150, nextData["vertex"]);
+        Assert.Null(nextData["nativePosition"]);
+        progress.NativePositionOriginal(source, .9);
+        progress.NativePositionAxis(0, Bound.Exact(8), 1, .1);
+        progress.Attach(next);
+        nextData = Assert.IsType<Dictionary<string, object?>>(next.Data[ModelGltfHierarchyProgress.DataKey]);
+        var partial = Assert.IsType<Dictionary<string, object?>>(nextData["nativePosition"]);
+        Assert.Equal(false, partial["optionalProofCompleted"]);
+        Assert.Equal(false, partial["optionalProofUsed"]);
+        Assert.Null(partial["optionalBound"]);
+        Assert.Null(partial["witnessReference"]);
+        Assert.Null(partial["referenceDifference"]);
+        Assert.Null(partial["destinationResidual"]);
+        Assert.Equal(.9, partial["refinedBound"]);
+
+        progress.Begin(1, (0, 1), 0);
+        progress.Attach(next);
+        nextData = Assert.IsType<Dictionary<string, object?>>(next.Data[ModelGltfHierarchyProgress.DataKey]);
+        Assert.Null(nextData["nativePosition"]);
+        Assert.Equal(.75, Assert.IsType<double[][]>(point["sourceReference"])[0][0]);
     }
 }

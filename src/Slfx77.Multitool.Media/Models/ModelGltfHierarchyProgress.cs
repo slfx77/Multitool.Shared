@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Diagnostics;
+using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 
 namespace Slfx77.Multitool.Media.Models;
 
@@ -41,6 +42,11 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
     private double? _declinedPosition;
     private double? _declinedNormal;
     private double? _declinedLength;
+    private readonly (Bound Source, Bound Witness, double Difference, double Residual)[] _nativePositionAxes =
+        new (Bound, Bound, double, double)[3];
+    private double? _nativePositionOriginal;
+    private double? _nativePositionOptional;
+    private double? _nativePositionSelected;
 
     /// <summary>Records the next proof domain before its unchanged work admission and execution.</summary>
     /// <param name="clip">Original clip index, or minus one for rest.</param>
@@ -72,6 +78,7 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
         else _otherTicks += elapsed;
         _stamp = now;
         _stage = stage;
+        if (stage != "geometry") ClearNativePosition();
     }
 
     /// <summary>Records an original node before its work and clears identities from the preceding placement.</summary>
@@ -81,6 +88,7 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
         _node = node;
         _primitive = null;
         _vertex = null;
+        ClearNativePosition();
     }
 
     /// <summary>Records an original mesh primitive before its work and clears the preceding vertex.</summary>
@@ -89,6 +97,7 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
     {
         _primitive = primitive;
         _vertex = null;
+        ClearNativePosition();
     }
 
     /// <summary>Records a vertex immediately before its existing cancellation check and numerical work.</summary>
@@ -98,6 +107,68 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
     {
         _vertex = vertex;
         _visitedVertices++;
+        ClearNativePosition();
+    }
+
+    /// <summary>Copies the completed authoritative point reference without retaining its proof or source buffers.</summary>
+    /// <param name="source">Three reference intervals from the mandatory native position proof.</param>
+    /// <param name="originalBound">Its already computed complete displacement bound.</param>
+    internal void NativePositionOriginal(IReadOnlyList<Bound> source, double originalBound)
+    {
+        _nativePositionOriginal = originalBound;
+        _nativePositionOptional = null;
+        _nativePositionSelected = originalBound;
+        for (var axis = 0; axis < _nativePositionAxes.Length; axis++)
+            _nativePositionAxes[axis].Source = source[axis];
+    }
+
+    /// <summary>Copies one axis while the existing optional subtraction and residual are already available.</summary>
+    /// <param name="axis">The existing comparison axis, zero through two.</param>
+    /// <param name="witness">The independent destination witness reference interval.</param>
+    /// <param name="difference">The already computed source-minus-witness interval magnitude.</param>
+    /// <param name="residual">The witness's already computed destination arithmetic allowance.</param>
+    internal void NativePositionAxis(int axis, Bound witness, double difference, double residual)
+    {
+        _nativePositionAxes[axis].Witness = witness;
+        _nativePositionAxes[axis].Difference = difference;
+        _nativePositionAxes[axis].Residual = residual;
+    }
+
+    /// <summary>Records the completed optional bound and the unchanged minimum selected for this same point.</summary>
+    /// <param name="optionalBound">The existing optional displacement bound; nonfinite attempts are not completed proof.</param>
+    /// <param name="selectedBound">The original comparison's selected finite result.</param>
+    internal void NativePositionCompleted(double optionalBound, double selectedBound)
+    {
+        _nativePositionOptional = double.IsFinite(optionalBound) ? optionalBound : null;
+        _nativePositionSelected = selectedBound;
+    }
+
+    /// <summary>Invalidates all point details when their vertex or execution context changes.</summary>
+    private void ClearNativePosition()
+    {
+        _nativePositionOriginal = null;
+        _nativePositionOptional = null;
+        _nativePositionSelected = null;
+    }
+
+    /// <summary>Allocates a fixed-size diagnostic copy only when attaching a terminal exception.</summary>
+    /// <returns>Owned scalar arrays for this current point, or null when no mandatory position proof completed.</returns>
+    private Dictionary<string, object?>? NativePositionSnapshot()
+    {
+        if (_nativePositionOriginal is not { } original) return null;
+        var completed = _nativePositionOptional.HasValue;
+        return new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["originalBound"] = original,
+            ["optionalBound"] = _nativePositionOptional,
+            ["refinedBound"] = _nativePositionSelected,
+            ["optionalProofCompleted"] = completed,
+            ["optionalProofUsed"] = _nativePositionOptional is { } optional && optional < original,
+            ["sourceReference"] = _nativePositionAxes.Select(static axis => new[] { axis.Source.Low, axis.Source.High }).ToArray(),
+            ["witnessReference"] = completed ? _nativePositionAxes.Select(static axis => new[] { axis.Witness.Low, axis.Witness.High }).ToArray() : null,
+            ["referenceDifference"] = completed ? _nativePositionAxes.Select(static axis => axis.Difference).ToArray() : null,
+            ["destinationResidual"] = completed ? _nativePositionAxes.Select(static axis => axis.Residual).ToArray() : null
+        };
     }
 
     /// <summary>Counts only a complete admitted window after its maxima have been retained.</summary>
@@ -177,6 +248,7 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
             ["declinedPositionBound"] = _declinedPosition,
             ["declinedNormalDegrees"] = _declinedNormal,
             ["declinedRawNormalLengthChange"] = _declinedLength,
+            ["nativePosition"] = NativePositionSnapshot(),
             ["localMilliseconds"] = _localTicks * 1000d / Stopwatch.Frequency,
             ["geometryMilliseconds"] = _geometryTicks * 1000d / Stopwatch.Frequency,
             ["sourceMilliseconds"] = _sourceTicks * 1000d / Stopwatch.Frequency,

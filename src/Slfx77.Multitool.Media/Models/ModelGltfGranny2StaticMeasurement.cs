@@ -232,7 +232,7 @@ internal sealed class ModelGltfGranny2StaticMeasurement
                     double positionError;
                     if (restPosition is not null)
                         positionError = restPosition.Enclose(indices, bytes, writtenWeights, original.Position,
-                            .0005 * _plan.Options.Scale, token);
+                            .0005 * _plan.Options.Scale, _progress, token);
                     else
                     {
                         var proof = sourcePalettes is null

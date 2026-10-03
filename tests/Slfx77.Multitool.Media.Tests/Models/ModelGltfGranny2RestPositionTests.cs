@@ -184,6 +184,61 @@ public sealed class ModelGltfGranny2RestPositionTests
         Assert.Equal(31, charged);
     }
 
+    /// <summary>Diagnostics identify fresh point references on a cache hit without changing bounds or persistent work charges.</summary>
+    [Fact]
+    public void PositionDiagnosticsFollowTheCurrentPointWhenItsPaletteIsReused()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var charged = 0;
+        var (owner, point, _, _) = Fixture(.25f, count => charged += count, token);
+        var progress = new ModelGltfHierarchyProgress(new ModelGltfHierarchyWorkBudget(1, 1, 4, 1));
+        progress.Begin(-1, null, 0);
+        progress.SetStage("geometry");
+        progress.LocateNode(0);
+        progress.LocatePrimitive(0);
+        progress.VisitVertex(0);
+        var first = owner.Enclose(Slots, Bytes, Weights, point, 0, progress, token);
+        Assert.Equal(13, charged);
+        var firstData = PositionData(progress);
+        Assert.Equal(first, firstData["refinedBound"]);
+        Assert.True(Assert.IsType<double>(firstData["originalBound"]) > first);
+        Assert.Equal(true, firstData["optionalProofUsed"]);
+        Assert.Equal(true, firstData["optionalProofCompleted"]);
+        var source = Assert.IsType<double[][]>(firstData["sourceReference"]);
+        var witness = Assert.IsType<double[][]>(firstData["witnessReference"]);
+        Assert.Equal(3, source.Length);
+        Assert.Equal(3, witness.Length);
+        Assert.InRange(.75, source[0][0], source[0][1]);
+        Assert.InRange(.5, witness[0][0], witness[0][1]);
+        var differences = Assert.IsType<double[]>(firstData["referenceDifference"]);
+        var residuals = Assert.IsType<double[]>(firstData["destinationResidual"]);
+        Assert.Equal(3, differences.Length);
+        Assert.Equal(3, residuals.Length);
+        Assert.True(differences[0] >= .25);
+        Assert.All(residuals, static value => Assert.True(double.IsFinite(value) && value >= 0));
+
+        progress.VisitVertex(1);
+        var otherPoint = point + Vector3.UnitX;
+        var next = owner.Enclose(Slots, Bytes, Weights, otherPoint, 0, progress, token);
+        Assert.Equal(22, charged);
+        var (fresh, _, _, _) = Fixture(.25f, _ => { }, token);
+        Assert.Equal(fresh.Enclose(Slots, Bytes, Weights, otherPoint, 0, token), next);
+        var nextData = PositionData(progress);
+        var nextSource = Assert.IsType<double[][]>(nextData["sourceReference"]);
+        Assert.InRange(1.75, nextSource[0][0], nextSource[0][1]);
+        Assert.InRange(.75, source[0][0], source[0][1]);
+        Assert.NotSame(source, nextSource);
+    }
+
+    /// <summary>Reads an owned terminal point snapshot from the existing exception-data diagnostics.</summary>
+    private static Dictionary<string, object?> PositionData(ModelGltfHierarchyProgress progress)
+    {
+        var failure = new NotSupportedException("fixture point snapshot");
+        progress.Attach(failure);
+        var snapshot = Assert.IsType<Dictionary<string, object?>>(failure.Data[ModelGltfHierarchyProgress.DataKey]);
+        return Assert.IsType<Dictionary<string, object?>>(snapshot["nativePosition"]);
+    }
+
     /// <summary>A full cache retains its existing entries while later distinct and reordered requests remain uncached.</summary>
     [Fact]
     public void CacheCapacityAndOrderedZeroSlotsRemainBounded()

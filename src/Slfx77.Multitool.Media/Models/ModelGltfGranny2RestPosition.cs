@@ -83,11 +83,22 @@ internal sealed class ModelGltfGranny2RestPosition
     /// <summary>Completes the original raw proof before any optional work, preserving all original finite admission.</summary>
     internal double Enclose(ReadOnlySpan<int> indices, ReadOnlySpan<byte> bytes,
         ReadOnlySpan<float> writtenWeights, Vector3 position, double limit, CancellationToken token)
+        => Enclose(indices, bytes, writtenWeights, position, limit, null, token);
+
+    /// <summary>Copies existing point values to optional failure diagnostics without changing either proof or its accounting.</summary>
+    /// <param name="indices">The original four ordered slots.</param><param name="bytes">Original raw weights.</param>
+    /// <param name="writtenWeights">Actual destination weights.</param><param name="position">The unchanged point.</param>
+    /// <param name="limit">The existing fixed output allowance.</param><param name="progress">Current vertex context, or null.</param>
+    /// <param name="token">Cancels the unchanged source and optional destination proofs.</param>
+    /// <returns>The same minimum completed bound as the diagnostic-free entry point.</returns>
+    internal double Enclose(ReadOnlySpan<int> indices, ReadOnlySpan<byte> bytes,
+        ReadOnlySpan<float> writtenWeights, Vector3 position, double limit, ModelGltfHierarchyProgress? progress, CancellationToken token)
     {
         var original = _sourceRange is null
             ? SceneSkinPositionCertificate.EncloseGranny2Stored(Palette, indices, bytes, writtenWeights, position, token)
             : SceneSkinPositionCertificate.EncloseGranny2DefinedRanges(Palette, indices, bytes, writtenWeights, position, token);
         var error = original.MaximumEuclideanDisplacement;
+        progress?.NativePositionOriginal(original.ReferencePosition, error);
         if (error <= limit) return error;
 
         // Reserve the capped destination-palette cache as well as a transient miss, one influence
@@ -121,9 +132,11 @@ internal sealed class ModelGltfGranny2RestPosition
             }
             var witness = SceneSkinPositionCertificate.Enclose(destination!, LocalSlots, writtenWeights,
                 writtenWeights, position, token).Position;
-            var candidate = Difference(original.ReferencePosition, witness);
+            var candidate = Difference(original.ReferencePosition, witness, progress);
             token.ThrowIfCancellationRequested();
-            return Math.Min(error, candidate);
+            var selected = Math.Min(error, candidate);
+            progress?.NativePositionCompleted(candidate, selected);
+            return selected;
         }
         catch (NotSupportedException)
         {
@@ -134,13 +147,16 @@ internal sealed class ModelGltfGranny2RestPosition
     }
 
     /// <summary>Compares the authoritative raw point or range with the witness's independently bounded destination only.</summary>
-    private static double Difference(IReadOnlyList<Bound> source, SceneHierarchyPositionError destination)
+    private static double Difference(IReadOnlyList<Bound> source, SceneHierarchyPositionError destination,
+        ModelGltfHierarchyProgress? progress)
     {
         Span<double> errors = stackalloc double[3];
         var maximum = 0d;
         for (var axis = 0; axis < 3; axis++)
         {
-            errors[axis] = (Bound.Exact((source[axis] - destination.ReferencePosition[axis]).Magnitude()) +
+            var difference = (source[axis] - destination.ReferencePosition[axis]).Magnitude();
+            progress?.NativePositionAxis(axis, destination.ReferencePosition[axis], difference, destination.DestinationErrors[axis]);
+            errors[axis] = (Bound.Exact(difference) +
                 Bound.Exact(destination.DestinationErrors[axis])).High;
             maximum = Math.Max(maximum, errors[axis]);
         }

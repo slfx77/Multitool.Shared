@@ -9,64 +9,50 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: actual storage admission and measured rest channels are checked; original exports remain open.**
+**Active: native export corrections are committed; original GLB and Blender conversion remain incomplete.**
 
-Shared Core `0e7d3f6b` admits sampling storage before actual cell/key growth,
-replacing the unconditional maximum-capacity reservation. Media `d01db0fc` does
-the same for refinement key unions. Original source/key bits, duplicate work
-charges, cancellation, complete clips and the 128 MiB ceiling remain intact.
-All 27 Core sampling/window cases pass. Media's 21 integration cases pass with
-the new Core, including saved synthetic GLB readback and publication cancellation;
-the subsequent Media key-union change passes 17 focused cases. Full runtime/test
-warning counts remain 197/314 Core and 201/254 Media, zero errors/new findings.
+Canonical Shared is through code checkpoint `edcebc3b`. GLB reuses exact constant
+native-track owners and excludes futile resampling requests. It also reuses the
+existing bounded destination-position witness for synchronized animation sample
+points, after mandatory native defined-range and zero-slot checks. The original
+Reporter now passes the earlier failing vertex 101, then stops at vertex 149 at
+0.0016666668 seconds: position bound 0.536 mm exceeds the 0.5 mm limit; normal
+bound 0.004996 degrees is below 0.1 degrees. This is a first declined prefix,
+not a complete-clip maximum or measured output displacement. No repair completes.
 
-**Original Reporter still does not export.** The latest GLB run reads in 1.059
-seconds, then reaches actual growing-factor admission in
-`ModelGltfAnimatedAffineConversion.Lower`, after passing both repaired fixed
-reservations. It requests 64 keys in 129 attempts, charges 338,084 source work
-items and completes no repair. Rest alone is accepted. This is not a parser
-failure or a complete-export speedup; saved original readback remains open.
+Blender's measured true-rest channels now retain input-transform correlation
+through the complete modifier, including mixed weights, their stored normalization,
+both homogeneous resets and every original rounding/store/flush residual. Its
+complete Reporter rest-position bound falls from 2.5095 mm to 1.3590 mm, still
+above 0.5 mm. The remaining reference width comes from treating the input/output
+matrix pair independently. Animated bounds and package-17 final guards remain.
+Neither original format has a saved output/readback. No source scale, clip,
+source byte, work/memory ceiling or fidelity limit was weakened.
 
-Blender `5e95db00` now prepares actual evaluated rest channel matrices using the
-production node/armature constructors. Source, layout, skin, scale and every
-Float32 lane remain associated. Package 17 checks those exact channels before
-animations are installed; legacy packages remain supported. Measured channels
-narrow true rest only, after containment in the full existing native graph.
-Animated comparisons, modifier arithmetic and fidelity limits remain unchanged.
-All 194 ordinary managed cases and the explicit actual Blender save/reopen and
-false-condition test pass; 62 Python cases pass. Full warnings remain 103/112,
-zero errors/new findings. A final preparation-only Python correction passes 26
-cases, without repeating unrelated checks.
+Focused checks pass: 24 constant-track/geometry cases across the corrected runs;
+16 diagnostic/window cases; 20 singleton/window cases plus the final 9-case
+import cleanup; 113 Blender cases, with one existing explicit native integration
+exclusion. Counts overlap. Full runtime/test warning baselines are 201/254 Media
+and 103/112 Blender, zero errors or remaining new findings. Earlier fixture,
+invocation, filter and analyzer failures are retained in the receipt. No new
+GUI/render, native saved-readback, publish or platform validation is claimed.
 
-Reporter rest bound improves from 0.0028453198872230813 m to
-0.0025094975162747047 m, still above 0.0005 m. Node 42 / vertex 497 / joint 5
-remains the maximum. This is a conservative bound, not observed mesh displacement.
-The measured channel is exact, but its input coordinates lose their shared
-transformation dependence before repeated modifier subtraction/addition. The
-original Blender output/readback gate remains incomplete.
+Next: attribute GLB's remaining point error using the already-completed source
+reference, destination reference and residual terms. For Blender, preserve the
+shared reciprocal and determinant dependence through J=inverse(W), V=W*J and
+T=inverse(V), including all native product/store losses. Do not substitute an
+ideal identity, Python mathutils inverse or unverified CPU branch.
 
-Next: reuse native tracks proven constant during GLB repair, preserving their
-exact factor owners/keys and sharing eligibility with key requests; measure
-Reporter eligibility before claiming a peak-memory improvement. For Blender,
-retain the TargetToArmature inverse witness and contract the original point
-through the measured channel, with the actual homogeneous-one reset, store/flush
-errors and shared displacement input. Intersect only the unchanged complete
-modifier enclosure. This next numerical improvement is not yet implemented.
+AWE remains clean at `886c49f`, runtime `dc10e59`, test-comment `330d533`, Shared
+pin `535f8b87586d09cc009cc6e552236e8583dbd03b`. Shared implementation, consumer
+adoption and GUI/release acceptance remain separate. All M1-M6 and TB1-TB6 scope
+is retained. [Exact checks, original failures and next seams](docs/validation/blender-armature-static-20261001.json).
 
-AWE stays clean at `886c49f`, runtime `dc10e59`, test-comment `330d533`, exact
-Shared pin `535f8b87586d09cc009cc6e552236e8583dbd03b`. These identified mixed-payload
-checks do not establish consumer/GUI adoption. Existing DLL/reader comparisons
-remain qualified to their recorded samples and revisions. Deliberate adoption,
-original export/readback, own-clip GUI/render and all M1-M6/TB1-TB6/platform/release
-gates remain required.
-[Exact source, checks and original failures](docs/validation/blender-armature-static-20261001.json).
-
-Owned checks are terminal and source claims released. The reused directory
-contains 2,014,386 bytes, 101,432 added record bytes. Ten verified log/runner
-replacements reclaimed 876,414 bytes after their receipt. No loose logs/runners,
-owned fixture leftovers, new backups, checkouts, payload copies or build trees.
-Peer source/pins remain untouched; historical storage cleanup remains open.
-[Retention policy](docs/storage-retention.md).
+All owned checks are terminal and component claims released. Verified cleanup
+retired 21 raw logs/runners, reclaiming 1,465,579 bytes after compression and the
+receipt. The reused run folder contains 2,229,899 bytes, up 215,513 bytes. No new
+backups, checkouts, payload copies or build trees. Peer source/pins and historical
+storage exceptions remain preserved. [Retention policy](docs/storage-retention.md).
 
 **Completed: shared native timeline caption correction.** Canonical runtime
 `d3954a9a` rounds reconstructed ticks before whole-second formatting. Its source

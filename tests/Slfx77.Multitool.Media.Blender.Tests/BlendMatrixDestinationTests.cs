@@ -93,17 +93,21 @@ public sealed class BlendMatrixDestinationTests
         }
     }
 
-    /// <summary>A point just before a STEP can fuzzy-match the right key; distant held windows remain exact.</summary>
+    /// <summary>A point just before a STEP fuzzy-matches the right key as Blender 5.1.1 does; distant held windows remain exact.</summary>
     [Fact]
     public void StepWindowsIncludeFuzzyMatchesAndEndpointHolds()
     {
         var token = TestContext.Current.CancellationToken;
         var result = BlendMatrixDestinationCertificate.Prepare(StepTimes, Matrices(StepTranslations),
             SceneInterpolation.Step, null, token, 4);
+        // The native search certainly matches frame 32 from 2^-24 s earlier and returns the stored key alone.
         var seconds = MathF.BitDecrement(1);
         var boundary = result.Enclose(seconds, seconds, token).Components[12];
-        Assert.InRange(0, boundary.Low, boundary.High);
-        Assert.InRange(10, boundary.Low, boundary.High);
+        Assert.Equal(10, boundary.Low);
+        Assert.Equal(10, boundary.High);
+        var band = result.Enclose(.9999969f, .9999969f, token).Components[12];
+        Assert.InRange(0, band.Low, band.High);
+        Assert.InRange(10, band.Low, band.High);
         Assert.True(result.SnapAbsoluteError >= 10);
         Assert.Equal(0, result.EvaluationAbsoluteError);
         var held = result.Enclose(1.25f, 1.75f, token).Components[12];

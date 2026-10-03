@@ -145,7 +145,7 @@ public sealed class BlendOrdinaryLocalDestinationBoundsTests
         Assert.Equal(UnitRotationValues, track.Values);
     }
 
-    /// <summary>A point before a STEP includes the native fuzzy right-key match while distant windows retain their held values.</summary>
+    /// <summary>A point before a STEP returns the native fuzzy right-key match while distant windows retain their held values.</summary>
     [Fact]
     public void StepWindowsIncludeFuzzyKeySearchAndTheCompleteHeldTail()
     {
@@ -154,9 +154,13 @@ public sealed class BlendOrdinaryLocalDestinationBoundsTests
         var owner = BlendOrdinaryLocalDestinationBounds.Prepare(IdentityNode(), translation, null, null, 3, token);
         var seconds = MathF.BitDecrement(1);
         var boundary = owner.Enclose(seconds, seconds, token);
+        var band = owner.Enclose(.9999969f, .9999969f, token);
 
-        Contains(boundary, Matrix4x4.Identity);
+        // Blender 5.1.1 certainly matches the right key from 2^-24 s earlier; the held left value is unreachable there.
         Contains(boundary, Matrix4x4.CreateTranslation(10, -5, 3));
+        Assert.True(boundary.Components[12].Low > 0, $"The held left value must be excluded: [{boundary.Components[12].Low:R}, {boundary.Components[12].High:R}].");
+        Contains(band, Matrix4x4.Identity);
+        Contains(band, Matrix4x4.CreateTranslation(10, -5, 3));
         AssertTranslation(owner.Enclose(.25f, .75f, token), Vector3.Zero);
         AssertTranslation(owner.Enclose(2, 3, token), new Vector3(10, -5, 3));
     }

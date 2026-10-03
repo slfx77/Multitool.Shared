@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Collections.ObjectModel;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 
@@ -42,7 +43,7 @@ internal static class BlendNumericDestinationWindow
     /// as its stored value; a probed key between the frame and a passing key is closer and passes too. CONSTANT
     /// extrapolation also returns an endpoint key within the same reach. Without a certain match, interpolation runs at
     /// the actual frame in its containing span. Both results lie inside the general enclosure of the same instant.</remarks>
-    private static IReadOnlyList<SceneClockInterval> EncloseInstant(BlendNumericDestinationResult result, float seconds,
+    private static ReadOnlyCollection<SceneClockInterval> EncloseInstant(BlendNumericDestinationResult result, float seconds,
         CancellationToken token)
     {
         var instant = SceneClockInterval.Exact(seconds);

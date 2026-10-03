@@ -54,9 +54,16 @@ internal sealed class BlendArmatureInputPointBounds
         token.ThrowIfCancellationRequested();
         if (!ReferenceEquals(world, worldInverse.Source) || !ReferenceEquals(_output, _inverse.Source))
             throw new ArgumentException("A correlated modifier requires its exact original world and second inverse input owners.", nameof(worldInverse));
-        foreach (var lane in world.Components)
-            if (BitConverter.DoubleToInt64Bits(lane.Low) != BitConverter.DoubleToInt64Bits(lane.High) ||
-                BitConverter.DoubleToInt64Bits(lane.Low) != BitConverter.DoubleToInt64Bits((double)(float)lane.Low)) return this;
+        if (world.Components.Any(static lane =>
+        {
+            var lowBits = BitConverter.DoubleToInt64Bits(lane.Low);
+            var highBits = BitConverter.DoubleToInt64Bits(lane.High);
+            // Outward arithmetic followed by a Float32 store can enclose exact zero as [-0,+0].
+            // Keep both original signs: only that numerical singleton may differ in endpoint bits.
+            return lowBits != highBits && ((lowBits | highBits) & long.MaxValue) != 0 ||
+                lowBits != BitConverter.DoubleToInt64Bits((double)(float)lane.Low) ||
+                highBits != BitConverter.DoubleToInt64Bits((double)(float)lane.High);
+        })) return this;
         Span<float> reciprocals = stackalloc float[MaximumBranches];
         if (!worldInverse.TryGetReciprocals(reciprocals, out var count, token)) return this;
         chargeWork?.Invoke(checked(1 + count * 3));

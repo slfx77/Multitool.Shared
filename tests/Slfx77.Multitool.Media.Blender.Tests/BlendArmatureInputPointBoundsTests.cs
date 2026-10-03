@@ -253,6 +253,52 @@ public sealed class BlendArmatureInputPointBoundsTests
         }
     }
 
+    /// <summary>Production child-world products retain signed zero endpoints while reaching the complete reciprocal cover.</summary>
+    /// <param name="refined">Selects the independent division or native reciprocal-refinement inverse schedule.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ChildWorldSignedZerosReachCoverWithoutChangingStoredRoot(bool refined)
+    {
+        Assert.SkipWhen(refined && !Sse.IsSupported, "The reciprocal seed case requires x86 SSE.");
+        var token = TestContext.Current.CancellationToken;
+        var rootMatrix = Matrix4x4.CreateScale(3, 5, 7);
+        var root = BlendMatrixEnvelope.FromMatrix(rootMatrix);
+        var world = A.Product(Identity, A.Product(Identity, root, token), token);
+        Assert.Equal(long.MinValue, BitConverter.DoubleToInt64Bits(world.Components[3].Low));
+        Assert.Equal(0L, BitConverter.DoubleToInt64Bits(world.Components[3].High));
+        Assert.Equal(0L, BitConverter.DoubleToInt64Bits(root.Components[3].Low));
+        var worldInverse = BlendMatrixInverseBounds.EncloseObjectWorld(world, out var worldWitness, token);
+        Assert.NotNull(worldWitness);
+        var output = A.ProductSequential(world, worldInverse, token);
+        var input = BlendMatrixInverseBounds.Enclose(output, out var inputWitness, token);
+        Assert.NotNull(inputWitness);
+        var channel = Matrix4x4.CreateTranslation(17, 11, -9);
+        var channels = Channels([BlendMatrixEnvelope.FromMatrix(channel)]);
+        var proof = new BlendArmatureInputPointBounds(channels, inputWitness, output);
+        var cover = proof.WithObjectInverse(world, worldWitness, null, token);
+        Assert.NotSame(proof, cover);
+        var original = BlendArmatureDestinationPalette.FromRuntimeMatrices(channels.Matrices, input, output, token);
+        var palette = original.WithInputPointBounds(cover, null, token);
+        var point = new Vector3(15.913074f, -26.744009f, 256.94073f);
+        var before = new B[3];
+        var after = new B[3];
+        BlendArmatureDestinationBounds.EnclosePosition(point, Active, original.WithInputPointBounds(proof, null, token), before, token);
+        BlendArmatureDestinationBounds.EnclosePosition(point, Active, palette, after, out var diagnostic, token);
+        var detail = Assert.IsType<BlendArmatureInputPointDiagnostic>(diagnostic?.InputContraction);
+        Assert.Equal(cover.QueryWorkItems - 1, detail.ReciprocalBranches);
+        Assert.True(detail.ReciprocalBranches > 0);
+        Assert.True(Width(after) < Width(before));
+        var nativeOutput = StoredSequentialProduct(rootMatrix, StoredDiagonalInverse(rootMatrix, refined));
+        var expected = StoredModifier(point, StoredDiagonalInverse(nativeOutput, refined), channel, nativeOutput, false);
+        for (var axis = 0; axis < 3; axis++) Assert.InRange((double)expected[axis], after[axis].Low, after[axis].High);
+        Assert.Same(world, worldWitness.Source);
+        Assert.Same(output, inputWitness.Source);
+        Assert.Equal(long.MinValue, BitConverter.DoubleToInt64Bits(world.Components[3].Low));
+        Assert.Equal(0L, BitConverter.DoubleToInt64Bits(world.Components[3].High));
+        Assert.Equal(0L, BitConverter.DoubleToInt64Bits(root.Components[3].Low));
+    }
+
     /// <summary>Whole-cover work admission, exact source identity, inactive branches and cancellation preserve original publication.</summary>
     [Fact]
     public void ObjectInverseCoverOwnershipFallbackAndWorkRemainAtomic()

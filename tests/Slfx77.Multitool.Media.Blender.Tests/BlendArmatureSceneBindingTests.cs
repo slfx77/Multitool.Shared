@@ -60,6 +60,8 @@ public sealed class BlendArmatureSceneBindingTests
             else
             {
                 Assert.Null(diagnostic?.InputContraction);
+                Assert.True(Assert.IsType<BlendArmaturePointDiagnostic>(diagnostic).PointProof);
+                Assert.NotSame(channels.Matrices[0], actual.Channels[0]);
                 Assert.Equal(original.Channels[0].Components, actual.Channels[0].Components);
                 Assert.Contains(actual.Channels[0].Components, lane => lane.High > lane.Low);
             }
@@ -226,9 +228,9 @@ public sealed class BlendArmatureSceneBindingTests
         Assert.Equal(0, moving[0].First);
         Assert.Equal(1, moving[^1].Last);
         for (var index = 1; index < moving.Length; index++) Assert.Equal(moving[index - 1].Last, moving[index].First);
-        // The inverse witness adds one preparation charge and one charge per rest vertex (four here).
-        // Rest also prepares four local product residuals; each point now uses both contractions.
-        Assert.Equal(2 + accepted.Count + rejected.Count + 4 + 2 * Positions.Length, bindingWork);
+        // Preparation charges two. Every window charges one helper product plus four channel-witness
+        // residual preparations, and each of the three vertex queries charges the proof's two work items.
+        Assert.Equal(2 + 11 * (accepted.Count + rejected.Count), bindingWork);
         Assert.True(coordinator.WorkItems > bindingWork);
     }
 
@@ -317,8 +319,51 @@ public sealed class BlendArmatureSceneBindingTests
         Assert.Null(preparation);
         cancelAfterCharge = false;
         var recovered = binding.Enclose(window, token);
-        Assert.Equal(before + 2, charged);
+        Assert.Equal(before + 6, charged);
         Assert.Equal(snapshot, Assert.Single(recovered.Channels).Components);
+    }
+
+    /// <summary>Animated windows attach unmeasured channel point witnesses while measured channels and input contraction stay rest-only.</summary>
+    [Fact]
+    public void AnimatedWindowsCarryChannelPointProofWithoutMeasuredRestData()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = Document();
+        var (evaluator, layout) = Context(source);
+        var root = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+        var channels = BlendArmatureRestChannels.Create(layout, 0, 1, [BlendMatrixEnvelope.FromMatrix(Matrix4x4.Identity)], token);
+        var measured = BlendArmatureStaticBounds.Create(source, 0, 1, ConditionalRests, ConditionalHelpers, root, channels, token);
+        var charged = 0;
+        var binding = BlendArmatureSceneBinding.Prepare(layout, measured, token, count => charged += count);
+        var cache = new BlendGrannySrtPreparation();
+        var window = BlendNativeHierarchyPhase.Prepare(evaluator, layout, 0, cache, 1, null, 0, root, token).Enclose(.5f, .5f, token);
+        var before = charged;
+
+        var palette = binding.Enclose(window, token);
+
+        // One helper product plus four channel-witness preparations for the single joint; no measured rest work.
+        Assert.Equal(before + 5, charged);
+        Assert.NotSame(channels.Matrices[0], palette.Channels[0]);
+        Span<B> point = stackalloc B[3];
+        BlendArmatureDestinationBounds.EnclosePosition(Positions[0], [new BlendNativeSkinGroup(0, 1)], palette, point,
+            out var diagnostic, token);
+        Assert.Equal(before + 7, charged);
+        var context = Assert.IsType<BlendArmaturePointDiagnostic>(diagnostic);
+        Assert.True(context.PointProof);
+        Assert.True(context.InverseWitness);
+        Assert.True(context.Completed);
+        Assert.Null(context.InputContraction);
+        Assert.True(BlendArmaturePointDiagnostic.Width(context.After) <= BlendArmaturePointDiagnostic.Width(context.Before));
+        // The joint world at 0.5 s is x = 3.25 and the rest inverse removes 3, so the stored point moves by 0.25.
+        // Both modifier-space transforms are identity here, so armature-local and mesh-local coordinates agree.
+        var expected = Vector3.Transform(Positions[0], Matrix4x4.CreateTranslation(.25f, 0, 0));
+        Assert.InRange((double)expected.X, point[0].Low, point[0].High);
+        Assert.InRange((double)expected.Y, point[1].Low, point[1].High);
+        Assert.InRange((double)expected.Z, point[2].Low, point[2].High);
+        Assert.InRange((double)expected[context.Axis], context.After.Low, context.After.High);
+        var rest = binding.Enclose(BlendNativeHierarchyPhase.Prepare(evaluator, layout, null, cache, 1, null, 0, root, token)
+            .Enclose(0, 0, token), token);
+        Assert.Same(channels.Matrices[0], rest.Channels[0]);
     }
 
     /// <summary>Creates standard authored transforms with a nontrivial joint parent and an unrelated skinned-mesh placement.</summary>

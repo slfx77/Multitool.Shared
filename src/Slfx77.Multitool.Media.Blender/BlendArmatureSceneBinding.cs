@@ -11,7 +11,9 @@ namespace Slfx77.Multitool.Media.Blender;
 /// <summary>Connects an original skin and checked static construction domains to Blender's actual runtime palette graph.</summary>
 /// <remarks>The importer must verify the supplied static bounds before saving. Skinned primitive objects and
 /// armatures both have identity local transforms under mt_root; their world inverses and modifier products are
-/// still executed and never algebraically canceled. Animated joint worlds come from the same hierarchy window.
+/// still executed and never algebraically canceled. Animated joint worlds come from the same hierarchy window;
+/// measured rest channels and the input witness apply to true rest only, while unmeasured rest and every
+/// animated window attach channel point witnesses built from that window's own joint worlds.
 /// One query's temporary matrices and the retained static recipe are included in the memory charge. Callers must
 /// add this charge to complete-scene preparation and retain at most one query per owner. EncloseNormal compares
 /// raw source and saved graph normals for that exact query; complete vertex/phase coverage, morph positions,
@@ -137,7 +139,8 @@ internal sealed class BlendArmatureSceneBinding
     /// <summary>Evaluates every helper and pose-channel product for the same original hierarchy window.</summary>
     /// <param name="window">The unchanged layout, source and output scale; stored joint worlds are already enclosed.</param>
     /// <param name="token">Cancels work admission, matrix traversal and result publication.</param>
-    /// <returns>Full sixteen-lane runtime palette and modifier-space matrices for weighted-position comparison.</returns>
+    /// <returns>Full sixteen-lane runtime palette and modifier-space matrices for weighted-position comparison,
+    /// with measured channels and input contraction for true rest or channel point witnesses otherwise.</returns>
     /// <exception cref="ArgumentException">The window belongs to a different layout, source, scale or node domain.</exception>
     internal BlendArmatureDestinationPalette Enclose(BlendNativeHierarchyWindow window, CancellationToken token)
     {
@@ -160,8 +163,7 @@ internal sealed class BlendArmatureSceneBinding
         }
         var palette = BlendArmatureDestinationPalette.FromConstraintTargets(worlds, _inverseBoneRests,
             _armatureWorldInverse, _targetToArmature, _armatureToTarget, token).ForWindow(this, window);
-        if (window.SourcePose.AnimationIndex is not null) return palette;
-        if (StaticBounds.RestChannelOwner is { } measured)
+        if (window.SourcePose.AnimationIndex is null && StaticBounds.RestChannelOwner is { } measured)
         {
             _chargeWork?.Invoke(checked(_helpers.Length * 3));
             token.ThrowIfCancellationRequested();
@@ -170,8 +172,9 @@ internal sealed class BlendArmatureSceneBinding
                 palette.TargetToArmature, palette.ArmatureToTarget, token).ForWindow(this, window);
             return _inputPointBounds is null ? completed : completed.WithInputPointBounds(_inputPointBounds, _chargeWork, token);
         }
-        // The original complete graph remains authoritative. Reserve optional rest-only work before allocation;
-        // numerical fallback inside a witness must never catch this persistent budget callback's failure.
+        // The original complete graph remains authoritative for unmeasured rest and every animated window.
+        // Reserve optional point-witness work before allocation; numerical fallback inside a witness must
+        // never catch this persistent budget callback's failure.
         _chargeWork?.Invoke(checked(_helpers.Length * 4));
         token.ThrowIfCancellationRequested();
         var points = new BlendArmatureChannelPointBounds?[_helpers.Length];

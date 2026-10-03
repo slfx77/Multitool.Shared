@@ -109,6 +109,20 @@ public sealed class SceneHierarchyNodeError
     /// <summary>Maximum optional destination point-contraction node visits for this exact reference, or zero when unavailable.</summary>
     /// <remarks>Callers with cumulative work accounting reserve this amount per active influence before requesting a skin proof.</remarks>
     public int DestinationPointComparisonWork => DestinationPointComparison?.Depth ?? 0;
+
+    /// <summary>Bounds the destination-minus-reference displacement of one exact node-local point through the contracted ancestor chain.</summary>
+    /// <param name="localPoint">Four finite exact-real coordinate intervals in this node's local space; the fourth must be exactly one.</param>
+    /// <param name="output">The exact phase output owner used by this hierarchy; another owner cannot borrow the evidence.</param>
+    /// <param name="errors">Exactly three caller-owned comparison-space lanes, written only when the whole query succeeds.</param>
+    /// <param name="cancellationToken">Cancellation before traversal, at every bounded step and before publication.</param>
+    /// <returns>Whether the recurrence published three finite nonnegative bounds; false leaves the lanes unchanged.</returns>
+    /// <remarks>This is the same destination-only recurrence skinned point witnesses use: the destination image equals the
+    /// reference world plus a difference whose magnitude, for this point, is at most the published lanes. It is unavailable
+    /// when the ancestor chain was too deep, incomplete or nonfinite, and the caller must then keep its interval image.</remarks>
+    public bool TryContractDestinationPoint(ReadOnlySpan<SceneClockInterval> localPoint, SceneHierarchyOutputTransform? output,
+        Span<double> errors, CancellationToken cancellationToken = default) =>
+        DestinationPointComparison is { } comparison && comparison.MatchesDestinationReference(ReferenceWorld, output) &&
+        comparison.TryEnclose(localPoint, output, errors, cancellationToken);
     /// <summary>Maximum outward source-plus-destination component error; it bounds the two executions by the triangle inequality.</summary>
     public double MaximumAbsoluteComponentError { get; }
 }

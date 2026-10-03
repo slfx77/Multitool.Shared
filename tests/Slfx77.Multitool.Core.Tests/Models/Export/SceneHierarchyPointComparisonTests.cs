@@ -43,6 +43,17 @@ public sealed class SceneHierarchyPointComparisonTests
             $"Contracted [{string.Join(", ", proof.Position.DestinationErrors)}]; original [{string.Join(", ", previous.Position.DestinationErrors)}].");
         for (var axis = 0; axis < 3; axis++)
             Assert.InRange(proof.Position.DestinationErrors[axis], 0, previous.Position.DestinationErrors[axis]);
+        Bound[] local = [Bound.Exact(Point.X + 8), Bound.Exact(Point.Y - 4), Bound.Exact(Point.Z + 2), Bound.Exact(1)];
+        var contracted = new double[3];
+        var uncontracted = new double[3];
+        Assert.True(joint.TryContractDestinationPoint(local, output, contracted, token));
+        Assert.All(contracted, static error => Assert.True(double.IsFinite(error) && error >= 0));
+        Assert.False(WithoutPointComparison(joint).TryContractDestinationPoint(local, output, uncontracted, token));
+        Assert.All(uncontracted, static error => Assert.Equal(0d, error));
+        var scaled = local.ToArray();
+        scaled[3] = Bound.Exact(2);
+        Assert.False(joint.TryContractDestinationPoint(scaled, output, uncontracted, token));
+        Assert.False(joint.TryContractDestinationPoint(local, null, uncontracted, token));
         var attribution = proof.DestinationAttribution;
         var controlAttribution = previous.DestinationAttribution;
         Assert.True(attribution.RefinementRan);

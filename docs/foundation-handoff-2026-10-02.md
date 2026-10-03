@@ -238,3 +238,71 @@ The owner named these original brainstorming documents:
 Both exact paths were absent at this handoff check; their current location was
 not searched. Preserve their identity and the existing ledger coverage. This
 handoff adds no replacement plan and removes no accepted feature work.
+
+## Follow-up, October 3
+
+A Claude Code session took over from this handoff. It is registered in the relay
+as `foundation` with author UUID `ea906bee-37f3-4cd0-8f7b-14469a4c7be0` and
+external delivery; reuse that UUID for `publish --thread`. Shared `main` is at
+`6d2f92c1`. All code is committed and no build, diagnostic or Blender process is
+running.
+
+| Commit | Change |
+| --- | --- |
+| `62c82768` | Animated Blender windows attach channel point witnesses; measured rest data stays rest-only |
+| `01c1f5bf` | Core destination residual attribution, public `SceneSkinDestinationAttribution` |
+| `b9ded247` | Public `SceneHierarchyNodeError.TryContractDestinationPoint` |
+| `a49c8061` | Test-only name correction for the previous commit |
+| `61d631f6` | GLB current-point snapshot records `destinationAttribution` |
+| `6a2166bb` | Blender joint worlds intersect the destination recurrence |
+| `9f7216a3` | F-curve instants follow Blender 5.1.1's actual fuzzy key search |
+| `6d2f92c1` | Two STEP instant tests and one CA1859 finding corrected |
+
+Results for the original Reporter, clip 0, scale 1:
+
+| Receipt | Format | Position bound | Note |
+| --- | --- | --- | --- |
+| `animated-channel-proof-blend.json` | Blender | 3.324 mm | point proof now true |
+| `joint-recurrence-blend.json` | Blender | 3.265 mm | recurrence barely narrows the joint world |
+| `instant-key-search-2-blend.json` | Blender | 2.925 mm | joint world width 1.5e-5; normal 0.0010 degrees |
+| `destination-attribution-glb.json` | GLB | 0.544 mm | unchanged; attribution recorded |
+
+GLB vertex 155 has a single unit influence on joint 40. Its destination residual
+is hierarchy contraction [0.201, 0.362, 0.170] mm, completed palette rounding
+[0.040, 0.038, 0.014] mm, single-unit point rounding [0.023, 0.029, 0.007] mm and
+zero weight conversion. The refined bound wins every axis, with winning cuts at
+steps 9, 6 and 6.
+
+The Blender maximum is now vertex 497 on joint 5, near 261 units on armature Y.
+Its input point is 2.0e-4 wide from the modifier inverse, inverse-rest entries are
+up to 1.5e-4 wide, and the four channel-product residual radii total 1.9e-4. The
+joint world is 1.5e-5 wide. Modifier double counting and the output transform add
+about 7e-4 of width.
+
+The fuzzy-search contraction rests on Blender 5.1.1 `fcurve.cc`
+(`BKE_fcurve_bezt_binarysearch_index_ex`, threshold 0.0001) and a probe of the
+installed binary. A CONSTANT key at frame 32 returns 10 from frames 32-2^-19 and
+31.9999008, and the held 0 from 31.9998989.
+
+### Open decision
+
+At metersPerUnit 1, 0.5 mm is about 16 Float32 units in the last place at 261
+units and 33 at 184. The remaining Blender and GLB terms are mostly genuine
+Float32 rounding allowances at those magnitudes. Incremental tightening is
+therefore not expected to reach the limit across a whole clip. The owner's
+options:
+
+1. Verify the game's unit scale. If the authored 39.370079 units per meter were
+   verified, the same physical limit would be roughly 650 units in the last place.
+2. Qualify the installed Blender build's matrix-inverse branch by measurement.
+   That would collapse the inverse-rest and modifier widths; the unmeasured
+   animated modifier input/output contraction would then be the next component.
+3. Keep both constraints and accept that the original exports stay refused.
+
+Throughput is a separate gate. The GLB prefix spent about 0.5 ms per visited
+vertex, so a complete 1395-vertex window takes on the order of a second, and the
+120-second deadline cannot cover a whole-clip bisection at that cost.
+
+Process notes: in Git Bash, redirect a child `pwsh` with `> log 2>&1`, because bash
+expands `*>` as a glob. The retention record is
+`foundation-takeover-20261003-retention.json`.

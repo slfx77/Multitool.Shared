@@ -9,44 +9,40 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Handoff requested: implementation stopped at `78c4ef42`.**
+**Claude Code takeover, October 3: Shared at `6d2f92c1`.**
 
-Read the [October 2 current-task handoff](docs/foundation-handoff-2026-10-02.md)
-for exact commits, remaining failures, reproduction commands and preserved work.
-All implementation changes from this run are committed. No unfinished code edits
-remain. The proposed adoption of existing Blender channel-factor bounds for
-animation windows has not been implemented or tested. All owned checks are
-terminal; worker claims are released for the replacement session.
+Read the [follow-up section of the current-task handoff](docs/foundation-handoff-2026-10-02.md#follow-up-october-3)
+for commits, receipts, measured bounds and the open decision. All code is
+committed; no build, test, diagnostic or Blender process is running.
 
-Original Reporter Blender conversion now passes complete rest geometry, then
-refuses clip 0 at exactly two seconds: position bound 22.678560 mm exceeds
-0.5 mm; normal bound 0.021769 degrees is below 0.1 degrees. GLB advances from
-vertex 149 to 155 at 0.0016666668 seconds but still refuses a 0.543738 mm bound.
-The small source/reference difference and larger destination residual identify
-the remaining GLB bound as destination dominated. These are conservative bounds,
-not measured output displacements. Neither original format has a saved output
-or completed readback. No scale, source bytes, clips, fidelity or resource limits
-were relaxed.
+Original Reporter Blender conversion passes rest, then refuses clip 0 at the
+2-second singleton: position bound 2.925 mm against 0.5 mm, down from 22.679 mm;
+normal bound 0.0010 degrees. Animated windows now attach channel point
+witnesses, joint worlds contract through the destination recurrence, and F-curve
+instants use the native fuzzy key search measured in Blender 5.1.1. The remaining
+width comes from Blender's own matrix inverses and Float32 channel products at
+coordinates near 261 units.
 
-Latest Full Release checks pass with no new findings: Core 21 cases at 197/314
-runtime/test warnings; Media 27 at 201/254; Blender 49 at 103/112. The prior
-signed-zero Blender correction passes 65 cases, overlapping the later checks.
-Latest original receipts: `destination-point-glb.json` and
-`animation-geometry-attribution-blend.json` in the existing
-`TestOutput/archive-waveform-20260914/BlenderNativeCandidates02` folder.
-The older aggregate JSON ends at the preceding checkpoint; the handoff names
-all current receipts and their limits.
+GLB still refuses vertex 155 at 0.0016666668 seconds with the unchanged
+0.544 mm bound. Its destination residual is now attributed: hierarchy
+contraction 0.201/0.362/0.170 mm, completed palette rounding 0.040/0.038/0.014 mm,
+single-unit point rounding 0.023/0.029/0.007 mm and zero weight conversion.
 
-AWE remains clean at `886c49f`, runtime `dc10e59`, test-comment `330d533`, Shared
-pin `535f8b87586d09cc009cc6e552236e8583dbd03b`. No consumer adoption, new GUI/render,
-publish or platform result is claimed. All M1-M6 and TB1-TB6 remain incomplete.
+These bounds are conservative enclosures, not measured displacement. At
+metersPerUnit 1 the fixed 0.5 mm limit is about 16-33 Float32 units in the last
+place at the model's coordinates, so further tightening needs an owner decision:
+verify the game unit scale, or qualify the installed Blender inverse branch.
+No scale, clips, source bytes, tolerances or resource limits changed. Neither
+format has a saved output or readback.
 
-Verified cleanup replaced completed logs and retired two duplicate restored
-runners, freeing 1,248,164 bytes net. The reused run folder contains 2,386,771
-bytes, up 156,872 bytes from this run's baseline. All original receipts and
-compressed runners remain. No new backups, checkouts, payload copies or build
-trees; peer edits and historical storage exceptions remain untouched.
-[Retention policy](docs/storage-retention.md).
+Focused Full Release checks pass at existing warning baselines: Blender 103/112
+with 420 cases, Core 197/314 with 27, Media 201/254 with 28. AWE remains clean at
+`886c49f`, Shared pin `535f8b87`; no consumer adoption is claimed. All M1-M6 and
+TB1-TB6 remain incomplete.
+
+Verified cleanup compressed this session's logs and retired the restored runners,
+freeing 1,705,351 bytes; the run folder holds 2,576,507 bytes. No backups,
+checkouts, payload copies or build trees. [Retention policy](docs/storage-retention.md).
 
 **Completed: shared native timeline caption correction.** Canonical runtime
 `d3954a9a` rounds reconstructed ticks before whole-second formatting. Its source

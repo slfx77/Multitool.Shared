@@ -14,19 +14,20 @@ namespace Slfx77.Multitool.Media.Blender;
 /// RCPPS/FMA schedule preserve identical reciprocal lanes. This is not an ideal adjugate identity.
 /// After input flushing, the actual inverse is r*N+E; E covers only the final multiply's rounding and
 /// output flushing. Pulling the normal r through exact-real point products preserves correlation while
-/// the caller separately retains every later runtime product residual. Two sixteen-lane arrays and this
-/// owner fit within 1024 retained bytes; query scratch fits within the channel proof's 16 KiB reservation.
+/// the caller separately retains every later runtime product residual. Two sixteen-lane arrays, this
+/// owner and both retained input/output matrices fit within 1536 bytes; query scratch fits within the channel proof's 16 KiB reservation.
 /// </remarks>
 internal sealed class BlendMatrixInverseWitness
 {
-    internal const long RetainedBytes = 1024;
+    internal const long RetainedBytes = 1536;
     private readonly B[] _numerator;
     private readonly B[] _residual;
     private readonly B _reciprocal;
 
     /// <summary>Owns fixed operands tied to the exact unchanged inverse envelope.</summary>
-    private BlendMatrixInverseWitness(BlendMatrixEnvelope inverse, B[] numerator, B[] residual, B reciprocal)
+    private BlendMatrixInverseWitness(BlendMatrixEnvelope source, BlendMatrixEnvelope inverse, B[] numerator, B[] residual, B reciprocal)
     {
+        Source = source;
         Inverse = inverse;
         _numerator = numerator;
         _residual = residual;
@@ -35,6 +36,47 @@ internal sealed class BlendMatrixInverseWitness
 
     /// <summary>The exact original inverse whose packet operands supplied this witness.</summary>
     internal BlendMatrixEnvelope Inverse { get; }
+
+    /// <summary>The exact stored input whose predicate, packet numerator and reciprocal produced this evidence.</summary>
+    internal BlendMatrixEnvelope Source { get; }
+
+    /// <summary>Enumerates every stored reciprocal outcome, or refuses the whole cover when the fixed destination cannot hold it.</summary>
+    internal bool TryGetReciprocals(Span<float> values, out int count, CancellationToken token)
+    {
+        count = 0;
+        var value = (float)_reciprocal.Low;
+        if (value < _reciprocal.Low) value = MathF.BitIncrement(value);
+        while (value <= _reciprocal.High)
+        {
+            token.ThrowIfCancellationRequested();
+            if (count == values.Length)
+            {
+                count = 0;
+                return false;
+            }
+            values[count++] = value;
+            value = MathF.BitIncrement(value);
+        }
+        token.ThrowIfCancellationRequested();
+        return count > 0;
+    }
+
+    /// <summary>Replays all sixteen original final packet products for one covered actual stored reciprocal operand.</summary>
+    internal BlendMatrixEnvelope EncloseAtReciprocal(float reciprocal, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (!float.IsFinite(reciprocal) || reciprocal < _reciprocal.Low || reciprocal > _reciprocal.High)
+            throw new ArgumentOutOfRangeException(nameof(reciprocal));
+        var lanes = new B[16];
+        for (var lane = 0; lane < lanes.Length; lane++)
+        {
+            token.ThrowIfCancellationRequested();
+            lanes[lane] = A.Store(_numerator[lane] * B.Exact(reciprocal));
+        }
+        var result = new BlendMatrixEnvelope(lanes);
+        token.ThrowIfCancellationRequested();
+        return result;
+    }
 
     /// <summary>Contracts an original homogeneous point with the stored inverse numerator and final-store residual.</summary>
     /// <remarks>The returned common reciprocal multiplies only the numerator result. A transform_point consumer
@@ -58,7 +100,7 @@ internal sealed class BlendMatrixInverseWitness
     /// <summary>Checks all final packet images before retaining optional common-reciprocal evidence.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
         "Exact interval identity and singleton detection are required for runtime correspondence and rounding bounds; a tolerance would be unsound.")]
-    internal static BlendMatrixInverseWitness? TryCreate(BlendMatrixEnvelope inverse,
+    internal static BlendMatrixInverseWitness? TryCreate(BlendMatrixEnvelope source, BlendMatrixEnvelope inverse,
         ReadOnlySpan<B> numerator, B reciprocal, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
@@ -89,7 +131,7 @@ internal sealed class BlendMatrixInverseWitness
                 residuals[lane] = B.FromBounds(-error, error);
             }
             token.ThrowIfCancellationRequested();
-            return new BlendMatrixInverseWitness(inverse, inputs, residuals, inputReciprocal);
+            return new BlendMatrixInverseWitness(source, inverse, inputs, residuals, inputReciprocal);
         }
         catch (NotSupportedException) { token.ThrowIfCancellationRequested(); return null; }
         catch (ArithmeticException) { token.ThrowIfCancellationRequested(); return null; }

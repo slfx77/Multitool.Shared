@@ -11,21 +11,78 @@ namespace Slfx77.Multitool.Media.Blender;
 /// <remarks>Up to four original positive groups are eligible when their stored total is certainly active. Every original operation still runs first.
 /// The optional reference preserves the inverse's common reciprocal, both homogeneous-one resets and all runtime
 /// losses. It does not cancel the input/output matrices algebraically or change either inverse profile.
-/// Borrowed owners plus this wrapper fit in 256 retained bytes; all query scratch fits in the existing 16 KiB.</remarks>
+/// Borrowed owners plus the base wrapper fit in 256 retained bytes. An optional complete cover reserves at most
+/// 67,072 additional retained bytes; branches execute sequentially. Its outer four three-lane spans, bounded
+/// diagnostic values and one nested point query together fit in the existing 16 KiB scratch reservation.</remarks>
 internal sealed class BlendArmatureInputPointBounds
 {
     internal const int RetainedBytes = 256;
+    internal const int MaximumBranches = 32;
+    internal const int MaximumBranchBytes = MaximumBranches * 2048 + (int)BlendMatrixInverseWitness.RetainedBytes;
     private readonly BlendArmatureRestChannels _channels;
     private readonly BlendMatrixInverseWitness _inverse;
     private readonly BlendMatrixEnvelope _output;
+    private readonly Factors[] _branches;
 
     /// <summary>Retains the exact measured channel owner, input inverse witness and original output transform.</summary>
     internal BlendArmatureInputPointBounds(BlendArmatureRestChannels channels, BlendMatrixInverseWitness inverse,
-        BlendMatrixEnvelope output)
+        BlendMatrixEnvelope output) : this(channels, inverse, output, []) { }
+
+    /// <summary>Retains a complete finite reciprocal cover alongside the unchanged original factor owner.</summary>
+    private BlendArmatureInputPointBounds(BlendArmatureRestChannels channels, BlendMatrixInverseWitness inverse,
+        BlendMatrixEnvelope output, Factors[] branches)
     {
         _channels = channels;
         _inverse = inverse;
         _output = output;
+        _branches = branches;
+    }
+
+    /// <summary>Additional bounded retained owners; the temporary first inverse witness fits the fixed allowance.</summary>
+    internal int AdditionalRetainedBytes => _branches.Length == 0 ? 0 : _branches.Length * 2048 + (int)BlendMatrixInverseWitness.RetainedBytes;
+
+    /// <summary>Charges every branch in addition to the existing complete input contraction.</summary>
+    internal int QueryWorkItems => 1 + _branches.Length;
+
+    /// <summary>Retains an exhaustive stored reciprocal cover of the same root inverse, product and second inverse graph.</summary>
+    /// <remarks>Every second determinant is recomputed from its conditioned product. No ideal inverse or identity
+    /// replacement is used. Non-singleton roots, excessive reciprocal domains and any incomplete branch retain
+    /// the original proof. Work is charged before branch allocation and is never caught as numerical fallback.</remarks>
+    internal BlendArmatureInputPointBounds WithObjectInverse(BlendMatrixEnvelope world,
+        BlendMatrixInverseWitness worldInverse, Action<int>? chargeWork, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (!ReferenceEquals(world, worldInverse.Source) || !ReferenceEquals(_output, _inverse.Source))
+            throw new ArgumentException("A correlated modifier requires its exact original world and second inverse input owners.", nameof(worldInverse));
+        foreach (var lane in world.Components)
+            if (BitConverter.DoubleToInt64Bits(lane.Low) != BitConverter.DoubleToInt64Bits(lane.High) ||
+                BitConverter.DoubleToInt64Bits(lane.Low) != BitConverter.DoubleToInt64Bits((double)(float)lane.Low)) return this;
+        Span<float> reciprocals = stackalloc float[MaximumBranches];
+        if (!worldInverse.TryGetReciprocals(reciprocals, out var count, token)) return this;
+        chargeWork?.Invoke(checked(1 + count * 3));
+        token.ThrowIfCancellationRequested();
+        try
+        {
+            var originalProduct = A.ProductSequential(world, worldInverse.Inverse, token);
+            for (var lane = 0; lane < 16; lane++)
+                if (BitConverter.DoubleToInt64Bits(originalProduct.Components[lane].Low) != BitConverter.DoubleToInt64Bits(_output.Components[lane].Low) ||
+                    BitConverter.DoubleToInt64Bits(originalProduct.Components[lane].High) != BitConverter.DoubleToInt64Bits(_output.Components[lane].High))
+                    throw new ArgumentException("A correlated modifier requires its original world/inverse product.", nameof(worldInverse));
+            var branches = new Factors[count];
+            for (var index = 0; index < count; index++)
+            {
+                token.ThrowIfCancellationRequested();
+                var inverse = worldInverse.EncloseAtReciprocal(reciprocals[index], token);
+                var output = A.ProductSequential(world, inverse, token);
+                _ = BlendMatrixInverseBounds.Enclose(output, out var witness, token);
+                if (witness is null) return this;
+                branches[index] = new Factors(witness, output);
+            }
+            token.ThrowIfCancellationRequested();
+            return new BlendArmatureInputPointBounds(_channels, _inverse, _output, branches);
+        }
+        catch (NotSupportedException) { token.ThrowIfCancellationRequested(); return this; }
+        catch (ArithmeticException) { token.ThrowIfCancellationRequested(); return this; }
     }
 
     /// <summary>Requires the exact original inverse, output and measured channel references before attaching this proof.</summary>
@@ -58,6 +115,56 @@ internal sealed class BlendArmatureInputPointBounds
     {
         token.ThrowIfCancellationRequested();
         if (destination.Length < 3) throw new ArgumentException("An input contraction requires three output lanes.", nameof(destination));
+        Span<B> original = stackalloc B[3];
+        destination[..3].CopyTo(original);
+        Span<B> completed = stackalloc B[3];
+        original.CopyTo(completed);
+        Refine(position, groups, completed, out var context, new Factors(_inverse, _output), token);
+        if (_branches.Length > 0)
+        {
+            Span<B> union = stackalloc B[3];
+            Span<B> branch = stackalloc B[3];
+            BlendArmatureInputPointDiagnostic? combined = null;
+            var allCompleted = true;
+            foreach (var factors in _branches)
+            {
+                token.ThrowIfCancellationRequested();
+                original.CopyTo(branch);
+                Refine(position, groups, branch, out var branchContext, factors, token);
+                if (!branchContext.Completed) { allCompleted = false; break; }
+                for (var axis = 0; axis < 3; axis++)
+                    union[axis] = combined is null ? branch[axis] : A.Union(union[axis], branch[axis]);
+                combined = combined is { } previous ? Combine(previous, branchContext) : branchContext;
+            }
+            if (allCompleted && combined is { } evidence)
+            {
+                var valid = true;
+                for (var axis = 0; axis < 3; axis++)
+                {
+                    var low = Math.Max(completed[axis].Low, union[axis].Low);
+                    var high = Math.Min(completed[axis].High, union[axis].High);
+                    if (low > high) { valid = false; break; }
+                    branch[axis] = B.FromBounds(low, high);
+                }
+                if (valid)
+                {
+                    branch.CopyTo(completed);
+                    context = evidence with { ReciprocalBranches = _branches.Length,
+                        AfterX = completed[0], AfterY = completed[1], AfterZ = completed[2] };
+                }
+            }
+        }
+        token.ThrowIfCancellationRequested();
+        completed.CopyTo(destination);
+        diagnostic = context;
+    }
+
+    /// <summary>Encloses one complete factor domain with the unchanged input, channel, normalization and output arithmetic.</summary>
+    private void Refine(Vector3 position, ReadOnlySpan<BlendNativeSkinGroup> groups, Span<B> destination,
+        out BlendArmatureInputPointDiagnostic diagnostic, Factors factors, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (destination.Length < 3) throw new ArgumentException("An input contraction requires three output lanes.", nameof(destination));
         var context = new BlendArmatureInputPointDiagnostic
         {
             Position = position, PositiveGroups = PositiveGroupCount(groups),
@@ -70,12 +177,12 @@ internal sealed class BlendArmatureInputPointBounds
             original[0] = B.Exact(position.X); original[1] = B.Exact(position.Y); original[2] = B.Exact(position.Z); original[3] = B.Exact(1);
             Span<B> numerator = stackalloc B[3];
             Span<B> inverseResidual = stackalloc B[3];
-            var reciprocal = _inverse.TransformPointReference(original, numerator, inverseResidual, token);
+            var reciprocal = factors.Inverse.TransformPointReference(original, numerator, inverseResidual, token);
             Span<B> input = stackalloc B[3];
             Span<B> inputError = stackalloc B[3];
             for (var axis = 0; axis < 3; axis++)
             {
-                var value = Transform(original[..3], _inverse.Inverse, axis);
+                var value = Transform(original[..3], factors.Inverse.Inverse, axis);
                 input[axis] = value.Runtime;
                 inputError[axis] = B.FromBounds(-value.Error, value.Error);
             }
@@ -108,10 +215,10 @@ internal sealed class BlendArmatureInputPointBounds
             {
                 token.ThrowIfCancellationRequested();
                 // Each transform consumes three coordinates; translations never multiply the discarded homogeneous lane.
-                reference[axis] = reciprocal * Linear(channelNumerator, _output, axis) +
-                    Linear(channelResidual, _output, axis) + _output.Components[12 + axis];
-                var finalError = Transform(moved, _output, axis).Error;
-                errors[axis] = Linear(channelError, _output, axis) + B.FromBounds(-finalError, finalError);
+                reference[axis] = reciprocal * Linear(channelNumerator, factors.Output, axis) +
+                    Linear(channelResidual, factors.Output, axis) + factors.Output.Components[12 + axis];
+                var finalError = Transform(moved, factors.Output, axis).Error;
+                errors[axis] = Linear(channelError, factors.Output, axis) + B.FromBounds(-finalError, finalError);
                 var value = reference[axis] + errors[axis];
                 var low = Math.Max(destination[axis].Low, value.Low);
                 var high = Math.Min(destination[axis].High, value.High);
@@ -134,6 +241,18 @@ internal sealed class BlendArmatureInputPointBounds
         catch (ArithmeticException) { token.ThrowIfCancellationRequested(); }
         diagnostic = context;
     }
+
+    /// <summary>Unions bounded diagnostic operands only after retaining every reciprocal branch.</summary>
+    private static BlendArmatureInputPointDiagnostic Combine(BlendArmatureInputPointDiagnostic left,
+        BlendArmatureInputPointDiagnostic right) => left with
+        {
+            InputX = A.Union(left.InputX, right.InputX), InputY = A.Union(left.InputY, right.InputY), InputZ = A.Union(left.InputZ, right.InputZ),
+            ReferenceX = A.Union(left.ReferenceX, right.ReferenceX), ReferenceY = A.Union(left.ReferenceY, right.ReferenceY), ReferenceZ = A.Union(left.ReferenceZ, right.ReferenceZ),
+            ResidualX = A.Union(left.ResidualX, right.ResidualX), ResidualY = A.Union(left.ResidualY, right.ResidualY), ResidualZ = A.Union(left.ResidualZ, right.ResidualZ)
+        };
+
+    /// <summary>Preserves the exact owner pair for one conditionally recomputed modifier input/output graph.</summary>
+    private readonly record struct Factors(BlendMatrixInverseWitness Inverse, BlendMatrixEnvelope Output);
 
     /// <summary>Builds the shared exact-real input coefficient and replays every ordered contribution and movement store.</summary>
     /// <remarks>The stored reciprocal scale is an actual operand of the reference, not an ideal normalized weight.

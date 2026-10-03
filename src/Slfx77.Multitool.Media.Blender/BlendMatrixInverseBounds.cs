@@ -50,7 +50,7 @@ internal static class BlendMatrixInverseBounds
         witness = null;
         Span<B> numerator = stackalloc B[16];
         var result = Checked(matrix, numerator, out var reciprocal, token);
-        var candidate = result is null ? null : BlendMatrixInverseWitness.TryCreate(result, numerator, reciprocal, token);
+        var candidate = result is null ? null : BlendMatrixInverseWitness.TryCreate(matrix, result, numerator, reciprocal, token);
         token.ThrowIfCancellationRequested();
         witness = candidate;
         return result ?? BlendMatrixEnvelope.FromMatrix(default);
@@ -74,6 +74,29 @@ internal static class BlendMatrixInverseBounds
             result = Checked(new BlendMatrixEnvelope(perturbed), token) ?? BlendMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
         }
         token.ThrowIfCancellationRequested();
+        return result;
+    }
+
+    /// <summary>Retains reciprocal evidence only for a successful direct object-world inverse; safe retries keep their original result.</summary>
+    internal static BlendMatrixEnvelope EncloseObjectWorld(BlendMatrixEnvelope matrix,
+        out BlendMatrixInverseWitness? witness, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(matrix);
+        token.ThrowIfCancellationRequested();
+        witness = null;
+        Span<B> numerator = stackalloc B[16];
+        var result = Checked(matrix, numerator, out var reciprocal, token);
+        BlendMatrixInverseWitness? candidate = null;
+        if (result is null)
+        {
+            var perturbed = matrix.Components.ToArray();
+            for (var axis = 0; axis < 3; axis++)
+                perturbed[axis * 5] = Add(perturbed[axis * 5], B.Exact(1e-8f));
+            result = Checked(new BlendMatrixEnvelope(perturbed), token) ?? BlendMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+        }
+        else candidate = BlendMatrixInverseWitness.TryCreate(matrix, result, numerator, reciprocal, token);
+        token.ThrowIfCancellationRequested();
+        witness = candidate;
         return result;
     }
 

@@ -43,12 +43,24 @@ internal sealed class BlendArmatureSceneBinding
         MeshWorld = ChildWorld(root, Identity, token);
         _normalOutput = DirectionMap(MeshWorld);
         // Separate actual inversion/product steps remain even though both objects have the same input transform.
-        _armatureWorldInverse = BlendMatrixInverseBounds.EncloseObjectWorld(MeshWorld, token);
+        BlendMatrixInverseWitness? worldInverse = null;
+        if (bounds.RestChannelOwner is not null)
+        {
+            _chargeWork?.Invoke(1);
+            token.ThrowIfCancellationRequested();
+            _armatureWorldInverse = BlendMatrixInverseBounds.EncloseObjectWorld(MeshWorld, out worldInverse, token);
+        }
+        else _armatureWorldInverse = BlendMatrixInverseBounds.EncloseObjectWorld(MeshWorld, token);
         _armatureToTarget = A.ProductSequential(MeshWorld, _armatureWorldInverse, token);
         if (bounds.RestChannelOwner is { } measured)
         {
             _targetToArmature = BlendMatrixInverseBounds.Enclose(_armatureToTarget, out var inputWitness, token);
-            if (inputWitness is not null) _inputPointBounds = new BlendArmatureInputPointBounds(measured, inputWitness, _armatureToTarget);
+            if (inputWitness is not null)
+            {
+                var inputPointBounds = new BlendArmatureInputPointBounds(measured, inputWitness, _armatureToTarget);
+                _inputPointBounds = worldInverse is null ? inputPointBounds :
+                    inputPointBounds.WithObjectInverse(MeshWorld, worldInverse, _chargeWork, token);
+            }
         }
         else _targetToArmature = BlendMatrixInverseBounds.Enclose(_armatureToTarget, token);
         _inverseBoneRests = new BlendMatrixEnvelope[bounds.JointNodeIndices.Count];
@@ -114,7 +126,7 @@ internal sealed class BlendArmatureSceneBinding
     internal static long EstimateRetainedBytes(int jointCount)
     {
         var retained = 16_384L + BlendArmatureChannelPointBounds.WorkingBytes +
-            BlendArmatureInputPointBounds.RetainedBytes + BlendMatrixInverseWitness.RetainedBytes +
+            BlendArmatureInputPointBounds.RetainedBytes + BlendArmatureInputPointBounds.MaximumBranchBytes + BlendMatrixInverseWitness.RetainedBytes +
             jointCount * (4096L + BlendArmatureChannelPointBounds.RetainedBytes + BlendMatrixInverseWitness.RetainedBytes) +
             BlendArmatureStaticBounds.EstimateRetainedBytes(jointCount);
         if (retained > MaximumBytes)

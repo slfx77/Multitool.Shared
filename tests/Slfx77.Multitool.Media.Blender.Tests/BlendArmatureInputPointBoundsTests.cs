@@ -6,6 +6,7 @@ using System.Runtime.Intrinsics.X86;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Xunit;
+using A = Slfx77.Multitool.Media.Blender.BlendArmatureDestinationArithmetic;
 using B = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
@@ -200,6 +201,119 @@ public sealed class BlendArmatureInputPointBoundsTests
         Assert.All(result, static value => Assert.Equal(19, value.Low));
     }
 
+    /// <summary>The complete reciprocal cover preserves the shared product/second-determinant dependence and actual stored outcomes.</summary>
+    /// <param name="x">Signed root diagonal also exercises ascending enumeration of negative reciprocals.</param>
+    /// <param name="refined">Uses the independent native reciprocal seed and two-FMA path in both inverses.</param>
+    [Theory]
+    [InlineData(3f, false)]
+    [InlineData(-3f, false)]
+    [InlineData(3f, true)]
+    public void CompleteObjectInverseCoverNarrowsAndContainsBothStoredInverses(float x, bool refined)
+    {
+        Assert.SkipWhen(refined && !Sse.IsSupported, "The reciprocal seed case requires x86 SSE.");
+        var token = TestContext.Current.CancellationToken;
+        var worldMatrix = Matrix4x4.CreateScale(x, 5, 7);
+        var world = BlendMatrixEnvelope.FromMatrix(worldMatrix);
+        var worldInverse = BlendMatrixInverseBounds.EncloseObjectWorld(world, out var worldWitness, token);
+        Assert.NotNull(worldWitness);
+        var output = A.ProductSequential(world, worldInverse, token);
+        var input = BlendMatrixInverseBounds.Enclose(output, out var inputWitness, token);
+        Assert.NotNull(inputWitness);
+        Matrix4x4[] matrices = [new(0, 1, 0, .125f, -1, 0, 0, .25f, 0, 0, 1, .5f, 17, 11, -9, 3)];
+        var channels = Channels(matrices.Select(BlendMatrixEnvelope.FromMatrix).ToArray());
+        var proof = new BlendArmatureInputPointBounds(channels, inputWitness, output);
+        var preparationWork = 0;
+        var cover = proof.WithObjectInverse(world, worldWitness, count => preparationWork += count, token);
+        Assert.NotSame(proof, cover);
+        var branchCount = cover.QueryWorkItems - 1;
+        Assert.InRange(branchCount, 2, BlendArmatureInputPointBounds.MaximumBranches);
+        Assert.Equal(1 + 3 * branchCount, preparationWork);
+        Assert.InRange(cover.AdditionalRetainedBytes, 1, BlendArmatureInputPointBounds.MaximumBranchBytes);
+        var original = BlendArmatureDestinationPalette.FromRuntimeMatrices(channels.Matrices, input, output, token);
+        var charged = 0;
+        var covered = original.WithInputPointBounds(cover, count => charged += count, token);
+        var point = new Vector3(15.913074f, -26.744009f, 256.94073f);
+        var before = new B[3];
+        var after = new B[3];
+        BlendArmatureDestinationBounds.EnclosePosition(point, Active, original.WithInputPointBounds(proof, null, token), before, token);
+        BlendArmatureDestinationBounds.EnclosePosition(point, Active, covered, after, out var diagnostic, token);
+        var detail = Assert.IsType<BlendArmatureInputPointDiagnostic>(diagnostic?.InputContraction);
+        Assert.Equal(branchCount, detail.ReciprocalBranches);
+        Assert.Equal(cover.QueryWorkItems, charged);
+        Assert.True(Width(after) < Width(before));
+        var nativeInverse = StoredDiagonalInverse(worldMatrix, refined);
+        var nativeOutput = StoredSequentialProduct(worldMatrix, nativeInverse);
+        var nativeInput = StoredDiagonalInverse(nativeOutput, refined);
+        var expected = StoredModifier(point, nativeInput, matrices, Active, nativeOutput, true, out _);
+        for (var axis = 0; axis < 3; axis++)
+        {
+            Assert.InRange(after[axis].Low, before[axis].Low, before[axis].High);
+            Assert.InRange(after[axis].High, before[axis].Low, before[axis].High);
+            Assert.InRange((double)expected[axis], after[axis].Low, after[axis].High);
+        }
+    }
+
+    /// <summary>Whole-cover work admission, exact source identity, inactive branches and cancellation preserve original publication.</summary>
+    [Fact]
+    public void ObjectInverseCoverOwnershipFallbackAndWorkRemainAtomic()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var worldInverse = BlendMatrixInverseBounds.EncloseObjectWorld(Identity, out var worldWitness, token);
+        Assert.NotNull(worldWitness);
+        var output = A.ProductSequential(Identity, worldInverse, token);
+        var input = BlendMatrixInverseBounds.Enclose(output, out var inputWitness, token);
+        Assert.NotNull(inputWitness);
+        var channels = Channels([Identity]);
+        var proof = new BlendArmatureInputPointBounds(channels, inputWitness, output);
+        Assert.Throws<ArgumentException>(() => proof.WithObjectInverse(new BlendMatrixEnvelope(Identity.Components), worldWitness, null, token));
+        var failure = SceneBoundResourceFailure.Create("Complete reciprocal cover work exhausted.");
+        Assert.Same(failure, Assert.Throws<NotSupportedException>(() => proof.WithObjectInverse(Identity, worldWitness, _ => throw failure, token)));
+        using var canceled = CancellationTokenSource.CreateLinkedTokenSource(token);
+        var retained = proof;
+        Assert.Throws<OperationCanceledException>(() => retained = proof.WithObjectInverse(Identity, worldWitness, _ => canceled.Cancel(), canceled.Token));
+        Assert.Same(proof, retained);
+        var cover = proof.WithObjectInverse(Identity, worldWitness, null, token);
+        Assert.NotSame(proof, cover);
+        var original = BlendArmatureDestinationPalette.FromRuntimeMatrices(channels.Matrices, input, output, token);
+        var covered = original.WithInputPointBounds(cover, null, token);
+        BlendNativeSkinGroup[] inactive = [new(0, .0001f)];
+        var before = new B[3];
+        var after = new B[3];
+        BlendArmatureDestinationBounds.EnclosePosition(Vector3.One, inactive, original, before, token);
+        BlendArmatureDestinationBounds.EnclosePosition(Vector3.One, inactive, covered, after, out var diagnostic, token);
+        Assert.Equal(before, after);
+        Assert.False(Assert.IsType<BlendArmatureInputPointDiagnostic>(diagnostic?.InputContraction).Completed);
+        using var queryCancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
+        var charged = 0;
+        var canceling = original.WithInputPointBounds(cover, count => { charged += count; queryCancellation.Cancel(); }, token);
+        B[] sentinel = [B.Exact(19), B.Exact(19), B.Exact(19)];
+        Assert.Throws<OperationCanceledException>(() => BlendArmatureDestinationBounds.EnclosePosition(Vector3.One,
+            Active, canceling, sentinel, queryCancellation.Token));
+        Assert.Equal(cover.QueryWorkItems, charged);
+        Assert.All(sentinel, static value => Assert.Equal(19, value.Low));
+    }
+
+    /// <summary>An uncertain root retains the existing proof without spending work on an incomplete reciprocal partition.</summary>
+    [Fact]
+    public void NonSingletonObjectWorldDeclinesTheOptionalCover()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var lanes = Identity.Components.ToArray();
+        lanes[0] = B.FromBounds(.99, 1.01);
+        var world = new BlendMatrixEnvelope(lanes);
+        var worldInverse = BlendMatrixInverseBounds.EncloseObjectWorld(world, out var worldWitness, token);
+        Assert.NotNull(worldWitness);
+        var output = A.ProductSequential(world, worldInverse, token);
+        _ = BlendMatrixInverseBounds.Enclose(output, out var inputWitness, token);
+        Assert.NotNull(inputWitness);
+        var proof = new BlendArmatureInputPointBounds(Channels([Identity]), inputWitness, output);
+        var charged = 0;
+        Assert.Same(proof, proof.WithObjectInverse(world, worldWitness, count => charged += count, token));
+        Assert.Equal(0, charged);
+        Assert.Equal(1, proof.QueryWorkItems);
+        Assert.Equal(0, proof.AdditionalRetainedBytes);
+    }
+
     /// <summary>Builds exact original-order measured ownership without an export, process or mutable scene payload.</summary>
     private static BlendArmatureRestChannels Channels(BlendMatrixEnvelope[] matrices)
     {
@@ -225,6 +339,37 @@ public sealed class BlendArmatureInputPointBoundsTests
         }
         return new Matrix4x4(5 * second * reciprocal, 0, 0, 0, 0, 3 * second * reciprocal, 0, 0,
             0, 0, w * 15 * reciprocal, 0, -((Center * 5) * 7) * reciprocal, 0, 0, 105 * reciprocal);
+    }
+
+    /// <summary>Evaluates the pinned diagonal packet numerator and either actual reciprocal instruction schedule independently.</summary>
+    private static Matrix4x4 StoredDiagonalInverse(Matrix4x4 matrix, bool refined)
+    {
+        var first = matrix.M11 * matrix.M22;
+        var second = matrix.M33 * matrix.M44;
+        var determinant = first * second;
+        var reciprocal = 1f / determinant;
+        if (refined)
+        {
+            var seed = Sse.Reciprocal(Vector128.Create(determinant)).GetElement(0);
+            reciprocal = MathF.FusedMultiplyAdd(seed, MathF.FusedMultiplyAdd(-determinant, seed, 1), seed);
+        }
+        return new Matrix4x4(matrix.M22 * second * reciprocal, 0, 0, 0,
+            0, matrix.M11 * second * reciprocal, 0, 0, 0, 0, matrix.M44 * first * reciprocal, 0,
+            0, 0, 0, matrix.M33 * first * reciprocal);
+    }
+
+    /// <summary>Executes the original ordered four-term product rather than assuming the root/inverse product is identity.</summary>
+    private static Matrix4x4 StoredSequentialProduct(Matrix4x4 left, Matrix4x4 right)
+    {
+        var result = new Matrix4x4();
+        for (var row = 0; row < 4; row++)
+            for (var column = 0; column < 4; column++)
+            {
+                var sum = 0f;
+                for (var term = 0; term < 4; term++) sum += left[row, term] * right[term, column];
+                result[row, column] = sum;
+            }
+        return result;
     }
 
     /// <summary>Executes both three-coordinate transforms and the stored weight-one subtraction/addition round trip.</summary>

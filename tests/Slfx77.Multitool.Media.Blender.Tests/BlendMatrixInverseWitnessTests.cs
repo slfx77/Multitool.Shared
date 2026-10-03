@@ -159,6 +159,58 @@ public sealed class BlendMatrixInverseWitnessTests
         Assert.Throws<NotSupportedException>(() => BlendMatrixInverseBounds.Enclose(huge, out _, token));
     }
 
+    /// <summary>Every positive or negative stored reciprocal is included in ascending Float32 order, with no omitted output endpoints.</summary>
+    /// <param name="x">Signed first diagonal gives the reciprocal its required sign.</param>
+    [Theory]
+    [InlineData(1f)]
+    [InlineData(-1f)]
+    public void StoredReciprocalCoverIncludesEveryFloatAndFullInverseLane(float x)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = BlendMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(x, 1, 1));
+        var inverse = BlendMatrixInverseBounds.EncloseObjectWorld(source, out var witness, token);
+        Assert.NotNull(witness);
+        Assert.Same(source, witness.Source);
+        Assert.Same(inverse, witness.Inverse);
+        Assert.Equal(BlendMatrixInverseBounds.EncloseObjectWorld(source, token).Components, inverse.Components);
+        Span<float> values = stackalloc float[BlendArmatureInputPointBounds.MaximumBranches];
+        Assert.True(witness.TryGetReciprocals(values, out var count, token));
+        Assert.InRange(count, 2, values.Length);
+        var union = new B[16];
+        for (var index = 0; index < count; index++)
+        {
+            Assert.True(x > 0 ? values[index] > 0 : values[index] < 0);
+            if (index > 0) Assert.Equal(BitConverter.SingleToInt32Bits(MathF.BitIncrement(values[index - 1])), BitConverter.SingleToInt32Bits(values[index]));
+            var branch = witness.EncloseAtReciprocal(values[index], token);
+            for (var lane = 0; lane < 16; lane++) union[lane] = index == 0 ? branch.Components[lane] : A.Union(union[lane], branch.Components[lane]);
+        }
+        Assert.Equal(inverse.Components, union);
+        Assert.False(witness.TryGetReciprocals(values[..1], out var partialCount, token));
+        Assert.Equal(0, partialCount);
+        var omitted = MathF.BitDecrement(values[0]);
+        Assert.Throws<ArgumentOutOfRangeException>(() => witness.EncloseAtReciprocal(omitted, token));
+    }
+
+    /// <summary>Large reciprocal domains and object-safe retry results cannot acquire a truncated or different-source cover.</summary>
+    [Fact]
+    public void OversizedReciprocalAndSafeRetryKeepOriginalPolicies()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var lanes = Identity.Components.ToArray();
+        lanes[0] = B.FromBounds(.99, 1.01);
+        var source = new BlendMatrixEnvelope(lanes);
+        var inverse = BlendMatrixInverseBounds.EncloseObjectWorld(source, out var witness, token);
+        Assert.NotNull(witness);
+        Span<float> values = stackalloc float[BlendArmatureInputPointBounds.MaximumBranches];
+        Assert.False(witness.TryGetReciprocals(values, out var count, token));
+        Assert.Equal(0, count);
+        Assert.Equal(BlendMatrixInverseBounds.EncloseObjectWorld(source, token).Components, inverse.Components);
+        var singular = BlendMatrixEnvelope.FromMatrix(default);
+        var fallback = BlendMatrixInverseBounds.EncloseObjectWorld(singular, out var fallbackWitness, token);
+        Assert.Null(fallbackWitness);
+        Assert.Equal(BlendMatrixInverseBounds.EncloseObjectWorld(singular, token).Components, fallback.Components);
+    }
+
     /// <summary>Evaluates the sparse packet numerator and each of the admitted reciprocal schedules independently.</summary>
     private static Matrix4x4 NativeInverse(float x, float w, bool refined)
     {

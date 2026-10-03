@@ -52,7 +52,8 @@ internal sealed class BlendArmatureDestinationPalette
     /// <summary>Conservative retained bytes including every channel envelope even when the caller also retains it.</summary>
     internal long RetainedBytes => 1024L + Channels.Count * 512L +
         (_pointBounds is null ? 0 : Channels.Count * BlendArmatureChannelPointBounds.RetainedBytes) +
-        (_inputPointBounds is null ? 0 : BlendArmatureInputPointBounds.RetainedBytes + BlendMatrixInverseWitness.RetainedBytes);
+        (_inputPointBounds is null ? 0 : BlendArmatureInputPointBounds.RetainedBytes +
+            _inputPointBounds.AdditionalRetainedBytes + BlendMatrixInverseWitness.RetainedBytes);
 
     /// <summary>Associates this immutable palette with its exact prepared binding and inclusive hierarchy window.</summary>
     /// <param name="binding">The owner that evaluated the channel ranges.</param>
@@ -101,7 +102,7 @@ internal sealed class BlendArmatureDestinationPalette
             diagnostic = null;
             return;
         }
-        _chargeWork?.Invoke(positiveGroups);
+        _chargeWork?.Invoke(checked(positiveGroups * proof.QueryWorkItems));
         token.ThrowIfCancellationRequested();
         proof.Refine(position, groups, destination, out var completed, token);
         diagnostic = completed;

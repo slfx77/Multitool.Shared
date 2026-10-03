@@ -70,7 +70,7 @@ internal sealed class BlendArmatureInputPointBounds
         token.ThrowIfCancellationRequested();
         try
         {
-            var originalProduct = A.ProductSequential(world, worldInverse.Inverse, token);
+            var originalProduct = A.Product(world, worldInverse.Inverse, token);
             for (var lane = 0; lane < 16; lane++)
                 if (BitConverter.DoubleToInt64Bits(originalProduct.Components[lane].Low) != BitConverter.DoubleToInt64Bits(_output.Components[lane].Low) ||
                     BitConverter.DoubleToInt64Bits(originalProduct.Components[lane].High) != BitConverter.DoubleToInt64Bits(_output.Components[lane].High))
@@ -80,7 +80,7 @@ internal sealed class BlendArmatureInputPointBounds
             {
                 token.ThrowIfCancellationRequested();
                 var inverse = worldInverse.EncloseAtReciprocal(reciprocals[index], token);
-                var output = A.ProductSequential(world, inverse, token);
+                var output = A.Product(world, inverse, token);
                 _ = BlendMatrixInverseBounds.Enclose(output, out var witness, token);
                 if (witness is null) return this;
                 branches[index] = new Factors(witness, output);

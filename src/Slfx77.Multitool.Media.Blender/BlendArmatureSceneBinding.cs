@@ -53,7 +53,7 @@ internal sealed class BlendArmatureSceneBinding
             _armatureWorldInverse = BlendMatrixInverseBounds.EncloseObjectWorld(MeshWorld, out worldInverse, token);
         }
         else _armatureWorldInverse = BlendMatrixInverseBounds.EncloseObjectWorld(MeshWorld, token);
-        _armatureToTarget = A.ProductSequential(MeshWorld, _armatureWorldInverse, token);
+        _armatureToTarget = A.Product(MeshWorld, _armatureWorldInverse, token);
         if (bounds.RestChannelOwner is { } measured)
         {
             _targetToArmature = BlendMatrixInverseBounds.Enclose(_armatureToTarget, out var inputWitness, token);

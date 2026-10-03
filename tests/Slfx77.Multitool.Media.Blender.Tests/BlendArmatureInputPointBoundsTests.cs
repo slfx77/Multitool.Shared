@@ -216,7 +216,7 @@ public sealed class BlendArmatureInputPointBoundsTests
         var world = BlendMatrixEnvelope.FromMatrix(worldMatrix);
         var worldInverse = BlendMatrixInverseBounds.EncloseObjectWorld(world, out var worldWitness, token);
         Assert.NotNull(worldWitness);
-        var output = A.ProductSequential(world, worldInverse, token);
+        var output = A.Product(world, worldInverse, token);
         var input = BlendMatrixInverseBounds.Enclose(output, out var inputWitness, token);
         Assert.NotNull(inputWitness);
         Matrix4x4[] matrices = [new(0, 1, 0, .125f, -1, 0, 0, .25f, 0, 0, 1, .5f, 17, 11, -9, 3)];
@@ -242,7 +242,7 @@ public sealed class BlendArmatureInputPointBoundsTests
         Assert.Equal(cover.QueryWorkItems, charged);
         Assert.True(Width(after) < Width(before));
         var nativeInverse = StoredDiagonalInverse(worldMatrix, refined);
-        var nativeOutput = StoredSequentialProduct(worldMatrix, nativeInverse);
+        var nativeOutput = StoredPairProduct(worldMatrix, nativeInverse);
         var nativeInput = StoredDiagonalInverse(nativeOutput, refined);
         var expected = StoredModifier(point, nativeInput, matrices, Active, nativeOutput, true, out _);
         for (var axis = 0; axis < 3; axis++)
@@ -270,7 +270,7 @@ public sealed class BlendArmatureInputPointBoundsTests
         Assert.Equal(0L, BitConverter.DoubleToInt64Bits(root.Components[3].Low));
         var worldInverse = BlendMatrixInverseBounds.EncloseObjectWorld(world, out var worldWitness, token);
         Assert.NotNull(worldWitness);
-        var output = A.ProductSequential(world, worldInverse, token);
+        var output = A.Product(world, worldInverse, token);
         var input = BlendMatrixInverseBounds.Enclose(output, out var inputWitness, token);
         Assert.NotNull(inputWitness);
         var channel = Matrix4x4.CreateTranslation(17, 11, -9);
@@ -289,7 +289,7 @@ public sealed class BlendArmatureInputPointBoundsTests
         Assert.Equal(cover.QueryWorkItems - 1, detail.ReciprocalBranches);
         Assert.True(detail.ReciprocalBranches > 0);
         Assert.True(Width(after) < Width(before));
-        var nativeOutput = StoredSequentialProduct(rootMatrix, StoredDiagonalInverse(rootMatrix, refined));
+        var nativeOutput = StoredPairProduct(rootMatrix, StoredDiagonalInverse(rootMatrix, refined));
         var expected = StoredModifier(point, StoredDiagonalInverse(nativeOutput, refined), channel, nativeOutput, false);
         for (var axis = 0; axis < 3; axis++) Assert.InRange((double)expected[axis], after[axis].Low, after[axis].High);
         Assert.Same(world, worldWitness.Source);
@@ -306,7 +306,7 @@ public sealed class BlendArmatureInputPointBoundsTests
         var token = TestContext.Current.CancellationToken;
         var worldInverse = BlendMatrixInverseBounds.EncloseObjectWorld(Identity, out var worldWitness, token);
         Assert.NotNull(worldWitness);
-        var output = A.ProductSequential(Identity, worldInverse, token);
+        var output = A.Product(Identity, worldInverse, token);
         var input = BlendMatrixInverseBounds.Enclose(output, out var inputWitness, token);
         Assert.NotNull(inputWitness);
         var channels = Channels([Identity]);
@@ -349,7 +349,7 @@ public sealed class BlendArmatureInputPointBoundsTests
         var world = new BlendMatrixEnvelope(lanes);
         var worldInverse = BlendMatrixInverseBounds.EncloseObjectWorld(world, out var worldWitness, token);
         Assert.NotNull(worldWitness);
-        var output = A.ProductSequential(world, worldInverse, token);
+        var output = A.Product(world, worldInverse, token);
         _ = BlendMatrixInverseBounds.Enclose(output, out var inputWitness, token);
         Assert.NotNull(inputWitness);
         var proof = new BlendArmatureInputPointBounds(Channels([Identity]), inputWitness, output);
@@ -404,16 +404,16 @@ public sealed class BlendArmatureInputPointBoundsTests
             0, 0, 0, matrix.M33 * first * reciprocal);
     }
 
-    /// <summary>Executes the original ordered four-term product rather than assuming the root/inverse product is identity.</summary>
-    private static Matrix4x4 StoredSequentialProduct(Matrix4x4 left, Matrix4x4 right)
+    /// <summary>Executes the measured SSE pair reduction rather than assuming the root/inverse product is identity.</summary>
+    private static Matrix4x4 StoredPairProduct(Matrix4x4 left, Matrix4x4 right)
     {
         var result = new Matrix4x4();
         for (var row = 0; row < 4; row++)
             for (var column = 0; column < 4; column++)
             {
-                var sum = 0f;
-                for (var term = 0; term < 4; term++) sum += left[row, term] * right[term, column];
-                result[row, column] = sum;
+                var first = left[row, 0] * right[0, column] + left[row, 1] * right[1, column];
+                var second = left[row, 2] * right[2, column] + left[row, 3] * right[3, column];
+                result[row, column] = first + second;
             }
         return result;
     }

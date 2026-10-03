@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using Slfx77.Multitool.Core.Models.Export;
 using Slfx77.Multitool.Media.Models;
 using Xunit;
 using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
@@ -9,6 +10,11 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>Checks cancellation context without depending on timer races or changing proof admission.</summary>
 public sealed class ModelGltfHierarchyProgressTests
 {
+    private static readonly int[] AttributedJoints = [40, -1, -1, -1];
+    private static readonly double[] AttributedOriginal = [.3, .4, .5];
+    private static readonly bool[] AttributedWins = [true, false, true];
+    private static readonly int[] AttributedSources = [2, 1, 0];
+
     /// <summary>A terminal resource refusal retains its original identity and complete consumed source-work count.</summary>
     [Fact]
     public void TerminalRefusalRetainsOriginalMessageAndWorkSnapshot()
@@ -212,6 +218,7 @@ public sealed class ModelGltfHierarchyProgressTests
         Assert.Equal(.75, Assert.IsType<double[][]>(point["sourceReference"])[0][0]);
         Assert.Equal(.6, point["refinedBound"]);
         Assert.True(Assert.IsType<bool>(point["optionalProofUsed"]));
+        Assert.Null(point["destinationAttribution"]);
 
         progress.VisitVertex(150);
         var next = new NotSupportedException("next point");
@@ -230,6 +237,7 @@ public sealed class ModelGltfHierarchyProgressTests
         Assert.Null(partial["witnessReference"]);
         Assert.Null(partial["referenceDifference"]);
         Assert.Null(partial["destinationResidual"]);
+        Assert.Null(partial["destinationAttribution"]);
         Assert.Equal(.9, partial["refinedBound"]);
 
         progress.Begin(1, (0, 1), 0);
@@ -237,5 +245,52 @@ public sealed class ModelGltfHierarchyProgressTests
         nextData = Assert.IsType<Dictionary<string, object?>>(next.Data[ModelGltfHierarchyProgress.DataKey]);
         Assert.Null(nextData["nativePosition"]);
         Assert.Equal(.75, Assert.IsType<double[][]>(point["sourceReference"])[0][0]);
+    }
+
+    /// <summary>A supplied witness attribution is copied into the snapshot as scalars and arrays, then cleared with its point.</summary>
+    [Fact]
+    public void NativePositionAttributionFollowsItsPoint()
+    {
+        var progress = new ModelGltfHierarchyProgress(new ModelGltfHierarchyWorkBudget(1, 1, 4, 1));
+        progress.Begin(0, (.5f, .5f), 0);
+        progress.SetStage("geometry");
+        progress.LocateNode(42);
+        progress.LocatePrimitive(0);
+        progress.VisitVertex(155);
+        var source = new[] { Bound.Exact(1), Bound.Exact(2), Bound.Exact(3) };
+        progress.NativePositionOriginal(source, .8);
+        for (var axis = 0; axis < source.Length; axis++) progress.NativePositionAxis(axis, Bound.Exact(.5), .5, .125);
+        var attribution = new SceneSkinDestinationAttribution
+        {
+            RefinementRan = true, InfluenceCount = 4, ActiveCount = 1, HasSingleUnitInfluence = true,
+            Slot0 = new SceneSkinSlotIdentity(40, 1), Slot1 = SceneSkinSlotIdentity.None,
+            Slot2 = SceneSkinSlotIdentity.None, Slot3 = SceneSkinSlotIdentity.None,
+            OriginalBound = new SceneAxisTriple(.3, .4, .5), RefinedBound = new SceneAxisTriple(.125, .4, .25),
+            RefinedWins = new SceneAxisFlags(true, false, true), PointRoundingSource = new SceneAxisIndices(2, 1, 0),
+            SingleUnitCutDepth = new SceneAxisIndices(3, -1, 0)
+        };
+        progress.NativePositionCompleted(.6, .6, attribution);
+        var failure = new NotSupportedException("attributed point");
+        progress.Attach(failure);
+        var data = Assert.IsType<Dictionary<string, object?>>(failure.Data[ModelGltfHierarchyProgress.DataKey]);
+        var point = Assert.IsType<Dictionary<string, object?>>(data["nativePosition"]);
+        var copied = Assert.IsType<Dictionary<string, object?>>(point["destinationAttribution"]);
+        Assert.True(Assert.IsType<bool>(copied["refinementRan"]));
+        Assert.True(Assert.IsType<bool>(copied["hasSingleUnitInfluence"]));
+        Assert.Equal(1, copied["activeCount"]);
+        Assert.Equal(AttributedJoints, Assert.IsType<int[]>(copied["slotJoints"]));
+        Assert.Equal(AttributedOriginal, Assert.IsType<double[]>(copied["witnessOriginal"]));
+        Assert.Equal(AttributedWins, Assert.IsType<bool[]>(copied["witnessRefinedWins"]));
+        Assert.Equal(AttributedSources, Assert.IsType<int[]>(copied["pointRoundingSource"]));
+        Assert.Equal(3, Assert.IsType<int[]>(copied["singleUnitCutDepth"])[0]);
+
+        progress.VisitVertex(156);
+        progress.NativePositionOriginal(source, .9);
+        progress.NativePositionCompleted(.7, .7);
+        progress.Attach(failure);
+        data = Assert.IsType<Dictionary<string, object?>>(failure.Data[ModelGltfHierarchyProgress.DataKey]);
+        point = Assert.IsType<Dictionary<string, object?>>(data["nativePosition"]);
+        Assert.Null(point["destinationAttribution"]);
+        Assert.True(Assert.IsType<bool>(point["optionalProofCompleted"]));
     }
 }

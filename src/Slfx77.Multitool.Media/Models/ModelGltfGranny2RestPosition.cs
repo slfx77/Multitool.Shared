@@ -136,11 +136,12 @@ internal sealed class ModelGltfGranny2RestPosition
                 if (_destinations.Count < MaximumCachedPalettes) _destinations.Add(key, destination);
             }
             var witness = SceneSkinPositionCertificate.Enclose(destination!, LocalSlots, writtenWeights,
-                writtenWeights, position, token).Position;
-            var candidate = Difference(original.ReferencePosition, witness, progress);
+                writtenWeights, position, token);
+            var candidate = Difference(original.ReferencePosition, witness.Position, progress);
             token.ThrowIfCancellationRequested();
             var selected = Math.Min(error, candidate);
-            progress?.NativePositionCompleted(candidate, selected);
+            progress?.NativePositionCompleted(candidate, selected,
+                OriginalSlots(witness.DestinationAttribution, indices, writtenWeights));
             return selected;
         }
         catch (NotSupportedException)
@@ -150,6 +151,19 @@ internal sealed class ModelGltfGranny2RestPosition
             return error;
         }
     }
+
+    /// <summary>Restores the original palette joints behind the witness's four local slots for failure diagnostics.</summary>
+    /// <param name="attribution">The witness attribution, whose slots index its local four-joint palette.</param>
+    /// <param name="indices">The original four ordered palette slots.</param><param name="writtenWeights">Actual written weights.</param>
+    /// <returns>The same evaluated terms with original slot identities.</returns>
+    private static SceneSkinDestinationAttribution OriginalSlots(SceneSkinDestinationAttribution attribution,
+        ReadOnlySpan<int> indices, ReadOnlySpan<float> writtenWeights) => attribution with
+    {
+        Slot0 = new SceneSkinSlotIdentity(indices[0], writtenWeights[0]),
+        Slot1 = new SceneSkinSlotIdentity(indices[1], writtenWeights[1]),
+        Slot2 = new SceneSkinSlotIdentity(indices[2], writtenWeights[2]),
+        Slot3 = new SceneSkinSlotIdentity(indices[3], writtenWeights[3])
+    };
 
     /// <summary>Compares the authoritative raw point or range with the witness's independently bounded destination only.</summary>
     private static double Difference(IReadOnlyList<Bound> source, SceneHierarchyPositionError destination,

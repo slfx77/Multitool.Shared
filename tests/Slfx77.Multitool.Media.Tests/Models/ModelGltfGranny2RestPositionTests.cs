@@ -15,6 +15,7 @@ public sealed class ModelGltfGranny2RestPositionTests
     private static readonly int[] InvalidZeroSlot = [0, 0, 0, 1];
     private static readonly byte[] Bytes = [255, 0, 0, 0];
     private static readonly float[] Weights = [1, 0, 0, 0];
+    private static readonly double[] UnitWrittenWeights = [1, 0, 0, 0];
     private static readonly float[] PointTime = [0];
     private static readonly float[] ZeroTranslation = [0, 0, 0];
     private static readonly int[] RootNode = [0];
@@ -218,6 +219,19 @@ public sealed class ModelGltfGranny2RestPositionTests
         Assert.Equal(3, residuals.Length);
         Assert.True(differences[0] >= .25);
         Assert.All(residuals, static value => Assert.True(double.IsFinite(value) && value >= 0));
+        var attribution = Assert.IsType<Dictionary<string, object?>>(firstData["destinationAttribution"]);
+        var refinementRan = Assert.IsType<bool>(attribution["refinementRan"]);
+        Assert.True(refinementRan);
+        var witnessOriginal = Assert.IsType<double[]>(attribution["witnessOriginal"]);
+        var witnessRefined = Assert.IsType<double[]>(attribution["witnessRefined"]);
+        var refinedWins = Assert.IsType<bool[]>(attribution["witnessRefinedWins"]);
+        for (var axis = 0; axis < 3; axis++)
+            Assert.Equal(refinementRan && refinedWins[axis] ? witnessRefined[axis] : witnessOriginal[axis], residuals[axis]);
+        Assert.All(Assert.IsType<double[]>(attribution["weightConversion"]), static value => Assert.Equal(0d, value));
+        Assert.Equal(Slots, Assert.IsType<int[]>(attribution["slotJoints"]));
+        Assert.Equal(UnitWrittenWeights, Assert.IsType<double[]>(attribution["writtenWeights"]));
+        Assert.Equal(1, attribution["activeCount"]);
+        Assert.True(Assert.IsType<bool>(attribution["hasSingleUnitInfluence"]));
 
         progress.VisitVertex(1);
         var otherPoint = point + Vector3.UnitX;

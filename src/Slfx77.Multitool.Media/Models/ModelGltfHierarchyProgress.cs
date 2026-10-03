@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Diagnostics;
+using Slfx77.Multitool.Core.Models.Export;
 using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 
 namespace Slfx77.Multitool.Media.Models;
@@ -47,6 +48,7 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
     private double? _nativePositionOriginal;
     private double? _nativePositionOptional;
     private double? _nativePositionSelected;
+    private SceneSkinDestinationAttribution? _nativePositionAttribution;
 
     /// <summary>Records the next proof domain before its unchanged work admission and execution.</summary>
     /// <param name="clip">Original clip index, or minus one for rest.</param>
@@ -118,6 +120,7 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
         _nativePositionOriginal = originalBound;
         _nativePositionOptional = null;
         _nativePositionSelected = originalBound;
+        _nativePositionAttribution = null;
         for (var axis = 0; axis < _nativePositionAxes.Length; axis++)
             _nativePositionAxes[axis].Source = source[axis];
     }
@@ -137,10 +140,18 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
     /// <summary>Records the completed optional bound and the unchanged minimum selected for this same point.</summary>
     /// <param name="optionalBound">The existing optional displacement bound; nonfinite attempts are not completed proof.</param>
     /// <param name="selectedBound">The original comparison's selected finite result.</param>
-    internal void NativePositionCompleted(double optionalBound, double selectedBound)
+    internal void NativePositionCompleted(double optionalBound, double selectedBound) =>
+        NativePositionCompleted(optionalBound, selectedBound, null);
+
+    /// <summary>Records the completed optional bound, the selected minimum and the witness's destination attribution.</summary>
+    /// <param name="optionalBound">The existing optional displacement bound; nonfinite attempts are not completed proof.</param>
+    /// <param name="selectedBound">The original comparison's selected finite result.</param>
+    /// <param name="attribution">The witness's already evaluated destination terms, or null when none were supplied.</param>
+    internal void NativePositionCompleted(double optionalBound, double selectedBound, SceneSkinDestinationAttribution? attribution)
     {
         _nativePositionOptional = double.IsFinite(optionalBound) ? optionalBound : null;
         _nativePositionSelected = selectedBound;
+        _nativePositionAttribution = attribution;
     }
 
     /// <summary>Invalidates all point details when their vertex or execution context changes.</summary>
@@ -149,6 +160,7 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
         _nativePositionOriginal = null;
         _nativePositionOptional = null;
         _nativePositionSelected = null;
+        _nativePositionAttribution = null;
     }
 
     /// <summary>Allocates a fixed-size diagnostic copy only when attaching a terminal exception.</summary>
@@ -167,9 +179,42 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
             ["sourceReference"] = _nativePositionAxes.Select(static axis => new[] { axis.Source.Low, axis.Source.High }).ToArray(),
             ["witnessReference"] = completed ? _nativePositionAxes.Select(static axis => new[] { axis.Witness.Low, axis.Witness.High }).ToArray() : null,
             ["referenceDifference"] = completed ? _nativePositionAxes.Select(static axis => axis.Difference).ToArray() : null,
-            ["destinationResidual"] = completed ? _nativePositionAxes.Select(static axis => axis.Residual).ToArray() : null
+            ["destinationResidual"] = completed ? _nativePositionAxes.Select(static axis => axis.Residual).ToArray() : null,
+            ["destinationAttribution"] = completed && _nativePositionAttribution is { } attribution ? AttributionSnapshot(attribution) : null
         };
     }
+
+    /// <summary>Copies one completed destination attribution into serializable scalars and short arrays.</summary>
+    /// <param name="attribution">The witness's destination attribution for the current point.</param>
+    /// <returns>Owned arrays and scalars; no proof, palette or source buffer is referenced.</returns>
+    private static Dictionary<string, object?> AttributionSnapshot(SceneSkinDestinationAttribution attribution) =>
+        new(StringComparer.Ordinal)
+        {
+            ["refinementRan"] = attribution.RefinementRan,
+            ["influenceCount"] = attribution.InfluenceCount,
+            ["activeCount"] = attribution.ActiveCount,
+            ["hasSingleUnitInfluence"] = attribution.HasSingleUnitInfluence,
+            ["slotJoints"] = new[] { attribution.Slot0.Joint, attribution.Slot1.Joint, attribution.Slot2.Joint, attribution.Slot3.Joint },
+            ["writtenWeights"] = new[]
+            {
+                attribution.Slot0.WrittenWeight, attribution.Slot1.WrittenWeight, attribution.Slot2.WrittenWeight,
+                attribution.Slot3.WrittenWeight
+            },
+            ["witnessOriginal"] = attribution.OriginalBound.ToArray(),
+            ["witnessRefined"] = attribution.RefinedBound.ToArray(),
+            ["witnessRefinedWins"] = attribution.RefinedWins.ToArray(),
+            ["inherited"] = attribution.Inherited.ToArray(),
+            ["hierarchyContraction"] = attribution.HierarchyContraction.ToArray(),
+            ["paletteRoundoff"] = attribution.PaletteRoundoff.ToArray(),
+            ["contractedSlots"] = attribution.ContractedSlots,
+            ["singleUnitCutDepth"] = attribution.SingleUnitCutDepth.ToArray(),
+            ["weightConversion"] = attribution.WeightConversion.ToArray(),
+            ["weightedPointRounding"] = attribution.WeightedPointRounding.ToArray(),
+            ["groupedMatrixRounding"] = attribution.GroupedMatrixRounding.ToArray(),
+            ["singleUnitRounding"] = attribution.SingleUnitRounding.ToArray(),
+            ["pointRounding"] = attribution.PointRounding.ToArray(),
+            ["pointRoundingSource"] = attribution.PointRoundingSource.ToArray()
+        };
 
     /// <summary>Counts only a complete admitted window after its maxima have been retained.</summary>
     internal void Accepted()

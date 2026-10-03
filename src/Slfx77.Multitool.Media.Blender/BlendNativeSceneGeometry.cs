@@ -81,39 +81,53 @@ internal sealed class BlendNativeSceneGeometry
         var positionLimit = BlendFidelityBounds.PositionMaximumMeters * _owner.OptionScale;
         if (!double.IsFinite(positionLimit) || positionLimit < 0)
             throw new NotSupportedException("Complete native geometry requires a finite scaled position limit.");
-        var hierarchy = analyze((index, first, last, window) =>
+        RejectedSingleton? firstRejected = null;
+        BlendNativeHierarchyResult hierarchy;
+        try
+        {
+            hierarchy = analyze((index, first, last, window) =>
+            {
+                token.ThrowIfCancellationRequested();
+                Accumulator measured;
+                PositionContext? positionContext;
+                try
+                {
+                    measured = Measure(window, palettes, out positionContext, token);
+                }
+                catch (NotSupportedException error) when (first < last && !SceneBoundResourceFailure.IsResourceFailure(error))
+                {
+                    return false;
+                }
+                catch (ArithmeticException error) when (first < last && error is not OverflowException)
+                {
+                    return false;
+                }
+                if (measured.Position > positionLimit || measured.Angle > BlendFidelityBounds.AngleMaximumDegrees)
+                {
+                    if (index is null)
+                        throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
+                            $"Native Blender rest geometry exceeds its fixed bounds: position {measured.Position:R} m (limit {positionLimit:R} m), normal direction {measured.Angle:R} degrees (limit {BlendFidelityBounds.AngleMaximumDegrees:R} degrees). Rest has no animation keys to refine.") + Describe(positionContext));
+                    if (firstRejected is null && BitConverter.SingleToInt32Bits(first) == BitConverter.SingleToInt32Bits(last))
+                        firstRejected = new RejectedSingleton(index.Value, BitConverter.SingleToInt32Bits(first), measured, positionContext);
+                    return false;
+                }
+                ref var phase = ref phases[index is { } clip ? clip + 1 : 0];
+                phase.Include(measured);
+                return true;
+            }, index =>
+            {
+                token.ThrowIfCancellationRequested();
+                _owner.ChargeWork(1);
+                phases[index is { } clip ? clip + 1 : 0] = default;
+                firstRejected = null;
+            });
+        }
+        catch (NotSupportedException failure) when (firstRejected is { } rejected && Matches(failure, rejected))
         {
             token.ThrowIfCancellationRequested();
-            Accumulator measured;
-            PositionContext? positionContext;
-            try
-            {
-                measured = Measure(window, palettes, out positionContext, token);
-            }
-            catch (NotSupportedException error) when (first < last && !SceneBoundResourceFailure.IsResourceFailure(error))
-            {
-                return false;
-            }
-            catch (ArithmeticException error) when (first < last && error is not OverflowException)
-            {
-                return false;
-            }
-            if (measured.Position > positionLimit || measured.Angle > BlendFidelityBounds.AngleMaximumDegrees)
-            {
-                if (index is null)
-                    throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
-                        $"Native Blender rest geometry exceeds its fixed bounds: position {measured.Position:R} m (limit {positionLimit:R} m), normal direction {measured.Angle:R} degrees (limit {BlendFidelityBounds.AngleMaximumDegrees:R} degrees). Rest has no animation keys to refine.") + Describe(positionContext));
-                return false;
-            }
-            ref var phase = ref phases[index is { } clip ? clip + 1 : 0];
-            phase.Include(measured);
-            return true;
-        }, index =>
-        {
-            token.ThrowIfCancellationRequested();
-            _owner.ChargeWork(1);
-            phases[index is { } clip ? clip + 1 : 0] = default;
-        });
+            throw new NotSupportedException(failure.Message + string.Create(CultureInfo.InvariantCulture,
+                $" Native Blender geometry at original phase {rejected.Phase}, singleton {BitConverter.Int32BitsToSingle(rejected.TimeBits):R} seconds exceeds its fixed bounds: position {rejected.Measured.Position:R} m (limit {positionLimit:R} m), normal direction {rejected.Measured.Angle:R} degrees (limit {BlendFidelityBounds.AngleMaximumDegrees:R} degrees).") + Describe(rejected.Position), failure);
+        }
 
         token.ThrowIfCancellationRequested();
         _owner.ChargeWork(phases.Length);
@@ -207,6 +221,15 @@ internal sealed class BlendNativeSceneGeometry
     /// Phase accumulators and published fidelity records do not retain diagnostic contexts.</summary>
     private readonly record struct PositionContext(int Node, int Mesh, int Primitive, int? Skin,
         BlendNativePositionDiagnostic Diagnostic);
+
+    /// <summary>Retains one already measured failed singleton without retaining a pose, palette or source array.
+    /// The fixed value fits the existing 16 KiB geometry query reservation and is reset before every phase attempt.</summary>
+    private readonly record struct RejectedSingleton(int Phase, int TimeBits, Accumulator Measured, PositionContext? Position);
+
+    /// <summary>Attaches evidence only to an irreducible terminal refusal naming the exact original phase and stored instant.</summary>
+    private static bool Matches(NotSupportedException failure, RejectedSingleton rejected) =>
+        failure.Data[BlendNativeHierarchyPreparation.RefinementPhaseDataKey] is int phase && phase == rejected.Phase &&
+        failure.Data[BlendNativeHierarchyPreparation.RefinementTimeBitsDataKey] is int timeBits && timeBits == rejected.TimeBits;
 
     /// <summary>Stores provisional scalar maxima without allocating one record for every diagnostic query.</summary>
     private struct Accumulator

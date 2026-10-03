@@ -24,6 +24,8 @@ internal sealed class BlendNativeHierarchyPreparation
 {
     private const int MaximumWork = SceneSourcePoseBounds.MaximumWorkItems;
     private const int MaximumPendingWindows = 192;
+    internal const string RefinementPhaseDataKey = "BlenderNativeRefinementPhase";
+    internal const string RefinementTimeBitsDataKey = "BlenderNativeRefinementTimeBits";
     private readonly ScenePoseEvaluator _evaluator;
     private readonly BlendGrannySrtPreparation _preparation;
     private long _retainedContextBytes;
@@ -428,9 +430,14 @@ internal sealed class BlendNativeHierarchyPreparation
     }
 
     /// <summary>Reports a failed original point that more native keys cannot repair.</summary>
-    private static NotSupportedException RefinementFailure(int? index, float seconds) =>
-        new(string.Create(CultureInfo.InvariantCulture,
+    private static NotSupportedException RefinementFailure(int? index, float seconds)
+    {
+        var failure = new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
             $"Blender hierarchy phase {index?.ToString(CultureInfo.InvariantCulture) ?? "rest"} exceeds its allowance at {seconds:R} seconds with no absent native sample. More keys cannot repair this representation loss."));
+        failure.Data[RefinementPhaseDataKey] = index ?? -1;
+        failure.Data[RefinementTimeBitsDataKey] = BitConverter.SingleToInt32Bits(seconds);
+        return failure;
+    }
 
     /// <summary>Retains only this phase while visiting a bounded depth-first partition of its complete playback extent.</summary>
     private long VisitPhase(int? animationIndex, Func<int?, float, float, BlendNativeHierarchyWindow, bool> acceptWindow,

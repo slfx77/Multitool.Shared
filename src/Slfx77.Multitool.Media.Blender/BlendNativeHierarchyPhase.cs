@@ -46,7 +46,7 @@ internal sealed class BlendNativeHierarchyPhase
         _output = BlendRootPrecision.Context(evaluator.Document, optionScale, evaluatedRoot);
         var count = Source.Nodes.Count;
         // Includes one live query's world, palette and comparison arrays as well as retained phase metadata.
-        RetainedBytes = CurveWorkingBytes + count * 6144L;
+        RetainedBytes = CurveWorkingBytes + count * 7168L;
         Spend(Source.Skins.Count, token);
         foreach (var skin in Source.Skins)
         {

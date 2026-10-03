@@ -28,6 +28,8 @@ public sealed class BlendNativeSceneGeometryTests
     private static readonly float[] NativeTimes = [0, 1];
     private static readonly float[] NativePositions = [0, 0, 0, 1, 0, 0];
     private static readonly float[] AddedNativeKey = [.25f];
+    private static readonly float[] OtherFailureTime = [.5f];
+    private static readonly float[] ZeroFailureTime = [0];
 
     /// <summary>Rest and duplicate-named original clips include raw skin vertices and both placements of the same unskinned mesh.</summary>
     [Fact]
@@ -139,6 +141,60 @@ public sealed class BlendNativeSceneGeometryTests
         Assert.Contains("reference-relative source error interval", failure.Message, StringComparison.Ordinal);
         Assert.Contains("reference-relative destination error interval", failure.Message, StringComparison.Ordinal);
         Assert.DoesNotContain("Armature stage context:", failure.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>Only an already measured failed singleton matching the terminal phase and exact time can annotate a refusal.</summary>
+    /// <param name="mismatch">Zero matches; other cases change the terminal time, phase, queried width or phase attempt.</param>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    public void TerminalGeometryDiagnosticRequiresTheSameFailedSingleton(int mismatch)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var (owner, _, factors) = Prepare(Source(profile: 4));
+        var binding = BlendArmatureSceneBinding.Prepare(owner.Layout, factors, token, owner.ChargeWork);
+        var admission = BlendNativeSceneGeometryAdmission.Measure(owner, token);
+        var geometry = BlendNativeSceneGeometry.Prepare(owner, [binding], admission, token);
+        var phase = owner.PreparePhase(0, token);
+        var first = mismatch == 3 ? 0 : AddedNativeKey[0];
+        var last = mismatch == 3 ? 1 : first;
+        var window = phase.Enclose(first, last, token);
+        NotSupportedException? primary = null;
+        var failure = Assert.Throws<NotSupportedException>(() => geometry.Analyze((accept, begin) =>
+        {
+            begin(0);
+            Assert.False(accept(0, first, last, window));
+            if (mismatch == 4) begin(0);
+            var terminalPhase = mismatch == 2 ? 1 : 0;
+            var terminalTimes = mismatch switch { 1 => OtherFailureTime, 2 => ZeroFailureTime, _ => AddedNativeKey };
+            try
+            {
+                owner.RefineNative(terminalPhase, terminalTimes, phase.RetainedBytes, token);
+            }
+            catch (NotSupportedException error)
+            {
+                primary = error;
+                throw;
+            }
+            throw new InvalidOperationException("An absent-track phase cannot add a native sample.");
+        }, token));
+        Assert.NotNull(primary);
+        if (mismatch == 0)
+        {
+            Assert.Same(primary, failure.InnerException);
+            Assert.StartsWith(primary.Message, failure.Message, StringComparison.Ordinal);
+            Assert.Contains("original phase 0, singleton 0.25 seconds", failure.Message, StringComparison.Ordinal);
+            Assert.Contains("node 1, mesh 0, primitive 0, vertex 2, skin 0", failure.Message, StringComparison.Ordinal);
+            Assert.Contains("not measured Blender displacement", failure.Message, StringComparison.Ordinal);
+        }
+        else
+        {
+            Assert.Same(primary, failure);
+            Assert.DoesNotContain("Maximum position context", failure.Message, StringComparison.Ordinal);
+        }
     }
 
     /// <summary>Ordinary skin execution and morph geometry remain unsupported instead of being omitted.</summary>

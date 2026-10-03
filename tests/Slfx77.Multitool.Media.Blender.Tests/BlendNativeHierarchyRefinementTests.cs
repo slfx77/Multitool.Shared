@@ -264,7 +264,7 @@ public sealed class BlendNativeHierarchyRefinementTests
         var attempts = 0;
         var singletonCalls = 0;
         BlendNativeHierarchyResult? published = null;
-        Assert.Throws<NotSupportedException>(() => published = owner.AnalyzeRefined((index, first, last, _) =>
+        var failure = Assert.Throws<NotSupportedException>(() => published = owner.AnalyzeRefined((index, first, last, _) =>
         {
             if (index is null) return true;
             if (first == last)
@@ -280,6 +280,8 @@ public sealed class BlendNativeHierarchyRefinementTests
         Assert.Equal(2, singletonCalls);
         Assert.Equal(1, preparation.NativeRevision);
         Assert.Contains(.5f, preparation.GetGranny2(curve, token).Samples.Times);
+        Assert.Equal(0, Assert.IsType<int>(failure.Data[BlendNativeHierarchyPreparation.RefinementPhaseDataKey]));
+        Assert.Equal(BitConverter.SingleToInt32Bits(.5f), Assert.IsType<int>(failure.Data[BlendNativeHierarchyPreparation.RefinementTimeBitsDataKey]));
         Assert.True(owner.WorkItems > 0);
     }
 

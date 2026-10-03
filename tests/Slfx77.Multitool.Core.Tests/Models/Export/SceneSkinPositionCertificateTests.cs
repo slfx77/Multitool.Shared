@@ -48,6 +48,23 @@ public sealed class SceneSkinPositionCertificateTests
                     AssertContained(proof, expected, WeightedMatrix(point, destinationPalette, indices, written));
                 }
         Assert.Contains(proof.WeightConversionAxisErrors, static value => value > 0);
+        var attribution = proof.DestinationAttribution;
+        Assert.True(attribution.RefinementRan);
+        Assert.Equal(indices.Length, attribution.InfluenceCount);
+        Assert.Equal(4, attribution.ActiveCount);
+        Assert.False(attribution.HasSingleUnitInfluence);
+        Assert.Equal(new SceneSkinSlotIdentity(0, .45f), attribution.Slot0);
+        Assert.Equal(new SceneSkinSlotIdentity(1, 0), attribution.Slot1);
+        for (var axis = 0; axis < 3; axis++)
+        {
+            Assert.Equal(proof.WeightConversionAxisErrors[axis], attribution.WeightConversion[axis]);
+            Assert.Equal(Math.Min(attribution.OriginalBound[axis], attribution.RefinedBound[axis]), proof.Position.DestinationErrors[axis]);
+            Assert.Equal(attribution.RefinedBound[axis] < attribution.OriginalBound[axis], attribution.RefinedWins[axis]);
+            Assert.InRange(attribution.Inherited[axis], 0, attribution.RefinedBound[axis]);
+            Assert.InRange(attribution.PointRounding[axis], 0, attribution.RefinedBound[axis]);
+            Assert.InRange(attribution.PointRoundingSource[axis], 0, 1);
+            Assert.Equal(-2, attribution.SingleUnitCutDepth[axis]);
+        }
         CheckLinearMaps(proof.LinearMap, sourcePalette, destinationPalette, indices, original, written, root);
         Assert.Equal(original, influences.Weights);
         Assert.Equal(indices, influences.JointIndices);

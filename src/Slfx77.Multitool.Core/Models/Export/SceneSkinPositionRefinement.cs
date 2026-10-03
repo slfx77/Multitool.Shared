@@ -28,8 +28,26 @@ internal static class SceneSkinPositionRefinement
     /// <exception cref="OperationCanceledException">The supplied token requests cancellation before publication.</exception>
     internal static double[]? Refine(SceneSkinPositionInfluences influences, ReadOnlySpan<Scalar> point,
         ReadOnlySpan<double> weightErrors, Span<double> sourceErrors, Span<double> destinationErrors,
-        CancellationToken token)
+        CancellationToken token) =>
+        Refine(influences, point, weightErrors, sourceErrors, destinationErrors, out _, token);
+
+    /// <summary>Refines as above and copies the terms behind the destination bound for diagnostics.</summary>
+    /// <param name="influences">Owned ordered influences, exact phase and completed arithmetic-only matrix.</param>
+    /// <param name="point">Four exact stored point lanes or coordinate intervals, with homogeneous one.</param>
+    /// <param name="weightErrors">Existing complete per-axis weight-conversion allowances.</param>
+    /// <param name="sourceErrors">Original source errors; only reduced after successful completion.</param>
+    /// <param name="destinationErrors">Original destination errors covering both execution groupings.</param>
+    /// <param name="attribution">Receives the original bound and slot identities, plus every refined term once refinement completes.</param>
+    /// <param name="token">Cancellation per influence and before publication.</param>
+    /// <returns>Optional independently proved combined axis bounds, or null when this refinement is unsupported.</returns>
+    /// <exception cref="OperationCanceledException">The supplied token requests cancellation before publication.</exception>
+    /// <remarks>The attribution adds no arithmetic to any published value: it copies locals the proof already evaluated,
+    /// before the per-axis minima are taken, and is returned rather than retained.</remarks>
+    internal static double[]? Refine(SceneSkinPositionInfluences influences, ReadOnlySpan<Scalar> point,
+        ReadOnlySpan<double> weightErrors, Span<double> sourceErrors, Span<double> destinationErrors,
+        out SceneSkinDestinationAttribution attribution, CancellationToken token)
     {
+        attribution = SceneSkinDestinationAttribution.Start(influences, destinationErrors);
         if (!influences.HasRefinementMatrix) return null;
         var palette = influences.Palette;
         var indices = influences.JointIndices;
@@ -46,11 +64,16 @@ internal static class SceneSkinPositionRefinement
         Span<double> singleUnitErrors = stackalloc double[3];
         Span<double> singleUnitComparison = stackalloc double[3];
         Span<Bound> comparisonCoefficients = stackalloc Bound[12];
+        Span<double> hierarchySum = stackalloc double[3];
+        Span<double> paletteSum = stackalloc double[3];
+        Span<int> singleUnitCuts = stackalloc int[3];
         source.Clear(); destination.Clear();
         sourceInherited.Clear(); destinationInherited.Clear(); pointMagnitudes.Clear();
         comparisonCoefficients.Clear();
+        hierarchySum.Clear(); paletteSum.Clear(); singleUnitErrors.Clear(); singleUnitCuts.Fill(-2);
         var activeCount = 0;
         var singleUnitSlot = -1;
+        var contractedSlots = 0;
         try
         {
             for (var slot = 0; slot < indices.Length; slot++)
@@ -65,7 +88,14 @@ internal static class SceneSkinPositionRefinement
                 if (!writtenWeights[slot].Equals(0f)) activeCount++;
                 var joint = palette.Joint(indices[slot]);
                 if (joint.BindError is not { } bind) return null;
-                bind.DestinationErrors(point, palette.Output, jointDestination, token);
+                bind.DestinationErrors(point, palette.Output, jointDestination, out var split, token);
+                if (split.ContractionUsed.Any) contractedSlots++;
+                if (singleUnitSlot == slot)
+                {
+                    singleUnitCuts[0] = split.CutDepth.X;
+                    singleUnitCuts[1] = split.CutDepth.Y;
+                    singleUnitCuts[2] = split.CutDepth.Z;
+                }
                 SceneSkinInfluencePreparation.RuntimeOperands(joint.SourceRuntime, sourcePalette);
                 SceneSkinInfluencePreparation.RuntimeOperands(joint.DestinationRuntime, destinationPalette);
                 SceneSkinPositionComparison.Accumulate(comparisonCoefficients, joint, sourceWeight,
@@ -75,10 +105,15 @@ internal static class SceneSkinPositionRefinement
                 {
                     if (!sourceWeight.Equals(0f))
                     {
+                        var magnitude = Math.Abs((double)sourceWeight);
                         sourceInherited[axis] = Arithmetic.Sum(sourceInherited[axis],
-                            Arithmetic.Product(Math.Abs((double)sourceWeight), bind.SourceError(point, axis)));
+                            Arithmetic.Product(magnitude, bind.SourceError(point, axis)));
                         destinationInherited[axis] = Arithmetic.Sum(destinationInherited[axis],
-                            Arithmetic.Product(Math.Abs((double)sourceWeight), jointDestination[axis]));
+                            Arithmetic.Product(magnitude, jointDestination[axis]));
+                        hierarchySum[axis] = Arithmetic.Sum(hierarchySum[axis],
+                            Arithmetic.Product(magnitude, split.SelectedHierarchy(axis)));
+                        paletteSum[axis] = Arithmetic.Sum(paletteSum[axis],
+                            Arithmetic.Product(magnitude, split.PaletteRoundoff[axis]));
                         var value = Arithmetic.SourceDot(point, sourcePalette, axis).Multiply(Scalar.Constant(sourceWeight))
                             .Round(Arithmetic.DoubleRoundoff, double.Epsilon);
                         source[axis] = source[axis].Add(value).Round(Arithmetic.DoubleRoundoff, double.Epsilon);
@@ -103,6 +138,9 @@ internal static class SceneSkinPositionRefinement
             Span<double> refinedSource = stackalloc double[3];
             Span<double> refinedDestination = stackalloc double[3];
             Span<double> destinationArithmetic = stackalloc double[3];
+            Span<double> weightedRounding = stackalloc double[3];
+            Span<double> groupedRounding = stackalloc double[3];
+            Span<int> roundingSources = stackalloc int[3];
             for (var axis = 0; axis < 3; axis++)
             {
                 refinedSource[axis] = sourceInherited[axis];
@@ -115,9 +153,16 @@ internal static class SceneSkinPositionRefinement
                 }
                 var grouped = Arithmetic.DestinationDot(point, influences.RefinementMatrix, axis, 3);
                 var rounding = Math.Max(destination[axis].Error, grouped.Error);
+                weightedRounding[axis] = destination[axis].Error;
+                groupedRounding[axis] = grouped.Error;
+                roundingSources[axis] = destination[axis].Error >= grouped.Error ? 0 : 1;
                 // Both complete grouping proofs and their finite admission ran above. A sole unchanged +1
                 // influence reduces both executions to this stored-palette dot, including its final store.
-                if (singleUnitSlot >= 0) rounding = Math.Min(rounding, singleUnitErrors[axis]);
+                if (singleUnitSlot >= 0)
+                {
+                    if (singleUnitErrors[axis] < rounding) roundingSources[axis] = 2;
+                    rounding = Math.Min(rounding, singleUnitErrors[axis]);
+                }
                 destinationArithmetic[axis] = rounding;
                 refinedDestination[axis] = Arithmetic.Sum(destinationInherited[axis], Arithmetic.Sum(weightErrors[axis], rounding));
                 if (!double.IsFinite(refinedSource[axis]) || !double.IsFinite(refinedDestination[axis])) return null;
@@ -146,6 +191,22 @@ internal static class SceneSkinPositionRefinement
                 }
             }
             token.ThrowIfCancellationRequested();
+            attribution = attribution.Complete(new SceneSkinRefinementTerms
+            {
+                HasSingleUnitInfluence = singleUnitSlot >= 0,
+                Refined = SceneAxisTriple.From(refinedDestination),
+                Inherited = SceneAxisTriple.From(destinationInherited),
+                Hierarchy = SceneAxisTriple.From(hierarchySum),
+                Palette = SceneAxisTriple.From(paletteSum),
+                ContractedSlots = contractedSlots,
+                SingleUnitCutDepth = SceneAxisIndices.From(singleUnitCuts),
+                WeightConversion = SceneAxisTriple.From(weightErrors),
+                WeightedPointRounding = SceneAxisTriple.From(weightedRounding),
+                GroupedMatrixRounding = SceneAxisTriple.From(groupedRounding),
+                SingleUnitRounding = SceneAxisTriple.From(singleUnitErrors),
+                PointRounding = SceneAxisTriple.From(destinationArithmetic),
+                PointRoundingSource = SceneAxisIndices.From(roundingSources)
+            });
             for (var axis = 0; axis < 3; axis++)
             {
                 sourceErrors[axis] = Math.Min(sourceErrors[axis], refinedSource[axis]);
@@ -159,5 +220,4 @@ internal static class SceneSkinPositionRefinement
             return null;
         }
     }
-
 }

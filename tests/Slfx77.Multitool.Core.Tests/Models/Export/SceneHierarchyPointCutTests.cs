@@ -10,6 +10,10 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks complete intermediate bounds without shortening the original hierarchy admission or traversal.</summary>
 public sealed class SceneHierarchyPointCutTests
 {
+    private static readonly int[] IndependentWinners = [2, 1, 0];
+    private static readonly int[] RootCuts = [0, 0, 0];
+    private static readonly int[] FullTraversal = [-1, -1, -1];
+
     /// <summary>Three independently valid cuts win different axes while all strict-descendant losses remain charged.</summary>
     [Fact]
     public void IntermediateCutsRetainDescendantLossesAndIndependentAxisWinners()
@@ -30,6 +34,10 @@ public sealed class SceneHierarchyPointCutTests
         var evidence = Assert.IsType<SceneHierarchyPointComparison>(leafNode.PointComparison);
         var errors = new double[3];
         Assert.True(evidence.TryEnclose(Origin(), null, errors, token));
+        var cuts = new int[3];
+        Assert.True(evidence.TryEnclose(Origin(), null, errors, cuts, token));
+        Assert.Equal(IndependentWinners, cuts);
+        Assert.Throws<ArgumentException>(() => evidence.TryEnclose(Origin(), null, errors, new int[2], token));
         Assert.InRange(errors[0], 3, 3.00000000000001);
         Assert.InRange(errors[1], 3, 3.00000000000001);
         Assert.InRange(errors[2], 1, 1.00000000000001);
@@ -54,10 +62,13 @@ public sealed class SceneHierarchyPointCutTests
         Assert.NotSame(original, completed);
         Array.Fill(bounds, double.NaN);
         var errors = new double[3];
-        Assert.True(completed.TryEnclose(Origin(), null, errors, token));
+        var cuts = new int[3];
+        Assert.True(completed.TryEnclose(Origin(), null, errors, cuts, token));
         AssertNearAxes(errors, 1, 2, 3);
-        Assert.True(original.TryEnclose(Origin(), null, errors, token));
+        Assert.Equal(RootCuts, cuts);
+        Assert.True(original.TryEnclose(Origin(), null, errors, cuts, token));
         AssertNearAxes(errors, 10, 10, 10);
+        Assert.Equal(FullTraversal, cuts);
     }
 
     /// <summary>Invalid optional snapshots retain the original valid record instead of weakening or rejecting its evidence.</summary>

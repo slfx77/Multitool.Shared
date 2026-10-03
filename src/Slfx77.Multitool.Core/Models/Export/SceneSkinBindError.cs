@@ -102,14 +102,39 @@ internal sealed class SceneSkinBindError
     /// <param name="point">Four exact-reference point lanes ending in homogeneous one.</param>
     /// <param name="output">The same palette output owner.</param><param name="errors">Three caller-owned fallback/result lanes.</param>
     /// <param name="token">Cancels the bounded ancestor traversal and atomic publication.</param>
+    internal void DestinationErrors(ReadOnlySpan<Scalar> point, SceneHierarchyOutputTransform? output,
+        Span<double> errors, CancellationToken token) => DestinationErrors(point, output, errors, out _, token);
+
+    /// <summary>Contracts as above and copies the hierarchy and palette terms behind each published lane.</summary>
+    /// <param name="point">Four exact-reference point lanes ending in homogeneous one.</param>
+    /// <param name="output">The same palette output owner.</param><param name="errors">Three caller-owned fallback/result lanes.</param>
+    /// <param name="split">Receives the uncontracted and contracted hierarchy terms, the completed palette rounding and the winning cut per axis.</param>
+    /// <param name="token">Cancels the bounded ancestor traversal and atomic publication.</param>
+    /// <remarks>The split is diagnostic: it copies the same locals, the published lanes are unchanged, and nothing is
+    /// retained by this owner. The palette term uses the completed roundoff arrays, never preparation scratch.</remarks>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
         "Zero carried error is a structural premise for exact-real coefficient contraction.")]
     internal void DestinationErrors(ReadOnlySpan<Scalar> point, SceneHierarchyOutputTransform? output,
-        Span<double> errors, CancellationToken token)
+        Span<double> errors, out SceneSkinBindDestinationSplit split, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         if (errors.Length != 3) throw new ArgumentException("A point comparison requires three coordinate lanes.", nameof(errors));
-        for (var axis = 0; axis < 3; axis++) errors[axis] = DestinationError(point, axis);
+        Span<double> hierarchy = stackalloc double[3];
+        Span<double> palette = stackalloc double[3];
+        for (var axis = 0; axis < 3; axis++)
+        {
+            errors[axis] = Error(point, axis, _joint.DestinationErrors, _destinationRoundoff, out var jointPart, out var palettePart);
+            hierarchy[axis] = jointPart;
+            palette[axis] = palettePart;
+        }
+        var unavailable = new SceneAxisTriple(double.PositiveInfinity, double.PositiveInfinity, double.PositiveInfinity);
+        split = new SceneSkinBindDestinationSplit
+        {
+            UncontractedHierarchy = SceneAxisTriple.From(hierarchy),
+            PaletteRoundoff = SceneAxisTriple.From(palette),
+            ContractedHierarchy = unavailable,
+            CutDepth = new SceneAxisIndices(-2, -2, -2)
+        };
         if (point.Length != 4 || _joint.DestinationPointComparison is not { } comparison ||
             !comparison.MatchesDestinationReference(_joint.ReferenceWorld, output)) return;
         foreach (var value in point)
@@ -117,9 +142,12 @@ internal sealed class SceneSkinBindError
         Span<Bound> original = stackalloc Bound[4];
         Span<Bound> bindPoint = stackalloc Bound[4];
         Span<double> candidate = stackalloc double[3];
+        Span<double> contracted = stackalloc double[3];
+        Span<int> cutDepths = stackalloc int[3];
         for (var row = 0; row < original.Length; row++) original[row] = point[row].Value;
         if (!SceneHierarchyPointComparison.TransformPoint(original, _inverseBind, bindPoint) ||
-            !comparison.TryEnclose(bindPoint, output, candidate, token)) return;
+            !comparison.TryEnclose(bindPoint, output, candidate, cutDepths, token)) return;
+        candidate.CopyTo(contracted);
         for (var axis = 0; axis < 3; axis++)
         {
             for (var row = 0; row < 4; row++)
@@ -128,6 +156,12 @@ internal sealed class SceneSkinBindError
             if (!double.IsFinite(candidate[axis])) return;
         }
         token.ThrowIfCancellationRequested();
+        split = split with
+        {
+            ContractedHierarchy = SceneAxisTriple.From(contracted),
+            ContractionUsed = new SceneAxisFlags(candidate[0] < errors[0], candidate[1] < errors[1], candidate[2] < errors[2]),
+            CutDepth = SceneAxisIndices.From(cutDepths)
+        };
         for (var axis = 0; axis < 3; axis++) errors[axis] = Math.Min(errors[axis], candidate[axis]);
     }
 
@@ -211,17 +245,34 @@ internal sealed class SceneSkinBindError
     /// <param name="jointErrors">World-matrix component deviations in this execution's coordinate domain.</param>
     /// <param name="paletteRoundoff">Only the actual inverse-bind times joint multiplication's rounding.</param>
     /// <returns>The optional exact-real point-dot allowance, with infinity preserving the caller's original proof.</returns>
+    private double Error(ReadOnlySpan<Scalar> point, int axis, IReadOnlyList<double> jointErrors,
+        double[] paletteRoundoff) => Error(point, axis, jointErrors, paletteRoundoff, out _, out _);
+
+    /// <summary>Combines bind-space joint coefficients with palette errors while separately copying both parts for diagnostics.</summary>
+    /// <param name="point">The unchanged point domain; no point sampling error is absorbed here.</param>
+    /// <param name="axis">One of the three affine output columns.</param>
+    /// <param name="jointErrors">World-matrix component deviations in this execution's coordinate domain.</param>
+    /// <param name="paletteRoundoff">Only the actual inverse-bind times joint multiplication's rounding.</param>
+    /// <param name="hierarchy">Receives the joint-coefficient part alone, or positive infinity with the result.</param>
+    /// <param name="palette">Receives the palette part alone, or positive infinity with the result.</param>
+    /// <returns>The optional exact-real point-dot allowance, with infinity preserving the caller's original proof.</returns>
+    /// <remarks>The returned allowance accumulates both parts in the original interleaved order; the parts are summed
+    /// separately only for attribution and never replace it.</remarks>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
         "Homogeneous one and zero point error are structural proof premises; approximate equality would discard real uncertainty.")]
     private double Error(ReadOnlySpan<Scalar> point, int axis, IReadOnlyList<double> jointErrors,
-        double[] paletteRoundoff)
+        double[] paletteRoundoff, out double hierarchy, out double palette)
     {
+        hierarchy = double.PositiveInfinity;
+        palette = double.PositiveInfinity;
         if (point.Length != 4 || (uint)axis >= 3 || !point[3].Value.Low.Equals(1d) ||
             !point[3].Value.High.Equals(1d)) return double.PositiveInfinity;
         foreach (var value in point)
             if (!value.IsFinite || !value.Error.Equals(0d)) return double.PositiveInfinity;
 
         var result = 0d;
+        var jointPart = 0d;
+        var palettePart = 0d;
         for (var component = 0; component < 4; component++)
         {
             var coefficient = Bound.Exact(0);
@@ -236,12 +287,17 @@ internal sealed class SceneSkinBindError
             }
             if (!double.IsFinite(coefficient.Low) || !double.IsFinite(coefficient.High))
                 return double.PositiveInfinity;
-            result = Arithmetic.Sum(result,
-                Arithmetic.Product(coefficient.Magnitude(), jointErrors[component * 4 + axis]));
-            result = Arithmetic.Sum(result,
-                Arithmetic.Product(point[component].Value.Magnitude(), paletteRoundoff[component * 4 + axis]));
+            var jointTerm = Arithmetic.Product(coefficient.Magnitude(), jointErrors[component * 4 + axis]);
+            var paletteTerm = Arithmetic.Product(point[component].Value.Magnitude(), paletteRoundoff[component * 4 + axis]);
+            result = Arithmetic.Sum(result, jointTerm);
+            result = Arithmetic.Sum(result, paletteTerm);
+            jointPart = Arithmetic.Sum(jointPart, jointTerm);
+            palettePart = Arithmetic.Sum(palettePart, paletteTerm);
         }
-        return double.IsFinite(result) ? result : double.PositiveInfinity;
+        if (!double.IsFinite(result)) return double.PositiveInfinity;
+        hierarchy = jointPart;
+        palette = palettePart;
+        return result;
     }
 
     /// <summary>Charges only palette multiplication by making actual joint images error-free operand references.</summary>

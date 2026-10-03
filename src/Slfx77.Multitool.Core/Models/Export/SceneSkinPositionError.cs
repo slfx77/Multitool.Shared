@@ -5,12 +5,14 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// <summary>Separates stored-weight conversion from a complete skinned-position displacement certificate.</summary>
 public sealed class SceneSkinPositionError
 {
-    /// <summary>Retains completed immutable point evidence and privately owned weight-conversion bounds.</summary>
-    internal SceneSkinPositionError(SceneHierarchyPositionError position, double[] weightErrors, SceneSkinLinearMapEvidence linearMap)
+    /// <summary>Retains completed immutable point evidence, privately owned weight-conversion bounds and the destination attribution.</summary>
+    internal SceneSkinPositionError(SceneHierarchyPositionError position, double[] weightErrors, SceneSkinLinearMapEvidence linearMap,
+        SceneSkinDestinationAttribution destinationAttribution)
     {
         Position = position;
         WeightConversionAxisErrors = Array.AsReadOnly(weightErrors);
         LinearMap = linearMap;
+        DestinationAttribution = destinationAttribution;
     }
 
     /// <summary>Complete source/destination hierarchy, palette, point, weight and arithmetic evidence.</summary>
@@ -22,4 +24,6 @@ public sealed class SceneSkinPositionError
     public SceneSkinLinearMapEvidence LinearMap { get; }
     /// <summary>The complete outward Euclidean displacement in the supplied output-coordinate units.</summary>
     public double MaximumEuclideanDisplacement => Position.MaximumEuclideanDisplacement;
+    /// <summary>Diagnostic attribution of the destination errors to their evaluated terms; its RefinementRan flag is false when the original bound stands.</summary>
+    public SceneSkinDestinationAttribution DestinationAttribution { get; }
 }

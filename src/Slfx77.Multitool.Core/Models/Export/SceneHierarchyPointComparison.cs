@@ -131,12 +131,28 @@ internal sealed class SceneHierarchyPointComparison
     /// <param name="token">Cancellation before traversal, at every bounded step and before publication.</param>
     /// <returns>Whether all three finite nonnegative bounds were published; failure preserves the caller's fallback.</returns>
     /// <exception cref="OperationCanceledException">Cancellation is requested before publication.</exception>
+    internal bool TryEnclose(ReadOnlySpan<Bound> point, SceneHierarchyOutputTransform? output, Span<double> errors,
+        CancellationToken token) => TryEnclose(point, output, errors, [], token);
+
+    /// <summary>Bounds all three axes and reports which complete cut, if any, won each published lane.</summary>
+    /// <param name="point">Four finite exact-real point intervals; the homogeneous lane must be exactly one.</param>
+    /// <param name="output">The phase output identity; mismatched contexts cannot borrow this evidence.</param>
+    /// <param name="errors">Exactly three caller-owned result lanes, left untouched unless the entire query succeeds.</param>
+    /// <param name="cutDepths">Empty, or three diagnostic lanes receiving the winning cut's traversal step per axis, or minus one when the full traversal won.</param>
+    /// <param name="token">Cancellation before traversal, at every bounded step and before publication.</param>
+    /// <returns>Whether all three finite nonnegative bounds were published; failure preserves the caller's fallback.</returns>
+    /// <exception cref="ArgumentException">The cut-depth lanes are neither empty nor three.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation is requested before publication.</exception>
+    /// <remarks>The published lanes are identical to the lane-only overload; the cut depths add no arithmetic and are
+    /// written together with the lanes.</remarks>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
         "Exact homogeneous one is a structural proof premise; approximate equality would omit real coordinate uncertainty.")]
     internal bool TryEnclose(ReadOnlySpan<Bound> point, SceneHierarchyOutputTransform? output, Span<double> errors,
-        CancellationToken token)
+        Span<int> cutDepths, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
+        if (cutDepths.Length is not (0 or 3))
+            throw new ArgumentException("Cut depths require zero or three diagnostic lanes.", nameof(cutDepths));
         if (point.Length != 4 || errors.Length != 3 || !ReferenceEquals(_output, output) ||
             !point[3].Low.Equals(1d) || !point[3].High.Equals(1d)) return false;
         foreach (var value in point)
@@ -145,19 +161,21 @@ internal sealed class SceneHierarchyPointComparison
         Span<Bound> next = stackalloc Bound[4];
         Span<double> result = stackalloc double[3];
         Span<double> best = stackalloc double[3];
+        Span<int> bestSteps = stackalloc int[3];
         result.Clear();
         best.Fill(double.PositiveInfinity);
+        bestSteps.Fill(-1);
         point.CopyTo(current);
         var cursor = this;
         for (var step = 0; step < MaximumDepth; step++)
         {
             token.ThrowIfCancellationRequested();
-            cursor.RefineCompletedCut(current, result, best);
+            cursor.RefineCompletedCut(current, result, best, bestSteps, step);
             for (var axis = 0; axis < 3; axis++)
                 for (var row = 0; row < 4; row++)
                     result[axis] = SceneHierarchyArithmetic.Sum(result[axis], SceneHierarchyArithmetic.Product(
                         current[row].Magnitude(), cursor._localContributions[row * 4 + axis]));
-            if (cursor._parent is null && output is null) return Publish(result, best, errors, token);
+            if (cursor._parent is null && output is null) return Publish(result, best, bestSteps, errors, cutDepths, token);
             if (!TransformPoint(current, cursor._sourceLocal, next)) return false;
             if (cursor._parent is null)
             {
@@ -166,7 +184,7 @@ internal sealed class SceneHierarchyPointComparison
                     for (var row = 0; row < 4; row++)
                         result[axis] = SceneHierarchyArithmetic.Sum(result[axis], SceneHierarchyArithmetic.Product(
                             next[row].Magnitude(), output!.MaximumRootComponentErrors[row * 4 + axis]));
-                return Publish(result, best, errors, token);
+                return Publish(result, best, bestSteps, errors, cutDepths, token);
             }
             next.CopyTo(current);
             cursor = cursor._parent;
@@ -178,9 +196,13 @@ internal sealed class SceneHierarchyPointComparison
     /// <param name="point">The interval point after contraction through strict descendants of this node.</param>
     /// <param name="prefix">Only the already charged strict-descendant local contributions.</param>
     /// <param name="best">Three private minima of complete cut candidates; nonfinite candidates leave them unchanged.</param>
+    /// <param name="bestSteps">The traversal step that produced each minimum, for diagnostics only.</param>
+    /// <param name="step">The current traversal step, zero at the queried node.</param>
     /// <remarks>The current node's complete matrix comparison already includes its local, ancestor and output-root
-    /// losses. Each cut is evaluated before its local charge, and is published only if the original traversal succeeds.</remarks>
-    private void RefineCompletedCut(ReadOnlySpan<Bound> point, ReadOnlySpan<double> prefix, Span<double> best)
+    /// losses. Each cut is evaluated before its local charge, and is published only if the original traversal succeeds.
+    /// A strictly smaller finite candidate replaces the minimum, which is the value Math.Min selected before.</remarks>
+    private void RefineCompletedCut(ReadOnlySpan<Bound> point, ReadOnlySpan<double> prefix, Span<double> best,
+        Span<int> bestSteps, int step)
     {
         if (_completedMatrixComparison is not { } comparison) return;
         for (var axis = 0; axis < 3; axis++)
@@ -189,7 +211,9 @@ internal sealed class SceneHierarchyPointComparison
             for (var row = 0; row < 4; row++)
                 candidate = SceneHierarchyArithmetic.Sum(candidate, SceneHierarchyArithmetic.Product(
                     point[row].Magnitude(), comparison[row * 4 + axis]));
-            if (double.IsFinite(candidate)) best[axis] = Math.Min(best[axis], candidate);
+            if (!double.IsFinite(candidate) || candidate >= best[axis]) continue;
+            best[axis] = candidate;
+            bestSteps[axis] = step;
         }
     }
 
@@ -222,17 +246,23 @@ internal sealed class SceneHierarchyPointComparison
     /// <summary>Publishes a complete finite optional result without exposing partial or canceled scratch.</summary>
     /// <param name="result">Three completed private accumulation lanes.</param>
     /// <param name="best">Independent complete cut minima, or positive infinity when no finite cut is available.</param>
+    /// <param name="bestSteps">The traversal step behind each cut minimum.</param>
     /// <param name="errors">The caller's original fallback lanes.</param>
+    /// <param name="cutDepths">Empty, or three lanes receiving the winning cut step, or minus one for the full traversal.</param>
     /// <param name="token">Cancellation checked immediately before copying.</param>
     /// <returns>Whether every lane is finite and publication completed.</returns>
     /// <exception cref="OperationCanceledException">Cancellation is requested before publication.</exception>
-    private static bool Publish(ReadOnlySpan<double> result, ReadOnlySpan<double> best, Span<double> errors,
-        CancellationToken token)
+    private static bool Publish(ReadOnlySpan<double> result, ReadOnlySpan<double> best, ReadOnlySpan<int> bestSteps,
+        Span<double> errors, Span<int> cutDepths, CancellationToken token)
     {
         foreach (var error in result)
             if (!double.IsFinite(error)) return false;
         token.ThrowIfCancellationRequested();
-        for (var axis = 0; axis < 3; axis++) errors[axis] = Math.Min(result[axis], best[axis]);
+        for (var axis = 0; axis < 3; axis++)
+        {
+            errors[axis] = Math.Min(result[axis], best[axis]);
+            if (!cutDepths.IsEmpty) cutDepths[axis] = best[axis] < result[axis] ? bestSteps[axis] : -1;
+        }
         return true;
     }
 }

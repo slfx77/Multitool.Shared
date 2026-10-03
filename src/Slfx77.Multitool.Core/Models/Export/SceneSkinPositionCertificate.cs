@@ -389,9 +389,9 @@ public static class SceneSkinPositionCertificate
         }
         cancellationToken.ThrowIfCancellationRequested();
         var comparison = SceneSkinPositionRefinement.Refine(influences,
-            point, weightErrors, sourceErrors, destinationErrors, cancellationToken);
+            point, weightErrors, sourceErrors, destinationErrors, out var attribution, cancellationToken);
         return new SceneSkinPositionError(new SceneHierarchyPositionError(references, sourceErrors, destinationErrors, comparison),
-            weightErrors.ToArray(), influences.LinearMap);
+            weightErrors.ToArray(), influences.LinearMap, attribution);
     }
 
     /// <summary>Rejects nonfinite and reversed closed boxes without changing the stored input domain.</summary>

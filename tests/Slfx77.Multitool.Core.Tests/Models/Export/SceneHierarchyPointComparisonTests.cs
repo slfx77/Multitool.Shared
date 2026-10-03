@@ -43,6 +43,23 @@ public sealed class SceneHierarchyPointComparisonTests
             $"Contracted [{string.Join(", ", proof.Position.DestinationErrors)}]; original [{string.Join(", ", previous.Position.DestinationErrors)}].");
         for (var axis = 0; axis < 3; axis++)
             Assert.InRange(proof.Position.DestinationErrors[axis], 0, previous.Position.DestinationErrors[axis]);
+        var attribution = proof.DestinationAttribution;
+        var controlAttribution = previous.DestinationAttribution;
+        Assert.True(attribution.RefinementRan);
+        Assert.True(controlAttribution.RefinementRan);
+        Assert.Equal(mixedWeights ? 3 : 1, attribution.ActiveCount);
+        Assert.Equal(!mixedWeights, attribution.HasSingleUnitInfluence);
+        Assert.Equal(0, controlAttribution.ContractedSlots);
+        Assert.True(attribution.ContractedSlots >= 1);
+        for (var axis = 0; axis < 3; axis++)
+        {
+            Assert.Equal(controlAttribution.PaletteRoundoff[axis], attribution.PaletteRoundoff[axis]);
+            Assert.InRange(attribution.HierarchyContraction[axis], 0, controlAttribution.HierarchyContraction[axis]);
+            Assert.Equal(Math.Min(attribution.OriginalBound[axis], attribution.RefinedBound[axis]), proof.Position.DestinationErrors[axis]);
+            Assert.Equal(-2, controlAttribution.SingleUnitCutDepth[axis]);
+            if (mixedWeights) Assert.Equal(-2, attribution.SingleUnitCutDepth[axis]);
+            else Assert.True(attribution.SingleUnitCutDepth[axis] >= -1);
+        }
         ReadOnlySpan<float> samples = [0, .5f, 1];
         foreach (var sample in samples)
             for (var profile = 0; profile < 4; profile++)

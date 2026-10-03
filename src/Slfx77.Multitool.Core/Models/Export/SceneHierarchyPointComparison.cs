@@ -4,11 +4,13 @@ using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 
 namespace Slfx77.Multitool.Core.Models.Export;
 
-/// <summary>Defers the shared-parent comparison until an exact-real point can contract each source local matrix.</summary>
+/// <summary>Defers a complete parent-error recurrence until an exact-real point can contract its local coefficients.</summary>
 /// <remarks>
 /// Writing Wd-Ws*O = C + S*(parentWd-parentWs*O), each retained component bounds C, including
 /// local conversion times the actual destination parent and independent source and destination node arithmetic.
 /// For any point q, the query charges |q|*bound(C) and continues with the interval enclosure of q*S.
+/// Separate destination-only records instead use actual destination local factors as coefficients and bound
+/// D-S = (L*S_parent-S+destinationRoundoff) + L*(D_parent-S_parent), retaining the exact reference owner.
 /// A completed matrix comparison at any node independently bounds the remaining tail before that node's local
 /// contribution is charged. The smallest complete cut per axis may refine a successfully completed traversal.
 /// This is algebra on exact-real error coefficients, not a reassociated runtime matrix or point execution.
@@ -27,20 +29,24 @@ internal sealed class SceneHierarchyPointComparison
     private readonly double[] _localContributions;
     private readonly double[]? _completedMatrixComparison;
     private readonly int _depth;
+    private readonly SceneAffineMatrixEnvelope? _destinationReference;
 
     /// <summary>Owns a copy of finite local bounds and shares only immutable evidence from this same phase.</summary>
-    /// <param name="sourceLocal">Actual source local matrix image.</param>
+    /// <param name="sourceLocal">Source local image or folded destination-local coefficients for the separate destination recurrence.</param>
     /// <param name="parent">Completed optional parent record, or null only for an original root.</param>
     /// <param name="output">The unchanged phase output context, including root difference bounds.</param>
     /// <param name="localContributions">Sixteen finite nonnegative node-local losses with an exact zero affine border.</param>
+    /// <param name="destinationReference">Exact reference owner for destination-only evidence; null for source-runtime comparison.</param>
     private SceneHierarchyPointComparison(SceneAffineMatrixEnvelope sourceLocal, SceneHierarchyPointComparison? parent,
-        SceneHierarchyOutputTransform? output, ReadOnlySpan<double> localContributions)
+        SceneHierarchyOutputTransform? output, ReadOnlySpan<double> localContributions,
+        SceneAffineMatrixEnvelope? destinationReference = null)
     {
         _sourceLocal = sourceLocal;
         _parent = parent;
         _output = output;
         _localContributions = localContributions.ToArray();
         _depth = (parent?._depth ?? 0) + 1;
+        _destinationReference = destinationReference;
     }
 
     /// <summary>Shares existing immutable recurrence evidence and owns the completed matrix comparison snapshot.</summary>
@@ -54,6 +60,7 @@ internal sealed class SceneHierarchyPointComparison
         _localContributions = source._localContributions;
         _completedMatrixComparison = comparison.ToArray();
         _depth = source._depth;
+        _destinationReference = source._destinationReference;
     }
 
     /// <summary>Creates optional phase evidence only for a complete bounded chain with finite local contributions.</summary>
@@ -74,6 +81,34 @@ internal sealed class SceneHierarchyPointComparison
                 ((index & 3) == 3 && !localContributions[index].Equals(0d))) return null;
         return new SceneHierarchyPointComparison(sourceLocal, previous, output, localContributions);
     }
+
+    /// <summary>Retains a destination-minus-authoritative-reference recurrence without inferring source local arithmetic.</summary>
+    /// <param name="reference">The exact current node's authoritative comparison reference owner.</param>
+    /// <param name="local">Exact-real product of the actual destination local factor images.</param>
+    /// <param name="parent">Matching completed parent evidence, or null for an actual root.</param>
+    /// <param name="output">The identical output owner, including actual-minus-ideal root error.</param>
+    /// <param name="contributions">Finite bounds on local reference defect plus independently executed destination rounding.</param>
+    /// <returns>A bounded destination-only recurrence, or null when its complete parent chain is unavailable.</returns>
+    internal static SceneHierarchyPointComparison? TryCreateDestination(SceneAffineMatrixEnvelope reference,
+        SceneAffineMatrixEnvelope local, SceneHierarchyNodeError? parent, SceneHierarchyOutputTransform? output,
+        ReadOnlySpan<double> contributions)
+    {
+        var previous = parent?.DestinationPointComparison;
+        if (parent is not null && (previous is null || previous._depth >= MaximumDepth ||
+            !previous.MatchesDestinationReference(parent.ReferenceWorld, output))) return null;
+        if (contributions.Length != 16) return null;
+        for (var lane = 0; lane < contributions.Length; lane++)
+            if (!double.IsFinite(contributions[lane]) || contributions[lane] < 0 ||
+                ((lane & 3) == 3 && !contributions[lane].Equals(0d))) return null;
+        return new SceneHierarchyPointComparison(local, previous, output, contributions, reference);
+    }
+
+    /// <summary>Checks both immutable owners before treating a recurrence as destination error relative to a reference.</summary>
+    internal bool MatchesDestinationReference(SceneAffineMatrixEnvelope reference, SceneHierarchyOutputTransform? output) =>
+        ReferenceEquals(_destinationReference, reference) && ReferenceEquals(_output, output);
+
+    /// <summary>Maximum node visits in one complete optional query, prepaid by callers with persistent work budgets.</summary>
+    internal int Depth => _depth;
 
     /// <summary>Attaches privately owned final matrix bounds without changing the original recurrence or its admission.</summary>
     /// <param name="comparison">This node's completed actual destination-minus-source comparison-space bounds,
@@ -160,7 +195,7 @@ internal sealed class SceneHierarchyPointComparison
 
     /// <summary>Contracts one affine matrix as exact-real interval algebra, retaining signs until after each complete dot.</summary>
     /// <param name="point">Four finite coefficient intervals, with homogeneous one.</param>
-    /// <param name="matrix">Immutable source local or exact inverse-bind matrix.</param>
+    /// <param name="matrix">Immutable local coefficients or exact inverse-bind matrix.</param>
     /// <param name="result">Four separate scratch lanes; a failed query must discard their partial contents.</param>
     /// <returns>Whether all transformed intervals are finite; no runtime rounding allowance or store is introduced.</returns>
     internal static bool TransformPoint(ReadOnlySpan<Bound> point, SceneAffineMatrixEnvelope matrix, Span<Bound> result)

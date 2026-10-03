@@ -110,9 +110,14 @@ internal sealed class ModelGltfGranny2RestPosition
         var key = (indices[0], indices[1], indices[2], indices[3]);
         var retained = _destinations.TryGetValue(key, out var destination);
         // A miss prepares four joints. Every request still prepares four influences, visits four
-        // points and compares the result; source proof work remains unchanged above.
+        // points and compares the result. Each active slot also prepays its bounded ancestor traversal;
+        // source proof work remains unchanged above, and cache hits still pay every point query.
         // Callback failures must propagate, including a NotSupportedException from the persistent budget.
-        _chargeWork(checked(indices.Length * (retained ? 2 : 3) + 1));
+        var contractionWork = 0;
+        for (var slot = 0; slot < indices.Length; slot++)
+            if (!writtenWeights[slot].Equals(0f))
+                contractionWork = checked(contractionWork + _joints[indices[slot]].DestinationPointComparisonWork);
+        _chargeWork(checked(indices.Length * (retained ? 2 : 3) + 1 + contractionWork));
         token.ThrowIfCancellationRequested();
         try
         {

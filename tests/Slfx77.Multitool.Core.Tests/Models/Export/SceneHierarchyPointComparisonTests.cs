@@ -17,6 +17,88 @@ public sealed class SceneHierarchyPointComparisonTests
     private static readonly Matrix4x4 Bind = Matrix4x4.CreateTranslation(8, -4, 2);
     private static readonly Matrix4x4 Child = Matrix4x4.CreateTranslation(-1032, 260, -66);
 
+    /// <summary>Authoritative world snapshots support independent destination contraction through rotated ancestors and both skin schedules.</summary>
+    /// <param name="mixedWeights">Retains repeated, negative and zero slots instead of a sole unit influence.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DestinationReferenceContractionContainsRotatedDeepChain(bool mixedWeights)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var (joint, output, locals) = DestinationFixture(token);
+        Assert.Null(joint.PointComparison);
+        Assert.Equal(locals.Length, joint.DestinationPointComparisonWork);
+        var palette = SceneSkinPositionCertificate.Prepare([joint], [Bind], output, token);
+        var control = SceneSkinPositionCertificate.Prepare([WithoutPointComparison(joint)], [Bind], output, token);
+        int[] indices = [0, 0, 0, 0];
+        float[] weights = mixedWeights ? [.75f, -.25f, .5f, 0] : [0, 1, 0, 0];
+        var proof = SceneSkinPositionCertificate.Enclose(palette, indices, weights, weights, Point, token);
+        var previous = SceneSkinPositionCertificate.Enclose(control, indices, weights, weights, Point, token);
+        Assert.Equal(previous.Position.ReferencePosition, proof.Position.ReferencePosition);
+        Assert.Equal(previous.Position.SourceArithmeticErrors, proof.Position.SourceArithmeticErrors);
+        Assert.Equal(previous.LinearMap.DestinationErrors, proof.LinearMap.DestinationErrors);
+        Assert.Equal(previous.WeightConversionAxisErrors, proof.WeightConversionAxisErrors);
+        Assert.Equal(control.Joint(0).DestinationRuntime.Components, palette.Joint(0).DestinationRuntime.Components);
+        Assert.True(Enumerable.Range(0, 3).Any(axis => proof.Position.DestinationErrors[axis] < previous.Position.DestinationErrors[axis]),
+            $"Contracted [{string.Join(", ", proof.Position.DestinationErrors)}]; original [{string.Join(", ", previous.Position.DestinationErrors)}].");
+        for (var axis = 0; axis < 3; axis++)
+            Assert.InRange(proof.Position.DestinationErrors[axis], 0, previous.Position.DestinationErrors[axis]);
+        ReadOnlySpan<float> samples = [0, .5f, 1];
+        foreach (var sample in samples)
+            for (var profile = 0; profile < 4; profile++)
+                for (var schedule = 0; schedule < 2; schedule++)
+                {
+                    var fused = schedule != 0;
+                    var world = Matrix4x4.CreateScale(1 + sample * Delta, 1 + sample * 2 * Delta, 1 + sample * 3 * Delta);
+                    foreach (var local in locals)
+                        world = Product(Matrix4x4.CreateScale(2),
+                            Product(Matrix4x4.CreateScale(.5f) * local, world, fused, profile), fused, profile);
+                    var stored = Product(Bind, world, fused, profile);
+                    for (var grouping = 0; grouping < 2; grouping++)
+                    {
+                        var actual = Skin(Point, stored, weights, grouping != 0, fused, profile);
+                        for (var axis = 0; axis < 3; axis++)
+                            Assert.InRange((double)actual[axis],
+                                proof.Position.ReferencePosition[axis].Low - proof.Position.DestinationErrors[axis],
+                                proof.Position.ReferencePosition[axis].High + proof.Position.DestinationErrors[axis]);
+                    }
+                }
+    }
+
+    /// <summary>Equal-valued foreign reference or root owners cannot borrow the separate destination recurrence.</summary>
+    [Fact]
+    public void DestinationReferenceOwnershipAndCancellationPreserveFallback()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var (joint, output, _) = DestinationFixture(token);
+        var recurrence = Assert.IsType<SceneHierarchyPointComparison>(joint.DestinationPointComparison);
+        var foreignReference = new SceneAffineMatrixEnvelope(joint.ReferenceWorld.Components);
+        Assert.False(recurrence.MatchesDestinationReference(foreignReference, output));
+        var foreign = new SceneHierarchyNodeError(foreignReference, joint.SourceArithmeticErrors.ToArray(),
+            joint.DestinationErrors.ToArray(), joint.SourceDocumentWorld, joint.SourceDocumentArithmeticErrors.ToArray(),
+            joint.SourceDocumentRuntimeWorld, joint.DestinationRuntimeWorld) { DestinationPointComparison = recurrence };
+        var palette = SceneSkinPositionCertificate.Prepare([foreign], [Bind], output, token);
+        var bind = Assert.IsType<SceneSkinBindError>(palette.Joint(0).BindError);
+        Scalar[] point = [Scalar.Constant(Point.X), Scalar.Constant(Point.Y), Scalar.Constant(Point.Z), Scalar.Constant(1)];
+        var errors = new double[3];
+        bind.DestinationErrors(point, output, errors, token);
+        for (var axis = 0; axis < 3; axis++) Assert.Equal(bind.DestinationError(point, axis), errors[axis]);
+        var otherOutput = new SceneHierarchyOutputTransform(output.IdealSourceTransform,
+            output.ActualDestinationRoot, output.MaximumRootComponentErrors.ToArray());
+        Assert.False(recurrence.MatchesDestinationReference(joint.ReferenceWorld, otherOutput));
+        Bound[] input = [Bound.Exact(2), Bound.Exact(3), Bound.Exact(4), Bound.Exact(1)];
+        var retained = errors.ToArray();
+        Assert.False(recurrence.TryEnclose(input, otherOutput, errors, token));
+        Assert.Equal(retained, errors);
+        using var canceled = new CancellationTokenSource();
+        canceled.Cancel();
+        Assert.Equal(canceled.Token, Assert.Throws<OperationCanceledException>(() =>
+            bind.DestinationErrors(point, output, errors, canceled.Token)).CancellationToken);
+        Assert.Equal(retained, errors);
+        bind.DestinationErrors(point.AsSpan(0, 3), output, errors, token);
+        Assert.All(errors, static error => Assert.Equal(double.PositiveInfinity, error));
+    }
+
     /// <summary>Ancestor translation cancels before magnitudes while all existing arrays and independently executed losses survive.</summary>
     /// <param name="native">Selects qualified PC53 source world composition.</param>
     /// <param name="converted">Adds a signed nonunit output permutation and an actual destination root edge.</param>
@@ -153,6 +235,17 @@ public sealed class SceneHierarchyPointComparisonTests
         canceled.Cancel();
         Assert.Equal(canceled.Token, Assert.Throws<OperationCanceledException>(() =>
             lastAvailable.TryEnclose(point, null, errors, canceled.Token)).CancellationToken);
+
+        var destination = nodes.Select(static node => new SceneHierarchyDestinationNode(node.ParentIndex, node.DestinationFactors)).ToArray();
+        var stored = Enumerable.Repeat(identity, nodes.Length).ToArray();
+        var snapshots = SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(stored, destination, cancellationToken: token);
+        Assert.Equal(SceneHierarchyPointComparison.MaximumDepth, snapshots[^3].DestinationPointComparisonWork);
+        Assert.Null(snapshots[^2].DestinationPointComparison);
+        Assert.Null(snapshots[^1].DestinationPointComparison);
+        var snapshotPalette = SceneSkinPositionCertificate.Prepare([snapshots[^1]], [Matrix4x4.Identity], cancellationToken: token);
+        var snapshotBind = Assert.IsType<SceneSkinBindError>(snapshotPalette.Joint(0).BindError);
+        snapshotBind.DestinationErrors(scalars, null, errors, token);
+        for (var axis = 0; axis < 3; axis++) Assert.Equal(snapshotBind.DestinationError(scalars, axis), errors[axis]);
     }
 
     /// <summary>Private copies, complete result publication and exact output identity prevent partial or unrelated evidence reuse.</summary>
@@ -222,6 +315,40 @@ public sealed class SceneHierarchyPointComparisonTests
             bind.ComparisonErrors(invalid, null, errors, canceled.Token)).CancellationToken);
         Assert.Equal(canceled.Token, Assert.Throws<OperationCanceledException>(() =>
             SceneSkinPositionCertificate.Enclose(palette, [0], [1], [1], Point, canceled.Token)).CancellationToken);
+    }
+
+    /// <summary>Builds exact authoritative worlds and two-factor rotated destination chains under an independently uncertain root.</summary>
+    /// <param name="token">Cancellation for the original complete matrix proof.</param>
+    /// <returns>The final joint, exact phase output owner and actual local matrices for independent execution.</returns>
+    private static (SceneHierarchyNodeError Joint, SceneHierarchyOutputTransform Output, Matrix4x4[] Locals)
+        DestinationFixture(CancellationToken token)
+    {
+        var identity = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+        var root = identity.Components.ToArray();
+        var rootErrors = new double[16];
+        for (var axis = 0; axis < 3; axis++)
+        {
+            rootErrors[axis * 5] = (axis + 1) * Delta;
+            root[axis * 5] = Bound.FromBounds(1, 1 + rootErrors[axis * 5]);
+        }
+        var output = new SceneHierarchyOutputTransform(identity, new SceneAffineMatrixEnvelope(root), rootErrors);
+        var rotation = new Matrix4x4(0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
+        var locals = Enumerable.Repeat(rotation, 12).ToArray();
+        locals[^1] = Child;
+        var worlds = new SceneAffineMatrixEnvelope[locals.Length];
+        var nodes = new SceneHierarchyDestinationNode[locals.Length];
+        var world = Matrix4x4.Identity;
+        for (var index = 0; index < nodes.Length; index++)
+        {
+            world = locals[index] * world;
+            worlds[index] = SceneAffineMatrixEnvelope.FromMatrix(world);
+            nodes[index] = new SceneHierarchyDestinationNode(index == 0 ? null : index - 1,
+                [SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(2)),
+                 SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(.5f) * locals[index])]);
+        }
+        var hierarchy = SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(worlds, nodes, output, token);
+        Assert.Same(worlds[^1], hierarchy[^1].SourceDocumentWorld);
+        return (hierarchy[^1], output, locals);
     }
 
     /// <summary>Builds truthful paired moving local domains with two destination factors and a matrix-only control.</summary>

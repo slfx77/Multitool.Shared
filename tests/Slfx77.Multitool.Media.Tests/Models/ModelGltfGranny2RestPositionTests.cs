@@ -41,7 +41,7 @@ public sealed class ModelGltfGranny2RestPositionTests
 
         var bound = owner.Enclose(Slots, Bytes, Weights, point, .0005, token);
 
-        Assert.Equal(13, charged);
+        Assert.Equal(21, charged);
         Assert.True(bound >= 0 && bound < original.MaximumEuclideanDisplacement,
             $"Refined bound {bound:R} must be nonnegative and below original bound {original.MaximumEuclideanDisplacement:R}.");
         var sourcePoint = SceneGranny2SkinMath.TransformPosition(point, Slots, Bytes, stored, token);
@@ -71,7 +71,7 @@ public sealed class ModelGltfGranny2RestPositionTests
 
         var bound = owner.Enclose(Slots, Bytes, Weights, point, .0005, token);
 
-        Assert.Equal(13, charged);
+        Assert.Equal(21, charged);
         Assert.True(bound >= 0 && bound < original.MaximumEuclideanDisplacement,
             $"Refined singleton bound {bound:R} must be nonnegative and below original bound {original.MaximumEuclideanDisplacement:R}.");
         Assert.True(owner.Matches(owner.Palette, range, 0));
@@ -158,7 +158,7 @@ public sealed class ModelGltfGranny2RestPositionTests
         var charged = 0;
         var (owner, _, _, _) = Fixture(0, count => { charged += count; canceled.Cancel(); }, token);
         Assert.Throws<OperationCanceledException>(() => owner.Enclose(Slots, Bytes, Weights, point, 0, canceled.Token));
-        Assert.Equal(13, charged);
+        Assert.Equal(21, charged);
     }
 
     /// <summary>Reusing a palette saves only joint preparation; changed positions and weights still receive fresh proofs.</summary>
@@ -169,19 +169,21 @@ public sealed class ModelGltfGranny2RestPositionTests
         var charged = 0;
         var (owner, point, _, _) = Fixture(.25f, count => charged += count, token);
         var first = owner.Enclose(Slots, Bytes, Weights, point, 0, token);
-        Assert.Equal(13, charged);
+        // A miss prepays thirteen original visits plus the active joint's eight-node contraction;
+        // every hit still prepays nine original visits plus the same complete ancestor traversal.
+        Assert.Equal(21, charged);
         Assert.Equal(first, owner.Enclose(Slots, Bytes, Weights, point, 0, token));
-        Assert.Equal(22, charged);
+        Assert.Equal(38, charged);
 
         var otherPoint = point + new Vector3(1, 0, 0);
         float[] otherWeights = [.5f, 0, 0, 0];
         var actual = owner.Enclose(Slots, Bytes, otherWeights, otherPoint, 0, token);
         var (fresh, _, _, _) = Fixture(.25f, _ => { }, token);
         Assert.Equal(fresh.Enclose(Slots, Bytes, otherWeights, otherPoint, 0, token), actual);
-        Assert.Equal(31, charged);
+        Assert.Equal(55, charged);
         Assert.NotEqual(first, actual);
         Assert.Throws<ArgumentException>(() => owner.Enclose(InvalidZeroSlot, Bytes, Weights, point, 0, token));
-        Assert.Equal(31, charged);
+        Assert.Equal(55, charged);
     }
 
     /// <summary>Diagnostics identify fresh point references on a cache hit without changing bounds or persistent work charges.</summary>
@@ -198,7 +200,7 @@ public sealed class ModelGltfGranny2RestPositionTests
         progress.LocatePrimitive(0);
         progress.VisitVertex(0);
         var first = owner.Enclose(Slots, Bytes, Weights, point, 0, progress, token);
-        Assert.Equal(13, charged);
+        Assert.Equal(21, charged);
         var firstData = PositionData(progress);
         Assert.Equal(first, firstData["refinedBound"]);
         Assert.True(Assert.IsType<double>(firstData["originalBound"]) > first);
@@ -220,7 +222,7 @@ public sealed class ModelGltfGranny2RestPositionTests
         progress.VisitVertex(1);
         var otherPoint = point + Vector3.UnitX;
         var next = owner.Enclose(Slots, Bytes, Weights, otherPoint, 0, progress, token);
-        Assert.Equal(22, charged);
+        Assert.Equal(38, charged);
         var (fresh, _, _, _) = Fixture(.25f, _ => { }, token);
         Assert.Equal(fresh.Enclose(Slots, Bytes, Weights, otherPoint, 0, token), next);
         var nextData = PositionData(progress);
@@ -252,17 +254,17 @@ public sealed class ModelGltfGranny2RestPositionTests
             request[0] = joint;
             owner.Enclose(request, Bytes, Weights, point, 0, token);
         }
-        Assert.Equal(129 * 13, charged);
+        Assert.Equal(129 * 21, charged);
         request[0] = 0;
         owner.Enclose(request, Bytes, Weights, point, 0, token);
-        Assert.Equal(129 * 13 + 9, charged);
+        Assert.Equal(129 * 21 + 17, charged);
         request[0] = 128;
         owner.Enclose(request, Bytes, Weights, point, 0, token);
-        Assert.Equal(130 * 13 + 9, charged);
+        Assert.Equal(130 * 21 + 17, charged);
         request[0] = 0;
         request[1] = 1;
         owner.Enclose(request, Bytes, Weights, point, 0, token);
-        Assert.Equal(131 * 13 + 9, charged);
+        Assert.Equal(131 * 21 + 17, charged);
     }
 
     /// <summary>Builds stored-world evidence using eight actual destination scale edges and a large unchanged inverse bind.</summary>

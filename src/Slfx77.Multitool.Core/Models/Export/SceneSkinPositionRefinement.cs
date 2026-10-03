@@ -12,7 +12,8 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// It evaluates arithmetic-only losses over actual palette domains, separately from inherited world errors
 /// contracted through the exact-real bind-space point. An independent actual-palette comparison may also
 /// tighten the combined displacement without changing either reference-relative error. A sole unchanged positive-unit
-/// influence may contract the hierarchy once for all three axes. Work is O(influences + bounded hierarchy depth),
+/// influence may contract the source comparison once for all three axes. Each active influence may also contract
+/// separately owned destination-reference evidence. Work is O(influences * bounded hierarchy depth),
 /// with fixed stack storage and at most three newly allocated comparison bounds.</remarks>
 internal static class SceneSkinPositionRefinement
 {
@@ -40,6 +41,7 @@ internal static class SceneSkinPositionRefinement
         Span<Scalar> destinationPalette = stackalloc Scalar[16];
         Span<double> sourceInherited = stackalloc double[3];
         Span<double> destinationInherited = stackalloc double[3];
+        Span<double> jointDestination = stackalloc double[3];
         Span<double> pointMagnitudes = stackalloc double[3];
         Span<double> singleUnitErrors = stackalloc double[3];
         Span<double> singleUnitComparison = stackalloc double[3];
@@ -63,6 +65,7 @@ internal static class SceneSkinPositionRefinement
                 if (!writtenWeights[slot].Equals(0f)) activeCount++;
                 var joint = palette.Joint(indices[slot]);
                 if (joint.BindError is not { } bind) return null;
+                bind.DestinationErrors(point, palette.Output, jointDestination, token);
                 SceneSkinInfluencePreparation.RuntimeOperands(joint.SourceRuntime, sourcePalette);
                 SceneSkinInfluencePreparation.RuntimeOperands(joint.DestinationRuntime, destinationPalette);
                 SceneSkinPositionComparison.Accumulate(comparisonCoefficients, joint, sourceWeight,
@@ -75,7 +78,7 @@ internal static class SceneSkinPositionRefinement
                         sourceInherited[axis] = Arithmetic.Sum(sourceInherited[axis],
                             Arithmetic.Product(Math.Abs((double)sourceWeight), bind.SourceError(point, axis)));
                         destinationInherited[axis] = Arithmetic.Sum(destinationInherited[axis],
-                            Arithmetic.Product(Math.Abs((double)sourceWeight), bind.DestinationError(point, axis)));
+                            Arithmetic.Product(Math.Abs((double)sourceWeight), jointDestination[axis]));
                         var value = Arithmetic.SourceDot(point, sourcePalette, axis).Multiply(Scalar.Constant(sourceWeight))
                             .Round(Arithmetic.DoubleRoundoff, double.Epsilon);
                         source[axis] = source[axis].Add(value).Round(Arithmetic.DoubleRoundoff, double.Epsilon);

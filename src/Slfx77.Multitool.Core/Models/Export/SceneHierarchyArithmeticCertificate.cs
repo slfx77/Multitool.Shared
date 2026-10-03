@@ -180,8 +180,55 @@ public static class SceneHierarchyArithmeticCertificate
         }
         token.ThrowIfCancellationRequested();
         var sourceErrors = new double[16];
+        var point = DestinationPointComparison(reference, node, parent, output, factors!, token);
         return new SceneHierarchyNodeError(reference, sourceErrors, errors, sourceWorld, sourceErrors,
-            sourceWorld, runtime!);
+            sourceWorld, runtime!) { DestinationPointComparison = point?.WithCompletedMatrixComparison(errors) };
+    }
+
+    /// <summary>Contracts destination rounding through actual local factors while retaining authoritative source-world references.</summary>
+    /// <param name="reference">The unchanged current source-world reference in comparison space.</param>
+    /// <param name="node">The original complete destination factor chain.</param><param name="parent">Completed parent evidence.</param>
+    /// <param name="outputTransform">The identical ideal and actual output-root context.</param>
+    /// <param name="completed">Original factor execution whose errors contain only new products over the actual parent image.</param>
+    /// <param name="token">Cancels local folding and optional publication.</param>
+    /// <returns>Optional evidence for D−S = (L*S_parent−S+roundoff) + L*(D_parent−S_parent).</returns>
+    /// <remarks>All original matrix admission has already completed. One fixed-size local image and two
+    /// sixteen-lane arrays per node remain bounded by MaximumNodes; query depth is independently capped.</remarks>
+    private static SceneHierarchyPointComparison? DestinationPointComparison(SceneAffineMatrixEnvelope reference,
+        SceneHierarchyDestinationNode node, SceneHierarchyNodeError? parent, SceneHierarchyOutputTransform? outputTransform,
+        Scalar[] completed, CancellationToken token)
+    {
+        if (parent is not null && (parent.DestinationPointComparison is not { } previous ||
+            previous.Depth >= SceneHierarchyPointComparison.MaximumDepth ||
+            !previous.MatchesDestinationReference(parent.ReferenceWorld, outputTransform))) return null;
+        try
+        {
+            var local = SceneHierarchyArithmetic.Nodes(node.DestinationFactors[^1]);
+            for (var index = node.DestinationFactors.Count - 2; index >= 0; index--)
+            {
+                token.ThrowIfCancellationRequested();
+                local = SceneHierarchyArithmetic.ExactProduct(SceneHierarchyArithmetic.Nodes(node.DestinationFactors[index]), local);
+            }
+            var parentReference = parent?.ReferenceWorld ?? outputTransform?.IdealSourceTransform;
+            var ideal = parentReference is null ? local : SceneHierarchyArithmetic.ExactProduct(local,
+                SceneHierarchyArithmetic.Nodes(parentReference));
+            Span<double> contributions = stackalloc double[16];
+            contributions.Clear();
+            for (var lane = 0; lane < contributions.Length; lane++)
+            {
+                if ((lane & 3) == 3) continue;
+                contributions[lane] = SceneHierarchyArithmetic.Sum(
+                    (ideal[lane].Value - reference.Components[lane]).Magnitude(), completed[lane].Error);
+            }
+            token.ThrowIfCancellationRequested();
+            return SceneHierarchyPointComparison.TryCreateDestination(reference, SceneHierarchyArithmetic.Envelope(local),
+                parent, outputTransform, contributions);
+        }
+        catch (NotSupportedException)
+        {
+            token.ThrowIfCancellationRequested();
+            return null;
+        }
     }
 
     /// <summary>Certifies the supplied common parameter window without recursion, sampling or modifying the source graph.</summary>

@@ -104,6 +104,11 @@ public sealed class SceneHierarchyNodeError
     internal IReadOnlyList<double> RuntimeComparisonErrors { get; }
     /// <summary>Optional immutable bounded parent recurrence, queried only after original skin arithmetic admission.</summary>
     internal SceneHierarchyPointComparison? PointComparison { get; }
+    /// <summary>Separate destination-minus-reference recurrence; never substitutes generic source runtime comparison.</summary>
+    internal SceneHierarchyPointComparison? DestinationPointComparison { get; init; }
+    /// <summary>Maximum optional destination point-contraction node visits for this exact reference, or zero when unavailable.</summary>
+    /// <remarks>Callers with cumulative work accounting reserve this amount per active influence before requesting a skin proof.</remarks>
+    public int DestinationPointComparisonWork => DestinationPointComparison?.Depth ?? 0;
     /// <summary>Maximum outward source-plus-destination component error; it bounds the two executions by the triangle inequality.</summary>
     public double MaximumAbsoluteComponentError { get; }
 }

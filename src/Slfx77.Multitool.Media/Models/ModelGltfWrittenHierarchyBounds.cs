@@ -196,7 +196,9 @@ internal sealed class ModelGltfWrittenHierarchyBounds
         }
         // Payloads remain borrowed. One local admits at most three 65,536-key channels; its
         // ordered boundary set is the only key-proportional scratch retained during evaluation.
-        var bytes = 64 * 1024L + written.Nodes.Count * 1024L + selectedCount * 512L + Math.Min(keys, 3 * 65_536L) * 64;
+        // Each selected result may additionally retain one folded local envelope and two sixteen-double
+        // recurrence arrays. Reserve 1 KiB once per node; the fixed 64 KiB scratch covers local folding.
+        var bytes = 64 * 1024L + written.Nodes.Count * 1024L + selectedCount * 1536L + Math.Min(keys, 3 * 65_536L) * 64;
         if (bytes > ModelGltfAnimatedAffineConversion.MaximumWorkingBytes)
             throw new NotSupportedException("Prepared written hierarchy exceeds the existing 128 MiB working allowance.");
     }

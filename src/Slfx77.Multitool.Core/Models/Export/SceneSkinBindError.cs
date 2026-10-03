@@ -98,6 +98,39 @@ internal sealed class SceneSkinBindError
     internal double DestinationError(ReadOnlySpan<Scalar> point, int axis) =>
         Error(point, axis, _joint.DestinationErrors, _destinationRoundoff);
 
+    /// <summary>Optionally contracts destination-only ancestor errors while preserving palette multiplication losses.</summary>
+    /// <param name="point">Four exact-reference point lanes ending in homogeneous one.</param>
+    /// <param name="output">The same palette output owner.</param><param name="errors">Three caller-owned fallback/result lanes.</param>
+    /// <param name="token">Cancels the bounded ancestor traversal and atomic publication.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Zero carried error is a structural premise for exact-real coefficient contraction.")]
+    internal void DestinationErrors(ReadOnlySpan<Scalar> point, SceneHierarchyOutputTransform? output,
+        Span<double> errors, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (errors.Length != 3) throw new ArgumentException("A point comparison requires three coordinate lanes.", nameof(errors));
+        for (var axis = 0; axis < 3; axis++) errors[axis] = DestinationError(point, axis);
+        if (point.Length != 4 || _joint.DestinationPointComparison is not { } comparison ||
+            !comparison.MatchesDestinationReference(_joint.ReferenceWorld, output)) return;
+        foreach (var value in point)
+            if (!value.IsFinite || !value.Error.Equals(0d)) return;
+        Span<Bound> original = stackalloc Bound[4];
+        Span<Bound> bindPoint = stackalloc Bound[4];
+        Span<double> candidate = stackalloc double[3];
+        for (var row = 0; row < original.Length; row++) original[row] = point[row].Value;
+        if (!SceneHierarchyPointComparison.TransformPoint(original, _inverseBind, bindPoint) ||
+            !comparison.TryEnclose(bindPoint, output, candidate, token)) return;
+        for (var axis = 0; axis < 3; axis++)
+        {
+            for (var row = 0; row < 4; row++)
+                candidate[axis] = Arithmetic.Sum(candidate[axis], Arithmetic.Product(
+                    point[row].Value.Magnitude(), _destinationRoundoff[row * 4 + axis]));
+            if (!double.IsFinite(candidate[axis])) return;
+        }
+        token.ThrowIfCancellationRequested();
+        for (var axis = 0; axis < 3; axis++) errors[axis] = Math.Min(errors[axis], candidate[axis]);
+    }
+
     /// <summary>Contracts direct joint-world comparison through the exact bind-space point without canceling palette rounding.</summary>
     /// <param name="point">Four finite zero-error point lanes ending in exact homogeneous one.</param>
     /// <param name="axis">Comparison-space output column, from zero through two.</param>

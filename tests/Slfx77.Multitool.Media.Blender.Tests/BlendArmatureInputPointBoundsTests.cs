@@ -253,18 +253,25 @@ public sealed class BlendArmatureInputPointBoundsTests
         }
     }
 
-    /// <summary>Production child-world products retain signed zero endpoints while reaching the complete reciprocal cover.</summary>
+    /// <summary>A signed-zero world lane still reaches the complete reciprocal cover without changing the stored root.</summary>
     /// <param name="refined">Selects the independent division or native reciprocal-refinement inverse schedule.</param>
+    /// <remarks>Production child-world products of exact zeros now keep the single IEEE zero (+0 here). An outward
+    /// operation followed by a store can still enclose an exact zero as [-0,+0], so that hull is built explicitly.</remarks>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void ChildWorldSignedZerosReachCoverWithoutChangingStoredRoot(bool refined)
+    public void SignedZeroWorldLanesReachCoverWithoutChangingStoredRoot(bool refined)
     {
         Assert.SkipWhen(refined && !Sse.IsSupported, "The reciprocal seed case requires x86 SSE.");
         var token = TestContext.Current.CancellationToken;
         var rootMatrix = Matrix4x4.CreateScale(3, 5, 7);
         var root = BlendMatrixEnvelope.FromMatrix(rootMatrix);
-        var world = A.Product(Identity, A.Product(Identity, root, token), token);
+        var exact = A.Product(Identity, A.Product(Identity, root, token), token);
+        Assert.Equal(0L, BitConverter.DoubleToInt64Bits(exact.Components[3].Low));
+        Assert.Equal(0L, BitConverter.DoubleToInt64Bits(exact.Components[3].High));
+        var lanes = exact.Components.ToArray();
+        lanes[3] = B.FromBounds(-0d, 0d);
+        var world = new BlendMatrixEnvelope(lanes);
         Assert.Equal(long.MinValue, BitConverter.DoubleToInt64Bits(world.Components[3].Low));
         Assert.Equal(0L, BitConverter.DoubleToInt64Bits(world.Components[3].High));
         Assert.Equal(0L, BitConverter.DoubleToInt64Bits(root.Components[3].Low));

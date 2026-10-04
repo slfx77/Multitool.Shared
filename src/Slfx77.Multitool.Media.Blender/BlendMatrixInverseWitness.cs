@@ -71,7 +71,7 @@ internal sealed class BlendMatrixInverseWitness
         for (var lane = 0; lane < lanes.Length; lane++)
         {
             token.ThrowIfCancellationRequested();
-            lanes[lane] = A.Store(_numerator[lane] * B.Exact(reciprocal));
+            lanes[lane] = A.Store(A.Multiply(_numerator[lane], B.Exact(reciprocal)));
         }
         var result = new BlendMatrixEnvelope(lanes);
         token.ThrowIfCancellationRequested();
@@ -116,7 +116,7 @@ internal sealed class BlendMatrixInverseWitness
             {
                 token.ThrowIfCancellationRequested();
                 inputs[lane] = A.Input(numerator[lane]);
-                var exact = inputs[lane] * inputReciprocal;
+                var exact = A.Multiply(inputs[lane], inputReciprocal);
                 var actual = A.Store(exact);
                 if (!actual.Low.Equals(inverse.Components[lane].Low) ||
                     !actual.High.Equals(inverse.Components[lane].High)) return null;
@@ -124,8 +124,10 @@ internal sealed class BlendMatrixInverseWitness
                 var roundoff = exact.Low.Equals(exact.High)
                     ? (B.Exact((float)exact.Low) - exact).Magnitude()
                     : Float32RoundingBound.MaximumRoundoff(exact.Low, exact.High);
-                var flush = rounded.Low < minimum && rounded.High > -minimum
-                    ? Math.Min(minimum, rounded.Magnitude()) : 0;
+                // Flush-to-zero may act on the unrounded product even where nearest-even storage is normal.
+                var domain = A.Union(exact, rounded);
+                var flush = domain.Low < minimum && domain.High > -minimum
+                    ? Math.Min(minimum, domain.Magnitude()) : 0;
                 var error = (B.Exact(roundoff) + B.Exact(flush)).High;
                 if (!double.IsFinite(error)) return null;
                 residuals[lane] = B.FromBounds(-error, error);
@@ -158,7 +160,7 @@ internal sealed class BlendMatrixInverseWitness
             for (var axis = 0; axis < 4; axis++)
             {
                 token.ThrowIfCancellationRequested();
-                var value = numerator[axis] * _reciprocal + residual[axis];
+                var value = A.Sum(A.Multiply(numerator[axis], _reciprocal), residual[axis]);
                 var low = Math.Max(reference[axis].Low, value.Low);
                 var high = Math.Min(reference[axis].High, value.High);
                 if (!double.IsFinite(low) || !double.IsFinite(high) || low > high) return;
@@ -187,7 +189,7 @@ internal sealed class BlendMatrixInverseWitness
         for (var column = 0; column < 4; column++)
         {
             var value = B.Exact(0);
-            for (var row = 0; row < 4; row++) value += point[row] * matrix[row * 4 + column];
+            for (var row = 0; row < 4; row++) value = A.Sum(value, A.Multiply(point[row], matrix[row * 4 + column]));
             result[column] = value;
         }
     }

@@ -323,14 +323,14 @@ internal sealed class BlendArmatureChannelPointBounds
         /// <summary>Retains the actual stored operand while allowing its subnormal flush.</summary>
         internal static Scalar Input(B value) => new(value, A.Input(value), FlushError(value));
         /// <summary>Adds exact expressions and their independent inherited allowances.</summary>
-        internal static Scalar Add(Scalar left, Scalar right) => new(left.Reference + right.Reference,
-            left.Runtime + right.Runtime, (B.Exact(left.Error) + B.Exact(right.Error)).High);
+        internal static Scalar Add(Scalar left, Scalar right) => new(A.Sum(left.Reference, right.Reference),
+            A.Sum(left.Runtime, right.Runtime), (B.Exact(left.Error) + B.Exact(right.Error)).High);
         /// <summary>Retains the actual subtraction schedule while summing both inherited absolute losses.</summary>
-        internal static Scalar Subtract(Scalar left, Scalar right) => new(left.Reference - right.Reference,
-            left.Runtime - right.Runtime, (B.Exact(left.Error) + B.Exact(right.Error)).High);
+        internal static Scalar Subtract(Scalar left, Scalar right) => new(A.Difference(left.Reference, right.Reference),
+            A.Difference(left.Runtime, right.Runtime), (B.Exact(left.Error) + B.Exact(right.Error)).High);
         /// <summary>Includes both first-order inherited terms and their product.</summary>
-        internal static Scalar Multiply(Scalar left, Scalar right) => new(left.Reference * right.Reference,
-            left.Runtime * right.Runtime, (B.Exact(left.Reference.Magnitude()) * B.Exact(right.Error) +
+        internal static Scalar Multiply(Scalar left, Scalar right) => new(A.Multiply(left.Reference, right.Reference),
+            A.Multiply(left.Runtime, right.Runtime), (B.Exact(left.Reference.Magnitude()) * B.Exact(right.Error) +
                 B.Exact(right.Reference.Magnitude()) * B.Exact(left.Error) + B.Exact(left.Error) * B.Exact(right.Error)).High);
 
         /// <summary>Charges nearest-even rounding and an optional flush after the actual finite store.</summary>
@@ -343,7 +343,8 @@ internal sealed class BlendArmatureChannelPointBounds
             var loss = Runtime.Low.Equals(Runtime.High)
                 ? (B.Exact((float)Runtime.Low) - Runtime).Magnitude()
                 : Float32RoundingBound.MaximumRoundoff(Runtime.Low, Runtime.High);
-            var error = (B.Exact(Error) + B.Exact(loss) + B.Exact(FlushError(rounded))).High;
+            // A real value just below the smallest normal can flush although it rounds to that normal.
+            var error = (B.Exact(Error) + B.Exact(loss) + B.Exact(FlushError(A.Union(Runtime, rounded)))).High;
             if (!double.IsFinite(error)) throw new NotSupportedException("A factored Blender product has no finite local residual.");
             return new Scalar(Reference, runtime, error);
         }

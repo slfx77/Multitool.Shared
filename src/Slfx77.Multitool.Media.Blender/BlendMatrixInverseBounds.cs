@@ -135,8 +135,8 @@ internal static class BlendMatrixInverseBounds
 
     /// <summary>Preserves the scalar two-product subtraction, including permitted contraction of either product.</summary>
     private static B Minor(IReadOnlyList<B> matrix, int first, int second) =>
-        A.Store(A.Optional(A.Input(matrix[first]) * A.Input(matrix[4 + second])) -
-            A.Optional(A.Input(matrix[second]) * A.Input(matrix[4 + first])));
+        A.Store(A.Difference(A.Optional(A.Multiply(A.Input(matrix[first]), A.Input(matrix[4 + second]))),
+            A.Optional(A.Multiply(A.Input(matrix[second]), A.Input(matrix[4 + first])))));
 
     /// <summary>Preserves the inner then outer scalar multiply-add grouping of a three-row minor.</summary>
     private static B Triple(IReadOnlyList<B> matrix, int first, B a, int second, B b, int third, B c) =>
@@ -265,17 +265,17 @@ internal static class BlendMatrixInverseBounds
     }
 
     /// <summary>Preserves the Float32 addition boundary and optional input flushing.</summary>
-    private static B Add(B left, B right) => A.Store(A.Input(left) + A.Input(right));
+    private static B Add(B left, B right) => A.Store(A.Sum(A.Input(left), A.Input(right)));
 
     /// <summary>Preserves the Float32 subtraction boundary and optional input flushing.</summary>
-    private static B Subtract(B left, B right) => A.Store(A.Input(left) - A.Input(right));
+    private static B Subtract(B left, B right) => A.Store(A.Difference(A.Input(left), A.Input(right)));
 
     /// <summary>Preserves the Float32 packet multiplication boundary and optional input flushing.</summary>
-    private static B Multiply(B left, B right) => A.Store(A.Input(left) * A.Input(right));
+    private static B Multiply(B left, B right) => A.Store(A.Multiply(A.Input(left), A.Input(right)));
 
     /// <summary>Includes scalar fused and unfused multiply-add evaluation without changing expression grouping.</summary>
     private static B MultiplyAdd(B left, B right, B addend) =>
-        A.Store(A.Optional(A.Input(left) * A.Input(right)) + A.Input(addend));
+        A.Store(A.Sum(A.Optional(A.Multiply(A.Input(left), A.Input(right))), A.Input(addend)));
 
     /// <summary>Negates bounds by exact sign reversal, including a retained signed zero.</summary>
     private static B Negate(B value) => B.FromBounds(-value.High, -value.Low);

@@ -22,6 +22,9 @@ namespace Slfx77.Multitool.Media.Blender;
 /// </remarks>
 internal static class BlendArmatureDestinationArithmetic
 {
+    /// <summary>Products at least this large keep an exactly representable fused residual.</summary>
+    private static readonly double MinimumExactProduct = Math.ScaleB(1d, -969);
+
     /// <summary>Requires an already bounded stored matrix to fit entirely in finite Float32 storage.</summary>
     internal static void Validate(SceneAffineMatrixEnvelope matrix, CancellationToken token)
     {
@@ -60,11 +63,11 @@ internal static class BlendArmatureDestinationArithmetic
             token.ThrowIfCancellationRequested();
             for (var column = 0; column < 4; column++)
             {
-                var first = Store(Store(Input(a[row * 4]) * Input(b[column])) +
-                    Store(Input(a[row * 4 + 1]) * Input(b[4 + column])));
-                var second = Store(Store(Input(a[row * 4 + 2]) * Input(b[8 + column])) +
-                    Store(Input(a[row * 4 + 3]) * Input(b[12 + column])));
-                result[row * 4 + column] = Store(first + second);
+                var first = Store(Sum(Store(Multiply(Input(a[row * 4]), Input(b[column]))),
+                    Store(Multiply(Input(a[row * 4 + 1]), Input(b[4 + column])))));
+                var second = Store(Sum(Store(Multiply(Input(a[row * 4 + 2]), Input(b[8 + column]))),
+                    Store(Multiply(Input(a[row * 4 + 3]), Input(b[12 + column])))));
+                result[row * 4 + column] = Store(Sum(first, second));
             }
         }
         token.ThrowIfCancellationRequested();
@@ -86,9 +89,50 @@ internal static class BlendArmatureDestinationArithmetic
         {
             var sum = B.Exact(0);
             for (var component = 0; component < 3; component++)
-                sum = Optional(sum + Optional(Input(point[component]) * Input(lanes[component * 4 + axis])));
-            result[axis] = Store(sum + Input(lanes[12 + axis]));
+                sum = Optional(Sum(sum, Optional(Multiply(Input(point[component]), Input(lanes[component * 4 + axis])))));
+            result[axis] = Store(Sum(sum, Input(lanes[12 + axis])));
         }
+    }
+
+    /// <summary>Encloses a real sum; two singleton operands whose binary64 sum is exact stay a singleton.</summary>
+    /// <remarks>Interval operators widen both endpoints by one binary64 step even when the result is exact. A later
+    /// Float32 store would then split an exact nearest-even tie into two values, although the hardware returns one.
+    /// The zero TwoSum residual proves exactness for any finite binary64 operands.</remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Singleton detection and a zero TwoSum residual are exact identities; a tolerance would be unsound.")]
+    internal static B Sum(B left, B right)
+    {
+        if (left.Low == left.High && right.Low == right.High)
+        {
+            var a = left.Low;
+            var b = right.Low;
+            var sum = a + b;
+            var addend = sum - a;
+            if (double.IsFinite(sum) && a - (sum - addend) + (b - addend) == 0) return B.Exact(sum);
+        }
+        return left + right;
+    }
+
+    /// <summary>Encloses a real difference under the same exact singleton rule as <see cref="Sum"/>.</summary>
+    internal static B Difference(B left, B right) => Sum(left, B.FromBounds(-right.High, -right.Low));
+
+    /// <summary>Encloses a real product; two singleton operands whose binary64 product is exact stay a singleton.</summary>
+    /// <remarks>A zero fused residual proves exactness only while that residual cannot underflow, so tiny nonzero
+    /// products keep the outward interval. A zero operand gives an exact zero.</remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Singleton detection, exact zero operands and a zero fused residual are exact identities; a tolerance would be unsound.")]
+    internal static B Multiply(B left, B right)
+    {
+        if (left.Low == left.High && right.Low == right.High)
+        {
+            var a = left.Low;
+            var b = right.Low;
+            var product = a * b;
+            if (double.IsFinite(product) && (a == 0 || b == 0 ||
+                Math.Abs(product) >= MinimumExactProduct && Math.FusedMultiplyAdd(a, b, -product) == 0))
+                return B.Exact(product);
+        }
+        return left * right;
     }
 
     /// <summary>Includes the possible flush of a subnormal stored operand before an arithmetic operation.</summary>
@@ -108,12 +152,16 @@ internal static class BlendArmatureDestinationArithmetic
         B.FromBounds(Math.Min(left.Low, right.Low), Math.Max(left.High, right.High));
 
     /// <summary>Requires a finite Float32 store throughout the domain and includes optional subnormal flushing.</summary>
+    /// <remarks>Flush-to-zero hardware may judge tininess on the unrounded result: x86 flushes a real product just
+    /// below the smallest normal even when its nearest-even store is that normal. The flushed zero therefore follows
+    /// the unrounded domain, which also covers hardware that judges tininess before rounding.</remarks>
     internal static B Store(B value)
     {
         if (!double.IsFinite(value.Low) || !double.IsFinite(value.High) || value.Low > value.High ||
             value.Low < -float.MaxValue || value.High > float.MaxValue)
             throw new NotSupportedException("A Blender armature intermediate may exceed finite Float32 storage.");
-        var stored = B.FromBounds((float)value.Low, (float)value.High);
-        return Input(stored);
+        var stored = Input(B.FromBounds((float)value.Low, (float)value.High));
+        var minimum = BlendGrannySrtDestinationArithmetic.MinimumNormal;
+        return value.Low < minimum && value.High > -minimum ? Union(stored, B.Exact(0)) : stored;
     }
 }

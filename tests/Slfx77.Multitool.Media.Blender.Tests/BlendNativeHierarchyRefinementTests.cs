@@ -55,6 +55,130 @@ public sealed class BlendNativeHierarchyRefinementTests
         result.RequireCurrentPreparation(preparation);
     }
 
+    /// <summary>Useful native keys are applied before an expensive sibling can consume the remaining scene allowance.</summary>
+    [Fact]
+    [SuppressMessage("Sonar", "S1244", Justification = "Exact dyadic endpoints select the missing key and the sibling whose callback charges actual work.")]
+    public void PendingNativeKeyRestartsBeforeExpensiveSiblingTraversalExhaustsWork()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = Document();
+        var (owner, evaluator, preparation) = Prepare(source);
+        var curve = Assert.Single(BlendAnimationCurves.Enumerate(source.Animations[0]));
+        var original = preparation.GetGranny2(curve, token);
+        Assert.DoesNotContain(.375f, original.Samples.Times);
+        var attempts = 0;
+        var expensiveWindows = 0;
+        var discardedWindows = 0;
+        var workBeforeRetry = 0;
+        var covering = new Dictionary<int, List<BlendNativeHierarchyWindow>>();
+
+        var result = owner.AnalyzeRefined((index, first, last, window) =>
+        {
+            if (index == 0 && attempts == 1)
+            {
+                if (first == .375f && last == .375f) return false;
+                if (first != last)
+                {
+                    if (first >= .5f)
+                    {
+                        // Without a bounded deferral, the same sibling keeps subdividing until this charge refuses.
+                        owner.ChargeWork(65_536);
+                        expensiveWindows++;
+                    }
+                    if (first != 0 || last != .25f) return false;
+                }
+            }
+            else if (index == 0 && (double)last - first > .125) return false;
+            if (index is null || first != last) covering[index ?? -1].Add(window);
+            return true;
+        }, index =>
+        {
+            if (index == 0)
+            {
+                attempts++;
+                if (attempts == 2)
+                {
+                    discardedWindows = covering[0].Count;
+                    workBeforeRetry = owner.WorkItems;
+                    Assert.Equal(1, preparation.NativeRevision);
+                    Assert.Contains(.375f, preparation.GetGranny2(curve, token).Samples.Times);
+                }
+            }
+            covering[index ?? -1] = [];
+        }, token);
+
+        Assert.Equal(2, attempts);
+        Assert.Equal(1, expensiveWindows);
+        Assert.Equal(1, discardedWindows);
+        Assert.InRange(workBeforeRetry, 65_536, MaximumWork - 1);
+        Assert.InRange(owner.WorkItems, workBeforeRetry + 1, MaximumWork - 1);
+        Assert.Equal(1, result.NativeRevision);
+        Assert.Equal(2, result.PhaseCount);
+        Assert.Equal(9, result.AcceptedWindowCount);
+        var finalWindows = covering[0].OrderBy(static window => window.SourcePose.StartSeconds).ToArray();
+        Assert.Equal(8, finalWindows.Length);
+        Assert.Equal(0, finalWindows[0].SourcePose.StartSeconds);
+        Assert.Equal(1, finalWindows[^1].SourcePose.StopSeconds);
+        for (var index = 1; index < finalWindows.Length; index++)
+            Assert.Equal(finalWindows[index - 1].SourcePose.StopSeconds, finalWindows[index].SourcePose.StartSeconds);
+        var maxima = new double[source.Nodes.Count];
+        foreach (var window in covering.Values.SelectMany(static windows => windows)) Include(maxima, window);
+        Assert.Equal(maxima, result.MaximumAbsoluteComponentErrors);
+
+        var refined = preparation.GetGranny2(curve, token);
+        Assert.NotSame(original, refined);
+        Assert.All(original.Samples.Times, seconds => Assert.Contains(seconds, refined.Samples.Times));
+        var emitted = BlendAnimationCurves.LowerNative(curve, token, preparation);
+        Assert.Same(refined.Destination.Times, emitted.Times);
+        Assert.Same(refined.Destination.Values, emitted.Values);
+        var pose = evaluator.CreateWorkspace(0, token);
+        evaluator.EvaluateClip(pose, 0, .375f, token);
+        Contains(refined.Destination.Enclose(.375f, .375f, token), pose.WorldMatrices.Span[0]);
+        result.RequireCurrentPreparation(preparation);
+    }
+
+    /// <summary>A large collection of cheap sibling failures restarts at sixty-four keys without waiting for all siblings.</summary>
+    [Fact]
+    [SuppressMessage("Sonar", "S1244", Justification = "Exact dyadic singleton keys distinguish internal subdivision points from failed leaf midpoints.")]
+    public void PendingNativeKeysRestartAtBoundedSiblingBatch()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = Document();
+        var (owner, _, preparation) = Prepare(source);
+        var curve = Assert.Single(BlendAnimationCurves.Enumerate(source.Animations[0]));
+        var original = preparation.GetGranny2(curve, token);
+        var attempts = 0;
+        var requested = new List<float>();
+        var firstRequestedAtWork = 0;
+        var lastRequestedAtWork = 0;
+        var result = owner.AnalyzeRefined((index, first, last, _) =>
+        {
+            if (index is null || attempts > 1) return true;
+            if (first != last) return false;
+            if (((int)(first * 256) & 1) == 0) return true;
+            if (requested.Count == 0) firstRequestedAtWork = owner.WorkItems;
+            requested.Add(first);
+            lastRequestedAtWork = owner.WorkItems;
+            return false;
+        }, index => { if (index == 0) attempts++; }, token);
+
+        Assert.Equal(2, attempts);
+        Assert.Equal(64, requested.Count);
+        Assert.InRange(lastRequestedAtWork - firstRequestedAtWork, 1, 16_383);
+        Assert.Equal(Enumerable.Range(0, 64).Select(static index => (2 * index + 1) / 256f), requested);
+        Assert.Equal(1, result.NativeRevision);
+        Assert.Equal(2, result.PhaseCount);
+        Assert.Equal(2, result.AcceptedWindowCount);
+        var refined = preparation.GetGranny2(curve, token);
+        Assert.Equal(original.Samples.Times.Count + 64, refined.Samples.Times.Count);
+        Assert.All(requested, seconds => Assert.Contains(seconds, refined.Samples.Times));
+        Assert.DoesNotContain(129f / 256f, refined.Samples.Times);
+        var emitted = BlendAnimationCurves.LowerNative(curve, token, preparation);
+        Assert.Same(refined.Destination.Times, emitted.Times);
+        Assert.Same(refined.Destination.Values, emitted.Values);
+        result.RequireCurrentPreparation(preparation);
+    }
+
     /// <summary>A failed interior native sample restarts its complete original clip and discards provisional covering windows.</summary>
     [Fact]
     [SuppressMessage("Sonar", "S1244", Justification = "Exact stored Float32 keys identify singleton probes and the deterministic dyadic subdivision windows.")]

@@ -6,10 +6,14 @@ namespace Slfx77.Multitool.Media.Blender;
 
 /// <summary>Restarts one original phase after native resampling while retaining the complete-scene budget.</summary>
 /// <remarks>Only complete covering windows enter the result. Point probes decide whether to add source
-/// samples; they never replace between-key evidence. The callback owns independent geometry obligations.</remarks>
+/// samples; they never replace between-key evidence. Sibling failures share a bounded batch, and charged
+/// work limits how long useful keys wait behind further traversal. The callback owns independent geometry obligations.</remarks>
 internal static class BlendNativeHierarchyRefinement
 {
     private const int MaximumPendingWindows = 192;
+    private const int MaximumRefinementBatchKeys = 64;
+    // A scheduling slice within the existing persistent allowance, not an additional work budget.
+    private const int MaximumDeferredWork = SceneSourcePoseBounds.MaximumWorkItems / 64;
 
     /// <summary>Publishes maxima for one complete phase only after every final candidate window is accepted.</summary>
     /// <param name="owner">Existing source, preparation and persistent budget owner.</param>
@@ -53,9 +57,17 @@ internal static class BlendNativeHierarchyRefinement
         pending.Push((0, phase.PlaybackDurationSeconds));
         var accepted = 0;
         var requested = new List<float>();
+        var firstRequestedAtWork = 0;
         while (pending.TryPop(out var interval))
         {
             token.ThrowIfCancellationRequested();
+            if (requested.Count != 0 && (requested.Count >= MaximumRefinementBatchKeys ||
+                    owner.WorkItems - firstRequestedAtWork >= MaximumDeferredWork))
+            {
+                owner.RequireNativeRevision(revision);
+                owner.RefineNative(phase.AnimationIndex, requested, phase.RetainedBytes, token);
+                return null;
+            }
             owner.ChargeWork(1);
             var window = BlendNativeHierarchyPreparation.TryEnclose(phase, interval.First, interval.Last, token);
             if (window is not null && Accept(owner, phase, revision, acceptWindow, window, token))
@@ -71,7 +83,7 @@ internal static class BlendNativeHierarchyRefinement
             var probe = phase.Enclose(point, point, token);
             if (!Accept(owner, phase, revision, acceptWindow, probe, token))
             {
-                Request(owner, requested, point, token);
+                Request(owner, requested, point, ref firstRequestedAtWork, token);
                 continue;
             }
 
@@ -85,7 +97,7 @@ internal static class BlendNativeHierarchyRefinement
                 var last = phase.Enclose(interval.Last, interval.Last, token);
                 if (!Accept(owner, phase, revision, acceptWindow, last, token))
                 {
-                    Request(owner, requested, interval.Last, token);
+                    Request(owner, requested, interval.Last, ref firstRequestedAtWork, token);
                     continue;
                 }
                 // These two singleton windows cover every representable source output time in the interval.
@@ -108,14 +120,15 @@ internal static class BlendNativeHierarchyRefinement
         return accepted;
     }
 
-    /// <summary>Collects failed points across the attempt so sibling intervals share one native resampling batch.</summary>
+    /// <summary>Collects sibling failures and starts their bounded wait for the next native resampling batch.</summary>
     private static void Request(BlendNativeHierarchyPreparation owner, List<float> requested, float seconds,
-        CancellationToken token)
+        ref int firstRequestedAtWork, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         owner.ChargeWork(1);
         if (requested.Count >= SceneGranny2AnimationSampling.MaximumKeys)
             throw SceneBoundResourceFailure.Create("Native Blender refinement exceeds its failed-point batch allowance.");
+        if (requested.Count == 0) firstRequestedAtWork = owner.WorkItems;
         requested.Add(seconds);
     }
 

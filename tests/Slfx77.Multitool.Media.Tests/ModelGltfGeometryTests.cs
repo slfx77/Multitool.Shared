@@ -178,13 +178,13 @@ public sealed class ModelGltfGeometryTests
     /// <remarks>
     ///     The negative case puts its negative weight on the joint that also carries the positive one, which would have
     ///     to be clamped. A negative weight on a joint no positive lane uses is a signed lane, lowered explicitly and measured
-    ///     (<c>ModelGltfSignedLaneTests</c>).
+    ///     (<c>ModelGltfSignedLaneTests</c>). Two positive lanes on one joint are no longer refused: they are merged with a
+    ///     reported row (<see cref="DuplicatePositiveJointLanesAreMergedExactly" />).
     /// </remarks>
     /// <param name="kind">The unsupported source condition.</param>
     [Theory]
     [InlineData("negative")]
     [InlineData("zero")]
-    [InlineData("duplicate")]
     [InlineData("underflow")]
     public void InvalidWeightsAreExplicitAndApplicationRejectsThem(string kind)
     {
@@ -193,9 +193,9 @@ public sealed class ModelGltfGeometryTests
             "negative" => [-0.1f, 1.1f],
             "zero" => [0, 0],
             "underflow" => [float.Epsilon, float.MaxValue],
-            _ => [0.5f, 0.5f]
+            _ => throw new ArgumentOutOfRangeException(nameof(kind))
         };
-        var joints = kind is "duplicate" or "negative" ? new[] { 0, 0 } : [0, 1];
+        var joints = kind is "negative" ? new[] { 0, 0 } : [0, 1];
         var skin = new SceneSkinInfluences(2, Enumerable.Range(0, 3).SelectMany(_ => joints),
             Enumerable.Range(0, 3).SelectMany(_ => pair));
         var source = new ScenePrimitive("unsupported", Vertices(), [0, 1, 2], skinInfluences: skin);
@@ -204,6 +204,34 @@ public sealed class ModelGltfGeometryTests
             TestContext.Current.CancellationToken), "geometry/skin-weights").Outcome);
         Assert.Throws<InvalidDataException>(() => ModelGltfGeometry.Apply(source, Target, 1,
             TestContext.Current.CancellationToken));
+        Assert.Equal(Enumerable.Range(0, 3).SelectMany(_ => pair), skin.Weights);
+    }
+
+    /// <summary>
+    ///     The former duplicate refusal case: two positive lanes on one joint, which glTF forbids, are merged into the
+    ///     first slot, the later slot keeps its joint with weight 0, and the source lanes are unchanged. The sum is
+    ///     exactly one, so normalization stays Exact while the merge row is Converted.
+    /// </summary>
+    /// <remarks><c>ModelGltfDuplicateJointTests</c> covers rounded merges and the refusals beside the merge.</remarks>
+    [Fact]
+    public void DuplicatePositiveJointLanesAreMergedExactly()
+    {
+        float[] pair = [0.5f, 0.5f];
+        int[] joints = [0, 0];
+        var skin = new SceneSkinInfluences(2, Enumerable.Range(0, 3).SelectMany(_ => joints),
+            Enumerable.Range(0, 3).SelectMany(_ => pair));
+        var source = new ScenePrimitive("duplicate", Vertices(), [0, 1, 2], skinInfluences: skin);
+
+        var result = ModelGltfGeometry.Apply(source, Target, 1, TestContext.Current.CancellationToken);
+
+        var written = result.Primitive.SkinInfluences!;
+        Assert.Equal(Enumerable.Range(0, 3).SelectMany(_ => new[] { 1f, 0f }), written.Weights);
+        Assert.Equal(skin.JointIndices, written.JointIndices);
+        Assert.Equal(ModelFidelityOutcome.Exact, Row(result.Fidelity, "geometry/skin-weights").Outcome);
+        var merge = Row(result.Fidelity, "geometry/skin-weights-duplicate-joints");
+        Assert.Equal(ModelFidelityOutcome.Converted, merge.Outcome);
+        Assert.Equal("geometry.skin-weights-duplicate-joints-merged", merge.ReasonCode);
+        Assert.Equal(ModelGltfGeometry.Plan(source, Target, 1, TestContext.Current.CancellationToken), result.Fidelity);
         Assert.Equal(Enumerable.Range(0, 3).SelectMany(_ => pair), skin.Weights);
     }
 

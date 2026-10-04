@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Globalization;
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -28,7 +29,7 @@ internal static class ModelGltfMaterials
     internal static ModelGltfMaterialPlan Plan(ModelDocument source, int materialIndex,
         CancellationToken cancellationToken = default)
     {
-        return PlanCore(source, materialIndex, false, cancellationToken);
+        return PlanCore(source, materialIndex, false, false, cancellationToken);
     }
 
     /// <summary>Admits front-face conversion only for the writer that reverses the consuming primitive's triangle indices.</summary>
@@ -39,18 +40,66 @@ internal static class ModelGltfMaterials
     internal static ModelGltfMaterialPlan PlanForWriter(ModelDocument source, int materialIndex,
         CancellationToken cancellationToken = default)
     {
-        return PlanCore(source, materialIndex, true, cancellationToken);
+        return PlanCore(source, materialIndex, true, false, cancellationToken);
     }
 
-    /// <summary>Plans the same material rules with an explicit caller promise of coordinated winding conversion.</summary>
+    /// <summary>
+    ///     Admits front-face conversion and, when the caller promises it, vertex alpha that is not opacity, for the writer
+    ///     that lowers every consuming primitive through the document overloads of <see cref="ModelGltfPrimitives" />.
+    /// </summary>
+    /// <param name="source">The original document supplying material and resource domains.</param>
+    /// <param name="materialIndex">The exact source material index.</param>
+    /// <param name="coordinateVertexAlpha">
+    ///     Whether the enclosing writer writes COLOR_0 alpha as one on every primitive consuming a material for which
+    ///     <see cref="WritesUnitVertexAlpha" /> is true. Without that promise such a material stays blocking, because glTF
+    ///     multiplies COLOR_0 alpha into coverage.
+    /// </param>
+    /// <param name="cancellationToken">Cancels material planning.</param>
+    /// <returns>A material plan whose clockwise and vertex-alpha admission requires coordinated geometry lowering.</returns>
+    internal static ModelGltfMaterialPlan PlanForWriter(ModelDocument source, int materialIndex,
+        bool coordinateVertexAlpha, CancellationToken cancellationToken = default)
+    {
+        return PlanCore(source, materialIndex, true, coordinateVertexAlpha, cancellationToken);
+    }
+
+    /// <summary>Reports whether the admitted output material samples a normal texture, the only glTF reader of TANGENT.</summary>
+    /// <param name="source">The original document supplying the material and image domains.</param>
+    /// <param name="materialIndex">The consuming primitive's material index, or null for the glTF default material.</param>
+    /// <returns>
+    ///     True when the material declares a normal binding whose image content is resolved; false for no material, no
+    ///     normal binding, or a normal binding that planning omits because its image content is unresolved.
+    /// </returns>
+    /// <exception cref="ArgumentNullException">The document is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The material index is outside the document.</exception>
+    internal static bool ReadsTangents(ModelDocument source, int? materialIndex)
+    {
+        return Material(source, materialIndex) is { NormalTexture: { } normal } && !Unresolved(source, normal);
+    }
+
+    /// <summary>
+    ///     Reports whether the consuming material routes vertex RGB to the ordinary base color while declaring that its
+    ///     vertex alpha is not opacity, so the coordinated writer writes COLOR_0 alpha as one.
+    /// </summary>
+    /// <param name="source">The original document supplying the material domain.</param>
+    /// <param name="materialIndex">The consuming primitive's material index, or null for the glTF default material.</param>
+    /// <returns>True only for ambient/diffuse routing with emissive, ambient and diffuse lighting, unit scale and non-opacity alpha.</returns>
+    /// <exception cref="ArgumentNullException">The document is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The material index is outside the document.</exception>
+    internal static bool WritesUnitVertexAlpha(ModelDocument source, int? materialIndex)
+    {
+        return Material(source, materialIndex)?.RenderState?.VertexColorUse is { } use && UnitVertexAlpha(use);
+    }
+
+    /// <summary>Plans the same material rules with explicit caller promises of coordinated geometry conversion.</summary>
     /// <param name="source">The original document.</param>
     /// <param name="materialIndex">The exact material index.</param>
     /// <param name="coordinateWinding">Whether the enclosing writer converts each consuming primitive's front-face winding.</param>
+    /// <param name="coordinateVertexAlpha">Whether the enclosing writer writes unit COLOR_0 alpha for non-opacity vertex alpha.</param>
     /// <param name="cancellationToken">Cancels source traversal.</param>
     /// <returns>The candidate material and its supported or blocking feature evidence.</returns>
     /// <exception cref="NotSupportedException">The source material still requires reader preparation.</exception>
     private static ModelGltfMaterialPlan PlanCore(ModelDocument source, int materialIndex, bool coordinateWinding,
-        CancellationToken cancellationToken)
+        bool coordinateVertexAlpha, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentOutOfRangeException.ThrowIfNegative(materialIndex);
@@ -74,9 +123,12 @@ internal static class ModelGltfMaterials
 
         Add(rows, materialIndex, "material/ordinary-fields", ModelFidelityOutcome.Exact, "material.fields-retained",
             "Ordinary factors and independent texture sampling identities are retained. This row covers field transport, not lighting, sampled pixels or complete source rendering.");
+        var unresolved = OmitUnresolved(source, candidate, materialIndex, packedSpecularLayer, rows, limitations,
+            cancellationToken);
         if (summary is not null)
         {
-            SourceIssues(original, summary, materialIndex, packedSpecularLayer, rows, limitations, cancellationToken);
+            SourceIssues(source, original, summary, materialIndex, packedSpecularLayer, unresolved, rows, limitations,
+                cancellationToken);
             if (original.Source!.Glossiness is { } gloss)
             {
                 if (gloss < 0)
@@ -99,9 +151,9 @@ internal static class ModelGltfMaterials
 
         var blendPlan = ModelGltfBlendPlan.TryCreate(original);
         Alpha(original, materialIndex, rows, limitations, blendPlan, ref alphaMode, ref alphaCutoff);
-        Raster(original, materialIndex, rows, limitations, coordinateWinding, ref doubleSided);
+        Raster(original, materialIndex, rows, limitations, coordinateWinding, coordinateVertexAlpha, ref doubleSided);
         var portable = Clone(candidate, null, alphaMode, alphaCutoff, doubleSided, roughness, null, null,
-            cancellationToken);
+            cancellationToken, omittedImages: unresolved);
         ValidateOrdinary(source, portable, materialIndex, rows, limitations, cancellationToken);
         ModelGltfNormalMapPlan? normal = null;
         if (original.Source is not null && portable.NormalTexture is { } binding)
@@ -192,6 +244,7 @@ internal static class ModelGltfMaterials
     }
 
     /// <summary>Classifies source-summary limitations individually, excluding features handled by dedicated lowering below.</summary>
+    /// <param name="document">The original image domain, used to name omitted layer images.</param>
     /// <param name="original">The original material retaining exact source fields.</param>
     /// <param name="summary">The shared algebraic projection, which does not itself admit source rendering.</param>
     /// <param name="index">The source material identity.</param>
@@ -199,11 +252,12 @@ internal static class ModelGltfMaterials
     ///     A single scalar layer whose declared channel is explicitly packed by normal-map
     ///     preparation.
     /// </param>
+    /// <param name="omittedImages">The unresolved images whose ordinary bindings the portable material omits.</param>
     /// <param name="rows">The accumulating evidence.</param>
     /// <param name="limitations">The accumulating blocking feature rows.</param>
     /// <param name="cancellationToken">Cancellation observed during bounded issue/layer traversal.</param>
-    private static void SourceIssues(SceneMaterial original, SceneMaterialSummary summary, int index,
-        int? packedSpecularLayer,
+    private static void SourceIssues(ModelDocument document, SceneMaterial original, SceneMaterialSummary summary,
+        int index, int? packedSpecularLayer, IReadOnlySet<int> omittedImages,
         List<ModelFidelityRow> rows, List<ModelFidelityRow> limitations, CancellationToken cancellationToken)
     {
         foreach (var group in summary.Issues.GroupBy(issue => issue.Feature, StringComparer.Ordinal))
@@ -215,6 +269,9 @@ internal static class ModelGltfMaterials
                 Add(rows, index, "material/source/ambient-color", ModelFidelityOutcome.Degraded,
                     "material.ambient-unrepresented",
                     "The independent source ambient term has no ordinary PBR factor. Output uses the consuming viewer's lighting environment; the source ambient term is not reproduced.");
+            else if (UnrepresentedLayer(original, group.Key, group.Count()) is { } layer)
+                Add(rows, index, "material/source/" + group.Key, ModelFidelityOutcome.Degraded,
+                    UnrepresentedCode(layer.Role), UnrepresentedDescription(document, group.Key, layer));
             else
                 Block(rows, limitations, index, "material/source/" + group.Key, "material.source-lowering-unavailable",
                     description);
@@ -239,10 +296,171 @@ internal static class ModelGltfMaterials
                      (blockedBase && original.Layers[layerIndex].Role == SceneTextureLayerRole.BaseColor))
                 Block(rows, limitations, index, "material/source/" + key, "material.layer-stack-unavailable",
                     "This occurrence belongs to a source layer stack whose combined binding and pixels are not yet lowered; an isolated role projection is not an output representation.");
+            else if (omittedImages.Contains(original.Layers[layerIndex].Binding.ImageIndex))
+                Add(rows, index, "material/source/" + key, ModelFidelityOutcome.Dropped,
+                    "material.unresolved-layer-omitted",
+                    "This single role samples image " +
+                    original.Layers[layerIndex].Binding.ImageIndex.ToString(CultureInfo.InvariantCulture) + " " +
+                    ModelGltfImages.Identity(document.Images[original.Layers[layerIndex].Binding.ImageIndex]) +
+                    ". That content does not exist, so the ordinary binding it projects to is omitted and reported under material/bindings; no placeholder pixels are invented.");
             else
                 Add(rows, index, "material/source/" + key, ModelFidelityOutcome.Converted, "material.layer-projected",
                     "This single role's declared sampled-channel multiplication projects to its ordinary texture binding and factors. No pixels are baked; image transfer and full shading evidence remain separate.");
         }
+    }
+
+    /// <summary>
+    ///     Selects a layer whose only summary issue is a role with no ordinary glTF material field that this writer omits
+    ///     with a Degraded row: environment reflection, its mask, or parallax.
+    /// </summary>
+    /// <param name="original">The original material whose layer sequence the issue key addresses.</param>
+    /// <param name="feature">The summary issue key, such as layers/4.</param>
+    /// <param name="issueCount">The number of summary issues sharing that key.</param>
+    /// <returns>The addressed layer, or null for every other key, role or issue combination, which stays blocking.</returns>
+    /// <remarks>
+    ///     Light maps share the summary's no-field issue but change the drawn base color, so they remain blocking. The
+    ///     omitted roles never contribute to another ordinary binding, so omitting them leaves the base color, normal and
+    ///     other ordinary maps unchanged.
+    /// </remarks>
+    private static SceneTextureLayer? UnrepresentedLayer(SceneMaterial original, string feature, int issueCount)
+    {
+        if (issueCount != 1 || !feature.StartsWith("layers/", StringComparison.Ordinal) ||
+            !int.TryParse(feature.AsSpan(7), NumberStyles.None, CultureInfo.InvariantCulture, out var layerIndex) ||
+            layerIndex >= original.Layers.Count) return null;
+        var layer = original.Layers[layerIndex];
+        return layer.Role is SceneTextureLayerRole.Environment or SceneTextureLayerRole.EnvironmentMask
+            or SceneTextureLayerRole.Parallax
+            ? layer
+            : null;
+    }
+
+    /// <summary>Names the omitted role's reason code.</summary>
+    /// <param name="role">An environment, environment-mask or parallax role.</param>
+    /// <returns>The invariant reason code for that role.</returns>
+    private static string UnrepresentedCode(SceneTextureLayerRole role)
+    {
+        return role switch
+        {
+            SceneTextureLayerRole.Environment => "material.environment-unrepresented",
+            SceneTextureLayerRole.EnvironmentMask => "material.environment-mask-unrepresented",
+            _ => "material.parallax-unrepresented"
+        };
+    }
+
+    /// <summary>Describes one omitted environment, environment-mask or parallax layer and names its unembedded image.</summary>
+    /// <param name="document">The original image domain.</param>
+    /// <param name="feature">The layer's summary key, such as layers/4.</param>
+    /// <param name="layer">The omitted layer.</param>
+    /// <returns>The concrete omission, the image identity and the unchanged ordinary maps.</returns>
+    private static string UnrepresentedDescription(ModelDocument document, string feature, SceneTextureLayer layer)
+    {
+        var image = layer.Binding.ImageIndex;
+        var named = "Source " + feature + " samples image " + image.ToString(CultureInfo.InvariantCulture) + " " +
+                    ((uint)image < (uint)document.Images.Count
+                        ? ModelGltfImages.Identity(document.Images[image])
+                        : "outside the document's image domain") + ". ";
+        return named + layer.Role switch
+        {
+            SceneTextureLayerRole.Environment =>
+                "Core glTF has no per-material environment reflection; image-based lighting belongs to the viewer. The output omits this layer and does not embed its image, so the source reflection term is not reproduced. The base color, normal and other ordinary maps are unchanged.",
+            SceneTextureLayerRole.EnvironmentMask =>
+                "This mask scales the source environment reflection, which the output does not reproduce, so the output omits the layer and does not embed its image. The base color, normal and other ordinary maps are unchanged.",
+            _ =>
+                "Core glTF has no parallax or height field, so ordinary maps are sampled at their unshifted texture coordinates and the source's view-dependent parallax offset is not reproduced; no bound is established for that offset. The output omits this layer and does not embed its image."
+        };
+    }
+
+    /// <summary>Omits ordinary bindings whose image content does not exist and reports each omission by name.</summary>
+    /// <param name="document">The original image domain.</param>
+    /// <param name="candidate">The ordinary candidate whose bindings are examined.</param>
+    /// <param name="index">The source material identity.</param>
+    /// <param name="packedSpecularLayer">The specular layer whose channel normal preparation packs into normal alpha, if any.</param>
+    /// <param name="rows">All material evidence.</param>
+    /// <param name="limitations">Blocking material evidence.</param>
+    /// <param name="cancellationToken">Cancellation observed for each binding.</param>
+    /// <returns>The unresolved image indices the portable material omits; empty when every sampled image exists.</returns>
+    /// <remarks>
+    ///     A missing image has no pixels to approximate, so the binding is dropped and reported instead of refusing the
+    ///     model; no placeholder is invented. A packed scalar companion stays blocking when either of its two images is
+    ///     missing, because omitting one would discard or misroute the other's existing data.
+    /// </remarks>
+    private static HashSet<int> OmitUnresolved(ModelDocument document, SceneMaterial candidate, int index,
+        int? packedSpecularLayer, List<ModelFidelityRow> rows, List<ModelFidelityRow> limitations,
+        CancellationToken cancellationToken)
+    {
+        var omitted = new HashSet<int>();
+        var packed = packedSpecularLayer is not null && (Unresolved(document, candidate.NormalTexture) ||
+                                                         Unresolved(document, candidate.SpecularTexture));
+        foreach (var (key, binding) in Bindings(candidate))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (binding is not { } value || !Unresolved(document, value) || (packed && key is "normal" or "specular"))
+                continue;
+            omitted.Add(value.ImageIndex);
+            Add(rows, index, "material/bindings/" + key, ModelFidelityOutcome.Dropped,
+                "material.unresolved-image-omitted",
+                "The " + key + " binding samples image " + value.ImageIndex.ToString(CultureInfo.InvariantCulture) +
+                " " + ModelGltfImages.Identity(document.Images[value.ImageIndex]) +
+                ". That content does not exist, so the output material omits this binding instead of refusing the model. No placeholder pixels are invented; the drawn surface lacks this map.");
+        }
+
+        if (packed)
+            Block(rows, limitations, index, "material/normal-companion", "material.unresolved-companion-unavailable",
+                "The normal image or its packed scalar specular companion has unresolved content. Normal preparation writes the companion's channel into the normal image's alpha, so omitting either image would discard or misroute existing data of the other; this stage refuses instead.");
+        return omitted;
+    }
+
+    /// <summary>Lists the ordinary bindings in their fixed report order.</summary>
+    /// <param name="material">The ordinary candidate or source material.</param>
+    /// <returns>Each report key with its optional binding, including absent ones.</returns>
+    private static (string Key, SceneTextureBinding? Binding)[] Bindings(SceneMaterial material)
+    {
+        return
+        [
+            ("base-color", material.Texture), ("normal", material.NormalTexture),
+            ("metallic-roughness", material.MetallicRoughnessTexture),
+            ("specular", material.SpecularTexture), ("specular-color", material.SpecularColorTexture),
+            ("occlusion", material.OcclusionTexture), ("emissive", material.EmissiveTexture),
+            ("transmission", material.TransmissionTexture)
+        ];
+    }
+
+    /// <summary>Recognizes an in-domain binding whose image content does not exist.</summary>
+    /// <param name="document">The original image domain.</param>
+    /// <param name="binding">The optional binding.</param>
+    /// <returns>True only for a binding whose in-range image is unresolved; out-of-range bindings stay for domain validation.</returns>
+    private static bool Unresolved(ModelDocument document, SceneTextureBinding? binding)
+    {
+        return binding is { } value && (uint)value.ImageIndex < (uint)document.Images.Count &&
+               ModelGltfImages.IsUnresolved(document.Images[value.ImageIndex]);
+    }
+
+    /// <summary>Resolves an optional consuming material with explicit domain checks.</summary>
+    /// <param name="source">The original document.</param>
+    /// <param name="materialIndex">The consuming material index, or null for the glTF default material.</param>
+    /// <returns>The source material, or null when the primitive declares none.</returns>
+    /// <exception cref="ArgumentNullException">The document is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The material index is outside the document.</exception>
+    private static SceneMaterial? Material(ModelDocument source, int? materialIndex)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        if (materialIndex is not { } index) return null;
+        ArgumentOutOfRangeException.ThrowIfNegative(index, nameof(materialIndex));
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, source.Materials.Count, nameof(materialIndex));
+        return source.Materials[index];
+    }
+
+    /// <summary>Recognizes ordinary RGB modulation whose vertex alpha is declared not to be opacity.</summary>
+    /// <param name="use">The source vertex-color routing.</param>
+    /// <returns>True for ambient/diffuse RGB, emissive/ambient/diffuse lighting, unit scale and non-opacity alpha.</returns>
+    private static bool UnitVertexAlpha(SceneVertexColorUse use)
+    {
+        return use is
+               {
+                   Source: SceneVertexColorSource.AmbientDiffuse,
+                   Lighting: SceneVertexLightingMode.EmissiveAmbientDiffuse, UseAlphaForOpacity: false
+               } &&
+               use.NeutralScale == Vector4.One;
     }
 
     /// <summary>Admits ordinary alpha algebra and the explicitly declared unfiltered eight-bit strict-threshold conversion.</summary>
@@ -319,6 +537,18 @@ internal static class ModelGltfMaterials
             else
                 Block(rows, limitations, index, "material/alpha", "material.alpha-lowering-unavailable", alpha.Reason);
         }
+        else if (FramebufferAlphaOnly(state, alpha) is { } drawn)
+        {
+            // Only the framebuffer's stored alpha differs; the drawn RGB is the ordinary mode's exact algebra.
+            mode = drawn;
+            Add(rows, index, "material/alpha", ModelFidelityOutcome.Exact, "material.rgb-blend-retained",
+                "The source RGB equation is the portable " + drawn +
+                " algebra over normalized source and destination components, so the drawn color keeps that ordinary alpha mode. Exactness is limited to normalized RGB algebra, not complete GPU rendering; render-state/framebuffer-alpha reports the separate alpha equation.");
+            Add(rows, index, "render-state/framebuffer-alpha", ModelFidelityOutcome.Degraded,
+                "material.framebuffer-alpha-unrepresented",
+                alpha.Reason +
+                " That separate equation only sets the alpha stored in the framebuffer, which no RGB term of this material reads. glTF has no framebuffer-alpha output, so the stored alpha (visible only to a later destination-alpha blend or an alpha-preserving capture) is not reproduced; the drawn RGB is unchanged.");
+        }
         else
             Block(rows, limitations, index, "material/alpha",
                 alpha.Mode == SceneAlphaMode.Additive
@@ -326,6 +556,37 @@ internal static class ModelGltfMaterials
                     : "material.alpha-lowering-unavailable",
                 alpha.Reason +
                 " Required alpha/transmission image or geometry lowering is not implemented by this stage.");
+    }
+
+    /// <summary>
+    ///     Recognizes complete enabled blending whose RGB equation is the portable Opaque or Blend algebra and whose only
+    ///     difference from that profile is the separate alpha-channel equation.
+    /// </summary>
+    /// <param name="state">The original render state.</param>
+    /// <param name="alpha">The state's own alpha summary.</param>
+    /// <returns>
+    ///     The ordinary alpha mode drawing the same RGB, or null when the RGB equation, a declaration, the alpha test or
+    ///     the final clamping differs from that profile.
+    /// </returns>
+    /// <remarks>
+    ///     The check replaces only the alpha-channel equation with the profile's own (ONE and ZERO for Opaque, ONE and
+    ///     one minus source alpha for Blend, with the RGB clamp) and requires Core's summary to find the result exact
+    ///     with the same mode. The RGB factors read source alpha only, so the alpha equation cannot change drawn RGB.
+    /// </remarks>
+    private static SceneAlphaMode? FramebufferAlphaOnly(SceneRenderState? state, SceneMaterialAlphaSummary alpha)
+    {
+        if (state is not { Blend: { Enabled: true } blend, AlphaTest: { Enabled: false } test } ||
+            alpha.Mode is not (SceneAlphaMode.Opaque or SceneAlphaMode.Blend) ||
+            blend.ColorEquation.Clamp != blend.AlphaEquation.Clamp) return null;
+        var destination = alpha.Mode == SceneAlphaMode.Blend
+            ? new SceneBlendTerm(Vector4.One, -Vector4.One, SceneBlendInput.SourceAlpha)
+            : SceneBlendTerm.Zero;
+        var profile = new SceneBlendEquation(SceneBlendTerm.One, destination, SceneBlendOperation.Add,
+            blend.ColorEquation.Clamp);
+        var replaced =
+            SceneMaterialAlphaSummary.Derive(new SceneRenderState(new SceneBlendState(blend.ColorEquation, profile),
+                test));
+        return replaced.IsExact && replaced.Mode == alpha.Mode ? alpha.Mode : null;
     }
 
     /// <summary>
@@ -337,9 +598,10 @@ internal static class ModelGltfMaterials
     /// <param name="rows">All feature evidence.</param>
     /// <param name="limitations">Blocking feature evidence.</param>
     /// <param name="coordinateWinding">Whether the enclosing writer reverses clockwise primitive indices.</param>
+    /// <param name="coordinateVertexAlpha">Whether the enclosing writer writes unit COLOR_0 alpha for non-opacity vertex alpha.</param>
     /// <param name="doubleSided">The admitted ordinary face-visibility setting.</param>
     private static void Raster(SceneMaterial source, int index, List<ModelFidelityRow> rows,
-        List<ModelFidelityRow> limitations, bool coordinateWinding, ref bool doubleSided)
+        List<ModelFidelityRow> limitations, bool coordinateWinding, bool coordinateVertexAlpha, ref bool doubleSided)
     {
         if (source.RenderState is not { } state) return;
         if (state.Depth is not null)
@@ -415,6 +677,10 @@ internal static class ModelGltfMaterials
                 Add(rows, index, "render-state/vertex-color-use", ModelFidelityOutcome.Converted,
                     "material.vertex-color-base-modulation",
                     "Ordinary COLOR_0 modulates base RGB and alpha with unit scale. Source lighting and color-space shading discrepancies remain separately classified.");
+            else if (coordinateVertexAlpha && UnitVertexAlpha(color))
+                Add(rows, index, "render-state/vertex-color-use", ModelFidelityOutcome.Converted,
+                    "material.vertex-color-rgb-modulation",
+                    "Ordinary COLOR_0 modulates base RGB with unit scale. The source declares that vertex alpha is not opacity, so the enclosing writer writes COLOR_0 alpha as one on every consuming primitive and reports the replaced values there (vertex-colors/alpha). Source lighting and color-space shading discrepancies remain separately classified.");
             else
                 Block(rows, limitations, index, "render-state/vertex-color-use",
                     "material.vertex-color-routing-unavailable",
@@ -455,15 +721,7 @@ internal static class ModelGltfMaterials
             (material.IndexOfRefraction != 0 && material.IndexOfRefraction < 1))
             Block(rows, limitations, index, "material/scalar-domain", "material.scalar-domain-unavailable",
                 "The candidate contains factors outside the strict ordinary material domain; no clipping or replacement default is admitted.");
-        (string Key, SceneTextureBinding? Binding)[] bindings =
-        [
-            ("base-color", material.Texture), ("normal", material.NormalTexture),
-            ("metallic-roughness", material.MetallicRoughnessTexture),
-            ("specular", material.SpecularTexture), ("specular-color", material.SpecularColorTexture),
-            ("occlusion", material.OcclusionTexture), ("emissive", material.EmissiveTexture),
-            ("transmission", material.TransmissionTexture)
-        ];
-        foreach (var (key, binding) in bindings)
+        foreach (var (key, binding) in Bindings(material))
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (binding is not { } value) continue;
@@ -512,16 +770,17 @@ internal static class ModelGltfMaterials
     ///     Whether the separately sampled specular channel was copied into the prepared normal image's
     ///     alpha.
     /// </param>
-    /// <returns>A new source-free material with all standard channels retained.</returns>
+    /// <param name="omittedImages">Unresolved source images whose bindings the planned material omits, or null.</param>
+    /// <returns>A new source-free material with all standard channels retained except explicitly omitted bindings.</returns>
     /// <exception cref="OperationCanceledException">Cancellation is requested.</exception>
     private static SceneMaterial Clone(SceneMaterial source, Func<SceneTextureBinding, SceneTextureBinding>? remap,
         SceneAlphaMode alphaMode, float alphaCutoff, bool doubleSided, float roughness, int? preparedNormalImageIndex,
         (Vector4 Color, SceneTextureBinding? Texture)? baseOverride, CancellationToken cancellationToken,
-        bool packSpecular = false)
+        bool packSpecular = false, IReadOnlySet<int>? omittedImages = null)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var normal = Map(source.NormalTexture, remap, cancellationToken);
-        var specular = Map(source.SpecularTexture, remap, cancellationToken);
+        var normal = Map(source.NormalTexture, remap, cancellationToken, omittedImages);
+        var specular = Map(source.SpecularTexture, remap, cancellationToken, omittedImages);
         if (preparedNormalImageIndex is { } prepared && normal is { } mappedNormal)
         {
             normal = mappedNormal with { ImageIndex = prepared };
@@ -531,22 +790,24 @@ internal static class ModelGltfMaterials
         }
 
         var result = new SceneMaterial(source.Name, baseOverride?.Color ?? source.BaseColor,
-            baseOverride is { } replacement ? replacement.Texture : Map(source.Texture, remap, cancellationToken),
+            baseOverride is { } replacement
+                ? replacement.Texture
+                : Map(source.Texture, remap, cancellationToken, omittedImages),
             alphaMode, alphaCutoff, doubleSided, source.Unlit)
         {
             LightingModel = source.LightingModel,
             NormalTexture = normal, NormalScale = source.NormalScale,
-            MetallicRoughnessTexture = Map(source.MetallicRoughnessTexture, remap, cancellationToken),
+            MetallicRoughnessTexture = Map(source.MetallicRoughnessTexture, remap, cancellationToken, omittedImages),
             MetallicFactor = source.MetallicFactor, RoughnessFactor = roughness,
             IndexOfRefraction = source.IndexOfRefraction,
             TransmissionFactor = source.TransmissionFactor,
-            TransmissionTexture = Map(source.TransmissionTexture, remap, cancellationToken),
+            TransmissionTexture = Map(source.TransmissionTexture, remap, cancellationToken, omittedImages),
             SpecularTexture = specular, SpecularFactor = source.SpecularFactor,
-            SpecularColorTexture = Map(source.SpecularColorTexture, remap, cancellationToken),
+            SpecularColorTexture = Map(source.SpecularColorTexture, remap, cancellationToken, omittedImages),
             SpecularColorFactor = source.SpecularColorFactor,
-            OcclusionTexture = Map(source.OcclusionTexture, remap, cancellationToken),
+            OcclusionTexture = Map(source.OcclusionTexture, remap, cancellationToken, omittedImages),
             OcclusionStrength = source.OcclusionStrength,
-            EmissiveTexture = Map(source.EmissiveTexture, remap, cancellationToken),
+            EmissiveTexture = Map(source.EmissiveTexture, remap, cancellationToken, omittedImages),
             EmissiveFactor = source.EmissiveFactor,
             EmissiveStrength = source.EmissiveStrength
         };
@@ -558,13 +819,15 @@ internal static class ModelGltfMaterials
     /// <param name="binding">The optional original binding.</param>
     /// <param name="remap">Optional output-domain mapping.</param>
     /// <param name="cancellationToken">Cancellation observed before invoking caller code.</param>
-    /// <returns>The mapped binding or the unchanged planning identity.</returns>
+    /// <param name="omittedImages">Unresolved source images whose bindings are omitted, or null.</param>
+    /// <returns>The mapped binding, the unchanged planning identity, or null for an omitted image.</returns>
     /// <exception cref="OperationCanceledException">Cancellation is requested.</exception>
     private static SceneTextureBinding? Map(SceneTextureBinding? binding,
         Func<SceneTextureBinding, SceneTextureBinding>? remap,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, IReadOnlySet<int>? omittedImages = null)
     {
         cancellationToken.ThrowIfCancellationRequested();
+        if (binding is { } omitted && omittedImages?.Contains(omitted.ImageIndex) == true) return null;
         return binding is { } value && remap is not null ? remap(value) : binding;
     }
 

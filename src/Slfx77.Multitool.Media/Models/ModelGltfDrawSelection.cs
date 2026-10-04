@@ -25,7 +25,8 @@ internal static class ModelGltfDrawSelection
     ///     No vertex or pixel data is read. A writer-recognized normal-companion recipe retains its scalar
     ///     input for preparation and remapping; material admission still validates the recipe. Final resource compaction
     ///     omits original images consumed only by derived outputs. Other unprojected source layers remain material-admission
-    ///     issues and do not cause their images to be prepared or embedded.
+    ///     issues and do not cause their images to be prepared or embedded. Images whose content is unresolved are never
+    ///     planned; material admission reports each omitted binding.
     /// </remarks>
     internal static ModelGltfDrawPlan Plan(ModelDocument document, ModelGltfLayerPlan layers,
         CancellationToken cancellationToken = default)
@@ -82,16 +83,16 @@ internal static class ModelGltfDrawSelection
             cancellationToken.ThrowIfCancellationRequested();
             if (!usedMaterials[material]) continue;
             var source = document.Materials[material];
-            Include(source.Texture, usedImages);
-            Include(source.NormalTexture, usedImages);
-            Include(source.MetallicRoughnessTexture, usedImages);
-            Include(source.SpecularTexture, usedImages);
-            Include(source.SpecularColorTexture, usedImages);
-            Include(source.OcclusionTexture, usedImages);
-            Include(source.EmissiveTexture, usedImages);
-            Include(source.TransmissionTexture, usedImages);
+            Include(document, source.Texture, usedImages);
+            Include(document, source.NormalTexture, usedImages);
+            Include(document, source.MetallicRoughnessTexture, usedImages);
+            Include(document, source.SpecularTexture, usedImages);
+            Include(document, source.SpecularColorTexture, usedImages);
+            Include(document, source.OcclusionTexture, usedImages);
+            Include(document, source.EmissiveTexture, usedImages);
+            Include(document, source.TransmissionTexture, usedImages);
             var companion = ModelGltfNormalCompanion.Derive(source, out var packedLayer, out _, cancellationToken);
-            if (packedLayer is not null) Include(companion!.Material.SpecularTexture, usedImages);
+            if (packedLayer is not null) Include(document, companion!.Material.SpecularTexture, usedImages);
         }
 
         var meshMap = Map(usedMeshes, cancellationToken, out var meshIndices);
@@ -232,12 +233,19 @@ internal static class ModelGltfDrawSelection
     }
 
     /// <summary>Marks an image used by an ordinary binding or an explicitly recognized preparation recipe.</summary>
+    /// <param name="document">The original image domain, used to recognize content that does not exist.</param>
     /// <param name="binding">The ordinary binding or required scalar-companion input.</param>
     /// <param name="images">The source image membership domain.</param>
-    private static void Include(SceneTextureBinding? binding, bool[] images)
+    /// <remarks>
+    ///     An image whose content is unresolved (<see cref="ModelGltfImages.IsUnresolved" />) is never marked: material
+    ///     admission omits every ordinary binding to it with a Dropped row, or refuses the material, so nothing would
+    ///     sample its planned output.
+    /// </remarks>
+    private static void Include(ModelDocument document, SceneTextureBinding? binding, bool[] images)
     {
         if (binding is not { } value) return;
         RequireIndex(value.ImageIndex, images.Length, "sampled image");
+        if (ModelGltfImages.IsUnresolved(document.Images[value.ImageIndex])) return;
         images[value.ImageIndex] = true;
     }
 
@@ -322,10 +330,16 @@ internal static class ModelGltfDrawSelection
         {
             token.ThrowIfCancellationRequested();
             if (images[image] < 0)
-                Add(rows, new ModelFidelityRow(new SceneElementRef(SceneElementKind.Image, image), "draw/image",
-                    ModelFidelityOutcome.Dropped,
-                    "draw.image-unsampled",
-                    "No retained ordinary material binding or recognized normal-companion recipe uses this image. Other unprojected source layers remain material-admission issues and their unsampled images are not embedded."));
+                Add(rows, ModelGltfImages.IsUnresolved(document.Images[image])
+                    ? new ModelFidelityRow(new SceneElementRef(SceneElementKind.Image, image), "draw/image",
+                        ModelFidelityOutcome.Dropped, "draw.image-unresolved",
+                        "The image content is unresolved, so it is neither planned nor embedded: " +
+                        ModelGltfImages.Identity(document.Images[image]) +
+                        ". Material admission reports each omitted binding that samples it.")
+                    : new ModelFidelityRow(new SceneElementRef(SceneElementKind.Image, image), "draw/image",
+                        ModelFidelityOutcome.Dropped,
+                        "draw.image-unsampled",
+                        "No retained ordinary material binding or recognized normal-companion recipe uses this image. Other unprojected source layers remain material-admission issues and their unsampled images are not embedded."));
         }
     }
 

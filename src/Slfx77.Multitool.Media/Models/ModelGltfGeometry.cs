@@ -100,8 +100,32 @@ internal static class ModelGltfGeometry
         SceneSkinLaneEvidence? signedLanes,
         CancellationToken cancellationToken)
     {
+        return PlanDetailed(primitive, primitiveTarget, outputMetersPerUnit, primaryColorStorage, reverseWinding,
+            signedLanes, true, cancellationToken);
+    }
+
+    /// <summary>Measures geometry for a consuming material that may leave the tangent basis unread.</summary>
+    /// <param name="primitive">The immutable, structurally validated source primitive used for color admission.</param>
+    /// <param name="primitiveTarget">The exact original mesh and primitive indices.</param>
+    /// <param name="outputMetersPerUnit">The positive finite output position multiplier.</param>
+    /// <param name="primaryColorStorage">Optional storage row already computed from this exact immutable source.</param>
+    /// <param name="reverseWinding">Whether missing directions follow the reversed output triangle winding.</param>
+    /// <param name="signedLanes">The measured displacement of the signed-lane lowering, or null when it was not measured.</param>
+    /// <param name="tangentsRead">
+    ///     Whether the consuming material samples a normal texture (<see cref="ModelGltfMaterials.ReadsTangents" />).
+    ///     When false, a tangent basis that glTF cannot store is omitted with explicit Dropped rows instead of refusing;
+    ///     every other input keeps the behavior of a reading material.
+    /// </param>
+    /// <param name="cancellationToken">Cancels input scans without creating output geometry buffers.</param>
+    /// <returns>The same fidelity as Apply plus the explicit unsupported reason that Apply would reject.</returns>
+    /// <exception cref="ArgumentException">The target or scale is invalid.</exception>
+    /// <exception cref="InvalidDataException">Input shape or evidence count is invalid.</exception>
+    internal static ModelGltfGeometryPlan PlanDetailed(ScenePrimitive primitive, SceneElementRef primitiveTarget,
+        double outputMetersPerUnit, ModelFidelityRow? primaryColorStorage, bool reverseWinding,
+        SceneSkinLaneEvidence? signedLanes, bool tangentsRead, CancellationToken cancellationToken)
+    {
         var rows = Evaluate(primitive, primitiveTarget, outputMetersPerUnit, false, primaryColorStorage, reverseWinding,
-            signedLanes, cancellationToken, out _, out var limitation);
+            signedLanes, tangentsRead, cancellationToken, out _, out var limitation);
         return new ModelGltfGeometryPlan(rows, limitation);
     }
 
@@ -153,8 +177,30 @@ internal static class ModelGltfGeometry
         SceneSkinLaneEvidence? signedLanes,
         CancellationToken cancellationToken)
     {
+        return Apply(primitive, primitiveTarget, outputMetersPerUnit, primaryColorStorage, reverseWinding, signedLanes,
+            true, cancellationToken);
+    }
+
+    /// <summary>Creates derived geometry for a consuming material that may leave the tangent basis unread.</summary>
+    /// <param name="primitive">The structurally validated source retained by the composite caller.</param>
+    /// <param name="primitiveTarget">The exact mesh and primitive indices in the original document.</param>
+    /// <param name="outputMetersPerUnit">The positive finite output position multiplier, including requested scale.</param>
+    /// <param name="primaryColorStorage">Optional storage row from color application to this same source.</param>
+    /// <param name="reverseWinding">Whether missing directions follow the reversed output triangle winding.</param>
+    /// <param name="signedLanes">The measured displacement of the signed-lane lowering, or null when it was not measured.</param>
+    /// <param name="tangentsRead">
+    ///     Whether the consuming material samples a normal texture; when false, an unstorable tangent basis and its
+    ///     morph deltas are omitted with Dropped rows.
+    /// </param>
+    /// <param name="cancellationToken">Cancels scans and derived buffer construction.</param>
+    /// <returns>Geometry and the same measured evidence produced by the matching plan.</returns>
+    /// <exception cref="InvalidDataException">Safe strict geometry cannot be produced from the retained source geometry.</exception>
+    internal static ModelGltfGeometryResult Apply(ScenePrimitive primitive, SceneElementRef primitiveTarget,
+        double outputMetersPerUnit, ModelFidelityRow? primaryColorStorage, bool reverseWinding,
+        SceneSkinLaneEvidence? signedLanes, bool tangentsRead, CancellationToken cancellationToken)
+    {
         var rows = Evaluate(primitive, primitiveTarget, outputMetersPerUnit, true, primaryColorStorage, reverseWinding,
-            signedLanes, cancellationToken, out var lowered, out _);
+            signedLanes, tangentsRead, cancellationToken, out var lowered, out _);
         return new ModelGltfGeometryResult(lowered!, rows);
     }
 
@@ -166,13 +212,14 @@ internal static class ModelGltfGeometry
     /// <param name="primaryColorStorage">Already computed primary color evidence, or null for independent admission.</param>
     /// <param name="reverseWinding">Whether reconstructed normals must follow reversed output triangles.</param>
     /// <param name="signedLanes">The measured displacement of the signed-lane lowering, or null.</param>
+    /// <param name="tangentsRead">Whether the consuming material samples a normal texture, the only reader of TANGENT.</param>
     /// <param name="token">Cancellation for every bounded scan.</param>
     /// <param name="lowered">The derived primitive only when application succeeds.</param>
     /// <param name="unsupported">Receives the explicit executable limitation independently of fidelity reason codes.</param>
     /// <returns>A read-only, bounded row collection.</returns>
     private static ReadOnlyCollection<ModelFidelityRow> Evaluate(ScenePrimitive source, SceneElementRef target,
         double scale, bool apply, ModelFidelityRow? primaryColorStorage, bool reverseWinding,
-        SceneSkinLaneEvidence? signedLanes,
+        SceneSkinLaneEvidence? signedLanes, bool tangentsRead,
         CancellationToken token, out ScenePrimitive? lowered, out string? unsupported)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -198,10 +245,11 @@ internal static class ModelGltfGeometry
         lowered = null;
         var vertices = NormalizeNormals(source, target, rows, apply, reverseWinding, token, ref unsupported,
             out var normalsChanged);
-        var tangents = NormalizeTangents(source, target, rows, apply, token, ref unsupported, out var tangentsChanged);
+        var tangents = NormalizeTangents(source, target, rows, apply, tangentsRead, token, ref unsupported,
+            out var tangentsChanged, out var tangentsOmitted);
         var influences = NormalizeWeights(source, target, scale, signedLanes, rows, apply, token, ref unsupported);
-        var morphs = LowerMorphs(source, target, scale, rows, apply, normalsChanged, tangentsChanged, token,
-            ref unsupported);
+        var morphs = LowerMorphs(source, target, scale, rows, apply, normalsChanged, tangentsChanged, tangentsOmitted,
+            token, ref unsupported);
         for (var index = 0; index < source.Indices.Count; index++)
         {
             if ((index & 1023) == 0) token.ThrowIfCancellationRequested();
@@ -343,21 +391,32 @@ internal static class ModelGltfGeometry
     /// <param name="target">Its exact identity.</param>
     /// <param name="rows">Bounded evidence output.</param>
     /// <param name="apply">Whether a changed tangent buffer may be allocated.</param>
+    /// <param name="tangentsRead">
+    ///     Whether the consuming material samples a normal texture. When false, a basis that glTF cannot store is
+    ///     omitted instead of refused, because no glTF viewer reads TANGENT without a normal texture.
+    /// </param>
     /// <param name="token">Cancels tangent and index scanning.</param>
     /// <param name="unsupported">Receives an unsupported basis reason.</param>
     /// <param name="changed">Whether a base tangent needs normalization or an unused zero-direction placeholder.</param>
-    /// <returns>The original tangent domain, or derived directions with unchanged handedness when application was requested.</returns>
+    /// <param name="omitted">Whether the unreadable basis is omitted, so morph tangent deltas must be omitted with it.</param>
+    /// <returns>
+    ///     The original tangent domain, derived directions with unchanged handedness when application was requested, or
+    ///     null when the source has no basis or an unread, unstorable basis is omitted.
+    /// </returns>
     private static SceneTangents? NormalizeTangents(ScenePrimitive source, SceneElementRef target,
         List<ModelFidelityRow> rows,
-        bool apply, CancellationToken token, ref string? unsupported, out bool changed)
+        bool apply, bool tangentsRead, CancellationToken token, ref string? unsupported, out bool changed,
+        out bool omitted)
     {
         changed = false;
+        omitted = false;
         if (source.Tangents is not { } tangents) return null;
         if (tangents.Values.Count != source.Vertices.Count)
             throw new InvalidDataException("Tangent count must match the original vertex domain.");
         Vector4[]? values = null;
         bool[]? referenced = null;
         var invalid = false;
+        var invalidCount = 0;
         var normalizedCount = 0;
         var unreferencedCount = 0;
         double maximumDegrees = 0;
@@ -369,6 +428,7 @@ internal static class ModelGltfGeometry
             if (!Finite(direction) || value.W is not (1f or -1f))
             {
                 invalid = true;
+                invalidCount++;
                 continue;
             }
 
@@ -379,6 +439,7 @@ internal static class ModelGltfGeometry
                 if (referenced[index])
                 {
                     invalid = true;
+                    invalidCount++;
                     continue;
                 }
 
@@ -405,6 +466,19 @@ internal static class ModelGltfGeometry
                 values ??= tangents.Values.ToArray();
                 values[index] = stored;
             }
+        }
+
+        if (invalid && !tangentsRead)
+        {
+            // No glTF viewer reads TANGENT without a normal texture, so omitting the attribute leaves drawing unchanged.
+            changed = false;
+            omitted = true;
+            rows.Add(new ModelFidelityRow(target, "geometry/tangents", ModelFidelityOutcome.Dropped,
+                "geometry.unread-tangents-omitted",
+                FormattableString.Invariant(
+                    $"{invalidCount} of {tangents.Values.Count} tangents have a zero direction on a referenced vertex, a nonfinite direction or no exact +/-1 handedness, which a glTF TANGENT attribute cannot store. The consuming material samples no normal texture and glTF reads TANGENT only for normal mapping, so the attribute is omitted: the drawn result is unchanged and no direction is invented. The source tangent values are not carried.")));
+            token.ThrowIfCancellationRequested();
+            return null;
         }
 
         if (invalid)
@@ -466,8 +540,8 @@ internal static class ModelGltfGeometry
     }
 
     /// <summary>
-    ///     Normalizes nonnegative sums, and explicitly lowers signed lanes, without pruning slots or merging duplicate
-    ///     positive contributions.
+    ///     Normalizes nonnegative sums, explicitly lowers signed lanes, and merges duplicate positive lanes of one joint,
+    ///     without pruning slots or joint indices.
     /// </summary>
     /// <param name="source">The source primitive.</param>
     /// <param name="target">Its exact identity.</param>
@@ -482,7 +556,10 @@ internal static class ModelGltfGeometry
     ///     A signed lane (<see cref="ModelGltfSignedLanes" />) keeps its slot and joint with weight 0 and its vertex's
     ///     positive lanes are divided by their sum; the original-sum row measures the signed sum like any other, and a
     ///     separate
-    ///     row bounds the skinned displacement.
+    ///     row bounds the skinned displacement. A vertex without a signed lane whose only defect is two or more positive
+    ///     lanes on one joint, which glTF forbids, has those lanes merged into the joint's first positive slot
+    ///     (<see cref="ModelGltfSignedLanes.TryMergeDuplicateJoints" />) before the same sum normalization; a separate row
+    ///     reports the merge and its Float32 rounding.
     /// </remarks>
     private static SceneSkinInfluences? NormalizeWeights(ScenePrimitive source, SceneElementRef target, double scale,
         SceneSkinLaneEvidence? signedLanes, List<ModelFidelityRow> rows, bool apply, CancellationToken token,
@@ -494,10 +571,12 @@ internal static class ModelGltfGeometry
             skin.JointIndices.Count != skin.Weights.Count)
             throw new InvalidDataException("Skin influence shape must match the exact vertex domain.");
         float[]? weights = null;
+        double[]? merged = null;
         var changed = false;
         var invalid = false;
-        double maximumSumError = 0, maximumDropped = 0, maximumMoved = 0;
+        double maximumSumError = 0, maximumDropped = 0, maximumMoved = 0, maximumMergeRounding = 0;
         var signedCount = 0;
+        var mergedCount = 0;
         var positiveJoints = new HashSet<int>();
         for (var vertex = 0; vertex < source.Vertices.Count; vertex++)
         {
@@ -505,15 +584,25 @@ internal static class ModelGltfGeometry
             var offset = vertex * stride;
             var (validVertex, signed, sum, positiveSum, dropped) =
                 ModelGltfSignedLanes.Classify(skin, vertex, positiveJoints);
+            var merging = false;
             if (!validVertex)
             {
-                invalid = true;
-                continue;
+                merged ??= new double[stride];
+                if (!ModelGltfSignedLanes.TryMergeDuplicateJoints(skin, vertex, merged, out var rounding))
+                {
+                    invalid = true;
+                    continue;
+                }
+
+                merging = true;
+                mergedCount++;
+                maximumMergeRounding = Math.Max(maximumMergeRounding, rounding);
             }
 
             maximumSumError = Math.Max(maximumSumError, Math.Abs(sum - 1));
-            if (!signed && sum == 1) continue;
-            changed = true;
+            if (!signed && !merging && sum == 1) continue;
+            // A merge alone moves weight between slots of one joint; only normalization changes the per-vertex sum.
+            if (signed || sum != 1) changed = true;
             if (signed)
             {
                 signedCount++;
@@ -526,9 +615,12 @@ internal static class ModelGltfGeometry
             {
                 if ((slot & 1023) == 0) token.ThrowIfCancellationRequested();
                 var weight = skin.Weights[offset + slot];
-                var normalized = ModelGltfSignedLanes.WrittenWeight(weight, signed, sum, positiveSum);
+                var contribution = merging ? merged![slot] : weight;
+                var normalized = merging
+                    ? ModelGltfSignedLanes.MergedWeight(contribution, sum)
+                    : ModelGltfSignedLanes.WrittenWeight(weight, signed, sum, positiveSum);
                 // Losing a positive influence to float32 underflow violates slot fidelity even if the sum remains valid.
-                if (weight > 0 && normalized == 0) invalid = true;
+                if (contribution > 0 && normalized == 0) invalid = true;
                 if (weights is not null) weights[offset + slot] = normalized;
                 // The weight a signed vertex's lowering moves between joints. Per slot equals per joint here: a signed lane
                 // never shares a joint with a positive lane (Classify), so no joint both gains and loses.
@@ -557,13 +649,40 @@ internal static class ModelGltfGeometry
                 "Every influence slot and joint index is preserved in its original order, including more than four slots. The measured error is the original per-vertex sum's distance from one, before normalization; a signed lane counts in that sum." +
                 (signedCount == 0
                     ? ""
-                    : " A signed lane is written as weight 0 in its own slot and the vertex's positive lanes are divided by their sum; geometry/skin-weights-signed-lane bounds the skinned displacement."),
+                    : " A signed lane is written as weight 0 in its own slot and the vertex's positive lanes are divided by their sum; geometry/skin-weights-signed-lane bounds the skinned displacement.") +
+                (mergedCount == 0
+                    ? ""
+                    : " Positive lanes repeating one joint are merged into that joint's first positive slot; geometry/skin-weights-duplicate-joints reports the merge."),
                 new ModelFidelityBounds("original skin weight sum", "weight", MaximumWeightSumError, maximumSumError)));
             if (signedCount != 0)
                 rows.Add(SignedLaneRow(target, source, signedCount, maximumDropped, maximumMoved, scale, signedLanes));
+            if (mergedCount != 0) rows.Add(DuplicateJointRow(target, source, mergedCount, maximumMergeRounding));
         }
 
         return weights is null ? skin : new SceneSkinInfluences(stride, skin.JointIndices, weights);
+    }
+
+    /// <summary>Reports the merge of positive lanes that repeat one joint, which glTF forbids, with its Float32 rounding.</summary>
+    /// <param name="target">The primitive's exact identity.</param>
+    /// <param name="source">The source primitive.</param>
+    /// <param name="mergedCount">The vertices whose duplicate lanes were merged.</param>
+    /// <param name="maximumRounding">The largest distance between a merged binary64 sum and its Float32 value.</param>
+    /// <returns>Converted when every merged sum is representable, Approximated within one eight-bit weight step, else Degraded.</returns>
+    /// <remarks>
+    ///     Skinning is linear in each joint's total weight, so a representable merge moves no vertex; a rounded merge moves a
+    ///     vertex by at most the rounding times the distance between the positions its joints' matrices give it.
+    /// </remarks>
+    private static ModelFidelityRow DuplicateJointRow(SceneElementRef target, ScenePrimitive source, int mergedCount,
+        double maximumRounding)
+    {
+        return new ModelFidelityRow(target, "geometry/skin-weights-duplicate-joints",
+            maximumRounding == 0 ? ModelFidelityOutcome.Converted :
+            maximumRounding <= MaximumWeightSumError ? ModelFidelityOutcome.Approximated :
+            ModelFidelityOutcome.Degraded,
+            "geometry.skin-weights-duplicate-joints-merged",
+            FormattableString.Invariant(
+                $"{mergedCount} of {source.Vertices.Count} vertices carry two or more positive lanes on the same joint, which glTF forbids (a joint holds at most one nonzero weight per vertex). Each such joint's positive weights are summed in binary64 into its first positive slot, and its later slots keep their joint index with weight 0, so no slot or joint is removed. Skinning is linear in a joint's total weight, so a merge whose sum is representable in Float32 moves no vertex; the largest Float32 rounding of a merged sum is {maximumRounding:R}. Sum normalization then applies exactly as to any other vertex."),
+            new ModelFidelityBounds("merged skin weight rounding", "weight", MaximumWeightSumError, maximumRounding));
     }
 
     /// <summary>Bounds the skinned displacement of the signed-lane lowering, measured over the document's poses.</summary>
@@ -665,12 +784,13 @@ internal static class ModelGltfGeometry
     /// <param name="apply">Whether target buffers may be created.</param>
     /// <param name="normalsChanged">Whether the base normal domain was normalized or reconstructed.</param>
     /// <param name="tangentsChanged">Whether the base tangent domain was normalized or its unused zero slots filled.</param>
+    /// <param name="tangentsOmitted">Whether the unread base tangent attribute is omitted, which omits tangent deltas too.</param>
     /// <param name="token">Cancels every target and vertex scan.</param>
     /// <param name="unsupported">Receives a reason when float32 deltas cannot be represented.</param>
     /// <returns>Derived targets only when application was requested.</returns>
     private static SceneMorphTarget[]? LowerMorphs(ScenePrimitive source, SceneElementRef target, double scale,
-        List<ModelFidelityRow> rows, bool apply, bool normalsChanged, bool tangentsChanged, CancellationToken token,
-        ref string? unsupported)
+        List<ModelFidelityRow> rows, bool apply, bool normalsChanged, bool tangentsChanged, bool tangentsOmitted,
+        CancellationToken token, ref string? unsupported)
     {
         var morphs = apply ? new SceneMorphTarget[source.MorphTargets.Count] : null;
         for (var ordinal = 0; ordinal < source.MorphTargets.Count; ordinal++)
@@ -679,6 +799,8 @@ internal static class ModelGltfGeometry
             var morph = source.MorphTargets[ordinal];
             var identity = new SceneElementRef(SceneElementKind.MorphTarget, target.Index, target.PrimitiveIndex,
                 ordinal);
+            // glTF requires a base attribute for every morph attribute, so an omitted base basis omits its deltas.
+            var dropTangentDeltas = tangentsOmitted && morph.TangentDeltas is not null;
             if (normalsChanged && morph.NormalDeltas is not null)
                 rows.Add(new ModelFidelityRow(identity, "geometry/morph-normal-deformation",
                     ModelFidelityOutcome.Degraded,
@@ -689,12 +811,21 @@ internal static class ModelGltfGeometry
                     ModelFidelityOutcome.Degraded,
                     "geometry.normalized-base-tangent-morph-unbounded",
                     "Relative tangent deltas are retained exactly, but base tangent directions changed through normalization or unused-slot substitution. Unused slots remain outside drawn triangles; no direction bound is established across the complete domain for an arbitrary animation-weight range."));
+            if (dropTangentDeltas)
+                rows.Add(new ModelFidelityRow(identity, "geometry/morph-tangent-deltas", ModelFidelityOutcome.Dropped,
+                    "geometry.unread-morph-tangents-omitted",
+                    "The primitive's base TANGENT attribute is omitted because no normal texture reads it, and glTF requires a base attribute for every morph attribute, so this target's tangent deltas are omitted with it. Position and normal deltas are unaffected, and no drawn result changes."));
             if (morph.AbsolutePositions is not { } absolute)
             {
                 rows.Add(new ModelFidelityRow(identity, "geometry/morph-positions", ModelFidelityOutcome.Exact,
                     "geometry.relative-morph-preserved",
-                    "Relative position, normal, and tangent deltas remain unchanged in their original vertex order."));
-                if (morphs is not null) morphs[ordinal] = morph;
+                    dropTangentDeltas
+                        ? "Relative position and normal deltas remain unchanged in their original vertex order; geometry/morph-tangent-deltas reports the omitted tangent deltas."
+                        : "Relative position, normal, and tangent deltas remain unchanged in their original vertex order."));
+                if (morphs is not null)
+                    morphs[ordinal] = dropTangentDeltas
+                        ? new SceneMorphTarget(morph.Name, morph.PositionDeltas, morph.NormalDeltas)
+                        : morph;
                 continue;
             }
 
@@ -757,7 +888,9 @@ internal static class ModelGltfGeometry
                     : ModelFidelityOutcome.Approximated;
             rows.Add(new ModelFidelityRow(identity, "geometry/morph-positions", outcome,
                 valid ? "geometry.absolute-morph-relative" : "geometry.absolute-morph-unrepresentable",
-                "Absolute positions become float32 relative deltas. The measured position error reconstructs base plus stored delta in float32 at unit morph weight, then applies output scale. Normal and tangent deltas remain exact; arbitrary combined morph weights are outside this bound.",
+                dropTangentDeltas
+                    ? "Absolute positions become float32 relative deltas. The measured position error reconstructs base plus stored delta in float32 at unit morph weight, then applies output scale. Normal deltas remain exact and geometry/morph-tangent-deltas reports the omitted tangent deltas; arbitrary combined morph weights are outside this bound."
+                    : "Absolute positions become float32 relative deltas. The measured position error reconstructs base plus stored delta in float32 at unit morph weight, then applies output scale. Normal and tangent deltas remain exact; arbitrary combined morph weights are outside this bound.",
                 new ModelFidelityBounds("reconstructed morph position", "meters", MaximumPositionMeters,
                     valid ? maximumMeters : null)));
             rows.Add(new ModelFidelityRow(identity, "geometry/morph-rounding", outcome,
@@ -768,7 +901,8 @@ internal static class ModelGltfGeometry
                 new ModelFidelityBounds("reconstructed morph component", "ulp", MaximumMorphUlp,
                     valid ? maximumUlp : null)));
             if (morphs is not null)
-                morphs[ordinal] = new SceneMorphTarget(morph.Name, deltas!, morph.NormalDeltas, morph.TangentDeltas);
+                morphs[ordinal] = new SceneMorphTarget(morph.Name, deltas!, morph.NormalDeltas,
+                    dropTangentDeltas ? null : morph.TangentDeltas);
         }
 
         return morphs;

@@ -474,3 +474,64 @@ files and Bethesda's separate `8ca8c5e2` lowering bundle. The comparison scripts
 remain local in the ignored reproduction folder; `resume-20261004.json` records
 their hashes and the retained native capture. Completed logs were compressed
 with decoded-hash verification in `resume-retention.json`.
+
+### Completed comparison, October 4
+
+The memory blocker above is resolved. `build-media-blender-resume.json` records
+successful Full Release runtime/test compilation, the unchanged 103/112 warning
+baselines and all 22 focused cases passing without skips. The earlier 34 Media
+passes were reused. `receipt.json` now records both diagnostic exports, the
+managed and GLB dumps, and Blender sampling as completed. No native recapture,
+source scaling, production-admission change or consumer pin bump was needed.
+
+The [interactive comparison](../TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified/index.html)
+contains the 129-frame animation, video, error chart and complete measurement
+tables. The [worst-pose still](../TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified/worst-pose.png)
+shows the exact maximum sample, which falls between video frames. These are
+geometry renders from recorded playback, not footage of the game or AWE GUI.
+
+| Comparison to shipped Granny DLL | Maximum sampled position distance | Time / vertex |
+| --- | ---: | --- |
+| Managed evaluator | 0.0000747396493 output units | Entire sampled grid maximum |
+| Diagnostic GLB | 1.0148572931381827 output units | 1.45 s / 156 |
+| Diagnostic Blender | 1.016250137391536 output units | 1.45 s / 156 |
+
+Both exports compare 806,310 vertex positions: 1,395 vertices at 578 common times,
+with no missing reference rows. Source hashes, topology-based vertex identities,
+time-grid hashes and repeatable Blender reseeks were checked. The scene unit
+scale is still unverified; the report's millimeter labels assume its declared
+one unit equals one meter. Do not convert those labels into a physical game-scale
+claim. These samples also do not establish a complete-clip error bound.
+
+The peak's dominant joint is `Bip01 R Finger11`, but its local matrix agrees to
+about 1.78e-15. The large displacement is inherited from its animated ancestors.
+At stored Float32 1.45 seconds, the right forearm/upper arm/hand destination
+matrices follow straight chords between native samples at approximately
+1.438567877 and 1.469804764 seconds. Their maximum component differences from
+native at the interior point are 0.03403544 / 0.01723152 / 0.01387361; their
+differences from those endpoint chords are only about 1.16e-5 / 9.30e-6 / 7.69e-6.
+This identifies native-motion undersampling in the published diagnostic candidate,
+rather than a new parser error or an isolated bad finger transform. GLB completed
+zero native resampling passes before the diagnostic path published its refused
+candidate. Blender independently writes linear matrix lanes, so it does not rely
+on GLB's affine helper factorization.
+
+`peak-diagnosis.json` and `scripts/diagnose-peak.ps1` retain the exact interval,
+original curve reconstruction, all 42 local comparisons, and loaded binary/GLB
+hashes. They reproduce the local-channel diagnosis without another export or
+native capture. `worst-pose.json` records the separate still's input/output hashes.
+
+Next implementation work is native-motion approximation/refinement, retaining
+the complete-window proof and fixed limits. In particular,
+`BlendNativeHierarchyRefinement.VisitAttempt` currently accumulates requests until
+its entire pending-window stack finishes. Determine whether useful requests are
+left unapplied when work runs out before introducing bounded early resampling.
+The current receipt alone does not prove that scheduling caused its exhaustion.
+Preserve final-revision evidence, cumulative budgets, cancellation and exact-key
+refusals. More initial samples alone cannot fix an exact-key arithmetic floor.
+
+The unverified writer paths remain internal; public GLB and Blender outputs are
+independent and still require their normal admission. All migration and release
+gates remain open. Completed build logs are compressed with verified decoded
+hashes. Retain this single current reproduction for the targeted correction;
+do not repeat the native capture, passing builds or complete rendering unchanged.

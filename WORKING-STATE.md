@@ -9,23 +9,34 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: resume Claude's approved Reporter playback comparison (October 4).**
+**Active: Reporter playback comparison completed; export refinement next (October 4).**
 
-Canonical Shared code is at `5da29607`, preserving Claude's internal diagnostic
-writer paths and tests with the resumed fixes. The owner approved unverified comparison
-outputs in the "Multitool Shared foundation handoff" session, then asked this
-Foundation session to resume it. Production export admission stays unchanged.
-The retained native Granny DLL capture is complete. The refreshed Media runtime
-and tests compile with existing warnings and all 34 focused cases pass. The
-Blender checks had two new test-directory setup failures, now fixed in source.
-Its rebuild timed out before compilation at the default 4 GiB admission, with
-about 2.5 GiB free at the final check. No owned build or probe remains running.
-Next: build Blender only, retaining the passing Media receipt, then execute the
-GLB/Blender sampling and rendering. The
-comparison scripts and retained captures are in
-`TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified`.
-No finished animation comparison or consumer adoption is claimed yet. All
-unrelated dirty files and Bethesda's unmerged GLB lowering branch are preserved.
+Canonical diagnostic source/tests are checkpointed at `5da29607`; documentation
+checkpoint `7dabeb7a` precedes the completed run. The retained Media checks pass
+34/34; the Blender-only resumed Full build now passes 22/22 (103/112 existing
+runtime/test warnings, zero errors). No owned build, probe or Blender process is
+running. The earlier memory-admission failure remains historical evidence.
+
+Both explicitly UNVERIFIED diagnostic exports were written and compared with the
+shipped Granny DLL over 578 times / 1,395 vertices. Managed-to-DLL maximum sampled
+position difference is 0.00007473965 output units. GLB reaches 1.014857293 and
+Blender 1.016250137 units at 1.45 seconds, vertex 156. These are sampled distances,
+not whole-clip bounds; the physical game unit scale remains unverified. The
+measured peak is inherited from coarse upper-arm/forearm/hand matrix chords,
+not the finger's local transform. Production refusal remains unchanged.
+
+The local [interactive report](TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified/index.html)
+contains 129 animation frames, video, charts and metadata. The
+[exact worst-pose still](TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified/worst-pose.png)
+shows the 1.45-second sample between regular video frames. These are rendered
+geometry comparisons against DLL playback, not in-game footage or AWE GUI captures.
+
+Next: repair native-motion approximation/refinement without relaxing production
+limits. Inspect Blender's delayed application of requested keys before attributing
+its budget exhaustion to that scheduling; final acceptance still needs complete
+windows, saved-output readback and AWE adoption. Preserve the current reproduction,
+passing build receipts, unrelated dirty files and Bethesda's unmerged `8ca8c5e2`
+GLB lowering bundle. All M1-M6 and TB1-TB6 remain active and incomplete.
 
 **Previous checkpoint: Claude Code, October 3 afternoon, `c4be4a85`.**
 

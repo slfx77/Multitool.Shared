@@ -51,19 +51,25 @@ internal static class BlendArmatureDestinationBounds
         point[2] = B.Exact(position.Z);
         Span<B> armaturePoint = stackalloc B[3];
         A.Transform(palette.TargetToArmature, point, armaturePoint);
+        Span<B> input = stackalloc B[3];
+        armaturePoint.CopyTo(input);
+        Span<B> images = stackalloc B[12];
+        images.Clear();
         Span<B> delta = stackalloc B[3];
         delta.Clear();
         Span<B> transformed = stackalloc B[3];
         var total = B.Exact(0);
         BlendArmaturePointDiagnostic? context = null;
         var maximumWidth = -1d;
-        foreach (var group in groups)
+        for (var index = 0; index < groups.Length; index++)
         {
             token.ThrowIfCancellationRequested();
+            var group = groups[index];
             if (group.Weight <= 0) continue;
             var weight = A.Input(B.Exact(group.Weight));
             A.Transform(palette.Channels[group.Joint], armaturePoint, transformed);
             palette.RefinePoint(group.Joint, armaturePoint, transformed, out var channelDiagnostic, token);
+            transformed.CopyTo(images.Slice(index * 3, 3));
             var width = group.Weight * BlendArmaturePointDiagnostic.Width(channelDiagnostic.After);
             if (width > maximumWidth)
             {
@@ -92,7 +98,7 @@ internal static class BlendArmatureDestinationBounds
         if (context is { } movedContext) context = movedContext with { ModifierMoved = armaturePoint[movedContext.Axis] };
         A.Transform(palette.ArmatureToTarget, armaturePoint, point);
         if (context is { } outputContext) context = outputContext with { ModifierOutput = point[outputContext.Axis] };
-        palette.RefineInputPosition(position, groups, point, out var inputContext, token);
+        palette.RefineInputPosition(position, groups, input, images, point, out var inputContext, token);
         if (context is { } completedContext) context = completedContext with { InputContraction = inputContext };
         token.ThrowIfCancellationRequested();
         point.CopyTo(destination);

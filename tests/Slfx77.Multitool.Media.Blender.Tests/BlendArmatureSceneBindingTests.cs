@@ -52,14 +52,16 @@ public sealed class BlendArmatureSceneBindingTests
                 actual, point, out var diagnostic, token);
             if (phase is null)
             {
-                Assert.NotNull(diagnostic?.InputContraction);
+                Assert.True(Assert.IsType<BlendArmatureInputPointDiagnostic>(diagnostic?.InputContraction).InputWitness);
                 Assert.Same(channels.Matrices[0], actual.Channels[0]);
                 Assert.All(actual.Channels[0].Components, lane => Assert.Equal(lane.Low, lane.High));
                 Assert.InRange(PositionBound(Weights(source), binding, window, actual), 0, .0005);
             }
             else
             {
-                Assert.Null(diagnostic?.InputContraction);
+                var modifier = Assert.IsType<BlendArmatureInputPointDiagnostic>(diagnostic?.InputContraction);
+                Assert.False(modifier.InputWitness);
+                Assert.True(modifier.Completed);
                 Assert.True(Assert.IsType<BlendArmaturePointDiagnostic>(diagnostic).PointProof);
                 Assert.NotSame(channels.Matrices[0], actual.Channels[0]);
                 Assert.Equal(original.Channels[0].Components, actual.Channels[0].Components);
@@ -201,7 +203,7 @@ public sealed class BlendArmatureSceneBindingTests
             Assert.Equal(index, window.SourcePose.AnimationIndex);
             var contraction = window.Hierarchy[JointNode[0]].DestinationPointComparisonWork;
             Assert.True(contraction > 0);
-            expectedWork += 1 + 4 + Positions.Length * (2 + contraction);
+            expectedWork += 1 + 4 + Positions.Length * (3 + contraction);
             var palette = binding.Enclose(window, token);
             var bound = PositionBound(weights, binding, window, palette);
             if (bound > .1)
@@ -233,7 +235,8 @@ public sealed class BlendArmatureSceneBindingTests
         Assert.Equal(1, moving[^1].Last);
         for (var index = 1; index < moving.Length; index++) Assert.Equal(moving[index - 1].Last, moving[index].First);
         // Preparation charges two. Every window charges one helper product plus four channel-witness residual
-        // preparations, and each vertex query charges the inverse witness's two items plus the joint recurrence depth.
+        // preparations, and each vertex query charges the inverse witness's two items, the joint recurrence depth
+        // and one shared-coefficient modifier contraction.
         Assert.Equal(2 + expectedWork, bindingWork);
         Assert.True(coordinator.WorkItems > bindingWork);
     }
@@ -327,7 +330,8 @@ public sealed class BlendArmatureSceneBindingTests
         Assert.Equal(snapshot, Assert.Single(recovered.Channels).Components);
     }
 
-    /// <summary>Animated windows attach unmeasured channel point witnesses while measured channels and input contraction stay rest-only.</summary>
+    /// <summary>Animated windows attach unmeasured channel point witnesses and the shared-coefficient modifier contraction,
+    /// while measured channels and the input witness stay rest-only.</summary>
     [Fact]
     public void AnimatedWindowsCarryChannelPointProofWithoutMeasuredRestData()
     {
@@ -353,14 +357,17 @@ public sealed class BlendArmatureSceneBindingTests
             out var diagnostic, token);
         var contraction = window.Hierarchy[JointNode[0]].DestinationPointComparisonWork;
         Assert.True(contraction > 0);
-        Assert.Equal(before + 7 + contraction, charged);
+        Assert.Equal(before + 8 + contraction, charged);
         var context = Assert.IsType<BlendArmaturePointDiagnostic>(diagnostic);
         Assert.True(context.PointProof);
         Assert.True(context.InverseWitness);
         Assert.True(context.Completed);
         Assert.True(context.JointContraction);
         Assert.True(BlendArmaturePointDiagnostic.Width(context.JointStageAfter) <= BlendArmaturePointDiagnostic.Width(context.JointStageBefore));
-        Assert.Null(context.InputContraction);
+        var modifier = Assert.IsType<BlendArmatureInputPointDiagnostic>(context.InputContraction);
+        Assert.False(modifier.InputWitness);
+        Assert.True(modifier.Completed);
+        Assert.Equal(1, modifier.PositiveGroups);
         Assert.True(BlendArmaturePointDiagnostic.Width(context.After) <= BlendArmaturePointDiagnostic.Width(context.Before));
         // The joint world at 0.5 s is x = 3.25 and the rest inverse removes 3, so the stored point moves by 0.25.
         // Both modifier-space transforms are identity here, so armature-local and mesh-local coordinates agree.

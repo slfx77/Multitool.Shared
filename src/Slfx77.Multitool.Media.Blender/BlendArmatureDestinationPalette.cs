@@ -20,14 +20,15 @@ internal sealed class BlendArmatureDestinationPalette
     private readonly BlendArmatureChannelPointBounds?[]? _pointBounds;
     private readonly Action<int>? _chargeWork;
     private readonly BlendArmatureInputPointBounds? _inputPointBounds;
+    private readonly bool _modifierContraction;
 
     /// <summary>Retains a completely validated, privately owned palette array and its object-space factors.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification = "Retains exact phase owners and the two independent optional point witnesses.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification = "Retains exact phase owners and the independent optional point and modifier contractions.")]
     private BlendArmatureDestinationPalette(BlendMatrixEnvelope[] channels,
         BlendMatrixEnvelope targetToArmature, BlendMatrixEnvelope armatureToTarget,
         BlendArmatureSceneBinding? binding = null, BlendNativeHierarchyWindow? window = null,
         BlendArmatureChannelPointBounds?[]? pointBounds = null, Action<int>? chargeWork = null,
-        BlendArmatureInputPointBounds? inputPointBounds = null)
+        BlendArmatureInputPointBounds? inputPointBounds = null, bool modifierContraction = false)
     {
         _channels = channels;
         _binding = binding;
@@ -35,6 +36,7 @@ internal sealed class BlendArmatureDestinationPalette
         _pointBounds = pointBounds;
         _chargeWork = chargeWork;
         _inputPointBounds = inputPointBounds;
+        _modifierContraction = modifierContraction;
         Channels = Array.AsReadOnly(channels);
         TargetToArmature = targetToArmature;
         ArmatureToTarget = armatureToTarget;
@@ -91,21 +93,54 @@ internal sealed class BlendArmatureDestinationPalette
             _binding, _window, _pointBounds, chargeWork, proof);
     }
 
-    /// <summary>Charges before optional true-rest input contraction; refusal and cancellation never become numerical fallback.</summary>
+    /// <summary>Attaches the shared-coefficient modifier contraction to a palette without the measured input proof.</summary>
+    /// <param name="chargeWork">Persistent accounting charged one item before each query with positive groups.</param>
+    /// <param name="token">Cancels before publication.</param>
+    /// <returns>The same channels, factors, owners and point witnesses with the contraction attached.</returns>
+    /// <exception cref="InvalidOperationException">The palette already carries an input or modifier contraction.</exception>
+    /// <remarks>Later ForWindow, WithPointBounds and WithInputPointBounds results drop it, as they drop the input proof.</remarks>
+    internal BlendArmatureDestinationPalette WithModifierContraction(Action<int>? chargeWork, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (_inputPointBounds is not null || _modifierContraction)
+            throw new InvalidOperationException("A Blender palette carries at most one modifier input contraction.");
+        return new BlendArmatureDestinationPalette(_channels, TargetToArmature, ArmatureToTarget,
+            _binding, _window, _pointBounds, chargeWork, null, true);
+    }
+
+    /// <summary>Charges before an optional input contraction; refusal and cancellation never become numerical fallback.</summary>
+    /// <param name="position">The emitted stored mesh position.</param>
+    /// <param name="groups">The groups of the enclosure that called this method.</param>
+    /// <param name="input">That enclosure's armature-space input point.</param>
+    /// <param name="images">That enclosure's refined channel image for each group slot.</param>
+    /// <param name="destination">The completed original output, narrowed in place.</param>
+    /// <param name="diagnostic">The attached contraction's evidence, or null when none ran.</param>
+    /// <param name="token">Cancels charging, the contraction and publication.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
+        "Fixed spans from the calling enclosure keep both input contractions allocation-free.")]
     internal void RefineInputPosition(System.Numerics.Vector3 position, ReadOnlySpan<BlendNativeSkinGroup> groups,
+        ReadOnlySpan<SceneClockInterval> input, ReadOnlySpan<SceneClockInterval> images,
         Span<SceneClockInterval> destination, out BlendArmatureInputPointDiagnostic? diagnostic, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
+        diagnostic = null;
         var positiveGroups = BlendArmatureInputPointBounds.PositiveGroupCount(groups);
-        if (_inputPointBounds is not { } proof || positiveGroups == 0)
+        if (positiveGroups == 0) return;
+        if (_inputPointBounds is { } proof)
         {
-            diagnostic = null;
-            return;
+            _chargeWork?.Invoke(checked(positiveGroups * proof.QueryWorkItems));
+            token.ThrowIfCancellationRequested();
+            proof.Refine(position, groups, destination, out var completed, token);
+            diagnostic = completed;
         }
-        _chargeWork?.Invoke(checked(positiveGroups * proof.QueryWorkItems));
-        token.ThrowIfCancellationRequested();
-        proof.Refine(position, groups, destination, out var completed, token);
-        diagnostic = completed;
+        else if (_modifierContraction)
+        {
+            _chargeWork?.Invoke(1);
+            token.ThrowIfCancellationRequested();
+            BlendArmatureModifierContraction.Refine(position, groups, input, images, ArmatureToTarget, destination,
+                out var completed, token);
+            diagnostic = completed;
+        }
     }
 
     /// <summary>Charges before optional fixed-size contraction; budget and cancellation failures cannot become numerical fallbacks.</summary>

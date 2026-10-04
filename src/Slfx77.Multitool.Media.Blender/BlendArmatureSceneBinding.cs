@@ -13,7 +13,8 @@ namespace Slfx77.Multitool.Media.Blender;
 /// armatures both have identity local transforms under mt_root; their world inverses and modifier products are
 /// still executed and never algebraically canceled. Animated joint worlds come from the same hierarchy window;
 /// measured rest channels and the input witness apply to true rest only, while unmeasured rest and every
-/// animated window attach channel point witnesses built from that window's own joint worlds.
+/// animated window attach channel point witnesses built from that window's own joint worlds. Every palette without
+/// the input witness carries the shared-coefficient modifier contraction, which uses no measured data.
 /// Every inverse site uses the binding's reciprocal schedule; a qualified schedule holds only for the executable
 /// whose measurement selected it, and the complete-scene owner records that premise in its fidelity rows.
 /// One query's temporary matrices and the retained static recipe are included in the memory charge. Callers must
@@ -177,7 +178,8 @@ internal sealed class BlendArmatureSceneBinding
             measured.RequireContained(palette.Channels, token);
             var completed = BlendArmatureDestinationPalette.FromRuntimeMatrices(measured.Matrices,
                 palette.TargetToArmature, palette.ArmatureToTarget, token).ForWindow(this, window);
-            return _inputPointBounds is null ? completed : completed.WithInputPointBounds(_inputPointBounds, _chargeWork, token);
+            return _inputPointBounds is null ? completed.WithModifierContraction(_chargeWork, token)
+                : completed.WithInputPointBounds(_inputPointBounds, _chargeWork, token);
         }
         // The original complete graph remains authoritative for unmeasured rest and every animated window.
         // Reserve optional point-witness work before allocation; numerical fallback inside a witness must
@@ -193,7 +195,7 @@ internal sealed class BlendArmatureSceneBinding
                 BlendMatrixEnvelope.FromAffine(node.DestinationRuntimeWorld), _armatureWorldInverse, palette.Channels[joint],
                 _inverseBoneWitnesses[joint], node, window.Output, token);
         }
-        return palette.WithPointBounds(points, _chargeWork, token);
+        return palette.WithPointBounds(points, _chargeWork, token).WithModifierContraction(_chargeWork, token);
     }
 
     /// <summary>Compares original raw Granny normal execution with the saved native graph over one complete window.</summary>

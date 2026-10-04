@@ -183,7 +183,7 @@ internal sealed class BlendArmatureInputPointBounds
         if (destination.Length < 3) throw new ArgumentException("An input contraction requires three output lanes.", nameof(destination));
         var context = new BlendArmatureInputPointDiagnostic
         {
-            Position = position, PositiveGroups = PositiveGroupCount(groups),
+            Position = position, PositiveGroups = PositiveGroupCount(groups), InputWitness = true,
             BeforeX = destination[0], BeforeY = destination[1], BeforeZ = destination[2],
             AfterX = destination[0], AfterY = destination[1], AfterZ = destination[2]
         };
@@ -327,7 +327,7 @@ internal sealed class BlendArmatureInputPointBounds
     }
 
     /// <summary>Replays the original transform_point stores and flushing while tracking only local absolute loss.</summary>
-    private static Scalar Transform(ReadOnlySpan<B> point, BlendMatrixEnvelope matrix, int axis)
+    internal static Scalar Transform(ReadOnlySpan<B> point, BlendMatrixEnvelope matrix, int axis)
     {
         var sum = Scalar.Exact(B.Exact(0));
         for (var component = 0; component < 3; component++)
@@ -337,7 +337,7 @@ internal sealed class BlendArmatureInputPointBounds
     }
 
     /// <summary>Applies only the three-coordinate linear part to an exact-real reference or residual vector.</summary>
-    private static B Linear(ReadOnlySpan<B> point, BlendMatrixEnvelope matrix, int axis)
+    internal static B Linear(ReadOnlySpan<B> point, BlendMatrixEnvelope matrix, int axis)
     {
         var value = B.Exact(0);
         for (var component = 0; component < 3; component++) value += point[component] * matrix.Components[component * 4 + axis];

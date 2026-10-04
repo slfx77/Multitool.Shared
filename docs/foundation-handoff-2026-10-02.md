@@ -420,3 +420,57 @@ The GLB path is unchanged at 0.544 mm, because no Core or Media code changed.
 - The two pre-existing Blender test failures above.
 - Unverified premises: the measurement covers only this binary, and the lease
   assumes Windows refuses to rename a directory above an open file.
+
+## Follow-up, October 4: diagnostic playback comparison
+
+The owner approved Claude's proposal to save explicitly unverified diagnostic
+GLB and Blender outputs for a side-by-side animation comparison. This is an
+internal test path, not a public conversion option or acceptance of weaker
+production limits. The separate work-counter proposal remains deferred while
+the comparison is completed. The Foundation session resumed this work from
+`27e22b04` and Claude's uncommitted implementation.
+
+The working reproduction is
+`TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified`.
+Its shipped-DLL reference capture is complete: 578 animation samples plus rest,
+with the retained rest, zero and half-second checks matching bit for bit. This
+is playback through the shipped runtime with an identity actor root and a fresh
+instance per time, not footage captured from the running game.
+
+Claude's Media scratch checks passed. Its Blender scratch run compiled both
+projects and reported 253 passed, two failed and three explicit skips. Both new
+failures came from the diagnostic test helper writing its wrapper before creating
+the temporary root; the resumed session fixed that setup. A method-scoped S1244
+suppression documents the exact endpoint equality needed for diagnostic labels.
+The diagnostic source and test fixes are committed as `5da29607`. The refreshed
+Media runtime and tests compile at their existing warning baselines and all 34
+focused checks pass with no skips (`build-media.json`). Its runtime compiled
+before the checkpoint and tests afterward; the receipt identifies the exact
+binaries. The Blender rebuild timed out after ten minutes waiting behind the
+unchanged 4 GiB admission check (`build-media-blender.json`); no compilation or
+tests started. About 2.5 GiB was free at the final check. No owned build, test,
+probe or Blender process remains running.
+
+The resumed comparison-script fixes validate vertex identity and ordered topology,
+retain Blender's declared-root reconstruction error, check the sample grid and
+reference hashes, and preserve large measured differences in the report. Python
+syntax and small in-memory sampler checks pass. The C# dump helper and the actual
+export, Blender sampling and render still need execution; no completed comparison
+or new consumer adoption is claimed here.
+
+Media does not need another build while its source and recorded binaries remain
+unchanged. Next, from the reproduction folder, run:
+
+```powershell
+pwsh -NoProfile -Command "& './scripts/playback-build.ps1' -Group Media.Blender -ReceiptName build-media-blender-resume -Filter '*BlendUnverifiedDiagnosticTests','*ModelBlendNativeOwnershipTests','*BlendPackageManifestTests','*ModelPackageRequestTests'" *> build-media-blender-resume.log
+pwsh -NoProfile -File ./scripts/reporter-playback.ps1 -BlenderReceipt ./build-media-blender-resume.json *> playback.log
+python -B ./scripts/playback_report.py report --reference native
+```
+
+Blender launches additionally require 4.5 GiB free. Do not rerun the native
+capture or regenerate its existing time grid. The existing Media success and
+Blender admission failure receipts stay separate. Preserve the unrelated dirty
+files and Bethesda's separate `8ca8c5e2` lowering bundle. The comparison scripts
+remain local in the ignored reproduction folder; `resume-20261004.json` records
+their hashes and the retained native capture. Completed logs were compressed
+with decoded-hash verification in `resume-retention.json`.

@@ -1,6 +1,6 @@
 # Current implementation work
 
-Updated October 2, 2026. The six-milestone completion program, original
+Updated October 4, 2026. The six-milestone completion program, original
 requirement identifiers and TB1-TB6 remain active and incomplete. AWE is the
 active Foundation consumer; migrate AWE, then Neversoft, Bethesda and Oregon Trail.
 The owner authorized Foundation to take pending Shared work on September 27;
@@ -9,7 +9,25 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Claude Code, October 3 afternoon: Shared at `c4be4a85`.**
+**Active: resume Claude's approved Reporter playback comparison (October 4).**
+
+Canonical Shared code is at `5da29607`, preserving Claude's internal diagnostic
+writer paths and tests with the resumed fixes. The owner approved unverified comparison
+outputs in the "Multitool Shared foundation handoff" session, then asked this
+Foundation session to resume it. Production export admission stays unchanged.
+The retained native Granny DLL capture is complete. The refreshed Media runtime
+and tests compile with existing warnings and all 34 focused cases pass. The
+Blender checks had two new test-directory setup failures, now fixed in source.
+Its rebuild timed out before compilation at the default 4 GiB admission, with
+about 2.5 GiB free at the final check. No owned build or probe remains running.
+Next: build Blender only, retaining the passing Media receipt, then execute the
+GLB/Blender sampling and rendering. The
+comparison scripts and retained captures are in
+`TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified`.
+No finished animation comparison or consumer adoption is claimed yet. All
+unrelated dirty files and Bethesda's unmerged GLB lowering branch are preserved.
+
+**Previous checkpoint: Claude Code, October 3 afternoon, `c4be4a85`.**
 
 Read the [afternoon follow-up](docs/foundation-handoff-2026-10-02.md#follow-up-october-3-afternoon).
 All code is committed; no build, test, diagnostic or Blender process is running.

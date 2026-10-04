@@ -9,29 +9,26 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Claude Code, October 3 afternoon: Shared at `2903aab6`, uncommitted Blender work.**
+**Claude Code, October 3 afternoon: Shared at `c4be4a85`.**
 
 Read the [afternoon follow-up](docs/foundation-handoff-2026-10-02.md#follow-up-october-3-afternoon).
-No build, test, diagnostic or Blender process is running.
+All code is committed; no build, test, diagnostic or Blender process is running.
 
 The game's unit scale is unverifiable from game evidence, so choosing a unit is an
 owner decision. The installed official Blender 5.1.1 computes matrix-inverse
-reciprocals by packet division; the receipt is
-`blender-inverse-qualification-20261003` in the run folder. Commit `2903aab6`
-models the modifier's armature-to-target product with Blender's measured pair
-reduction.
+reciprocals by packet division, and `95841bf8` uses that narrower schedule only
+while a write-time lease pins the executable with the measured hash. With exact
+singleton arithmetic and the shared-coefficient modifier contraction, the original
+Reporter Blender export passes the 2-second window that refused at 2.925 mm, then
+stops when the 1,048,576-item persistent work allowance runs out during later
+bisection. Whether more work would finish the clip is unknown; measuring work per
+window, charging proofs only where needed, or raising the allowance is an owner
+decision. GLB is unchanged at 0.544 mm. Neither format has a saved output.
 
-The working tree of the Media.Blender project and its tests holds three further
-changes, written with tests but not compiled: exact singleton arithmetic, a
-division schedule pinned to the measured executable's hash, and the
-shared-coefficient modifier contraction. They wait for a build, because the build
-runner needs 4 GB of free memory and the machine stayed at 1.2-3.2 GB for over two
-hours. Do not discard or commit them without a passing scratch build.
-
-Last bounds are unchanged: Blender 2.925 mm, GLB 0.544 mm, limit 0.5 mm. AWE
-remains at `886c49f`, Shared pin `535f8b87`. All M1-M6 and TB1-TB6 remain
-incomplete. No backups, checkouts, payload copies or build trees.
-[Retention policy](docs/storage-retention.md).
+The evidence build passed 240 focused cases at the 103/112 warning baselines. Two
+Blender test failures predate this work. AWE remains at `886c49f`, Shared pin
+`535f8b87`. All M1-M6 and TB1-TB6 remain incomplete. No backups, checkouts,
+payload copies or build trees. [Retention policy](docs/storage-retention.md).
 
 **Completed: shared native timeline caption correction.** Canonical runtime
 `d3954a9a` rounds reconstructed ticks before whole-second formatting. Its source

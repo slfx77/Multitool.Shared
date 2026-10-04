@@ -354,51 +354,69 @@ Receipt: `blender-inverse-qualification-20261003.tar.gz` (SHA-256
 `blender-inverse-qualification-20261003.json` in the run folder. It holds this
 session's probes, cases, Blender outputs, replay programs and reports.
 
-### State of the code
+### Commits and checks
 
-Only `2903aab6` is committed. The following is written, with tests, in the working
-tree of `src/Slfx77.Multitool.Media.Blender` and its test project, but it has not
-been compiled or tested:
+| Commit | Change |
+| --- | --- |
+| `2903aab6` | `armature_to_target` uses Blender's measured pair reduction |
+| `53cc2910` | Exact singleton sums and products stay single-valued; stores admit flush-to-zero from the unrounded value |
+| `382063fd` | The ordinary component store admits flush-to-zero the same way |
+| `95841bf8` | Division inverse schedule, qualified by a write-time lease on the measured executable; fidelity rows name its hash |
+| `c4be4a85` | Shared-coefficient modifier contraction on every palette without the true-rest input witness |
 
-- Exact singleton arithmetic: `Sum`, `Difference` and `Multiply` in
-  `BlendArmatureDestinationArithmetic` keep exact results single-valued, so exact
-  Float32 ties no longer split one hardware result into two. The pair product,
-  `transform_point`, the inverse packet graph, the inverse witness and the channel
-  proof's replay use them.
-- Division schedule: `BlendInverseReciprocalSchedule`, `BlendInverseProfile`,
-  `BlendRuntimeQualification` (the one measured executable) and
-  `BlendExecutableLease`. At write time the lease opens the located executable
-  with read-only sharing, requires a path without reparse points, hashes it and,
-  on an exact match, yields the division profile. It stays held through
-  `prepare_armatures` and the import. Any other executable keeps the admitted
-  eight-unit hull. The schedule reaches every binding inverse site, and position
-  and normal fidelity rows name the executable hash.
-- Modifier contraction: `BlendArmatureModifierContraction`, attached by
-  `BlendArmatureDestinationPalette.WithModifierContraction` to every palette
-  without the true-rest input witness. It counts the modifier input once through
-  the shared stored weight coefficient and uses no measured data.
-- Tests: new `BlendInverseQualificationTests` and
-  `BlendArmatureModifierContractionTests`. Additions cover four Blender-measured
-  inverses reproduced exactly under division, exact ties, schedule flow through
-  bindings and geometry, and updated work counts.
+A read-only review workflow (five reviewers, two adversarial verifiers) confirmed
+one defect, now fixed in `53cc2910`. An exact product just below the smallest
+normal float rounds to that normal, while x86 flush-to-zero stores 0, and the
+stores decided flushing from the rounded value. Following the reviewers' other
+notes, the lease also requires the open handle's final path to equal the
+requested path on a local fixed drive. That rejects junctions, symbolic links,
+`subst` and network drives. The tests gained fractional and two-group contraction
+weights, resolved fidelity rows under both profiles, the writer's lease seam and
+the bone-rest inverse site.
 
-It is not built because the build runner admits work only at 4 GB of free
-physical memory. From 09:22 to 11:33 free memory stayed between 1.2 and 3.2 GB
-under the desktop workload. One admission attempt timed out after 10 minutes and a
-two-hour watcher never reached the floor. The floor was not lowered.
+Checks ran in Full Release at the existing warning baselines, 103 runtime and 112
+test warnings:
 
-Next, once at least 4 GB is free:
+- A scratch run of the whole Blender test project ran 1,351 cases. It found two
+  failures in new tests, fixed before the commits, and two that predate this work.
+  `MediaBlenderArchitectureTests.ImportScriptNeverDispatchesOnKind` reports that the
+  importer compares an opaque native kind.
+  `BlendGranny2DurationTests.ResolvedDurationDoesNotAdmitRawWriterOrDropNeighborClip`
+  finds different plan and package refusal messages. Their code and tests are
+  unchanged since `78c4ef42`.
+- The evidence build `inverse-qualification.json` on `c4be4a85` passed 240 focused
+  cases, skipped 4 explicit ones and failed none.
 
-1. Run a scratch Media.Blender build with the armature, inverse, geometry and
-   skin-normal test classes plus the two new classes, and fix what it reports.
-2. Commit in three parts: exact arithmetic, the division schedule with its lease,
-   and the modifier contraction. Four files carry hunks of two parts:
-   `BlendMatrixInverseBounds`, `BlendArmatureInputPointBounds`,
-   `BlendArmatureSceneBinding` and its tests.
-3. Run the evidence build and one original-file Blender diagnostic. The
-   inverse-rest factor (five Float32 units at 261) and the 2.0e-4 modifier input
-   width should fall to rounding level. Whether the 0.5 mm limit then passes is
-   unknown.
+### Diagnostic result
 
-Unverified premises: the measurement covers only this binary, and the lease
-assumes Windows refuses to rename a directory above an open file.
+`inverse-qualification-blend.json` ran the original Reporter Blender export with
+all clips at scale 1, under the division profile. A reflection call to the built
+lease confirmed that it qualifies the installed executable with that hash. The
+clip-0 midpoint probe at 2 seconds, which refused at 2.925 mm before, now passes
+the fixed limits. About 30 seconds into the run, bisection of later clip-0 windows
+stopped: "Complete Blender hierarchy preparation exhausted its persistent work
+allowance", which is 1,048,576 items. There is no saved output or readback.
+
+This is a resource refusal, not a precision refusal at any visited window, and the
+allowance was not changed. Every vertex of every window pays for the channel point
+proof (two items plus the joint recurrence depth per group) and one contraction
+item. How many windows a whole-clip bisection needs, and whether every window
+would pass, is unknown: if the bounds now sit just under the limit, windows must
+be very narrow, and a later window could still refuse. Owner options:
+
+1. First record accepted windows, work per window and the largest accepted bound,
+   then decide.
+2. Run the point proofs and contraction only for vertices whose plain enclosure
+   exceeds the limit, so typical windows cost far less.
+3. Raise the persistent work allowance.
+
+The GLB path is unchanged at 0.544 mm, because no Core or Media code changed.
+
+### Open follow-ups
+
+- The same rounded-value flush pattern appears in Core stores, for example
+  `SceneHierarchyFloatImages.Store`. It matters only for values within 2^-150 of the
+  smallest normal float and was not changed here.
+- The two pre-existing Blender test failures above.
+- Unverified premises: the measurement covers only this binary, and the lease
+  assumes Windows refuses to rename a directory above an open file.

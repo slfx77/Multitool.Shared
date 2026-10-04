@@ -200,6 +200,41 @@ public sealed class ModelGlbGranny2AnimationTests : IDisposable
         Assert.Equal(WeightBytes, source.Meshes[0].Primitives[0].SkinInfluences!.Granny2FourWeightBytes);
     }
 
+    /// <summary>The internal diagnostic seam leaves a passing proof's rows, bytes, reason and asset extras unchanged.</summary>
+    [Fact]
+    public async Task UnverifiedSeamIsInertWhenTheProofPasses()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = CreateSource(token);
+        var product = await PublishAsync(new ModelGlbWriter(), source, "product.glb", token);
+        var diagnostic = await PublishAsync(new ModelGlbWriter { UnverifiedGranny2Diagnostic = true }, source,
+            "diagnostic.glb", token);
+
+        Assert.Equal(ModelItemOutcome.Converted, product.Result.Outcome);
+        Assert.Equal(ModelItemOutcome.Converted, diagnostic.Result.Outcome);
+        Assert.Null(product.Result.Reason);
+        Assert.Null(diagnostic.Result.Reason);
+        Assert.Equal(product.Resolved.Rows, diagnostic.Resolved.Rows);
+        Assert.Equal(product.Result.Fidelity.Rows, diagnostic.Result.Fidelity.Rows);
+        Assert.DoesNotContain(diagnostic.Result.Fidelity.Rows, ModelGltfUnverifiedDiagnostic.IsUnverified);
+        Assert.Equal(await File.ReadAllBytesAsync(product.Result.OutputPath, token),
+            await File.ReadAllBytesAsync(diagnostic.Result.OutputPath, token));
+        Assert.Null(ModelRoot.Load(product.Result.OutputPath).Asset.Extras);
+        Assert.Null(ModelRoot.Load(diagnostic.Result.OutputPath).Asset.Extras);
+    }
+
+    /// <summary>Resolves and publishes one source through a writer's own preflight, plan and write path.</summary>
+    private async Task<(ModelFidelityReport Resolved, ModelWriteResult Result)> PublishAsync(ModelGlbWriter writer,
+        ModelDocument source, string fileName, CancellationToken token)
+    {
+        var options = new ModelConvertOptions();
+        var environment = await writer.PreflightAsync(options.WriterOptions, token);
+        var plan = writer.Plan(source, environment, options, token);
+        var resolved = writer.ResolveFidelity(plan, token);
+        var result = await writer.WriteAsync(new ModelWriteRequest(plan, Path.Combine(_directory, fileName)), token);
+        return (resolved, result);
+    }
+
     /// <summary>Checks both public completion paths and preserves the exact preexisting destination on refusal.</summary>
     private async Task AssertRefusedWithoutPublicationAsync(ModelDocument source, CancellationToken token)
     {

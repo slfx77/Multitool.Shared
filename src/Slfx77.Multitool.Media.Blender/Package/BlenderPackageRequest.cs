@@ -13,6 +13,8 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 /// </remarks>
 public sealed class BlenderPackageRequest
 {
+    private readonly string? _unverifiedRefusal;
+
     /// <summary>Retains the analyzed objects and snapshots the packing decisions without consulting the images.</summary>
     /// <param name="document">The exact read-once source document.</param>
     /// <param name="options">The immutable common options supplying the output scale and layer selection.</param>
@@ -151,6 +153,33 @@ public sealed class BlenderPackageRequest
 
     /// <summary>Bounded completed source conversions; requests from a plan retain the same owner.</summary>
     internal BlendGrannySrtPreparation GrannySrtPreparation { get; }
+
+    /// <summary>
+    ///     Test seam marker, diagnostic only: the exact refusal text of a native proof whose package is published as
+    ///     UNVERIFIED diagnostic output; null for every product request.
+    /// </summary>
+    /// <remarks>
+    ///     Only the unverified diagnostic writer sets it. It is accepted only beside an explicit native layout and without
+    ///     completed hierarchy or geometry evidence; the manifest builder then admits the layout's native preparation
+    ///     without proof-backed rows, and the report rows themselves must say that no bound was established.
+    /// </remarks>
+    /// <exception cref="ArgumentException">
+    ///     The text is blank, the request has no explicit native layout, or it carries completed hierarchy or geometry
+    ///     evidence.
+    /// </exception>
+    internal string? UnverifiedRefusal
+    {
+        get => _unverifiedRefusal;
+        init
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(value);
+            if (NativeHierarchyLayout is null || NativeHierarchyResult is not null || NativeGeometryResult is not null)
+                throw new ArgumentException(
+                    "An unverified diagnostic package requires an explicit native layout without completed hierarchy or geometry evidence.",
+                    nameof(value));
+            _unverifiedRefusal = value;
+        }
+    }
 
     /// <summary>Rejects candidate mutation before mapping and before using the completed package.</summary>
     /// <param name="token">Cancels before checking the retained hierarchy owner.</param>

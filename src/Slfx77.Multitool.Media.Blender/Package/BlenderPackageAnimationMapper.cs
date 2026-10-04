@@ -14,9 +14,14 @@ internal static class BlenderPackageAnimationMapper
     /// <param name="token">Cancels traversal and preparation before publishing a complete layout.</param>
     /// <param name="preparation">Optional bounded reuse of the SRT buffers validated by admission.</param>
     /// <param name="nativeGeometryResult">Exact completed native geometry, layout and emitted lanes; null retains ordinary clip admission.</param>
+    /// <param name="unverifiedLayout">
+    ///     Test seam only: the explicit layout of an UNVERIFIED diagnostic package, used in place of completed geometry's
+    ///     layout; null for every product package.
+    /// </param>
     /// <returns>Independent clip manifests retaining their original identities and metadata.</returns>
     /// <remarks>
-    ///     Completed native geometry uses its exact layout and measured emitted lanes and refuses every unsupported clip.
+    ///     Completed native geometry uses its exact layout and measured emitted lanes and refuses every unsupported clip; an
+    ///     unverified diagnostic layout classifies and refuses clips the same way without claiming completed evidence.
     ///     Otherwise the skin and camera-facing presentation qualifications are built once here and passed to
     ///     <see cref="BlendAnimationAdmission.Unsupported" />, exactly as <see cref="BlendAnimationAdmission.Validate" /> and
     ///     the
@@ -26,7 +31,7 @@ internal static class BlenderPackageAnimationMapper
     /// </remarks>
     internal static IReadOnlyList<BlenderPackageAnimationManifest> Map(ModelDocument document,
         List<BlenderPackageEntry> entries, CancellationToken token, BlendGrannySrtPreparation? preparation = null,
-        BlendNativeSceneGeometryResult? nativeGeometryResult = null)
+        BlendNativeSceneGeometryResult? nativeGeometryResult = null, BlendNativeHierarchyLayout? unverifiedLayout = null)
     {
         token.ThrowIfCancellationRequested();
         if (nativeGeometryResult is not null)
@@ -34,19 +39,27 @@ internal static class BlenderPackageAnimationMapper
             ArgumentNullException.ThrowIfNull(preparation);
             nativeGeometryResult.RequireSource(document, nativeGeometryResult.Hierarchy, preparation);
         }
+        if (unverifiedLayout is not null)
+        {
+            if (nativeGeometryResult is not null)
+                throw new ArgumentException("An unverified diagnostic layout cannot accompany completed native geometry.",
+                    nameof(unverifiedLayout));
+            ArgumentNullException.ThrowIfNull(preparation);
+        }
+        var layout = nativeGeometryResult?.Hierarchy.Layout ?? unverifiedLayout;
         var result = new List<BlenderPackageAnimationManifest>();
-        var skins = nativeGeometryResult is null ? BlendAnimationSkinAdmission.Create(document, token) : null;
+        var skins = layout is null ? BlendAnimationSkinAdmission.Create(document, token) : null;
         var presentation = BlendAnimationPresentationAdmission.Create(document, token);
         for (var index = 0; index < document.Animations.Count; index++)
         {
             token.ThrowIfCancellationRequested();
             var clip = document.Animations[index];
-            var reason = nativeGeometryResult is { } geometry
-                ? BlendAnimationAdmission.UnsupportedForNative(document, clip, geometry.Hierarchy.Layout, presentation, token)
+            var reason = layout is not null
+                ? BlendAnimationAdmission.UnsupportedForNative(document, clip, layout, presentation, token)
                 : BlendAnimationAdmission.Unsupported(document, clip, skins!, presentation, token);
             if (reason is not null)
             {
-                if (nativeGeometryResult is not null)
+                if (layout is not null)
                     throw new NotSupportedException($"Original native animation {index} cannot be packaged: {reason}");
                 continue;
             }

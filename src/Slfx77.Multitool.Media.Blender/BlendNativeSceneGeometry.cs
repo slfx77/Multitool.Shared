@@ -42,6 +42,8 @@ internal sealed class BlendNativeSceneGeometry
         IReadOnlyList<BlendArmatureSceneBinding>? armatures, BlendNativeSceneGeometryAdmission admission, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
+        if (armatures?.Any(binding => binding.InverseSchedule != owner.InverseProfile.Schedule) == true)
+            throw new ArgumentException("Every armature binding must use its owner's inverse schedule.", nameof(armatures));
         var source = owner.Source;
         var lanes = BlendSkinLaneLowering.Create(source, token);
         var placements = new Placement[admission.PlacementCount];
@@ -142,7 +144,7 @@ internal sealed class BlendNativeSceneGeometry
         }
         token.ThrowIfCancellationRequested();
         _owner.RequireNativeRevision(hierarchy.NativeRevision);
-        return new BlendNativeSceneGeometryResult(hierarchy, SkinLanes, completed);
+        return new BlendNativeSceneGeometryResult(hierarchy, SkinLanes, completed, _owner.InverseProfile);
     }
 
     /// <summary>Compares every original placement and vertex even after an earlier primitive exceeds a limit.</summary>

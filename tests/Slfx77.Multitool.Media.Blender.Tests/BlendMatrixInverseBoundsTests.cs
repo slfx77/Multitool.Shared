@@ -135,6 +135,98 @@ public sealed class BlendMatrixInverseBoundsTests
         Exact(BlendMatrixEnvelope.FromAffine(affine), Matrix4x4.Identity);
     }
 
+    /// <summary>Division reproduces every lane of inverses measured in the official Windows x64 Blender 5.1.1.</summary>
+    /// <param name="world">An object world matrix as Float32 bits in Blender memory order.</param>
+    /// <param name="measured">Blender's parent inverse of that matrix (EIG_invert_m4_m4), in the same order.</param>
+    /// <remarks>Rows come from the October 3, 2026 qualification receipt. They include rotated scales whose Euler
+    /// residue leaves tiny nonzero lanes, and each discriminates packet division from RCPPS refinement.</remarks>
+    [Theory]
+    [InlineData(new uint[]
+    {
+        0xBEBB928Au, 0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u, 0xBE62ACD3u, 0x00000000u, 0x00000000u,
+        0x00000000u, 0x00000000u, 0x406B5520u, 0x00000000u, 0x42BD96E6u, 0xC3932B2Eu, 0x434A77C1u, 0x3F800000u
+    }, new uint[]
+    {
+        0xC02EB1F8u, 0x80000000u, 0x80000000u, 0x80000000u, 0x80000000u, 0xC0908F31u, 0x80000000u, 0x00000000u,
+        0x00000000u, 0x00000000u, 0x3E8B3DC5u, 0x80000000u, 0x4381605Eu, 0xC4A63536u, 0xC25C3FC0u, 0x3F800000u
+    })]
+    [InlineData(new uint[]
+    {
+        0xA23DCD17u, 0x3C3DCD17u, 0x00000000u, 0x00000000u, 0x00000000u, 0xA621CAF2u, 0x4021CAF2u, 0x00000000u,
+        0x3CD37217u, 0x00000000u, 0xA2D37217u, 0x00000000u, 0xC2800B05u, 0x4388383Eu, 0xC322AD84u, 0x3F800000u
+    }, new uint[]
+    {
+        0x0EACA4D4u, 0x24CA87DCu, 0x421AF8A5u, 0x80000000u, 0x42ACA4D4u, 0x0ACA87DCu, 0x281AF8A5u, 0x00000000u,
+        0x28ACA4D4u, 0x3ECA87DCu, 0x0E1AF8A5u, 0x80000000u, 0xC6B7BAFEu, 0x4280B340u, 0x451B05FCu, 0x3F800000u
+    })]
+    [InlineData(new uint[]
+    {
+        0x24BE6D7Eu, 0x00000000u, 0x3EBE6D7Eu, 0x00000000u, 0xBDF4B113u, 0xA3F4B113u, 0x00000000u, 0x00000000u,
+        0x00000000u, 0x41EE213Du, 0xA7EE213Du, 0x00000000u, 0xC301B349u, 0xC3487DF7u, 0x4340281Eu, 0x3F800000u
+    }, new uint[]
+    {
+        0x8C2C1369u, 0xC105EA5Cu, 0xA3099B09u, 0x00000000u, 0x262C1369u, 0x0D05EA5Cu, 0x3D099B09u, 0x80000000u,
+        0x402C1369u, 0x2705EA5Cu, 0x09099B09u, 0x80000000u, 0xC4012986u, 0xC487B1C3u, 0x40D789A9u, 0x3F800000u
+    })]
+    [InlineData(new uint[]
+    {
+        0xA6B0EF2Eu, 0xC0B0EF2Eu, 0x00000000u, 0x00000000u, 0x00000000u, 0x275A28ADu, 0x415A28ADu, 0x00000000u,
+        0xBCB68325u, 0x80000000u, 0x22B68325u, 0x00000000u, 0xC2C20860u, 0x42A02FF9u, 0xC30888FBu, 0x3F800000u
+    }, new uint[]
+    {
+        0x0A3932DEu, 0x239633D4u, 0xC23389E2u, 0x80000000u, 0xBE3932DEu, 0x899633D4u, 0x283389E2u, 0x80000000u,
+        0x243932DEu, 0x3D9633D4u, 0x8E3389E2u, 0x80000000u, 0x4167C4FEu, 0x412037D0u, 0xC588145Du, 0x3F800000u
+    })]
+    public void DivisionReproducesMeasuredBlenderInverses(uint[] world, uint[] measured)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = new BlendMatrixEnvelope(world.Select(static bits => B.Exact(BitConverter.UInt32BitsToSingle(bits))).ToArray());
+        var division = BlendMatrixInverseBounds.Enclose(source, BlendInverseReciprocalSchedule.Division, token);
+        var admitted = BlendMatrixInverseBounds.Enclose(source, token);
+        var widerAdmitted = false;
+        for (var lane = 0; lane < 16; lane++)
+        {
+            double expected = BitConverter.UInt32BitsToSingle(measured[lane]);
+            Assert.Equal(expected, division.Components[lane].Low);
+            Assert.Equal(expected, division.Components[lane].High);
+            Assert.InRange(expected, admitted.Components[lane].Low, admitted.Components[lane].High);
+            widerAdmitted |= admitted.Components[lane].High > admitted.Components[lane].Low;
+        }
+        Assert.True(widerAdmitted);
+    }
+
+    /// <summary>Division keeps the exact identity inverse, excluding the refined reciprocal that the admitted hull covers.</summary>
+    /// <remarks>RCPPS(1) refined by one fused Newton step is 0x3F7FFFFF on the measuring CPU; Blender returned exactly 1.</remarks>
+    [Fact]
+    public void DivisionExcludesTheRefinedIdentityReciprocal()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var identity = BlendMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+        var division = BlendMatrixInverseBounds.Enclose(identity, BlendInverseReciprocalSchedule.Division, token);
+        var admitted = BlendMatrixInverseBounds.Enclose(identity, token);
+        var refined = (double)BitConverter.UInt32BitsToSingle(0x3F7FFFFF);
+
+        Exact(division, Matrix4x4.Identity);
+        Assert.InRange(refined, admitted.Components[0].Low, admitted.Components[0].High);
+        Assert.True(refined < division.Components[0].Low);
+        var world = BlendMatrixInverseBounds.EncloseObjectWorld(identity, BlendInverseReciprocalSchedule.Division,
+            out var witness, token);
+        Exact(world, Matrix4x4.Identity);
+        Span<float> reciprocals = stackalloc float[4];
+        Assert.True(Assert.IsType<BlendMatrixInverseWitness>(witness).TryGetReciprocals(reciprocals, out var count, token));
+        Assert.Equal(1, count);
+        Assert.Equal(1f, reciprocals[0]);
+        var singular = BlendMatrixEnvelope.FromMatrix(new Matrix4x4(0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1));
+        var retried = BlendMatrixInverseBounds.EncloseObjectWorld(singular, BlendInverseReciprocalSchedule.Division, token);
+        var admittedRetry = BlendMatrixInverseBounds.EncloseObjectWorld(singular, token);
+        for (var lane = 0; lane < 16; lane++)
+        {
+            Assert.InRange(retried.Components[lane].Low, admittedRetry.Components[lane].Low, admittedRetry.Components[lane].High);
+            Assert.InRange(retried.Components[lane].High, admittedRetry.Components[lane].Low, admittedRetry.Components[lane].High);
+        }
+        Contains(retried, NativeDiagonal(1e-8f, 1, 1, 1, false));
+    }
+
     /// <summary>Independently evaluates the diagonal packet numerator products and actual reciprocal instruction path.</summary>
     private static Matrix4x4 NativeDiagonal(float x, float y, float z, float w, bool refined)
     {

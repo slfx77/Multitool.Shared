@@ -36,12 +36,13 @@ internal sealed class BlendNativeHierarchyPreparation
 
     /// <summary>Retains exact immutable owners without keeping any phase or previously completed comparison arrays.</summary>
     private BlendNativeHierarchyPreparation(ScenePoseEvaluator evaluator, BlendNativeHierarchyLayout layout,
-        BlendGrannySrtPreparation preparation, double optionScale, long retainedContextBytes)
+        BlendGrannySrtPreparation preparation, double optionScale, long retainedContextBytes, BlendInverseProfile inverseProfile)
     {
         _evaluator = evaluator;
         _preparation = preparation;
         Layout = layout;
         OptionScale = optionScale;
+        InverseProfile = inverseProfile;
         _retainedContextBytes = RetainedBytesReservation(retainedContextBytes, Source.Nodes.Count);
     }
 
@@ -53,6 +54,9 @@ internal sealed class BlendNativeHierarchyPreparation
 
     /// <summary>The unchanged requested output-root scale.</summary>
     internal double OptionScale { get; }
+
+    /// <summary>The inverse schedule of the executable pinned for this write; every armature binding uses it.</summary>
+    internal BlendInverseProfile InverseProfile { get; }
 
     /// <summary>Cumulative admitted work, including unsuccessful phases and windows from every call on this owner.</summary>
     internal int WorkItems { get; private set; }
@@ -72,13 +76,15 @@ internal sealed class BlendNativeHierarchyPreparation
     /// <param name="optionScale">The finite positive scale used by the package output root.</param>
     /// <param name="token">Cancels ownership and extent admission.</param>
     /// <param name="retainedContextBytes">Additional live geometry or static-binding owners, including their query scratch.</param>
+    /// <param name="inverseProfile">The pinned executable's inverse schedule; null uses the admitted profile.</param>
     /// <returns>A nonconcurrent owner with one persistent work allowance.</returns>
     /// <exception cref="ArgumentNullException">A required owner is null.</exception>
     /// <exception cref="ArgumentException">The layout belongs to another document.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The scale is not finite and positive.</exception>
     /// <exception cref="NotSupportedException">The complete original phase count exceeds the bounded work profile.</exception>
     internal static BlendNativeHierarchyPreparation Create(ScenePoseEvaluator evaluator, BlendNativeHierarchyLayout layout,
-        BlendGrannySrtPreparation preparation, double optionScale, CancellationToken token, long retainedContextBytes = 0)
+        BlendGrannySrtPreparation preparation, double optionScale, CancellationToken token, long retainedContextBytes = 0,
+        BlendInverseProfile? inverseProfile = null)
     {
         ArgumentNullException.ThrowIfNull(evaluator);
         ArgumentNullException.ThrowIfNull(layout);
@@ -93,7 +99,8 @@ internal sealed class BlendNativeHierarchyPreparation
         if ((long)evaluator.Document.Animations.Count + 1 > MaximumWork)
             throw SceneBoundResourceFailure.Create("Complete Blender hierarchy preparation exceeds 1,048,576 original phases.");
         token.ThrowIfCancellationRequested();
-        return new BlendNativeHierarchyPreparation(evaluator, layout, preparation, optionScale, retainedContextBytes);
+        return new BlendNativeHierarchyPreparation(evaluator, layout, preparation, optionScale, retainedContextBytes,
+            inverseProfile ?? BlendInverseProfile.Admitted);
     }
 
     /// <summary>Charges shared geometry or hierarchy work without resetting prior attempts or partially accepting a block.</summary>
@@ -171,7 +178,7 @@ internal sealed class BlendNativeHierarchyPreparation
                 token.ThrowIfCancellationRequested();
                 var bounds = measured[skin] ?? throw new ArgumentException("A native static armature receipt is missing.", nameof(measured));
                 bounds.RequireSource(Source, skin, OptionScale);
-                pending[skin] = BlendArmatureSceneBinding.Prepare(Layout, bounds, token, ChargeWork);
+                pending[skin] = BlendArmatureSceneBinding.Prepare(Layout, bounds, token, ChargeWork, InverseProfile.Schedule);
             }
             token.ThrowIfCancellationRequested();
             var complete = Array.AsReadOnly(pending);

@@ -14,6 +14,8 @@ namespace Slfx77.Multitool.Media.Blender;
 /// still executed and never algebraically canceled. Animated joint worlds come from the same hierarchy window;
 /// measured rest channels and the input witness apply to true rest only, while unmeasured rest and every
 /// animated window attach channel point witnesses built from that window's own joint worlds.
+/// Every inverse site uses the binding's reciprocal schedule; a qualified schedule holds only for the executable
+/// whose measurement selected it, and the complete-scene owner records that premise in its fidelity rows.
 /// One query's temporary matrices and the retained static recipe are included in the memory charge. Callers must
 /// add this charge to complete-scene preparation and retain at most one query per owner. EncloseNormal compares
 /// raw source and saved graph normals for that exact query; complete vertex/phase coverage, morph positions,
@@ -34,11 +36,12 @@ internal sealed class BlendArmatureSceneBinding
 
     /// <summary>Builds complete static factors only after source, storage and work admission.</summary>
     private BlendArmatureSceneBinding(BlendNativeHierarchyLayout layout, BlendArmatureStaticBounds bounds,
-        long retainedBytes, Action<int>? chargeWork, CancellationToken token)
+        long retainedBytes, Action<int>? chargeWork, BlendInverseReciprocalSchedule schedule, CancellationToken token)
     {
         Layout = layout;
         StaticBounds = bounds;
         RetainedBytes = retainedBytes;
+        InverseSchedule = schedule;
         _chargeWork = chargeWork;
         var root = BlendMatrixEnvelope.FromAffine(BlendRootPrecision.Context(bounds.Source, bounds.OptionScale,
             bounds.EvaluatedRootEnvelope).ActualDestinationRoot);
@@ -50,21 +53,21 @@ internal sealed class BlendArmatureSceneBinding
         {
             _chargeWork?.Invoke(1);
             token.ThrowIfCancellationRequested();
-            _armatureWorldInverse = BlendMatrixInverseBounds.EncloseObjectWorld(MeshWorld, out worldInverse, token);
+            _armatureWorldInverse = BlendMatrixInverseBounds.EncloseObjectWorld(MeshWorld, schedule, out worldInverse, token);
         }
-        else _armatureWorldInverse = BlendMatrixInverseBounds.EncloseObjectWorld(MeshWorld, token);
+        else _armatureWorldInverse = BlendMatrixInverseBounds.EncloseObjectWorld(MeshWorld, schedule, token);
         _armatureToTarget = A.Product(MeshWorld, _armatureWorldInverse, token);
         if (bounds.RestChannelOwner is { } measured)
         {
-            _targetToArmature = BlendMatrixInverseBounds.Enclose(_armatureToTarget, out var inputWitness, token);
+            _targetToArmature = BlendMatrixInverseBounds.Enclose(_armatureToTarget, schedule, out var inputWitness, token);
             if (inputWitness is not null)
             {
                 var inputPointBounds = new BlendArmatureInputPointBounds(measured, inputWitness, _armatureToTarget);
                 _inputPointBounds = worldInverse is null ? inputPointBounds :
-                    inputPointBounds.WithObjectInverse(MeshWorld, worldInverse, _chargeWork, token);
+                    inputPointBounds.WithObjectInverse(MeshWorld, worldInverse, schedule, _chargeWork, token);
             }
         }
-        else _targetToArmature = BlendMatrixInverseBounds.Enclose(_armatureToTarget, token);
+        else _targetToArmature = BlendMatrixInverseBounds.Enclose(_armatureToTarget, schedule, token);
         _inverseBoneRests = new BlendMatrixEnvelope[bounds.JointNodeIndices.Count];
         _inverseBoneWitnesses = new BlendMatrixInverseWitness?[_inverseBoneRests.Length];
         _helpers = new BlendMatrixEnvelope[_inverseBoneRests.Length];
@@ -72,7 +75,7 @@ internal sealed class BlendArmatureSceneBinding
         {
             token.ThrowIfCancellationRequested();
             _inverseBoneRests[joint] = BlendMatrixInverseBounds.Enclose(BlendMatrixEnvelope.FromAffine(bounds.RestMatrices[joint]),
-                out _inverseBoneWitnesses[joint], token);
+                schedule, out _inverseBoneWitnesses[joint], token);
             _helpers[joint] = BlendMatrixEnvelope.FromAffine(bounds.HelperParentInverses[joint]);
         }
     }
@@ -85,17 +88,21 @@ internal sealed class BlendArmatureSceneBinding
     internal BlendMatrixEnvelope MeshWorld { get; }
     /// <summary>Conservative retained-plus-one-query byte charge, including borrowed static envelopes and recipe endpoints.</summary>
     internal long RetainedBytes { get; }
+    /// <summary>The reciprocal schedule used by every inverse site of this binding.</summary>
+    internal BlendInverseReciprocalSchedule InverseSchedule { get; }
 
     /// <summary>Prepares fixed bone and object inverse graphs without changing the source or importer rest selection.</summary>
     /// <param name="layout">Exact bounded destination hierarchy layout.</param>
     /// <param name="bounds">Source-associated static rest and helper domains that the importer must check.</param>
     /// <param name="token">Cancels bounded construction before publication.</param>
     /// <param name="chargeWork">Optional persistent complete-export accounting for preparation and every query.</param>
+    /// <param name="schedule">The reciprocal schedule of the executable that will evaluate this binding.</param>
     /// <returns>An immutable binding owner conditional on the recipe's actual storage checks.</returns>
     /// <exception cref="ArgumentException">The static recipe belongs to a different source.</exception>
     /// <exception cref="NotSupportedException">Memory admission or a complete native inverse graph refuses.</exception>
     internal static BlendArmatureSceneBinding Prepare(BlendNativeHierarchyLayout layout, BlendArmatureStaticBounds bounds,
-        CancellationToken token, Action<int>? chargeWork = null)
+        CancellationToken token, Action<int>? chargeWork = null,
+        BlendInverseReciprocalSchedule schedule = BlendInverseReciprocalSchedule.Admitted)
     {
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(bounds);
@@ -106,7 +113,7 @@ internal sealed class BlendArmatureSceneBinding
         var retained = EstimateRetainedBytes(bounds);
         chargeWork?.Invoke(checked(bounds.JointNodeIndices.Count * 2 + (bounds.RestChannelOwner is null ? 0 : 1)));
         token.ThrowIfCancellationRequested();
-        var result = new BlendArmatureSceneBinding(layout, bounds, retained, chargeWork, token);
+        var result = new BlendArmatureSceneBinding(layout, bounds, retained, chargeWork, schedule, token);
         token.ThrowIfCancellationRequested();
         return result;
     }

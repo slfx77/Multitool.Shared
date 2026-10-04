@@ -12,8 +12,9 @@ namespace Slfx77.Multitool.Media.Blender;
 /// with threshold zero. Its pinned Eigen revision is 8a1083e9bf41b91fdea6546681f806154efdc25a.
 /// Eigen LU/Determinant.h supplies the scalar branch predicate; LU/arch/InverseSize4.h supplies the
 /// separate SSE block inverse. These two determinants are not interchangeable. The Windows x86 profile includes
-/// nearest-even stores, optional subnormal flushing, scalar contraction and either packet division or
-/// the enabled RCPPS/two-FMA reciprocal refinement. Arbitrary reassociation and non-x86 inverse kernels
+/// nearest-even stores, optional subnormal flushing, scalar contraction and, by default, either packet division or
+/// the enabled RCPPS/two-FMA reciprocal refinement. A qualified schedule admits division alone; it is valid only
+/// for the executable it was measured for, see BlendRuntimeQualification. Arbitrary reassociation and non-x86 inverse kernels
 /// are not included. Windows clang-cl explicitly disables implicit packet contraction in platform_win32.cmake;
 /// explicit Eigen scalar multiply-adds are enclosed separately. All retained arithmetic must remain finite; uncertain predicates and unsupported
 /// reciprocal domains are conservatively refused, rather than silently selecting a fallback.
@@ -28,11 +29,20 @@ internal static class BlendMatrixInverseBounds
     /// <param name="token">Cancels fixed-size arithmetic before the completed owner is published.</param>
     /// <returns>Actual native output lanes; the last column is never normalized to an affine border.</returns>
     /// <exception cref="NotSupportedException">A whole finite branch or reciprocal domain cannot be established.</exception>
-    internal static BlendMatrixEnvelope Enclose(BlendMatrixEnvelope matrix, CancellationToken token)
+    internal static BlendMatrixEnvelope Enclose(BlendMatrixEnvelope matrix, CancellationToken token) =>
+        Enclose(matrix, BlendInverseReciprocalSchedule.Admitted, token);
+
+    /// <summary>Encloses the direct checked inverse under one reciprocal schedule.</summary>
+    /// <param name="matrix">Actual stored input matrix ranges, including all nonaffine lanes.</param>
+    /// <param name="schedule">The reciprocal outcomes to cover; a qualified schedule binds the executable.</param>
+    /// <param name="token">Cancels fixed-size arithmetic before the completed owner is published.</param>
+    /// <returns>Actual native output lanes; the last column is never normalized to an affine border.</returns>
+    internal static BlendMatrixEnvelope Enclose(BlendMatrixEnvelope matrix, BlendInverseReciprocalSchedule schedule,
+        CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(matrix);
         token.ThrowIfCancellationRequested();
-        var result = Checked(matrix, token);
+        var result = Checked(matrix, schedule, token);
         token.ThrowIfCancellationRequested();
         return result ?? BlendMatrixEnvelope.FromMatrix(default);
     }
@@ -43,13 +53,18 @@ internal static class BlendMatrixInverseBounds
     /// <param name="token">Cancels the original graph and optional fixed-size evidence before publication.</param>
     /// <returns>The unchanged direct inverse enclosure, including the original singular policy.</returns>
     internal static BlendMatrixEnvelope Enclose(BlendMatrixEnvelope matrix,
+        out BlendMatrixInverseWitness? witness, CancellationToken token) =>
+        Enclose(matrix, BlendInverseReciprocalSchedule.Admitted, out witness, token);
+
+    /// <summary>Retains the direct inverse under one reciprocal schedule and optional evidence of its reciprocal.</summary>
+    internal static BlendMatrixEnvelope Enclose(BlendMatrixEnvelope matrix, BlendInverseReciprocalSchedule schedule,
         out BlendMatrixInverseWitness? witness, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(matrix);
         token.ThrowIfCancellationRequested();
         witness = null;
         Span<B> numerator = stackalloc B[16];
-        var result = Checked(matrix, numerator, out var reciprocal, token);
+        var result = Checked(matrix, numerator, schedule, out var reciprocal, token);
         var candidate = result is null ? null : BlendMatrixInverseWitness.TryCreate(matrix, result, numerator, reciprocal, token);
         token.ThrowIfCancellationRequested();
         witness = candidate;
@@ -61,17 +76,23 @@ internal static class BlendMatrixInverseBounds
     /// <param name="token">Cancels either fixed inverse attempt before publication.</param>
     /// <returns>The unchanged successful native inverse, perturbed inverse, or proved identity fallback.</returns>
     /// <remarks>math_matrix_c.cc invert_m4_m4_safe adds exactly 1e-8f to only the first three diagonals after failure.</remarks>
-    internal static BlendMatrixEnvelope EncloseObjectWorld(BlendMatrixEnvelope matrix, CancellationToken token)
+    internal static BlendMatrixEnvelope EncloseObjectWorld(BlendMatrixEnvelope matrix, CancellationToken token) =>
+        EncloseObjectWorld(matrix, BlendInverseReciprocalSchedule.Admitted, token);
+
+    /// <summary>Encloses object world_to_object's direct attempt, retry and fallback under one reciprocal schedule.</summary>
+    internal static BlendMatrixEnvelope EncloseObjectWorld(BlendMatrixEnvelope matrix,
+        BlendInverseReciprocalSchedule schedule, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(matrix);
         token.ThrowIfCancellationRequested();
-        var result = Checked(matrix, token);
+        var result = Checked(matrix, schedule, token);
         if (result is null)
         {
             var perturbed = matrix.Components.ToArray();
             for (var axis = 0; axis < 3; axis++)
                 perturbed[axis * 5] = Add(perturbed[axis * 5], B.Exact(1e-8f));
-            result = Checked(new BlendMatrixEnvelope(perturbed), token) ?? BlendMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+            result = Checked(new BlendMatrixEnvelope(perturbed), schedule, token) ??
+                BlendMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
         }
         token.ThrowIfCancellationRequested();
         return result;
@@ -79,20 +100,26 @@ internal static class BlendMatrixInverseBounds
 
     /// <summary>Retains reciprocal evidence only for a successful direct object-world inverse; safe retries keep their original result.</summary>
     internal static BlendMatrixEnvelope EncloseObjectWorld(BlendMatrixEnvelope matrix,
-        out BlendMatrixInverseWitness? witness, CancellationToken token)
+        out BlendMatrixInverseWitness? witness, CancellationToken token) =>
+        EncloseObjectWorld(matrix, BlendInverseReciprocalSchedule.Admitted, out witness, token);
+
+    /// <summary>Retains reciprocal evidence for a successful direct object-world inverse under one schedule.</summary>
+    internal static BlendMatrixEnvelope EncloseObjectWorld(BlendMatrixEnvelope matrix,
+        BlendInverseReciprocalSchedule schedule, out BlendMatrixInverseWitness? witness, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(matrix);
         token.ThrowIfCancellationRequested();
         witness = null;
         Span<B> numerator = stackalloc B[16];
-        var result = Checked(matrix, numerator, out var reciprocal, token);
+        var result = Checked(matrix, numerator, schedule, out var reciprocal, token);
         BlendMatrixInverseWitness? candidate = null;
         if (result is null)
         {
             var perturbed = matrix.Components.ToArray();
             for (var axis = 0; axis < 3; axis++)
                 perturbed[axis * 5] = Add(perturbed[axis * 5], B.Exact(1e-8f));
-            result = Checked(new BlendMatrixEnvelope(perturbed), token) ?? BlendMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+            result = Checked(new BlendMatrixEnvelope(perturbed), schedule, token) ??
+                BlendMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
         }
         else candidate = BlendMatrixInverseWitness.TryCreate(matrix, result, numerator, reciprocal, token);
         token.ThrowIfCancellationRequested();
@@ -101,17 +128,18 @@ internal static class BlendMatrixInverseBounds
     }
 
     /// <summary>Uses the actual stored scalar determinant solely to select the inverse or singular return.</summary>
-    private static BlendMatrixEnvelope? Checked(BlendMatrixEnvelope matrix, CancellationToken token) =>
-        Checked(matrix, [], out _, token);
+    private static BlendMatrixEnvelope? Checked(BlendMatrixEnvelope matrix, BlendInverseReciprocalSchedule schedule,
+        CancellationToken token) => Checked(matrix, [], schedule, out _, token);
 
     /// <summary>Captures optional operands only after the unchanged scalar predicate selects the packet inverse.</summary>
     private static BlendMatrixEnvelope? Checked(BlendMatrixEnvelope matrix, Span<B> numerator,
-        out B reciprocal, CancellationToken token)
+        BlendInverseReciprocalSchedule schedule, out B reciprocal, CancellationToken token)
     {
         reciprocal = default;
         var determinant = PredicateDeterminant(matrix.Components);
         token.ThrowIfCancellationRequested();
-        if (determinant.Low > 0 || determinant.High < 0) return Inverse(matrix.Components, numerator, out reciprocal, token);
+        if (determinant.Low > 0 || determinant.High < 0)
+            return Inverse(matrix.Components, numerator, schedule, out reciprocal, token);
         if (determinant.Low.Equals(0d) && determinant.High.Equals(0d)) return null;
         throw new NotSupportedException("The Blender inverse determinant predicate is not stable throughout this matrix domain.");
     }
@@ -144,7 +172,7 @@ internal static class BlendMatrixInverseBounds
 
     /// <summary>Executes the pinned packet graph expressed as four ordered two-by-two blocks.</summary>
     private static BlendMatrixEnvelope Inverse(IReadOnlyList<B> matrix, Span<B> numerator,
-        out B reciprocal, CancellationToken token)
+        BlendInverseReciprocalSchedule schedule, out B reciprocal, CancellationToken token)
     {
         var a = new Block(matrix[0], matrix[1], matrix[4], matrix[5]);
         var b = new Block(matrix[2], matrix[3], matrix[6], matrix[7]);
@@ -159,7 +187,7 @@ internal static class BlendMatrixInverseBounds
         var firstTrace = Add(Multiply(dc.X00, ab.X00), Multiply(dc.X01, ab.X10));
         var secondTrace = Add(Multiply(dc.X10, ab.X01), Multiply(dc.X11, ab.X11));
         var divisor = Subtract(Add(Multiply(da, dd), Multiply(db, dcValue)), Add(firstTrace, secondTrace));
-        reciprocal = Reciprocal(divisor);
+        reciprocal = Reciprocal(divisor, schedule);
         token.ThrowIfCancellationRequested();
         var upperLeft = Difference(Scale(a, dd), Product(b, dc));
         var upperRight = Difference(Scale(c, db), RightAdjacentProduct(d, ab));
@@ -238,15 +266,19 @@ internal static class BlendMatrixInverseBounds
         output[(row + 1) * 4 + column + 1] = block.X00;
     }
 
-    /// <summary>Encloses division and the pinned optional RCPPS/two-FMA reciprocal refinement on a wholly normal domain.</summary>
+    /// <summary>Encloses division and, unless a measured schedule excludes it, the pinned optional RCPPS/two-FMA
+    /// reciprocal refinement on a wholly normal domain.</summary>
     /// <remarks>
     /// Intel's RCPPS bound is |e| &lt;= 1.5*2^-12. With normal seed and input, two FMAs compute
     /// x*(1+round(1-a*x)); the exact relative residual is -e^2. Two nearest-even errors contribute
     /// at most e*(1+e)*u + (1+e^2+e*(1+e)*u)*u, u=2^-24. Eight u conservatively covers this sum,
     /// division, and the absolute subnormal flush error in the near-zero first FMA. Seed underflow or
     /// overflow is refused, including the RCPPS behavior that flushes a tiny reciprocal to zero.
+    /// Division alone is the correctly rounded quotient of every admitted divisor; nearest rounding is monotone,
+    /// so storing the outward exact quotient encloses it. Both schedules share one refusal domain, and the
+    /// division enclosure lies inside the admitted one.
     /// </remarks>
-    private static B Reciprocal(B denominator)
+    private static B Reciprocal(B denominator, BlendInverseReciprocalSchedule schedule)
     {
         var negative = denominator.High < 0;
         if (!negative && !(denominator.Low > 0))
@@ -260,7 +292,12 @@ internal static class BlendMatrixInverseBounds
         var seed = exact * B.FromBounds(1 - seedError, 1 + seedError);
         if (seed.Low < BlendGrannySrtDestinationArithmetic.MinimumNormal || seed.High > float.MaxValue)
             throw new NotSupportedException("The Blender reciprocal seed may underflow or overflow.");
-        var result = A.Store(exact * B.FromBounds(1 - finalError, 1 + finalError));
+        var result = schedule switch
+        {
+            BlendInverseReciprocalSchedule.Division => A.Store(exact),
+            BlendInverseReciprocalSchedule.Admitted => A.Store(exact * B.FromBounds(1 - finalError, 1 + finalError)),
+            _ => throw new ArgumentOutOfRangeException(nameof(schedule))
+        };
         return negative ? Negate(result) : result;
     }
 

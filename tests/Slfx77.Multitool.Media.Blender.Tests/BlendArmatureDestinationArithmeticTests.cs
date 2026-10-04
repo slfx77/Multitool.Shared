@@ -56,6 +56,8 @@ public sealed class BlendArmatureDestinationArithmeticTests
             0, 1, 0, 0, 0, 0, BitConverter.UInt32BitsToSingle(0x00800000u), 0, 0, 0, 0, 1));
 
         Assert.Throws<NotSupportedException>(() => BlendMatrixInverseBounds.Enclose(matrix, TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() => BlendMatrixInverseBounds.Enclose(matrix, BlendInverseReciprocalSchedule.Division,
+            TestContext.Current.CancellationToken));
     }
 
     /// <summary>Exact singleton ties store the one nearest-even hardware value instead of two neighbors.</summary>

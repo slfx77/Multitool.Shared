@@ -375,6 +375,49 @@ public sealed class BlendArmatureSceneBindingTests
         Assert.Same(channels.Matrices[0], rest.Channels[0]);
     }
 
+    /// <summary>A measured division schedule reaches every inverse site and stays inside the admitted result.</summary>
+    [Fact]
+    public void DivisionScheduleReachesEveryInverseSiteInsideTheAdmittedResult()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = Document();
+        var (evaluator, layout) = Context(source);
+        var root = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+        var channels = BlendArmatureRestChannels.Create(layout, 0, 1, [BlendMatrixEnvelope.FromMatrix(Matrix4x4.Identity)], token);
+        var measured = BlendArmatureStaticBounds.Create(source, 0, 1, ConditionalRests, ConditionalHelpers, root, channels, token);
+        var admitted = BlendArmatureSceneBinding.Prepare(layout, measured, token);
+        var division = BlendArmatureSceneBinding.Prepare(layout, measured, token, schedule: BlendInverseReciprocalSchedule.Division);
+        Assert.Equal(BlendInverseReciprocalSchedule.Admitted, admitted.InverseSchedule);
+        Assert.Equal(BlendInverseReciprocalSchedule.Division, division.InverseSchedule);
+        var cache = new BlendGrannySrtPreparation();
+        var window = BlendNativeHierarchyPhase.Prepare(evaluator, layout, 0, cache, 1, null, 0, root, token).Enclose(.5f, .5f, token);
+
+        var wide = admitted.Enclose(window, token);
+        var narrow = division.Enclose(window, token);
+
+        Assert.All(narrow.TargetToArmature.Components, static lane => Assert.Equal(lane.Low, lane.High));
+        Assert.All(narrow.ArmatureToTarget.Components, static lane => Assert.Equal(lane.Low, lane.High));
+        Assert.Contains(wide.TargetToArmature.Components, static lane => lane.High > lane.Low);
+        Within(narrow.Channels[0].Components, wide.Channels[0].Components);
+        Span<B> widePoint = stackalloc B[3];
+        Span<B> narrowPoint = stackalloc B[3];
+        BlendArmatureDestinationBounds.EnclosePosition(Positions[0], [new BlendNativeSkinGroup(0, 1)], wide, widePoint,
+            out var wideDiagnostic, token);
+        BlendArmatureDestinationBounds.EnclosePosition(Positions[0], [new BlendNativeSkinGroup(0, 1)], narrow, narrowPoint,
+            out var narrowDiagnostic, token);
+        Within(narrowPoint.ToArray(), widePoint.ToArray());
+        // The bone-rest inverse site: division leaves the inverse rest exact, the admitted hull does not.
+        Assert.Equal(0, Assert.IsType<BlendArmaturePointDiagnostic>(narrowDiagnostic).InverseRestWidth);
+        Assert.True(Assert.IsType<BlendArmaturePointDiagnostic>(wideDiagnostic).InverseRestWidth > 0);
+        var expected = Vector3.Transform(Positions[0], Matrix4x4.CreateTranslation(.25f, 0, 0));
+        for (var axis = 0; axis < 3; axis++)
+            Assert.InRange((double)expected[axis], narrowPoint[axis].Low, narrowPoint[axis].High);
+        Assert.True(narrowPoint[0].High - narrowPoint[0].Low < widePoint[0].High - widePoint[0].Low);
+        var rest = division.Enclose(BlendNativeHierarchyPhase.Prepare(evaluator, layout, null, cache, 1, null, 0, root, token)
+            .Enclose(0, 0, token), token);
+        Assert.Same(channels.Matrices[0], rest.Channels[0]);
+    }
+
     /// <summary>Creates standard authored transforms with a nontrivial joint parent and an unrelated skinned-mesh placement.</summary>
     private static ModelDocument Document()
     {
@@ -428,6 +471,17 @@ public sealed class BlendArmatureSceneBindingTests
             maximum = Math.Max(maximum, bound);
         }
         return maximum;
+    }
+
+    /// <summary>Requires every narrower lane to lie inside its wider counterpart.</summary>
+    private static void Within(IReadOnlyList<B> narrow, IReadOnlyList<B> wide)
+    {
+        Assert.Equal(wide.Count, narrow.Count);
+        for (var lane = 0; lane < wide.Count; lane++)
+        {
+            Assert.InRange(narrow[lane].Low, wide[lane].Low, wide[lane].High);
+            Assert.InRange(narrow[lane].High, wide[lane].Low, wide[lane].High);
+        }
     }
 
     /// <summary>Checks independently known source or possible native matrices against all sixteen inclusive runtime lanes.</summary>

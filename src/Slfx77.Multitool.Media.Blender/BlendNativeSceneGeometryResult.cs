@@ -14,7 +14,7 @@ internal sealed class BlendNativeSceneGeometryResult
 {
     /// <summary>Takes ownership of a complete private original-order phase array after the final candidate check.</summary>
     internal BlendNativeSceneGeometryResult(BlendNativeHierarchyResult hierarchy, BlendSkinLaneLowering skinLanes,
-        BlendNativeSceneGeometryPhase[] phases)
+        BlendNativeSceneGeometryPhase[] phases, BlendInverseProfile? inverseProfile = null)
     {
         ArgumentNullException.ThrowIfNull(hierarchy);
         ArgumentNullException.ThrowIfNull(skinLanes);
@@ -36,7 +36,11 @@ internal sealed class BlendNativeSceneGeometryResult
         Hierarchy = hierarchy;
         SkinLanes = skinLanes;
         Phases = Array.AsReadOnly(phases);
+        InverseProfile = inverseProfile ?? BlendInverseProfile.Admitted;
     }
+
+    /// <summary>The inverse schedule under which every phase bound was established.</summary>
+    internal BlendInverseProfile InverseProfile { get; }
 
     /// <summary>The exact complete hierarchy result whose native revision qualified every phase.</summary>
     internal BlendNativeHierarchyResult Hierarchy { get; }

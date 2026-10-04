@@ -329,6 +329,57 @@ public sealed class BlendNativeSceneGeometryTests
         Assert.Contains("complete original phase domain", incompleteReport.Message, StringComparison.Ordinal);
     }
 
+    /// <summary>A qualified owner prepares every binding and completed phase under its executable's schedule.</summary>
+    [Fact]
+    public void QualifiedOwnersCarryTheirScheduleToBindingsAndGeometry()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var profile = BlendInverseProfile.Qualified(BlendInverseReciprocalSchedule.Division, new string('b', 64));
+        var (owner, _, factors) = Prepare(Source(), inverseProfile: profile);
+        var (admittedOwner, _, admittedFactors) = Prepare(Source());
+
+        var binding = Assert.Single(owner.PrepareArmatures([factors], token));
+        admittedOwner.PrepareArmatures([admittedFactors], token);
+        var result = owner.AnalyzeGeometry(token);
+        var admitted = admittedOwner.AnalyzeGeometry(token);
+
+        Assert.Same(profile, owner.InverseProfile);
+        Assert.Equal(BlendInverseReciprocalSchedule.Division, binding.InverseSchedule);
+        Assert.Same(profile, result.InverseProfile);
+        Assert.Same(BlendInverseProfile.Admitted, admitted.InverseProfile);
+    }
+
+    /// <summary>Resolved phase rows state a qualified executable premise, and a report without it cannot accompany that geometry.</summary>
+    [Fact]
+    public void QualifiedGeometryRowsStateTheirExecutablePremise()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var profile = BlendInverseProfile.Qualified(BlendInverseReciprocalSchedule.Division, new string('c', 64));
+        var (owner, preparation, factors) = Prepare(Source(6), inverseProfile: profile);
+        var (admittedOwner, admittedPreparation, admittedFactors) = Prepare(Source(6));
+        owner.PrepareArmatures([factors], token);
+        admittedOwner.PrepareArmatures([admittedFactors], token);
+        var qualified = owner.AnalyzeGeometry(token);
+        var admitted = admittedOwner.AnalyzeGeometry(token);
+        Assert.All(qualified.Phases, static phase => Assert.Equal(0, phase.UndefinedZeroNormalCount));
+
+        var scoped = ResolvePhaseRows(qualified, preparation, factors);
+        var plain = ResolvePhaseRows(admitted, admittedPreparation, admittedFactors);
+
+        foreach (var feature in new[] { "geometry/native-position", "geometry/native-normal" })
+        {
+            Assert.All(scoped.Rows.Where(row => row.FeatureId == feature),
+                row => Assert.EndsWith(profile.Scope, row.Description, StringComparison.Ordinal));
+            Assert.All(plain.Rows.Where(row => row.FeatureId == feature),
+                row => Assert.DoesNotContain("SHA-256", row.Description, StringComparison.Ordinal));
+        }
+        Assert.All(scoped.Rows.Where(static row => row.FeatureId == "geometry/native-zero-normals"),
+            row => Assert.DoesNotContain(profile.Scope, row.Description, StringComparison.Ordinal));
+        BlendNativeFidelity.RequireComplete(qualified, scoped, 1, token);
+        Assert.Throws<ArgumentException>(() => BlendNativeFidelity.RequireComplete(qualified, plain, 1, token));
+        Assert.Throws<ArgumentException>(() => BlendNativeFidelity.RequireComplete(admitted, scoped, 1, token));
+    }
+
     /// <summary>Same-shaped foreign lanes, independently completed hierarchy evidence and later native revisions cannot be substituted.</summary>
     [Fact]
     public void GeometryPackageOwnersRejectForeignLanesMismatchedHierarchyAndStaleRevision()
@@ -361,6 +412,29 @@ public sealed class BlendNativeSceneGeometryTests
     }
 
     /// <summary>Retains actual completed owners with transform-only rows; this fixture does not open public raw admission.</summary>
+    /// <summary>Resolves the four pending native rows of every original phase against completed geometry.</summary>
+    private static ModelFidelityReport ResolvePhaseRows(BlendNativeSceneGeometryResult geometry,
+        BlendGrannySrtPreparation preparation, BlendArmatureStaticBounds factors)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var hierarchy = geometry.Hierarchy;
+        var rows = new List<ModelFidelityRow>();
+        for (var phase = 0; phase < geometry.Phases.Count; phase++)
+        {
+            var target = phase == 0 ? new SceneElementRef(SceneElementKind.Document)
+                : new SceneElementRef(SceneElementKind.Animation, phase - 1);
+            foreach (var feature in new[] { "geometry/native-position", "geometry/native-normal",
+                         "geometry/native-normal-amplitude", "geometry/native-zero-normals" })
+                rows.Add(BlendNativeFidelity.Pending(target, feature, "Pending native phase."));
+        }
+        var recipe = new BlendRecipe(Matrix4x4.Identity, 1, Vector3.Zero, 0, [], [],
+            grannySrtPreparation: preparation, nativeHierarchyLayout: hierarchy.Layout, staticArmatureBounds: [factors],
+            nativeHierarchyResult: hierarchy, nativeGeometryResult: geometry);
+        var plan = new BlendWritePlan(hierarchy.Source, BlendTestDocuments.UnlocatedEnvironment(), BlendTestWriter.Options(),
+            new ModelFidelityReport(rows, token), recipe, hierarchy.Layout, token);
+        return BlendNativeFidelity.Resolve(plan, recipe, token);
+    }
+
     private static BlendWritePlan GeometryPlan(BlendNativeSceneGeometryResult result, BlendGrannySrtPreparation preparation,
         BlendArmatureStaticBounds factors)
     {
@@ -381,24 +455,26 @@ public sealed class BlendNativeSceneGeometryTests
     /// <param name="scale">The shared finite output scale.</param>
     /// <returns>The persistent owner, cache and original skin recipe.</returns>
     private static (BlendNativeHierarchyPreparation Owner, BlendGrannySrtPreparation Preparation, BlendArmatureStaticBounds Factors)
-        Prepare(ModelDocument source, double scale = 1)
+        Prepare(ModelDocument source, double scale = 1, BlendInverseProfile? inverseProfile = null)
     {
         var token = TestContext.Current.CancellationToken;
         var layout = BlendNativeHierarchyLayout.Create(source, RootNode, token);
         var preparation = new BlendGrannySrtPreparation();
-        var owner = BlendNativeHierarchyPreparation.Create(ScenePoseEvaluator.CreateSourceSpace(source, token), layout, preparation, scale, token);
+        var owner = BlendNativeHierarchyPreparation.Create(ScenePoseEvaluator.CreateSourceSpace(source, token), layout, preparation, scale, token,
+            inverseProfile: inverseProfile);
         return (owner, preparation, BlendArmatureStaticBounds.Create(source, 0, scale, Identity, Identity, token));
     }
 
     /// <summary>Retains one raw skin placement, two unskinned instances and absent-track/zero-duration original phases.</summary>
     /// <param name="profile">Zero is qualified; one through three select unsupported domains; four retains partial raw byte sums;
-    /// five adds a large rigid point whose evaluated-root precision allowance produces a later placement maximum.</param>
+    /// five adds a large rigid point whose evaluated-root precision allowance produces a later placement maximum;
+    /// six replaces the stored-zero normal so every original normal direction is defined.</param>
     /// <returns>A small source-only scene with observably different original normal amplitudes.</returns>
     private static ModelDocument Source(int profile = 0)
     {
         SceneVertex[] skinned =
         [new(Vector3.Zero, new Vector3(2, 1, .5f), Vector4.One, Vector2.Zero),
-            new(Vector3.UnitX, Vector3.Zero, Vector4.One, Vector2.Zero),
+            new(Vector3.UnitX, profile == 6 ? Vector3.UnitY : Vector3.Zero, Vector4.One, Vector2.Zero),
             new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)];
         SceneVertex[] plain =
         [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),

@@ -45,11 +45,19 @@ internal sealed class BlendArmatureInputPointBounds
     internal int QueryWorkItems => 1 + _branches.Length;
 
     /// <summary>Retains an exhaustive stored reciprocal cover of the same root inverse, product and second inverse graph.</summary>
+    internal BlendArmatureInputPointBounds WithObjectInverse(BlendMatrixEnvelope world,
+        BlendMatrixInverseWitness worldInverse, Action<int>? chargeWork, CancellationToken token) =>
+        WithObjectInverse(world, worldInverse, BlendInverseReciprocalSchedule.Admitted, chargeWork, token);
+
+    /// <summary>Retains an exhaustive stored reciprocal cover under the binding's own reciprocal schedule.</summary>
     /// <remarks>Every second determinant is recomputed from its conditioned product. No ideal inverse or identity
     /// replacement is used. Non-singleton roots, excessive reciprocal domains and any incomplete branch retain
-    /// the original proof. Work is charged before branch allocation and is never caught as numerical fallback.</remarks>
+    /// the original proof. Work is charged before branch allocation and is never caught as numerical fallback.
+    /// A single stored reciprocal replays exactly the original inverse, product and second witness, so after the
+    /// product check the original proof is returned without branches.</remarks>
     internal BlendArmatureInputPointBounds WithObjectInverse(BlendMatrixEnvelope world,
-        BlendMatrixInverseWitness worldInverse, Action<int>? chargeWork, CancellationToken token)
+        BlendMatrixInverseWitness worldInverse, BlendInverseReciprocalSchedule schedule, Action<int>? chargeWork,
+        CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         if (!ReferenceEquals(world, worldInverse.Source) || !ReferenceEquals(_output, _inverse.Source))
@@ -66,7 +74,7 @@ internal sealed class BlendArmatureInputPointBounds
         })) return this;
         Span<float> reciprocals = stackalloc float[MaximumBranches];
         if (!worldInverse.TryGetReciprocals(reciprocals, out var count, token)) return this;
-        chargeWork?.Invoke(checked(1 + count * 3));
+        chargeWork?.Invoke(checked(1 + (count == 1 ? 0 : count * 3)));
         token.ThrowIfCancellationRequested();
         try
         {
@@ -75,13 +83,14 @@ internal sealed class BlendArmatureInputPointBounds
                 if (BitConverter.DoubleToInt64Bits(originalProduct.Components[lane].Low) != BitConverter.DoubleToInt64Bits(_output.Components[lane].Low) ||
                     BitConverter.DoubleToInt64Bits(originalProduct.Components[lane].High) != BitConverter.DoubleToInt64Bits(_output.Components[lane].High))
                     throw new ArgumentException("A correlated modifier requires its original world/inverse product.", nameof(worldInverse));
+            if (count == 1) return this;
             var branches = new Factors[count];
             for (var index = 0; index < count; index++)
             {
                 token.ThrowIfCancellationRequested();
                 var inverse = worldInverse.EncloseAtReciprocal(reciprocals[index], token);
                 var output = A.Product(world, inverse, token);
-                _ = BlendMatrixInverseBounds.Enclose(output, out var witness, token);
+                _ = BlendMatrixInverseBounds.Enclose(output, schedule, out var witness, token);
                 if (witness is null) return this;
                 branches[index] = new Factors(witness, output);
             }

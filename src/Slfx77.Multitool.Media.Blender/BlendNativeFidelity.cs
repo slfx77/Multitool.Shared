@@ -120,7 +120,8 @@ internal static class BlendNativeFidelity
                 : new SceneElementRef(SceneElementKind.Document);
             foreach (var feature in PhaseFeatures)
             {
-                var expected = CompletePhase(Pending(target, feature, "Pending native phase."), phase, optionScale);
+                var expected = CompletePhase(Pending(target, feature, "Pending native phase."), phase, optionScale,
+                    geometry.InverseProfile);
                 if (!rows.TryGetValue((target, feature), out var actual) || actual.Outcome != expected.Outcome ||
                     actual.ReasonCode != expected.ReasonCode || actual.Description != expected.Description ||
                     !SameBounds(actual.Bounds, expected.Bounds))
@@ -175,20 +176,22 @@ internal static class BlendNativeFidelity
         if (target.Kind is SceneElementKind.Document or SceneElementKind.Animation)
         {
             var phase = result.Phases[target.Kind == SceneElementKind.Document ? 0 : target.Index!.Value + 1];
-            return CompletePhase(row, phase, scale);
+            return CompletePhase(row, phase, scale, result.InverseProfile);
         }
         throw new InvalidOperationException("Native preparation encountered an unrecognized pending feature identity.");
     }
 
     /// <summary>Reports the fixed geometry tolerances and independent amplitude/undefined-direction observations.</summary>
-    private static ModelFidelityRow CompletePhase(ModelFidelityRow row, BlendNativeSceneGeometryPhase phase, double scale) =>
+    /// <remarks>Position and normal rows state a qualified inverse profile's executable premise.</remarks>
+    private static ModelFidelityRow CompletePhase(ModelFidelityRow row, BlendNativeSceneGeometryPhase phase, double scale,
+        BlendInverseProfile profile) =>
         row.FeatureId switch
         {
             PositionFeature => Row(row, ModelFidelityOutcome.Approximated, "native-geometry-position-bounded",
-                "Every original vertex at every placement satisfies the fixed position allowance over this complete phase under the declared point-arithmetic profile.",
+                "Every original vertex at every placement satisfies the fixed position allowance over this complete phase under the declared point-arithmetic profile." + profile.Scope,
                 BlendFidelityBounds.Position(scale, phase.MaximumPositionError)),
             NormalFeature => Row(row, ModelFidelityOutcome.Approximated, "native-geometry-normal-bounded",
-                "Every defined nonzero original normal direction satisfies the fixed angular allowance over this complete phase under the declared normal-arithmetic profile. Stored-zero pairs have no defined angular reference and are counted separately; renderer, tangents and pixels are not certified.",
+                "Every defined nonzero original normal direction satisfies the fixed angular allowance over this complete phase under the declared normal-arithmetic profile. Stored-zero pairs have no defined angular reference and are counted separately; renderer, tangents and pixels are not certified." + profile.Scope,
                 BlendFidelityBounds.Angle(phase.MaximumNormalErrorDegrees)),
             AmplitudeFeature => Row(row, phase.MaximumRawNormalLengthChange > 0 ? ModelFidelityOutcome.Degraded : ModelFidelityOutcome.Exact,
                 "native-geometry-normal-amplitude",

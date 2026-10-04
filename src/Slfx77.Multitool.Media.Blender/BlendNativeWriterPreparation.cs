@@ -13,12 +13,22 @@ internal static class BlendNativeWriterPreparation
     /// <returns>The existing ordinary recipe, or a complete native recipe associated with its exact measured evidence.</returns>
     /// <exception cref="NotSupportedException">A source domain, fixed fidelity limit or resource allowance is unsupported.</exception>
     /// <exception cref="InvalidDataException">Native static preparation does not return valid complete bindings.</exception>
-    internal static async Task<BlendRecipe> PrepareAsync(BlendWritePlan plan, CancellationToken token)
+    internal static Task<BlendRecipe> PrepareAsync(BlendWritePlan plan, CancellationToken token) =>
+        PrepareAsync(plan, BlendInverseProfile.Admitted, token);
+
+    /// <summary>Prepares a write-local recipe whose armature inverses use the pinned executable's schedule.</summary>
+    /// <param name="plan">The unchanged planned source, options, layout and ordinary presentation decisions.</param>
+    /// <param name="inverseProfile">The admitted profile, or a qualified profile whose executable lease is held.</param>
+    /// <param name="token">Cancels native measurement, geometry refinement and recipe publication.</param>
+    /// <returns>The existing ordinary recipe, or a complete native recipe associated with its exact measured evidence.</returns>
+    internal static async Task<BlendRecipe> PrepareAsync(BlendWritePlan plan, BlendInverseProfile inverseProfile,
+        CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(inverseProfile);
         token.ThrowIfCancellationRequested();
         if (plan.NativeLayout is not { } layout) return ExistingRecipe(plan, token);
-        var owner = CreateOwner(plan, layout, token);
+        var owner = CreateOwner(plan, layout, inverseProfile, token);
         IReadOnlyList<BlendArmatureStaticBounds>? bindings = null;
         if (plan.Document.Skins.Count != 0)
         {
@@ -42,7 +52,7 @@ internal static class BlendNativeWriterPreparation
         if (plan.Document.Skins.Count != 0)
             throw new NotSupportedException(
                 "This native skin requires measured Blender armature preparation. Package-only inspection cannot launch Blender or substitute unmeasured bindings.");
-        return Complete(plan, CreateOwner(plan, layout, token), null, token);
+        return Complete(plan, CreateOwner(plan, layout, BlendInverseProfile.Admitted, token), null, token);
     }
 
     /// <summary>Preserves the historical path while still rejecting stale source-bound completed recipes.</summary>
@@ -54,14 +64,14 @@ internal static class BlendNativeWriterPreparation
 
     /// <summary>Creates one complete-export owner over the original source and the plan's exact bounded key cache.</summary>
     private static BlendNativeHierarchyPreparation CreateOwner(BlendWritePlan plan,
-        BlendNativeHierarchyLayout layout, CancellationToken token)
+        BlendNativeHierarchyLayout layout, BlendInverseProfile inverseProfile, CancellationToken token)
     {
         layout.RequireSource(plan.Document);
         if (plan.Recipe.BindProjections.Any(static binding => binding is not null))
             throw new NotSupportedException("Native geometry preparation cannot reuse a rest-only bind projection.");
         var source = ScenePoseEvaluator.CreateSourceSpace(plan.Document, token);
         return BlendNativeHierarchyPreparation.Create(source, layout, plan.Recipe.GrannySrtPreparation,
-            plan.Options.Scale, token);
+            plan.Options.Scale, token, inverseProfile: inverseProfile);
     }
 
     /// <summary>Publishes a recipe only after complete phase coverage and a final cancellation/freshness check.</summary>

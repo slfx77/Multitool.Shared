@@ -48,11 +48,27 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
     /// <summary>Test seam: replacement search options; the explicit path from the option bag is applied on top.</summary>
     internal ExternalToolSearchOptions? SearchOptions { get; init; }
 
+    /// <summary>Test seam: replaces the measured executable table used to qualify a narrower inverse schedule.</summary>
+    internal IReadOnlyList<BlendRuntimeQualification.Entry>? QualificationTable { get; init; }
+
     /// <summary>Test seam: replaces the Blender process with a stub taking the environment, package path and staged path.</summary>
     internal Func<BlendWriterEnvironment, string, string, CancellationToken, Task<BlenderRunResult>>? RunOverride
     {
         get;
         init;
+    }
+
+    /// <summary>Pins the located executable when a skinned native write could use its measured inverse schedule.</summary>
+    /// <param name="plan">The write plan; only native layouts with skins evaluate Blender matrix inverses.</param>
+    /// <param name="executable">The located executable both native processes will launch.</param>
+    /// <param name="token">Cancels hashing.</param>
+    /// <returns>The lease to hold until the write returns, or null for the admitted profile.</returns>
+    internal Task<BlendExecutableLease?> AcquireInverseLeaseAsync(BlendWritePlan plan, string executable, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        return plan.NativeLayout is not null && plan.Document.Skins.Count != 0
+            ? BlendExecutableLease.AcquireAsync(executable, QualificationTable ?? BlendRuntimeQualification.Measured, token)
+            : Task.FromResult<BlendExecutableLease?>(null);
     }
 
     /// <summary>Resolves the registered Blender plan without staging a package or starting Blender.</summary>
@@ -140,11 +156,14 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
         if (!plan.Options.Overwrite && File.Exists(request.OutputPath))
             return new ModelWriteResult(ModelItemOutcome.Skipped, request.OutputPath, 0,
                 plan.Fidelity, "The planned output already exists.");
-        if (environment.ExecutablePath is null) throw new InvalidOperationException(NotLocatedMessage);
+        if (environment.ExecutablePath is not { } executable) throw new InvalidOperationException(NotLocatedMessage);
         BlendGrannyRuntimeAdmission.RequireCandidate(plan.Document, environment.ExecutableVersion,
             plan.NativeLayout ?? plan.Recipe.NativeHierarchyLayout, cancellationToken);
         BlendTransmission.RequireSupported(plan.Document, cancellationToken);
-        var recipe = await BlendNativeWriterPreparation.PrepareAsync(plan, cancellationToken).ConfigureAwait(false);
+        // A measured inverse schedule applies only while its exact executable stays pinned for both native processes.
+        using var lease = await AcquireInverseLeaseAsync(plan, executable, cancellationToken).ConfigureAwait(false);
+        var recipe = await BlendNativeWriterPreparation.PrepareAsync(plan, lease?.Profile ?? BlendInverseProfile.Admitted,
+            cancellationToken).ConfigureAwait(false);
         var resolved = plan.NativeLayout is null
             ? BlendAdmission.Resolve(plan, environment, cancellationToken)
             : BlendAdmission.Resolve(plan, recipe, cancellationToken);

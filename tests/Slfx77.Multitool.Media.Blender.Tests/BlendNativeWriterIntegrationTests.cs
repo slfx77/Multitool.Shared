@@ -2,6 +2,7 @@
 
 using System.Diagnostics;
 using System.Numerics;
+using System.Security.Cryptography;
 using System.Text.Json;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -197,6 +198,38 @@ public sealed class BlendNativeWriterIntegrationTests
             original.Description, original.Bounds);
         var substituted = new ModelFidelityReport(rows, token);
         Assert.Throws<InvalidDataException>(() => BlenderPackageRequest.FromPreparedPlan(plan, plan.Recipe, substituted, token));
+    }
+
+    /// <summary>Only a skinned native write pins the located executable, and only an exact measured entry qualifies it.</summary>
+    [Fact]
+    public async Task SkinnedNativeWritesPinOnlyAnExactMeasuredExecutable()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Executable leases qualify Windows images only.");
+        var token = TestContext.Current.CancellationToken;
+        using var tree = new BlendTestTree();
+        var environment = LocatedEnvironment(tree);
+        var executable = Assert.IsType<string>(environment.ExecutablePath);
+        var bytes = await File.ReadAllBytesAsync(executable, token);
+        var entry = new BlendRuntimeQualification.Entry("5.1.1", "b70da489d7f4", bytes.Length,
+            Convert.ToHexStringLower(SHA256.HashData(bytes)), BlendInverseReciprocalSchedule.Division, "test fixture");
+        var measured = new ModelBlendWriter(tree.Settings) { QualificationTable = [entry] };
+        var unmeasured = new ModelBlendWriter(tree.Settings);
+        var skinned = Assert.IsType<BlendWritePlan>(measured.Plan(Source(skinned: true), environment, BlendTestWriter.Options(), token));
+        var unskinned = Assert.IsType<BlendWritePlan>(measured.Plan(Source(), environment, BlendTestWriter.Options(), token));
+        Assert.NotNull(skinned.NativeLayout);
+        Assert.NotNull(unskinned.NativeLayout);
+
+        using (var lease = await measured.AcquireInverseLeaseAsync(skinned, executable, token))
+        {
+            var held = Assert.IsType<BlendExecutableLease>(lease);
+            Assert.Equal(BlendInverseReciprocalSchedule.Division, held.Profile.Schedule);
+            Assert.Equal(entry.Sha256, held.Profile.ExecutableSha256);
+            Assert.ThrowsAny<IOException>(() => File.Move(executable, executable + ".moved"));
+        }
+
+        Assert.Null(await measured.AcquireInverseLeaseAsync(unskinned, executable, token));
+        Assert.Null(await unmeasured.AcquireInverseLeaseAsync(skinned, executable, token));
+        File.Move(executable, executable + ".moved");
     }
 
     /// <summary>The public blend path packages actual completed evidence before its final process and commits the same resolved report.</summary>

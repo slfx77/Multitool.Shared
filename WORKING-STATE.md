@@ -9,34 +9,39 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: Reporter playback comparison completed; export refinement next (October 4).**
+**Active: bounded native refinement implemented; validation awaits memory (October 4).**
 
-Canonical diagnostic source/tests are checkpointed at `5da29607`; documentation
-checkpoint `7dabeb7a` precedes the completed run. The retained Media checks pass
-34/34; the Blender-only resumed Full build now passes 22/22 (103/112 existing
-runtime/test warnings, zero errors). No owned build, probe or Blender process is
-running. The earlier memory-admission failure remains historical evidence.
+Checkpoint `ef9255e4` applies pending native keys after 64 requests or 16,384
+charged work at an interval boundary, then restarts complete phase coverage.
+Persistent budgets, cancellation and production limits are unchanged. Two new
+behavioral regressions are committed. The focused Full Blender build timed out
+before compilation at the existing 4 GiB admission. `build-native-refinement.json`
+has empty stage/payload/check arrays; handle 87695 is terminal. About 2 GiB was
+free near the end. The new code is reviewed but not built or tested; no original
+Reporter conversion improvement is claimed. No owned process remains running.
 
-Both explicitly UNVERIFIED diagnostic exports were written and compared with the
-shipped Granny DLL over 578 times / 1,395 vertices. Managed-to-DLL maximum sampled
-position difference is 0.00007473965 output units. GLB reaches 1.014857293 and
-Blender 1.016250137 units at 1.45 seconds, vertex 156. These are sampled distances,
-not whole-clip bounds; the physical game unit scale remains unverified. The
-measured peak is inherited from coarse upper-arm/forearm/hand matrix chords,
-not the finger's local transform. Production refusal remains unchanged.
+Next: run the focused Blender build when memory permits, then the prepared
+normal-production `scripts/check-native-refinement.ps1` with its exact passing
+receipt. [Commands and limits](docs/foundation-handoff-2026-10-02.md#bounded-native-refinement-checkpoint-october-4).
+The local `native-refinement-status.json` records source hashes and changed-callable
+review. Reuse unchanged Media checks and the captured native reference.
 
-The local [interactive report](TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified/index.html)
-contains 129 animation frames, video, charts and metadata. The
-[exact worst-pose still](TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified/worst-pose.png)
-shows the 1.45-second sample between regular video frames. These are rendered
-geometry comparisons against DLL playback, not in-game footage or AWE GUI captures.
+**Completed baseline comparison:** diagnostic source/tests `5da29607`, evidence
+checkpoint `626278ad`; Media 34/34 and Blender 22/22 focused checks passed before
+the refinement change (Blender warnings 103/112, zero errors). Both explicitly
+UNVERIFIED exports were compared with the shipped Granny DLL at 578 times and
+1,395 vertices. Maximum managed difference: 0.00007473965 output units. GLB:
+1.014857293; Blender: 1.016250137, both at 1.45 seconds / vertex 156. The peak is
+inherited from coarse ancestor matrix chords, not the finger's local transform.
+These are sampled distances; physical game scale and whole-clip bounds remain
+unverified. The separate GLB exact-key proof floor still needs sound tightening.
 
-Next: repair native-motion approximation/refinement without relaxing production
-limits. Inspect Blender's delayed application of requested keys before attributing
-its budget exhaustion to that scheduling; final acceptance still needs complete
-windows, saved-output readback and AWE adoption. Preserve the current reproduction,
-passing build receipts, unrelated dirty files and Bethesda's unmerged `8ca8c5e2`
-GLB lowering bundle. All M1-M6 and TB1-TB6 remain active and incomplete.
+[Interactive report and video](TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified/index.html)
+and [exact worst-pose still](TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified/worst-pose.png)
+remain the unchanged baseline. They show recorded geometry comparisons, not
+in-game footage or AWE GUI captures. Preserve this single current reproduction,
+unrelated dirty files and Bethesda's unmerged `8ca8c5e2` lowering bundle. No consumer
+pin, build tree or backup was added. All M1-M6 and TB1-TB6 remain incomplete.
 
 **Previous checkpoint: Claude Code, October 3 afternoon, `c4be4a85`.**
 

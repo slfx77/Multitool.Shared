@@ -535,3 +535,44 @@ independent and still require their normal admission. All migration and release
 gates remain open. Completed build logs are compressed with verified decoded
 hashes. Retain this single current reproduction for the targeted correction;
 do not repeat the native capture, passing builds or complete rendering unchanged.
+
+### Bounded native refinement checkpoint, October 4
+
+`ef9255e4` changes `BlendNativeHierarchyRefinement` to apply pending native keys
+after 64 failed samples or 16,384 charged work units since the first request,
+checked at the next interval boundary. This is a scheduling trigger, not a new
+budget or a hard limit on one callback. It reuses the existing native resampler,
+discards the attempt's provisional maxima and restarts complete phase coverage.
+The persistent 1,048,576-work allowance, cancellation, exact-key refusals and
+final-revision checks remain unchanged. Two added regressions exercise an
+expensive sibling traversal and a full key batch, including emitted-buffer reuse.
+Scoped review found no blocking correctness issue; this is not a test-pass claim.
+
+The focused Full Blender build waited ten minutes for the normal 4 GiB admission
+and timed out before compilation. `build-native-refinement.json` records empty
+stage/payload/check arrays and that failure; the tool handle 87695 is terminal.
+About 2 GiB was free near the end. Neither the new tests nor the actual Reporter
+production attempt has run, so no conversion improvement is established yet.
+
+After memory is available, use the existing reproduction, without rerunning the
+unchanged Media checks or native capture:
+
+```powershell
+$run = 'C:/dev/Multitool/Multitool.Shared/TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified'
+pwsh -NoProfile -Command "& '$run/scripts/playback-build.ps1' -Group Media.Blender -ReceiptName build-native-refinement-resume -Filter '*BlendNativeHierarchyRefinementTests','*BlendGranny2RefinementTests','*BlendNativeHierarchyPackageOwnershipTests','*BlendNativeSceneGeometryTests','*BlendNativeWriterIntegrationTests'" *> "$run/build-native-refinement-resume.log"
+pwsh -NoProfile -File "$run/scripts/check-native-refinement.ps1" -BuildReceipt "$run/build-native-refinement-resume.json" *> "$run/native-refinement-blend.log"
+```
+
+The second command requires the first to pass. It uses the normal production
+writer, a separate `reporter-refined.blend` destination, a 120-second cancellation
+limit and 4.5 GiB admission; it does not use the unverified writer option. Its
+source is the hash-checked retained original-model diagnostic. The status,
+source-hashed changed-callable review and precise follow-up are in
+`native-refinement-status.json`. No new consumer pin, build tree or backup.
+
+Separately, the GLB saved sample at its earlier exact-key refusal differs by at
+most 0.000094214 units across the frame, versus the 0.000543738 certificate.
+The hierarchy contraction dominates that conservative value. Investigation found
+no coordinate mismatch or double-charge; exact-time local sampling already
+exists. Future tightening must preserve its declared arithmetic coverage, rather
+than treating this one measured runtime as a universal bound. No GLB code changed.

@@ -4,12 +4,30 @@ using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Xunit;
+using B = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
 
 /// <summary>Checks Blender ordinary component matrices against independent stored arithmetic and known rotations.</summary>
 public sealed class BlendOrdinaryLocalDestinationBoundsTests
 {
+    /// <summary>A real component just below the smallest normal admits the flushed zero although it rounds to that normal.</summary>
+    /// <remarks>2^-126 - 2^-150 is the exact tie that nearest-even stores as 2^-126; x86 flush-to-zero stores 0.</remarks>
+    [Fact]
+    public void TinyUnroundedComponentsAdmitTheFlushedZero()
+    {
+        var tiny = Math.ScaleB(1d, -126) - Math.ScaleB(1d, -150);
+        B[] translation = [B.Exact(tiny), B.Exact(0), B.Exact(0)];
+        B[] rotation = [B.Exact(0), B.Exact(0), B.Exact(0), B.Exact(1)];
+        B[] scale = [B.Exact(1), B.Exact(1), B.Exact(1)];
+
+        var matrix = BlendOrdinaryLocalDestinationArithmetic.Enclose(translation, rotation, scale,
+            TestContext.Current.CancellationToken);
+
+        Assert.True(matrix.Components[12].Low <= 0);
+        Assert.Equal((double)BitConverter.UInt32BitsToSingle(0x00800000u), matrix.Components[12].High);
+    }
+
     private static readonly float[] UnitTimes = [0, 1];
     private static readonly float[] TranslationValues = [-10, 20, 30, 70, -40, 90];
     private static readonly float[] ScaleValues = [-1.25f, .75f, 2, -.5f, 1.5f, .5f];

@@ -123,8 +123,9 @@ internal static class BlendOrdinaryLocalDestinationArithmetic
         var high = (float)value.High;
         if (!float.IsFinite(low) || !float.IsFinite(high))
             throw new NotSupportedException("An ordinary Blender component-basis store is nonfinite.");
-        // The flushed alternative matters only where an actually stored nonzero subnormal is possible.
-        if (low < MinimumNormal && high > -MinimumNormal)
+        // Flush-to-zero may act on the unrounded value: x86 flushes a real result just below the smallest normal
+        // even when its nearest-even store is that normal, so the flushed alternative follows the unrounded domain.
+        if (value.Low < MinimumNormal && value.High > -MinimumNormal)
         {
             low = Math.Min(low, 0);
             high = Math.Max(high, 0);

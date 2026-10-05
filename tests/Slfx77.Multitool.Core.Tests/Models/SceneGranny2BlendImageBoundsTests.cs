@@ -138,9 +138,9 @@ public sealed class SceneGranny2BlendImageBoundsTests
     }
 
     /// <summary>Detects publication beyond the requested native component width.</summary>
-    private static void AssertTail(IReadOnlyList<Bound> bounds, int width)
+    private static void AssertTail(Bound[] bounds, int width)
     {
-        for (var lane = width; lane < bounds.Count; lane++) Assert.Equal(Bound.Exact(101 + lane), bounds[lane]);
+        for (var lane = width; lane < bounds.Length; lane++) Assert.Equal(Bound.Exact(101 + lane), bounds[lane]);
     }
 
     /// <summary>Creates distinct output sentinels for atomic-failure and untouched-tail checks.</summary>

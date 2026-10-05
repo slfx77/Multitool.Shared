@@ -39,7 +39,7 @@ public sealed class BlendNativeRefinementWorkContextTests
             (_, first, last, _) =>
             {
                 owner.ChargeWork(7);
-                if (!first.Equals(last)) return false;
+                if (BitConverter.SingleToInt32Bits(first) != BitConverter.SingleToInt32Bits(last)) return false;
                 throw expected;
             }, static _ => { }, errors, ref accepted, token));
 

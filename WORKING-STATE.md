@@ -9,36 +9,35 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: singleton optimization validated; selective position tightening in progress (October 4).**
+**Active: selective position tightening validated; incremental native sampling in progress (October 4).**
 
-Canonical Shared `88624587` identifies missing original native samples with
-charged local searches and rejects failed refinable singleton geometry early.
-Full runtime/test builds at `f4a0263e` pass with baseline 103/112 warnings and
-zero errors. The original 87 focused cases pass. Five new tests initially failed
-source admission because their absent-track clips lacked metadata; `b495afab`
-corrects the fixtures, and all five pass against the unchanged runtime. Combined:
-92 distinct passing cases, no skips. Receipts: `build-native-singleton-resume.json`
-and `build-native-singleton-events.json`. Earlier stops/failures remain recorded.
+Canonical Shared runtime `7d8cb5f3` uses the complete conservative position bound
+before optional contractions. Every accepted vertex and normal remains covered;
+over-limit vertices retain original full tightening and terminal maxima. All 99
+focused cases pass. Full runtime/test builds pass at 103/113 warnings, zero errors;
+test-only guard correction `f31904c6` restores the 112-warning test baseline and
+all nine affected cases pass. Receipts: `build-position-admission.json` and
+`build-position-admission-guard.json`. The source-hashed review covers 47 authored
+callables in `docs/complexity/blender-position-admission.json`.
 
-Normal original Reporter conversion against that passing payload still exhausts
-the persistent work allowance during complete singleton skin geometry, after 336
-retained per-track updates (previously294). `native-singleton-blend.json` retains
-the exact payload/stack; this is no completed export, saved readback or new render.
-The focused source-hashed review is in
-[blender-refinable-singletons.json](docs/complexity/blender-refinable-singletons.json).
+Normal Reporter conversion still exhausts the unchanged persistent work allowance,
+now during singleton hierarchy preparation after 504 retained per-track updates
+(previously 336). `native-position-admission-blend.json` records the exact payload
+and stack. This is not a completed export, saved readback or new visual result.
 
-Current implementation: use optional expensive position contractions only when a
-cheaper conservative bound cannot already meet the unchanged tolerance. All
-accepted vertices remain covered; over-limit vertices retain full tightening and
-terminal diagnostics. The `lazy_position_contractions` worker owns destination,
-position, skin and scene geometry edits plus focused tests. No owned build or
-conversion is running. Next: review/build that change, then normal Reporter probe.
+Current implementation avoids repartitioning the unchanged native source and
+resampling all old keys on each refinement. Core worker `native_refinement_cost`
+owns `SceneGranny2AnimationSampling.cs` and its focused tests. Foundation owns
+`BlendGranny2AnimationPreparation.cs` and `BlendGrannySrtPreparation.cs`;
+`lazy_position_contractions` owns new Blender incremental-refinement tests.
+Exact old sample bits, source/clock ownership, bounded memory, cancellation and
+full geometry comparison remain required. These edits are unbuilt and uncommitted.
 
 The one reproduction remains
 `TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified`.
-Terminal logs are compressed with verified decoded hashes. Consumer pins,
-peer dirt and BMT bundle `8ca8c5e2` are preserved. All M1-M6/TB1-TB6 acceptance
-work remains required; no new backup, checkout or payload copy was created.
+No owned build/conversion is running. Consumer pins, peer dirt and BMT bundle
+`8ca8c5e2` are preserved. All M1-M6/TB1-TB6 acceptance work remains required;
+no new backup, checkout or payload copy was created.
 
 **Previous checkpoint: Claude Code, October 3 afternoon, `c4be4a85`.**
 

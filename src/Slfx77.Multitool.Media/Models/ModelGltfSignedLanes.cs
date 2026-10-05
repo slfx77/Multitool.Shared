@@ -138,8 +138,8 @@ internal static class ModelGltfSignedLanes
     /// </param>
     /// <returns>
     ///     True only when every lane is finite with a nonnegative joint and weight, the ordered sum is positive and finite,
-    ///     and at least one joint carries two or more positive lanes. A vertex with a negative (signed) lane keeps the
-    ///     signed-lane policy and is never merged.
+    ///     every merged sum has a finite Float32 value, and at least one joint carries two or more positive lanes.
+    ///     A vertex with a negative (signed) lane keeps the signed-lane policy and is never merged.
     /// </returns>
     /// <remarks>
     ///     Classify still reports such a vertex as invalid, so the hierarchy certification and the Granny 2 static
@@ -183,7 +183,11 @@ internal static class ModelGltfSignedLanes
 
         if (!duplicated) return false;
         for (var slot = 0; slot < stride; slot++)
-            roundingError = Math.Max(roundingError, Math.Abs((float)merged[slot] - merged[slot]));
+        {
+            var rounded = (float)merged[slot];
+            if (!float.IsFinite(rounded)) return false;
+            roundingError = Math.Max(roundingError, Math.Abs(rounded - merged[slot]));
+        }
         return true;
     }
 

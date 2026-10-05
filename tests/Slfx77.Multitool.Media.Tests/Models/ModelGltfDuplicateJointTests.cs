@@ -98,7 +98,8 @@ public sealed class ModelGltfDuplicateJointTests
 
     /// <summary>
     ///     Neighboring invalid weights keep refusing: a duplicate beside a signed lane, a negative weight on a positive
-    ///     joint, a zero sum and a nonfinite weight. Classify itself still rejects a duplicate, so the hierarchy
+    ///     joint, a zero sum, a nonfinite weight and a merged sum that overflows Float32. Classify itself still rejects
+    ///     a duplicate, so the hierarchy
     ///     certification and the Granny 2 static lowering, which do not merge, keep refusing it.
     /// </summary>
     /// <param name="caseId">The independent neighboring input.</param>
@@ -107,6 +108,7 @@ public sealed class ModelGltfDuplicateJointTests
     [InlineData("negative-on-positive-joint")]
     [InlineData("zero-sum")]
     [InlineData("nonfinite")]
+    [InlineData("merge-overflow")]
     public void NeighboringInvalidWeightsStillRefuse(string caseId)
     {
         var token = TestContext.Current.CancellationToken;
@@ -116,6 +118,7 @@ public sealed class ModelGltfDuplicateJointTests
             "negative-on-positive-joint" => (new[] { 0, 0, 1 }, new[] { 1.25f, -.25f, 0f }),
             "zero-sum" => (new[] { 0, 0, 1 }, new[] { 0f, 0f, 0f }),
             "nonfinite" => (new[] { 0, 0, 1 }, new[] { .5f, float.NaN, .5f }),
+            "merge-overflow" => (new[] { 0, 0, 1 }, new[] { float.MaxValue, float.MaxValue, 0f }),
             _ => throw new ArgumentOutOfRangeException(nameof(caseId))
         };
         var source = Primitive(joints, weights);

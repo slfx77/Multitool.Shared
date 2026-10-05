@@ -1,4 +1,5 @@
 using Slfx77.Multitool.Core.Playback;
+using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.WinUI.Rendering;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
@@ -81,13 +82,14 @@ internal sealed class NativeSceneRequest : IAsyncDisposable
     /// <summary>Prepares and adopts one exact input while registering factory cleanup failures before stale suppression.</summary>
     /// <param name="acquire">Acquires, normalizes and transfers one new owned input inside its invocation.</param>
     /// <param name="options">Explicit CPU/image budgets and normal conditioning policy.</param>
+    /// <param name="measurePreviewBounds">Whether staged CPU preparation also admits and measures its rest sample.</param>
     /// <returns>True only after this still-current request takes ownership of a complete prepared source.</returns>
     /// <remarks>
     ///     The adoption callback performs only an ownership assignment. Native/UI activation is a
     ///     subsequent controller operation outside OwnedPreparation's lock.
     /// </remarks>
     internal async Task<bool> PrepareAsync(Func<CancellationToken, Task<NativeSceneInput>> acquire,
-        NativeScenePreparationOptions options)
+        NativeScenePreparationOptions options, bool measurePreviewBounds = false)
     {
         VerifyAccess();
         ObjectDisposedException.ThrowIf(IsRetiring, this);
@@ -101,7 +103,7 @@ internal sealed class NativeSceneRequest : IAsyncDisposable
             {
                 try
                 {
-                    return await PreparedScene.CreateAsync(acquire, options, token);
+                    return await PreparedScene.CreateAsync(acquire, options, measurePreviewBounds, token);
                 }
                 catch (NativeSceneCleanupException failure)
                 {
@@ -117,6 +119,22 @@ internal sealed class NativeSceneRequest : IAsyncDisposable
             RetainCleanupFailure(failure);
             throw;
         }
+    }
+
+    /// <summary>Reads owned rest bounds measured on the preparation worker without resampling or borrowing pose memory.</summary>
+    /// <param name="cancellationToken">Additional presenter lifetime checked before returning the immutable result.</param>
+    /// <returns>Finite bounds, or null for an admitted scene without frameable non-sky geometry.</returns>
+    /// <exception cref="InvalidOperationException">Staged rest preparation has not completed.</exception>
+    /// <exception cref="OperationCanceledException">The request or presenter lifetime has ended.</exception>
+    /// <exception cref="ObjectDisposedException">Request retirement has started.</exception>
+    internal Bounds3? MeasurePreviewBounds(CancellationToken cancellationToken)
+    {
+        VerifyAccess();
+        ObjectDisposedException.ThrowIf(IsRetiring, this);
+        _token.ThrowIfCancellationRequested();
+        cancellationToken.ThrowIfCancellationRequested();
+        return (Prepared ?? throw new InvalidOperationException("The native scene has not completed preparation."))
+            .GetPreviewBounds();
     }
 
     /// <summary>Registers the complete unmounted native ownership graph without acquiring a device.</summary>

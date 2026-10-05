@@ -24,7 +24,7 @@ namespace Slfx77.Multitool.ControlGallery.Rendering;
 /// <remarks>The launcher must retain a process deadline if native shutdown cannot drain.</remarks>
 internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
 {
-    private const string EmptySceneFailure = "The selected fixture scene has no frameable indexed geometry.";
+    private const string EmptySceneFailure = "The selected scene has no finite native framing bounds.";
     private static readonly JsonSerializerOptions ReportOptions = new() { WriteIndented = true };
     private static readonly string[] RemainingGaps = ["Actual AWE scene-selector interaction",
         "Rendered pixels and game-scene parity", "Native resource-adoption failure injection"];
@@ -159,18 +159,13 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
             throw new InvalidOperationException("The real native presenter rejected the fixture source.");
     }
 
-    /// <summary>Measures and admits requested roots without replacing the underlying immutable document.</summary>
+    /// <summary>Defers admission and framing to the actual renderer sample without replacing the source document.</summary>
     /// <param name="document">The retained complete source.</param>
     /// <param name="sceneIndex">Its requested original scene ordinal.</param>
     /// <returns>One scene-specific presentation with the same source callback and identity.</returns>
     private NativeScenePresentation Prepare(ModelDocument document, int sceneIndex)
     {
-        var evaluator = new ScenePoseEvaluator(document, _shutdown.Token);
-        var pose = evaluator.CreateWorkspace(sceneIndex, 1024 * 1024, _shutdown.Token);
-        evaluator.EvaluateRest(pose, _shutdown.Token);
-        var bounds = new ScenePresentationWorkspace(document, sceneIndex, _shutdown.Token)
-            .MeasurePreviewBounds(pose, _shutdown.Token) ?? throw new NotSupportedException(EmptySceneFailure);
-        return new NativeScenePresentation(document, bounds, document, Frame, sceneIndex)
+        return new NativeScenePresentation(document, document, Frame, sceneIndex)
         {
             PrepareSceneAsync = (index, token) => PrepareAlternateAsync(document, index, token),
             CreateCaptureCommand = state => "fixture-scene=" + state.SceneIndex

@@ -1,0 +1,353 @@
+{
+  "schema": "callable-review-v1",
+  "scope": "Scoped changed and added native staged-preparation callables and maintained probe entry points. Groups enumerate every reviewed callable explicitly. This does not close the repository-wide callable inventory, quality program, actual AWE adoption, native parity or release acceptance.",
+  "hashDefinition": "SHA-256 of exact current full source-file bytes. Any file edit invalidates every entry for that path, including unchanged method bodies. Paths are relative to canonical Multitool.Shared. This source review is not a build/test execution receipt.",
+  "symbols": {
+    "R": "Retained scene requests, including failed cleanup owners.",
+    "T": "Registered in-flight operations/queued staging requests; burst commands can increase T even though predecessor draining serializes staged source acquisition.",
+    "N_E": "Document nodes and hierarchy edges.",
+    "V_I": "Selected draw vertices and referenced indices; deformation also depends on complete skin influences, morph contributions, clip tracks and keys.",
+    "P_A_S": "Existing evaluator preparation/validation, exact paired workspace allocation, and rest pose/normal evaluation costs and their actual working storage.",
+    "M_H_B": "Material/animation admission, selected ScenePresentationWorkspace construction, and MeasurePreviewBounds costs. H here names construction cost; ancestry depth is Hdepth.",
+    "I": "Encoded texture admission, copy/decompression/mips, selected image reconstruction and retained pixels; in expressions I is image-processing cost, while V_I defines mesh indices.",
+    "F_C_U_G": "Application source factory, cancellation/disposal callbacks, UI/dispatcher/binding callbacks, and native GPU/backend activation costs. Each may allocate, wait, fail or reenter; no constant wall-time bound is claimed.",
+    "tail_retire": "Actual transitive predecessor operations and owned source/native retirement, including noncooperative factories and pending native work.",
+    "J_L": "Distinct exception objects and inner-exception edges."
+  },
+  "assumptions": "Expected amortized hash-container operations assume normal reference hashing. For any named external cost X, X_space is its actual retained/temporary storage. Async wait times and arbitrary app/source/decoder/native callbacks cannot be bounded solely by input size. The staging chain bounds concurrent acquisition behavior, not total application memory; current views, failed cleanup owners, source data, queued requests and other applications remain outside per-sample/image/native payload budgets.",
+  "files": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneController.cs",
+      "sourceSha256": "a9c907af905d537097cdc3cb08b075f45d728c4a6ad7e4a4d823da7fcf1a2bf7",
+      "callable": "DisposeAsync()",
+      "time": "O(R + T + shutdown)",
+      "auxiliarySpace": "O(R + T + shutdown_space)",
+      "assumptionsAndExternalCosts": "Copies all retained requests and registered operations once, publishes disposed state before callbacks, and delegates complete drain to existing ShutdownAsync. Failed owners remain reachable. Shutdown includes cancellation callbacks, native teardown, source release and outstanding factories; neither elapsed time nor its resources are constant. The added pending pointer reset does not replace these ownership roots.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneController.cs",
+      "sourceSha256": "a9c907af905d537097cdc3cb08b075f45d728c4a6ad7e4a4d823da7fcf1a2bf7",
+      "callable": "ReplaceAsync(acquire, preparation, appearance, limits, sourceCancellation); cancellation-registration callback; tracked ReplaceCoreAsync callback",
+      "time": "O(1 + ReplaceCore + callbacks)",
+      "auxiliarySpace": "O(1 + ReplaceCore_space)",
+      "assumptionsAndExternalCosts": "Expected amortized controller hash-container access; one request, registration and tracked operation are added before acquisition. Captures the full earlier staging tail. Factory, source release, native callbacks and cancellation registration are external costs. Synchronous callbacks can reenter; exact identities guard publication.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneController.cs",
+      "sourceSha256": "a9c907af905d537097cdc3cb08b075f45d728c4a6ad7e4a4d823da7fcf1a2bf7",
+      "callable": "PrepareReplacementAsync(acquire, options, sourceCancellation); cancellation-registration callback; tracked PrepareReplacementCoreAsync callback",
+      "time": "O(1 + staged_prepare + callbacks)",
+      "auxiliarySpace": "O(1 + staged_prepare_space)",
+      "assumptionsAndExternalCosts": "Publishes the full predecessor-completion signal before invoking user acquisition. At most one new staged input acquires while its earlier staged chain remains live; superseded placeholder requests/tasks can accumulate with burst commands. No whole-application memory bound is inferred: current presentation, failed owners, callbacks and other views remain independent.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneController.cs",
+      "sourceSha256": "a9c907af905d537097cdc3cb08b075f45d728c4a6ad7e4a4d823da7fcf1a2bf7",
+      "callable": "CommitPreparedAsync(request, appearance, limits); tracked CommitPreparedCoreAsync callback",
+      "time": "O(1 + commit)",
+      "auxiliarySpace": "O(1 + commit_space)",
+      "assumptionsAndExternalCosts": "Validates exact candidate ownership and delegates adoption using its existing PreparedScene, without reacquisition or rest resampling. Already retired candidates return false. Current/foreign requests remain distinct. GPU work, previous-source retirement and UI callbacks are included in commit, not treated as constant.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneController.cs",
+      "sourceSha256": "a9c907af905d537097cdc3cb08b075f45d728c4a6ad7e4a4d823da7fcf1a2bf7",
+      "callable": "AbortPreparedAsync(request); tracked retirement async callback",
+      "time": "O(1 + retire)",
+      "auxiliarySpace": "O(1 + retire_space)",
+      "assumptionsAndExternalCosts": "Supports controller shutdown and repeated successful retirement. Current/committed requests are not retired by this candidate API. Uncommitted cleanup failures propagate through the cached request retirement and remain registered. Retire includes cancellation, held factories, decoder completion, source release and any already created native dependents.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneController.cs",
+      "sourceSha256": "a9c907af905d537097cdc3cb08b075f45d728c4a6ad7e4a4d823da7fcf1a2bf7",
+      "callable": "ClearAsync(); tracked clear async callback",
+      "time": "O(tail + retire_current + retire_pending + callbacks)",
+      "auxiliarySpace": "O(1 + tail_space + retire_space)",
+      "assumptionsAndExternalCosts": "Starts current and pending retirement and awaits all of them plus the full captured staging chain, including intermediate requests whose own factories never started. The local task list has at most three entries; underlying chain storage scales with T. Resets only the same completed tail in finally, allowing subsequent healthy requests after explicit clear while failed owners remain shutdown diagnostics.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneController.cs",
+      "sourceSha256": "a9c907af905d537097cdc3cb08b075f45d728c4a6ad7e4a4d823da7fcf1a2bf7",
+      "callable": "PrepareReplacementCoreAsync(request, previous, predecessor, acquire, options)",
+      "time": "O(tail + retire_previous + F + P + A + S + M + H + B + I + cleanup)",
+      "auxiliarySpace": "O(tail_space + F_space + P_space + A_space + S_space + M_space + H_space + B_space + I_space + cleanup_space)",
+      "assumptionsAndExternalCosts": "Waits transitive predecessor completion and prior candidate retirement before acquisition. F is the arbitrary source factory. P/A/S are existing evaluator validation/preparation, paired workspace allocation and rest pose/normal sampling; M is native material/animation admission; H/B are selected presentation construction and preview bounds. I is bounded image admission/decoding. Each new preparation runs once. Cancellation/supersession drains late results; cleanup failure preserves its owner and both errors. UI state and the current camera are unchanged.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneController.cs",
+      "sourceSha256": "a9c907af905d537097cdc3cb08b075f45d728c4a6ad7e4a4d823da7fcf1a2bf7",
+      "callable": "CommitPreparedCoreAsync(request, appearance, limits); MountPreparedRequest(request, appearance, limits)",
+      "time": "O(retire_previous + G + U)",
+      "auxiliarySpace": "O(retire_space + G_space + U_space)",
+      "assumptionsAndExternalCosts": "Commit promotes exact identity, retires prior source, and mounts the same retained sample through the extracted native-attachment path. G includes renderer/native session construction, shader/pipeline and geometry/texture allocation, native synchronization and surface lifecycle. U includes XAML setters, events and application callbacks. Mount itself does not traverse or resample geometry; its callees may. Late failure preserves original resource-error classification and drains the failed candidate.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneController.cs",
+      "sourceSha256": "a9c907af905d537097cdc3cb08b075f45d728c4a6ad7e4a4d823da7fcf1a2bf7",
+      "callable": "ReplaceCoreAsync(request, previous, acquire, preparation, appearance, limits, pending, preparationTail)",
+      "time": "O(tail + retire_pending + retire_previous + F + P + A + S + M + I + G + U)",
+      "auxiliarySpace": "O(tail_space + retire_space + F_space + P_space + A_space + S_space + M_space + I_space + G_space + U_space)",
+      "assumptionsAndExternalCosts": "Explicit-camera legacy replacement drains all captured staged work before acquiring, then uses the existing preparation without mandatory rest framing. Native attachment is shared with staged commit. No pending stage means the earlier public replacement ordering/exception categories remain. Resource, decoding and cleanup costs are external and cannot be reduced to constant wall time.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneController.cs",
+      "sourceSha256": "a9c907af905d537097cdc3cb08b075f45d728c4a6ad7e4a4d823da7fcf1a2bf7",
+      "callable": "RetireRequestAsync(request)",
+      "time": "O(K + C + U + request_retirement)",
+      "auxiliarySpace": "O(K + request_retirement_space)",
+      "assumptionsAndExternalCosts": "K is the reported local failure count. Includes cancellation-registration disposal, input invalidation, viewport observer detachment and exact host removal. Awaited request retirement drains preparation/source/native owners and may wait on an uncooperative factory or native fence. The new exact pending-pointer reset is O(1). Hash retention/removal is expected amortized O(1); failed graphs remain retained.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneController.cs",
+      "sourceSha256": "a9c907af905d537097cdc3cb08b075f45d728c4a6ad7e4a4d823da7fcf1a2bf7",
+      "callable": "IsPendingPreparation(request)",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Reads controller disposal, request retirement/cancellation and reference identity only; does not sample, acquire, wait, allocate native resources or invoke application callbacks.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneController.cs",
+      "sourceSha256": "a9c907af905d537097cdc3cb08b075f45d728c4a6ad7e4a4d823da7fcf1a2bf7",
+      "callable": "QueueSourceCancellation(request); dispatcher callback; tracked exact-request retirement async callback",
+      "time": "O(dispatch + retire + U)",
+      "auxiliarySpace": "O(1 + retire_space + queued_callbacks)",
+      "assumptionsAndExternalCosts": "Posting is external dispatcher work. The queued callback rechecks exact identity; pending cancellation aborts only that request, while current-source cancellation retires only current and preserves a newer pending source. Background failure observation is separate. Rejected dispatcher posting retains cleanup evidence rather than asserting successful disposal.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneController.cs",
+      "sourceSha256": "a9c907af905d537097cdc3cb08b075f45d728c4a6ad7e4a4d823da7fcf1a2bf7",
+      "callable": "TrackAsync<T>(action, preparationCompletion); CompleteOperationAsync<T>(action, completion, preparationCompletion)",
+      "time": "O(action + J)",
+      "auxiliarySpace": "O(1 + action_space + J)",
+      "assumptionsAndExternalCosts": "Registers public completion before running callbacks. TCS continuations run asynchronously. On failure, optional staging tail stores only recognized cleanup evidence, not ordinary admission exceptions or a successful PreparedScene. J is exception-graph traversal by ContainsCleanupFailure, only on staged failure. Completion removal uses expected amortized hash access; arbitrary action/continuation work and waits remain external.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneController.cs",
+      "sourceSha256": "a9c907af905d537097cdc3cb08b075f45d728c4a6ad7e4a4d823da7fcf1a2bf7",
+      "callable": "DrainPreparationTailAsync(preparationTail)",
+      "time": "O(tail completion + exception dispatch)",
+      "auxiliarySpace": "O(1) local, plus already retained tail state",
+      "assumptionsAndExternalCosts": "Awaits the full already registered preceding chain. Its own continuation makes no source acquisition or sample. A completed ordinary failure is represented as null; retained cleanup failure is rethrown. Waiting time depends on all prior acquisition/retirement work, including adapters that ignore cancellation.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneController.cs",
+      "sourceSha256": "a9c907af905d537097cdc3cb08b075f45d728c4a6ad7e4a4d823da7fcf1a2bf7",
+      "callable": "ContainsCleanupFailure(failure)",
+      "time": "O(J + L)",
+      "auxiliarySpace": "O(J + L)",
+      "assumptionsAndExternalCosts": "J distinct exception objects and L inner-exception edges are traversed with a stack and reference visited set, stopping at a NativeSceneCleanupException or controller-retained cleanup object. Includes aggregates and ordinary InnerException links; cycles terminate. Expected amortized hash operations are assumed. Error message formatting/native work is not performed.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneRequest.cs",
+      "sourceSha256": "c03f2592f744438d8dc504c3945dfe3a34234ef358d6f568dbcb2e6c7eac578f",
+      "callable": "PrepareAsync(acquire, options, measurePreviewBounds); OwnedPreparation factory async callback; adoption assignment callback",
+      "time": "O(F + P + A + S + M + H + B + I + cleanup)",
+      "auxiliarySpace": "O(F_space + P_space + A_space + S_space + M_space + H_space + B_space + I_space + cleanup_space)",
+      "assumptionsAndExternalCosts": "Uses the existing OwnedPreparation serialization/lifetime; passes the optional framing flag to PreparedScene rather than constructing a second workspace. Factory cleanup errors are registered before stale suppression. Adoption only assigns the owned result; source/native retirement remains in the existing request. H/B apply only to staged framing (legacy billboard declaration admission retains its prior H cost).",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneRequest.cs",
+      "sourceSha256": "c03f2592f744438d8dc504c3945dfe3a34234ef358d6f568dbcb2e6c7eac578f",
+      "callable": "MeasurePreviewBounds(cancellationToken)",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Despite the retained API name, reads only already measured immutable Bounds3 after owning-thread, retirement and cancellation checks. It never borrows pose arrays across an await, allocates an evaluator or scans geometry. The earlier worker preparation carries the actual B cost.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/PreparedScene.cs",
+      "sourceSha256": "92f47a9a1c4ee17073450f36bad15080e8a62a117dd9c14e58809e77cd444799",
+      "callable": "PreparedScene(input, evaluator, samples, pixels, previewBoundsMeasured, previewBounds); GetPreviewBounds()",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) local",
+      "assumptionsAndExternalCosts": "Constructor retains supplied owners/references and two framing fields; getter verifies liveness and whether measurement was requested. Retained source/evaluator/pose/image storage is owned input to these callables, not an allocation performed by these accessors.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/PreparedScene.cs",
+      "sourceSha256": "92f47a9a1c4ee17073450f36bad15080e8a62a117dd9c14e58809e77cd444799",
+      "callable": "CreateAsync(acquire, options, cancellationToken); CreateAsync(acquire, options, measurePreviewBounds, cancellationToken); Task.Run preparation callback",
+      "time": "O(F + P + A + S + M + H + B + I + cleanup)",
+      "auxiliarySpace": "O(F_space + P_space + A_space + S_space + M_space + H_space + B_space + I_space + cleanup_space)",
+      "assumptionsAndExternalCosts": "Source acquisition/claim and release use actual adapter ownership. Existing CPU preparation runs once on the worker; image work is awaited to real completion before source release. Encoded-image and retained-pixel limits do not bound WIC internals. The explicit-camera overload passes false. NotSupported from acquisition/WIC stays outside CPU capability wrapping. Cleanup errors retain original failure plus failed input.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/PreparedScene.cs",
+      "sourceSha256": "92f47a9a1c4ee17073450f36bad15080e8a62a117dd9c14e58809e77cd444799",
+      "callable": "PrepareSamples(input, options, measurePreviewBounds, cancellationToken)",
+      "time": "O(P + A + S + M + H + B)",
+      "auxiliarySpace": "O(P_space + A_space + S_space + M_space + H_space + B_space)",
+      "assumptionsAndExternalCosts": "SceneSampleEvaluator creates ScenePoseEvaluator (including ValidatePose), allocates the existing two pose/normal pairs under MaximumSampleBytes and samples rest once. Staged work also requires prepared materials, validates selected sampled material capabilities, constructs ScenePresentationWorkspace and measures that same pose. N/E node/edge, selected V/I vertex/index, per-vertex influence, morph-target and animation-key domains all affect inherited costs. Ordinary bounds scan selected indexed vertices; effect/skin/billboard bounds may traverse hierarchy ancestry Hdepth and deformation domains. Declared budgets cover numeric payload, not immutable source, validation scratch, managed headers or every subsystem. CPU NotSupported is wrapped only for staged work; invalid-data, arithmetic/budget and cancellation errors retain categories.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCapabilityException.cs",
+      "sourceSha256": "f12a11c57c9da1d2a16cf4c413fdb9a4f9ec406c6345667e0671c5e52abbe0bd",
+      "callable": "NativeSceneCapabilityException(); NativeSceneCapabilityException(string); NativeSceneCapabilityException(string, Exception?)",
+      "time": "O(1) construction plus runtime exception bookkeeping",
+      "auxiliarySpace": "O(1) local plus retained message/inner exception graph",
+      "assumptionsAndExternalCosts": "Standard exception constructors retain supplied diagnostic and optional cause. They perform no decoding, probing, graph traversal or logging. Stack capture/formatting and inner graph size are runtime/external costs, not copied constant-size data.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneView.cs",
+      "sourceSha256": "3f0e18ec4f51ef0295a6204f8b27e6bc8e42535a79d8e8ef9814403b9af502e3",
+      "callable": "PrepareReplacementAsync(acquire, preparation, sourceCancellation); CommitPreparedAsync(request, appearance, limits); AbortPreparedAsync(request)",
+      "time": "O(delegated controller operation)",
+      "auxiliarySpace": "O(delegated controller operation space)",
+      "assumptionsAndExternalCosts": "Thin native view forwarding to the existing controller owner. No second scene, sample, cancellation owner, source lease or renderer is introduced. The corresponding controller rows include all preparation, native activation, cancellation and disposal work.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePresentation.cs",
+      "sourceSha256": "2ea607de02aad0f3bb51a8e33f83b68ad059a4b8c778afd11e6b00ffdbce6f79",
+      "callable": "NativeScenePresentation(document, bounds, identity, frameCamera); NativeScenePresentation(document, bounds, identity, frameCamera, sceneIndex); NativeScenePresentation(document, identity, frameCamera); NativeScenePresentation(document, identity, frameCamera, sceneIndex)",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) local",
+      "assumptionsAndExternalCosts": "Retains immutable document and borrowed identity/policy references after fixed argument/index checks. Explicit-bounds overloads delegate to the new selected-scene constructor then require bounds. Deferred constructors leave Bounds null; they do not sample or create native objects. Document collections expose constant-time Count/index metadata, and callback invocation belongs to the presenter.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePresenter.cs",
+      "sourceSha256": "adfa5b541fe667f751affe10d53e6f92d913d27a3ae171ab2be777867c16623f",
+      "callable": "TryShowCoreAsync(prepare, snapshot, preserveCamera, eyeHeight, retainedCamera, selectingScene, cancellationToken, committing); staged acquisition callback",
+      "time": "O(adapter_prepare + staged_prepare + frame_policy + aspect_wait + commit + collision + bindings + U + cleanup)",
+      "auxiliarySpace": "O(adapter_prepare_space + staged_prepare_space + commit_space + collision_space + bindings_space + U_space + cleanup_space)",
+      "assumptionsAndExternalCosts": "Awaits adapter normalization then one renderer-owned staging operation. Bounds retrieval is O(1); framing is an arbitrary application callback unless retained camera bypasses it. Existing aspect wait, collision provider setup, animation/diagnostic/property/map binding may scan document/selected geometry and invoke callbacks; they are not constant costs. Old controls remain authoritative until admission and framing succeed. An uncommitted candidate is drained on return/error/cancellation, and prior visibility restores only for the still-current operation. Commit shares exact sample/source; failure cleanup may aggregate errors. Native limits bound their declared payloads, not all live app memory.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePresenter.cs",
+      "sourceSha256": "adfa5b541fe667f751affe10d53e6f92d913d27a3ae171ab2be777867c16623f",
+      "callable": "SelectSceneObservedAsync(previous, sceneIndex, operation, snapshot, eyeHeight, cancellation, completion, token); admitted-presentation callback; selected-lifetime promotion callback",
+      "time": "O(adapter_scene_prepare + TryShowCore + C + U + cleanup)",
+      "auxiliarySpace": "O(adapter_scene_prepare_space + TryShowCore_space + C_space + U_space + cleanup_space)",
+      "assumptionsAndExternalCosts": "Prepares requested roots while retaining original document/identity; validates exact returned ordinal. Passes a constant reference-returning presentation callback and a lifetime-promotion callback to the common staged route. Promotion executes cancellation callbacks and collects failures only after CPU admission/framing. Selector restoration/reporting and cancellation retirement remain observable external costs. At most one pending selector operation is admitted by the existing UI guard.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Rendering/SceneViewProbeStagedPreparation.cs",
+      "sourceSha256": "22fbd7f8ba2d349337400499ab7a10c239c60f1f860175f42ba617f7ba9ae25f",
+      "callable": "SceneViewProbeStagedPreparation(probe); NativeCounts(); Preparation(); Limits()",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Constructor borrows registered probe. NativeCounts reads device identity/lease count/list count; budget helpers construct fixed-size values. No source acquisition, sample preparation or native allocation occurs in these helpers.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Rendering/SceneViewProbeStagedPreparation.cs",
+      "sourceSha256": "22fbd7f8ba2d349337400499ab7a10c239c60f1f860175f42ba617f7ba9ae25f",
+      "callable": "RunAsync(holder); baseline-camera WaitAsync predicate",
+      "time": "O(sum of staged scenarios + native setup/presentation waits)",
+      "auxiliarySpace": "O(retained probe state + peak scenario working space)",
+      "assumptionsAndExternalCosts": "Runs the explicitly named methods below sequentially in an actual mounted secondary native view. The baseline predicate performs fixed matrix/vector/state comparisons but Snapshot sums R retained requests. Fixtures, operation tasks and expected cleanup failures remain registered until probe shutdown; sequential methods do not imply zero retained history. Actual native initialization, presentation and shutdown latency remain external. This ledger does not claim the scenarios executed successfully.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Rendering/SceneViewProbeStagedPreparation.cs",
+      "sourceSha256": "22fbd7f8ba2d349337400499ab7a10c239c60f1f860175f42ba617f7ba9ae25f",
+      "callable": "PrepareAndAbortAsync(view); held-acquisition WaitAsync predicate",
+      "time": "O(staged_prepare + retire + R + native diagnostic reads)",
+      "auxiliarySpace": "O(staged_prepare_space + retire_space + R + retained fixture/receipt state)",
+      "assumptionsAndExternalCosts": "Uses held source acquisition, compares exact current sample/camera/host, reads cached bounds twice, and verifies immutable sample references/version plus literal selected-index bounds. Both bounds reads are O(1); their production preparation is not. Checks no candidate viewport/session allocation before commit, then awaits exact source retirement. Snapshot diagnostics scan retained requests.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Rendering/SceneViewProbeStagedPreparation.cs",
+      "sourceSha256": "22fbd7f8ba2d349337400499ab7a10c239c60f1f860175f42ba617f7ba9ae25f",
+      "callable": "RejectCapabilityAsync(view); RejectFactoryAsync(view); failed-factory callback",
+      "time": "O(fixture + staged_prepare_or_factory_failure + retire + R + diagnostics)",
+      "auxiliarySpace": "O(fixture_space + staged_prepare_space + retire_space + retained exception graph)",
+      "assumptionsAndExternalCosts": "Capability case uses a genuinely unresolved selected material and requires typed CPU rejection plus one source release. Factory callback returns a failed task carrying the same exception object; it is not reclassified. Exceptions are retained for expected-failure shutdown accounting. Message substring work is linear in diagnostic length, and snapshot checks include R.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Rendering/SceneViewProbeStagedPreparation.cs",
+      "sourceSha256": "22fbd7f8ba2d349337400499ab7a10c239c60f1f860175f42ba617f7ba9ae25f",
+      "callable": "SupersedePendingAsync(view); held-predecessor WaitAsync predicate; ClearPendingAsync(view, current); clearable-acquisition WaitAsync predicate; ReplacePendingAsync(view); legacy-predecessor WaitAsync predicate",
+      "time": "O(sum of actual stage chains + current retirement or replacement + R + waits)",
+      "auxiliarySpace": "O(T + actual stage working space + retained fixture/receipt state)",
+      "assumptionsAndExternalCosts": "Each scenario uses a fixed three-request sequence around a held first acquisition. Supersession must not let the newest factory bypass an unstarted intermediate request; Clear and legacy Replace must await the oldest source across that chain. Intermediate sources must never acquire or release. The fixture count is fixed but production work scales with the supplied scene and source/native operations. Controlled latch waits plus native presentation timing remain external, not O(1).",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Rendering/SceneViewProbeStagedPreparation.cs",
+      "sourceSha256": "22fbd7f8ba2d349337400499ab7a10c239c60f1f860175f42ba617f7ba9ae25f",
+      "callable": "CancelPendingAsync(view); cancelable-acquisition WaitAsync predicate; CommitAfterCurrentCancellationAsync(view); commit-acquisition WaitAsync predicate; current-retirement WaitAsync predicate",
+      "time": "O(staged_prepare + C + retire + commit + R + presentation waits)",
+      "auxiliarySpace": "O(staged_prepare_space + retire_space + commit_space + retained fixture/receipt state)",
+      "assumptionsAndExternalCosts": "Exercises actual linked source cancellation and late input retirement. Current-source cancellation must leave a newer candidate token alive. Successful commit must retain the same PreparedScene/sample revision, acquire once and present through native events. CancellationTokenSource.CancelAsync includes callback costs; polling reads counters/snapshots and therefore includes R.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Rendering/SceneViewProbeStagedPreparation.cs",
+      "sourceSha256": "22fbd7f8ba2d349337400499ab7a10c239c60f1f860175f42ba617f7ba9ae25f",
+      "callable": "RetainCleanupFailureAsync(view)",
+      "time": "O(staged_prepare + failed retire + reflection lookup + R + diagnostics)",
+      "auxiliarySpace": "O(staged_prepare_space + retained failed source/exception graph + diagnostic state)",
+      "assumptionsAndExternalCosts": "Injects source cleanup failure, awaits the real failed abort, then reads the actual controller request set through the maintained reflection helper. Verifies retained owner, failed retirement and unchanged current failure/camera. Failed source memory is intentionally retained; cleanup is not reported complete. Reflection/member lookup and expected-exception registration are external helper costs.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Rendering/SceneViewProbeStagedPreparation.cs",
+      "sourceSha256": "22fbd7f8ba2d349337400499ab7a10c239c60f1f860175f42ba617f7ba9ae25f",
+      "callable": "Prepare(view, source, token); RequirePreparedAsync(operation, phase); FailureAsync(operation)",
+      "time": "O(delegated operation + diagnostics)",
+      "auxiliarySpace": "O(delegated operation space + retained task/diagnostic state)",
+      "assumptionsAndExternalCosts": "Prepare invokes the production controller and registers its task with the probe. The other helpers await real completion and assert required success/failure instead of accepting cancellation. Awaiting may include source, decoder, GPU and cleanup work. Local checks are fixed-size; failure text scales with phase/diagnostic length.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Rendering/SceneViewProbeStagedPreparation.cs",
+      "sourceSha256": "22fbd7f8ba2d349337400499ab7a10c239c60f1f860175f42ba617f7ba9ae25f",
+      "callable": "RequireUnchanged(view, before, content, phase)",
+      "time": "O(R + diagnostic length)",
+      "auxiliarySpace": "O(snapshot/diagnostic allocation)",
+      "assumptionsAndExternalCosts": "Current Snapshot enumerates R retained requests for cleanup totals, then compares source/camera/sample/reference identities with fixed-size vector/matrix operations. No geometry scan, acquisition or rendering occurs in this helper. Assertion formatting and failure reporting are external.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Rendering/SceneViewProbeStagedPreparation.cs",
+      "sourceSha256": "22fbd7f8ba2d349337400499ab7a10c239c60f1f860175f42ba617f7ba9ae25f",
+      "callable": "UnsupportedMaterialDocument()",
+      "time": "O(fixture construction and copied immutable collections)",
+      "auxiliarySpace": "O(fixture document storage)",
+      "assumptionsAndExternalCosts": "Creates the existing fixed analytic mesh and a single unresolved preparation requirement, then constructs a new immutable ModelDocument. Collection copying/validation belong to the actual fixture/model constructors and scale with their nodes, vertices, indices, materials and animation data. It does not produce pixels or native state.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Rendering/SceneViewProbePreparation.cs",
+      "sourceSha256": "1e2d4d94291b2af358d4e1d2e7f11b3bfd7b0253726950e2d4ace0233d8c31b5",
+      "callable": "RunAsync(holder)",
+      "time": "O(staged_probe + existing_preparation_cases + captures + waits)",
+      "auxiliarySpace": "O(staged_probe_space + existing_preparation_cases_space + retained_probe_state)",
+      "assumptionsAndExternalCosts": "The changed entry point invokes the new native staged probe, then retains existing factory, PNG admission, held-dual-failure and recovery scenarios. Runtime scales with actual production scene preparation, source/native retirement and screenshot/readback. Native frame/dispatcher waits have deadlines managed by the existing probe/launcher; this review is not a new execution receipt.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Rendering/SceneSelectionProbeWindow.cs",
+      "sourceSha256": "a6bd69c0a7f31feda33289a7ecf926caa98b4cc9a90d64660d03a8f5e32a1cab",
+      "callable": "Prepare(document, sceneIndex); PrepareSceneAsync callback; CreateCaptureCommand callback",
+      "time": "O(1) construction; O(adapter callback) or O(formatted command length) when invoked",
+      "auxiliarySpace": "O(1) construction; O(formatted command length) callback output",
+      "assumptionsAndExternalCosts": "Constructs a deferred NativeScenePresentation with selected roots instead of allocating an extra evaluator/pose to frame the fixture. Captures document/scene policy references; alternate-scene callback delegates to existing PrepareAlternateAsync. The renderer now performs admission and bounds, including empty-scene rejection. Command formatting remains invariant fixture text and ordinal.",
+      "status": "reviewed"
+    }
+  ]
+}

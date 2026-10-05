@@ -48,6 +48,7 @@ internal sealed class SceneViewProbePreparation
     /// <param name="holder">Mounted secondary slot; the main source remains untouched throughout.</param>
     internal async Task RunAsync(Border holder)
     {
+        await new SceneViewProbeStagedPreparation(_probe).RunAsync(holder);
         var view = _probe.NewView(holder);
         var factoryMarker = new InvalidOperationException("Expected public factory failure after local input release.");
         var factory = NewSource("factory-local", malformed: false, factoryFailure: factoryMarker);

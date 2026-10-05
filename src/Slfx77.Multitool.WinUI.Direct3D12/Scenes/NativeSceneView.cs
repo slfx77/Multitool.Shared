@@ -231,6 +231,28 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
         return CameraController.ReplaceAsync(acquire, preparation, appearance, limits, sourceCancellation);
     }
 
+    /// <summary>Prepares a controller-owned candidate while the current viewport and its source remain usable.</summary>
+    /// <param name="acquire">Transfers a fresh input only when preparation invokes the factory.</param>
+    /// <param name="preparation">Independent sample and image allocation limits.</param>
+    /// <param name="sourceCancellation">The candidate's source and selection lifetime.</param>
+    /// <returns>The borrowed pending request, or null after cancellation or supersession.</returns>
+    internal Task<NativeSceneRequest?> PrepareReplacementAsync(Func<CancellationToken, Task<NativeSceneInput>> acquire,
+        NativeScenePreparationOptions preparation, CancellationToken sourceCancellation = default)
+        => CameraController.PrepareReplacementAsync(acquire, preparation, sourceCancellation);
+
+    /// <summary>Promotes the exact prepared candidate and retires the previous viewport before native attachment.</summary>
+    /// <param name="request">The candidate borrowed from this control's preparation task.</param>
+    /// <param name="appearance">Framing and lighting resolved before promotion.</param>
+    /// <param name="limits">Independent native allocation limits.</param>
+    /// <returns>Whether the candidate remained current through native attachment.</returns>
+    internal Task<bool> CommitPreparedAsync(NativeSceneRequest request, NativeSceneAppearance appearance,
+        NativeSceneLimits limits) => CameraController.CommitPreparedAsync(request, appearance, limits);
+
+    /// <summary>Drains an uncommitted candidate without clearing the current viewport.</summary>
+    /// <param name="request">The borrowed candidate retained by the existing controller.</param>
+    /// <returns>Complete source retirement, including any retained cleanup failure.</returns>
+    internal Task AbortPreparedAsync(NativeSceneRequest request) => CameraController.AbortPreparedAsync(request);
+
     /// <summary>Clears the source and waits for native dependents and source retention to retire.</summary>
     /// <returns>The tracked clear operation, including any retained cleanup error.</returns>
     public Task ClearAsync()

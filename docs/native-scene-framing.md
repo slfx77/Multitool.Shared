@@ -19,9 +19,32 @@ version. The explicit pose-payload budget is separate from presentation storage,
 evaluator scratch and the retained source. It is a rest frame, not a full-animation
 envelope or renderer capability certificate.
 
-AWE's portable admission returns these measured bounds to its native presenter.
-Opening or switching an imported/shared scene therefore removes one duplicate
-rest-pose allocation and evaluation. Renderer-specific material checks and the
-renderer-owned coherent sample still run; this is not a single-pass preparation
-pipeline or a measured latency claim. Camera policy and source lifetime stay with
-their existing owners.
+Portable callers can retain this independent rest-framing path. Native preview
+adapters can instead construct `NativeScenePresentation` without bounds. The
+existing renderer request then prepares its coherent rest sample, checks selected
+materials, and measures preview bounds on the preparation worker. Framing and
+rendering borrow that same sample; adapters do not allocate another rest pose.
+Explicit specialized bounds remain supported, and explicit-camera capture keeps
+its existing preparation policy.
+
+The controller retains a pending candidate alongside the current viewport.
+CPU capability rejection, empty bounds, or a failed framing callback retires only
+the candidate. The previous source, camera and controls remain usable. A successful
+candidate is committed through the same request owner; only then is the old
+viewport retired. Full predecessor preparation is drained before starting another
+factory, including when several requests are canceled before reaching acquisition.
+Clear and shutdown also drain that work. This bounds active preparation, not the
+size of all source data or the metadata of queued requests.
+
+`NativeSceneCapabilityException` identifies unsupported CPU scene behavior.
+Acquisition, malformed input, allocation budgets, image decoding, GPU activation,
+and cleanup failures retain their distinct categories. Failed cleanup remains
+reachable through existing request ownership. No fallback treats it as successful
+retirement. Immutable measured bounds are retrieved on the UI thread in constant
+time; sampling, material checks and bounds traversal remain worker costs.
+
+AWE's GUI adapter adopts this route for imported/shared scenes and existing game
+model adaptations. Its CLI admission/capture behavior remains separate. The
+native preparation and scene-selection probes exercise the real controller and
+presenter; execution receipts, application adoption and visual fidelity remain
+separate acceptance evidence. This change alone makes no measured latency claim.

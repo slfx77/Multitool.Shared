@@ -33,6 +33,8 @@ internal sealed class NativeSceneController : IAsyncDisposable
     private NativeSceneCameraInput? _cameraInput;
     private bool _capturing;
     private NativeSceneRequest? _current;
+    private NativeSceneRequest? _pendingPreparation;
+    private Task<Exception?> _preparationTail = Task.FromResult<Exception?>(null);
     private bool _disposed;
     private Exception? _failure;
     private Direct3D12Graphics? _graphics;
@@ -140,6 +142,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _shutdown = completion.Task;
         _current = null;
+        _pendingPreparation = null;
         SetInspectionSource(null);
         _ = ShutdownAsync(completion, [.. _requests], [.. _operations]);
         QueueState();
@@ -590,6 +593,9 @@ internal sealed class NativeSceneController : IAsyncDisposable
             throw new InvalidOperationException("Configure the owning window's graphics before opening a scene.");
         var request = new NativeSceneRequest(checked(++_nextIdentity), sourceCancellation);
         var previous = _current;
+        var pending = _pendingPreparation;
+        var preparationTail = _preparationTail;
+        _pendingPreparation = null;
         _requests.Add(request);
         _current = request;
         _cameraCommand++;
@@ -597,7 +603,82 @@ internal sealed class NativeSceneController : IAsyncDisposable
         _failure = null;
         _cancellations.Add(request, request.Token.Register(() => QueueSourceCancellation(request)));
         QueueState();
-        return TrackAsync(() => ReplaceCoreAsync(request, previous, acquire, preparation, appearance, limits));
+        return TrackAsync(() => ReplaceCoreAsync(request, previous, acquire, preparation, appearance, limits, pending,
+            preparationTail));
+    }
+
+    /// <summary>Prepares one registered replacement while preserving the currently presented source and camera.</summary>
+    /// <param name="acquire">Creates a fresh owned input only after any older pending preparation drains.</param>
+    /// <param name="options">Explicit CPU/image budgets; rest framing uses the same bounded sample.</param>
+    /// <param name="sourceCancellation">The replacement source lifetime, independent of the current source.</param>
+    /// <returns>The still-pending prepared request, or null after cancellation or supersession and complete cleanup.</returns>
+    /// <exception cref="NativeSceneCapabilityException">CPU scene admission requires unsupported behavior.</exception>
+    /// <remarks>Returned requests remain controller-owned. Commit or abort them; neither operation transfers source ownership.</remarks>
+    internal Task<NativeSceneRequest?> PrepareReplacementAsync(
+        Func<CancellationToken, Task<NativeSceneInput>> acquire, NativeScenePreparationOptions options,
+        CancellationToken sourceCancellation)
+    {
+        VerifyAlive();
+        ArgumentNullException.ThrowIfNull(acquire);
+        ArgumentNullException.ThrowIfNull(options);
+        if (_graphics is null)
+            throw new InvalidOperationException("Configure the owning window's graphics before opening a scene.");
+        var request = new NativeSceneRequest(checked(++_nextIdentity), sourceCancellation);
+        var previous = _pendingPreparation;
+        var predecessor = _preparationTail;
+        var completion = new TaskCompletionSource<Exception?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _requests.Add(request);
+        _pendingPreparation = request;
+        _preparationTail = completion.Task;
+        _cancellations.Add(request, request.Token.Register(() => QueueSourceCancellation(request)));
+        return TrackAsync(() => PrepareReplacementCoreAsync(request, previous, predecessor, acquire, options),
+            completion);
+    }
+
+    /// <summary>Commits the exact staged sample after framing succeeds, then retires the previous native graph.</summary>
+    /// <param name="request">The still-pending request returned by this controller's preparation method.</param>
+    /// <param name="appearance">Camera and lighting resolved from the staged rest bounds.</param>
+    /// <param name="limits">Independent GPU allocation limits, unchanged by CPU staging.</param>
+    /// <returns>True after mounting; false when the prepared request was canceled or superseded.</returns>
+    /// <exception cref="ArgumentException">The request is foreign, or its preparation is incomplete.</exception>
+    /// <exception cref="InvalidOperationException">The same request has already been committed.</exception>
+    internal Task<bool> CommitPreparedAsync(NativeSceneRequest request, NativeSceneAppearance appearance,
+        NativeSceneLimits limits)
+    {
+        VerifyAlive();
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(appearance);
+        ArgumentNullException.ThrowIfNull(limits);
+        if (ReferenceEquals(_current, request) || request.Viewport is not null)
+            throw new InvalidOperationException("A prepared native request can be committed only once.");
+        if (!_requests.Contains(request))
+        {
+            if (request.IsRetired) return Task.FromResult(false);
+            throw new ArgumentException("The prepared request belongs to another controller.", nameof(request));
+        }
+        if (IsPendingPreparation(request) && request.Prepared is null)
+            throw new ArgumentException("The request has not completed preparation.", nameof(request));
+        return TrackAsync(() => CommitPreparedCoreAsync(request, appearance, limits));
+    }
+
+    /// <summary>Drains an uncommitted candidate without clearing a current source or a newer pending request.</summary>
+    /// <param name="request">The exact controller-owned candidate, including one superseded or canceled earlier.</param>
+    /// <returns>Complete source cleanup; retained cleanup failures remain observable on repeated calls.</returns>
+    /// <remarks>May run after controller shutdown begins. A committed request remains under its ordinary native lifetime.</remarks>
+    internal Task AbortPreparedAsync(NativeSceneRequest request)
+    {
+        VerifyAccess();
+        ArgumentNullException.ThrowIfNull(request);
+        if (ReferenceEquals(_current, request) || request.Viewport is not null || request.IsRetired)
+            return Task.CompletedTask;
+        if (!_requests.Contains(request))
+            throw new ArgumentException("The prepared request belongs to another controller.", nameof(request));
+        if (ReferenceEquals(_pendingPreparation, request)) _pendingPreparation = null;
+        return TrackAsync(async () =>
+        {
+            await RetireRequestAsync(request);
+            return true;
+        });
     }
 
     /// <summary>Removes the current selection and retires its independently tracked source/native graph.</summary>
@@ -606,14 +687,30 @@ internal sealed class NativeSceneController : IAsyncDisposable
     {
         VerifyAlive();
         var previous = _current;
+        var pending = _pendingPreparation;
+        var preparationTail = _preparationTail;
         _current = null;
+        _pendingPreparation = null;
         _cameraCommand++;
         SetInspectionSource(null);
         _failure = null;
         QueueState();
         return TrackAsync(async () =>
         {
-            if (previous is not null) await RetireRequestAsync(previous);
+            try
+            {
+                var retirements = new List<Task>(3);
+                if (previous is not null) retirements.Add(RetireRequestAsync(previous));
+                if (pending is not null) retirements.Add(RetireRequestAsync(pending));
+                retirements.Add(DrainPreparationTailAsync(preparationTail));
+                await Task.WhenAll(retirements);
+            }
+            finally
+            {
+                // Explicit clear acknowledges a completed chain while failed owners remain retained for shutdown.
+                if (ReferenceEquals(_preparationTail, preparationTail) && preparationTail.IsCompleted)
+                    _preparationTail = Task.FromResult<Exception?>(null);
+            }
             return true;
         });
     }
@@ -750,51 +847,83 @@ internal sealed class NativeSceneController : IAsyncDisposable
         QueueState();
     }
 
-    /// <summary>Retires the prior graph before preparing and attaching the still-current replacement.</summary>
-    /// <param name="request">Already registered new source owner.</param>
-    /// <param name="previous">Previous source owner, if any.</param>
-    /// <param name="acquire">Invoked source acquisition factory.</param>
-    /// <param name="preparation">Explicit preparation budgets.</param>
-    /// <param name="appearance">Initial camera/lighting settings.</param>
-    /// <param name="limits">Explicit native allocation limits.</param>
-    /// <returns>Whether this exact request attached its prepared source.</returns>
-    private async Task<bool> ReplaceCoreAsync(NativeSceneRequest request, NativeSceneRequest? previous,
-        Func<CancellationToken, Task<NativeSceneInput>> acquire, NativeScenePreparationOptions preparation,
-        NativeSceneAppearance appearance, NativeSceneLimits limits)
+    /// <summary>Prepares one pending owner without changing the current source, camera or failure state.</summary>
+    /// <param name="request">Already registered pending source owner.</param>
+    /// <param name="previous">Superseded pending owner to cancel and drain before acquisition.</param>
+    /// <param name="predecessor">Full preceding preparation chain, including owners waiting on earlier factories.</param>
+    /// <param name="acquire">Creates one new independently owned scene input.</param>
+    /// <param name="options">Explicit preparation budgets including the retained rest sample.</param>
+    /// <returns>The same prepared request, or null after canceled or superseded work drains.</returns>
+    private async Task<NativeSceneRequest?> PrepareReplacementCoreAsync(NativeSceneRequest request,
+        NativeSceneRequest? previous, Task<Exception?> predecessor, Func<CancellationToken, Task<NativeSceneInput>> acquire,
+        NativeScenePreparationOptions options)
     {
         try
         {
-            if (previous is not null) await RetireRequestAsync(previous);
-            if (!IsCurrent(request))
+            var retirement = previous is null ? Task.CompletedTask : RetireRequestAsync(previous);
+            await Task.WhenAll(retirement, DrainPreparationTailAsync(predecessor));
+            if (!IsPendingPreparation(request))
             {
                 await RetireRequestAsync(request);
-                return false;
+                return null;
             }
 
-            var adopted = await request.PrepareAsync(acquire, preparation);
+            var adopted = await request.PrepareAsync(acquire, options, measurePreviewBounds: true);
             VerifyAccess();
-            if (!adopted || !IsCurrent(request))
+            if (!adopted || !IsPendingPreparation(request))
+            {
+                await RetireRequestAsync(request);
+                return null;
+            }
+
+            return request;
+        }
+        catch (OperationCanceledException) when (request.Token.IsCancellationRequested)
+        {
+            await RetireRequestAsync(request);
+            return null;
+        }
+        catch (Exception failure)
+        {
+            try
+            {
+                await RetireRequestAsync(request);
+            }
+            catch (Exception cleanup)
+            {
+                failure = new AggregateException(failure, cleanup);
+            }
+
+            ExceptionDispatchInfo.Capture(failure).Throw();
+            return null;
+        }
+    }
+
+    /// <summary>Promotes one fully prepared owner without acquiring or sampling the source again.</summary>
+    /// <param name="request">The exact staged candidate after successful framing.</param>
+    /// <param name="appearance">Validated initial camera and lighting settings.</param>
+    /// <param name="limits">Independent native allocation limits.</param>
+    /// <returns>Whether the prepared request became the mounted current source.</returns>
+    private async Task<bool> CommitPreparedCoreAsync(NativeSceneRequest request, NativeSceneAppearance appearance,
+        NativeSceneLimits limits)
+    {
+        try
+        {
+            if (!IsPendingPreparation(request))
             {
                 await RetireRequestAsync(request);
                 return false;
             }
 
-            var viewport = request.CreateViewport(appearance, limits);
-            AutomationProperties.SetAutomationId(viewport.Panel, "NativeSceneView.Viewport");
-            viewport.StateChanged += OnViewportStateChanged;
-            viewport.FrameCompleted += OnViewportStateChanged;
-            viewport.PresentationSuspended += OnViewportSuspended;
-            viewport.Failed += OnViewportFailed;
-            viewport.SetPresentationActive(_active);
-            request.ConfigureViewport(_graphics!);
-            if (!IsCurrent(request))
-            {
-                await RetireRequestAsync(request);
-                return false;
-            }
-
-            _host.Content = viewport;
-            if (!IsCurrent(request))
+            var previous = _current;
+            _pendingPreparation = null;
+            _current = request;
+            _cameraCommand++;
+            SetInspectionSource(request);
+            _failure = null;
+            QueueState();
+            if (previous is not null) await RetireRequestAsync(previous);
+            if (!IsCurrent(request) || !MountPreparedRequest(request, appearance, limits))
             {
                 await RetireRequestAsync(request);
                 return false;
@@ -834,12 +963,108 @@ internal sealed class NativeSceneController : IAsyncDisposable
         }
     }
 
+    /// <summary>Retires the prior graph before preparing and attaching the still-current replacement.</summary>
+    /// <param name="request">Already registered new source owner.</param>
+    /// <param name="previous">Previous source owner, if any.</param>
+    /// <param name="acquire">Invoked source acquisition factory.</param>
+    /// <param name="preparation">Explicit preparation budgets.</param>
+    /// <param name="appearance">Initial camera/lighting settings.</param>
+    /// <param name="limits">Explicit native allocation limits.</param>
+    /// <param name="pending">Any superseded staged preparation, drained before acquisition.</param>
+    /// <param name="preparationTail">Full staged chain captured before replacing the source.</param>
+    /// <returns>Whether this exact request attached its prepared source.</returns>
+    private async Task<bool> ReplaceCoreAsync(NativeSceneRequest request, NativeSceneRequest? previous,
+        Func<CancellationToken, Task<NativeSceneInput>> acquire, NativeScenePreparationOptions preparation,
+        NativeSceneAppearance appearance, NativeSceneLimits limits, NativeSceneRequest? pending,
+        Task<Exception?> preparationTail)
+    {
+        try
+        {
+            var retirement = pending is null ? Task.CompletedTask : RetireRequestAsync(pending);
+            await Task.WhenAll(retirement, DrainPreparationTailAsync(preparationTail));
+            if (previous is not null) await RetireRequestAsync(previous);
+            if (!IsCurrent(request))
+            {
+                await RetireRequestAsync(request);
+                return false;
+            }
+
+            var adopted = await request.PrepareAsync(acquire, preparation);
+            VerifyAccess();
+            if (!adopted || !IsCurrent(request))
+            {
+                await RetireRequestAsync(request);
+                return false;
+            }
+
+            if (!MountPreparedRequest(request, appearance, limits))
+            {
+                await RetireRequestAsync(request);
+                return false;
+            }
+
+            QueueState();
+            return true;
+        }
+        catch (OperationCanceledException) when (request.Token.IsCancellationRequested)
+        {
+            if (ReferenceEquals(_current, request))
+            {
+                _current = null;
+                _failure = null;
+                SetInspectionSource(null);
+            }
+
+            await RetireRequestAsync(request);
+            QueueState();
+            return false;
+        }
+        catch (Exception failure)
+        {
+            if (ReferenceEquals(_current, request)) _failure = failure;
+            try
+            {
+                await RetireRequestAsync(request);
+            }
+            catch (Exception cleanup)
+            {
+                failure = new AggregateException(failure, cleanup);
+            }
+
+            QueueState();
+            ExceptionDispatchInfo.Capture(failure).Throw();
+            return false;
+        }
+    }
+
+    /// <summary>Attaches one prepared native graph while rechecking ownership after synchronous UI callbacks.</summary>
+    /// <param name="request">Current owner whose prepared sample is reused by the renderer.</param>
+    /// <param name="appearance">Initial camera and lighting settings.</param>
+    /// <param name="limits">Explicit native allocation limits.</param>
+    /// <returns>Whether this owner remains current after native configuration and visual mounting.</returns>
+    private bool MountPreparedRequest(NativeSceneRequest request, NativeSceneAppearance appearance,
+        NativeSceneLimits limits)
+    {
+        var viewport = request.CreateViewport(appearance, limits);
+        AutomationProperties.SetAutomationId(viewport.Panel, "NativeSceneView.Viewport");
+        viewport.StateChanged += OnViewportStateChanged;
+        viewport.FrameCompleted += OnViewportStateChanged;
+        viewport.PresentationSuspended += OnViewportSuspended;
+        viewport.Failed += OnViewportFailed;
+        viewport.SetPresentationActive(_active);
+        request.ConfigureViewport(_graphics!);
+        if (!IsCurrent(request)) return false;
+        _host.Content = viewport;
+        return IsCurrent(request);
+    }
+
     /// <summary>Stops native use before visual detachment, then drains source release without losing failed owners.</summary>
     /// <param name="request">Exact registered owner to retire.</param>
     private async Task RetireRequestAsync(NativeSceneRequest request)
     {
         VerifyAccess();
         var failures = new List<Exception>();
+        if (ReferenceEquals(_pendingPreparation, request)) _pendingPreparation = null;
         if (ReferenceEquals(_current, request))
         {
             _inspectionRetiringIdentity = request.Identity;
@@ -916,6 +1141,15 @@ internal sealed class NativeSceneController : IAsyncDisposable
     {
         return !_disposed && !request.IsRetiring &&
                !request.Token.IsCancellationRequested && ReferenceEquals(_current, request);
+    }
+
+    /// <summary>Checks staged ownership independently of the source still mounted in the view.</summary>
+    /// <param name="request">Exact pending request considered for preparation or commit.</param>
+    /// <returns>Whether this request is the uncanceled current candidate.</returns>
+    private bool IsPendingPreparation(NativeSceneRequest request)
+    {
+        return !_disposed && !request.IsRetiring && !request.Token.IsCancellationRequested &&
+               ReferenceEquals(_pendingPreparation, request);
     }
 
     /// <summary>Uses one side-effect-free native admission rule for snapshots and actual Play commands.</summary>
@@ -1032,8 +1266,22 @@ internal sealed class NativeSceneController : IAsyncDisposable
     {
         if (!_host.DispatcherQueue.TryEnqueue(() =>
             {
-                if (_disposed || !ReferenceEquals(_current, request)) return;
-                _ = ObserveBackgroundAsync(ClearAsync(), request.Identity);
+                if (_disposed) return;
+                if (ReferenceEquals(_pendingPreparation, request))
+                    _ = ObserveBackgroundAsync(AbortPreparedAsync(request), request.Identity);
+                else if (ReferenceEquals(_current, request))
+                {
+                    _current = null;
+                    _cameraCommand++;
+                    SetInspectionSource(null);
+                    _failure = null;
+                    QueueState();
+                    _ = ObserveBackgroundAsync(TrackAsync(async () =>
+                    {
+                        await RetireRequestAsync(request);
+                        return true;
+                    }), request.Identity);
+                }
             }))
             request.RetainCleanupFailure(new InvalidOperationException(
                 "The native scene source ended after its dispatcher stopped; the request remains retained for shutdown."));
@@ -1058,31 +1306,66 @@ internal sealed class NativeSceneController : IAsyncDisposable
 
     /// <summary>Registers a public operation before invoking code that may synchronously request shutdown.</summary>
     /// <param name="action">The owned replacement or clear operation.</param>
+    /// <param name="preparationCompletion">Optional already published full staged-chain completion.</param>
     /// <returns>The externally visible tracked completion.</returns>
-    private Task<bool> TrackAsync(Func<Task<bool>> action)
+    /// <typeparam name="T">The operation's externally visible result type.</typeparam>
+    private Task<T> TrackAsync<T>(Func<Task<T>> action, TaskCompletionSource<Exception?>? preparationCompletion = null)
     {
-        var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var completion = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
         _operations.Add(completion.Task);
-        _ = CompleteOperationAsync(action, completion);
+        _ = CompleteOperationAsync(action, completion, preparationCompletion);
         return completion.Task;
     }
 
     /// <summary>Observes an operation before removing it from shutdown's tracked set.</summary>
     /// <param name="action">Registered asynchronous operation.</param>
     /// <param name="completion">Already published external completion.</param>
-    private async Task CompleteOperationAsync(Func<Task<bool>> action, TaskCompletionSource<bool> completion)
+    /// <param name="preparationCompletion">Optional staging tail that retains cleanup failures but no candidate result.</param>
+    /// <typeparam name="T">The tracked result type.</typeparam>
+    private async Task CompleteOperationAsync<T>(Func<Task<T>> action, TaskCompletionSource<T> completion,
+        TaskCompletionSource<Exception?>? preparationCompletion)
     {
         try
         {
             var result = await action();
             _operations.Remove(completion.Task);
+            preparationCompletion?.TrySetResult(null);
             completion.TrySetResult(result);
         }
         catch (Exception failure)
         {
             _operations.Remove(completion.Task);
+            preparationCompletion?.TrySetResult(ContainsCleanupFailure(failure) ? failure : null);
             completion.TrySetException(failure);
         }
+    }
+
+    /// <summary>Drains the entire earlier staging chain while preserving cleanup errors independently of admission errors.</summary>
+    /// <param name="preparationTail">Already published completion for all earlier staged acquisition and retirement.</param>
+    /// <returns>Completion only after the chain drains; ordinary capability and factory failures do not poison successors.</returns>
+    private static async Task DrainPreparationTailAsync(Task<Exception?> preparationTail)
+    {
+        var failure = await preparationTail;
+        if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
+    }
+
+    /// <summary>Recognizes retained cleanup evidence within an operation failure without classifying ordinary admission errors.</summary>
+    /// <param name="failure">The operation's original failure or aggregate containing retained retirement failures.</param>
+    /// <returns>Whether any exception is an owned cleanup failure already retained by the request or controller.</returns>
+    private bool ContainsCleanupFailure(Exception failure)
+    {
+        var pending = new Stack<Exception>();
+        var visited = new HashSet<Exception>(ReferenceEqualityComparer.Instance);
+        pending.Push(failure);
+        while (pending.TryPop(out var current))
+        {
+            if (!visited.Add(current)) continue;
+            if (current is NativeSceneCleanupException || _cleanupFailures.Contains(current)) return true;
+            if (current is AggregateException aggregate)
+                foreach (var inner in aggregate.InnerExceptions) pending.Push(inner);
+            else if (current.InnerException is { } inner) pending.Push(inner);
+        }
+        return false;
     }
 
     /// <summary>Coalesces notifications outside native operations and contains individual subscriber failures.</summary>

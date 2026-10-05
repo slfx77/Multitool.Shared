@@ -213,106 +213,145 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     /// <param name="retainedCamera">Optional camera captured before replacement.</param>
     /// <param name="selectingScene">Keeps source-scene choices available if native adoption fails.</param>
     /// <param name="cancellationToken">The complete source or selected-scene lifetime.</param>
+    /// <param name="committing">Promotes a selected-scene lifetime only after CPU admission and framing succeed.</param>
     /// <returns>True after the exact scene index and controls are adopted.</returns>
     private async Task<bool> TryShowCoreAsync(Func<CancellationToken, Task<NativeScenePresentation?>> prepare,
         BrowserSnapshot? snapshot, bool preserveCamera, float? eyeHeight, NativeSceneCameraState? retainedCamera,
-        bool selectingScene, CancellationToken cancellationToken)
+        bool selectingScene, CancellationToken cancellationToken, Action? committing = null)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentNullException.ThrowIfNull(prepare);
         if (eyeHeight is { } supplied && (!float.IsFinite(supplied) || supplied <= 0 || supplied / 112f <= 0))
             throw new ArgumentOutOfRangeException(nameof(eyeHeight));
-        var operation = ++_operation;
-        ResetFailureObservation();
-        _diagnosticControls?.ClearBinding();
-        _mapCoordinator?.ClearBinding();
-        _inspectionControls?.ClearBinding();
-        _cameraControls.ClearBinding();
-        _renderControls?.ClearBinding();
-        _animationControls.ClearBinding();
-        _animationControls.Visibility = Visibility.Collapsed;
+        // Alternate-scene preparation must leave the adopted scene and controls authoritative until admission succeeds.
+        var operation = selectingScene ? _operation : ++_operation;
         _layoutCompletion?.TrySetCanceled(CancellationToken.None);
+        var retained = preserveCamera ? retainedCamera ?? CaptureCameraState() : null;
         var admitted = await prepare(cancellationToken);
         RequireCurrent(operation, cancellationToken);
         if (admitted is null) return false;
 
-        _expectedDocument = admitted.Document;
-        _view.Visibility = Visibility.Visible;
-        var aspect = await WaitForAspectAsync(operation, cancellationToken);
-        var retained = preserveCamera ? retainedCamera ?? CaptureCameraState() : null;
-        var camera = retained?.Camera ?? admitted.FrameCamera(admitted.Bounds, aspect);
-        RequireCurrent(operation, cancellationToken);
-        var appearance = new NativeSceneAppearance(camera.Pose, camera.Lens, new Vector3(0.04f),
-            Vector3.UnitY, 1, Vector3.One, _renderControls?.Wireframe == true);
         var sceneDocument = admitted.Document;
-        var adopted = await _view.ReplaceAsync(
+        var candidate = await _view.PrepareReplacementAsync(
             token => AcquireAsync(sceneDocument, admitted.SceneIndex, snapshot, token),
             new NativeScenePreparationOptions(256L * 1024 * 1024, 16 * 1024 * 1024, 256L * 1024 * 1024),
-            appearance, new NativeSceneLimits(256UL * 1024 * 1024, 512UL * 1024 * 1024, 256UL * 1024 * 1024),
             cancellationToken);
-        RequireCurrent(operation, cancellationToken);
-        if (!adopted)
-        {
-            _trace?.Invoke("native-preparation-rejected", new { failure = _view.Snapshot.Failure?.ToString() });
-            RequireCurrent(operation, cancellationToken);
-            if (selectingScene)
-            {
-                _input.ClearBinding();
-                _expectedDocument = null;
-                _view.Visibility = Visibility.Collapsed;
-                await _view.ClearAsync();
-            }
-            else await ClearAsync();
-
-            return false;
-        }
-
-        var radius = (float)Math.Max(admitted.Bounds.Radius, 0.01);
-        var height = eyeHeight ?? radius * 0.034f;
-        var unitScale = height / 112f;
-        var walkSpeed = height * 3.5f;
-        var motion = new CameraMotionOptions(Vector3.UnitY, unitScale,
-            radius * 0.6f / unitScale, walkSpeed / unitScale,
-            Math.Min(radius * 0.002f, walkSpeed) / unitScale, radius * 10f / unitScale,
-            Math.Max(radius * 2f, walkSpeed) / unitScale);
-        var collision = admitted.ResolveVisualWalls
-            ? _view.CreateGeometryCollisionProvider(new SceneWalkBody(motion.EyeHeight, height * 0.35f,
-                    24f * unitScale, motion.CeilingHeadroom, 0.05f * unitScale),
-                radius * 4f, 2_000_000, cancellationToken)
-            : _view.CreateGeometryCollisionProvider(height, height * 0.35f,
-                radius * 4f, 2_000_000, cancellationToken);
-        if (retained is null) _input.Bind(camera, motion, collision, cancellationToken);
-        else _input.BindPreserved(camera, motion, collision, retained.Mode, cancellationToken);
-        RequireCurrent(operation, cancellationToken);
-        _cameraControls.Bind(_input, cancellationToken);
-        RequireCurrent(operation, cancellationToken);
-        _renderControls?.Bind(_view, admitted.CreateCaptureCommand, cancellationToken);
-        RequireCurrent(operation, cancellationToken);
-        _adoptedIdentity = admitted.Identity;
-        _adoptedSource = snapshot;
-        _adoptedRequest = _view.Snapshot.RequestIdentity;
-        _adoptedOperation = operation;
-        _adoptedCancellation = cancellationToken;
-        _mapCoordinator?.Bind(admitted.MapCoordinates, cancellationToken);
-        BindAnimations(admitted, operation, cancellationToken);
-        _inspectionControls?.Bind(_view, _navigateSource, cancellationToken);
-        RequireCurrent(operation, cancellationToken);
-        _diagnosticControls?.Bind(sceneDocument, cancellationToken);
-        RequireCurrent(operation, cancellationToken);
-        _presentation = admitted;
-        _sceneControls?.Bind(admitted);
-        RequireCurrent(operation, cancellationToken);
-        RefreshLegacyInspection();
+        var committed = false;
+        var previousVisibility = _view.Visibility;
         try
         {
-            RecordState("native-adopted");
+            RequireCurrent(operation, cancellationToken);
+            if (candidate is null) return false;
+            var bounds = admitted.Bounds ?? candidate.MeasurePreviewBounds(cancellationToken) ??
+                throw new NativeSceneCapabilityException("The selected scene has no finite native framing bounds.");
+            _view.Visibility = Visibility.Visible;
+            var aspect = await WaitForAspectAsync(operation, cancellationToken);
+            var camera = retained?.Camera ?? admitted.FrameCamera(bounds, aspect);
+            RequireCurrent(operation, cancellationToken);
+            if (camera is null) throw new InvalidOperationException("The scene framing policy returned no camera.");
+            var appearance = new NativeSceneAppearance(camera.Pose, camera.Lens, new Vector3(0.04f),
+                Vector3.UnitY, 1, Vector3.One, _renderControls?.Wireframe == true);
+
+            if (selectingScene) operation = ++_operation;
+            ResetFailureObservation();
+            _diagnosticControls?.ClearBinding();
+            _mapCoordinator?.ClearBinding();
+            _inspectionControls?.ClearBinding();
+            _cameraControls.ClearBinding();
+            _renderControls?.ClearBinding();
+            _animationControls.ClearBinding();
+            _animationControls.Visibility = Visibility.Collapsed;
+            _expectedDocument = admitted.Document;
+            committing?.Invoke();
+            RequireCurrent(operation, cancellationToken);
+            committed = await _view.CommitPreparedAsync(candidate, appearance,
+                new NativeSceneLimits(256UL * 1024 * 1024, 512UL * 1024 * 1024, 256UL * 1024 * 1024));
+            RequireCurrent(operation, cancellationToken);
+            if (!committed)
+            {
+                _trace?.Invoke("native-preparation-rejected", new { failure = _view.Snapshot.Failure?.ToString() });
+                RequireCurrent(operation, cancellationToken);
+                if (selectingScene)
+                {
+                    _input.ClearBinding();
+                    _expectedDocument = null;
+                    _view.Visibility = Visibility.Collapsed;
+                    await _view.ClearAsync();
+                }
+                else await ClearAsync();
+                return false;
+            }
+
+            var radius = (float)Math.Max(bounds.Radius, 0.01);
+            var height = eyeHeight ?? radius * 0.034f;
+            var unitScale = height / 112f;
+            var walkSpeed = height * 3.5f;
+            var motion = new CameraMotionOptions(Vector3.UnitY, unitScale,
+                radius * 0.6f / unitScale, walkSpeed / unitScale,
+                Math.Min(radius * 0.002f, walkSpeed) / unitScale, radius * 10f / unitScale,
+                Math.Max(radius * 2f, walkSpeed) / unitScale);
+            var collision = admitted.ResolveVisualWalls
+                ? _view.CreateGeometryCollisionProvider(new SceneWalkBody(motion.EyeHeight, height * 0.35f,
+                        24f * unitScale, motion.CeilingHeadroom, 0.05f * unitScale),
+                    radius * 4f, 2_000_000, cancellationToken)
+                : _view.CreateGeometryCollisionProvider(height, height * 0.35f,
+                    radius * 4f, 2_000_000, cancellationToken);
+            if (retained is null) _input.Bind(camera, motion, collision, cancellationToken);
+            else _input.BindPreserved(camera, motion, collision, retained.Mode, cancellationToken);
+            RequireCurrent(operation, cancellationToken);
+            _cameraControls.Bind(_input, cancellationToken);
+            RequireCurrent(operation, cancellationToken);
+            _renderControls?.Bind(_view, admitted.CreateCaptureCommand, cancellationToken);
+            RequireCurrent(operation, cancellationToken);
+            _adoptedIdentity = admitted.Identity;
+            _adoptedSource = snapshot;
+            _adoptedRequest = _view.Snapshot.RequestIdentity;
+            _adoptedOperation = operation;
+            _adoptedCancellation = cancellationToken;
+            _mapCoordinator?.Bind(admitted.MapCoordinates, cancellationToken);
+            BindAnimations(admitted, operation, cancellationToken);
+            _inspectionControls?.Bind(_view, _navigateSource, cancellationToken);
+            RequireCurrent(operation, cancellationToken);
+            _diagnosticControls?.Bind(sceneDocument, cancellationToken);
+            RequireCurrent(operation, cancellationToken);
+            _presentation = admitted;
+            _sceneControls?.Bind(admitted);
+            RequireCurrent(operation, cancellationToken);
+            RefreshLegacyInspection();
+            try
+            {
+                RecordState("native-adopted");
+            }
+            finally
+            {
+                ObservePresentationFailure();
+            }
+
+            return true;
+        }
+        catch (Exception failure)
+        {
+            if (!committed && candidate is not null)
+            {
+                var rejected = candidate;
+                candidate = null;
+                try
+                {
+                    await _view.AbortPreparedAsync(rejected);
+                }
+                catch (Exception retirementFailure)
+                {
+                    throw new AggregateException("Native scene admission and candidate retirement failed.",
+                        failure, retirementFailure);
+                }
+            }
+            throw;
         }
         finally
         {
-            ObservePresentationFailure();
+            if (!committed && !_disposed && operation == _operation) _view.Visibility = previousVisibility;
+            if (!committed && candidate is not null) await _view.AbortPreparedAsync(candidate);
         }
-
-        return true;
     }
 
     /// <summary>Starts one bounded scene choice while the source and current presentation remain retained.</summary>
@@ -360,15 +399,17 @@ public sealed class NativeScenePresenter : IAsyncDisposable
                 !ReferenceEquals(admitted.Identity, previous.Identity) || admitted.SceneIndex != sceneIndex)
                 throw new InvalidOperationException(
                     "Scene selection must retain the source document and requested scene identity.");
-            var priorLifetime = _selectedSceneLifetime;
-            _selectedSceneLifetime = cancellation;
-            promoted = true;
-            List<Exception> retirementFailures = [];
-            RetireSceneCancellation(priorLifetime, retirementFailures);
-            if (retirementFailures.Count != 0)
-                throw new AggregateException("Previous scene cancellation failed.", retirementFailures);
             var shown = await TryShowCoreAsync(_ => Task.FromResult<NativeScenePresentation?>(admitted), snapshot,
-                false, eyeHeight, null, true, token);
+                false, eyeHeight, null, true, token, () =>
+                {
+                    var priorLifetime = _selectedSceneLifetime;
+                    _selectedSceneLifetime = cancellation;
+                    promoted = true;
+                    List<Exception> retirementFailures = [];
+                    RetireSceneCancellation(priorLifetime, retirementFailures);
+                    if (retirementFailures.Count != 0)
+                        throw new AggregateException("Previous scene cancellation failed.", retirementFailures);
+                });
             token.ThrowIfCancellationRequested();
             if (!shown)
                 throw new InvalidOperationException(

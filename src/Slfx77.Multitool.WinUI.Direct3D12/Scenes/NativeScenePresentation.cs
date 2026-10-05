@@ -4,7 +4,7 @@ using Slfx77.Multitool.Core.Presentation;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
-/// <summary>One adapter-prepared scene, measured bounds and borrowed presentation identity.</summary>
+/// <summary>One normalized scene, optional specialized bounds and borrowed presentation identity.</summary>
 /// <remarks>This value owns no source session, source lease, camera or native resource.</remarks>
 public sealed class NativeScenePresentation
 {
@@ -31,16 +31,39 @@ public sealed class NativeScenePresentation
     /// <exception cref="ArgumentOutOfRangeException">The scene index is outside the document.</exception>
     public NativeScenePresentation(ModelDocument document, Bounds3 bounds, object identity,
         Func<Bounds3, float, CameraNavigationState> frameCamera, int sceneIndex)
+        : this(document, identity, frameCamera, sceneIndex)
+    {
+        ArgumentNullException.ThrowIfNull(bounds);
+        Bounds = bounds;
+    }
+
+    /// <summary>Uses the native renderer's prepared rest sample to frame the document's default scene.</summary>
+    /// <param name="document">The immutable normalized document.</param>
+    /// <param name="identity">The borrowed adapter identity.</param>
+    /// <param name="frameCamera">Camera policy applied to prepared bounds and the measured viewport aspect.</param>
+    public NativeScenePresentation(ModelDocument document, object identity,
+        Func<Bounds3, float, CameraNavigationState> frameCamera)
+        : this(document, identity, frameCamera,
+            document?.DefaultSceneIndex ?? throw new ArgumentNullException(nameof(document)))
+    {
+    }
+
+    /// <summary>Frames selected roots from the same rest sample used by native material preparation and rendering.</summary>
+    /// <param name="document">The complete immutable document, including all source scenes.</param>
+    /// <param name="identity">The borrowed adapter identity, compared by reference.</param>
+    /// <param name="frameCamera">Initial camera policy; retained cameras bypass this callback.</param>
+    /// <param name="sceneIndex">The exact zero-based scene to prepare.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The scene index is outside the document.</exception>
+    public NativeScenePresentation(ModelDocument document, object identity,
+        Func<Bounds3, float, CameraNavigationState> frameCamera, int sceneIndex)
     {
         ArgumentNullException.ThrowIfNull(document);
-        ArgumentNullException.ThrowIfNull(bounds);
         ArgumentNullException.ThrowIfNull(identity);
         ArgumentNullException.ThrowIfNull(frameCamera);
         ArgumentOutOfRangeException.ThrowIfNegative(sceneIndex);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(sceneIndex, document.Scenes.Count);
         Document = document;
         SceneIndex = sceneIndex;
-        Bounds = bounds;
         Identity = identity;
         FrameCamera = frameCamera;
     }
@@ -51,8 +74,8 @@ public sealed class NativeScenePresentation
     /// <summary>The admitted scene ordinal; labels and shared node identities do not select roots.</summary>
     public int SceneIndex { get; }
 
-    /// <summary>The scene bounds in explicit adapter-normalized world units.</summary>
-    public Bounds3 Bounds { get; }
+    /// <summary>Optional specialized framing bounds; null measures the native renderer's prepared rest sample.</summary>
+    public Bounds3? Bounds { get; }
 
     /// <summary>The uninterpreted adapter identity compared by reference, never by display name.</summary>
     public object Identity { get; }

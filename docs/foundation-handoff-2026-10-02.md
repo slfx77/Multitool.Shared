@@ -1003,3 +1003,54 @@ reproduction. Next inspect existing hierarchy and skin-position contraction
 machinery for a small sound implementation that retains all original operation
 and domain checks. The complete production attempt remains unapproved and
 unchanged; do not rerun it before a meaningful implementation improvement.
+
+## October 5 — native inverse-bind point bounds integrated
+
+Implementation `71d19597` adds a Core pose-aware skin enclosure and connects the
+actual Blender geometry comparison to it. Its original stored-palette kernel
+always runs first. A separate equivalent bind-space point reference retains
+correlation while charging the original SSE palette and skin operations, stored
+byte weights and pair reduction. Singletons and unsupported dispatches retain
+original results. All four slots remain significant, including duplicates and
+zero weights. Per-point work is fixed (345 additional bounded arithmetic nodes),
+with stack scratch and no new proportional storage or cache. Existing complete
+vertex-query work accounting remains unchanged.
+
+Core `e5cfa697` replaces an exact-time comparison with the source producer's
+strict ordered-time condition. Blender `27fa5de5` restores last-position
+cancellation in its private helper. These clear the two introduced analyzer
+findings. Final Full isolated builds retain 197/314 Core and 103/112 Blender
+warning baselines, zero errors; all 59 Core and 55 Blender selected cases pass,
+including 15 new cases, with no skips. Earlier build/test results remain
+recorded. Core source is unchanged between the two final payload commits. The
+source-hashed static review covers 52 callables in
+`complexity/granny2-bind-point-bounds.json`; it does not imply export acceptance.
+
+The real Reporter production attempt still exhausts 1,048,576 work items at
+attempt 12/revision 462 during [0,1] enclosure, with unchanged work counters.
+The separate complete-geometry diagnostic covers all 1,395 vertices at
+[0, Float32(1e-6)] and singleton zero. The first position bound improves from
+0.03215874841428407 to 0.0021321708117012046 m (about 93%), still above 0.0005 m.
+Normals remain 0.02091385828321179 degrees and pass. Singleton zero stays
+0.00028545027192449884 m / 0.00027572223935316 degrees. These are conservative
+bounds under the unchanged declared unit mapping, not measured displacement or
+new evidence for the game's physical unit scale.
+
+The maximum position now belongs to node 42/mesh 0/primitive 0/skin 0/vertex 334,
+axis X. Source X is [-35.65689447079275, -35.65421182911547], versus destination
+[-35.65564727783203, -35.65547180175781]. The source remains wider. Next address
+the original native hierarchy composition using the already completed ancestor
+trace; generic local composites cannot replace its distinct native world
+schedule. Do not change source values, limits or units, or repeat the unchanged
+production attempt. Full conversion, saved readback, renders and AWE adoption
+remain open.
+
+Exact receipts in the same reproduction are `build-core-bind-point{,-ordered}.json`,
+`build-blender-bind-point{,-ordered}.json`, `native-bind-point-blend.json`, and
+`native-bind-point-window-{blend,measurement}.json`. The separate diagnostic
+owner uses 27,405 work items and cannot resume the exhausted production owner.
+All process handles are terminal. Ten owned logs were losslessly compressed from
+904,506 to 55,581 bytes with decoded SHA-256 verification, recorded in
+`resume-retention.json`. No new backup, checkout, build tree, payload copy or
+WSL invocation. AWE remains clean at `2eaf8d9`, runtime `886c49f5`, pin `535f8b87`;
+peer changes and the BMT bundle remain preserved. All M1-M6/TB1-TB6 remain active.

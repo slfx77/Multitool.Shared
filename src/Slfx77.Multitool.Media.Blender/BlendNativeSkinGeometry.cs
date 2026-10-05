@@ -142,11 +142,11 @@ internal sealed class BlendNativeSkinGeometry
                 ? BlendNativeSkinPositionBounds.EncloseForAdmission(_weights, vertex, point, point,
                     window.SourcePose.SkinMatrices[_binding.StaticBounds.SkinIndex], palette,
                     window.Output.IdealSourceTransform, _binding.MeshWorld, differences, limit, out diagnostic, token,
-                    window.SourcePose, _binding.StaticBounds.SkinIndex)
+                    window.SourcePose, _binding.StaticBounds.SkinIndex, _chargeWork)
                 : BlendNativeSkinPositionBounds.Enclose(_weights, vertex, point, point,
                     window.SourcePose.SkinMatrices[_binding.StaticBounds.SkinIndex], palette,
                     window.Output.IdealSourceTransform, _binding.MeshWorld, differences, out diagnostic, token,
-                    window.SourcePose, _binding.StaticBounds.SkinIndex);
+                    window.SourcePose, _binding.StaticBounds.SkinIndex, _chargeWork);
             if (!double.IsFinite(vertexPosition))
                 throw new NotSupportedException(NonfiniteBoundsMessage);
             token.ThrowIfCancellationRequested();

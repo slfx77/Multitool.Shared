@@ -152,7 +152,8 @@ public static class SceneSourcePoseBounds
             palettes[skin] = Array.AsReadOnly(joints);
         }
         cancellationToken.ThrowIfCancellationRequested();
-        return new SceneSourcePoseEnclosure(document, animationIndex, startSeconds, stopSeconds, locals, worlds, palettes, frames);
+        return new SceneSourcePoseEnclosure(document, animationIndex, startSeconds, stopSeconds, locals, worlds, palettes, frames,
+            evaluator.ParentIndices);
     }
 
     /// <summary>Admits aggregate fixed traversal and palette storage before proportional arrays are allocated.</summary>

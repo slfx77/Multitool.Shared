@@ -32,6 +32,26 @@ public static class SceneGranny2TransformBounds
         return new SceneAffineMatrixEnvelope(result);
     }
 
+    /// <summary>Copies the actual stored SSE quaternion basis used by native world composition.</summary>
+    /// <param name="local">The original admitted native frame, including contribution-sign alternatives.</param>
+    /// <param name="result">At least nine row-vector basis lanes; trailing lanes are untouched.</param>
+    /// <param name="token">Cancels before evaluation and atomic publication.</param>
+    /// <exception cref="ArgumentNullException">The frame is null.</exception>
+    /// <exception cref="ArgumentException">Fewer than nine result lanes are supplied.</exception>
+    /// <exception cref="ArithmeticException">An original basis operation cannot remain finite.</exception>
+    /// <remarks>The caller selects the native SSE world branch. This shares its actual rotation graph rather
+    /// than substituting the different x87 local-composite export. Work and storage are constant.</remarks>
+    internal static void CopySseRotationBounds(SceneGranny2FrameBounds local, Span<Bound> result, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(local);
+        if (result.Length < 9) throw new ArgumentException("An SSE rotation basis requires nine lanes.", nameof(result));
+        Span<Bound> rotation = stackalloc Bound[9];
+        EncloseRotation(local, new Arithmetic(local.Precision), true, rotation);
+        token.ThrowIfCancellationRequested();
+        rotation.CopyTo(result);
+    }
+
     /// <summary>Encloses world composition using the original full, translation-only, copy or SSE branch.</summary>
     /// <param name="local">Stored frame ranges with the native dispatch policies.</param>
     /// <param name="parent">Stored affine parent or explicit model-root matrix ranges.</param>

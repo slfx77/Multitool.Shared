@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Numerics;
+using System.Diagnostics.CodeAnalysis;
 using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 using Node = Slfx77.Multitool.Core.Models.Export.SceneScalarTaylorNode;
 
@@ -9,8 +10,8 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// <summary>Retains inverse-bind cancellation in already admitted native SSE skin position images.</summary>
 /// <remarks>Only the exact-real point reference is reassociated. The original palette reductions,
 /// skin dots, actual stored byte weights and two-pair reduction retain their separate binary64 evaluation
-/// and Float32 store allowances. Work and scratch storage are constant for four original slots.
-/// This helper neither encloses upstream world production nor changes any source sample.</remarks>
+/// and Float32 store allowances. Optional ancestor contraction visits the original parent chains under the
+/// caller's work budget; each contribution otherwise uses constant scratch storage. No source sample changes.</remarks>
 internal static class SceneGranny2SkinImages
 {
     /// <summary>Intersects completed source images with optional bind-correlated position evidence.</summary>
@@ -20,22 +21,39 @@ internal static class SceneGranny2SkinImages
     /// <param name="pose">The exact owner of the original worlds, palettes and native frame dispatch.</param>
     /// <param name="skinIndex">The validated original skin identity.</param>
     /// <param name="original">Three completed original bounds, changed only after all optional evidence succeeds.</param>
+    /// <param name="chargeWork">Optional persistent work owner charged by ancestor queries before each visited node.</param>
     /// <param name="token">Cancels each slot and before publishing any smaller bounds.</param>
-    /// <remarks>Unsupported dispatch or nonfinite optional arithmetic retains the complete original image.</remarks>
+    /// <remarks>Unsupported dispatch or nonfinite optional arithmetic retains the complete original image.
+    /// Work-owner exceptions propagate unchanged and cannot be mistaken for an optional numerical refusal.</remarks>
+    [SuppressMessage("Sonar", "S107", Justification = "Preserves original source slots and pose ownership while adding the caller's persistent hierarchy work budget.")]
     internal static void Refine(Vector3 position, ReadOnlySpan<int> indices, ReadOnlySpan<byte> weights,
-        SceneSourcePoseEnclosure pose, int skinIndex, Span<Bound> original, CancellationToken token)
+        SceneSourcePoseEnclosure pose, int skinIndex, Span<Bound> original, Action<int>? chargeWork, CancellationToken token)
     {
         var skin = pose.Document.Skins[skinIndex];
         if (!Supports(pose, skin, indices, token)) return;
+        Span<Node> contributions = stackalloc Node[12];
+        Span<Bound> bindPoint = stackalloc Bound[3];
+        Span<Bound> worldPoint = stackalloc Bound[3];
+        for (var slot = 0; slot < 4; slot++)
+        {
+            token.ThrowIfCancellationRequested();
+            var contribution = contributions.Slice(slot * 3, 3);
+            if (weights[slot] == 0)
+            {
+                // The complete original kernel and all four dispatch checks already ran, including this slot.
+                // Its finite contribution times stored zero is exactly zero; no ancestor proof is necessary.
+                contribution.Fill(Node.Constant(0));
+                continue;
+            }
+            if (!TryFillContribution(position, pose, skin, indices[slot], weights[slot], contribution, bindPoint)) return;
+            // A work-owner exception must escape this optional contraction unchanged, including numerical-looking exceptions.
+            if (SceneGranny2WorldPointImages.TryEnclose(pose, skin.JointNodeIndices[indices[slot]], bindPoint,
+                    worldPoint, chargeWork, token))
+                RefineWorldPoint(worldPoint, weights[slot], contribution);
+        }
+
         try
         {
-            Span<Node> contributions = stackalloc Node[12];
-            for (var slot = 0; slot < 4; slot++)
-            {
-                token.ThrowIfCancellationRequested();
-                FillContribution(position, pose, skin, indices[slot], weights[slot], contributions.Slice(slot * 3, 3));
-            }
-
             Span<Bound> refined = stackalloc Bound[3];
             for (var axis = 0; axis < 3; axis++)
             {
@@ -75,35 +93,65 @@ internal static class SceneGranny2SkinImages
         return true;
     }
 
-    /// <summary>Contracts one slot's three exact-real point references after charging its complete original execution.</summary>
+    /// <summary>Prepares one slot's existing inverse-bind contraction and its palette and skin execution allowances.</summary>
     /// <param name="position">The finite stored source point.</param>
     /// <param name="pose">The source world and dispatch owner.</param>
     /// <param name="skin">The original inverse-bind skin.</param>
     /// <param name="joint">The already validated joint ordinal.</param>
     /// <param name="rawWeight">This slot's unchanged source byte.</param>
     /// <param name="result">Three private contribution lanes before the native pair reduction.</param>
-    private static void FillContribution(Vector3 position, SceneSourcePoseEnclosure pose, SceneSkin skin,
-        int joint, byte rawWeight, Span<Node> result)
+    /// <param name="bindPoint">Receives the same exact-real bind point for optional ancestor contraction.</param>
+    /// <returns>Whether the original optional finite proof completed; no work-owner callback runs here.</returns>
+    private static bool TryFillContribution(Vector3 position, SceneSourcePoseEnclosure pose, SceneSkin skin,
+        int joint, byte rawWeight, Span<Node> result, Span<Bound> bindPoint)
     {
-        var inverse = skin.InverseBindMatrices[joint];
-        ReadOnlySpan<float> bind = [inverse.M11, inverse.M12, inverse.M13, inverse.M14,
-            inverse.M21, inverse.M22, inverse.M23, inverse.M24,
-            inverse.M31, inverse.M32, inverse.M33, inverse.M34,
-            inverse.M41, inverse.M42, inverse.M43, inverse.M44];
-        var world = pose.WorldMatrices[skin.JointNodeIndices[joint]].Components;
-        Span<Bound> bindPoint = stackalloc Bound[3];
-        BindPoint(position, bind, bindPoint);
-        var weight = StoredWeight(rawWeight);
+        try
+        {
+            var inverse = skin.InverseBindMatrices[joint];
+            ReadOnlySpan<float> bind = [inverse.M11, inverse.M12, inverse.M13, inverse.M14,
+                inverse.M21, inverse.M22, inverse.M23, inverse.M24,
+                inverse.M31, inverse.M32, inverse.M33, inverse.M34,
+                inverse.M41, inverse.M42, inverse.M43, inverse.M44];
+            var world = pose.WorldMatrices[skin.JointNodeIndices[joint]].Components;
+            BindPoint(position, bind, bindPoint);
+            var weight = StoredWeight(rawWeight);
+            for (var axis = 0; axis < 3; axis++)
+            {
+                var execution = Contribution(position, bind, world, axis, weight);
+                var reference = world[12 + axis];
+                for (var lane = 0; lane < 3; lane++)
+                    reference += bindPoint[lane] * world[lane * 4 + axis];
+                reference *= Bound.Exact(weight);
+                var correlated = new Node(reference, default, default, execution.Error);
+                correlated.RequireFinite();
+                result[axis] = correlated;
+            }
+            return true;
+        }
+        catch (NotSupportedException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Intersects the existing point reference with a bound of the same point applied to actual stored ancestor worlds.</summary>
+    /// <param name="worldPoint">Three exact-real point images already including upstream world-composition roundoff.</param>
+    /// <param name="rawWeight">The unchanged source byte whose actual stored weight scales this reference.</param>
+    /// <param name="contribution">The existing reference and downstream palette and skin rounding allowances.</param>
+    /// <remarks>Upstream world errors belong inside the supplied image, while the existing contribution error
+    /// covers only palette and skin operations. Reusing it avoids charging world-composition losses twice.</remarks>
+    private static void RefineWorldPoint(ReadOnlySpan<Bound> worldPoint, byte rawWeight, Span<Node> contribution)
+    {
+        var weight = Bound.Exact(StoredWeight(rawWeight));
         for (var axis = 0; axis < 3; axis++)
         {
-            var execution = Contribution(position, bind, world, axis, weight);
-            var reference = world[12 + axis];
-            for (var lane = 0; lane < 3; lane++)
-                reference += bindPoint[lane] * world[lane * 4 + axis];
-            reference *= Bound.Exact(weight);
-            var correlated = new Node(reference, default, default, execution.Error);
-            correlated.RequireFinite();
-            result[axis] = correlated;
+            var candidate = worldPoint[axis] * weight;
+            if (!double.IsFinite(candidate.Low) || !double.IsFinite(candidate.High)) continue;
+            var original = contribution[axis];
+            var low = candidate.Low > original.Value.Low ? candidate.Low : original.Value.Low;
+            var high = candidate.High < original.Value.High ? candidate.High : original.Value.High;
+            if (low <= high)
+                contribution[axis] = new Node(Bound.FromBounds(low, high), default, default, original.Error);
         }
     }
 

@@ -12,7 +12,8 @@ namespace Slfx77.Multitool.Media.Blender;
 /// declared coordinate space. This calculation does not establish those upstream correspondences. Positions are
 /// constant over the supplied window; animated morph positions require a separate enclosure. Original point/weld
 /// correspondence, normals, bone-rest construction and importer readback remain independent obligations.
-/// Each query uses fixed stack storage and visits only the original four slots and their emitted groups.</remarks>
+/// Each query uses fixed stack storage and visits the original four slots and their emitted groups.
+/// Original-pose queries may also visit bounded ancestor chains, charged to the supplied persistent work owner.</remarks>
 internal static class BlendNativeSkinPositionBounds
 {
     /// <summary>Bounds destination-minus-source displacement after each side's own skin and output arithmetic.</summary>
@@ -53,15 +54,18 @@ internal static class BlendNativeSkinPositionBounds
     /// <summary>Copies the dominant comparison-axis operands from this exact query for bounded failure attribution.</summary>
     /// <remarks>The diagnostic and differences publish together after cancellation checks. No arithmetic graph,
     /// admission bound, matrix evaluation or persistent work charge is added by this fixed-size snapshot.
-    /// Optional original-pose context retains inverse-bind correlation without substituting destination binds.</remarks>
+    /// Optional original-pose context retains inverse-bind and ancestor correlation without substituting destination
+    /// binds. Ancestor visits charge the optional source work owner; callback failures preserve both outputs.</remarks>
     [SuppressMessage("Sonar", "S107", Justification = "Preserves independent comparison inputs and atomically returns their diagnostic operands.")]
     internal static double Enclose(BlendNativeSkinWeights weights, int vertex, Vector3 sourcePosition,
         Vector3 emittedPosition, IReadOnlyList<SceneAffineMatrixEnvelope> sourcePalette,
         BlendArmatureDestinationPalette destinationPalette, SceneAffineMatrixEnvelope idealSourceOutput,
         BlendMatrixEnvelope destinationMeshWorld, Span<B> differences, out BlendNativePositionDiagnostic diagnostic,
-        CancellationToken token, SceneSourcePoseEnclosure? sourcePose = null, int sourceSkinIndex = -1)
+        CancellationToken token, SceneSourcePoseEnclosure? sourcePose = null, int sourceSkinIndex = -1,
+        Action<int>? chargeSourceWork = null)
         => EncloseCore(weights, vertex, sourcePosition, emittedPosition, sourcePalette, destinationPalette,
-            idealSourceOutput, destinationMeshWorld, differences, null, out diagnostic, sourcePose, sourceSkinIndex, token);
+            idealSourceOutput, destinationMeshWorld, differences, null, out diagnostic, sourcePose, sourceSkinIndex,
+            chargeSourceWork, token);
 
     /// <summary>Skips optional contractions only when the complete unrefined displacement meets the finite allowance.</summary>
     /// <remarks>A failed coarse comparison always executes the original fully tightened comparison. Its failures,
@@ -72,13 +76,14 @@ internal static class BlendNativeSkinPositionBounds
         BlendArmatureDestinationPalette destinationPalette, SceneAffineMatrixEnvelope idealSourceOutput,
         BlendMatrixEnvelope destinationMeshWorld, Span<B> differences, double positionLimit,
         out BlendNativePositionDiagnostic diagnostic, CancellationToken token,
-        SceneSourcePoseEnclosure? sourcePose = null, int sourceSkinIndex = -1)
+        SceneSourcePoseEnclosure? sourcePose = null, int sourceSkinIndex = -1, Action<int>? chargeSourceWork = null)
     {
         token.ThrowIfCancellationRequested();
         if (!double.IsFinite(positionLimit) || positionLimit < 0)
             throw new ArgumentOutOfRangeException(nameof(positionLimit));
         return EncloseCore(weights, vertex, sourcePosition, emittedPosition, sourcePalette, destinationPalette,
-            idealSourceOutput, destinationMeshWorld, differences, positionLimit, out diagnostic, sourcePose, sourceSkinIndex, token);
+            idealSourceOutput, destinationMeshWorld, differences, positionLimit, out diagnostic, sourcePose, sourceSkinIndex,
+            chargeSourceWork, token);
     }
 
     /// <summary>Validates and evaluates the complete native source once before either destination comparison.</summary>
@@ -88,7 +93,7 @@ internal static class BlendNativeSkinPositionBounds
         BlendArmatureDestinationPalette destinationPalette, SceneAffineMatrixEnvelope idealSourceOutput,
         BlendMatrixEnvelope destinationMeshWorld, Span<B> differences, double? positionLimit,
         out BlendNativePositionDiagnostic diagnostic, SceneSourcePoseEnclosure? sourcePose,
-        int sourceSkinIndex, CancellationToken token)
+        int sourceSkinIndex, Action<int>? chargeSourceWork, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(weights);
         ArgumentNullException.ThrowIfNull(sourcePalette);
@@ -118,7 +123,7 @@ internal static class BlendNativeSkinPositionBounds
             SceneGranny2SkinBounds.TransformPositionDefined(sourcePosition, joints, bytes, sourcePalette, source, token);
         else
             SceneGranny2SkinBounds.TransformPositionDefined(sourcePosition, joints, bytes, sourcePose,
-                sourceSkinIndex, source, token);
+                sourceSkinIndex, source, chargeSourceWork, token);
         Span<B> result = stackalloc B[3];
         if (positionLimit is { } limit && destinationPalette.HasPositionContractions &&
             TryEncloseUnrefined(vertex, emittedPosition, groups[..count],

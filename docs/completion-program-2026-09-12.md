@@ -86,7 +86,10 @@ after AWE and separate public publication.
   outputs, per-item failures, donor ordering and provenance.
 - Keep .NET 10 and existing Windows target/minimum boundaries. Shared source
   consumption uses exact submodule commits and committed dependency locks.
-- Build coordination starts at two slots and 4 GB free-memory admission. BMT keeps
+- Build coordination uses two slots. The owner's October 5 correction replaces
+  Windows' physical-only gate with 4 GiB of current commit headroom and a 1 GiB
+  physical floor; possible future page-file growth is not counted. Other hosts
+  retain 4 GiB physical admission. Low-RAM automatic builds use one node. BMT keeps
   isolated compilation. Only positively identified idle compiler ownership permits
   targeted retirement. Direct SDK/IDE activity is not silently treated as coordinated.
 - Known imported diagnostic exceptions remain narrow. Missing fixtures, unavailable

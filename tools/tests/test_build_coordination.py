@@ -9,11 +9,27 @@ import subprocess
 import tempfile
 import time
 import unittest
+import uuid
 
 
 ROOT = Path(__file__).resolve().parents[2]
 MODULE = ROOT / "tools/scripts/Multitool.Build.psm1"
 PWSH = shutil.which("pwsh")
+MEMORY_FIXTURE = r"""
+    & (Get-Module Multitool.Build) {
+        if ($script:MultitoolBuildMutexPrefix -ne 'Global\Multitool.Build.v1') { throw 'Production pool identity changed' }
+        $script:MultitoolBuildMutexPrefix = $env:TEST_BUILD_MUTEX_PREFIX
+        $script:MemoryCounters = [pscustomobject]@{
+            AvailableBytes = 16GB; CommittedBytes = 8GB; CommitLimit = 64GB
+        }
+        function script:Get-CimInstance {
+            param($ClassName, $Filter, $ErrorAction)
+            if ($ClassName -eq 'Win32_PerfFormattedData_PerfOS_Memory') { return $script:MemoryCounters }
+            if ($ClassName -eq 'Win32_Process') { return }
+            throw "Unexpected native query: $ClassName"
+        }
+    }
+"""
 
 
 @unittest.skipUnless(PWSH and os.name == "nt", "Windows PowerShell mutex integration")
@@ -26,7 +42,8 @@ class BuildCoordinationTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.children = []
         self.env = {**os.environ, "CI": "", "ContinuousIntegrationBuild": "",
-                    "TEST_BUILD_MODULE": str(MODULE), "TEST_BUILD_ROOT": str(self.root)}
+                    "TEST_BUILD_MODULE": str(MODULE), "TEST_BUILD_ROOT": str(self.root),
+                    "TEST_BUILD_MUTEX_PREFIX": "Local\\Multitool.Build.Tests." + uuid.uuid4().hex}
 
     def tearDown(self):
         """Terminate only the test's own synthetic workers and remove its scratch directory."""
@@ -40,7 +57,7 @@ class BuildCoordinationTests(unittest.TestCase):
         """Run a terminating PowerShell assertion script with inherited test paths."""
         return subprocess.run(
             [PWSH, "-NoProfile", "-NonInteractive", "-Command",
-             "$ErrorActionPreference='Stop'; Import-Module $env:TEST_BUILD_MODULE -Force; " + body],
+             "$ErrorActionPreference='Stop'; Import-Module $env:TEST_BUILD_MODULE -Force; " + MEMORY_FIXTURE + body],
             env=self.env, capture_output=True, text=True, timeout=timeout,
             creationflags=subprocess.CREATE_NO_WINDOW)
 
@@ -52,6 +69,7 @@ class BuildCoordinationTests(unittest.TestCase):
                "TEST_RELEASE": str(self.root / (name + ".release"))}
         script = """
             $ErrorActionPreference='Stop'; Import-Module $env:TEST_BUILD_MODULE -Force
+        """ + MEMORY_FIXTURE + """
             $lease = Enter-MultitoolBuildSlot -RepoRoot $env:TEST_CHECKOUT -TimeoutSeconds 6 -MinFreeGB 0
             try {
                 [IO.File]::WriteAllText($env:TEST_READY, "$($lease.SlotIndex)")
@@ -104,13 +122,17 @@ class BuildCoordinationTests(unittest.TestCase):
                 function script:Get-MultitoolSdkIdentity { throw 'No SDK identity query in a dry run' }
             }
             $env:DOTNET_gcServer='sentinel'
-            $code = Invoke-MultitoolBuild -RepoRoot $env:TEST_BUILD_ROOT -Framework net10.0-windows10.0.19041.0 -DryRun -ShutdownAfter -ServerBudgetGB 0.001
+            $code = Invoke-MultitoolBuild -RepoRoot $env:TEST_BUILD_ROOT -Framework net10.0-windows10.0.19041.0 -DryRun -ShutdownAfter -ServerBudgetGB 0.001 -MinFreeGB 2 -MinCommitHeadroomGB 7
             if ($code -ne 0 -or $env:DOTNET_gcServer -ne 'sentinel') { throw 'Dry run mutated process state' }
             if (Test-Path -LiteralPath (Join-Path $env:TEST_BUILD_ROOT obj)) { throw 'Dry run wrote compiler policy' }
         """)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("-p:TargetFramework=net10.0-windows10.0.19041.0", result.stdout)
         self.assertNotIn("-p:TargetFrameworks=", result.stdout)
+        plan = json.loads(result.stdout[result.stdout.index("{"):])
+        self.assertEqual(plan["MemoryAdmission"], {
+            "FreeGB": 16, "CommittedGB": 8, "CommitLimitGB": 64,
+            "CommitHeadroomGB": 56, "MinFreeGB": 2, "MinCommitHeadroomGB": 7})
 
     def test_analyzer_profiles_preserve_scope_and_resolve_legacy_properties(self):
         """All entry routes select one profile without changing the separate Bethesda GUI scope."""
@@ -229,7 +251,7 @@ class BuildCoordinationTests(unittest.TestCase):
                 function script:Enter-MultitoolBuildSlot {
                     # Supply a synthetic lease without occupying the live machine build pool.
                     $global:Admissions++
-                    return [pscustomobject]@{FreeGB=16;SlotIndex=1}
+                    return [pscustomobject]@{FreeGB=16;CommitHeadroomGB=56;SlotIndex=1}
                 }
                 function script:Exit-MultitoolBuildSlot {
                     # Record release of the synthetic lease without touching a mutex.
@@ -347,11 +369,154 @@ class BuildCoordinationTests(unittest.TestCase):
     def test_memory_timeout_releases_checkout_and_slots(self):
         """Low-memory refusal cannot leak admission capacity or retain checkout exclusion."""
         result = self.invoke("""
-            & (Get-Module Multitool.Build) { function script:Get-MultitoolFreeMemoryGB { return 0.0 } }
-            try { $lease=Enter-MultitoolBuildSlot -RepoRoot $env:TEST_BUILD_ROOT -TimeoutSeconds 0.2 }
+            & (Get-Module Multitool.Build) { $script:MemoryCounters.AvailableBytes = 0 }
+            try {
+                $lease=Enter-MultitoolBuildSlot -RepoRoot $env:TEST_BUILD_ROOT -TimeoutSeconds 0.2
+                throw 'Physical memory floor was ignored'
+            }
             catch { if ($_.Exception.Message -notlike '*Timed out*') { throw } }
             $lease=Enter-MultitoolBuildSlot -RepoRoot $env:TEST_BUILD_ROOT -TimeoutSeconds 1 -MinFreeGB 0
             Exit-MultitoolBuildSlot $lease
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_low_physical_memory_admits_with_current_commit_headroom(self):
+        """Commit capacity admits low-RAM work without using it to enlarge node counts or heap limits."""
+        result = self.invoke("""
+            & (Get-Module Multitool.Build) {
+                $script:MemoryCounters = [pscustomobject]@{AvailableBytes=1GB;CommittedBytes=28GB;CommitLimit=32GB}
+            }
+            $lease=Enter-MultitoolBuildSlot -RepoRoot $env:TEST_BUILD_ROOT -TimeoutSeconds 1
+            try {
+                if ($lease.FreeGB -ne 1 -or $lease.CommittedGB -ne 28 -or $lease.CommitLimitGB -ne 32 -or
+                    $lease.CommitHeadroomGB -ne 4 -or $lease.MinFreeGB -ne 1 -or $lease.MinCommitHeadroomGB -ne 4) {
+                    throw 'Admission combined physical and commit capacity or changed the defaults'
+                }
+                foreach ($profile in @('Shared','Application','Bethesda','Corpus')) {
+                    $plan=Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT -Profile $profile -FreeGB $lease.FreeGB
+                    if ($plan.Arguments -notcontains '-m:1' -or $null -ne $plan.Environment.DOTNET_GCHeapHardLimit) {
+                        throw 'Commit capacity increased physical-memory concurrency or heap policy'
+                    }
+                    $explicit=Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT -Profile $profile -FreeGB $lease.FreeGB -MaxNodes 2
+                    if ($explicit.Arguments -notcontains '-m:2') { throw 'Explicit node policy changed' }
+                }
+            } finally { Exit-MultitoolBuildSlot $lease }
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_commit_exhaustion_refuses_despite_plentiful_physical_memory(self):
+        """Actual current commit limit controls admission, independently of RAM and configured pagefile growth."""
+        result = self.invoke("""
+            & (Get-Module Multitool.Build) {
+                $script:MemoryCounters = [pscustomobject]@{
+                    AvailableBytes=16GB;CommittedBytes=30GB;CommitLimit=32GB;ConfiguredPagefileMaximumBytes=128GB
+                }
+            }
+            try {
+                $lease=Enter-MultitoolBuildSlot -RepoRoot $env:TEST_BUILD_ROOT -TimeoutSeconds 1 -MinFreeGB 0
+                throw 'Exhausted commit capacity was admitted'
+            } catch {
+                if ($_.Exception.Message -notlike '*Timed out*physical available 16 GiB (minimum 0 GiB)*commit headroom 2 GiB (minimum 4 GiB)*') { throw }
+            }
+            $lease=Enter-MultitoolBuildSlot -RepoRoot $env:TEST_BUILD_ROOT -TimeoutSeconds 1 -MinCommitHeadroomGB 2
+            try {
+                if ($lease.CommitHeadroomGB -ne 2 -or $lease.MinCommitHeadroomGB -ne 2) {
+                    throw 'Explicit commit minimum did not reach the lease'
+                }
+            } finally { Exit-MultitoolBuildSlot $lease }
+            try {
+                $lease=Enter-MultitoolBuildSlot -RepoRoot $env:TEST_BUILD_ROOT -TimeoutSeconds 1 -MinFreeGB 17 -MinCommitHeadroomGB 0
+                throw 'Explicit physical floor was reinterpreted'
+            } catch { if ($_.Exception.Message -notlike '*Timed out*') { throw } }
+            exit 0
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_invocation_remeasures_physical_memory_and_forwards_thresholds(self):
+        """The invocation uses its slot-held sample for node selection and passes both explicit floors."""
+        result = self.invoke("""
+            & (Get-Module Multitool.Build) {
+                $script:MemoryReads=0
+                function script:Get-CimInstance {
+                    param($ClassName,$ErrorAction)
+                    if ($ClassName -ne 'Win32_PerfFormattedData_PerfOS_Memory') { throw 'Unexpected native query' }
+                    $script:MemoryReads++
+                    $available=if ($script:MemoryReads -eq 1) { 16GB } else { 1GB }
+                    return [pscustomobject]@{AvailableBytes=$available;CommittedBytes=29GB;CommitLimit=32GB}
+                }
+            }
+            function global:dotnet {
+                if ($args -notcontains '-m:1') { throw 'Stale physical memory drove node count' }
+                $global:LASTEXITCODE=0
+            }
+            $code=Invoke-MultitoolBuild -RepoRoot $env:TEST_BUILD_ROOT -Isolated -MinFreeGB 1 -MinCommitHeadroomGB 3
+            if ($code -ne 0) { throw 'Build invocation failed' }
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("physical available 1 GiB (minimum 1 GiB)", result.stdout)
+        self.assertIn("commit headroom 3 GiB (minimum 3 GiB)", result.stdout)
+
+    def test_invalid_windows_memory_snapshot_releases_checkout(self):
+        """Invalid or unavailable counters fail closed and dispose the partially acquired lease."""
+        result = self.invoke("""
+            & (Get-Module Multitool.Build) {
+                $script:OriginalExit=(Get-Command Exit-MultitoolBuildSlot).ScriptBlock
+                $script:ReleasedLeases=[Collections.Generic.List[object]]::new()
+                function script:Exit-MultitoolBuildSlot {
+                    param($Lease)
+                    & $script:OriginalExit $Lease
+                    $script:ReleasedLeases.Add($Lease)
+                }
+                $cases = @(
+                    [pscustomobject]@{AvailableBytes=-1;CommittedBytes=8GB;CommitLimit=32GB},
+                    [pscustomobject]@{AvailableBytes=[double]::NaN;CommittedBytes=8GB;CommitLimit=32GB},
+                    [pscustomobject]@{AvailableBytes=[double]::PositiveInfinity;CommittedBytes=8GB;CommitLimit=32GB},
+                    [pscustomobject]@{AvailableBytes=2GB;CommittedBytes=-1;CommitLimit=32GB},
+                    [pscustomobject]@{AvailableBytes=2GB;CommittedBytes=[double]::NaN;CommitLimit=32GB},
+                    [pscustomobject]@{AvailableBytes=2GB;CommittedBytes=33GB;CommitLimit=32GB},
+                    [pscustomobject]@{AvailableBytes=2GB;CommittedBytes=0;CommitLimit=0},
+                    [pscustomobject]@{AvailableBytes=2GB;CommittedBytes=8GB;CommitLimit=[double]::PositiveInfinity},
+                    [pscustomobject]@{AvailableBytes=2GB;CommittedBytes=$null;CommitLimit=32GB},
+                    [pscustomobject]@{AvailableBytes=2GB;CommittedBytes='not a number';CommitLimit=32GB},
+                    [pscustomobject]@{AvailableBytes=2GB;CommitLimit=32GB},
+                    $null,
+                    @([pscustomobject]@{AvailableBytes=2GB;CommittedBytes=8GB;CommitLimit=32GB},
+                      [pscustomobject]@{AvailableBytes=2GB;CommittedBytes=8GB;CommitLimit=32GB})
+                )
+                foreach ($case in $cases) {
+                    $script:MemoryCounters=$case
+                    $before=$script:ReleasedLeases.Count
+                    try {
+                        Enter-MultitoolBuildSlot -RepoRoot $env:TEST_BUILD_ROOT -TimeoutSeconds 1
+                        throw 'Invalid counters were accepted'
+                    } catch { if ($_.Exception.Message -notlike 'Invalid memory snapshot:*') { throw } }
+                    if ($script:ReleasedLeases.Count -ne $before+1 -or -not $script:ReleasedLeases[$before].Released -or
+                        -not $script:ReleasedLeases[$before].Checkout.SafeWaitHandle.IsClosed) { throw 'Failed admission leaked checkout ownership' }
+                }
+                $script:MemoryCounters=[pscustomobject]@{AvailableBytes=2GB;CommittedBytes=8GB;CommitLimit=32GB}
+                $lease=Enter-MultitoolBuildSlot -RepoRoot $env:TEST_BUILD_ROOT -TimeoutSeconds 1
+                Exit-MultitoolBuildSlot $lease
+            }
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_non_windows_admission_retains_four_gib_physical_default(self):
+        """Non-Windows admission remains physical-only without invoking Windows, WSL or pagefile probes."""
+        result = self.invoke("""
+            & (Get-Module Multitool.Build) {
+                Set-Variable IsWindows -Value $false -Scope Script
+                function script:Get-CimInstance { throw 'Non-Windows admission queried Windows' }
+                function script:Get-MultitoolFreeMemoryGB { return 3.0 }
+                try {
+                    Enter-MultitoolBuildSlot -RepoRoot $env:TEST_BUILD_ROOT -TimeoutSeconds 0.2
+                    throw 'Non-Windows physical default was weakened'
+                } catch { if ($_.Exception.Message -notlike '*Timed out*') { throw } }
+                $lease=Enter-MultitoolBuildSlot -RepoRoot $env:TEST_BUILD_ROOT -TimeoutSeconds 1 -MinFreeGB 3 -MinCommitHeadroomGB 1024
+                try {
+                    if ($lease.FreeGB -ne 3 -or $lease.MinFreeGB -ne 3 -or $null -ne $lease.CommitHeadroomGB -or
+                        $null -ne $lease.MinCommitHeadroomGB) { throw 'Non-Windows invented commit headroom' }
+                } finally { Exit-MultitoolBuildSlot $lease }
+            }
         """)
         self.assertEqual(result.returncode, 0, result.stderr)
 

@@ -1,5 +1,7 @@
 # Shared build admission and invocation. Donor attribution: build-coordination.md.
 Set-StrictMode -Version Latest
+# Production callers share this fixed pool. Tests replace it only inside their module instance.
+$script:MultitoolBuildMutexPrefix = 'Global\Multitool.Build.v1'
 
 function Get-MultitoolBuildKey {
     <# .SYNOPSIS Returns the stable mutex/compiler identity for an existing checkout. #>
@@ -13,13 +15,67 @@ function Get-MultitoolBuildKey {
 function Get-MultitoolFreeMemoryGB {
     <# .SYNOPSIS Measures available physical memory; fails rather than inventing capacity. #>
     if ($IsWindows) {
-        return (Get-CimInstance Win32_OperatingSystem -ErrorAction Stop).FreePhysicalMemory / 1MB
+        return (Get-MultitoolBuildMemory).FreeGB
     }
     if (Test-Path -LiteralPath '/proc/meminfo') {
         $line = Get-Content -LiteralPath '/proc/meminfo' | Where-Object { $_ -match '^MemAvailable:' }
         if ($line -match '^MemAvailable:\s+(\d+)\s+kB') { return [double]$Matches[1] / 1MB }
     }
     throw 'Available physical memory cannot be measured on this host.'
+}
+
+function Get-MultitoolBuildMemory {
+    <#
+    .SYNOPSIS Reads physical availability and current Windows commit capacity without starting another host.
+    .DESCRIPTION CommitLimit already includes physical memory and currently allocated pagefile capacity.
+    Configured future pagefile growth is not available capacity. Non-Windows retains physical admission.
+    Missing, nonfinite, negative or inconsistent counters fail rather than inventing headroom.
+    #>
+    if (-not $IsWindows) {
+        $free = Get-MultitoolFreeMemoryGB
+        if (-not [double]::IsFinite($free) -or $free -lt 0) {
+            throw 'Invalid memory snapshot: available physical memory must be finite and nonnegative.'
+        }
+        return [pscustomobject]@{ FreeGB = $free; CommittedGB = $null; CommitLimitGB = $null; CommitHeadroomGB = $null }
+    }
+    $snapshots = @(Get-CimInstance -ClassName Win32_PerfFormattedData_PerfOS_Memory -ErrorAction Stop)
+    if ($snapshots.Count -ne 1 -or $null -eq $snapshots[0]) {
+        throw 'Invalid memory snapshot: expected one Windows memory-counter instance.'
+    }
+    $counters = @{}
+    foreach ($name in 'AvailableBytes', 'CommittedBytes', 'CommitLimit') {
+        $property = $snapshots[0].PSObject.Properties[$name]
+        if ($null -eq $property -or $null -eq $property.Value) {
+            throw "Invalid memory snapshot: $name is missing."
+        }
+        try { $value = [double]$property.Value }
+        catch { throw "Invalid memory snapshot: $name is not a numeric byte count." }
+        if (-not [double]::IsFinite($value) -or $value -lt 0) {
+            throw "Invalid memory snapshot: $name must be finite and nonnegative."
+        }
+        $counters[$name] = $value
+    }
+    if ($counters.CommitLimit -le 0 -or $counters.CommittedBytes -gt $counters.CommitLimit) {
+        throw 'Invalid memory snapshot: committed bytes must not exceed a positive current commit limit.'
+    }
+    return [pscustomobject]@{
+        FreeGB = $counters.AvailableBytes / 1GB
+        CommittedGB = $counters.CommittedBytes / 1GB
+        CommitLimitGB = $counters.CommitLimit / 1GB
+        CommitHeadroomGB = ($counters.CommitLimit - $counters.CommittedBytes) / 1GB
+    }
+}
+
+function Get-MultitoolBuildMemoryStatus {
+    <# .SYNOPSIS Describes measured admission capacity and thresholds, including an unavailable slot sample. #>
+    param($Memory, [double]$MinFreeGB, [double]$MinCommitHeadroomGB)
+    $physical = if ($null -eq $Memory) { 'not sampled' } else { "$([Math]::Round($Memory.FreeGB, 2)) GiB" }
+    $status = "physical available $physical (minimum $MinFreeGB GiB)"
+    if ($IsWindows) {
+        $commit = if ($null -eq $Memory) { 'not sampled' } else { "$([Math]::Round($Memory.CommitHeadroomGB, 2)) GiB" }
+        $status += "; commit headroom $commit (minimum $MinCommitHeadroomGB GiB)"
+    }
+    return $status
 }
 
 function Enter-MultitoolBuildSlot {
@@ -31,31 +87,44 @@ function Enter-MultitoolBuildSlot {
     param(
         [Parameter(Mandatory)][string]$RepoRoot,
         [ValidateRange(0.01, 86400)][double]$TimeoutSeconds = 5400,
-        [ValidateRange(0, 1024)][double]$MinFreeGB = 4
+        [ValidateRange(0, 1024)][double]$MinFreeGB = $(if ($IsWindows) { 1 } else { 4 }),
+        [ValidateRange(0, 1024)][double]$MinCommitHeadroomGB = 4
     )
     $key = Get-MultitoolBuildKey $RepoRoot
     $lease = [pscustomobject]@{
-        Key = $key; Checkout = [Threading.Mutex]::new($false, "Global\Multitool.Build.v1.repo.$key")
+        Key = $key; Checkout = [Threading.Mutex]::new($false, "${script:MultitoolBuildMutexPrefix}.repo.$key")
         CheckoutHeld = $false; Slot = $null; SlotIndex = 0; FreeGB = 0.0; Released = $false
+        CommittedGB = $null; CommitLimitGB = $null; CommitHeadroomGB = $null
+        MinFreeGB = $MinFreeGB
+        MinCommitHeadroomGB = $(if ($IsWindows) { $MinCommitHeadroomGB } else { $null })
     }
     $clock = [Diagnostics.Stopwatch]::StartNew()
+    $memory = $null
     try {
         try { $lease.CheckoutHeld = $lease.Checkout.WaitOne([TimeSpan]::FromSeconds($TimeoutSeconds)) }
         catch [Threading.AbandonedMutexException] { $lease.CheckoutHeld = $true }
         if (-not $lease.CheckoutHeld) { throw 'Timed out waiting for the checkout build lock.' }
         while ($null -eq $lease.Slot) {
-            if ($clock.Elapsed.TotalSeconds -ge $TimeoutSeconds) { throw 'Timed out waiting for build admission.' }
+            if ($clock.Elapsed.TotalSeconds -ge $TimeoutSeconds) {
+                $status = Get-MultitoolBuildMemoryStatus $memory $MinFreeGB $MinCommitHeadroomGB
+                throw "Timed out waiting for build admission. Last slot-held sample: $status."
+            }
             for ($i = 0; $i -lt 2; $i++) {
                 $index = 1 + (($PID + $i) % 2)
-                $candidate = [Threading.Mutex]::new($false, "Global\Multitool.Build.v1.slot$index")
+                $candidate = [Threading.Mutex]::new($false, "${script:MultitoolBuildMutexPrefix}.slot$index")
                 $held = $false
                 try {
                     try { $held = $candidate.WaitOne(0) }
                     catch [Threading.AbandonedMutexException] { $held = $true }
                     if ($held) {
                         # Measure under the slot; no compiler/process cleanup is part of admission.
-                        $lease.FreeGB = Get-MultitoolFreeMemoryGB
-                        if ($lease.FreeGB -ge $MinFreeGB) {
+                        $memory = Get-MultitoolBuildMemory
+                        $lease.FreeGB = $memory.FreeGB
+                        $lease.CommittedGB = $memory.CommittedGB
+                        $lease.CommitLimitGB = $memory.CommitLimitGB
+                        $lease.CommitHeadroomGB = $memory.CommitHeadroomGB
+                        if ($lease.FreeGB -ge $MinFreeGB -and
+                            (-not $IsWindows -or $lease.CommitHeadroomGB -ge $MinCommitHeadroomGB)) {
                             $lease.Slot = $candidate
                             $lease.SlotIndex = $index
                             break
@@ -211,7 +280,8 @@ function Get-MultitoolBuildPlan {
     }
     $adaptive = $Profile -in 'Bethesda', 'Corpus'
     if ($MaxNodes -eq 0) {
-        $MaxNodes = if ($Profile -eq 'Shared') { 2 }
+        $MaxNodes = if ($FreeGB -lt 4) { 1 }
+            elseif ($Profile -eq 'Shared') { 2 }
             elseif ($adaptive) { if ($FreeGB -lt 8) { 2 } elseif ($FreeGB -lt 16) { 4 } else { 6 } }
             else { 4 }
     }
@@ -347,7 +417,8 @@ function Invoke-MultitoolBuild {
         [ValidateRange(0, 64)][int]$MaxNodes = 0,
         [ValidateSet(2)][int]$MaxConcurrentBuilds = 2,
         [ValidateRange(0, 1024)][double]$CompilerHeapCapGB = 0,
-        [ValidateRange(0, 1024)][double]$MinFreeGB = 4,
+        [ValidateRange(0, 1024)][double]$MinFreeGB = $(if ($IsWindows) { 1 } else { 4 }),
+        [ValidateRange(0, 1024)][double]$MinCommitHeadroomGB = 4,
         [switch]$Full, [switch]$Isolated, [switch]$Shared,
         [ValidateRange(0, 1024)][double]$ServerBudgetGB = 2,
         [switch]$ShutdownAfter, [ValidateRange(1, 1440)][int]$TimeoutMinutes = 90,
@@ -357,9 +428,16 @@ function Invoke-MultitoolBuild {
     foreach ($name in 'RepoRoot','Profile','Action','Project','Framework','Configuration','MaxNodes',
         'CompilerHeapCapGB','Full','Isolated','Shared','SkipAnalyzers','CompilerParallel','Property','BuildArgs') { $parameters[$name] = Get-Variable -Name $name -ValueOnly }
     if ($AnalyzerProfile) { $parameters.AnalyzerProfile = $AnalyzerProfile }
-    $parameters.FreeGB = Get-MultitoolFreeMemoryGB
+    $memory = Get-MultitoolBuildMemory
+    $parameters.FreeGB = $memory.FreeGB
     $plan = Get-MultitoolBuildPlan @parameters
     if ($DryRun) {
+        $plan | Add-Member -NotePropertyName MemoryAdmission -NotePropertyValue ([pscustomobject]@{
+            FreeGB = $memory.FreeGB; CommittedGB = $memory.CommittedGB
+            CommitLimitGB = $memory.CommitLimitGB; CommitHeadroomGB = $memory.CommitHeadroomGB
+            MinFreeGB = $MinFreeGB
+            MinCommitHeadroomGB = $(if ($IsWindows) { $MinCommitHeadroomGB } else { $null })
+        })
         Write-Host 'Dry run: no admission locks, environment changes, server retirement or SDK execution.'
         Write-Host (ConvertTo-Json -InputObject $plan -Depth 4)
         return 0
@@ -371,10 +449,12 @@ function Invoke-MultitoolBuild {
     $primaryFailure = $null
     $cleanupFailures = [Collections.Generic.List[Exception]]::new()
     try {
-        $lease = Enter-MultitoolBuildSlot -RepoRoot $RepoRoot -TimeoutSeconds ($TimeoutMinutes * 60) -MinFreeGB $MinFreeGB
+        $lease = Enter-MultitoolBuildSlot -RepoRoot $RepoRoot -TimeoutSeconds ($TimeoutMinutes * 60) `
+            -MinFreeGB $MinFreeGB -MinCommitHeadroomGB $MinCommitHeadroomGB
         $parameters.FreeGB = $lease.FreeGB
         $plan = Get-MultitoolBuildPlan @parameters
-        Write-Host "Build slot $($lease.SlotIndex)/2; $([Math]::Round($lease.FreeGB, 2)) GB available."
+        $memoryStatus = Get-MultitoolBuildMemoryStatus $lease $MinFreeGB $MinCommitHeadroomGB
+        Write-Host "Build slot $($lease.SlotIndex)/2; $memoryStatus."
         foreach ($entry in $plan.Environment.GetEnumerator()) {
             $saved[$entry.Key] = [Environment]::GetEnvironmentVariable($entry.Key, 'Process')
             [Environment]::SetEnvironmentVariable($entry.Key, $entry.Value, 'Process')

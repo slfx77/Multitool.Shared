@@ -10,15 +10,40 @@ No sibling repository or private package feed is required.
 
 The installed build wrappers and the Windows launchers for Linux acceptance and
 Bethesda tests use the same two-slot mutex pool. Each invocation first acquires exclusive
-access to its normalized checkout path, then a machine slot and at least 4 GB of
-available physical memory. One deadline covers admission. Interrupted mutex owners
-are recoverable; no persistent semaphore permits can be lost.
+access to its normalized checkout path, then a machine slot and sufficient current
+memory capacity. Windows defaults require **1 GiB of available physical RAM and
+4 GiB of commit headroom**. Other hosts retain the 4 GiB physical-memory default.
+One deadline covers admission. Interrupted mutex owners are recoverable; no
+persistent semaphore permits can be lost.
+
+Windows reads `AvailableBytes`, `CommittedBytes` and `CommitLimit` together from
+`Win32_PerfFormattedData_PerfOS_Memory` through native CIM. Commit headroom is
+`CommitLimit - CommittedBytes`. The current commit limit already incorporates
+physical memory and allocated pagefiles; physical RAM is not added again. Windows
+distinguishes this current capacity from potential pagefile expansion. Configured
+pagefile maximums and unused virtual address space are not admission capacity.
+See Microsoft's [current commit-limit definition](https://learn.microsoft.com/en-us/windows/win32/api/psapi/ns-psapi-performance_information)
+and [pagefile configuration definition](https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-pagefilesetting).
+
+`-MinFreeGB` remains an explicit physical-memory floor; `-MinCommitHeadroomGB`
+sets the Windows commit-headroom floor (default 4). Both use GiB despite the
+existing `GB` parameter suffix. The commit option has no effect on non-Windows
+hosts, where no commit capacity is inferred. Missing, nonfinite, negative or
+inconsistent counters fail admission and release acquired ownership. Each candidate
+slot is measured again while held. The returned lease records the observed physical
+memory, commit use, limit, headroom and effective thresholds. Status and admission
+timeouts report physical/headroom values separately from their thresholds; a timeout
+without an available slot explicitly says the counters were not sampled.
+
+These are admission snapshots, not reservations against later allocations by
+other applications. Memory measurement does not launch WSL or change pagefiles,
+system settings or another process.
 
 Checkout locks protect the addressed physical checkout's output tree. Do not run
 a submodule's wrapper independently while a containing application is building,
 or address the same physical output tree through a second path alias. Direct SDK
 and IDE builds do not participate in this protocol; memory admission still accounts
-for their resident memory. No unrelated process is stopped.
+for their physical and committed memory. No unrelated process is stopped.
 
 Shared compilation uses an explicit, checkout-specific `SharedCompilationId`.
 The installed SDK forwards this property to Roslyn, whose
@@ -32,7 +57,8 @@ compilation and reject explicit `Shared` requests until targeted discovery and
 retirement are available there. The existing Linux acceptance scripts also retain
 isolated compilation.
 
-Dry runs resolve and print the command and desired child environment without
+Dry runs resolve and print the command, desired child environment and observed
+memory counters/effective thresholds without
 acquiring locks, executing SDK commands, changing environment variables, retiring
 servers or writing compiler policy. Normal invocation restores the caller's
 working directory and process environment and preserves the SDK exit code.
@@ -57,11 +83,13 @@ remain the caller's responsibility and can still alter the restore graph.
 
 | Entry point | Default target/policy |
 | --- | --- |
-| Shared | Root solution, Release, two MSBuild nodes, owned shared compiler |
-| AWT/NMT/OTV | Root solution, Release, four MSBuild nodes, owned shared compiler |
+| Shared | Root solution, Release, normally two MSBuild nodes, owned shared compiler |
+| AWT/NMT/OTV | Root solution, Release, normally four MSBuild nodes, owned shared compiler |
 | Bethesda | Root solution with `BuildTestsOnly=true`; `Full` includes GUI; isolated compiler |
 | CorpusTool fixture support | Root solution; adaptive memory policy and isolated compiler; no GUI-skip property |
 
+All profiles default to **one MSBuild node below 4 GiB available physical RAM**.
+Commit headroom never increases node counts or heap limits. Above that floor,
 Bethesda retains memory-dependent default node counts of 2/4/6 and conservation
 levels of 9/7/5 at the existing 8/16 GB thresholds. Its automatic heap backstop
 remains disabled below 8 GB available and otherwise bounded between 6 and 12 GB.
@@ -94,12 +122,18 @@ the previous script ignore rule. Historical coverage numbers remain historical.
 
 `python -m unittest tools.tests.test_build_coordination -v` exercises real Windows
 mutexes with synthetic PowerShell workers and a fake SDK command. It checks policy,
-capacity, same-checkout exclusion, abandoned-owner recovery, low-memory refusal,
+capacity, same-checkout exclusion, abandoned-owner recovery, physical-floor and
+commit-headroom refusal,
 exit/environment retention, compiler policy invalidation, cleanup failures and
 observational dry runs, cross-drive targets and non-Windows isolation policy.
-Seventeen cases are implemented, including selected-framework forwarding to a
-fake SDK, observational framework dry runs and rejection of narrowed explicit
-restores before admission. These checks do not replace
+Memory counters are mocked so these tests do not depend on the host's current
+load. Each test also uses its own native mutex namespace shared by its child
+processes, so tests do not occupy or wait on real build slots. Production callers
+retain the existing fixed global pool. Coverage includes low physical RAM with sufficient commit capacity, abundant
+RAM with insufficient commit capacity, invalid counter snapshots, explicit floors,
+slot-held remeasurement, non-Windows physical-only defaults and one-node selection.
+Selected-framework forwarding to a fake SDK, observational dry runs and rejection
+of narrowed explicit restores before admission remain covered. These checks do not replace
 actual consumer solution/direct-project builds and published-payload validation.
 
 The mutex-pool approach and Bethesda memory thresholds are adapted from the

@@ -1,0 +1,854 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "sourceCommit": "13f5f8fe5dff4f31da20d3b2df5f50b8751cd67e",
+  "changeCommits": [
+    "39107d5bbe045a74292dc5f2ebb2856b17eefe66",
+    "13f5f8fe5dff4f31da20d3b2df5f50b8751cd67e"
+  ],
+  "scope": "M6 static review of 26 changed/new runtime callables across nine Core/Blender files and all 16 authored methods plus 12 lambdas in the new world-point regression file. Covers bounded ancestor point images, source ownership, persistent work accounting and consumer integration. Existing unrelated methods in large files are outside this increment.",
+  "sourceHashDefinition": "sourceGitBlob is the Git blob object id at sourceCommit. sourceSha256 hashes exact committed blob bytes, independently checked against the current working file bytes. callableSourceSha256 hashes the exact UTF-8 byte span at zero-based byteOffset/byteLength. Roslyn syntax spans include signature/body and exclude XML documentation/attributes; expression-bodied declarations include their terminating semicolon. Nested lambda spans overlap their owner. Changed source invalidates its affected entries.",
+  "inputVariables": [
+    "D is the number of original nodes from the queried node through its root, including the queried node. L is actually visited nodes, L <= min(D,256), possibly smaller at unsupported or unavailable cuts. H is the sum of L across positive original weight slots, H <= 4*256; all four slots still execute original source-kernel admission.",
+    "N original nodes; S skins; J total original palette joints; T source channels; W reached native source cells; K largest native control count. Source pose preparation P costs O(N+S+J+T+W log K) plus existing bounded clock searches and supplied callbacks, with O(N+S+J+W) storage. Parent ownership is a borrowed immutable buffer, not an additional O(N) per-query copy.",
+    "V primitive vertices; U visited vertices before possible rejection, U <= V. C_v denotes existing destination channel/hierarchy contraction costs and workspace; A_v existing normal-bound costs; H_v source ancestor visits; Q_v direct work-callback overhead. Callback bodies retain independent costs and failures; persistent limits are unchanged.",
+    "P_create and P_create_space denote downstream source document/evaluator construction, validation, indexing and preparation costs for supplied node/skin/track/control data. E and E_space denote actual clip evaluation and workspace costs, including existing hierarchy, palettes and applicable deformation. Test samples M=17, corners=8, spatial axes=3 and native slots=4 are fixed."
+  ],
+  "commonExternalCosts": "Assume O(1) immutable Count/index access and fixed scalar arithmetic. Shared interval/Taylor operations, native basis graphs and stored-matrix operations have fixed dimensions. Existing source validation, clock searches, destination contractions, cancellation handlers, supplied delegates, allocation/GC, exception dispatch and xUnit diagnostics retain their independent costs. The optional proof reassociates exact-real point references while retaining actual source operation/store losses; it neither changes source sampling nor relaxes tolerances or resource limits. Static complexity review is separate from executable and visual acceptance.",
+  "callableCount": 54,
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinBounds.cs",
+      "sourceGitBlob": "10bbd3a343ed9e1b85bc14dd392ddab0b2b1f800",
+      "sourceSha256": "a2917182747149ffc528213935434b7b9b4dfbcc80f3eda08b083a0134999105",
+      "callable": "TransformPositionDefined#pose-wrapper",
+      "callableSourceSha256": "e280cc008969021ceae4f1eab67995384d1a9dcd4ea92f501785059918139764",
+      "callableSourceSpan": {
+        "byteOffset": 8190,
+        "byteLength": 378
+      },
+      "time": "O(1 + H) plus summed work-callback costs",
+      "auxiliarySpace": "O(1), including delegated fixed-size scratch",
+      "assumptionsAndExternalCosts": "Preserves the existing source-pose signature by delegating with no work callback. The new overload retains complete four-slot admission before optional refinement; this wrapper adds no traversal, source owner or allocation.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinBounds.cs",
+      "sourceGitBlob": "10bbd3a343ed9e1b85bc14dd392ddab0b2b1f800",
+      "sourceSha256": "a2917182747149ffc528213935434b7b9b4dfbcc80f3eda08b083a0134999105",
+      "callable": "TransformPositionDefined#pose-budget",
+      "callableSourceSha256": "664a7f35400d71124968b760eeb3405cc1100757ee51e69e3503dade8b2eb04f",
+      "callableSourceSpan": {
+        "byteOffset": 11256,
+        "byteLength": 1175
+      },
+      "time": "O(1 + H) plus summed work-callback costs",
+      "auxiliarySpace": "O(1): three private output lanes plus fixed downstream scratch",
+      "assumptionsAndExternalCosts": "The original stored-palette kernel evaluates all four slots, including zero weights, before optional work. Only nonsingleton admitted source windows refine. Supports still examines all original slots; zero-weight optional contributions need no hierarchy visit. Cancellation or callback failure occurs before atomic publication. A supplied callback retains charges across failures; no budget is increased.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinImages.cs",
+      "sourceGitBlob": "9e6ca0e525a7971dff702e18133edf8b7f819da5",
+      "sourceSha256": "860b215d1971b19aaf6c09314bdeb437f39054bc93c75387e00f0bfbdf90c37d",
+      "callable": "Refine",
+      "callableSourceSha256": "5f267a495f4bfd0712d752988e1e3c33a8da5634d9ebbac3a7793cb2c90ede26",
+      "callableSourceSpan": {
+        "byteOffset": 2160,
+        "byteLength": 2513
+      },
+      "time": "O(1 + H) plus summed work-callback costs; H <= 4*256",
+      "auxiliarySpace": "O(1): twelve contributions, three bind-point lanes, three world-point lanes and three output lanes",
+      "assumptionsAndExternalCosts": "Supports precedes optional zero-weight skipping. Each positive slot retains the original inverse-bind/palette/skin rounding envelope and intersects a complete ancestor point image. Hierarchy losses are already in that image and are not added twice. Callback calls occur outside numeric catches. Ordered original pair sums and tied endpoint bits remain unchanged; publication is all-or-nothing.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinImages.cs",
+      "sourceGitBlob": "9e6ca0e525a7971dff702e18133edf8b7f819da5",
+      "sourceSha256": "860b215d1971b19aaf6c09314bdeb437f39054bc93c75387e00f0bfbdf90c37d",
+      "callable": "TryFillContribution",
+      "callableSourceSha256": "c9acfa0178f5ddf05b2917a42e93f00afddd15f2e709014eb45f984011e8e9db",
+      "callableSourceSpan": {
+        "byteOffset": 6568,
+        "byteLength": 1439
+      },
+      "time": "O(1): three bind coordinates and three contribution axes",
+      "auxiliarySpace": "O(1): sixteen bind floats and local Taylor values; caller-owned output scratch",
+      "assumptionsAndExternalCosts": "Borrows exact original skin and world identities. Builds the original palette/skin execution loss before reassociating only the exact-real bind-point reference. Contains no callback and catches only optional numerical refusal; callers retain the complete original result if it fails.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinImages.cs",
+      "sourceGitBlob": "9e6ca0e525a7971dff702e18133edf8b7f819da5",
+      "sourceSha256": "860b215d1971b19aaf6c09314bdeb437f39054bc93c75387e00f0bfbdf90c37d",
+      "callable": "RefineWorldPoint",
+      "callableSourceSha256": "aa95fdabc3ff05570bacec807865f399bf783c513542c08f8713116db48a528b",
+      "callableSourceSpan": {
+        "byteOffset": 8743,
+        "byteLength": 776
+      },
+      "time": "O(1): three weighted interval intersections",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "The actual stored byte weight scales the newly enclosed exact-real world point. Intersects only the contribution reference and retains its original downstream execution.Error. No ancestor loss is charged twice. Nonfinite or disjoint optional axes keep the prior reference.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2TransformBounds.cs",
+      "sourceGitBlob": "260835e2b36995ca76c1a7d15ef208b59fc7e1b1",
+      "sourceSha256": "02d7e883d89f7102e1a9cec7e3debd9b81ce916bc24fc5b4c6ff1aee8b61e5ef",
+      "callable": "CopySseRotationBounds",
+      "callableSourceSha256": "24966750ed769a911c64a150d59ccb0b602bf6957b5bb72802334a03b240ae3e",
+      "callableSourceSpan": {
+        "byteOffset": 3128,
+        "byteLength": 560
+      },
+      "time": "O(1): fixed nine coefficients and at most two quaternion sign alternatives",
+      "auxiliarySpace": "O(1): nine stack lanes plus fixed shared basis scratch",
+      "assumptionsAndExternalCosts": "Reuses the existing actual SSE coefficient graph, including contribution-sign alternatives; it does not substitute generic local-matrix coefficients. Checks cancellation and destination length before publication. Downstream arithmetic/domain checks retain their original behavior.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2WorldPointImages.cs",
+      "sourceGitBlob": "7785844a6a89ad7aa39e0eedefa6da5a503c0aa7",
+      "sourceSha256": "33a2ab14c90def3a6e5202511088006665016f04227e7f358f7bc1d1cc1e8b73",
+      "callable": "TryEnclose",
+      "callableSourceSha256": "9433d47858db54942884c7754223b4dfcf0d4976e9a3ce0302a4dbf9b8cd6d3d",
+      "callableSourceSpan": {
+        "byteOffset": 2596,
+        "byteLength": 1811
+      },
+      "time": "O(L) plus sum of the L work-callback costs; L <= min(D, 256)",
+      "auxiliarySpace": "O(1): fixed three-lane point, result and loss buffers; no chain allocation or recursion",
+      "assumptionsAndExternalCosts": "Borrows immutable validated parent indices and completed frames/worlds from the source pose. Charges every visited node, including unsupported cuts, before work. Each cut uses the complete remaining stored world. Root identity is used only after complete root composition; reaching the cap never invents identity. Numeric failure keeps the best complete cut. Callback exceptions and cancellation propagate before atomic caller publication.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2WorldPointImages.cs",
+      "sourceGitBlob": "7785844a6a89ad7aa39e0eedefa6da5a503c0aa7",
+      "sourceSha256": "33a2ab14c90def3a6e5202511088006665016f04227e7f358f7bc1d1cc1e8b73",
+      "callable": "IncludeCut",
+      "callableSourceSha256": "80d8e91f6c8c569d7ce1ba5d2cb1cb2674206f17676b5012eb0fd9e2e1212d54",
+      "callableSourceSpan": {
+        "byteOffset": 5090,
+        "byteLength": 542
+      },
+      "time": "O(1): three axes with three point products each",
+      "auxiliarySpace": "O(1): three candidate lanes plus fixed intersection scratch",
+      "assumptionsAndExternalCosts": "Encloses exact-real current point times the complete actual stored world and adds previously accumulated final-axis losses. Borrowed matrix indexing is O(1). A failed full intersection changes no retained axis.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2WorldPointImages.cs",
+      "sourceGitBlob": "7785844a6a89ad7aa39e0eedefa6da5a503c0aa7",
+      "sourceSha256": "33a2ab14c90def3a6e5202511088006665016f04227e7f358f7bc1d1cc1e8b73",
+      "callable": "IncludeIdentity",
+      "callableSourceSha256": "829f0a4a5b9082a99f14e900b99a7c5254e7f4898ed0b8b75bbe42dcc978ea2f",
+      "callableSourceSpan": {
+        "byteOffset": 6062,
+        "byteLength": 324
+      },
+      "time": "O(1): three axis additions and intersection",
+      "auxiliarySpace": "O(1): three candidate lanes",
+      "assumptionsAndExternalCosts": "Called only after the root's original composition error has been included. An unavailable optional identity candidate leaves the earlier complete cuts unchanged.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2WorldPointImages.cs",
+      "sourceGitBlob": "7785844a6a89ad7aa39e0eedefa6da5a503c0aa7",
+      "sourceSha256": "33a2ab14c90def3a6e5202511088006665016f04227e7f358f7bc1d1cc1e8b73",
+      "callable": "Intersect",
+      "callableSourceSha256": "eeb5bb5328e7da5fc2ab1eead084a5720c648c82702b4ebe77f334e5a7a16b39",
+      "callableSourceSpan": {
+        "byteOffset": 6858,
+        "byteLength": 757
+      },
+      "time": "O(1): three finite/ordered intersection checks",
+      "auxiliarySpace": "O(1): three completed lanes",
+      "assumptionsAndExternalCosts": "Strict endpoint comparisons preserve tied original bits. All axes must be finite, ordered and mutually consistent before copying; numerical refusal publishes nothing.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2WorldPointImages.cs",
+      "sourceGitBlob": "7785844a6a89ad7aa39e0eedefa6da5a503c0aa7",
+      "sourceSha256": "33a2ab14c90def3a6e5202511088006665016f04227e7f358f7bc1d1cc1e8b73",
+      "callable": "TryStep",
+      "callableSourceSha256": "251d6c23c197d908ef3c48535de915f34abd467ca66429b344a0d03169e41d47",
+      "callableSourceSpan": {
+        "byteOffset": 8412,
+        "byteLength": 1352
+      },
+      "time": "O(1): one dispatch and at most one fixed native composition graph",
+      "auxiliarySpace": "O(1): sixteen parent lanes and fixed callee scratch",
+      "assumptionsAndExternalCosts": "Ordinary, rigid and scale/shear nodes retain a complete cut instead of inventing a native model. None copies point/losses unchanged. Translation and SSE paths use original operations. Numerical exceptions return false; no resource callback is in this catch scope. Cancellation escapes.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2WorldPointImages.cs",
+      "sourceGitBlob": "7785844a6a89ad7aa39e0eedefa6da5a503c0aa7",
+      "sourceSha256": "33a2ab14c90def3a6e5202511088006665016f04227e7f358f7bc1d1cc1e8b73",
+      "callable": "Finite",
+      "callableSourceSha256": "ed08a5a5cc71dcbd75d1f7017f826ddb5a9f5bc7ffe98e6981ffa14468f64d5d",
+      "callableSourceSpan": {
+        "byteOffset": 10037,
+        "byteLength": 136
+      },
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Checks two finite endpoints and their order; no traversal or external owner.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2WorldPointImages.cs",
+      "sourceGitBlob": "7785844a6a89ad7aa39e0eedefa6da5a503c0aa7",
+      "sourceSha256": "33a2ab14c90def3a6e5202511088006665016f04227e7f358f7bc1d1cc1e8b73",
+      "callable": "CopyParent",
+      "callableSourceSha256": "e52ea91790afe29ff7a9f80417f96b40f4a8c05d7b6d651e99e4372862baaf97",
+      "callableSourceSpan": {
+        "byteOffset": 10529,
+        "byteLength": 447
+      },
+      "time": "O(1): sixteen lanes",
+      "auxiliarySpace": "O(1): caller-provided sixteen-lane buffer",
+      "assumptionsAndExternalCosts": "Copies the actual complete stored parent. A negative validated parent index selects explicit root identity. Parent indices were validated by the original evaluator; this helper does not rebuild or scan the hierarchy.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2WorldPointImages.cs",
+      "sourceGitBlob": "7785844a6a89ad7aa39e0eedefa6da5a503c0aa7",
+      "sourceSha256": "33a2ab14c90def3a6e5202511088006665016f04227e7f358f7bc1d1cc1e8b73",
+      "callable": "TranslationStep",
+      "callableSourceSha256": "23adcad7895e73ea2adbccf2c171d4bb6f2e107b9eb46ac81280e206945c08b2",
+      "callableSourceSpan": {
+        "byteOffset": 11589,
+        "byteLength": 1309
+      },
+      "time": "O(1): three axes, each with three products and three ordered sums",
+      "auxiliarySpace": "O(1): fixed nine-index order and local Taylor values",
+      "assumptionsAndExternalCosts": "Retains original x87 reduction orders X=(0,2,1), Y=(2,1,0), Z=(0,2,1), parent translation last, RN64 then selected PC24/PC53 handling and the final Float32 store. The exact-real point is translated without invented point stores. New lane losses add in final world axes; previous losses are not transformed again.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2WorldPointImages.cs",
+      "sourceGitBlob": "7785844a6a89ad7aa39e0eedefa6da5a503c0aa7",
+      "sourceSha256": "33a2ab14c90def3a6e5202511088006665016f04227e7f358f7bc1d1cc1e8b73",
+      "callable": "SseStep",
+      "callableSourceSha256": "57267165266bc2acb5f5b95a50c4bfedf374d640a69fb8b12baca6fd489b52ec",
+      "callableSourceSpan": {
+        "byteOffset": 13646,
+        "byteLength": 1016
+      },
+      "time": "O(1): nine basis coefficients, twelve SseLane evaluations and nine point/basis products",
+      "auxiliarySpace": "O(1): twelve local lanes and fixed basis scratch",
+      "assumptionsAndExternalCosts": "Uses actual stored SSE rotation coefficients and translation. Each new matrix-lane loss is weighted by the current point magnitude; earlier losses already use final world axes. Actual basis ranges contain their generation roundoff, which is not separately counted again. Cancellation reaches the shared basis graph.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2WorldPointImages.cs",
+      "sourceGitBlob": "7785844a6a89ad7aa39e0eedefa6da5a503c0aa7",
+      "sourceSha256": "33a2ab14c90def3a6e5202511088006665016f04227e7f358f7bc1d1cc1e8b73",
+      "callable": "SseLane",
+      "callableSourceSha256": "fc6ff88b07706b3c4796a1ac1bd6a96e33b57bd5e217fb3a63c0da68d7550bc8",
+      "callableSourceSpan": {
+        "byteOffset": 15255,
+        "byteLength": 616
+      },
+      "time": "O(1): three stored products and two or three ordered stored additions",
+      "auxiliarySpace": "O(1): local Taylor values",
+      "assumptionsAndExternalCosts": "Preserves basis order (a+b)+c and translation order ((a+b)+parentTranslation)+c. Each SSE primitive keeps the binary64 operation allowance and Float32 store allowance. Inputs are complete actual stored coefficient ranges.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2WorldPointImages.cs",
+      "sourceGitBlob": "7785844a6a89ad7aa39e0eedefa6da5a503c0aa7",
+      "sourceSha256": "33a2ab14c90def3a6e5202511088006665016f04227e7f358f7bc1d1cc1e8b73",
+      "callable": "NativeProduct",
+      "callableSourceSha256": "573ce4a517a5cc0168ca25816f345cd229e7931d280af936be8e91a630c7d805",
+      "callableSourceSpan": {
+        "byteOffset": 16367,
+        "byteLength": 267
+      },
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Forms an exact-real product of actual input images and charges the original selected arithmetic rounding. Shared rounding includes RN64 and optional PC24 precision without replacing the original exponent domain.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2WorldPointImages.cs",
+      "sourceGitBlob": "7785844a6a89ad7aa39e0eedefa6da5a503c0aa7",
+      "sourceSha256": "33a2ab14c90def3a6e5202511088006665016f04227e7f358f7bc1d1cc1e8b73",
+      "callable": "Stored",
+      "callableSourceSha256": "049d161f22f193a77d5ce896739c95a69656afd374664822407304b1ce681599",
+      "callableSourceSpan": {
+        "byteOffset": 17035,
+        "byteLength": 211
+      },
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Applies the shared RN64 allowance followed by the original SSE Float32 store and finite-image check. Optional numerical failure may terminate a step, but callback failures cannot enter this helper.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSourcePoseBounds.cs",
+      "sourceGitBlob": "048068c6ea1f291cdd7f54c6f9c793d8cf8f7dd1",
+      "sourceSha256": "f0f8eb1f991b0ed10cd7bdf8b76447a8e333de52e0666cb38564f8bb64d0533c",
+      "callable": "EncloseCore",
+      "callableSourceSha256": "5b53e8f0b01876f1f0a08773938adb4ce3f71820c96fa6f3e6ec59eb6805e167",
+      "callableSourceSpan": {
+        "byteOffset": 7807,
+        "byteLength": 4180
+      },
+      "time": "O(N + S + J + T + W log K) plus existing clock-search, ordinary-provider and work-callback costs",
+      "auxiliarySpace": "O(N + S + J + W), excluding external callback storage; new parent view adds O(1)",
+      "assumptionsAndExternalCosts": "Existing preflight, native source partitions, complete local/world composition and palettes remain unchanged. N nodes, S skins, J total joints, T channels, W native cells and K maximum control count govern dependencies. The only added behavior passes the evaluator's immutable validated ReadOnlyMemory parent owner without copying N indices or retaining evaluator curve-preparation state.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSourcePoseEnclosure.cs",
+      "sourceGitBlob": "17125ace64e42bb997f4c6a54ef7832dcdd22b3b",
+      "sourceSha256": "f777e43e6359a9a3502051af270d1de94c918c5bdd5e46bf47f54b19efd34e75",
+      "callable": "SceneSourcePoseEnclosure",
+      "callableSourceSha256": "0c255ee6ae1e14a693b9a39cfc5a88df0a3ca4975b828c1b6f618cb5aba92d06",
+      "callableSourceSpan": {
+        "byteOffset": 1751,
+        "byteLength": 698
+      },
+      "time": "O(1): a fixed number of assignments and read-only wrappers",
+      "auxiliarySpace": "O(1) newly allocated wrappers; retains O(N + S + J) already-complete result data and a borrowed O(N) parent buffer",
+      "assumptionsAndExternalCosts": "Locals/worlds/skins/frames transfer exclusively from the internal producer. Parent memory is borrowed separately from the same validated immutable evaluator buffer, with no clone or new hierarchy owner. The memory view keeps that buffer alive without retaining the evaluator or its curve-preparation caches.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSourcePoseEnclosure.cs",
+      "sourceGitBlob": "17125ace64e42bb997f4c6a54ef7832dcdd22b3b",
+      "sourceSha256": "f777e43e6359a9a3502051af270d1de94c918c5bdd5e46bf47f54b19efd34e75",
+      "callable": "GetParentIndex",
+      "callableSourceSha256": "330b02c2d7133987f37b6382ba17f10d40f7f43617acc2fa314160e387f2a4d8",
+      "callableSourceSpan": {
+        "byteOffset": 3977,
+        "byteLength": 71
+      },
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Indexes the borrowed validated parent memory. The internal point query already admits node identity. Bounds-check failure remains an exception; no parent scan or copy.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/ScenePoseEvaluator.cs",
+      "sourceGitBlob": "6cddbdd704d0ff8a28ccc8241473b0c10e8d0f92",
+      "sourceSha256": "7ea5c8822788f1d20901db15f301b7502aca95cde2f4d4988f9326d12f1d0fc7",
+      "callable": "ParentIndices#get",
+      "callableSourceSha256": "b3fbabef020624d83ed20c4bf750d18a7dfa60a5921a1694300f5e17d49d6ef8",
+      "callableSourceSpan": {
+        "byteOffset": 9082,
+        "byteLength": 55
+      },
+      "time": "O(1)",
+      "auxiliarySpace": "O(1); returns a memory view retaining the existing O(N) buffer",
+      "assumptionsAndExternalCosts": "Authored expression-bodied getter exposes immutable parent ownership internally. No allocation, hierarchy rebuild or evaluator capture; the original validated array remains unmodified.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNativeSkinGeometry.cs",
+      "sourceGitBlob": "4f5db72c2825a71add8537264b07b85fe1a5e6d3",
+      "sourceSha256": "baccc7001cb2050d1f1bed73e2534075aa8865ede998477bed67441064ca0479",
+      "callable": "EncloseCore",
+      "callableSourceSha256": "1452092902455599089f30bc19e0b426b54557725e6afa4a1a66386ede7021cd",
+      "callableSourceSpan": {
+        "byteOffset": 8795,
+        "byteLength": 3252
+      },
+      "time": "O(U + sum over visited vertices of (H_v + C_v + A_v + Q_v)) plus supplied work-callback costs; U <= V",
+      "auxiliarySpace": "O(1) query-local scratch, excluding retained source/destination owners and callee C_v/A_v workspace",
+      "assumptionsAndExternalCosts": "Preserves original vertex traversal, normals, conservative rejection and persistent per-vertex accounting. Now passes the same _chargeWork owner through source-point queries; each optional visited ancestor consumes that persistent allowance in addition to existing work. C_v denotes destination contraction cost, A_v normal-bound cost, Q_v direct callback overhead. No vertices are resampled and no original limits or tolerances change.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNativeSkinPositionBounds.cs",
+      "sourceGitBlob": "77d6b86fea5ef0a8aff4807c6858c1e1157d8c6e",
+      "sourceSha256": "cfb1e096aa217652be0e6e3aa4af1387fc2abd6632454c46cff155e43352f1fd",
+      "callable": "Enclose#diagnostic",
+      "callableSourceSha256": "ce8a18c59e3db9d65ebde64097237f7932bea2df4e12e1b60bf4a8bc12552852",
+      "callableSourceSpan": {
+        "byteOffset": 5283,
+        "byteLength": 822
+      },
+      "time": "O(1 + H + C_v) plus work-callback costs",
+      "auxiliarySpace": "O(1) local/delegated fixed scratch plus destination-contraction workspace",
+      "assumptionsAndExternalCosts": "Delegates independent source and destination inputs, diagnostic, optional exact source-pose identity and persistent source work owner to EncloseCore. Defaults retain the existing no-context path; it adds no source owner or per-query closure.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNativeSkinPositionBounds.cs",
+      "sourceGitBlob": "77d6b86fea5ef0a8aff4807c6858c1e1157d8c6e",
+      "sourceSha256": "cfb1e096aa217652be0e6e3aa4af1387fc2abd6632454c46cff155e43352f1fd",
+      "callable": "EncloseForAdmission",
+      "callableSourceSha256": "2810d4823ec079e5a4ff2960316f4da48e5b554acd7bbd14e50618b83febf0f4",
+      "callableSourceSpan": {
+        "byteOffset": 6624,
+        "byteLength": 1067
+      },
+      "time": "O(1 + H + C_v) plus work-callback costs; successful coarse admission can avoid C_v",
+      "auxiliarySpace": "O(1) local/delegated fixed scratch plus destination-contraction workspace when reached",
+      "assumptionsAndExternalCosts": "Checks the finite nonnegative allowance, then forwards the existing coarse-admission option and new source work owner. Source complete-kernel admission still occurs before destination coarse comparison. No tolerance relaxation or callback exception swallowing.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNativeSkinPositionBounds.cs",
+      "sourceGitBlob": "77d6b86fea5ef0a8aff4807c6858c1e1157d8c6e",
+      "sourceSha256": "cfb1e096aa217652be0e6e3aa4af1387fc2abd6632454c46cff155e43352f1fd",
+      "callable": "EncloseCore",
+      "callableSourceSha256": "332392bcb98a292ad4234c1f34b357f8b4261589f336469331cdd21e8d3444df",
+      "callableSourceSpan": {
+        "byteOffset": 7971,
+        "byteLength": 3361
+      },
+      "time": "O(1 + H + C_v) plus work-callback costs; four original slots and at most four emitted groups",
+      "auxiliarySpace": "O(1) fixed source/result/joint/weight/group scratch plus destination-contraction workspace",
+      "assumptionsAndExternalCosts": "Validates ReferenceEquals ownership between supplied original palette and pose skin before source refinement. Missing pose retains the old stored-palette path; coherent pose uses the budgeted Core overload. Original source admission executes once. Diagnostic and differences publish together after cancellation. Destination contraction, output transforms and their resource costs remain independent.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2WorldPointBoundsTests.cs",
+      "sourceGitBlob": "0eb755dd1aa62623da4d3278cc292a5c14023925",
+      "sourceSha256": "5ab3550f1fa3e761e16d0ecfc4d84a870df3438fb5e1f3d462c599fa1b44f495",
+      "callable": "LongCopyAndTranslationChainContractsWorldPoint",
+      "callableSourceSha256": "caa9e853f6284e35c6e22095ffc5b663811d84104b6b993e7823fdf5368c29fe",
+      "callableSourceSpan": {
+        "byteOffset": 1328,
+        "byteLength": 945
+      },
+      "time": "O(P + L + M*E) for the fixed 13-node fixture; three-axis width comparisons are fixed",
+      "auxiliarySpace": "O(N + S + J + W) fixture/pose/workspace ownership plus O(1) query scratch",
+      "assumptionsAndExternalCosts": "Checks strict contraction against the existing matrix box and all dyadic point-box corners at seventeen source times for both precisions. Includes source preservation and trailing output sentinel. Finite samples are regression evidence, not a whole-domain proof.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2WorldPointBoundsTests.cs",
+      "sourceGitBlob": "0eb755dd1aa62623da4d3278cc292a5c14023925",
+      "sourceSha256": "5ab3550f1fa3e761e16d0ecfc4d84a870df3438fb5e1f3d462c599fa1b44f495",
+      "callable": "LongCopyAndTranslationChainContractsWorldPoint / lambda 1",
+      "callableSourceSha256": "b1cff45f41ec792dfa939c6665e3c70f11cf123cd1ee6ad67f8461a50cfa8073",
+      "callableSourceSpan": {
+        "byteOffset": 1700,
+        "byteLength": 25
+      },
+      "time": "O(1) per visited node, plus cancellation callbacks or exception dispatch when triggered",
+      "auxiliarySpace": "O(1) captured test state",
+      "assumptionsAndExternalCosts": "Test-only work callback increments a retained counter. Cancellation or caller-owned budget failure, when configured, occurs on the third visit. Runtime must propagate that failure unchanged; the callback does not traverse the source hierarchy.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2WorldPointBoundsTests.cs",
+      "sourceGitBlob": "0eb755dd1aa62623da4d3278cc292a5c14023925",
+      "sourceSha256": "5ab3550f1fa3e761e16d0ecfc4d84a870df3438fb5e1f3d462c599fa1b44f495",
+      "callable": "NativeRootAndRotationChainContainActualStoredWorlds",
+      "callableSourceSha256": "ee6624118c52bd03c1d24654c4cf41695c94a46721d7689289130107f5501da2",
+      "callableSourceSpan": {
+        "byteOffset": 2667,
+        "byteLength": 811
+      },
+      "time": "O(P + L + M*E) for the fixed four-node native fixture",
+      "auxiliarySpace": "O(N + S + J + W) fixture/pose/workspace ownership plus O(1) query scratch",
+      "assumptionsAndExternalCosts": "Checks native root, rotation, translation and copy dispatch for PC24/PC53 and distinguishes generic local composition from actual SSE world coefficients. Fixed exact-source samples and visit counts are asserted.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2WorldPointBoundsTests.cs",
+      "sourceGitBlob": "0eb755dd1aa62623da4d3278cc292a5c14023925",
+      "sourceSha256": "5ab3550f1fa3e761e16d0ecfc4d84a870df3438fb5e1f3d462c599fa1b44f495",
+      "callable": "NativeRootAndRotationChainContainActualStoredWorlds / lambda 1",
+      "callableSourceSha256": "b1cff45f41ec792dfa939c6665e3c70f11cf123cd1ee6ad67f8461a50cfa8073",
+      "callableSourceSpan": {
+        "byteOffset": 3097,
+        "byteLength": 25
+      },
+      "time": "O(1) per visited node, plus cancellation callbacks or exception dispatch when triggered",
+      "auxiliarySpace": "O(1) captured test state",
+      "assumptionsAndExternalCosts": "Test-only work callback increments a retained counter. Cancellation or caller-owned budget failure, when configured, occurs on the third visit. Runtime must propagate that failure unchanged; the callback does not traverse the source hierarchy.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2WorldPointBoundsTests.cs",
+      "sourceGitBlob": "0eb755dd1aa62623da4d3278cc292a5c14023925",
+      "sourceSha256": "5ab3550f1fa3e761e16d0ecfc4d84a870df3438fb5e1f3d462c599fa1b44f495",
+      "callable": "UnsupportedCompositionCutsAtOriginalWorld",
+      "callableSourceSha256": "fc87347ca7dac25317d81cd27312c6c0df5436ce05427842b7e48519dfa72425",
+      "callableSourceSpan": {
+        "byteOffset": 3861,
+        "byteLength": 849
+      },
+      "time": "O(P + L + M*E) for each fixed three-node dispatch fixture",
+      "auxiliarySpace": "O(N + S + J + W) fixture/pose/workspace ownership plus fixed geometry fixture data",
+      "assumptionsAndExternalCosts": "Separately checks ordinary, scale/shear and rigid palette cuts. Retained complete cut width prevents a truncated or unsupported hierarchy from being treated as identity. Assertions and xUnit diagnostics have their own failure-path costs.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2WorldPointBoundsTests.cs",
+      "sourceGitBlob": "0eb755dd1aa62623da4d3278cc292a5c14023925",
+      "sourceSha256": "5ab3550f1fa3e761e16d0ecfc4d84a870df3438fb5e1f3d462c599fa1b44f495",
+      "callable": "UnsupportedCompositionCutsAtOriginalWorld / lambda 1",
+      "callableSourceSha256": "b1cff45f41ec792dfa939c6665e3c70f11cf123cd1ee6ad67f8461a50cfa8073",
+      "callableSourceSpan": {
+        "byteOffset": 4194,
+        "byteLength": 25
+      },
+      "time": "O(1) per visited node, plus cancellation callbacks or exception dispatch when triggered",
+      "auxiliarySpace": "O(1) captured test state",
+      "assumptionsAndExternalCosts": "Test-only work callback increments a retained counter. Cancellation or caller-owned budget failure, when configured, occurs on the third visit. Runtime must propagate that failure unchanged; the callback does not traverse the source hierarchy.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2WorldPointBoundsTests.cs",
+      "sourceGitBlob": "0eb755dd1aa62623da4d3278cc292a5c14023925",
+      "sourceSha256": "5ab3550f1fa3e761e16d0ecfc4d84a870df3438fb5e1f3d462c599fa1b44f495",
+      "callable": "DepthLimitRetainsACompleteWorldCut",
+      "callableSourceSha256": "27413c25f0d9272fbc4a591388a20c8af1dd2a98c8451ef12c087deff8bbba88",
+      "callableSourceSpan": {
+        "byteOffset": 4885,
+        "byteLength": 522
+      },
+      "time": "O(P + min(D,256) + M*E), with fixed N=301 and D=301",
+      "auxiliarySpace": "O(N + S + J + W) test preparation/workspace; O(1) helper query scratch",
+      "assumptionsAndExternalCosts": "The test deliberately constructs more nodes than the cap, requires exactly 256 charges and samples the complete original stored world. Large test fixture ownership does not imply proportional allocation in the runtime helper.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2WorldPointBoundsTests.cs",
+      "sourceGitBlob": "0eb755dd1aa62623da4d3278cc292a5c14023925",
+      "sourceSha256": "5ab3550f1fa3e761e16d0ecfc4d84a870df3438fb5e1f3d462c599fa1b44f495",
+      "callable": "DepthLimitRetainsACompleteWorldCut / lambda 1",
+      "callableSourceSha256": "b1cff45f41ec792dfa939c6665e3c70f11cf123cd1ee6ad67f8461a50cfa8073",
+      "callableSourceSpan": {
+        "byteOffset": 5232,
+        "byteLength": 25
+      },
+      "time": "O(1) per visited node, plus cancellation callbacks or exception dispatch when triggered",
+      "auxiliarySpace": "O(1) captured test state",
+      "assumptionsAndExternalCosts": "Test-only work callback increments a retained counter. Cancellation or caller-owned budget failure, when configured, occurs on the third visit. Runtime must propagate that failure unchanged; the callback does not traverse the source hierarchy.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2WorldPointBoundsTests.cs",
+      "sourceGitBlob": "0eb755dd1aa62623da4d3278cc292a5c14023925",
+      "sourceSha256": "5ab3550f1fa3e761e16d0ecfc4d84a870df3438fb5e1f3d462c599fa1b44f495",
+      "callable": "CanceledAndRefusedWorkPreservesAtomicPublication",
+      "callableSourceSha256": "c10d3a600a984dad14d24dc86233976c15fd8a1a5d0bee306aa75e87f275a5d0",
+      "callableSourceSpan": {
+        "byteOffset": 5562,
+        "byteLength": 1495
+      },
+      "time": "O(P + min(D,3)) per attempted query plus linked-cancellation and exception costs",
+      "auxiliarySpace": "O(N + S + J + W) fixture/pose plus O(1) copied sentinels and captured delegate state",
+      "assumptionsAndExternalCosts": "Both attempts stop on the third charged visit. Tests cancellation token identity, exact caller exception identity, atomic result lanes and unchanged source/point arrays. Captured callbacks are test-only; runtime creates none.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2WorldPointBoundsTests.cs",
+      "sourceGitBlob": "0eb755dd1aa62623da4d3278cc292a5c14023925",
+      "sourceSha256": "5ab3550f1fa3e761e16d0ecfc4d84a870df3438fb5e1f3d462c599fa1b44f495",
+      "callable": "CanceledAndRefusedWorkPreservesAtomicPublication / lambda 1",
+      "callableSourceSha256": "9c24bd8e27b2aedea7b6c49fb766deb2542ca3ed76d3e5737d90904be3e15599",
+      "callableSourceSpan": {
+        "byteOffset": 6137,
+        "byteLength": 223
+      },
+      "time": "O(min(D,3)) helper visits plus exception dispatch",
+      "auxiliarySpace": "O(1) helper scratch and captured fixture references",
+      "assumptionsAndExternalCosts": "Invokes the real bounded helper with the nested test work callback. The configured cancellation or exact caller exception must escape on visit three without publishing any output lane. Nested lambda is reviewed separately.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2WorldPointBoundsTests.cs",
+      "sourceGitBlob": "0eb755dd1aa62623da4d3278cc292a5c14023925",
+      "sourceSha256": "5ab3550f1fa3e761e16d0ecfc4d84a870df3438fb5e1f3d462c599fa1b44f495",
+      "callable": "CanceledAndRefusedWorkPreservesAtomicPublication / lambda 2",
+      "callableSourceSha256": "6b1c9d3ed0f0b08e46a7c4eae59d8024029a455211f643c600b7e33e2c8ae85c",
+      "callableSourceSpan": {
+        "byteOffset": 6220,
+        "byteLength": 123
+      },
+      "time": "O(1) per visited node, plus cancellation callbacks or exception dispatch when triggered",
+      "auxiliarySpace": "O(1) captured test state",
+      "assumptionsAndExternalCosts": "Test-only work callback increments a retained counter. Cancellation or caller-owned budget failure, when configured, occurs on the third visit. Runtime must propagate that failure unchanged; the callback does not traverse the source hierarchy.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2WorldPointBoundsTests.cs",
+      "sourceGitBlob": "0eb755dd1aa62623da4d3278cc292a5c14023925",
+      "sourceSha256": "5ab3550f1fa3e761e16d0ecfc4d84a870df3438fb5e1f3d462c599fa1b44f495",
+      "callable": "CanceledAndRefusedWorkPreservesAtomicPublication / lambda 3",
+      "callableSourceSha256": "80325f6ef8c04098d00b8fe76dfd77aa354fa64de4d5c46362d115ea262f82f7",
+      "callableSourceSpan": {
+        "byteOffset": 6651,
+        "byteLength": 210
+      },
+      "time": "O(min(D,3)) helper visits plus exception dispatch",
+      "auxiliarySpace": "O(1) helper scratch and captured fixture references",
+      "assumptionsAndExternalCosts": "Invokes the real bounded helper with the nested test work callback. The configured cancellation or exact caller exception must escape on visit three without publishing any output lane. Nested lambda is reviewed separately.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2WorldPointBoundsTests.cs",
+      "sourceGitBlob": "0eb755dd1aa62623da4d3278cc292a5c14023925",
+      "sourceSha256": "5ab3550f1fa3e761e16d0ecfc4d84a870df3438fb5e1f3d462c599fa1b44f495",
+      "callable": "CanceledAndRefusedWorkPreservesAtomicPublication / lambda 4",
+      "callableSourceSha256": "bedbf5815e15fd8afbfc38d169f34229bd17908dcb7f732e36bdf09c4b036d6f",
+      "callableSourceSpan": {
+        "byteOffset": 6734,
+        "byteLength": 119
+      },
+      "time": "O(1) per visited node, plus cancellation callbacks or exception dispatch when triggered",
+      "auxiliarySpace": "O(1) captured test state",
+      "assumptionsAndExternalCosts": "Test-only work callback increments a retained counter. Cancellation or caller-owned budget failure, when configured, occurs on the third visit. Runtime must propagate that failure unchanged; the callback does not traverse the source hierarchy.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2WorldPointBoundsTests.cs",
+      "sourceGitBlob": "0eb755dd1aa62623da4d3278cc292a5c14023925",
+      "sourceSha256": "5ab3550f1fa3e761e16d0ecfc4d84a870df3438fb5e1f3d462c599fa1b44f495",
+      "callable": "PublicSkinEntryChargesOnlyPositiveContributionsAfterOriginalAdmission",
+      "callableSourceSha256": "d433c13cb5e5ede1af810e0eff9d7d6dcb4eda5e25aee4447512f190ef8068dc",
+      "callableSourceSpan": {
+        "byteOffset": 7226,
+        "byteLength": 900
+      },
+      "time": "O(P + L) plus fixed original four-slot arithmetic and exception/assertion costs",
+      "auxiliarySpace": "O(N + S + J + W) fixture/pose plus O(1) scratch and captured delegate state",
+      "assumptionsAndExternalCosts": "Positive [255,0,0,0] performs one chain traversal. The second query deliberately overflows the complete original zero-weight kernel and must fail before any optional work callback. This guards domain admission and accounting rather than bypassing zero slots.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2WorldPointBoundsTests.cs",
+      "sourceGitBlob": "0eb755dd1aa62623da4d3278cc292a5c14023925",
+      "sourceSha256": "5ab3550f1fa3e761e16d0ecfc4d84a870df3438fb5e1f3d462c599fa1b44f495",
+      "callable": "PublicSkinEntryChargesOnlyPositiveContributionsAfterOriginalAdmission / lambda 1",
+      "callableSourceSha256": "b1cff45f41ec792dfa939c6665e3c70f11cf123cd1ee6ad67f8461a50cfa8073",
+      "callableSourceSpan": {
+        "byteOffset": 7638,
+        "byteLength": 25
+      },
+      "time": "O(1) per visited node, plus cancellation callbacks or exception dispatch when triggered",
+      "auxiliarySpace": "O(1) captured test state",
+      "assumptionsAndExternalCosts": "Test-only work callback increments a retained counter. Cancellation or caller-owned budget failure, when configured, occurs on the third visit. Runtime must propagate that failure unchanged; the callback does not traverse the source hierarchy.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2WorldPointBoundsTests.cs",
+      "sourceGitBlob": "0eb755dd1aa62623da4d3278cc292a5c14023925",
+      "sourceSha256": "5ab3550f1fa3e761e16d0ecfc4d84a870df3438fb5e1f3d462c599fa1b44f495",
+      "callable": "PublicSkinEntryChargesOnlyPositiveContributionsAfterOriginalAdmission / lambda 2",
+      "callableSourceSha256": "bf7f5ee21a5b4fad05bbf0efa529055f41d21005e52ae6d64991edab2eba4ef8",
+      "callableSourceSpan": {
+        "byteOffset": 7853,
+        "byteLength": 188
+      },
+      "time": "O(1) complete four-slot source admission until the intended arithmetic refusal",
+      "auxiliarySpace": "O(1) kernel scratch and captured fixture references",
+      "assumptionsAndExternalCosts": "Throws before optional source work is charged even though all weights are zero. The nested counter callback is included separately and must not be reached in this case.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2WorldPointBoundsTests.cs",
+      "sourceGitBlob": "0eb755dd1aa62623da4d3278cc292a5c14023925",
+      "sourceSha256": "5ab3550f1fa3e761e16d0ecfc4d84a870df3438fb5e1f3d462c599fa1b44f495",
+      "callable": "PublicSkinEntryChargesOnlyPositiveContributionsAfterOriginalAdmission / lambda 3",
+      "callableSourceSha256": "b1cff45f41ec792dfa939c6665e3c70f11cf123cd1ee6ad67f8461a50cfa8073",
+      "callableSourceSpan": {
+        "byteOffset": 8008,
+        "byteLength": 25
+      },
+      "time": "O(1) per visited node, plus cancellation callbacks or exception dispatch when triggered",
+      "auxiliarySpace": "O(1) captured test state",
+      "assumptionsAndExternalCosts": "Test-only work callback increments a retained counter. Cancellation or caller-owned budget failure, when configured, occurs on the third visit. Runtime must propagate that failure unchanged; the callback does not traverse the source hierarchy.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2WorldPointBoundsTests.cs",
+      "sourceGitBlob": "0eb755dd1aa62623da4d3278cc292a5c14023925",
+      "sourceSha256": "5ab3550f1fa3e761e16d0ecfc4d84a870df3438fb5e1f3d462c599fa1b44f495",
+      "callable": "Chain",
+      "callableSourceSha256": "02a6a5704cca86d84df096768e51b352d9e1efa40c5ec8f8f7ff7ccaffc46075",
+      "callableSourceSpan": {
+        "byteOffset": 8587,
+        "byteLength": 919
+      },
+      "time": "O(N) authored construction plus source-document/evaluator preparation P_create",
+      "auxiliarySpace": "O(N + S + J) fixture ownership plus evaluator preparation storage",
+      "assumptionsAndExternalCosts": "N=count+1. Allocates one node per descendant and fixed child arrays, alternating original native translations/copies. P_create retains validation/index/preparation dependency costs; it is not assumed constant. The 13f5f8fe change removes a nested conditional without changing fixture behavior.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2WorldPointBoundsTests.cs",
+      "sourceGitBlob": "0eb755dd1aa62623da4d3278cc292a5c14023925",
+      "sourceSha256": "5ab3550f1fa3e761e16d0ecfc4d84a870df3438fb5e1f3d462c599fa1b44f495",
+      "callable": "NativeRoot",
+      "callableSourceSha256": "08fe4709a2588de013b5a467d54535435379160d9a8e9ba29090249552f7b400",
+      "callableSourceSpan": {
+        "byteOffset": 9777,
+        "byteLength": 1497
+      },
+      "time": "O(1) authored fixture construction plus P_create for fixed four nodes and two control keys",
+      "auxiliarySpace": "O(1) fixture data plus source evaluator preparation storage",
+      "assumptionsAndExternalCosts": "Fixed native source curve/frame controls retain source precision and known rotation bits. Model constructors and source evaluator validation keep their independent costs.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2WorldPointBoundsTests.cs",
+      "sourceGitBlob": "0eb755dd1aa62623da4d3278cc292a5c14023925",
+      "sourceSha256": "5ab3550f1fa3e761e16d0ecfc4d84a870df3438fb5e1f3d462c599fa1b44f495",
+      "callable": "CutDocument",
+      "callableSourceSha256": "8eb09c15d2350f5aebf856e7ca800e662a5bf56a328c5226602d534de6c64806",
+      "callableSourceSpan": {
+        "byteOffset": 11551,
+        "byteLength": 1616
+      },
+      "time": "O(1) authored fixture construction plus P_create for three nodes and at most one triangle/skin",
+      "auxiliarySpace": "O(1) bounded fixture data plus source evaluator preparation storage",
+      "assumptionsAndExternalCosts": "Separate explicit ordinary, scale/shear and rigid policies test stopping behavior. The unused triangle is still bounded construction. No sampler behavior is replaced by the test.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2WorldPointBoundsTests.cs",
+      "sourceGitBlob": "0eb755dd1aa62623da4d3278cc292a5c14023925",
+      "sourceSha256": "5ab3550f1fa3e761e16d0ecfc4d84a870df3438fb5e1f3d462c599fa1b44f495",
+      "callable": "Evaluator",
+      "callableSourceSha256": "454f8de241f48a7a8877b254547af0d58ba4f7605f67359a0ebc32f4cbfc3a10",
+      "callableSourceSpan": {
+        "byteOffset": 13612,
+        "byteLength": 354
+      },
+      "time": "O(P_create), including document validation and source evaluator preparation over supplied N, S, J and track/control payload",
+      "auxiliarySpace": "O(P_create_space), including existing snapshot/index/preparation allocations",
+      "assumptionsAndExternalCosts": "Forwards caller-authored nodes, one clip and optional skins into the unchanged source-space evaluator. The helper itself adds only fixed root/scene/clip wrappers; downstream validation and cache construction must not be counted as O(1).",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2WorldPointBoundsTests.cs",
+      "sourceGitBlob": "0eb755dd1aa62623da4d3278cc292a5c14023925",
+      "sourceSha256": "5ab3550f1fa3e761e16d0ecfc4d84a870df3438fb5e1f3d462c599fa1b44f495",
+      "callable": "OrdinaryAnimation",
+      "callableSourceSha256": "ca46b7f5af6bfe348e2658f4f8efafde43721f5861e4b8ab5db2d631eec0bc83",
+      "callableSourceSpan": {
+        "byteOffset": 14157,
+        "byteLength": 190
+      },
+      "time": "O(1): one two-key matrix track",
+      "auxiliarySpace": "O(1): fixed clip/track data and wrappers",
+      "assumptionsAndExternalCosts": "Uses fixed original matrix endpoints and original LinearClamped interpolation; constructors retain their finite bounded validation costs.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2WorldPointBoundsTests.cs",
+      "sourceGitBlob": "0eb755dd1aa62623da4d3278cc292a5c14023925",
+      "sourceSha256": "5ab3550f1fa3e761e16d0ecfc4d84a870df3438fb5e1f3d462c599fa1b44f495",
+      "callable": "Enclose",
+      "callableSourceSha256": "2e24c2db0ada5f0b19815bebd82c2f80fc66106247fc54a01cc730e2381f0326",
+      "callableSourceSpan": {
+        "byteOffset": 14743,
+        "byteLength": 826
+      },
+      "time": "O(P) plus fixed sixteen-lane ordinary hull construction when needed",
+      "auxiliarySpace": "O(N + S + J + W) completed pose and dependency storage; fixed optional closure/hull",
+      "assumptionsAndExternalCosts": "P includes original source pose admission, clock partitioning and external ordinary provider cost. The optional provider returns the same admitted whole-window root matrix hull; it does not resample the source or scan nodes itself.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2WorldPointBoundsTests.cs",
+      "sourceGitBlob": "0eb755dd1aa62623da4d3278cc292a5c14023925",
+      "sourceSha256": "5ab3550f1fa3e761e16d0ecfc4d84a870df3438fb5e1f3d462c599fa1b44f495",
+      "callable": "Enclose / lambda 1",
+      "callableSourceSha256": "f56c2e08bb931e3cacc19ccabe0b92569c849ee2c9e68cd1d07763a546f4a48b",
+      "callableSourceSpan": {
+        "byteOffset": 15404,
+        "byteLength": 99
+      },
+      "time": "O(1) per ordinary-provider invocation",
+      "auxiliarySpace": "O(1) captured reference to the fixed sixteen-lane hull",
+      "assumptionsAndExternalCosts": "Asserts the original ordinary root identity and returns the same already-constructed complete matrix hull. The producer performs the actual node traversal; this provider does not allocate or resample.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2WorldPointBoundsTests.cs",
+      "sourceGitBlob": "0eb755dd1aa62623da4d3278cc292a5c14023925",
+      "sourceSha256": "5ab3550f1fa3e761e16d0ecfc4d84a870df3438fb5e1f3d462c599fa1b44f495",
+      "callable": "BoxPoint",
+      "callableSourceSha256": "91e3162268688649502e3792232da1c97b018a9d210f1e580ffceadd1b0ed34a",
+      "callableSourceSpan": {
+        "byteOffset": 15928,
+        "byteLength": 411
+      },
+      "time": "O(1): three axes by three coordinates",
+      "auxiliarySpace": "O(1): new three-lane result array",
+      "assumptionsAndExternalCosts": "The comparison intentionally multiplies independent stored matrix intervals, preserving the prior conservative path as a baseline.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2WorldPointBoundsTests.cs",
+      "sourceGitBlob": "0eb755dd1aa62623da4d3278cc292a5c14023925",
+      "sourceSha256": "5ab3550f1fa3e761e16d0ecfc4d84a870df3438fb5e1f3d462c599fa1b44f495",
+      "callable": "AssertSamples",
+      "callableSourceSha256": "7a37ecaa916ca4ee38dc70a6ea43d99e502a33c08a52c63efb92a57e6ab3598a",
+      "callableSourceSpan": {
+        "byteOffset": 16764,
+        "byteLength": 893
+      },
+      "time": "O(M*(E + 8*3*3)) with fixed M=17, plus workspace preparation",
+      "auxiliarySpace": "O(E_space) retained source workspace, normally proportional to source pose/skin/deformation payload; fixed loop locals",
+      "assumptionsAndExternalCosts": "Calls the actual source evaluator at seventeen times and checks eight independent dyadic corners per sample. E includes existing source tracks, hierarchy, palettes and applicable deformation, not only the target node. Chosen dyadic sums are exact in binary64 for these fixtures. Sampled checks do not establish complete-domain containment.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2WorldPointBoundsTests.cs",
+      "sourceGitBlob": "0eb755dd1aa62623da4d3278cc292a5c14023925",
+      "sourceSha256": "5ab3550f1fa3e761e16d0ecfc4d84a870df3438fb5e1f3d462c599fa1b44f495",
+      "callable": "PointBox",
+      "callableSourceSha256": "318e5c8f13a078de97b32d27ed029fd7009571c70cdd0542a0789c197ff89263",
+      "callableSourceSpan": {
+        "byteOffset": 17857,
+        "byteLength": 119
+      },
+      "time": "O(1)",
+      "auxiliarySpace": "O(1): three new intervals",
+      "assumptionsAndExternalCosts": "Allocates a fixed dyadic point box; caller mutation cannot change another fixture query.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2WorldPointBoundsTests.cs",
+      "sourceGitBlob": "0eb755dd1aa62623da4d3278cc292a5c14023925",
+      "sourceSha256": "5ab3550f1fa3e761e16d0ecfc4d84a870df3438fb5e1f3d462c599fa1b44f495",
+      "callable": "Sentinels",
+      "callableSourceSha256": "696274fbe34ce4f834bf5171c101725ca57dc4bb9bf0907d55ceb13244c7d743",
+      "callableSourceSpan": {
+        "byteOffset": 18188,
+        "byteLength": 107
+      },
+      "time": "O(1)",
+      "auxiliarySpace": "O(1): four new intervals",
+      "assumptionsAndExternalCosts": "Provides three publication guards and a fourth trailing lane to detect writes outside the declared three-coordinate result.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    }
+  ],
+  "nonCallableAndGeneratedNotes": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2WorldPointImages.cs",
+      "note": "MaximumAncestors=256 is a constant. The static helper has no authored constructor, accessor, lambda or local function beyond the twelve listed methods. Fixed stack buffers and the translation reduction-order data are not separate callables."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSourcePoseEnclosure.cs",
+      "note": "The new _parents field borrows the original immutable evaluator parent buffer. Existing automatic property accessors are compiler generated; only the changed constructor and new authored GetParentIndex body are in scope."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/ScenePoseEvaluator.cs",
+      "note": "ParentIndices is an authored expression-bodied getter and is included. All other evaluator callables are unchanged by these commits and are not recounted."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2WorldPointBoundsTests.cs",
+      "note": "All sixteen authored methods and twelve nested/callback lambda bodies are included. The implicit class constructor and generated static initialization/delegate machinery are excluded as generated code. Fixed field initializers are data expressions, not authored callable bodies. The 13f5f8fe Chain cleanup is included in exact final hashes."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNativeSkinPositionBounds.cs",
+      "note": "Only the changed diagnostic Enclose, EncloseForAdmission and EncloseCore bodies are included. Unchanged convenience overloads and destination calculation helpers retain prior reviews and external cost obligations."
+    }
+  ],
+  "validationStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim",
+  "validationBoundary": "This artifact records static complexity and ownership review only. It does not run compiler, test, native conversion, GUI or platform processes. Parent-owned build/test and production measurements are recorded separately; no export-fidelity or release-readiness claim is made."
+}

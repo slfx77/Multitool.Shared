@@ -9,7 +9,24 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: Blender source carrier integrated; consumer adoption remains open (October 5).**
+**Active: GLB All eligibility integrated; consumer adoption remains open (October 5).**
+
+Canonical Shared merged the five granted paths from peer `7273e7d6` at
+`75588088`. Layer choices may share a node when its own mesh cannot draw;
+drawable mesh/child-edge conflicts and morph/rigid refusals remain intact.
+Verified peer evidence covers 1,777 source-file hashes, producer/consumer binaries,
+and 152 distinct passing cases (96 layer/rigid, 56 cleanup), with no skips/failures.
+The matching Full Release build records 697 existing warnings and zero errors.
+Merged runtime/test/build inputs equal the tested peer; no identical rerun was made.
+See `docs/validation/glb-all-layer-integration-20261005.json`.
+
+AWE remains `0dfacc3` with Shared `5cf29f32`; no application pin moved.
+Bethesda owns the eight granted Blender image/fixture paths. Foundation retains
+R1/R2/reusable preparation and AWE adoption. General shared-root instances,
+production export parity and the full program remain open. All Foundation checks
+are terminal. Existing dirty source, notices, locks and peer documentation remain.
+
+**Previous checkpoint: Blender source carrier integrated (October 5).**
 
 Shared merged the 19 granted carrier and test paths at `3b2a38f6`, then corrected
 source-dump-only readback summary reporting at `0edb62da`. Original immutable
@@ -23,9 +40,8 @@ passes four local argument-parser/helper checks; no identical build or Blender
 rerun was performed. See `docs/validation/blender-carrier-integration-20261005.json`
 and `docs/blender-source-carriers.md` for source hashes, bounds and limitations.
 
-Application pins remain unchanged. Bethesda retains the separate All eligibility
-component and the newly granted rigid-skin test repair; neither is part of this
-merge. Foundation retains R1/R2/reusable preparation and AWE adoption. Retail
+At that carrier checkpoint, application pins remained unchanged and the separate
+All eligibility component and rigid-skin test repair had not yet been merged. Foundation retains R1/R2/reusable preparation and AWE adoption. Retail
 coverage, native rendering, reader completeness, peak memory and broad saved-file
 acceptance remain open. All Foundation checks are terminal, with no new backup,
 checkout, payload copy, WSL invocation or publication. The previously blocked

@@ -435,13 +435,13 @@ internal static class ModelGltfImages
     {
         ArgumentNullException.ThrowIfNull(image);
         var source = image.Source;
-        var content = source is null
-            ? "legacy PNG content"
-            : source.Original is { } original
-                ? "original SHA-256 " + original.Sha256
-                : source.Origin == SceneImageOrigin.Derived
-                    ? "derived content"
-                    : "unresolved content: " + Bounded(source.MissingReason, 1024);
+        var content = source switch
+        {
+            null => "legacy PNG content",
+            { Original: { } original } => "original SHA-256 " + original.Sha256,
+            { Origin: SceneImageOrigin.Derived } => "derived content",
+            { } unresolved => "unresolved content: " + Bounded(unresolved.MissingReason, 1024)
+        };
         return "'" + Bounded(image.Name, 512) + "' (" + (source?.Descriptor.IsCube == true ? "cube map, " : "") +
                content + ")";
     }

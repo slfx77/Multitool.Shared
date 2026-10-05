@@ -193,7 +193,9 @@ internal static class ModelGltfSignedLanes
     /// <returns>The merged weight rounded to Float32 for a unit sum, else its quotient by the sum rounded to Float32.</returns>
     internal static float MergedWeight(double merged, double sum)
     {
+#pragma warning disable S1244 // Division is omitted only for exact one; a nearby sum requires the original Float32 quotient.
         return sum.Equals(1d) ? (float)merged : (float)(merged / sum);
+#pragma warning restore S1244
     }
 
     /// <summary>Measures the displacement of every drawn primitive that carries a writable signed vertex.</summary>

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -475,7 +476,7 @@ internal static class ModelGltfGeometry
             omitted = true;
             rows.Add(new ModelFidelityRow(target, "geometry/tangents", ModelFidelityOutcome.Dropped,
                 "geometry.unread-tangents-omitted",
-                FormattableString.Invariant(
+                string.Create(CultureInfo.InvariantCulture,
                     $"{invalidCount} of {tangents.Values.Count} tangents have a zero direction on a referenced vertex, a nonfinite direction or no exact +/-1 handedness, which a glTF TANGENT attribute cannot store. The consuming material samples no normal texture and glTF reads TANGENT only for normal mapping, so the attribute is omitted: the drawn result is unchanged and no direction is invented. The source tangent values are not carried.")));
             token.ThrowIfCancellationRequested();
             return null;
@@ -602,7 +603,9 @@ internal static class ModelGltfGeometry
             maximumSumError = Math.Max(maximumSumError, Math.Abs(sum - 1));
             if (!signed && !merging && sum == 1) continue;
             // A merge alone moves weight between slots of one joint; only normalization changes the per-vertex sum.
+#pragma warning disable S1244 // Only an exact unit sum preserves the original normalization branch and fidelity outcome.
             if (signed || sum != 1) changed = true;
+#pragma warning restore S1244
             if (signed)
             {
                 signedCount++;
@@ -675,12 +678,19 @@ internal static class ModelGltfGeometry
     private static ModelFidelityRow DuplicateJointRow(SceneElementRef target, ScenePrimitive source, int mergedCount,
         double maximumRounding)
     {
-        return new ModelFidelityRow(target, "geometry/skin-weights-duplicate-joints",
-            maximumRounding == 0 ? ModelFidelityOutcome.Converted :
-            maximumRounding <= MaximumWeightSumError ? ModelFidelityOutcome.Approximated :
-            ModelFidelityOutcome.Degraded,
+        var outcome = ModelFidelityOutcome.Converted;
+#pragma warning disable S1244 // Only exact zero rounding error qualifies as a lossless Converted merge.
+        if (maximumRounding != 0)
+        {
+            outcome = maximumRounding <= MaximumWeightSumError
+                ? ModelFidelityOutcome.Approximated
+                : ModelFidelityOutcome.Degraded;
+        }
+#pragma warning restore S1244
+
+        return new ModelFidelityRow(target, "geometry/skin-weights-duplicate-joints", outcome,
             "geometry.skin-weights-duplicate-joints-merged",
-            FormattableString.Invariant(
+            string.Create(CultureInfo.InvariantCulture,
                 $"{mergedCount} of {source.Vertices.Count} vertices carry two or more positive lanes on the same joint, which glTF forbids (a joint holds at most one nonzero weight per vertex). Each such joint's positive weights are summed in binary64 into its first positive slot, and its later slots keep their joint index with weight 0, so no slot or joint is removed. Skinning is linear in a joint's total weight, so a merge whose sum is representable in Float32 moves no vertex; the largest Float32 rounding of a merged sum is {maximumRounding:R}. Sum normalization then applies exactly as to any other vertex."),
             new ModelFidelityBounds("merged skin weight rounding", "weight", MaximumWeightSumError, maximumRounding));
     }

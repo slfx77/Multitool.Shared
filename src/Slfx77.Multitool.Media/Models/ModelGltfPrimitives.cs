@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -318,7 +319,9 @@ internal static class ModelGltfPrimitives
             var alpha = colors.SourceAttributeIndex is null
                 ? source.Vertices[vertex].Color.W
                 : Math.Clamp(ModelGltfVertexColors.ReadSourceColor(source, vertex).W, 0f, 1f);
+#pragma warning disable S1244 // Any stored alpha other than exact one is replaced and must be counted as dropped.
             if (alpha == 1) continue;
+#pragma warning restore S1244
             replaced++;
             largest = Math.Max(largest, Math.Abs(1d - alpha));
         }
@@ -329,7 +332,7 @@ internal static class ModelGltfPrimitives
                 "The consuming material declares that vertex alpha is not opacity. Every COLOR_0 alpha this primitive writes is already one, so COLOR_0 cannot change coverage and no value is replaced.")
             : new ModelFidelityRow(target, VertexAlphaFeatureId, ModelFidelityOutcome.Dropped,
                 "colors.non-opacity-alpha-omitted",
-                FormattableString.Invariant(
+                string.Create(CultureInfo.InvariantCulture,
                     $"The consuming material declares that vertex alpha is not opacity, but glTF multiplies COLOR_0 alpha into base-color alpha. COLOR_0 alpha is therefore written as one: {replaced} of {source.Vertices.Count} vertices carry another source alpha (largest difference {largest:R}), whose meaning, such as a wind weight, is not drawn by glTF and is not carried. RGB is unchanged, so the drawn color and coverage follow the source."));
     }
 

@@ -257,7 +257,7 @@ internal static class ModelGltfMaterials
     /// <param name="limitations">The accumulating blocking feature rows.</param>
     /// <param name="cancellationToken">Cancellation observed during bounded issue/layer traversal.</param>
     private static void SourceIssues(ModelDocument document, SceneMaterial original, SceneMaterialSummary summary,
-        int index, int? packedSpecularLayer, IReadOnlySet<int> omittedImages,
+        int index, int? packedSpecularLayer, HashSet<int> omittedImages,
         List<ModelFidelityRow> rows, List<ModelFidelityRow> limitations, CancellationToken cancellationToken)
     {
         foreach (var group in summary.Issues.GroupBy(issue => issue.Feature, StringComparer.Ordinal))
@@ -445,8 +445,10 @@ internal static class ModelGltfMaterials
     {
         ArgumentNullException.ThrowIfNull(source);
         if (materialIndex is not { } index) return null;
+#pragma warning disable S3236 // Report the caller-facing nullable parameter, not its unwrapped local alias.
         ArgumentOutOfRangeException.ThrowIfNegative(index, nameof(materialIndex));
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, source.Materials.Count, nameof(materialIndex));
+#pragma warning restore S3236
         return source.Materials[index];
     }
 

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using SharpGLTF.Schema2;
 using Slfx77.Multitool.Core.Media;
@@ -32,6 +33,7 @@ public sealed class ModelGlbCoordinatedLoweringTests : IDisposable
     private readonly string _directory = Directory.CreateTempSubdirectory(Prefix).FullName;
 
     /// <summary>Removes only this test's unique output directory after validating its temporary-root boundary.</summary>
+    [SuppressMessage("Sonar", "S3877", Justification = "Recursive cleanup must reject an invalid ownership boundary before changing files.")]
     public void Dispose()
     {
         var resolved = Path.GetFullPath(_directory);

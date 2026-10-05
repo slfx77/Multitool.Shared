@@ -12,6 +12,7 @@ namespace Slfx77.Multitool.Media.Tests;
 public sealed class ModelGltfGeometryTests
 {
     private static readonly SceneElementRef Target = new(SceneElementKind.Primitive, 7, 3);
+    private static readonly float[] MergedDuplicateWeights = [1f, 0f];
 
     /// <summary>Lowering preserves duplicate positions, index winding, UV sets, tangents, colors, and eight influence slots.</summary>
     [Fact]
@@ -225,7 +226,7 @@ public sealed class ModelGltfGeometryTests
         var result = ModelGltfGeometry.Apply(source, Target, 1, TestContext.Current.CancellationToken);
 
         var written = result.Primitive.SkinInfluences!;
-        Assert.Equal(Enumerable.Range(0, 3).SelectMany(_ => new[] { 1f, 0f }), written.Weights);
+        Assert.Equal(Enumerable.Range(0, 3).SelectMany(_ => MergedDuplicateWeights), written.Weights);
         Assert.Equal(skin.JointIndices, written.JointIndices);
         Assert.Equal(ModelFidelityOutcome.Exact, Row(result.Fidelity, "geometry/skin-weights").Outcome);
         var merge = Row(result.Fidelity, "geometry/skin-weights-duplicate-joints");

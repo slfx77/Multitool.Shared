@@ -13,4 +13,11 @@ namespace Slfx77.Multitool.Media.Blender;
 /// <remarks>This transform-only result does not certify Blender armature execution, deformation, normals or pixels.</remarks>
 internal sealed record BlendNativeHierarchyWindow(BlendNativeHierarchyLayout Layout,
     SceneSourcePoseEnclosure SourcePose, IReadOnlyList<SceneHierarchyNodeError> Hierarchy,
-    SceneHierarchyOutputTransform Output, double OptionScale);
+    SceneHierarchyOutputTransform Output, double OptionScale)
+{
+    /// <summary>True only for a singleton whose stored time is absent from at least one original native
+    /// sampling track in this phase. Geometry may reject such a probe early because resampling remains
+    /// possible; accepted geometry still requires complete coverage. This does not promise that another
+    /// sample will repair the bound. Rest and fully sampled points retain complete terminal diagnostics.</summary>
+    internal bool HasAbsentNativeSample { get; init; }
+}

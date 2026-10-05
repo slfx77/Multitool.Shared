@@ -94,7 +94,8 @@ internal sealed class BlendNativeSceneGeometry
                 PositionContext? positionContext;
                 try
                 {
-                    var candidate = Measure(window, palettes, first < last ? positionLimit : null,
+                    var candidate = Measure(window, palettes,
+                        first < last || window.HasAbsentNativeSample ? positionLimit : null,
                         out positionContext, token);
                     if (candidate is null) return false;
                     measured = candidate.Value;
@@ -151,14 +152,14 @@ internal sealed class BlendNativeSceneGeometry
     }
 
     /// <summary>Compares every original placement and vertex of accepted windows. Subdividable windows may
-    /// decline at their first excessive bound without publishing partial evidence; rest and singleton windows
-    /// retain complete maxima for terminal diagnostics.</summary>
+    /// decline at their first excessive bound without publishing partial evidence, as may singleton probes
+    /// with absent native samples. Rest and fully sampled points retain complete terminal diagnostic maxima.</summary>
     /// <param name="window">The current source and destination interval with matching hierarchy identities.</param>
     /// <param name="palettes">Reusable per-skin slots cleared even on early rejection or failure.</param>
     /// <param name="positionLimit">The scaled admission bound, or null to require complete diagnostic maxima.</param>
-    /// <param name="positionContext">The maximum's context for complete measurements; null for declined intervals.</param>
+    /// <param name="positionContext">The maximum's context for complete measurements; null for declined windows.</param>
     /// <param name="token">Cancels placement and vertex traversal without publishing partial evidence.</param>
-    /// <returns>Complete geometry maxima, or null when a subdividable interval already exceeds a bound.</returns>
+    /// <returns>Complete geometry maxima, or null when a refinable window already exceeds a bound.</returns>
     private Accumulator? Measure(BlendNativeHierarchyWindow window, BlendArmatureDestinationPalette?[] palettes,
         double? positionLimit, out PositionContext? positionContext, CancellationToken token)
     {

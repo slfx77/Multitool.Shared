@@ -28,6 +28,9 @@ internal sealed class BlendNativeHierarchyPhase
     private readonly BlendOrdinaryLocalDestinationBounds?[] _ordinary;
     private readonly Dictionary<int, BlendMatrixDestinationResult> _matrices = [];
     private readonly Dictionary<int, SceneAffineMatrixEnvelope> _granny1Sources = [];
+    // Borrow original sampling times, not destination keys inserted for discontinuities. The existing
+    // per-node phase reservation includes these references; candidate arrays are already retained below.
+    private readonly List<IReadOnlyList<float>> _nativeSampleTimes = [];
     private SceneOrdinaryTrsSourceBounds? _ordinarySource;
     private int _ordinaryQueryCurveVisits;
 
@@ -181,7 +184,48 @@ internal sealed class BlendNativeHierarchyPhase
         Spend(nodes.Length, token);
         var hierarchy = SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(source.WorldMatrices, nodes, _output, token);
         token.ThrowIfCancellationRequested();
-        return new BlendNativeHierarchyWindow(_layout, source, hierarchy, _output, OptionScale);
+        var absent = BitConverter.SingleToInt32Bits(first) == BitConverter.SingleToInt32Bits(last) &&
+            HasAbsentNativeSample(first, token);
+        token.ThrowIfCancellationRequested();
+        return new BlendNativeHierarchyWindow(_layout, source, hierarchy, _output, OptionScale)
+        {
+            HasAbsentNativeSample = absent
+        };
+    }
+
+    /// <summary>Finds whether a singleton can request an additional original sample without rescanning
+    /// or retrieving whole cached candidates. Visits are charged before each track and binary-search step.</summary>
+    /// <param name="seconds">The already validated exact stored playback time.</param>
+    /// <param name="token">Cancels each search and prevents publication after a canceled charge.</param>
+    /// <returns>True if any native track lacks the time; false for rest, nonnative phases or fully sampled points.</returns>
+    /// <remarks>Uses O(tracks times log keys) time and constant auxiliary space. Borrowed lists remain
+    /// immutable for the phase; the coordinator rejects a changed native revision after each query.</remarks>
+    private bool HasAbsentNativeSample(float seconds, CancellationToken token)
+    {
+        foreach (var times in _nativeSampleTimes)
+        {
+            Spend(1, token);
+            var first = 0;
+            var last = times.Count - 1;
+            var found = false;
+            while (first <= last)
+            {
+                Spend(1, token);
+                var middle = first + (last - first) / 2;
+#pragma warning disable S1244 // Native sample membership requires exact stored Float32 time equality.
+                if (times[middle].Equals(seconds))
+#pragma warning restore S1244
+                {
+                    found = true;
+                    break;
+                }
+                if (times[middle] < seconds) first = middle + 1;
+                else last = middle - 1;
+            }
+            token.ThrowIfCancellationRequested();
+            if (!found) return true;
+        }
+        return false;
     }
 
     /// <summary>Admits source policies before destination conversion and retains exact native candidate arrays by original node.</summary>
@@ -242,6 +286,7 @@ internal sealed class BlendNativeHierarchyPhase
         {
             var candidate = preparation.GetGranny2(curve, token, checked(RetainedBytes + _retainedContextBytes), count => Spend(count, token));
             destination = candidate.Destination;
+            _nativeSampleTimes.Add(candidate.Samples.Times);
             RetainedBytes += BlendGrannySrtPreparation.RetainedSize(candidate);
         }
         else

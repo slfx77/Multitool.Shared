@@ -9,7 +9,7 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: refinable singleton optimization committed; validation waiting (October 4).**
+**Active: refinable singleton optimization committed; build admission timed out (October 4).**
 
 Canonical Shared `88624587` lets failed singleton geometry probes stop early when
 at least one original native sampling track lacks that time. It borrows the
@@ -21,10 +21,11 @@ geometry, and complete terminal maxima. `a9b0f720` supplies their required nativ
 rest frames. They have not yet been compiled or executed.
 
 The first waiting build was stopped before any compiler child existed to correct
-those fixtures. Its interruption receipt remains. The corrected build is running
-under the existing 4 GiB admission policy, tool session `57145`, receipt name
-`build-native-singleton-frames`; available RAM was below admission. Poll that
-same handle or verify its OS process before any restart. Build source: `a9b0f720`.
+those fixtures. Its interruption receipt remains. The corrected build at
+`a9b0f720` timed out after ten minutes waiting for the default 4 GiB admission;
+`build-native-singleton-frames.json` records exit 1 with empty build stages,
+payloads and checks. Tool session `57145` is terminal. No compilation or tests
+ran, and no owned build remains. Retry only after memory availability changes.
 
 Prior passing evidence remains `42093d56`: Full runtime/test builds, baseline
 103/112 warnings, zero errors, 37 affected cases. The prior production Reporter
@@ -34,8 +35,8 @@ per-track updates. No new completed export, saved readback or render is claimed.
 The one reproduction is
 `TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified`.
 Consumer pins, unrelated dirt and Bethesda's unmerged `8ca8c5e2` bundle are
-preserved. M1-M6/TB1-TB6 remain incomplete. Next: finish the current focused
-build/tests, then run normal original-model conversion against its passing payload.
+preserved. M1-M6/TB1-TB6 remain incomplete. Next: run the focused
+build/tests after admission is available, then run normal original-model conversion against its passing payload.
 
 **Previous checkpoint: Claude Code, October 3 afternoon, `c4be4a85`.**
 

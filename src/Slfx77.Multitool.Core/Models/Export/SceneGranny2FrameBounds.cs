@@ -6,9 +6,16 @@ namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>Owns immutable runtime ranges for a qualified Granny 2 frame's sixteen stored SRT lanes.</summary>
 /// <remarks>These are raw translation, quaternion and scale/shear ranges, not a composite matrix or a hierarchy proof.
-/// The component flags retain channel presence independently of the numerical ranges.</remarks>
+/// The component flags retain channel presence independently of the numerical ranges. Internally produced frames
+/// may additionally retain two complete quaternion alternatives; public component ranges remain their original hull.</remarks>
 public sealed class SceneGranny2FrameBounds
 {
+    /// <summary>The unchanged unit-weight contribution slot; also the independent public-frame default.</summary>
+    internal const int KeepRotationSign = 1;
+    /// <summary>The globally negated unit-weight contribution slot.</summary>
+    internal const int NegateRotationSign = 2;
+    private readonly Bound[]? _rotationAlternatives;
+
     /// <summary>Copies finite ordered lane ranges and retains the source frame's explicit dispatch policies.</summary>
     /// <param name="lanes">Translation XYZ, quaternion XYZW, then nine row-major scale/shear lanes.</param>
     /// <param name="components">The original frame's native component-presence flags.</param>
@@ -18,7 +25,19 @@ public sealed class SceneGranny2FrameBounds
     /// <exception cref="ArgumentOutOfRangeException">The component flags or precision are unknown.</exception>
     /// <remarks>Construction takes constant time and space and never borrows mutable caller storage.</remarks>
     public SceneGranny2FrameBounds(IReadOnlyList<Bound> lanes, SceneGranny2TransformComponents components,
-        SceneGranny2Precision precision)
+        SceneGranny2Precision precision) : this(lanes, components, precision, KeepRotationSign, [])
+    {
+    }
+
+    /// <summary>Copies at most two complete quaternion alternatives without changing the public component hull.</summary>
+    /// <param name="lanes">The unchanged complete stored-component hull.</param>
+    /// <param name="components">Original native dispatch flags.</param><param name="precision">Original precision.</param>
+    /// <param name="rotationSigns">Present contribution-sign slots; a single slot reuses the public rotation ranges.</param>
+    /// <param name="rotationAlternatives">Eight ranges, keep then negate, only when both slots are present.</param>
+    /// <remarks>The additional owned storage is bounded by eight intervals. Publicly supplied independent ranges
+    /// occupy one slot without acquiring any new correlation premise.</remarks>
+    internal SceneGranny2FrameBounds(IReadOnlyList<Bound> lanes, SceneGranny2TransformComponents components,
+        SceneGranny2Precision precision, int rotationSigns, ReadOnlySpan<Bound> rotationAlternatives)
     {
         ArgumentNullException.ThrowIfNull(lanes);
         const SceneGranny2TransformComponents known = SceneGranny2TransformComponents.Translation |
@@ -34,6 +53,21 @@ public sealed class SceneGranny2FrameBounds
                 throw new ArgumentException("Granny 2 frame ranges must be finite and ordered.", nameof(lanes));
             copy[index] = lane;
         }
+        if (rotationSigns is < KeepRotationSign or > (KeepRotationSign | NegateRotationSign))
+            throw new ArgumentOutOfRangeException(nameof(rotationSigns));
+        var bothSigns = rotationSigns == (KeepRotationSign | NegateRotationSign);
+        if (rotationAlternatives.Length != (bothSigns ? 8 : 0))
+            throw new ArgumentException("Two quaternion alternatives require exactly eight ranges.", nameof(rotationAlternatives));
+        for (var index = 0; index < rotationAlternatives.Length; index++)
+        {
+            var lane = rotationAlternatives[index];
+            var hull = copy[3 + index % 4];
+            if (!double.IsFinite(lane.Low) || !double.IsFinite(lane.High) || lane.High < lane.Low ||
+                lane.Low < hull.Low || lane.High > hull.High)
+                throw new ArgumentException("Quaternion alternatives must be finite subsets of the public hull.", nameof(rotationAlternatives));
+        }
+        _rotationAlternatives = bothSigns ? rotationAlternatives.ToArray() : null;
+        RotationSigns = rotationSigns;
         Lanes = Array.AsReadOnly(copy);
         Translation = Array.AsReadOnly(copy[..3]);
         Rotation = Array.AsReadOnly(copy[3..7]);
@@ -59,6 +93,23 @@ public sealed class SceneGranny2FrameBounds
 
     /// <summary>The retained PC24 or PC53 operation policy for later native matrix dispatch.</summary>
     public SceneGranny2Precision Precision { get; }
+
+    /// <summary>Present keep/negate contribution slots, retained independently across source selector windows.</summary>
+    internal int RotationSigns { get; }
+
+    /// <summary>Copies one complete quaternion box; absent alternatives never manufacture zero components.</summary>
+    /// <param name="sign">One present keep or negate contribution sign.</param>
+    /// <param name="destination">Four private scratch lanes.</param>
+    internal void CopyRotationAlternative(int sign, Span<Bound> destination)
+    {
+        if (sign is not (KeepRotationSign or NegateRotationSign) || (RotationSigns & sign) == 0)
+            throw new ArgumentOutOfRangeException(nameof(sign));
+        if (destination.Length != 4) throw new ArgumentException("A quaternion requires four ranges.", nameof(destination));
+        if (_rotationAlternatives is { } alternatives)
+            alternatives.AsSpan(sign == KeepRotationSign ? 0 : 4, 4).CopyTo(destination);
+        else
+            for (var lane = 0; lane < destination.Length; lane++) destination[lane] = Rotation[lane];
+    }
 
     /// <summary>Retains every raw Float32 component of an explicit rest or already sampled frame as a singleton.</summary>
     /// <param name="frame">The qualified frame; its quaternion is not finalized again.</param>

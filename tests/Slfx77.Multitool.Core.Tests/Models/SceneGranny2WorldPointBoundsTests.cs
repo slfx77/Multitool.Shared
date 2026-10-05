@@ -177,7 +177,8 @@ public sealed class SceneGranny2WorldPointBoundsTests
         for (var index = 1; index <= count; index++)
         {
             var copy = copyOnly || index % 3 == 2;
-            var translation = copy ? Vector3.Zero : index % 3 == 1 ? Offset : -Offset;
+            var translation = Vector3.Zero;
+            if (!copy) translation = index % 3 == 1 ? Offset : -Offset;
             var frame = new SceneGranny2Frame(new SceneGrannySrt(translation, Quaternion.Identity, Matrix4x4.Identity),
                 copy ? SceneGranny2TransformComponents.None : SceneGranny2TransformComponents.Translation, precision);
             nodes[index] = new SceneNode("native descendant", frame, index < count ? [index + 1] : []);

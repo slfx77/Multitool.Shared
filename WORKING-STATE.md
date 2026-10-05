@@ -9,34 +9,36 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: refinable singleton optimization committed; build admission timed out (October 4).**
+**Active: singleton optimization validated; selective position tightening in progress (October 4).**
 
-Canonical Shared `88624587` lets failed singleton geometry probes stop early when
-at least one original native sampling track lacks that time. It borrows the
-existing sample arrays and charges binary searches; no whole-cache lookup or
-new allowance is introduced. Accepted windows, rest and fully sampled terminal
-points still require complete geometry. Focused source review found no issue.
-Five new regressions cover identity, local query work, rejected and accepted
-geometry, and complete terminal maxima. `a9b0f720` supplies their required native
-rest frames. They have not yet been compiled or executed.
+Canonical Shared `88624587` identifies missing original native samples with
+charged local searches and rejects failed refinable singleton geometry early.
+Full runtime/test builds at `f4a0263e` pass with baseline 103/112 warnings and
+zero errors. The original 87 focused cases pass. Five new tests initially failed
+source admission because their absent-track clips lacked metadata; `b495afab`
+corrects the fixtures, and all five pass against the unchanged runtime. Combined:
+92 distinct passing cases, no skips. Receipts: `build-native-singleton-resume.json`
+and `build-native-singleton-events.json`. Earlier stops/failures remain recorded.
 
-The first waiting build was stopped before any compiler child existed to correct
-those fixtures. Its interruption receipt remains. The corrected build at
-`a9b0f720` timed out after ten minutes waiting for the default 4 GiB admission;
-`build-native-singleton-frames.json` records exit 1 with empty build stages,
-payloads and checks. Tool session `57145` is terminal. No compilation or tests
-ran, and no owned build remains. Retry only after memory availability changes.
+Normal original Reporter conversion against that passing payload still exhausts
+the persistent work allowance during complete singleton skin geometry, after 336
+retained per-track updates (previously294). `native-singleton-blend.json` retains
+the exact payload/stack; this is no completed export, saved readback or new render.
+The focused source-hashed review is in
+[blender-refinable-singletons.json](docs/complexity/blender-refinable-singletons.json).
 
-Prior passing evidence remains `42093d56`: Full runtime/test builds, baseline
-103/112 warnings, zero errors, 37 affected cases. The prior production Reporter
-conversion exhausted work during complete singleton skin geometry at 294 retained
-per-track updates. No new completed export, saved readback or render is claimed.
+Current implementation: use optional expensive position contractions only when a
+cheaper conservative bound cannot already meet the unchanged tolerance. All
+accepted vertices remain covered; over-limit vertices retain full tightening and
+terminal diagnostics. The `lazy_position_contractions` worker owns destination,
+position, skin and scene geometry edits plus focused tests. No owned build or
+conversion is running. Next: review/build that change, then normal Reporter probe.
 
-The one reproduction is
+The one reproduction remains
 `TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified`.
-Consumer pins, unrelated dirt and Bethesda's unmerged `8ca8c5e2` bundle are
-preserved. M1-M6/TB1-TB6 remain incomplete. Next: run the focused
-build/tests after admission is available, then run normal original-model conversion against its passing payload.
+Terminal logs are compressed with verified decoded hashes. Consumer pins,
+peer dirt and BMT bundle `8ca8c5e2` are preserved. All M1-M6/TB1-TB6 acceptance
+work remains required; no new backup, checkout or payload copy was created.
 
 **Previous checkpoint: Claude Code, October 3 afternoon, `c4be4a85`.**
 

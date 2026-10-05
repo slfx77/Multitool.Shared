@@ -686,3 +686,29 @@ validation remains pending. Do not restart until memory availability changes.
 A bounded check of remaining AWE browser/media notes found interaction acceptance
 gaps whose implementations already exist, rather than a confirmed independent
 coding defect. No application files or pins were changed.
+
+## Singleton validation and selective position contractions, October 4
+
+RAM admission recovered. Full runtime/test builds at `f4a0263e` passed with
+103/112 baseline warnings, zero errors. 87 existing cases passed; five new cases
+failed before reaching the tested code because their absent-track fixture clips
+were invalid. `b495afab` supplies source marker events; its test-only Full build
+and all five affected cases pass against the unchanged runtime. This gives 92
+distinct passing cases across the two recorded runs, no skips. The prior failures
+and memory stops remain in their own receipts. No repeated broad rerun.
+
+The normal original Reporter probe still exhausts persistent work, now in
+`BlendArmatureDestinationPalette.RefinePoint` from complete singleton geometry,
+after 336 retained per-track updates rather than294. No saved output/readback or
+new visual result. Receipts: `build-native-singleton-resume.json`,
+`build-native-singleton-events.json`, `native-singleton-blend.json`. The separate
+source-hashed callable review covers the committed singleton increment.
+
+Next implementation uses cheap conservative position bounds for vertices already
+inside the unchanged allowance, invoking existing expensive contractions where
+needed. Complete accepted coverage and fully tightened over-limit diagnostics
+remain required. Worker `lazy_position_contractions` owns the destination/position/
+skin/scene files and focused tests; parent owns integration and validation.
+All preceding jobs are terminal. Three logs were compressed with decoded-hash
+verification; no new backup, checkout or payload copy. Consumer pins and unrelated
+changes remain untouched; the full six-milestone program remains incomplete.

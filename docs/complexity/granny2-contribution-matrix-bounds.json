@@ -1,0 +1,362 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "sourceCommit": "81f1be71c635d7126eb08b90e102ec6102584647",
+  "changeCommits": [
+    "81f1be71c635d7126eb08b90e102ec6102584647"
+  ],
+  "scope": "M6 static review of 12 changed/new runtime callables in five files and all 9 authored methods in one new Core test file. Unchanged wrappers/helpers and generated accessors are excluded. This is a generic contribution-sign correlation fix, not a Reporter fix or export acceptance claim.",
+  "sourceHashDefinition": "sourceGitBlob is the Git blob object id at sourceCommit. sourceSha256 is SHA256 of exact committed blob bytes. callableSourceSha256 hashes the exact UTF-8 byte span at zero-based byteOffset/byteLength; spans include signature/body and constructor initializers, exclude XML docs/attributes, and preserve committed line endings. Changes invalidate affected entries.",
+  "inputVariables": [
+    "All frames have 16 stored lanes; quaternion inputs have 4 lanes, alternatives at most 2, rotation matrices 9 coefficients, affine matrices 16 lanes, and scale rows at most 3. These dimensions never grow with source windows or hierarchy depth.",
+    "L is the sum of selector/enclosure dependency costs for present immutable numeric/quaternion/scale channels, logarithmic in their control counts under the existing bounded-degree contracts. Sample_time is the native sampling and fixed transform dependency cost for one requested instant.",
+    "W emitted source cells, bounded by remaining work and unchanged MaximumKeys. P_time and P_space are the complete source-window partition/clock/selector dependency costs, excluding separately stated O(W) returned cells. B is the sum of arbitrary persistent work-callback costs.",
+    "N original nodes; S original skins; E visited child links. Pose_time and Evaluate_time include full source partition, sampling, hierarchy, palette and evaluator dependencies for the given scene. Test fixtures fix N=2, one animated native track, at most 3 controls per curve, E_b=2 enclosure modes and M=17 Float32 instants."
+  ],
+  "commonExternalCosts": "Assume O(1) immutable array/list Count and indexing unless custom caller list behavior is noted. Fixed scalar source arithmetic and stores retain their original domain/precision contracts. Arbitrary callbacks, cancellation handlers, allocation/GC, exception construction/dispatch, partition/clock/sampling/evaluator dependencies and xUnit diagnostics retain their own costs. Persistent charged work counts existing admitted visits, not individual arithmetic instructions or elapsed time. Original source, clock, frame/public-lane and cache owners remain immutable. Quaternion alternatives are bounded auxiliary proof state, not replacement source data.",
+  "callableCount": 21,
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2FrameBounds.cs",
+      "sourceGitBlob": "2d1c69637a59f7b3e340ce6d62259c67e46b4251",
+      "sourceSha256": "c2f6038656b20e1ae91428ee7a1a1694797f93476f03051037e4252fd8d75607",
+      "callable": "SceneGranny2FrameBounds (public constructor)",
+      "callableSourceSha256": "8efcd26ff43c4b7adca98e4a803e1f7d16d7bad7a908980a9d5ae3c259d59296",
+      "callableSourceSpan": {
+        "byteOffset": 1844,
+        "byteLength": 214
+      },
+      "time": "O(1) authored delegation plus fixed-size internal constructor cost",
+      "auxiliarySpace": "O(1) exclusively owned sixteen-lane frame and fixed component views; no alternative array",
+      "assumptionsAndExternalCosts": "Delegates with one independent keep slot and an empty alternative span. Publicly supplied component hulls acquire no quaternion correlation; argument validation and immutable copying are performed by the internal constructor. Counts and sixteen list reads assume O(1) caller indexing; arbitrary custom IReadOnlyList implementations retain their own per-access costs.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2FrameBounds.cs",
+      "sourceGitBlob": "2d1c69637a59f7b3e340ce6d62259c67e46b4251",
+      "sourceSha256": "c2f6038656b20e1ae91428ee7a1a1694797f93476f03051037e4252fd8d75607",
+      "callable": "SceneGranny2FrameBounds (internal alternative constructor)",
+      "callableSourceSha256": "982ffb2ee7c0afc9389250383019dca2308f78ae7f9e78a37e7b1f2d2aacb921",
+      "callableSourceSpan": {
+        "byteOffset": 2831,
+        "byteLength": 2506
+      },
+      "time": "O(1): sixteen public lanes, at most eight alternative lanes, and fixed-size copies",
+      "auxiliarySpace": "O(1): existing frame/component arrays and wrappers, plus one eight-interval array only when both signs are present",
+      "assumptionsAndExternalCosts": "Validates finite ordered public ranges, sign mask, exact alternative arity and containment before immutable publication. One-sign frames reuse their public Rotation view. Eight intervals carry 128 payload bytes; Blender separately reserves 192 bytes per node for their array and new owner fields/header. No raw source owner is modified and no mutable caller span is borrowed.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2FrameBounds.cs",
+      "sourceGitBlob": "2d1c69637a59f7b3e340ce6d62259c67e46b4251",
+      "sourceSha256": "c2f6038656b20e1ae91428ee7a1a1694797f93476f03051037e4252fd8d75607",
+      "callable": "CopyRotationAlternative",
+      "callableSourceSha256": "2ee149ae1dba7fc1ea8629c9c2a63555108995f6442473e2291e10333a769f9e",
+      "callableSourceSpan": {
+        "byteOffset": 6721,
+        "byteLength": 631
+      },
+      "time": "O(1): one mask/extent check and four copied intervals",
+      "auxiliarySpace": "O(1); writes only caller-owned four-lane scratch",
+      "assumptionsAndExternalCosts": "Rejects absent or invalid sign slots. Both-sign frames copy one four-lane slice from private immutable storage; single-sign frames copy the existing public Rotation values. It neither fills an absent branch with zeros nor allocates a branch wrapper.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SrtBounds.cs",
+      "sourceGitBlob": "ee72c6d2d084a118d3f808683c7d526aea2a8a9b",
+      "sourceSha256": "678bb45bf78675a014618a3dd7b10a2cf076dc2427136ea71cdfb4aa3fdd0cc5",
+      "callable": "Compute",
+      "callableSourceSha256": "a64373cbf1eef37d983efe96bde668f27ea66ffe29aa73f3ed9da4bebde3b3ac",
+      "callableSourceSpan": {
+        "byteOffset": 4956,
+        "byteLength": 3322
+      },
+      "time": "O(L) selector/enclosure dependency cost plus O(1) finalization and alternative copying",
+      "auxiliarySpace": "O(1) owned frame/optional eight-interval array and fixed stack scratch; original controls are borrowed",
+      "assumptionsAndExternalCosts": "L is the sum of present channel selector costs, with at most three scale rows and fixed quaternion/numeric arity. The original public component/domain graph executes first. The pre-accumulation norm and its existing normalization-factor alternatives remain shared; only an uncertain contribution sign finalizes two complete boxes. No source curve, binding mode, precision, Float32 store, numerical/domain exception handler or cancellation policy is replaced. Enclose and EncloseDefined retain their different complete-domain promises.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SrtBounds.cs",
+      "sourceGitBlob": "ee72c6d2d084a118d3f808683c7d526aea2a8a9b",
+      "sourceSha256": "678bb45bf78675a014618a3dd7b10a2cf076dc2427136ea71cdfb4aa3fdd0cc5",
+      "callable": "Accumulate",
+      "callableSourceSha256": "79dc6de750e81719328fa816c9d57cc9793cc7bc4f79ef3cf57ec5323b668a22",
+      "callableSourceSpan": {
+        "byteOffset": 9951,
+        "byteLength": 1211
+      },
+      "time": "O(1): fixed four-lane dot/sign graph",
+      "auxiliarySpace": "O(1); mutates only the supplied private four-domain scratch span",
+      "assumptionsAndExternalCosts": "Uses the original w,z,y,x rounded rest dot and strict-negative decision, then keeps, negates, or hulls each public component exactly as before. The returned two-bit mask records every possible whole-quaternion sign. A zero dot stays in the keep slot; uncertain sign is not interpreted as independent per-component choices for later matrix construction.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2TransformBounds.cs",
+      "sourceGitBlob": "05414ee879d8e304eca6d7de16abfa4eb2f5e2ac",
+      "sourceSha256": "149c6f7d0fede890295f464632ab9eb814b3050481c1947c914b0eab79f1cf4a",
+      "callable": "ComposeWorld",
+      "callableSourceSha256": "47cc0d829855c3665b81ae849e7e3673c9fb2744685e57240f081df8347cc1e3",
+      "callableSourceSpan": {
+        "byteOffset": 2994,
+        "byteLength": 1316
+      },
+      "time": "O(1): native flag dispatch and at most two fixed rotation graphs plus one fixed parent product",
+      "auxiliarySpace": "O(1) fixed matrix output/scratch; zero flags return the borrowed parent unchanged",
+      "assumptionsAndExternalCosts": "Full scale/shear, translation-only, copy and SSE branches remain distinct. The changed SSE call consumes complete quaternion alternatives through EncloseRotation. Parent, translation and source component owners remain immutable; no branch combinations are propagated across hierarchy nodes. Existing arithmetic/domain, source-store and cancellation dependency costs remain explicit.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2TransformBounds.cs",
+      "sourceGitBlob": "05414ee879d8e304eca6d7de16abfa4eb2f5e2ac",
+      "sourceSha256": "149c6f7d0fede890295f464632ab9eb814b3050481c1947c914b0eab79f1cf4a",
+      "callable": "BuildComposite",
+      "callableSourceSha256": "d79e0aefb22a2bd4f0c3b317de5004c8d0aba4bf3edc97ecea8eaee67c2b1dc4",
+      "callableSourceSpan": {
+        "byteOffset": 11886,
+        "byteLength": 973
+      },
+      "time": "O(1): at most two nine-coefficient quaternion graphs and a fixed optional 3x3 product",
+      "auxiliarySpace": "O(1) nine-lane scratch and sixteen-lane output",
+      "assumptionsAndExternalCosts": "Encloses each present source contribution alternative with the original x87 schedule before combining rotation coefficients. Scale/shear transposition, optional X87Product, row-vector packing, translation copies and literal border values are unchanged. It does not presume bitwise sign invariance across native stores.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2TransformBounds.cs",
+      "sourceGitBlob": "05414ee879d8e304eca6d7de16abfa4eb2f5e2ac",
+      "sourceSha256": "149c6f7d0fede890295f464632ab9eb814b3050481c1947c914b0eab79f1cf4a",
+      "callable": "X87Rotation",
+      "callableSourceSha256": "4e2cf656e6df766e51292c48d44047140c2a6b31a5807f4171d92be2e804fdef",
+      "callableSourceSpan": {
+        "byteOffset": 13194,
+        "byteLength": 1575
+      },
+      "time": "O(1): fixed quaternion polynomial",
+      "auxiliarySpace": "O(1); writes nine caller-owned lanes",
+      "assumptionsAndExternalCosts": "Only its input interface changes from IReadOnlyList to ReadOnlySpan. The exact original square/product order, four partial Float32 spills, PC24/PC53 arithmetic and final stores remain unchanged. It consumes one complete four-lane box per invocation; interval arithmetic dependency costs are fixed under this scalar profile.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2TransformBounds.cs",
+      "sourceGitBlob": "05414ee879d8e304eca6d7de16abfa4eb2f5e2ac",
+      "sourceSha256": "149c6f7d0fede890295f464632ab9eb814b3050481c1947c914b0eab79f1cf4a",
+      "callable": "EncloseRotation",
+      "callableSourceSha256": "6049db8dd15c7851142ca7bbca5760d78998c16de0fd2ba328b15c5ad7bff2c2",
+      "callableSourceSpan": {
+        "byteOffset": 15360,
+        "byteLength": 906
+      },
+      "time": "O(1): visits at most two sign slots, each with four copied inputs and nine stored outputs",
+      "auxiliarySpace": "O(1): four quaternion and nine alternative stack intervals; no heap allocation",
+      "assumptionsAndExternalCosts": "Constructor invariants guarantee one or two present alternatives. Each selected box is evaluated through the existing X87Rotation or SseRotation graph; only complete matrix outputs are hulled. Missing alternatives are skipped without manufacturing zero inputs. One-sign paths execute exactly one existing graph. The two-slot bound remains fixed regardless of source cells, controls or hierarchy depth.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2TransformBounds.cs",
+      "sourceGitBlob": "05414ee879d8e304eca6d7de16abfa4eb2f5e2ac",
+      "sourceSha256": "149c6f7d0fede890295f464632ab9eb814b3050481c1947c914b0eab79f1cf4a",
+      "callable": "SseRotation",
+      "callableSourceSha256": "3cc6465fe0b906f352550f2aafddec752a31eb79b0d7f9db1397ec2bf062b2cb",
+      "callableSourceSpan": {
+        "byteOffset": 22817,
+        "byteLength": 1036
+      },
+      "time": "O(1): fixed quaternion polynomial",
+      "auxiliarySpace": "O(1); writes nine caller-owned lanes",
+      "assumptionsAndExternalCosts": "Only its input interface changes from IReadOnlyList to ReadOnlySpan. The original row-vector signs, doubled-square correlation, binary32 product/add/subtract stores and gradual-underflow behavior remain unchanged. No normalization, generic matrix product or assumed antipodal bit equivalence is added.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSourcePoseBounds.cs",
+      "sourceGitBlob": "66ef0ed31fd821bf56d464ae6c18debd7b8e689a",
+      "sourceSha256": "1c3dc68ee56cb0c8dd946896bd0203feb9e4d6d76f14c5cc0734753a572ff8fd",
+      "callable": "NativeFrame",
+      "callableSourceSha256": "f90e3f5e0d2ee17ce823a0ab090ad89c6cb28c91faf7f1289e09990d0fe77dab",
+      "callableSourceSpan": {
+        "byteOffset": 15977,
+        "byteLength": 2725
+      },
+      "time": "O(P_time + W * (1 + L) + B)",
+      "auxiliarySpace": "O(P_space + W) partition result/dependency storage plus O(1) current frame, aggregate result and fixed scratch",
+      "assumptionsAndExternalCosts": "Partition covers the exact original source/clocks and charges emitted cells using the existing persistent callback. W is bounded by remaining work and unchanged MaximumKeys. One cell returns its immutable source frame directly. Multiple cells merge sixteen public lanes and at most two actual contribution-sign slots independently; a definite-sign endpoint belongs only to its slot. Only current cell/aggregate quaternion state is retained, never O(W) branch arrays or cross-node products. Prior source errors, cancellation and emitted-cell charges propagate without catch/retry.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNativeHierarchyPhase.cs",
+      "sourceGitBlob": "007f1c2baea41f2b7a45e35574677ee0b9ca130e",
+      "sourceSha256": "0253310cee83b4a53437e0af3887e2fe92315e7ee77f4d182a6af7d641bf5e52",
+      "callable": "BlendNativeHierarchyPhase (private constructor)",
+      "callableSourceSha256": "68590526e2d35894a9bada6fe757c18b143512c71ca711d03b2a61b410a5e92d",
+      "callableSourceSpan": {
+        "byteOffset": 2392,
+        "byteLength": 1723
+      },
+      "time": "O(N + S + E + B), where E is the total visited original child-edge count",
+      "auxiliarySpace": "O(N) owned node metadata and rest envelopes; other immutable owners are borrowed",
+      "assumptionsAndExternalCosts": "N original nodes, S skins and E child links are visited under original Spend/cancellation callbacks. Skin joint Counts add scalar reservations without traversing joints here. Before node arrays, aggregate admission still includes caller context, cache, fixed curve scratch and skin reservations; its per-node estimate changes from 7168 to 7360 bytes. The additional 192N bytes reserve bounded source quaternion metadata, not a new allocation in this constructor. The 256 MiB ceiling and persistent work limit remain unchanged.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2ContributionMatrixBoundsTests.cs",
+      "sourceGitBlob": "18df1ef88cdf0934b4f22d62e51e87b772673cd0",
+      "sourceSha256": "e7788e7b80d8cde5641c4f42fd39f30ef56b9db1fef576a47597da59a414c779",
+      "callable": "NarrowContributionCrossingKeepsLocalAndWorldMatricesTight",
+      "callableSourceSha256": "5ba686498804c047eecd87a471aae7d34a6d125d56f2ae1053e01827a1f90882",
+      "callableSourceSpan": {
+        "byteOffset": 1105,
+        "byteLength": 1615
+      },
+      "time": "O(E_b * (L + M * (Sample_time + 1))); E_b=2 and M=17 in each declared fixture",
+      "auxiliarySpace": "O(E_b) fixed-size frame results and O(1) transient matrices plus dependency scratch",
+      "assumptionsAndExternalCosts": "Four theory cases span PC24/PC53 and SSE/full-scale world branches. Enclose and EncloseDefined retain both public quaternion signs while local/world coefficients must be tight. The loop exhaustively visits the seventeen Float32 instants between eighth predecessor and eighth successor, with direct runtime sampling and all sixteen-lane containment checks. Source and parent data are fixed immutable fixtures; xUnit diagnostics and cancellation dependencies are external costs.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2ContributionMatrixBoundsTests.cs",
+      "sourceGitBlob": "18df1ef88cdf0934b4f22d62e51e87b772673cd0",
+      "sourceSha256": "e7788e7b80d8cde5641c4f42fd39f30ef56b9db1fef576a47597da59a414c779",
+      "callable": "MultiCellSourcePoseKeepsTightMatricesAndBothQuaternionSigns",
+      "callableSourceSha256": "dbfeed8237250c365b72a120a46cca4d2a57d210d0ead6744fc14a923d38b539",
+      "callableSourceSpan": {
+        "byteOffset": 2890,
+        "byteLength": 2109
+      },
+      "time": "O(P_time + Pose_time + M * Evaluate_time); M=17, N=2 and one source track in this fixture",
+      "auxiliarySpace": "O(W + N) explicit partition/pose/workspace outputs plus partition/evaluator dependency scratch",
+      "assumptionsAndExternalCosts": "Fixed nested forward/reverse clocks and an independent translation selector knot force more than one source cell, with explicit partition maximum 16. Complete source pose preparation includes its own partition/domain/hierarchy work. Each of seventeen output instants is evaluated with the actual source evaluator; all local/world/public-frame lanes are checked. The source track reference remains identical. This is synthetic multi-cell coverage, not Reporter attribution.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2ContributionMatrixBoundsTests.cs",
+      "sourceGitBlob": "18df1ef88cdf0934b4f22d62e51e87b772673cd0",
+      "sourceSha256": "e7788e7b80d8cde5641c4f42fd39f30ef56b9db1fef576a47597da59a414c779",
+      "callable": "PublicFrameHullWithoutSourceCorrelationRemainsConservative",
+      "callableSourceSha256": "866eca058ca8c16ad33413affa78eb183d8a371cb3b927c160a80a274a3c1b5c",
+      "callableSourceSpan": {
+        "byteOffset": 5159,
+        "byteLength": 1433
+      },
+      "time": "O(L + Sample_time + 1) with fixed fixture dimensions",
+      "auxiliarySpace": "O(1) source/copy frames, matrices and assertion scratch plus bounded dependencies",
+      "assumptionsAndExternalCosts": "Copies only the original public sixteen-lane hull into the public constructor, then requires containment of both an admissible raw zero quaternion matrix and the sampled half-turn. The M22 width lower bound rejects invented correlation. Public arrays are compared in full; fixed native construction, sampling, transforms and assertion costs are included.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2ContributionMatrixBoundsTests.cs",
+      "sourceGitBlob": "18df1ef88cdf0934b4f22d62e51e87b772673cd0",
+      "sourceSha256": "e7788e7b80d8cde5641c4f42fd39f30ef56b9db1fef576a47597da59a414c779",
+      "callable": "Source",
+      "callableSourceSha256": "57dd128c15039a50786fa012f3c451994bf0e1c5d03ae4251149c37ad6557bb7",
+      "callableSourceSpan": {
+        "byteOffset": 7173,
+        "byteLength": 820
+      },
+      "time": "O(1) authored fixture creation plus fixed-size source validation and binding costs",
+      "auxiliarySpace": "O(1) immutable source/control arrays",
+      "assumptionsAndExternalCosts": "Constructs one three-control quaternion, optional three-control constant-valued translation, and at most three singleton scale rows. All control counts, arities and original rest data are fixed. SceneGranny2SrtCurve validation, contribution-mode selection and cancellation retain their own costs; no numerical implementation is duplicated.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2ContributionMatrixBoundsTests.cs",
+      "sourceGitBlob": "18df1ef88cdf0934b4f22d62e51e87b772673cd0",
+      "sourceSha256": "e7788e7b80d8cde5641c4f42fd39f30ef56b9db1fef576a47597da59a414c779",
+      "callable": "WindowAround",
+      "callableSourceSha256": "cbe1cb96585df3b5c803254a0fd1e1ec10d436796c76f3d3573d19c89c0b6ea1",
+      "callableSourceSpan": {
+        "byteOffset": 8288,
+        "byteLength": 321
+      },
+      "time": "O(1): eight predecessor/successor steps",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Called only with positive finite centers .5f and .25f. Returns inclusive eighth Float32 predecessor/successor, making the later loops exactly seventeen instants rather than unbounded numerical scans.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2ContributionMatrixBoundsTests.cs",
+      "sourceGitBlob": "18df1ef88cdf0934b4f22d62e51e87b772673cd0",
+      "sourceSha256": "e7788e7b80d8cde5641c4f42fd39f30ef56b9db1fef576a47597da59a414c779",
+      "callable": "AssertBothSigns",
+      "callableSourceSha256": "0ec851731f1336f654b11e0d3240b03742e3be3b6f498c75f202e7c49428713a",
+      "callableSourceSpan": {
+        "byteOffset": 8807,
+        "byteLength": 180
+      },
+      "time": "O(1): two fixed lane/endpoint assertions",
+      "auxiliarySpace": "O(1) plus assertion failure diagnostics",
+      "assumptionsAndExternalCosts": "Requires the public x component to extend below -.99 and above .99. It tests preservation of actual stored contribution signs without accessing internal alternative metadata.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2ContributionMatrixBoundsTests.cs",
+      "sourceGitBlob": "18df1ef88cdf0934b4f22d62e51e87b772673cd0",
+      "sourceSha256": "e7788e7b80d8cde5641c4f42fd39f30ef56b9db1fef576a47597da59a414c779",
+      "callable": "AssertTight",
+      "callableSourceSha256": "d80c8098c5a31aeb43f4f07572ef64c64f3de9ce307cf1eda2daa65fff97aabe",
+      "callableSourceSpan": {
+        "byteOffset": 9205,
+        "byteLength": 308
+      },
+      "time": "O(1): sixteen matrix lanes",
+      "auxiliarySpace": "O(1) plus assertion failure diagnostics",
+      "assumptionsAndExternalCosts": "Checks both endpoint finiteness and width at most .01 for every immutable affine lane. The matrix width is fixed; this is an evidence assertion rather than a tolerance change to production fidelity.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2ContributionMatrixBoundsTests.cs",
+      "sourceGitBlob": "18df1ef88cdf0934b4f22d62e51e87b772673cd0",
+      "sourceSha256": "e7788e7b80d8cde5641c4f42fd39f30ef56b9db1fef576a47597da59a414c779",
+      "callable": "AssertContains",
+      "callableSourceSha256": "49f8c16192322a2e3653b5e5c694a4bde1b496bbb5348a219f533d7184c430bd",
+      "callableSourceSpan": {
+        "byteOffset": 9777,
+        "byteLength": 345
+      },
+      "time": "O(1): one fixed matrix-envelope construction and sixteen containment assertions",
+      "auxiliarySpace": "O(1) temporary singleton matrix envelope plus assertion diagnostics",
+      "assumptionsAndExternalCosts": "Converts independently sampled runtime matrix values to an exact point envelope and compares all lanes. It does not reimplement quaternion sampling, sign selection or matrix arithmetic.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2ContributionMatrixBoundsTests.cs",
+      "sourceGitBlob": "18df1ef88cdf0934b4f22d62e51e87b772673cd0",
+      "sourceSha256": "e7788e7b80d8cde5641c4f42fd39f30ef56b9db1fef576a47597da59a414c779",
+      "callable": "AssertFrameContains",
+      "callableSourceSha256": "bf4b7354a51edf4e574115125d34499ec3a20d0d97c98f36e744241406770eb0",
+      "callableSourceSpan": {
+        "byteOffset": 10404,
+        "byteLength": 372
+      },
+      "time": "O(1): one singleton frame construction and sixteen containment assertions",
+      "auxiliarySpace": "O(1) temporary immutable frame arrays/views plus assertion diagnostics",
+      "assumptionsAndExternalCosts": "Uses unchanged FromFrame with the test cancellation token and validates every public component against the source hull. Singletons retain the original raw frame/precision/flags; no alternative branch owner is manufactured.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    }
+  ],
+  "nonCallableAndGeneratedNotes": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2FrameBounds.cs",
+      "note": "New sign constants, private immutable alternative-array field and RotationSigns auto-property add metadata, not authored callable bodies. The generated getter is excluded. Existing public component properties and FromFrame body are unchanged. Ordinary/public and definite-sign frames allocate no alternative array."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SrtBounds.cs",
+      "note": "Public Enclose/EncloseDefined wrappers, EncloseChannel, Norm and NormalizationFactor bodies are unchanged and excluded. Native source arithmetic and SceneGranny2SrtCurve/PoseMath are unchanged dependencies."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2TransformBounds.cs",
+      "note": "Unchanged BuildLocalComposite, hierarchy/palette methods, X87Product and scalar SSE/x87 helpers are excluded. Their costs remain included where called by reviewed bodies. No new normalization or branch Cartesian product is introduced."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSourcePoseBounds.cs",
+      "note": "Only NativeFrame changed. Existing source admission, partition charging, hierarchy composition, source owner identity and public pose publication are dependencies. One-cell forwarding avoids a redundant frame copy without changing charged source-cell visits."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNativeHierarchyPhase.cs",
+      "note": "Only the constructor reservation changed. The extra 192 bytes per node conservatively cover the optional 128-byte quaternion payload and array/header/owner fields; total 256 MiB and persistent work ceilings are unchanged. No source cache is cloned or refinement allowance reset."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2ContributionMatrixBoundsTests.cs",
+      "note": "Three authored test methods declare six cases; six authored helper methods make nine callable reviews. There are no authored lambdas/local functions/accessors. The implicit constructor and fixed 16-lane Parent field initializer are generated/non-callable metadata. Case counts are not execution evidence."
+    }
+  ],
+  "validationStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim",
+  "validationBoundary": "This review ran no builds, tests or conversions. Parent-owned build/test receipts determine execution and source/PDB correspondence. Retained actual Reporter source diagnostics covered 42 tracks with zero sign-ambiguous cells: its broad per-cell raw quaternion bounds arise before this contribution-sign branch, so this generic fix does not explain or establish a remedy for that failure. No full-clip geometry, export, saved Blender, renderer, GUI or release acceptance is asserted."
+}

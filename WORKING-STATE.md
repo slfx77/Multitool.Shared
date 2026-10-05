@@ -1,6 +1,6 @@
 # Current implementation work
 
-Updated October 4, 2026. The six-milestone completion program, original
+Updated October 5, 2026. The six-milestone completion program, original
 requirement identifiers and TB1-TB6 remain active and incomplete. AWE is the
 active Foundation consumer; migrate AWE, then Neversoft, Bethesda and Oregon Trail.
 The owner authorized Foundation to take pending Shared work on September 27;
@@ -9,54 +9,52 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: AWE Files recovery verified; narrow Blender key bounds implemented; Reporter remains incomplete (October 4).**
+**Active: native quaternion matrix bounds checked; Reporter curve dependency repair in progress (October 5).**
 
-Canonical runtime `e04f6e5d` extends Blender's existing singleton key-load bounds
-across a complete narrow interval only when one key certainly matches every
-reachable frame. Every possibly selected nearby key remains in the hull. Wide
-and uncertain intervals retain the original chord/error fallback. No source,
-clock, fidelity tolerance, memory or work allowance changed.
+Canonical `81f1be71` preserves complete quaternion contribution alternatives until
+native X87/SSE matrix construction, including aggregation across source cells.
+Public quaternion ranges, source arithmetic, domain checks and fidelity limits
+remain unchanged. Additional memory is reserved within the existing cap.
+Full isolated builds pass with 197/314 Core runtime/test warnings and 103/112
+Blender warnings, zero errors or new findings. All 116 Core and 60 Blender
+focused cases pass without skips; six new regressions exhaust small Float32
+crossing windows. Scoped callable review: 21 entries at `81f1be71` in
+`docs/complexity/granny2-contribution-matrix-bounds.json`.
 
-Work diagnostics `b441f2cf` retain six cumulative stages, original phase/revision,
-exact interval/point bits and queue sizes on the unchanged propagated exception.
-At `e04f6e5d`, Full isolated Blender/runtime tests pass all 57 focused cases with
-103/113 warnings, zero errors. The sole new warning was exact-float S1244 in a
-test, not nullable flow. Test-only `85c309cd` compares stored time bits; its ten
-cases pass and restore the 112-warning baseline against unchanged runtime.
-The earlier `c4c3c503` assertion clarification remains useful but did not fix that
-warning. Native Blender 5.1.1 also passes 520 sampled curve evaluations over 13
-sparse/dense/STEP/partial-snap cases. This is sampled corroboration, not a proof
-of continuous coverage. Source-hashed component reviews remain scoped.
+Reporter is still incomplete. The complete-window diagnostic reproduces the
+original attempt-13/revision-504 refusal without changing the candidate cache.
+Across [0, Float32(1e-6)], the source drives a conservative 224.560785 m position
+bound and 180-degree normal bound while destination ranges remain narrow.
+Singleton zero passes both limits (0.000285450272 m / 0.000275722239 degrees).
+These are bounds, not measured Blender displacement; no export was produced.
 
-The original Reporter conversion still exhausts persistent work on attempt 13,
-revision 504, while including the accepted interval
-[2.3646862e-11, 2.4556357e-11] seconds. Sixteen work units remain before a rejected
-45-node charge. No complete phase, saved export/readback or new character render.
-The earlier measured failure was [0, 2.910383e-11]; the new useful local bounds do
-not establish useful full-clip progress or speedup. Next: isolate one complete
-original geometry window and its source/destination position/normal maximum
-before another optimization. A bounded diagnostic is being prepared; no repeat
-full run is justified without new evidence.
+Actual original-source inspection rules out sign uncertainty for Reporter:
+42 tracks, zero ambiguous sign cells. Two focused curve traces instead show
+quadratic boundary controls A=B and nearly equal C. Independent weight ranges
+inflate the root translation bound to width 0.105766297 although its three
+stored sample values match. Raw quaternion width reaches 0.00480020046 while
+sampled movement is one Float32 step. Samples do not prove the full interval.
+The next implementation preserves dependent weights when bounding the unchanged
+native blend, retaining its original arithmetic/domain checks and rounding.
+This is active, unverified work; the checked sign fix is a separate improvement.
 
-AWE runtime `886c49f5`, documentation `2eaf8d9`, exact Shared pin `535f8b87`:
-Windows Release Full build passes with zero warnings/errors. Actual Files GUI
-checks verify corrupt second-frame selector/pixel restoration, later valid blue
-frame, consecutive selections and same-folder source Refresh. Native Close
-terminates the process; all eight fixtures remain byte-identical and allow
-exclusive opens. Exit code, in-flight overlap and different-folder replacement
-remain unverified. Textures failure recovery stays open. The visual review page
-now includes actual failure/recovery screenshots; no application runtime or pin
-changed. The build receipt retains its corrected caller-exit-code bookkeeping
-mistake, and the GUI receipt retains its unavailable-exit-code assertion.
+Receipts remain in the existing Reporter reproduction under
+`TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified`:
+`build-{core,blender}-contribution-branches.json`,
+`native-complete-window-{blend,measurement}.json`,
+`source-srt-sign-references-{blend,measurement}.json` and
+`source-blend-weights-stages-{blend,measurement}.json`.
+An initial source-probe reference error and missing stages in an assembled
+receipt are retained separately; corrected probes completed. The latter probe
+uses identified new Core and retained Blender payloads and claims no writer
+execution. All execution handles are terminal. Work stays Windows-native.
 
-All builds, GUI and native probe processes are terminal. Records are in the
-existing `TestOutput/archive-waveform-20260914` tree: image-frame-retirement
-build/GUI receipts and the single Reporter reproduction's `build-native-*`,
-`native-work-context-blend.json`, `native-snap-window-blend.json` and
-`fcurve-narrow-domains-20261004*`. Eight terminal logs compressed from 229,353 to
-14,993 bytes after decoded-hash checks. No backups, checkouts, payload copies or
-new build trees. Peer dirt, application pins and BMT bundle `8ca8c5e2` are preserved.
-All M1-M6 and TB1-TB6 implementation, adoption and release gates remain active.
+AWE remains runtime `886c49f5`, docs `2eaf8d9`, Shared pin `535f8b87`; its prior
+Windows build and scoped Files recovery/refresh/release GUI evidence remain
+current, with the recorded wider lifecycle gaps still open. No new consumer
+pin, GUI/render/release acceptance, backup, checkout or payload copy is claimed.
+Peer edits and BMT bundle `8ca8c5e2` remain preserved. All six milestones and
+TB1-TB6 remain active and incomplete.
 
 **Previous checkpoint: Claude Code, October 3 afternoon, `c4be4a85`.**
 

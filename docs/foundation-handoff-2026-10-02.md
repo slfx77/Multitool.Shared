@@ -829,3 +829,45 @@ fixtures, screenshots and sampled-curve JSON remain as targeted evidence in the
 existing reproduction tree. No backup, checkout, build tree or payload copy was
 created. Other application pins, peer dirt and BMT bundle `8ca8c5e2` are preserved.
 The full six-milestone/TB1-TB6 program remains active and incomplete.
+
+## October 5 — contribution branches and original curve evidence
+
+`81f1be71` preserves at most two quaternion contribution alternatives through
+native matrix construction and source-cell aggregation. The public component
+hull and original sampler remain unchanged. Full isolated builds pass all 116
+focused Core and 60 Blender cases, including six new regressions. Warning
+baselines remain 197/314 and 103/112; zero errors or new findings. The scoped
+review covers 21 authored callables in
+`complexity/granny2-contribution-matrix-bounds.json`. AWE and its pin are unchanged.
+
+This generic fix does **not** resolve Reporter. The no-export complete geometry
+probe reproduces the exact attempt-13/revision-504 failure, then measures all
+1,395 vertices without changing candidate identities. At [0, Float32(1e-6)] the
+source drives the conservative 224.560785 m / 180-degree bounds; singleton zero
+passes both limits at 0.000285450272 m / 0.000275722239 degrees. These are bounds,
+not measured Blender displacement. No output was written.
+
+The original source probe finds 42 tracks and **zero ambiguous contribution
+cells**, ruling out the sign hypothesis for this window. The next two-track
+probe identifies duplicated quadratic boundary controls A=B with nearly equal C.
+The root's translation interval has width 0.105766297 despite identical stored
+values at three sampled instants. The calf's raw quaternion interval has width
+0.00480020046 while sampled movement is one Float32 step. Samples corroborate
+the excessive interval uncertainty; they are not a continuous-domain proof.
+Next implement a tighter bound retaining the dependent blend weights, original
+PC24/PC53 operation order, intermediate domain checks and rounding. Do not
+rewrite the sampler, relax tolerances or repeat a complete export for the sign
+fix alone. This next implementation is in progress, not verified.
+
+All records use the existing `reporter-playback-unverified` reproduction:
+`build-{core,blender}-contribution-branches.json`,
+`native-complete-window-{blend,measurement}.json`,
+`source-srt-sign-references-{blend,measurement}.json`, and
+`source-blend-weights-stages-{blend,measurement}.json`. The source-only probes
+retain actual source/payload hashes. The last uses a combined provenance receipt
+for new Core and retained Blender binaries; it does not execute the writer.
+The initial nonexistent compiler-reference error and missing-stage receipt
+assembly are retained, with corrected successful records alongside them.
+All execution handles are terminal. Windows-native memory checks do not launch
+WSL. Peer dirt, BMT's bundle, consumer pins and all remaining program scope are
+preserved; no new backup, checkout, build tree or payload copy was created.

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -21,11 +22,24 @@ public sealed class MediaBlenderArchitectureTests
         @"(?:\(\s*[A-Za-z_]\w*\.get\(\s*[""']target[""']\s*\)\s+or\s+\{\s*\}\s*\)|[A-Za-z_]\w*\.get\(\s*[""']target[""']\s*\))\.get\(\s*[""']kind[""']\s*\)\s*(?:==|!=)\s*[""'](?<domain>[A-Za-z]+)[""']",
         RegexOptions.CultureInvariant);
 
+    private static readonly Regex PythonTargetAssignment = new(
+        @"^(?<alias>[A-Za-z_]\w*)\s*=\s*(?<owner>[A-Za-z_]\w*)\.get\(\s*[""']target[""']\s*\)(?:\s+or\s+\{\s*\})?$",
+        RegexOptions.CultureInvariant);
+
+    private static readonly Regex PythonAliasKindComparison = new(
+        @"(?<![\w.])(?<alias>[A-Za-z_]\w*)\.get\(\s*[""']kind[""']\s*\)\s*(?:==|!=)\s*[""'](?<domain>[A-Za-z]+)[""']",
+        RegexOptions.CultureInvariant);
+
+    private static readonly Regex PythonReadMember = new(
+        @"(?<![\w.])(?<name>[A-Za-z_]\w*)(?:\.get\(\s*[""'](?<member>[A-Za-z_]\w*)[""']\s*\)|\[\s*[""'](?<member>[A-Za-z_]\w*)[""']\s*\])",
+        RegexOptions.CultureInvariant);
+
     private static readonly Regex[] PythonKindComparisons =
     [
         new(@"\[\s*[""']kind[""']\s*\]\s*(==|!=|\sin\s)\s*[""'(\[]", RegexOptions.CultureInvariant),
         new(@"[""'][^""'\n]*[""']\s*(==|!=)\s*[^\n]*\[\s*[""']kind[""']\s*\]", RegexOptions.CultureInvariant),
-        new(@"\.get\(\s*[""']kind[""']\s*\)\s*(==|!=)", RegexOptions.CultureInvariant)
+        new(@"\.get\(\s*[""']kind[""']\s*\)\s*(==|!=|(?:not\s+)?in\s)", RegexOptions.CultureInvariant),
+        new(@"[""'][^""'\n]*[""']\s*(==|!=)\s*[^\n]*\.get\(\s*[""']kind[""']\s*\)", RegexOptions.CultureInvariant)
     ];
 
     /// <summary>
@@ -207,16 +221,262 @@ public sealed class MediaBlenderArchitectureTests
         Assert.Equal(forbidden, ContainsPythonNativeKindDispatch(snippet));
     }
 
-    /// <summary>Exempts only explicit target-domain comparisons, preserving checks on all remaining native-kind accesses.</summary>
+    /// <summary>Direct getter aliases require preceding local provenance, defined domains and no mutation or escape.</summary>
+    /// <param name="snippet">A focused Python source fragment with significant statement order and indentation.</param>
+    /// <param name="forbidden">Whether a native/unproved kind comparison must remain visible to the detector.</param>
+    [Theory]
+    [InlineData("target = row.get('target') or {}\nif target.get('kind') == 'Node':\n    pass", false)]
+    [InlineData("element = row.get('target')\nindex = element.get('index')\nreturn element.get('kind') != 'Skin'", false)]
+    [InlineData("target = row.get('target') or {}\nif not isinstance(target, dict):\n    raise ValueError()\nif target.get('kind') == 'Document':\n    pass", false)]
+    [InlineData("def check(row):\n    target = row.get('target') or {}\n    return target.get('kind') == 'Animation'", false)]
+    [InlineData("if flag:\n    target = row.get('target')\n    if target.get('kind') == 'Primitive':\n        pass", false)]
+    [InlineData("target = row.get('target')\nif (target.get('kind') == 'Node'\n        or target.get('kind') == 'Skin'):\n    pass", false)]
+    [InlineData("target = row.get('target')\ntarget = other.get('target')\nif target.get('kind') == 'Node':\n    pass", false)]
+    [InlineData("target = row.get('target')\nlabel = row['description']\nreturn target.get('kind') == 'Node'", false)]
+    [InlineData("if target.get('kind') == 'Node':\n    pass", true)]
+    [InlineData("target = row.get('native')\nif target.get('kind') == 'Node':\n    pass", true)]
+    [InlineData("if target.get('kind') == 'Node':\n    pass\ntarget = row.get('target')", true)]
+    [InlineData("target = row.get('target')\ntarget = native\nif target.get('kind') == 'Node':\n    pass", true)]
+    [InlineData("target = row.get('target')\ntarget, other = pair\nif target.get('kind') == 'Node':\n    pass", true)]
+    [InlineData("target = row.get('target')\nrow = other\nif target.get('kind') == 'Node':\n    pass", true)]
+    [InlineData("if flag:\n    target = row.get('target')\nif target.get('kind') == 'Node':\n    pass", true)]
+    [InlineData("target = row.get('target')\nif flag:\n    target = native\nif target.get('kind') == 'Node':\n    pass", true)]
+    [InlineData("if flag:\n    target = row.get('target')\nelse:\n    if target.get('kind') == 'Node':\n        pass", true)]
+    [InlineData("target = row.get('target')\ndef nested(target):\n    return target.get('kind') == 'Node'", true)]
+    [InlineData("target = row.get('target')\ndef nested():\n    return target.get('kind') == 'Node'", true)]
+    [InlineData("def first(row):\n    target = row.get('target')\ndef second(target):\n    return target.get('kind') == 'Node'", true)]
+    [InlineData("target = row.get('target')\ntarget['kind'] = 'bmt.native'\nif target.get('kind') == 'Node':\n    pass", true)]
+    [InlineData("target = row.get('target')\ntarget.update(native)\nif target.get('kind') == 'Node':\n    pass", true)]
+    [InlineData("target = row.get('target')\ndel target['kind']\nif target.get('kind') == 'Node':\n    pass", true)]
+    [InlineData("target = row.get('target')\nother = target\nother['kind'] = 'bmt.native'\nif target.get('kind') == 'Node':\n    pass", true)]
+    [InlineData("target = row.get('target')\nmutate(target)\nif target.get('kind') == 'Node':\n    pass", true)]
+    [InlineData("target = row.get('target')\nmutate(row)\nif target.get('kind') == 'Node':\n    pass", true)]
+    [InlineData("target = row.get('target')\nrow['target']['kind'] = 'bmt.native'\nif target.get('kind') == 'Node':\n    pass", true)]
+    [InlineData("target = row.get('target')\nother = row.get('target')\nother.clear()\nif target.get('kind') == 'Node':\n    pass", true)]
+    [InlineData("target = row.get('target')\nif target.get('kind') == 'bmt.native':\n    pass", true)]
+    [InlineData("target = row.get('target')\nif target.get('kind') == 'NotAnElement':\n    pass", true)]
+    [InlineData("target = row.get('target')\nif target.get('kind') == 'Node' and row.get('kind') == 'bmt.native':\n    pass", true)]
+    [InlineData("target = row.get('target')\nif target.get('kind') == 'Node' and target.update(native):\n    pass", true)]
+    [InlineData("target = row.get('target')\nif self.target.get('kind') == 'Node':\n    pass", true)]
+    [InlineData("target = row.get('target')\nvalues = [target.get('kind') == 'Node' for target in native]", true)]
+    [InlineData("target = row.get('target')\ncheck = lambda target: target.get('kind') == 'Node'", true)]
+    [InlineData("for row in rows:\n    target = row.get('target')\nif target.get('kind') == 'Node':\n    pass", true)]
+    [InlineData("# target = row.get('target')\nif target.get('kind') == 'Node':\n    pass", true)]
+    [InlineData("note = \"target = row.get('target')\"\nif target.get('kind') == 'Node':\n    pass", true)]
+    [InlineData("target = row.get('target'); native = target\nif target.get('kind') == 'Node':\n    pass", true)]
+    [InlineData("target = row.get('target')\nif target.get('kind') in ('Node', 'Skin'):\n    pass", true)]
+    [InlineData("target = row.get('target')\nif 'bmt.native' == target.get('kind'):\n    pass", true)]
+    [InlineData("target = row.get('target')\nif target.get('kind') in\t('Node', 'Skin'):\n    pass", true)]
+    [InlineData("value = f\"{native.get('kind') == 'bmt.native'}\"", true)]
+    [InlineData("value = Fr'''{native.get('kind') != 'bmt.native'}'''", true)]
+    [InlineData("value = rf\"\"\"prefix\n{native.get('kind') == 'bmt.native'}\n\"\"\"", true)]
+    [InlineData("value = F\"{native.get(\"kind\") == \"bmt.native\"}\"", true)]
+    [InlineData("target = row.get('target')\nvalue = f\"{target.get('kind') == 'Node'}\"", true)]
+    [InlineData("note = \"\"\"native.get('kind') == 'bmt.native'\"\"\"", false)]
+    [InlineData("# native.get('kind') == 'bmt.native'", false)]
+    [InlineData("note = \"f\\\"{native.get('kind') == 'bmt.native'}\\\"\"", false)]
+    public void PythonKindDetectorRequiresLocalUnescapedTargetProvenance(string snippet, bool forbidden)
+    {
+        Assert.Equal(forbidden, ContainsPythonNativeKindDispatch(snippet));
+    }
+
+    /// <summary>Exempts explicit or locally proved target-domain comparisons without interpreting arbitrary Python.</summary>
     /// <param name="text">The importer source or a focused regression snippet.</param>
     /// <returns>Whether a remaining comparison dispatches on an unqualified or opaque native kind.</returns>
     private static bool ContainsPythonNativeKindDispatch(string text)
     {
-        var nativeText = ElementTargetKindComparison.Replace(text, match =>
-            Enum.TryParse<SceneElementKind>(match.Groups["domain"].Value, out var kind) && Enum.IsDefined(kind)
-                ? "element_reference_comparison"
-                : match.Value);
-        return PythonKindComparisons.Any(pattern => pattern.IsMatch(nativeText));
+        var aliases = new Dictionary<string, (string Owner, int Indent)>(StringComparer.Ordinal);
+        foreach (var statement in PythonStatements(text))
+        {
+            // F-string interpolation is executable. Its full grammar is deliberately unsupported: never mask a
+            // kind comparison merely because it occurs in a formatted string, including a multiline/raw variant.
+            if (statement.Formatted && PythonKindComparisons.Any(pattern => pattern.IsMatch(statement.Text)))
+            {
+                return true;
+            }
+            foreach (var alias in aliases.Where(pair => pair.Value.Indent > statement.Indent).Select(pair => pair.Key).ToArray())
+            {
+                aliases.Remove(alias);
+            }
+            // No closure, function-parameter, class, lambda or one-line-suite inference is attempted.
+            if (Regex.IsMatch(statement.Code, @"^\s*(?:async\s+def|def|class)\b|\blambda\b|;", RegexOptions.CultureInvariant))
+            {
+                aliases.Clear();
+            }
+            foreach (var alias in aliases.ToArray())
+            {
+                if (!PythonNameIsOnlyRead(statement.Text, statement.Code, alias.Key, owner: false) ||
+                    !PythonNameIsOnlyRead(statement.Text, statement.Code, alias.Value.Owner, owner: true))
+                {
+                    // A dict passed elsewhere, mutated or rebound can invalidate every alias of that source owner.
+                    foreach (var related in aliases.Where(pair => pair.Value.Owner == alias.Value.Owner).Select(pair => pair.Key).ToArray())
+                    {
+                        aliases.Remove(related);
+                    }
+                }
+            }
+            var nativeText = ElementTargetKindComparison.Replace(statement.Text, match =>
+                PythonComparisonHasCode(statement.Code, match) && IsElementDomain(match.Groups["domain"].Value)
+                    ? new string(' ', match.Length) : match.Value);
+            nativeText = PythonAliasKindComparison.Replace(nativeText, match =>
+                aliases.ContainsKey(match.Groups["alias"].Value) && PythonComparisonHasCode(statement.Code, match) &&
+                IsElementDomain(match.Groups["domain"].Value) ? new string(' ', match.Length) : match.Value);
+            if (PythonKindComparisons.Any(pattern => pattern.Matches(nativeText).Any(match => PythonComparisonHasCode(statement.Code, match))))
+            {
+                return true;
+            }
+            // Only this whole-statement direct getter form establishes provenance, and only for later statements.
+            var assignment = PythonTargetAssignment.Match(statement.Text.Trim());
+            if (assignment.Success && statement.Code.TrimStart().StartsWith(assignment.Groups["alias"].Value, StringComparison.Ordinal))
+            {
+                aliases[assignment.Groups["alias"].Value] = (assignment.Groups["owner"].Value, statement.Indent);
+            }
+        }
+        return false;
+    }
+
+    /// <summary>Retains the actual finite element-reference domain, never native kind strings or enum-like inventions.</summary>
+    private static bool IsElementDomain(string value) =>
+        Enum.TryParse<SceneElementKind>(value, out var kind) && Enum.IsDefined(kind);
+
+    /// <summary>Rejects matches inside strings/comments while preserving original offsets for literal-domain matching.</summary>
+    private static bool PythonComparisonHasCode(string code, Match match)
+    {
+        var span = code.AsSpan(match.Index, match.Length);
+        return span.Contains("==", StringComparison.Ordinal) || span.Contains("!=", StringComparison.Ordinal) ||
+               Regex.IsMatch(span.ToString(), @"\bin\b", RegexOptions.CultureInvariant);
+    }
+
+    /// <summary>Proves only scalar metadata reads and the importer's explicit dict type check; every other use revokes.</summary>
+    private static bool PythonNameIsOnlyRead(string text, string code, string name, bool owner)
+    {
+        var references = Regex.Matches(code, @"(?<![\w.])" + Regex.Escape(name) + @"\b", RegexOptions.CultureInvariant);
+        if (references.Count != 0 && Regex.IsMatch(code, @"\bdel\s", RegexOptions.CultureInvariant))
+        {
+            return false;
+        }
+        var members = PythonReadMember.Matches(text).Where(match => match.Groups["name"].Value == name &&
+            (owner ? match.Groups["member"].Value != "target" :
+                match.Groups["member"].Value is "kind" or "index" or "primitiveIndex" or "morphTargetIndex"))
+            .Where(match => !Regex.IsMatch(code[(match.Index + match.Length)..], @"^\s*(?:=(?!=)|:=|[+*/%&|^-]=|[.\[])", RegexOptions.CultureInvariant))
+            .ToArray();
+        var typeChecks = Regex.Matches(text, @"(?<![\w.])isinstance\(\s*" + Regex.Escape(name) + @"\s*,\s*dict\s*\)",
+            RegexOptions.CultureInvariant);
+        foreach (Match reference in references)
+        {
+            if (!members.Any(match => reference.Index == match.Index) &&
+                !typeChecks.Any(match => reference.Index >= match.Index && reference.Index < match.Index + match.Length))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /// <summary>Groups physical lines by Python delimiters/quoted text; block indentation only narrows alias lifetime.</summary>
+    private static IEnumerable<(int Indent, string Text, string Code, bool Formatted)> PythonStatements(string text)
+    {
+        var source = new StringBuilder();
+        var code = new StringBuilder();
+        var depth = 0;
+        var indent = 0;
+        var quote = '\0';
+        var triple = false;
+        var formatted = false;
+        foreach (var line in text.Replace("\r", "", StringComparison.Ordinal).Split('\n'))
+        {
+            var masked = PythonLineCode(line, ref quote, ref triple, out var visible, out var formattedLine);
+            formatted |= formattedLine;
+            if (source.Length == 0)
+            {
+                if (string.IsNullOrWhiteSpace(masked) && quote == '\0')
+                {
+                    continue;
+                }
+                indent = 0;
+                foreach (var character in line.TakeWhile(character => character is ' ' or '\t'))
+                {
+                    indent += character == '\t' ? 8 - indent % 8 : 1;
+                }
+            }
+            source.Append(visible).Append('\n');
+            code.Append(masked).Append('\n');
+            foreach (var character in masked)
+            {
+                if (character is '(' or '[' or '{')
+                {
+                    depth++;
+                }
+                else if (character is ')' or ']' or '}')
+                {
+                    depth--;
+                }
+            }
+            if (depth != 0 || quote != '\0' || masked.TrimEnd().EndsWith('\\'))
+            {
+                continue;
+            }
+            yield return (indent, source.ToString(), code.ToString(), formatted);
+            source.Clear();
+            code.Clear();
+            formatted = false;
+        }
+        if (source.Length != 0)
+        {
+            yield return (indent, source.ToString(), code.ToString(), formatted);
+        }
+    }
+
+    /// <summary>Masks quotes and comments without executing/importing Python or treating text as an alias declaration.</summary>
+    private static string PythonLineCode(string line, ref char quote, ref bool triple, out string visible, out bool formatted)
+    {
+        var original = line.ToCharArray();
+        var code = line.ToCharArray();
+        formatted = false;
+        var index = 0;
+        while (index < line.Length)
+        {
+            var character = line[index];
+            if (quote != '\0')
+            {
+                code[index] = ' ';
+                if (character == '\\' && index + 1 < line.Length)
+                {
+                    code[++index] = ' ';
+                }
+                else if (character == quote && (!triple || index + 2 < line.Length && line[index + 1] == quote && line[index + 2] == quote))
+                {
+                    if (triple)
+                    {
+                        code[++index] = ' ';
+                        code[++index] = ' ';
+                    }
+                    quote = '\0';
+                    triple = false;
+                }
+            }
+            else if (character == '#')
+            {
+                Array.Fill(original, ' ', index, original.Length - index);
+                Array.Fill(code, ' ', index, code.Length - index);
+                break;
+            }
+            else if (character is '\'' or '"')
+            {
+                formatted |= Regex.IsMatch(line[..index], @"(?<![\w.])(?:[rR]?[fF]|[fF][rR])$", RegexOptions.CultureInvariant);
+                quote = character;
+                triple = index + 2 < line.Length && line[index + 1] == quote && line[index + 2] == quote;
+                code[index] = ' ';
+                if (triple)
+                {
+                    code[++index] = ' ';
+                    code[++index] = ' ';
+                }
+            }
+            index++;
+        }
+        visible = new string(original);
+        return new string(code);
     }
 
     private static bool IsKindLiteral(ExpressionSyntax expression)

@@ -1054,3 +1054,35 @@ All process handles are terminal. Ten owned logs were losslessly compressed from
 `resume-retention.json`. No new backup, checkout, build tree, payload copy or
 WSL invocation. AWE remains clean at `2eaf8d9`, runtime `886c49f5`, pin `535f8b87`;
 peer changes and the BMT bundle remain preserved. All M1-M6/TB1-TB6 remain active.
+
+## Follow-up: October 5 native visual defect
+
+The owner caught rear barrel geometry showing through the front in the retained
+native capture. Matching original/GLB images and a successful capture command did
+not prove correct rendering. Shared `6a234ad3` added opaque-fragment depth writes
+inside ordinary BLEND materials but its real image remained speckled. Runtime
+`5cf29f32` preserves fully opaque vertex regions through perspective interpolation;
+all other alpha remains on the original path, including tiny positive values.
+
+AWE `da74e94c` adopts the exact pin. Its locked Full Windows Release build passes
+with 761 warnings and zero errors. Final test `358eff1d` passes all nine WARP pixel
+cases; Full test build has 42 warnings and zero errors. Both original GR2 and the
+unchanged GLB now produce a solid barrel with matching PNG hashes. See the
+[before/after](awe-visual-review-20260930.html#barrel-depth) and
+[source/payload receipt](validation/native-blend-depth-20261005.json). The initial
+speckled capture and first 8/9 interpolation test result remain recorded.
+
+Original-game material alpha/depth/cull interpretation remains open. The next
+focused reader step is bounded retention of material/Maps/ExtendedData fields;
+do not infer engine alpha-test solely from texture pixels. Arbitrary overlapping
+soft-fragment ordering and broad renderer parity are also unfinished.
+
+Preceding bound work `39107d5b` / `13f5f8fe` passes 69 Core plus 55 Blender cases,
+with source-hashed review in `complexity/granny2-world-point-bounds.json`.
+Production still exhausts the unchanged work allowance at attempt12/revision462;
+no complete animated conversion or new tiny-window improvement is established.
+The four-second native Reporter MP4 is an explicitly unverified comparison using
+the previous application payload. All owned processes are terminal; the visual
+artifact directory is about 2.3 MB and its 96 intermediate animation frames were
+removed after encoding verification. No backups, clones, payload copies, WSL
+invocation or public publication. All milestones and TB1-TB6 remain incomplete.

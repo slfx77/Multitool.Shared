@@ -1,0 +1,147 @@
+{
+  "schema": "native-rendering-repair-v1",
+  "date": "2026-10-05",
+  "issue": "Rear opaque barrel triangles overwrote the front in a double-sided BLEND mesh.",
+  "runtimeCommit": "5cf29f32a55b9692f410b25ad16b5433db9e2f35",
+  "testCommit": "358eff1d0196b890e9f4847249745d4c1a05d479",
+  "aweCommit": "da74e94c21d4ae01a39967bed03979762729a7be",
+  "sharedPin": "5cf29f32a55b9692f410b25ad16b5433db9e2f35",
+  "implementation": [
+    "Depth/color pass for exactly opaque effective fragments, followed by soft-only blend pass.",
+    "Nonnegative interpolated witness preserves all-opaque vertex regions without applying an alpha cutoff or discarding tiny positive alpha.",
+    "Sky, transmission, additive, wireframe and authored source material data remain separate existing paths."
+  ],
+  "build": {
+    "errors": 0,
+    "warnings": 761,
+    "analyzerProfile": "Full",
+    "restoreLockedMode": true,
+    "exitCode": 0,
+    "status": "passed",
+    "log": "../../TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005/awe-fixed-build-interpolation.log",
+    "configuration": "Release"
+  },
+  "gpuTests": {
+    "coverage": [
+      "Four uniform effective-alpha cases retain the original exact nonzero-backing check.",
+      "Five production VSMain/vertex-color interpolation cases use unequal clip W, including alpha 2^-26.",
+      "Interpolated color comparison permits two float32 ULP at one; exact uniform cases retain 1e-7."
+    ],
+    "assemblySha256": "38A622C3CAA33610AE4D5ED30AF59A153C647788BF430C90897546EE8005645A",
+    "failed": 0,
+    "assemblyVersion": "0.1.0-preview.20260910.1+358eff1d0196b890e9f4847249745d4c1a05d479",
+    "target": "WARP, 4x4 float color/depth",
+    "buildWarnings": 42,
+    "cases": 9,
+    "skipped": 0,
+    "log": "../../TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005/gpu-alpha-final.log",
+    "status": "passed",
+    "buildErrors": 0
+  },
+  "payload": [
+    {
+      "Name": "AweMultitool.exe",
+      "Bytes": 299520,
+      "Version": "0.1.0+da74e94c21d4ae01a39967bed03979762729a7be",
+      "Sha256": "ABFDEFCA17F1475B73DA79EB6A336D8144BFB9C043C6535272338E8C4CD76F96"
+    },
+    {
+      "Name": "AweMultitool.dll",
+      "Bytes": 3211776,
+      "Version": "0.1.0+da74e94c21d4ae01a39967bed03979762729a7be",
+      "Sha256": "783BFFE4D1FF6625CA72A4427A25A76BED124A05517AF7151C5AA51C88E05469"
+    },
+    {
+      "Name": "Slfx77.Multitool.Core.dll",
+      "Bytes": 2330112,
+      "Version": "0.1.0-preview.20260910.1+5cf29f32a55b9692f410b25ad16b5433db9e2f35",
+      "Sha256": "EE67E8C69F52E049CB4A5B7CEB87CFE54608227CCE249888A000325B185D1549"
+    },
+    {
+      "Name": "Slfx77.Multitool.Media.dll",
+      "Bytes": 1388032,
+      "Version": "0.1.0-preview.20260910.1+5cf29f32a55b9692f410b25ad16b5433db9e2f35",
+      "Sha256": "065BED220E2509F804E22ABC47C21B302E823AE2B1C4732CAE58AF38C7B90919"
+    },
+    {
+      "Name": "Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "Bytes": 507392,
+      "Version": "0.1.0-preview.20260910.1+5cf29f32a55b9692f410b25ad16b5433db9e2f35",
+      "Sha256": "17F136466559927576D16EF54973BFF81A4D5F8E80457DAFDA90B857D9794B6D"
+    }
+  ],
+  "captures": [
+    {
+      "Bytes": 105610,
+      "OutputSha256": "9292AB7F58C4F10F2817A2BB102370CBFB73A6D9D382554BBB1A05258318F5DC",
+      "ExitCode": 0,
+      "Kind": "export",
+      "InputSha256": "ED57BA1FC9A18F0390E29233FFDC169D3AA37FFBD728DFA0BC5AC474F5CE4EDD",
+      "FreeGiB": 4.5217132568359375,
+      "Output": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\NativeAnimationPreview20261005\\trashcan-export-interpolation.png",
+      "Input": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\AweGranny2StaticCli02\\trashcan.glb",
+      "Arguments": [
+        "capture",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\AweGranny2StaticCli02\\trashcan.glb",
+        "--renderer",
+        "native",
+        "--width",
+        "640",
+        "--height",
+        "480",
+        "-o",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\NativeAnimationPreview20261005\\trashcan-export-interpolation.png"
+      ]
+    },
+    {
+      "Bytes": 105610,
+      "OutputSha256": "9292AB7F58C4F10F2817A2BB102370CBFB73A6D9D382554BBB1A05258318F5DC",
+      "ExitCode": 0,
+      "Kind": "source",
+      "InputSha256": "1F1F4F2B053F80480B23B5FF71B868269BCC366A997F56DDEBC2A113601E24D8",
+      "FreeGiB": 8.179183959960938,
+      "Output": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\NativeAnimationPreview20261005\\trashcan-source-interpolation.png",
+      "Input": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)\\DATA1\\scenes\\L00_Minigames\\Javver\\models\\trashcan_model.GR2",
+      "Arguments": [
+        "capture",
+        "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)\\DATA1\\scenes\\L00_Minigames\\Javver\\models\\trashcan_model.GR2",
+        "--renderer",
+        "native",
+        "--width",
+        "640",
+        "--height",
+        "480",
+        "-o",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\NativeAnimationPreview20261005\\trashcan-source-interpolation.png"
+      ]
+    }
+  ],
+  "visualReview": {
+    "result": "The corrected GLB render has a solid front without the rear band or interpolation speckles.",
+    "originalAndExportPngIdentical": true,
+    "page": "../awe-visual-review-20260930.html#barrel-depth",
+    "scope": "Native offscreen captures. No new interactive GUI or original-game pixel parity claim."
+  },
+  "unsuccessfulAttempts": [
+    "Initial admission timeouts and one lost build process did not establish compilation.",
+    "The outdated AWE build wrapper forwarded AnalyzerProfile as an MSBuild switch; bce8abfd adopts the maintained wrapper parameters.",
+    "6a234ad3 passed four uniform pixel cases but the real barrel remained speckled; corrected by 5cf29f32.",
+    "The first perspective test run passed 8/9; one constant-color difference was one float32 ULP. Only interpolation-case color bounds were adjusted, preserving strict original uniform cases."
+  ],
+  "openWork": [
+    "Recover original-game material alpha/depth/cull state. Current GR2 builder uses soft-pixel inference and hardcodes unlit/double-sided.",
+    "Retain bounded typed material/Maps/ExtendedData inspection before assigning engine-specific rules.",
+    "Ordering between arbitrary overlapping soft fragments remains instance-sorted.",
+    "Broader mixed-alpha, texture-filter/MSAA and lifecycle fixtures remain separate renderer coverage.",
+    "Original Reporter animation conversion remains unverified and production export still exhausts the original work allowance.",
+    "All six milestones and TB1-TB6 remain incomplete."
+  ],
+  "storage": {
+    "newCheckouts": 0,
+    "newPayloadCopies": 0,
+    "newBackups": 0,
+    "directory": "../../TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005",
+    "bytes": 2336774.0,
+    "intermediateAnimationFramesRemoved": 96
+  }
+}

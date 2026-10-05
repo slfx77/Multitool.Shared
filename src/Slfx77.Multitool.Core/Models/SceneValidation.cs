@@ -68,9 +68,9 @@ public static class SceneValidation
         ValidatePose(document, false, cancellationToken);
     }
 
-    /// <summary>Preserves pose domains while optionally admitting source coordinates and declared joint-local identity binds.</summary>
+    /// <summary>Preserves pose domains while optionally retaining source coordinates, materials and joint-local identity binds.</summary>
     /// <param name="document">The exact owned document; no numeric or metadata payload is changed.</param>
-    /// <param name="sourceSpaceEvaluation">True only for the evaluator's explicit source coordinate and bind interpretation.</param>
+    /// <param name="sourceSpaceEvaluation">True only for numerical source evaluation; output material interpretation remains a separate requirement.</param>
     /// <param name="cancellationToken">Cancels all existing pose validation stages.</param>
     internal static void ValidatePose(ModelDocument document, bool sourceSpaceEvaluation, CancellationToken cancellationToken)
     {
@@ -82,7 +82,7 @@ public static class SceneValidation
             properties |= clip.PropertyTracks.Count != 0;
         }
 
-        ValidateCore(document, true, cancellationToken, properties,
+        ValidateCore(document, true, cancellationToken, properties || sourceSpaceEvaluation,
             true, sourceSpaceEvaluation, sourceSpaceEvaluation);
     }
 

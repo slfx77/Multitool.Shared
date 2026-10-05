@@ -1,0 +1,44 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-05",
+  "scope": "Numerical source-space pose evaluation retains structurally valid unresolved materials without granting rendering/export readiness.",
+  "source": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneValidation.cs",
+      "sha256": "637948dac49dc21729a1b3acb7bf43565650712261da171e7e20365e4946983b"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/ScenePoseEvaluator.cs",
+      "sha256": "eb622d9f508942cdbc376a09c06ed18ac5cef329aa8ff5c76f892020cc354452"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/ScenePoseSourceSpaceTests.cs",
+      "sha256": "f16affb455eec944d20b4783e6b8c1ae2fdfec38edb00d8712208037d43bfb85"
+    }
+  ],
+  "build": {
+    "warnings": 758,
+    "errors": 0,
+    "elapsedSeconds": 97.71,
+    "evidence": {
+      "path": "TestOutput/source-pose-material-20261005/build1.log",
+      "sha256": "c24ba768ae96695f7c32432eb67445b08a1e0f1f28190f811f5e7a7a518d9610"
+    },
+    "note": "Incremental Full build; no diagnostic in changed callable lines. Existing whole-project warnings remain."
+  },
+  "tests": {
+    "passed": 24,
+    "failed": 0,
+    "skipped": 0,
+    "junit": {
+      "path": "TestOutput/source-pose-material-20261005/tests2/tests.xml",
+      "sha256": "daedf634fde4864d73da22b33e25588c63f78a3ec4d459fe880cb1f870f6387d"
+    },
+    "run": {
+      "path": "TestOutput/source-pose-material-20261005/tests2/run.json",
+      "sha256": "e5111361704d28984f53e4849afb368969cb1401e9c49bac7f15d1001ce507b1"
+    }
+  },
+  "firstAttempt": "tests1 used unsupported report-xunit-junit switches for this Shared runner; exit5, no cases. Preserved; tests2 uses supported report-junit switches against the same built payload.",
+  "open": "AWE exact-pin adoption and unresolved-material appearance execution pending; no graphical/material/rendered-output acceptance claimed."
+}

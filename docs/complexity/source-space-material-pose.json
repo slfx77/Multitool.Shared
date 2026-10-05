@@ -1,0 +1,56 @@
+{
+  "schema": "callable-review-v1",
+  "scope": "Explicit source-space material retention and its focused fixture; no legacy material admission change.",
+  "hashDefinition": "Exact source bytes and declaration-token-through-closing-brace/semicolon slices; source or dependencies invalidate affected reviews.",
+  "callableCount": 4,
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneValidation.cs",
+      "callable": "internal static void ValidatePose",
+      "sourceSha256": "637948dac49dc21729a1b3acb7bf43565650712261da171e7e20365e4946983b",
+      "callableSha256": "15a5ade5390cde9b02114b40c12617295c372d16f0908d13068e3b862139d1bc",
+      "callableByteOffset": 4878,
+      "callableByteLength": 568,
+      "time": "O(A + V)",
+      "auxiliarySpace": "O(S)",
+      "assumptionsAndExternalCosts": "A clip count; V existing full document validation cost; S its existing graph/resource validation scratch. Source-space evaluation retains materials under the same structural validator already used by property animation. Default admission and all coordinates, morph, skin, graph, finite-value and cancellation checks remain. No decoding, material replacement or output occurs.",
+      "status": "source-reviewed; first source-space/material focused run passes24 cases; output/rendering admission remains separate"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/ScenePoseEvaluator.cs",
+      "callable": "public static ScenePoseEvaluator CreateSourceSpace",
+      "sourceSha256": "eb622d9f508942cdbc376a09c06ed18ac5cef329aa8ff5c76f892020cc354452",
+      "callableSha256": "b2483821d766a5f24e19a61f8549a51b3a9538246aff496a070016e5dd10f247",
+      "callableByteOffset": 4997,
+      "callableByteLength": 168,
+      "time": "O(V + N + T)",
+      "auxiliarySpace": "O(N + T)",
+      "assumptionsAndExternalCosts": "Calls existing source-space constructor; V validation, N nodes/parent order, T prepared animation tracks. Clarified material retention adds no per-frame work. Numerical evaluation is not renderer/export material readiness. Source is borrowed by identity, arrays/curves retain existing lifetimes and limits.",
+      "status": "source-reviewed; first source-space/material focused run passes24 cases; output/rendering admission remains separate"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/ScenePoseSourceSpaceTests.cs",
+      "callable": "public void SourceMaterialPreparationDoesNotBlockNumericalPose",
+      "sourceSha256": "f16affb455eec944d20b4783e6b8c1ae2fdfec38edb00d8712208037d43bfb85",
+      "callableSha256": "8737246cccf72cde3477a3dba30c2d82ef26e8fa7fcdf6996b0c35bbf9e89e36",
+      "callableByteOffset": 478,
+      "callableByteLength": 1739,
+      "time": "O(1) fixed fixture",
+      "auxiliarySpace": "O(1) fixed fixture",
+      "assumptionsAndExternalCosts": "Uses one two-node three-vertex native skin and one unresolved source material. Literal world points, same source/material/requirement identity, absent clips, default refusal, repeated prepared-material refusal and invalid-scene rejection are checked. Test framework costs are external.",
+      "status": "source-reviewed; first source-space/material focused run passes24 cases; output/rendering admission remains separate"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/ScenePoseSourceSpaceTests.cs",
+      "callable": "private static ModelDocument Fixture",
+      "sourceSha256": "f16affb455eec944d20b4783e6b8c1ae2fdfec38edb00d8712208037d43bfb85",
+      "callableSha256": "7d06d55d71bcf94cddc466f5c5d3485ab2a87559feb4a6d1a8e348d9cc2274bc",
+      "callableByteOffset": 13018,
+      "callableByteLength": 2349,
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Fixed two-node three-vertex synthetic scene. Optional original material is attached by identity with a real material index. Does not replace source pixels or manufacturing animations to bypass admission.",
+      "status": "source-reviewed; first source-space/material focused run passes24 cases; output/rendering admission remains separate"
+    }
+  ]
+}

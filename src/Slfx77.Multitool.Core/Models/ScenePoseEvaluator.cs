@@ -59,7 +59,9 @@ public sealed class ScenePoseEvaluator
     /// Declared units and basis remain attached to the same source object but are not applied, normalized or replaced.
     /// The caller must perform any output unit/basis conversion explicitly after evaluation. Declared joint-local
     /// identity skins use the exact stored joint world directly, retaining empty or authored identity bind storage
-    /// without manufacturing an inverse-bind multiplication. All other pose validation,
+    /// without manufacturing an inverse-bind multiplication. Source materials are structurally validated and retained,
+    /// including unresolved reader preparation; numerical poses do not establish material readiness for rendering or export.
+    /// All other pose validation,
     /// relative-morph requirements, native frame/skin arithmetic, index identities, budgets and publication rules are
     /// identical to the ordinary constructor. This factory does not establish renderer or interchange-format support.
     /// </remarks>

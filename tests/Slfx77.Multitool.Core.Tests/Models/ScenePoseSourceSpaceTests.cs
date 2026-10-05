@@ -9,6 +9,36 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks explicit source coordinate and bind evaluation without weakening legacy or unrelated pose admission.</summary>
 public sealed class ScenePoseSourceSpaceTests
 {
+    /// <summary>Unresolved static materials remain owned and unrenderable while source-space geometry can still be evaluated.</summary>
+    [Fact]
+    public void SourceMaterialPreparationDoesNotBlockNumericalPose()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var requirement = new SceneMaterialPreparationRequirement("fixture.texture", "Decode the original texture.");
+        var material = SceneMaterial.FromSource("pending", new SceneMaterialSource(Vector4.One, true,
+            SceneLightingModel.Lambert, requiredPreparation: requirement));
+        var source = Fixture(false, false, material: material);
+
+        Assert.Empty(source.Animations);
+        Assert.Throws<InvalidDataException>(() => new ScenePoseEvaluator(source, token));
+        Assert.Throws<InvalidDataException>(() => SceneValidation.ValidatePose(source, token));
+        Assert.Throws<NotSupportedException>(() => SceneValidation.RequirePreparedMaterials(source, token));
+
+        var evaluator = ScenePoseEvaluator.CreateSourceSpace(source, token);
+        var pose = evaluator.CreateWorkspace(0, token);
+        evaluator.EvaluateRest(pose, token);
+
+        Assert.Same(source, evaluator.Document);
+        Assert.Same(material, evaluator.Document.Materials[0]);
+        Assert.Same(requirement, evaluator.Document.Materials[0].Source!.RequiredPreparation);
+        Assert.Equal(new Vector3(10, 20, 30), pose.GetWorldPositions(0).Span[0]);
+        Assert.Equal(new Vector3(11, 20, 30), pose.GetWorldPositions(0).Span[1]);
+        Assert.Equal(new Vector3(10, 21, 30), pose.GetWorldPositions(0).Span[2]);
+        Assert.Throws<NotSupportedException>(() => SceneValidation.RequirePreparedMaterials(source, token));
+        Assert.Throws<InvalidDataException>(() => ScenePoseEvaluator.CreateSourceSpace(
+            Fixture(false, false, invalid: 0, material: material), token));
+    }
+
     /// <summary>Declared source coordinates stay attached to the original owner and never change frames, palettes or positions.</summary>
     /// <param name="units">Whether the source declares centimeters.</param>
     /// <param name="basis">Whether the source declares negative-Z forward.</param>
@@ -184,8 +214,9 @@ public sealed class ScenePoseSourceSpaceTests
     /// <param name="units">Whether to retain an unapplied centimeter declaration.</param>
     /// <param name="basis">Whether to retain an unapplied negative-Z-forward declaration.</param>
     /// <param name="invalid">Optional independent malformed pose domain; minus one keeps the source valid.</param>
+    /// <param name="material">An optional original material retained on the triangle without interpreting its pixels.</param>
     /// <returns>An owned synthetic document without a runtime coordinate conversion.</returns>
-    private static ModelDocument Fixture(bool units, bool basis, int invalid = -1)
+    private static ModelDocument Fixture(bool units, bool basis, int invalid = -1, SceneMaterial? material = null)
     {
         SceneVertex[] vertices =
         [
@@ -199,7 +230,8 @@ public sealed class ScenePoseSourceSpaceTests
         SceneMorphTarget[] morphs = [];
         if (invalid == 1)
             morphs = [new SceneMorphTarget("absolute", [], absolutePositions: vertices.Select(static vertex => vertex.Position))];
-        var primitive = new ScenePrimitive("raw", vertices, [0, 1, 2], morphTargets: morphs, skinInfluences: influences);
+        var primitive = new ScenePrimitive("raw", vertices, [0, 1, 2], materialIndex: material is null ? null : 0,
+            morphTargets: morphs, skinInfluences: influences);
         var frame = new SceneGranny2Frame(new SceneGrannySrt(new Vector3(10, 20, 30), Quaternion.Identity, Matrix4x4.Identity),
             SceneGranny2TransformComponents.Translation, SceneGranny2Precision.Pc24);
         SceneNativeState[] native = [];
@@ -207,7 +239,8 @@ public sealed class ScenePoseSourceSpaceTests
         return new ModelDocument("fixture", "source-space", [new SceneDefinition("scene", [0])],
             [new SceneNode("joint", frame, [1]),
                 new SceneNode("mesh", Matrix4x4.CreateTranslation(999, 999, 999), meshIndex: 0, skinIndex: 0)],
-            [new SceneMesh("mesh", [primitive])], defaultSceneIndex: invalid == 0 ? 1 : 0, sourceIdentity: "source-space-fixture",
+            [new SceneMesh("mesh", [primitive])], materials: material is null ? null : [material],
+            defaultSceneIndex: invalid == 0 ? 1 : 0, sourceIdentity: "source-space-fixture",
             skins: [new SceneSkin("skin", [0], [Matrix4x4.CreateTranslation(-1, -2, -3)], 0)],
             units: units ? new SceneUnits(.01, SceneValueProvenance.Authored) : null,
             sourceBasis: basis ? new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ, SceneHandedness.RightHanded,

@@ -31,6 +31,13 @@ Next is the original engine's draw-state/material policy for AWE, then deliberat
 consumer adoption and visual checks. Native preparation, animation, Blender
 readback and the remaining M1-M6/TB1-TB6 acceptance remain open.
 
+The follow-up draw-state evidence artifact remains outstanding: automatic
+approval review rejected a combined executable reread/disassembly/report-writing
+command before execution, reporting only "blocked by policy." It was not retried
+or reproduced through another tool. Earlier material lookup evidence is retained;
+new draw-state observations have no saved trace artifact or adapter implementation.
+This does not affect the independently completed GLB build/test results.
+
 **Previous checkpoint: original AWE material fields retained and inspected (October 5).**
 
 AWE `0dfacc3268ff75796de3b509af3c6f480cb89e0c` retains original Granny material

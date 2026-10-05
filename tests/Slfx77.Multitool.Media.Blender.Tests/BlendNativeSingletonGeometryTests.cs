@@ -171,7 +171,8 @@ public sealed class BlendNativeSingletonGeometryTests
         var native = new SceneGranny2SrtCurve(SceneGrannySrt.Identity, new SceneGrannyCurve(1, 3, Times, Positions), null, null,
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, TestContext.Current.CancellationToken);
         return new ModelDocument("fixture", "singleton native geometry", [new SceneDefinition("scene", Roots)],
-            [new SceneNode("joint", Matrix4x4.Identity),
+            [new SceneNode("joint", new SceneGranny2Frame(SceneGrannySrt.Identity,
+                 SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24)),
                 new SceneNode("skin", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0, skinIndex: 0),
                 new SceneNode("rigid", new SceneTrs(new Vector3(2, 0, 0), Quaternion.Identity, Vector3.One), meshIndex: 1),
                 new SceneNode("rigid", new SceneTrs(new Vector3(-3, 0, 0), Quaternion.Identity, Vector3.One), meshIndex: 1)],

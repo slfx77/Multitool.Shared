@@ -87,7 +87,10 @@ public sealed class BlendNativeSingletonSampleTests
             new SceneGrannyCurve(1, 3, Times, Positions), null, null,
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, TestContext.Current.CancellationToken);
         return new ModelDocument("fixture", "singleton native membership", [new SceneDefinition("scene", Nodes)],
-            [new SceneNode("first", Matrix4x4.Identity), new SceneNode("second", Matrix4x4.Identity)], [],
+            [new SceneNode("first", new SceneGranny2Frame(SceneGrannySrt.Identity,
+                 SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24)),
+                new SceneNode("second", new SceneGranny2Frame(SceneGrannySrt.Identity,
+                    SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24))], [],
             animations: [new SceneAnimation("active", [], matrixTracks: [new SceneMatrixTrack(0, native),
                 new SceneMatrixTrack(1, native)], durationSeconds: 1), new SceneAnimation("absent", [], durationSeconds: 1)],
             units: new SceneUnits(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.ZUp);

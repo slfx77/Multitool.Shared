@@ -148,7 +148,9 @@ public sealed class ModelSceneComposerTests
         var result = Compose(new ModelScenePlacement("first", source, Matrix4x4.Identity),
             new ModelScenePlacement("second", source, Matrix4x4.Identity));
         var carrier = JsonNode.Parse(result.Document.ExtrasJson!)!["multitoolComposition"]!;
-        Assert.Equal(1, carrier["version"]!.GetValue<int>());
+        Assert.Equal(2, carrier["version"]!.GetValue<int>());
+        var sources = carrier["sources"]!.AsArray();
+        Assert.Single(sources);
         for (var index = 0; index < result.Placements.Count; index++)
         {
             var map = result.Placements[index];
@@ -164,11 +166,13 @@ public sealed class ModelSceneComposerTests
             Assert.Same(source.Diagnostics[0], result.Document.Diagnostics[map.DiagnosticOffset]);
             var metadata = carrier["placements"]![index]!;
             Assert.Equal(map.Placement.Identity, metadata["identity"]!.GetValue<string>());
-            Assert.Equal(source.SourceIdentity, metadata["sourceIdentity"]!.GetValue<string>());
-            Assert.Equal(source.ExtrasJson, metadata["sourceExtrasJson"]!.GetValue<string>());
+            Assert.Equal(0, metadata["source"]!.GetValue<int>());
+            var declaration = sources[metadata["source"]!.GetValue<int>()]!;
+            Assert.Equal(source.SourceIdentity, declaration["sourceIdentity"]!.GetValue<string>());
+            Assert.Equal(source.ExtrasJson, declaration["sourceExtrasJson"]!.GetValue<string>());
             Assert.Equal(source.SourceProvenance!.RelativePath,
-                metadata["sourceProvenance"]!["relativePath"]!.GetValue<string>());
-            Assert.Equal(source.SourceProvenance.Sha256, metadata["sourceProvenance"]!["sha256"]!.GetValue<string>());
+                declaration["sourceProvenance"]!["relativePath"]!.GetValue<string>());
+            Assert.Equal(source.SourceProvenance.Sha256, declaration["sourceProvenance"]!["sha256"]!.GetValue<string>());
             Assert.Equal(map.NodeOffset, metadata["ranges"]!["nodes"]![0]!.GetValue<int>());
             Assert.Equal(source.Nodes.Count, metadata["ranges"]!["nodes"]![1]!.GetValue<int>());
             Assert.Equal(map.NativeStateOffset, metadata["ranges"]!["nativeStates"]![0]!.GetValue<int>());

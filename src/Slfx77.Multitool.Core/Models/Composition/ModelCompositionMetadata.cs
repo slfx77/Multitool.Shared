@@ -12,47 +12,69 @@ internal static class ModelCompositionMetadata
     private const long MaximumSourceCharacters = 1024 * 1024;
     private const int MaximumOutputBytes = 16 * 1024 * 1024;
 
-    /// <summary>Bounds repeated source text before serialization, including hostile source labels or evidence strings.</summary>
+    /// <summary>Bounds exact source text once per document object and every independently retained placement identity.</summary>
     /// <param name="placements">The already bounded placement list.</param>
     /// <exception cref="NotSupportedException">Original metadata exceeds the composition carrier's source-text budget.</exception>
     /// <remarks>
-    ///     JSON escaping uses at most six bytes per UTF-16 code unit. Fixed fields and indexed ranges add
-    ///     less than two KiB per admitted placement; the resulting sixteen MiB cap is checked before publication.
+    ///     JSON escaping uses at most six bytes per UTF-16 code unit, so admitted text occupies at most six MiB.
+    ///     Excluding that text, a source row and a placement row each occupy less than one KiB: source metadata
+    ///     has ten finite numeric components and bounded enum names; a placement has twenty-six bounded integers.
+    ///     At most 4,096 rows of each kind add less than eight MiB, and container framing adds less than one KiB.
+    ///     Thus combined source/placement metadata fits below sixteen MiB; serialization also checks that cap.
     /// </remarks>
     internal static void Admit(IReadOnlyList<ModelScenePlacement> placements)
     {
         long characters = 0;
+        var sources = new HashSet<ModelDocument>(ReferenceEqualityComparer.Instance);
         foreach (var placement in placements)
         {
             var source = placement.Model;
-            characters += placement.Identity.Length + (long)source.SourceFormat.Length + source.Name.Length +
-                          (source.SourceIdentity?.Length ?? 0) + (source.ExtrasJson?.Length ?? 0) +
-                          (source.SourceProvenance?.RelativePath.Length ?? 0) +
-                          (source.SourceProvenance?.Sha256.Length ?? 0) +
-                          (source.Units?.Evidence?.Length ?? 0) + (source.SourceBasis?.Evidence?.Length ?? 0);
+            characters += placement.Identity.Length;
+            if (sources.Add(source))
+            {
+                characters += (long)source.SourceFormat.Length + source.Name.Length +
+                              (source.SourceIdentity?.Length ?? 0) + (source.ExtrasJson?.Length ?? 0) +
+                              (source.SourceProvenance?.RelativePath.Length ?? 0) +
+                              (source.SourceProvenance?.Sha256.Length ?? 0) +
+                              (source.Units?.Evidence?.Length ?? 0) + (source.SourceBasis?.Evidence?.Length ?? 0);
+            }
             if (characters > MaximumSourceCharacters)
                 throw new NotSupportedException("Original composition metadata exceeds one Mi UTF-16 characters.");
         }
     }
 
-    /// <summary>Writes versioned source ranges so opaque source payload indices remain interpretable after remapping.</summary>
+    /// <summary>Writes distinct original sources and per-placement references/ranges without rewriting source payloads.</summary>
     /// <param name="maps">The completed per-placement ranges and original immutable source declarations.</param>
-    /// <param name="token">Cancellation checked for each bounded placement record and before returning.</param>
+    /// <param name="token">Cancellation checked for each source/placement visit and before returning.</param>
     /// <returns>Object-shaped JSON retaining exact original extras and source provenance.</returns>
     /// <exception cref="NotSupportedException">The complete carrier exceeds sixteen MiB; nothing is truncated.</exception>
     internal static string Create(IReadOnlyList<ModelCompositionMap> maps, CancellationToken token)
     {
+        var sources = new Dictionary<ModelDocument, int>(ReferenceEqualityComparer.Instance);
         using var buffer = new MemoryStream();
         using (var writer = new Utf8JsonWriter(buffer))
         {
             writer.WriteStartObject();
             writer.WriteStartObject("multitoolComposition");
-            writer.WriteNumber("version", 1);
+            writer.WriteNumber("version", 2);
+            writer.WriteStartArray("sources");
+            foreach (var map in maps)
+            {
+                token.ThrowIfCancellationRequested();
+                var source = map.Placement.Model;
+                if (!sources.TryAdd(source, sources.Count)) continue;
+                Source(writer, source);
+                writer.Flush();
+                if (buffer.Length > MaximumOutputBytes)
+                    throw new NotSupportedException("Composition source metadata exceeds sixteen MiB.");
+            }
+
+            writer.WriteEndArray();
             writer.WriteStartArray("placements");
             foreach (var map in maps)
             {
                 token.ThrowIfCancellationRequested();
-                Placement(writer, map);
+                Placement(writer, map, sources[map.Placement.Model]);
                 writer.Flush();
                 if (buffer.Length > MaximumOutputBytes)
                     throw new NotSupportedException("Composition source metadata exceeds sixteen MiB.");
@@ -70,12 +92,10 @@ internal static class ModelCompositionMetadata
         return Encoding.UTF8.GetString(buffer.GetBuffer(), 0, checked((int)buffer.Length));
     }
 
-    /// <summary>Retains one source declaration and every mapped indexed range in original placement order.</summary>
-    private static void Placement(Utf8JsonWriter writer, ModelCompositionMap map)
+    /// <summary>Retains an exact source declaration once, in first-placement order by document object reference.</summary>
+    private static void Source(Utf8JsonWriter writer, ModelDocument source)
     {
-        var source = map.Placement.Model;
         writer.WriteStartObject();
-        writer.WriteString("identity", map.Placement.Identity);
         writer.WriteString("sourceFormat", source.SourceFormat);
         writer.WriteString("sourceName", source.Name);
         writer.WriteString("sourceIdentity", source.SourceIdentity);
@@ -93,6 +113,16 @@ internal static class ModelCompositionMetadata
 
         Units(writer, source.Units);
         Basis(writer, source.SourceBasis);
+        writer.WriteEndObject();
+    }
+
+    /// <summary>Retains one occurrence's source identity, selected scene and every mapped indexed range.</summary>
+    private static void Placement(Utf8JsonWriter writer, ModelCompositionMap map, int sourceIndex)
+    {
+        var source = map.Placement.Model;
+        writer.WriteStartObject();
+        writer.WriteString("identity", map.Placement.Identity);
+        writer.WriteNumber("source", sourceIndex);
         writer.WriteNumber("selectedScene", map.Placement.SceneIndex);
         writer.WriteStartObject("ranges");
         Range(writer, "nodes", map.NodeOffset, source.Nodes.Count);

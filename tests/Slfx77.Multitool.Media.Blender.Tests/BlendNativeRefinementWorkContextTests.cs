@@ -43,8 +43,9 @@ public sealed class BlendNativeRefinementWorkContextTests
                 throw expected;
             }, static _ => { }, errors, ref accepted, token));
 
+        Assert.NotNull(actual);
         Assert.Same(expected, actual);
-        Assert.Equal("preserved", actual!.Data["fixture"]);
+        Assert.Equal("preserved", actual.Data["fixture"]);
         Assert.Equal(failureKind == 3, SceneBoundResourceFailure.IsResourceFailure(actual));
         var stack = Assert.IsType<string>(actual.StackTrace);
         Assert.Contains(nameof(CallbackFailureRetainsExactExceptionAndPartialStageWork), stack, StringComparison.Ordinal);

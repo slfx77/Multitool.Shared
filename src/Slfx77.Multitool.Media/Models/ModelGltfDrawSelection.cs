@@ -351,6 +351,44 @@ internal static class ModelGltfDrawSelection
         return role is null or SceneNodeRole.Transform or SceneNodeRole.Joint;
     }
 
+    /// <summary>Determines whether each original own mesh can ever draw, independently of layer bookkeeping.</summary>
+    /// <param name="document">Original roles, mesh references and primitive purposes; no payloads are inspected.</param>
+    /// <param name="token">Cancels every metadata-domain scan, including declarations after the first Render primitive.</param>
+    /// <returns>One eligibility bit per original node, without changing descendants or source identities.</returns>
+    /// <exception cref="InvalidDataException">A role, purpose or referenced mesh/material index is invalid.</exception>
+    internal static bool[] OwnMeshEligibility(ModelDocument document, CancellationToken token)
+    {
+        var hasRender = new bool[document.Meshes.Count];
+        for (var mesh = 0; mesh < document.Meshes.Count; mesh++)
+        {
+            token.ThrowIfCancellationRequested();
+            foreach (var primitive in document.Meshes[mesh].Primitives)
+            {
+                token.ThrowIfCancellationRequested();
+                if (!Enum.IsDefined(primitive.Purpose))
+                    throw new InvalidDataException("Unknown source primitive purpose.");
+                if (primitive.MaterialIndex is { } material)
+                    RequireIndex(material, document.Materials.Count, "primitive material");
+                // Do not stop at the first Render: later source declarations still require validation.
+                hasRender[mesh] |= primitive.Purpose == ScenePrimitivePurpose.Render;
+            }
+        }
+
+        var eligible = new bool[document.Nodes.Count];
+        for (var index = 0; index < document.Nodes.Count; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            var node = document.Nodes[index];
+            if (node.Role is { } role && !Enum.IsDefined(role))
+                throw new InvalidDataException("Unknown source node role.");
+            if (node.MeshIndex is not { } mesh) continue;
+            RequireIndex(mesh, document.Meshes.Count, "node mesh");
+            eligible[index] = Ordinary(node.Role) && hasRender[mesh];
+        }
+
+        return eligible;
+    }
+
     /// <summary>Adds one bounded fidelity row without allowing unbounded omission reports.</summary>
     /// <param name="rows">The accumulated report.</param>
     /// <param name="row">One exact original-target result.</param>

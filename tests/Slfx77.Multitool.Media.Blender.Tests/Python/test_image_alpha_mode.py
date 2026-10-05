@@ -19,7 +19,7 @@ IMPORTER = Path(__file__).resolve().parents[3] / "src/Slfx77.Multitool.Media.Ble
 MEANINGS = ("Unknown", "Opaque", "Straight", "Premultiplied", "Coverage", "Auxiliary")
 FUNCTIONS = frozenset({
     "PackageError", "_stream_path", "_enum", "_vec", "_optional_int", "_image_color_space", "_image_alpha_mode",
-    "_load_images", "_load_image_variant", "_image_variant", "_blend_term", "_blend_component", "_compile_blend_state",
+    "_load_images", "_load_image_variant", "_validate_image_buffer", "_image_variant", "_blend_term", "_blend_component", "_compile_blend_state",
     "_sampler_settings", "_sample_binding", "_sample", "_run_chain", "_native_owners"})
 CONSTANTS = frozenset({"ALPHA_MODES", "BLEND_INPUTS", "BLEND_OPERATIONS", "_BLEND_SIGNS", "WRAP_MODES",
                        "TEXTURE_FILTERS", "BLENDER_EXTENSION", "ELEMENT_KINDS", "LAYER_ROLES", "ROLE_CHAIN", "COLOR_ROLES"})
@@ -74,6 +74,9 @@ class _FakeImage:
         self.filepath_raw = path
         self.packed = False
         self.properties = {}
+        self.size = (1, 1)
+        self.channels = 4
+        self.pixels = (0.0, 0.0, 0.0, 1.0)
 
     def pack(self):
         """Record ownership of encoded image bytes."""
@@ -86,6 +89,7 @@ class _FakeImages:
     def __init__(self):
         """Initialize the load record."""
         self.loaded = []
+        self.removed = []
 
     def load(self, path, check_existing=False):
         """Create a fresh object and reject path-based datablock aliasing."""
@@ -94,6 +98,12 @@ class _FakeImages:
         image = _FakeImage(path)
         self.loaded.append(image)
         return image
+
+    def remove(self, image, do_unlink=False):
+        """Record cleanup only for the privately loaded image owned by this fixture."""
+        if image not in self.loaded or not do_unlink:
+            raise AssertionError("Image failure cleanup must unlink its owned datablock.")
+        self.removed.append(image)
 
 
 class _FakePackage:

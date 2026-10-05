@@ -345,6 +345,19 @@ internal static class BlendAdmission
                 rows.Add(Row(target, "packing", ModelFidelityOutcome.Degraded, BlendReasonCodes.ImageCubeMap,
                     F($"Cube map '{Clip(image.Name)}' ({Clip(original.Container)}) is packed but not wired in cut 1.")));
             }
+            else if (BlendImageFormatAdmission.Select(source, cancellationToken) is { } imageFormat)
+            {
+                packing[index] = imageFormat.Packing;
+                var fallback = imageFormat.Packing == BlenderPackageImagePacking.StandardPayload;
+                rows.Add(Row(target, "packing", fallback ? ModelFidelityOutcome.Converted : ModelFidelityOutcome.Exact,
+                    fallback ? BlendReasonCodes.ImageStandardPayload : BlendReasonCodes.ImageOriginal,
+                    fallback
+                        ? F($"The reader's supplied HALF EXR of '{Clip(image.Name)}' is packed; its original DDS remains in the source snapshot. Note: {Clip(source.StandardPayload!.Note)}; evidence: {Clip(source.StandardPayload.Evidence)}.")
+                        : F($"Original {Clip(original.Container)} bytes of '{Clip(image.Name)}' ({original.ByteLength} bytes, sha256 {original.Sha256}) are retained unchanged; byte retention does not qualify native pixels.")));
+                rows.Add(Row(target, "nativePixels", ModelFidelityOutcome.Degraded,
+                    fallback ? BlendReasonCodes.ImagePixelsUnqualified : BlendReasonCodes.ImageFormatUnsupported,
+                    imageFormat.Detail));
+            }
             else if (readable)
             {
                 packing[index] = BlenderPackageImagePacking.Original;
@@ -379,7 +392,7 @@ internal static class BlendAdmission
         return Array.AsReadOnly(packing);
     }
 
-    /// <summary>Whether a container label names a format Blender's OpenImageIO loader reads.</summary>
+    /// <summary>Whether a container label is a loader candidate; this does not qualify its encoded format or pixels.</summary>
     /// <param name="container">The reader's exact container label.</param>
     /// <returns>True for dds, png and tga, compared without case and with an optional leading dot.</returns>
     internal static bool IsBlenderReadableContainer(string container)

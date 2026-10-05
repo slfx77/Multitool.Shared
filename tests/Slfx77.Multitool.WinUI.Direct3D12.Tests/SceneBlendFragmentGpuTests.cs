@@ -113,15 +113,18 @@ public sealed class SceneBlendFragmentGpuTests
         commands.CopyTextureRegion(new TextureCopyLocation(readback, footprints[0]), 0, 0, 0, new TextureCopyLocation(color));
         fixture.ExecuteAndWait();
         var mapped = readback.Map<float>(0, checked((int)bytes / sizeof(float)));
+        // Perspective interpolation and fixed-function blending can each round an otherwise constant color.
+        // Uniform-surface cases retain their original tighter bound and exact nonzero-backing check.
+        var colorTolerance = interpolate ? 2 * (MathF.BitIncrement(1) - 1) : 1e-7f;
         try
         {
             for (var row = 0; row < 4; row++)
                 for (var column = 0; column < 4; column++)
                 {
                     var start = checked((int)((footprints[0].Offset + (ulong)row * footprints[0].Footprint.RowPitch) / sizeof(float))) + column * 4;
-                    Assert.InRange(MathF.Abs(mapped[start] - frontAlpha), 0, 1e-7f);
+                    Assert.InRange(MathF.Abs(mapped[start] - frontAlpha), 0, colorTolerance);
                     Assert.Equal(0, mapped[start + 1]);
-                    Assert.InRange(MathF.Abs(mapped[start + 2] - (1 - frontAlpha)), 0, 1e-7f);
+                    Assert.InRange(MathF.Abs(mapped[start + 2] - (1 - frontAlpha)), 0, colorTolerance);
                     Assert.Equal(1, mapped[start + 3]);
                     if (frontAlpha is > 0 and < .5f) Assert.True(mapped[start] > 0, "Tiny positive vertex alpha must retain a foreground contribution.");
                     if (frontAlpha < .999f || (!interpolate && frontAlpha < 1)) Assert.True(mapped[start + 2] > 0, "Soft coverage must retain a nonzero rear contribution.");

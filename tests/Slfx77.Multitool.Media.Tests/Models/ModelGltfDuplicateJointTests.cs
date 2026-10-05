@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Numerics;
+using SharpGLTF.Schema2;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Slfx77.Multitool.Media.Models;
@@ -10,7 +11,7 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 
 /// <summary>
 ///     Checks that positive skin lanes repeating one joint, which glTF forbids, are merged into the joint's first positive
-///     slot with the merge and its Float32 rounding reported, while signed lanes and the other invalid weights keep
+///     slot with its normalized per-joint Float32 rounding reported, while signed lanes and the other invalid weights keep
 ///     refusing.
 /// </summary>
 /// <remarks>
@@ -27,11 +28,11 @@ public sealed class ModelGltfDuplicateJointTests
 
     /// <summary>
     ///     The measured PS3 vector merges its residual into slot 2, writes slot 3 as zero with its joint kept, normalizes
-    ///     by the unchanged binary64 sum, and reports a Converted merge with zero rounding. Control: the old writer refused
-    ///     this vector as duplicate-positive, so the supported assertion fails there.
+    ///     by the unchanged binary64 sum, and reports the normalized contributions' rounding. The sum before normalization
+    ///     is exactly representable, but its normalized Float32 contribution is not, so a zero-error claim is rejected.
     /// </summary>
     [Fact]
-    public void MeasuredDuplicateResidualMergesExactly()
+    public void MeasuredDuplicateResidualRetainsContributionsAndReportsNormalizedRounding()
     {
         var token = TestContext.Current.CancellationToken;
         var source = Primitive(Joints, Weights);
@@ -45,6 +46,8 @@ public sealed class ModelGltfDuplicateJointTests
         foreach (var weight in Weights) sum += weight;
         var mergedSlot = (double)Weights[2] + Weights[3];
         Assert.Equal(mergedSlot, (float)mergedSlot);
+        double[] normalized = [Weights[0] / sum, Weights[1] / sum, mergedSlot / sum, 0];
+        var maximumRounding = normalized.Max(value => Math.Abs((float)value - value));
         var written = result.Primitive.SkinInfluences!;
         for (var vertex = 0; vertex < 3; vertex++)
         {
@@ -58,13 +61,64 @@ public sealed class ModelGltfDuplicateJointTests
         Assert.Equal(source.SkinInfluences!.JointIndices, written.JointIndices);
         Assert.Equal(Weights, source.SkinInfluences.Weights.Take(4));
         var merge = Row(result.Fidelity, "geometry/skin-weights-duplicate-joints");
-        Assert.Equal(ModelFidelityOutcome.Converted, merge.Outcome);
+        Assert.Equal(ModelFidelityOutcome.Approximated, merge.Outcome);
         Assert.Equal("geometry.skin-weights-duplicate-joints-merged", merge.ReasonCode);
-        Assert.Equal(0.0, merge.Bounds!.ObservedError);
+        Assert.True(maximumRounding > 0);
+        Assert.Equal(maximumRounding, merge.Bounds!.ObservedError);
+        Assert.Equal("normalized merged skin weight rounding", merge.Bounds.Domain);
         Assert.Contains("3 of 3 vertices", merge.Description, StringComparison.Ordinal);
         var normalization = Row(result.Fidelity, "geometry/skin-weights");
         Assert.Equal(ModelFidelityOutcome.Approximated, normalization.Outcome);
         Assert.Contains("geometry/skin-weights-duplicate-joints", normalization.Description, StringComparison.Ordinal);
+        AssertGltfJointUniqueness(written);
+    }
+
+    /// <summary>
+    ///     Finite source lanes may sum beyond Float32 before normalization. The actual serialized weights retain each
+    ///     joint's normalized contribution: one for a single joint, or rounded two-thirds and one-third for two joints.
+    ///     The report measures that written rounding without requiring the unwritten merged sum to fit Float32.
+    /// </summary>
+    /// <param name="distinctContribution">Whether a second joint also receives one maximum finite source weight.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void FiniteMergedOverflowNormalizesAndSerializesWithFiniteEvidence(bool distinctContribution)
+    {
+        var token = TestContext.Current.CancellationToken;
+        float[] original = [float.MaxValue, float.MaxValue, distinctContribution ? float.MaxValue : 0];
+        var source = Primitive([0, 0, 1], original);
+        var expectedFirst = distinctContribution ? 2d / 3 : 1d;
+        var expectedSecond = distinctContribution ? 1d / 3 : 0d;
+        var expectedWeights = new Vector4((float)expectedFirst, 0, (float)expectedSecond, 0);
+        var expectedError = Math.Max(Math.Abs(expectedWeights.X - expectedFirst),
+            Math.Abs(expectedWeights.Z - expectedSecond));
+
+        var plan = ModelGltfGeometry.PlanDetailed(source, Target, 1, token);
+        var result = ModelGltfGeometry.Apply(source, Target, 1, token);
+
+        Assert.True(plan.IsSupported, plan.Limitation);
+        Assert.Equal(plan.Fidelity, result.Fidelity);
+        var written = result.Primitive.SkinInfluences!;
+        Assert.Equal(source.SkinInfluences!.JointIndices, written.JointIndices);
+        Assert.Equal(Enumerable.Range(0, 3).SelectMany(_ => original), source.SkinInfluences.Weights);
+        var merge = Row(result.Fidelity, "geometry/skin-weights-duplicate-joints");
+        Assert.Equal(distinctContribution ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Converted,
+            merge.Outcome);
+        Assert.Equal(expectedError, merge.Bounds!.ObservedError);
+        Assert.Equal("normalized merged skin weight rounding", merge.Bounds.Domain);
+        Assert.True(merge.Bounds.IsWithinLimit);
+        var normalization = Row(result.Fidelity, "geometry/skin-weights");
+        Assert.Equal(ModelFidelityOutcome.Degraded, normalization.Outcome);
+        Assert.Equal(original.Sum(weight => (double)weight) - 1, normalization.Bounds!.ObservedError);
+        Assert.All(result.Fidelity.Where(row => row.Bounds?.ObservedError is not null),
+            row => Assert.True(double.IsFinite(row.Bounds!.ObservedError!.Value)));
+
+        var output = RoundTrip(result.Primitive);
+        Assert.Equal(3, output.GetVertexAccessor("WEIGHTS_0").Count);
+        Assert.All(output.GetVertexAccessor("WEIGHTS_0").AsVector4Array(),
+            weights => Assert.Equal(expectedWeights, weights));
+        Assert.All(output.GetVertexAccessor("JOINTS_0").AsVector4Array(),
+            joints => Assert.Equal(new Vector4(0, 0, 1, 0), joints));
         AssertGltfJointUniqueness(written);
     }
 
@@ -98,7 +152,8 @@ public sealed class ModelGltfDuplicateJointTests
 
     /// <summary>
     ///     Neighboring invalid weights keep refusing: a duplicate beside a signed lane, a negative weight on a positive
-    ///     joint, a zero sum, a nonfinite weight and a merged sum that overflows Float32. Classify itself still rejects
+    ///     joint, a zero sum, a nonfinite weight and a positive merged contribution that underflows after normalization.
+    ///     Classify itself still rejects
     ///     a duplicate, so the hierarchy
     ///     certification and the Granny 2 static lowering, which do not merge, keep refusing it.
     /// </summary>
@@ -108,7 +163,7 @@ public sealed class ModelGltfDuplicateJointTests
     [InlineData("negative-on-positive-joint")]
     [InlineData("zero-sum")]
     [InlineData("nonfinite")]
-    [InlineData("merge-overflow")]
+    [InlineData("normalized-underflow")]
     public void NeighboringInvalidWeightsStillRefuse(string caseId)
     {
         var token = TestContext.Current.CancellationToken;
@@ -118,7 +173,7 @@ public sealed class ModelGltfDuplicateJointTests
             "negative-on-positive-joint" => (new[] { 0, 0, 1 }, new[] { 1.25f, -.25f, 0f }),
             "zero-sum" => (new[] { 0, 0, 1 }, new[] { 0f, 0f, 0f }),
             "nonfinite" => (new[] { 0, 0, 1 }, new[] { .5f, float.NaN, .5f }),
-            "merge-overflow" => (new[] { 0, 0, 1 }, new[] { float.MaxValue, float.MaxValue, 0f }),
+            "normalized-underflow" => (new[] { 0, 0, 1 }, new[] { float.Epsilon, float.Epsilon, float.MaxValue }),
             _ => throw new ArgumentOutOfRangeException(nameof(caseId))
         };
         var source = Primitive(joints, weights);
@@ -129,7 +184,15 @@ public sealed class ModelGltfDuplicateJointTests
         Assert.Equal("geometry.skin-weights-unsupported", Row(plan.Fidelity, "geometry/skin-weights").ReasonCode);
         Assert.DoesNotContain(plan.Fidelity, row => row.FeatureId == "geometry/skin-weights-duplicate-joints");
         Assert.Throws<InvalidDataException>(() => ModelGltfGeometry.Apply(source, Target, 1, token));
-        Assert.False(ModelGltfSignedLanes.TryMergeDuplicateJoints(source.SkinInfluences!, 0, new double[3], out _));
+        var canMerge = ModelGltfSignedLanes.TryMergeDuplicateJoints(source.SkinInfluences!, 0, new double[3],
+            out var rounding);
+        if (caseId == "normalized-underflow")
+        {
+            Assert.True(canMerge);
+            Assert.Equal(2d * float.Epsilon / float.MaxValue, rounding);
+        }
+        else
+            Assert.False(canMerge);
     }
 
     /// <summary>
@@ -146,7 +209,9 @@ public sealed class ModelGltfDuplicateJointTests
         Assert.False(ModelGltfSignedLanes.Classify(duplicate, 0, []).Valid);
         Assert.True(ModelGltfSignedLanes.TryMergeDuplicateJoints(duplicate, 0, merged, out var rounding));
         Assert.Equal(new double[] { Weights[0], Weights[1], (double)Weights[2] + Weights[3], 0 }, merged);
-        Assert.Equal(0d, rounding);
+        var sum = Weights.Sum(weight => (double)weight);
+        double[] normalized = [Weights[0] / sum, Weights[1] / sum, ((double)Weights[2] + Weights[3]) / sum, 0];
+        Assert.Equal(normalized.Max(value => Math.Abs((float)value - value)), rounding);
 
         var distinct = new SceneSkinInfluences(3, [0, 1, 2], [.5f, .25f, .25f]);
         Assert.False(ModelGltfSignedLanes.TryMergeDuplicateJoints(distinct, 0, new double[3], out _));
@@ -155,6 +220,26 @@ public sealed class ModelGltfDuplicateJointTests
         Assert.False(ModelGltfSignedLanes.TryMergeDuplicateJoints(zeroLane, 0, new double[3], out _));
         Assert.Throws<ArgumentException>(() =>
             ModelGltfSignedLanes.TryMergeDuplicateJoints(duplicate, 0, new double[3], out _));
+    }
+
+    /// <summary>Serializes and reloads a lowered triangle with an explicit two-joint palette and inverse bind matrices.</summary>
+    /// <param name="primitive">The normalized output primitive whose original influence slots must survive serialization.</param>
+    /// <returns>The GLB primitive decoded by SharpGLTF validation, including its actual joint and weight accessors.</returns>
+    private static MeshPrimitive RoundTrip(ScenePrimitive primitive)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var document = new ModelDocument("fixture", "normalized duplicate weights",
+            [new SceneDefinition("scene", [0, 2])],
+            [
+                new SceneNode("first joint", Matrix4x4.Identity, [1]),
+                new SceneNode("second joint", Matrix4x4.Identity),
+                new SceneNode("mesh", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0)
+            ],
+            [new SceneMesh("mesh", [primitive])],
+            skins: [new SceneSkin("skin", [0, 1], [Matrix4x4.Identity, Matrix4x4.Identity], 0)]);
+        var graph = SceneGltfBuilder.BuildForModelWriter(document, GltfExportIntent.Interchange, token);
+        var decoded = ModelRoot.ParseGLB(GltfExporter.Encode(graph, token));
+        return Assert.Single(Assert.Single(decoded.LogicalMeshes).Primitives);
     }
 
     /// <summary>Checks the glTF rule that one joint holds at most one nonzero weight per vertex.</summary>

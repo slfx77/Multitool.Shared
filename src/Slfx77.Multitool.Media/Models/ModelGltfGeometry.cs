@@ -560,7 +560,7 @@ internal static class ModelGltfGeometry
     ///     row bounds the skinned displacement. A vertex without a signed lane whose only defect is two or more positive
     ///     lanes on one joint, which glTF forbids, has those lanes merged into the joint's first positive slot
     ///     (<see cref="ModelGltfSignedLanes.TryMergeDuplicateJoints" />) before the same sum normalization; a separate row
-    ///     reports the merge and its Float32 rounding.
+    ///     reports the merge and its normalized per-joint Float32 rounding.
     /// </remarks>
     private static SceneSkinInfluences? NormalizeWeights(ScenePrimitive source, SceneElementRef target, double scale,
         SceneSkinLaneEvidence? signedLanes, List<ModelFidelityRow> rows, bool apply, CancellationToken token,
@@ -665,21 +665,22 @@ internal static class ModelGltfGeometry
         return weights is null ? skin : new SceneSkinInfluences(stride, skin.JointIndices, weights);
     }
 
-    /// <summary>Reports the merge of positive lanes that repeat one joint, which glTF forbids, with its Float32 rounding.</summary>
+    /// <summary>Reports duplicate-joint merging and the Float32 rounding of its normalized per-joint contributions.</summary>
     /// <param name="target">The primitive's exact identity.</param>
     /// <param name="source">The source primitive.</param>
     /// <param name="mergedCount">The vertices whose duplicate lanes were merged.</param>
-    /// <param name="maximumRounding">The largest distance between a merged binary64 sum and its Float32 value.</param>
-    /// <returns>Converted when every merged sum is representable, Approximated within one eight-bit weight step, else Degraded.</returns>
+    /// <param name="maximumRounding">The largest distance between a normalized binary64 joint contribution and its written Float32 value.</param>
+    /// <returns>Converted when every computed normalized contribution is representable, Approximated within one eight-bit weight step, else Degraded.</returns>
     /// <remarks>
-    ///     Skinning is linear in each joint's total weight, so a representable merge moves no vertex; a rounded merge moves a
-    ///     vertex by at most the rounding times the distance between the positions its joints' matrices give it.
+    ///     This is a per-joint storage-error bound, not total moved weight or a world-space displacement certificate.
+    ///     Multiple joint errors may accumulate, and independently rounded contributions need not sum exactly to one.
+    ///     Original-sum normalization remains a separate geometry/skin-weights row.
     /// </remarks>
     private static ModelFidelityRow DuplicateJointRow(SceneElementRef target, ScenePrimitive source, int mergedCount,
         double maximumRounding)
     {
         var outcome = ModelFidelityOutcome.Converted;
-#pragma warning disable S1244 // Only exact zero rounding error qualifies as a lossless Converted merge.
+#pragma warning disable S1244 // Only exact zero rounding preserves every computed normalized contribution.
         if (maximumRounding != 0)
         {
             outcome = maximumRounding <= MaximumWeightSumError
@@ -691,8 +692,8 @@ internal static class ModelGltfGeometry
         return new ModelFidelityRow(target, "geometry/skin-weights-duplicate-joints", outcome,
             "geometry.skin-weights-duplicate-joints-merged",
             string.Create(CultureInfo.InvariantCulture,
-                $"{mergedCount} of {source.Vertices.Count} vertices carry two or more positive lanes on the same joint, which glTF forbids (a joint holds at most one nonzero weight per vertex). Each such joint's positive weights are summed in binary64 into its first positive slot, and its later slots keep their joint index with weight 0, so no slot or joint is removed. Skinning is linear in a joint's total weight, so a merge whose sum is representable in Float32 moves no vertex; the largest Float32 rounding of a merged sum is {maximumRounding:R}. Sum normalization then applies exactly as to any other vertex."),
-            new ModelFidelityBounds("merged skin weight rounding", "weight", MaximumWeightSumError, maximumRounding));
+                $"{mergedCount} of {source.Vertices.Count} vertices carry two or more positive lanes on the same joint, which glTF forbids (a joint holds at most one nonzero weight per vertex). Each such joint's positive weights are summed in binary64 into its first positive slot, and its later slots keep their joint index with weight 0, so no slot or joint is removed. Each retained contribution is divided by the original binary64 vertex sum when that sum is not exactly one, then rounded to Float32. The largest difference from the computed binary64 normalized per-joint contribution is {maximumRounding:R}. This bounds per-joint storage rounding, not total moved weight, regrouping error or posed displacement. The geometry/skin-weights row separately reports original-sum normalization."),
+            new ModelFidelityBounds("normalized merged skin weight rounding", "weight", MaximumWeightSumError, maximumRounding));
     }
 
     /// <summary>Bounds the skinned displacement of the signed-lane lowering, measured over the document's poses.</summary>

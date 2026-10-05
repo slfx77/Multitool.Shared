@@ -42,8 +42,9 @@ namespace Slfx77.Multitool.Media.Models;
 ///     </para>
 ///     <para>
 ///         Positive lanes that repeat one joint on a vertex without a signed lane are a separate case: glTF forbids
-///         them, and <see cref="TryMergeDuplicateJoints" /> merges them into the joint's first positive slot, which
-///         leaves skinning unchanged wherever the merged sum is representable in Float32.
+///         them, and <see cref="TryMergeDuplicateJoints" /> merges them into the joint's first positive slot before
+///         normalization. The reported rounding measures the written normalized contribution of each joint against
+///         its binary64 value; source-sum normalization is accounted for separately.
 ///     </para>
 /// </remarks>
 internal static class ModelGltfSignedLanes
@@ -134,11 +135,14 @@ internal static class ModelGltfSignedLanes
     ///     zero in that joint's later positive slots, and every other lane's own weight.
     /// </param>
     /// <param name="roundingError">
-    ///     The largest distance between a merged sum and its Float32 value; zero when every merged sum is representable.
+    ///     The largest distance between a binary64 normalized joint contribution and its written Float32 value.
+    ///     Zero means those computed contributions are representable; it does not certify source-sum normalization
+    ///     or posed skinning arithmetic.
     /// </param>
     /// <returns>
     ///     True only when every lane is finite with a nonnegative joint and weight, the ordered sum is positive and finite,
-    ///     every merged sum has a finite Float32 value, and at least one joint carries two or more positive lanes.
+    ///     every normalized merged contribution has a finite Float32 value, and at least one joint carries two or more
+    ///     positive lanes. A merged sum need not fit Float32 before normalization, because that value is never written.
     ///     A vertex with a negative (signed) lane keeps the signed-lane policy and is never merged.
     /// </returns>
     /// <remarks>
@@ -184,9 +188,10 @@ internal static class ModelGltfSignedLanes
         if (!duplicated) return false;
         for (var slot = 0; slot < stride; slot++)
         {
-            var rounded = (float)merged[slot];
+            var normalized = sum.Equals(1d) ? merged[slot] : merged[slot] / sum;
+            var rounded = MergedWeight(merged[slot], sum);
             if (!float.IsFinite(rounded)) return false;
-            roundingError = Math.Max(roundingError, Math.Abs(rounded - merged[slot]));
+            roundingError = Math.Max(roundingError, Math.Abs(rounded - normalized));
         }
         return true;
     }

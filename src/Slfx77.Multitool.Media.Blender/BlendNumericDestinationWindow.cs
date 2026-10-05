@@ -129,8 +129,8 @@ internal static class BlendNumericDestinationWindow
     /// <param name="result">Prepared immutable errors.</param><param name="lanes">Completed ideal lanes.</param>
     /// <param name="token">Cancels each lane.</param>
     /// <param name="chargeWork">Optional persistent admission before each error lane.</param>
-    private static void AddNativeErrors(BlendNumericDestinationResult result, SceneClockInterval[] lanes, CancellationToken token,
-        Action<int>? chargeWork)
+    private static void AddNativeErrors(BlendNumericDestinationResult result, SceneClockInterval[] lanes, Action<int>? chargeWork,
+        CancellationToken token)
     {
         for (var lane = 0; lane < lanes.Length; lane++)
         {

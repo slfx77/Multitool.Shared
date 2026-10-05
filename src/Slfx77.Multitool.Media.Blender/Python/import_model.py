@@ -209,6 +209,8 @@ Requires Blender 5.0 or newer (checked before any bpy data call).
 """
 
 import json
+import base64
+import hashlib
 import math
 import os
 import re
@@ -223,6 +225,12 @@ import bpy
 from mathutils import Matrix, Quaternion, Vector
 
 PACKAGE_VERSION = 2
+SOURCE_CARRIER_SCHEMA = "multitool.blender-source-carrier/1"
+SOURCE_CARRIER_CHUNK_BYTES = 64 * 1024
+SOURCE_CARRIER_MAXIMUM_BYTES = 128 * 1024 * 1024
+SOURCE_CARRIER_MAXIMUM_JSON_BYTES = 4 * 1024 * 1024
+SOURCE_CARRIER_MAXIMUM_ENTRIES = 16384
+SOURCE_CARRIER_MAXIMUM_CHUNKS = 16384
 BIND_PROJECTION_PACKAGE_VERSION = 3
 MINIMUM_BLENDER = (5, 0, 0)
 ANIMATION_FPS = 32
@@ -947,6 +955,7 @@ def _load_images(ctx):
             images.append(None)
             continue
         image = _load_image_variant(ctx, index, entry, "CHANNEL_PACKED")
+        image.use_fake_user = True
         ctx.image_variants[index, "CHANNEL_PACKED"] = image
         images.append(image)
     return images
@@ -1577,6 +1586,7 @@ def _sample_binding(g, ctx, binding, layer_index=None, alpha_mode="CHANNEL_PACKE
     if wrap_u == wrap_v:
         texture = g.node("ShaderNodeTexImage", "image%d" % image_index)
         texture.image = image
+        _set_prop(texture, "mt_source_binding", binding)
         texture.extension = BLENDER_EXTENSION[wrap_u]
         texture.interpolation = "Closest" if nearest else "Linear"
         g.link(uv, texture.inputs["Vector"])
@@ -1585,6 +1595,7 @@ def _sample_binding(g, ctx, binding, layer_index=None, alpha_mode="CHANNEL_PACKE
     group = _wrap_sampler_group(image, wrap_u, wrap_v, nearest)
     texture = g.node("ShaderNodeGroup", "sampler%d" % image_index)
     texture.node_tree = group
+    _set_prop(texture, "mt_source_binding", binding)
     g.link(uv, texture.inputs["Vector"])
     _set_prop(texture, "mt_sampler", "base_level_nearest" if nearest else "base_level_bilinear")
     return texture.outputs["Color"], texture.outputs["Alpha"], entry
@@ -2160,6 +2171,7 @@ def _unwired_layer_nodes(g, ctx, layers):
             continue
         node = g.node("ShaderNodeTexImage", "unwired_%s" % role)
         node.image = ctx.images[image_index]
+        _set_prop(node, "mt_source_binding", layer.get("binding"))
         _set_prop(node, "mt_layer_index", index)
         _set_prop(node, "mt_role", role)
 
@@ -3098,6 +3110,7 @@ def _make_materials(ctx):
         ctx.depth_bias.append(_has_depth_bias(entry))
         for key in ctx.material_keys[index]:
             ctx.materials[(index, key)] = _build_material(ctx, index, key, culling)
+            ctx.materials[(index, key)].use_fake_user = True
     _progress("import_model: %d materials" % len(ctx.materials))
 
 
@@ -7344,6 +7357,63 @@ def _build(ctx):
     _verify_bind_projections(ctx)
 
 
+def _check_source_carrier_budget(package):
+    """Admit bounded aggregate source storage before constructing native Blender data or carrier texts."""
+    entries = package._zip.infolist()
+    names = [entry.filename for entry in entries]
+    if len(names) != len(set(names)) or len(names) > SOURCE_CARRIER_MAXIMUM_ENTRIES:
+        raise PackageError("Source carrier member identities are duplicate or exceed the 16384-member limit.")
+    if any(len(name) > 1024 for name in names):
+        raise PackageError("Source carrier member identity exceeds 1024 characters.")
+    total = sum(entry.file_size for entry in entries)
+    chunks = sum((entry.file_size + SOURCE_CARRIER_CHUNK_BYTES - 1) // SOURCE_CARRIER_CHUNK_BYTES
+                 for entry in entries)
+    if total > SOURCE_CARRIER_MAXIMUM_BYTES or chunks > SOURCE_CARRIER_MAXIMUM_CHUNKS:
+        raise PackageError("Source carrier exceeds 128 MiB of original bytes or 16384 persistent chunks.")
+    index_bound = sum(len(json.dumps(name, ensure_ascii=True)) + 180 for name in names) + chunks * 48 + 128
+    if index_bound > SOURCE_CARRIER_MAXIMUM_JSON_BYTES:
+        raise PackageError("Source carrier index bound exceeds 4 MiB.")
+    if package._zip.getinfo("manifest.json").file_size > SOURCE_CARRIER_MAXIMUM_JSON_BYTES:
+        raise PackageError("Source carrier manifest exceeds 4 MiB.")
+
+
+def _retain_source_carrier(ctx):
+    """Retain original package members, not reconstructed native geometry, in persistent versioned texts.
+
+    Each text holds at most 64 KiB of original bytes encoded as ASCII base64. The index records exact
+    member identity/order, length and digest; the original ModelDocument snapshot supplies all retained
+    source values independently of native package projection. No resource gains an invented mesh binding.
+    """
+    names = ctx.package._zip.namelist()
+    entries = []
+    for entry_index, path in enumerate(sorted(names)):
+        if ctx.package._zip.getinfo(path).is_dir():
+            continue
+        digest = hashlib.sha256()
+        length = 0
+        chunks = []
+        with ctx.package._zip.open(path, "r") as source:
+            while True:
+                data = source.read(SOURCE_CARRIER_CHUNK_BYTES)
+                if not data:
+                    break
+                text = bpy.data.texts.new("mt_source_%06d_%06d" % (entry_index, len(chunks)))
+                text.use_fake_user = True
+                text.write(base64.b64encode(data).decode("ascii"))
+                chunks.append(text.name)
+                digest.update(data)
+                length += len(data)
+        entries.append({"path": path, "byteLength": length, "sha256": digest.hexdigest(), "chunks": chunks})
+    encoded = json.dumps({"schema": SOURCE_CARRIER_SCHEMA, "entries": entries},
+                         ensure_ascii=True, separators=(",", ":"))
+    if len(encoded) > SOURCE_CARRIER_MAXIMUM_JSON_BYTES:
+        raise PackageError("Source carrier index exceeds 4 MiB.")
+    index = bpy.data.texts.new("mt_source_carrier_v1")
+    index.use_fake_user = True
+    index.write(encoded)
+    _set_prop(bpy.context.scene, "mt_source_carrier", index.name)
+
+
 def _save(output_path):
     """Save the staged .blend (zstd-compressed) and confirm a non-empty file exists."""
     path = os.path.abspath(output_path)
@@ -7358,12 +7428,20 @@ def _import(package_path, output_path):
     """Read, check and build the package, then save; returns the summary."""
     package = Package(package_path)
     try:
+        _check_source_carrier_budget(package)
         manifest = package.read_manifest()
         _check_manifest(manifest)
+        if manifest.get("sourceSnapshotPath") is not None or manifest.get("sourceSnapshotSchemaVersion") is not None:
+            if (type(manifest.get("sourceSnapshotSchemaVersion")) is not int
+                    or manifest["sourceSnapshotSchemaVersion"] != 1
+                    or manifest.get("sourceSnapshotPath") != "source/model-document.json"
+                    or "source/model-document.json" not in package._zip.namelist()):
+                raise PackageError("Invalid original ModelDocument snapshot declaration.")
         _require_granny_srt_runtime(manifest)
         with tempfile.TemporaryDirectory(prefix="mt-import-", ignore_cleanup_errors=True) as directory:
             ctx = _BuildContext(manifest, package, directory)
             _build(ctx)
+            _retain_source_carrier(ctx)
         _save(output_path)
         return _summary(ctx, output_path)
     finally:

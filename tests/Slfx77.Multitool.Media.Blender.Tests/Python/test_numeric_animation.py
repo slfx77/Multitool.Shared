@@ -9,7 +9,7 @@ import math
 from pathlib import Path
 import types
 import unittest
-from contextlib import closing
+from contextlib import ExitStack, closing
 
 import numpy as np
 
@@ -177,7 +177,7 @@ def load_module():
         else:
             setattr(owner, name, value)
 
-    namespace = {"np": np, "math": math, "closing": closing, "F32": np.dtype("<f4"),
+    namespace = {"np": np, "math": math, "closing": closing, "ExitStack": ExitStack, "F32": np.dtype("<f4"),
                  "ANIMATION_FPS": 32, "ANIMATION_MAXIMUM_FRAME": 1_048_574,
                  "ANIMATION_MAXIMUM_KEYS": 1_048_576, "ANIMATION_MAXIMUM_BYTES": 128 * 1024 * 1024,
                  "ANIMATION_MAXIMUM_QUATERNION_PROOF_NODES": 4_194_304,

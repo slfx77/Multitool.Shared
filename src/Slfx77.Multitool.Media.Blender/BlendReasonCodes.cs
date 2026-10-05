@@ -9,6 +9,15 @@ namespace Slfx77.Multitool.Media.Blender;
 /// </remarks>
 internal static class BlendReasonCodes
 {
+    /// <summary>Original package members survive in versioned persistent source texts, independently of native projection.</summary>
+    public const string SourceCarrier = "source-carrier-v1";
+
+    /// <summary>Original face order, corner identities and attribute bytes remain reconstructable metadata.</summary>
+    public const string GeometrySourceCarrier = "geometry-source-carrier-v1";
+
+    /// <summary>Every material identity and mapping is retained, including resources unused by geometry.</summary>
+    public const string MaterialSourceCarrier = "material-source-carrier-v1";
+
     /// <summary>Qualified local Granny SRT expressions become bounded full matrix channels.</summary>
     public const string AnimationGrannySrtComponents = "animation-granny-srt-components";
     /// <summary>Qualified source arithmetic is bounded against its continuous reference.</summary>

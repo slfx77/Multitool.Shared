@@ -283,6 +283,9 @@ internal static class BlendAdmission
             F(
                 $"Format '{Clip(document.SourceFormat)}', name '{Clip(document.Name)}', identity {(document.SourceIdentity is null ? "(none)" : "'" + Clip(document.SourceIdentity) + "'")} carried as mt_source_format, mt_name and mt_source_identity.")));
 
+        rows.Add(Row(DocumentTarget, "sourceCarrier", ModelFidelityOutcome.Metadata, BlendReasonCodes.SourceCarrier,
+            "Version 1 persistent source texts retain the original immutable ModelDocument snapshot and every package member byte. Independent saved-file readback compares recovered source values and bytes to a separate original document dump; this metadata retention does not certify native geometry or rendering."));
+
         foreach (var layer in document.LayerSets)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -429,6 +432,8 @@ internal static class BlendAdmission
             cancellationToken.ThrowIfCancellationRequested();
             var material = document.Materials[index];
             var target = new SceneElementRef(SceneElementKind.Material, index);
+            rows.Add(Row(target, "sourceCarrier", ModelFidelityOutcome.Metadata, BlendReasonCodes.MaterialSourceCarrier,
+                "The original material and its image/sampler mappings remain in the immutable document snapshot at their original indices. Native material owners use fake users, including unused resources; no triangle binding is invented."));
             if (BlendTransmission.IsDeclared(material))
             {
                 var limitation = BlendTransmission.Limitation(material);
@@ -800,10 +805,13 @@ internal static class BlendAdmission
                         F(
                             $"{primitive.Indices.Count / 3 - omitted} retained triangles from {primitive.Vertices.Count} source vertices{(primitive.PointIndices is null ? " created directly" : " welded by explicit source point identity, retaining unused point-domain size as metadata")}; omitted triangles have a separate fidelity row.")));
                 if (omitted > 0)
-                    rows.Add(Row(target, "topology/degenerate", ModelFidelityOutcome.Dropped,
+                    rows.Add(Row(target, "topology/degenerate", ModelFidelityOutcome.Degraded,
                         BlendReasonCodes.FacesRepeatVertex,
                         F(
-                            $"{omitted} faces repeat a vertex, including {repeatedPolygons} polygons that may cover area. Blender omits them and retains only the count in mt_degenerate_faces_omitted, not their corner records or face attributes. This loss does not satisfy the cut-1a acceptance gate.")));
+                            $"{omitted} faces repeat a vertex, including {repeatedPolygons} polygons that may cover area. Blender omits them from native geometry and records the count in mt_degenerate_faces_omitted. Original ordered faces, corners and attribute bytes remain independently reconstructable in the version 1 source carrier; native geometry remains degraded.")));
+                rows.Add(Row(target, "topology/source", ModelFidelityOutcome.Metadata,
+                    BlendReasonCodes.GeometrySourceCarrier,
+                    "Original document indices, face sizes, ordered corners, point identities, source skin lanes, legacy colors and attribute declarations/bytes remain in the immutable source snapshot independently of native projection. Exact metadata retention is separate from native geometry fidelity."));
                 rows.Add(Row(target, "uv/0", ModelFidelityOutcome.Exact, BlendReasonCodes.UvMap,
                     "Vertex texture coordinates as UV map uv0 with the V axis flipped once."));
                 for (var set = 1; set <= primitive.AdditionalTextureCoordinates.Count; set++)

@@ -12,6 +12,18 @@ namespace Slfx77.Multitool.Media.Blender.Tests;
 /// </summary>
 public sealed class BlendAdmissionMaterialRowTests
 {
+    /// <summary>Unused resource identity remains metadata and does not certify an invented material binding.</summary>
+    [Fact]
+    public async Task UnusedMaterialHasPersistentSourceMetadata()
+    {
+        using var tree = new BlendTestTree();
+        var plan = await BlendTestWriter.PlanAsync(tree, BlendSourceCarrierTests.Document());
+        var rows = plan.Fidelity.Rows.Where(row => row.ReasonCode == BlendReasonCodes.MaterialSourceCarrier).ToArray();
+        Assert.Equal(2, rows.Length);
+        Assert.All(rows, row => Assert.Equal(ModelFidelityOutcome.Metadata, row.Outcome));
+        Assert.Contains(rows, row => row.Target == new SceneElementRef(SceneElementKind.Material, 1));
+    }
+
     private static readonly string[] BlendInputNames =
         ["Zero", "SourceColor", "DestinationColor", "SourceAlpha", "DestinationAlpha", "SourceAlphaSaturate"];
 
@@ -297,7 +309,8 @@ public sealed class BlendAdmissionMaterialRowTests
             specularColor: new Vector3(0.5f), glossiness: 20, emissiveColor: new Vector3(0.1f), emissiveMultiplier: 2);
         var plan = await BlendTestWriter.PlanAsync(tree,
             BlendTestScenes.WithMaterial(SceneMaterial.FromSource("gamebryo", source)));
-        BlendFidelityRows.Expect(BlendFidelityRows.Single(plan, BlendFidelityRows.Material(), "source"),
+        BlendFidelityRows.Expect(Assert.Single(BlendFidelityRows.Of(plan, BlendFidelityRows.Material()),
+                candidate => candidate.FeatureId == "source"),
             ModelFidelityOutcome.Metadata);
     }
 

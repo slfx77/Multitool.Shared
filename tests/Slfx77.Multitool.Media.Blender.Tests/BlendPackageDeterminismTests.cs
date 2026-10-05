@@ -26,7 +26,7 @@ public sealed class BlendPackageDeterminismTests
     }
 
     /// <summary>
-    ///     The manifest comes first, streams follow grouped by primitive in ascending (mesh, primitive) order, images are
+    ///     The manifest and original source snapshot come first, streams follow grouped by primitive in ascending order, images are
     ///     sorted by digest, and every entry is stored uncompressed at the DOS epoch.
     /// </summary>
     [Fact]
@@ -36,10 +36,11 @@ public sealed class BlendPackageDeterminismTests
         using var package = await BlendTestPackage.WriteAsync(tree, BlendTestScenes.Rich());
         var names = package.Names;
         Assert.Equal("manifest.json", names[0]);
+        Assert.Equal("source/model-document.json", names[1]);
         var streams = names.Where(name => name.StartsWith("streams/", StringComparison.Ordinal)).ToList();
         var images = names.Where(name => name.StartsWith("images/", StringComparison.Ordinal)).ToList();
-        Assert.Equal(names.Skip(1).Take(streams.Count), streams);
-        Assert.Equal(names.Skip(1 + streams.Count), images);
+        Assert.Equal(names.Skip(2).Take(streams.Count), streams);
+        Assert.Equal(names.Skip(2 + streams.Count), images);
         var primitives = streams.Select(name => name[..name.IndexOf('.', StringComparison.Ordinal)]).ToList();
         Assert.Equal(primitives.OrderBy(name => name, StringComparer.Ordinal).ToList(), primitives);
         Assert.Equal(images.OrderBy(name => name, StringComparer.Ordinal).ToList(), images);

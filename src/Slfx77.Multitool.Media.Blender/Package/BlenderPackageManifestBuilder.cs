@@ -53,7 +53,7 @@ internal static class BlenderPackageManifestBuilder
             throw new NotSupportedException("Native direct-matrix hierarchy layout cannot change a static rest-only bind projection; this combination requires a separate binding certificate.");
         ValidateLayerSelection(document, request.Options.Layers, cancellationToken);
 
-        var streams = new List<BlenderPackageEntry>();
+        var streams = new List<BlenderPackageEntry> { BlenderPackageSourceSnapshot.CreateEntry(document) };
         var images = new SortedDictionary<string, BlenderPackageEntry>(StringComparer.Ordinal);
 
         var units = document.Units is { } declaredUnits
@@ -179,6 +179,8 @@ internal static class BlenderPackageManifestBuilder
             document.Animations.Count, fidelity.AsReadOnly(), document.ExtrasJson,
             animations.Count == 0 ? null : animations)
         {
+            SourceSnapshotSchemaVersion = 1,
+            SourceSnapshotPath = BlenderPackageSourceSnapshot.EntryName,
             AnimationSources = animationSources.Count == 0 ? null : animationSources,
             Cameras = cameras.Count == 0 ? null : cameras,
             EvaluationVersion =

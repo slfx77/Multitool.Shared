@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: 0BSD
 
-using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Xunit;
@@ -92,7 +91,8 @@ public sealed class BlendNativeSingletonSampleTests
                 new SceneNode("second", new SceneGranny2Frame(SceneGrannySrt.Identity,
                     SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24))], [],
             animations: [new SceneAnimation("active", [], matrixTracks: [new SceneMatrixTrack(0, native),
-                new SceneMatrixTrack(1, native)], durationSeconds: 1), new SceneAnimation("absent", [], durationSeconds: 1)],
+                new SceneMatrixTrack(1, native)], durationSeconds: 1),
+                new SceneAnimation("absent", [], durationSeconds: 1, events: [new SceneAnimationEvent(0, "marker")])],
             units: new SceneUnits(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.ZUp);
     }
 }

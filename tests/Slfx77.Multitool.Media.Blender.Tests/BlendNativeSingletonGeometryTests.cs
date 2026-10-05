@@ -180,7 +180,7 @@ public sealed class BlendNativeSingletonGeometryTests
                 new SceneMesh("rigid", [new ScenePrimitive("rigid", plain, Triangle)])],
             skins: [new SceneSkin("skin", Root, Binds)],
             animations: [new SceneAnimation("active", [], matrixTracks: [new SceneMatrixTrack(0, native)], durationSeconds: 1),
-                new SceneAnimation("absent", [], durationSeconds: 1)],
+                new SceneAnimation("absent", [], durationSeconds: 1, events: [new SceneAnimationEvent(0, "marker")])],
             units: new SceneUnits(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.ZUp);
     }
 }

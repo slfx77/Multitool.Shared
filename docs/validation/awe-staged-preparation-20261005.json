@@ -1,0 +1,253 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-05",
+  "scope": "Renderer-owned rest sample reused for native GUI framing and admission, staged candidate lifetime, and canonical AWE adoption. Component progress; all six milestones and TB1-TB6 remain incomplete.",
+  "commits": {
+    "shared": "c11b7268841c1f742a0035033cb37399ff5e0d0f",
+    "awe": "3b8d73c68bf5e4ba69c744e4753e170301e519d0",
+    "aweSharedPin": "c11b7268841c1f742a0035033cb37399ff5e0d0f"
+  },
+  "implementation": [
+    "NativeSceneRequest retains one prepared coherent rest sample used for material admission, bounds and native presentation. Bounds are computed on the preparation worker and retrieved as immutable data.",
+    "The existing controller stages replacement before retiring the current view. Unsupported material, empty bounds and framing failure retire only the candidate. Full predecessor preparation drains across intermediate canceled requests, Clear and explicit Replace.",
+    "Typed CPU capability failure is distinct from source factory, malformed image, budget, GPU and cleanup failures. Failed retirement remains reachable by the existing owner.",
+    "Canonical AWE removes independent GUI scene/material/rest framing preflight, retaining game adaptation and explicit unsupported fallback. CLI capture preflight remains separate."
+  ],
+  "sourceCorrespondence": {
+    "sharedBuildParent": "0c90e9d371bfacb6f0d0116ba5c3851c0de27f42",
+    "aweBuildParent": "70b1a2389ad0f360a451107996c32a64119a7e22",
+    "note": "Builds preceded source commits. The staged source bytes were committed unchanged; no post-commit rebuild was performed merely to change informational identity. Source-hashed scoped reviews describe the tested files.",
+    "sharedReview": {
+      "repository": "Multitool.Shared",
+      "path": "docs/complexity/native-staged-preparation.json",
+      "sha256": "69d361136a9cf1e58b93db1fb3c196c4ce254f3e03b622c13c2da8dfcb2f5dbc"
+    },
+    "aweReview": {
+      "repository": "AweMultitool",
+      "path": "docs/complexity/shared-rest-framing.json",
+      "sha256": "06f1369e460e0579d4aa5a6adc58bb2bcbdd1f63cecd265b74499307f795723d"
+    },
+    "awePresenter": {
+      "repository": "AweMultitool",
+      "path": "src/AweMultitool/App/Helpers/NativeModelPresenter.cs",
+      "sha256": "02ba4c1f7d6bcaeab52db590e29fba24dc05a74f9eeb2e6290fb6ffc0ff511d8"
+    }
+  },
+  "builds": [
+    {
+      "project": "Shared ControlGallery",
+      "log": {
+        "repository": "Multitool.Shared",
+        "path": "TestOutput/staged-preparation-20261005/gallery-build.log",
+        "sha256": "a4aef91ee66ab4ad35dac41e6c5eb8f796395e6c718d3249a8b88b989cbee692"
+      },
+      "analyzerProfile": "Full",
+      "restore": "--no-restore; existing exact lock/assets graph",
+      "warnings": 939,
+      "errors": 0,
+      "elapsedApproximate": "00:04:07"
+    },
+    {
+      "project": "Shared ControlGallery",
+      "log": {
+        "repository": "Multitool.Shared",
+        "path": "TestOutput/staged-preparation-20261005/gallery-build2.log",
+        "sha256": "f0bbeed8903d1922da4ce7560a0bfeaa6a81f2fc7d77e2bbbd1a2fa71daa0729"
+      },
+      "analyzerProfile": "Full",
+      "restore": "--no-restore; existing exact lock/assets graph",
+      "warnings": 385,
+      "errors": 0,
+      "elapsedApproximate": "00:02:01"
+    },
+    {
+      "project": "Shared ControlGallery",
+      "log": {
+        "repository": "Multitool.Shared",
+        "path": "TestOutput/staged-preparation-20261005/gallery-build3.log",
+        "sha256": "040ff23a89ad7dd5351297bda7638c62a12c961f61c5e137cc3b04254e17d566"
+      },
+      "analyzerProfile": "Full",
+      "restore": "--no-restore; existing exact lock/assets graph",
+      "warnings": 273,
+      "errors": 0,
+      "elapsedApproximate": "00:01:52"
+    },
+    {
+      "project": "AWE Windows net10.0-windows10.0.26100.0",
+      "log": {
+        "repository": "AweMultitool",
+        "path": "TestOutput/staged-preparation-20261005/awe-windows-build.log",
+        "sha256": "cbfadc0e84d134eee9efe3df98c550309393ff5cdb7936303361b2ac7a7832cd"
+      },
+      "analyzerProfile": "Full",
+      "restore": "--no-restore; existing exact lock/assets graph",
+      "warnings": 762,
+      "errors": 0,
+      "elapsed": "00:04:59.36"
+    }
+  ],
+  "nativeChecks": {
+    "preparation": {
+      "passed": 79,
+      "failed": 0,
+      "checks": {
+        "repository": "Multitool.Shared",
+        "path": "TestOutput/staged-preparation-20261005/preparation2/checks.json",
+        "sha256": "5ac5fa648b5a7acc397f6b3b3dcc33b6f742b2de2a70ff7305d8afa3535c8fc7"
+      },
+      "cleanup": {
+        "repository": "Multitool.Shared",
+        "path": "TestOutput/staged-preparation-20261005/preparation2/cleanup.json",
+        "sha256": "bf02c3752d12007a41a5d08b4f59b39598707467775d0a57e2c6f70ad118dde7"
+      },
+      "run": {
+        "repository": "Multitool.Shared",
+        "path": "TestOutput/staged-preparation-20261005/preparation2/run.json",
+        "sha256": "fbb4080c1652b3e97084441cef0747132d90dbc98f5810435689fc11c92f2e57"
+      }
+    },
+    "selection": {
+      "passed": 7,
+      "failed": 0,
+      "checks": {
+        "repository": "Multitool.Shared",
+        "path": "TestOutput/staged-preparation-20261005/selection2/selection.json",
+        "sha256": "6ce1d1522b5e1d994e6bbde7b3bbd1460bf897972beada630fb086d28deac349"
+      },
+      "run": {
+        "repository": "Multitool.Shared",
+        "path": "TestOutput/staged-preparation-20261005/selection2/run.json",
+        "sha256": "52e16dd081d43c6a76c0c6b8ce463371a64e93c5d53d53fe84019df992d7c9b0"
+      }
+    },
+    "retirement": "Normal window closure; native devices/leases released. Deliberately failed source cleanup remains recorded as retained failure, not successful source release.",
+    "pixels": "Five existing native captures retained. No fresh external pixel-oracle comparison in this increment."
+  },
+  "aweGuiRuns": [
+    {
+      "name": "awe-preview1",
+      "scriptedPresentationAndRetirementPassed": true,
+      "visualAccepted": false,
+      "visualObservation": "Black client area; cause unconfirmed.",
+      "run": {
+        "repository": "Multitool.Shared",
+        "path": "TestOutput/staged-preparation-20261005/awe-preview1/run.json",
+        "sha256": "98b4931ae2ef3ad91d4e50044aff821ebeb83d784c69faca37e71ed9463597bb"
+      },
+      "trace": {
+        "repository": "Multitool.Shared",
+        "path": "TestOutput/staged-preparation-20261005/awe-preview1/parity.jsonl",
+        "sha256": "32bea839c0d612954feb191918989e624cbdc8fe0f61a641d37029773641eaff"
+      },
+      "uiAutomation": {
+        "repository": "Multitool.Shared",
+        "path": "TestOutput/staged-preparation-20261005/awe-preview1/accessibility.json",
+        "sha256": "d2e117a68d7d20b561172dcb1f82a07a94723646887f0784fc40b62a8623b8f7"
+      },
+      "screenshot": {
+        "repository": "Multitool.Shared",
+        "path": "TestOutput/staged-preparation-20261005/awe-preview1/awe-native-preview.png",
+        "sha256": "04103b06cd9cb3e5e4535970639ba25774adec8722d1303923d40343da2206f4"
+      },
+      "fixtureSha256": "1A192F19E21B9152C2526FA4BC8713C8A74F2E74949A24FE91852C1304D65D81",
+      "applicationSha256": "A9D4297D1CFA5983F4B2DA220B81291253BD02CB70D689F0401562E2CE60F719"
+    },
+    {
+      "name": "awe-barrel1",
+      "scriptedPresentationAndRetirementPassed": true,
+      "visualAccepted": false,
+      "visualObservation": "Black client area; cause unconfirmed.",
+      "run": {
+        "repository": "Multitool.Shared",
+        "path": "TestOutput/staged-preparation-20261005/awe-barrel1/run.json",
+        "sha256": "b421fe531894ed0558cc032b7eba27f4af8bd16bd04b42d2a9c7bed8d05082db"
+      },
+      "trace": {
+        "repository": "Multitool.Shared",
+        "path": "TestOutput/staged-preparation-20261005/awe-barrel1/parity.jsonl",
+        "sha256": "2ea1fd158a1e0115f8e7f0e4a055b9e0191f23c0a0203f7568b96eba7d519295"
+      },
+      "uiAutomation": {
+        "repository": "Multitool.Shared",
+        "path": "TestOutput/staged-preparation-20261005/awe-barrel1/accessibility.json",
+        "sha256": "4e4b94afdc2eb04e3dea3c58e6276f1c6b6f912713bfd6a4ce9f64a5542a8b98"
+      },
+      "screenshot": {
+        "repository": "Multitool.Shared",
+        "path": "TestOutput/staged-preparation-20261005/awe-barrel1/awe-native-preview.png",
+        "sha256": "04103b06cd9cb3e5e4535970639ba25774adec8722d1303923d40343da2206f4"
+      },
+      "fixtureSha256": "ED57BA1FC9A18F0390E29233FFDC169D3AA37FFBD728DFA0BC5AC474F5CE4EDD",
+      "applicationSha256": "A9D4297D1CFA5983F4B2DA220B81291253BD02CB70D689F0401562E2CE60F719"
+    },
+    {
+      "name": "awe-barrel2",
+      "scriptedPresentationAndRetirementPassed": true,
+      "visualAccepted": false,
+      "visualObservation": "Black client area; cause unconfirmed.",
+      "run": {
+        "repository": "Multitool.Shared",
+        "path": "TestOutput/staged-preparation-20261005/awe-barrel2/run.json",
+        "sha256": "365d828d2187271607875ce2999de75c82afa83f57aabe2c0a249410c6cd20f5"
+      },
+      "trace": {
+        "repository": "Multitool.Shared",
+        "path": "TestOutput/staged-preparation-20261005/awe-barrel2/parity.jsonl",
+        "sha256": "d13ae729f071b45d736a715d449093047cb81faa3bba543079280c3bca349eec"
+      },
+      "uiAutomation": {
+        "repository": "Multitool.Shared",
+        "path": "TestOutput/staged-preparation-20261005/awe-barrel2/accessibility.json",
+        "sha256": "8550285ae228ab0529a6409c4290aedcd43fbaa2bec8780faba9022fc7505e60"
+      },
+      "screenshot": {
+        "repository": "Multitool.Shared",
+        "path": "TestOutput/staged-preparation-20261005/awe-barrel2/awe-native-preview.png",
+        "sha256": "735aa5db5c90bc2aad317b339d4af3334f15d3e246b716ac8f4604deaa036a3e"
+      },
+      "fixtureSha256": "ED57BA1FC9A18F0390E29233FFDC169D3AA37FFBD728DFA0BC5AC474F5CE4EDD",
+      "applicationSha256": "A9D4297D1CFA5983F4B2DA220B81291253BD02CB70D689F0401562E2CE60F719"
+    }
+  ],
+  "limitations": [
+    "Native presentation and UI Automation succeeded, but all three captured GUI images have a black client. The screen-DC attempt also remains black. Visual acceptance is OPEN; successful screenshot command exit is not visual success. Cause remains under investigation.",
+    "First GUI harness attempt used an absent module import and started no application. It was corrected to the pinned Shared build module; the later presentation/retirement runs are separate.",
+    "Build warnings are existing diagnostics across different incremental graphs; warning totals are not a remediation trend or a clean-analysis claim.",
+    "No new general renderer, original game-material, source-parsing, conversion fidelity, actual AWE scene-selector interaction, benchmark, clean recursive restore, Linux/macOS or release acceptance.",
+    "No new clone, worktree, full backup, public push, package or release. Other consumer pins and peer dirty files remain preserved."
+  ],
+  "next": "Resolve whole-client WinUI composition/capture failure before GUI visual acceptance; continue capture/thumbnail duplicate-preparation removal independently.",
+  "compositionDiagnostic": {
+    "run": {
+      "repository": "Multitool.Shared",
+      "path": "TestOutput/staged-preparation-20261005/awe-composition/run.json",
+      "sha256": "6613585ef1630c1f930001e440552d9eb93205a178ecce7ea9ea4ea495a4882e"
+    },
+    "uiAutomation": {
+      "repository": "Multitool.Shared",
+      "path": "TestOutput/staged-preparation-20261005/awe-composition/settings-accessibility.json",
+      "sha256": "155ff82b37db7e19071e872644b64acd3bafa2670329fa5a2694b52912d5b822"
+    },
+    "screenshots": [
+      {
+        "repository": "Multitool.Shared",
+        "path": "TestOutput/staged-preparation-20261005/awe-composition/awe-native-window.png",
+        "sha256": "04103b06cd9cb3e5e4535970639ba25774adec8722d1303923d40343da2206f4"
+      },
+      {
+        "repository": "Multitool.Shared",
+        "path": "TestOutput/staged-preparation-20261005/awe-composition/awe-native-preview.png",
+        "sha256": "3858d715328ed9e60651462ebbc04f0fdf76a98941a51b31d811af5315596eed"
+      },
+      {
+        "repository": "Multitool.Shared",
+        "path": "TestOutput/staged-preparation-20261005/awe-composition/awe-settings.png",
+        "sha256": "231438da3011e73e5bdc48588af2b548a472c6c297122716a8b631ef1172824e"
+      }
+    ],
+    "scriptedPassed": true,
+    "visualAccepted": false,
+    "observation": "Both ordinary and screen-DC captures remain black after a bounded settle. UIA confirms Settings navigation and maximized layout with visible Theme/Language controls, but the whole XAML client remains black in the captured Settings frame. This rules out only a mesh-specific black render; global application/compositor/capture cause remains unresolved. No additional capture retries in this increment."
+  }
+}

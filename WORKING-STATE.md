@@ -9,27 +9,28 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: AWE shared rest framing adopted; remaining native preparation next (October 5).**
+**Active: AWE renderer-prepared GUI framing adopted; capture preflight next (October 5).**
 
-Shared `d0e851e8` corrects duplicate-joint weight evidence after normalization;
-`3c9d8c74` adds bounded rest framing to the existing presentation workspace.
-AWE `70b1a23` adopts the exact `3c9d8c74` pin in the canonical checkout and reuses
-admission bounds, removing one complete redundant rest-pose preparation.
-The renderer-specific material sample and coherent renderer sample still run.
+Shared `c11b7268` owns staged preparation through its existing scene controller.
+AWE `3b8d73c` adopts that exact pin and frames/admits scenes from the same prepared
+renderer sample. Rejected candidates preserve the current preview and camera;
+supersession, cancellation, Clear and shutdown drain earlier pending preparation.
+Source, image, budget, GPU and cleanup failures retain their distinct behavior.
 
-All 70 selected Media, 19 Core and 87 AWE cases pass without skips. Full portable
-and Windows GUI builds pass with zero errors and existing warnings. The initial
-runner-option refusal and the 86-pass/one-failure JSON fixture run are retained;
-`001a709` repairs only fixture construction and all assertions remain intact.
-Evidence: `docs/validation/awe-rest-framing-20261005.json`. No new GUI interaction,
-rendered comparison, benchmark, clean recursive restore or release claim.
+Actual native preparation79 and selection7 pass. Full Windows builds pass with
+existing warnings (final Gallery273, AWE762), zero errors. Actual AWE placement
+and barrel presentation/retirement passes. GUI visual acceptance is OPEN: ordinary
+and screen-DC captures show a black client, also after UIA-confirmed Settings
+navigation/maximization. Native submission is not visible-screen proof; no fresh
+conversion fidelity, pixel oracle, benchmark or release acceptance is claimed.
+Evidence: `docs/validation/awe-staged-preparation-20261005.json`.
 
-AWE is committed and clean; other consumer pins and peer changes are preserved.
-All owned checks are terminal. Continue consolidating repeated native preparation
-using existing source/renderer ownership. The engine-disassembly action remains
-separately blocked and was not retried. Bethesda snapshot5 remains unvalidated
-under its existing grant; the returning Claude session owns that work. The goal
-and full six-milestone/TB1-TB6 program remain active and incomplete.
+Current next code: AWE `App/NativeCapture.cs` redundant material-only sampling,
+retaining document preflight and the actual capture owner's sampled admission.
+Whole-client composition/capture diagnosis remains an independent open issue.
+All owned checks are terminal. Other consumer pins and peer dirt remain intact;
+Bethesda snapshot5 is still unvalidated and owned by the returning Claude session.
+The six-milestone/TB1-TB6 goal remains active and incomplete.
 
 **Previous checkpoint: conversion-purpose dumps integrated; same-read snapshots pending (October 5).**
 

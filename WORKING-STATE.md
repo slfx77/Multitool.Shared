@@ -9,7 +9,39 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: barrel transparency repair built and visually checked (October 5).**
+**Active: original AWE material fields retained and inspected (October 5).**
+
+AWE `0dfacc3268ff75796de3b509af3c6f480cb89e0c` retains original Granny material
+`Maps` and `ExtendedData` through the existing inspection/native-state pipeline.
+Ordered declarations, scalar bits, section/schema identities, shared references
+and cycles survive. Bounded traversal treats only recognized texture descriptors
+as explicit payload boundaries; an unrelated custom property named Texture remains
+inspectable. Pending material graphs now count against the existing text budget.
+The Shared pin remains `5cf29f32`; canonical AWE is clean and current.
+
+The locked Full portable application/test build passes with 16 existing test
+warnings, zero errors and no changed-file findings. All 37 selected tests pass,
+including ten new graph cases. The actual original barrel succeeds through
+`mesh dump`, exposing 54 material-graph objects. Its retained fields include
+`Two-sided = 0`, `Shader Name = Blinn`, `Opacity = 1`, and bitmap
+`PreMultAlpha = 1`; diffuse and opacity map entries share the same source object.
+These authored fields are not yet verified game render-state instructions.
+No rendered material defaults or conversion semantics changed in this increment.
+
+Next: verify original-game use of the retained material fields before mapping
+culling, opacity, premultiplication or shading. Complete animated conversion and
+native preparation remain open. Foundation retains R1/R2 and reusable preparation;
+Bethesda owns the coordinated Blender carrier/readback work, now including its
+three explicitly approved image-retention files. No peer source or pin moved.
+
+Evidence: `docs/validation/granny2-material-graph-20261005.json`; AWE's scoped
+callable review is `docs/complexity/granny2-material-graph.json`. Build receipts
+identify their actual pre-commit HEAD and working source; those tested bytes were
+committed unchanged. This pass is portable inspection acceptance, not new GUI,
+animation, engine, platform or release parity. All owned runs are terminal;
+existing output directories were reused, without backups, WSL or publication.
+
+**Previous checkpoint: barrel transparency repair built and visually checked (October 5).**
 
 The owner caught rear barrel geometry showing through its opaque front. Shared
 `6a234ad3` added complementary opaque-depth and soft-blend passes, but its actual

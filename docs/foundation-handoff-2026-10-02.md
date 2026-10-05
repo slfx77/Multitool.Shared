@@ -935,3 +935,71 @@ checkouts, build trees or payload copies. Windows-native checks do not launch WS
 no WSL command was invoked. AWE remains clean at `2eaf8d9`, runtime `886c49f5`,
 Shared pin `535f8b87`; other consumers, peer dirt, BMT bundle `8ca8c5e2` and all
 six milestones/TB1-TB6 remain preserved and incomplete.
+
+## October 5 — polynomial normalization bounds checked
+
+Canonical `8bb73a44` uses an equivalent centered quartic to retain repeated
+stored-norm correlation in the native pose finalizer. Every original operation
+and domain check runs before optional refinement; all six ordered operations
+retain binary64 and applicable PC24 rounding. Singleton time requests and
+singleton selected norms bypass refinement. Threshold eligibility, reciprocal
+root evaluation, branch union, discrete grids and original sampling are unchanged.
+Existing bound-intersection/rounding helpers were extracted for both refinements.
+
+Full isolated builds pass at that exact commit: 197/314 Core and 103/112 Blender
+warning baselines, no new findings, zero errors. All 208 Core and 60 Blender cases
+pass without skips. Eight new cases cover width reduction, actual source samples,
+exact singleton bits, adjacent branch crossings and original arithmetic failure.
+`complexity/granny2-normalization-image-bounds.json` reviews 20 authored callables.
+
+The original production conversion still refuses at attempt 12/revision 462,
+with the same 1,048,576-item work allowance consumed during [0,1] enclosure.
+The complete original-source geometry diagnostic at [0, Float32(1e-6)] improves
+position from 0.046582167562770484 to 0.03215874841428407 m and normals from
+0.030224734034337515 to 0.02091385828321179 degrees. Normals pass; position remains
+above 0.0005 m. All 1,395 vertices are covered. These are conservative interval
+bounds, not measured Blender displacement. Singleton zero is unchanged at
+0.00028545027192449884 m / 0.00027572223935316 degrees.
+
+Node 42/mesh 0/primitive 0/skin 0/vertex 335 still dominates position. Source X is
+[-35.11555480957034, -35.07254791259763], versus unchanged destination
+[-35.094154357910156, -35.093971252441406]. Next trace the actual source joint and
+ancestor frame/local/world/palette widths to distinguish local inflation from
+hierarchy wrapping. No specific remaining composition operation is yet established
+as the cause; no complete output, saved readback, new render or AWE pin is claimed.
+
+Receipts: `build-core-normalization-images.json`,
+`build-blender-normalization-images.json`, `native-normalization-images-blend.json`,
+and `native-normalization-images-window-{blend,measurement}.json`, all within the
+existing Reporter reproduction. The last is an independent unchanged-budget
+measurement owner, not a production continuation. All process handles are
+terminal. Six owned logs were compressed from 451,446 to 28,032 bytes with
+verified decoded SHA-256 hashes. No backup, checkout, build tree, payload copy
+or WSL invocation. AWE and other consumer pins, peer dirt and BMT bundle
+`8ca8c5e2` remain preserved; the complete M1-M6/TB1-TB6 goal remains active.
+
+The subsequent original-source hierarchy trace completed against the same built
+`8bb73a44` payload. Skin 0/joint 41 maps to node 41 (`Bip01 R Finger12`), with
+root-first ancestry [44,43,0,1,2,3,4,32,33,34,35,39,40,41]. Mesh owner node 42
+is recorded separately and is not on that chain. At [0, Float32(1e-6)], varying
+local rotation matrix widths are at most about 0.00001014. World linear widths
+grow through the chain to 0.0000855326653, including constant local descendants;
+the joint world-translation width reaches 0.001965522766. Inverse-bind palette
+composition gives translation widths [0.0220794677734375, 0.01097869873046875,
+0.021738052368164062]. All selected world/palette widths are zero at singleton
+zero. These are original-coordinate interval widths, not verified physical
+units or measured animation displacement. This identifies where intervals grow;
+it does not establish a source arithmetic defect or authorize reassociation of
+rounded source operations.
+
+The diagnostic uses the original document through the public source evaluator
+and enclosure, including mandatory source primitive-domain admission. It adds
+no deformation query, destination/writer preparation, full vertex measurement
+scan or native process. Actual-pose witnesses were deliberately omitted because
+that public path also evaluates deformation. Two queries charge 344 total work
+items within the existing allowance, with 64-node/256-joint inspection caps.
+Receipts are `source-hierarchy-widths-{blend,measurement}.json` in the same
+reproduction. Next inspect existing hierarchy and skin-position contraction
+machinery for a small sound implementation that retains all original operation
+and domain checks. The complete production attempt remains unapproved and
+unchanged; do not rerun it before a meaningful implementation improvement.

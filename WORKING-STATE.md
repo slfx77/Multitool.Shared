@@ -9,51 +9,50 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: native curve weight bounds checked; Reporter export remains open (October 5).**
+**Active: native normalization bounds checked; remaining source hierarchy inflation under investigation (October 5).**
 
-Runtime `f5ac1d25` preserves dependent weights in native linear/quadratic curve
-bounds while retaining the original arithmetic, stores, domain checks, precision
-and singleton bits. Test-only `1a34b6cf` fixes one new analyzer finding.
-Full isolated Core and Blender builds pass with baseline warnings 197/314 and
-103/112, zero errors and no remaining new findings. All 200 Core and 60 Blender
-focused cases pass; the corrected 12-case test class also passes separately.
-The scoped source-hashed review covers 18 callables in
-`docs/complexity/granny2-blend-image-bounds.json`.
+Canonical `8bb73a44` retains the repeated stored norm in polynomial quaternion
+finalization bounds. The original six operations and domain checks still run;
+thresholds, reciprocal-root behavior, source sampling, discrete grids and exact
+singletons are unchanged. Rounding/intersection helpers are shared with the prior
+curve-weight refinement. Full isolated builds retain 197/314 Core and 103/112
+Blender warning baselines, zero errors and no new findings. All 208 Core and 60
+Blender focused cases pass, including eight new cases. Scoped source-hashed review:
+20 callables in `docs/complexity/granny2-normalization-image-bounds.json`.
 
-The original Reporter probe confirms root translation Z width shrinks from
-0.1057662964 to 0.00002288818359; root quaternion Z width from 0.00325912237
-to 0.000000715255737; calf quaternion W width from 0.00480020046 to
-0.000000953674316. The three retained samples on every probed curve are
-unchanged. Samples are corroboration, not proof of the whole interval.
+The original Reporter position bound across [0, Float32(1e-6)] improves another
+31%, from 0.0465821676 to 0.0321587484 m. Normal bounds improve from 0.0302247340
+to 0.0209138583 degrees and still pass. Position remains above the 0.0005 m limit.
+These are conservative bounds, not measured displacement. All 1,395 vertices
+are covered; singleton zero remains 0.000285450272 m / 0.000275722239 degrees.
+The destination interval is unchanged; the worst source interval remains wide.
+Production still exhausts its unchanged work limit at attempt 12/revision 462.
+No complete export, saved readback, render or consumer adoption is claimed.
 
-Complete geometry across [0, Float32(1e-6)] improves from 224.560785 m /
-180 degrees to 0.0465821676 m / 0.0302247340 degrees. Normals pass; position
-still exceeds 0.0005 m. These are conservative bounds, not measured Blender
-displacement. Singleton zero remains 0.000285450272 m / 0.000275722239 degrees.
-The production attempt still exhausts its unchanged 1,048,576-item work limit
-at attempt 12, revision 462. No complete export, saved readback or render passes.
+The original-source trace is complete. Skin 0/joint 41 maps to node 41,
+`Bip01 R Finger12`; its 14-node ancestor chain grows to 0.0000855327 world-linear
+width and 0.00196552 world-translation width. Inverse-bind composition then gives
+palette-translation widths [0.0220795, 0.0109787, 0.0217381]. Singleton-zero
+matrix widths remain zero. These widths are in original source coordinates,
+not verified physical units, and do not measure actual displacement. The trace
+uses normal source-evaluator admission, no destination or deformation pass,
+and charges 344 work items across two queries. Next inspect correlation loss
+through hierarchy and skin-position composition before selecting a runtime edit;
+do not loosen limits or repeat the unchanged production attempt.
 
-Next isolate remaining source-side normalization/hierarchy interval inflation.
-A code-level candidate is `SceneGranny2SrtBounds.NormalizationFactor`'s repeated
-stored-norm polynomial; it is not yet measured attribution. Preserve original
-operation checks, branching and rounding if refining it. Do not increase limits
-or repeat the unchanged production attempt. Source and destination remain distinct.
+Exact receipts in the existing `reporter-playback-unverified` reproduction:
+`build-core-normalization-images.json`, `build-blender-normalization-images.json`,
+`native-normalization-images-blend.json` and
+`native-normalization-images-window-{blend,measurement}.json`. The latter uses a
+separate unchanged-budget diagnostic owner and cannot resume production export.
+`source-hierarchy-widths-{blend,measurement}.json` records the source-only trace.
+All execution handles are terminal. Six owned logs were compressed from 451,446
+to 28,032 bytes after decoded-hash checks. No backup, checkout, build tree or
+payload copy was created; no WSL command was invoked.
 
-Exact receipts remain in the existing `reporter-playback-unverified` reproduction:
-`build-core-blend-images.json`, `build-core-blend-images-arrays.json`,
-`build-blender-blend-images.json`, `source-blend-images-{blend,measurement}.json`,
-`native-blend-images-blend.json` and
-`native-blend-images-window-{blend,measurement}.json`. The last is a separate
-unchanged-budget diagnostic owner, not permission to resume production work.
-All execution handles are terminal. Nine owned logs were compressed from 642,101
-to 40,654 bytes after decoded-hash verification. No backups, checkouts, build trees
-or payload copies were created. Memory checks and execution stayed Windows-native;
-no WSL invocation was made.
-
-AWE is clean at docs `2eaf8d9`, runtime `886c49f5`, Shared pin `535f8b87`.
-Its prior scoped Files GUI evidence remains current; wider lifecycle, migration
-and release acceptance remain open. Peer dirt and BMT bundle `8ca8c5e2` are
-preserved. All six milestones and TB1-TB6 remain active and incomplete.
+AWE remains clean at `2eaf8d9`, runtime `886c49f5`, Shared pin `535f8b87`; its prior
+scoped GUI evidence and wider acceptance gaps remain. Peer dirt and BMT bundle
+`8ca8c5e2` are preserved. All six milestones and TB1-TB6 remain active and incomplete.
 
 **Previous checkpoint: Claude Code, October 3 afternoon, `c4be4a85`.**
 

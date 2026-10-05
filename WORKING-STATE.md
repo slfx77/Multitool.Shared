@@ -9,7 +9,29 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: original AWE material fields retained and inspected (October 5).**
+**Active: GLB bundle integrated; AWE game material policy remains next (October 5).**
+
+Canonical Shared merged Bethesda's committed GLB bundle `570b8665` at
+`65d1fd37`. The merge's runtime, test and build inputs match Bethesda's Full
+payload, whose 55 cleanup and 51 incoming cases passed; only documentation
+differs. Uncommitted Blender carrier work was excluded. The separate
+`623669f8` guard turns extreme duplicate-joint Float32 overflow into the existing
+unsupported result instead of constructing a nonfinite conversion bound.
+Its locked Full Release build passes with 697 warnings and zero errors;
+43 focused geometry cases pass without skips, including the new regression.
+Build output was partially captured and is labeled accordingly; the complete
+test result and exact source/payload hashes are retained. See
+`docs/validation/glb-bundle-integration-20261005.json` and the scoped review
+`docs/complexity/gltf-duplicate-joint-overflow.json`.
+
+All Foundation build/test runs are terminal. No application pin moved.
+Bethesda has the additional determinism and two Python fixture test grants
+recorded in the mailbox. Foundation retains R1/R2 and reusable preparation.
+Next is the original engine's draw-state/material policy for AWE, then deliberate
+consumer adoption and visual checks. Native preparation, animation, Blender
+readback and the remaining M1-M6/TB1-TB6 acceptance remain open.
+
+**Previous checkpoint: original AWE material fields retained and inspected (October 5).**
 
 AWE `0dfacc3268ff75796de3b509af3c6f480cb89e0c` retains original Granny material
 `Maps` and `ExtendedData` through the existing inspection/native-state pipeline.

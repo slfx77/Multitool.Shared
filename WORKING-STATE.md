@@ -9,40 +9,38 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: native query accounting tested; final validation waits for memory (October 4).**
+**Active: native query accounting validated; Reporter refinement still incomplete (October 4).**
 
-Canonical Shared `237a0557` now charges native matrix destination queries for
-actual binary-search steps, nearby keys, endpoint evaluations and error lanes.
-Previously each query prepaid every key in the clip, even for a singleton.
-The same persistent work limit remains. All 120 focused cases passed, with two explicit skips. Initial Full builds
-reported 110/112 warnings and no errors. The seven new warnings concern private
-cancellation-parameter order; `c460da6f` corrects those signatures without
-changing calculations. Its build handle 76025 was stopped before compilation after admission stayed
-below 4 GiB (2.68 GiB free at stop). All retained payload hashes are unchanged.
-No owned build or Blender process remains.
+Canonical Shared `237a0557` charges native matrix queries for actual searches,
+nearby keys, endpoint evaluations and error lanes, keeping the persistent work
+limit. Its 120 focused cases passed with two explicit skips. The private
+parameter-order cleanup initially missed one multiline signature; `42093d56`
+completes that repair. Final Full runtime/test builds pass with the existing
+103/112 warnings, zero errors, and all 37 affected cases pass without skips.
+Receipt: `build-native-query-order-fix-resume.json`. The failed compiler run and
+previous admission stops remain recorded; no passing evidence was overwritten.
 
-Earlier `ef9255e4` batching passed 63 cases with two explicit skips. `dde1bc61`
-stops failed non-singleton geometry windows before their remaining vertices;
-`5015660d` corrects a test fixture's authored unit normal. All 72 selected cases
-have passing evidence across the initial run and two-case repair; two explicit
-Blender checks remain skipped. Full builds retain 103/112 warnings and no errors.
-Both normal Reporter production attempts still exhaust the work allowance at
-252 retained track-candidate updates. No completed export, readback or improved
-render is claimed. The early-rejection tests establish correctness, not a
-completed-model speedup.
+The normal Reporter conversion against that exact build still exhausts the
+persistent work allowance, now during complete skin geometry at a singleton
+refinement probe. It retains 294 per-track candidate updates (previously 252),
+but produces no completed export or saved readback. This does not establish
+whole-model performance or render parity. `native-query-work-blend.json` records
+the failure. All owned build and conversion processes are terminal.
 
-Next: rerun `build-native-query-order` once memory permits, then run the normal production probe
-against its exact passing receipt. [Commands and results](docs/foundation-handoff-2026-10-02.md#native-query-work-accounting-october-4).
-The single retained reproduction is
+Next: reduce repeated full geometry work for failed singleton refinement probes
+while retaining complete accepted coverage and terminal diagnostics. Existing
+cache hits charge complete key counts, so do not add a full cache lookup to each
+point without accounting for that cost. [Continuation and evidence](docs/foundation-handoff-2026-10-02.md#corrected-accounting-build-and-original-model-result-october-4).
+
+The single current reproduction remains
 `TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified`;
-its `native-refinement-status.json` records precise state. Terminal logs were
-compressed after decoded-hash verification; no backup, checkout or payload copy.
-
-The [comparison report/video](TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified/index.html)
+`native-refinement-status.json` contains exact receipts and source hashes.
+Terminal logs are compressed with decoded-hash verification. No new backup,
+checkout or payload copy was created. The [report/video](TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified/index.html)
 and [worst-pose still](TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified/worst-pose.png)
-remain the unchanged UNVERIFIED baseline. The separate GLB exact-key bound needs
-sound tightening. Preserve unrelated dirt and Bethesda's unmerged `8ca8c5e2`
-bundle. Application pins and all M1-M6/TB1-TB6 acceptance gates remain unchanged.
+remain the unchanged UNVERIFIED baseline. GLB exact-key bounds, AWE adoption and
+all M1-M6/TB1-TB6 acceptance gates remain open. Preserve unrelated dirt,
+application pins and Bethesda's unmerged `8ca8c5e2` bundle.
 
 **Previous checkpoint: Claude Code, October 3 afternoon, `c4be4a85`.**
 

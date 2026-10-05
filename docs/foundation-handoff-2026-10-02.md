@@ -628,3 +628,28 @@ wrapper now accepts a receipt name so previous failures stay intact. No source
 capture, consumer pin or baseline visual was replaced. Terminal earlier logs
 are compressed with decoded hashes in `resume-retention.json`. The full program,
 GLB bound tightening, saved readback and AWE adoption remain incomplete.
+
+### Corrected accounting build and original-model result, October 4
+
+The resumed compiler exposed one missed multiline helper signature in the
+parameter-order cleanup (four CS1503 errors). `42093d56` fixes it. The next
+attempt ended before compilation: its handle disappeared, no matching Windows
+process remained, and its log was empty. It was replaced only after those checks.
+`build-native-query-order-fix-resume.json` completes Full runtime/test builds
+with baseline 103/112 warnings, zero errors, and 37/37 affected cases passing,
+without skips. The earlier broader 120-case pass remains applicable evidence;
+its two explicit Blender skips remain outstanding. No unchanged broad rerun.
+
+`native-query-work-blend.json` runs the normal Reporter writer against that
+passing payload. It still refuses persistent work at 294 retained per-track
+candidate updates, versus 252 before accurate query accounting. The stack now
+ends in `BlendArmatureDestinationPalette.RefineInputPosition`, reached through
+complete geometry on a singleton probe from `VisitAttempt`. No output/readback
+or visual improvement follows from that counter. All owned processes are terminal.
+
+Next investigate avoiding full-primitive traversal for already failed singleton
+probes, while preserving complete accepted windows and useful irreducible-point
+diagnostics. Existing `GetGranny2` cache hits charge the full stored key count;
+a per-probe lookup must not reintroduce the same inflated query cost. Do not
+raise the persistent allowance or relax fidelity to turn this refusal into a pass.
+The retained source/DLL comparison and renders need no recapture yet.

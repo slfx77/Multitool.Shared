@@ -9,28 +9,35 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: AWE renderer-prepared GUI framing adopted; capture preflight next (October 5).**
+**Active: native preparation reuse committed; GUI composition and fidelity gates remain open (October 5).**
 
-Shared `c11b7268` owns staged preparation through its existing scene controller.
-AWE `3b8d73c` adopts that exact pin and frames/admits scenes from the same prepared
-renderer sample. Rejected candidates preserve the current preview and camera;
-supersession, cancellation, Clear and shutdown drain earlier pending preparation.
-Source, image, budget, GPU and cleanup failures retain their distinct behavior.
+Shared `c11b7268` stages renderer-owned GUI preparation. Canonical AWE `dbdb12a`
+adopts that exact pin, shares the renderer sample for framing/admission, and removes
+the extra material-only pose allocation from capture/thumbnail preflight. Source
+capability checks, pose validation and capture-owned sample admission remain.
+Rejected GUI candidates preserve the current preview/camera; queued preparation
+and source retirement remain owned by the existing controller.
 
-Actual native preparation79 and selection7 pass. Full Windows builds pass with
-existing warnings (final Gallery273, AWE762), zero errors. Actual AWE placement
-and barrel presentation/retirement passes. GUI visual acceptance is OPEN: ordinary
-and screen-DC captures show a black client, also after UIA-confirmed Settings
-navigation/maximization. Native submission is not visible-screen proof; no fresh
-conversion fidelity, pixel oracle, benchmark or release acceptance is claimed.
-Evidence: `docs/validation/awe-staged-preparation-20261005.json`.
+Native preparation79 and selection7 pass. The latest incremental Full Windows
+build has3 existing WIN2D0001 warnings/zero errors. Four fresh native offscreen
+captures pass. Original and exported barrel PNGs exactly match the prior corrected
+image; original Reporter animation renders at0 and0.5seconds with distinct poses.
+See `docs/awe-visual-review-20260930.html` and the two October5 receipts:
+`docs/validation/awe-staged-preparation-20261005.json` and
+`docs/validation/awe-capture-preflight-20261005.json`.
 
-Current next code: AWE `App/NativeCapture.cs` redundant material-only sampling,
-retaining document preflight and the actual capture owner's sampled admission.
-Whole-client composition/capture diagnosis remains an independent open issue.
-All owned checks are terminal. Other consumer pins and peer dirt remain intact;
-Bethesda snapshot5 is still unvalidated and owned by the returning Claude session.
-The six-milestone/TB1-TB6 goal remains active and incomplete.
+GUI visual acceptance remains OPEN: both ordinary and screen-DC captures show
+an entirely black XAML client, even after verified Settings navigation/resize.
+UIA, native submission and orderly retirement pass. Narrow startup/resource/payload
+and event-log review found no confirmed cause. Do not repeat the same capture
+loop or treat offscreen renders as GUI proof. Next diagnostic should isolate a
+normal no-model startup from native-viewport activation before changing code.
+Source/game material fidelity and R1/R2 animated conversion also remain unfinished;
+this preparation increment does not solve them or claim measured speed/memory savings.
+
+AWE is committed and clean; all owned checks are terminal. Other consumer pins,
+peer dirt and Bethesda's unvalidated snapshot5 remain untouched. Full M1-M6,
+TB1-TB6, clean recursive/platform/release and quality acceptance remain open.
 
 **Previous checkpoint: conversion-purpose dumps integrated; same-read snapshots pending (October 5).**
 

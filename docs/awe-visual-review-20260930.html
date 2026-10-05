@@ -57,6 +57,7 @@
     <p class="notice"><strong>Eye posing remains authored.</strong> These captures do not add or demonstrate gaze tracking toward the viewer. The character GUI also retains its visible “Incomplete preview” warning. Earlier screenshots retain their recorded source versions; the current static export increment does not establish completed migration or a clean release.</p>
   </header>
   <nav aria-label="Review sections">
+    <a href="#prepared-captures">Current native capture check</a>
     <a href="#barrel-depth">Barrel transparency correction</a>
     <a href="#native-animation">Native animation and conversion preview</a>
     <a href="#image-recovery">Image-frame failure recovery</a>
@@ -74,6 +75,23 @@
     <a href="#jimmy">Historical Jimmy portrait</a>
     <a href="#door">Jimmy Neutron model</a>
   </nav>
+
+  <section id="prepared-captures" aria-labelledby="prepared-captures-title">
+    <h2 id="prepared-captures-title">Current native captures after preparation reuse</h2>
+    <p>AWE now shares the renderer's prepared sample for GUI framing and avoids a second material-only pose evaluation during native captures and thumbnails. These fresh images come from the actual Windows application command, using its native offscreen renderer.</p>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/staged-preparation-20261005/capture-preflight2/barrel-export.png"><img src="../TestOutput/staged-preparation-20261005/capture-preflight2/barrel-export.png" width="640" height="480" alt="Current native barrel capture: solid wooden front planks and a visible bottom metal band."></a></div>
+        <figcaption>The original GR2 and saved GLB still reproduce the earlier corrected barrel PNG exactly.</figcaption>
+      </figure>
+      <figure>
+        <div class="image"><a href="../TestOutput/staged-preparation-20261005/capture-preflight2/reporter-half.png"><img src="../TestOutput/staged-preparation-20261005/capture-preflight2/reporter-half.png" width="640" height="480" alt="Current native Reporter character at half a second of its original idle animation, with authored clothing and headset textures."></a></div>
+        <figcaption>Original Reporter model and idle animation at 0.5 seconds. <a href="../TestOutput/staged-preparation-20261005/capture-preflight2/reporter-0.png">Compare the pose at zero seconds</a>.</figcaption>
+      </figure>
+    </div>
+    <p class="meta">October 5: AWE <code>dbdb12a</code>, Shared pin <code>c11b7268</code>. Four native capture commands pass. Incremental Full Windows build: three existing warnings, zero errors. <a href="validation/awe-capture-preflight-20261005.json">Source, payload and image evidence</a>.</p>
+    <p class="notice">These are offscreen renders, not fresh GUI screenshots. The GUI responds to automation and reports native presentation, but captured windows remain black even after switching to Settings. That visual acceptance gap remains open. The animated GLB conversion and original-game material fidelity also remain unverified.</p>
+  </section>
 
   <section id="barrel-depth" aria-labelledby="barrel-depth-title">
     <h2 id="barrel-depth-title">Barrel: rear faces no longer show through the front</h2>

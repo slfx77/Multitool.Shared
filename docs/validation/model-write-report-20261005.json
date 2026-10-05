@@ -87,5 +87,5 @@
       }
     }
   },
-  "limits": "Incremental Full builds, normal 4 GiB admission, isolated compilers and serial checks. Existing repository warnings remain; no diagnostic on these changed callables. Consumer model export/report integration and actual GUI interaction are pending; this does not close animated conversion or release gates."
+  "limits": "Incremental Full builds, normal 4 GiB admission, isolated compilers and serial checks. Existing repository warnings remain; no diagnostic on the new formatter/path-planning code; two existing inspection warnings remain on unchanged statements. Consumer model export/report integration and actual GUI interaction are pending; this does not close animated conversion or release gates."
 }

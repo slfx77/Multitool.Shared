@@ -1,0 +1,71 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-05",
+  "status": "focused-tests-passed-consumer-adoption-pending",
+  "baseCommit": "b8ebd5c1cdbf6d9f9d6812e52d38aba37f7facce",
+  "source": [
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNumericDestinationWindow.cs",
+      "sha256": "bdfd5c3c3fb4763751c1c61539b7539966dfabd1374222074bec0b1b5cb2dcd5"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendMatrixDestinationWindow.cs",
+      "sha256": "ca3afcf5608d28584cd316479d343c902e517fed3715149a11d9fde44888a4ad"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendMatrixDestinationAccountingTests.cs",
+      "sha256": "d030948d2228fcecd5fba3d687e58706a9b183e4598a818f3d3402bd246dbde2"
+    }
+  ],
+  "changes": [
+    "The typed affine matrix query omits lanes 3,7,11,15 already proved structurally fixed by RequireAffine. The existing final affine helper restores 0,0,0,1.",
+    "Generic numeric queries are unchanged. Nonstructural interval endpoints match bit-for-bit; key search/key admission stays unchanged; a chord query removes eight endpoint and four error operations.",
+    "No increased budget, relaxed bound, changed source sample, dropped clip or unchecked output."
+  ],
+  "validation": {
+    "firstBuild": {
+      "exitCode": 0,
+      "warnings": 217,
+      "errors": 0,
+      "elapsedSeconds": 27.81,
+      "evidence": {
+        "path": "TestOutput/native-export-integration-20261005/blender-build1.log",
+        "sha256": "b2ace0dee88a90470099e91370ed5826546a72b08fccd000a54af7667f8a9d6d"
+      },
+      "note": "Two new analyzer findings were fixed before the final build."
+    },
+    "finalBuild": {
+      "exitCode": 0,
+      "warnings": 416,
+      "errors": 0,
+      "elapsedSeconds": 56.35,
+      "evidence": {
+        "path": "TestOutput/native-export-integration-20261005/blender-build2.log",
+        "sha256": "781cd4198214983e1de522f3ee6b4608b029528fd798d8aa1c004638d283351e"
+      },
+      "note": "Core dependencies rebuilt after the report/planning commit changed SourceLink identity. Warning totals are aggregate incremental inputs, not a remediation trend; no changed-file diagnostics remain."
+    },
+    "tests": {
+      "passed": 64,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": {
+        "path": "TestOutput/native-export-integration-20261005/blender-tests1/tests.xml",
+        "sha256": "f81e57e39501b8c7c6d55dcf0d39927c1288239b7b7cefeb58c41244d8e418db"
+      },
+      "run": {
+        "path": "TestOutput/native-export-integration-20261005/blender-tests1/run.json",
+        "sha256": "9eb42bcd319120860eca980c0b9cb9bf4716c246b845b656e381084d9731ab2a"
+      },
+      "classes": [
+        "BlendMatrixDestinationAccountingTests",
+        "BlendMatrixDestinationTests",
+        "BlendNumericDestinationAccountingTests",
+        "BlendNumericDestinationTests",
+        "BlendNumericDestinationSnapWindowTests"
+      ]
+    }
+  },
+  "review": "Focused independent source review found no affine admission, nonstructural arithmetic, cancellation or accounting issue. All 26 source-hashed callables are recorded. New tests cover 25 cases; existing generic accounting and invalid cubic-border admission stay unchanged.",
+  "limits": "Persistent work reduction is not a wall-clock benchmark or proof that full Reporter animation now fits the writer budget. R1/R2 remain open. No new full expensive export was run. Normal 4 GiB admission and serial isolated builds/tests; no WSL, memory override, clone, backup, payload copy or publication."
+}

@@ -1,0 +1,255 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "sourceCommit": "79d8199aef48a008f7b25344cd7119fb37e7a78f",
+  "scope": "Affine-only destination query work reduction. Reviews every authored callable in two runtime files and the new focused test file. No source fidelity, export completion or runtime acceptance claim.",
+  "sourceHashDefinition": "sourceSha256 hashes the complete exact working-tree file bytes. This scoped review includes unchanged helpers in the touched kernel. A source change invalidates every row for that file. No generated or imported callable is introduced.",
+  "inputVariables": [
+    "K immutable prepared keys; V keys visited in an expanded query, including a terminating upper-bound probe; C component lanes, at most 16; affine processing retains 12.",
+    "Q actual admitted work boundaries of one fixed test query. Fault injection visits every boundary; the fixture keeps Q finite and small."
+  ],
+  "commonExternalCosts": "Assumes O(1) immutable indexing and fixed scalar interval operations. Work observers, cancellation handlers, allocation/GC, existing numerical dependencies, exception dispatch and xUnit diagnostics retain their independent costs. Persistent work counts are not elapsed-time benchmarks.",
+  "preservedBehavior": [
+    "Generic numeric API and work accounting unchanged.",
+    "All nonstructural bounds use the same operations and ordering.",
+    "Affine controls and active border derivatives retain original admission.",
+    "No work allowance, tolerance, source sample, clip, clock or candidate identity changes.",
+    "Key-search and visited-key charges retained; only discarded border arithmetic is skipped."
+  ],
+  "callableCount": 26,
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNumericDestinationWindow.cs",
+      "callable": "Enclose",
+      "sourceSha256": "bdfd5c3c3fb4763751c1c61539b7539966dfabd1374222074bec0b1b5cb2dcd5",
+      "time": "O(log K + C * V + C)",
+      "auxiliarySpace": "O(C) owned interval array and wrapper; C <= 16",
+      "assumptionsAndExternalCosts": "Includes the shared query dependencies and work observer costs. Enclose keeps all numeric lanes. Only the typed affine entry omits four already validated structural lanes and restores their exact constants with the existing helper. No source samples, candidate identities, limits or retained caches change.",
+      "reviewStatus": "static-reviewed; compilation and runtime tests pending parent execution"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNumericDestinationWindow.cs",
+      "callable": "EncloseAffine",
+      "sourceSha256": "bdfd5c3c3fb4763751c1c61539b7539966dfabd1374222074bec0b1b5cb2dcd5",
+      "time": "O(log K + C * V + C)",
+      "auxiliarySpace": "O(C) owned interval array and wrapper; C <= 16",
+      "assumptionsAndExternalCosts": "Includes the shared query dependencies and work observer costs. Enclose keeps all numeric lanes. Only the typed affine entry omits four already validated structural lanes and restores their exact constants with the existing helper. No source samples, candidate identities, limits or retained caches change.",
+      "reviewStatus": "static-reviewed; compilation and runtime tests pending parent execution"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNumericDestinationWindow.cs",
+      "callable": "EncloseCore",
+      "sourceSha256": "bdfd5c3c3fb4763751c1c61539b7539966dfabd1374222074bec0b1b5cb2dcd5",
+      "time": "O(log K + C * V + C)",
+      "auxiliarySpace": "O(C) owned interval array and wrapper; C <= 16",
+      "assumptionsAndExternalCosts": "Includes the shared query dependencies and work observer costs. Enclose keeps all numeric lanes. Only the typed affine entry omits four already validated structural lanes and restores their exact constants with the existing helper. No source samples, candidate identities, limits or retained caches change.",
+      "reviewStatus": "static-reviewed; compilation and runtime tests pending parent execution"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNumericDestinationWindow.cs",
+      "callable": "EncloseInstant",
+      "sourceSha256": "bdfd5c3c3fb4763751c1c61539b7539966dfabd1374222074bec0b1b5cb2dcd5",
+      "time": "O(log K + C * V + C)",
+      "auxiliarySpace": "O(C) owned interval array and wrapper; C <= 16",
+      "assumptionsAndExternalCosts": "Includes the shared query dependencies and work observer costs. Enclose keeps all numeric lanes. Only the typed affine entry omits four already validated structural lanes and restores their exact constants with the existing helper. No source samples, candidate identities, limits or retained caches change.",
+      "reviewStatus": "static-reviewed; compilation and runtime tests pending parent execution"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNumericDestinationWindow.cs",
+      "callable": "IncludeMatchingKeys",
+      "sourceSha256": "bdfd5c3c3fb4763751c1c61539b7539966dfabd1374222074bec0b1b5cb2dcd5",
+      "time": "O(log K + C * V)",
+      "auxiliarySpace": "O(1) excluding caller-provided C lanes",
+      "assumptionsAndExternalCosts": "Binary search and every candidate-key visit retain their original work charges. Lane exclusion affects only structural hull arithmetic; seeded/certain decisions depend on time alone and remain unchanged.",
+      "reviewStatus": "static-reviewed; compilation and runtime tests pending parent execution"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNumericDestinationWindow.cs",
+      "callable": "IncludeChord",
+      "sourceSha256": "bdfd5c3c3fb4763751c1c61539b7539966dfabd1374222074bec0b1b5cb2dcd5",
+      "time": "O(log K + C * V + C)",
+      "auxiliarySpace": "O(1) excluding caller-provided C lanes",
+      "assumptionsAndExternalCosts": "Both endpoint searches and contained-key visits remain charged. Affine queries omit exactly eight scalar endpoint calls; all remaining intervals and STEP left limits use identical operations in identical order. C is at most sixteen.",
+      "reviewStatus": "static-reviewed; compilation and runtime tests pending parent execution"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNumericDestinationWindow.cs",
+      "callable": "AddNativeErrors",
+      "sourceSha256": "bdfd5c3c3fb4763751c1c61539b7539966dfabd1374222074bec0b1b5cb2dcd5",
+      "time": "O(C)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Affine queries omit four discarded error loads and their four work charges. Each retained lane keeps its original charge, cancellation checks and interval addition.",
+      "reviewStatus": "static-reviewed; compilation and runtime tests pending parent execution"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNumericDestinationWindow.cs",
+      "callable": "StoredLoad",
+      "sourceSha256": "bdfd5c3c3fb4763751c1c61539b7539966dfabd1374222074bec0b1b5cb2dcd5",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Unchanged fixed scalar helper. Sample and Charge include arbitrary observer cost; cancellation and observer exceptions retain identity and prevent publication. Numerical primitives retain their independently reviewed implementation costs.",
+      "reviewStatus": "static-reviewed; compilation and runtime tests pending parent execution"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNumericDestinationWindow.cs",
+      "callable": "Include",
+      "sourceSha256": "bdfd5c3c3fb4763751c1c61539b7539966dfabd1374222074bec0b1b5cb2dcd5",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Unchanged fixed scalar helper. Sample and Charge include arbitrary observer cost; cancellation and observer exceptions retain identity and prevent publication. Numerical primitives retain their independently reviewed implementation costs.",
+      "reviewStatus": "static-reviewed; compilation and runtime tests pending parent execution"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNumericDestinationWindow.cs",
+      "callable": "Sample",
+      "sourceSha256": "bdfd5c3c3fb4763751c1c61539b7539966dfabd1374222074bec0b1b5cb2dcd5",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Unchanged fixed scalar helper. Sample and Charge include arbitrary observer cost; cancellation and observer exceptions retain identity and prevent publication. Numerical primitives retain their independently reviewed implementation costs.",
+      "reviewStatus": "static-reviewed; compilation and runtime tests pending parent execution"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNumericDestinationWindow.cs",
+      "callable": "Charge",
+      "sourceSha256": "bdfd5c3c3fb4763751c1c61539b7539966dfabd1374222074bec0b1b5cb2dcd5",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Unchanged fixed scalar helper. Sample and Charge include arbitrary observer cost; cancellation and observer exceptions retain identity and prevent publication. Numerical primitives retain their independently reviewed implementation costs.",
+      "reviewStatus": "static-reviewed; compilation and runtime tests pending parent execution"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNumericDestinationWindow.cs",
+      "callable": "Hull",
+      "sourceSha256": "bdfd5c3c3fb4763751c1c61539b7539966dfabd1374222074bec0b1b5cb2dcd5",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Unchanged fixed scalar helper. Sample and Charge include arbitrary observer cost; cancellation and observer exceptions retain identity and prevent publication. Numerical primitives retain their independently reviewed implementation costs.",
+      "reviewStatus": "static-reviewed; compilation and runtime tests pending parent execution"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNumericDestinationWindow.cs",
+      "callable": "LeftKey",
+      "sourceSha256": "bdfd5c3c3fb4763751c1c61539b7539966dfabd1374222074bec0b1b5cb2dcd5",
+      "time": "O(log K)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Unchanged binary search with one admitted callback per step and exact stored-key comparisons; callback and cancellation costs are external.",
+      "reviewStatus": "static-reviewed; compilation and runtime tests pending parent execution"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendMatrixDestinationWindow.cs",
+      "callable": "Enclose",
+      "sourceSha256": "ca3afcf5608d28584cd316479d343c902e517fed3715149a11d9fde44888a4ad",
+      "time": "O(log K + 12 * V)",
+      "auxiliarySpace": "O(16) fixed query and output arrays",
+      "assumptionsAndExternalCosts": "Delegates to the typed affine entry; matrices still originate in the unchanged RequireAffine admission. Generic sixteen-component numeric data cannot select this policy through its existing API.",
+      "reviewStatus": "static-reviewed; compilation and runtime tests pending parent execution"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendMatrixDestinationAccountingTests.cs",
+      "callable": "AffineQueriesPreserveBitsAndChargeOnlyRetainedArithmetic",
+      "sourceSha256": "d030948d2228fcecd5fba3d687e58706a9b183e4598a818f3d3402bd246dbde2",
+      "time": "O(1) for three fixed keys, sixteen lanes and two fixed queries",
+      "auxiliarySpace": "O(1) fixed fixture and certificate buffers",
+      "assumptionsAndExternalCosts": "Sixteen theory cases distinguish LINEAR/STEP and eight time domains. Compares every nonstructural endpoint bit to the unrestricted numeric path; exact work savings are twelve on chord paths and zero on stored-load paths. Independent assertions preserve subnormal flush bounds and signed-zero controls.",
+      "reviewStatus": "static-reviewed; compilation and runtime tests pending parent execution"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendMatrixDestinationAccountingTests.cs",
+      "callable": "AffineQueriesPreserveBitsAndChargeOnlyRetainedArithmetic: numeric work observer",
+      "sourceSha256": "d030948d2228fcecd5fba3d687e58706a9b183e4598a818f3d3402bd246dbde2",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Adds the actual numeric work charge to a scalar counter.",
+      "reviewStatus": "static-reviewed; compilation and runtime tests pending parent execution"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendMatrixDestinationAccountingTests.cs",
+      "callable": "AffineQueriesPreserveBitsAndChargeOnlyRetainedArithmetic: affine work observer",
+      "sourceSha256": "d030948d2228fcecd5fba3d687e58706a9b183e4598a818f3d3402bd246dbde2",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Adds the actual affine work charge to a separate scalar counter.",
+      "reviewStatus": "static-reviewed; compilation and runtime tests pending parent execution"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendMatrixDestinationAccountingTests.cs",
+      "callable": "AffineWorkFailureAndCancellationPublishNothing",
+      "sourceSha256": "d030948d2228fcecd5fba3d687e58706a9b183e4598a818f3d3402bd246dbde2",
+      "time": "O(Q squared) query work for Q admitted boundaries; fixed fixture bounds Q",
+      "auxiliarySpace": "O(1) peak fixed query buffers, one cancellation owner and one refusal per iteration",
+      "assumptionsAndExternalCosts": "Eight theory cases inject failure or cancellation at every actual work boundary. Checks exact exception identity or token, no partial publication, retained admitted charges and successful reuse after failures. xUnit diagnostics, allocation, cancellation and query dependencies retain external costs.",
+      "reviewStatus": "static-reviewed; compilation and runtime tests pending parent execution"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendMatrixDestinationAccountingTests.cs",
+      "callable": "AffineWorkFailureAndCancellationPublishNothing: complete work observer",
+      "sourceSha256": "d030948d2228fcecd5fba3d687e58706a9b183e4598a818f3d3402bd246dbde2",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Counts the successful query before fault injection, without modifying its result.",
+      "reviewStatus": "static-reviewed; compilation and runtime tests pending parent execution"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendMatrixDestinationAccountingTests.cs",
+      "callable": "AffineWorkFailureAndCancellationPublishNothing: exception-recording delegate",
+      "sourceSha256": "d030948d2228fcecd5fba3d687e58706a9b183e4598a818f3d3402bd246dbde2",
+      "time": "O(Q)",
+      "auxiliarySpace": "O(1) fixed query buffers",
+      "assumptionsAndExternalCosts": "Runs the actual affine query with a bounded injected callback and assigns only a successfully returned whole envelope.",
+      "reviewStatus": "static-reviewed; compilation and runtime tests pending parent execution"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendMatrixDestinationAccountingTests.cs",
+      "callable": "AffineWorkFailureAndCancellationPublishNothing: injected work observer",
+      "sourceSha256": "d030948d2228fcecd5fba3d687e58706a9b183e4598a818f3d3402bd246dbde2",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Throws the retained refusal or synchronously cancels at the selected admitted boundary. Cancellation is intentional within the synchronous work observer so the immediately following query check must observe it.",
+      "reviewStatus": "static-reviewed; compilation and runtime tests pending parent execution"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendMatrixDestinationAccountingTests.cs",
+      "callable": "GenericNumericBorderRemainsDataAndInvalidMatrixBorderIsRejected",
+      "sourceSha256": "d030948d2228fcecd5fba3d687e58706a9b183e4598a818f3d3402bd246dbde2",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Fixed three-key data proves a nonzero structural numeric lane remains valid numeric data and is rejected by unchanged affine admission.",
+      "reviewStatus": "static-reviewed; compilation and runtime tests pending parent execution"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendMatrixDestinationAccountingTests.cs",
+      "callable": "GenericNumericBorderRemainsDataAndInvalidMatrixBorderIsRejected: rejected preparation delegate",
+      "sourceSha256": "d030948d2228fcecd5fba3d687e58706a9b183e4598a818f3d3402bd246dbde2",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Calls actual matrix preparation with the fixed invalid border; no shortcut or synthetic acceptance.",
+      "reviewStatus": "static-reviewed; compilation and runtime tests pending parent execution"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendMatrixDestinationAccountingTests.cs",
+      "callable": "Values",
+      "sourceSha256": "d030948d2228fcecd5fba3d687e58706a9b183e4598a818f3d3402bd246dbde2",
+      "time": "O(1): 3 times 16 fixed stores",
+      "auxiliarySpace": "O(1): 48-float fixture array",
+      "assumptionsAndExternalCosts": "Independent source fixture construction includes exact affine constants, negative zero and both subnormal signs.",
+      "reviewStatus": "static-reviewed; compilation and runtime tests pending parent execution"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendMatrixDestinationAccountingTests.cs",
+      "callable": "Window",
+      "sourceSha256": "d030948d2228fcecd5fba3d687e58706a9b183e4598a818f3d3402bd246dbde2",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Selects fixed test endpoints and independently specified expected work savings; invalid query IDs throw.",
+      "reviewStatus": "static-reviewed; compilation and runtime tests pending parent execution"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendMatrixDestinationAccountingTests.cs",
+      "callable": "AssertBounds",
+      "sourceSha256": "d030948d2228fcecd5fba3d687e58706a9b183e4598a818f3d3402bd246dbde2",
+      "time": "O(1): 16 fixed lanes",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Compares exact Double bit patterns for retained endpoints and independently supplied structural constants; assertion machinery has external diagnostic costs.",
+      "reviewStatus": "static-reviewed; compilation and runtime tests pending parent execution"
+    }
+  ]
+}

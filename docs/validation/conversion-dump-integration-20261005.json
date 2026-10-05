@@ -1,0 +1,88 @@
+{
+  "schema": "shared.conversion-dump.integration/1",
+  "status": "integrated",
+  "peerCommit": "39cbf5c2c080b82d8eccc5ac408af79a19d9a9b7",
+  "testedBase": "87cbb010ceca9d230f6e19b734984176a38beaf7",
+  "canonicalBefore": "831413c32d5cb8a2ce6d844051f4e235867141b5",
+  "peerCheckpoint": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\conversion-dump-validation-20261005\\checkpoint-1.json",
+  "peerCheckpointSha256": "13e2c8819833bcc73a34a118eb257e8d1aac690f8e3514fae6938b08228e3b77",
+  "sourceManifestSha256": "e75265f79fda8147efac304374b3c38faf38379505703597e114c8ebd3fc8cab",
+  "payloadManifestSha256": "eb48823155924f18ef8104085500080163fe861f1ab31272358eb8bee47e5b5c",
+  "verifiedSourceFiles": 2337,
+  "verifiedRuntimeFiles": 105,
+  "verifiedProducerConsumerGroups": 5,
+  "verifiedEvidenceFiles": 2624,
+  "committedSourceCorrespondence": "all four files exactly match tested bytes",
+  "runs": [
+    {
+      "group": "focused",
+      "passed": 31,
+      "classes": {
+        "Slfx77.Multitool.Core.Tests.ModelDumpOperationTests": 31
+      },
+      "junitSha256": "f85970d01a2502cbe71850fe91a368975b860789963a1bfa22f37088a0715775"
+    },
+    {
+      "group": "neighbors",
+      "passed": 59,
+      "classes": {
+        "Slfx77.Multitool.Core.Tests.ModelMemoryGateTests": 15,
+        "Slfx77.Multitool.Core.Tests.ModelReadLifetimeTests": 9,
+        "Slfx77.Multitool.Core.Tests.ModelDocumentJsonPayloadTests": 2,
+        "Slfx77.Multitool.Core.Tests.ModelDocumentJsonWriterTests": 4,
+        "Slfx77.Multitool.Core.Tests.ScenePaletteDumpTests": 6,
+        "Slfx77.Multitool.Core.Tests.ModelInfoOperationTests": 15,
+        "Slfx77.Multitool.Core.Tests.ModelDocumentJsonDiagnosticTests": 4,
+        "Slfx77.Multitool.Core.Tests.ModelDocumentJsonStreamingTests": 4
+      },
+      "junitSha256": "b5ad03d27fbc7408144847605bc1cf8af5a6f5ffe5d06438b4dfd7b620bb3216"
+    }
+  ],
+  "passed": 90,
+  "failed": 0,
+  "skipped": 0,
+  "fullBuildWarnings": 757,
+  "buildErrors": 0,
+  "newWarningIdentitiesIgnoringLineShifts": 0,
+  "freshFoundationBuildOrTestRun": false,
+  "preservedHistoricalRefusals": [
+    {
+      "directory": "focused-1",
+      "kind": "prelaunch-memory-refusal",
+      "executedCases": 0,
+      "plannedCases": 31,
+      "junitPresent": false,
+      "stdoutBytes": 0,
+      "receiptSha256": "01027b42d0ac9fe1a6b9e114c8921a1b307fea298d6853faffc6513c57dea86c",
+      "admittedFreeGiB": 6.009624481201172,
+      "launchFreeGiB": 5.985408782958984
+    },
+    {
+      "directory": "neighbors-1",
+      "kind": "prelaunch-memory-refusal",
+      "executedCases": 0,
+      "plannedCases": 59,
+      "junitPresent": false,
+      "stdoutBytes": 0,
+      "receiptSha256": "9293526d1004278205657143db2ab7582c1ddcbefe4fe97ce2e1fa040e84c754",
+      "admittedFreeGiB": 6.0098114013671875,
+      "launchFreeGiB": 5.963169097900391
+    },
+    {
+      "kind": "review-tool-parser-refusal",
+      "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\conversion-dump-build-review-20261005\\attempt-1.json",
+      "receiptSha256": "47ada51f8f578f0a1c4731bbb9eb081647249cbde5be24efae0e0879c7089f82",
+      "executedCases": 0,
+      "explanation": "Review parser rejected two valid restore/build summaries; no compiler or test failure."
+    }
+  ],
+  "limitations": [
+    "Default Inspection/Metadata and old constructor are preserved; hypothetical untyped positional default can be ambiguous.",
+    "Source6, actual BMT 45-level oracle/L8 and consumer adoption remain open.",
+    "Conversion dump does not resolve per-open GUID equality; same-read package snapshot work remains separately pending.",
+    "No package, saved-Blender, retail, GUI or full-module acceptance is claimed."
+  ],
+  "canonicalMerge": "4effb51e9a67896bc160a27c43695f6a3c5786eb",
+  "mergedBuildInputsEqualTestedPeer": true,
+  "sourceReview": "No blocker; original constructor/defaults, purpose validation, conditional inspection capability and lifetime behavior preserved."
+}

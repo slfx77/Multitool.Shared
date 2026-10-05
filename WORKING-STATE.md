@@ -9,7 +9,24 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: composition metadata deduplication integrated; consumer validation pending (October 5).**
+**Active: conversion-purpose dumps integrated; same-read snapshots pending (October 5).**
+
+Canonical Shared merged the four-path component `39cbf5c2` at `4effb51e`.
+Model dumps retain their Inspection/Metadata defaults and can explicitly request
+Conversion through the same admitted read lifetime. No second pipeline was added.
+
+The submitted source and binaries match 31 focused plus 59 neighboring passing
+cases. Full validation has 757 existing warnings, zero errors and no new warning
+identities after accounting for moved lines. No identical build or test rerun
+was performed. Earlier prelaunch refusals executed no cases and remain recorded.
+See `docs/validation/conversion-dump-integration-20261005.json`.
+
+Consumer pins remain unchanged. Separate reads retain per-open source IDs, so the
+five-path same-read package snapshot is still separately granted, unvalidated work.
+BMT adoption, 45-level/L8/source6 and saved-file/retail gates remain open.
+Foundation retains R1/R2/reusable preparation and AWE adoption.
+
+**Previous checkpoint: composition metadata deduplication integrated (October 5).**
 
 Canonical Shared merged the three-path component `87cbb010` at `1531b5d3`.
 Carrier version 2 records each source document once by object reference while

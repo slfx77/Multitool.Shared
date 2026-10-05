@@ -43,6 +43,7 @@ internal static class ModelGltfLayers
         var variants = selection.Mode == ModelLayerSelectionMode.All ? document.LayerSets.Count + 1L : 1;
         if (variants * document.Scenes.Count > MaximumScenes || document.LayerSets.Count >= 65536)
             throw new InvalidDataException("Layer scene or fidelity output exceeds its bounded row budget.");
+        var ownMeshEligibility = ModelGltfDrawSelection.OwnMeshEligibility(document, cancellationToken);
         var requiredJoints = RequiredJointAncestors(document, parents, cancellationToken);
         var morphNodes = new bool[count];
         foreach (var animation in document.Animations)
@@ -131,7 +132,8 @@ internal static class ModelGltfLayers
                     globalNeeded[node] = needed[node];
                     globalActive[node] = active[node];
                 }
-                else if (!SameNodeDecision(document.Nodes[node], node, globalNeeded, globalActive, needed, active))
+                else if (!SameNodeDecision(document.Nodes[node], node, ownMeshEligibility[node], globalNeeded,
+                             globalActive, needed, active))
                     limitation ??=
                         "Requested layer scenes need different child or mesh bindings within a shared source root. Per-scene hierarchy variants cannot currently preserve the original node, skin, and animation indices; All-mode integration for this case remains outstanding.";
             }
@@ -385,15 +387,16 @@ internal static class ModelGltfLayers
     /// <summary>Compares actual produced bindings and edges, rather than requiring identical internal visibility bookkeeping.</summary>
     /// <param name="source">The original node and child order.</param>
     /// <param name="index">Its exact index.</param>
+    /// <param name="ownMeshEligible">Whether validated original declarations permit this node's ordinary Render mesh.</param>
     /// <param name="firstNeeded">The previously selected shared hierarchy.</param>
     /// <param name="firstActive">Its own-node draw choices.</param>
     /// <param name="secondNeeded">The proposed alternative hierarchy.</param>
     /// <param name="secondActive">Its own-node draw choices.</param>
     /// <returns>Whether one original node can serve both scene alternatives unchanged.</returns>
-    private static bool SameNodeDecision(SceneNode source, int index, bool[] firstNeeded, bool[] firstActive,
+    private static bool SameNodeDecision(SceneNode source, int index, bool ownMeshEligible, bool[] firstNeeded, bool[] firstActive,
         bool[] secondNeeded, bool[] secondActive)
     {
-        if (source.MeshIndex is not null && (!firstNeeded[index] || firstActive[index]) !=
+        if (ownMeshEligible && (!firstNeeded[index] || firstActive[index]) !=
             (!secondNeeded[index] || secondActive[index]))
             return false;
         foreach (var child in source.Children)

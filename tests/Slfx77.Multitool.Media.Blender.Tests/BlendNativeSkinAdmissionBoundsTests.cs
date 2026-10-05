@@ -298,7 +298,7 @@ public sealed class BlendNativeSkinAdmissionBoundsTests
         {
             get
             {
-                if (index != 0) throw new ArgumentOutOfRangeException(nameof(index));
+                ArgumentOutOfRangeException.ThrowIfNotEqual(index, 0);
                 Reads++;
                 return matrix;
             }

@@ -18,14 +18,20 @@ public sealed class SceneBlendFragmentGpuTests
     private const string WindowsReason = "The production scene alpha regression requires Windows D3D12 and D3DCompiler.";
     private const string Wrapper = """
 
-        float4 AlphaRegressionVS(uint vertex : SV_VertexID) : SV_Position
+        PixelInput AlphaRegressionVS(uint vertex : SV_VertexID)
         {
             float2 uv = float2((vertex << 1) & 2, vertex & 2);
-            return float4(uv * float2(2.0f, -2.0f) + float2(-1.0f, 1.0f), Maps.x, 1.0f);
+            VertexInput input = (VertexInput)0;
+            input.Position = float3(uv * float2(2.0f, -2.0f) + float2(-1.0f, 1.0f), Maps.x);
+            input.Color = BaseColor;
+            PixelInput output = VSMain(input);
+            // Same screen triangle, unequal clip W: exercise actual perspective color interpolation.
+            output.Position *= vertex == 0 ? 1.371f : (vertex == 1 ? 2.123f : 0.819f);
+            return output;
         }
-        float4 AlphaRegressionPS() : SV_Target
+        float4 AlphaRegressionPS(PixelInput input) : SV_Target
         {
-            float4 surface = BaseColor;
+            float4 surface = Maps.y == 1.0f ? InterpolatedVertexColor(input) : BaseColor;
             ApplySurfaceAlpha(surface);
             return surface;
         }
@@ -36,12 +42,18 @@ public sealed class SceneBlendFragmentGpuTests
 
     /// <summary>Opaque rear faces cannot overwrite the front, and a later opaque replay cannot erase a nearer soft fragment.</summary>
     /// <param name="frontAlpha">The exact effective alpha of the nearer red fragment.</param>
+    /// <param name="interpolate">Exercises production vertex interpolation instead of supplying an exact uniform surface.</param>
     [Theory(Skip = WindowsReason, SkipUnless = nameof(IsWindows))]
-    [InlineData(1f)]
-    [InlineData(.5f)]
-    [InlineData(0f)]
-    [InlineData(.99999994f)]
-    public void ComplementaryPassesRetainFrontCoverage(float frontAlpha)
+    [InlineData(1f, false)]
+    [InlineData(.5f, false)]
+    [InlineData(0f, false)]
+    [InlineData(.99999994f, false)]
+    [InlineData(1f, true)]
+    [InlineData(.5f, true)]
+    [InlineData(0f, true)]
+    [InlineData(.99999994f, true)]
+    [InlineData(.0000000149011612f, true)]
+    public void ComplementaryPassesRetainFrontCoverage(float frontAlpha, bool interpolate)
     {
         var token = TestContext.Current.CancellationToken;
         using var fixture = new ShaderPipelineGpuFixture(warpOnly: true);
@@ -75,6 +87,8 @@ public sealed class SceneBlendFragmentGpuTests
         var commands = fixture.Commands;
         commands.SetGraphicsRootSignature(pipelines.RootSignature);
         for (uint lane = 0; lane < SceneShaderConstants.DwordCount; lane++) commands.SetGraphicsRoot32BitConstant(0, 0, lane);
+        for (uint lane = 0; lane < 16; lane += 5) commands.SetGraphicsRoot32BitConstant(0, BitConverter.SingleToUInt32Bits(1), lane);
+        commands.SetGraphicsRoot32BitConstant(0, BitConverter.SingleToUInt32Bits(interpolate ? 1 : 0), 33);
         commands.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
         commands.RSSetViewport(new Viewport(0, 0, 4, 4, 0, 1));
         commands.RSSetScissorRect(4, 4);
@@ -99,17 +113,21 @@ public sealed class SceneBlendFragmentGpuTests
         commands.CopyTextureRegion(new TextureCopyLocation(readback, footprints[0]), 0, 0, 0, new TextureCopyLocation(color));
         fixture.ExecuteAndWait();
         var mapped = readback.Map<float>(0, checked((int)bytes / sizeof(float)));
+        // Perspective interpolation and fixed-function blending can each round an otherwise constant color.
+        // Uniform-surface cases retain their original tighter bound and exact nonzero-backing check.
+        var colorTolerance = interpolate ? 2 * (MathF.BitIncrement(1) - 1) : 1e-7f;
         try
         {
             for (var row = 0; row < 4; row++)
                 for (var column = 0; column < 4; column++)
                 {
                     var start = checked((int)((footprints[0].Offset + (ulong)row * footprints[0].Footprint.RowPitch) / sizeof(float))) + column * 4;
-                    Assert.InRange(MathF.Abs(mapped[start] - frontAlpha), 0, 1e-7f);
+                    Assert.InRange(MathF.Abs(mapped[start] - frontAlpha), 0, colorTolerance);
                     Assert.Equal(0, mapped[start + 1]);
-                    Assert.InRange(MathF.Abs(mapped[start + 2] - (1 - frontAlpha)), 0, 1e-7f);
+                    Assert.InRange(MathF.Abs(mapped[start + 2] - (1 - frontAlpha)), 0, colorTolerance);
                     Assert.Equal(1, mapped[start + 3]);
-                    if (frontAlpha < 1) Assert.True(mapped[start + 2] > 0, "Soft coverage must retain a nonzero rear contribution.");
+                    if (frontAlpha is > 0 and < .5f) Assert.True(mapped[start] > 0, "Tiny positive vertex alpha must retain a foreground contribution.");
+                    if (frontAlpha < .999f || (!interpolate && frontAlpha < 1)) Assert.True(mapped[start + 2] > 0, "Soft coverage must retain a nonzero rear contribution.");
                 }
         }
         finally

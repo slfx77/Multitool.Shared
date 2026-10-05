@@ -135,6 +135,8 @@ struct PixelInput
     float2 SpecularColorTexCoord : TEXCOORD6;
     float2 TransmissionTexCoord : TEXCOORD7;
     float3 WorldPosition : TEXCOORD8;
+    // Nonnegative witness: zero only where every contributing vertex has exactly opaque alpha.
+    float NonOpaqueVertex : TEXCOORD9;
 };
 
 // Multiplies already-world-space vertices by the supplied row-major view/projection.
@@ -144,6 +146,7 @@ PixelInput VSMain(VertexInput input)
     output.Position = mul(float4(input.Position, 1.0f), ViewProjection);
     output.Normal = input.Normal;
     output.Color = input.Color;
+    output.NonOpaqueVertex = input.Color.a == 1.0f ? 0.0f : 1.0f;
     output.TexCoord = input.TexCoord;
     output.Tangent = input.Tangent;
     output.Bitangent = input.Bitangent;
@@ -340,9 +343,16 @@ float3 DirectTransmissionLight(float3 color, float3 normal, float3 view, float r
 
 // Both visible and inspection passes use identical per-map UV staging, sampling and authored alpha factors.
 // Evaluate this before varying rejection so neighboring quad lanes supply ordinary texture derivatives.
+// Preserve an all-opaque vertex region despite perspective interpolation rounding unity.
+// Keep the original alpha interpolant for every other region, including tiny positive alpha.
+float4 InterpolatedVertexColor(PixelInput input)
+{
+    return float4(input.Color.rgb, input.NonOpaqueVertex == 0.0f ? 1.0f : input.Color.a);
+}
+
 float4 SampleBaseSurface(PixelInput input)
 {
-    return BaseColor * input.Color * BaseTexture.Sample(BaseSampler, input.TexCoord);
+    return BaseColor * InterpolatedVertexColor(input) * BaseTexture.Sample(BaseSampler, input.TexCoord);
 }
 
 // Keep opaque alpha independent of stored values and preserve the exact inclusive mask cutoff.

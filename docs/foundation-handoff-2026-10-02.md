@@ -712,3 +712,51 @@ skin/scene files and focused tests; parent owns integration and validation.
 All preceding jobs are terminal. Three logs were compressed with decoded-hash
 verification; no new backup, checkout or payload copy. Consumer pins and unrelated
 changes remain untouched; the full six-milestone program remains incomplete.
+
+## Position admission and incremental sampling validated, October 4
+
+`7d8cb5f3` skips optional position proofs only when the complete conservative
+output-space bound already meets the unchanged allowance. All 99 focused cases
+pass. A test guard warning is corrected in `f31904c6`; its nine affected cases
+pass, restoring the 112-warning test baseline. Runtime retains 103 warnings.
+The normal Reporter probe then reaches 504 retained per-track updates, but still
+exhausts persistent work during a singleton hierarchy query. No saved output.
+
+`7fd8bf4d` / `288a0b8e` add incremental Core sampling; `55ff315f` adopts it in
+Blender. Exact previous native frames are copied; only new instants run the
+original sampler. Successful prior domain admission replaces repeated source
+partitioning. Complete destination preparation, source/clock identity, bounded
+memory, failure-atomic cache publication and full geometry comparison remain.
+Core reserves old sample storage itself; the cache conservatively reserves its
+complete prior candidate as well. No allowance or fidelity limit was raised.
+
+The initial Core run passes 36 cases, but a helper argument-name/test polish
+landed during compilation. Its runtime PDB identifies the original source; do
+not attribute that payload to the later commit. Final Full builds at `55ff315f`
+pass with 197/314 Core and 103/112 Blender warnings and zero errors/new
+changed-file findings. The final sampler PDB matches current committed source.
+All nine Core refinement cases and 57 Blender cases pass; two explicit saved-file
+integration cases remain unrun. The final run is not a repeat of all 36 cases.
+
+Receipts in the existing `reporter-playback-unverified` reproduction:
+`build-position-admission.json`, `build-position-admission-guard.json`,
+`native-position-admission-blend.json`, `build-incremental-native-core.json`,
+`build-incremental-native-core-final.json`, `build-incremental-native-blender.json`
+and `native-incremental-sampling-blend.json`. The local build wrapper now accepts
+the retained runner's existing Core group; its hash is in each build receipt.
+
+The final original Reporter probe still exhausts work after 504 retained updates,
+now in `BlendNumericDestinationWindow.Sample` during a hierarchy-window query.
+The 13.54-second run is not an equal-work benchmark against the prior 17.83-second
+failure. Neither establishes a completed phase, saved readback or new render.
+Next: attach cumulative work by refinement stage and attempted time window to
+the existing failure context before selecting another optimization. Preserve
+the fixed limits, exact source arithmetic and complete geometry obligations.
+
+Scoped callable reviews are in `docs/complexity/blender-position-admission.json`,
+`granny2-incremental-sampling.json` and `blender-incremental-sampling.json`.
+All owned jobs are terminal and component claims released. Seven terminal logs
+were compressed from 963,053 to 54,912 bytes with decoded-hash verification.
+No new backup, checkout, payload copy or build tree; application pins, peer dirt
+and BMT bundle `8ca8c5e2` remain untouched. All six milestones and TB1-TB6 remain
+active and incomplete.

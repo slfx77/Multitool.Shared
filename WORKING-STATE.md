@@ -9,35 +9,41 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: selective position tightening validated; incremental native sampling in progress (October 4).**
+**Active: position admission and incremental sampling validated; Reporter work exhaustion remains (October 4).**
 
-Canonical Shared runtime `7d8cb5f3` uses the complete conservative position bound
-before optional contractions. Every accepted vertex and normal remains covered;
-over-limit vertices retain original full tightening and terminal maxima. All 99
-focused cases pass. Full runtime/test builds pass at 103/113 warnings, zero errors;
-test-only guard correction `f31904c6` restores the 112-warning test baseline and
-all nine affected cases pass. Receipts: `build-position-admission.json` and
-`build-position-admission-guard.json`. The source-hashed review covers 47 authored
-callables in `docs/complexity/blender-position-admission.json`.
+Canonical Shared `55ff315f` includes position admission `7d8cb5f3`, its test guard
+`f31904c6`, Core incremental sampling `7fd8bf4d` / `288a0b8e`, and Blender adoption.
+Optional contractions are omitted only after complete conservative position
+bounds pass. Refinement now preserves old native sample bits and evaluates only
+new keys, with complete destination preparation and geometry comparison retained.
+Source identities, clocks, tolerances, memory/work limits and atomic ownership remain.
+
+Position checks: 99 focused cases pass; the nine affected test-helper cases pass
+after its guard correction. Final incremental builds at `55ff315f` pass with
+197/314 Core and 103/112 Blender runtime/test warnings, zero errors and no new
+changed-file findings. All nine Core refinement cases and 57 Blender cases pass;
+two explicit saved-file integration cases remain unrun. The first Core run's
+36 passes used the original pre-polish runtime; the final build replaces it and
+its sampler PDB checksum matches current committed source. This is not a second
+36-case run. Receipts: `build-position-admission[-guard].json`,
+`build-incremental-native-core[-final].json`, `build-incremental-native-blender.json`.
+Scoped source-hashed reviews cover position admission and incremental sampling.
 
 Normal Reporter conversion still exhausts the unchanged persistent work allowance,
-now during singleton hierarchy preparation after 504 retained per-track updates
-(previously 336). `native-position-admission-blend.json` records the exact payload
-and stack. This is not a completed export, saved readback or new visual result.
+after 504 retained per-track updates. The final stack stops in destination chord
+sampling during a hierarchy-window query. `native-incremental-sampling-blend.json`
+records the exact payload. No completed export, saved readback or new render.
+The previous position-only run also reached 504 updates; this is not an equal-work
+benchmark or evidence of full clip progress. Next: capture cumulative work by
+refinement stage and attempted time window before selecting another optimization.
 
-Current implementation avoids repartitioning the unchanged native source and
-resampling all old keys on each refinement. Core worker `native_refinement_cost`
-owns `SceneGranny2AnimationSampling.cs` and its focused tests. Foundation owns
-`BlendGranny2AnimationPreparation.cs` and `BlendGrannySrtPreparation.cs`;
-`lazy_position_contractions` owns new Blender incremental-refinement tests.
-Exact old sample bits, source/clock ownership, bounded memory, cancellation and
-full geometry comparison remain required. These edits are unbuilt and uncommitted.
-
+All owned builds/conversions are terminal; component worker claims are released.
 The one reproduction remains
 `TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified`.
-No owned build/conversion is running. Consumer pins, peer dirt and BMT bundle
-`8ca8c5e2` are preserved. All M1-M6/TB1-TB6 acceptance work remains required;
-no new backup, checkout or payload copy was created.
+Seven completed logs are compressed with verified decoded hashes (963,053 bytes
+to 54,912 bytes). No new backup, checkout, payload copy or build tree. Consumer
+pins, peer dirt and BMT bundle `8ca8c5e2` remain untouched. All M1-M6/TB1-TB6
+implementation, integration and release acceptance remain required.
 
 **Previous checkpoint: Claude Code, October 3 afternoon, `c4be4a85`.**
 

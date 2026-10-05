@@ -61,7 +61,7 @@ internal static class BlendNativeSkinPositionBounds
         BlendMatrixEnvelope destinationMeshWorld, Span<B> differences, out BlendNativePositionDiagnostic diagnostic,
         CancellationToken token, SceneSourcePoseEnclosure? sourcePose = null, int sourceSkinIndex = -1)
         => EncloseCore(weights, vertex, sourcePosition, emittedPosition, sourcePalette, destinationPalette,
-            idealSourceOutput, destinationMeshWorld, differences, null, out diagnostic, token, sourcePose, sourceSkinIndex);
+            idealSourceOutput, destinationMeshWorld, differences, null, out diagnostic, sourcePose, sourceSkinIndex, token);
 
     /// <summary>Skips optional contractions only when the complete unrefined displacement meets the finite allowance.</summary>
     /// <remarks>A failed coarse comparison always executes the original fully tightened comparison. Its failures,
@@ -78,7 +78,7 @@ internal static class BlendNativeSkinPositionBounds
         if (!double.IsFinite(positionLimit) || positionLimit < 0)
             throw new ArgumentOutOfRangeException(nameof(positionLimit));
         return EncloseCore(weights, vertex, sourcePosition, emittedPosition, sourcePalette, destinationPalette,
-            idealSourceOutput, destinationMeshWorld, differences, positionLimit, out diagnostic, token, sourcePose, sourceSkinIndex);
+            idealSourceOutput, destinationMeshWorld, differences, positionLimit, out diagnostic, sourcePose, sourceSkinIndex, token);
     }
 
     /// <summary>Validates and evaluates the complete native source once before either destination comparison.</summary>
@@ -87,8 +87,8 @@ internal static class BlendNativeSkinPositionBounds
         Vector3 emittedPosition, IReadOnlyList<SceneAffineMatrixEnvelope> sourcePalette,
         BlendArmatureDestinationPalette destinationPalette, SceneAffineMatrixEnvelope idealSourceOutput,
         BlendMatrixEnvelope destinationMeshWorld, Span<B> differences, double? positionLimit,
-        out BlendNativePositionDiagnostic diagnostic, CancellationToken token,
-        SceneSourcePoseEnclosure? sourcePose, int sourceSkinIndex)
+        out BlendNativePositionDiagnostic diagnostic, SceneSourcePoseEnclosure? sourcePose,
+        int sourceSkinIndex, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(weights);
         ArgumentNullException.ThrowIfNull(sourcePalette);

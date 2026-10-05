@@ -197,6 +197,40 @@ public sealed class BlendNativeSceneGeometryTests
         }
     }
 
+    /// <summary>A refused interval skips later placements without publishing geometry; the same static scene's
+    /// singleton still traverses every placement for its terminal diagnostic.</summary>
+    [Fact]
+    public void RejectedIntervalSkipsRemainingPlacementsWithoutPublishingEvidence()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var (owner, _, factors) = Prepare(Source(profile: 4));
+        var binding = BlendArmatureSceneBinding.Prepare(owner.Layout, factors, token, owner.ChargeWork);
+        var admission = BlendNativeSceneGeometryAdmission.Measure(owner, token);
+        var geometry = BlendNativeSceneGeometry.Prepare(owner, [binding], admission, token);
+        var phase = owner.PreparePhase(0, token);
+        var interval = phase.Enclose(0, 1, token);
+        var singleton = phase.Enclose(.25f, .25f, token);
+        var end = new InvalidOperationException("End of rejected-window probe.");
+        BlendNativeSceneGeometryResult? published = null;
+
+        var failure = Assert.Throws<InvalidOperationException>(() => published = geometry.Analyze((accept, begin) =>
+        {
+            begin(0);
+            var before = owner.WorkItems;
+            Assert.False(accept(0, 0, 1, interval));
+            var rejectedWork = owner.WorkItems - before;
+            before = owner.WorkItems;
+            Assert.False(accept(0, .25f, .25f, singleton));
+            var diagnosticWork = owner.WorkItems - before;
+            Assert.True(rejectedWork < diagnosticWork,
+                $"The refused interval spent {rejectedWork} items; complete singleton diagnostics spent {diagnosticWork}.");
+            throw end;
+        }, token));
+
+        Assert.Same(end, failure);
+        Assert.Null(published);
+    }
+
     /// <summary>Ordinary skin execution and morph geometry remain unsupported instead of being omitted.</summary>
     /// <param name="profile">Ordinary skin or a morph target.</param>
     [Theory]

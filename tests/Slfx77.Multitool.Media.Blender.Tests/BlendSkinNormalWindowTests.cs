@@ -124,6 +124,60 @@ public sealed class BlendSkinNormalWindowTests
         Assert.Equal(1, comparison.UndefinedZeroNormalCount);
         Assert.Equal(Bytes, raw.Granny2FourWeightBytes);
         Assert.Equal(new Vector3(2, 1, .5f), primitive.Vertices[0].Normal);
+
+        var accepted = Assert.IsType<BlendNativeSkinGeometryWindow>(geometry.EncloseWithinBounds(window, palette,
+            comparison.MaximumPositionError, comparison.MaximumNormalErrorDegrees, token));
+        Assert.Equal(comparison.VertexCount, accepted.VertexCount);
+        Assert.Equal(comparison.MaximumPositionError, accepted.MaximumPositionError);
+        Assert.Equal(comparison.MaximumNormalErrorDegrees, accepted.MaximumNormalErrorDegrees);
+        Assert.Equal(comparison.MaximumRawNormalLengthChange, accepted.MaximumRawNormalLengthChange);
+        Assert.Equal(comparison.UndefinedZeroNormalCount, accepted.UndefinedZeroNormalCount);
+        Assert.Equal(comparison.PositionDiagnostic?.Vertex, accepted.PositionDiagnostic?.Vertex);
+    }
+
+    /// <summary>An excessive first position or normal rejects without visiting the tail or returning partial evidence.</summary>
+    /// <param name="rejectNormal">Rejects the original nonunit normal instead of the first partial-weight position.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GeometryAdmissionStopsBeforeTailAfterFirstExcessiveBound(bool rejectNormal)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = Source(partialFirst: !rejectNormal);
+        var layout = BlendNativeHierarchyLayout.Create(source, Mesh, token);
+        var factors = BlendArmatureStaticBounds.Create(source, 0, 1, Identity, Identity, token);
+        var binding = BlendArmatureSceneBinding.Prepare(layout, factors, token);
+        var raw = source.Meshes[0].Primitives[0].SkinInfluences!;
+        var lanes = new BlendSkinPrimitiveLanes(raw, raw, [], [], 0, 0, 0, null);
+        var charged = 0;
+        var rejectTail = false;
+        var tailFailure = new InvalidDataException("A rejected query visited the primitive tail.");
+        var geometry = BlendNativeSkinGeometry.Prepare(binding, 2, 0, lanes, token, count =>
+        {
+            charged += count;
+            if (rejectTail && charged > 1) throw tailFailure;
+        });
+        var phase = BlendNativeHierarchyPhase.Prepare(ScenePoseEvaluator.CreateSourceSpace(source, token),
+            layout, null, new BlendGrannySrtPreparation(), 1, token);
+        var window = phase.Enclose(0, 0, token);
+        var palette = binding.Enclose(window, token);
+        var normal = binding.EncloseNormal(window, palette, 2, 0, 0, token);
+        var angleLimit = rejectNormal ? normal.MaximumErrorDegrees / 2 : 180;
+        if (rejectNormal) Assert.True(normal.MaximumErrorDegrees > 0);
+        charged = 0;
+        rejectTail = true;
+
+        Assert.Null(geometry.EncloseWithinBounds(window, palette, rejectNormal ? double.MaxValue : .1, angleLimit, token));
+        Assert.Equal(1, charged);
+        charged = 0;
+        Assert.Same(tailFailure, Record.Exception(() => geometry.Enclose(window, palette, token)));
+        rejectTail = false;
+        charged = 0;
+        var complete = geometry.Enclose(window, palette, token);
+        Assert.Equal(3, charged);
+        Assert.Equal(3, complete.VertexCount);
+        Assert.Equal(1, complete.UndefinedZeroNormalCount);
+        Assert.InRange(complete.MaximumPositionError, .215, .22);
     }
 
     /// <summary>Prepared primitive comparisons retain exact source lanes and reject foreign or stale palette ownership and cancellation.</summary>
@@ -159,15 +213,18 @@ public sealed class BlendSkinNormalWindowTests
     }
 
     /// <summary>Preserves original raw slots, a nonunit normal, a zero normal and two distinct original clip identities.</summary>
-    private static ModelDocument Source()
+    /// <param name="partialFirst">Moves the partial-weight point first to exercise rejection before the remaining vertices.</param>
+    private static ModelDocument Source(bool partialFirst = false)
     {
         var identity = new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
         SceneVertex[] vertices =
         [new(Vector3.Zero, new Vector3(2, 1, .5f), Vector4.One, Vector2.Zero),
             new(Vector3.UnitX, Vector3.Zero, Vector4.One, Vector2.Zero),
             new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)];
+        if (partialFirst) vertices = [vertices[2], vertices[0], vertices[1]];
+        byte[] weights = partialFirst ? [100, 100, 0, 0, 64, 64, 64, 63, 255, 0, 0, 0] : Bytes;
         var primitive = new ScenePrimitive("raw normals", vertices, Triangle,
-            skinInfluences: SceneSkinInfluences.FromGranny2FourWeightSse(Slots, Bytes));
+            skinInfluences: SceneSkinInfluences.FromGranny2FourWeightSse(Slots, weights));
         return new ModelDocument("fixture", "normal windows", [new SceneDefinition("scene", Roots)],
             [new SceneNode("root", identity, Joint), new SceneNode("joint", identity),
                 new SceneNode("mesh", new SceneTrs(new Vector3(100, 0, 0), Quaternion.Identity, Vector3.One),

@@ -15,6 +15,8 @@ namespace Slfx77.Multitool.Media.Blender;
 /// Tangents remain importer metadata. Queries take O(vertices) time and constant additional scratch storage.</remarks>
 internal static class BlendNativePlacementGeometry
 {
+    private const string NonfiniteBoundsMessage = "Rigid geometry has no finite complete displacement or normal bound.";
+
     /// <summary>Measures complete rigid geometry over the window without accepting any fidelity budget.</summary>
     /// <param name="window">The complete source/destination hierarchy for a common original phase interval.</param>
     /// <param name="nodeIndex">Original unskinned mesh placement identity.</param>
@@ -25,7 +27,33 @@ internal static class BlendNativePlacementGeometry
     /// <exception cref="ArgumentException">The placement does not identify complete unskinned hierarchy evidence.</exception>
     /// <exception cref="NotSupportedException">Geometry requires skinning, reconstructed normals, morphs or point remapping.</exception>
     internal static BlendNativeSkinGeometryWindow Enclose(BlendNativeHierarchyWindow window, int nodeIndex,
-        int primitiveIndex, Action<int> chargeWork, CancellationToken token)
+        int primitiveIndex, Action<int> chargeWork, CancellationToken token) =>
+        EncloseCore(window, nodeIndex, primitiveIndex, chargeWork, double.PositiveInfinity, double.PositiveInfinity, token)!;
+
+    /// <summary>Rejects after the first finite excessive bound; accepted results cover every original vertex and normal.</summary>
+    /// <param name="window">The complete source/destination hierarchy for a common original phase interval.</param>
+    /// <param name="nodeIndex">Original unskinned mesh placement identity.</param>
+    /// <param name="primitiveIndex">Original primitive within that placement's mesh.</param>
+    /// <param name="chargeWork">The complete-export owner's persistent counter, charged before each point and direction.</param>
+    /// <param name="positionLimit">Finite nonnegative output-position allowance.</param>
+    /// <param name="angleLimit">Finite normal-direction allowance from zero through 180 degrees.</param>
+    /// <param name="token">Cancels each vertex and publication; no partial result escapes.</param>
+    /// <returns>Complete maxima within both limits, or null with no partial evidence on rejection.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">An allowance is outside its finite domain.</exception>
+    internal static BlendNativeSkinGeometryWindow? EncloseWithinBounds(BlendNativeHierarchyWindow window, int nodeIndex,
+        int primitiveIndex, Action<int> chargeWork, double positionLimit, double angleLimit, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (!double.IsFinite(positionLimit) || positionLimit < 0)
+            throw new ArgumentOutOfRangeException(nameof(positionLimit));
+        if (!double.IsFinite(angleLimit) || angleLimit < 0 || angleLimit > 180)
+            throw new ArgumentOutOfRangeException(nameof(angleLimit));
+        return EncloseCore(window, nodeIndex, primitiveIndex, chargeWork, positionLimit, angleLimit, token);
+    }
+
+    /// <summary>Shares exact ownership, arithmetic and work accounting between complete and bounded queries.</summary>
+    private static BlendNativeSkinGeometryWindow? EncloseCore(BlendNativeHierarchyWindow window, int nodeIndex,
+        int primitiveIndex, Action<int> chargeWork, double positionLimit, double angleLimit, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(window);
         ArgumentNullException.ThrowIfNull(chargeWork);
@@ -57,6 +85,10 @@ internal static class BlendNativePlacementGeometry
             var vertex = primitive.Vertices[vertexIndex];
             var point = SceneHierarchyPositionCertificate.Enclose(window.Hierarchy[nodeIndex],
                 vertex.Position, window.Output, token);
+            if (!double.IsFinite(point.MaximumEuclideanDisplacement))
+                throw new NotSupportedException(NonfiniteBoundsMessage);
+            token.ThrowIfCancellationRequested();
+            if (point.MaximumEuclideanDisplacement > positionLimit) return null;
             if (positionDiagnostic is null || point.MaximumEuclideanDisplacement > position)
                 positionDiagnostic = BlendNativePositionDiagnostic.FromRigid(vertexIndex, point);
             position = Math.Max(position, point.MaximumEuclideanDisplacement);
@@ -67,11 +99,15 @@ internal static class BlendNativePlacementGeometry
             BlendStoredNormalBounds.Enclose(vertex.Normal, storedNormal, token);
             var direction = SceneDirectionTransportCertificate.EncloseWithStoredNormal(window.Hierarchy[nodeIndex],
                 vertex.Normal, storedNormal, window.Output, cancellationToken: token);
+            if (!double.IsFinite(direction.Normal.MaximumErrorDegrees))
+                throw new NotSupportedException(NonfiniteBoundsMessage);
+            token.ThrowIfCancellationRequested();
+            if (direction.Normal.MaximumErrorDegrees > angleLimit) return null;
             angle = Math.Max(angle, direction.Normal.MaximumErrorDegrees);
         }
         token.ThrowIfCancellationRequested();
         if (!double.IsFinite(position) || !double.IsFinite(angle))
-            throw new NotSupportedException("Rigid geometry has no finite complete displacement or normal bound.");
+            throw new NotSupportedException(NonfiniteBoundsMessage);
         return new BlendNativeSkinGeometryWindow(primitive.Vertices.Count, position, angle, 0, 0)
         { PositionDiagnostic = positionDiagnostic };
     }

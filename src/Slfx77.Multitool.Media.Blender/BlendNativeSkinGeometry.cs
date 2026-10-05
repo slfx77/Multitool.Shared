@@ -14,6 +14,8 @@ namespace Slfx77.Multitool.Media.Blender;
 /// bytes; it never stores palettes or windows. Whole-scene selection and covering all clips remain caller obligations.</remarks>
 internal sealed class BlendNativeSkinGeometry
 {
+    private const string NonfiniteBoundsMessage = "Native primitive geometry has no finite complete displacement or normal bound.";
+
     /// <summary>Additional constant-size owner storage for complete-scene retained-memory accounting.</summary>
     internal const long RetainedBytes = 512;
 
@@ -80,7 +82,31 @@ internal sealed class BlendNativeSkinGeometry
     /// <exception cref="NotSupportedException">A stored execution or comparison has no finite supported bound.</exception>
     /// <exception cref="ArithmeticException">Original source execution cannot be enclosed as defined finite values.</exception>
     internal BlendNativeSkinGeometryWindow Enclose(BlendNativeHierarchyWindow window,
-        BlendArmatureDestinationPalette palette, CancellationToken token)
+        BlendArmatureDestinationPalette palette, CancellationToken token) =>
+        EncloseCore(window, palette, double.PositiveInfinity, double.PositiveInfinity, token)!;
+
+    /// <summary>Rejects after the first finite excessive bound; accepted results still cover every original vertex.</summary>
+    /// <param name="window">The current original source and destination hierarchy interval.</param>
+    /// <param name="palette">The palette prepared by this binding for exactly that window.</param>
+    /// <param name="positionLimit">Finite nonnegative output-position allowance.</param>
+    /// <param name="angleLimit">Finite normal-direction allowance from zero through 180 degrees.</param>
+    /// <param name="token">Cancels admission and every vertex before any result is returned.</param>
+    /// <returns>Complete primitive maxima within both limits, or null with no partial evidence on rejection.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">An allowance is outside its finite domain.</exception>
+    internal BlendNativeSkinGeometryWindow? EncloseWithinBounds(BlendNativeHierarchyWindow window,
+        BlendArmatureDestinationPalette palette, double positionLimit, double angleLimit, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (!double.IsFinite(positionLimit) || positionLimit < 0)
+            throw new ArgumentOutOfRangeException(nameof(positionLimit));
+        if (!double.IsFinite(angleLimit) || angleLimit < 0 || angleLimit > 180)
+            throw new ArgumentOutOfRangeException(nameof(angleLimit));
+        return EncloseCore(window, palette, positionLimit, angleLimit, token);
+    }
+
+    /// <summary>Shares exact ownership, arithmetic and work accounting between complete and bounded queries.</summary>
+    private BlendNativeSkinGeometryWindow? EncloseCore(BlendNativeHierarchyWindow window,
+        BlendArmatureDestinationPalette palette, double positionLimit, double angleLimit, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(window);
         ArgumentNullException.ThrowIfNull(palette);
@@ -101,16 +127,25 @@ internal sealed class BlendNativeSkinGeometry
             var vertexPosition = BlendNativeSkinPositionBounds.Enclose(_weights, vertex, point, point,
                 window.SourcePose.SkinMatrices[_binding.StaticBounds.SkinIndex], palette,
                 window.Output.IdealSourceTransform, _binding.MeshWorld, differences, out var diagnostic, token);
+            if (!double.IsFinite(vertexPosition))
+                throw new NotSupportedException(NonfiniteBoundsMessage);
+            token.ThrowIfCancellationRequested();
+            if (vertexPosition > positionLimit) return null;
             if (positionDiagnostic is null || vertexPosition > position) positionDiagnostic = diagnostic;
             position = Math.Max(position, vertexPosition);
             var normal = _binding.EncloseNormal(window, palette, _node, _primitiveIndex, vertex, token);
+            var vertexLength = (normal.SourceDocumentLength - B.Exact(1)).Magnitude();
+            if (!double.IsFinite(normal.MaximumErrorDegrees) || !double.IsFinite(vertexLength))
+                throw new NotSupportedException(NonfiniteBoundsMessage);
+            token.ThrowIfCancellationRequested();
+            if (normal.MaximumErrorDegrees > angleLimit) return null;
             angle = Math.Max(angle, normal.MaximumErrorDegrees);
-            length = Math.Max(length, (normal.SourceDocumentLength - B.Exact(1)).Magnitude());
+            length = Math.Max(length, vertexLength);
             if (normal.BothZero) zero++;
         }
         token.ThrowIfCancellationRequested();
         if (!double.IsFinite(position) || !double.IsFinite(angle) || !double.IsFinite(length))
-            throw new NotSupportedException("Native primitive geometry has no finite complete displacement or normal bound.");
+            throw new NotSupportedException(NonfiniteBoundsMessage);
         return new BlendNativeSkinGeometryWindow(_primitive.Vertices.Count, position, angle, length, zero)
         { PositionDiagnostic = positionDiagnostic };
     }

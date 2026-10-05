@@ -94,7 +94,10 @@ internal sealed class BlendNativeSceneGeometry
                 PositionContext? positionContext;
                 try
                 {
-                    measured = Measure(window, palettes, out positionContext, token);
+                    var candidate = Measure(window, palettes, first < last ? positionLimit : null,
+                        out positionContext, token);
+                    if (candidate is null) return false;
+                    measured = candidate.Value;
                 }
                 catch (NotSupportedException error) when (first < last && !SceneBoundResourceFailure.IsResourceFailure(error))
                 {
@@ -147,11 +150,20 @@ internal sealed class BlendNativeSceneGeometry
         return new BlendNativeSceneGeometryResult(hierarchy, SkinLanes, completed, _owner.InverseProfile);
     }
 
-    /// <summary>Compares every original placement and vertex even after an earlier primitive exceeds a limit.</summary>
-    private Accumulator Measure(BlendNativeHierarchyWindow window, BlendArmatureDestinationPalette?[] palettes,
-        out PositionContext? positionContext, CancellationToken token)
+    /// <summary>Compares every original placement and vertex of accepted windows. Subdividable windows may
+    /// decline at their first excessive bound without publishing partial evidence; rest and singleton windows
+    /// retain complete maxima for terminal diagnostics.</summary>
+    /// <param name="window">The current source and destination interval with matching hierarchy identities.</param>
+    /// <param name="palettes">Reusable per-skin slots cleared even on early rejection or failure.</param>
+    /// <param name="positionLimit">The scaled admission bound, or null to require complete diagnostic maxima.</param>
+    /// <param name="positionContext">The maximum's context for complete measurements; null for declined intervals.</param>
+    /// <param name="token">Cancels placement and vertex traversal without publishing partial evidence.</param>
+    /// <returns>Complete geometry maxima, or null when a subdividable interval already exceeds a bound.</returns>
+    private Accumulator? Measure(BlendNativeHierarchyWindow window, BlendArmatureDestinationPalette?[] palettes,
+        double? positionLimit, out PositionContext? positionContext, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
+        positionContext = null;
         // Prepay cleanup so cancellation or a query failure cannot retain the previous window's palette.
         _owner.ChargeWork(palettes.Length);
         try
@@ -163,14 +175,21 @@ internal sealed class BlendNativeSceneGeometry
             {
                 token.ThrowIfCancellationRequested();
                 _owner.ChargeWork(1);
-                BlendNativeSkinGeometryWindow geometry;
+                BlendNativeSkinGeometryWindow? geometry;
                 if (placement.Skin is { } skin)
                 {
                     var palette = palettes[skin] ??= _armatures![skin].Enclose(window, token);
-                    geometry = placement.Raw!.Enclose(window, palette, token);
+                    geometry = positionLimit is { } limit
+                        ? placement.Raw!.EncloseWithinBounds(window, palette, limit,
+                            BlendFidelityBounds.AngleMaximumDegrees, token)
+                        : placement.Raw!.Enclose(window, palette, token);
                 }
                 else
-                    geometry = BlendNativePlacementGeometry.Enclose(window, placement.Node, placement.Primitive, _owner.ChargeWork, token);
+                    geometry = positionLimit is { } limit
+                        ? BlendNativePlacementGeometry.EncloseWithinBounds(window, placement.Node, placement.Primitive,
+                            _owner.ChargeWork, limit, BlendFidelityBounds.AngleMaximumDegrees, token)
+                        : BlendNativePlacementGeometry.Enclose(window, placement.Node, placement.Primitive, _owner.ChargeWork, token);
+                if (geometry is null) return null;
                 RequireFinite(geometry);
                 vertices = checked(vertices + geometry.VertexCount);
                 if (geometry.PositionDiagnostic is { } diagnostic &&

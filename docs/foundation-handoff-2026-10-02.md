@@ -653,3 +653,28 @@ diagnostics. Existing `GetGranny2` cache hits charge the full stored key count;
 a per-probe lookup must not reintroduce the same inflated query cost. Do not
 raise the persistent allowance or relax fidelity to turn this refusal into a pass.
 The retained source/DLL comparison and renders need no recapture yet.
+
+## Refinable singleton geometry scheduling, October 4
+
+`88624587` borrows original native sample-time arrays in the prepared phase and
+charges local binary membership searches. A singleton with any missing native
+sample may reject geometry at the first excessive finite bound, just as a
+subdividable interval does. Accepted measurements remain complete; rest and
+fully sampled points retain complete maxima and terminal diagnostics. No budget,
+fidelity limit, source clock or destination arithmetic was relaxed. Focused
+source review found no actionable issue. Search time is O(tracks * log keys),
+with constant query scratch and already reserved borrowed references.
+
+Five new behavioral regressions cover any-missing/all-present sample identity,
+dense local search work, early rejection, complete accepted coverage and a later
+placement owning a terminal maximum. `a9b0f720` supplies the fixtures' required
+native rest frames. No build/test pass is claimed yet. The first waiting build
+was stopped before compilation to make that correction; its interruption record
+is retained. Corrected guarded run: tool session `57145`, receipt name
+`build-native-singleton-frames`, source `a9b0f720`, default 4 GiB admission.
+Poll the same handle or verify its OS process before restarting.
+
+Previous production result remains 294 retained updates and persistent-work
+exhaustion, not a completed export. After the current focused checks pass, use
+that exact payload for normal Reporter conversion. Application pins and peer
+changes remain untouched; no new visual evidence, backup or payload copy.

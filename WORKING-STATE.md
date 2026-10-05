@@ -9,38 +9,33 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: native query accounting validated; Reporter refinement still incomplete (October 4).**
+**Active: refinable singleton optimization committed; validation waiting (October 4).**
 
-Canonical Shared `237a0557` charges native matrix queries for actual searches,
-nearby keys, endpoint evaluations and error lanes, keeping the persistent work
-limit. Its 120 focused cases passed with two explicit skips. The private
-parameter-order cleanup initially missed one multiline signature; `42093d56`
-completes that repair. Final Full runtime/test builds pass with the existing
-103/112 warnings, zero errors, and all 37 affected cases pass without skips.
-Receipt: `build-native-query-order-fix-resume.json`. The failed compiler run and
-previous admission stops remain recorded; no passing evidence was overwritten.
+Canonical Shared `88624587` lets failed singleton geometry probes stop early when
+at least one original native sampling track lacks that time. It borrows the
+existing sample arrays and charges binary searches; no whole-cache lookup or
+new allowance is introduced. Accepted windows, rest and fully sampled terminal
+points still require complete geometry. Focused source review found no issue.
+Five new regressions cover identity, local query work, rejected and accepted
+geometry, and complete terminal maxima. `a9b0f720` supplies their required native
+rest frames. They have not yet been compiled or executed.
 
-The normal Reporter conversion against that exact build still exhausts the
-persistent work allowance, now during complete skin geometry at a singleton
-refinement probe. It retains 294 per-track candidate updates (previously 252),
-but produces no completed export or saved readback. This does not establish
-whole-model performance or render parity. `native-query-work-blend.json` records
-the failure. All owned build and conversion processes are terminal.
+The first waiting build was stopped before any compiler child existed to correct
+those fixtures. Its interruption receipt remains. The corrected build is running
+under the existing 4 GiB admission policy, tool session `57145`, receipt name
+`build-native-singleton-frames`; available RAM was below admission. Poll that
+same handle or verify its OS process before any restart. Build source: `a9b0f720`.
 
-Next: reduce repeated full geometry work for failed singleton refinement probes
-while retaining complete accepted coverage and terminal diagnostics. Existing
-cache hits charge complete key counts, so do not add a full cache lookup to each
-point without accounting for that cost. [Continuation and evidence](docs/foundation-handoff-2026-10-02.md#corrected-accounting-build-and-original-model-result-october-4).
+Prior passing evidence remains `42093d56`: Full runtime/test builds, baseline
+103/112 warnings, zero errors, 37 affected cases. The prior production Reporter
+conversion exhausted work during complete singleton skin geometry at 294 retained
+per-track updates. No new completed export, saved readback or render is claimed.
 
-The single current reproduction remains
-`TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified`;
-`native-refinement-status.json` contains exact receipts and source hashes.
-Terminal logs are compressed with decoded-hash verification. No new backup,
-checkout or payload copy was created. The [report/video](TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified/index.html)
-and [worst-pose still](TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified/worst-pose.png)
-remain the unchanged UNVERIFIED baseline. GLB exact-key bounds, AWE adoption and
-all M1-M6/TB1-TB6 acceptance gates remain open. Preserve unrelated dirt,
-application pins and Bethesda's unmerged `8ca8c5e2` bundle.
+The one reproduction is
+`TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified`.
+Consumer pins, unrelated dirt and Bethesda's unmerged `8ca8c5e2` bundle are
+preserved. M1-M6/TB1-TB6 remain incomplete. Next: finish the current focused
+build/tests, then run normal original-model conversion against its passing payload.
 
 **Previous checkpoint: Claude Code, October 3 afternoon, `c4be4a85`.**
 

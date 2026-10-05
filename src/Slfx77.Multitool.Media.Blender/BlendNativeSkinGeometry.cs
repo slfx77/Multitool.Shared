@@ -83,7 +83,19 @@ internal sealed class BlendNativeSkinGeometry
     /// <exception cref="ArithmeticException">Original source execution cannot be enclosed as defined finite values.</exception>
     internal BlendNativeSkinGeometryWindow Enclose(BlendNativeHierarchyWindow window,
         BlendArmatureDestinationPalette palette, CancellationToken token) =>
-        EncloseCore(window, palette, double.PositiveInfinity, double.PositiveInfinity, token)!;
+        EncloseCore(window, palette, null, double.PositiveInfinity, double.PositiveInfinity, token)!;
+
+    /// <summary>Measures every vertex and normal, tightening positions only when their coarse bound exceeds the allowance.</summary>
+    /// <remarks>All excessive positions retain the original full contraction and maximum context. Unlike a bounded
+    /// rejection query, this complete query also measures every later vertex when a position or normal fails.</remarks>
+    internal BlendNativeSkinGeometryWindow EncloseForAdmission(BlendNativeHierarchyWindow window,
+        BlendArmatureDestinationPalette palette, double positionLimit, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (!double.IsFinite(positionLimit) || positionLimit < 0)
+            throw new ArgumentOutOfRangeException(nameof(positionLimit));
+        return EncloseCore(window, palette, positionLimit, double.PositiveInfinity, double.PositiveInfinity, token)!;
+    }
 
     /// <summary>Rejects after the first finite excessive bound; accepted results still cover every original vertex.</summary>
     /// <param name="window">The current original source and destination hierarchy interval.</param>
@@ -101,12 +113,13 @@ internal sealed class BlendNativeSkinGeometry
             throw new ArgumentOutOfRangeException(nameof(positionLimit));
         if (!double.IsFinite(angleLimit) || angleLimit < 0 || angleLimit > 180)
             throw new ArgumentOutOfRangeException(nameof(angleLimit));
-        return EncloseCore(window, palette, positionLimit, angleLimit, token);
+        return EncloseCore(window, palette, positionLimit, positionLimit, angleLimit, token);
     }
 
     /// <summary>Shares exact ownership, arithmetic and work accounting between complete and bounded queries.</summary>
     private BlendNativeSkinGeometryWindow? EncloseCore(BlendNativeHierarchyWindow window,
-        BlendArmatureDestinationPalette palette, double positionLimit, double angleLimit, CancellationToken token)
+        BlendArmatureDestinationPalette palette, double? contractionLimit, double positionLimit, double angleLimit,
+        CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(window);
         ArgumentNullException.ThrowIfNull(palette);
@@ -124,9 +137,14 @@ internal sealed class BlendNativeSkinGeometry
             _chargeWork?.Invoke(1);
             token.ThrowIfCancellationRequested();
             var point = _primitive.Vertices[vertex].Position;
-            var vertexPosition = BlendNativeSkinPositionBounds.Enclose(_weights, vertex, point, point,
-                window.SourcePose.SkinMatrices[_binding.StaticBounds.SkinIndex], palette,
-                window.Output.IdealSourceTransform, _binding.MeshWorld, differences, out var diagnostic, token);
+            BlendNativePositionDiagnostic diagnostic;
+            var vertexPosition = contractionLimit is { } limit
+                ? BlendNativeSkinPositionBounds.EncloseForAdmission(_weights, vertex, point, point,
+                    window.SourcePose.SkinMatrices[_binding.StaticBounds.SkinIndex], palette,
+                    window.Output.IdealSourceTransform, _binding.MeshWorld, differences, limit, out diagnostic, token)
+                : BlendNativeSkinPositionBounds.Enclose(_weights, vertex, point, point,
+                    window.SourcePose.SkinMatrices[_binding.StaticBounds.SkinIndex], palette,
+                    window.Output.IdealSourceTransform, _binding.MeshWorld, differences, out diagnostic, token);
             if (!double.IsFinite(vertexPosition))
                 throw new NotSupportedException(NonfiniteBoundsMessage);
             token.ThrowIfCancellationRequested();

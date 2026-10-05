@@ -94,8 +94,8 @@ internal sealed class BlendNativeSceneGeometry
                 PositionContext? positionContext;
                 try
                 {
-                    var candidate = Measure(window, palettes,
-                        first < last || window.HasAbsentNativeSample ? positionLimit : null,
+                    var candidate = Measure(window, palettes, positionLimit,
+                        first < last || window.HasAbsentNativeSample,
                         out positionContext, token);
                     if (candidate is null) return false;
                     measured = candidate.Value;
@@ -156,12 +156,13 @@ internal sealed class BlendNativeSceneGeometry
     /// with absent native samples. Rest and fully sampled points retain complete terminal diagnostic maxima.</summary>
     /// <param name="window">The current source and destination interval with matching hierarchy identities.</param>
     /// <param name="palettes">Reusable per-skin slots cleared even on early rejection or failure.</param>
-    /// <param name="positionLimit">The scaled admission bound, or null to require complete diagnostic maxima.</param>
+    /// <param name="positionLimit">The finite scaled position allowance used to avoid unnecessary contractions.</param>
+    /// <param name="canRejectEarly">Whether a failed window can decline before measuring the complete diagnostic maximum.</param>
     /// <param name="positionContext">The maximum's context for complete measurements; null for declined windows.</param>
     /// <param name="token">Cancels placement and vertex traversal without publishing partial evidence.</param>
     /// <returns>Complete geometry maxima, or null when a refinable window already exceeds a bound.</returns>
     private Accumulator? Measure(BlendNativeHierarchyWindow window, BlendArmatureDestinationPalette?[] palettes,
-        double? positionLimit, out PositionContext? positionContext, CancellationToken token)
+        double positionLimit, bool canRejectEarly, out PositionContext? positionContext, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         positionContext = null;
@@ -180,15 +181,15 @@ internal sealed class BlendNativeSceneGeometry
                 if (placement.Skin is { } skin)
                 {
                     var palette = palettes[skin] ??= _armatures![skin].Enclose(window, token);
-                    geometry = positionLimit is { } limit
-                        ? placement.Raw!.EncloseWithinBounds(window, palette, limit,
+                    geometry = canRejectEarly
+                        ? placement.Raw!.EncloseWithinBounds(window, palette, positionLimit,
                             BlendFidelityBounds.AngleMaximumDegrees, token)
-                        : placement.Raw!.Enclose(window, palette, token);
+                        : placement.Raw!.EncloseForAdmission(window, palette, positionLimit, token);
                 }
                 else
-                    geometry = positionLimit is { } limit
+                    geometry = canRejectEarly
                         ? BlendNativePlacementGeometry.EncloseWithinBounds(window, placement.Node, placement.Primitive,
-                            _owner.ChargeWork, limit, BlendFidelityBounds.AngleMaximumDegrees, token)
+                            _owner.ChargeWork, positionLimit, BlendFidelityBounds.AngleMaximumDegrees, token)
                         : BlendNativePlacementGeometry.Enclose(window, placement.Node, placement.Primitive, _owner.ChargeWork, token);
                 if (geometry is null) return null;
                 RequireFinite(geometry);

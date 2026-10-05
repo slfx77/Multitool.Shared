@@ -59,6 +59,33 @@ internal static class BlendNativeSkinPositionBounds
         BlendArmatureDestinationPalette destinationPalette, SceneAffineMatrixEnvelope idealSourceOutput,
         BlendMatrixEnvelope destinationMeshWorld, Span<B> differences, out BlendNativePositionDiagnostic diagnostic,
         CancellationToken token)
+        => EncloseCore(weights, vertex, sourcePosition, emittedPosition, sourcePalette, destinationPalette,
+            idealSourceOutput, destinationMeshWorld, differences, null, out diagnostic, token);
+
+    /// <summary>Skips optional contractions only when the complete unrefined displacement meets the finite allowance.</summary>
+    /// <remarks>A failed coarse comparison always executes the original fully tightened comparison. Its failures,
+    /// work charges and diagnostics propagate unchanged; a coarse result is never published on refusal.</remarks>
+    [SuppressMessage("Sonar", "S107", Justification = "Adds an explicit admission allowance to the independent original and emitted comparison inputs.")]
+    internal static double EncloseForAdmission(BlendNativeSkinWeights weights, int vertex, Vector3 sourcePosition,
+        Vector3 emittedPosition, IReadOnlyList<SceneAffineMatrixEnvelope> sourcePalette,
+        BlendArmatureDestinationPalette destinationPalette, SceneAffineMatrixEnvelope idealSourceOutput,
+        BlendMatrixEnvelope destinationMeshWorld, Span<B> differences, double positionLimit,
+        out BlendNativePositionDiagnostic diagnostic, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (!double.IsFinite(positionLimit) || positionLimit < 0)
+            throw new ArgumentOutOfRangeException(nameof(positionLimit));
+        return EncloseCore(weights, vertex, sourcePosition, emittedPosition, sourcePalette, destinationPalette,
+            idealSourceOutput, destinationMeshWorld, differences, positionLimit, out diagnostic, token);
+    }
+
+    /// <summary>Validates and evaluates the complete native source once before either destination comparison.</summary>
+    [SuppressMessage("Sonar", "S107", Justification = "Shares complete original arithmetic and publication for tightened and admission-aware queries.")]
+    private static double EncloseCore(BlendNativeSkinWeights weights, int vertex, Vector3 sourcePosition,
+        Vector3 emittedPosition, IReadOnlyList<SceneAffineMatrixEnvelope> sourcePalette,
+        BlendArmatureDestinationPalette destinationPalette, SceneAffineMatrixEnvelope idealSourceOutput,
+        BlendMatrixEnvelope destinationMeshWorld, Span<B> differences, double? positionLimit,
+        out BlendNativePositionDiagnostic diagnostic, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(weights);
         ArgumentNullException.ThrowIfNull(sourcePalette);
@@ -81,13 +108,67 @@ internal static class BlendNativeSkinPositionBounds
         }
         Span<B> source = stackalloc B[3];
         SceneGranny2SkinBounds.TransformPositionDefined(sourcePosition, joints, bytes, sourcePalette, source, token);
+        Span<B> result = stackalloc B[3];
+        if (positionLimit is { } limit && destinationPalette.HasPositionContractions &&
+            TryEncloseUnrefined(vertex, emittedPosition, groups[..count],
+                source, destinationPalette, idealSourceOutput, destinationMeshWorld, result, limit,
+                out var coarse, out var coarseDiagnostic, token))
+        {
+            token.ThrowIfCancellationRequested();
+            result.CopyTo(differences);
+            diagnostic = coarseDiagnostic;
+            return coarse;
+        }
+        var norm = EncloseDestination(vertex, emittedPosition, groups[..count], source, destinationPalette,
+            idealSourceOutput, destinationMeshWorld, result, true, out var context, token);
+        token.ThrowIfCancellationRequested();
+        result.CopyTo(differences);
+        diagnostic = context;
+        return norm;
+    }
+
+    /// <summary>Only numerical refusal of the uncontracted graph may fall back; this path invokes no proof work owner.</summary>
+    [SuppressMessage("Sonar", "S107", Justification = "Keeps the same independent source and destination operands in the optional admission probe.")]
+    private static bool TryEncloseUnrefined(int vertex, Vector3 emittedPosition,
+        ReadOnlySpan<BlendNativeSkinGroup> groups, ReadOnlySpan<B> source,
+        BlendArmatureDestinationPalette destinationPalette, SceneAffineMatrixEnvelope idealSourceOutput,
+        BlendMatrixEnvelope destinationMeshWorld, Span<B> result, double positionLimit,
+        out double norm, out BlendNativePositionDiagnostic diagnostic, CancellationToken token)
+    {
+        norm = 0;
+        diagnostic = default;
+        try
+        {
+            norm = EncloseDestination(vertex, emittedPosition, groups, source, destinationPalette,
+                idealSourceOutput, destinationMeshWorld, result, false, out diagnostic, token);
+            return double.IsFinite(norm) && norm <= positionLimit;
+        }
+        catch (NotSupportedException error) when (!SceneBoundResourceFailure.IsResourceFailure(error))
+        {
+            token.ThrowIfCancellationRequested();
+            return false;
+        }
+    }
+
+    /// <summary>Compares both complete output positions with the original outward displacement and Euclidean arithmetic.</summary>
+    [SuppressMessage("Sonar", "S107", Justification = "Selects only optional destination contraction while sharing every comparison operation.")]
+    private static double EncloseDestination(int vertex, Vector3 emittedPosition,
+        ReadOnlySpan<BlendNativeSkinGroup> groups, ReadOnlySpan<B> source,
+        BlendArmatureDestinationPalette destinationPalette, SceneAffineMatrixEnvelope idealSourceOutput,
+        BlendMatrixEnvelope destinationMeshWorld, Span<B> result, bool refine,
+        out BlendNativePositionDiagnostic diagnostic, CancellationToken token)
+    {
         Span<B> localDestination = stackalloc B[3];
-        BlendArmatureDestinationBounds.EnclosePosition(emittedPosition, groups[..count], destinationPalette,
-            localDestination, out var armatureDiagnostic, token);
+        BlendArmaturePointDiagnostic? armatureDiagnostic;
+        if (refine)
+            BlendArmatureDestinationBounds.EnclosePosition(emittedPosition, groups, destinationPalette,
+                localDestination, out armatureDiagnostic, token);
+        else
+            BlendArmatureDestinationBounds.EnclosePositionUnrefined(emittedPosition, groups, destinationPalette,
+                localDestination, out armatureDiagnostic, token);
         Span<B> worldDestination = stackalloc B[3];
         BlendArmatureDestinationArithmetic.Transform(destinationMeshWorld, localDestination, worldDestination);
 
-        Span<B> result = stackalloc B[3];
         var maximum = 0d;
         var context = default(BlendNativePositionDiagnostic);
         for (var axis = 0; axis < 3; axis++)
@@ -114,7 +195,6 @@ internal static class BlendNativeSkinPositionBounds
             if (!double.IsFinite(norm)) throw new NotSupportedException("Blender skin displacement has no finite Euclidean bound.");
         }
         token.ThrowIfCancellationRequested();
-        result.CopyTo(differences);
         diagnostic = context;
         return norm;
     }

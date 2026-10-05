@@ -51,6 +51,9 @@ internal sealed class BlendArmatureDestinationPalette
     /// <summary>Actual mesh-world inverse multiplied by armature world, including both evaluation errors.</summary>
     internal BlendMatrixEnvelope ArmatureToTarget { get; }
 
+    /// <summary>Whether optional position witnesses are attached; checking this never traverses the joint domain.</summary>
+    internal bool HasPositionContractions => _pointBounds is not null || _inputPointBounds is not null || _modifierContraction;
+
     /// <summary>Conservative retained bytes including every channel envelope even when the caller also retains it.</summary>
     internal long RetainedBytes => 1024L + Channels.Count * 512L +
         (_pointBounds is null ? 0 : Channels.Count * BlendArmatureChannelPointBounds.RetainedBytes) +

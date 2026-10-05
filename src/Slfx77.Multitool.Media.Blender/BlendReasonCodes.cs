@@ -145,7 +145,7 @@ internal static class BlendReasonCodes
     /// <summary>A source layer set becomes a collection whose visibility follows the layer selection.</summary>
     public const string LayerSetCollection = "layer-set-collection";
 
-    /// <summary>The original bytes of an OpenImageIO-readable container are packed unchanged.</summary>
+    /// <summary>The original encoded bytes are packed unchanged; this row does not qualify decoded pixel values.</summary>
     public const string ImageOriginal = "image-original";
 
     /// <summary>A legacy PNG image is packed unchanged.</summary>
@@ -162,6 +162,12 @@ internal static class BlendReasonCodes
 
     /// <summary>The original container is not one Blender's image loader reads and no lossless substitute exists.</summary>
     public const string ImageContainerUnsupported = "image-container-unsupported";
+
+    /// <summary>A measured DDS identity or malformed header has no admitted native pixel representation.</summary>
+    public const string ImageFormatUnsupported = "image-format-unsupported";
+
+    /// <summary>A supplied fallback passed structural selection but still needs original-source pixel qualification.</summary>
+    public const string ImagePixelsUnqualified = "image-pixels-unqualified";
 
     /// <summary>A cube map is packed but not wired in cut 1.</summary>
     public const string ImageCubeMap = "image-cube-map";

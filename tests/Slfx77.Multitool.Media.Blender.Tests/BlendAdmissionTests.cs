@@ -397,7 +397,7 @@ public sealed class BlendAdmissionTests
         var descriptor = new SceneTextureDescriptor();
         var legacy = new SceneImage("legacy", PngSignature());
         var dds = new SceneImage("dds",
-            new SceneImageSource("dds", descriptor, new SceneImagePayload("dds", [1, 2, 3])));
+            new SceneImageSource("dds", descriptor, new SceneImagePayload("dds", BlendImageFormatAdmissionTests.Dds(98))));
         var ddx = new SceneImage("ddx", new SceneImageSource("ddx", descriptor, new SceneImagePayload("ddx", [1]),
             standardPayload: new SceneStandardImagePayload(new SceneImagePayload("dds", [2]), descriptor, "note",
                 "evidence")));

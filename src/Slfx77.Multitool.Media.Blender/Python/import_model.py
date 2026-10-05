@@ -961,6 +961,36 @@ def _load_images(ctx):
     return images
 
 
+def _validate_image_buffer(image, entry, index):
+    """Require a usable bounded RGBA buffer without copying it or claiming numerical fidelity.
+
+    The 32-Mpixel allowance bounds Blender's four float32 lanes to 512 MiB.
+    Original and selected descriptors stay distinct; an empty selected descriptor
+    never silently borrows the original container's dimensions.
+    """
+    dimensions = image.size
+    if len(dimensions) != 2:
+        raise PackageError("Image %d has an invalid native dimension vector." % index)
+    width, height = dimensions
+    maximum_pixels = 32 * 1024 * 1024
+    if (type(width) is not int or type(height) is not int or width <= 0 or height <= 0
+            or width > 32768 or height > 32768 or width * height > maximum_pixels):
+        raise PackageError("Image %d has empty or oversized native dimensions." % index)
+    if len(image.pixels) != width * height * 4:
+        raise PackageError("Image %d has an empty or inconsistent native RGBA buffer." % index)
+    selected = entry.get("payloadDescriptor")
+    if entry.get("packing") in ("StandardPayload", "Derivation") and selected is None:
+        raise PackageError("Image %d has no selected payload descriptor." % index)
+    descriptor = selected if selected is not None else entry.get("descriptor")
+    if descriptor is not None:
+        if not isinstance(descriptor, dict):
+            raise PackageError("Image %d has an invalid selected descriptor." % index)
+        for name, actual in (("width", width), ("height", height)):
+            declared = descriptor.get(name)
+            if declared is not None and (type(declared) is not int or declared <= 0 or declared != actual):
+                raise PackageError("Image %d native %s differs from its selected descriptor." % (index, name))
+
+
 def _load_image_variant(ctx, index, entry, alpha_mode):
     """Load and pack one privately owned interpretation, retaining source identity and metadata."""
     name = str(entry.get("name") or ("image_%04d" % index))
@@ -973,6 +1003,11 @@ def _load_image_variant(ctx, index, entry, alpha_mode):
         raise PackageError("Image %d ('%s') holds %d bytes; %s are declared."
                            % (index, name, os.path.getsize(path), entry["byteLength"]))
     image = bpy.data.images.load(path, check_existing=False)
+    try:
+        _validate_image_buffer(image, entry, index)
+    except Exception:
+        bpy.data.images.remove(image, do_unlink=True)
+        raise
     image.name = name if alpha_mode == "CHANNEL_PACKED" else name + " [" + alpha_mode + "]"
     color_space = _image_color_space(entry, index)
     image.colorspace_settings.name = color_space

@@ -1,0 +1,25 @@
+{
+  "schema": "callable-review-v1",
+  "scope": "Two changed callables in the duplicate-joint Float32 overflow guard; unrelated callables in these files are outside this increment.",
+  "hashDefinition": "SHA-256 of exact working file bytes, retained unchanged when committed. File changes invalidate these entries.",
+  "files": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfSignedLanes.cs",
+      "sourceSha256": "198e219b0a7101fe57199c9229f5a6aa98112742313e118355cdcee07b41bcb8",
+      "callable": "TryMergeDuplicateJoints",
+      "time": "O(S^2)",
+      "auxiliarySpace": "O(1) beyond the caller-owned S-lane output buffer",
+      "assumptionsAndExternalCosts": "S is influences per vertex. Ordered pair scanning is unchanged. The final O(S) pass rejects a nonfinite Float32 cast before it can enter fidelity bounds. Count/index access and floating arithmetic are O(1); caller validation and exception dispatch are external. False does not publish the scratch buffer.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfDuplicateJointTests.cs",
+      "sourceSha256": "9151e6af4bb2fb8ad25b0f4ba898fd477724b8266982592a14dc75161f598b82",
+      "callable": "NeighboringInvalidWeightsStillRefuse",
+      "time": "O(P + A + V*S^2)",
+      "auxiliarySpace": "O(P_space + A_space + V*S)",
+      "assumptionsAndExternalCosts": "V=3, S=3 in each fixed theory case. P/A are the existing geometry planning/application costs and allocation; the fixture and explicit helper call are O(V*S + S^2). The new maximum-float case checks planned refusal, omission of a merge row, intended application failure, and direct helper rejection. xUnit reporting is external.",
+      "status": "reviewed"
+    }
+  ]
+}

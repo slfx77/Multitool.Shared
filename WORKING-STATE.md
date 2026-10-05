@@ -9,54 +9,148 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: native inverse-bind point bounds integrated and checked (October 5).**
+**Active: Blender source carrier integrated; consumer adoption remains open (October 5).**
 
-Canonical implementation `71d19597`, Core cleanup `e5cfa697` and Blender cleanup
-`27fa5de5` retain original inverse-bind/world correlation through native skin
-position bounds. The existing complete stored-palette execution runs first;
-only its exact-real reference is reassociated, with original palette, skin,
-weight and pair-reduction rounding retained. Source samples, byte slots,
-singleton results, unsupported dispatches and export limits are unchanged.
-Blender's actual geometry comparison supplies the original pose and skin;
-wrong-owner contexts are rejected. Fixed four-slot scratch adds no cache.
+Shared merged the 19 granted carrier and test paths at `3b2a38f6`, then corrected
+source-dump-only readback summary reporting at `0edb62da`. Original immutable
+ModelDocument values and package bytes now survive saved Blender files through
+versioned, bounded Text records; native geometry limitations remain explicit.
+At merge, the Blender dependency graph matches the peer-tested source. Verified
+records show 1,446 passing module cases with 34 explicit exclusions, plus a
+separate Blender 5.1 save/reopen case with 23 corruptions and four literal controls.
+Full build warnings remain 103/112, with zero errors. The summary-only correction
+passes four local argument-parser/helper checks; no identical build or Blender
+rerun was performed. See `docs/validation/blender-carrier-integration-20261005.json`
+and `docs/blender-source-carriers.md` for source hashes, bounds and limitations.
 
-Final Full isolated builds retain the 197/314 Core and 103/112 Blender warning
-baselines, zero errors and no new findings. All 59 Core and 55 Blender selected
-cases pass without skips, including 15 new cases. The initial two analyzer
-findings and their corrections remain recorded. Core payload/tests identify
-`e5cfa697`; Blender identifies `27fa5de5`, with unchanged Core source. Review:
-52 authored callables in `docs/complexity/granny2-bind-point-bounds.json`.
+Application pins remain unchanged. Bethesda retains the separate All eligibility
+component and the newly granted rigid-skin test repair; neither is part of this
+merge. Foundation retains R1/R2/reusable preparation and AWE adoption. Retail
+coverage, native rendering, reader completeness, peak memory and broad saved-file
+acceptance remain open. All Foundation checks are terminal, with no new backup,
+checkout, payload copy, WSL invocation or publication. The previously blocked
+engine-trace evidence step below remains unresolved.
 
-The original Reporter's complete 1,395-vertex diagnostic at [0, Float32(1e-6)]
-improves the position bound from 0.03215874841428407 to 0.0021321708117012046 m
-(about 93%). It still exceeds 0.0005 m. Normals stay 0.02091385828321179 degrees
-and pass. Singleton zero remains 0.00028545027192449884 m / 0.00027572223935316
-degrees. These are conservative bounds under the retained declared unit mapping,
-not measured Blender displacement or newly verified game physical units.
-The worst position is now node 42/mesh 0/primitive 0/skin 0/vertex 334, axis X.
+**Previous checkpoint: GLB bundle integrated (October 5).**
 
-Production still exhausts the unchanged 1,048,576-item allowance at attempt 12,
-revision 462, during [0,1] enclosure; all reported work counts are unchanged.
-No complete export, saved readback, render, speedup or consumer adoption passes.
-Next address remaining source hierarchy composition width, using the existing
-original frame/world evidence and the completed ancestor trace. Native world
-composition is not interchangeable with the generic local-matrix path. Preserve
-original operation/domain checks; do not repeat the unchanged production attempt
-or loosen units, tolerances or budgets.
+Canonical Shared merged Bethesda's committed GLB bundle `570b8665` at
+`65d1fd37`. The merge's runtime, test and build inputs match Bethesda's Full
+payload, whose 55 cleanup and 51 incoming cases passed; only documentation
+differs. Uncommitted Blender carrier work was excluded. The separate
+`623669f8` guard turns extreme duplicate-joint Float32 overflow into the existing
+unsupported result instead of constructing a nonfinite conversion bound.
+Its locked Full Release build passes with 697 warnings and zero errors;
+43 focused geometry cases pass without skips, including the new regression.
+Build output was partially captured and is labeled accordingly; the complete
+test result and exact source/payload hashes are retained. See
+`docs/validation/glb-bundle-integration-20261005.json` and the scoped review
+`docs/complexity/gltf-duplicate-joint-overflow.json`.
 
-Receipts in the existing `reporter-playback-unverified` reproduction:
-`build-core-bind-point{,-ordered}.json`,
-`build-blender-bind-point{,-ordered}.json`, `native-bind-point-blend.json`, and
-`native-bind-point-window-{blend,measurement}.json`. The last uses a separate
-unchanged-budget diagnostic owner and cannot authorize production continuation.
-All execution handles are terminal. Ten owned logs were compressed from 904,506
-to 55,581 bytes after decoded SHA-256 checks. No backup, checkout, build tree,
-payload copy or WSL invocation was added.
+All Foundation build/test runs are terminal. No application pin moved.
+Bethesda has the additional determinism and two Python fixture test grants
+recorded in the mailbox. Foundation retains R1/R2 and reusable preparation.
+Next is the original engine's draw-state/material policy for AWE, then deliberate
+consumer adoption and visual checks. Native preparation, animation, Blender
+readback and the remaining M1-M6/TB1-TB6 acceptance remain open.
 
-AWE is still clean at `2eaf8d9`, runtime `886c49f5`, Shared pin `535f8b87`.
-Its wider GUI/lifecycle and release gates stay open. Peer dirt and BMT bundle
-`8ca8c5e2` are preserved. All six milestones and TB1-TB6 remain active and incomplete.
+The follow-up draw-state evidence artifact remains outstanding: automatic
+approval review rejected a combined executable reread/disassembly/report-writing
+command before execution, reporting only "blocked by policy." It was not retried
+or reproduced through another tool. Earlier material lookup evidence is retained;
+new draw-state observations have no saved trace artifact or adapter implementation.
+This does not affect the independently completed GLB build/test results.
 
+**Previous checkpoint: original AWE material fields retained and inspected (October 5).**
+
+AWE `0dfacc3268ff75796de3b509af3c6f480cb89e0c` retains original Granny material
+`Maps` and `ExtendedData` through the existing inspection/native-state pipeline.
+Ordered declarations, scalar bits, section/schema identities, shared references
+and cycles survive. Bounded traversal treats only recognized texture descriptors
+as explicit payload boundaries; an unrelated custom property named Texture remains
+inspectable. Pending material graphs now count against the existing text budget.
+The Shared pin remains `5cf29f32`; canonical AWE is clean and current.
+
+The locked Full portable application/test build passes with 16 existing test
+warnings, zero errors and no changed-file findings. All 37 selected tests pass,
+including ten new graph cases. The actual original barrel succeeds through
+`mesh dump`, exposing 54 material-graph objects. Its retained fields include
+`Two-sided = 0`, `Shader Name = Blinn`, `Opacity = 1`, and bitmap
+`PreMultAlpha = 1`; diffuse and opacity map entries share the same source object.
+These authored fields are not yet verified game render-state instructions.
+No rendered material defaults or conversion semantics changed in this increment.
+
+Read-only disassembly of the exact local LCP executable and Granny DLL now
+confirms its material lookup requests type 2. The DLL's table maps this to
+`color`, `Diffuse Color`, and `BaseColor`; opacity/transparency are separate
+type-5 usages. Its descendant selection also differs from AWE's current generic
+lookup. The authoring fields are not read by these inspected routines, which
+does not establish that the entire engine ignores them. Exact binary hashes,
+addresses and bounded instruction spans are in
+`docs/validation/awe-granny-material-engine-20261005.json`.
+
+Next: follow the prepared texture entries from engine caller `0x444389` into
+D3D8 draw/state submission, then qualify an adapter policy and regression fixtures
+before changing culling, opacity, premultiplication, shading or lookup precedence.
+Complete animated conversion and
+native preparation remain open. Foundation retains R1/R2 and reusable preparation;
+Bethesda owns the coordinated Blender carrier/readback work, now including its
+three explicitly approved image-retention files. No peer source or pin moved.
+
+Evidence: `docs/validation/granny2-material-graph-20261005.json`; AWE's scoped
+callable review is `docs/complexity/granny2-material-graph.json`. Build receipts
+identify their actual pre-commit HEAD and working source; those tested bytes were
+committed unchanged. This pass is portable inspection acceptance, not new GUI,
+animation, engine, platform or release parity. All owned runs are terminal;
+existing output directories were reused, without backups, WSL or publication.
+
+**Previous checkpoint: barrel transparency repair built and visually checked (October 5).**
+
+The owner caught rear barrel geometry showing through its opaque front. Shared
+`6a234ad3` added complementary opaque-depth and soft-blend passes, but its actual
+capture remained speckled despite four passing uniform-color GPU cases.
+`5cf29f32` also preserves fully opaque vertex regions through perspective
+interpolation using a nonnegative witness. Other vertex alpha, including tiny
+positive values, remains interpolated normally. The model, normals, triangles,
+texture and exported GLB bytes are unchanged.
+
+AWE `da74e94c` pins Shared `5cf29f32` in its main implementation checkout. Its
+locked Full Windows Release build passes with 761 warnings and zero errors;
+this is not a clean analyzer result. Test-only `358eff1d` retains all original
+uniform cases and allows two float32 ULP at one for interpolated color. The
+final Full test build has 42 warnings and zero errors; all nine WARP pixel cases
+pass without skips. Original failures and source hashes remain recorded.
+
+Both original GR2 and saved GLB now render a solid barrel without the rear band
+or speckles. The PNGs have SHA-256
+`9292AB7F58C4F10F2817A2BB102370CBFB73A6D9D382554BBB1A05258318F5DC`.
+[Before/after and animation preview](docs/awe-visual-review-20260930.html#barrel-depth)
+are actual native captures; [the receipt](docs/validation/native-blend-depth-20261005.json)
+records source/payload hashes and limits. The four-second Reporter video still
+uses the previous payload and an explicitly unverified diagnostic GLB.
+
+Remaining rendering work: recover original-game material alpha/depth/cull rules
+instead of relying on soft texture alpha. The low-level GR2 reader already
+supports typed variants; material inspection currently drops those fields.
+Retain bounded material/Maps/ExtendedData before mapping semantics. General
+ordering between overlapping soft fragments, broader MSAA/material/lifecycle
+coverage and original-game pixel parity remain open. Include an affected real
+fixture capture when changing rendering; command success or matching source
+and export images alone do not establish correctness.
+
+Preceding conversion-bound checkpoint: `39107d5b` / cleanup `13f5f8fe` implements
+bounded native ancestor point contraction. Full Core/Blender checks pass 69/55
+selected cases (124 distinct), retaining 197/314 and 103/112 warning baselines
+after the one introduced style finding was corrected. Original domain checks,
+source values and limits remain intact. Reporter production still exhausts
+1,048,576 work items at attempt 12/revision 462; no complete export or new
+tiny-window improvement passed. Numerical work is checkpointed, not completed.
+
+All owned builds, GPU tests and captures are terminal. Artifacts reuse the
+existing TestOutput folder; 96 intermediate animation PNGs were removed after
+MP4 verification. No backups, checkouts, payload copies or WSL invocation.
+Peer changes and BMT bundle `8ca8c5e2` are preserved. The exact 16-callable
+renderer review and preceding 54-callable bound review are in docs/complexity.
+All M1-M6 and TB1-TB6 remain active and incomplete.
 **Previous checkpoint: Claude Code, October 3 afternoon, `c4be4a85`.**
 
 Read the [afternoon follow-up](docs/foundation-handoff-2026-10-02.md#follow-up-october-3-afternoon).

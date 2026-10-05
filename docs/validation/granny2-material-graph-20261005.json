@@ -1,0 +1,99 @@
+{
+  "schema": "component-validation-v1",
+  "component": "AWE reflected Granny material fields",
+  "dateUtc": "2026-10-05T08:31:05.0620800Z",
+  "applicationCommit": "0dfacc3268ff75796de3b509af3c6f480cb89e0c",
+  "sharedPin": "5cf29f32a55b9692f410b25ad16b5433db9e2f35",
+  "sourceCorrespondence": "Built and tested working source was committed unchanged as 0dfacc3268ff75796de3b509af3c6f480cb89e0c. Build receipts retain their actual pre-commit HEAD and declared working change. No post-commit rebuild is implied.",
+  "builds": {
+    "framework": "net10.0",
+    "compilerHeapCapGiB": 2,
+    "initialApp": {
+      "errors": 0,
+      "diagnostic": "CA1859 Finite return type; corrected before final build",
+      "warnings": 1
+    },
+    "profile": "Full",
+    "lockedRestore": true,
+    "configuration": "Release",
+    "receiptRoot": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\NativeAnimationPreview20261005",
+    "minimumFreeGiB": 4,
+    "finalApplicationAndTests": {
+      "changedFileDiagnostics": 0,
+      "errors": 0,
+      "warnings": 16
+    }
+  },
+  "tests": {
+    "skipped": 0,
+    "filters": [
+      "*Gr2MaterialGraphTests*",
+      "*Gr2MaterialInspectionTests*",
+      "*Gr2InspectionPreparationTests*",
+      "*Gr2ModelInspectionTests*",
+      "*ModelDumpCommandTests*"
+    ],
+    "newGraphCases": 10,
+    "failed": 0,
+    "passed": 37
+  },
+  "originalBarrel": {
+    "materialName": "dmg ver001.bmp",
+    "payloadSha256": "EA2FDB08393350D5ED785F009EE07D2E5CA9611D1FCE36EEFB84D0F06724142E",
+    "exitCode": 0,
+    "mapUses": [
+      "Diffuse Color",
+      "Opacity"
+    ],
+    "inputSha256": "1F1F4F2B053F80480B23B5FF71B868269BCC366A997F56DDEBC2A113601E24D8",
+    "materialCount": 1,
+    "input": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)\\DATA1\\scenes\\L00_Minigames\\Javver\\models\\trashcan_model.GR2",
+    "dumpBytes": 358698,
+    "sourceMaterialAddress": {
+      "section": 0,
+      "offset": 440
+    },
+    "observedFields": {
+      "shaderName": "Blinn",
+      "opacity": 1,
+      "twoSided": 0,
+      "bitmapPreMultAlpha": 1
+    },
+    "mapRelationship": "Both original map entries reference object ordinal 4, address section 0 offset 284.",
+    "dumpSha256": "49E22C93EC353DA1AEF33E97566E96DCE1372CF2A6F5CC39154B39039AB77F9C",
+    "retainedObjects": 54
+  },
+  "limits": [
+    "Source fields are retained, not interpreted as verified engine render-state instructions. No new cull, alpha, shader or premultiplication policy is applied.",
+    "Recognized texture references carry address/schema identity; payloads remain outside this graph. Existing selected-texture inspection and original compressed source packets remain independent.",
+    "Graph limits: 256 objects, 8192 declaration/value occurrences, 65536 retained string bytes. Existing per-row 1 MiB and aggregate 16 MiB text limits include pending material graphs.",
+    "No new Windows build, GUI interaction, animation conversion, engine comparison, Linux/macOS or release validation. Prior barrel-render fix and nine WARP cases retain their separate receipt."
+  ],
+  "sourceFiles": [
+    {
+      "path": "src/AweMultitool/Core/Formats/Granny/Gr2MaterialGraph.cs",
+      "builtWorkingSourceSha256": "3a7d6888b83d2767bec264fcff5ffde23d174a8689ce2098687855123db89261",
+      "committedBlob": "2f73c36e0b187bf3db1ff6c8dbb284540732fe5b"
+    },
+    {
+      "path": "src/AweMultitool/Core/Formats/Granny/Gr2MaterialInspection.cs",
+      "builtWorkingSourceSha256": "32bb753cf6adb040d94771382cc47732ac09e81ede74251ac550840d275c1438",
+      "committedBlob": "031b7da9a3fc9cc9982385cb99f0966de8d6fe7a"
+    },
+    {
+      "path": "src/AweMultitool/Core/Formats/Granny/Gr2ModelBuilder.cs",
+      "builtWorkingSourceSha256": "a77cd644cd072b89c14e801abcebbd9a6e9e7bb8d16e2de445bdc72c1eacb614",
+      "committedBlob": "2e3f627a7442ecf1868f9e92cae53db8887dacbb"
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Formats/Granny/Gr2MaterialGraphFixture.cs",
+      "builtWorkingSourceSha256": "0279814f0cb73c7cf1c9002de48461fef1a83901a8877a888765d4ad124f3f43",
+      "committedBlob": "84bff7b03812ac49b6dbe2eac97f36188a8416c4"
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Formats/Granny/Gr2MaterialGraphTests.cs",
+      "builtWorkingSourceSha256": "cb7a5a29d7f6cadd68a713351fbc5025b8d8f5ba2c678505272b0bcba6668622",
+      "committedBlob": "90faf419eeea3e3361b7c8af53b80261264016a6"
+    }
+  ]
+}

@@ -51,12 +51,14 @@
 <main>
   <header>
     <h1>AWE native rendering: visual review</h1>
-    <p class="muted">Latest native export capture: October 1, 2026 · Image recovery GUI captures: October 4 · Historical comparisons: September 25–30</p>
-    <p class="intro">The latest capture shows an original static Granny 2 asset converted by AWE's CLI and rendered from its saved GLB by AWE's native backend. Actual GUI screenshots of repeated placements, viewer commands, browser search, authored cameras, and character/prop framing follow. Click any image to open the original.</p>
+    <p class="muted">Native animation and model captures: October 5, 2026 · Image recovery GUI captures: October 4 · Historical comparisons: September 25–30</p>
+    <p class="intro">The latest preview plays the Reporter's original Granny 2 animation beside its diagnostic GLB, rendered with textures by AWE's native Direct3D 12 backend. The animated conversion remains unverified. The barrel captures exposed a transparency defect even though the original and exported models matched each other. Click any image to open the original.</p>
     <p class="muted">Later processing update: shared encoded-input reads now allocate about 80% fewer bytes for seekable input and 60% fewer for forward-only input in the recorded 4 MiB comparison. This changes buffering, not the layouts shown below. <a href="shared-bounded-input.md">Measured results and pending build checks</a>.</p>
     <p class="notice"><strong>Eye posing remains authored.</strong> These captures do not add or demonstrate gaze tracking toward the viewer. The character GUI also retains its visible “Incomplete preview” warning. Earlier screenshots retain their recorded source versions; the current static export increment does not establish completed migration or a clean release.</p>
   </header>
   <nav aria-label="Review sections">
+    <a href="#barrel-depth">Barrel transparency correction</a>
+    <a href="#native-animation">Native animation and conversion preview</a>
     <a href="#image-recovery">Image-frame failure recovery</a>
     <a href="#static-granny2">Original static Granny 2 export</a>
     <a href="#model-instances">Repeated model placements</a>
@@ -72,6 +74,52 @@
     <a href="#jimmy">Historical Jimmy portrait</a>
     <a href="#door">Jimmy Neutron model</a>
   </nav>
+
+  <section id="barrel-depth" aria-labelledby="barrel-depth-title">
+    <h2 id="barrel-depth-title">Barrel: rear faces no longer show through the front</h2>
+    <p>The owner caught this defect in the earlier capture. Both pictures below render the same saved GLB with the same native camera, geometry, normals and texture. The correction is in Shared's native renderer.</p>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005/trashcan-export.png"><img src="../TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005/trashcan-export.png" width="640" height="480" alt="Before: the rear metal band shows through the barrel's front planks."></a></div>
+        <figcaption>Before: blended triangles did not write depth, so later rear faces overwrote opaque front pixels.</figcaption>
+      </figure>
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005/trashcan-export-interpolation.png"><img src="../TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005/trashcan-export-interpolation.png" width="640" height="480" alt="After: a solid wooden barrel with its front planks uninterrupted and the metal band confined to the bottom rim."></a></div>
+        <figcaption>After: opaque coverage writes depth; soft coverage remains blended. Fully opaque vertex regions remain exact through perspective interpolation, removing the speckles exposed by the first correction.</figcaption>
+      </figure>
+    </div>
+    <p class="meta">Actual AWE <code>da74e94c</code> Windows Release payload, exact Shared pin <code>5cf29f32</code>. Native offscreen capture, 640 × 480. The unchanged GLB has SHA-256 <code>ED57BA1FC9A18F0390E29233FFDC169D3AA37FFBD728DFA0BC5AC474F5CE4EDD</code>.</p>
+    <p>The locked Full build passed with 761 warnings and zero errors. Nine focused WARP pixel tests pass, covering uniform and perspective-interpolated opaque, soft, transparent, nearly opaque and tiny positive alpha. This is a focused renderer repair, not a clean analyzer or complete migration result.</p>
+    <p class="notice">The original game's material settings remain unverified: AWE currently infers ordinary blending from soft texture alpha. Arbitrary ordering of overlapping soft fragments also remains a renderer limitation. The earlier source/export image match did not establish correct rendering.</p>
+    <details><summary>Evidence and unsuccessful first correction</summary>
+      <p><a href="../TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005/barrel-interpolation-receipt.json">Payload hashes, input hashes and capture commands</a> · <a href="../TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005/awe-fixed-build-interpolation.json">Build result</a> · <a href="../TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005/gpu-alpha-final.log">Nine GPU test results</a>.</p>
+      <p>The first correction, Shared <code>6a234ad3</code>, passed four uniform-color GPU cases but <a href="../TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005/trashcan-export-fixed.png">left visible speckles</a>. That failed capture prompted the interpolation correction and broader regression coverage; it is not counted as visual acceptance.</p>
+    </details>
+  </section>
+
+  <section id="native-animation" aria-labelledby="native-animation-title">
+    <h2 id="native-animation-title">Reporter animation: actual native rendering</h2>
+    <p>Four seconds of <code>reporter_idle1.GR2</code>, captured at 12 frames per second with a fixed front three-quarter camera. Left: the original Granny model and animation. Right: the saved, explicitly unverified GLB candidate. Both sides use AWE's native renderer; this is an offscreen capture, not game footage or a GUI recording.</p>
+    <video controls muted loop preload="metadata" style="display:block;width:100%;border-radius:8px;background:#11151b" aria-label="Four-second native comparison: original Granny animation on the left, unverified converted GLB on the right">
+      <source src="../TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005/reporter-native-comparison.mp4" type="video/mp4">
+      <a href="../TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005/reporter-native-comparison.mp4">Open the native animation MP4</a>.
+    </video>
+    <p class="notice"><strong>Animated conversion is still incomplete.</strong> The GLB is the October 4 diagnostic candidate, which has measured animation errors and does not pass production export checks. Today's work tightens the conversion error calculation; it does not change the retained candidate shown here. <a href="../TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified/index.html">Original-runtime, GLB and Blender measurements</a>.</p>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005/reporter-front.png"><img src="../TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005/reporter-front.png" width="640" height="480" alt="Textured Reporter character facing right in a native three-quarter full-body capture, with one hand against his headset."></a></div>
+        <figcaption>Original model and animation at 0.5 seconds, including authored textures and skin deformation.</figcaption>
+      </figure>
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005/trashcan-export.png"><img src="../TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005/trashcan-export.png" width="640" height="480" alt="Native rendering of the successfully converted static Granny model: a textured wooden barrel filled with nuts."></a></div>
+        <figcaption>Defective historical render: the back of the barrel shows through its front. The original Granny model and saved GLB produced identical PNGs, which did not establish correct rendering. This model has no animation clips.</figcaption>
+      </figure>
+    </div>
+    <details><summary>Capture versions and limits</summary>
+      <p>AWE payload <code>886c49f5</code>, bundled Core <code>34434e80</code>, native Direct3D 12 <code>0478fea3</code>. These are the existing usable application binaries, separate from the newer canonical Shared conversion-bound builds. Renderer selection was explicitly <code>native</code>, with no browser fallback. The static GLB was saved by the successful October 1 CLI conversion. No new application pin, release, full-clip error certification or interactive GUI acceptance is claimed.</p>
+      <p><a href="../TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005/animation-receipt.json">Capture commands, input versions, frame hashes and video readback</a>. Intermediate animation PNGs are removed after video verification.</p>
+    </details>
+  </section>
 
   <section id="image-recovery" aria-labelledby="image-recovery-title">
     <h2 id="image-recovery-title">A failed image frame preserves the usable preview</h2>
@@ -101,7 +149,7 @@
     <p>The actual CLI initially exposed reflection-only bone/clip metadata serialization. The fix uses Shared's generated JSON contracts, and the test host now uses the same reflection-disabled setting as the portable application. All 130 focused cases pass. Source warnings remain visible, including the unavailable authored companion path; this asset supplies an embedded image.</p>
     <p>The export reports a static position error bound of <code>3.81585e-6</code> under the unchanged <code>0.0005</code> allowance. Normal-direction conversion and omitted metadata have separate fidelity rows. This is not an original-game lighting or pixel comparison.</p>
     <p><a href="../TestOutput/archive-waveform-20260914/AweGranny2StaticCli02/trashcan.glb">Exported GLB</a> · <a href="../TestOutput/archive-waveform-20260914/AweGranny2StaticCli02/conversion.json">Conversion report</a> · <a href="validation/awe-static-granny2-adoption-20261001.json">Source, build and validation record</a></p>
-    <p class="notice">Static export and offscreen capture pass. Animated raw Granny 2 export, original group/model placement binding, rigid attachments and interactive GUI acceptance remain open. This does not complete AWE migration.</p>
+    <p class="notice">Correction, October 5: the static export command and capture process completed, but the owner identified incorrect transparency in the pictured barrel. The original game material's blend, alpha-test and depth settings remain unverified. Animated raw Granny 2 export, original group/model placement binding, rigid attachments and interactive GUI acceptance remain open.</p>
   </section>
 
   <section id="model-instances">

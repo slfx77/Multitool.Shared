@@ -1,0 +1,315 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "sourceCommit": "358eff1d0196b890e9f4847249745d4c1a05d479",
+  "changeCommits": [
+    "6a234ad3e20353f7410160907e7adcd2bc16ebe4",
+    "75da4b4cf2520a792c0e08b9dc36761b8e92ea15",
+    "5cf29f32a55b9692f410b25ad16b5433db9e2f35",
+    "358eff1d0196b890e9f4847249745d4c1a05d479"
+  ],
+  "scope": "Narrow static review of ordinary Blend opaque-fragment depth repair and opaque vertex interpolation: four changed/new C# runtime methods, one existing nested callback in a changed method, all five authored C# test callables, four production HLSL functions and both authored embedded HLSL test wrappers. The first native capture at 6a234ad3 remained visibly speckled; the revised runtime capture and nine focused GPU cases now pass. No broader renderer census.",
+  "sourceHashDefinition": "File metadata records both exact committed Git blob SHA256 at sourceCommit and exact current working-byte SHA256. Callable SHA256 and zero-based byte spans refer to current working bytes, excluding preceding XML comments/attributes. Byte-equivalent content or CRLF/LF-only equivalence is checked before writing. Expression-bodied declarations include their terminating semicolon. Changes invalidate affected entries.",
+  "inputVariables": [
+    "D visible retained draw instances; E eligible ordinary Blend placements, E<=D. CPU adds at most one O(D) scan and one draw submission per eligible placement; no retained buffers are added.",
+    "I_e indexed geometry and F_e actual raster invocations/overdraw for each eligible placement e. The extra pass submits the complete eligible geometry, even where all effective alpha is soft; GPU cost includes vertex work, sampling, shading, discard and depth/color traffic. Existing 1x/4x sample policy remains unchanged. Opaque-vertex stabilization adds one scalar interpolant and fixed per-vertex/per-fragment comparisons; no vertex-buffer stride or root-constant layout changes.",
+    "P checkout ancestors for test source discovery; S shader text bytes; L path length. Native/driver/compiler/device/fence/I/O/xUnit costs are dependencies, not treated as constant elapsed time."
+  ],
+  "limitations": [
+    "The partition is intended to repair alpha-one self-occlusion without converting soft alpha to a mask. The 6a234ad3 native barrel capture still showed speckles; 5cf29f32 adds an opaque-vertex interpolation witness, whose actual AWE recapture removes the observed rear band and speckles.",
+    "Mutual ordering of multiple overlapping soft fragments remains the pre-existing instance-sorted limitation. The indicator preserves source alpha-one regions but does not promise bit-exact interpolation of arbitrary soft alpha or eliminate texture-filtering effects.",
+    "Static review and source hashes do not establish runtime or visual parity. WARP tests execute exact-uniform and production perspective-interpolation paths, but not textured SampleBaseSurface, mixed-alpha triangles, full SceneRenderer orchestration or 4x-MSAA production output. These remain separate acceptance checks."
+  ],
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs",
+      "sourceGitBlob": "d87c57ab19aab4c85e4c78932737f1655e679a99",
+      "committedSourceSha256": "d3cba9a715607efb92eb1d5f9f66148ef26e03cacf233976b4966b3e4c07457f",
+      "workingSourceSha256": "d3cba9a715607efb92eb1d5f9f66148ef26e03cacf233976b4966b3e4c07457f",
+      "byteIdentity": true,
+      "equivalence": "Exact bytes"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneBlendFragmentPolicy.cs",
+      "sourceGitBlob": "dd3401d8dd47346fce91cdccce83ace4e77d30a6",
+      "committedSourceSha256": "b80930a0deb25d3d894abebbf59c312f01685194a2fbf61c3607333b4fb5c917",
+      "workingSourceSha256": "b80930a0deb25d3d894abebbf59c312f01685194a2fbf61c3607333b4fb5c917",
+      "byteIdentity": true,
+      "equivalence": "Exact bytes"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/Scene.hlsl",
+      "sourceGitBlob": "1b92c8041a90f14d65b63d2de75556f001bc25fb",
+      "committedSourceSha256": "4fbaa2b8eb065f600dc555e5082fc574e7ee72061f49c19eca51ec3d75fd1e72",
+      "workingSourceSha256": "b28f48667a12b33ecc1333018b02e7dd63e26abb95ef51a18690d4f395dc057d",
+      "byteIdentity": false,
+      "equivalence": "Only CRLF/LF line endings differ"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/SceneBlendFragmentGpuTests.cs",
+      "sourceGitBlob": "617fc6422e6f10875f69851d7a1fb5f2d04ad417",
+      "committedSourceSha256": "462aef5a98556f3a5a46ef2ba434a92fcb7e1bf198356b929c80766b82a4e72f",
+      "workingSourceSha256": "462aef5a98556f3a5a46ef2ba434a92fcb7e1bf198356b929c80766b82a4e72f",
+      "byteIdentity": true,
+      "equivalence": "Exact bytes"
+    }
+  ],
+  "callableCount": 16,
+  "csharpCallableCount": 10,
+  "hlslCallableCount": 6,
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneBlendFragmentPolicy.cs",
+      "callable": "IsEligible",
+      "kind": "C# method",
+      "callableSourceSha256": "907d1517498a73a3c4e6ec8d234d75ee1ba7ce52f4f9b9d281e8aa22af9381ea",
+      "callableSourceSpan": {
+        "byteOffset": 1556,
+        "byteLength": 258
+      },
+      "line": 25,
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Pure admission predicate over the already validated portable material. Ordinary Blend only; sky, wireframe, additive and transmission factor/map cases are excluded. Does not mutate or reclassify authored material; per-frame alpha is evaluated later in the shader.",
+      "reviewStatus": "static-reviewed; execution and visual acceptance recorded separately"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs",
+      "callable": "RecordCommands",
+      "kind": "C# method",
+      "callableSourceSha256": "cd09356d6cd4b3dcd7281226da7e9241cee785090799b99f38188387870e56ae",
+      "callableSourceSpan": {
+        "byteOffset": 30466,
+        "byteLength": 2122
+      },
+      "line": 562,
+      "time": "CPU O(D) plus original resource upload/resolve/snapshot/overlay costs; GPU includes original passes plus the eligible prepass",
+      "auxiliarySpace": "O(1) additional managed scratch; original renderer and snapshot owners retain their existing allocations",
+      "assumptionsAndExternalCosts": "D is retained visible draw instances. At most one additional scan starts before the first nonopaque world draw, after sky/opaque/mask draws and before the opaque snapshot/transmission. Cancellation is checked per original draw and within the added scan. No new sort, index copy, resource allocation or persistent cache. Snapshot color includes exactly opaque Blend fragments. GPU cost depends on submitted indices, raster coverage, overdraw, sample count and texture/shading costs.",
+      "reviewStatus": "static-reviewed; execution and visual acceptance recorded separately"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs",
+      "callable": "DrawOpaqueBlendFragments",
+      "kind": "C# method",
+      "callableSourceSha256": "a0a89b8dad7213af436dd41d42e2522fd043fe731485ff2e8f1a27619391b48c",
+      "callableSourceSpan": {
+        "byteOffset": 33317,
+        "byteLength": 795
+      },
+      "line": 614,
+      "time": "CPU O(D) eligibility checks plus E complete Draw command submissions; GPU O(sum over E draws of vertex/raster/shading work)",
+      "auxiliarySpace": "O(1) additional scratch and no retained buffers",
+      "assumptionsAndExternalCosts": "E<=D eligible visible Blend placements. Wireframe returns immediately. Each eligible placement reuses its source geometry, published pose, animated factors and texture bindings. The shader writes color/depth only for complete sampled alpha exactly one. Other fragments are discarded; caller cancellation and command recording failures propagate. GPU prepass still evaluates/rasterizes eligible geometry, including discarded soft fragments.",
+      "reviewStatus": "static-reviewed; execution and visual acceptance recorded separately"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs",
+      "callable": "Draw",
+      "kind": "C# method",
+      "callableSourceSha256": "f22ad9b255c8fe4f83618da7090fea3b4b4605998d47a4d38d2280febc1da94d",
+      "callableSourceSpan": {
+        "byteOffset": 36213,
+        "byteLength": 5357
+      },
+      "line": 656,
+      "time": "O(1) CPU draw setup for fixed shader/root layout, plus one driver command; GPU depends on primitive index count and covered samples",
+      "auxiliarySpace": "O(1) CPU stack constants and borrowed resource handles",
+      "assumptionsAndExternalCosts": "Original world/winding/camera/normal/lighting/maps and sampled material are retained. Eligible visible surfaces select internal shader mode4 with existing Mask PSO for opaque fragments, or mode5 with original Blend PSO for the complementary soft pass. Inspection uses authored mode and original inspection path. Depth-writing prepass plus soft-only replay prevents later alpha-one triangles from erasing nearer soft coverage. This does not sort multiple mutually overlapping soft fragments.",
+      "reviewStatus": "static-reviewed; execution and visual acceptance recorded separately"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs",
+      "callable": "RecordCommands snapshot binding-restoration lambda",
+      "kind": "C# lambda",
+      "callableSourceSha256": "92bdd439eb7a51a32911cc67b8a7591dad605548206fa8891d33ef862d2da75b",
+      "callableSourceSpan": {
+        "byteOffset": 32149,
+        "byteLength": 87
+      },
+      "line": 593,
+      "time": "O(1) fixed binding restoration plus driver calls",
+      "auxiliarySpace": "O(1) passed value state; static lambda does not capture a closure",
+      "assumptionsAndExternalCosts": "Existing callback, unchanged by this patch but nested in the changed reviewed method. Restores native scene bindings after opaque snapshot work; native command validation and failure costs remain external.",
+      "reviewStatus": "static-reviewed; execution and visual acceptance recorded separately"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/SceneBlendFragmentGpuTests.cs",
+      "callable": "IsWindows getter",
+      "kind": "C# expression-bodied property getter",
+      "callableSourceSha256": "4066377aa5f0959ce41975ae7c28b44082cd8ae37ba8cbd3b4c40ad3ec245f56",
+      "callableSourceSpan": {
+        "byteOffset": 1687,
+        "byteLength": 60
+      },
+      "line": 41,
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Calls the platform predicate for test discovery. A false result skips native execution; device/shader failure on Windows remains failure.",
+      "reviewStatus": "static-reviewed; execution and visual acceptance recorded separately"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/SceneBlendFragmentGpuTests.cs",
+      "callable": "ComplementaryPassesRetainFrontCoverage",
+      "kind": "C# method",
+      "callableSourceSha256": "c928fb78f53708bd4d09ca49de1bbf01d1b644ee4fa25e6b6e2613d71eeee2ea",
+      "callableSourceSpan": {
+        "byteOffset": 2463,
+        "byteLength": 6086
+      },
+      "line": 56,
+      "time": "Fixed 4x4 workload plus filesystem lookup, HLSL compilation, WARP device/resource creation, fenced GPU execution and readback",
+      "auxiliarySpace": "Fixed test buffers/descriptors plus dependency/compiler/device allocations",
+      "assumptionsAndExternalCosts": "Nine theory cases retain four original exact-uniform effective-alpha cases (1, .5, 0, largest binary32 below1) and add five unequal-clip-W production VSMain/InterpolatedVertexColor cases, including alpha2^-26. Original uniform cases retain 1e-7 color bound and strict positive backing for all alpha<1. Interpolated cases allow two upward ULPs at1 for color, retain exact zero/opaque-output-alpha assertions and require positive foreground for tiny alpha. Their near-one color interpolant may round to1, so that case does not assert positive backing. Both passes preserve adversarial near-then-far order. All16 pixels are checked. Production ApplySurfaceAlpha controls acceptance. Single-sample fixture omits texture sampling, mixed-alpha vertices, full renderer sequencing and 4x-MSAA production coverage. Resources are fixture-owned and readback unmaps after fencing. Compiler/native/xUnit/I/O dependency costs remain external.",
+      "reviewStatus": "static-reviewed; execution and visual acceptance recorded separately"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/SceneBlendFragmentGpuTests.cs",
+      "callable": "ProductionSource",
+      "kind": "C# method",
+      "callableSourceSha256": "f3ea3972d90d58d6557bbfe9e58b4d6c9e5533a25492e8834b32eb4cb678e120",
+      "callableSourceSpan": {
+        "byteOffset": 8910,
+        "byteLength": 554
+      },
+      "line": 142,
+      "time": "O(P) ancestor probes plus O(S) source read/concatenation; path work additionally depends on total ancestor path lengths",
+      "auxiliarySpace": "O(S+L) managed strings and current path state",
+      "assumptionsAndExternalCosts": "P is ancestors searched, S is production shader text plus fixed wrapper, L is maximum ancestor/path length. Reads first existing source shader from checkout ancestry; missing source throws. Filesystem latency and encoding costs are external. This establishes source-function correspondence at execution time, not packaged DLL shader correspondence.",
+      "reviewStatus": "static-reviewed; execution and visual acceptance recorded separately"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/SceneBlendFragmentGpuTests.cs",
+      "callable": "Description",
+      "kind": "C# method",
+      "callableSourceSha256": "42a0a5666e096d3edcfafae20ad0ea548cb81f0f4743e9fe38a8accf0f5a4719",
+      "callableSourceSpan": {
+        "byteOffset": 9992,
+        "byteLength": 1608
+      },
+      "line": 156,
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) fixed descriptor and one-element target array",
+      "assumptionsAndExternalCosts": "Single-sample RGBA32F/D32 fixture uses no culling, LessEqual depth, writes depth for opaque-only and blends without depth writes for soft-only. This is test setup, not the complete production PSO family. No native resource is created by this method.",
+      "reviewStatus": "static-reviewed; execution and visual acceptance recorded separately"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/SceneBlendFragmentGpuTests.cs",
+      "callable": "Draw",
+      "kind": "C# method",
+      "callableSourceSha256": "a689e27d5c65a71611ab24c630e088db4fb33456c0eaff348920b2cef6a8aef0",
+      "callableSourceSpan": {
+        "byteOffset": 12066,
+        "byteLength": 493
+      },
+      "line": 184,
+      "time": "O(1): four RGBA writes, mode/depth writes and one fullscreen triangle command",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Writes exact binary32 constants through production constant offsets; fixture dimensions and triangle count are fixed. Driver work and deferred GPU execution are external; no readback or CPU waiting occurs here.",
+      "reviewStatus": "static-reviewed; execution and visual acceptance recorded separately"
+    }
+  ],
+  "shaderReviews": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/Scene.hlsl",
+      "callable": "ApplySurfaceAlpha",
+      "kind": "HLSL function",
+      "callableSourceSha256": "43ed8521bcf65d58e5a9ae0457d2b512fcf30e25192ac6e22420fb5e5b964f5a",
+      "callableSourceSpan": {
+        "byteOffset": 16765,
+        "byteLength": 604
+      },
+      "line": 360,
+      "time": "O(1) per shader invocation",
+      "auxiliarySpace": "O(1) shader registers",
+      "assumptionsAndExternalCosts": "Production function. Internal mode4 accepts complete sampled alpha exactly1; mode5 discards exactly1, preserving every soft/zero value for original blend behavior. Authored Opaque/Mask modes remain unchanged. Exact comparisons are intentional. Modes4/5 bypass the derivative-based mask coverage branch in ShadeSurface, preserving full raster coverage for accepted opaque fragments, including multisampled targets. Texture sampling and lighting occur in callers and are separate costs.",
+      "reviewStatus": "static-reviewed; GPU execution recorded separately"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/SceneBlendFragmentGpuTests.cs",
+      "callable": "AlphaRegressionVS",
+      "kind": "HLSL function",
+      "callableSourceSha256": "c8d83e2fd03d51e6bdffc6def976f296f78e056f73a040847e7c761767a8a984",
+      "callableSourceSpan": {
+        "byteOffset": 720,
+        "byteLength": 579
+      },
+      "line": 21,
+      "time": "O(1) per shader invocation",
+      "auxiliarySpace": "O(1) shader registers",
+      "assumptionsAndExternalCosts": "Authored embedded fixture HLSL. Constructs the fullscreen triangle through production VSMain, supplying one source alpha, then applies unequal positive clip-W scales1.371/2.123/.819 while retaining the same screen triangle and depth. This exercises perspective color and NonOpaqueVertex interpolation without a vertex buffer. All vertices share one source alpha; mixed-alpha triangles remain outside this fixture.",
+      "reviewStatus": "static-reviewed; GPU execution recorded separately"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/SceneBlendFragmentGpuTests.cs",
+      "callable": "AlphaRegressionPS",
+      "kind": "HLSL function",
+      "callableSourceSha256": "7cb9fcace3af74ef88246dc9fb843fefa4ef6e86caf30d85bc96c9d7da2b9349",
+      "callableSourceSpan": {
+        "byteOffset": 1308,
+        "byteLength": 232
+      },
+      "line": 32,
+      "time": "O(1) per shader invocation",
+      "auxiliarySpace": "O(1) shader registers",
+      "assumptionsAndExternalCosts": "Authored embedded fixture HLSL. Per-test uniform Maps.y selects either exact BaseColor (original four cases) or production InterpolatedVertexColor (five interpolation cases); every case invokes production ApplySurfaceAlpha without duplicating partition logic. Texture sampling and production lighting are not exercised.",
+      "reviewStatus": "static-reviewed; GPU execution recorded separately"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/Scene.hlsl",
+      "callable": "VSMain",
+      "kind": "HLSL function",
+      "time": "O(1) per vertex",
+      "auxiliarySpace": "O(1) shader registers; one additional scalar output interpolant",
+      "assumptionsAndExternalCosts": "Preserves all original source attributes and row-vector world-to-clip transform. Adds NonOpaqueVertex=0 for source vertex alpha exactly1, otherwise1. This nonnegative indicator avoids cancellation from out-of-range alpha and preserves zero exactly for all-opaque contributing vertices. No input-buffer stride, CPU attributes or root constants change. Raster interpolation remains hardware work.",
+      "reviewStatus": "static-reviewed; GPU execution recorded separately",
+      "callableSourceSha256": "902cd6a6e7ad8f08057bbf58eccf063a6511d928f9523a4bebcc5144772fdb3d",
+      "callableSourceSpan": {
+        "byteOffset": 5806,
+        "byteLength": 875
+      },
+      "line": 143
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/Scene.hlsl",
+      "callable": "InterpolatedVertexColor",
+      "kind": "HLSL function",
+      "time": "O(1) per fragment",
+      "auxiliarySpace": "O(1) shader registers",
+      "assumptionsAndExternalCosts": "Restores alpha1 only when the nonnegative interpolated NonOpaqueVertex indicator is exactly0; otherwise retains the original alpha interpolant. RGB is unchanged. This avoids complement reconstruction erasing tiny alpha and introduces no threshold or clamp. It does not assert arbitrary nonopaque constants remain bit-exact under hardware interpolation, nor that mixed-alpha interpolation has exact real-number weights.",
+      "reviewStatus": "static-reviewed; GPU execution recorded separately",
+      "callableSourceSha256": "422b0d499e314ffbb8e8e99098c97a2727dcec75bb9147c9460b60e31e2a6295",
+      "callableSourceSpan": {
+        "byteOffset": 16260,
+        "byteLength": 145
+      },
+      "line": 348
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/Scene.hlsl",
+      "callable": "SampleBaseSurface",
+      "kind": "HLSL function",
+      "time": "O(1) fixed shader arithmetic plus one texture Sample dependency per invocation",
+      "auxiliarySpace": "O(1) registers plus existing sampler/cache resources",
+      "assumptionsAndExternalCosts": "Uses the same BaseColor factor, original RGB/conditionally stabilized vertex alpha and bound base texture sample for visible and inspection passes. Animated material factor, vertex alpha and sampled texture alpha remain multiplicative; material data, alpha cutoff and image pixels are not mutated. Texture filtering, derivatives, memory/cache latency and any mip access costs remain external. This function is statically reviewed but not executed by the focused texture-free fixture.",
+      "reviewStatus": "static-reviewed; GPU execution recorded separately",
+      "callableSourceSha256": "72d8474bedc600dabe0e72a66736b87d05d7fdff86034cf403945cb4352f3e31",
+      "callableSourceSpan": {
+        "byteOffset": 16409,
+        "byteLength": 154
+      },
+      "line": 353
+    }
+  ],
+  "executionEvidence": {
+    "status": "nine focused GPU cases and actual AWE native capture passed",
+    "provenance": "Static source/byte-span review supplemented by root-observed final WARP test output and actual native AWE captures; exact payload and image hashes are recorded in the linked validation receipt.",
+    "priorCapture": {
+      "runtimeCommit": "6a234ad3e20353f7410160907e7adcd2bc16ebe4",
+      "status": "failed visual acceptance: speckles remained in actual barrel capture"
+    },
+    "intermediateTests": "Initial interpolation run passed8/9; one interpolated color differed by one ULP beyond its old1e-7 tolerance. Revised test358eff1d preserves all original uniform bounds and adds a two-upward-ULP-at1 color allowance only for interpolation cases. Final Full test build has 42 warnings and zero errors; all nine cases pass with no skips.",
+    "currentRuntime": "5cf29f32a55b9692f410b25ad16b5433db9e2f35",
+    "currentTest": "358eff1d0196b890e9f4847249745d4c1a05d479",
+    "note": "Actual AWE da74e94c / Shared5cf29f32 captures of the unchanged GLB and original GR2 have matching hashes and a visually solid barrel. This is focused defect validation, not original-game material parity. See docs/validation/native-blend-depth-20261005.json."
+  }
+}

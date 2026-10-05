@@ -1,0 +1,81 @@
+{
+  "schema": "component-validation-v1",
+  "dateUtc": "2026-10-05T09:03:50.2652341Z",
+  "component": "GLB bundle integration and duplicate-joint evidence guard",
+  "mergedPeerCommit": "570b8665b7fc25301d8fe0858f264ea81b76e2bf",
+  "mergeCommit": "65d1fd378d3fb0649add85857e9326d798b5b55c",
+  "hardeningCommit": "623669f891ea039bf404a471f3a5e399ba6cbec7",
+  "integration": {
+    "sourceCorrespondence": "Merge runtime/test/build inputs match the peer commit. Only documentation differs. No identical rebuild was claimed for the merge itself. Uncommitted Blender work was not integrated.",
+    "peerSourceSnapshotSha256": "7abd82298760de668377cd416134285e37e77d4a13c9a661278099d131c85198",
+    "peerReceiptRoot": "C:/dev/Multitool/BethesdaMultitool/TestOutput/adopted-plan-20261005",
+    "cleanupCases": 55,
+    "incomingCases": 51,
+    "failures": 0,
+    "skipped": 0,
+    "independentlyCheckedJUnitSha256": [
+      "d55e3305fe626abe66ba4fe1e8a91a627a9ebe51022653658a24b570357d11fc",
+      "8e6130c23b7b50a57dd9ce5201724d153e14054e55272847de382b79d98258f2"
+    ]
+  },
+  "guard": {
+    "behavior": "Finite nonnegative duplicate lanes whose merged Float32 value overflows now return the existing geometry.skin-weights-unsupported result. No infinite fidelity bound is constructed. Other duplicate merging and normalization remain unchanged.",
+    "sources": [
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfSignedLanes.cs",
+        "builtWorkingSha256": "198e219b0a7101fe57199c9229f5a6aa98112742313e118355cdcee07b41bcb8",
+        "committedBlob": "2338e3fc01e0d5bc5c38a46e49c2716347c8908a",
+        "committedSha256": "198e219b0a7101fe57199c9229f5a6aa98112742313e118355cdcee07b41bcb8"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfDuplicateJointTests.cs",
+        "builtWorkingSha256": "9151e6af4bb2fb8ad25b0f4ba898fd477724b8266982592a14dc75161f598b82",
+        "committedBlob": "d4700c4a0397d52d1338b9227011aee001df93de",
+        "committedSha256": "9151e6af4bb2fb8ad25b0f4ba898fd477724b8266982592a14dc75161f598b82"
+      }
+    ],
+    "build": {
+      "framework": "net10.0",
+      "configuration": "Release",
+      "analyzerProfile": "Full",
+      "lockedRestore": true,
+      "minimumFreeGiB": 4,
+      "compilerHeapCapGiB": 2,
+      "warnings": 697,
+      "errors": 0,
+      "exitCode": 0,
+      "elapsed": "00:04:18.57",
+      "warningComparison": "Total matches the peer Full rebuild; visible diagnostics in changed source are four existing findings outside the changed method. This is not a clean analyzer result.",
+      "capture": "Terminal output was truncated; retained as build-output-partial.log.gz. Wrapper log records admission and arguments; build-result.json records successful exit. Do not use this capture as a complete diagnostic inventory."
+    },
+    "tests": {
+      "classes": [
+        "ModelGltfGeometryTests",
+        "ModelGltfDuplicateJointTests",
+        "ModelGlbCoordinatedLoweringTests"
+      ],
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0,
+      "newCases": 1,
+      "junitSha256": "db6be5afb98776159e020716c45bf8e3ba1e6cc1cbe912f1bd754c6516eba8af",
+      "payloads": [
+        {
+          "Path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.dll",
+          "Hash": "225837E7FE1B8B3DDCC7A7A4E0081C3E94D7B19B98B0E82C79519B6EF1125F2D"
+        },
+        {
+          "Path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+          "Hash": "AD86A5678EA8BC8D5EB3EA1FE7ADEA4B7AD1B3A4E915D617D9A8C6FBE1530EC3"
+        }
+      ]
+    },
+    "receiptRoot": "TestOutput/glb-merge-overflow-20261005",
+    "buildSourceNote": "Build and test receipts name pre-commit merge HEAD plus hashes of the two working edits. The tested edits were committed without source-content changes; CRLF-to-LF Git normalization is recorded through separate blob hashes."
+  },
+  "limits": [
+    "Consumer pins remain unchanged, including AWE 5cf29f32.",
+    "No new GUI, native render, Blender saved-file, animation, Linux/macOS or release acceptance.",
+    "The complete six-milestone program and TB1-TB6 remain open."
+  ]
+}

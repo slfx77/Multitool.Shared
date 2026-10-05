@@ -40,6 +40,11 @@ namespace Slfx77.Multitool.Media.Models;
 ///         measures
 ///         its own.
 ///     </para>
+///     <para>
+///         Positive lanes that repeat one joint on a vertex without a signed lane are a separate case: glTF forbids
+///         them, and <see cref="TryMergeDuplicateJoints" /> merges them into the joint's first positive slot, which
+///         leaves skinning unchanged wherever the merged sum is representable in Float32.
+///     </para>
 /// </remarks>
 internal static class ModelGltfSignedLanes
 {
@@ -116,6 +121,81 @@ internal static class ModelGltfSignedLanes
     {
         if (signed) return Lowered(weight, positiveSum);
         return sum.Equals(1d) ? weight : (float)(weight / sum);
+    }
+
+    /// <summary>
+    ///     Merges a vertex's positive lanes that repeat one joint into that joint's first positive slot, the only form a
+    ///     glTF skin can store (a joint holds at most one nonzero weight per vertex).
+    /// </summary>
+    /// <param name="skin">The source lanes.</param>
+    /// <param name="vertex">The vertex.</param>
+    /// <param name="merged">
+    ///     Receives one binary64 weight per slot: each repeated joint's ordered binary64 sum in its first positive slot,
+    ///     zero in that joint's later positive slots, and every other lane's own weight.
+    /// </param>
+    /// <param name="roundingError">
+    ///     The largest distance between a merged sum and its Float32 value; zero when every merged sum is representable.
+    /// </param>
+    /// <returns>
+    ///     True only when every lane is finite with a nonnegative joint and weight, the ordered sum is positive and finite,
+    ///     and at least one joint carries two or more positive lanes. A vertex with a negative (signed) lane keeps the
+    ///     signed-lane policy and is never merged.
+    /// </returns>
+    /// <remarks>
+    ///     Classify still reports such a vertex as invalid, so the hierarchy certification and the Granny 2 static
+    ///     lowering, which do not apply this merge, keep refusing it; only the geometry lowering calls this method.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">The skin or merge buffer is null.</exception>
+    /// <exception cref="ArgumentException">The merge buffer is shorter than one vertex's lanes.</exception>
+    internal static bool TryMergeDuplicateJoints(SceneSkinInfluences skin, int vertex, double[] merged,
+        out double roundingError)
+    {
+        ArgumentNullException.ThrowIfNull(skin);
+        ArgumentNullException.ThrowIfNull(merged);
+        var stride = skin.InfluencesPerVertex;
+        if (merged.Length < stride)
+            throw new ArgumentException("The merge buffer is shorter than one vertex's lanes.", nameof(merged));
+        roundingError = 0;
+        var offset = vertex * stride;
+        double sum = 0;
+        for (var slot = 0; slot < stride; slot++)
+        {
+            var weight = skin.Weights[offset + slot];
+            if (!float.IsFinite(weight) || weight < 0 || skin.JointIndices[offset + slot] < 0) return false;
+            merged[slot] = weight;
+            sum += weight;
+        }
+
+        if (!double.IsFinite(sum) || sum <= 0) return false;
+        var duplicated = false;
+        for (var slot = 0; slot < stride; slot++)
+        {
+            if (merged[slot] <= 0) continue;
+            var joint = skin.JointIndices[offset + slot];
+            for (var later = slot + 1; later < stride; later++)
+            {
+                if (skin.JointIndices[offset + later] != joint || merged[later] <= 0) continue;
+                merged[slot] += merged[later];
+                merged[later] = 0;
+                duplicated = true;
+            }
+        }
+
+        if (!duplicated) return false;
+        for (var slot = 0; slot < stride; slot++)
+            roundingError = Math.Max(roundingError, Math.Abs((float)merged[slot] - merged[slot]));
+        return true;
+    }
+
+    /// <summary>The written weight of one lane of a merged vertex, normalized like any unsigned vertex.</summary>
+    /// <param name="merged">The lane's merged binary64 weight (<see cref="TryMergeDuplicateJoints" />).</param>
+    /// <param name="sum">The vertex's original ordered binary64 sum, which merging does not change.</param>
+    /// <returns>The merged weight rounded to Float32 for a unit sum, else its quotient by the sum rounded to Float32.</returns>
+    internal static float MergedWeight(double merged, double sum)
+    {
+#pragma warning disable S1244 // Division is omitted only for exact one; a nearby sum requires the original Float32 quotient.
+        return sum.Equals(1d) ? (float)merged : (float)(merged / sum);
+#pragma warning restore S1244
     }
 
     /// <summary>Measures the displacement of every drawn primitive that carries a writable signed vertex.</summary>

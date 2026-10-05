@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -7,6 +8,9 @@ namespace Slfx77.Multitool.Media.Models;
 /// <summary>Composes geometry and explicit primary-color lowering without losing the source stream's identity.</summary>
 internal static class ModelGltfPrimitives
 {
+    /// <summary>The primitive feature reporting COLOR_0 alpha written as one for a material whose vertex alpha is not opacity.</summary>
+    internal const string VertexAlphaFeatureId = "vertex-colors/alpha";
+
     /// <summary>
     ///     Combines geometry measurements and color-storage admission without allocating derived geometry or color
     ///     arrays.
@@ -67,19 +71,38 @@ internal static class ModelGltfPrimitives
         double outputMetersPerUnit, bool reverseWinding, SceneSkinLaneEvidence? signedLanes,
         CancellationToken cancellationToken)
     {
-        ValidateInputs(source, primitiveTarget, outputMetersPerUnit, cancellationToken);
-        var colors = ModelGltfVertexColors.Plan(source, primitiveTarget.Index!.Value,
-            primitiveTarget.PrimitiveIndex!.Value, cancellationToken);
-        var geometry = ModelGltfGeometry.PlanDetailed(source, primitiveTarget, outputMetersPerUnit,
-            colors.StorageFidelity, reverseWinding, signedLanes, cancellationToken);
-        var limitation = geometry.Limitation;
-        if (!colors.IsSupported)
-        {
-            var colorLimitation = $"Primary vertex-color conversion is unavailable ({colors.LimitationCode}).";
-            limitation = limitation is null ? colorLimitation : limitation + " " + colorLimitation;
-        }
+        return PlanCore(source, primitiveTarget, outputMetersPerUnit, reverseWinding, signedLanes, true, false,
+            cancellationToken);
+    }
 
-        return new ModelGltfPrimitivePlan(Combine(geometry.Fidelity, colors.Fidelity, cancellationToken), limitation);
+    /// <summary>
+    ///     Composes color and geometry conversion with the consuming material's use of TANGENT and vertex alpha, for the
+    ///     writer that also plans materials through the vertex-alpha promise of
+    ///     <see cref="ModelGltfMaterials.PlanForWriter(ModelDocument, int, bool, CancellationToken)" />.
+    /// </summary>
+    /// <param name="document">The original document whose material the primitive's material index names.</param>
+    /// <param name="source">The retained immutable source primitive.</param>
+    /// <param name="primitiveTarget">Its original indexed identity.</param>
+    /// <param name="outputMetersPerUnit">The positive finite output position multiplier.</param>
+    /// <param name="reverseWinding">Whether missing normals must follow reversed output triangles.</param>
+    /// <param name="signedLanes">The document-level measurement of this primitive's signed-lane lowering, or null.</param>
+    /// <param name="cancellationToken">Cancellation during every source scan.</param>
+    /// <returns>
+    ///     Combined geometry and color evidence. When the material samples no normal texture, a tangent basis that glTF
+    ///     cannot store is omitted with Dropped rows instead of refusing; when the material's vertex alpha is not opacity,
+    ///     a <see cref="VertexAlphaFeatureId" /> row reports COLOR_0 alpha written as one.
+    /// </returns>
+    /// <exception cref="ArgumentNullException">The document is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The primitive's material index is outside the document.</exception>
+    internal static ModelGltfPrimitivePlan PlanDetailed(ModelDocument document, ScenePrimitive source,
+        SceneElementRef primitiveTarget, double outputMetersPerUnit, bool reverseWinding,
+        SceneSkinLaneEvidence? signedLanes, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(source);
+        return PlanCore(source, primitiveTarget, outputMetersPerUnit, reverseWinding, signedLanes,
+            ModelGltfMaterials.ReadsTangents(document, source.MaterialIndex),
+            ModelGltfMaterials.WritesUnitVertexAlpha(document, source.MaterialIndex), cancellationToken);
     }
 
     /// <summary>Consumes selected colors from the original source and composes them into separately lowered geometry.</summary>
@@ -128,6 +151,87 @@ internal static class ModelGltfPrimitives
         double outputMetersPerUnit, bool reverseWinding, SceneSkinLaneEvidence? signedLanes,
         CancellationToken cancellationToken)
     {
+        return ApplyCore(source, primitiveTarget, outputMetersPerUnit, reverseWinding, signedLanes, true, false,
+            cancellationToken);
+    }
+
+    /// <summary>
+    ///     Composes color and geometry conversion with the consuming material's use of TANGENT and vertex alpha, matching
+    ///     the rows of the document overload of
+    ///     <see cref="PlanDetailed(ModelDocument, ScenePrimitive, SceneElementRef, double, bool, SceneSkinLaneEvidence, CancellationToken)" />.
+    /// </summary>
+    /// <param name="document">The original document whose material the primitive's material index names.</param>
+    /// <param name="source">The retained immutable source primitive.</param>
+    /// <param name="primitiveTarget">Its original indexed identity.</param>
+    /// <param name="outputMetersPerUnit">The positive finite output position multiplier.</param>
+    /// <param name="reverseWinding">Whether missing normals must follow reversed output triangles.</param>
+    /// <param name="signedLanes">The document-level measurement of this primitive's signed-lane lowering, or null.</param>
+    /// <param name="cancellationToken">Cancellation during every source scan and any output construction.</param>
+    /// <returns>
+    ///     The derived primitive, without TANGENT when an unread basis cannot be stored and with COLOR_0 alpha one when the
+    ///     material's vertex alpha is not opacity, and its combined evidence.
+    /// </returns>
+    /// <exception cref="ArgumentNullException">The document is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The primitive's material index is outside the document.</exception>
+    internal static ModelGltfPrimitiveResult Apply(ModelDocument document, ScenePrimitive source,
+        SceneElementRef primitiveTarget, double outputMetersPerUnit, bool reverseWinding,
+        SceneSkinLaneEvidence? signedLanes, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(source);
+        return ApplyCore(source, primitiveTarget, outputMetersPerUnit, reverseWinding, signedLanes,
+            ModelGltfMaterials.ReadsTangents(document, source.MaterialIndex),
+            ModelGltfMaterials.WritesUnitVertexAlpha(document, source.MaterialIndex), cancellationToken);
+    }
+
+    /// <summary>Plans geometry and color storage with explicit material-dependent tangent and vertex-alpha decisions.</summary>
+    /// <param name="source">The retained immutable source primitive.</param>
+    /// <param name="primitiveTarget">Its original indexed identity.</param>
+    /// <param name="outputMetersPerUnit">The positive finite output position multiplier.</param>
+    /// <param name="reverseWinding">Whether missing normals must follow reversed output triangles.</param>
+    /// <param name="signedLanes">The document-level measurement of this primitive's signed-lane lowering, or null.</param>
+    /// <param name="tangentsRead">Whether the consuming material samples a normal texture.</param>
+    /// <param name="unitAlpha">Whether COLOR_0 alpha is written as one because the material's vertex alpha is not opacity.</param>
+    /// <param name="cancellationToken">Cancellation during every source scan.</param>
+    /// <returns>Combined geometry and color evidence with the same rows that ApplyCore resolves.</returns>
+    private static ModelGltfPrimitivePlan PlanCore(ScenePrimitive source, SceneElementRef primitiveTarget,
+        double outputMetersPerUnit, bool reverseWinding, SceneSkinLaneEvidence? signedLanes, bool tangentsRead,
+        bool unitAlpha, CancellationToken cancellationToken)
+    {
+        ValidateInputs(source, primitiveTarget, outputMetersPerUnit, cancellationToken);
+        var colors = ModelGltfVertexColors.Plan(source, primitiveTarget.Index!.Value,
+            primitiveTarget.PrimitiveIndex!.Value, cancellationToken);
+        var geometry = ModelGltfGeometry.PlanDetailed(source, primitiveTarget, outputMetersPerUnit,
+            colors.StorageFidelity, reverseWinding, signedLanes, tangentsRead, cancellationToken);
+        var limitation = geometry.Limitation;
+        if (!colors.IsSupported)
+        {
+            var colorLimitation = $"Primary vertex-color conversion is unavailable ({colors.LimitationCode}).";
+            limitation = limitation is null ? colorLimitation : limitation + " " + colorLimitation;
+        }
+
+        var colorRows = colors.Fidelity;
+        if (unitAlpha && colors.IsSupported)
+            colorRows = [.. colors.Fidelity, UnitAlphaRow(source, primitiveTarget, colors, cancellationToken)];
+        return new ModelGltfPrimitivePlan(Combine(geometry.Fidelity, colorRows, cancellationToken), limitation);
+    }
+
+    /// <summary>Applies geometry and color storage with explicit material-dependent tangent and vertex-alpha decisions.</summary>
+    /// <param name="source">The retained immutable source primitive.</param>
+    /// <param name="primitiveTarget">Its original indexed identity.</param>
+    /// <param name="outputMetersPerUnit">The positive finite output position multiplier.</param>
+    /// <param name="reverseWinding">Whether missing normals must follow reversed output triangles.</param>
+    /// <param name="signedLanes">The document-level measurement of this primitive's signed-lane lowering, or null.</param>
+    /// <param name="tangentsRead">Whether the consuming material samples a normal texture.</param>
+    /// <param name="unitAlpha">Whether COLOR_0 alpha is written as one because the material's vertex alpha is not opacity.</param>
+    /// <param name="cancellationToken">Cancellation during every source scan and any output construction.</param>
+    /// <returns>A derived primitive with unchanged non-color geometry channels and combined fidelity evidence.</returns>
+    /// <exception cref="NotSupportedException">An explicitly selected primary color stream cannot be interpreted.</exception>
+    /// <exception cref="InvalidDataException">Safe geometry cannot be produced or lowerers disagree about the vertex domain.</exception>
+    private static ModelGltfPrimitiveResult ApplyCore(ScenePrimitive source, SceneElementRef primitiveTarget,
+        double outputMetersPerUnit, bool reverseWinding, SceneSkinLaneEvidence? signedLanes, bool tangentsRead,
+        bool unitAlpha, CancellationToken cancellationToken)
+    {
         ValidateInputs(source, primitiveTarget, outputMetersPerUnit, cancellationToken);
         var colors = ModelGltfVertexColors.Apply(source, primitiveTarget.Index!.Value,
             primitiveTarget.PrimitiveIndex!.Value, cancellationToken);
@@ -135,13 +239,23 @@ internal static class ModelGltfPrimitives
             throw new NotSupportedException(
                 $"Primary vertex-color conversion is unavailable ({colors.LimitationCode}).");
         var geometry = ModelGltfGeometry.Apply(source, primitiveTarget, outputMetersPerUnit,
-            colors.StorageFidelity, reverseWinding, signedLanes, cancellationToken);
-        var fidelity = Combine(geometry.Fidelity, colors.Fidelity, cancellationToken);
-        if (colors.Colors is null) return new ModelGltfPrimitiveResult(geometry.Primitive, fidelity);
+            colors.StorageFidelity, reverseWinding, signedLanes, tangentsRead, cancellationToken);
+        var colorRows = colors.Fidelity;
+        var replaceAlpha = false;
+        if (unitAlpha)
+        {
+            var alphaRow = UnitAlphaRow(source, primitiveTarget, colors, cancellationToken);
+            colorRows = [.. colors.Fidelity, alphaRow];
+            replaceAlpha = alphaRow.Outcome != ModelFidelityOutcome.Exact;
+        }
+
+        var fidelity = Combine(geometry.Fidelity, colorRows, cancellationToken);
+        if (colors.Colors is null && !replaceAlpha) return new ModelGltfPrimitiveResult(geometry.Primitive, fidelity);
         var lowered = geometry.Primitive;
-        if (colors.Colors.Count != lowered.Vertices.Count)
+        if (colors.Colors is not null && colors.Colors.Count != lowered.Vertices.Count)
             throw new InvalidDataException("Geometry and primary colors disagree about the retained vertex domain.");
-        var result = new ScenePrimitive(lowered.Name, ReplaceColors(lowered.Vertices, colors.Colors, cancellationToken),
+        var result = new ScenePrimitive(lowered.Name,
+            ReplaceColors(lowered.Vertices, colors.Colors, replaceAlpha, cancellationToken),
             lowered.Indices, lowered.MaterialIndex, colors.ColorEncoding, lowered.MorphTargets, lowered.ExtrasJson,
             lowered.SkinInfluences, lowered.Tangents, lowered.AdditionalTextureCoordinates, lowered.NormalMode)
         {
@@ -180,18 +294,62 @@ internal static class ModelGltfPrimitives
         return new ModelFidelityReport(geometry.Concat(colors), cancellationToken).Rows;
     }
 
+    /// <summary>
+    ///     Reports COLOR_0 alpha written as one for a material whose vertex alpha is not opacity, measured over the alpha
+    ///     values the ordinary color path would otherwise write.
+    /// </summary>
+    /// <param name="source">The admitted source primitive.</param>
+    /// <param name="target">Its exact primitive identity.</param>
+    /// <param name="colors">The supported color admission, selecting the primary stream or the legacy vertex colors.</param>
+    /// <param name="cancellationToken">Cancels at bounded vertex intervals.</param>
+    /// <returns>Exact when every such alpha is already one; otherwise Dropped, naming the replaced count and largest difference.</returns>
+    /// <remarks>
+    ///     glTF multiplies COLOR_0 alpha into base-color alpha, which Mask and Blend use as coverage. A source that
+    ///     declares vertex alpha not to be opacity draws without it, so writing one keeps the drawn coverage and color; the
+    ///     replaced values, such as a wind weight, carry no drawn meaning in glTF and are not carried.
+    /// </remarks>
+    private static ModelFidelityRow UnitAlphaRow(ScenePrimitive source, SceneElementRef target,
+        ModelGltfVertexColorResult colors, CancellationToken cancellationToken)
+    {
+        var replaced = 0;
+        double largest = 0;
+        for (var vertex = 0; vertex < source.Vertices.Count; vertex++)
+        {
+            if ((vertex & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            var alpha = colors.SourceAttributeIndex is null
+                ? source.Vertices[vertex].Color.W
+                : Math.Clamp(ModelGltfVertexColors.ReadSourceColor(source, vertex).W, 0f, 1f);
+#pragma warning disable S1244 // Any stored alpha other than exact one is replaced and must be counted as dropped.
+            if (alpha == 1) continue;
+#pragma warning restore S1244
+            replaced++;
+            largest = Math.Max(largest, Math.Abs(1d - alpha));
+        }
+
+        return replaced == 0
+            ? new ModelFidelityRow(target, VertexAlphaFeatureId, ModelFidelityOutcome.Exact,
+                "colors.non-opacity-alpha-unit",
+                "The consuming material declares that vertex alpha is not opacity. Every COLOR_0 alpha this primitive writes is already one, so COLOR_0 cannot change coverage and no value is replaced.")
+            : new ModelFidelityRow(target, VertexAlphaFeatureId, ModelFidelityOutcome.Dropped,
+                "colors.non-opacity-alpha-omitted",
+                string.Create(CultureInfo.InvariantCulture,
+                    $"The consuming material declares that vertex alpha is not opacity, but glTF multiplies COLOR_0 alpha into base-color alpha. COLOR_0 alpha is therefore written as one: {replaced} of {source.Vertices.Count} vertices carry another source alpha (largest difference {largest:R}), whose meaning, such as a wind weight, is not drawn by glTF and is not carried. RGB is unchanged, so the drawn color and coverage follow the source."));
+    }
+
     /// <summary>Streams color-only replacements into the primitive constructor's single owned vertex snapshot.</summary>
     /// <param name="vertices">The geometry lowerer's unchanged vertex order and non-color fields.</param>
-    /// <param name="colors">The parallel owned linear colors from the original source stream.</param>
+    /// <param name="colors">The parallel owned linear colors from the original source stream, or null for legacy colors.</param>
+    /// <param name="unitAlpha">Whether every written alpha becomes one because the material's vertex alpha is not opacity.</param>
     /// <param name="cancellationToken">Cancels at each copied vertex.</param>
     /// <returns>Value-type vertices that differ only in Color; no intermediate complete vertex array is retained here.</returns>
     private static IEnumerable<SceneVertex> ReplaceColors(IReadOnlyList<SceneVertex> vertices,
-        IReadOnlyList<Vector4> colors, CancellationToken cancellationToken)
+        IReadOnlyList<Vector4>? colors, bool unitAlpha, CancellationToken cancellationToken)
     {
         for (var index = 0; index < vertices.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            yield return vertices[index] with { Color = colors[index] };
+            var color = colors?[index] ?? vertices[index].Color;
+            yield return vertices[index] with { Color = unitAlpha ? color with { W = 1 } : color };
         }
     }
 }

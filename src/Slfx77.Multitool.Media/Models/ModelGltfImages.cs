@@ -414,6 +414,38 @@ internal static class ModelGltfImages
                format == "tga" && container.Equals("image/x-tga", StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>Recognizes source content that does not exist, which <see cref="Plan" /> refuses as unresolved.</summary>
+    /// <param name="image">The immutable source image.</param>
+    /// <returns>
+    ///     True for a source-form image that is not derived and has no original bytes; false for legacy PNG content,
+    ///     present original bytes and derived images.
+    /// </returns>
+    /// <exception cref="ArgumentNullException">The image is null.</exception>
+    internal static bool IsUnresolved(SceneImage image)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        return image.Source is { Origin: not SceneImageOrigin.Derived, Original: null };
+    }
+
+    /// <summary>Names a source image for a material fidelity row without reading or decoding its payload.</summary>
+    /// <param name="image">The immutable source image.</param>
+    /// <returns>Its bounded label, any cube declaration, and its original SHA-256 or the reason its content is absent.</returns>
+    /// <exception cref="ArgumentNullException">The image is null.</exception>
+    internal static string Identity(SceneImage image)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        var source = image.Source;
+        var content = source switch
+        {
+            null => "legacy PNG content",
+            { Original: { } original } => "original SHA-256 " + original.Sha256,
+            { Origin: SceneImageOrigin.Derived } => "derived content",
+            { } unresolved => "unresolved content: " + Bounded(unresolved.MissingReason, 1024)
+        };
+        return "'" + Bounded(image.Name, 512) + "' (" + (source?.Descriptor.IsCube == true ? "cube map, " : "") +
+               content + ")";
+    }
+
     /// <summary>Counts every retained encoded source and lower-level payload conservatively, including duplicate references.</summary>
     /// <param name="image">The retained immutable source whose payloads contribute to concurrent memory.</param>
     /// <returns>A checked sum of encoded payload sizes, without copying those payloads.</returns>

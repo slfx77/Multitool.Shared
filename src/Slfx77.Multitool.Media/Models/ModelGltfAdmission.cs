@@ -111,7 +111,9 @@ internal static class ModelGltfAdmission
             {
                 var target = new SceneElementRef(SceneElementKind.Primitive, meshIndex, primitiveIndex);
                 var reverse = ModelGltfWinding.RequiresReversal(source, mesh.Primitives[primitiveIndex]);
-                var primitive = ModelGltfPrimitives.PlanDetailed(mesh.Primitives[primitiveIndex], target,
+                // The consuming material decides tangent and vertex-alpha lowering; ModelGltfLowering.Meshes applies the
+                // same document overload, which is what the material plans' vertex-alpha promise below relies on.
+                var primitive = ModelGltfPrimitives.PlanDetailed(source, mesh.Primitives[primitiveIndex], target,
                     coordinates.IsSupported ? coordinates.RequestedFactor : 1, reverse,
                     signedLanes.GetValueOrDefault((meshIndex, primitiveIndex)), token);
                 if (!primitive.IsSupported) limitations.Add(primitive.Limitation!);
@@ -123,7 +125,7 @@ internal static class ModelGltfAdmission
         foreach (var index in draw.UsedMaterialIndices)
         {
             token.ThrowIfCancellationRequested();
-            var material = ModelGltfMaterials.PlanForWriter(source, index, token);
+            var material = ModelGltfMaterials.PlanForWriter(source, index, true, token);
             materials.Add(index, material);
             sourceLighting |= material.RequiresDocumentLightingApproximation;
             foreach (var limitation in material.Limitations) limitations.Add(limitation.Description);
@@ -148,10 +150,19 @@ internal static class ModelGltfAdmission
         {
             token.ThrowIfCancellationRequested();
             if (material.NormalMapPlan is not { RequiresPixelChanges: true } normal) continue;
-            if (!images[normal.Normal.ImageIndex].CanPreparePixels)
+            // Draw selection plans no image whose content is unresolved. Material planning omits ordinary bindings to
+            // such images and refuses the one pair it keeps, a packed scalar companion, so an unplanned image here only
+            // restates that refusal.
+            if (!images.TryGetValue(normal.Normal.ImageIndex, out var normalImage))
+                limitations.Add("The normal-map conversion requires a normal image whose content is unresolved.");
+            else if (!normalImage.CanPreparePixels)
                 limitations.Add(
                     "The normal-map conversion requires pixels at a precision this writer cannot yet prepare.");
-            if (normal.Specular is { } companion && !images[companion.ImageIndex].CanPreparePixels)
+            if (normal.Specular is not { } companion) continue;
+            if (!images.TryGetValue(companion.ImageIndex, out var companionImage))
+                limitations.Add(
+                    "The normal-map scalar companion requires an image whose content is unresolved.");
+            else if (!companionImage.CanPreparePixels)
                 limitations.Add(
                     "The normal-map scalar companion requires pixels at a precision this writer cannot yet prepare.");
         }

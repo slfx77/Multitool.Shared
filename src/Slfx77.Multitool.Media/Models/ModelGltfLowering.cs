@@ -167,7 +167,10 @@ internal static class ModelGltfLowering
                 var original = mesh.Primitives[primitiveIndex];
                 var target = new SceneElementRef(SceneElementKind.Primitive, meshIndex, primitiveIndex);
                 var reverse = ModelGltfWinding.RequiresReversal(plan.Document, original);
-                var prepared = ModelGltfPrimitives.Apply(original, target, plan.Coordinates.RequestedFactor, reverse,
+                // The same document overload as admission: the consuming material decides tangent omission, and this
+                // call writes the unit COLOR_0 alpha on which the material plan's vertex-alpha promise depends.
+                var prepared = ModelGltfPrimitives.Apply(plan.Document, original, target,
+                    plan.Coordinates.RequestedFactor, reverse,
                     plan.SignedLanes.GetValueOrDefault((meshIndex, primitiveIndex)), token);
                 foreach (var row in prepared.Fidelity) fidelity.Replace(ModelGltfWinding.Classify(row, reverse));
                 var shading = Shading(original, target, plan, images, token);

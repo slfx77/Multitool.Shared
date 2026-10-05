@@ -3,6 +3,7 @@
 using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 using Domain = Slfx77.Multitool.Core.Models.Export.SceneGranny2DomainInterval;
 using Node = Slfx77.Multitool.Core.Models.Export.SceneScalarTaylorNode;
+using static Slfx77.Multitool.Core.Models.Export.SceneGranny2ImageRefinement;
 
 namespace Slfx77.Multitool.Core.Models.Export;
 
@@ -14,9 +15,6 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// constant time and space and retains the original range when the additional proof is unavailable.</remarks>
 internal static class SceneGranny2BlendImages
 {
-    private const double Binary64Unit = 1d / 9007199254740992;
-    private const double Pc24Unit = 1d / 16777216;
-
     /// <summary>Bounds a two-control native weighted sum while preserving its shared rounded fraction.</summary>
     /// <param name="original">The admitted pre-store source result and its unchanged discrete grid.</param>
     /// <param name="amount">The actual rounded fraction after the original subtraction and division.</param>
@@ -77,11 +75,6 @@ internal static class SceneGranny2BlendImages
         }
     }
 
-    /// <summary>Seeds the actual rounded weight as the reference input without recharging its preceding source execution.</summary>
-    /// <param name="value">An admitted actual weight image.</param>
-    /// <returns>A value-only node with no derivatives or prior execution error.</returns>
-    private static Node ExactImage(Bound value) => new(value, Bound.Exact(0), Bound.Exact(0), 0);
-
     /// <summary>Encloses an exact-real difference of retained controls without an intervening Float32 subtraction.</summary>
     /// <param name="first">The exact stored minuend.</param>
     /// <param name="second">The exact stored subtrahend.</param>
@@ -90,34 +83,4 @@ internal static class SceneGranny2BlendImages
         BitConverter.SingleToInt32Bits(first) == BitConverter.SingleToInt32Bits(second)
             ? Bound.Exact(0)
             : Bound.Exact(first) - Bound.Exact(second);
-
-    /// <summary>Accounts for binary64 evaluation followed, in PC24, by the separately rounded 24-bit significand.</summary>
-    /// <param name="value">The exact-real operation and all preceding carried losses.</param>
-    /// <param name="precision">The original native precision policy.</param>
-    /// <returns>A finite operation enclosure with both applicable rounding steps included.</returns>
-    /// <exception cref="NotSupportedException">The optional arithmetic allowance is not finite.</exception>
-    /// <remarks>PC24 retains the binary64 exponent. Its original graph has already rejected nonzero binary64
-    /// subnormal intermediates, so the significand-only rounding needs no Float32 underflow allowance.
-    /// The binary64 operation still retains its own gradual-underflow allowance in either precision.</remarks>
-    private static Node Round(Node value, SceneGranny2Precision precision)
-    {
-        var result = value.Round(Binary64Unit, double.Epsilon);
-        if (precision == SceneGranny2Precision.Pc24) result = result.Round(Pc24Unit, 0);
-        result.RequireFinite();
-        return result;
-    }
-
-    /// <summary>Intersects independently proved images without changing the original discrete source grid or tied endpoint bits.</summary>
-    /// <param name="original">The original admitted operation image.</param>
-    /// <param name="reference">The equivalent exact-real shared-weight expression.</param>
-    /// <param name="error">The complete original weighted-subgraph rounding allowance.</param>
-    /// <returns>The tighter finite image, or the original when optional enclosure arithmetic cannot prove an intersection.</returns>
-    private static Domain Intersect(Domain original, Bound reference, double error)
-    {
-        var candidate = reference + Bound.Around(0, error);
-        if (!double.IsFinite(candidate.Low) || !double.IsFinite(candidate.High)) return original;
-        var low = candidate.Low > original.Low ? candidate.Low : original.Low;
-        var high = candidate.High < original.High ? candidate.High : original.High;
-        return low <= high ? new Domain(Bound.FromBounds(low, high), original.QuantumExponent) : original;
-    }
 }

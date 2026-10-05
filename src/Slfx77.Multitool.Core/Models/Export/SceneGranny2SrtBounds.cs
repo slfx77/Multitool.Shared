@@ -83,7 +83,7 @@ public static class SceneGranny2SrtBounds
         // rest-relative dot crosses zero; the union of +q and -q need not imply an attainable zero norm.
         var norm = Norm(orientation, arithmetic);
         var signs = Accumulate(orientation, source.BindFrame.Rotation, source.QuaternionMode, arithmetic);
-        var factor = NormalizationFactor(norm, arithmetic);
+        var factor = NormalizationFactor(norm, arithmetic, source.SamplingPrecision, startSeconds < stopSeconds);
         for (var lane = 0; lane < orientation.Length; lane++)
             lanes[3 + lane] = Store(arithmetic.Multiply(factor, orientation[lane])).Range;
         // Keep the existing public hull and its domain checks above. Only a genuinely ambiguous contribution
@@ -152,8 +152,14 @@ public static class SceneGranny2SrtBounds
     }
 
     /// <summary>Unions eligible native polynomial and retained-norm reciprocal-root factors without requiring a finite norm store.</summary>
+    /// <param name="norm">The admitted retained quaternion norm before its branch-only Float32 store.</param>
+    /// <param name="arithmetic">The unchanged original arithmetic and complete-domain policy.</param>
+    /// <param name="precision">The same source operation precision, used by optional image refinement.</param>
+    /// <param name="refinePolynomial">Whether this non-singleton time request may refine the polynomial factor image.</param>
+    /// <returns>The eligible factor union with original discrete-grid metadata.</returns>
     /// <exception cref="NotSupportedException">The retained norm cannot be proved strictly positive.</exception>
-    private static Domain NormalizationFactor(Domain norm, SceneGranny2DomainArithmetic arithmetic)
+    private static Domain NormalizationFactor(Domain norm, SceneGranny2DomainArithmetic arithmetic,
+        SceneGranny2Precision precision, bool refinePolynomial)
     {
         if (!(norm.Low > 0))
             throw new NotSupportedException("Granny 2 pose enclosure cannot prove a positive accumulated quaternion norm.");
@@ -172,6 +178,8 @@ public static class SceneGranny2SrtBounds
             var weighted = arithmetic.Multiply(squared, selected);
             factor = arithmetic.Multiply(arithmetic.Multiply(arithmetic.Subtract(Domain.Exact(12), weighted), residual),
                 Domain.Exact(.0625));
+            if (refinePolynomial && selected.Low < selected.High)
+                factor = SceneGranny2NormalizationImages.Polynomial(factor, selected, precision);
         }
         if (reciprocal)
         {

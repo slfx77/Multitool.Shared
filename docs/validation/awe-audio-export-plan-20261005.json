@@ -3,7 +3,7 @@
   "date": "2026-10-05",
   "aweCommit": "cfd32d4d2696f5b16af18f4fd2766cbfcfb2bdef",
   "sharedPin": "c11b7268841c1f742a0035033cb37399ff5e0d0f",
-  "status": "implementation-checkpoint-unbuilt",
+  "status": "portable-tests-and-Windows-build-passed",
   "scope": "One AWE audio export destination planner used by both GUI and CLI, reusing Shared jobs and staged exports. No Shared API or dependency change.",
   "source": [
     {
@@ -33,14 +33,59 @@
     "Loose, live and recovered output namespaces stay distinct. Reader/source ownership and existing parse, cancellation, output messages and exit-code behavior are unchanged.",
     "CLI releases item-name scopes after each container, preserving current-container storage rather than retaining every chunk name in the batch."
   ],
-  "coverage": "11 new planner cases and two real CLI list/export cases are written but unexecuted. Existing AudioExportOperation, AudioExportLayout, AudioCommand and OmtStreamAudio cases are included in the prepared focused runner.",
+  "coverage": "All 32 selected cases passed, including 11 new planner cases, two new real CLI listing/export cases and existing audio operation/layout/CLI/stream checks. No skips.",
   "review": "WinUI call-site source review found no new UI-thread work or lifetime transfer. Scoped comparison caught and fixed CLI cumulative collision-name retention before execution. Twenty changed/new callable records have verified exact source and callable hashes.",
-  "execution": "No new build or test attempt: native Windows memory observations remain below the existing 4 GiB admission threshold. Previous appearance build timed out before compilation; do not repeat that result as an audio build failure or claim passing validation.",
+  "execution": "Memory admission recovered to 4.82 GiB. The portable build, audio tests, separate appearance tests and Windows build ran sequentially with the normal 4 GiB pre-start gate and isolated compilers. No overlapping heavy jobs or memory override.",
   "resume": [
-    "When normal memory admission is available, build canonical AWE tests once: tools/scripts/build.ps1 -Project tests/AweMultitool.Tests/AweMultitool.Tests.csproj -Framework net10.0 -AnalyzerProfile Full -Isolated -MaxNodes 1 -TimeoutMinutes 2 -BuildArgs @('--no-restore','-v:quiet','/flp:logfile=TestOutput/audio-export-plan-20261005/build1.log;verbosity=normal;encoding=UTF-8').",
-    "Run TestOutput/audio-export-plan-20261005/run.ps1 -RunName tests1, then TestOutput/gr2-native-appearance-20261005/run.ps1 -RunName tests1; both wait for exact native child exit and preserve failed results.",
-    "Compile the Windows GUI target after portable checks, with the unchanged shared pin and normal memory admission."
+    "Continue retained-native model export integration through ModelGlbWriter and the source-space pose material correction; retain the eight appearance failures until fresh corrected-source execution passes."
   ],
-  "open": "Audio integration and preceding e48d38e appearance checkpoint remain unbuilt. R1/R2 conversion, actual GUI captures, M1-M6/TB1-TB6 and platform/release acceptance remain open.",
-  "storage": "Only source and small review/runner/receipt files added. No new capture, payload copy, clone, worktree, backup or public publication."
+  "open": "Actual GUI audio export interaction and platform/release validation remain open. Separate appearance run has three passes/eight failures (seven direct native-export guards and one unresolved-material numerical pose guard); source repairs are in progress. R1/R2 and full program remain incomplete.",
+  "storage": "Only source and small review/runner/receipt files added. No new capture, payload copy, clone, worktree, backup or public publication.",
+  "validation": {
+    "portableBuild": {
+      "exitCode": 0,
+      "warnings": 24,
+      "errors": 0,
+      "elapsedSeconds": 100.34,
+      "evidence": {
+        "repository": "AweMultitool",
+        "path": "TestOutput/audio-export-plan-20261005/build1.log",
+        "sha256": "47b7af163a3841e3dd4f3f68104d1e5ff2aaa2d4ed0b43df1105617ebb352024"
+      },
+      "scope": "Incremental Full test-project build. Eight warnings in preceding appearance test helpers are newly exposed and are being repaired separately; no changed audio-path diagnostics."
+    },
+    "audioTests": {
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "classes": 6,
+      "evidence": {
+        "repository": "AweMultitool",
+        "path": "TestOutput/audio-export-plan-20261005/tests1/tests.xml",
+        "sha256": "8f3b51956f1402f9f59e5d22e05afd80de376baec78ded9fd13132df4c115431"
+      },
+      "run": {
+        "repository": "AweMultitool",
+        "path": "TestOutput/audio-export-plan-20261005/tests1/run.json",
+        "sha256": "528c6684e7f87faac17cddaf6f2f7797af32631f5176e332af2a07baf0d475b3"
+      }
+    },
+    "windowsBuild": {
+      "exitCode": 0,
+      "warnings": 3,
+      "errors": 0,
+      "elapsedSeconds": 164.75,
+      "evidence": {
+        "repository": "AweMultitool",
+        "path": "TestOutput/audio-export-plan-20261005/windows1.log",
+        "sha256": "e0e4b7fb274cb1f0565f2d590bb6ebe650787f74de1dd43ba78234afd1fc9e1f"
+      },
+      "scope": "Incremental Full Windows build; three existing WIN2D0001 platform warnings. Test-only appearance edits during this build are outside the application target."
+    },
+    "portablePayload": {
+      "repository": "AweMultitool",
+      "path": "tests/AweMultitool.Tests/bin/Release/net10.0/AweMultitool.Tests.dll",
+      "sha256": "ac00bbcc5f16b9f4950d0092dd1047362faad210cfbc1f6904918d32d9857546"
+    }
+  }
 }

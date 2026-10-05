@@ -3,7 +3,7 @@
   "date": "2026-10-05",
   "aweCommit": "e48d38ee874b2480d99da9c5cc617e9427a17e78",
   "sharedPin": "c11b7268841c1f742a0035033cb37399ff5e0d0f",
-  "status": "implementation-checkpoint-unbuilt",
+  "status": "fresh-tests-failed-integration-open",
   "scope": "Separate native rig/animation appearance expectations from the retained browser projection in eleven existing regression cases. Application runtime is unchanged from 3a049ca.",
   "source": [
     {
@@ -69,5 +69,28 @@
     "path": "docs/validation/awe-gr2-material-selection-20261005.json",
     "sha256": "c2ccb88e1d96afffea05ab002e1f421d4546c48a3800a88076ec0c05b99a2bc2"
   },
-  "storage": "No new payload copies, captures, backups or checkouts. Only source, small review/receipt files and the bounded local test runner were added. No public push or release."
+  "storage": "No new payload copies, captures, backups or checkouts. Only source, small review/receipt files and the bounded local test runner were added. No public push or release.",
+  "freshExecution": {
+    "aweCommit": "cfd32d4d2696f5b16af18f4fd2766cbfcfb2bdef",
+    "build": {
+      "repository": "AweMultitool",
+      "path": "TestOutput/audio-export-plan-20261005/build1.log",
+      "sha256": "47b7af163a3841e3dd4f3f68104d1e5ff2aaa2d4ed0b43df1105617ebb352024"
+    },
+    "junit": {
+      "repository": "AweMultitool",
+      "path": "TestOutput/gr2-native-appearance-20261005/tests1/tests.xml",
+      "sha256": "33403580ceffc3b4a9c737b84ccebd08d311868dec3f75ad58ff02ab5343e6c3"
+    },
+    "run": {
+      "repository": "AweMultitool",
+      "path": "TestOutput/gr2-native-appearance-20261005/tests1/run.json",
+      "sha256": "177fea073a0276ca4a376533b1e47e917b35266adc4d2d0c2c4e572aee28b793"
+    },
+    "passed": 3,
+    "failed": 8,
+    "skipped": 0,
+    "finding": "Seven cases reach direct SceneGltfBuilder export and are refused by raw Granny2 admission. One unresolved-material case reaches legacy material validation in numerical pose evaluation. Native literal geometry/curve assertions before those boundaries pass; these failures are not accepted skips.",
+    "next": "Use existing certified writer in actual GUI export operation and retain its fidelity result. Keep separate browser checks. Extend explicit source-space numerical evaluation to retain structurally valid source materials without claiming renderer/writer readiness. Correct eight new test-only analyzer findings, then run against freshly built corrected source."
+  }
 }

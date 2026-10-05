@@ -61,7 +61,7 @@ public sealed class BlendNativePlacementGeometryAdmissionTests
     private static BlendNativeHierarchyWindow Window()
     {
         var token = TestContext.Current.CancellationToken;
-        var normal = new Vector3(2, 1, .5f);
+        var normal = Vector3.Normalize(new Vector3(2, 1, .5f));
         SceneVertex[] vertices =
         [new(new Vector3(1, 2, 3), normal, Vector4.One, Vector2.Zero),
             new(new Vector3(100, 200, 300), normal, Vector4.One, Vector2.Zero),

@@ -9,7 +9,30 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: GLB All eligibility integrated; consumer adoption remains open (October 5).**
+**Active: Blender image component integrated; consumer adoption remains open (October 5).**
+
+Canonical Shared merged nine image/fixture paths from `acf279c7` at `078c9fd1`.
+Admission checks DDS/EXR headers and explicitly supplied HALF fallbacks; the
+importer rejects invalid native dimensions or RGBA buffer length before packing.
+Original source bytes and provenance remain retained, and SNORM stays unsupported.
+
+Verified peer evidence covers 1,877 source-file hashes, managed payloads and
+1,537 executed module passes with 35 explicit exclusions. The explicit producer
+and saved-file regression each pass separately. All 34 Blender 5.1.1 launches
+have matching observations/saved-file hashes: two synthetic HALF fixtures preserve
+original numerical values and signed zero; two SNORM fixtures refuse; all 15
+fault controls are detected. No identical build or Blender rerun was made.
+Full3 has 103 runtime plus 117 test warnings; the producer-only Full4 repair has
+112 test warnings and zero errors. These are not clean analyzer results.
+See `docs/validation/blender-image-integration-20261005.json`.
+
+AWE remains `0dfacc3` with Shared `5cf29f32`; no consumer pin moved. Foundation
+retains R1/R2/reusable preparation and AWE adoption. Production fallback generation,
+other surfaces/layouts, retail/material sampling and full T4/T5 remain open.
+Buffer bounds apply after Blender loads the image, not to peak decoder allocation.
+All Foundation checks are terminal; existing uncommitted work remains preserved.
+
+**Previous checkpoint: GLB All eligibility integrated (October 5).**
 
 Canonical Shared merged the five granted paths from peer `7273e7d6` at
 `75588088`. Layer choices may share a node when its own mesh cannot draw;
@@ -21,7 +44,7 @@ Merged runtime/test/build inputs equal the tested peer; no identical rerun was m
 See `docs/validation/glb-all-layer-integration-20261005.json`.
 
 AWE remains `0dfacc3` with Shared `5cf29f32`; no application pin moved.
-Bethesda owns the eight granted Blender image/fixture paths. Foundation retains
+At that checkpoint Bethesda owned the pending image component. Foundation retains
 R1/R2/reusable preparation and AWE adoption. General shared-root instances,
 production export parity and the full program remain open. All Foundation checks
 are terminal. Existing dirty source, notices, locks and peer documentation remain.

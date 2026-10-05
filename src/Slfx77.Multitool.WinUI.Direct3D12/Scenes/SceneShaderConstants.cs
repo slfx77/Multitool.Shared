@@ -26,8 +26,8 @@ internal readonly struct SceneShaderConstants
     /// <param name="lightDirectionAndIntensity">Normalized direction toward the light in XYZ; explicit intensity in W.</param>
     /// <param name="ambientColor">Explicit linear RGB ambient contribution; the supplied W is ignored.</param>
     /// <param name="flags">
-    ///     Alpha mode 0/1/2/3, mask cutoff, unlit 0/1 and normal mode: authored 0, undefined 1,
-    ///     surface-derived 2.
+    ///     Authored alpha mode 0/1/2/3 or internal blend-fragment mode 4 (opaque only)/5 (soft only),
+    ///     mask cutoff, unlit 0/1 and normal mode: authored 0, undefined 1, surface-derived 2.
     /// </param>
     /// <param name="maps">
     ///     Normal basis (0 disabled, 1 authored, 2 derivatives), normal XY scale, occlusion enabled and
@@ -122,7 +122,7 @@ internal readonly struct SceneShaderConstants
     /// <summary>Linear ambient RGB and specular color red at byte offset ninety-six.</summary>
     internal readonly Vector4 AmbientColor;
 
-    /// <summary>Alpha mode, cutoff, unlit and normal-policy flags at byte offset one hundred twelve.</summary>
+    /// <summary>Authored alpha or internal blend-fragment mode, cutoff, unlit and normal flags at byte offset 112.</summary>
     internal readonly Vector4 Flags;
 
     /// <summary>Normal basis mode/scale and occlusion enable/strength at byte offset one hundred twenty-eight.</summary>

@@ -25,6 +25,14 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
         _maximumImageWorkingBytes = maximumImageWorkingBytes;
     }
 
+    /// <summary>
+    ///     Test seam: diagnostic only, never set by product code. A refused Granny 2 clip proof is published as
+    ///     UNVERIFIED with Degraded rows stating the refused bound and quoting the refusal; every other row, the
+    ///     result reason and asset extras carry the same label. Limits and admission are unchanged, and a passing
+    ///     proof publishes the product output unchanged.
+    /// </summary>
+    internal bool UnverifiedGranny2Diagnostic { get; init; }
+
     /// <summary>Resolves this registered writer's exact plan through the same bounded preparation used for GLB output.</summary>
     /// <param name="plan">The source-bound plan issued under this writer instance's preflight environment.</param>
     /// <param name="cancellationToken">Cancels preparation before a complete report is returned.</param>
@@ -112,6 +120,12 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
         if (!plan.IsSupported) throw new NotSupportedException(string.Join(" ", plan.Limitations));
         request.Progress?.Report(new ModelWriteProgress("lower", "models", 0, 1));
         var prepared = ModelGltfLowering.Apply(plan, environment.MaximumImageWorkingBytes, cancellationToken);
+        var fidelity = UnverifiedGranny2Diagnostic
+            ? ModelGltfUnverifiedDiagnostic.Label(prepared.Fidelity, cancellationToken)
+            : prepared.Fidelity;
+        var unverified = !ReferenceEquals(fidelity, prepared.Fidelity);
+        // Composed before publication, so nothing after the commit can fail.
+        var reason = unverified ? ModelGltfUnverifiedDiagnostic.Reason(fidelity, cancellationToken) : null;
         var pointers = prepared.PropertyChannels.Count != 0 || prepared.VisibilityChannels.Count != 0;
         var graph = SceneGltfBuilder.BuildForModelWriter(prepared.Document, GltfExportIntent.Interchange,
             cancellationToken,
@@ -121,7 +135,7 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
                 cancellationToken);
         prepared.AnimationMap.RequireCounts(plan.Document.Animations.Count, prepared.Document.Animations.Count,
             graph.Model.LogicalAnimations.Count);
-        ModelGltfCarriers.Apply(graph.Model, plan.Document, prepared.Fidelity.Rows, plan.Layers, plan.AffineNodes,
+        ModelGltfCarriers.Apply(graph.Model, plan.Document, fidelity.Rows, plan.Layers, plan.AffineNodes,
             prepared.AnimationMap, cancellationToken);
         ModelGltfGrannySrtMetadata.Apply(graph.Model, plan.Document, prepared.GrannySrt ?? plan.GrannySrt, plan.Layers, cancellationToken,
             prepared.AnimationMap);
@@ -130,11 +144,12 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
                 cancellationToken, prepared.AnimationMap);
         if (plan.HierarchyProof is not null)
             ModelGltfHierarchyMetadata.Apply(graph.Model, plan.Document, plan.GrannySrt, cancellationToken);
+        if (unverified) ModelGltfUnverifiedDiagnostic.Stamp(graph.Model, fidelity, cancellationToken);
         request.Progress?.Report(new ModelWriteProgress("stage", "models", 0, 1));
         var published =
             GltfExporter.SaveToPathWithLength(graph, request.OutputPath, plan.Options.Overwrite, cancellationToken);
         var result = new ModelWriteResult(ModelItemOutcome.Converted, request.OutputPath,
-            published.BytesWritten, prepared.Fidelity);
+            published.BytesWritten, fidelity, reason);
         return Task.FromResult(result);
     }
 
@@ -155,6 +170,8 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
     ///     This uses the same lowering implementation as WriteAsync, including pixel decoding when required.
     ///     The caller retains the original document and source leases through completion. The derived document is not
     ///     retained by the returned report. Resolution does not establish encoded-file or rendered-output validation.
+    ///     A plan from a writer whose internal diagnostic test seam is set returns the same labelled report that
+    ///     WriteAsync publishes.
     /// </remarks>
     public static ModelFidelityReport ResolvePlan(ModelWritePlan plan, ModelWriterEnvironment environment,
         CancellationToken cancellationToken = default)
@@ -167,6 +184,10 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
             throw new ArgumentException("The environment is not the exact GLB preflight used by this plan.",
                 nameof(environment));
         cancellationToken.ThrowIfCancellationRequested();
-        return ModelGltfLowering.Apply(glbPlan, glbEnvironment.MaximumImageWorkingBytes, cancellationToken).Fidelity;
+        var resolved = ModelGltfLowering.Apply(glbPlan, glbEnvironment.MaximumImageWorkingBytes, cancellationToken)
+            .Fidelity;
+        return glbEnvironment.Owner.UnverifiedGranny2Diagnostic
+            ? ModelGltfUnverifiedDiagnostic.Label(resolved, cancellationToken)
+            : resolved;
     }
 }

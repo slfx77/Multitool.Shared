@@ -1,0 +1,305 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "sourceCommit": "1a34b6cf4a894e7994fe1112e6d68206b4457bc0",
+  "changeCommits": [
+    "f5ac1d253c66a6ab20c811dd5adf17641094c8e5",
+    "1a34b6cf4a894e7994fe1112e6d68206b4457bc0"
+  ],
+  "scope": "M6 static review of eight changed/new Core runtime callables, all nine methods and one delegate in the focused blend-image test file. Unchanged curve wrappers, scalar Taylor arithmetic and source runtime samplers are excluded. This query-bound contraction is not a rewritten sampler or Reporter export acceptance claim.",
+  "sourceHashDefinition": "sourceGitBlob is the Git blob object id at sourceCommit. sourceSha256 is SHA256 of exact committed blob bytes. callableSourceSha256 hashes the exact UTF-8 byte span at zero-based byteOffset/byteLength; spans include signature/body, exclude XML docs/attributes, and preserve committed line endings. Expression-bodied declarations include their terminating semicolon. Nested lambda spans overlap their owner. Changes invalidate affected entries.",
+  "inputVariables": [
+    "K original immutable source controls; C component count, bounded by four; source degree is one or two in the changed weighted path. Constants, weights, Taylor nodes and matrix-independent frame lanes have fixed arity.",
+    "Enclose_time is the existing source curve enclosure cost O(log(K+1)+C), including selector, gather, domain arithmetic, explicit stores and optional quaternion normalization. Sample_time is the corresponding unchanged actual sampler dependency cost.",
+    "M=17 parameterized source sample instants, with three singleton enclosure checks; T=5 sentinel destination lanes. Check_time denotes AssertSamplesAndSingletons. Fixture controls count is two or three and precision cases are PC24/PC53."
+  ],
+  "commonExternalCosts": "Assume O(1) immutable source array/list Count and indexing and fixed scalar arithmetic under the qualified profile. Allocation/GC, cancellation handlers, exception construction/dispatch, original selector/gather/sampler implementations and xUnit diagnostics retain their own costs. SceneScalarTaylorNode and SceneClockInterval operations are fixed-size outward proof arithmetic, with nonfinite optional results refused rather than treated as evidence. Original source controls, operation order, clock interpretation and discrete-grid metadata remain unchanged. Existing admission work is a visit budget, not an elapsed-time benchmark or a count of proof arithmetic instructions.",
+  "callableCount": 18,
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2BlendImages.cs",
+      "sourceGitBlob": "644b911cd018060b04e524d3df231e4983df12fe",
+      "sourceSha256": "5f7e6180dd01591da2fef3ff7a2e06a4e76631b8971768769a754e1f7d8ab90c",
+      "callable": "Linear",
+      "callableSourceSha256": "a7b382999d7cb09e11d3a9fb5dcc4bff48a8c840d3e8a168dc2b1678c186b95d",
+      "callableSourceSpan": {
+        "byteOffset": 1814,
+        "byteLength": 749
+      },
+      "time": "O(1): four explicitly rounded weighted-subgraph operations and fixed interval arithmetic",
+      "auxiliarySpace": "O(1) value-type nodes and intervals; no proportional allocation",
+      "assumptionsAndExternalCosts": "The actual rounded amount is the exact-reference input, so its preceding selector/division execution is not charged twice. Complement, two products and ordered sum each carry binary64 plus applicable PC24 rounding. The exact-real reference A+t*(B-A) uses outward control differences. The original blend and first stores have already executed in Compute; only optional-proof NotSupportedException is caught here, retaining the original admitted image. No source callback or original sampling exception is inside this catch.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2BlendImages.cs",
+      "sourceGitBlob": "644b911cd018060b04e524d3df231e4983df12fe",
+      "sourceSha256": "5f7e6180dd01591da2fef3ff7a2e06a4e76631b8971768769a754e1f7d8ab90c",
+      "callable": "Quadratic",
+      "callableSourceSha256": "0a2f8868b304d18182175886a24aa902b05c83dd8433107da0cadaddd000052f",
+      "callableSourceSpan": {
+        "byteOffset": 3462,
+        "byteLength": 1362
+      },
+      "time": "O(1): seven explicitly rounded weighted-subgraph operations and fixed interval arithmetic",
+      "auxiliarySpace": "O(1) value-type nodes and intervals; no traversal or retained owner",
+      "assumptionsAndExternalCosts": "Uses actual rounded mix/final inputs, two complement differences, three products and the original two ordered sums. Their complete carried Error surrounds the algebraically equivalent reference A+m*(B-A)+f*(C-B) for every actual pair, even when weight intervals are independently bounded. Every rounding stage remains explicit. Nonfinite optional proof returns the original image through the local NotSupportedException fallback; source controls, source arithmetic and domain-grid metadata remain unchanged.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2BlendImages.cs",
+      "sourceGitBlob": "644b911cd018060b04e524d3df231e4983df12fe",
+      "sourceSha256": "5f7e6180dd01591da2fef3ff7a2e06a4e76631b8971768769a754e1f7d8ab90c",
+      "callable": "ExactImage",
+      "callableSourceSha256": "3471067fe937d8ab2358786bf102c7e3b3bfdc92d057a6b4b6c79179a50db1f4",
+      "callableSourceSpan": {
+        "byteOffset": 5123,
+        "byteLength": 93
+      },
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) returned value-type Taylor node",
+      "assumptionsAndExternalCosts": "Seeds an already admitted actual weight interval as the exact-reference variable with zero derivatives and zero prior error. This does not claim the weight is an ideal real-time fraction, constant over the query, or exactly computed by the source; it intentionally uses the already-rounded source value as the algebraic reference input.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2BlendImages.cs",
+      "sourceGitBlob": "644b911cd018060b04e524d3df231e4983df12fe",
+      "sourceSha256": "5f7e6180dd01591da2fef3ff7a2e06a4e76631b8971768769a754e1f7d8ab90c",
+      "callable": "Difference",
+      "callableSourceSha256": "412faf23667bd3cf718ecc8c0595d997f97c5d63cbd0dd4d82f689bd4c0ff581",
+      "callableSourceSpan": {
+        "byteOffset": 5573,
+        "byteLength": 234
+      },
+      "time": "O(1): two bit reads and at most one interval subtraction",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Identical Float32 encodings produce exact real zero. Other control pairs use Bound.Exact(first)-Bound.Exact(second), with outward binary64 interval endpoints; a pre-rounded float/double subtraction is not wrapped as exact. Different signed-zero encodings safely take the outward path. Original stored controls are borrowed and unmodified.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2BlendImages.cs",
+      "sourceGitBlob": "644b911cd018060b04e524d3df231e4983df12fe",
+      "sourceSha256": "5f7e6180dd01591da2fef3ff7a2e06a4e76631b8971768769a754e1f7d8ab90c",
+      "callable": "Round",
+      "callableSourceSha256": "8a29e401e01a8ed704956cc9e1f10e1474c964e8b953feca936403c8def2ad50",
+      "callableSourceSpan": {
+        "byteOffset": 6648,
+        "byteLength": 290
+      },
+      "time": "O(1): one binary64 allowance and at most one additional PC24 allowance",
+      "auxiliarySpace": "O(1) value-type node copies",
+      "assumptionsAndExternalCosts": "The first Round charges relative 2^-53 and absolute double.Epsilon; PC24 then charges relative 2^-24 with zero extra absolute underflow. The second allowance includes the first carried error in its magnitude. Original source operations already enforce finite results and the PC24 nonzero binary64-subnormal rejection, while successful-value APIs only promise coverage of successful executions. PC24 retains the binary64 exponent rather than imposing a Float32 exponent. RequireFinite can refuse only this optional error enclosure.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2BlendImages.cs",
+      "sourceGitBlob": "644b911cd018060b04e524d3df231e4983df12fe",
+      "sourceSha256": "5f7e6180dd01591da2fef3ff7a2e06a4e76631b8971768769a754e1f7d8ab90c",
+      "callable": "Intersect",
+      "callableSourceSha256": "bd9d6ade39943d87fadb4b472b5ea000f267c14c9c65648cb00bce913e592768",
+      "callableSourceSpan": {
+        "byteOffset": 7484,
+        "byteLength": 519
+      },
+      "time": "O(1): one widened reference and two endpoint selections",
+      "auxiliarySpace": "O(1) returned domain interval",
+      "assumptionsAndExternalCosts": "Intersects two independently justified images after an outward error enlargement. Nonfinite or empty candidate intersections leave the original unchanged. Strict endpoint comparisons preserve original tied endpoint bits, including signed zero. The original QuantumExponent is copied unchanged; tighter arbitrary endpoints never imply a finer source grid or altered provenance.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2CurveBounds.cs",
+      "sourceGitBlob": "359281b2a4e98f462fa0d665d6d970dac15bb6e0",
+      "sourceSha256": "5066bb5aae4dd0399d0280e86c6d45c283e94c01f53084bc890e1ec8b677dd87",
+      "callable": "Compute",
+      "callableSourceSha256": "2f4017e55a7f7d2bef098f305cc818143e51ceca819b588e059eb7b831118efc",
+      "callableSourceSpan": {
+        "byteOffset": 11362,
+        "byteLength": 3458
+      },
+      "time": "O(log(K+1) + C), with fixed native degree and at most four components",
+      "auxiliarySpace": "O(1) fixed controls, domain/result/output spans, returned weight tuple and helper value-type scratch",
+      "assumptionsAndExternalCosts": "Validation/selector lookup and quaternion Gather retain their dependency costs. Original Blend operations and first Float32 stores execute before optional refinement, preserving existing conservative refusal and atomic destination publication. Only non-singleton queries invoke at most C helper calls and repeat monotone stores on the no-wider raw result. Quaternion normalization still uses stored XYZ and retained raw W under the unchanged native graph. Legacy successful-value and Defined complete-domain contracts remain distinct; no full-domain claim is inferred from endpoint arithmetic. Final cancellation precedes copying only C output slots.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2CurveBounds.cs",
+      "sourceGitBlob": "359281b2a4e98f462fa0d665d6d970dac15bb6e0",
+      "sourceSha256": "5066bb5aae4dd0399d0280e86c6d45c283e94c01f53084bc890e1ec8b677dd87",
+      "callable": "Blend",
+      "callableSourceSha256": "c6f53a7d8ab720832d3a3f156f686ec2dd7c1d6dde00736ffbec4c7c93f7ec09",
+      "callableSourceSpan": {
+        "byteOffset": 17015,
+        "byteLength": 2415
+      },
+      "time": "O(C): fixed degree-one or degree-two weight graph and at most four weighted lanes",
+      "auxiliarySpace": "O(1) domain values plus one two-domain value tuple; writes only caller scratch",
+      "assumptionsAndExternalCosts": "Original positive-divisor checks, PC24/PC53 operation order, explicit delta/u/mix stores, and per-lane complements/products/ordered sums are unchanged. The method additionally returns already-computed rounded amount or mix/final values; it neither resamples nor recomputes ideal weights. Original arithmetic and complete-domain failures still propagate before helper contraction. Input controls are the retained numeric values or already gathered quaternion controls.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BlendImageBoundsTests.cs",
+      "sourceGitBlob": "dee4711a4655caed69501c8d860e78765e8a36a6",
+      "sourceSha256": "90d022fe53d2074ebf6599d0df05baa73a0c38da947eef5749f121f55323c920",
+      "callable": "NearbyControlsAvoidIndependentWeightInflation",
+      "callableSourceSha256": "7a28af9b87ef9116642c635c9cede0dac4485ce9d2b8b496d4253ad02fbe62d3",
+      "callableSourceSpan": {
+        "byteOffset": 920,
+        "byteLength": 921
+      },
+      "time": "O(Enclose_time + Check_time + C) on a fixed three-control fixture",
+      "auxiliarySpace": "O(1) authored controls/output/sentinels plus dependency scratch",
+      "assumptionsAndExternalCosts": "Four degree/precision theory cases check no independent-weight inflation for nearby large, negative and tiny controls. Check_time is the bounded AssertSamplesAndSingletons dependency. Width thresholds test improved enclosures without modifying production limits. Full retained controls are compared unchanged and trailing destination sentinels checked. Finite samples support coverage tests; they are not a universal proof.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BlendImageBoundsTests.cs",
+      "sourceGitBlob": "dee4711a4655caed69501c8d860e78765e8a36a6",
+      "sourceSha256": "90d022fe53d2074ebf6599d0df05baa73a0c38da947eef5749f121f55323c920",
+      "callable": "DistinctSignedAndSubnormalControlsRemainEnclosed",
+      "callableSourceSha256": "1c0a5483f93cee7528de4526cc6dc5375771040c30816475d951ff7d441ebd9e",
+      "callableSourceSpan": {
+        "byteOffset": 2347,
+        "byteLength": 845
+      },
+      "time": "O(Enclose_time + Check_time + C) on a fixed three-control four-lane fixture",
+      "auxiliarySpace": "O(1) fixture/control/output arrays plus dependency scratch",
+      "assumptionsAndExternalCosts": "Four degree/precision cases preserve substantial motion for opposite large controls and cover Float32 subnormals and signed zero. Explicit width lower bounds prevent collapsing genuinely distinct control data. The original negative-zero control bits are checked after enclosure. Native sample and singleton dependencies remain separate from the interval proof.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BlendImageBoundsTests.cs",
+      "sourceGitBlob": "dee4711a4655caed69501c8d860e78765e8a36a6",
+      "sourceSha256": "90d022fe53d2074ebf6599d0df05baa73a0c38da947eef5749f121f55323c920",
+      "callable": "QuaternionNormalizationRetainsTheTighterBlendImage",
+      "callableSourceSha256": "ffe72b53a87f2fcad405529eff996ff054c641d50b76c4f2b742b39f1c67e130",
+      "callableSourceSpan": {
+        "byteOffset": 3509,
+        "byteLength": 592
+      },
+      "time": "O(Enclose_time + Check_time) on a fixed quadratic quaternion fixture",
+      "auxiliarySpace": "O(1) immutable source fixture and temporary outputs plus dependency scratch",
+      "assumptionsAndExternalCosts": "Two precision cases run the complete existing raw-quaternion enclosure and approximate normalization. Tight Z/W widths and actual sampler containment test the refined retained blend, including W before its first store. Controls and source precision are fixed; no pose finalization, hierarchy, geometry or Reporter acceptance is established by this test.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BlendImageBoundsTests.cs",
+      "sourceGitBlob": "dee4711a4655caed69501c8d860e78765e8a36a6",
+      "sourceSha256": "90d022fe53d2074ebf6599d0df05baa73a0c38da947eef5749f121f55323c920",
+      "callable": "OriginalStoreFailurePrecedesOptionalContraction",
+      "callableSourceSha256": "4accc2bde95fcb1e9401fbae3156721b1bb5d194695dd86351d3367d1dab20f2",
+      "callableSourceSpan": {
+        "byteOffset": 4419,
+        "byteLength": 635
+      },
+      "time": "O(Enclose_time + C) for one refusing interval and one successful singleton",
+      "auxiliarySpace": "O(1) fixed two-control curve, five sentinels and exception-capture state",
+      "assumptionsAndExternalCosts": "Two precision cases retain the original conservative range-based Float32-store refusal for equal float.MaxValue controls over a non-singleton interval, even though the exact constant function is finite. The optional contraction cannot rescue that earlier refusal. Full destination sentinels remain unchanged, and the singleton still preserves both exact endpoints. xUnit exception and equality costs are included; the refusal is not proof of an actual sampled source failure.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BlendImageBoundsTests.cs",
+      "sourceGitBlob": "dee4711a4655caed69501c8d860e78765e8a36a6",
+      "sourceSha256": "90d022fe53d2074ebf6599d0df05baa73a0c38da947eef5749f121f55323c920",
+      "callable": "Enclose",
+      "callableSourceSha256": "48099649a6dc778b47d76b7c146b2428a0ae8ca02c7728bac18348873915b071",
+      "callableSourceSpan": {
+        "byteOffset": 5163,
+        "byteLength": 483
+      },
+      "time": "O(Enclose_time + 1)",
+      "auxiliarySpace": "O(1) five-lane sentinel result plus native enclosure scratch",
+      "assumptionsAndExternalCosts": "Calls only the existing Defined numeric or quaternion API with the test cancellation token. Source component count is at most four and the fifth destination lane is deliberately retained as a publication sentinel. The helper does not emulate the bound implementation.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BlendImageBoundsTests.cs",
+      "sourceGitBlob": "dee4711a4655caed69501c8d860e78765e8a36a6",
+      "sourceSha256": "90d022fe53d2074ebf6599d0df05baa73a0c38da947eef5749f121f55323c920",
+      "callable": "AssertSamplesAndSingletons",
+      "callableSourceSha256": "99912f6838f440fd8eecda8a8bd2744dd6080ac7d2491b5e74a9e557c33d5bd7",
+      "callableSourceSpan": {
+        "byteOffset": 5786,
+        "byteLength": 1345
+      },
+      "time": "O(M*(Sample_time+C) + 3*Enclose_time); M=17 and C<=4",
+      "auxiliarySpace": "O(C) peak sample/optional singleton output, with O(M*C) cumulative fixed-loop allocation",
+      "assumptionsAndExternalCosts": "Checks seventeen parameterized Float32 sample instants, not every representable Float32 in the interval. Only endpoints and midpoint also query exact singletons and compare both endpoint bits and double values. Every lane is checked for finite enclosing bounds, and singleton tails are verified. The loop bound 16 is fixed and native sampler/Defined enclosure costs remain explicit.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BlendImageBoundsTests.cs",
+      "sourceGitBlob": "dee4711a4655caed69501c8d860e78765e8a36a6",
+      "sourceSha256": "90d022fe53d2074ebf6599d0df05baa73a0c38da947eef5749f121f55323c920",
+      "callable": "Sample",
+      "callableSourceSha256": "678765fd93ecab7613f739af6acdd881dd24d2799677cacd1f354b7bc96122f9",
+      "callableSourceSpan": {
+        "byteOffset": 7261,
+        "byteLength": 548
+      },
+      "time": "O(Sample_time + C)",
+      "auxiliarySpace": "O(C) returned sample values plus fixed native sampler scratch",
+      "assumptionsAndExternalCosts": "Uses unchanged SceneGranny2QuaternionSampler or SceneGranny2NumericSampler under the requested precision and cancellation token. Quaternion result width is four; numeric width is at most four. It never evaluates the algebraically rearranged helper expression as its oracle.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BlendImageBoundsTests.cs",
+      "sourceGitBlob": "dee4711a4655caed69501c8d860e78765e8a36a6",
+      "sourceSha256": "90d022fe53d2074ebf6599d0df05baa73a0c38da947eef5749f121f55323c920",
+      "callable": "AssertTail",
+      "callableSourceSha256": "9027f4c1355a182fd88acbd0180186207f43e49aa55cdc269e700c45e65e2248",
+      "callableSourceSpan": {
+        "byteOffset": 7907,
+        "byteLength": 183
+      },
+      "time": "O(T-C), where T=5 and C<=4 in all callers",
+      "auxiliarySpace": "O(1) plus assertion diagnostics",
+      "assumptionsAndExternalCosts": "Checks every trailing sentinel beyond the requested native component count. The concrete Bound[] parameter has O(1) Length and indexing; no interface enumeration or custom list dependency is involved. No destination value is written.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BlendImageBoundsTests.cs",
+      "sourceGitBlob": "dee4711a4655caed69501c8d860e78765e8a36a6",
+      "sourceSha256": "90d022fe53d2074ebf6599d0df05baa73a0c38da947eef5749f121f55323c920",
+      "callable": "Sentinels",
+      "callableSourceSha256": "c3515212f7c5351c0ffc1b537e0b548905209d97492c25e0861f8f9b82963f96",
+      "callableSourceSpan": {
+        "byteOffset": 8203,
+        "byteLength": 129
+      },
+      "time": "O(1): five exact intervals",
+      "auxiliarySpace": "O(1) fresh five-element array",
+      "assumptionsAndExternalCosts": "Allocates distinct immutable interval values 101 through 105 for complete atomic-failure and untouched-tail checks. These fixed fixtures do not alter runtime output or source owners.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BlendImageBoundsTests.cs",
+      "sourceGitBlob": "dee4711a4655caed69501c8d860e78765e8a36a6",
+      "sourceSha256": "90d022fe53d2074ebf6599d0df05baa73a0c38da947eef5749f121f55323c920",
+      "callable": "OriginalStoreFailurePrecedesOptionalContraction.lambda1",
+      "callableSourceSha256": "548a8513b26b42dda79bdcddb3788076a460c09ddc3bd76a2d1e22aaabc8ffa1",
+      "callableSourceSpan": {
+        "byteOffset": 4685,
+        "byteLength": 137
+      },
+      "time": "O(Enclose_time + 1)",
+      "auxiliarySpace": "O(1) closure/capture state plus enclosure/exception dependency scratch",
+      "assumptionsAndExternalCosts": "Passes the captured fixed curve, precision and sentinel destination to the existing Defined numeric enclosure for xUnit exception capture. Original required-store refusal must occur before helper contraction; no captured source data is mutated. Cancellation-token access and assertion dispatch retain their own costs.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    }
+  ],
+  "nonCallableAndGeneratedNotes": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2BlendImages.cs",
+      "note": "Two precision constants are non-callable metadata. All six authored helper methods are reviewed. Helpers retain no static mutable state, arrays, source copies, per-window logs or alternative samplers."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2CurveBounds.cs",
+      "note": "Only Compute and Blend changed. Public successful-value/Defined wrappers, validation, boundaries, held-control copying and selector helpers remain unchanged. The returned pair of domain weights is a value tuple; compiler-generated tuple machinery is excluded. Original quaternion/numeric runtime samplers are dependencies, not edited implementations."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BlendImageBoundsTests.cs",
+      "note": "Four authored theory methods declare twelve cases; five helper methods and one exception delegate complete ten test callable entries. Implicit class/closure constructors and existing method-group targets are generated or unchanged and excluded. Case counts are declarations, not test-pass evidence."
+    }
+  ],
+  "validationStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim",
+  "validationBoundary": "This static review performed no builds, tests, runtime probes or conversion. Parent-owned receipts determine execution and exact source/PDB correspondence. Independent source evidence motivated shared-weight contraction, but these edits alone do not establish Reporter complete-window or full-clip fidelity, production budget completion, saved output, renderer, GUI or release acceptance. Legacy successful-value enclosures do not gain a whole-domain guarantee merely because optional proof contraction succeeds."
+}

@@ -32,6 +32,26 @@ public static class SceneGranny2TransformBounds
         return new SceneAffineMatrixEnvelope(result);
     }
 
+    /// <summary>Copies the actual stored SSE quaternion basis used by native world composition.</summary>
+    /// <param name="local">The original admitted native frame, including contribution-sign alternatives.</param>
+    /// <param name="result">At least nine row-vector basis lanes; trailing lanes are untouched.</param>
+    /// <param name="token">Cancels before evaluation and atomic publication.</param>
+    /// <exception cref="ArgumentNullException">The frame is null.</exception>
+    /// <exception cref="ArgumentException">Fewer than nine result lanes are supplied.</exception>
+    /// <exception cref="ArithmeticException">An original basis operation cannot remain finite.</exception>
+    /// <remarks>The caller selects the native SSE world branch. This shares its actual rotation graph rather
+    /// than substituting the different x87 local-composite export. Work and storage are constant.</remarks>
+    internal static void CopySseRotationBounds(SceneGranny2FrameBounds local, Span<Bound> result, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(local);
+        if (result.Length < 9) throw new ArgumentException("An SSE rotation basis requires nine lanes.", nameof(result));
+        Span<Bound> rotation = stackalloc Bound[9];
+        EncloseRotation(local, new Arithmetic(local.Precision), true, rotation);
+        token.ThrowIfCancellationRequested();
+        rotation.CopyTo(result);
+    }
+
     /// <summary>Encloses world composition using the original full, translation-only, copy or SSE branch.</summary>
     /// <param name="local">Stored frame ranges with the native dispatch policies.</param>
     /// <param name="parent">Stored affine parent or explicit model-root matrix ranges.</param>
@@ -60,7 +80,7 @@ public static class SceneGranny2TransformBounds
         else
         {
             Span<Bound> rotation = stackalloc Bound[9];
-            SseRotation(local.Rotation, rotation);
+            EncloseRotation(local, arithmetic, true, rotation);
             result = ComposeSseAffine(rotation, local.Translation, parent.Components);
         }
         cancellationToken.ThrowIfCancellationRequested();
@@ -180,7 +200,7 @@ public static class SceneGranny2TransformBounds
     private static Bound[] BuildComposite(SceneGranny2FrameBounds local, Arithmetic arithmetic)
     {
         Span<Bound> rotation = stackalloc Bound[9];
-        X87Rotation(local.Rotation, arithmetic, rotation);
+        EncloseRotation(local, arithmetic, false, rotation);
         if ((local.Components & SceneGranny2TransformComponents.ScaleShear) != 0)
         {
             var scale = local.ScaleShear;
@@ -199,7 +219,7 @@ public static class SceneGranny2TransformBounds
     /// <summary>Encloses the quaternion polynomial with its four partial Float32 spills and final stores.</summary>
     /// <param name="rotation">Four stored raw quaternion ranges.</param><param name="arithmetic">Original x87 policy.</param>
     /// <param name="result">Nine private native column-vector coefficients.</param>
-    private static void X87Rotation(IReadOnlyList<Bound> rotation, Arithmetic arithmetic, Span<Bound> result)
+    private static void X87Rotation(ReadOnlySpan<Bound> rotation, Arithmetic arithmetic, Span<Bound> result)
     {
         var xx = arithmetic.Square(rotation[0]);
         var yy = arithmetic.Square(rotation[1]);
@@ -220,6 +240,30 @@ public static class SceneGranny2TransformBounds
         result[6] = Arithmetic.Store(Twice(arithmetic.Subtract(xz, yw), arithmetic));
         result[7] = Arithmetic.Store(Twice(arithmetic.Add(xw, yz), arithmetic));
         result[8] = Arithmetic.Store(arithmetic.Subtract(one, Twice(arithmetic.Add(yy, xx), arithmetic)));
+    }
+
+    /// <summary>Runs each complete quaternion alternative through the original graph before hulling matrix lanes.</summary>
+    /// <param name="local">Stored ranges and at most two correlated contribution-sign alternatives.</param>
+    /// <param name="arithmetic">Original x87 precision.</param><param name="sse">Selects the existing SSE graph.</param>
+    /// <param name="result">Nine rotation coefficients, before unchanged scale and parent composition.</param>
+    /// <remarks>Fixed scratch and at most two graphs; alternatives never multiply across hierarchy nodes.</remarks>
+    private static void EncloseRotation(SceneGranny2FrameBounds local, Arithmetic arithmetic, bool sse,
+        Span<Bound> result)
+    {
+        Span<Bound> rotation = stackalloc Bound[4];
+        Span<Bound> alternative = stackalloc Bound[9];
+        var first = true;
+        for (var sign = SceneGranny2FrameBounds.KeepRotationSign; sign <= SceneGranny2FrameBounds.NegateRotationSign; sign <<= 1)
+        {
+            if ((local.RotationSigns & sign) == 0) continue;
+            local.CopyRotationAlternative(sign, rotation);
+            var destination = first ? result : alternative;
+            if (sse) SseRotation(rotation, destination);
+            else X87Rotation(rotation, arithmetic, destination);
+            if (!first)
+                for (var lane = 0; lane < result.Length; lane++) result[lane] = Arithmetic.Union(result[lane], alternative[lane]);
+            first = false;
+        }
     }
 
     /// <summary>Doubles an interval with the source's retained addition rather than a fused operation.</summary>
@@ -318,7 +362,7 @@ public static class SceneGranny2TransformBounds
 
     /// <summary>Encloses the row-vector SSE quaternion polynomial with each operation stored separately.</summary>
     /// <param name="rotation">Four stored raw quaternion ranges.</param><param name="result">Nine private output ranges.</param>
-    private static void SseRotation(IReadOnlyList<Bound> rotation, Span<Bound> result)
+    private static void SseRotation(ReadOnlySpan<Bound> rotation, Span<Bound> result)
     {
         var xx = SseDoubledSquare(rotation[0]);
         var yy = SseDoubledSquare(rotation[1]);

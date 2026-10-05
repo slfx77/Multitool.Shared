@@ -574,9 +574,17 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             new Color4(background.X, background.Y, background.Z, alpha));
         commands.ClearDepthStencilView(_targets.DepthTarget, ClearFlags.Depth, 1, 0);
         var snapshotRecorded = false;
+        var opaqueBlendRecorded = false;
         foreach (var instance in _order.Indices)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            if (!opaqueBlendRecorded && _order.UsesOpaqueSnapshot(instance))
+            {
+                // Finish every opaque blend fragment before transmission captures its backing or soft coverage draws.
+                DrawOpaqueBlendFragments(commands, cancellationToken);
+                opaqueBlendRecorded = true;
+            }
+
             if (_hasTransmission && !snapshotRecorded && _order.UsesOpaqueSnapshot(instance))
             {
                 _targets.ResolveTo(commands, color);
@@ -593,6 +601,29 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         _selectionOverlay!.Draw(commands, _pipeline!, _parameters.ViewProjection);
         _targets.ResolveTo(commands, color);
         readback?.Record(commands, color, ResourceStates.RenderTarget);
+    }
+
+    /// <summary>Writes complete color and depth for the exactly opaque fragments of eligible blended surfaces.</summary>
+    /// <param name="commands">The open scene recorder with the ordinary color and depth targets bound.</param>
+    /// <param name="cancellationToken">Cancellation checked before each retained placement.</param>
+    /// <remarks>
+    ///     Geometry, sampled material factors and texture bindings come from the same published pose as the soft pass.
+    ///     Only existing visible placements are visited, with no new buffers or sorting. The soft pass excludes these
+    ///     fragments so later triangles cannot overwrite nearer soft coverage by replaying an opaque fragment.
+    /// </remarks>
+    private void DrawOpaqueBlendFragments(ID3D12GraphicsCommandList commands, CancellationToken cancellationToken)
+    {
+        if (_parameters.Wireframe) return;
+        foreach (var instanceIndex in _order.Indices)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var instance = _pose.Instances[instanceIndex];
+            var primitive = _pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
+            var material = primitive.MaterialIndex is { } index ? _pose.Document.Materials[index] : null;
+            if (SceneBlendFragmentPolicy.IsEligible(material, _presentation?.IsSky(instance.NodeIndex) == true,
+                    _parameters.Wireframe))
+                Draw(commands, instanceIndex, opaqueBlend: true);
+        }
     }
 
     /// <summary>Re-establishes scene-wide bindings after a pass; each following Draw supplies its PSO, arguments and geometry.</summary>
@@ -621,8 +652,9 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     /// <param name="instanceIndex">Original source instance index retained by the draw ordering.</param>
     /// <param name="inspection">Selects the integer surface query while borrowing the same geometry and bindings.</param>
     /// <param name="faces">Additional posed-world winding restriction for inspection only.</param>
+    /// <param name="opaqueBlend">Selects the exactly opaque color/depth pass for an eligible blended surface.</param>
     private unsafe void Draw(ID3D12GraphicsCommandList commands, int instanceIndex, bool inspection = false,
-        InspectionTriangleFaces faces = InspectionTriangleFaces.Both)
+        InspectionTriangleFaces faces = InspectionTriangleFaces.Both, bool opaqueBlend = false)
     {
         var instance = _pose.Instances[instanceIndex];
         var primitive = _pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
@@ -637,6 +669,13 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             instance.SkinIndex is not null, geometricSign, material?.DoubleSided == true);
         var inspectionFaces = SceneWindingPolicy.RasterFaces(faces, winding);
         var sky = _presentation?.IsSky(instance.NodeIndex) == true;
+        var splitBlend = !inspection && SceneBlendFragmentPolicy.IsEligible(material, sky, _parameters.Wireframe);
+        var shaderAlphaMode = (float)alphaMode;
+        if (splitBlend)
+            shaderAlphaMode = opaqueBlend
+                ? SceneBlendFragmentPolicy.OpaqueOnlyShaderMode
+                : SceneBlendFragmentPolicy.SoftOnlyShaderMode;
+        var pipelineAlphaMode = splitBlend && opaqueBlend ? SceneAlphaMode.Mask : alphaMode;
         // Projection reflection changes screen winding, not geometric front/back or the normal basis.
         // Compensate it in raster state only; inspection face filters retain their world-space meaning.
         if (_parameters.Camera?.ProjectionReversesOrientation == true) winding = !winding;
@@ -660,7 +699,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         var sampledMaterial = SceneMaterialDrawState.Read(_pose, primitive.MaterialIndex);
         var constants = new SceneShaderConstants(projection, sampledMaterial.BaseColor,
             light, _parameters.Ambient,
-            new Vector4((float)alphaMode, material?.AlphaCutoff ?? 0.5f, material?.Unlit == true ? 1 : 0,
+            new Vector4(shaderAlphaMode, material?.AlphaCutoff ?? 0.5f, material?.Unlit == true ? 1 : 0,
                 inspection ? (float)inspectionFaces : SceneShaderConstants.CreateNormalFlag(status)),
             SceneShaderConstants.CreateMapFlags(material, primitive),
             SceneShaderConstants.CreatePbrFlags(material),
@@ -676,7 +715,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                 : sampledMaterial.SpecularColor, material?.TransmissionFactor ?? 0);
         commands.SetPipelineState(inspection
             ? _pipeline!.GetInspectionPipeline(material?.DoubleSided == true, winding, _parameters.Wireframe)
-            : _pipeline!.GetPipeline(alphaMode, material?.DoubleSided == true, winding, sky, _parameters.Wireframe,
+            : _pipeline!.GetPipeline(pipelineAlphaMode, material?.DoubleSided == true, winding, sky, _parameters.Wireframe,
                 !sky && material?.TransmissionFactor > 0));
         commands.SetGraphicsRoot32BitConstants(ScenePipelineResources.ConstantsRootParameter,
             SceneShaderConstants.DwordCount, &constants, 0);

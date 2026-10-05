@@ -47,10 +47,11 @@ internal sealed class BlendMatrixDestinationResult
     /// <summary>Encloses the actual emitted destination curve over one inclusive common output-time window.</summary>
     /// <param name="first">Finite nonnegative window start.</param><param name="last">Finite end within the admitted playback extent.</param>
     /// <param name="token">Cancels search, key traversal and publication.</param>
+    /// <param name="chargeWork">Optional persistent admission callback for actual search and local key work.</param>
     /// <returns>Native LINEAR/STEP values including frame rounding, fuzzy search and arithmetic loss.</returns>
     /// <remarks>The window is expanded by the full playback time bound before enclosing emitted chords and STEP
     /// jumps. Source correspondence and continuous-versus-stored source-time semantics remain caller obligations.
     /// Work is O(log keys + 16 times intersecting keys), with fixed-size owned scratch.</remarks>
-    internal SceneAffineMatrixEnvelope Enclose(float first, float last, CancellationToken token) =>
-        BlendMatrixDestinationWindow.Enclose(this, first, last, token);
+    internal SceneAffineMatrixEnvelope Enclose(float first, float last, CancellationToken token, Action<int>? chargeWork = null) =>
+        BlendMatrixDestinationWindow.Enclose(this, first, last, token, chargeWork);
 }

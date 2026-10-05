@@ -140,6 +140,9 @@ public sealed class ScenePoseEvaluator
         return _parents[nodeIndex];
     }
 
+    /// <summary>Shares the immutable validated parent buffer with source enclosures without retaining curve preparations.</summary>
+    internal ReadOnlyMemory<int> ParentIndices => _parents;
+
     /// <summary>Creates unpopulated double buffers using the default numeric payload budget.</summary>
     /// <param name="sceneIndex">Exact source scene selecting reachable draw instances.</param>
     /// <param name="cancellationToken">Cancellation observed during preflight and allocation.</param>

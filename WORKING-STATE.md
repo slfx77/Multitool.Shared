@@ -1,6 +1,6 @@
 # Current implementation work
 
-Updated October 2, 2026. The six-milestone completion program, original
+Updated October 5, 2026. The six-milestone completion program, original
 requirement identifiers and TB1-TB6 remain active and incomplete. AWE is the
 active Foundation consumer; migrate AWE, then Neversoft, Bethesda and Oregon Trail.
 The owner authorized Foundation to take pending Shared work on September 27;
@@ -9,7 +9,55 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Claude Code, October 3 afternoon: Shared at `c4be4a85`.**
+**Active: native inverse-bind point bounds integrated and checked (October 5).**
+
+Canonical implementation `71d19597`, Core cleanup `e5cfa697` and Blender cleanup
+`27fa5de5` retain original inverse-bind/world correlation through native skin
+position bounds. The existing complete stored-palette execution runs first;
+only its exact-real reference is reassociated, with original palette, skin,
+weight and pair-reduction rounding retained. Source samples, byte slots,
+singleton results, unsupported dispatches and export limits are unchanged.
+Blender's actual geometry comparison supplies the original pose and skin;
+wrong-owner contexts are rejected. Fixed four-slot scratch adds no cache.
+
+Final Full isolated builds retain the 197/314 Core and 103/112 Blender warning
+baselines, zero errors and no new findings. All 59 Core and 55 Blender selected
+cases pass without skips, including 15 new cases. The initial two analyzer
+findings and their corrections remain recorded. Core payload/tests identify
+`e5cfa697`; Blender identifies `27fa5de5`, with unchanged Core source. Review:
+52 authored callables in `docs/complexity/granny2-bind-point-bounds.json`.
+
+The original Reporter's complete 1,395-vertex diagnostic at [0, Float32(1e-6)]
+improves the position bound from 0.03215874841428407 to 0.0021321708117012046 m
+(about 93%). It still exceeds 0.0005 m. Normals stay 0.02091385828321179 degrees
+and pass. Singleton zero remains 0.00028545027192449884 m / 0.00027572223935316
+degrees. These are conservative bounds under the retained declared unit mapping,
+not measured Blender displacement or newly verified game physical units.
+The worst position is now node 42/mesh 0/primitive 0/skin 0/vertex 334, axis X.
+
+Production still exhausts the unchanged 1,048,576-item allowance at attempt 12,
+revision 462, during [0,1] enclosure; all reported work counts are unchanged.
+No complete export, saved readback, render, speedup or consumer adoption passes.
+Next address remaining source hierarchy composition width, using the existing
+original frame/world evidence and the completed ancestor trace. Native world
+composition is not interchangeable with the generic local-matrix path. Preserve
+original operation/domain checks; do not repeat the unchanged production attempt
+or loosen units, tolerances or budgets.
+
+Receipts in the existing `reporter-playback-unverified` reproduction:
+`build-core-bind-point{,-ordered}.json`,
+`build-blender-bind-point{,-ordered}.json`, `native-bind-point-blend.json`, and
+`native-bind-point-window-{blend,measurement}.json`. The last uses a separate
+unchanged-budget diagnostic owner and cannot authorize production continuation.
+All execution handles are terminal. Ten owned logs were compressed from 904,506
+to 55,581 bytes after decoded SHA-256 checks. No backup, checkout, build tree,
+payload copy or WSL invocation was added.
+
+AWE is still clean at `2eaf8d9`, runtime `886c49f5`, Shared pin `535f8b87`.
+Its wider GUI/lifecycle and release gates stay open. Peer dirt and BMT bundle
+`8ca8c5e2` are preserved. All six milestones and TB1-TB6 remain active and incomplete.
+
+**Previous checkpoint: Claude Code, October 3 afternoon, `c4be4a85`.**
 
 Read the [afternoon follow-up](docs/foundation-handoff-2026-10-02.md#follow-up-october-3-afternoon).
 All code is committed; no build, test, diagnostic or Blender process is running.

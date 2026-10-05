@@ -1,0 +1,342 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "sourceCommit": "8bb73a445f3b4e686a918096a7c5ff2c071c226d",
+  "changeCommits": [
+    "8bb73a445f3b4e686a918096a7c5ff2c071c226d"
+  ],
+  "scope": "M6 static review of eight changed/new or dependency-rebound Core runtime callables across four files, plus all ten methods and two delegates in the new normalization-image test file. Unchanged methods are excluded. This is an optional query-bound contraction and helper extraction, not source sampler replacement or export acceptance.",
+  "sourceHashDefinition": "sourceGitBlob is the Git blob object id at sourceCommit. sourceSha256 is SHA256 of exact committed blob bytes. callableSourceSha256 hashes the exact UTF-8 byte span at zero-based byteOffset/byteLength; spans include signature/body, exclude XML docs/attributes, and preserve committed line endings. Expression-bodied declarations include their terminating semicolon. Nested lambda spans overlap their owner. Changes invalidate affected entries.",
+  "inputVariables": [
+    "L is the sum of existing selector/enclosure dependency costs for present immutable translation, quaternion and at most three scale-row channels. Native dimensions are fixed: four quaternion components, sixteen frame lanes, at most two contribution-sign alternatives, six polynomial normalization operations and one degree-four reference.",
+    "Curve_time and Srt_time include original source selector/gather/domain arithmetic, stores, curve normalization and pose finalization as applicable; existing bounded-degree selection costs are logarithmic in source control count. Sample_time is unchanged actual sampler cost, including the corresponding selector and arithmetic dependencies.",
+    "D is the positive Float32 integer-bit distance in the branch-search fixture; binary halving takes O(log(D)) iterations and is explicitly capped at 31 loop executions. M=intervals+1 is 17 or 2 in AssertWindow; U<=3 singleton checks. Test sources contain two or three controls."
+  ],
+  "commonExternalCosts": "Assume O(1) immutable array/list indexing and Count and fixed scalar operations under the qualified profile. Dependency traversals, cancellation handlers, allocation/GC, source arithmetic/domain exceptions, optional proof exception dispatch and xUnit diagnostics retain their own costs. Taylor nodes and outward intervals are value types with fixed arity; no proportional proof storage or per-window cache is added. Existing visit/work ceilings and aggregate storage limits remain unchanged. Public source ownership, controls, clock semantics and discrete-grid metadata are retained. Static complexity and source-hash verification do not imply successful test execution or production conversion.",
+  "callableCount": 20,
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SrtBounds.cs",
+      "sourceGitBlob": "5d623506689d0b475c551b6c692dc2dea932e267",
+      "sourceSha256": "1e07c81d6e8f751b8ed1713b5b393e77b9d384d33958b07ba6611742bf0f693d",
+      "callable": "Compute",
+      "callableSourceSha256": "389cbdae4ccc63fa2141c6b0ad8de993aea01c7e93f7c3e626e3db0e1f68f86d",
+      "callableSourceSpan": {
+        "byteOffset": 4956,
+        "byteLength": 3376
+      },
+      "time": "O(L) source channel/selector dependency cost plus O(1) pose finalization",
+      "auxiliarySpace": "O(1) fixed lane/domain/alternative scratch and immutable frame output; source controls are borrowed",
+      "assumptionsAndExternalCosts": "L is the sum of the present translation/quaternion/at-most-three-scale-row enclosure costs. The changed call passes the original sampling precision and whether source time is non-singleton to NormalizationFactor. Existing norm, contribution-sign handling, optional two complete quaternion alternatives, final component stores, error propagation and final cancellation remain intact. Query bounds may tighten; the source sampler, raw controls, clocks, flags and public lane layout are unchanged.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SrtBounds.cs",
+      "sourceGitBlob": "5d623506689d0b475c551b6c692dc2dea932e267",
+      "sourceSha256": "1e07c81d6e8f751b8ed1713b5b393e77b9d384d33958b07ba6611742bf0f693d",
+      "callable": "NormalizationFactor",
+      "callableSourceSha256": "373024a3fa8941d545c45870108789f790cdf039bfd5288a357b370c76ee46b8",
+      "callableSourceSpan": {
+        "byteOffset": 12022,
+        "byteLength": 1688
+      },
+      "time": "O(1): at most one six-operation polynomial graph, one optional proof, and one reciprocal graph",
+      "auxiliarySpace": "O(1) domain values and optional fixed Taylor/interval scratch",
+      "assumptionsAndExternalCosts": "Requires the original retained norm to be positive, then casts only the branch discriminator to Float32; +infinity there remains eligible for the retained-norm reciprocal branch. Polynomial and reciprocal eligibility retain the original .9f/1.1f inclusive thresholds. All six original DomainArithmetic polynomial operations execute before refinement. Refinement requires both a non-singleton source-time request and selected.Low < selected.High. The reciprocal graph and eligible-branch union are unchanged; factor grid metadata is preserved through intersection and existing union.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2NormalizationImages.cs",
+      "sourceGitBlob": "a0059a7d7e41afe3dbf202735ae09bb7b6343597",
+      "sourceSha256": "0d3b5f6ea9cc334a06e87b2bebbdc1bdf0cf3e70d96ec908c5b3c75f1a6eafe7",
+      "callable": "Polynomial",
+      "callableSourceSha256": "ece6791f5555e7d3ea37fa0d475c243067892bd7291e5a0808b500d8fb00a6af",
+      "callableSourceSpan": {
+        "byteOffset": 1840,
+        "byteLength": 1241
+      },
+      "time": "O(1): six rounded Taylor operations plus a fixed degree-four Horner reference",
+      "auxiliarySpace": "O(1) value-type nodes and intervals; no retained arrays or source copies",
+      "assumptionsAndExternalCosts": "Seeds the actual branch-selected stored norm, so its prior norm accumulation/store errors are not charged again. Residual subtraction, residual square, norm multiplication, subtraction from 12, residual multiplication and .0625 multiplication each use the shared binary64-then-PC24 schedule. The exact-real identity for d=n-1 is 1-d/2+3*d^2/8-5*d^3/16+d^4/16; all coefficients and signs match the original factor. Generic Multiply on the repeated residual conservatively propagates carried error. Only optional-proof NotSupportedException is caught; original source/domain operations execute outside this helper. It neither projects to a unit quaternion nor changes source branch thresholds.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2ImageRefinement.cs",
+      "sourceGitBlob": "1fdc9f548ccf54dcc793b25675cc8aa0ceaa4876",
+      "sourceSha256": "26573570a7f64659b7abc527f0656e6c87494fd80972a6ace86081fc97db0f18",
+      "callable": "ExactImage",
+      "callableSourceSha256": "dade1c3db5d7cd29f79b04fb9af506a3e9c727e005c6ec006eaddbf33c71a4dd",
+      "callableSourceSpan": {
+        "byteOffset": 1113,
+        "byteLength": 94
+      },
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) returned Taylor value type",
+      "assumptionsAndExternalCosts": "Moved from BlendImages with the same body and internal visibility for both image proofs. An already rounded source value is the exact-reference input with zero prior execution error and zero derivative metadata. It is not asserted to equal an ideal clock fraction or ideal unrounded norm; its entire actual range remains present.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2ImageRefinement.cs",
+      "sourceGitBlob": "1fdc9f548ccf54dcc793b25675cc8aa0ceaa4876",
+      "sourceSha256": "26573570a7f64659b7abc527f0656e6c87494fd80972a6ace86081fc97db0f18",
+      "callable": "Round",
+      "callableSourceSha256": "c41e9b1e3c2c6a07c495020cc3b065dea2f2eb1ea7240033e229c8a7175842a8",
+      "callableSourceSpan": {
+        "byteOffset": 2048,
+        "byteLength": 291
+      },
+      "time": "O(1): one binary64 allowance and at most one PC24 allowance",
+      "auxiliarySpace": "O(1) value-type node copies",
+      "assumptionsAndExternalCosts": "Moved unchanged from the previously reviewed blend helper. Charges relative 2^-53 with double.Epsilon absolute underflow, then PC24 relative 2^-24 with zero extra absolute underflow; the second step includes the first carried error. PC24 retains the binary64 exponent, while original successful-source/domain checks exclude its rejected nonzero binary64-subnormal operations as appropriate to the API contract. RequireFinite refuses only optional proof arithmetic. No Float32 exponent/store policy is silently inserted.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2ImageRefinement.cs",
+      "sourceGitBlob": "1fdc9f548ccf54dcc793b25675cc8aa0ceaa4876",
+      "sourceSha256": "26573570a7f64659b7abc527f0656e6c87494fd80972a6ace86081fc97db0f18",
+      "callable": "Intersect",
+      "callableSourceSha256": "f51f3822c7691e905068333425dfd3e2532a2c0fc8a051bc33f68ceecc1b8ec2",
+      "callableSourceSpan": {
+        "byteOffset": 2924,
+        "byteLength": 520
+      },
+      "time": "O(1): fixed outward enlargement and endpoint selections",
+      "auxiliarySpace": "O(1) returned domain value",
+      "assumptionsAndExternalCosts": "Moved unchanged from BlendImages. Nonfinite or disjoint candidate images return the admitted original. Strict comparisons retain original tied endpoint bits, including signed zero. The original QuantumExponent is copied without inferring a finer grid from newly narrowed real endpoints. The independently justified reference and complete original-graph error are caller premises.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2BlendImages.cs",
+      "sourceGitBlob": "fc9cbbdb9715789b337b1822e8ee0b8c7f1c8741",
+      "sourceSha256": "fa44036d5157ee5348ef9d1b6a64f2f20e607d64d2ad8d2f8c4b05b3394be0e1",
+      "callable": "Linear",
+      "callableSourceSha256": "a7b382999d7cb09e11d3a9fb5dcc4bff48a8c840d3e8a168dc2b1678c186b95d",
+      "callableSourceSpan": {
+        "byteOffset": 1777,
+        "byteLength": 749
+      },
+      "time": "O(1): four rounded weighted-subgraph operations and fixed outward reference arithmetic",
+      "auxiliarySpace": "O(1) local nodes/intervals; no proportional storage",
+      "assumptionsAndExternalCosts": "Body remains unchanged; its helper name bindings now resolve to shared ExactImage/Round/Intersect via the new static import instead of removed private copies. Complement, two products and ordered sum retain their prior rounding/error schedule and A+t*(B-A) reference. The existing optional-proof catch and unchanged outward Difference helper remain. This entry reviews the moved dependency binding, not a new blend algorithm.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2BlendImages.cs",
+      "sourceGitBlob": "fc9cbbdb9715789b337b1822e8ee0b8c7f1c8741",
+      "sourceSha256": "fa44036d5157ee5348ef9d1b6a64f2f20e607d64d2ad8d2f8c4b05b3394be0e1",
+      "callable": "Quadratic",
+      "callableSourceSha256": "0a2f8868b304d18182175886a24aa902b05c83dd8433107da0cadaddd000052f",
+      "callableSourceSpan": {
+        "byteOffset": 3425,
+        "byteLength": 1362
+      },
+      "time": "O(1): seven rounded weighted-subgraph operations and fixed outward reference arithmetic",
+      "auxiliarySpace": "O(1) local nodes/intervals; no proportional storage",
+      "assumptionsAndExternalCosts": "Body remains unchanged; shared helper bindings replace the removed private copies with the same implementations. Both weight differences, three products and two ordered sums retain the reviewed actual-weight reference A+m*(B-A)+f*(C-B), carried error, optional fallback and original-grid intersection. Source execution and controls remain untouched.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2NormalizationImageBoundsTests.cs",
+      "sourceGitBlob": "6c0b5f833da65f2e64951fff1e98112deb6cd5ea",
+      "sourceSha256": "a0763848b1d0bb3d58f225a2069df97a0a7d2adf50011e9a4eed5a1a172c5c74",
+      "callable": "NearUnitWindowsReduceNormalizationWidth",
+      "callableSourceSha256": "9a91c55091a36ead47b8338e2ee93f28ddde1548c5aba6a47e6bd9885ad851e1",
+      "callableSourceSpan": {
+        "byteOffset": 729,
+        "byteLength": 899
+      },
+      "time": "O(Curve_time + Window_time) on a fixed two-control scalar fixture",
+      "auxiliarySpace": "O(1) authored raw lanes/source/frame results plus dependency scratch",
+      "assumptionsAndExternalCosts": "Two precision cases first establish a nonzero raw quaternion width, then compare the complete finalizer image against a relative width bound while checking actual sampled frames. Window_time includes seventeen sample instants and three singleton checks. Original component flags and precision are asserted. The width assertion is test evidence, not a change to production fidelity tolerances or a universal sampled proof.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2NormalizationImageBoundsTests.cs",
+      "sourceGitBlob": "6c0b5f833da65f2e64951fff1e98112deb6cd5ea",
+      "sourceSha256": "a0763848b1d0bb3d58f225a2069df97a0a7d2adf50011e9a4eed5a1a172c5c74",
+      "callable": "AdjacentThresholdBranchesAndReciprocalControlRemainEnclosed",
+      "callableSourceSha256": "42be88840cb1b14ad93eca2cfad8c0026f116f4b679db427b340b4f2eb65b7c5",
+      "callableSourceSpan": {
+        "byteOffset": 2162,
+        "byteLength": 1074
+      },
+      "time": "O(log(D)*Sample_time + Window_time) with at most 31 branch-search steps and two two-endpoint windows",
+      "auxiliarySpace": "O(1) fixed fixtures, endpoint pairs and bounded result/sampling scratch",
+      "assumptionsAndExternalCosts": "Four cases span both precisions and both stored-norm thresholds. The caller establishes opposite actual branch decisions, finds adjacent positive Float32 times, verifies the branch difference, and checks both that pair and a reciprocal-only adjacent control pair. The branch observer is valid for these scalar-only tracks. No monotonicity or whole-domain guarantee is inferred from the finite sample set.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2NormalizationImageBoundsTests.cs",
+      "sourceGitBlob": "6c0b5f833da65f2e64951fff1e98112deb6cd5ea",
+      "sourceSha256": "a0763848b1d0bb3d58f225a2069df97a0a7d2adf50011e9a4eed5a1a172c5c74",
+      "callable": "EarlierSourceDomainAdmissionPrecedesPolynomialRefinement",
+      "callableSourceSha256": "4ab792555b3b5b5278d89efa005c005f58d8a21aaeed23094d8f3799b08b4dc0",
+      "callableSourceSpan": {
+        "byteOffset": 3588,
+        "byteLength": 1283
+      },
+      "time": "O(Srt_time + Sample_time) with a fixed number of dependency calls and at most three explicit samples",
+      "auxiliarySpace": "O(1) three-control fixture, optional sample array and exception/closure state",
+      "assumptionsAndExternalCosts": "PC24 must retain an earlier actual rejected tiny operation and an enclosure refusal, while PC53 admits the same declared interval and encloses three actual frames. Both successful endpoints also retain all stored singleton bits. A polynomial factor close to one cannot bypass original upstream arithmetic/domain checks. The test allows the two existing conservative enclosure failure categories and does not relabel refusal as sampled source failure.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2NormalizationImageBoundsTests.cs",
+      "sourceGitBlob": "6c0b5f833da65f2e64951fff1e98112deb6cd5ea",
+      "sourceSha256": "a0763848b1d0bb3d58f225a2069df97a0a7d2adf50011e9a4eed5a1a172c5c74",
+      "callable": "AdjacentBranchChange",
+      "callableSourceSha256": "10c7c5ca4ff4f98d484587dbf5e4c67e06d059c98ec3bd9065dfac49ba6f54e4",
+      "callableSourceSpan": {
+        "byteOffset": 5005,
+        "byteLength": 768
+      },
+      "time": "O(log(D)*Sample_time), at most 31 iterations for the supplied positive Float32 bit intervals",
+      "auxiliarySpace": "O(1) bit endpoints, branch marker and counter",
+      "assumptionsAndExternalCosts": "Each iteration halves the integer-bit distance while preserving opposite Boolean decisions at the two endpoints. The invariant finds an adjacent change even if branch decisions inside are not monotone. Called only with positive finite endpoints already checked to have opposite decisions. The assertion caps search steps; actual quaternion sampling retains its own selector/arithmetic cost.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2NormalizationImageBoundsTests.cs",
+      "sourceGitBlob": "6c0b5f833da65f2e64951fff1e98112deb6cd5ea",
+      "sourceSha256": "a0763848b1d0bb3d58f225a2069df97a0a7d2adf50011e9a4eed5a1a172c5c74",
+      "callable": "UsesPolynomial",
+      "callableSourceSha256": "9b8a1309936a87f671de241349c744ab2a30fea9cab74d3a6390ffa5f00222ed",
+      "callableSourceSpan": {
+        "byteOffset": 5907,
+        "byteLength": 479
+      },
+      "time": "O(Sample_time + 1)",
+      "auxiliarySpace": "O(1) sampled quaternion and arithmetic state",
+      "assumptionsAndExternalCosts": "Uses the actual raw quaternion sampler and retained native multiplication, then the actual Float32 discriminator and .9f/1.1f tests. For these scalar-only fixtures XYZ are zero, so W*W is the original accumulated norm after zero additions. This shortcut is not asserted for arbitrary multi-component quaternions or exposed as production arithmetic.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2NormalizationImageBoundsTests.cs",
+      "sourceGitBlob": "6c0b5f833da65f2e64951fff1e98112deb6cd5ea",
+      "sourceSha256": "a0763848b1d0bb3d58f225a2069df97a0a7d2adf50011e9a4eed5a1a172c5c74",
+      "callable": "AssertWindow",
+      "callableSourceSha256": "043e4ebe740b49df111d1b3cb3fd5d03b429c45445e283a44e268c7f6ce765f4",
+      "callableSourceSpan": {
+        "byteOffset": 6518,
+        "byteLength": 661
+      },
+      "time": "O(Srt_time + M*Sample_time + U*Srt_time), with M=intervals+1 and U<=3",
+      "auxiliarySpace": "O(1) retained frame enclosure and one sampled/singleton result at a time, plus dependency scratch",
+      "assumptionsAndExternalCosts": "Callers supply intervals 16 or 1, giving seventeen parameterized samples or the two actual adjacent Float32 endpoints. Every sampled full frame is checked across all sixteen lanes. Endpoints and eligible midpoint invoke exact singleton checks. Larger windows use finite sampled evidence, not exhaustive representable-time enumeration; the enclosure correctness premise remains the production proof.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2NormalizationImageBoundsTests.cs",
+      "sourceGitBlob": "6c0b5f833da65f2e64951fff1e98112deb6cd5ea",
+      "sourceSha256": "a0763848b1d0bb3d58f225a2069df97a0a7d2adf50011e9a4eed5a1a172c5c74",
+      "callable": "AssertFrameContained",
+      "callableSourceSha256": "b056d736f265ae7d34ea0e4206951982fe960ba3662aed3788f093e4b21e940b",
+      "callableSourceSpan": {
+        "byteOffset": 7307,
+        "byteLength": 374
+      },
+      "time": "O(1): one singleton frame construction and sixteen lane assertions",
+      "auxiliarySpace": "O(1) immutable temporary frame arrays/views plus assertion diagnostics",
+      "assumptionsAndExternalCosts": "Uses unchanged FromFrame on an actual sampler result and checks every stored lane against the returned source bounds. It does not implement the centered polynomial or reconstruct normalization independently. Cancellation follows the existing singleton factory contract.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2NormalizationImageBoundsTests.cs",
+      "sourceGitBlob": "6c0b5f833da65f2e64951fff1e98112deb6cd5ea",
+      "sourceSha256": "a0763848b1d0bb3d58f225a2069df97a0a7d2adf50011e9a4eed5a1a172c5c74",
+      "callable": "AssertSingleton",
+      "callableSourceSha256": "b7ed5cf1e9a0a185915ff4d2a673f491107708dda0d48029a3b92bafeaa989f2",
+      "callableSourceSpan": {
+        "byteOffset": 7819,
+        "byteLength": 845
+      },
+      "time": "O(Sample_time + Srt_time + 1)",
+      "auxiliarySpace": "O(1) actual/interval singleton frames plus native dependency scratch",
+      "assumptionsAndExternalCosts": "Compares all sixteen lane low/high values and Float32 bits, including signed zero, against the unchanged source sampler. Both exact time endpoints are identical, so optional normalization contraction must be bypassed. The assertions also prevent a wider singleton from being treated as exact merely because endpoint casts agree.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2NormalizationImageBoundsTests.cs",
+      "sourceGitBlob": "6c0b5f833da65f2e64951fff1e98112deb6cd5ea",
+      "sourceSha256": "a0763848b1d0bb3d58f225a2069df97a0a7d2adf50011e9a4eed5a1a172c5c74",
+      "callable": "ScalarSource",
+      "callableSourceSha256": "f64cbe0a891afd1276e8c1c445ae79ae72f45a60106fef203a3536626f041aa8",
+      "callableSourceSpan": {
+        "byteOffset": 8781,
+        "byteLength": 205
+      },
+      "time": "O(1) fixture setup plus fixed-size source binding/validation",
+      "auxiliarySpace": "O(1) two-control immutable scalar quaternion fixture",
+      "assumptionsAndExternalCosts": "Builds W-only raw quaternion controls with zero XYZ and original degree-one source semantics. No exact normalization is imposed. Precision-dependent runtime behavior belongs to Source and subsequent native sampler calls.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2NormalizationImageBoundsTests.cs",
+      "sourceGitBlob": "6c0b5f833da65f2e64951fff1e98112deb6cd5ea",
+      "sourceSha256": "a0763848b1d0bb3d58f225a2069df97a0a7d2adf50011e9a4eed5a1a172c5c74",
+      "callable": "Source",
+      "callableSourceSha256": "ac9e23a675ee1660000fb08bac59305228084e1673aeb989915a9095d62b8d09",
+      "callableSourceSpan": {
+        "byteOffset": 9085,
+        "byteLength": 255
+      },
+      "time": "O(1) authored construction plus fixed-source validation and contribution binding costs",
+      "auxiliarySpace": "O(1) immutable SRT source owner borrowing the supplied curve",
+      "assumptionsAndExternalCosts": "Uses identity bind pose, PC53 binding precision and the selected PC24/PC53 sampling precision with the test cancellation token. Translation and scale domains are absent. Source constructor validation and quaternion-mode selection remain unchanged dependencies.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2NormalizationImageBoundsTests.cs",
+      "sourceGitBlob": "6c0b5f833da65f2e64951fff1e98112deb6cd5ea",
+      "sourceSha256": "a0763848b1d0bb3d58f225a2069df97a0a7d2adf50011e9a4eed5a1a172c5c74",
+      "callable": "EarlierSourceDomainAdmissionPrecedesPolynomialRefinement.lambda1",
+      "callableSourceSha256": "52e36ae041eef81aa6ca08f3d37c70212bb0753d6770d7a8ae1257fd6b136b4f",
+      "callableSourceSpan": {
+        "byteOffset": 4142,
+        "byteLength": 46
+      },
+      "time": "O(Sample_time + 1)",
+      "auxiliarySpace": "O(1) closure/capture state plus source/exception dependency scratch",
+      "assumptionsAndExternalCosts": "Captures the fixed tiny-domain fixture and token, invoking actual native SampleFrame for xUnit exception observation. Original source errors must remain visible before optional factor refinement. No source owner is mutated and no exception is converted into an accepted result.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2NormalizationImageBoundsTests.cs",
+      "sourceGitBlob": "6c0b5f833da65f2e64951fff1e98112deb6cd5ea",
+      "sourceSha256": "a0763848b1d0bb3d58f225a2069df97a0a7d2adf50011e9a4eed5a1a172c5c74",
+      "callable": "EarlierSourceDomainAdmissionPrecedesPolynomialRefinement.lambda2",
+      "callableSourceSha256": "4c7cad32978b5f1d3f9f7de27b6f886b67950c4ce152a5c112775eb3015eee7d",
+      "callableSourceSpan": {
+        "byteOffset": 4234,
+        "byteLength": 66
+      },
+      "time": "O(Srt_time + 1)",
+      "auxiliarySpace": "O(1) closure/capture state plus source/exception dependency scratch",
+      "assumptionsAndExternalCosts": "Captures the fixed tiny-domain fixture and token, invoking existing EncloseDefined for xUnit exception observation. Original source errors must remain visible before optional factor refinement. No source owner is mutated and no exception is converted into an accepted result.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    }
+  ],
+  "nonCallableAndGeneratedNotes": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SrtBounds.cs",
+      "note": "Only Compute and NormalizationFactor changed. Enclose/EncloseDefined, channel dispatch, Norm and Accumulate bodies remain unchanged and excluded. New argument plumbing distinguishes singleton source time; selected stored-norm singletons also bypass refinement."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2NormalizationImages.cs",
+      "note": "Polynomial is the sole authored callable. Its centered reference changes only proof arithmetic; SceneGranny2PoseMath.NormalizeAccumulatedRotation and all source runtime methods remain unchanged."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2ImageRefinement.cs",
+      "note": "ExactImage, Round and Intersect moved from the blend helper, with unchanged bodies and generalized comments/internal visibility. Two precision constants are non-callable metadata. No static mutable state or heap-retained proof buffers are added."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2BlendImages.cs",
+      "note": "The static import redirects Linear/Quadratic helper bindings to the new shared implementation; those two affected callers are explicitly reviewed although their bodies are unchanged. Difference remains unchanged and excluded. Removed private helper declarations are represented by their new committed shared-file anchors, not stale spans."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2NormalizationImageBoundsTests.cs",
+      "note": "Three authored theories declare eight cases; seven helpers and two exception delegates produce twelve test callable entries. Implicit class/closure constructors and generated state are excluded. Parameterized sample counts and case declarations are not pass evidence."
+    }
+  ],
+  "validationStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim",
+  "validationBoundary": "This review performed no builds, tests or runtime probes. Parent-owned validation receipts determine focused test results and exact source/PDB correspondence. The polynomial identity and operation schedule were statically reviewed, while test fixtures provide only their stated executable checks once run. No Reporter whole-window/full-clip result, fixed-budget completion, saved Blender output, renderer, GUI or release acceptance is established here. Legacy successful-value and complete-domain enclosure contracts remain distinct."
+}

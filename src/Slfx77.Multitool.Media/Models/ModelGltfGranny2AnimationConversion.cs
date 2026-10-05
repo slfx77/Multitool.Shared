@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Runtime.ExceptionServices;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 
@@ -20,6 +21,8 @@ internal static class ModelGltfGranny2AnimationConversion
     /// <param name="token">Cancels every attempt, native resample and completed result.</param>
     /// <returns>Final destination, its matching factor owners and complete rest/clip fidelity rows.</returns>
     /// <exception cref="NotSupportedException">A complete clip or its bounded refinement cannot be certified.</exception>
+    /// <remarks>Only the issuing writer's internal <see cref="ModelGlbWriter.UnverifiedGranny2Diagnostic" /> test seam
+    /// turns a refused clip measurement into Degraded unverified rows instead; product writers never set it.</remarks>
     internal static (ModelDocument Document, ModelGltfGrannySrtPlan Factors, IReadOnlyList<ModelFidelityRow> Rows)
         Apply(ModelGlbPlan plan, ModelDocument derived, ModelGltfAnimationMap map, CancellationToken token)
     {
@@ -57,7 +60,15 @@ internal static class ModelGltfGranny2AnimationConversion
                 var nativeTracks = factors.Tracks.Where(track => track.AnimationIndex == clip &&
                     track.Source.Granny2Srt is not null && ModelGltfGrannySrtAnimation.CanRefineNativeTrack(
                         track, context.ChargeRefinementWork, token)).ToArray();
-                var bounds = MeasureClip(plan, derived, map, context, clip, prepared, nativeTracks, keys, token);
+                ModelGltfGranny2GeometryWindow bounds;
+                try { bounds = MeasureClip(plan, derived, map, context, clip, prepared, nativeTracks, keys, token); }
+                catch (NotSupportedException failure) when (plan.Environment is ModelGlbEnvironment { Owner.UnverifiedGranny2Diagnostic: true })
+                {
+                    // Internal test seam only: this clip keeps its consistent destination and factors, and later
+                    // clips are measured normally.
+                    rows.AddRange(UnverifiedRows(context, clip, failure, plan.Options.Scale));
+                    break;
+                }
                 if (keys.Count == 0)
                 {
                     rows.AddRange(Rows(clip, bounds, plan.Options.Scale));
@@ -76,6 +87,22 @@ internal static class ModelGltfGranny2AnimationConversion
         context.Progress.LocateNode(null);
         token.ThrowIfCancellationRequested();
         return (derived, factors, rows.AsReadOnly());
+    }
+
+    /// <summary>Test seam only: snapshots a refused clip and resolves its planned rows as labelled unverified rows.</summary>
+    /// <param name="context">The persistent evidence owner whose progress describes the refusal.</param>
+    /// <param name="clip">The original clip whose measurement was refused.</param>
+    /// <param name="failure">The original refusal, rethrown unchanged when it cannot be quoted within the row text limit.</param>
+    /// <param name="scale">The output scale of the fixed position allowance.</param>
+    /// <returns>Three Degraded rows quoting the refusal; none records an observed value within its limit.</returns>
+    private static IReadOnlyList<ModelFidelityRow> UnverifiedRows(ModelGltfGranny2StaticEvidence context, int clip,
+        NotSupportedException failure, double scale)
+    {
+        // Attached before the next Begin clears the declined values that the rows quote.
+        context.Progress.Attach(failure);
+        var rows = ModelGltfUnverifiedDiagnostic.ClipRows(clip, failure, scale);
+        if (rows is null) ExceptionDispatchInfo.Throw(failure);
+        return rows;
     }
 
     /// <summary>Visits gap-free clip windows until completion or a bounded batch of failed native sample positions needs repair.</summary>

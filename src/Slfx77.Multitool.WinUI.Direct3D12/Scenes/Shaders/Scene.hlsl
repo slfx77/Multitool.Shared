@@ -349,7 +349,17 @@ float4 SampleBaseSurface(PixelInput input)
 // Inspection always uses this hard cutoff, independent of the visible target's multisample policy.
 void ApplySurfaceAlpha(inout float4 surface)
 {
-    if (Flags.x == 1.0f)
+    // Internal draw modes partition ordinary BLEND fragments using their complete sampled alpha.
+    // Keep exact comparisons: soft texels must never become depth-writing cutouts or lose their coverage.
+    if (Flags.x == 4.0f)
+    {
+        if (surface.a != 1.0f) discard;
+    }
+    else if (Flags.x == 5.0f)
+    {
+        if (surface.a == 1.0f) discard;
+    }
+    else if (Flags.x == 1.0f)
     {
         clip(surface.a - Flags.y);
         surface.a = 1.0f;

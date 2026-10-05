@@ -77,15 +77,30 @@ public static class SceneGranny2SrtBounds
         Span<Domain> orientation = stackalloc Domain[4];
         for (var lane = 0; lane < orientation.Length; lane++)
             orientation[lane] = Domain.FromStoredRange(lanes[3 + lane]);
+        Span<Domain> unaligned = stackalloc Domain[4];
+        orientation.CopyTo(unaligned);
         // An exact sign change leaves each rounded square unchanged. Keep that correlation when a
         // rest-relative dot crosses zero; the union of +q and -q need not imply an attainable zero norm.
         var norm = Norm(orientation, arithmetic);
-        Accumulate(orientation, source.BindFrame.Rotation, source.QuaternionMode, arithmetic);
-        var factor = NormalizationFactor(norm, arithmetic);
+        var signs = Accumulate(orientation, source.BindFrame.Rotation, source.QuaternionMode, arithmetic);
+        var factor = NormalizationFactor(norm, arithmetic, source.SamplingPrecision, startSeconds < stopSeconds);
         for (var lane = 0; lane < orientation.Length; lane++)
             lanes[3 + lane] = Store(arithmetic.Multiply(factor, orientation[lane])).Range;
+        // Keep the existing public hull and its domain checks above. Only a genuinely ambiguous contribution
+        // needs additional boxes, each finalized with the same admitted norm/factor and original stores.
+        Span<Bound> alternatives = stackalloc Bound[8];
+        var bothSigns = signs == (SceneGranny2FrameBounds.KeepRotationSign | SceneGranny2FrameBounds.NegateRotationSign);
+        if (bothSigns)
+        {
+            for (var lane = 0; lane < orientation.Length; lane++)
+            {
+                alternatives[lane] = Store(arithmetic.Multiply(factor, unaligned[lane])).Range;
+                alternatives[4 + lane] = Store(arithmetic.Multiply(factor, Negate(unaligned[lane]))).Range;
+            }
+        }
         cancellationToken.ThrowIfCancellationRequested();
-        return new SceneGranny2FrameBounds(lanes, source.Components, source.SamplingPrecision);
+        return new SceneGranny2FrameBounds(lanes, source.Components, source.SamplingPrecision, signs,
+            bothSigns ? alternatives : []);
     }
 
     /// <summary>Selects the numeric or quaternion channel contract while retaining one arithmetic graph for each.</summary>
@@ -114,7 +129,8 @@ public static class SceneGranny2SrtBounds
     }
 
     /// <summary>Retains the fixed contribution sign or unions both strict-negative rest-relative outcomes.</summary>
-    private static void Accumulate(Span<Domain> rotation, Quaternion rest, SceneGranny2QuaternionMode mode,
+    /// <returns>The actual possible contribution-sign slots, separate from their public component hull.</returns>
+    private static int Accumulate(Span<Domain> rotation, Quaternion rest, SceneGranny2QuaternionMode mode,
         SceneGranny2DomainArithmetic arithmetic)
     {
         var negate = mode == SceneGranny2QuaternionMode.Negate;
@@ -128,14 +144,22 @@ public static class SceneGranny2SrtBounds
             negate = dot.High < 0;
             uncertain = dot.Low < 0 && dot.High >= 0;
         }
-        if (!negate && !uncertain) return;
+        if (!negate && !uncertain) return SceneGranny2FrameBounds.KeepRotationSign;
         for (var lane = 0; lane < rotation.Length; lane++)
             rotation[lane] = uncertain ? Union(rotation[lane], Negate(rotation[lane])) : Negate(rotation[lane]);
+        return uncertain ? SceneGranny2FrameBounds.KeepRotationSign | SceneGranny2FrameBounds.NegateRotationSign :
+            SceneGranny2FrameBounds.NegateRotationSign;
     }
 
     /// <summary>Unions eligible native polynomial and retained-norm reciprocal-root factors without requiring a finite norm store.</summary>
+    /// <param name="norm">The admitted retained quaternion norm before its branch-only Float32 store.</param>
+    /// <param name="arithmetic">The unchanged original arithmetic and complete-domain policy.</param>
+    /// <param name="precision">The same source operation precision, used by optional image refinement.</param>
+    /// <param name="refinePolynomial">Whether this non-singleton time request may refine the polynomial factor image.</param>
+    /// <returns>The eligible factor union with original discrete-grid metadata.</returns>
     /// <exception cref="NotSupportedException">The retained norm cannot be proved strictly positive.</exception>
-    private static Domain NormalizationFactor(Domain norm, SceneGranny2DomainArithmetic arithmetic)
+    private static Domain NormalizationFactor(Domain norm, SceneGranny2DomainArithmetic arithmetic,
+        SceneGranny2Precision precision, bool refinePolynomial)
     {
         if (!(norm.Low > 0))
             throw new NotSupportedException("Granny 2 pose enclosure cannot prove a positive accumulated quaternion norm.");
@@ -154,6 +178,8 @@ public static class SceneGranny2SrtBounds
             var weighted = arithmetic.Multiply(squared, selected);
             factor = arithmetic.Multiply(arithmetic.Multiply(arithmetic.Subtract(Domain.Exact(12), weighted), residual),
                 Domain.Exact(.0625));
+            if (refinePolynomial && selected.Low < selected.High)
+                factor = SceneGranny2NormalizationImages.Polynomial(factor, selected, precision);
         }
         if (reciprocal)
         {

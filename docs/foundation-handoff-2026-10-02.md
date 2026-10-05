@@ -420,3 +420,637 @@ The GLB path is unchanged at 0.544 mm, because no Core or Media code changed.
 - The two pre-existing Blender test failures above.
 - Unverified premises: the measurement covers only this binary, and the lease
   assumes Windows refuses to rename a directory above an open file.
+
+## Follow-up, October 4: diagnostic playback comparison
+
+The owner approved Claude's proposal to save explicitly unverified diagnostic
+GLB and Blender outputs for a side-by-side animation comparison. This is an
+internal test path, not a public conversion option or acceptance of weaker
+production limits. The separate work-counter proposal remains deferred while
+the comparison is completed. The Foundation session resumed this work from
+`27e22b04` and Claude's uncommitted implementation.
+
+The working reproduction is
+`TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified`.
+Its shipped-DLL reference capture is complete: 578 animation samples plus rest,
+with the retained rest, zero and half-second checks matching bit for bit. This
+is playback through the shipped runtime with an identity actor root and a fresh
+instance per time, not footage captured from the running game.
+
+Claude's Media scratch checks passed. Its Blender scratch run compiled both
+projects and reported 253 passed, two failed and three explicit skips. Both new
+failures came from the diagnostic test helper writing its wrapper before creating
+the temporary root; the resumed session fixed that setup. A method-scoped S1244
+suppression documents the exact endpoint equality needed for diagnostic labels.
+The diagnostic source and test fixes are committed as `5da29607`. The refreshed
+Media runtime and tests compile at their existing warning baselines and all 34
+focused checks pass with no skips (`build-media.json`). Its runtime compiled
+before the checkpoint and tests afterward; the receipt identifies the exact
+binaries. The Blender rebuild timed out after ten minutes waiting behind the
+unchanged 4 GiB admission check (`build-media-blender.json`); no compilation or
+tests started. About 2.5 GiB was free at the final check. No owned build, test,
+probe or Blender process remains running.
+
+The resumed comparison-script fixes validate vertex identity and ordered topology,
+retain Blender's declared-root reconstruction error, check the sample grid and
+reference hashes, and preserve large measured differences in the report. Python
+syntax and small in-memory sampler checks pass. The C# dump helper and the actual
+export, Blender sampling and render still need execution; no completed comparison
+or new consumer adoption is claimed here.
+
+Media does not need another build while its source and recorded binaries remain
+unchanged. Next, from the reproduction folder, run:
+
+```powershell
+pwsh -NoProfile -Command "& './scripts/playback-build.ps1' -Group Media.Blender -ReceiptName build-media-blender-resume -Filter '*BlendUnverifiedDiagnosticTests','*ModelBlendNativeOwnershipTests','*BlendPackageManifestTests','*ModelPackageRequestTests'" *> build-media-blender-resume.log
+pwsh -NoProfile -File ./scripts/reporter-playback.ps1 -BlenderReceipt ./build-media-blender-resume.json *> playback.log
+python -B ./scripts/playback_report.py report --reference native
+```
+
+Blender launches additionally require 4.5 GiB free. Do not rerun the native
+capture or regenerate its existing time grid. The existing Media success and
+Blender admission failure receipts stay separate. Preserve the unrelated dirty
+files and Bethesda's separate `8ca8c5e2` lowering bundle. The comparison scripts
+remain local in the ignored reproduction folder; `resume-20261004.json` records
+their hashes and the retained native capture. Completed logs were compressed
+with decoded-hash verification in `resume-retention.json`.
+
+### Completed comparison, October 4
+
+The memory blocker above is resolved. `build-media-blender-resume.json` records
+successful Full Release runtime/test compilation, the unchanged 103/112 warning
+baselines and all 22 focused cases passing without skips. The earlier 34 Media
+passes were reused. `receipt.json` now records both diagnostic exports, the
+managed and GLB dumps, and Blender sampling as completed. No native recapture,
+source scaling, production-admission change or consumer pin bump was needed.
+
+The [interactive comparison](../TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified/index.html)
+contains the 129-frame animation, video, error chart and complete measurement
+tables. The [worst-pose still](../TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified/worst-pose.png)
+shows the exact maximum sample, which falls between video frames. These are
+geometry renders from recorded playback, not footage of the game or AWE GUI.
+
+| Comparison to shipped Granny DLL | Maximum sampled position distance | Time / vertex |
+| --- | ---: | --- |
+| Managed evaluator | 0.0000747396493 output units | Entire sampled grid maximum |
+| Diagnostic GLB | 1.0148572931381827 output units | 1.45 s / 156 |
+| Diagnostic Blender | 1.016250137391536 output units | 1.45 s / 156 |
+
+Both exports compare 806,310 vertex positions: 1,395 vertices at 578 common times,
+with no missing reference rows. Source hashes, topology-based vertex identities,
+time-grid hashes and repeatable Blender reseeks were checked. The scene unit
+scale is still unverified; the report's millimeter labels assume its declared
+one unit equals one meter. Do not convert those labels into a physical game-scale
+claim. These samples also do not establish a complete-clip error bound.
+
+The peak's dominant joint is `Bip01 R Finger11`, but its local matrix agrees to
+about 1.78e-15. The large displacement is inherited from its animated ancestors.
+At stored Float32 1.45 seconds, the right forearm/upper arm/hand destination
+matrices follow straight chords between native samples at approximately
+1.438567877 and 1.469804764 seconds. Their maximum component differences from
+native at the interior point are 0.03403544 / 0.01723152 / 0.01387361; their
+differences from those endpoint chords are only about 1.16e-5 / 9.30e-6 / 7.69e-6.
+This identifies native-motion undersampling in the published diagnostic candidate,
+rather than a new parser error or an isolated bad finger transform. GLB completed
+zero native resampling passes before the diagnostic path published its refused
+candidate. Blender independently writes linear matrix lanes, so it does not rely
+on GLB's affine helper factorization.
+
+`peak-diagnosis.json` and `scripts/diagnose-peak.ps1` retain the exact interval,
+original curve reconstruction, all 42 local comparisons, and loaded binary/GLB
+hashes. They reproduce the local-channel diagnosis without another export or
+native capture. `worst-pose.json` records the separate still's input/output hashes.
+
+Next implementation work is native-motion approximation/refinement, retaining
+the complete-window proof and fixed limits. In particular,
+`BlendNativeHierarchyRefinement.VisitAttempt` currently accumulates requests until
+its entire pending-window stack finishes. Determine whether useful requests are
+left unapplied when work runs out before introducing bounded early resampling.
+The current receipt alone does not prove that scheduling caused its exhaustion.
+Preserve final-revision evidence, cumulative budgets, cancellation and exact-key
+refusals. More initial samples alone cannot fix an exact-key arithmetic floor.
+
+The unverified writer paths remain internal; public GLB and Blender outputs are
+independent and still require their normal admission. All migration and release
+gates remain open. Completed build logs are compressed with verified decoded
+hashes. Retain this single current reproduction for the targeted correction;
+do not repeat the native capture, passing builds or complete rendering unchanged.
+
+### Bounded native refinement checkpoint, October 4
+
+`ef9255e4` changes `BlendNativeHierarchyRefinement` to apply pending native keys
+after 64 failed samples or 16,384 charged work units since the first request,
+checked at the next interval boundary. This is a scheduling trigger, not a new
+budget or a hard limit on one callback. It reuses the existing native resampler,
+discards the attempt's provisional maxima and restarts complete phase coverage.
+The persistent 1,048,576-work allowance, cancellation, exact-key refusals and
+final-revision checks remain unchanged. Two added regressions exercise an
+expensive sibling traversal and a full key batch, including emitted-buffer reuse.
+Scoped review found no blocking correctness issue; this is not a test-pass claim.
+
+The focused Full Blender build waited ten minutes for the normal 4 GiB admission
+and timed out before compilation. `build-native-refinement.json` records empty
+stage/payload/check arrays and that failure; the tool handle 87695 is terminal.
+About 2 GiB was free near the end. Neither the new tests nor the actual Reporter
+production attempt has run, so no conversion improvement is established yet.
+
+After memory is available, use the existing reproduction, without rerunning the
+unchanged Media checks or native capture:
+
+```powershell
+$run = 'C:/dev/Multitool/Multitool.Shared/TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified'
+pwsh -NoProfile -Command "& '$run/scripts/playback-build.ps1' -Group Media.Blender -ReceiptName build-native-refinement-resume -Filter '*BlendNativeHierarchyRefinementTests','*BlendGranny2RefinementTests','*BlendNativeHierarchyPackageOwnershipTests','*BlendNativeSceneGeometryTests','*BlendNativeWriterIntegrationTests'" *> "$run/build-native-refinement-resume.log"
+pwsh -NoProfile -File "$run/scripts/check-native-refinement.ps1" -BuildReceipt "$run/build-native-refinement-resume.json" *> "$run/native-refinement-blend.log"
+```
+
+The second command requires the first to pass. It uses the normal production
+writer, a separate `reporter-refined.blend` destination, a 120-second cancellation
+limit and 4.5 GiB admission; it does not use the unverified writer option. Its
+source is the hash-checked retained original-model diagnostic. The status,
+source-hashed changed-callable review and precise follow-up are in
+`native-refinement-status.json`. No new consumer pin, build tree or backup.
+
+Separately, the GLB saved sample at its earlier exact-key refusal differs by at
+most 0.000094214 units across the frame, versus the 0.000543738 certificate.
+The hierarchy contraction dominates that conservative value. Investigation found
+no coordinate mismatch or double-charge; exact-time local sampling already
+exists. Future tightening must preserve its declared arithmetic coverage, rather
+than treating this one measured runtime as a universal bound. No GLB code changed.
+
+### Native query work accounting, October 4
+
+Memory recovered and the batching checkpoint passed Full Release builds
+(103 runtime / 112 test warnings, zero errors) and 63 focused cases, with two
+explicit Blender cases skipped. `build-native-refinement-resume.json` identifies
+the exact payload; its local log lacks compiler warning text, although the
+compiler totals were observed in tool output. The normal Reporter writer still
+exhausted persistent work at 252 retained per-track candidate updates. That
+counter does not mean 252 completed passes or a successful proof.
+
+`dde1bc61` adds early rejection of excessive non-singleton geometry windows.
+Accepted windows still visit every original vertex and normal; rest and
+singletons retain complete diagnostic maxima. The initial run passed 70 cases
+and failed two new rigid fixtures before the changed path because their authored
+normal was not unit length. Test-only `5015660d` repairs that fixture and both
+cases pass. Thus all 72 selected cases have passing evidence; two explicit
+Blender checks remain skipped. Build warnings remain 103/112. The second normal
+Reporter probe still fails work admission at revision 252. Observed elapsed time
+differs, but these runs do not establish a controlled performance improvement.
+
+Inspection then found that `BlendNativeHierarchyPhase` charged every destination
+matrix key for each query, although the numeric implementation searches and
+visits only nearby controls. `237a0557` replaces that reservation with actual
+charged search steps, key visits, scalar endpoint evaluations and native-error
+lanes. It keeps the cumulative limit, cancellation, unchanged envelopes and the
+ordinary-channel reservation. Added tests cover dense local queries, full-span
+work, callback failure/cancellation and hierarchy integration. This latest
+change passed all 120 focused cases (two explicit skips). Initial Full builds
+reported 110/112 warnings and zero errors. Seven new CA1068 findings concern
+private cancellation-parameter order; `c460da6f` fixes those signatures only.
+Its build handle 76025 was stopped before compilation after waiting below the
+normal 4 GiB admission (2.68 GiB free at stop). No compiler or owned Blender
+process remains; every retained payload hash still matches the passing receipt.
+`build-native-query-order-admission.json` records the stop. The original-model
+production probe has not run against this accounting change.
+
+The following commands use the existing reproduction. Do not rerun a running
+handle or already passing unchanged tests:
+
+```powershell
+$run = 'C:/dev/Multitool/Multitool.Shared/TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified'
+pwsh -NoProfile -Command "& '$run/scripts/playback-build.ps1' -Group Media.Blender -ReceiptName build-native-query-order -Filter '*BlendNumericDestination*','*BlendMatrixDestination*','*BlendNativeHierarchyPhaseTests'" *> "$run/build-native-query-order.log"
+pwsh -NoProfile -File "$run/scripts/check-native-refinement.ps1" -BuildReceipt "$run/build-native-query-order.json" -ReceiptName native-query-work *> "$run/native-query-work-blend.log"
+```
+
+The production command requires a passing first receipt and unchanged payload
+hashes. It retains the 4.5 GiB admission and 120-second cancellation limit. The
+wrapper now accepts a receipt name so previous failures stay intact. No source
+capture, consumer pin or baseline visual was replaced. Terminal earlier logs
+are compressed with decoded hashes in `resume-retention.json`. The full program,
+GLB bound tightening, saved readback and AWE adoption remain incomplete.
+
+### Corrected accounting build and original-model result, October 4
+
+The resumed compiler exposed one missed multiline helper signature in the
+parameter-order cleanup (four CS1503 errors). `42093d56` fixes it. The next
+attempt ended before compilation: its handle disappeared, no matching Windows
+process remained, and its log was empty. It was replaced only after those checks.
+`build-native-query-order-fix-resume.json` completes Full runtime/test builds
+with baseline 103/112 warnings, zero errors, and 37/37 affected cases passing,
+without skips. The earlier broader 120-case pass remains applicable evidence;
+its two explicit Blender skips remain outstanding. No unchanged broad rerun.
+
+`native-query-work-blend.json` runs the normal Reporter writer against that
+passing payload. It still refuses persistent work at 294 retained per-track
+candidate updates, versus 252 before accurate query accounting. The stack now
+ends in `BlendArmatureDestinationPalette.RefineInputPosition`, reached through
+complete geometry on a singleton probe from `VisitAttempt`. No output/readback
+or visual improvement follows from that counter. All owned processes are terminal.
+
+Next investigate avoiding full-primitive traversal for already failed singleton
+probes, while preserving complete accepted windows and useful irreducible-point
+diagnostics. Existing `GetGranny2` cache hits charge the full stored key count;
+a per-probe lookup must not reintroduce the same inflated query cost. Do not
+raise the persistent allowance or relax fidelity to turn this refusal into a pass.
+The retained source/DLL comparison and renders need no recapture yet.
+
+## Refinable singleton geometry scheduling, October 4
+
+`88624587` borrows original native sample-time arrays in the prepared phase and
+charges local binary membership searches. A singleton with any missing native
+sample may reject geometry at the first excessive finite bound, just as a
+subdividable interval does. Accepted measurements remain complete; rest and
+fully sampled points retain complete maxima and terminal diagnostics. No budget,
+fidelity limit, source clock or destination arithmetic was relaxed. Focused
+source review found no actionable issue. Search time is O(tracks * log keys),
+with constant query scratch and already reserved borrowed references.
+
+Five new behavioral regressions cover any-missing/all-present sample identity,
+dense local search work, early rejection, complete accepted coverage and a later
+placement owning a terminal maximum. `a9b0f720` supplies the fixtures' required
+native rest frames. No build/test pass is claimed yet. The first waiting build
+was stopped before compilation to make that correction; its interruption record
+is retained. Corrected guarded run: tool session `57145`, receipt name
+`build-native-singleton-frames`, source `a9b0f720`, default 4 GiB admission.
+Poll the same handle or verify its OS process before restarting.
+
+Previous production result remains 294 retained updates and persistent-work
+exhaustion, not a completed export. After the current focused checks pass, use
+that exact payload for normal Reporter conversion. Application pins and peer
+changes remain untouched; no new visual evidence, backup or payload copy.
+
+The corrected run finished at 2026-10-05T01:57:11Z (October4 local): admission
+timeout, exit1, zero build stages/payload/checks. Session57145 is terminal and
+no compiler was started. `build-native-singleton-frames.json` is the receipt;
+validation remains pending. Do not restart until memory availability changes.
+A bounded check of remaining AWE browser/media notes found interaction acceptance
+gaps whose implementations already exist, rather than a confirmed independent
+coding defect. No application files or pins were changed.
+
+## Singleton validation and selective position contractions, October 4
+
+RAM admission recovered. Full runtime/test builds at `f4a0263e` passed with
+103/112 baseline warnings, zero errors. 87 existing cases passed; five new cases
+failed before reaching the tested code because their absent-track fixture clips
+were invalid. `b495afab` supplies source marker events; its test-only Full build
+and all five affected cases pass against the unchanged runtime. This gives 92
+distinct passing cases across the two recorded runs, no skips. The prior failures
+and memory stops remain in their own receipts. No repeated broad rerun.
+
+The normal original Reporter probe still exhausts persistent work, now in
+`BlendArmatureDestinationPalette.RefinePoint` from complete singleton geometry,
+after 336 retained per-track updates rather than294. No saved output/readback or
+new visual result. Receipts: `build-native-singleton-resume.json`,
+`build-native-singleton-events.json`, `native-singleton-blend.json`. The separate
+source-hashed callable review covers the committed singleton increment.
+
+Next implementation uses cheap conservative position bounds for vertices already
+inside the unchanged allowance, invoking existing expensive contractions where
+needed. Complete accepted coverage and fully tightened over-limit diagnostics
+remain required. Worker `lazy_position_contractions` owns the destination/position/
+skin/scene files and focused tests; parent owns integration and validation.
+All preceding jobs are terminal. Three logs were compressed with decoded-hash
+verification; no new backup, checkout or payload copy. Consumer pins and unrelated
+changes remain untouched; the full six-milestone program remains incomplete.
+
+## Position admission and incremental sampling validated, October 4
+
+`7d8cb5f3` skips optional position proofs only when the complete conservative
+output-space bound already meets the unchanged allowance. All 99 focused cases
+pass. A test guard warning is corrected in `f31904c6`; its nine affected cases
+pass, restoring the 112-warning test baseline. Runtime retains 103 warnings.
+The normal Reporter probe then reaches 504 retained per-track updates, but still
+exhausts persistent work during a singleton hierarchy query. No saved output.
+
+`7fd8bf4d` / `288a0b8e` add incremental Core sampling; `55ff315f` adopts it in
+Blender. Exact previous native frames are copied; only new instants run the
+original sampler. Successful prior domain admission replaces repeated source
+partitioning. Complete destination preparation, source/clock identity, bounded
+memory, failure-atomic cache publication and full geometry comparison remain.
+Core reserves old sample storage itself; the cache conservatively reserves its
+complete prior candidate as well. No allowance or fidelity limit was raised.
+
+The initial Core run passes 36 cases, but a helper argument-name/test polish
+landed during compilation. Its runtime PDB identifies the original source; do
+not attribute that payload to the later commit. Final Full builds at `55ff315f`
+pass with 197/314 Core and 103/112 Blender warnings and zero errors/new
+changed-file findings. The final sampler PDB matches current committed source.
+All nine Core refinement cases and 57 Blender cases pass; two explicit saved-file
+integration cases remain unrun. The final run is not a repeat of all 36 cases.
+
+Receipts in the existing `reporter-playback-unverified` reproduction:
+`build-position-admission.json`, `build-position-admission-guard.json`,
+`native-position-admission-blend.json`, `build-incremental-native-core.json`,
+`build-incremental-native-core-final.json`, `build-incremental-native-blender.json`
+and `native-incremental-sampling-blend.json`. The local build wrapper now accepts
+the retained runner's existing Core group; its hash is in each build receipt.
+
+The final original Reporter probe still exhausts work after 504 retained updates,
+now in `BlendNumericDestinationWindow.Sample` during a hierarchy-window query.
+The 13.54-second run is not an equal-work benchmark against the prior 17.83-second
+failure. Neither establishes a completed phase, saved readback or new render.
+Next: attach cumulative work by refinement stage and attempted time window to
+the existing failure context before selecting another optimization. Preserve
+the fixed limits, exact source arithmetic and complete geometry obligations.
+
+Scoped callable reviews are in `docs/complexity/blender-position-admission.json`,
+`granny2-incremental-sampling.json` and `blender-incremental-sampling.json`.
+All owned jobs are terminal and component claims released. Seven terminal logs
+were compressed from 963,053 to 54,912 bytes with decoded-hash verification.
+No new backup, checkout, payload copy or build tree; application pins, peer dirt
+and BMT bundle `8ca8c5e2` remain untouched. All six milestones and TB1-TB6 remain
+active and incomplete.
+
+## Follow-up — October 4 evening: native work attribution and Files recovery
+
+Shared `b441f2cf` adds fixed-size failure-only work context to the existing
+Blender phase traversal. Six disjoint stage totals cover the exact admitted
+phase-local work delta, including partial failures and retries. Original
+exception identity, stack, resource tag and cancellation remain unchanged.
+It passes 26 focused cases. The first normal Reporter measurement reaches
+attempt 13 / native revision 504 and exhausts work at interval
+`[0, 2.910383e-11]` in phase 0. Of 1,035,128 phase-local units, geometry uses
+406,994; singleton enclosure 259,284; native refinement 197,050; interval
+enclosure 111,854; preparation 59,745; other aggregation 201.
+
+Shared `e04f6e5d` generalizes the existing guaranteed stored-key-load proof to
+complete narrow intervals. Every possible fuzzy-match key remains in the hull,
+including dense and STEP controls and subnormal flushing. If no key certainly
+matches every reachable frame, the original complete chord/error fallback runs.
+The source, native arithmetic, timeline, tolerance and work limits are unchanged.
+Full runtime/test builds and all **57** focused cases pass, with 103/113 warnings.
+The new warning is S1244 in the work-context test, not the earlier suspected
+nullable-flow issue. `c4c3c503` keeps its explicit non-null assertion improvement;
+test-only `85c309cd` fixes the actual finding with stored-time-bit comparison.
+Its ten affected cases pass and restore the 112-warning test baseline; runtime
+remains the identical `e04f6e5d` payload. Do not count this as 67 distinct cases.
+
+Blender 5.1.1 build `b70da489d7f4`, executable SHA-256
+`B952B58CAFE44050AE016BDA94C91DE0968B028B1C7082A824D7087985619642`, also
+evaluates **520 samples / 13 cases** through actual slotted F-curves. Narrow
+sparse ranges return stored values, dense/mixed-STEP ranges remain inside the
+possible-key hull, and partial-range controls retain interpolation/held values
+outside the snapping region. This corroborates samples only; the implementation's
+continuous bound still depends on its documented arithmetic premises.
+
+The final original Reporter run **still fails** at the persistent work limit.
+It reaches attempt 13 / revision 504 and accepts an interval
+`[2.3646862e-11, 2.4556357e-11]`, then cannot admit the 45-node aggregation charge
+with sixteen units left. The narrower bounds do not establish useful full-clip
+progress or speedup. There is no complete phase, saved output/readback or new
+character render. Next isolate the complete position/normal maximum for a single
+original window using the exact retained candidate cache. A no-export diagnostic
+runner is being prepared; a stopped process's JSON cannot recreate its cache.
+Do not respond by weakening limits or repeating unchanged full export attempts.
+
+Receipts in the existing Reporter reproduction: `build-native-work-context.json`,
+`native-work-context-blend.json`, `build-native-snap-window.json`,
+`build-native-work-context-bits.json`, `native-snap-window-blend.json` and
+`fcurve-narrow-domains-20261004{,-receipt}.json`. Build transcripts retain the
+precise analyzer output. The work-context and snap-window callable reviews are
+anchored to `85c309cd` and `e04f6e5d` respectively (37 and 14 authored entries).
+
+AWE runtime `886c49f5`, documentation `2eaf8d9`, pin `535f8b87`: Windows Release
+build passes with zero warnings/errors. Actual Files interaction verifies corrupt
+second-frame restoration of both selector and displayed pixels, recovery to a
+valid blue second frame, consecutive image selection and same-folder Refresh.
+Native Close terminates the process; all eight fixtures remain byte-identical
+and allow exclusive opens. The exit code is unavailable and its raw assertion is
+retained; in-flight overlap, different-folder replacement, Textures failure recovery
+and wider lifecycle coverage remain open. The initial malformed-fixture attempt
+was tolerated and is not failure-recovery evidence. The corrected build receipt
+retains the wrapper's original null exit-code bookkeeping mistake separately.
+[Image acceptance record](image-frame-selection.md) and
+[actual screenshots](awe-visual-review-20260930.html#image-recovery).
+
+All build, GUI and native-probe processes are terminal. Eight owned logs were
+compressed from 229,353 to 14,993 bytes after decoded-hash checks. The small
+fixtures, screenshots and sampled-curve JSON remain as targeted evidence in the
+existing reproduction tree. No backup, checkout, build tree or payload copy was
+created. Other application pins, peer dirt and BMT bundle `8ca8c5e2` are preserved.
+The full six-milestone/TB1-TB6 program remains active and incomplete.
+
+## October 5 — contribution branches and original curve evidence
+
+`81f1be71` preserves at most two quaternion contribution alternatives through
+native matrix construction and source-cell aggregation. The public component
+hull and original sampler remain unchanged. Full isolated builds pass all 116
+focused Core and 60 Blender cases, including six new regressions. Warning
+baselines remain 197/314 and 103/112; zero errors or new findings. The scoped
+review covers 21 authored callables in
+`complexity/granny2-contribution-matrix-bounds.json`. AWE and its pin are unchanged.
+
+This generic fix does **not** resolve Reporter. The no-export complete geometry
+probe reproduces the exact attempt-13/revision-504 failure, then measures all
+1,395 vertices without changing candidate identities. At [0, Float32(1e-6)] the
+source drives the conservative 224.560785 m / 180-degree bounds; singleton zero
+passes both limits at 0.000285450272 m / 0.000275722239 degrees. These are bounds,
+not measured Blender displacement. No output was written.
+
+The original source probe finds 42 tracks and **zero ambiguous contribution
+cells**, ruling out the sign hypothesis for this window. The next two-track
+probe identifies duplicated quadratic boundary controls A=B with nearly equal C.
+The root's translation interval has width 0.105766297 despite identical stored
+values at three sampled instants. The calf's raw quaternion interval has width
+0.00480020046 while sampled movement is one Float32 step. Samples corroborate
+the excessive interval uncertainty; they are not a continuous-domain proof.
+Next implement a tighter bound retaining the dependent blend weights, original
+PC24/PC53 operation order, intermediate domain checks and rounding. Do not
+rewrite the sampler, relax tolerances or repeat a complete export for the sign
+fix alone. This next implementation is in progress, not verified.
+
+All records use the existing `reporter-playback-unverified` reproduction:
+`build-{core,blender}-contribution-branches.json`,
+`native-complete-window-{blend,measurement}.json`,
+`source-srt-sign-references-{blend,measurement}.json`, and
+`source-blend-weights-stages-{blend,measurement}.json`. The source-only probes
+retain actual source/payload hashes. The last uses a combined provenance receipt
+for new Core and retained Blender binaries; it does not execute the writer.
+The initial nonexistent compiler-reference error and missing-stage receipt
+assembly are retained, with corrected successful records alongside them.
+All execution handles are terminal. Windows-native memory checks do not launch
+WSL. Peer dirt, BMT's bundle, consumer pins and all remaining program scope are
+preserved; no new backup, checkout, build tree or payload copy was created.
+
+## October 5 — correlated curve weights checked
+
+Runtime `f5ac1d25` retains the actual rounded shared weights when bounding native
+linear/quadratic blends. Original arithmetic and Float32 stores run first;
+complete-domain checks, discrete grids, quaternion register/spill handling and
+singleton bits remain unchanged. A separate exact-real expression plus every
+original operation's rounding allowance intersects the original bound; optional
+proof failure retains it. Test-only `1a34b6cf` clears CA1859 without runtime edits.
+
+Full isolated builds pass with 197/314 Core and 103/112 Blender warnings, zero
+errors and no remaining new findings. All 200 Core and 60 Blender focused cases
+pass, no skips; the corrected 12-case class also passes separately. Runtime Core
+is `f5ac1d25`, final tests/Blender are `1a34b6cf`; receipts identify retained Media
+and other dependencies explicitly. The 18-callable source-hashed review is
+`complexity/granny2-blend-image-bounds.json`. The initial 315-warning test build
+and its correction are both retained, not silently replaced.
+
+Original Reporter evidence at [0, Float32(1e-6)]:
+
+| Quantity | Before | After |
+| --- | ---: | ---: |
+| Root translation Z interval width | 0.1057662963867 | 0.00002288818359375 |
+| Root raw quaternion Z interval width | 0.00325912237167 | 0.000000715255737305 |
+| Calf raw quaternion W interval width | 0.00480020046234 | 0.000000953674316406 |
+| Complete position bound, meters | 224.560784997 | 0.046582167563 |
+| Complete normal bound, degrees | 180 | 0.0302247340343 |
+
+All retained three-point sample records are identical. These samples corroborate
+unchanged playback; they are not an interior proof. The complete geometry result
+covers all 1,395 vertices. Normals now pass the 0.1-degree limit, but position
+still exceeds 0.0005 m. The widest source X interval remains
+[-35.12525939941409, -35.06287002563474] for node 42/mesh 0/primitive 0/skin 0/
+vertex 335, versus destination [-35.094154357910156, -35.093971252441406]. These
+are conservative bounds, not measured Blender displacement. Singleton zero
+remains 0.00028545027192449884 m / 0.00027572223935316 degrees.
+
+The original production conversion still fails its unchanged 1,048,576-item
+allowance, now at attempt 12/revision 462 during IntervalEnclosure on [0,1].
+No complete export, saved readback, new render or AWE adoption is claimed. The
+separate complete-window diagnostic reproduces that refusal, retains the original
+cache/layout/source identities and uses a distinct unchanged-budget owner for
+its two queries; it cannot authorize or resume production work.
+
+Next narrow implementation candidate: refine the polynomial branch of
+`SceneGranny2SrtBounds.NormalizationFactor`, whose repeated stored-norm factors
+lose correlation, then inspect propagation into source position bounds. This is
+code-level evidence, not measured attribution of the remaining error. Keep the
+original graph/domain checks, branch thresholds, reciprocal-root branch,
+rounding and singleton behavior. Do not loosen limits, rewrite original source
+samples, or repeat this unchanged production attempt.
+
+Exact records in the existing `reporter-playback-unverified` folder:
+`build-core-blend-images.json`, `build-core-blend-images-arrays.json`,
+`build-blender-blend-images.json`, `source-blend-images-{blend,measurement}.json`,
+`native-blend-images-blend.json`, and
+`native-blend-images-window-{blend,measurement}.json`. The source and Blender
+payloads and original corpus hashes are retained. All execution handles are
+terminal. Nine owned logs were losslessly compressed from 642,101 to 40,654 bytes
+with decoded SHA-256 checks, recorded in `resume-retention.json`. No new backups,
+checkouts, build trees or payload copies. Windows-native checks do not launch WSL;
+no WSL command was invoked. AWE remains clean at `2eaf8d9`, runtime `886c49f5`,
+Shared pin `535f8b87`; other consumers, peer dirt, BMT bundle `8ca8c5e2` and all
+six milestones/TB1-TB6 remain preserved and incomplete.
+
+## October 5 — polynomial normalization bounds checked
+
+Canonical `8bb73a44` uses an equivalent centered quartic to retain repeated
+stored-norm correlation in the native pose finalizer. Every original operation
+and domain check runs before optional refinement; all six ordered operations
+retain binary64 and applicable PC24 rounding. Singleton time requests and
+singleton selected norms bypass refinement. Threshold eligibility, reciprocal
+root evaluation, branch union, discrete grids and original sampling are unchanged.
+Existing bound-intersection/rounding helpers were extracted for both refinements.
+
+Full isolated builds pass at that exact commit: 197/314 Core and 103/112 Blender
+warning baselines, no new findings, zero errors. All 208 Core and 60 Blender cases
+pass without skips. Eight new cases cover width reduction, actual source samples,
+exact singleton bits, adjacent branch crossings and original arithmetic failure.
+`complexity/granny2-normalization-image-bounds.json` reviews 20 authored callables.
+
+The original production conversion still refuses at attempt 12/revision 462,
+with the same 1,048,576-item work allowance consumed during [0,1] enclosure.
+The complete original-source geometry diagnostic at [0, Float32(1e-6)] improves
+position from 0.046582167562770484 to 0.03215874841428407 m and normals from
+0.030224734034337515 to 0.02091385828321179 degrees. Normals pass; position remains
+above 0.0005 m. All 1,395 vertices are covered. These are conservative interval
+bounds, not measured Blender displacement. Singleton zero is unchanged at
+0.00028545027192449884 m / 0.00027572223935316 degrees.
+
+Node 42/mesh 0/primitive 0/skin 0/vertex 335 still dominates position. Source X is
+[-35.11555480957034, -35.07254791259763], versus unchanged destination
+[-35.094154357910156, -35.093971252441406]. Next trace the actual source joint and
+ancestor frame/local/world/palette widths to distinguish local inflation from
+hierarchy wrapping. No specific remaining composition operation is yet established
+as the cause; no complete output, saved readback, new render or AWE pin is claimed.
+
+Receipts: `build-core-normalization-images.json`,
+`build-blender-normalization-images.json`, `native-normalization-images-blend.json`,
+and `native-normalization-images-window-{blend,measurement}.json`, all within the
+existing Reporter reproduction. The last is an independent unchanged-budget
+measurement owner, not a production continuation. All process handles are
+terminal. Six owned logs were compressed from 451,446 to 28,032 bytes with
+verified decoded SHA-256 hashes. No backup, checkout, build tree, payload copy
+or WSL invocation. AWE and other consumer pins, peer dirt and BMT bundle
+`8ca8c5e2` remain preserved; the complete M1-M6/TB1-TB6 goal remains active.
+
+The subsequent original-source hierarchy trace completed against the same built
+`8bb73a44` payload. Skin 0/joint 41 maps to node 41 (`Bip01 R Finger12`), with
+root-first ancestry [44,43,0,1,2,3,4,32,33,34,35,39,40,41]. Mesh owner node 42
+is recorded separately and is not on that chain. At [0, Float32(1e-6)], varying
+local rotation matrix widths are at most about 0.00001014. World linear widths
+grow through the chain to 0.0000855326653, including constant local descendants;
+the joint world-translation width reaches 0.001965522766. Inverse-bind palette
+composition gives translation widths [0.0220794677734375, 0.01097869873046875,
+0.021738052368164062]. All selected world/palette widths are zero at singleton
+zero. These are original-coordinate interval widths, not verified physical
+units or measured animation displacement. This identifies where intervals grow;
+it does not establish a source arithmetic defect or authorize reassociation of
+rounded source operations.
+
+The diagnostic uses the original document through the public source evaluator
+and enclosure, including mandatory source primitive-domain admission. It adds
+no deformation query, destination/writer preparation, full vertex measurement
+scan or native process. Actual-pose witnesses were deliberately omitted because
+that public path also evaluates deformation. Two queries charge 344 total work
+items within the existing allowance, with 64-node/256-joint inspection caps.
+Receipts are `source-hierarchy-widths-{blend,measurement}.json` in the same
+reproduction. Next inspect existing hierarchy and skin-position contraction
+machinery for a small sound implementation that retains all original operation
+and domain checks. The complete production attempt remains unapproved and
+unchanged; do not rerun it before a meaningful implementation improvement.
+
+## October 5 — native inverse-bind point bounds integrated
+
+Implementation `71d19597` adds a Core pose-aware skin enclosure and connects the
+actual Blender geometry comparison to it. Its original stored-palette kernel
+always runs first. A separate equivalent bind-space point reference retains
+correlation while charging the original SSE palette and skin operations, stored
+byte weights and pair reduction. Singletons and unsupported dispatches retain
+original results. All four slots remain significant, including duplicates and
+zero weights. Per-point work is fixed (345 additional bounded arithmetic nodes),
+with stack scratch and no new proportional storage or cache. Existing complete
+vertex-query work accounting remains unchanged.
+
+Core `e5cfa697` replaces an exact-time comparison with the source producer's
+strict ordered-time condition. Blender `27fa5de5` restores last-position
+cancellation in its private helper. These clear the two introduced analyzer
+findings. Final Full isolated builds retain 197/314 Core and 103/112 Blender
+warning baselines, zero errors; all 59 Core and 55 Blender selected cases pass,
+including 15 new cases, with no skips. Earlier build/test results remain
+recorded. Core source is unchanged between the two final payload commits. The
+source-hashed static review covers 52 callables in
+`complexity/granny2-bind-point-bounds.json`; it does not imply export acceptance.
+
+The real Reporter production attempt still exhausts 1,048,576 work items at
+attempt 12/revision 462 during [0,1] enclosure, with unchanged work counters.
+The separate complete-geometry diagnostic covers all 1,395 vertices at
+[0, Float32(1e-6)] and singleton zero. The first position bound improves from
+0.03215874841428407 to 0.0021321708117012046 m (about 93%), still above 0.0005 m.
+Normals remain 0.02091385828321179 degrees and pass. Singleton zero stays
+0.00028545027192449884 m / 0.00027572223935316 degrees. These are conservative
+bounds under the unchanged declared unit mapping, not measured displacement or
+new evidence for the game's physical unit scale.
+
+The maximum position now belongs to node 42/mesh 0/primitive 0/skin 0/vertex 334,
+axis X. Source X is [-35.65689447079275, -35.65421182911547], versus destination
+[-35.65564727783203, -35.65547180175781]. The source remains wider. Next address
+the original native hierarchy composition using the already completed ancestor
+trace; generic local composites cannot replace its distinct native world
+schedule. Do not change source values, limits or units, or repeat the unchanged
+production attempt. Full conversion, saved readback, renders and AWE adoption
+remain open.
+
+Exact receipts in the same reproduction are `build-core-bind-point{,-ordered}.json`,
+`build-blender-bind-point{,-ordered}.json`, `native-bind-point-blend.json`, and
+`native-bind-point-window-{blend,measurement}.json`. The separate diagnostic
+owner uses 27,405 work items and cannot resume the exhausted production owner.
+All process handles are terminal. Ten owned logs were losslessly compressed from
+904,506 to 55,581 bytes with decoded SHA-256 verification, recorded in
+`resume-retention.json`. No new backup, checkout, build tree, payload copy or
+WSL invocation. AWE remains clean at `2eaf8d9`, runtime `886c49f5`, pin `535f8b87`;
+peer changes and the BMT bundle remain preserved. All M1-M6/TB1-TB6 remain active.

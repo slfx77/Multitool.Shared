@@ -15,7 +15,6 @@ namespace Slfx77.Multitool.Media.Blender;
 internal sealed class BlendGrannySrtPreparation
 {
     private readonly object _gate = new();
-    private const long RefinementWorkingBytes = 4096L + SceneGranny2AnimationSampling.MaximumKeys * 64L;
     private readonly List<BlendAnimationPreparationEntry> _entries = new();
     private readonly HashSet<BlendAnimationPreparationEntry> _protected = new(ReferenceEqualityComparer.Instance);
     private readonly long _maximumBytes;
@@ -159,12 +158,12 @@ internal sealed class BlendGrannySrtPreparation
         }
     }
 
-    /// <summary>Resamples an original native channel while preserving every previously admitted source sample.</summary>
+    /// <summary>Samples new original instants while retaining every previously admitted source frame unchanged.</summary>
     /// <param name="curve">The exact original channel, clip, clocks and complete playback context.</param>
     /// <param name="additionalOutputTimes">Requested stored output keys; duplicates retain their visit charges.</param>
     /// <param name="token">Cancels preparation and publication without replacing previous evidence.</param>
     /// <param name="retainedBytes">Other live scene buffers, separate from this cache and its previous candidate.</param>
-    /// <param name="chargeWork">Persistent accounting for union visits and native resampling, including failed attempts.</param>
+    /// <param name="chargeWork">Persistent accounting for key visits, copying and new native sampling, including failed attempts.</param>
     /// <returns>The same candidate if no key is new; otherwise the atomically retained protected replacement.</returns>
     /// <exception cref="InvalidOperationException">Another preparation or refinement is active on this owner.</exception>
     /// <exception cref="NotSupportedException">Working memory, keys or protected retention cannot admit the complete result.</exception>
@@ -204,9 +203,10 @@ internal sealed class BlendGrannySrtPreparation
                 }
             }
             if (previous is null) retained = RefinementMemory(retained, RetainedSize(current));
-            retained = RefinementMemory(retained, RefinementWorkingBytes);
-            var keys = UnionRefinementKeys(current, additionalOutputTimes, chargeWork, token);
-            var result = BlendGranny2AnimationPreparation.Prepare(curve, keys.ToArray(), retained, chargeWork, token);
+            // Core also reserves its previous sample buffers. Keeping the complete cache reservation here
+            // conservatively counts those buffers twice and retains every destination and peer candidate.
+            var result = BlendGranny2AnimationPreparation.Refine(curve, current, additionalOutputTimes,
+                retained, chargeWork, token);
             var entry = new BlendGranny2PreparationEntry(curve, result, RetainedSize(result));
             lock (_gate)
             {
@@ -257,30 +257,6 @@ internal sealed class BlendGrannySrtPreparation
             retained > SceneGranny2AnimationSampling.MaximumWorkingBytes - additional)
             throw SceneBoundResourceFailure.Create("Native Blender refinement exceeds its combined working-memory allowance.");
         return retained + additional;
-    }
-
-    /// <summary>Visits exact prior and requested Float32 keys without normalizing signed zero or dropping old samples.</summary>
-    private static SortedSet<float> UnionRefinementKeys(BlendGranny2AnimationCandidate current,
-        IReadOnlyList<float> additional, Action<int>? chargeWork, CancellationToken token)
-    {
-        var keys = new SortedSet<float>();
-        foreach (var time in current.Samples.Times)
-        {
-            token.ThrowIfCancellationRequested();
-            chargeWork?.Invoke(1);
-            token.ThrowIfCancellationRequested();
-            keys.Add(time);
-        }
-        foreach (var time in additional)
-        {
-            token.ThrowIfCancellationRequested();
-            chargeWork?.Invoke(1);
-            token.ThrowIfCancellationRequested();
-            if (keys.Count == SceneGranny2AnimationSampling.MaximumKeys && !keys.Contains(time))
-                throw SceneBoundResourceFailure.Create("Native Blender refinement exceeds 65,536 distinct source keys.");
-            keys.Add(time);
-        }
-        return keys;
     }
 
     /// <summary>Charges raw samples, copied destination controls, segment policies, ranges and owner bookkeeping.</summary>

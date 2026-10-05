@@ -58,6 +58,17 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
         init;
     }
 
+    /// <summary>
+    ///     Test seam: diagnostic only, never set by product code. When the native geometry proof refuses, writes a
+    ///     labelled UNVERIFIED package and runs the given importer wrapper.
+    /// </summary>
+    /// <remarks>
+    ///     Unset, every write takes the product path unchanged. Set, a native plan whose proof passes still publishes the
+    ///     product output; only a refused complete geometry analysis is published through
+    ///     <see cref="BlendUnverifiedDiagnosticWriter" />, with every row and the result reason stating the refusal.
+    /// </remarks>
+    internal BlendUnverifiedDiagnostic? UnverifiedDiagnostic { get; init; }
+
     /// <summary>Pins the located executable when a skinned native write could use its measured inverse schedule.</summary>
     /// <param name="plan">The write plan; only native layouts with skins evaluate Blender matrix inverses.</param>
     /// <param name="executable">The located executable both native processes will launch.</param>
@@ -162,8 +173,20 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
         BlendTransmission.RequireSupported(plan.Document, cancellationToken);
         // A measured inverse schedule applies only while its exact executable stays pinned for both native processes.
         using var lease = await AcquireInverseLeaseAsync(plan, executable, cancellationToken).ConfigureAwait(false);
-        var recipe = await BlendNativeWriterPreparation.PrepareAsync(plan, lease?.Profile ?? BlendInverseProfile.Admitted,
-            cancellationToken).ConfigureAwait(false);
+        BlendRecipe recipe;
+        if (UnverifiedDiagnostic is { } diagnostic && plan.NativeLayout is not null)
+        {
+            // Diagnostic seam only: the lease stays held because the diagnostic write returns inside its scope.
+            var attempt = await BlendNativeWriterPreparation.PrepareForDiagnosticAsync(plan,
+                lease?.Profile ?? BlendInverseProfile.Admitted, cancellationToken).ConfigureAwait(false);
+            if (attempt.Refusal is not null)
+                return await BlendUnverifiedDiagnosticWriter.WriteAsync(plan, request, attempt, diagnostic, RunOverride,
+                    cancellationToken).ConfigureAwait(false);
+            recipe = attempt.Recipe!;
+        }
+        else
+            recipe = await BlendNativeWriterPreparation.PrepareAsync(plan, lease?.Profile ?? BlendInverseProfile.Admitted,
+                cancellationToken).ConfigureAwait(false);
         var resolved = plan.NativeLayout is null
             ? BlendAdmission.Resolve(plan, environment, cancellationToken)
             : BlendAdmission.Resolve(plan, recipe, cancellationToken);

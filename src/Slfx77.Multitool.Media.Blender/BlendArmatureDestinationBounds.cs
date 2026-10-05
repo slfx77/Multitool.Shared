@@ -38,6 +38,20 @@ internal static class BlendArmatureDestinationBounds
     internal static void EnclosePosition(Vector3 position, ReadOnlySpan<BlendNativeSkinGroup> groups,
         BlendArmatureDestinationPalette palette, Span<B> destination,
         out BlendArmaturePointDiagnostic? diagnostic, CancellationToken token)
+        => EnclosePositionCore(position, groups, palette, destination, true, out diagnostic, token);
+
+    /// <summary>Encloses the complete stored modifier graph without its optional channel or input contractions.</summary>
+    /// <remarks>A caller may admit this conservative bound only after comparing both complete output-space positions.
+    /// Numerical refusal here does not establish refusal of the fully contracted enclosure.</remarks>
+    internal static void EnclosePositionUnrefined(Vector3 position, ReadOnlySpan<BlendNativeSkinGroup> groups,
+        BlendArmatureDestinationPalette palette, Span<B> destination,
+        out BlendArmaturePointDiagnostic? diagnostic, CancellationToken token)
+        => EnclosePositionCore(position, groups, palette, destination, false, out diagnostic, token);
+
+    /// <summary>Shares the unchanged stored graph, selecting only whether optional proof contractions execute.</summary>
+    private static void EnclosePositionCore(Vector3 position, ReadOnlySpan<BlendNativeSkinGroup> groups,
+        BlendArmatureDestinationPalette palette, Span<B> destination, bool refine,
+        out BlendArmaturePointDiagnostic? diagnostic, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(palette);
         token.ThrowIfCancellationRequested();
@@ -68,7 +82,9 @@ internal static class BlendArmatureDestinationBounds
             if (group.Weight <= 0) continue;
             var weight = A.Input(B.Exact(group.Weight));
             A.Transform(palette.Channels[group.Joint], armaturePoint, transformed);
-            palette.RefinePoint(group.Joint, armaturePoint, transformed, out var channelDiagnostic, token);
+            BlendArmaturePointDiagnostic channelDiagnostic;
+            if (refine) palette.RefinePoint(group.Joint, armaturePoint, transformed, out channelDiagnostic, token);
+            else channelDiagnostic = BlendArmaturePointDiagnostic.Start(armaturePoint, transformed);
             transformed.CopyTo(images.Slice(index * 3, 3));
             var width = group.Weight * BlendArmaturePointDiagnostic.Width(channelDiagnostic.After);
             if (width > maximumWidth)
@@ -98,8 +114,11 @@ internal static class BlendArmatureDestinationBounds
         if (context is { } movedContext) context = movedContext with { ModifierMoved = armaturePoint[movedContext.Axis] };
         A.Transform(palette.ArmatureToTarget, armaturePoint, point);
         if (context is { } outputContext) context = outputContext with { ModifierOutput = point[outputContext.Axis] };
-        palette.RefineInputPosition(position, groups, input, images, point, out var inputContext, token);
-        if (context is { } completedContext) context = completedContext with { InputContraction = inputContext };
+        if (refine)
+        {
+            palette.RefineInputPosition(position, groups, input, images, point, out var inputContext, token);
+            if (context is { } completedContext) context = completedContext with { InputContraction = inputContext };
+        }
         token.ThrowIfCancellationRequested();
         point.CopyTo(destination);
         diagnostic = context;

@@ -36,12 +36,17 @@ internal static class BlenderPackageManifestBuilder
         geometry?.RequireSource(document, request.NativeHierarchyResult, request.GrannySrtPreparation);
         if (geometry is not null)
             BlendNativeFidelity.RequireComplete(geometry, request.Fidelity, request.Options.Scale, cancellationToken);
-        var nativeAnimation = BlendAnimationAdmission.Validate(document, cancellationToken, request.GrannySrtPreparation, geometry);
-        var nativeHierarchy = geometry is not null ||
+        // Test seam only: the request's marker admits the explicit layout's native preparation without completed evidence.
+        var unverifiedLayout = request.UnverifiedRefusal is not null ? request.NativeHierarchyLayout : null;
+        var nativeAnimation = unverifiedLayout is not null
+            ? BlendAnimationAdmission.ValidateForNativePreparation(document, unverifiedLayout, request.GrannySrtPreparation,
+                cancellationToken)
+            : BlendAnimationAdmission.Validate(document, cancellationToken, request.GrannySrtPreparation, geometry);
+        var nativeHierarchy = geometry is not null || unverifiedLayout is not null ||
             BlendWorldComposition.RequireSupported(document, request.Options.Scale, cancellationToken) is not null;
         var explicitLayout = request.NativeHierarchyLayout;
         explicitLayout?.RequireSource(document);
-        explicitLayout?.RequireFidelity(request.Fidelity, cancellationToken);
+        if (unverifiedLayout is null) explicitLayout?.RequireFidelity(request.Fidelity, cancellationToken);
         if (nativeAnimation && request.BindProjections.Any(static projection => projection is not null))
             throw new NotSupportedException("Animated Blender bindings cannot use a static rest-only bind projection.");
         if ((nativeHierarchy || explicitLayout is not null) && request.BindProjections.Any(static projection => projection is not null))
@@ -131,7 +136,7 @@ internal static class BlenderPackageManifestBuilder
         }
 
         var animations = BlenderPackageAnimationMapper.Map(document, streams, cancellationToken,
-            request.GrannySrtPreparation, geometry);
+            request.GrannySrtPreparation, geometry, unverifiedLayout);
         var animationSources = BlenderPackageAnimationSourceMapper.Map(document.Animations, animations, cancellationToken);
         var evaluationVersion = animations.Count != 0 || nativeHierarchy || explicitLayout is not null
             ? BlenderPackageManifest.AnimationPackageVersion

@@ -152,7 +152,8 @@ public static class SceneSourcePoseBounds
             palettes[skin] = Array.AsReadOnly(joints);
         }
         cancellationToken.ThrowIfCancellationRequested();
-        return new SceneSourcePoseEnclosure(document, animationIndex, startSeconds, stopSeconds, locals, worlds, palettes, frames);
+        return new SceneSourcePoseEnclosure(document, animationIndex, startSeconds, stopSeconds, locals, worlds, palettes, frames,
+            evaluator.ParentIndices);
     }
 
     /// <summary>Admits aggregate fixed traversal and palette storage before proportional arrays are allocated.</summary>
@@ -207,13 +208,14 @@ public static class SceneSourcePoseBounds
         }
     }
 
-    /// <summary>Admits every reached native source cell and unions its completed stored frame ranges.</summary>
+    /// <summary>Admits every reached native source cell and unions its completed frame ranges and matching contribution-sign slots.</summary>
     /// <param name="source">Immutable native track.</param><param name="clipClock">Outer source clock.</param>
     /// <param name="trackClock">Inner source clock.</param><param name="start">Inclusive output start.</param>
     /// <param name="stop">Inclusive output stop.</param><param name="remaining">Aggregate source-cell allowance.</param>
     /// <param name="chargeWork">Charges each emitted cell even if subsequent partitioning or source evaluation fails.</param>
     /// <param name="token">Cancels partitioning, arithmetic and publication.</param>
     /// <returns>A whole-window frame enclosure, with unchanged source flags and precision.</returns>
+    /// <remarks>At most two quaternion boxes survive any number of source cells; aggregation uses fixed scratch.</remarks>
     [SuppressMessage("Sonar", "S107", Justification = "Keeps nested clocks and exact source-window bounds separate from local and persistent work accounting.")]
     private static SceneGranny2FrameBounds NativeFrame(SceneGranny2SrtCurve source,
         SceneAnimationClock? clipClock, SceneAnimationClock? trackClock, float start, float stop,
@@ -223,7 +225,13 @@ public static class SceneSourcePoseBounds
         var windows = SceneGranny2SourceWindows.Partition(source, clipClock, trackClock, start, stop,
             Math.Min(remaining, SceneMatrixComponentConversion.MaximumKeys), chargeWork, token);
         Spend(ref remaining, windows.Count, null, token);
+        if (windows.Count == 1)
+            return SceneGranny2SrtBounds.EncloseDefined(source, windows[0].SourceMinimumSeconds,
+                windows[0].SourceMaximumSeconds, token);
         var lanes = new Bound[16];
+        Span<Bound> alternatives = stackalloc Bound[8];
+        Span<Bound> rotation = stackalloc Bound[4];
+        var signs = 0;
         var first = true;
         foreach (var window in windows)
         {
@@ -233,10 +241,23 @@ public static class SceneSourcePoseBounds
             for (var lane = 0; lane < lanes.Length; lane++)
                 lanes[lane] = first ? frame.Lanes[lane] : Bound.FromBounds(
                     Math.Min(lanes[lane].Low, frame.Lanes[lane].Low), Math.Max(lanes[lane].High, frame.Lanes[lane].High));
+            // Merge the same contribution sign across source cells. A definite-sign boundary singleton
+            // belongs only to its own slot; inserting it into both would lose the correlation again.
+            for (var sign = SceneGranny2FrameBounds.KeepRotationSign; sign <= SceneGranny2FrameBounds.NegateRotationSign; sign <<= 1)
+            {
+                if ((frame.RotationSigns & sign) == 0) continue;
+                frame.CopyRotationAlternative(sign, rotation);
+                var offset = sign == SceneGranny2FrameBounds.KeepRotationSign ? 0 : 4;
+                for (var lane = 0; lane < rotation.Length; lane++)
+                    alternatives[offset + lane] = (signs & sign) == 0 ? rotation[lane] :
+                        SceneGranny2BoundArithmetic.Union(alternatives[offset + lane], rotation[lane]);
+                signs |= sign;
+            }
             first = false;
         }
         token.ThrowIfCancellationRequested();
-        return new SceneGranny2FrameBounds(lanes, source.Components, source.SamplingPrecision);
+        return new SceneGranny2FrameBounds(lanes, source.Components, source.SamplingPrecision, signs,
+            signs == (SceneGranny2FrameBounds.KeepRotationSign | SceneGranny2FrameBounds.NegateRotationSign) ? alternatives : []);
     }
 
     /// <summary>Intersects an already proved stored-source hull with the Float32 grid without discarding a stored value.</summary>

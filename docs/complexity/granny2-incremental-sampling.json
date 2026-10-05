@@ -1,0 +1,632 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "sourceCommit": "288a0b8e3a29ce584e788dd660436e6103f28c7a",
+  "changeCommits": [
+    "7fd8bf4d974dc060dc2ca92851840cb7e9972501",
+    "288a0b8e3a29ce584e788dd660436e6103f28c7a"
+  ],
+  "scope": "M6 static review of 8 changed/new Core runtime callables, 8 authored focused Core test methods and 24 authored test delegates. Unchanged methods and unchanged nested runtime delegates are excluded. No Blender adoption or export acceptance claim.",
+  "sourceHashDefinition": "sourceGitBlob is the Git blob object id at sourceCommit. sourceSha256 is SHA256 of exact committed blob bytes. callableSourceSha256 hashes the exact UTF-8 byte span at zero-based byteOffset/byteLength; spans include signature/body, exclude XML docs/attributes, and preserve committed line endings. Nested lambda spans overlap their owner. Changes invalidate affected entries.",
+  "inputVariables": [
+    "C original clip channels; P immutable previous sample keys; R requested time visits including duplicates; U genuinely new distinct times; K=P+U, at most unchanged MaximumKeys=65536.",
+    "N retained native controls; W complete native partition windows on initial/full Prepare. Native transform channels, scale rows and matrix lanes have fixed arity (at most three rows, sixteen matrix components).",
+    "B sum of arbitrary caller work-callback costs. Partition(W,N) denotes native source-window partition/clock/selector dependency cost; individual new native samples use O(log(N+1)) selector cost plus fixed arithmetic under the existing qualified profile.",
+    "Fixture key counts 256, 1024 and 2048 are stated explicitly. Source, previous sample arrays and clocks remain immutable; equality assertions enumerate all compared times/components."
+  ],
+  "commonExternalCosts": "Assume O(1) validated immutable array/list indexing and Count. Dependency traversals, arbitrary callbacks, allocation/GC, native arithmetic and clock implementations, cancellation handlers, exception construction/dispatch, formatting, LINQ enumeration and xUnit assertions retain their own costs. Persistent charged work is an admission metric, not an elapsed-time benchmark. Owned sample arrays and previous buffers participate in aggregate memory admission; borrowed immutable source owners are not rewritten or treated as complete geometry evidence.",
+  "callableCount": 40,
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2AnimationSampling.cs",
+      "sourceGitBlob": "fca5718858a10608de041d0074f1244c764e9dc7",
+      "sourceSha256": "273e509f2e44675ecc15c62fadb20e2371fa0b5b50e3b747b563427b86bb2866",
+      "callable": "Prepare",
+      "callableSourceSha256": "830f48601fa4b516dbf2da546309e381f89b7ba8fb74733bfda44c3a84c10947",
+      "callableSourceSpan": {
+        "byteOffset": 6006,
+        "byteLength": 4080
+      },
+      "time": "O(C + (R + W) log(K + 1) + K log(N + 1) + Partition(W,N) + B)",
+      "auxiliarySpace": "O(W + K) owned keys, cells and samples plus peak partition/source dependency scratch",
+      "assumptionsAndExternalCosts": "Only the deferred-duration overload changes: it explicitly selects unmarked legacy preflight failures. Initial preparation still partitions the entire original output domain, samples every resulting key, validates duration after admission, and retains its original error and cancellation behavior. Partition(W,N) includes complete native domain partitioning, clock arithmetic and selector discovery. The unchanged partitionCharge lambda is excluded.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2AnimationSampling.cs",
+      "sourceGitBlob": "fca5718858a10608de041d0074f1244c764e9dc7",
+      "sourceSha256": "273e509f2e44675ecc15c62fadb20e2371fa0b5b50e3b747b563427b86bb2866",
+      "callable": "Refine",
+      "callableSourceSha256": "1a7df313f4029f80009c409a0ace930dd0e76a5f93c5cbbe5680b4c9d04ff674",
+      "callableSourceSpan": {
+        "byteOffset": 12134,
+        "byteLength": 1287
+      },
+      "time": "O(C + R(log(P + 1) + log(U + 1)) + P + U + U log(N + 1) + B) on replacement; O(C + R log(P + 1) + B) on no-op",
+      "auxiliarySpace": "O(U + K) private addition tree and replacement arrays; O(1) authored state on an empty no-op, excluding borrowed previous/source owners",
+      "assumptionsAndExternalCosts": "Previous is a sealed immutable successful source-bound sample owner. Original clip, track, clocks and complete extent remain fixed. Prior successful partition admission is reused, while every additional time is validated. Previous owned samples are separately reserved before new storage; retainedBytes denotes other caller buffers. No new interpolation, hierarchy or geometry fidelity assertion is made.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2AnimationSampling.cs",
+      "sourceGitBlob": "fca5718858a10608de041d0074f1244c764e9dc7",
+      "sourceSha256": "273e509f2e44675ecc15c62fadb20e2371fa0b5b50e3b747b563427b86bb2866",
+      "callable": "RefinementKeys",
+      "callableSourceSha256": "3bf22157566c6da47a280b47b9afa97feb79a5e17f9fdee3eb934c7e60a3ac24",
+      "callableSourceSpan": {
+        "byteOffset": 13999,
+        "byteLength": 1274
+      },
+      "time": "O(R(log(P + 1) + log(U + 1)) + B)",
+      "auxiliarySpace": "O(U) privately retained ordered additions",
+      "assumptionsAndExternalCosts": "Every supplied visit, including duplicates and invalid trailing values, is charged/validated; negative zero, nonfinite and out-of-window values refuse. Binary search touches only immutable old times. Each genuinely new tree insertion receives aggregate prior/caller/replacement memory admission first. P + U remains at most the unchanged MaximumKeys.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2AnimationSampling.cs",
+      "sourceGitBlob": "fca5718858a10608de041d0074f1244c764e9dc7",
+      "sourceSha256": "273e509f2e44675ecc15c62fadb20e2371fa0b5b50e3b747b563427b86bb2866",
+      "callable": "ContainsSample",
+      "callableSourceSha256": "66a9bd05677349ab337d1c0cc1d590ef01937561ae9bb7b296ad6b1f24c711d0",
+      "callableSourceSpan": {
+        "byteOffset": 15722,
+        "byteLength": 767
+      },
+      "time": "O(log(P + 1) + B)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Each binary-search comparison is charged before execution and followed by cancellation checking. Immutable strictly increasing nonnegative Float32 times admit exact stored equality; negative zero is excluded by upstream validation. No destination or source matrix evaluation occurs.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2AnimationSampling.cs",
+      "sourceGitBlob": "fca5718858a10608de041d0074f1244c764e9dc7",
+      "sourceSha256": "273e509f2e44675ecc15c62fadb20e2371fa0b5b50e3b747b563427b86bb2866",
+      "callable": "MergeRefinement",
+      "callableSourceSha256": "3e0f8e2f360e5235a66f6b099e462af6f2bce7e979d29b0342a554b331caac34",
+      "callableSourceSpan": {
+        "byteOffset": 17052,
+        "byteLength": 1806
+      },
+      "time": "O(P + U + U log(N + 1) + B)",
+      "auxiliarySpace": "O(K) exclusively owned output arrays plus O(log(U + 1)) ordered-tree iterator state; the borrowed O(U) addition tree remains live",
+      "assumptionsAndExternalCosts": "Sixteen matrix lanes are fixed. Sorted merge copies each old time and matrix bit once and evaluates only U new keys with original nested clocks, native SampleFrame and identity ComposeWorld. Native source dependency cost is included; prior samples are never rewritten. Storage is admitted before allocation and cancellation precedes atomic return.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2AnimationSampling.cs",
+      "sourceGitBlob": "fca5718858a10608de041d0074f1244c764e9dc7",
+      "sourceSha256": "273e509f2e44675ecc15c62fadb20e2371fa0b5b50e3b747b563427b86bb2866",
+      "callable": "Preflight",
+      "callableSourceSha256": "6fcccc8eabfc68b24a124127f2b8e9752d1805e11b4b1ecae951fc9b27f4da09",
+      "callableSourceSpan": {
+        "byteOffset": 19798,
+        "byteLength": 1544
+      },
+      "time": "O(C + B)",
+      "auxiliarySpace": "O(1) authored state; source/channel storage is borrowed but conservatively reserved",
+      "assumptionsAndExternalCosts": "MaximumWindowChannels and MaximumKeys remain unchanged. At most C original matrix-track references are inspected; native component count and scale-row arity are fixed, and immutable source-array Counts cost O(1). The new explicit markResource controls only resource exception identity; work-callback and exact-owner errors propagate unchanged. Token remains final.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2AnimationSampling.cs",
+      "sourceGitBlob": "fca5718858a10608de041d0074f1244c764e9dc7",
+      "sourceSha256": "273e509f2e44675ecc15c62fadb20e2371fa0b5b50e3b747b563427b86bb2866",
+      "callable": "CheckBudget",
+      "callableSourceSha256": "b3705f7de5caf15ac96edaff23a8bd383504d211743bef461208bc3d4f04c295",
+      "callableSourceSpan": {
+        "byteOffset": 22564,
+        "byteLength": 324
+      },
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Checked scalar arithmetic reserves existing caller/source storage plus 128 bytes per native cell and 512 bytes per distinct key. New markResource changes only machine-readable failure classification for Refine; legacy Prepare remains unmarked. It neither allocates proportional storage nor expands the 128 MiB allowance.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2AnimationSampling.cs",
+      "sourceGitBlob": "fca5718858a10608de041d0074f1244c764e9dc7",
+      "sourceSha256": "273e509f2e44675ecc15c62fadb20e2371fa0b5b50e3b747b563427b86bb2866",
+      "callable": "ResourceFailure",
+      "callableSourceSha256": "c5e6171dcc9bb06324f71e2f2c49b437b6da74c7ea60f0045f25bb526b143036",
+      "callableSourceSpan": {
+        "byteOffset": 23278,
+        "byteLength": 193
+      },
+      "time": "O(1) plus fixed exception/data allocation",
+      "auxiliarySpace": "O(1) exception and optional marker entry",
+      "assumptionsAndExternalCosts": "Chooses the same NotSupportedException type/message with or without the explicit SceneBoundResourceFailure marker. It does not catch or reclassify numerical, domain or caller callback exceptions.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2AnimationRefinementTests.cs",
+      "sourceGitBlob": "ec68e7665ede7f633970a0c34e1dd0255fa2c337",
+      "sourceSha256": "c1b6a90cd6fb7bd3dfe0c51eaf3f5040ce3a58ee18aef84f58b989ca44aa6747",
+      "callable": "RefinementMatchesFullSamplingAcrossRoundsAndNestedClocks",
+      "callableSourceSha256": "1c4dffd44af07f9ef440acb63c1bdcedf4e7409e9354699199913e652874aa36",
+      "callableSourceSpan": {
+        "byteOffset": 987,
+        "byteLength": 2128
+      },
+      "time": "O(K) authored copying/assertion enumeration plus two Prepare and two Refine dependency costs",
+      "auxiliarySpace": "O(K) captured prior arrays and retained results plus preparation/refinement scratch",
+      "assumptionsAndExternalCosts": "Two declared native precisions; fixed five-selector source and nested rounded clock plateau. Compares full and two-round incremental times/matrix bits, original ownership, prior immutability and read-only output arrays. Both current results and baseline results remain live through assertions.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2AnimationRefinementTests.cs",
+      "sourceGitBlob": "ec68e7665ede7f633970a0c34e1dd0255fa2c337",
+      "sourceSha256": "c1b6a90cd6fb7bd3dfe0c51eaf3f5040ce3a58ee18aef84f58b989ca44aa6747",
+      "callable": "DuplicateAndInvalidRequestsPreserveThePreviousOwner",
+      "callableSourceSha256": "43abfd0bf2b87ad567ba5d80bf26e19301b9a836cf5aa8b67c1bf6225f699e96",
+      "callableSourceSpan": {
+        "byteOffset": 3273,
+        "byteLength": 1830
+      },
+      "time": "O(MaximumKeys) oversized request allocation plus ConstantSamples/Prepare and bounded Refine/assertion dependency calls",
+      "auxiliarySpace": "O(MaximumKeys) explicit excessive-request fixture; other arrays and owners have fixed size",
+      "assumptionsAndExternalCosts": "Fixed six invalid time forms plus null, negative retention and excessive visit checks. Duplicate and unique no-op callbacks are compared to verify duplicates remain charged. Exact no-ops reuse the previous owner. Refusal exception/resource assertions retain xUnit costs.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2AnimationRefinementTests.cs",
+      "sourceGitBlob": "ec68e7665ede7f633970a0c34e1dd0255fa2c337",
+      "sourceSha256": "c1b6a90cd6fb7bd3dfe0c51eaf3f5040ce3a58ee18aef84f58b989ca44aa6747",
+      "callable": "RefinementAvoidsRepeatedFullPreparationWork",
+      "callableSourceSha256": "afb22df5f3236b19a5ab469525537c137c20b40f07fb558d8a3240dd10b6c8b7",
+      "callableSourceSpan": {
+        "byteOffset": 5261,
+        "byteLength": 1188
+      },
+      "time": "O(P + K) fixture/result enumeration plus three Prepare and one Refine dependency costs",
+      "auxiliarySpace": "O(P + K) keys, baselines and results plus peak sampling/refinement scratch",
+      "assumptionsAndExternalCosts": "P is the 256 requested interior-key fixture plus original endpoint keys. The test compares actual retained matrices and admission-work totals for incremental and complete union preparation. Budget-unit savings are not an elapsed-time benchmark or an end-to-end success claim.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2AnimationRefinementTests.cs",
+      "sourceGitBlob": "ec68e7665ede7f633970a0c34e1dd0255fa2c337",
+      "sourceSha256": "c1b6a90cd6fb7bd3dfe0c51eaf3f5040ce3a58ee18aef84f58b989ca44aa6747",
+      "callable": "FailureAndCancellationLeavePreviousSamplesUnchanged",
+      "callableSourceSha256": "892ddfefaa14387be9dde2e9f2c23947e3c4c6f4bb412feac991dcb9599703c1",
+      "callableSourceSpan": {
+        "byteOffset": 6607,
+        "byteLength": 1583
+      },
+      "time": "O(P) prior/result comparison plus ConstantSamples/Prepare and three failing Refine dependency costs",
+      "auxiliarySpace": "O(P) retained bit snapshot; fixed exception, cancellation and capture objects plus peak failing dependency scratch",
+      "assumptionsAndExternalCosts": "The fixture injects the exact callback exception and cancellation, verifies unchanged cancellation-token identity, null publication and untouched previous buffers. Cancellation-source handlers and xUnit exception capture are external costs.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2AnimationRefinementTests.cs",
+      "sourceGitBlob": "ec68e7665ede7f633970a0c34e1dd0255fa2c337",
+      "sourceSha256": "c1b6a90cd6fb7bd3dfe0c51eaf3f5040ce3a58ee18aef84f58b989ca44aa6747",
+      "callable": "GrowingRefinementRefusesAtomically",
+      "callableSourceSha256": "71760832dd9c1d1207f4b14d10a8deb398fedec7ec340bef3ad890188f0eb540",
+      "callableSourceSpan": {
+        "byteOffset": 8498,
+        "byteLength": 1183
+      },
+      "time": "O(R) requested-key fixture generation plus ConstantSamples/Prepare and two failing Refine dependency costs",
+      "auxiliarySpace": "O(R + U) requested keys and partial addition state plus retained source/sample owner",
+      "assumptionsAndExternalCosts": "R is the fixed 2048-request fixture. Both callback configurations require explicit marked memory refusal and no published replacement. Failed visited work remains spent; allowance and geometry fidelity are not relaxed.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2AnimationRefinementTests.cs",
+      "sourceGitBlob": "ec68e7665ede7f633970a0c34e1dd0255fa2c337",
+      "sourceSha256": "c1b6a90cd6fb7bd3dfe0c51eaf3f5040ce3a58ee18aef84f58b989ca44aa6747",
+      "callable": "PreviousOwnedBuffersRemainInsideTheMemoryAdmission",
+      "callableSourceSha256": "f6938a2d572ce338a254c5811d4266b45c19cb76770dcf58692d96b2e48822ae",
+      "callableSourceSpan": {
+        "byteOffset": 9833,
+        "byteLength": 759
+      },
+      "time": "O(P) key fixture generation plus two Prepare and one failing Refine dependency costs",
+      "auxiliarySpace": "O(P) explicit keys and retained previous samples plus preparation scratch",
+      "assumptionsAndExternalCosts": "The 1024-key fixture leaves caller headroom below previous-array plus fixed-source reservation. Even empty refinement must refuse atomically, proving previous owned arrays participate in standalone admission.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2AnimationRefinementTests.cs",
+      "sourceGitBlob": "ec68e7665ede7f633970a0c34e1dd0255fa2c337",
+      "sourceSha256": "c1b6a90cd6fb7bd3dfe0c51eaf3f5040ce3a58ee18aef84f58b989ca44aa6747",
+      "callable": "NewNativeExecutionFailuresPropagateWithoutPublication",
+      "callableSourceSha256": "12c0d8af5a00c92bc4cb1ac65d440cbbb8f1dda0a870700c482abb1dab34abce",
+      "callableSourceSpan": {
+        "byteOffset": 10727,
+        "byteLength": 914
+      },
+      "time": "O(1) authored fixture/control plus one Prepare and one failing Refine dependency costs",
+      "auxiliarySpace": "O(1) authored two-control fixture and samples plus native dependency scratch",
+      "assumptionsAndExternalCosts": "Fixed opposing quaternion endpoints admit old sample instants; the requested interior reaches undefined native normalization. Refine must propagate the source ArithmeticException and leave the prior owner intact. This declared fixture still requires execution; static review does not assert its pass.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2AnimationRefinementTests.cs",
+      "sourceGitBlob": "ec68e7665ede7f633970a0c34e1dd0255fa2c337",
+      "sourceSha256": "c1b6a90cd6fb7bd3dfe0c51eaf3f5040ce3a58ee18aef84f58b989ca44aa6747",
+      "callable": "ConstantSamples",
+      "callableSourceSha256": "7ea6b75882bef6082f9555e6114306c2b2be605a6d1d20d70e86503ea5e27474",
+      "callableSourceSpan": {
+        "byteOffset": 11848,
+        "byteLength": 530
+      },
+      "time": "O(1) authored setup plus Prepare(C=1, W, K=2, N=0)",
+      "auxiliarySpace": "O(1) fixed source/track/clip objects and endpoint samples plus dependency scratch",
+      "assumptionsAndExternalCosts": "Creates one immutable native identity source, one original matrix track and a two-second complete output extent. Core owns full initial domain admission before any incremental use.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2AnimationRefinementTests.cs",
+      "sourceGitBlob": "ec68e7665ede7f633970a0c34e1dd0255fa2c337",
+      "sourceSha256": "c1b6a90cd6fb7bd3dfe0c51eaf3f5040ce3a58ee18aef84f58b989ca44aa6747",
+      "callable": "RefinementMatchesFullSamplingAcrossRoundsAndNestedClocks.lambda1",
+      "callableSourceSha256": "c227ce54abb8b12d5bf422d57dd9f6c5edc17bb2c241a77fc34946ba60952a2b",
+      "callableSourceSpan": {
+        "byteOffset": 2930,
+        "byteLength": 64
+      },
+      "time": "O(1) authored cast/index assignment plus xUnit assertion/exception costs",
+      "auxiliarySpace": "O(1) closure/capture state",
+      "assumptionsAndExternalCosts": "Attempts one index-zero write through IList<float>; the read-only wrapper must refuse. This is a fixture mutability assertion, not an alteration of source or candidate arrays.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2AnimationRefinementTests.cs",
+      "sourceGitBlob": "ec68e7665ede7f633970a0c34e1dd0255fa2c337",
+      "sourceSha256": "c1b6a90cd6fb7bd3dfe0c51eaf3f5040ce3a58ee18aef84f58b989ca44aa6747",
+      "callable": "RefinementMatchesFullSamplingAcrossRoundsAndNestedClocks.lambda2",
+      "callableSourceSha256": "c8df38ba8f11c1e9fcb83071158e4ee29183614a87f0d7fc56d6328793f5177f",
+      "callableSourceSpan": {
+        "byteOffset": 3042,
+        "byteLength": 65
+      },
+      "time": "O(1) authored cast/index assignment plus xUnit assertion/exception costs",
+      "auxiliarySpace": "O(1) closure/capture state",
+      "assumptionsAndExternalCosts": "Attempts one index-zero write through IList<float>; the read-only wrapper must refuse. This is a fixture mutability assertion, not an alteration of source or candidate arrays.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2AnimationRefinementTests.cs",
+      "sourceGitBlob": "ec68e7665ede7f633970a0c34e1dd0255fa2c337",
+      "sourceSha256": "c1b6a90cd6fb7bd3dfe0c51eaf3f5040ce3a58ee18aef84f58b989ca44aa6747",
+      "callable": "DuplicateAndInvalidRequestsPreserveThePreviousOwner.lambda1",
+      "callableSourceSha256": "b1cff45f41ec792dfa939c6665e3c70f11cf123cd1ee6ad67f8461a50cfa8073",
+      "callableSourceSpan": {
+        "byteOffset": 3583,
+        "byteLength": 25
+      },
+      "time": "O(1) per invocation",
+      "auxiliarySpace": "O(1) authored state; capturing counters retain one closure object",
+      "assumptionsAndExternalCosts": "Fixed scalar counter addition or index-to-Float32 division. LINQ enumeration and output-array allocation belong to the enclosing test method, not this scalar delegate. No native/source arithmetic is replaced.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2AnimationRefinementTests.cs",
+      "sourceGitBlob": "ec68e7665ede7f633970a0c34e1dd0255fa2c337",
+      "sourceSha256": "c1b6a90cd6fb7bd3dfe0c51eaf3f5040ce3a58ee18aef84f58b989ca44aa6747",
+      "callable": "DuplicateAndInvalidRequestsPreserveThePreviousOwner.lambda2",
+      "callableSourceSha256": "01953a57258c477d560976950ab4fa40db442f91f6f588b497a1ae72e1d0bfc3",
+      "callableSourceSpan": {
+        "byteOffset": 3778,
+        "byteLength": 31
+      },
+      "time": "O(1) per invocation",
+      "auxiliarySpace": "O(1) authored state; capturing counters retain one closure object",
+      "assumptionsAndExternalCosts": "Fixed scalar counter addition or index-to-Float32 division. LINQ enumeration and output-array allocation belong to the enclosing test method, not this scalar delegate. No native/source arithmetic is replaced.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2AnimationRefinementTests.cs",
+      "sourceGitBlob": "ec68e7665ede7f633970a0c34e1dd0255fa2c337",
+      "sourceSha256": "c1b6a90cd6fb7bd3dfe0c51eaf3f5040ce3a58ee18aef84f58b989ca44aa6747",
+      "callable": "DuplicateAndInvalidRequestsPreserveThePreviousOwner.lambda3",
+      "callableSourceSha256": "7e0c87be88b757578ee42e7b0d91cff9c65e54e5f0d046bbabd09140338cb46f",
+      "callableSourceSpan": {
+        "byteOffset": 4213,
+        "byteLength": 111
+      },
+      "time": "O(1) authored invocation plus Refine dependency cost and any explicit request-array allocation",
+      "auxiliarySpace": "O(1) closure/capture state plus Refine/request-array allocation and scratch",
+      "assumptionsAndExternalCosts": "Captures the exact previous owner and fixture request/retention/callback values. Throws delegates expose complete refusal or private result assignment to xUnit; no source owner is mutated. Nested charge callbacks are separately reviewed. An explicit MaximumKeys+1 request allocation is O(MaximumKeys), not constant.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2AnimationRefinementTests.cs",
+      "sourceGitBlob": "ec68e7665ede7f633970a0c34e1dd0255fa2c337",
+      "sourceSha256": "c1b6a90cd6fb7bd3dfe0c51eaf3f5040ce3a58ee18aef84f58b989ca44aa6747",
+      "callable": "DuplicateAndInvalidRequestsPreserveThePreviousOwner.lambda4",
+      "callableSourceSha256": "b61af83b5e7d76c7daee3d0a112c50564ff2fae74262f52a0cf1cff071391813",
+      "callableSourceSpan": {
+        "byteOffset": 4382,
+        "byteLength": 79
+      },
+      "time": "O(1) authored invocation plus Refine dependency cost and any explicit request-array allocation",
+      "auxiliarySpace": "O(1) closure/capture state plus Refine/request-array allocation and scratch",
+      "assumptionsAndExternalCosts": "Captures the exact previous owner and fixture request/retention/callback values. Throws delegates expose complete refusal or private result assignment to xUnit; no source owner is mutated. Nested charge callbacks are separately reviewed. An explicit MaximumKeys+1 request allocation is O(MaximumKeys), not constant.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2AnimationRefinementTests.cs",
+      "sourceGitBlob": "ec68e7665ede7f633970a0c34e1dd0255fa2c337",
+      "sourceSha256": "c1b6a90cd6fb7bd3dfe0c51eaf3f5040ce3a58ee18aef84f58b989ca44aa6747",
+      "callable": "DuplicateAndInvalidRequestsPreserveThePreviousOwner.lambda5",
+      "callableSourceSha256": "a9dededd6256eae961d14d6ad3dc8346823b000701765fd6ac30a9a3e053cfbb",
+      "callableSourceSpan": {
+        "byteOffset": 4509,
+        "byteLength": 85
+      },
+      "time": "O(1) authored invocation plus Refine dependency cost and any explicit request-array allocation",
+      "auxiliarySpace": "O(1) closure/capture state plus Refine/request-array allocation and scratch",
+      "assumptionsAndExternalCosts": "Captures the exact previous owner and fixture request/retention/callback values. Throws delegates expose complete refusal or private result assignment to xUnit; no source owner is mutated. Nested charge callbacks are separately reviewed. An explicit MaximumKeys+1 request allocation is O(MaximumKeys), not constant.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2AnimationRefinementTests.cs",
+      "sourceGitBlob": "ec68e7665ede7f633970a0c34e1dd0255fa2c337",
+      "sourceSha256": "c1b6a90cd6fb7bd3dfe0c51eaf3f5040ce3a58ee18aef84f58b989ca44aa6747",
+      "callable": "DuplicateAndInvalidRequestsPreserveThePreviousOwner.lambda6",
+      "callableSourceSha256": "9834d5214647fe9f8925b9308197a8dbef0a23b40e0f40c555ad7ec270a7f843",
+      "callableSourceSpan": {
+        "byteOffset": 4648,
+        "byteLength": 86
+      },
+      "time": "O(1) authored invocation plus Refine dependency cost and any explicit request-array allocation",
+      "auxiliarySpace": "O(1) closure/capture state plus Refine/request-array allocation and scratch",
+      "assumptionsAndExternalCosts": "Captures the exact previous owner and fixture request/retention/callback values. Throws delegates expose complete refusal or private result assignment to xUnit; no source owner is mutated. Nested charge callbacks are separately reviewed. An explicit MaximumKeys+1 request allocation is O(MaximumKeys), not constant.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2AnimationRefinementTests.cs",
+      "sourceGitBlob": "ec68e7665ede7f633970a0c34e1dd0255fa2c337",
+      "sourceSha256": "c1b6a90cd6fb7bd3dfe0c51eaf3f5040ce3a58ee18aef84f58b989ca44aa6747",
+      "callable": "DuplicateAndInvalidRequestsPreserveThePreviousOwner.lambda7",
+      "callableSourceSha256": "92bd905c03c43470216c06785328c45afc9c8c0d328aab6d0f99c617d8cf8e15",
+      "callableSourceSpan": {
+        "byteOffset": 4804,
+        "byteLength": 148
+      },
+      "time": "O(1) authored invocation plus Refine dependency cost and any explicit request-array allocation",
+      "auxiliarySpace": "O(1) closure/capture state plus Refine/request-array allocation and scratch",
+      "assumptionsAndExternalCosts": "Captures the exact previous owner and fixture request/retention/callback values. Throws delegates expose complete refusal or private result assignment to xUnit; no source owner is mutated. Nested charge callbacks are separately reviewed. An explicit MaximumKeys+1 request allocation is O(MaximumKeys), not constant.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2AnimationRefinementTests.cs",
+      "sourceGitBlob": "ec68e7665ede7f633970a0c34e1dd0255fa2c337",
+      "sourceSha256": "c1b6a90cd6fb7bd3dfe0c51eaf3f5040ce3a58ee18aef84f58b989ca44aa6747",
+      "callable": "RefinementAvoidsRepeatedFullPreparationWork.lambda1",
+      "callableSourceSha256": "68a10e2a966e0f395d78c8f62745053f397860b9fc0708e0c3ce2b9775a3d21a",
+      "callableSourceSpan": {
+        "byteOffset": 5477,
+        "byteLength": 28
+      },
+      "time": "O(1) per invocation",
+      "auxiliarySpace": "O(1) authored state; capturing counters retain one closure object",
+      "assumptionsAndExternalCosts": "Fixed scalar counter addition or index-to-Float32 division. LINQ enumeration and output-array allocation belong to the enclosing test method, not this scalar delegate. No native/source arithmetic is replaced.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2AnimationRefinementTests.cs",
+      "sourceGitBlob": "ec68e7665ede7f633970a0c34e1dd0255fa2c337",
+      "sourceSha256": "c1b6a90cd6fb7bd3dfe0c51eaf3f5040ce3a58ee18aef84f58b989ca44aa6747",
+      "callable": "RefinementAvoidsRepeatedFullPreparationWork.lambda2",
+      "callableSourceSha256": "7dac5fa1d9cc64e62497e2509141e78f4204c2f735df5a300ecccb78f30ace7c",
+      "callableSourceSpan": {
+        "byteOffset": 5801,
+        "byteLength": 29
+      },
+      "time": "O(1) per invocation",
+      "auxiliarySpace": "O(1) authored state; capturing counters retain one closure object",
+      "assumptionsAndExternalCosts": "Fixed scalar counter addition or index-to-Float32 division. LINQ enumeration and output-array allocation belong to the enclosing test method, not this scalar delegate. No native/source arithmetic is replaced.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2AnimationRefinementTests.cs",
+      "sourceGitBlob": "ec68e7665ede7f633970a0c34e1dd0255fa2c337",
+      "sourceSha256": "c1b6a90cd6fb7bd3dfe0c51eaf3f5040ce3a58ee18aef84f58b989ca44aa6747",
+      "callable": "RefinementAvoidsRepeatedFullPreparationWork.lambda3",
+      "callableSourceSha256": "506d329a2eaf900288eeb31b5f2952b4dc41167911c409609722c5099d848d62",
+      "callableSourceSpan": {
+        "byteOffset": 6009,
+        "byteLength": 30
+      },
+      "time": "O(1) per invocation",
+      "auxiliarySpace": "O(1) authored state; capturing counters retain one closure object",
+      "assumptionsAndExternalCosts": "Fixed scalar counter addition or index-to-Float32 division. LINQ enumeration and output-array allocation belong to the enclosing test method, not this scalar delegate. No native/source arithmetic is replaced.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2AnimationRefinementTests.cs",
+      "sourceGitBlob": "ec68e7665ede7f633970a0c34e1dd0255fa2c337",
+      "sourceSha256": "c1b6a90cd6fb7bd3dfe0c51eaf3f5040ce3a58ee18aef84f58b989ca44aa6747",
+      "callable": "FailureAndCancellationLeavePreviousSamplesUnchanged.lambda1",
+      "callableSourceSha256": "30a65a9e00165db2748b0acea898157c5fe29108b3c3844c0574f7ccb103114b",
+      "callableSourceSpan": {
+        "byteOffset": 7118,
+        "byteLength": 243
+      },
+      "time": "O(1) authored invocation plus Refine dependency cost and any explicit request-array allocation",
+      "auxiliarySpace": "O(1) closure/capture state plus Refine/request-array allocation and scratch",
+      "assumptionsAndExternalCosts": "Captures the exact previous owner and fixture request/retention/callback values. Throws delegates expose complete refusal or private result assignment to xUnit; no source owner is mutated. Nested charge callbacks are separately reviewed. An explicit MaximumKeys+1 request allocation is O(MaximumKeys), not constant.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2AnimationRefinementTests.cs",
+      "sourceGitBlob": "ec68e7665ede7f633970a0c34e1dd0255fa2c337",
+      "sourceSha256": "c1b6a90cd6fb7bd3dfe0c51eaf3f5040ce3a58ee18aef84f58b989ca44aa6747",
+      "callable": "FailureAndCancellationLeavePreviousSamplesUnchanged.lambda2",
+      "callableSourceSha256": "e7ae66cc8cccc412cf1ec1364eeb09676aeed65dcc3361a4db12a153a58470c9",
+      "callableSourceSpan": {
+        "byteOffset": 7215,
+        "byteLength": 119
+      },
+      "time": "O(1) authored counter/update/branch plus exception dispatch costs",
+      "auxiliarySpace": "O(1) closure/capture state; exception object is borrowed",
+      "assumptionsAndExternalCosts": "Accumulates delivered work and throws the exact captured fixture exception on the second callback. This tests callback exception identity and no partial result publication.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2AnimationRefinementTests.cs",
+      "sourceGitBlob": "ec68e7665ede7f633970a0c34e1dd0255fa2c337",
+      "sourceSha256": "c1b6a90cd6fb7bd3dfe0c51eaf3f5040ce3a58ee18aef84f58b989ca44aa6747",
+      "callable": "FailureAndCancellationLeavePreviousSamplesUnchanged.lambda3",
+      "callableSourceSha256": "ff131e3a18964d2e8b2602b6c28da64d014b9ffaebb9e55d8993afe35369abff",
+      "callableSourceSpan": {
+        "byteOffset": 7572,
+        "byteLength": 186
+      },
+      "time": "O(1) authored invocation plus Refine dependency cost and any explicit request-array allocation",
+      "auxiliarySpace": "O(1) closure/capture state plus Refine/request-array allocation and scratch",
+      "assumptionsAndExternalCosts": "Captures the exact previous owner and fixture request/retention/callback values. Throws delegates expose complete refusal or private result assignment to xUnit; no source owner is mutated. Nested charge callbacks are separately reviewed. An explicit MaximumKeys+1 request allocation is O(MaximumKeys), not constant.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2AnimationRefinementTests.cs",
+      "sourceGitBlob": "ec68e7665ede7f633970a0c34e1dd0255fa2c337",
+      "sourceSha256": "c1b6a90cd6fb7bd3dfe0c51eaf3f5040ce3a58ee18aef84f58b989ca44aa6747",
+      "callable": "FailureAndCancellationLeavePreviousSamplesUnchanged.lambda4",
+      "callableSourceSha256": "5bc3b28db37a3a4e680f933a29042523b88bbff0f2937b4367b25dc45a381c5f",
+      "callableSourceSpan": {
+        "byteOffset": 7669,
+        "byteLength": 49
+      },
+      "time": "O(1) authored counter/branch plus CancellationTokenSource.Cancel handler costs",
+      "auxiliarySpace": "O(1) closure/capture state plus cancellation-handler dependency state",
+      "assumptionsAndExternalCosts": "Cancels at the fixed second work callback. All delivered charges and old sample ownership remain intact; cancellation handlers are not assumed constant-time.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2AnimationRefinementTests.cs",
+      "sourceGitBlob": "ec68e7665ede7f633970a0c34e1dd0255fa2c337",
+      "sourceSha256": "c1b6a90cd6fb7bd3dfe0c51eaf3f5040ce3a58ee18aef84f58b989ca44aa6747",
+      "callable": "FailureAndCancellationLeavePreviousSamplesUnchanged.lambda5",
+      "callableSourceSha256": "cd3c2510d9e3ca9ffed48498e0d673cfe6cc2b1c1ec5e4c10292e2588fd771a4",
+      "callableSourceSpan": {
+        "byteOffset": 7881,
+        "byteLength": 123
+      },
+      "time": "O(1) authored invocation plus Refine dependency cost and any explicit request-array allocation",
+      "auxiliarySpace": "O(1) closure/capture state plus Refine/request-array allocation and scratch",
+      "assumptionsAndExternalCosts": "Captures the exact previous owner and fixture request/retention/callback values. Throws delegates expose complete refusal or private result assignment to xUnit; no source owner is mutated. Nested charge callbacks are separately reviewed. An explicit MaximumKeys+1 request allocation is O(MaximumKeys), not constant.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2AnimationRefinementTests.cs",
+      "sourceGitBlob": "ec68e7665ede7f633970a0c34e1dd0255fa2c337",
+      "sourceSha256": "c1b6a90cd6fb7bd3dfe0c51eaf3f5040ce3a58ee18aef84f58b989ca44aa6747",
+      "callable": "GrowingRefinementRefusesAtomically.lambda1",
+      "callableSourceSha256": "8f6d44708291c98ce7a7a2996cad240787d841c28c2bcc2c2c1348b0342f06e2",
+      "callableSourceSpan": {
+        "byteOffset": 8728,
+        "byteLength": 29
+      },
+      "time": "O(1) per invocation",
+      "auxiliarySpace": "O(1) authored state; capturing counters retain one closure object",
+      "assumptionsAndExternalCosts": "Fixed scalar counter addition or index-to-Float32 division. LINQ enumeration and output-array allocation belong to the enclosing test method, not this scalar delegate. No native/source arithmetic is replaced.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2AnimationRefinementTests.cs",
+      "sourceGitBlob": "ec68e7665ede7f633970a0c34e1dd0255fa2c337",
+      "sourceSha256": "c1b6a90cd6fb7bd3dfe0c51eaf3f5040ce3a58ee18aef84f58b989ca44aa6747",
+      "callable": "GrowingRefinementRefusesAtomically.lambda2",
+      "callableSourceSha256": "b1cff45f41ec792dfa939c6665e3c70f11cf123cd1ee6ad67f8461a50cfa8073",
+      "callableSourceSpan": {
+        "byteOffset": 8840,
+        "byteLength": 25
+      },
+      "time": "O(1) per invocation",
+      "auxiliarySpace": "O(1) authored state; capturing counters retain one closure object",
+      "assumptionsAndExternalCosts": "Fixed scalar counter addition or index-to-Float32 division. LINQ enumeration and output-array allocation belong to the enclosing test method, not this scalar delegate. No native/source arithmetic is replaced.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2AnimationRefinementTests.cs",
+      "sourceGitBlob": "ec68e7665ede7f633970a0c34e1dd0255fa2c337",
+      "sourceSha256": "c1b6a90cd6fb7bd3dfe0c51eaf3f5040ce3a58ee18aef84f58b989ca44aa6747",
+      "callable": "GrowingRefinementRefusesAtomically.lambda3",
+      "callableSourceSha256": "8f96926fa0bdd741bc151345519cd4d4c90b2aa9c54a26d8d72c9c7c5d43c116",
+      "callableSourceSpan": {
+        "byteOffset": 8989,
+        "byteLength": 167
+      },
+      "time": "O(1) authored invocation plus Refine dependency cost and any explicit request-array allocation",
+      "auxiliarySpace": "O(1) closure/capture state plus Refine/request-array allocation and scratch",
+      "assumptionsAndExternalCosts": "Captures the exact previous owner and fixture request/retention/callback values. Throws delegates expose complete refusal or private result assignment to xUnit; no source owner is mutated. Nested charge callbacks are separately reviewed. An explicit MaximumKeys+1 request allocation is O(MaximumKeys), not constant.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2AnimationRefinementTests.cs",
+      "sourceGitBlob": "ec68e7665ede7f633970a0c34e1dd0255fa2c337",
+      "sourceSha256": "c1b6a90cd6fb7bd3dfe0c51eaf3f5040ce3a58ee18aef84f58b989ca44aa6747",
+      "callable": "GrowingRefinementRefusesAtomically.lambda4",
+      "callableSourceSha256": "5510da5ae37c8907855a3f27bf8dea6577248b121c271f1dba6782355488dc8c",
+      "callableSourceSpan": {
+        "byteOffset": 9445,
+        "byteLength": 145
+      },
+      "time": "O(1) authored invocation plus Refine dependency cost and any explicit request-array allocation",
+      "auxiliarySpace": "O(1) closure/capture state plus Refine/request-array allocation and scratch",
+      "assumptionsAndExternalCosts": "Captures the exact previous owner and fixture request/retention/callback values. Throws delegates expose complete refusal or private result assignment to xUnit; no source owner is mutated. Nested charge callbacks are separately reviewed. An explicit MaximumKeys+1 request allocation is O(MaximumKeys), not constant.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2AnimationRefinementTests.cs",
+      "sourceGitBlob": "ec68e7665ede7f633970a0c34e1dd0255fa2c337",
+      "sourceSha256": "c1b6a90cd6fb7bd3dfe0c51eaf3f5040ce3a58ee18aef84f58b989ca44aa6747",
+      "callable": "PreviousOwnedBuffersRemainInsideTheMemoryAdmission.lambda1",
+      "callableSourceSha256": "7fdcfcc56ccad428db2260cd26ba8dcbeef0297faca9ad44bc242f43822938e4",
+      "callableSourceSpan": {
+        "byteOffset": 10053,
+        "byteLength": 29
+      },
+      "time": "O(1) per invocation",
+      "auxiliarySpace": "O(1) authored state; capturing counters retain one closure object",
+      "assumptionsAndExternalCosts": "Fixed scalar counter addition or index-to-Float32 division. LINQ enumeration and output-array allocation belong to the enclosing test method, not this scalar delegate. No native/source arithmetic is replaced.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2AnimationRefinementTests.cs",
+      "sourceGitBlob": "ec68e7665ede7f633970a0c34e1dd0255fa2c337",
+      "sourceSha256": "c1b6a90cd6fb7bd3dfe0c51eaf3f5040ce3a58ee18aef84f58b989ca44aa6747",
+      "callable": "PreviousOwnedBuffersRemainInsideTheMemoryAdmission.lambda2",
+      "callableSourceSha256": "4144856f3cff37e9a175bcd970ef0cbf065c5d4de8973667cff67d17be2135a3",
+      "callableSourceSpan": {
+        "byteOffset": 10274,
+        "byteLength": 159
+      },
+      "time": "O(1) authored invocation plus Refine dependency cost and any explicit request-array allocation",
+      "auxiliarySpace": "O(1) closure/capture state plus Refine/request-array allocation and scratch",
+      "assumptionsAndExternalCosts": "Captures the exact previous owner and fixture request/retention/callback values. Throws delegates expose complete refusal or private result assignment to xUnit; no source owner is mutated. Nested charge callbacks are separately reviewed. An explicit MaximumKeys+1 request allocation is O(MaximumKeys), not constant.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2AnimationRefinementTests.cs",
+      "sourceGitBlob": "ec68e7665ede7f633970a0c34e1dd0255fa2c337",
+      "sourceSha256": "c1b6a90cd6fb7bd3dfe0c51eaf3f5040ce3a58ee18aef84f58b989ca44aa6747",
+      "callable": "NewNativeExecutionFailuresPropagateWithoutPublication.lambda1",
+      "callableSourceSha256": "7a6b0fd6f7e3c5c6534788696b215e05e0f9324219d0ef3bb1b2e48069685e26",
+      "callableSourceSpan": {
+        "byteOffset": 11432,
+        "byteLength": 109
+      },
+      "time": "O(1) authored invocation plus Refine dependency cost and any explicit request-array allocation",
+      "auxiliarySpace": "O(1) closure/capture state plus Refine/request-array allocation and scratch",
+      "assumptionsAndExternalCosts": "Captures the exact previous owner and fixture request/retention/callback values. Throws delegates expose complete refusal or private result assignment to xUnit; no source owner is mutated. Nested charge callbacks are separately reviewed. An explicit MaximumKeys+1 request allocation is O(MaximumKeys), not constant.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    }
+  ],
+  "nonCallableAndGeneratedNotes": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2AnimationSampling.cs",
+      "note": "The float-duration Prepare wrapper, its forwarding lambda, existing deferred-duration partitionCharge lambda, Bytes and Add helpers are unchanged and excluded. SceneGranny2AnimationSamples remains a sealed immutable source-bound result with unchanged constructor/properties. Existing SampleFrame/ComposeWorld, native clocks/partitioning and resource-marker helper are dependency costs, not new callables."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2AnimationRefinementTests.cs",
+      "note": "Implicit class constructors, fixed-size field initializers, compiler-generated closure/display-class members and LINQ state machines are generated and excluded. Existing method-group targets BitConverter.SingleToInt32Bits are not newly authored delegates. Seven authored tests declare nine executions (two native precision cases and two callback configurations); declaration count is not pass evidence."
+    }
+  ],
+  "validationStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim",
+  "validationBoundary": "This static review ran no builds, tests or production conversion. Anchored tests declare nine cases; execution and PDB/source correspondence belong to the parent validation receipt. Incremental sample retention alone does not certify unsampled source execution, interpolation, complete hierarchy/geometry, saved Blender output, consumer readback, rendering or release acceptance."
+}

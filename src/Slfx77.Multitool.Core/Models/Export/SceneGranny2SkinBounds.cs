@@ -12,7 +12,8 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// supplied stored-palette box; they do not establish that source animation or hierarchy produces that palette,
 /// hierarchy error, destination equivalence, or support for another vertex kernel.
 /// No weights or directions are normalized and no inverse transpose is applied.
-/// Each call uses constant arithmetic and stack space, independently of the palette's total size.</remarks>
+/// Palette-only calls use constant arithmetic and stack space, independently of the palette's total size.
+/// The pose-aware position overload may additionally visit ancestors under its optional work budget.</remarks>
 public static class SceneGranny2SkinBounds
 {
     private static readonly SceneGranny2BoundArithmetic Arithmetic = new(SceneGranny2Precision.Pc53);
@@ -75,6 +76,61 @@ public static class SceneGranny2SkinBounds
         IReadOnlyList<SceneAffineMatrixEnvelope> palette, Span<Bound> destination, CancellationToken cancellationToken = default)
     {
         Transform(position, jointIndices, rawWeights, palette, destination, (true, true), cancellationToken);
+    }
+
+    /// <summary>Encloses a native position using its original pose without an external ancestor-work counter.</summary>
+    /// <param name="position">The unchanged finite stored source position.</param>
+    /// <param name="jointIndices">Exactly four original ordered palette indices, including zero-weight slots.</param>
+    /// <param name="rawWeights">Exactly four original bytes, without normalization or slot merging.</param>
+    /// <param name="pose">The completed original source pose enclosure for one common time window.</param>
+    /// <param name="skinIndex">The original skin identity within the pose's unchanged document.</param>
+    /// <param name="destination">At least three result lanes; every lane remains unchanged on failure.</param>
+    /// <param name="cancellationToken">Cancels original admission, optional refinement and atomic publication.</param>
+    /// <remarks>Retains the existing call contract while delegating to the same bounded ancestor refinement.</remarks>
+    public static void TransformPositionDefined(Vector3 position, ReadOnlySpan<int> jointIndices, ReadOnlySpan<byte> rawWeights,
+        SceneSourcePoseEnclosure pose, int skinIndex, Span<Bound> destination, CancellationToken cancellationToken = default) =>
+        TransformPositionDefined(position, jointIndices, rawWeights, pose, skinIndex, destination, null, cancellationToken);
+
+    /// <summary>Encloses a native position using its original pose and optional inverse-bind point correlation.</summary>
+    /// <param name="position">The unchanged finite stored source position.</param>
+    /// <param name="jointIndices">Exactly four original ordered palette indices, including zero-weight slots.</param>
+    /// <param name="rawWeights">Exactly four original bytes, without normalization or slot merging.</param>
+    /// <param name="pose">The completed original source pose enclosure for one common time window.</param>
+    /// <param name="skinIndex">The original skin identity within the pose's unchanged document.</param>
+    /// <param name="destination">At least three result lanes; every lane remains unchanged on failure.</param>
+    /// <param name="chargeWork">Optional persistent ancestor-query budget, charged before visiting each original node.
+    /// Callback exceptions propagate unchanged and leave the complete destination untouched.</param>
+    /// <param name="cancellationToken">Cancels original admission, optional refinement and atomic publication.</param>
+    /// <exception cref="ArgumentNullException">The pose is null.</exception>
+    /// <exception cref="ArgumentException">The position, slot counts, destination size or palette is invalid.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The skin, a joint slot or a stored palette component is invalid.</exception>
+    /// <exception cref="ArithmeticException">The original skin execution cannot be proved finite.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation leaves the complete destination unchanged.</exception>
+    /// <remarks>The original stored-palette proof always runs first. A nonsingleton native SSE inverse-bind
+    /// palette may then retain cancellation between the bind and point in an equivalent exact-real reference,
+    /// with every original palette and skin rounding operation still charged. Other dispatches and singleton
+    /// requests retain the original result. Source hierarchy definedness remains the pose producer's premise.
+    /// Optional ancestor contraction costs O(H) work for the total visited ancestor nodes across nonzero slots;
+    /// scratch storage remains bounded and no point results are retained. Original zero-weight slot arithmetic
+    /// still completes before optional work, but requires no ancestor query once its contribution is proved zero.</remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
+        "Preserves the existing original-pose skin contract and optional cancellation while adding persistent ancestor-work accounting.")]
+    public static void TransformPositionDefined(Vector3 position, ReadOnlySpan<int> jointIndices, ReadOnlySpan<byte> rawWeights,
+        SceneSourcePoseEnclosure pose, int skinIndex, Span<Bound> destination, Action<int>? chargeWork,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(pose);
+        ArgumentOutOfRangeException.ThrowIfNegative(skinIndex);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(skinIndex, pose.SkinMatrices.Count);
+        if (destination.Length < 3)
+            throw new ArgumentException("The skin enclosure destination requires three lanes.", nameof(destination));
+        Span<Bound> output = stackalloc Bound[3];
+        TransformPositionDefined(position, jointIndices, rawWeights, pose.SkinMatrices[skinIndex], output, cancellationToken);
+        if (pose.StartSeconds < pose.StopSeconds)
+            SceneGranny2SkinImages.Refine(position, jointIndices, rawWeights, pose, skinIndex, output, chargeWork, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        output.CopyTo(destination);
     }
 
     /// <summary>Encloses every raw forward direction and proves finite intermediates over the complete stored-palette box.</summary>

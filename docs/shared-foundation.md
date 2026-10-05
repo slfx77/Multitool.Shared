@@ -102,7 +102,12 @@ labels and portable policy. AWE Archive/Files adopts it through the existing
 serialized frame/mip input and latest-only job, preserving exports and viewport.
 Shared Release/76 cases and AWE Release/117 cases pass. Current Windows
 startup, GIF/APNG frame choice, keyboard selection and localization/frame
-retention also pass. Broader lifecycle and refreshed callable reviews remain open. See
+retention also pass. At AWE `886c49f5` / pin `535f8b87`, the October 4 Files
+GUI check also verifies failed-frame selector/pixel restoration, recovery to a
+valid second frame, consecutive selections, same-folder source Refresh and
+exclusive fixture access after native window closure. Exit code, in-flight
+overlap, different-folder replacement and Textures failure recovery remain
+unverified. Broader lifecycle and refreshed callable reviews remain open. See
 [scope, limits and receipts](image-frame-selection.md); this is a Milestone 3
 component increment, not complete application acceptance.
 

@@ -28,8 +28,11 @@ internal sealed class BlendNativeHierarchyPhase
     private readonly BlendOrdinaryLocalDestinationBounds?[] _ordinary;
     private readonly Dictionary<int, BlendMatrixDestinationResult> _matrices = [];
     private readonly Dictionary<int, SceneAffineMatrixEnvelope> _granny1Sources = [];
+    // Borrow original sampling times, not destination keys inserted for discontinuities. The existing
+    // per-node phase reservation includes these references; candidate arrays are already retained below.
+    private readonly List<IReadOnlyList<float>> _nativeSampleTimes = [];
     private SceneOrdinaryTrsSourceBounds? _ordinarySource;
-    private int _queryCurveVisits;
+    private int _ordinaryQueryCurveVisits;
 
     /// <summary>Allocates bounded phase metadata only after exact ownership and source-domain admission.</summary>
     [SuppressMessage("Sonar", "S107", Justification = "Includes the exact phase context plus independently retained coordinator and cache memory before allocation.")]
@@ -46,7 +49,8 @@ internal sealed class BlendNativeHierarchyPhase
         _output = BlendRootPrecision.Context(evaluator.Document, optionScale, evaluatedRoot);
         var count = Source.Nodes.Count;
         // Includes one live query's world, palette and comparison arrays as well as retained phase metadata.
-        RetainedBytes = CurveWorkingBytes + count * 7168L;
+        // Includes an optional eight-interval source quaternion alternative array plus its owner fields/header.
+        RetainedBytes = CurveWorkingBytes + count * (7168L + 192L);
         Spend(Source.Skins.Count, token);
         foreach (var skin in Source.Skins)
         {
@@ -147,6 +151,8 @@ internal sealed class BlendNativeHierarchyPhase
     /// <param name="token">Cancels accounting, source execution, destination factors and result publication.</param>
     /// <returns>Complete original-node matrix comparisons and independently retained source palettes.</returns>
     /// <exception cref="NotSupportedException">The cumulative work allowance or a finite arithmetic premise is exhausted.</exception>
+    /// <remarks>Matrix destination queries charge their actual search and local key traversal. Ordinary channels
+    /// retain their existing complete-key reservation; every charge shares the persistent preparation allowance.</remarks>
     internal BlendNativeHierarchyWindow Enclose(float first, float last, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
@@ -154,17 +160,19 @@ internal sealed class BlendNativeHierarchyPhase
             throw new ArgumentOutOfRangeException(nameof(first));
         if (!float.IsFinite(last) || last < first || last > PlaybackDurationSeconds)
             throw new ArgumentOutOfRangeException(nameof(last));
-        Spend(checked(Source.Nodes.Count + _queryCurveVisits), token);
+        Spend(checked(Source.Nodes.Count + _ordinaryQueryCurveVisits), token);
+        Action<int> chargeQueryWork = count => Spend(count, token);
         var source = SceneSourcePoseBounds.Enclose(_evaluator, AnimationIndex, first, last,
             (node, start, stop) => SourceLocal(node, start, stop, token),
-            Math.Max(1, MaximumWork - WorkItems), count => Spend(count, token), token);
+            Math.Max(1, MaximumWork - WorkItems), chargeQueryWork, token);
         var nodes = new SceneHierarchyDestinationNode[Source.Nodes.Count];
         for (var node = 0; node < nodes.Length; node++)
         {
             token.ThrowIfCancellationRequested();
             if (_layout.IsDirectMatrix(node))
             {
-                var local = _matrices.TryGetValue(node, out var curve) ? curve.Enclose(first, last, token) : _rest[node];
+                var local = _matrices.TryGetValue(node, out var curve)
+                    ? curve.Enclose(first, last, token, chargeQueryWork) : _rest[node];
                 nodes[node] = new SceneHierarchyDestinationNode(_parents[node], [Identity, local]);
             }
             else
@@ -177,7 +185,48 @@ internal sealed class BlendNativeHierarchyPhase
         Spend(nodes.Length, token);
         var hierarchy = SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(source.WorldMatrices, nodes, _output, token);
         token.ThrowIfCancellationRequested();
-        return new BlendNativeHierarchyWindow(_layout, source, hierarchy, _output, OptionScale);
+        var absent = BitConverter.SingleToInt32Bits(first) == BitConverter.SingleToInt32Bits(last) &&
+            HasAbsentNativeSample(first, token);
+        token.ThrowIfCancellationRequested();
+        return new BlendNativeHierarchyWindow(_layout, source, hierarchy, _output, OptionScale)
+        {
+            HasAbsentNativeSample = absent
+        };
+    }
+
+    /// <summary>Finds whether a singleton can request an additional original sample without rescanning
+    /// or retrieving whole cached candidates. Visits are charged before each track and binary-search step.</summary>
+    /// <param name="seconds">The already validated exact stored playback time.</param>
+    /// <param name="token">Cancels each search and prevents publication after a canceled charge.</param>
+    /// <returns>True if any native track lacks the time; false for rest, nonnative phases or fully sampled points.</returns>
+    /// <remarks>Uses O(tracks times log keys) time and constant auxiliary space. Borrowed lists remain
+    /// immutable for the phase; the coordinator rejects a changed native revision after each query.</remarks>
+    private bool HasAbsentNativeSample(float seconds, CancellationToken token)
+    {
+        foreach (var times in _nativeSampleTimes)
+        {
+            Spend(1, token);
+            var first = 0;
+            var last = times.Count - 1;
+            var found = false;
+            while (first <= last)
+            {
+                Spend(1, token);
+                var middle = first + (last - first) / 2;
+#pragma warning disable S1244 // Native sample membership requires exact stored Float32 time equality.
+                if (times[middle].Equals(seconds))
+#pragma warning restore S1244
+                {
+                    found = true;
+                    break;
+                }
+                if (times[middle] < seconds) first = middle + 1;
+                else last = middle - 1;
+            }
+            token.ThrowIfCancellationRequested();
+            if (!found) return true;
+        }
+        return false;
     }
 
     /// <summary>Admits source policies before destination conversion and retains exact native candidate arrays by original node.</summary>
@@ -238,6 +287,7 @@ internal sealed class BlendNativeHierarchyPhase
         {
             var candidate = preparation.GetGranny2(curve, token, checked(RetainedBytes + _retainedContextBytes), count => Spend(count, token));
             destination = candidate.Destination;
+            _nativeSampleTimes.Add(candidate.Samples.Times);
             RetainedBytes += BlendGrannySrtPreparation.RetainedSize(candidate);
         }
         else
@@ -252,7 +302,6 @@ internal sealed class BlendNativeHierarchyPhase
             _granny1Sources.Add(curve.Node, candidate.SourceRuntimeLocalEnvelope);
             RetainedBytes += 4096L + candidate.Times.Count * 160L;
         }
-        _queryCurveVisits = checked(_queryCurveVisits + destination.Times.Count);
         _matrices.Add(curve.Node, destination);
     }
 
@@ -275,7 +324,7 @@ internal sealed class BlendNativeHierarchyPhase
         var index = curve.Property switch { "Translation" => 0, "Rotation" => 1, "Scale" => 2, _ => throw new NotSupportedException("Unknown ordinary component target.") };
         if (components[index] is not null) throw new NotSupportedException("Duplicate driven ordinary component target.");
         components[index] = destination;
-        _queryCurveVisits = checked(_queryCurveVisits + destination.Times.Count + curve.Times.Count);
+        _ordinaryQueryCurveVisits = checked(_ordinaryQueryCurveVisits + destination.Times.Count + curve.Times.Count);
         RetainedBytes += 4096L + ((long)destination.Times.Count + destination.Values.Count) * sizeof(float) + destination.SegmentInterpolations.Count * sizeof(int);
     }
 

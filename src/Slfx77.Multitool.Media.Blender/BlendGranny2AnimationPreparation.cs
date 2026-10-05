@@ -28,11 +28,50 @@ internal static class BlendGranny2AnimationPreparation
         IReadOnlyList<float>? additionalOutputTimes = null, long retainedBytes = 0, Action<int>? chargeWork = null,
         CancellationToken cancellationToken = default)
     {
+        var (clip, track) = ValidateContext(curve, retainedBytes, false, cancellationToken);
+        var samples = SceneGranny2AnimationSampling.Prepare(clip, track, () => Duration(curve, clip, cancellationToken),
+            additionalOutputTimes, retainedBytes + DestinationReservation, chargeWork, cancellationToken);
+        return PrepareDestination(samples, chargeWork, cancellationToken);
+    }
+
+    /// <summary>Reuses exact original frames and samples only new instants before rebuilding Blender's complete destination.</summary>
+    /// <param name="curve">The unchanged source channel, clocks and complete playback context.</param>
+    /// <param name="previous">An immutable candidate belonging to that exact source and playback extent.</param>
+    /// <param name="additionalOutputTimes">Requested native keys; all previous keys and matrix bits are retained.</param>
+    /// <param name="retainedBytes">Other live buffers; callers may conservatively include the previous sample storage again.</param>
+    /// <param name="chargeWork">Persistent accounting for actual copying, new sampling and destination preparation.</param>
+    /// <param name="cancellationToken">Cancels validation and private preparation before any result is published.</param>
+    /// <returns>A complete independent candidate, without a source-error or export-admission claim.</returns>
+    /// <exception cref="ArgumentException">The source identity or stored playback extent differs.</exception>
+    /// <exception cref="NotSupportedException">Memory, key count or actual native execution cannot admit the result.</exception>
+    internal static BlendGranny2AnimationCandidate Refine(BlendAnimationCurve curve,
+        BlendGranny2AnimationCandidate previous, IReadOnlyList<float> additionalOutputTimes,
+        long retainedBytes = 0, Action<int>? chargeWork = null, CancellationToken cancellationToken = default)
+    {
+        var (clip, track) = ValidateContext(curve, retainedBytes, true, cancellationToken);
+        ArgumentNullException.ThrowIfNull(previous);
+        ArgumentNullException.ThrowIfNull(additionalOutputTimes);
+        if (!ReferenceEquals(previous.Samples.Clip, clip) || !ReferenceEquals(previous.Samples.Track, track) ||
+            BitConverter.SingleToInt32Bits(previous.Samples.PlaybackDurationSeconds) !=
+            BitConverter.SingleToInt32Bits(Duration(curve, clip, cancellationToken)))
+            throw new ArgumentException("Native Blender refinement requires the exact previous source and playback extent.", nameof(previous));
+        var samples = SceneGranny2AnimationSampling.Refine(previous.Samples, additionalOutputTimes,
+            retainedBytes + DestinationReservation, chargeWork, cancellationToken);
+        return PrepareDestination(samples, chargeWork, cancellationToken);
+    }
+
+    /// <summary>Checks the exact enumerated channel and reserves destination storage before native preparation.</summary>
+    private static (SceneAnimation Clip, SceneMatrixTrack Track) ValidateContext(BlendAnimationCurve curve,
+        long retainedBytes, bool refinement, CancellationToken cancellationToken)
+    {
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(curve);
         ArgumentOutOfRangeException.ThrowIfNegative(retainedBytes);
         if (retainedBytes > SceneGranny2AnimationSampling.MaximumWorkingBytes - DestinationReservation)
-            throw new NotSupportedException("Retained buffers leave no working allowance for native Blender matrix curves.");
+        {
+            const string message = "Retained buffers leave no working allowance for native Blender matrix curves.";
+            throw refinement ? SceneBoundResourceFailure.Create(message) : new NotSupportedException(message);
+        }
         if (curve.SourceAnimation is not { } clip || curve.MatrixTrack is not { Granny2Srt: not null } track ||
             curve.SourceDomain != "matrix-tracks" || curve.SourceTrack < 0 || curve.SourceTrack >= clip.MatrixTracks.Count ||
             !ReferenceEquals(clip.MatrixTracks[curve.SourceTrack], track) || curve.Node != track.NodeIndex ||
@@ -40,8 +79,13 @@ internal static class BlendGranny2AnimationPreparation
             !ReferenceEquals(curve.ClipClock, clip.Clock) || !ReferenceEquals(curve.TrackClock, track.Clock))
             throw new ArgumentException("Native Blender candidates require the unchanged original matrix-channel context.", nameof(curve));
 
-        var samples = SceneGranny2AnimationSampling.Prepare(clip, track, () => Duration(curve, clip, cancellationToken),
-            additionalOutputTimes, retainedBytes + DestinationReservation, chargeWork, cancellationToken);
+        return (clip, track);
+    }
+
+    /// <summary>Charges and builds every destination key while retaining independently owned native samples.</summary>
+    private static BlendGranny2AnimationCandidate PrepareDestination(SceneGranny2AnimationSamples samples,
+        Action<int>? chargeWork, CancellationToken cancellationToken)
+    {
         chargeWork?.Invoke(samples.Times.Count);
         cancellationToken.ThrowIfCancellationRequested();
         var destination = BlendMatrixDestinationCertificate.Prepare(samples.Times, samples.Values,

@@ -152,9 +152,24 @@ public static class SceneGranny2CurveBounds
                 }
             var arithmetic = new SceneGranny2DomainArithmetic(precision, requireDefinedDomain);
             Span<Domain> blended = stackalloc Domain[4];
-            Blend(curve, selected, start, stop, controls, blended, arithmetic);
+            var weights = Blend(curve, selected, start, stop, controls, blended, arithmetic);
             for (var lane = 0; lane < curve.ComponentCount; lane++)
                 result[lane] = SceneGranny2DomainArithmetic.Store(blended[lane]);
+            if (start < stop)
+            {
+                // Run the original blend operations and stores before optional refinement.
+                // Defined-domain mode checks their domain; quaternion finalization follows below.
+                // Keep their grids while recovering weight correlation in non-singleton images only.
+                for (var lane = 0; lane < curve.ComponentCount; lane++)
+                {
+                    blended[lane] = curve.Degree == 1
+                        ? SceneGranny2BlendImages.Linear(blended[lane], weights.First, controls[lane],
+                            controls[curve.ComponentCount + lane], precision)
+                        : SceneGranny2BlendImages.Quadratic(blended[lane], weights.First, weights.Second, controls[lane],
+                            controls[curve.ComponentCount + lane], controls[2 * curve.ComponentCount + lane], precision);
+                    result[lane] = SceneGranny2DomainArithmetic.Store(blended[lane]);
+                }
+            }
             if (quaternion)
             {
                 var norm = arithmetic.Add(arithmetic.Square(result[0]), arithmetic.Square(result[1]));
@@ -204,7 +219,8 @@ public static class SceneGranny2CurveBounds
     }
 
     /// <summary>Encloses the ordered raw blend before its numeric store or quaternion normalization.</summary>
-    private static void Blend(SceneGrannyCurve curve, int selected, float start, float stop,
+    /// <returns>The actual rounded fraction, or the actual mix and final weights, for optional correlation refinement.</returns>
+    private static (Domain First, Domain Second) Blend(SceneGrannyCurve curve, int selected, float start, float stop,
         ReadOnlySpan<float> controls, Span<Domain> result, SceneGranny2DomainArithmetic arithmetic)
     {
         var time = Domain.StoredRange(start, stop);
@@ -220,7 +236,7 @@ public static class SceneGranny2CurveBounds
             for (var lane = 0; lane < curve.ComponentCount; lane++)
                 result[lane] = arithmetic.Add(arithmetic.Multiply(inverse, Domain.Exact(controls[lane])),
                     arithmetic.Multiply(amount, Domain.Exact(controls[curve.ComponentCount + lane])));
-            return;
+            return (amount, default);
         }
         var earlier = Domain.Exact(curve.Times[Math.Max(0, selected - 2)]);
         var next = Domain.Exact(curve.Times[Math.Min(curve.ControlPointCount - 1, selected + 1)]);
@@ -235,6 +251,7 @@ public static class SceneGranny2CurveBounds
             result[lane] = arithmetic.Add(arithmetic.Add(arithmetic.Multiply(first, Domain.Exact(controls[lane])),
                     arithmetic.Multiply(second, Domain.Exact(controls[curve.ComponentCount + lane]))),
                 arithmetic.Multiply(final, Domain.Exact(controls[2 * curve.ComponentCount + lane])));
+        return (mix, final);
     }
 
     /// <summary>Finds the first later knot with logarithmic work even when duplicate runs are large.</summary>

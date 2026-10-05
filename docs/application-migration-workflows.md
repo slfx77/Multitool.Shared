@@ -15,6 +15,16 @@ source. It separates existing adoption, adapter work and unfinished prerequisite
 and identifies recorded-pin/working-checkout differences before the next consumer
 pass. This is source planning evidence, not a new build or GUI acceptance result.
 
+**AWE Files frame recovery — October 4:** source `886c49f5` / Shared pin
+`535f8b87` passes Windows Release with zero warnings/errors. Actual native Files
+interaction retains usable pixels and restores the selector after a corrupt
+second frame, then recovers to a valid second frame. Consecutive selections and
+same-folder Refresh pass; normal window closure releases the fixture files.
+The process exit code was unavailable. In-flight overlap, different-folder
+replacement and Textures failure restoration remain open. The existing
+[component record](image-frame-selection.md) and
+[visual review](awe-visual-review-20260930.html#image-recovery) retain exact scope.
+
 **AWE static Granny 2 adoption - October 1:** runtime `ec771637` / Shared pin
 `0478fea3` completes the eligible static writer's application route. Original clip
 inventory and selected/unselected coverage are explicit; bounded source warnings

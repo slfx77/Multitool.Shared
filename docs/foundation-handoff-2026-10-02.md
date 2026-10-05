@@ -760,3 +760,72 @@ were compressed from 963,053 to 54,912 bytes with decoded-hash verification.
 No new backup, checkout, payload copy or build tree; application pins, peer dirt
 and BMT bundle `8ca8c5e2` remain untouched. All six milestones and TB1-TB6 remain
 active and incomplete.
+
+## Follow-up — October 4 evening: native work attribution and Files recovery
+
+Shared `b441f2cf` adds fixed-size failure-only work context to the existing
+Blender phase traversal. Six disjoint stage totals cover the exact admitted
+phase-local work delta, including partial failures and retries. Original
+exception identity, stack, resource tag and cancellation remain unchanged.
+It passes 26 focused cases. The first normal Reporter measurement reaches
+attempt 13 / native revision 504 and exhausts work at interval
+`[0, 2.910383e-11]` in phase 0. Of 1,035,128 phase-local units, geometry uses
+406,994; singleton enclosure 259,284; native refinement 197,050; interval
+enclosure 111,854; preparation 59,745; other aggregation 201.
+
+Shared `e04f6e5d` generalizes the existing guaranteed stored-key-load proof to
+complete narrow intervals. Every possible fuzzy-match key remains in the hull,
+including dense and STEP controls and subnormal flushing. If no key certainly
+matches every reachable frame, the original complete chord/error fallback runs.
+The source, native arithmetic, timeline, tolerance and work limits are unchanged.
+Full runtime/test builds and all **57** focused cases pass, with 103/113 warnings.
+The new warning is S1244 in the work-context test, not the earlier suspected
+nullable-flow issue. `c4c3c503` keeps its explicit non-null assertion improvement;
+test-only `85c309cd` fixes the actual finding with stored-time-bit comparison.
+Its ten affected cases pass and restore the 112-warning test baseline; runtime
+remains the identical `e04f6e5d` payload. Do not count this as 67 distinct cases.
+
+Blender 5.1.1 build `b70da489d7f4`, executable SHA-256
+`B952B58CAFE44050AE016BDA94C91DE0968B028B1C7082A824D7087985619642`, also
+evaluates **520 samples / 13 cases** through actual slotted F-curves. Narrow
+sparse ranges return stored values, dense/mixed-STEP ranges remain inside the
+possible-key hull, and partial-range controls retain interpolation/held values
+outside the snapping region. This corroborates samples only; the implementation's
+continuous bound still depends on its documented arithmetic premises.
+
+The final original Reporter run **still fails** at the persistent work limit.
+It reaches attempt 13 / revision 504 and accepts an interval
+`[2.3646862e-11, 2.4556357e-11]`, then cannot admit the 45-node aggregation charge
+with sixteen units left. The narrower bounds do not establish useful full-clip
+progress or speedup. There is no complete phase, saved output/readback or new
+character render. Next isolate the complete position/normal maximum for a single
+original window using the exact retained candidate cache. A no-export diagnostic
+runner is being prepared; a stopped process's JSON cannot recreate its cache.
+Do not respond by weakening limits or repeating unchanged full export attempts.
+
+Receipts in the existing Reporter reproduction: `build-native-work-context.json`,
+`native-work-context-blend.json`, `build-native-snap-window.json`,
+`build-native-work-context-bits.json`, `native-snap-window-blend.json` and
+`fcurve-narrow-domains-20261004{,-receipt}.json`. Build transcripts retain the
+precise analyzer output. The work-context and snap-window callable reviews are
+anchored to `85c309cd` and `e04f6e5d` respectively (37 and 14 authored entries).
+
+AWE runtime `886c49f5`, documentation `2eaf8d9`, pin `535f8b87`: Windows Release
+build passes with zero warnings/errors. Actual Files interaction verifies corrupt
+second-frame restoration of both selector and displayed pixels, recovery to a
+valid blue second frame, consecutive image selection and same-folder Refresh.
+Native Close terminates the process; all eight fixtures remain byte-identical
+and allow exclusive opens. The exit code is unavailable and its raw assertion is
+retained; in-flight overlap, different-folder replacement, Textures failure recovery
+and wider lifecycle coverage remain open. The initial malformed-fixture attempt
+was tolerated and is not failure-recovery evidence. The corrected build receipt
+retains the wrapper's original null exit-code bookkeeping mistake separately.
+[Image acceptance record](image-frame-selection.md) and
+[actual screenshots](awe-visual-review-20260930.html#image-recovery).
+
+All build, GUI and native-probe processes are terminal. Eight owned logs were
+compressed from 229,353 to 14,993 bytes after decoded-hash checks. The small
+fixtures, screenshots and sampled-curve JSON remain as targeted evidence in the
+existing reproduction tree. No backup, checkout, build tree or payload copy was
+created. Other application pins, peer dirt and BMT bundle `8ca8c5e2` are preserved.
+The full six-milestone/TB1-TB6 program remains active and incomplete.

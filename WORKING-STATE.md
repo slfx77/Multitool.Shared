@@ -9,41 +9,54 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: position admission and incremental sampling validated; Reporter work exhaustion remains (October 4).**
+**Active: AWE Files recovery verified; narrow Blender key bounds implemented; Reporter remains incomplete (October 4).**
 
-Canonical Shared `55ff315f` includes position admission `7d8cb5f3`, its test guard
-`f31904c6`, Core incremental sampling `7fd8bf4d` / `288a0b8e`, and Blender adoption.
-Optional contractions are omitted only after complete conservative position
-bounds pass. Refinement now preserves old native sample bits and evaluates only
-new keys, with complete destination preparation and geometry comparison retained.
-Source identities, clocks, tolerances, memory/work limits and atomic ownership remain.
+Canonical runtime `e04f6e5d` extends Blender's existing singleton key-load bounds
+across a complete narrow interval only when one key certainly matches every
+reachable frame. Every possibly selected nearby key remains in the hull. Wide
+and uncertain intervals retain the original chord/error fallback. No source,
+clock, fidelity tolerance, memory or work allowance changed.
 
-Position checks: 99 focused cases pass; the nine affected test-helper cases pass
-after its guard correction. Final incremental builds at `55ff315f` pass with
-197/314 Core and 103/112 Blender runtime/test warnings, zero errors and no new
-changed-file findings. All nine Core refinement cases and 57 Blender cases pass;
-two explicit saved-file integration cases remain unrun. The first Core run's
-36 passes used the original pre-polish runtime; the final build replaces it and
-its sampler PDB checksum matches current committed source. This is not a second
-36-case run. Receipts: `build-position-admission[-guard].json`,
-`build-incremental-native-core[-final].json`, `build-incremental-native-blender.json`.
-Scoped source-hashed reviews cover position admission and incremental sampling.
+Work diagnostics `b441f2cf` retain six cumulative stages, original phase/revision,
+exact interval/point bits and queue sizes on the unchanged propagated exception.
+At `e04f6e5d`, Full isolated Blender/runtime tests pass all 57 focused cases with
+103/113 warnings, zero errors. The sole new warning was exact-float S1244 in a
+test, not nullable flow. Test-only `85c309cd` compares stored time bits; its ten
+cases pass and restore the 112-warning baseline against unchanged runtime.
+The earlier `c4c3c503` assertion clarification remains useful but did not fix that
+warning. Native Blender 5.1.1 also passes 520 sampled curve evaluations over 13
+sparse/dense/STEP/partial-snap cases. This is sampled corroboration, not a proof
+of continuous coverage. Source-hashed component reviews remain scoped.
 
-Normal Reporter conversion still exhausts the unchanged persistent work allowance,
-after 504 retained per-track updates. The final stack stops in destination chord
-sampling during a hierarchy-window query. `native-incremental-sampling-blend.json`
-records the exact payload. No completed export, saved readback or new render.
-The previous position-only run also reached 504 updates; this is not an equal-work
-benchmark or evidence of full clip progress. Next: capture cumulative work by
-refinement stage and attempted time window before selecting another optimization.
+The original Reporter conversion still exhausts persistent work on attempt 13,
+revision 504, while including the accepted interval
+[2.3646862e-11, 2.4556357e-11] seconds. Sixteen work units remain before a rejected
+45-node charge. No complete phase, saved export/readback or new character render.
+The earlier measured failure was [0, 2.910383e-11]; the new useful local bounds do
+not establish useful full-clip progress or speedup. Next: isolate one complete
+original geometry window and its source/destination position/normal maximum
+before another optimization. A bounded diagnostic is being prepared; no repeat
+full run is justified without new evidence.
 
-All owned builds/conversions are terminal; component worker claims are released.
-The one reproduction remains
-`TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified`.
-Seven completed logs are compressed with verified decoded hashes (963,053 bytes
-to 54,912 bytes). No new backup, checkout, payload copy or build tree. Consumer
-pins, peer dirt and BMT bundle `8ca8c5e2` remain untouched. All M1-M6/TB1-TB6
-implementation, integration and release acceptance remain required.
+AWE runtime `886c49f5`, documentation `2eaf8d9`, exact Shared pin `535f8b87`:
+Windows Release Full build passes with zero warnings/errors. Actual Files GUI
+checks verify corrupt second-frame selector/pixel restoration, later valid blue
+frame, consecutive selections and same-folder source Refresh. Native Close
+terminates the process; all eight fixtures remain byte-identical and allow
+exclusive opens. Exit code, in-flight overlap and different-folder replacement
+remain unverified. Textures failure recovery stays open. The visual review page
+now includes actual failure/recovery screenshots; no application runtime or pin
+changed. The build receipt retains its corrected caller-exit-code bookkeeping
+mistake, and the GUI receipt retains its unavailable-exit-code assertion.
+
+All builds, GUI and native probe processes are terminal. Records are in the
+existing `TestOutput/archive-waveform-20260914` tree: image-frame-retirement
+build/GUI receipts and the single Reporter reproduction's `build-native-*`,
+`native-work-context-blend.json`, `native-snap-window-blend.json` and
+`fcurve-narrow-domains-20261004*`. Eight terminal logs compressed from 229,353 to
+14,993 bytes after decoded-hash checks. No backups, checkouts, payload copies or
+new build trees. Peer dirt, application pins and BMT bundle `8ca8c5e2` are preserved.
+All M1-M6 and TB1-TB6 implementation, adoption and release gates remain active.
 
 **Previous checkpoint: Claude Code, October 3 afternoon, `c4be4a85`.**
 

@@ -9,29 +9,29 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: finite HALF encoder integrated; source adapters and adoption remain open (October 5).**
+**Active: HALF DDS source view and EXR encoder integrated; application adoption pending (October 5).**
 
-Canonical Shared merged the four encoder additions from `99eb3465` at `2b62c8ba`.
-The Media API encodes explicit finite binary16 RGBA words into a bounded EXR
-without numeric conversion; its fixed layout and nonfinite refusal stay explicit.
+Canonical Shared merged the four DDS-view additions from `e9a03e80` at `cd2718b9`,
+after the finite HALF encoder at `2b62c8ba`. The view borrows original/header/pixel
+slices, preserves raw declarations and HALF words, and requires explicit source
+identity. It does not assume the encoder's finite-only policy or own input lifetime.
 
-Verified peer evidence includes 37 focused passes, one explicit package-producer
-pass and four production encoder calls. Their output passes 34 Blender launches,
-retaining original-source pixel values/signed zeros in two synthetic HALF fixtures;
-two SNORM fixtures refuse and all 15 faults are detected. Sixteen chain controls
-also pass. Full2 retains 455 Media/test warnings and the Blender build 215 warnings,
-with zero errors. No identical build or native rerun was performed.
+Verified DDS evidence covers 2,213 source files and exact retained/current binaries:
+75 focused plus 170 neighboring cases pass, with no skips/failures. The Full build
+has 697 existing warnings and zero errors. The initial incomplete namespace-filter
+run stays excluded. No identical build or test rerun was performed.
+See `docs/validation/half-dds-integration-20261005.json`.
 
-The peer started its next DDS build during review. Test-consumer binaries matched
-on first inspection; later replaced generated copies are identified in the receipt,
-with the actual encoder probe and native artifacts still independently checked.
-See `docs/validation/half-encoder-integration-20261005.json`.
+The encoder's earlier four actual calls, 34 native launches and 15 fault controls
+qualify only its synthetic fixture path. Those receipts, including producer-output
+replacement during review, remain in `docs/validation/half-encoder-integration-20261005.json`.
+They do not establish a new adapter's source-bound conversion or material fidelity.
 
-Only committed encoder paths were merged; the four pending DDS-view paths remain
-on Bethesda's branch under their existing grant. AWE remains `0dfacc3` / Shared
-`5cf29f32`; Foundation moved no consumer pins. Source-bound adapters, retail/material
-sampling, other layouts, full T4/T5 and consumer adoption remain open. Foundation
-retains R1/R2/reusable preparation. Owned checks are terminal; existing dirt remains.
+AWE remains `0dfacc3` / Shared `5cf29f32`; Foundation moved no consumer pins.
+BMT adapters, typed provenance, descriptor agreement, resource lifetime, actual
+consumer adoption, retail/material/layout coverage and full T4/T5 remain open.
+Foundation retains R1/R2/reusable preparation. Owned checks are terminal; existing
+uncommitted work remains preserved.
 
 **Previous checkpoint: Blender image component integrated (October 5).**
 

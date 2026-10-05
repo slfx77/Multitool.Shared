@@ -9,7 +9,29 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: GLB bundle integrated; AWE game material policy remains next (October 5).**
+**Active: Blender source carrier integrated; consumer adoption remains open (October 5).**
+
+Shared merged the 19 granted carrier and test paths at `3b2a38f6`, then corrected
+source-dump-only readback summary reporting at `0edb62da`. Original immutable
+ModelDocument values and package bytes now survive saved Blender files through
+versioned, bounded Text records; native geometry limitations remain explicit.
+At merge, the Blender dependency graph matches the peer-tested source. Verified
+records show 1,446 passing module cases with 34 explicit exclusions, plus a
+separate Blender 5.1 save/reopen case with 23 corruptions and four literal controls.
+Full build warnings remain 103/112, with zero errors. The summary-only correction
+passes four local argument-parser/helper checks; no identical build or Blender
+rerun was performed. See `docs/validation/blender-carrier-integration-20261005.json`
+and `docs/blender-source-carriers.md` for source hashes, bounds and limitations.
+
+Application pins remain unchanged. Bethesda retains the separate All eligibility
+component and the newly granted rigid-skin test repair; neither is part of this
+merge. Foundation retains R1/R2/reusable preparation and AWE adoption. Retail
+coverage, native rendering, reader completeness, peak memory and broad saved-file
+acceptance remain open. All Foundation checks are terminal, with no new backup,
+checkout, payload copy, WSL invocation or publication. The previously blocked
+engine-trace evidence step below remains unresolved.
+
+**Previous checkpoint: GLB bundle integrated (October 5).**
 
 Canonical Shared merged Bethesda's committed GLB bundle `570b8665` at
 `65d1fd37`. The merge's runtime, test and build inputs match Bethesda's Full

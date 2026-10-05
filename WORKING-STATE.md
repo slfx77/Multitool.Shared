@@ -9,7 +9,24 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: qualified Granny texture selection committed; native appearance tests and fidelity remain open (October 5).**
+**Active: independent native/browser appearance checks checkpointed; fresh build waits for memory (October 5).**
+
+AWE `e48d38e` checkpoints the eleven affected appearance cases with separate
+literal native-rest/animation and compatibility-browser expectations. Raw group
+placement, full quadratic duration, exact binds/weights/controls, static zero-clip
+checks and native saved-file readback are retained. Material/image/source ownership,
+unsupported-codec diagnostics and cancellation coverage remain.
+
+This test-only checkpoint is UNBUILT. One Full test-project attempt timed out at
+the normal4 GiB admission gate before compilation or test execution; latest native
+Windows check reports about2.88 GiB free. No heavy process remains running.
+Run the recorded build2 command, then
+`TestOutput/gr2-native-appearance-20261005/run.ps1 -RunName tests1` in canonical AWE.
+See `docs/validation/awe-native-appearance-regressions-20261005.json` for exact inputs,
+commands and the first admission refusal. Do not count the eight old failures as
+resolved until the revised cases pass, or replace writer failures with accepted skips.
+
+**Last verified runtime: qualified Granny texture selection (October 5).**
 
 Canonical AWE `3a049ca` uses retained LCP engine texture-selection rules for the
 exact nearest executable/DLL pair. Generic behavior remains for other revisions.
@@ -25,11 +42,10 @@ See `docs/awe-visual-review-20260930.html#material-selection` and
 
 The broader110-case run has98 passes,9 failures and3 explicitly filtered corpus
 cases. The new serialization failure is fixed and rechecked above. Eight older
-appearance cases remain unchanged: legacy validation/helper-node expectations
-conflict with retained native rigs; one curve fixture lacks its original frame
-and full declared duration. Next repair these with independent native hierarchy,
-skin and clock expectations while retaining separate legacy export/replay coverage.
-Do not switch validators or accept fallback merely to make the tests pass.
+appearance cases failed because legacy validation/helper-node expectations
+conflicted with retained native rigs and one fixture lacked its original frame
+and full duration. Their new expectations are checkpointed above but unexecuted.
+This historical failing run is retained; it is not replaced by an assumed pass.
 
 GUI visual acceptance remains OPEN. Ordinary AWE no-model startup/Settings and
 unchanged NMT Settings also yield black window captures while responding to UIA.

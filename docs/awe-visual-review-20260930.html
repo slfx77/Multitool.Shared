@@ -57,7 +57,8 @@
     <p class="notice"><strong>Eye posing remains authored.</strong> These captures do not add or demonstrate gaze tracking toward the viewer. The character GUI also retains its visible “Incomplete preview” warning. Earlier screenshots retain their recorded source versions; the current static export increment does not establish completed migration or a clean release.</p>
   </header>
   <nav aria-label="Review sections">
-    <a href="#prepared-captures">Current native capture check</a>
+    <a href="#material-selection">Current material-selection check</a>
+    <a href="#prepared-captures">Preparation reuse checkpoint</a>
     <a href="#barrel-depth">Barrel transparency correction</a>
     <a href="#native-animation">Native animation and conversion preview</a>
     <a href="#image-recovery">Image-frame failure recovery</a>
@@ -75,6 +76,23 @@
     <a href="#jimmy">Historical Jimmy portrait</a>
     <a href="#door">Jimmy Neutron model</a>
   </nav>
+
+  <section id="material-selection" aria-labelledby="material-selection-title">
+    <h2 id="material-selection-title">Material selection follows the identified game revision</h2>
+    <p>AWE now selects Granny 2 textures using the retained Lights, Camera, Pants! lookup rules when the source contains the exact identified engine files. Other revisions retain the existing generic lookup. Preview, inspection and conversion share this selection and its source metadata.</p>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/staged-preparation-20261005/material-selection/barrel-source.png"><img src="../TestOutput/staged-preparation-20261005/material-selection/barrel-source.png" width="640" height="480" alt="Fresh native original Granny barrel render, with solid front planks and no rear band showing through."></a></div>
+        <figcaption>The original barrel and unchanged saved GLB still exactly match the corrected render.</figcaption>
+      </figure>
+      <figure>
+        <div class="image"><a href="../TestOutput/staged-preparation-20261005/material-selection/reporter-half.png"><img src="../TestOutput/staged-preparation-20261005/material-selection/reporter-half.png" width="640" height="480" alt="Fresh native Reporter idle pose at half a second, with purple jacket and headset."></a></div>
+        <figcaption>Original Reporter idle at 0.5 seconds. <a href="../TestOutput/staged-preparation-20261005/material-selection/reporter-0.png">Pose at zero seconds</a>. Both frames match the previous capture exactly.</figcaption>
+      </figure>
+    </div>
+    <p class="meta">October 5: AWE <code>3a049ca</code>, unchanged Shared pin <code>c11b7268</code>. Windows build passes with three existing warnings; 49 focused cases and four native captures pass. <a href="validation/awe-gr2-material-selection-20261005.json">Source, test failures and image evidence</a>.</p>
+    <p class="notice">Eight older appearance-test failures remain open. These unchanged offscreen renders check regressions; they do not establish original-game shading or completed animated conversion. Whole-window captures remain black on ordinary AWE and unchanged Neversoft startup, so GUI visual acceptance also remains open.</p>
+  </section>
 
   <section id="prepared-captures" aria-labelledby="prepared-captures-title">
     <h2 id="prepared-captures-title">Current native captures after preparation reuse</h2>

@@ -9,31 +9,34 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: native preparation reuse committed; GUI composition and fidelity gates remain open (October 5).**
+**Active: qualified Granny texture selection committed; native appearance tests and fidelity remain open (October 5).**
 
-Shared `c11b7268` stages renderer-owned GUI preparation. Canonical AWE `dbdb12a`
-adopts that exact pin, shares the renderer sample for framing/admission, and removes
-the extra material-only pose allocation from capture/thumbnail preflight. Source
-capability checks, pose validation and capture-owned sample admission remain.
-Rejected GUI candidates preserve the current preview/camera; queued preparation
-and source retirement remain owned by the existing controller.
+Canonical AWE `3a049ca` uses retained LCP engine texture-selection rules for the
+exact nearest executable/DLL pair. Generic behavior remains for other revisions.
+Preview, inspection and conversion share bounded selection and source metadata;
+the appearance recipe is versioned. Shared runtime/pin remains `c11b7268`.
 
-Native preparation79 and selection7 pass. The latest incremental Full Windows
-build has3 existing WIN2D0001 warnings/zero errors. Four fresh native offscreen
-captures pass. Original and exported barrel PNGs exactly match the prior corrected
-image; original Reporter animation renders at0 and0.5seconds with distinct poses.
-See `docs/awe-visual-review-20260930.html` and the two October5 receipts:
-`docs/validation/awe-staged-preparation-20261005.json` and
-`docs/validation/awe-capture-preflight-20261005.json`.
+Final49 focused cases pass. Full incremental portable build has0 warnings/errors;
+Windows build has3 existing WIN2D0001 warnings/zero errors. This is not full-repository
+warning clearance. Four fresh native captures match all previous corrected PNGs,
+including the solid barrel and original Reporter idle samples at0 and0.5seconds.
+See `docs/awe-visual-review-20260930.html#material-selection` and
+`docs/validation/awe-gr2-material-selection-20261005.json`.
 
-GUI visual acceptance remains OPEN: both ordinary and screen-DC captures show
-an entirely black XAML client, even after verified Settings navigation/resize.
-UIA, native submission and orderly retirement pass. Narrow startup/resource/payload
-and event-log review found no confirmed cause. Do not repeat the same capture
-loop or treat offscreen renders as GUI proof. Next diagnostic should isolate a
-normal no-model startup from native-viewport activation before changing code.
-Source/game material fidelity and R1/R2 animated conversion also remain unfinished;
-this preparation increment does not solve them or claim measured speed/memory savings.
+The broader110-case run has98 passes,9 failures and3 explicitly filtered corpus
+cases. The new serialization failure is fixed and rechecked above. Eight older
+appearance cases remain unchanged: legacy validation/helper-node expectations
+conflict with retained native rigs; one curve fixture lacks its original frame
+and full declared duration. Next repair these with independent native hierarchy,
+skin and clock expectations while retaining separate legacy export/replay coverage.
+Do not switch validators or accept fallback merely to make the tests pass.
+
+GUI visual acceptance remains OPEN. Ordinary AWE no-model startup/Settings and
+unchanged NMT Settings also yield black window captures while responding to UIA.
+Display affinity/cloaking and desktop/session checks found no confirmed cause.
+The no-model isolation step is done; do not repeat unchanged screenshot loops or
+treat offscreen renders as GUI proof. Source-game shading and R1/R2 animated
+conversion remain unfinished; no new engine execution/disassembly was performed.
 
 AWE is committed and clean; all owned checks are terminal. Other consumer pins,
 peer dirt and Bethesda's unvalidated snapshot5 remain untouched. Full M1-M6,

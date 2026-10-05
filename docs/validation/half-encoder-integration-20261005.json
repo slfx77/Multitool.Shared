@@ -1,0 +1,159 @@
+{
+  "schema": "component-validation-v1",
+  "dateUtc": "2026-10-05 13:46:01 UTC",
+  "component": "Finite HALF OpenEXR encoder",
+  "headBefore": "1cccd070f0a96b1edd6232a5b6ef883236735d10",
+  "peerCommit": "99eb346533cd79f1be03be5db9a59cc53c158fad",
+  "prospectiveTree": "e5c60177655b5210608c02082f575478e068e917",
+  "files": [
+    "docs/openexr-half-scanline.md",
+    "src/Slfx77.Multitool.Media/Images/OpenExr/OpenExrHalfEncoder.cs",
+    "tests/Slfx77.Multitool.Media.Tests/Images/OpenExrHalfEncoderTests.cs",
+    "tests/Slfx77.Multitool.Media.Tests/Images/OpenExrHalfTestOracle.cs"
+  ],
+  "peerTreeDifferences": [
+    "INTER-SESSION.md"
+  ],
+  "checkpointSha256": "7758ace64acfadb227994b124f08d582d0676b80fe2e53d409881597b6b4f7e9",
+  "sourceSnapshotsVerified": [
+    {
+      "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\adopted-plan-20261005\\half-encoder-build-full-2\\source.json",
+      "sha256": "cbe38cf8b68c1c706e276dd5ca67974e284f58afdefdfd6ad482bbb68d31dba7",
+      "files": 2210
+    },
+    {
+      "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\adopted-plan-20261005\\half-package-build-full-1\\source.json",
+      "sha256": "21a24fe3f057fd1b35615ce1f384628d9892311bbe2fd5986e89da7fb9014a78",
+      "files": 1878
+    }
+  ],
+  "receiptHashesVerified": {
+    "half-encoder-build-full-1/build-result.json": "9308fc28cf46fbdf088aa68ceb7168ce7001c5a1c9566da490905042c2605ac9",
+    "half-encoder-build-full-2/build-result.json": "190bb9daf3fbbccaf4f7e5b42083c3fdcc7afa1fa18636f12e06b0007a59d2b3",
+    "half-encoder-focused-1/receipt.json": "de44212edbd21ed6065135ab02e0945957abae5e0b75b7039d4d83482b820f4c",
+    "half-package-build-full-1/build-result.json": "a6c7a961dd251af583cc1a0851ddbf1b13f430a2e69a289705aec60f20d304c6",
+    "encoder-chain-controls-1/result.json": "34a2f088ee9b510107d264dec6e456f0a5e03756eda3f47891d37b1806693a1e",
+    "actual-half-encoder-1/encoder-result.json": "a5790a54e704e3cc69223699d2e1311a269cc61e9f52e444bfb7942ba862e1f7",
+    "actual-half-encoder-1/inputs/encoder.json": "2dc2612bd8fd9cec99a69e3b417db87ca6a8494d1153f3b07742bff653207a82",
+    "actual-half-producer-1/receipt.json": "090fdd8efbfc6426e468492cbbfd3b40603aef8b0abe216454440c0ea49d0d19",
+    "actual-half-producer-1/producer-execution.json": "0cf20153f0b7c0f1533a17fab8cd9976407004ac808f27b724160fef283dea8d",
+    "actual-half-inspection-1/result.json": "4afb9b62a5cefe27f9c46808cdb63143493a7228ce255c2fb7a946ce3f76e43a",
+    "actual-half-native-1/result.json": "9e7883d3c3810de77e0fac41e07f2c5ee2c1a3ed0e05cd23222287b41f8e9463",
+    "actual-half-native-1/data/receipt.json": "e46af3376300cdc48b072318f765b1c32bca7fb420ae07dcc162401967f94aa4",
+    "actual-half-native-1/encoder-native-chain.json": "d5e2fc00091762c8a8fa0cb2b07793d3c51d70070f48bab23277312d6a7849b1"
+  },
+  "tests": [
+    {
+      "name": "half-encoder-focused-1",
+      "passed": 37,
+      "skipped": 0,
+      "junitSha256": "a027782a099a270dbed8a15bc8464deeb91a88cd99b26560c835a535a09a646f",
+      "consumerFilesVerifiedBeforePeerRebuild": 27
+    },
+    {
+      "name": "actual-half-producer-1",
+      "passed": 1,
+      "skipped": 0,
+      "junitSha256": "d9727e6bf4fc09c2c1e5c1ab90b945c0060b22961bf93386a077a1df86e5ae18",
+      "consumerFilesVerifiedBeforePeerRebuild": 23
+    }
+  ],
+  "actualEncoderCalls": 4,
+  "nativeLaunches": 34,
+  "faultControlsDetected": 15,
+  "chainControls": 16,
+  "qualifiedFixtures": [
+    "dxgi10",
+    "legacy113"
+  ],
+  "unsupportedFixtures": [
+    "bc5snorm",
+    "rgba8snorm"
+  ],
+  "nativePeakPrivateBytes": 326459392,
+  "nativeMinimumAvailableBytes": 6449672192,
+  "nativeInputPins": 1964,
+  "contextPins": 2268,
+  "generatedCopiesReplacedAfterEarlierLiveVerification": {
+    "C:\\dev\\Multitool-worktrees\\shared-glb-lowering-20261003\\tests\\Slfx77.Multitool.Media.Tests\\obj\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.dll": {
+      "expectedSha256": "05568a7fae6bac13ba564aab0ca75ae3c479c3c78acf2daaf63963a3d3f34bc2",
+      "matchingConsumerVerifiedEarlierThisTurn": "C:\\dev\\Multitool-worktrees\\shared-glb-lowering-20261003\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.dll"
+    },
+    "C:\\dev\\Multitool-worktrees\\shared-glb-lowering-20261003\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.dll": {
+      "expectedSha256": "05568a7fae6bac13ba564aab0ca75ae3c479c3c78acf2daaf63963a3d3f34bc2",
+      "matchingConsumerVerifiedEarlierThisTurn": "C:\\dev\\Multitool-worktrees\\shared-glb-lowering-20261003\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.dll"
+    },
+    "C:\\dev\\Multitool-worktrees\\shared-glb-lowering-20261003\\src\\Slfx77.Multitool.Media\\obj\\Release\\net10.0\\Slfx77.Multitool.Media.dll": {
+      "expectedSha256": "21227ae4d3f333b8cbfa0e882e1492b2588d49845cb1a7c34819da0fea1052ca",
+      "matchingConsumerVerifiedEarlierThisTurn": "C:\\dev\\Multitool-worktrees\\shared-glb-lowering-20261003\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll"
+    },
+    "C:\\dev\\Multitool-worktrees\\shared-glb-lowering-20261003\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll": {
+      "expectedSha256": "21227ae4d3f333b8cbfa0e882e1492b2588d49845cb1a7c34819da0fea1052ca",
+      "matchingConsumerVerifiedEarlierThisTurn": "C:\\dev\\Multitool-worktrees\\shared-glb-lowering-20261003\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll"
+    },
+    "C:\\dev\\Multitool-worktrees\\shared-glb-lowering-20261003\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll": {
+      "expectedSha256": "21227ae4d3f333b8cbfa0e882e1492b2588d49845cb1a7c34819da0fea1052ca",
+      "matchingConsumerVerifiedEarlierThisTurn": "C:\\dev\\Multitool-worktrees\\shared-glb-lowering-20261003\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll"
+    },
+    "C:\\dev\\Multitool-worktrees\\shared-glb-lowering-20261003\\src\\Slfx77.Multitool.Core\\obj\\Release\\net10.0\\Slfx77.Multitool.Core.dll": {
+      "expectedSha256": "eba5acc92e4943fa3eecb79f7fa3ba340e2e111346a95f13424b95768fd3e1c2",
+      "matchingConsumerVerifiedEarlierThisTurn": "C:\\dev\\Multitool-worktrees\\shared-glb-lowering-20261003\\tests\\Slfx77.Multitool.Media.Blender.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll"
+    },
+    "C:\\dev\\Multitool-worktrees\\shared-glb-lowering-20261003\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll": {
+      "expectedSha256": "eba5acc92e4943fa3eecb79f7fa3ba340e2e111346a95f13424b95768fd3e1c2",
+      "matchingConsumerVerifiedEarlierThisTurn": "C:\\dev\\Multitool-worktrees\\shared-glb-lowering-20261003\\tests\\Slfx77.Multitool.Media.Blender.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll"
+    },
+    "C:\\dev\\Multitool-worktrees\\shared-glb-lowering-20261003\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll": {
+      "expectedSha256": "eba5acc92e4943fa3eecb79f7fa3ba340e2e111346a95f13424b95768fd3e1c2",
+      "matchingConsumerVerifiedEarlierThisTurn": "C:\\dev\\Multitool-worktrees\\shared-glb-lowering-20261003\\tests\\Slfx77.Multitool.Media.Blender.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll"
+    },
+    "C:\\dev\\Multitool-worktrees\\shared-glb-lowering-20261003\\src\\Slfx77.Multitool.Media.Processing\\obj\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll": {
+      "expectedSha256": "6746cc15b7d32fba6263af42af86518bac07b07b8b6c29a8f252084df2b13aca",
+      "matchingConsumerVerifiedEarlierThisTurn": "C:\\dev\\Multitool-worktrees\\shared-glb-lowering-20261003\\tests\\Slfx77.Multitool.Media.Blender.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll"
+    },
+    "C:\\dev\\Multitool-worktrees\\shared-glb-lowering-20261003\\src\\Slfx77.Multitool.Media.Processing\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll": {
+      "expectedSha256": "6746cc15b7d32fba6263af42af86518bac07b07b8b6c29a8f252084df2b13aca",
+      "matchingConsumerVerifiedEarlierThisTurn": "C:\\dev\\Multitool-worktrees\\shared-glb-lowering-20261003\\tests\\Slfx77.Multitool.Media.Blender.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll"
+    },
+    "C:\\dev\\Multitool-worktrees\\shared-glb-lowering-20261003\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll": {
+      "expectedSha256": "6746cc15b7d32fba6263af42af86518bac07b07b8b6c29a8f252084df2b13aca",
+      "matchingConsumerVerifiedEarlierThisTurn": "C:\\dev\\Multitool-worktrees\\shared-glb-lowering-20261003\\tests\\Slfx77.Multitool.Media.Blender.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll"
+    }
+  },
+  "sourceCommitEolNormalizationVerified": true,
+  "buildWarnings": {
+    "MediaAndTestsFull2": 455,
+    "BlenderRuntimeAndTests": 215
+  },
+  "buildErrors": 0,
+  "mergeCommit": "2b62c8ba7f236d769220dc8b773ecd5c262ce54e",
+  "dirtyPathsPreserved": {
+    "INTER-SESSION.md": "76afe65b1c10d896c166f077e512042b97314fac96cf2b50bbf4ff2df3dbf4f0",
+    "WORKING-STATE.md": "5b53b51bdaa1d4481323739b13a372fc1183947dce71b977df73061392dd7351",
+    "docs/bethesda-session-handoff.md": "b8b1bbd948346bc12fedcf48495324e7b6d77e562be5044e1aa840c263fa5099",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.BMT.txt": null,
+    "src/Slfx77.Multitool.WinUI.Direct3D12/packages.lock.json": "2371232aedfe698f181cd7e3abc36bde2e75e7d1a7249dd180719e848c68d3c2",
+    "src/Slfx77.Multitool.WinUI/packages.lock.json": "47602abe44492cf764e3633d9dac1848fe2e8f082fc3ad2638e2f22d7d5d4348",
+    "tools/Slfx77.Multitool.NativeRendering.Sample/packages.lock.json": "06e6fd422ad8c1951707e060e611e36bc86582a6574d662aebe8b3ec8202135c"
+  },
+  "indexEmpty": true,
+  "verification": {
+    "freshFoundationBuildOrBlenderRun": false,
+    "method": "Focused final-source comparison plus live verification of committed blobs, source manifests, saved build/JUnit receipts, test-consumer and external encoder-probe payloads, original/encoded fixtures and native observations/saved-file hashes.",
+    "receiptRoot": "C:/dev/Multitool/BethesdaMultitool/TestOutput/adopted-plan-20261005",
+    "rebuildNote": "The peer began compiling the separately granted DDS view during this review. All 27 Media-test and 23 Blender-test consumer files matched their recorded hashes when first inspected. Some producer and Media-test outputs were then replaced; their prior verification and the still-preserved actual encoder probe were used. Changed generated paths are listed explicitly; no claim that the current whole peer output directory still equals the encoder checkpoint.",
+    "eolNote": "All four committed files match the tested working bytes after CRLF/LF normalization. Prospective and merged source trees match the tested peer except INTER-SESSION.md.",
+    "warningsNote": "Full1's nine introduced findings were repaired. Full2 retains 455 Media/test warnings, while unchanged dependency qualification stays with Full1. Blender build retains 215 warnings. Both final builds have zero errors; not clean analyzer acceptance."
+  },
+  "consumerPinsMoved": false,
+  "excludedFromMerge": [
+    "The four uncommitted DDS surface-view paths on the peer branch.",
+    "BMT source adapters and pending consumer adoption."
+  ],
+  "limits": [
+    "Fixed single-surface, zero-origin, square-pixel, uncompressed HALF EXR profile; nonfinite source words refuse before output allocation.",
+    "Actual encoder qualification is limited to two synthetic DDS fixture families and two image identities each; not format-wide or retail/material fidelity.",
+    "DDS source admission, source/descriptor/provenance/lifetime agreement and production adoption remain separate.",
+    "Other numeric formats/layouts, complete T4/T5, native rendering, R1/R2/reusable preparation and the complete six-milestone program remain open."
+  ]
+}

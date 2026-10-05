@@ -9,7 +9,31 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: Blender image component integrated; consumer adoption remains open (October 5).**
+**Active: finite HALF encoder integrated; source adapters and adoption remain open (October 5).**
+
+Canonical Shared merged the four encoder additions from `99eb3465` at `2b62c8ba`.
+The Media API encodes explicit finite binary16 RGBA words into a bounded EXR
+without numeric conversion; its fixed layout and nonfinite refusal stay explicit.
+
+Verified peer evidence includes 37 focused passes, one explicit package-producer
+pass and four production encoder calls. Their output passes 34 Blender launches,
+retaining original-source pixel values/signed zeros in two synthetic HALF fixtures;
+two SNORM fixtures refuse and all 15 faults are detected. Sixteen chain controls
+also pass. Full2 retains 455 Media/test warnings and the Blender build 215 warnings,
+with zero errors. No identical build or native rerun was performed.
+
+The peer started its next DDS build during review. Test-consumer binaries matched
+on first inspection; later replaced generated copies are identified in the receipt,
+with the actual encoder probe and native artifacts still independently checked.
+See `docs/validation/half-encoder-integration-20261005.json`.
+
+Only committed encoder paths were merged; the four pending DDS-view paths remain
+on Bethesda's branch under their existing grant. AWE remains `0dfacc3` / Shared
+`5cf29f32`; Foundation moved no consumer pins. Source-bound adapters, retail/material
+sampling, other layouts, full T4/T5 and consumer adoption remain open. Foundation
+retains R1/R2/reusable preparation. Owned checks are terminal; existing dirt remains.
+
+**Previous checkpoint: Blender image component integrated (October 5).**
 
 Canonical Shared merged nine image/fixture paths from `acf279c7` at `078c9fd1`.
 Admission checks DDS/EXR headers and explicitly supplied HALF fallbacks; the

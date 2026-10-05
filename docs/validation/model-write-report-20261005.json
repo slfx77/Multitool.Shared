@@ -1,0 +1,91 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-05",
+  "status": "focused-tests-passed-consumer-adoption-pending",
+  "baseCommit": "79d8199aef48a008f7b25344cd7119fb37e7a78f",
+  "source": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/ModelWriteTextFormatter.cs",
+      "sha256": "6c8caa7c962ae1b2a8cea34cd89f7fdc51bdf40a13a98823fa87ab46de51e6b0"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/ModelFidelityTextFormatter.cs",
+      "sha256": "176b49866a7de042c6142f26264fe6a0a02d9714435158c32c0d97f755a2a370"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Inspection/ModelInfoTextFormatter.cs",
+      "sha256": "3e264372e3f920dee44f2611dcc7ead9e92476b91f34d53ff126a02de4ffa951"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/ModelWriteTextFormatterTests.cs",
+      "sha256": "81aae852cdc7b451149070c29d200afadd386b51e6c0ddeafd8b199720984a74"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/ModelWriteTextTestWriter.cs",
+      "sha256": "f733162117a0da7ac71f8ccb6f3a9c484dce14e070e0b7fb8a58c011b68ff6a8"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/GltfExporter.cs",
+      "sha256": "0f6131524530ee253a589bc4ba64cdc5d596c7b08aeff7cc45ebc93159a8232f"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/GltfOutputPathTests.cs",
+      "sha256": "9f10fb1d279ff8c41ad04754011e0b14f085c42c3e59b7984300a2a1834adf23"
+    }
+  ],
+  "changes": [
+    "Shared ModelWriteTextFormatter preserves all ordered fidelity rows and numeric bounds, invariant fields, escaped untrusted values, cancellation and caller ownership. Existing inspection uses the same row implementation without changing its output shape.",
+    "GltfExporter.PlanOutputPath reuses exact portable filename validation and lexical normalization without creating outputs; both existing publication paths delegate to it."
+  ],
+  "validation": {
+    "coreBuild": {
+      "exitCode": 0,
+      "warnings": 758,
+      "errors": 0,
+      "elapsedSeconds": 78.69,
+      "evidence": {
+        "path": "TestOutput/native-export-integration-20261005/core-build1.log",
+        "sha256": "375e1f014ad503ff371a07526c159750959a075e9a0f838b602e346784521fd1"
+      }
+    },
+    "coreTests": {
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "classes": [
+        "ModelWriteTextFormatterTests",
+        "ModelInfoFormatterTests"
+      ],
+      "evidence": {
+        "path": "TestOutput/native-export-integration-20261005/core-tests1/tests.xml",
+        "sha256": "11b45113af13c2ec456d0e90dc68bf05ed00cd9b56318badc1c4fb1baef92b83"
+      }
+    },
+    "mediaBuild": {
+      "exitCode": 0,
+      "warnings": 254,
+      "errors": 0,
+      "elapsedSeconds": 25.99,
+      "evidence": {
+        "path": "TestOutput/native-export-integration-20261005/media-build1.log",
+        "sha256": "343ececa6c404d7ee62beee53d7fc300467d3563b3c7daf518ddcce4efec5162"
+      }
+    },
+    "mediaTests": {
+      "passed": 58,
+      "failed": 0,
+      "skipped": 0,
+      "classes": [
+        "GltfOutputPathTests",
+        "GltfExporterTests",
+        "GltfStreamExportTests",
+        "GltfPlannedPublicationTests"
+      ],
+      "evidence": {
+        "path": "TestOutput/native-export-integration-20261005/media-tests1/tests.xml",
+        "sha256": "3eb164608a29e392cf8de1998ba9c4d120196ce79e4b0c80d692ad1b15371fb1"
+      }
+    }
+  },
+  "limits": "Incremental Full builds, normal 4 GiB admission, isolated compilers and serial checks. Existing repository warnings remain; no diagnostic on these changed callables. Consumer model export/report integration and actual GUI interaction are pending; this does not close animated conversion or release gates."
+}

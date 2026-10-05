@@ -1,0 +1,149 @@
+{
+  "schema": "callable-review-v1",
+  "scope": "New completed-model writer text formatter, extracted full fidelity row/bound rendering, the one changed inspection detail method and focused fixtures/tests. Unchanged inspection callable reviews remain outside this increment. No broader quality or writer-fidelity acceptance is claimed.",
+  "hashDefinition": "SHA-256 of each exact current source file. Any edit invalidates all reviewed rows for that file. All changed/new methods, explicit fixture constructor/overrides and test callbacks are named; compiler-generated auto-property accessors and constants are excluded.",
+  "costVariables": {
+    "F": "Fidelity report row count, at most ModelFidelityReport.MaximumRows (65,536).",
+    "C": "Total characters examined in result header values, field prefixes and original fidelity row text, including numeric/identity formatting.",
+    "L": "Largest single assembled fidelity row or bound; individual report descriptions are already limited to 8,192 characters, IDs/domains to 1,024, units to 128. Result reason/path are borrowed original strings and streamed without constructing an escaped copy.",
+    "E": "Output characters after escaping; at most a fixed expansion per source UTF-16 character plus separators and labels.",
+    "W": "External TextWriter work, buffering/storage and exceptions. Destination implementations may have arbitrary latency, allocations and callbacks; their storage is not bounded by formatter auxiliary space.",
+    "M": "Inspected texture, mip, layer, coverage and writer metadata total traversed by existing WriteDetails.",
+    "J": "Largest escaped/assembled existing non-fidelity inspection field. The unchanged inspection Line helper still materializes that field.",
+    "A": "xUnit/assertion-framework sequence/string comparison, exception capture and failure diagnostics; failed-output formatting can depend on actual offending text."
+  },
+  "authoredCallableCount": 28,
+  "testMethods": 9,
+  "definedTestCases": 11,
+  "executionStatus": "Source-only review by implementation agent. Parent owns serialized builds and test receipts. Existing ModelInfoFormatterTests remain unmodified and required.",
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/ModelWriteTextFormatter.cs",
+      "sourceSha256": "6c8caa7c962ae1b2a8cea34cd89f7fdc51bdf40a13a98823fa87ab46de51e6b0",
+      "callables": [
+        "ModelWriteTextFormatter.Write(TextWriter, ModelWriteResult, CancellationToken)"
+      ],
+      "time": "O(F + C + E + W)",
+      "auxiliarySpace": "O(L) scratch excluding the borrowed result and destination storage",
+      "assumptionsAndExternalCosts": "Does not open sources, run writers, summarize losses, truncate fields, flush or dispose output. Reports all original row outcomes including pending skip evidence. Header values stream through ModelTextOutput; already written prefixes remain on cancellation or output failure.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/ModelFidelityTextFormatter.cs",
+      "sourceSha256": "176b49866a7de042c6142f26264fe6a0a02d9714435158c32c0d97f755a2a370",
+      "callables": [
+        "ModelFidelityTextFormatter.Write(TextWriter, ModelFidelityReport, string, CancellationToken)"
+      ],
+      "time": "O(F + C + E + W)",
+      "auxiliarySpace": "O(L) row/identity/bound assembly, independent of total report length",
+      "assumptionsAndExternalCosts": "Maintains original row order, exact nested indices, original reason/description and every bound including unknown observed error or an exceeded bound on Degraded rows. Preserves the old inspection row and bound text; the caller supplies only the established field prefix.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/ModelFidelityTextFormatter.cs",
+      "sourceSha256": "176b49866a7de042c6142f26264fe6a0a02d9714435158c32c0d97f755a2a370",
+      "callables": [
+        "ModelFidelityTextFormatter.Line(TextWriter, string, string?, CancellationToken)"
+      ],
+      "time": "O(key length + value length + escaped output length + W)",
+      "auxiliarySpace": "O(1) formatter scratch beyond borrowed strings and destination storage",
+      "assumptionsAndExternalCosts": "ModelTextOutput.Write streams complete text with int.MaxValue source limit, checking cancellation at most 256 input characters apart. Neither it nor Line closes or flushes the writer. TextWriter may retain the entire output or fail at any write; its costs remain W.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/ModelFidelityTextFormatter.cs",
+      "sourceSha256": "176b49866a7de042c6142f26264fe6a0a02d9714435158c32c0d97f755a2a370",
+      "callables": [
+        "ModelFidelityTextFormatter.Number(object?)"
+      ],
+      "time": "O(1) for the actual bounded Int32/Double callers",
+      "auxiliarySpace": "O(1) short numeric result",
+      "assumptionsAndExternalCosts": "Matches inspection's Convert.ToString(...InvariantCulture) policy exactly, including null question marks. This bound assumes the private method remains called only with its existing nullable numeric field types, not arbitrary custom IConvertible implementations.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Inspection/ModelInfoTextFormatter.cs",
+      "sourceSha256": "3e264372e3f920dee44f2611dcc7ead9e92476b91f34d53ff126a02de4ffa951",
+      "callables": [
+        "ModelInfoTextFormatter.WriteDetails(TextWriter, ModelInfoResult, ModelInfoDocument, CancellationToken)"
+      ],
+      "time": "O(M + F + C + E + W)",
+      "auxiliarySpace": "O(max(J,L)) scratch, excluding writer buffer and immutable input",
+      "assumptionsAndExternalCosts": "Only full fidelity row/bound rendering moves to the common helper. Existing source IDs, basis, counts, layers, coverage, mip/texture metadata and executable/version ordering are retained. Ordinary inspection metadata uses its existing escaping implementation. No geometry or encoded image payload is decoded here.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/ModelWriteTextFormatterTests.cs",
+      "sourceSha256": "81aae852cdc7b451149070c29d200afadd386b51e6c0ddeafd8b199720984a74",
+      "callables": [
+        "CompleteRowsAndBoundsRemainOrderedAndExplicit()",
+        "ConvertedHeaderAndBoundsUseInvariantCulture(string)",
+        "InspectionFidelityRowsRetainTheirExistingFormat()",
+        "UntrustedFieldsAreEscapedWithoutTruncation()",
+        "BorrowedWriterRemainsOpenAndUnflushed()"
+      ],
+      "time": "O(F + C + E + W + A) on fixed small reports",
+      "auxiliarySpace": "O(C + E) test strings and memory writer buffers",
+      "assumptionsAndExternalCosts": "All six outcome classes plus pending, unknown indices and observed error, a bound exceeding its limit on a degraded row, original order, two cultures and escaping are checked with explicit expected text. The inspection test checks the established prefixed tail; existing inspection tests cover unchanged leading fields. Culture is restored in finally; fixtures allocate no physical output.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/ModelWriteTextFormatterTests.cs",
+      "sourceSha256": "81aae852cdc7b451149070c29d200afadd386b51e6c0ddeafd8b199720984a74",
+      "callables": [
+        "PreCancellationLeavesOutputUntouched()",
+        "PreCancellationLeavesOutputUntouched: Assert.Throws callback",
+        "CancellationDuringFieldRetainsOnlyTheWrittenPrefix(bool)",
+        "CancellationDuringFieldRetainsOnlyTheWrittenPrefix: OnCharacter callback",
+        "CancellationDuringFieldRetainsOnlyTheWrittenPrefix: Assert.Throws callback"
+      ],
+      "time": "O(C + bounded written prefix + W + A); callback O(1) per output character",
+      "auxiliarySpace": "O(C + written prefix) fixture/input and captured text",
+      "assumptionsAndExternalCosts": "Pre-cancellation preserves the exact token and empty destination. Two cases cancel during a 4,096-character reason or fidelity description. The character observer allows at most 255 additional source characters before cancellation is observed; metadata remains untouched and caller output remains open.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/ModelWriteTextFormatterTests.cs",
+      "sourceSha256": "81aae852cdc7b451149070c29d200afadd386b51e6c0ddeafd8b199720984a74",
+      "callables": [
+        "OutputAndDisposedWriterFailuresPropagate()",
+        "OutputAndDisposedWriterFailuresPropagate: IOException Assert.Throws callback",
+        "OutputAndDisposedWriterFailuresPropagate: ObjectDisposedException Assert.Throws callback",
+        "NullArgumentsDoNotStartOutput()",
+        "NullArgumentsDoNotStartOutput: null destination Assert.Throws callback",
+        "NullArgumentsDoNotStartOutput: null result Assert.Throws callback"
+      ],
+      "time": "O(C + bounded attempted prefix + W + A)",
+      "auxiliarySpace": "O(C + attempted output prefix)",
+      "assumptionsAndExternalCosts": "Checks exact IOException instance propagation, caller-closed writer failure, unchanged result fields, no formatter disposal, and null rejection before output. Caller finally/using cleanup belongs to the test, not formatter behavior.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/ModelWriteTextFormatterTests.cs",
+      "sourceSha256": "81aae852cdc7b451149070c29d200afadd386b51e6c0ddeafd8b199720984a74",
+      "callables": [
+        "AllRows()",
+        "Result(ModelFidelityReport, bool, string?)",
+        "EscapedPath(ModelWriteResult)"
+      ],
+      "time": "O(C) for fixed row construction/path normalization and expected path escaping",
+      "auxiliarySpace": "O(C) fixture/report/path storage",
+      "assumptionsAndExternalCosts": "AllRows has seven literal rows; report construction uses production validation but expected formatted output is an independent literal. Result uses Path.GetTempPath/GetFullPath without filesystem publication. EscapedPath independently doubles only the fixture path's backslashes and never calls production text formatting.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/ModelWriteTextTestWriter.cs",
+      "sourceSha256": "f733162117a0da7ac71f8ccb6f3a9c484dce14e070e0b7fb8a58c011b68ff6a8",
+      "callables": [
+        "ModelWriteTextTestWriter()",
+        "ModelWriteTextTestWriter.Write(char)",
+        "ModelWriteTextTestWriter.Flush()",
+        "ModelWriteTextTestWriter.Dispose(bool)"
+      ],
+      "time": "O(1) local dispatch plus base StringWriter amortized append and optional callback cost",
+      "auxiliarySpace": "O(1) local state plus base writer's O(E) accumulated buffer",
+      "assumptionsAndExternalCosts": "Write propagates the configured exact IOException before append or invokes the test callback after append. Flush and Dispose are counted independently. StringWriter buffer growth can allocate/copy; the fixture does not claim constant total memory for output. Explicit caller disposal preserves closed-writer behavior.",
+      "status": "source-reviewed; execution recorded separately"
+    }
+  ]
+}

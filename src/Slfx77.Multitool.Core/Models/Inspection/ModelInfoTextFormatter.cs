@@ -161,18 +161,7 @@ public static class ModelInfoTextFormatter
             }
 
             if (writer.Fidelity is not { } fidelity) continue;
-            foreach (var row in fidelity.Rows)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                var target = row.Target;
-                var identity =
-                    $"{target.Kind}/{Number(target.Index)}/{Number(target.PrimitiveIndex)}/{Number(target.MorphTargetIndex)}";
-                Line(destination, writer.Format + ".fidelity",
-                    $"{identity} | {row.FeatureId} | {row.Outcome?.ToString() ?? "pending"} | {row.ReasonCode} | {row.Description}");
-                if (row.Bounds is { } bounds)
-                    Line(destination, writer.Format + ".bound",
-                        $"{bounds.Domain} | observed {Number(bounds.ObservedError)} | maximum {Number(bounds.MaximumError)} {bounds.Unit}");
-            }
+            ModelFidelityTextFormatter.Write(destination, fidelity, writer.Format + ".", cancellationToken);
         }
     }
 

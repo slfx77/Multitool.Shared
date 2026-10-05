@@ -172,13 +172,24 @@ public static class GltfExporter
         ArgumentNullException.ThrowIfNull(encoded);
         ArgumentOutOfRangeException.ThrowIfNegative(expectedLength);
         if (!encoded.CanRead) throw new ArgumentException("The encoded GLB source must be readable.", nameof(encoded));
-        ArgumentException.ThrowIfNullOrWhiteSpace(outputDirectory);
-        ValidateStem(stem);
+        var output = PlanOutputPath(outputDirectory, stem);
         cancellationToken.ThrowIfCancellationRequested();
-        var output = Path.Combine(Path.GetFullPath(outputDirectory), stem + ".glb");
         await StagedStreamExport.WriteAsync(encoded, output, expectedLength, overwrite,
             cancellationToken: cancellationToken).ConfigureAwait(false);
         return output;
+    }
+
+    /// <summary>Plans the exact portable GLB destination without creating directories or opening output files.</summary>
+    /// <param name="outputDirectory">The caller's selected relative or absolute directory.</param>
+    /// <param name="stem">One portable filename stem, preserved without sanitizing or changing case.</param>
+    /// <returns>The absolute destination used by encoded and graph publication.</returns>
+    /// <exception cref="ArgumentException">The directory is empty or the stem is not a portable filename component.</exception>
+    /// <remarks>Path normalization is lexical; it does not resolve links or establish physical file identity.</remarks>
+    public static string PlanOutputPath(string outputDirectory, string stem)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(outputDirectory);
+        ValidateStem(stem);
+        return Path.Combine(Path.GetFullPath(outputDirectory), stem + ".glb");
     }
 
     /// <summary>Shares output validation, temporary-file ownership and the atomic commit for all GLB producers.</summary>
@@ -192,11 +203,8 @@ public static class GltfExporter
         Action<Stream, CancellationToken> write,
         CancellationToken cancellationToken)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(outputDirectory);
-        ValidateStem(stem);
+        var output = PlanOutputPath(outputDirectory, stem);
         cancellationToken.ThrowIfCancellationRequested();
-        var directory = Path.GetFullPath(outputDirectory);
-        var output = Path.Combine(directory, stem + ".glb");
         return PublishFile(output, stem, overwrite, write, cancellationToken);
     }
 

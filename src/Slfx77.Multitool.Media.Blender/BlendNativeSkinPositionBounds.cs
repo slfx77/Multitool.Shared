@@ -52,15 +52,16 @@ internal static class BlendNativeSkinPositionBounds
 
     /// <summary>Copies the dominant comparison-axis operands from this exact query for bounded failure attribution.</summary>
     /// <remarks>The diagnostic and differences publish together after cancellation checks. No arithmetic graph,
-    /// admission bound, matrix evaluation or persistent work charge is added by this fixed-size snapshot.</remarks>
+    /// admission bound, matrix evaluation or persistent work charge is added by this fixed-size snapshot.
+    /// Optional original-pose context retains inverse-bind correlation without substituting destination binds.</remarks>
     [SuppressMessage("Sonar", "S107", Justification = "Preserves independent comparison inputs and atomically returns their diagnostic operands.")]
     internal static double Enclose(BlendNativeSkinWeights weights, int vertex, Vector3 sourcePosition,
         Vector3 emittedPosition, IReadOnlyList<SceneAffineMatrixEnvelope> sourcePalette,
         BlendArmatureDestinationPalette destinationPalette, SceneAffineMatrixEnvelope idealSourceOutput,
         BlendMatrixEnvelope destinationMeshWorld, Span<B> differences, out BlendNativePositionDiagnostic diagnostic,
-        CancellationToken token)
+        CancellationToken token, SceneSourcePoseEnclosure? sourcePose = null, int sourceSkinIndex = -1)
         => EncloseCore(weights, vertex, sourcePosition, emittedPosition, sourcePalette, destinationPalette,
-            idealSourceOutput, destinationMeshWorld, differences, null, out diagnostic, token);
+            idealSourceOutput, destinationMeshWorld, differences, null, out diagnostic, token, sourcePose, sourceSkinIndex);
 
     /// <summary>Skips optional contractions only when the complete unrefined displacement meets the finite allowance.</summary>
     /// <remarks>A failed coarse comparison always executes the original fully tightened comparison. Its failures,
@@ -70,13 +71,14 @@ internal static class BlendNativeSkinPositionBounds
         Vector3 emittedPosition, IReadOnlyList<SceneAffineMatrixEnvelope> sourcePalette,
         BlendArmatureDestinationPalette destinationPalette, SceneAffineMatrixEnvelope idealSourceOutput,
         BlendMatrixEnvelope destinationMeshWorld, Span<B> differences, double positionLimit,
-        out BlendNativePositionDiagnostic diagnostic, CancellationToken token)
+        out BlendNativePositionDiagnostic diagnostic, CancellationToken token,
+        SceneSourcePoseEnclosure? sourcePose = null, int sourceSkinIndex = -1)
     {
         token.ThrowIfCancellationRequested();
         if (!double.IsFinite(positionLimit) || positionLimit < 0)
             throw new ArgumentOutOfRangeException(nameof(positionLimit));
         return EncloseCore(weights, vertex, sourcePosition, emittedPosition, sourcePalette, destinationPalette,
-            idealSourceOutput, destinationMeshWorld, differences, positionLimit, out diagnostic, token);
+            idealSourceOutput, destinationMeshWorld, differences, positionLimit, out diagnostic, token, sourcePose, sourceSkinIndex);
     }
 
     /// <summary>Validates and evaluates the complete native source once before either destination comparison.</summary>
@@ -85,7 +87,8 @@ internal static class BlendNativeSkinPositionBounds
         Vector3 emittedPosition, IReadOnlyList<SceneAffineMatrixEnvelope> sourcePalette,
         BlendArmatureDestinationPalette destinationPalette, SceneAffineMatrixEnvelope idealSourceOutput,
         BlendMatrixEnvelope destinationMeshWorld, Span<B> differences, double? positionLimit,
-        out BlendNativePositionDiagnostic diagnostic, CancellationToken token)
+        out BlendNativePositionDiagnostic diagnostic, CancellationToken token,
+        SceneSourcePoseEnclosure? sourcePose, int sourceSkinIndex)
     {
         ArgumentNullException.ThrowIfNull(weights);
         ArgumentNullException.ThrowIfNull(sourcePalette);
@@ -95,6 +98,10 @@ internal static class BlendNativeSkinPositionBounds
         if (differences.Length < 3) throw new ArgumentException("Skin displacement requires three output lanes.", nameof(differences));
         if (sourcePalette.Count != weights.JointCount || destinationPalette.Channels.Count != weights.JointCount)
             throw new ArgumentException("Both skin palettes must retain the original complete joint domain.");
+        if (sourcePose is not null &&
+            ((uint)sourceSkinIndex >= (uint)sourcePose.SkinMatrices.Count ||
+             !ReferenceEquals(sourcePalette, sourcePose.SkinMatrices[sourceSkinIndex])))
+            throw new ArgumentException("Source bind correlation requires this exact original pose palette.", nameof(sourcePose));
         BlendArmatureDestinationArithmetic.Validate(destinationMeshWorld, token);
 
         Span<BlendNativeSkinGroup> groups = stackalloc BlendNativeSkinGroup[4];
@@ -107,7 +114,11 @@ internal static class BlendNativeSkinPositionBounds
             bytes[lane] = weights.Source.Granny2FourWeightBytes![vertex * 4 + lane];
         }
         Span<B> source = stackalloc B[3];
-        SceneGranny2SkinBounds.TransformPositionDefined(sourcePosition, joints, bytes, sourcePalette, source, token);
+        if (sourcePose is null)
+            SceneGranny2SkinBounds.TransformPositionDefined(sourcePosition, joints, bytes, sourcePalette, source, token);
+        else
+            SceneGranny2SkinBounds.TransformPositionDefined(sourcePosition, joints, bytes, sourcePose,
+                sourceSkinIndex, source, token);
         Span<B> result = stackalloc B[3];
         if (positionLimit is { } limit && destinationPalette.HasPositionContractions &&
             TryEncloseUnrefined(vertex, emittedPosition, groups[..count],

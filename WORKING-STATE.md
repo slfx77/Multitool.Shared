@@ -9,7 +9,24 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: independent native/browser appearance checks checkpointed; fresh build waits for memory (October 5).**
+**Active: audio export planning consolidated; build admission remains unavailable (October 5).**
+
+Canonical AWE `cfd32d4` now uses one AudioExportPlan from GUI and CLI.
+It preserves ordering, direct loose-file output, independent live/recovered
+collision scopes and source ownership. CLI source identity remains ordinal, and
+item-name reservations are released per container to retain its memory bound.
+Thirteen new planner/CLI cases are written; existing export/stream cases remain.
+Source and twenty changed/new callable hashes are checked, but runtime validation
+is pending. No new build attempt was made below the unchanged4 GiB admission gate.
+See `docs/validation/awe-audio-export-plan-20261005.json` for exact source and commands.
+
+Next: one Full portable test-project build covers both this increment and the
+preceding appearance checks. Run the focused audio and appearance runners, then
+compile the Windows GUI. No source change is claimed tested by older binaries.
+AWE is committed and clean; Shared runtime/pin remains `c11b7268`. Peer work,
+consumer pins and the full remaining program are preserved; no heavy job is live.
+
+**Pending: independent native/browser appearance checks (October 5).**
 
 AWE `e48d38e` checkpoints the eleven affected appearance cases with separate
 literal native-rest/animation and compatibility-browser expectations. Raw group

@@ -1,0 +1,46 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-05",
+  "aweCommit": "cfd32d4d2696f5b16af18f4fd2766cbfcfb2bdef",
+  "sharedPin": "c11b7268841c1f742a0035033cb37399ff5e0d0f",
+  "status": "implementation-checkpoint-unbuilt",
+  "scope": "One AWE audio export destination planner used by both GUI and CLI, reusing Shared jobs and staged exports. No Shared API or dependency change.",
+  "source": [
+    {
+      "path": "src/AweMultitool/App/Tabs/AudioTab.Export.cs",
+      "sha256": "469cbbc288c4f3aab1a25d786f3fd38de531d2851a3d083ed848deacf12fc73b"
+    },
+    {
+      "path": "src/AweMultitool/CLI/AudioCommand.cs",
+      "sha256": "0eb20ade5aae9943d71034a60281aa5fefdca44214b9ea10cc705c04fea23c45"
+    },
+    {
+      "path": "src/AweMultitool/Core/Operations/AudioExportPlan.cs",
+      "sha256": "dc41a7af949aaba275bd1345070ff578ed2129885caec20f146663c7a8546af2"
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Operations/AudioExportPlanTests.cs",
+      "sha256": "2569b9df806a277d6c3357b5614a65b8c653be68a27ec9077f8b78c866c62892"
+    },
+    {
+      "path": "tests/AweMultitool.Tests/CLI/AudioCommandContainerPlanTests.cs",
+      "sha256": "f7cd11661180036d9d4a76bcc3c95e22a9a75261bf8e88b2b46a99b39c8c1e66"
+    }
+  ],
+  "behavior": [
+    "GUI keeps sorted source/offset order and pre-reserved container names. CLI keeps discovery/chunk order, only reserves populated containers and preserves direct loose output at the root.",
+    "Source identity is case-insensitive for the GUI and ordinal for CLI case-sensitive filesystems; destination collision comparison remains case-insensitive.",
+    "Loose, live and recovered output namespaces stay distinct. Reader/source ownership and existing parse, cancellation, output messages and exit-code behavior are unchanged.",
+    "CLI releases item-name scopes after each container, preserving current-container storage rather than retaining every chunk name in the batch."
+  ],
+  "coverage": "11 new planner cases and two real CLI list/export cases are written but unexecuted. Existing AudioExportOperation, AudioExportLayout, AudioCommand and OmtStreamAudio cases are included in the prepared focused runner.",
+  "review": "WinUI call-site source review found no new UI-thread work or lifetime transfer. Scoped comparison caught and fixed CLI cumulative collision-name retention before execution. Twenty changed/new callable records have verified exact source and callable hashes.",
+  "execution": "No new build or test attempt: native Windows memory observations remain below the existing 4 GiB admission threshold. Previous appearance build timed out before compilation; do not repeat that result as an audio build failure or claim passing validation.",
+  "resume": [
+    "When normal memory admission is available, build canonical AWE tests once: tools/scripts/build.ps1 -Project tests/AweMultitool.Tests/AweMultitool.Tests.csproj -Framework net10.0 -AnalyzerProfile Full -Isolated -MaxNodes 1 -TimeoutMinutes 2 -BuildArgs @('--no-restore','-v:quiet','/flp:logfile=TestOutput/audio-export-plan-20261005/build1.log;verbosity=normal;encoding=UTF-8').",
+    "Run TestOutput/audio-export-plan-20261005/run.ps1 -RunName tests1, then TestOutput/gr2-native-appearance-20261005/run.ps1 -RunName tests1; both wait for exact native child exit and preserve failed results.",
+    "Compile the Windows GUI target after portable checks, with the unchanged shared pin and normal memory admission."
+  ],
+  "open": "Audio integration and preceding e48d38e appearance checkpoint remain unbuilt. R1/R2 conversion, actual GUI captures, M1-M6/TB1-TB6 and platform/release acceptance remain open.",
+  "storage": "Only source and small review/runner/receipt files added. No new capture, payload copy, clone, worktree, backup or public publication."
+}

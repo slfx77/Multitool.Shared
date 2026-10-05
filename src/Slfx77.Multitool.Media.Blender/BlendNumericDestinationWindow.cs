@@ -17,6 +17,8 @@ internal static class BlendNumericDestinationWindow
     /// <param name="chargeWork">Optional persistent admission before each actual unit of query work.</param>
     /// <returns>A complete native envelope, including both sides of every reachable STEP boundary.</returns>
     /// <remarks>A single stored instant uses the native fuzzy key search directly; see EncloseInstant.
+    /// A narrow interval also uses only stored-key loads when one key certainly matches every frame in the complete
+    /// interval. Otherwise its original complete chord and native-error enclosure remains unchanged.
     /// Work units are one per binary-search step, one per key visit (including a terminating upper-bound probe,
     /// covering at most sixteen component lanes), one per scalar chord endpoint evaluation, and one per native-error
     /// lane. Charges precede those operations; callback failures propagate unchanged and spent work is never reset.</remarks>
@@ -30,6 +32,17 @@ internal static class BlendNumericDestinationWindow
         if (BitConverter.SingleToInt32Bits(first) == BitConverter.SingleToInt32Bits(last)) return EncloseInstant(result, first, chargeWork, token);
         var reach = SceneClockInterval.Exact(result.MaximumPlaybackTimeErrorSeconds);
         var lanes = new SceneClockInterval[result.Components];
+        if ((double)last - first <= 2 * BlendNumericDestinationCertificate.CertainKeySearchSeconds)
+        {
+            var domain = SceneClockInterval.FromBounds(first, last);
+            var frameReach = SceneClockInterval.Exact(BlendNumericDestinationCertificate.FrameTimeError(result.PlaybackDurationSeconds));
+            var (_, certain) = IncludeMatchingKeys(result, domain, frameReach, lanes, chargeWork, token);
+            if (certain)
+            {
+                token.ThrowIfCancellationRequested();
+                return Array.AsReadOnly(lanes);
+            }
+        }
         IncludeChord(result, (SceneClockInterval.Exact(first) - reach).Low, (SceneClockInterval.Exact(last) + reach).High,
             lanes, false, chargeWork, token);
         AddNativeErrors(result, lanes, chargeWork, token);
@@ -64,19 +77,22 @@ internal static class BlendNumericDestinationWindow
         return Array.AsReadOnly(lanes);
     }
 
-    /// <summary>Hulls the stored value of every key the fuzzy search may return for an instant and reports a certain match.</summary>
-    /// <param name="result">Prepared immutable keys.</param><param name="instant">The exact stored instant.</param>
-    /// <param name="frameReach">How far the native evaluation frame can lie from the instant, in seconds.</param>
+    /// <summary>Hulls every possibly returned stored key and reports whether one key certainly matches the complete domain.</summary>
+    /// <param name="result">Prepared immutable keys.</param><param name="domain">One exact stored instant or inclusive output interval.</param>
+    /// <param name="frameReach">How far the native evaluation frame can lie from a domain time, in seconds.</param>
     /// <param name="lanes">Receives the hull of matched stored keys; untouched when no key is within reach.</param>
     /// <param name="token">Cancels each visited key.</param>
     /// <param name="chargeWork">Optional persistent admission before actual query operations.</param>
-    /// <returns>Whether any key was included, and whether one key certainly passes the native comparison.</returns>
-    private static (bool Seeded, bool Certain) IncludeMatchingKeys(BlendNumericDestinationResult result, SceneClockInterval instant,
+    /// <returns>Whether any key was included, and whether one key certainly passes the comparison for every domain time.</returns>
+    /// <remarks>The outward distance uses both domain endpoints plus frame-input reach. A certain key keeps the search
+    /// on a stored-load path throughout the domain; all keys within the expanded total reach remain in the hull, including
+    /// dense overlapping keys and STEP controls. No nearest-key or endpoint-only output assumption is made.</remarks>
+    private static (bool Seeded, bool Certain) IncludeMatchingKeys(BlendNumericDestinationResult result, SceneClockInterval domain,
         SceneClockInterval frameReach, SceneClockInterval[] lanes, Action<int>? chargeWork, CancellationToken token)
     {
         var reach = SceneClockInterval.Exact(result.MaximumPlaybackTimeErrorSeconds);
-        var low = (instant - reach).Low;
-        var high = (instant + reach).High;
+        var low = (domain - reach).Low;
+        var high = (domain + reach).High;
         var seeded = false;
         var certain = false;
         for (var key = LeftKey(result.Times, low, chargeWork, token); key < result.Times.Count; key++)
@@ -84,7 +100,7 @@ internal static class BlendNumericDestinationWindow
             Charge(chargeWork, token);
             if (result.Times[key] > high) break;
             if (result.Times[key] < low) continue;
-            var distance = SceneClockInterval.Exact((SceneClockInterval.Exact(result.Times[key]) - instant).Magnitude()) + frameReach;
+            var distance = SceneClockInterval.Exact((SceneClockInterval.Exact(result.Times[key]) - domain).Magnitude()) + frameReach;
             certain |= distance.High <= BlendNumericDestinationCertificate.CertainKeySearchSeconds;
             for (var lane = 0; lane < lanes.Length; lane++)
                 lanes[lane] = Include(lanes[lane], seeded, StoredLoad(result.Values[key * result.Components + lane]));

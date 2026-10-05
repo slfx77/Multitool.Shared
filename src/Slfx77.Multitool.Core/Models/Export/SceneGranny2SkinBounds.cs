@@ -106,7 +106,7 @@ public static class SceneGranny2SkinBounds
             throw new ArgumentException("The skin enclosure destination requires three lanes.", nameof(destination));
         Span<Bound> output = stackalloc Bound[3];
         TransformPositionDefined(position, jointIndices, rawWeights, pose.SkinMatrices[skinIndex], output, cancellationToken);
-        if (!pose.StartSeconds.Equals(pose.StopSeconds))
+        if (pose.StartSeconds < pose.StopSeconds)
             SceneGranny2SkinImages.Refine(position, jointIndices, rawWeights, pose, skinIndex, output, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         output.CopyTo(destination);

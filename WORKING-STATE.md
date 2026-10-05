@@ -9,39 +9,40 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: audio export planning consolidated; build admission remains unavailable (October 5).**
+**Active: native animation conversion after static export adoption (October 5).**
 
-Canonical AWE `cfd32d4` now uses one AudioExportPlan from GUI and CLI.
-It preserves ordering, direct loose-file output, independent live/recovered
-collision scopes and source ownership. CLI source identity remains ordinal, and
-item-name reservations are released per container to retain its memory bound.
-Thirteen new planner/CLI cases are written; existing export/stream cases remain.
-Source and twenty changed/new callable hashes are checked, but runtime validation
-is pending. No new build attempt was made below the unchanged4 GiB admission gate.
-See `docs/validation/awe-audio-export-plan-20261005.json` for exact source and commands.
+Canonical AWE `ab7ba07` routes retained Granny model exports through the shared
+writer and publishes its complete fidelity report through the existing GUI control.
+Original GLB bytes and ordinary legacy exports retain their existing paths. Shared
+`79d8199a` fixes source-space pose material admission (24 focused passes), and
+`b8ebd5c1` supplies common output planning and complete reports (86 focused passes).
 
-Next: one Full portable test-project build covers both this increment and the
-preceding appearance checks. Run the focused audio and appearance runners, then
-compile the Windows GUI. No source change is claimed tested by older binaries.
-AWE is committed and clean; Shared runtime/pin remains `c11b7268`. Peer work,
-consumer pins and the full remaining program are preserved; no heavy job is live.
+AWE portable integration passes 41 operation cases and nine static appearance
+cases. Two animation cases remain open: quadratic skinning exposes a real animated
+normal-transport gap; sparse-root refinement exceeded its 120-second check. Neither
+failure is accepted as a supported conversion. The independent normal derivation
+is in `docs/validation/awe-granny-animated-normal-gap-20261005.json`. Next implement
+destination-only animated normal correction and its bounds; investigate sparse
+refinement separately. Do not change source normals, drop clips or loosen limits.
 
-**Pending: independent native/browser appearance checks (October 5).**
+Shared `5ebb7fe6` removes discarded affine Blender query work; 64 focused cases
+pass without changing nonstructural intervals or budgets. Full R1/R2 animation
+and actual GUI export/report interaction remain open.
 
-AWE `e48d38e` checkpoints the eleven affected appearance cases with separate
-literal native-rest/animation and compatibility-browser expectations. Raw group
-placement, full quadratic duration, exact binds/weights/controls, static zero-clip
-checks and native saved-file readback are retained. Material/image/source ownership,
-unsupported-codec diagnostics and cancellation coverage remain.
+AWE `901ad10` now pins Shared `d57bdab3`. Its Full isolated
+Windows build passes with 762 aggregate warnings and zero errors; no changed-file
+diagnostics. See AWE `docs/validation/retained-native-export-20261005.json`.
+The earlier audio consolidation also passed all 32 focused cases and Windows build.
 
-This test-only checkpoint is UNBUILT. One Full test-project attempt timed out at
-the normal4 GiB admission gate before compilation or test execution; latest native
-Windows check reports about2.88 GiB free. No heavy process remains running.
-Run the recorded build2 command, then
-`TestOutput/gr2-native-appearance-20261005/run.ps1 -RunName tests1` in canonical AWE.
-See `docs/validation/awe-native-appearance-regressions-20261005.json` for exact inputs,
-commands and the first admission refusal. Do not count the eight old failures as
-resolved until the revised cases pass, or replace writer failures with accepted skips.
+Owner-requested memory correction: Windows admission now requires 1 GiB available
+physical RAM and 4 GiB current commit headroom (commit limit minus committed bytes).
+Configured future pagefile growth is not guaranteed capacity. Low-physical automatic
+builds use one node; explicit node counts and physical-floor overrides remain.
+All 25 coordination cases pass in an isolated test mutex pool; production still
+uses the existing two-slot pool. AWE's actual build admitted under this policy.
+Other consumer pins remain unchanged. Non-Windows retains its 4 GiB physical floor.
+No WSL, system/pagefile changes, backups, payload copies or publication occurred.
+All Foundation-owned checks are terminal; peer work remains preserved.
 
 **Last verified runtime: qualified Granny texture selection (October 5).**
 
@@ -61,7 +62,7 @@ The broader110-case run has98 passes,9 failures and3 explicitly filtered corpus
 cases. The new serialization failure is fixed and rechecked above. Eight older
 appearance cases failed because legacy validation/helper-node expectations
 conflicted with retained native rigs and one fixture lacked its original frame
-and full duration. Their new expectations are checkpointed above but unexecuted.
+and full duration. Follow-up static passes and two animation gaps are recorded above.
 This historical failing run is retained; it is not replaced by an assumed pass.
 
 GUI visual acceptance remains OPEN. Ordinary AWE no-model startup/Settings and

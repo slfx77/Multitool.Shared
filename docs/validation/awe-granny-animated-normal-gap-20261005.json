@@ -1,0 +1,122 @@
+{
+  "schema": "source-analysis-v1",
+  "date": "2026-10-05",
+  "purpose": "Explain the actual AWE quadratic Granny GLB refusal without changing its authored fixture, source curves, tolerances or publication policy.",
+  "status": "representation gap established from retained source contracts; no runtime fix or export pass claimed",
+  "observedRun": {
+    "path": "C:/dev/Multitool/AweMultitool/TestOutput/native-export-integration-20261005/appearance1/tests.log",
+    "quadratic": "Rejected in 1.649 seconds at RequestKey: no absent native sample on a noninvariant candidate.",
+    "sparseRoot": "Still active beyond 120 seconds before owner stopped the isolated child; no terminal numerical progress payload retained in this log."
+  },
+  "sources": [
+    {
+      "path": "C:/dev/Multitool/AweMultitool/tests/AweMultitool.Tests/Core/Formats/Granny/Gr2BindShearFixture.cs",
+      "sha256": "71fdfbc754c84184c7f9d89edb631adbe418ae6280d8a586a196c39011e77262",
+      "evidence": "WriteObjects stores source Normal=(0,0,1) for each triangle vertex and byte weight 255 in the first slot."
+    },
+    {
+      "path": "C:/dev/Multitool/AweMultitool/tests/AweMultitool.Tests/Core/Formats/Mesh/Gr2NativeAnimationOracle.cs",
+      "sha256": "51af4b25ba3454d38865935d4631a21df2558901a735e1812d7899c5b77dc473",
+      "evidence": "ExpectedWorld and QuadraticOrdinal independently specify the retained sheared child world. k=.25 at t=0; k=1 at t=.5; k=3 at t=3."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2AnimationConversion.cs",
+      "sha256": "db5bae3accf1d17f2aa922caad765f8f7eb43103bfd04c0a30bf5b19dfeb0a37",
+      "evidence": "MeasureClip requests keys only after failed singleton comparison; RequestKey correctly refuses a failed point already present in every eligible native track."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticMeasurement.cs",
+      "sha256": "88e9de8c8c1141df3360fb11c84ceb26dfd26a7e666aa2d6af67f71a93456c69",
+      "evidence": "VisitPrimitive compares original raw forward normal skin stores against actual written inverse-transpose/normalization; written morph targets are currently refused."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticEvidence.cs",
+      "sha256": "aeafc1539906b12c5af4838c2bf217746910d8b58dca03820b95b220eb56c9f9",
+      "evidence": "MeasureWindowCore and Preflight retain original geometry/domain admission; source morph channels and targets require additional evidence."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticLowering.cs",
+      "sha256": "051ec5871a38f4f932bfeea25c152bef42c2a293d05127abe465c811f1998117",
+      "evidence": "Ordinary preserves original source.Vertices while removing only native raw-weight storage from the destination influence stream; no animated normal correction is generated."
+    }
+  ],
+  "derivation": {
+    "convention": "Row-vector world matrix; one positive influence, identity inverse bind, source normal eZ. These algebraic values are independently expanded fixture expectations, not captured exporter output or exact PC24 bit predictions.",
+    "rowX": "[1+3k/8, -k/16, -2-13k/16]",
+    "rowY": "[2-k/8, k/64, -5+3k/8]",
+    "rowZ": "[k/32, 1+k/8, -3k/32]",
+    "sourceNormal": "eZ times A = rowZ under the retained forward normal contract.",
+    "ordinaryNormal": "eZ times inverse(transpose(A)) is parallel to cross(rowX,rowY) for the positive determinant fixture at the tabulated values.",
+    "angle": "acos(dot(rowZ,cross(rowX,rowY)) / (length(rowZ)*length(cross(rowX,rowY)))) in degrees.",
+    "samples": [
+      {
+        "seconds": 0,
+        "k": 0.25,
+        "source": [
+          0.0078125,
+          1.03125,
+          -0.0234375
+        ],
+        "ordinaryDirection": [
+          0.08526611328125,
+          1.02880859375,
+          0.0350341796875
+        ],
+        "angleDegrees": 5.389836189257857
+      },
+      {
+        "seconds": 0.5,
+        "k": 1,
+        "source": [
+          0.03125,
+          1.125,
+          -0.09375
+        ],
+        "ordinaryDirection": [
+          0.3330078125,
+          1.0859375,
+          0.138671875
+        ],
+        "angleDegrees": 19.375697182732146
+      },
+      {
+        "seconds": 3,
+        "k": 3,
+        "source": [
+          0.09375,
+          1.375,
+          -0.28125
+        ],
+        "ordinaryDirection": [
+          0.9345703125,
+          1.0234375,
+          0.404296875
+        ],
+        "angleDegrees": 47.146951916740626
+      }
+    ],
+    "conclusion": "A genuine normal transport difference remains even with an exact matrix at every key. The 0.1-degree writer limit cannot be met by adding transform samples alone. The retained log does not identify the exact failing time or whether a position bound caused an earlier decline; this derivation independently establishes the normal representation gap."
+  },
+  "nextImplementation": {
+    "seam": "Add bounded destination-only animated normal correction during Granny lowering before ModelGltfGranny2AnimationConversion.Apply; extend written geometry admission/comparison to evaluate those corrections while leaving the original source unchanged.",
+    "candidate": "For one invertible exact transform A, a pre-skin normal q=n*A*transpose(A) yields q*inverse(transpose(A))=n*A. For independently prepared source S and destination D, use q=(n*S)*transpose(D). This is an analytical starting point; general weighted skin palettes, rounding, placement sharing and singular domains require their own bounds.",
+    "carrier": "Existing SceneMorphTarget normal deltas and morph weight channels can represent sampled destination corrections, but current Granny source/written morph refusals must be replaced with real correspondence and between-key direction proofs, not removed indiscriminately.",
+    "preserve": [
+      "Every original clip and source identity",
+      "Positions, original frames, knots and normals",
+      "Raw normal amplitude loss as a separately bounded fidelity row",
+      "Existing fixed allowances and resource budgets",
+      "Independent GLB and Blender output behavior"
+    ],
+    "prerequisite": "Independent focused correction/certificate test for this literal one-influence shear before integrating the general writer. A static normal replacement is insufficient because the required correction changes with k."
+  },
+  "sparseRoot": {
+    "finding": "The oracle root clip rotates about source Z and translates; its rowZ remains [0,1,0]. The quadratic normal counterexample does not apply to that clip.",
+    "next": "Retain the existing terminal progress snapshot on cooperative timeout before choosing a performance fix. No additional run was executed for this analysis."
+  },
+  "actions": [
+    "Read local source and existing log only",
+    "Computed three literal-vector angles in the tool JavaScript runtime",
+    "No builds, tests, exports, games, disassembly, WSL, external research, source changes or acceptance weakening"
+  ]
+}

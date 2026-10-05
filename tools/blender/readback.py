@@ -1239,8 +1239,10 @@ def main():
 
 
 def _expectations_requested(args):
+    """Report requested checks even when their successful comparison produces no failures."""
     return any(value is not None for value in (args.expect_transmission, args.expect_ior, args.expect_roughness,
-                                                args.expect_metallic, args.expect_material, args.expect_source_package)) \
+                                                args.expect_metallic, args.expect_material, args.expect_source_package,
+                                                args.expect_source_dump)) \
         or args.expect_opaque or args.expect_base_color_image or args.expect_emission_image
 
 

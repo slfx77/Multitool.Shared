@@ -51,12 +51,13 @@
 <main>
   <header>
     <h1>AWE native rendering: visual review</h1>
-    <p class="muted">Latest native export capture: October 1, 2026 · GUI captures: September 30 · Historical comparisons: September 25–29</p>
+    <p class="muted">Latest native export capture: October 1, 2026 · Image recovery GUI captures: October 4 · Historical comparisons: September 25–30</p>
     <p class="intro">The latest capture shows an original static Granny 2 asset converted by AWE's CLI and rendered from its saved GLB by AWE's native backend. Actual GUI screenshots of repeated placements, viewer commands, browser search, authored cameras, and character/prop framing follow. Click any image to open the original.</p>
     <p class="muted">Later processing update: shared encoded-input reads now allocate about 80% fewer bytes for seekable input and 60% fewer for forward-only input in the recorded 4 MiB comparison. This changes buffering, not the layouts shown below. <a href="shared-bounded-input.md">Measured results and pending build checks</a>.</p>
     <p class="notice"><strong>Eye posing remains authored.</strong> These captures do not add or demonstrate gaze tracking toward the viewer. The character GUI also retains its visible “Incomplete preview” warning. Earlier screenshots retain their recorded source versions; the current static export increment does not establish completed migration or a clean release.</p>
   </header>
   <nav aria-label="Review sections">
+    <a href="#image-recovery">Image-frame failure recovery</a>
     <a href="#static-granny2">Original static Granny 2 export</a>
     <a href="#model-instances">Repeated model placements</a>
     <a href="#native-commands">Responsive native viewer commands</a>
@@ -71,6 +72,23 @@
     <a href="#jimmy">Historical Jimmy portrait</a>
     <a href="#door">Jimmy Neutron model</a>
   </nav>
+
+  <section id="image-recovery" aria-labelledby="image-recovery-title">
+    <h2 id="image-recovery-title">A failed image frame preserves the usable preview</h2>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/ImageFrameRetirementGui20261004/06-batch-restored-red.png"><img src="../TestOutput/archive-waveform-20260914/ImageFrameRetirementGui20261004/06-batch-restored-red.png" loading="lazy" alt="Actual AWE Files window: red first frame remains visible, Frame 1 is restored, and the second-frame decoding error appears above the image."></a></div>
+        <figcaption>After a deliberately corrupt second frame fails, the native selector returns to Frame 1 and the existing pixels remain visible. The separate tooltip at right is included by the window-capture tool.</figcaption>
+      </figure>
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/ImageFrameRetirementGui20261004/07-valid-second-blue.png"><img src="../TestOutput/archive-waveform-20260914/ImageFrameRetirementGui20261004/07-valid-second-blue.png" loading="lazy" alt="Actual AWE Files window: a valid APNG displays a blue second frame with Frame 2 selected and no preceding error."></a></div>
+        <figcaption>A valid image then shows its blue second frame, with the previous error cleared.</figcaption>
+      </figure>
+    </div>
+    <p class="meta">AWE <code>886c49f5</code> · exact Shared pin <code>535f8b87</code> · Windows Release, zero build warnings/errors. Captured October 4 local time / October 5 UTC. These synthetic image fixtures contain no private game assets.</p>
+    <p>Consecutive selections and same-folder source Refresh also show the expected final image. Normal window closure releases all fixture files. The exit code was not captured, and these tiny inputs do not prove replacement overlapped an active decode. Textures failure recovery and wider lifecycle checks remain open.</p>
+    <p><a href="image-frame-selection.md">Scope and remaining acceptance</a> · <a href="../TestOutput/archive-waveform-20260914/ImageFrameRetirementGui20261004/review.json">Reviewed result</a> · <a href="../TestOutput/archive-waveform-20260914/ImageFrameRetirementGui20261004/result.json">Unmodified harness result</a></p>
+  </section>
 
   <section id="static-granny2" aria-labelledby="static-granny2-title">
     <h2 id="static-granny2-title">Original static Granny 2: CLI conversion and native render</h2>

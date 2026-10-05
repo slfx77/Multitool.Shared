@@ -91,3 +91,34 @@ Windows Release has zero warnings/errors and actual startup passes
 (`TextureFramesMetadataAweGui01`); the metadata-label correction was not replayed
 through another picker. AWE
 `docs/shared-image-frame-selection.md` records scope and remaining acceptance.
+
+## Files failure recovery and retirement — October 4, 2026
+
+AWE `886c49f5` at exact Shared pin `535f8b87` passes the existing Windows
+Release Full-profile build with zero warnings/errors, normal 4 GiB admission
+and isolated compilation. The initial receipt incorrectly read the caller's
+exit variable instead of the build function's returned zero; the corrected
+receipt retains that mistake and the actual output identities. No rebuild was
+needed to correct the record.
+
+Actual Files interaction verifies a structurally valid APNG whose second frame
+has invalid compressed data. Frame 1 remains usable; selecting Frame 2 reports
+the decoder failure, restores Frame 1 and preserves its red pixels. A valid
+APNG subsequently displays its blue second frame. Consecutive image selections
+end on the expected green image without a stale frame selector or error.
+Refreshing the same source folder and selecting that image also succeeds.
+
+Native Close terminates the application, and all eight fixture files remain
+byte-identical and permit exclusive read/write opens afterward. The harness's
+extra zero-exit assertion has no captured exit code; its failure is retained.
+This proves observed closure and fixture release, not exit zero or a complete
+handle census. The tiny fixtures do not establish decoding still in flight at
+replacement. Different-folder replacement, Textures failure recovery and wider
+lifecycle/DPI checks remain open. The first malformed-fixture attempt was
+tolerated by the decoder and is explicitly excluded from failure-recovery evidence.
+
+Receipts and reviewed native screenshots:
+`TestOutput/archive-waveform-20260914/image-frame-retirement-20261004-build.json`
+and `ImageFrameRetirementGui20261004/{review.json,result.json,ui-events.jsonl,ui-tests.ps1}`.
+The [visual review page](awe-visual-review-20260930.html#image-recovery) references
+the original images in place. No runtime source or consumer pin changed.

@@ -576,3 +576,55 @@ The hierarchy contraction dominates that conservative value. Investigation found
 no coordinate mismatch or double-charge; exact-time local sampling already
 exists. Future tightening must preserve its declared arithmetic coverage, rather
 than treating this one measured runtime as a universal bound. No GLB code changed.
+
+### Native query work accounting, October 4
+
+Memory recovered and the batching checkpoint passed Full Release builds
+(103 runtime / 112 test warnings, zero errors) and 63 focused cases, with two
+explicit Blender cases skipped. `build-native-refinement-resume.json` identifies
+the exact payload; its local log lacks compiler warning text, although the
+compiler totals were observed in tool output. The normal Reporter writer still
+exhausted persistent work at 252 retained per-track candidate updates. That
+counter does not mean 252 completed passes or a successful proof.
+
+`dde1bc61` adds early rejection of excessive non-singleton geometry windows.
+Accepted windows still visit every original vertex and normal; rest and
+singletons retain complete diagnostic maxima. The initial run passed 70 cases
+and failed two new rigid fixtures before the changed path because their authored
+normal was not unit length. Test-only `5015660d` repairs that fixture and both
+cases pass. Thus all 72 selected cases have passing evidence; two explicit
+Blender checks remain skipped. Build warnings remain 103/112. The second normal
+Reporter probe still fails work admission at revision 252. Observed elapsed time
+differs, but these runs do not establish a controlled performance improvement.
+
+Inspection then found that `BlendNativeHierarchyPhase` charged every destination
+matrix key for each query, although the numeric implementation searches and
+visits only nearby controls. `237a0557` replaces that reservation with actual
+charged search steps, key visits, scalar endpoint evaluations and native-error
+lanes. It keeps the cumulative limit, cancellation, unchanged envelopes and the
+ordinary-channel reservation. Added tests cover dense local queries, full-span
+work, callback failure/cancellation and hierarchy integration. This latest
+change passed all 120 focused cases (two explicit skips). Initial Full builds
+reported 110/112 warnings and zero errors. Seven new CA1068 findings concern
+private cancellation-parameter order; `c460da6f` fixes those signatures only.
+Its build handle 76025 was stopped before compilation after waiting below the
+normal 4 GiB admission (2.68 GiB free at stop). No compiler or owned Blender
+process remains; every retained payload hash still matches the passing receipt.
+`build-native-query-order-admission.json` records the stop. The original-model
+production probe has not run against this accounting change.
+
+The following commands use the existing reproduction. Do not rerun a running
+handle or already passing unchanged tests:
+
+```powershell
+$run = 'C:/dev/Multitool/Multitool.Shared/TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified'
+pwsh -NoProfile -Command "& '$run/scripts/playback-build.ps1' -Group Media.Blender -ReceiptName build-native-query-order -Filter '*BlendNumericDestination*','*BlendMatrixDestination*','*BlendNativeHierarchyPhaseTests'" *> "$run/build-native-query-order.log"
+pwsh -NoProfile -File "$run/scripts/check-native-refinement.ps1" -BuildReceipt "$run/build-native-query-order.json" -ReceiptName native-query-work *> "$run/native-query-work-blend.log"
+```
+
+The production command requires a passing first receipt and unchanged payload
+hashes. It retains the 4.5 GiB admission and 120-second cancellation limit. The
+wrapper now accepts a receipt name so previous failures stay intact. No source
+capture, consumer pin or baseline visual was replaced. Terminal earlier logs
+are compressed with decoded hashes in `resume-retention.json`. The full program,
+GLB bound tightening, saved readback and AWE adoption remain incomplete.

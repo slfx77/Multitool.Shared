@@ -37,17 +37,24 @@ runs before any other bpy use; nothing here asserts, because ``-O`` strips asser
 
 import argparse
 import array
+import base64
 import hashlib
 import json
 import os
 import struct
 import sys
+import zipfile
 from collections import Counter
 
 SCHEMA = "multitool.blender-readback/1"
 MINIMUM_BLENDER = (5, 0, 0)
 DEFAULT_TOLERANCE = 1e-6
 UPSTREAM_SEARCH_DEPTH = 8
+SOURCE_CARRIER_MAXIMUM_BYTES = 128 * 1024 * 1024
+SOURCE_CARRIER_MAXIMUM_JSON_BYTES = 4 * 1024 * 1024
+SOURCE_CARRIER_MAXIMUM_ENTRIES = 16384
+SOURCE_CARRIER_MAXIMUM_CHUNKS = 16384
+SOURCE_CARRIER_MAXIMUM_VALUES = 1048576
 
 # Attribute data types that foreach_get can fill into a typed array: (RNA property, array typecode, components).
 _FOREACH_ATTRIBUTE_LAYOUTS = {
@@ -414,6 +421,7 @@ def _dump_node_tree(tree):
 def _dump_material(material):
     return {
         "name": material.name,
+        "fake_user": material.use_fake_user,
         "use_nodes": material.use_nodes,
         "surface_render_method": material.surface_render_method,
         "blend_method": getattr(material, "blend_method", None),
@@ -432,6 +440,7 @@ def _dump_image(image):
     packed = image.packed_file
     return {
         "name": image.name,
+        "fake_user": image.use_fake_user,
         "source": image.source,
         "file_format": image.file_format,
         "filepath_basename": os.path.basename(image.filepath_raw) if image.filepath_raw else None,
@@ -760,6 +769,320 @@ def build_dump(bpy, mode, include_values):
     }
 
 
+def _source_text_within(text, maximum):
+    """Count separators as well as content before allocating Text.as_string()."""
+    length = max(0, len(text.lines) - 1)
+    if length > maximum:
+        return False
+    for line in text.lines:
+        length += len(line.body)
+        if length > maximum:
+            return False
+    return True
+
+
+def _source_carrier_chunks(bpy, entry):
+    """Decode actual saved Text data; no importer code or recorded hash is used as the byte source."""
+    seen = set()
+    for name in entry["chunks"]:
+        if not isinstance(name, str) or name in seen:
+            raise ValueError("duplicate or invalid carrier chunk identity")
+        seen.add(name)
+        text = bpy.data.texts.get(name)
+        if text is None or not text.use_fake_user:
+            raise ValueError("missing or nonpersistent carrier text: " + name)
+        if not _source_text_within(text, 87384):
+            raise ValueError("carrier chunk exceeds the encoded 64 KiB limit")
+        data = base64.b64decode(text.as_string(), validate=True)
+        if not data or len(data) > 65536:
+            raise ValueError("invalid carrier chunk length: " + name)
+        yield data
+
+
+def _source_stream(bpy, entries, descriptor, include_values, value_budget):
+    """Independently reconstruct a declared stream from saved bytes, preserving stored component bits."""
+    formats = {"Int8": "b", "UInt8": "B", "Int16": "h", "UInt16": "H", "Int32": "i",
+               "UInt32": "I", "Int64": "q", "UInt64": "Q", "Float32": "f", "Float64": "d"}
+    component = formats[descriptor["componentType"]]
+    components, count = descriptor["components"], descriptor["count"]
+    width = struct.calcsize("<" + component)
+    stride = descriptor["byteStride"]
+    if components < 1 or count < 0 or stride < width * components:
+        raise ValueError("invalid source stream layout")
+    entry = entries[descriptor["path"]]
+    if entry["byteLength"] != descriptor["byteLength"] or entry["byteLength"] != count * stride:
+        raise ValueError("source stream byte length does not match its declared domain")
+    result = {"componentType": descriptor["componentType"], "components": components, "count": count,
+              "byteStride": stride, "sha256": entry["sha256"]}
+    if include_values and count * components <= value_budget[0] and entry["byteLength"] <= value_budget[1]:
+        value_budget[0] -= count * components
+        value_budget[1] -= entry["byteLength"]
+        data = b"".join(_source_carrier_chunks(bpy, entry))
+        result["values"] = [list(struct.unpack_from("<" + component * components, data, index * stride))
+                            for index in range(count)]
+    elif include_values:
+        result["valuesOmitted"] = "aggregate source value budget; exact bytes still compared independently"
+    return result
+
+
+def _source_geometry(bpy, entries, manifest, include_values):
+    """Read original ordered faces/corners and every original attribute declaration independently of native meshes."""
+    result = []
+    value_budget = [SOURCE_CARRIER_MAXIMUM_VALUES, 16 * 1024 * 1024]
+    for mesh_index, mesh in enumerate(manifest.get("meshes") or []):
+        for primitive_index, primitive in enumerate(mesh.get("primitives") or []):
+            streams = {}
+
+            def visit(value, path):
+                if isinstance(value, dict):
+                    if "path" in value and "componentType" in value:
+                        streams[path] = _source_stream(bpy, entries, value, include_values, value_budget)
+                    else:
+                        for key, child in value.items():
+                            visit(child, path + "/" + key if path else key)
+                elif isinstance(value, list):
+                    for index, child in enumerate(value):
+                        visit(child, path + "/" + str(index))
+
+            visit(primitive, "")
+            faces = primitive.get("faces")
+            ordered_faces = None
+            corner_stream = streams["faces/corners" if faces is not None else "indices"]
+            size_stream = streams.get("faces/sizes")
+            if "values" in corner_stream and (size_stream is None or "values" in size_stream):
+                corners = [row[0] for row in corner_stream["values"]]
+                sizes = ([row[0] for row in size_stream["values"]] if size_stream is not None
+                         else [3] * (len(corners) // 3))
+                if any(size < 3 for size in sizes) or sum(sizes) != len(corners):
+                    raise ValueError("source face sizes do not partition ordered corners")
+                ordered_faces, offset = [], 0
+                for size in sizes:
+                    ordered_faces.append(corners[offset:offset + size])
+                    offset += size
+            result.append({"meshIndex": mesh_index, "primitiveIndex": primitive_index,
+                           "meshName": mesh.get("name"), "primitive": primitive,
+                           "orderedFaces": ordered_faces, "streams": streams})
+    return result
+
+
+def _source_material_bindings(value):
+    """Collect typed material bindings only; opaque extras/native payload keys never become executable policy."""
+    for key in ("texture", "normalTexture", "metallicRoughnessTexture", "specularTexture", "specularColorTexture",
+                "occlusionTexture", "emissiveTexture", "transmissionTexture"):
+        if value.get(key) is not None:
+            yield value[key]
+    for layer in (value.get("source") or {}).get("layers") or []:
+        if layer.get("binding") is not None:
+            yield layer["binding"]
+
+
+def _source_node_images(node, depth=0, visited=None, visits=None):
+    """Read real image pointers through bounded native sampler groups, independent of retained binding claims."""
+    visited = set() if visited is None else visited
+    visits = [0] if visits is None else visits
+    visits[0] += 1
+    if depth > 8 or visits[0] > 4096:
+        raise ValueError("native source-binding graph exceeds its traversal limit")
+    if node.bl_idname == "ShaderNodeTexImage":
+        yield node.image.get("mt_image_index") if node.image is not None else None
+    elif node.bl_idname == "ShaderNodeGroup" and node.node_tree is not None:
+        identity = node.node_tree.as_pointer()
+        if identity in visited:
+            raise ValueError("native source-binding graph contains a cycle")
+        visited.add(identity)
+        try:
+            for child in node.node_tree.nodes:
+                yield from _source_node_images(child, depth + 1, visited, visits)
+        finally:
+            visited.remove(identity)
+
+
+def _source_required_bindings(material, images):
+    """Native resource occurrences selected by source declarations, never by retained node claims or fidelity rows.
+
+    A source material owns its layer list; portable aliases beside it are not additional native samplers.
+    Missing images have no native pointer. This verifies resource occurrence identity, not shader socket/role parity.
+    """
+    source = material.get("source")
+    if source is None:
+        selected = _source_material_bindings(material)
+    else:
+        selected = (layer["binding"] for layer in source.get("layers") or []
+                    if layer.get("binding") is not None)
+    for binding in selected:
+        image = binding.get("image")
+        if type(image) is not int or not 0 <= image < len(images):
+            raise ValueError("source material binding references an invalid image")
+        if images[image].get("missing") is None:
+            yield binding
+
+
+def _source_resource_failures(bpy, manifest, entries):
+    """Check actual surviving resource identities and packed bytes, including unreferenced resources."""
+    failures = []
+    materials = manifest.get("materials") or []
+    if bpy.context.scene.get("mt_source_identity") != manifest.get("sourceIdentity"):
+        failures.append("native scene source identity differs from reconstructed source identity")
+    for index, source in enumerate(materials):
+        owners = [item for item in bpy.data.materials if item.get("mt_material_index") == index]
+        if not owners or any(not item.use_fake_user for item in owners):
+            failures.append("material %d lost its persistent native identity" % index)
+        declared = list(_source_material_bindings(source))
+        allowed_images = {binding["image"] for binding in declared}
+        required = list(_source_required_bindings(source, manifest.get("images") or []))
+        for owner in owners:
+            remaining = list(required)
+            if owner.node_tree is None:
+                if remaining:
+                    failures.append("material %d lost a required native source binding" % index)
+                continue
+            for node in owner.node_tree.nodes:
+                actual = list(_source_node_images(node))
+                if any(image not in allowed_images for image in actual):
+                    failures.append("material %d has an invented or swapped native image pointer" % index)
+                retained = node.get("mt_source_binding")
+                if retained is not None:
+                    binding = json.loads(retained)
+                    if binding not in declared or not actual or any(image != binding["image"] for image in actual):
+                        failures.append("material %d native image pointer differs from its original binding" % index)
+                    elif binding in remaining:
+                        # One sampler root consumes one source occurrence, including repeated identical bindings.
+                        # A retained claim without actual matching image pointers never consumes an occurrence.
+                        remaining.remove(binding)
+            if remaining:
+                failures.append("material %d lost a required native source binding" % index)
+    for index, entry in enumerate(manifest.get("images") or []):
+        if entry.get("missing") is not None:
+            continue
+        owners = [item for item in bpy.data.images if item.get("mt_image_index") == index
+                  and item.get("mt_alpha_mode") == "CHANNEL_PACKED"]
+        if len(owners) != 1 or not owners[0].use_fake_user or owners[0].packed_file is None:
+            failures.append("image %d lost its persistent canonical packed owner" % index)
+        elif _sha256(bytes(owners[0].packed_file.data)) != entries[entry["path"]]["sha256"]:
+            failures.append("image %d packed bytes differ from reconstructed source bytes" % index)
+    for mesh in bpy.data.meshes:
+        mesh_index, primitive_index = mesh.get("mt_mesh_index"), mesh.get("mt_primitive_index")
+        if mesh_index is None or primitive_index is None:
+            continue
+        primitive = manifest["meshes"][mesh_index]["primitives"][primitive_index]
+        expected = primitive.get("material")
+        actual = [item.get("mt_material_index") if item is not None else None for item in mesh.materials]
+        if actual != ([] if expected is None else [expected]):
+            failures.append("mesh %d primitive %d has an altered material binding" % (mesh_index, primitive_index))
+    return failures
+
+
+def _source_snapshot(bpy, entries, manifest, include_values, expected_source_dump, failures):
+    """Compare recovered original source bytes independently of native package projections and carrier hashes."""
+    path = manifest.get("sourceSnapshotPath")
+    if path is None:
+        if expected_source_dump is not None:
+            failures.append("saved carrier has no original ModelDocument snapshot")
+        return {"present": False}
+    if (type(manifest.get("sourceSnapshotSchemaVersion")) is not int
+            or manifest["sourceSnapshotSchemaVersion"] != 1 or path != "source/model-document.json" or path not in entries):
+        raise ValueError("invalid original ModelDocument snapshot declaration")
+    entry = entries[path]
+    result = {"present": True, "schemaVersion": 1, "path": path,
+              "byteLength": entry["byteLength"], "sha256": entry["sha256"]}
+    if expected_source_dump is not None:
+        with open(expected_source_dump, "rb") as original:
+            differs = False
+            for chunk in _source_carrier_chunks(bpy, entry):
+                differs = original.read(len(chunk)) != chunk or differs
+            differs = bool(original.read(1)) or differs
+        result["originalCompared"] = True
+        if differs:
+            failures.append("original ModelDocument bytes differ")
+    if include_values:
+        # Literal fixture inspection is bounded separately from streaming full-source byte equality.
+        if entry["byteLength"] <= SOURCE_CARRIER_MAXIMUM_JSON_BYTES:
+            source = json.loads(b"".join(_source_carrier_chunks(bpy, entry)))
+            if source.get("schemaVersion") != 1 or not isinstance(source.get("document"), dict):
+                raise ValueError("invalid original ModelDocument snapshot content")
+            result["document"] = source["document"]
+        else:
+            result["valuesOmitted"] = "source JSON exceeds the 4 MiB inspection limit; streaming comparison remains available"
+    return result
+
+
+def read_source_carrier(bpy, include_values=False, expected_package=None, expected_source_dump=None):
+    """Reconstruct saved carriers and compare independent original source and optional native package bytes."""
+    result = {"present": False, "failures": []}
+    name = bpy.context.scene.get("mt_source_carrier")
+    if name is None:
+        if expected_package is not None or expected_source_dump is not None:
+            result["failures"].append("saved scene has no source carrier")
+        return result
+    try:
+        text = bpy.data.texts.get(name)
+        if text is None or not text.use_fake_user:
+            raise ValueError("source carrier index is missing or not persistent")
+        if not _source_text_within(text, SOURCE_CARRIER_MAXIMUM_JSON_BYTES):
+            raise ValueError("source carrier index exceeds 4 MiB")
+        index = json.loads(text.as_string())
+        if index.get("schema") != "multitool.blender-source-carrier/1":
+            raise ValueError("unsupported source carrier schema")
+        rows = index["entries"]
+        if not isinstance(rows, list) or len(rows) > SOURCE_CARRIER_MAXIMUM_ENTRIES:
+            raise ValueError("source carrier exceeds 16384 members")
+        total_bytes, total_chunks = 0, 0
+        for entry in rows:
+            path, length, chunks = entry["path"], entry["byteLength"], entry["chunks"]
+            if (not isinstance(path, str) or not path or len(path) > 1024 or type(length) is not int
+                    or length < 0 or not isinstance(chunks, list)
+                    or len(chunks) != (length + 65535) // 65536):
+                raise ValueError("invalid source member identity, length or chunk count")
+            total_bytes += length
+            total_chunks += len(chunks)
+        if total_bytes > SOURCE_CARRIER_MAXIMUM_BYTES or total_chunks > SOURCE_CARRIER_MAXIMUM_CHUNKS:
+            raise ValueError("source carrier exceeds aggregate byte or chunk limits")
+        entries = {entry["path"]: entry for entry in rows}
+        if len(entries) != len(rows) or "manifest.json" not in entries:
+            raise ValueError("missing or duplicate source member identity")
+        if entries["manifest.json"]["byteLength"] > SOURCE_CARRIER_MAXIMUM_JSON_BYTES:
+            raise ValueError("source carrier manifest exceeds 4 MiB")
+        chunk_names = [name for entry in rows for name in entry["chunks"]]
+        if len(chunk_names) != len(set(chunk_names)):
+            raise ValueError("a source chunk is assigned to multiple members")
+        result.update({"present": True, "schema": index["schema"], "entries": []})
+        # Recompute every digest from actual saved text data before trusting index metadata for native comparisons.
+        for path, entry in entries.items():
+            digest, length = hashlib.sha256(), 0
+            for chunk in _source_carrier_chunks(bpy, entry):
+                digest.update(chunk)
+                length += len(chunk)
+                if length > entry["byteLength"]:
+                    raise ValueError("source member exceeds its declared byte limit: " + path)
+            if length != entry["byteLength"] or digest.hexdigest() != entry["sha256"]:
+                raise ValueError("source member length/hash mismatch: " + path)
+            result["entries"].append({"path": path, "byteLength": length, "sha256": digest.hexdigest()})
+        manifest = json.loads(b"".join(_source_carrier_chunks(bpy, entries["manifest.json"])))
+        result.update({"sourceIdentity": manifest.get("sourceIdentity"), "sourceFormat": manifest.get("sourceFormat"),
+                       "geometry": _source_geometry(bpy, entries, manifest, include_values),
+                       "materials": manifest.get("materials") or [], "images": manifest.get("images") or [],
+                       "samplers": manifest.get("samplers") or [], "nativeStates": manifest.get("nativeStates") or []})
+        result["failures"].extend(_source_resource_failures(bpy, manifest, entries))
+        result["sourceSnapshot"] = _source_snapshot(bpy, entries, manifest, include_values,
+                                                     expected_source_dump, result["failures"])
+        if expected_package is not None:
+            with zipfile.ZipFile(expected_package, "r") as source:
+                expected_names = [item.filename for item in source.infolist() if not item.is_dir()]
+                if len(expected_names) != len(set(expected_names)) or set(expected_names) != set(entries):
+                    result["failures"].append("original package member identities differ")
+                for path in sorted(set(expected_names) & set(entries)):
+                    with source.open(path, "r") as original:
+                        differs = False
+                        for chunk in _source_carrier_chunks(bpy, entries[path]):
+                            differs = original.read(len(chunk)) != chunk or differs
+                        differs = bool(original.read(1)) or differs
+                    if differs:
+                        result["failures"].append("original package bytes differ: " + path)
+    except (ValueError, KeyError, TypeError, IndexError, OSError, zipfile.BadZipFile, struct.error) as error:
+        result["failures"].append("invalid source carrier: " + str(error))
+    return result
+
+
 def _principled(material_entry):
     tree = material_entry["node_tree"]
     if tree is None:
@@ -842,6 +1165,8 @@ def parse_arguments(argv):
     source.add_argument("--import-glb", help="a GLB to import through io_scene_gltf2 into an empty scene")
     parser.add_argument("--out", required=True, help="the JSON dump to write")
     parser.add_argument("--include-values", action="store_true", help="embed bulk arrays, not only their hashes")
+    parser.add_argument("--expect-source-package", help="compare saved source carriers to every original package member")
+    parser.add_argument("--expect-source-dump", help="compare recovered ModelDocument bytes to a separate original source dump")
     parser.add_argument("--expect-material", help="restrict --expect-* checks to one material name")
     parser.add_argument("--expect-transmission", type=float, help="required Principled Transmission Weight")
     parser.add_argument("--expect-ior", type=float, help="required Principled IOR")
@@ -893,7 +1218,10 @@ def main():
     if mode is None:
         return 2
     dump = build_dump(bpy, mode, args.include_values)
+    dump["source_carrier"] = read_source_carrier(bpy, args.include_values, args.expect_source_package,
+                                                  args.expect_source_dump)
     failures = check_expectations(dump, args)
+    failures.extend(dump["source_carrier"]["failures"])
     dump["expectations"] = {"checked": bool(failures) or _expectations_requested(args), "failures": failures}
     out_path = os.path.abspath(args.out)
     out_dir = os.path.dirname(out_path)
@@ -912,7 +1240,7 @@ def main():
 
 def _expectations_requested(args):
     return any(value is not None for value in (args.expect_transmission, args.expect_ior, args.expect_roughness,
-                                                args.expect_metallic, args.expect_material)) \
+                                                args.expect_metallic, args.expect_material, args.expect_source_package)) \
         or args.expect_opaque or args.expect_base_color_image or args.expect_emission_image
 
 

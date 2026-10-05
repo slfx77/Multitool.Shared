@@ -13,6 +13,18 @@ namespace Slfx77.Multitool.Media.Blender.Tests;
 /// </summary>
 public sealed class BlendAdmissionGeometryRowTests
 {
+    /// <summary>Source carriers do not promote nonrepresentable native faces to exact geometry.</summary>
+    [Fact]
+    public async Task RepeatedPolygonHasDegradedGeometryAndExactSourceMetadata()
+    {
+        using var tree = new BlendTestTree();
+        var plan = await BlendTestWriter.PlanAsync(tree, BlendSourceCarrierTests.Document());
+        BlendFidelityRows.Expect(BlendFidelityRows.Single(plan, BlendFidelityRows.Primitive(), "topology/degenerate"),
+            ModelFidelityOutcome.Degraded, BlendReasonCodes.FacesRepeatVertex);
+        BlendFidelityRows.Expect(BlendFidelityRows.Single(plan, BlendFidelityRows.Primitive(), "topology/source"),
+            ModelFidelityOutcome.Metadata, BlendReasonCodes.GeometrySourceCarrier);
+    }
+
     /// <summary>Byte and float colors are stored as-is; sixteen-bit colors become FLOAT_COLOR, a lossless conversion.</summary>
     [Theory]
     [InlineData(SceneColorEncoding.UnsignedByteNormalized, false)]
@@ -44,7 +56,8 @@ public sealed class BlendAdmissionGeometryRowTests
     {
         using var tree = new BlendTestTree();
         var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.Single(BlendTestScenes.Quad(faces: faces)));
-        var row = BlendFidelityRows.Single(plan, BlendFidelityRows.Primitive(), "topology");
+        var row = Assert.Single(BlendFidelityRows.Of(plan, BlendFidelityRows.Primitive()),
+            candidate => candidate.FeatureId == "topology");
         BlendFidelityRows.Expect(row, ModelFidelityOutcome.Exact,
             faces ? BlendReasonCodes.FacesNgon : BlendReasonCodes.Triangles);
         Assert.DoesNotContain(plan.Fidelity.Rows, row => row.Outcome == ModelFidelityOutcome.Dropped);

@@ -60,6 +60,12 @@ public sealed record BlenderPackageManifest(
     string? Extras,
     IReadOnlyList<BlenderPackageAnimationManifest>? Animations = null)
 {
+    /// <summary>Version of Core's exact original ModelDocument snapshot, independent of native package evaluation.</summary>
+    public int? SourceSnapshotSchemaVersion { get; init; }
+
+    /// <summary>The package member containing the original immutable writer-input values and retained source bytes.</summary>
+    public string? SourceSnapshotPath { get; init; }
+
     /// <summary>The baseline package revision used when no evaluated bind projection is required.</summary>
     public const int CurrentPackageVersion = 2;
 

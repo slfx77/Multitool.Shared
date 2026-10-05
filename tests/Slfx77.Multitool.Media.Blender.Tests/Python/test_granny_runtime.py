@@ -76,11 +76,12 @@ class GrannyRuntimeTests(unittest.TestCase):
             raise AssertionError("Incompatible Blender reached scene or temporary-output construction.")
 
         module.update(Package=Package, _check_manifest=lambda _: events.append("validated"),
+                      _check_source_carrier_budget=lambda _: events.append("carrier-bounds"),
                       tempfile=types.SimpleNamespace(TemporaryDirectory=unexpected),
                       _BuildContext=unexpected, _build=unexpected, _save=unexpected, _summary=unexpected)
         with self.assertRaisesRegex(module["PackageError"], "No scene data has been created"):
             module["_import"]("input.zip", "output.blend")
-        self.assertEqual(["open", "validated", "close"], events)
+        self.assertEqual(["open", "carrier-bounds", "validated", "close"], events)
 
 
 if __name__ == "__main__":

@@ -20,15 +20,17 @@ public sealed class BlendAdmissionImporterParityTests
     private static readonly SceneBlendTerm One = Term(1, 0, SceneBlendInput.Zero);
     private static readonly SceneBlendTerm Zero = Term(0, 0, SceneBlendInput.Zero);
 
-    /// <summary>A repeated triangle still loses its topology and corner data when omitted; zero area does not erase that loss.</summary>
+    /// <summary>A repeated triangle degrades native geometry while retaining its original topology separately as metadata.</summary>
     [Fact]
     public void RepeatedVertexTriangleIsOmittedAndReported()
     {
         var degenerate = Plan(Single(new ScenePrimitive("prim", Triangle(), [0, 1, 1])));
         var row = degenerate.Fidelity.Rows.Single(r => r.FeatureId == "topology/degenerate");
-        Assert.Equal(ModelFidelityOutcome.Dropped, row.Outcome);
+        Assert.Equal(ModelFidelityOutcome.Degraded, row.Outcome);
         Assert.Equal(BlendReasonCodes.FacesRepeatVertex, row.ReasonCode);
         Assert.Null(row.Bounds);
+        Assert.Equal(ModelFidelityOutcome.Metadata,
+            degenerate.Fidelity.Rows.Single(r => r.FeatureId == "topology/source").Outcome);
 
         var clean = Plan(Single(new ScenePrimitive("prim", Triangle(), [0, 1, 2])));
         Assert.DoesNotContain(clean.Fidelity.Rows, r => r.FeatureId == "topology/degenerate");

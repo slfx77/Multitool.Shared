@@ -81,11 +81,15 @@ public sealed class BlendGranny2DurationTests
 
         var planError = Assert.Throws<NotSupportedException>(() => writer.Plan(document,
             BlendTestDocuments.UnlocatedEnvironment(), options, token));
+        Assert.Equal("The complete output window reaches outside a native Granny 2 source domain; " +
+                     "candidate sampling cannot shorten or hold the clip.", planError.Message);
+        Assert.IsType<ArgumentOutOfRangeException>(planError.InnerException);
+        Assert.Empty(Directory.EnumerateFileSystemEntries(tree.OutputDirectory));
         var request = new BlenderPackageRequest(document, options, new ModelFidelityReport([], token), []);
         var packageError = Assert.Throws<NotSupportedException>(() => BlenderPackageWriter.BuildManifest(request, token));
-        Assert.Equal(planError.Message, packageError.Message);
-        Assert.Contains("Animation 1", planError.Message, StringComparison.Ordinal);
-        Assert.Contains("Granny 2", planError.Message, StringComparison.Ordinal);
+        Assert.Equal("Animation 1 declares raw Granny 2 SRT without a Blender lowering. " +
+                     "The complete output is refused; no channels are dropped or routed through Granny 1 conversion.",
+            packageError.Message);
         Assert.Empty(Directory.EnumerateFileSystemEntries(tree.OutputDirectory));
         Assert.Equal(2, document.Animations.Count);
         Assert.Same(ordinary, document.Animations[0]);

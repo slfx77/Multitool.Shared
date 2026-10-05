@@ -167,20 +167,20 @@ public static class SceneGranny2AnimationSampling
     }
 
     /// <summary>Validates all requests and retains only new exact stored instants within the unchanged complete extent.</summary>
-    /// <param name="previous">The immutable admitted original sample domain.</param><param name="requested">Every requested key visit.</param>
+    /// <param name="previous">The immutable admitted original sample domain.</param><param name="additionalOutputTimes">Every requested key visit.</param>
     /// <param name="fixedBytes">Other caller, source and previous sample storage.</param><param name="chargeWork">Persistent work callback.</param>
     /// <param name="token">Cancels each admission and membership query.</param><returns>The privately owned sorted new keys.</returns>
     private static SortedSet<float> RefinementKeys(SceneGranny2AnimationSamples previous,
-        IReadOnlyList<float> requested, long fixedBytes, Action<int>? chargeWork, CancellationToken token)
+        IReadOnlyList<float> additionalOutputTimes, long fixedBytes, Action<int>? chargeWork, CancellationToken token)
     {
         var additions = new SortedSet<float>();
-        foreach (var seconds in requested)
+        foreach (var seconds in additionalOutputTimes)
         {
             token.ThrowIfCancellationRequested();
             chargeWork?.Invoke(1);
             token.ThrowIfCancellationRequested();
             if (!float.IsFinite(seconds) || BitConverter.SingleToInt32Bits(seconds) < 0 || seconds > previous.PlaybackDurationSeconds)
-                throw new ArgumentOutOfRangeException(nameof(requested),
+                throw new ArgumentOutOfRangeException(nameof(additionalOutputTimes),
                     "Refinement keys must lie inside the complete nonnegative output window.");
             if (ContainsSample(previous.Times, seconds, chargeWork, token) || additions.Contains(seconds)) continue;
             var count = checked(previous.Times.Count + additions.Count + 1);

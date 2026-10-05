@@ -57,7 +57,10 @@ public sealed class SceneGranny2AnimationRefinementTests
         var charged = 0;
         Assert.Same(previous, SceneGranny2AnimationSampling.Refine(previous, [0, 2, 0],
             chargeWork: count => charged += count, cancellationToken: token));
-        Assert.True(charged > 3);
+        var uniqueCharged = 0;
+        Assert.Same(previous, SceneGranny2AnimationSampling.Refine(previous, [0, 2],
+            chargeWork: count => uniqueCharged += count, cancellationToken: token));
+        Assert.True(charged > uniqueCharged);
         Assert.Same(previous, SceneGranny2AnimationSampling.Refine(previous, [], cancellationToken: token));
         foreach (var invalid in new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity, -1, BitConverter.Int32BitsToSingle(int.MinValue), 3 })
         {

@@ -9,7 +9,29 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: conversion-purpose dumps integrated; same-read snapshots pending (October 5).**
+**Active: AWE shared rest framing adopted; remaining native preparation next (October 5).**
+
+Shared `d0e851e8` corrects duplicate-joint weight evidence after normalization;
+`3c9d8c74` adds bounded rest framing to the existing presentation workspace.
+AWE `70b1a23` adopts the exact `3c9d8c74` pin in the canonical checkout and reuses
+admission bounds, removing one complete redundant rest-pose preparation.
+The renderer-specific material sample and coherent renderer sample still run.
+
+All 70 selected Media, 19 Core and 87 AWE cases pass without skips. Full portable
+and Windows GUI builds pass with zero errors and existing warnings. The initial
+runner-option refusal and the 86-pass/one-failure JSON fixture run are retained;
+`001a709` repairs only fixture construction and all assertions remain intact.
+Evidence: `docs/validation/awe-rest-framing-20261005.json`. No new GUI interaction,
+rendered comparison, benchmark, clean recursive restore or release claim.
+
+AWE is committed and clean; other consumer pins and peer changes are preserved.
+All owned checks are terminal. Continue consolidating repeated native preparation
+using existing source/renderer ownership. The engine-disassembly action remains
+separately blocked and was not retried. Bethesda snapshot5 remains unvalidated
+under its existing grant; the returning Claude session owns that work. The goal
+and full six-milestone/TB1-TB6 program remain active and incomplete.
+
+**Previous checkpoint: conversion-purpose dumps integrated; same-read snapshots pending (October 5).**
 
 Canonical Shared merged the four-path component `39cbf5c2` at `4effb51e`.
 Model dumps retain their Inspection/Metadata defaults and can explicitly request

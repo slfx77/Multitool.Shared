@@ -1,0 +1,179 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-05",
+  "scope": "Normalized duplicate-joint GLB weight evidence and bounded rest framing adopted by AWE. Component progress; full program remains incomplete.",
+  "commits": {
+    "shared": "3c9d8c7446a35075452d945e70534f31e4142cf6",
+    "weightFix": "d0e851e8ddecad978dab00ccbeffa336f51b928f",
+    "awe": "70b1a2389ad0f360a451107996c32a64119a7e22",
+    "aweFixtureRepair": "001a709a47e4ee9383e84337f1c29558b8c04aed",
+    "aweSharedPin": "3c9d8c7446a35075452d945e70534f31e4142cf6"
+  },
+  "implementation": [
+    "Duplicate-joint rounding is measured against the binary64 normalized contribution actually stored as Float32. Unwritten merged sums may exceed Float32. Original-sum normalization and signed-lane/refusal policies stay separate.",
+    "ScenePresentationWorkspace exposes bounded rest framing without mutating its published animated pose. AWE reuses admission bounds, removing one full duplicate pose preparation. Material validation and the coherent renderer sample still run."
+  ],
+  "builds": [
+    {
+      "repository": "Multitool.Shared",
+      "project": "Media.Tests",
+      "exitCode": 0,
+      "analyzerProfile": "Full",
+      "warnings": 698,
+      "errors": 0,
+      "elapsed": "00:02:53.39",
+      "capture": "Terminal summary; wrapper-only media-build.log is not a complete diagnostics inventory. Core XML exception documentation was added afterward; media implementation and tests were unchanged."
+    },
+    {
+      "repository": "Multitool.Shared",
+      "log": "TestOutput\\rest-framing-20261005\\core-build.log",
+      "sha256": "a59ff67958c9ad8c1d804b46e7e42f37cf90f49b338ae402a8107cae0d875fdb",
+      "exitCode": 0,
+      "warnings": 511,
+      "errors": 0,
+      "analyzerProfile": "Full",
+      "restore": "Existing assets, --no-restore; not fresh recursive restore acceptance"
+    },
+    {
+      "repository": "AweMultitool",
+      "log": "TestOutput\\rest-framing-20261005\\portable-build.log",
+      "sha256": "1be01911363d5d15d2cedc9b4df949bd4b73b46b90a23640d4571d5fd6cd55eb",
+      "exitCode": 0,
+      "warnings": 563,
+      "errors": 0,
+      "analyzerProfile": "Full",
+      "restore": "Existing assets, --no-restore; not fresh recursive restore acceptance"
+    },
+    {
+      "repository": "AweMultitool",
+      "log": "TestOutput\\rest-framing-20261005\\fixture-build.log",
+      "sha256": "cad4d682d39112eda3f834a71c81e51ebe2f3c07ed314dfbdc7090a5edf9ee4c",
+      "exitCode": 0,
+      "warnings": 16,
+      "errors": 0,
+      "analyzerProfile": "Full",
+      "restore": "Existing assets, --no-restore; not fresh recursive restore acceptance"
+    },
+    {
+      "repository": "AweMultitool",
+      "log": "TestOutput\\rest-framing-20261005\\windows-build.log",
+      "sha256": "7667a20966c268dba344f10d56cf3a95b857cb4c9457fd9b53b67025127d84ee",
+      "exitCode": 0,
+      "warnings": 215,
+      "errors": 0,
+      "analyzerProfile": "Full",
+      "restore": "Existing assets, --no-restore; not fresh recursive restore acceptance"
+    }
+  ],
+  "tests": {
+    "media": {
+      "path": "TestOutput\\rest-framing-20261005\\media-tests.xml",
+      "sha256": "b4b749874f26fc9b8c89671050158c7dcf8356c3359d7ed7df717515a88a3ae1",
+      "passed": 70,
+      "failed": 0,
+      "skipped": 0
+    },
+    "core": {
+      "path": "TestOutput\\rest-framing-20261005\\core-tests.xml",
+      "sha256": "fa39cd09213d88b23eb66f0025b384bfad7764c9879b3ac6d6dbf9d423c0c192",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0
+    },
+    "awe": {
+      "path": "TestOutput\\rest-framing-20261005\\awe-tests-fixed.log",
+      "sha256": "f4256b457c9de5281ca9c755a2af96b4166b1500cd3c260c3f9417589970f45f",
+      "passed": 87,
+      "failed": 0,
+      "skipped": 0,
+      "runner": "Existing AWE xUnit 4 runner has no JUnit reporter; count verified from detailed passed-case lines and terminal summary.",
+      "classes": [
+        "NativeModelPreviewAdmissionTests",
+        "NativeModelThumbnailAdmissionTests",
+        "NativeGlbPreparationTests",
+        "NativeTypedSkinAdmissionTests",
+        "CaptureCommandTests"
+      ]
+    }
+  },
+  "retainedFailures": [
+    {
+      "repository": "AweMultitool",
+      "path": "TestOutput/rest-framing-20261005/awe-tests-options-rejected.log",
+      "exitCode": 5,
+      "executed": 0,
+      "reason": "JUnit output flags unavailable in existing AWE runner; no test or policy changes."
+    },
+    {
+      "repository": "AweMultitool",
+      "path": "TestOutput/rest-framing-20261005/awe-tests.log",
+      "exitCode": 2,
+      "passed": 86,
+      "failed": 1,
+      "reason": "Fixture JsonArray.Add<string> needed reflection metadata. Two explicit JsonValue string nodes fix construction; all assertions retained. Fresh test build and complete selected rerun passed."
+    }
+  ],
+  "sourceFiles": [
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Core/Models/ScenePresentationWorkspace.cs",
+      "sha256": "39c4564c8aecff9b0799810fd5b319a56bc20a9f610fb2fe1092ed664865f9f7"
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Core.Tests/SceneRestPreviewBoundsTests.cs",
+      "sha256": "8472d8c6dfab0f7e808637603e61141dde9894c1608945124db68204585197fd"
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfSignedLanes.cs",
+      "sha256": "5cfb1ec7305e5dbefa83f5d5980f510aeaaf6d8ce4a77e6e8e3b6f4ae1ec5b3b"
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGeometry.cs",
+      "sha256": "392485f591d64c84c0fc3b615d6e26a6cae44d4bb625d4ebc8daa0f9e5a83258"
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfDuplicateJointTests.cs",
+      "sha256": "d2589a365f048dd9e45f9f6c2ff8f821e2a905d10ce2f22d6ea6dc2234aca1b2"
+    },
+    {
+      "repository": "AweMultitool",
+      "path": "src/AweMultitool/Core/Formats/Mesh/Conversion/NativeGlbAdmission.cs",
+      "sha256": "3f0c42f51708dba3115beb1a88a2e17b41f54a5d21e1b25090b708c4f2c0f147"
+    },
+    {
+      "repository": "AweMultitool",
+      "path": "src/AweMultitool/Core/Formats/Mesh/Conversion/NativeModelPreviewAdmission.cs",
+      "sha256": "85b2c226e168ec8576012a1eafce57e7abb53690b925d7b0656293ba46b3bdf4"
+    },
+    {
+      "repository": "AweMultitool",
+      "path": "src/AweMultitool/App/Helpers/NativeModelPresenter.cs",
+      "sha256": "e8e6751589d382aa5b00fae36b78617e7a748518897733e55ae2a01ec1012e25"
+    },
+    {
+      "repository": "AweMultitool",
+      "path": "tests/AweMultitool.Tests/Core/Formats/Mesh/NativeModelPreviewAdmissionTests.cs",
+      "sha256": "c6aee53dc556e157fdffe6c65e85e0c68cab09195fbaf4635f587d707a2babb5"
+    },
+    {
+      "repository": "AweMultitool",
+      "path": "tests/AweMultitool.Tests/Core/Formats/Mesh/NativeGlbPreparationTests.cs",
+      "sha256": "f3f162b1c4ec3bf32b0d9ced159bad97a9640e2b31f6307e2baa63c376457949"
+    }
+  ],
+  "winuiReview": {
+    "changedBehavior": "Heavy work remains in existing Task.Run, cancellation is observed before publication, source lifetime and renderer admission stay with existing owners; null bounds cannot escape successful admission. No XAML, binding, theme, settings, player or navigation changes.",
+    "newChangedMethodDiagnostics": 0,
+    "limitations": "Existing project/analyzer warnings remain; no claim of a clean quality gate."
+  },
+  "limits": [
+    "No new GUI interaction, rendered comparison, benchmark, native backend fidelity, saved Blender readback, Linux/macOS, clean recursive restore or release acceptance.",
+    "The prior engine-disassembly action remains blocked and was not retried or reproduced. It does not block independent implementation.",
+    "Bethesda snapshot grant remains separate and unvalidated; no BMT/NMT/OTV pins moved.",
+    "No push, tag, release, new checkout, full backup, payload copy or WSL invocation."
+  ]
+}

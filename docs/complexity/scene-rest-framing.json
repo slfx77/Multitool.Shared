@@ -1,0 +1,61 @@
+{
+  "schema": "callable-review-v1",
+  "scope": "Shared rest-framing method and its five authored regression methods, representing six runtime cases. AWE caller adoption is reviewed separately; this scoped record does not claim complete application, callable-inventory or release acceptance. It is a source complexity review, not an additional test execution receipt.",
+  "hashDefinition": "SHA-256 of exact working file bytes, including the added OverflowException documentation. Any file change invalidates its callable entries. Paths are relative to canonical Multitool.Shared.",
+  "files": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/ScenePresentationWorkspace.cs",
+      "sourceSha256": "39c4564c8aecff9b0799810fd5b319a56bc20a9f610fb2fe1092ed664865f9f7",
+      "callable": "MeasureRestPreviewBounds(long, CancellationToken)",
+      "time": "O(P + A + R + B)",
+      "auxiliarySpace": "O(P_space + A_space + R_space + B_space)",
+      "assumptionsAndExternalCosts": "P is ScenePoseEvaluator constructor validation and preparation cost, A is CreateWorkspace preflight and allocation, R is EvaluateRest sampling, and B is MeasurePreviewBounds measurement for the exact document and selected scene. P depends on all document nodes, edges, mesh/skin/material domains, animation tracks and keys; A includes complete-node and animation-layer scratch plus selected draw-instance vertex buffers; R includes hierarchy composition, morph contributions and complete per-vertex skin influences. Ordinary B scans selected indexed geometry. Effect B also visits instance ancestry; camera-affected skin bounds visit referenced vertices, morph targets, influences and joint ancestry. P_space, A_space, R_space and B_space denote those callees' actual retained or temporary storage, not a constant cost. The new orchestration performs each operation once, retains the evaluator and its private pose only until return, and publishes only owned bounds. It does not update the presentation or an externally published pose. The explicit nonnegative pose budget bounds the exact numeric payload reported by CreateWorkspace, not source data, evaluator preparation, managed headers or validation scratch. Existing presentation buffers remain live outside this call's auxiliary allocation. Cancellation, invalid-data, finite-arithmetic and checked-size failures propagate; there is no image decoding, rendering, file access or GPU allocation.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SceneRestPreviewBoundsTests.cs",
+      "sourceSha256": "8472d8c6dfab0f7e808637603e61141dde9894c1608945124db68204585197fd",
+      "callable": "SelectedSceneUsesOnlyIndexedGeometry",
+      "time": "O(V + N + H + P + A + R + B)",
+      "auxiliarySpace": "O(V + N + H_space + P_space + A_space + R_space + B_space)",
+      "assumptionsAndExternalCosts": "P is ScenePoseEvaluator constructor validation and preparation cost, A is CreateWorkspace preflight and allocation, R is EvaluateRest sampling, and B is MeasurePreviewBounds measurement for the exact document and selected scene. P depends on all document nodes, edges, mesh/skin/material domains, animation tracks and keys; A includes complete-node and animation-layer scratch plus selected draw-instance vertex buffers; R includes hierarchy composition, morph contributions and complete per-vertex skin influences. Ordinary B scans selected indexed geometry. Effect B also visits instance ancestry; camera-affected skin bounds visit referenced vertices, morph targets, influences and joint ancestry. P_space, A_space, R_space and B_space denote those callees' actual retained or temporary storage, not a constant cost. H/H_space are ScenePresentationWorkspace construction and admission costs. The fixed fixture has two nodes, two identically named scenes, four source vertices and three indices; the fourth vertex and other selected-root domain must not expand the literal expected bounds. Immutable fixture constructors copy their input arrays. Assertions are fixed-size vector/identity comparisons. xUnit assertion reporting is external.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SceneRestPreviewBoundsTests.cs",
+      "sourceSha256": "8472d8c6dfab0f7e808637603e61141dde9894c1608945124db68204585197fd",
+      "callable": "NoSelectedNonSkyGeometryReturnsNull(bool)",
+      "time": "O(V + N + H + P + A + R + B)",
+      "auxiliarySpace": "O(V + N + H_space + P_space + A_space + R_space + B_space)",
+      "assumptionsAndExternalCosts": "P is ScenePoseEvaluator constructor validation and preparation cost, A is CreateWorkspace preflight and allocation, R is EvaluateRest sampling, and B is MeasurePreviewBounds measurement for the exact document and selected scene. P depends on all document nodes, edges, mesh/skin/material domains, animation tracks and keys; A includes complete-node and animation-layer scratch plus selected draw-instance vertex buffers; R includes hierarchy composition, morph contributions and complete per-vertex skin influences. Ordinary B scans selected indexed geometry. Effect B also visits instance ancestry; camera-affected skin bounds visit referenced vertices, morph targets, influences and joint ancestry. P_space, A_space, R_space and B_space denote those callees' actual retained or temporary storage, not a constant cost. H/H_space are presentation preparation. Two executed theory cases use two nodes and one three-vertex mesh: the selected root has either no mesh or only sky geometry, while an ordinary mesh node remains unselected. The method does not bypass pose budget/evaluation simply because no preview bounds exist. Fixture copying and all source validation remain included; assertion reporting is external.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SceneRestPreviewBoundsTests.cs",
+      "sourceSha256": "8472d8c6dfab0f7e808637603e61141dde9894c1608945124db68204585197fd",
+      "callable": "PoseBudgetUsesTheExistingExactPayloadBoundary",
+      "time": "O(V + H + P + A + R + B)",
+      "auxiliarySpace": "O(V + H_space + P_space + A_space + R_space + B_space)",
+      "assumptionsAndExternalCosts": "P is ScenePoseEvaluator constructor validation and preparation cost, A is CreateWorkspace preflight and allocation, R is EvaluateRest sampling, and B is MeasurePreviewBounds measurement for the exact document and selected scene. P depends on all document nodes, edges, mesh/skin/material domains, animation tracks and keys; A includes complete-node and animation-layer scratch plus selected draw-instance vertex buffers; R includes hierarchy composition, morph contributions and complete per-vertex skin influences. Ordinary B scans selected indexed geometry. Effect B also visits instance ancestry; camera-affected skin bounds visit referenced vertices, morph targets, influences and joint ancestry. P_space, A_space, R_space and B_space denote those callees' actual retained or temporary storage, not a constant cost. H/H_space are presentation construction. The fixed three-vertex scene is first allocated through the existing evaluator to obtain its actual reported numeric byte count. There are a fixed number of preparation calls: one-byte-under admission fails before complete pose allocation, the exact limit succeeds, and negative input fails before evaluator creation. Several evaluator/workspace allocations may remain live until method return; the constant multiplicity does not remove their asymptotic storage. Literal bounds also verify the successful operation. Exception objects and xUnit reporting are external.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SceneRestPreviewBoundsTests.cs",
+      "sourceSha256": "8472d8c6dfab0f7e808637603e61141dde9894c1608945124db68204585197fd",
+      "callable": "CancellationDoesNotChangePresentation",
+      "time": "O(V + H + P + A + R + B)",
+      "auxiliarySpace": "O(V + H_space + P_space + A_space + R_space + B_space)",
+      "assumptionsAndExternalCosts": "P is ScenePoseEvaluator constructor validation and preparation cost, A is CreateWorkspace preflight and allocation, R is EvaluateRest sampling, and B is MeasurePreviewBounds measurement for the exact document and selected scene. P depends on all document nodes, edges, mesh/skin/material domains, animation tracks and keys; A includes complete-node and animation-layer scratch plus selected draw-instance vertex buffers; R includes hierarchy composition, morph contributions and complete per-vertex skin influences. Ordinary B scans selected indexed geometry. Effect B also visits instance ancestry; camera-affected skin bounds visit referenced vertices, morph targets, influences and joint ancestry. P_space, A_space, R_space and B_space denote those callees' actual retained or temporary storage, not a constant cost. H/H_space are presentation construction for one node and a three-vertex mesh. The canceled call exits at the initial token check, before creating an evaluator; the subsequent uncanceled call executes full preparation and must remain usable. The CancellationTokenSource and state assertions have bounded local storage; xUnit and exception reporting are external.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SceneRestPreviewBoundsTests.cs",
+      "sourceSha256": "8472d8c6dfab0f7e808637603e61141dde9894c1608945124db68204585197fd",
+      "callable": "RestMeasurementPreservesPublishedAnimatedPose",
+      "time": "O(V + H + P + A + R + C + U + B)",
+      "auxiliarySpace": "O(V + H_space + P_space + A_space + R_space + C_space + U_space + B_space)",
+      "assumptionsAndExternalCosts": "P is ScenePoseEvaluator constructor validation and preparation cost, A is CreateWorkspace preflight and allocation, R is EvaluateRest sampling, and B is MeasurePreviewBounds measurement for the exact document and selected scene. P depends on all document nodes, edges, mesh/skin/material domains, animation tracks and keys; A includes complete-node and animation-layer scratch plus selected draw-instance vertex buffers; R includes hierarchy composition, morph contributions and complete per-vertex skin influences. Ordinary B scans selected indexed geometry. Effect B also visits instance ancestry; camera-affected skin bounds visit referenced vertices, morph targets, influences and joint ancestry. P_space, A_space, R_space and B_space denote those callees' actual retained or temporary storage, not a constant cost. H/H_space are presentation construction, C/C_space are EvaluateClip, and U/U_space are presentation Update. The fixed scene has one node, three vertices, one three-vector morph target and two weight keys. A separately prepared pose is sampled at the translated clip endpoint and published before the new rest framing call. Both live poses and the presentation can coexist. Positions are copied and compared in O(V) time/space; literal rest and animated bounds, exact pose identity and unchanged versions distinguish unintended mutation. A fixed number of bounds measurements retain the same B cost class; xUnit reporting is external.",
+      "status": "reviewed"
+    }
+  ]
+}

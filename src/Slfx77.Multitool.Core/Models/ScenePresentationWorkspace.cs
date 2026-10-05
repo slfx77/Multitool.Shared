@@ -347,6 +347,34 @@ public sealed class ScenePresentationWorkspace
         return bounds;
     }
 
+    /// <summary>Samples the selected scene at rest and measures its preview bounds within an explicit pose budget.</summary>
+    /// <param name="maximumPoseBytes">
+    ///     Nonnegative numeric pose-payload limit, separate from this presentation's storage. Evaluator storage,
+    ///     managed headers, validation scratch and the borrowed source document are not included.
+    /// </param>
+    /// <param name="cancellationToken">Cancellation checked during evaluator preparation, pose allocation, sampling and measurement.</param>
+    /// <returns>Owned finite bounds, or null when the selected scene has no indexed non-sky geometry.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The pose budget is negative.</exception>
+    /// <exception cref="InvalidDataException">The retained document fails pose validation.</exception>
+    /// <exception cref="InvalidOperationException">The pose-payload budget is exceeded.</exception>
+    /// <exception cref="OverflowException">The selected instance count or numeric payload size is not representable.</exception>
+    /// <exception cref="ArithmeticException">Sampling or the conservative effect envelope is not finite.</exception>
+    /// <exception cref="OperationCanceledException">Preparation or measurement was canceled; no partial result escapes.</exception>
+    /// <remarks>
+    ///     Uses an independent pose workspace without changing this presentation's published pose, camera or version.
+    ///     Ordinary geometry, camera-affected skins, billboards and flipbooks follow <see cref="MeasurePreviewBounds" />.
+    ///     The result frames the authored rest state, not the full animation envelope, and does not establish renderer support.
+    /// </remarks>
+    public Bounds3? MeasureRestPreviewBounds(long maximumPoseBytes, CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(maximumPoseBytes);
+        cancellationToken.ThrowIfCancellationRequested();
+        var evaluator = new ScenePoseEvaluator(Document, cancellationToken);
+        var pose = evaluator.CreateWorkspace(SceneIndex, maximumPoseBytes, cancellationToken);
+        evaluator.EvaluateRest(pose, cancellationToken);
+        return MeasurePreviewBounds(pose, cancellationToken);
+    }
+
     /// <summary>Frames ordinary geometry when available, otherwise the complete selected non-sky effects.</summary>
     /// <param name="pose">A complete borrowed pose of this exact document and scene; serialize measurement with evaluation.</param>
     /// <param name="cancellationToken">Cancellation checked per instance, ancestor and within indexed geometry.</param>

@@ -9,52 +9,51 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: native quaternion matrix bounds checked; Reporter curve dependency repair in progress (October 5).**
+**Active: native curve weight bounds checked; Reporter export remains open (October 5).**
 
-Canonical `81f1be71` preserves complete quaternion contribution alternatives until
-native X87/SSE matrix construction, including aggregation across source cells.
-Public quaternion ranges, source arithmetic, domain checks and fidelity limits
-remain unchanged. Additional memory is reserved within the existing cap.
-Full isolated builds pass with 197/314 Core runtime/test warnings and 103/112
-Blender warnings, zero errors or new findings. All 116 Core and 60 Blender
-focused cases pass without skips; six new regressions exhaust small Float32
-crossing windows. Scoped callable review: 21 entries at `81f1be71` in
-`docs/complexity/granny2-contribution-matrix-bounds.json`.
+Runtime `f5ac1d25` preserves dependent weights in native linear/quadratic curve
+bounds while retaining the original arithmetic, stores, domain checks, precision
+and singleton bits. Test-only `1a34b6cf` fixes one new analyzer finding.
+Full isolated Core and Blender builds pass with baseline warnings 197/314 and
+103/112, zero errors and no remaining new findings. All 200 Core and 60 Blender
+focused cases pass; the corrected 12-case test class also passes separately.
+The scoped source-hashed review covers 18 callables in
+`docs/complexity/granny2-blend-image-bounds.json`.
 
-Reporter is still incomplete. The complete-window diagnostic reproduces the
-original attempt-13/revision-504 refusal without changing the candidate cache.
-Across [0, Float32(1e-6)], the source drives a conservative 224.560785 m position
-bound and 180-degree normal bound while destination ranges remain narrow.
-Singleton zero passes both limits (0.000285450272 m / 0.000275722239 degrees).
-These are bounds, not measured Blender displacement; no export was produced.
+The original Reporter probe confirms root translation Z width shrinks from
+0.1057662964 to 0.00002288818359; root quaternion Z width from 0.00325912237
+to 0.000000715255737; calf quaternion W width from 0.00480020046 to
+0.000000953674316. The three retained samples on every probed curve are
+unchanged. Samples are corroboration, not proof of the whole interval.
 
-Actual original-source inspection rules out sign uncertainty for Reporter:
-42 tracks, zero ambiguous sign cells. Two focused curve traces instead show
-quadratic boundary controls A=B and nearly equal C. Independent weight ranges
-inflate the root translation bound to width 0.105766297 although its three
-stored sample values match. Raw quaternion width reaches 0.00480020046 while
-sampled movement is one Float32 step. Samples do not prove the full interval.
-The next implementation preserves dependent weights when bounding the unchanged
-native blend, retaining its original arithmetic/domain checks and rounding.
-This is active, unverified work; the checked sign fix is a separate improvement.
+Complete geometry across [0, Float32(1e-6)] improves from 224.560785 m /
+180 degrees to 0.0465821676 m / 0.0302247340 degrees. Normals pass; position
+still exceeds 0.0005 m. These are conservative bounds, not measured Blender
+displacement. Singleton zero remains 0.000285450272 m / 0.000275722239 degrees.
+The production attempt still exhausts its unchanged 1,048,576-item work limit
+at attempt 12, revision 462. No complete export, saved readback or render passes.
 
-Receipts remain in the existing Reporter reproduction under
-`TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified`:
-`build-{core,blender}-contribution-branches.json`,
-`native-complete-window-{blend,measurement}.json`,
-`source-srt-sign-references-{blend,measurement}.json` and
-`source-blend-weights-stages-{blend,measurement}.json`.
-An initial source-probe reference error and missing stages in an assembled
-receipt are retained separately; corrected probes completed. The latter probe
-uses identified new Core and retained Blender payloads and claims no writer
-execution. All execution handles are terminal. Work stays Windows-native.
+Next isolate remaining source-side normalization/hierarchy interval inflation.
+A code-level candidate is `SceneGranny2SrtBounds.NormalizationFactor`'s repeated
+stored-norm polynomial; it is not yet measured attribution. Preserve original
+operation checks, branching and rounding if refining it. Do not increase limits
+or repeat the unchanged production attempt. Source and destination remain distinct.
 
-AWE remains runtime `886c49f5`, docs `2eaf8d9`, Shared pin `535f8b87`; its prior
-Windows build and scoped Files recovery/refresh/release GUI evidence remain
-current, with the recorded wider lifecycle gaps still open. No new consumer
-pin, GUI/render/release acceptance, backup, checkout or payload copy is claimed.
-Peer edits and BMT bundle `8ca8c5e2` remain preserved. All six milestones and
-TB1-TB6 remain active and incomplete.
+Exact receipts remain in the existing `reporter-playback-unverified` reproduction:
+`build-core-blend-images.json`, `build-core-blend-images-arrays.json`,
+`build-blender-blend-images.json`, `source-blend-images-{blend,measurement}.json`,
+`native-blend-images-blend.json` and
+`native-blend-images-window-{blend,measurement}.json`. The last is a separate
+unchanged-budget diagnostic owner, not permission to resume production work.
+All execution handles are terminal. Nine owned logs were compressed from 642,101
+to 40,654 bytes after decoded-hash verification. No backups, checkouts, build trees
+or payload copies were created. Memory checks and execution stayed Windows-native;
+no WSL invocation was made.
+
+AWE is clean at docs `2eaf8d9`, runtime `886c49f5`, Shared pin `535f8b87`.
+Its prior scoped Files GUI evidence remains current; wider lifecycle, migration
+and release acceptance remain open. Peer dirt and BMT bundle `8ca8c5e2` are
+preserved. All six milestones and TB1-TB6 remain active and incomplete.
 
 **Previous checkpoint: Claude Code, October 3 afternoon, `c4be4a85`.**
 

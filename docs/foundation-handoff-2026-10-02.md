@@ -871,3 +871,67 @@ assembly are retained, with corrected successful records alongside them.
 All execution handles are terminal. Windows-native memory checks do not launch
 WSL. Peer dirt, BMT's bundle, consumer pins and all remaining program scope are
 preserved; no new backup, checkout, build tree or payload copy was created.
+
+## October 5 — correlated curve weights checked
+
+Runtime `f5ac1d25` retains the actual rounded shared weights when bounding native
+linear/quadratic blends. Original arithmetic and Float32 stores run first;
+complete-domain checks, discrete grids, quaternion register/spill handling and
+singleton bits remain unchanged. A separate exact-real expression plus every
+original operation's rounding allowance intersects the original bound; optional
+proof failure retains it. Test-only `1a34b6cf` clears CA1859 without runtime edits.
+
+Full isolated builds pass with 197/314 Core and 103/112 Blender warnings, zero
+errors and no remaining new findings. All 200 Core and 60 Blender focused cases
+pass, no skips; the corrected 12-case class also passes separately. Runtime Core
+is `f5ac1d25`, final tests/Blender are `1a34b6cf`; receipts identify retained Media
+and other dependencies explicitly. The 18-callable source-hashed review is
+`complexity/granny2-blend-image-bounds.json`. The initial 315-warning test build
+and its correction are both retained, not silently replaced.
+
+Original Reporter evidence at [0, Float32(1e-6)]:
+
+| Quantity | Before | After |
+| --- | ---: | ---: |
+| Root translation Z interval width | 0.1057662963867 | 0.00002288818359375 |
+| Root raw quaternion Z interval width | 0.00325912237167 | 0.000000715255737305 |
+| Calf raw quaternion W interval width | 0.00480020046234 | 0.000000953674316406 |
+| Complete position bound, meters | 224.560784997 | 0.046582167563 |
+| Complete normal bound, degrees | 180 | 0.0302247340343 |
+
+All retained three-point sample records are identical. These samples corroborate
+unchanged playback; they are not an interior proof. The complete geometry result
+covers all 1,395 vertices. Normals now pass the 0.1-degree limit, but position
+still exceeds 0.0005 m. The widest source X interval remains
+[-35.12525939941409, -35.06287002563474] for node 42/mesh 0/primitive 0/skin 0/
+vertex 335, versus destination [-35.094154357910156, -35.093971252441406]. These
+are conservative bounds, not measured Blender displacement. Singleton zero
+remains 0.00028545027192449884 m / 0.00027572223935316 degrees.
+
+The original production conversion still fails its unchanged 1,048,576-item
+allowance, now at attempt 12/revision 462 during IntervalEnclosure on [0,1].
+No complete export, saved readback, new render or AWE adoption is claimed. The
+separate complete-window diagnostic reproduces that refusal, retains the original
+cache/layout/source identities and uses a distinct unchanged-budget owner for
+its two queries; it cannot authorize or resume production work.
+
+Next narrow implementation candidate: refine the polynomial branch of
+`SceneGranny2SrtBounds.NormalizationFactor`, whose repeated stored-norm factors
+lose correlation, then inspect propagation into source position bounds. This is
+code-level evidence, not measured attribution of the remaining error. Keep the
+original graph/domain checks, branch thresholds, reciprocal-root branch,
+rounding and singleton behavior. Do not loosen limits, rewrite original source
+samples, or repeat this unchanged production attempt.
+
+Exact records in the existing `reporter-playback-unverified` folder:
+`build-core-blend-images.json`, `build-core-blend-images-arrays.json`,
+`build-blender-blend-images.json`, `source-blend-images-{blend,measurement}.json`,
+`native-blend-images-blend.json`, and
+`native-blend-images-window-{blend,measurement}.json`. The source and Blender
+payloads and original corpus hashes are retained. All execution handles are
+terminal. Nine owned logs were losslessly compressed from 642,101 to 40,654 bytes
+with decoded SHA-256 checks, recorded in `resume-retention.json`. No new backups,
+checkouts, build trees or payload copies. Windows-native checks do not launch WSL;
+no WSL command was invoked. AWE remains clean at `2eaf8d9`, runtime `886c49f5`,
+Shared pin `535f8b87`; other consumers, peer dirt, BMT bundle `8ca8c5e2` and all
+six milestones/TB1-TB6 remain preserved and incomplete.

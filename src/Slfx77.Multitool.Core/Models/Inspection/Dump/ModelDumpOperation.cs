@@ -7,9 +7,10 @@ using Slfx77.Multitool.Core.Operations;
 
 namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
 
-/// <summary>Reads and streams one exact model document within the existing inspection lifetime and memory policy.</summary>
+/// <summary>Reads and streams one exact source document within the existing read lifetime and memory policy.</summary>
 /// <remarks>
-///     No image pixels are decoded by this operation and no writer, external tool or application singleton is used.
+///     Inspection requires pixel-free reading; Conversion may prepare image resources within the admitted reader.
+///     No model export writer, external tool or application singleton is used.
 ///     The caller retains source and companion ownership through execution and any failed retirement handles.
 /// </remarks>
 public sealed class ModelDumpOperation : IExecutableOperation<ModelDumpRequest, ModelDumpResult>
@@ -58,7 +59,7 @@ public sealed class ModelDumpOperation : IExecutableOperation<ModelDumpRequest, 
         }, CancellationToken.None);
     }
 
-    /// <summary>Recognizes bounded content before admitting the complete inspection and JSON output.</summary>
+    /// <summary>Recognizes bounded content before admitting the selected source read and JSON output.</summary>
     private async Task<ModelDumpResult> DumpAsync(ModelDumpRequest request, CancellationToken cancellationToken)
     {
         var started = _timeProvider.GetTimestamp();
@@ -77,7 +78,7 @@ public sealed class ModelDumpOperation : IExecutableOperation<ModelDumpRequest, 
                             string.Join(", ", selection.Matches.Select(match => match.FormatId)),
                     elapsed: _timeProvider.GetElapsedTime(started));
             if (selection.Kind == ModelSourceSelectionKind.Unsupported || selection.Reader is not { } reader ||
-                !reader.SupportsInspectionWithoutPixelDecoding)
+                (request.Purpose == ModelReadPurpose.Inspection && !reader.SupportsInspectionWithoutPixelDecoding))
                 return new ModelDumpResult(request.Input, ModelInfoStatus.Unsupported,
                     reason: selection.Kind == ModelSourceSelectionKind.Unsupported
                         ? selection.Matches[0].Result.Reason
@@ -147,7 +148,7 @@ public sealed class ModelDumpOperation : IExecutableOperation<ModelDumpRequest, 
         {
             var read = await lifetime.ReadAsync(request.Input.Source, reader, () => request.CreateCache(request.Input),
                 cache => _usedCaches.TryAdd(cache, new object()), request.NativeDetail, request.AppOptions,
-                request.CompanionResolver, ModelReadPurpose.Inspection, cancellationToken).ConfigureAwait(false);
+                request.CompanionResolver, request.Purpose, cancellationToken).ConfigureAwait(false);
             ModelDocumentJsonWriter.Write(request.Output, read.Document, cancellationToken);
             complete = true;
         }

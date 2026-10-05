@@ -28,8 +28,19 @@ including ten new graph cases. The actual original barrel succeeds through
 These authored fields are not yet verified game render-state instructions.
 No rendered material defaults or conversion semantics changed in this increment.
 
-Next: verify original-game use of the retained material fields before mapping
-culling, opacity, premultiplication or shading. Complete animated conversion and
+Read-only disassembly of the exact local LCP executable and Granny DLL now
+confirms its material lookup requests type 2. The DLL's table maps this to
+`color`, `Diffuse Color`, and `BaseColor`; opacity/transparency are separate
+type-5 usages. Its descendant selection also differs from AWE's current generic
+lookup. The authoring fields are not read by these inspected routines, which
+does not establish that the entire engine ignores them. Exact binary hashes,
+addresses and bounded instruction spans are in
+`docs/validation/awe-granny-material-engine-20261005.json`.
+
+Next: follow the prepared texture entries from engine caller `0x444389` into
+D3D8 draw/state submission, then qualify an adapter policy and regression fixtures
+before changing culling, opacity, premultiplication, shading or lookup precedence.
+Complete animated conversion and
 native preparation remain open. Foundation retains R1/R2 and reusable preparation;
 Bethesda owns the coordinated Blender carrier/readback work, now including its
 three explicitly approved image-retention files. No peer source or pin moved.

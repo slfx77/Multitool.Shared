@@ -143,6 +143,32 @@ public sealed class BlendNativeHierarchyPhaseTests
         CheckSamples(evaluator, prior);
     }
 
+    /// <summary>A local query of a densely refined native track charges visited keys rather than the entire clip again.</summary>
+    [Fact]
+    public void DenseNativeTrackChargesOnlyLocalDestinationQueries()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = MixedDocument(SceneGranny2Precision.Pc24, SceneInterpolation.Linear);
+        var evaluator = ScenePoseEvaluator.CreateSourceSpace(source, token);
+        var layout = BlendNativeHierarchyLayout.Create(source, DirectNodes, token);
+        var preparation = new BlendGrannySrtPreparation();
+        var curve = BlendAnimationCurves.Enumerate(source.Animations[0])
+            .Single(static item => item.MatrixTrack?.Granny2Srt is not null);
+        var extra = Enumerable.Range(0, 1025).Select(static index => index / 1024f).ToArray();
+        var candidate = preparation.RefineGranny2(curve, extra, token);
+        Assert.True(candidate.Samples.Times.Count >= 1025);
+        var charged = 0;
+        var phase = BlendNativeHierarchyPhase.Prepare(evaluator, layout, 0, preparation, 1,
+            count => charged += count, 0, token);
+        var before = phase.WorkItems;
+
+        var point = phase.Enclose(.5f, .5f, token);
+
+        Assert.InRange(phase.WorkItems - before, 1, 256);
+        Assert.Equal(phase.WorkItems, charged);
+        CheckSamples(evaluator, point);
+    }
+
     /// <summary>An independent rest phase is a zero-duration snapshot and cannot inherit a previously evaluated clip.</summary>
     [Fact]
     public void RestPhaseAcceptsOnlyTheSingletonZeroWindow()

@@ -29,7 +29,7 @@ internal sealed class BlendNativeHierarchyPhase
     private readonly Dictionary<int, BlendMatrixDestinationResult> _matrices = [];
     private readonly Dictionary<int, SceneAffineMatrixEnvelope> _granny1Sources = [];
     private SceneOrdinaryTrsSourceBounds? _ordinarySource;
-    private int _queryCurveVisits;
+    private int _ordinaryQueryCurveVisits;
 
     /// <summary>Allocates bounded phase metadata only after exact ownership and source-domain admission.</summary>
     [SuppressMessage("Sonar", "S107", Justification = "Includes the exact phase context plus independently retained coordinator and cache memory before allocation.")]
@@ -147,6 +147,8 @@ internal sealed class BlendNativeHierarchyPhase
     /// <param name="token">Cancels accounting, source execution, destination factors and result publication.</param>
     /// <returns>Complete original-node matrix comparisons and independently retained source palettes.</returns>
     /// <exception cref="NotSupportedException">The cumulative work allowance or a finite arithmetic premise is exhausted.</exception>
+    /// <remarks>Matrix destination queries charge their actual search and local key traversal. Ordinary channels
+    /// retain their existing complete-key reservation; every charge shares the persistent preparation allowance.</remarks>
     internal BlendNativeHierarchyWindow Enclose(float first, float last, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
@@ -154,17 +156,19 @@ internal sealed class BlendNativeHierarchyPhase
             throw new ArgumentOutOfRangeException(nameof(first));
         if (!float.IsFinite(last) || last < first || last > PlaybackDurationSeconds)
             throw new ArgumentOutOfRangeException(nameof(last));
-        Spend(checked(Source.Nodes.Count + _queryCurveVisits), token);
+        Spend(checked(Source.Nodes.Count + _ordinaryQueryCurveVisits), token);
+        Action<int> chargeQueryWork = count => Spend(count, token);
         var source = SceneSourcePoseBounds.Enclose(_evaluator, AnimationIndex, first, last,
             (node, start, stop) => SourceLocal(node, start, stop, token),
-            Math.Max(1, MaximumWork - WorkItems), count => Spend(count, token), token);
+            Math.Max(1, MaximumWork - WorkItems), chargeQueryWork, token);
         var nodes = new SceneHierarchyDestinationNode[Source.Nodes.Count];
         for (var node = 0; node < nodes.Length; node++)
         {
             token.ThrowIfCancellationRequested();
             if (_layout.IsDirectMatrix(node))
             {
-                var local = _matrices.TryGetValue(node, out var curve) ? curve.Enclose(first, last, token) : _rest[node];
+                var local = _matrices.TryGetValue(node, out var curve)
+                    ? curve.Enclose(first, last, token, chargeQueryWork) : _rest[node];
                 nodes[node] = new SceneHierarchyDestinationNode(_parents[node], [Identity, local]);
             }
             else
@@ -252,7 +256,6 @@ internal sealed class BlendNativeHierarchyPhase
             _granny1Sources.Add(curve.Node, candidate.SourceRuntimeLocalEnvelope);
             RetainedBytes += 4096L + candidate.Times.Count * 160L;
         }
-        _queryCurveVisits = checked(_queryCurveVisits + destination.Times.Count);
         _matrices.Add(curve.Node, destination);
     }
 
@@ -275,7 +278,7 @@ internal sealed class BlendNativeHierarchyPhase
         var index = curve.Property switch { "Translation" => 0, "Rotation" => 1, "Scale" => 2, _ => throw new NotSupportedException("Unknown ordinary component target.") };
         if (components[index] is not null) throw new NotSupportedException("Duplicate driven ordinary component target.");
         components[index] = destination;
-        _queryCurveVisits = checked(_queryCurveVisits + destination.Times.Count + curve.Times.Count);
+        _ordinaryQueryCurveVisits = checked(_ordinaryQueryCurveVisits + destination.Times.Count + curve.Times.Count);
         RetainedBytes += 4096L + ((long)destination.Times.Count + destination.Values.Count) * sizeof(float) + destination.SegmentInterpolations.Count * sizeof(int);
     }
 

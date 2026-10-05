@@ -69,7 +69,7 @@ public static class SceneGranny2AnimationSampling
         var source = track.Granny2Srt;
         if (source is null || track.Interpolation != SceneMatrixInterpolation.Granny2Srt || track.NodeIndex < 0)
             throw new ArgumentException("Candidate sampling requires a raw Granny 2 matrix track.", nameof(track));
-        var fixedBytes = Preflight(clip, track, additionalOutputTimes?.Count ?? 0, retainedBytes, chargeWork, cancellationToken);
+        var fixedBytes = Preflight(clip, track, additionalOutputTimes?.Count ?? 0, retainedBytes, chargeWork, false, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         var stop = playbackDurationSeconds();
         if (!float.IsFinite(stop) || BitConverter.SingleToInt32Bits(stop) < 0)
@@ -132,28 +132,151 @@ public static class SceneGranny2AnimationSampling
         return new SceneGranny2AnimationSamples(clip, track, stop, times, values);
     }
 
+    /// <summary>Adds native sample instants to an already admitted complete source window without resampling retained keys.</summary>
+    /// <param name="previous">The immutable successful sample owner, including exact original clip, track, clocks and extent.</param>
+    /// <param name="additionalOutputTimes">Unordered requested output seconds; every request is validated and charged, including duplicates.</param>
+    /// <param name="retainedBytes">Other live caller buffers; this method separately reserves the previous sample owner's storage.</param>
+    /// <param name="chargeWork">Persistent accounting for source admission, requested-key searches, copies and new samples.</param>
+    /// <param name="cancellationToken">Cancels validation, copying, native evaluation and atomic result publication.</param>
+    /// <returns>The previous owner when no key is new, or immutable samples retaining every original time and matrix bit.</returns>
+    /// <remarks>The successful previous owner already admits the unchanged complete native selector domain. Refinement
+    /// reuses that domain admission, not a source-fidelity claim. New instants execute the original nested clocks and
+    /// native sampler; complete unsampled source, hierarchy and geometry qualification remains the caller's obligation.
+    /// Caller collections must remain stable during the call. Failed or canceled work never mutates the previous owner.</remarks>
+    /// <exception cref="ArgumentNullException">The previous owner or requested collection is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Retained storage or a requested output instant is invalid.</exception>
+    /// <exception cref="NotSupportedException">The unchanged key or working-storage allowance is exhausted.</exception>
+    /// <exception cref="ArithmeticException">A newly sampled native frame or matrix cannot remain finite.</exception>
+    /// <exception cref="OperationCanceledException">No replacement samples are published after cancellation.</exception>
+    public static SceneGranny2AnimationSamples Refine(SceneGranny2AnimationSamples previous,
+        IReadOnlyList<float> additionalOutputTimes, long retainedBytes = 0, Action<int>? chargeWork = null,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(previous);
+        ArgumentNullException.ThrowIfNull(additionalOutputTimes);
+        ArgumentOutOfRangeException.ThrowIfNegative(retainedBytes);
+        var previousBytes = checked(4096L + ((long)previous.Times.Count + previous.Values.Count) * sizeof(float));
+        if (retainedBytes > MaximumWorkingBytes - previousBytes)
+            throw SceneBoundResourceFailure.Create("Retained samples exceed the candidate working-memory allowance.");
+        var fixedBytes = Preflight(previous.Clip, previous.Track, additionalOutputTimes.Count,
+            retainedBytes + previousBytes, chargeWork, true, cancellationToken);
+        var additions = RefinementKeys(previous, additionalOutputTimes, fixedBytes, chargeWork, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        return additions.Count == 0 ? previous : MergeRefinement(previous, additions, fixedBytes, chargeWork, cancellationToken);
+    }
+
+    /// <summary>Validates all requests and retains only new exact stored instants within the unchanged complete extent.</summary>
+    /// <param name="previous">The immutable admitted original sample domain.</param><param name="requested">Every requested key visit.</param>
+    /// <param name="fixedBytes">Other caller, source and previous sample storage.</param><param name="chargeWork">Persistent work callback.</param>
+    /// <param name="token">Cancels each admission and membership query.</param><returns>The privately owned sorted new keys.</returns>
+    private static SortedSet<float> RefinementKeys(SceneGranny2AnimationSamples previous,
+        IReadOnlyList<float> requested, long fixedBytes, Action<int>? chargeWork, CancellationToken token)
+    {
+        var additions = new SortedSet<float>();
+        foreach (var seconds in requested)
+        {
+            token.ThrowIfCancellationRequested();
+            chargeWork?.Invoke(1);
+            token.ThrowIfCancellationRequested();
+            if (!float.IsFinite(seconds) || BitConverter.SingleToInt32Bits(seconds) < 0 || seconds > previous.PlaybackDurationSeconds)
+                throw new ArgumentOutOfRangeException(nameof(requested),
+                    "Refinement keys must lie inside the complete nonnegative output window.");
+            if (ContainsSample(previous.Times, seconds, chargeWork, token) || additions.Contains(seconds)) continue;
+            var count = checked(previous.Times.Count + additions.Count + 1);
+            if (count > MaximumKeys)
+                throw SceneBoundResourceFailure.Create("Granny 2 candidate sampling exceeds 65,536 distinct output keys.");
+            CheckBudget(fixedBytes, 0, count, markResource: true);
+            additions.Add(seconds);
+        }
+        return additions;
+    }
+
+    /// <summary>Charges each comparison while matching exact admitted nonnegative Float32 sample keys.</summary>
+    /// <param name="times">Sorted immutable prior times.</param><param name="seconds">One validated requested key.</param>
+    /// <param name="chargeWork">Persistent work callback.</param><param name="token">Cancels each search comparison.</param>
+    /// <returns>True only when the exact stored key already exists.</returns>
+    private static bool ContainsSample(IReadOnlyList<float> times, float seconds, Action<int>? chargeWork, CancellationToken token)
+    {
+        var first = 0;
+        var last = times.Count - 1;
+        while (first <= last)
+        {
+            token.ThrowIfCancellationRequested();
+            chargeWork?.Invoke(1);
+            token.ThrowIfCancellationRequested();
+            var middle = first + (last - first) / 2;
+#pragma warning disable S1244 // All admitted keys exclude negative zero; exact stored Float32 identity determines reuse.
+            if (times[middle].Equals(seconds)) return true;
+#pragma warning restore S1244
+            if (times[middle] < seconds) first = middle + 1;
+            else last = middle - 1;
+        }
+        return false;
+    }
+
+    /// <summary>Copies retained native bits and evaluates only new keys into privately owned replacement buffers.</summary>
+    /// <param name="previous">The immutable prior original samples.</param><param name="additions">Sorted unique previously absent times.</param>
+    /// <param name="fixedBytes">Other live buffers, including previous samples.</param><param name="chargeWork">Persistent work callback.</param>
+    /// <param name="token">Cancels copying, new execution and final publication.</param><returns>Complete replacement samples.</returns>
+    private static SceneGranny2AnimationSamples MergeRefinement(SceneGranny2AnimationSamples previous,
+        SortedSet<float> additions, long fixedBytes, Action<int>? chargeWork, CancellationToken token)
+    {
+        var count = checked(previous.Times.Count + additions.Count);
+        CheckBudget(fixedBytes, 0, count, markResource: true);
+        token.ThrowIfCancellationRequested();
+        var times = new float[count];
+        var values = new float[checked(count * 16)];
+        using var iterator = additions.GetEnumerator();
+        var hasAddition = iterator.MoveNext();
+        var oldKey = 0;
+        for (var key = 0; key < count; key++)
+        {
+            token.ThrowIfCancellationRequested();
+            chargeWork?.Invoke(1);
+            token.ThrowIfCancellationRequested();
+            if (!hasAddition || oldKey < previous.Times.Count && previous.Times[oldKey] < iterator.Current)
+            {
+                times[key] = previous.Times[oldKey];
+                for (var lane = 0; lane < 16; lane++) values[key * 16 + lane] = previous.Values[oldKey * 16 + lane];
+                oldKey++;
+            }
+            else
+            {
+                times[key] = iterator.Current;
+                var mapped = SceneClockSampling.Map(previous.Clip.Clock, previous.Track.Clock, iterator.Current);
+                var matrix = previous.Track.Granny2Srt!.SampleFrame(mapped, token).ComposeWorld(Matrix4x4.Identity, token);
+                for (var lane = 0; lane < 16; lane++) values[key * 16 + lane] = matrix[lane / 4, lane % 4];
+                hasAddition = iterator.MoveNext();
+            }
+        }
+        token.ThrowIfCancellationRequested();
+        return new SceneGranny2AnimationSamples(previous.Clip, previous.Track, previous.PlaybackDurationSeconds, times, values);
+    }
+
     /// <summary>Admits fixed storage and the minimum result before traversing clip channels or allocating seeds.</summary>
     /// <param name="clip">The original clip supplying the shared playback window.</param>
     /// <param name="track">The exact retained raw source track.</param>
     /// <param name="refinements">Number of caller key visits, including duplicates.</param>
     /// <param name="retainedBytes">Other live plan buffers retained throughout sampling.</param>
     /// <param name="chargeWork">Persistent accounting before proportional channel work.</param>
+    /// <param name="markResource">Marks resource refusals for incremental callers without changing original preparation failures.</param>
     /// <param name="token">Cancels each bounded track-identity check.</param>
     /// <returns>Retained caller/source/channel storage; growing cells and sample keys are admitted separately before allocation.</returns>
     private static long Preflight(SceneAnimation clip, SceneMatrixTrack track, int refinements, long retainedBytes,
-        Action<int>? chargeWork, CancellationToken token)
+        Action<int>? chargeWork, bool markResource, CancellationToken token)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(retainedBytes);
         if (retainedBytes > MaximumWorkingBytes)
-            throw new NotSupportedException("Retained animation buffers exceed the candidate working allowance.");
+            throw ResourceFailure("Retained animation buffers exceed the candidate working allowance.", markResource);
         var channels = (long)clip.TransformTracks.Count + clip.EulerRotationTracks.Count + clip.MorphTracks.Count +
             clip.MorphTargetTracks.Count + clip.PropertyTracks.Count + clip.MatrixTracks.Count;
         if (channels > MaximumWindowChannels || refinements > MaximumKeys)
-            throw new NotSupportedException("Granny 2 candidate sampling exceeds its channel or refinement visit budget.");
+            throw ResourceFailure("Granny 2 candidate sampling exceeds its channel or refinement visit budget.", markResource);
         var source = track.Granny2Srt!;
         var bytes = checked(retainedBytes + 64 * 1024L + channels * 32 + Bytes(source.Translation) + Bytes(source.Rotation));
         foreach (var row in source.ScaleRows) bytes = checked(bytes + Bytes(row));
-        CheckBudget(bytes, 1, 1);
+        CheckBudget(bytes, 1, 1, markResource);
         chargeWork?.Invoke(checked((int)channels));
         token.ThrowIfCancellationRequested();
         foreach (var candidate in clip.MatrixTracks)
@@ -174,12 +297,19 @@ public static class SceneGranny2AnimationSampling
     /// <param name="fixedBytes">Already admitted retained caller, channel and original source storage.</param>
     /// <param name="windows">Cells including the pending append; 128 bytes each covers objects and overlapping list capacities.</param>
     /// <param name="keys">Distinct keys including a pending insertion; 512 bytes each covers tree nodes, samples and consumer chord copies/segments.</param>
+    /// <param name="markResource">Whether incremental ownership requires an explicit resource-failure marker.</param>
     /// <exception cref="NotSupportedException">Combined storage exceeds the unchanged 128 MiB working allowance.</exception>
-    private static void CheckBudget(long fixedBytes, int windows, int keys)
+    private static void CheckBudget(long fixedBytes, int windows, int keys, bool markResource = false)
     {
         if (checked(fixedBytes + windows * 128L + keys * 512L) > MaximumWorkingBytes)
-            throw new NotSupportedException("Granny 2 candidate sampling exceeds the existing 128 MiB working allowance.");
+            throw ResourceFailure("Granny 2 candidate sampling exceeds the existing 128 MiB working allowance.", markResource);
     }
+
+    /// <summary>Preserves original preparation exception semantics while explicitly marking incremental resource refusal.</summary>
+    /// <param name="message">The existing resource diagnostic.</param><param name="markResource">Whether to attach the resource marker.</param>
+    /// <returns>The unchanged unsupported-operation type with the requested resource identity.</returns>
+    private static NotSupportedException ResourceFailure(string message, bool markResource) =>
+        markResource ? SceneBoundResourceFailure.Create(message) : new NotSupportedException(message);
 
     /// <summary>Adds an exact output instant without permitting a partially truncated candidate key domain.</summary>
     /// <param name="keys">The privately owned ordered union.</param>

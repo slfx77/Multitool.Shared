@@ -102,12 +102,34 @@ and applicable kind/offset information. Enum arguments include their qualified
 type, underlying scalar type and numeric value. No language catalog is consulted.
 
 `ModelDumpOperation` composes source recognition, the existing memory gate and
-`ModelReadLifetime` around reading and serialization. It requests pixel-free
-inspection, with metadata native retention by default or full retention on request.
-All state returned by the reader is serialized in either mode. The result carries
+`ModelReadLifetime` around reading and serialization. The original `ModelDumpRequest`
+constructor retains its exact signature and requests pixel-free Inspection, with
+metadata native retention by default or full retention on request. The overload
+with a required `ModelReadPurpose` after the memory estimator accepts Inspection or
+Conversion. Preview and undefined values fail at request construction, before
+source opening, cache allocation, estimation or output work. Inspection requires
+the reader's pixel-free capability; Conversion uses the ordinary recognized
+conversion read and may decode or prepare image resources. Its caller-supplied
+memory estimate must include those resources and companions under the same gate.
+Purpose and native detail are independent; Conversion defaults to Metadata too.
+All state returned by the reader is serialized for either purpose. The result carries
 source coverage, completion, memory and cleanup accounting separately; it does
 not retain the decoded graph. Source and companion owners remain with the caller
 through execution and any failed-retirement recovery.
+
+Existing calls and already compiled references retain the original constructor.
+The bool/enum overloads can make an untyped positional `default` after the memory
+estimator ambiguous; name `includeNative`, use a typed bool, or explicitly name the
+purpose. This is not a claim of universal source compatibility for arbitrary callers.
+
+A Conversion/Metadata dump can independently capture the source state supplied to
+a package operation. Obtain it from a fresh reader invocation using the same exact
+source occurrence, companions and reader options, then bind those inputs, the
+executable/dependencies and dump bytes to the package verification receipt. Do not
+extract this expected source dump from the package being checked. Retain the
+separate Inspection/Full dump for the original inspection oracle. The read purpose
+does not change the JSON schema, authorize export omissions or qualify saved-file
+fidelity; independent resource and mutation checks remain required.
 
 Serialization uses generated metadata with explicit converters, bounded string
 and base64 segments, and a 64 KiB output buffer. The borrowed destination remains

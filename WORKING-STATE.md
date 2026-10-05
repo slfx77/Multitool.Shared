@@ -9,7 +9,26 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: HALF DDS source view and EXR encoder integrated; application adoption pending (October 5).**
+**Active: composition metadata deduplication integrated; consumer validation pending (October 5).**
+
+Canonical Shared merged the three-path component `87cbb010` at `1531b5d3`.
+Carrier version 2 records each source document once by object reference while
+retaining every placement, selected scene and resource range. Existing limits
+remain unchanged; malformed UTF-16 exact retention remains unqualified.
+
+Checked source and binaries match 34 focused plus 60 neighboring passing cases.
+The Full build has 757 warnings and zero errors; the fixture-only rebuild has
+314 existing test-project warnings and zero errors. Earlier fixture failures
+remain recorded. No identical build or test execution was repeated.
+See `docs/validation/composition-metadata-integration-20261005.json`.
+
+Consumer pins remain unchanged. BMT's actual 45-level oracle and L8 checks need
+deliberate adoption; the failed source6 aggregate is not closed by Shared tests.
+Conversion-purpose dumps and same-read source snapshots are separately granted
+work, still awaiting implementation validation and integration. Foundation retains
+R1/R2/reusable preparation and AWE adoption; full program acceptance remains open.
+
+**Previous checkpoint: HALF DDS source view and EXR encoder integrated (October 5).**
 
 Canonical Shared merged the four DDS-view additions from `e9a03e80` at `cd2718b9`,
 after the finite HALF encoder at `2b62c8ba`. The view borrows original/header/pixel

@@ -10,51 +10,48 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
-**Active: remove redundant export storage; complete native animation within existing limits (October 6).**
+**Active: complete native animation; isolate the near-zero position proof (October 6).**
 
-Shared `66b7e286` shares identical encoded image payloads while retaining separate
-image records and material bindings. The real mongrel's 23 PNGs, used in a minimal
-geometry check, fell from 16,006,848 to 3,580,848 bytes (77.63% saved); full NIF
-conversion parity remains separate. Shared `71e046b7` now also shares byte-identical
-standard animation timestamp buffers, retaining every accessor/channel/clip and
-its interpolation. Actual saved-GLB tests cover ordinary and property-aware writers,
-exact BIN savings, all stored values, signed zero, ownership and cancellation.
-Evidence: `docs/validation/gltf-image-payloads-20261006.json` and
-`docs/validation/gltf-animation-inputs-20261006.json`.
+Image sharing `66b7e286`, animation timestamp sharing `71e046b7` and the
+single-TRS-first candidate `fa2557f6` remain implemented. Their separate size,
+component and consumer receipts are retained. Existing real static GLBs and the
+diagnostic Reporter GLB/.blend are not a new complete native-animation result.
 
-The signed-local diagnostic reproduced the actual Reporter chain, but would only
-reduce the old 0.0005030968122623574 bound to 0.0005013731201187948, still above
-0.0005. Its temporary API/tests were restored to committed source; no unused
-per-node signed storage was added. Reproduction patch and small receipts remain
-in the existing ignored probe folder. Evidence: `granny2-signed-local-investigation-20261006.json`.
+The normal-map preparation prototype `ff359fde` passed 85 Core and 58 Media
+cases, plus AWE Full build25 (563 warnings / zero errors). Its actual Reporter
+run still canceled at 120s and showed no measurable gain. It was withdrawn from
+active runtime/tests at `9c472dcb`; no extra cache/API remains to maintain.
+Historical evidence: `docs/validation/granny2-normal-preparation-20261006.json`.
 
-Shared `fa2557f6` instead tries a certified single-TRS parent with identity child
-before the existing two-factor SVD path. Every endpoint/interval proof, cumulative
-budget and whole-track fallback remains. Combined final tests pass 136/0/0,
-including ten timestamp and six single-TRS cases. Full builds pass; two introduced
-findings were fixed, with no new findings in the new files. These are component
-results, not complete real-animation acceptance.
+Shared `d9e3ec54` makes the smaller change: optional discovery stops after 64
+actual probes, including passing singleton checks, instead of limiting only
+failed repair requests. Complete adaptive certification, fidelity allowances,
+source arithmetic, resource accounting and cancellation are unchanged. All 46
+focused tests pass, including three new cap/cancellation cases and saved-GLB
+normal playback. Full component build: 698 warnings / zero errors has no introduced finding.
+Active source: `ModelGltfGranny2RefinementDiscovery.cs` and its test class.
 
-AWE `844c1b4` records final-source Full build24 (563 warnings / 0 errors, 3:13.84).
-Actual Reporter export cooperatively cancels at the original 120 seconds:
-121.243 seconds total, 119,496,704 peak bytes, 482 attempts, 929,934 source-work
-units, 124 requested keys and one refinement pass. No output or watchdog kill.
-Repeated geometry checks account for 106.391 seconds and 515,269 visited vertices;
-the recorded current sample is 0.023050576 seconds, not a completed-clip claim.
-Next reuse direction-map cofactors, determinants and norms per existing influence
-cache owner in `ModelGltfGranny2StaticMeasurement.EncloseStoredNormal` and
-`SceneDirectionTransportArithmetic`. Keep runtime and original-fallback owners
-separate, retain all per-vertex checks and charge storage to the cache allowance.
-Compare cached/uncached fields bitwise and retain uncached capacity fallback.
-Do not extend time/accuracy/work limits or claim a speedup before measuring it.
-Evidence: `docs/validation/granny2-single-trs-candidates-20261006.json` and AWE's
-`docs/validation/native-normal-adoption-20261005.json#singleTrsCandidate`.
+AWE `86c15cc` records Full build 26 (563 warnings / zero errors, 2:35.02) and
+the actual d9e3ec54 Reporter result. It reaches complete adaptive validation:
+599 attempts, 135 refined attempts, 63 requested keys, one refinement pass,
+408047 visited vertices and 95.198s geometry work. It still cooperatively
+cancels at 120s (122.106s total, 128884736 peak bytes), without output or watchdog
+kill. The last refused interval is [0,6E-45]: position bound 0.001976943235614708
+exceeds 0.0005 while normal bound 0.0016811042727487909 degrees is below 0.1.
+This is a conservative proof-bound failure, not a measured visual defect.
 
-All Foundation source is committed and all owned heavy jobs are terminal.
-Accepted AWE gitlink `703e34e6` remains; working `fa2557f6` is a candidate only.
-Bethesda's claimed types/pin and peer dirt remain preserved. M1-M6/TB1-TB6,
-broader corpus, GUI, Blender animation and release acceptance remain open.
+Next isolate that near-zero source/destination position enclosure, including
+written interpolation, source clock/subnormal behavior and singleton-versus-range
+attribution. Use a bounded focused reproduction before another full conversion;
+do not widen accuracy/time/work limits or claim new GLB/Blender acceptance.
+Evidence: `docs/validation/granny2-discovery-probe-cap-20261006.json` and
+AWE `docs/validation/native-normal-adoption-20261005.json#discoveryProbeCap`.
 
+All owned source and receipts are committed; owned heavy jobs are terminal.
+Accepted AWE gitlink remains `703e34e6`; working `d9e3ec54` is a candidate only.
+Bethesda claims/pins and peer dirt are preserved. M1-M6/TB1-TB6, broader corpus,
+GUI, Blender animation and release acceptance remain open. No WSL, backups,
+new checkout, payload copy or publication was used for these checks.
 **Last verified runtime: qualified Granny texture selection (October 5).**
 
 Canonical AWE `3a049ca` uses retained LCP engine texture-selection rules for the

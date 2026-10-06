@@ -36,9 +36,9 @@ Actual synthetic GLB comparison:65keys6812->5836 bytes (976 saved); two keys
 2976->3008 bytes (32 bytes of accessor overhead). No real-model size reduction
 or new Blender output is claimed by this small component.
 
-AWE aa05341 is building exact candidate d27fbdf7 with Full portable build38. Its accepted committed pin remains703e34e6; working candidate adoption is pending.
+AWE afff5a6 records exact d27fbdf7 build38: Full portable563 warnings/0 errors,153.53s. Real Reporter canceled cooperatively at120s (121.371s elapsed,107753472 peak bytes),505 attempts,662814 work,25 accepted windows and no output. Last recorded refusal is vertex149 on[3.1044087E-11,3.7252906E-11], position .0010493813; terminal windows differ, so no speedup claim. Accepted pin703e34e6 remains unchanged; candidate checkout is clean.
 
-Next: Finish the consumer build, then one bounded real Reporter conversion with unchanged120-second cancellation.
+Next: Inspect the new exact consumer refusal and optional-refinement cost before any further full-clip run; preserve the existing limits and focused passing evidence.
 
 Receipts: docs/validation/granny2-point-image-20261006.json and
 docs/validation/granny2-identity-child-storage-20261006.json. Earlier e83 build37

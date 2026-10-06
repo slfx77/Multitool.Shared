@@ -2,7 +2,7 @@
   "schema": "component-validation-v1",
   "date": "2026-10-06",
   "baseCommit": "d31cde86a2d52e3f76dc433af41daa06a7a6c9b2",
-  "status": "shared44-passed-consumer-pending",
+  "status": "shared44-passed-awe-component-adopted-retail-incomplete",
   "scope": "Reuse one completed destination local-envelope window during same-owner motion retries",
   "sources": [
     {
@@ -68,5 +68,16 @@
       "file": "Slfx77.Multitool.Media.Tests.dll"
     }
   ],
-  "acceptance": "AWE consumer validation pending. Accepted AWE pin remains cee50839; d31 candidate sparse120 abort and retail64.2344s work failure remain recorded separately. No claimed total-runtime improvement from component identity reuse alone."
+  "acceptance": "AWE7e790bd adopts exact Shared703e34e6 after Full portable/Windows builds, nine static cases and unchanged sparse/quadratic export/readback/seek passes. Retail Reporter remains refused with a completed conservative endpoint position bound. Component runs are separate with overlapping tests; neither retail fidelity nor GUI/release readiness is completed.",
+  "consumer": {
+    "applicationTested": "8f69c3b9689b760e093e503d6e19de0bad77fa52",
+    "applicationAdoption": "7e790bd49e8f6a8c51acbbb3416e605d7eb1e5b4",
+    "sharedPin": "703e34e6089a500eb846f3cd637383177f502b30",
+    "receipt": "../AweMultitool/docs/validation/native-normal-adoption-20261005.json#repairPreflightCandidate",
+    "portableBuild": "Full563 warnings/0errors",
+    "windowsBuild": "Full215 warnings/0errors",
+    "staticPassed": 9,
+    "animationPassed": 2,
+    "retail": "Reporter refuses completed endpoint position bound0.0005055947043673954 against0.0005; no output or measured displacement."
+  }
 }

@@ -2,7 +2,7 @@
   "schema": "component-validation-v1",
   "date": "2026-10-06",
   "baseCommit": "670d1719fd2cc9645300d5bacd6e0a65be42388c",
-  "status": "shared29-passed-consumer-pending",
+  "status": "shared29-passed-awe-component-adopted-retail-incomplete",
   "scope": "Recheck initial endpoints and previous bounded repaired-key batch before requesting further interior samples",
   "source": [
     {
@@ -70,5 +70,16 @@
       "sha256": "2f14ee5a6d74e3e122657c779cf51c838c8c44a47dc6357822e606b7dd6f5c88"
     }
   ],
-  "acceptance": "Combined actual AWE consumer validation pending with previous670d1719 local-window reuse; accepted pin remainscee50839. Prior d31 retail receipt records interrupted witness and refinement exhaustion, not measured displacement."
+  "acceptance": "AWE7e790bd adopts exact Shared703e34e6 after Full portable/Windows builds, nine static cases and unchanged sparse/quadratic export/readback/seek passes. Retail Reporter remains refused with a completed conservative endpoint position bound. Component runs are separate with overlapping tests; neither retail fidelity nor GUI/release readiness is completed.",
+  "consumer": {
+    "applicationTested": "8f69c3b9689b760e093e503d6e19de0bad77fa52",
+    "applicationAdoption": "7e790bd49e8f6a8c51acbbb3416e605d7eb1e5b4",
+    "sharedPin": "703e34e6089a500eb846f3cd637383177f502b30",
+    "receipt": "../AweMultitool/docs/validation/native-normal-adoption-20261005.json#repairPreflightCandidate",
+    "portableBuild": "Full563 warnings/0errors",
+    "windowsBuild": "Full215 warnings/0errors",
+    "staticPassed": 9,
+    "animationPassed": 2,
+    "retail": "Reporter refuses completed endpoint position bound0.0005055947043673954 against0.0005; no output or measured displacement."
+  }
 }

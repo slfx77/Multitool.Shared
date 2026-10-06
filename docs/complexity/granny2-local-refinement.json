@@ -2,7 +2,7 @@
   "schema": "callable-review-v1",
   "hashDefinition": "Exact full-file SHA256 binds the reviewed callable groups; subsequent source changes invalidate affected reviews.",
   "scope": "Affected-native-interval refinement, immutable factor-channel time sharing, emitted partition reuse, diagnostic attribution, exact completed-local-window reuse and bounded repaired-key preflight, with focused callable reviews and tests.",
-  "status": "repair-preflight-shared29-passed-consumer-pending",
+  "status": "shared-component-and-awe-focused-checks-passed-retail-incomplete",
   "reviews": [
     {
       "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2RefinementKeys.cs",
@@ -44,7 +44,7 @@
       "time": "O(T) owner traversal plus per-varying-track O((N + R + V) log U + R log N + A log H) merge and unchanged native sampling/adaptive Lower work, including persistent callback charges.",
       "auxiliarySpace": "Original/current/replacement factor owners remain charged together. Temporary merge storage is O(U + A) with per-key/per-interval reservation; fresh native input and adaptive factor buffers retain their existing combined working allowance.",
       "assumptionsAndExternalCosts": "Refine and its interval-merge call are unchanged by the current time-sharing revision. The whole-file hash has changed because Channels and its extraction helpers changed; this callable review was renewed against that exact file rather than retaining the stale interval-only hash. Equal input/union counts retain exact factor owners after complete request validation. Changed tracks preserve native source identities/selectors and require fresh complete Lower and whole-clip geometry proof. Engine arithmetic, output limits and publication rules are unchanged.",
-      "status": "Source-reviewed; Full Media698/0 and Core314/0; changed-file diagnostics0; Media81 and Core2 passed; actual consumer pending"
+      "status": "Source-reviewed; Full Media698/0 and Core314/0; changed-file diagnostics0; Media81 and Core2 passed; AWE d31 failed; combined703 component builds/static9/animation2 pass; retail remains incomplete"
     },
     {
       "path": "src/Slfx77.Multitool.Core/Models/SceneTransformTrack.cs",
@@ -57,7 +57,7 @@
       "time": "O(V) enumeration and copying plus O(V) null-entry scan in SceneCollections.Copy; O(1) time-buffer sharing. No K-key scan or copy occurs in the factory.",
       "auxiliarySpace": "O(V) privately copied component values and O(1) new track/read-only collection ownership. The existing K-key immutable time buffer remains live through the new reference; it is not copied.",
       "assumptionsAndExternalCosts": "Only a sealed SceneTransformTrack can supply time ownership. Its public constructor already copies external times, and the new factory never trusts an arbitrary read-only list. New values retain SceneCollections.Copy defensive ownership and enumerable failure behavior; enumeration cost is external and may exceed O(V) for a caller-supplied generator. Node/property/interpolation are explicit; state is Keyed and clock, fallbacks, source policy and all curve metadata remain absent. Existing public construction, scene validation, signed-time rules and WithNodeIndex behavior are unchanged.",
-      "status": "Source-reviewed; Full Media698/0 and Core314/0; changed-file diagnostics0; Media81 and Core2 passed; actual consumer pending"
+      "status": "Source-reviewed; Full Media698/0 and Core314/0; changed-file diagnostics0; Media81 and Core2 passed; AWE d31 failed; combined703 component builds/static9/animation2 pass; retail remains incomplete"
     },
     {
       "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGrannySrtAnimation.cs",
@@ -72,7 +72,7 @@
       "time": "Active emission costs O(P + O + S + sum(K + V)): each active factor copies its K times once and extracts/copies four independent value buffers. The time-owner Channel costs O(V); the copying Channel costs O(K + V); Components costs O(V). Existing inactive-target handling remains O(Q*O) ordinary-channel scans plus ModelGltfGrannySrtInput.Window traversal of C controls and bounded constant-channel construction.",
       "auxiliarySpace": "Per active factor, O(K + V) retained channel payload and O(V) temporary component arrays, plus O(P + O) active/property sets at most. Retained source/factor owners and conservative FactorBytes reservations are unchanged. Lazy enumeration retains already yielded channels only through its consumer.",
       "assumptionsAndExternalCosts": "The first child rotation channel copies factor times through the unchanged public constructor. Only the same factor's other three channels share that sealed track's owned times; component values, target nodes and interpolation are explicit. Current partition identity reuse therefore visits K rather than 4K keys for these four channels, subject to its bounded 1024-owner cache; no cross-factor, cross-clip, normal-track or whole-export fourfold claim is made. Component Float32 bits, order, cancellation visits, fallback channels, source arithmetic, all work/storage caps and factor reservation accounting remain unchanged.",
-      "status": "Source-reviewed; Full Media698/0 and Core314/0; changed-file diagnostics0; Media81 and Core2 passed; actual consumer pending"
+      "status": "Source-reviewed; Full Media698/0 and Core314/0; changed-file diagnostics0; Media81 and Core2 passed; AWE d31 failed; combined703 component builds/static9/animation2 pass; retail remains incomplete"
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneTransformTrackTimeSharingTests.cs",
@@ -85,7 +85,7 @@
       "time": "O(K + V) fixture public construction, new value copies and comparisons; identity, metadata and rejected-mutation assertions O(1).",
       "auxiliarySpace": "O(K + V) independently retained caller/track arrays; all current fixtures are small fixed instances.",
       "assumptionsAndExternalCosts": "Mutating original times, original values and new values discriminates defensive ownership. Reference identity separates public copies from factory sharing; read-only mutation attempts fail. Explicit node/property/interpolation and absent inherited clock/fallback/source policy are checked along with null-owner/value rejection. These tests establish ownership, not whole-scene validity or retail fidelity.",
-      "status": "Source-reviewed; Full Media698/0 and Core314/0; changed-file diagnostics0; Media81 and Core2 passed; actual consumer pending"
+      "status": "Source-reviewed; Full Media698/0 and Core314/0; changed-file diagnostics0; Media81 and Core2 passed; AWE d31 failed; combined703 component builds/static9/animation2 pass; retail remains incomplete"
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGrannySrtChannelSharingTests.cs",
@@ -99,7 +99,7 @@
       "time": "Prepare includes unchanged native sampling/adaptive factorization F plus O(K + V) channel emission. Partition comparison costs O(K log U) for shared times versus O(4K log U) for deliberately copied independent time owners. GLB test adds actual SceneGltfBuilder/GltfExporter encoding and SceneGlbImporter decoding costs plus O(K + V) exact bit comparisons.",
       "auxiliarySpace": "Existing bounded factor-preparation storage plus O(K + V + U + B) retained fixture channels, independent copies, partitions, GLB payload and readback; importer/writer allocation remains an explicit external cost.",
       "assumptionsAndExternalCosts": "Actual Granny translation preparation and production Channels generate the tested four channels. Tests check one shared time identity, four distinct value owners, independent target/property values, exact observed K-versus-4K partition charges and identical boundaries. Standard GLB readback compares interpolation and every key/value Float32 encoding. This verifies ownership and serialization for a small real preparation path, not retail conversion completion or a measured whole-export speedup.",
-      "status": "Source-reviewed; Full Media698/0 and Core314/0; changed-file diagnostics0; Media81 and Core2 passed; actual consumer pending"
+      "status": "Source-reviewed; Full Media698/0 and Core314/0; changed-file diagnostics0; Media81 and Core2 passed; AWE d31 failed; combined703 component builds/static9/animation2 pass; retail remains incomplete"
     },
     {
       "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2AnimationConversion.cs",
@@ -197,7 +197,7 @@
       "time": "Constructor O(1) reference ownership. EncloseLocals exact endpoint-bit hit O(1); miss O(L + sum(E_i)), where local partition/branch work is O((W_i + 1) log K_i + W_i log W_i) plus the existing bounded arithmetic/image checks: each stable branch can perform fresh key searches. Enclose always creates fresh factor/result wrappers in O(S + F); requested motion adds O(L + sum(M_i) + F), including the existing bounded branch lookup and Taylor arithmetic, even on a local-image hit.",
       "auxiliarySpace": "One retained O(L) array and sixteen-interval immutable envelope per distinct local, with static local images shared. Per-call factor/result wrappers are O(S + F); requested motion uses O(L + F) fixed-width graphs and references. A local miss additionally uses the unchanged maximum per-local boundary scratch O(max W_i). The existing 1 KiB per-written-node reservation includes the single local-image array slot/envelope; the prior cached array is released before replacement allocation. Motion reservation and the 128 MiB ceiling are unchanged; neither a second cached local set nor motion/hierarchy/geometry results are retained.",
       "assumptionsAndExternalCosts": "The prepared owner pins the exact immutable written document, clip, output owner and selected helper chains. Reuse requires identical Float32 start/end bits. Export evaluation is serial, without concurrent/reentrant calls or mutation of admitted source owners. Cancellation is checked before a hit, during miss work and before committing completed locals; only fully admitted local images can survive a later motion/result failure. New motion and wrappers are still constructed for each requested mode, and callers still perform hierarchy/source/geometry proof and all existing work-budget charges. A changed endpoint pair evicts the prior local array rather than retaining window history. Caller-retained old result objects remain caller-owned, as before.",
-      "status": "Source-reviewed; Full698 warnings/0 errors, changed-file diagnostics0; 44 focused cases passed including5 new; actual AWE consumer pending"
+      "status": "Source-reviewed; Full698 warnings/0 errors, changed-file diagnostics0; 44 focused cases passed including5 new; AWE703 component builds/static9/animation2 pass; retail remains incomplete"
     },
     {
       "path": "src/Slfx77.Multitool.Media/Models/ModelGltfWrittenHierarchyBounds.cs",
@@ -211,7 +211,7 @@
       "time": "RequireWorkingStorage O(C), reading channel key counts without scanning payload values. Prepare O(N + E + R + C + F + K_r) with expected O(1) dictionary/set operations, including unchanged topology, root, grouping, key and static-local admission. The static Enclose entry adds the ordinary local-window and wrapper/motion costs above to fresh Prepare; it creates a new owner and therefore gains no cross-call cache reuse.",
       "auxiliarySpace": "Prepare retains O(L + S + F) local/chain metadata while borrowing immutable document/channel payloads; admission scratch is O(N + C + S + F). Existing reservation remains 64 KiB + 1024N + 1536S + 64*min(K,3*65536), checked against 128 MiB before proportional preparation. This reservation already includes local images and their slots, now retained for one completed endpoint pair. Per-window evaluation keeps its existing bounded key scratch and optional motion allowance.",
       "assumptionsAndExternalCosts": "All structural, selected-node, coordinate-root, clip/channel, finite-key and maximum-depth checks remain unchanged. The cache belongs only to the returned prepared owner; Matches still requires reference identity of document/output plus exact prepared clip index. A replacement candidate, clip or output requires its own preparation and admission. Cancellation propagates unchanged; no source arithmetic, publication tolerance or resource limit is altered.",
-      "status": "Source-reviewed; Full698 warnings/0 errors, changed-file diagnostics0; 44 focused cases passed including5 new; actual AWE consumer pending"
+      "status": "Source-reviewed; Full698 warnings/0 errors, changed-file diagnostics0; 44 focused cases passed including5 new; AWE703 component builds/static9/animation2 pass; retail remains incomplete"
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfWrittenHierarchyReuseTests.cs",
@@ -229,7 +229,7 @@
       "time": "Each fixture helper performs fixed-size construction/copying. Tests invoke the production preparation, local enclosure, hierarchy and motion costs above on small fixed inputs; reference checks and sixteen-lane numeric comparisons are O(1) per factor. No timing assertion or performance benchmark is used.",
       "auxiliarySpace": "Fixed small original/replacement prepared owners, factor snapshots, one source enclosure and optional motion owner. Current tests retain only a bounded handful of windows and candidates; no maximum-sized synthetic allocation or mutable-source test seam is introduced.",
       "assumptionsAndExternalCosts": "Reference identity proves actual envelope reuse, while fresh wrappers and public SceneGranny2MotionComparison admission distinguish requested motion from ordinary results. Fresh-owner numeric comparison checks exact envelope parity. Adjacent Float32 endpoints replace the sole cache entry; returning to an earlier pair recomputes animated images. Candidate/clip/output identity changes use distinct owners. Both pre-canceled hits and pre-canceled replacement queries preserve the original token and completed prior result; cancellation after partial local execution is guarded by production publication order rather than a timer-race test. These five cases establish scoped reuse behavior, not a measured consumer speedup or whole-clip fidelity.",
-      "status": "Source-reviewed; Full698 warnings/0 errors, changed-file diagnostics0; 44 focused cases passed including5 new; actual AWE consumer pending"
+      "status": "Source-reviewed; Full698 warnings/0 errors, changed-file diagnostics0; 44 focused cases passed including5 new; AWE703 component builds/static9/animation2 pass; retail remains incomplete"
     },
     {
       "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2AnimationConversion.cs",
@@ -243,7 +243,7 @@
       "time": "Per candidate, unchanged O(C + K log U) partition preparation plus at most two initial endpoint or R repaired-key singleton certificates before existing interior discovery. Preflight adds O(R squared) bounded integer deduplication and each actual external certificate cost. A singleton callback performs complete existing source/hierarchy preparation and geometry checks until completion or the first declined vertex, then existing missing-key searches if needed. Successful preflight does not replace any of the remaining W adaptive proofs. ApplyCore retains unchanged native refinement/factorization F, normal regeneration and per-clip traversal across P passes.",
       "auxiliarySpace": "One retained previous-request array per active clip, at most64 floats (256 payload bytes). Its replacement reuses one keys.ToArray result for factor and normal regeneration; conservative transient old/new overlap is at most128 floats (512 payload bytes), plus fixed array headers. Preflight additionally uses exactly256 stack bytes. Existing O(U) partition ownership, at-most64 pending request tree, bounded adaptive stack, factor/source/normal storage and 128 MiB working allowance remain unchanged.",
       "assumptionsAndExternalCosts": "The serial coordinator assigns representedRequests only after Refine, WithAnimation and WithClip all succeed. The same exact singleton callback serves preflight and midpoint discovery, retaining cancellation, persistent actual-work charges, missing-source/normal-sample repair and the original fully-represented-key refusal. Partition admission still runs first. Preflight returns immediately on a repair request; a refusal leaves the current completed vertex diagnostics available for terminal attachment. No preflight result calls Accepted or accumulates published maxima, and the entire existing adaptive clip proof remains mandatory. The old partition-only source-hash row is historical, superseded by this current full-file review.",
-      "status": "Source-reviewed; Full698 warnings/0 errors, changed-file diagnostics0; 29 focused passes including13 new; actual AWE consumer pending"
+      "status": "Source-reviewed; Full698 warnings/0 errors, changed-file diagnostics0; 29 focused passes including13 new; AWE703 component builds/static9/animation2 pass; retail remains incomplete"
     },
     {
       "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2RefinementDiscovery.cs",
@@ -256,7 +256,7 @@
       "time": "Preflight O(R squared + sum(G_i)) using bounded linear scans over seen integer encodings; it stops at the first new repair or callback failure. Visit is O(1) excluding chargeWork and requestIfFailed, both external callbacks with retained costs and failure behavior. Duplicate entries are validated but do not repeat singleton charges or certificates.",
       "auxiliarySpace": "Exactly64 Int32 stack entries (256 bytes), O(1) scalar state and borrowed immutable caller request ownership. No per-key heap object, source-sample cache, geometry evidence or new resource allowance is introduced.",
       "assumptionsAndExternalCosts": "Null previous batch means initial0/stop; numeric zero extent probes positive zero once. Previous requests retain finite, nonnegative sign-bit and complete-window admission, and batches above64 are refused before proof callbacks. Exact bit dedup preserves adjacent Float32 keys. Every actual probe checks cancellation, charges the existing persistent work owner, checks cancellation again, invokes the unchanged certificate/missing-key policy, then checks cancellation before returning. Original callback and budget failures propagate. False means only no repair requested; it is never full-window acceptance.",
-      "status": "Source-reviewed; Full698 warnings/0 errors, changed-file diagnostics0; 29 focused passes including13 new; actual AWE consumer pending"
+      "status": "Source-reviewed; Full698 warnings/0 errors, changed-file diagnostics0; 29 focused passes including13 new; AWE703 component builds/static9/animation2 pass; retail remains incomplete"
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2RefinementPreflightTests.cs",
@@ -275,8 +275,19 @@
       "time": "Production bounded preflight costs above with O(1) observer/refusal callbacks and O(Q) expected-probe comparisons. No production geometry conversion is run by these helper-focused cases; unchanged window-evidence integration tests remain separate.",
       "auxiliarySpace": "O(Q) small observed-probe lists plus the single bounded65-entry invalid batch and production256-byte stack dedup. Existing callback and cancellation owners are disposed within their tests.",
       "assumptionsAndExternalCosts": "Cases distinguish initial endpoints from repaired batches, both zero-extent encodings, duplicate versus adjacent stored keys, immediate repair return, original represented-key refusal, nonfinite/out-of-range/signed-zero requests, oversized-batch refusal and persistent budget/cancellation ordering. These controls verify scheduling and exception behavior, not source fidelity, consumer success or full-proof completion.",
-      "status": "source-reviewed-validation-pending;13 new cases pending execution"
+      "status": "Source-reviewed; Full698 warnings/0 errors, changed-file diagnostics0; 29 focused passes including13 new; AWE703 component builds/static9/animation2 pass; retail remains incomplete"
     }
   ],
-  "validationStatus": "Interval revision58b7db64 retains79 Shared passes, but AWE Full563/0 sparse120s abort and retail46.4197s source-work failure prevent adoption. Immutable time-sharing passes Full Media698/0 and Core314/0, no changed-file diagnostics, Media81 and Core2; the four-factor-channel test proves K rather than4K time visits and GLB readback retains component/time bits. Actual d31cde86 consumer still failed: sparse120s timeout and retail source-work exhaustion at64.2344s. Written-local reuse670d1719 passes Full698/0 and44 focused cases; consumer evidence remains pending. The current repaired-key preflight is source-reviewed with its coordinated build running and focused/consumer validation pending. Historical receipts are unchanged; accepted AWE pin remains cee50839."
+  "validationStatus": "Historical interval58 Shared79 passes and actual AWE sparse120s abort/retail46.4197s work failure remain recorded. Immutable time-sharing d31 Media81/Core2 passes did not prevent sparse120s/retail64.2344s failures. Written-local reuse670 passes Full698/0 and44 focused cases; repair preflight703 passes Full698/0 and29 focused cases (13 new). AWE7e790bd adopts703 after Full portable563/0, Windows215/0, static9 and unchanged sparse/quadratic saved-GLB replay/seek passes. Reporter10.301637s refuses completed position bound0.0005055947043673954 at clip0,time0,node42,vertex155 against0.0005; no output or measured displacement. Separate component runs overlap. GUI, full corpus/animation and release acceptance remain open.",
+  "consumer": {
+    "applicationTested": "8f69c3b9689b760e093e503d6e19de0bad77fa52",
+    "applicationAdoption": "7e790bd49e8f6a8c51acbbb3416e605d7eb1e5b4",
+    "sharedPin": "703e34e6089a500eb846f3cd637383177f502b30",
+    "receipt": "../AweMultitool/docs/validation/native-normal-adoption-20261005.json#repairPreflightCandidate",
+    "portableBuild": "Full563 warnings/0errors",
+    "windowsBuild": "Full215 warnings/0errors",
+    "staticPassed": 9,
+    "animationPassed": 2,
+    "retail": "Reporter refuses completed endpoint position bound0.0005055947043673954 against0.0005; no output or measured displacement."
+  }
 }

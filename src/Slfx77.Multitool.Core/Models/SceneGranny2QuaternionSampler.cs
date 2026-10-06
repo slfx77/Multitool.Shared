@@ -104,7 +104,7 @@ public static class SceneGranny2QuaternionSampler
     /// <param name="blended">Four finite register values from the ordered interpolation.</param>
     /// <param name="arithmetic">The explicit source operation precision.</param>
     /// <returns>Finite components after each final Float32 store; no exact-length correction is applied.</returns>
-    private static Quaternion Normalize(ReadOnlySpan<double> blended, SceneGrannyCurveArithmetic arithmetic)
+    internal static Quaternion Normalize(ReadOnlySpan<double> blended, SceneGrannyCurveArithmetic arithmetic)
     {
         Span<float> stored = stackalloc float[4];
         for (var lane = 0; lane < 4; lane++) stored[lane] = SceneGrannyCurveArithmetic.Store(blended[lane]);

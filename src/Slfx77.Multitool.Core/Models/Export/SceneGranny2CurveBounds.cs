@@ -89,7 +89,9 @@ public static class SceneGranny2CurveBounds
     /// <exception cref="OperationCanceledException">Cancellation leaves the destination unchanged.</exception>
     /// <remarks>Uses the same graph as EncloseQuaternion, including retained register W and singleton windows.
     /// Conservative refusal does not establish a source failure. This excludes later pose accumulation and
-    /// smooth interpolation or destination error. Costs O(log(control count)) time and constant stack space.</remarks>
+    /// smooth interpolation or destination error. After complete admission, narrow PC24 domains can retain
+    /// normalization correlation by visiting every eligible register tuple. Costs O(log(control count) + K)
+    /// time for K at most 256 and constant stack space; no tuple storage survives the call.</remarks>
     public static void EncloseQuaternionDefined(SceneGrannyCurve curve, float startSeconds, float stopSeconds,
         SceneGranny2Precision precision, Span<Bound> destination, CancellationToken cancellationToken = default) =>
         Compute(curve, startSeconds, stopSeconds, precision, destination, true, true, cancellationToken);
@@ -178,6 +180,8 @@ public static class SceneGranny2CurveBounds
                 var factor = arithmetic.Multiply(arithmetic.Subtract(Domain.Exact(3), norm), Domain.Exact(.5));
                 for (var lane = 0; lane < 4; lane++)
                     result[lane] = SceneGranny2DomainArithmetic.Store(arithmetic.Multiply(factor, result[lane]));
+                if (requireDefinedDomain && start < stop)
+                    SceneGranny2SamplerImages.TryContract(blended, precision, result, token);
             }
         }
         Span<Bound> output = stackalloc Bound[4];

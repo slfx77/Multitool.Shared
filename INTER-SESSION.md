@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 6: Shared93fbb290 complete stored quaternion images committed; final Full511/0 and187 cases pass. AWEdabd017 records build34 Full563/0; real Reporter still cancels120s without output, refusal42/161 .0005882848252106441. Matching43.19s probe confirms exact current quaternion images, remaining hierarchy/palette/error amplification; next trace joint41/28 native world/point composition. Accepted pin703e34e6 unchanged; working93fbb290 candidate. All owned jobs terminal; peer dirt/claims/pins and full program preserved. |
+| `foundation` | Shared foundation and AWE migration | October 6: Sharedd18c3534 targets native palette images to first rejected four-slot vertex; Full511/0 and254/0,223Core+49Media pass. AWE32b3bef records build36 Full563/0 and Reporter120s cancellation/no output:551attempts,723792work,28accepted; refusal42/441 .0005138195599472704. Whole-pose5e892cbc budget regression is removed; next compare original/targeted palettes and actual remaining point failure. Accepted703e34e6 unchanged, workingd18c3534 candidate. All jobs terminal; peer dirt/claims/pins and full scope preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.

@@ -2,7 +2,7 @@
   "schema": "component-validation-v1",
   "date": "2026-10-06",
   "baseCommit": "5e892cbcbf219dcf5524e3ba67dd32a287277912",
-  "status": "component-pass-consumer-pending",
+  "status": "component-and-consumer-build-pass-retail-animation-incomplete",
   "scope": "Target complete native palette images to the first rejecting raw vertex",
   "sources": [
     {
@@ -126,5 +126,17 @@
       "sha256": "aed4bdbd04aa45b61e867365fa1dff6677cc55d185bb587e962505565044c097"
     }
   ],
-  "acceptance": "Component passes. Actual AWE retail conversion remains pending; accepted application pin703e34e6 unchanged. All M1-M6/TB1-TB6, native animation, Blender, GUI and release gates remain open."
+  "acceptance": "Component passes. Actual AWE retail conversion remains pending; accepted application pin703e34e6 unchanged. All M1-M6/TB1-TB6, native animation, Blender, GUI and release gates remain open.",
+  "consumer": {
+    "application": "AWE",
+    "applicationReceiptCommit": "32b3bef",
+    "candidate": "d18c35349bb1637db76c7fd2a2de31a4061c53c5",
+    "build": "Full563/0 build36",
+    "receipt": "../AweMultitool/docs/validation/granny2-targeted-hierarchy-adoption-20261006.json",
+    "output": false,
+    "elapsedSeconds": 121.2372153,
+    "sourceWork": 723792,
+    "latestPositionRefusal": 0.0005138195599472704,
+    "note": "Targeted refinement removes the broad candidate source-budget regression. Retail conversion still cancels at its original120s limit; candidate not adopted."
+  }
 }

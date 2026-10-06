@@ -12,49 +12,43 @@ consumer integration and release acceptance remain separate states.
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
 **Active: complete AWE real-model animated export (October 6).**
 
-Canonical Shared 026a061c carries completed runtime matrix images through the
-existing destination motion hierarchy. It reuses image-aware FloatProduct,
-preserves references/derivatives, factor order and the single output root, and
-charges added work and phase-local storage under the existing caps. Full Core:
-758 warnings/0 errors, no changed-file diagnostics; 332 focused cases pass,
-including four new integration/work/cancellation cases. Production change is
-SceneGranny2MotionComparison.cs; tests are SceneHierarchyRuntimeContractionTests.cs.
+Shared d81938c4 preserves constant signed-unit scale arithmetic and component
+quaternion matrix bounds in written local motion. The common quaternion helper
+now lives in Core; Media delegates to it. Original finite admission, source
+sampling, all clips/slots/keys and accuracy/work limits remain unchanged.
+Core 337 and Media 52 focused cases pass. Final Core/Media build has 451 warnings,
+zero errors and no changed-file diagnostics. Core cases preceded analyzer-only
+annotations; final Media checks include them. The component source receipt is
+docs/validation/granny2-local-components-20261006.json.
 
-The preceding bb29de57 contracts factor/source world errors before propagation;
-319 focused cases pass. Its actual AWE build42 passes Full563/0 in189.84s.
-The bounded Reporter motion candidate improves .0010336918 to .0009569422,
-but selected position stays .0008597456 against the fixed .0005 limit.
-AWE 7f897e9 records that result and its independent palette-error attribution.
+AWE 27b6bdd records candidate d81938c4, Full portable build44: 563 warnings,
+zero errors, 130.07 seconds and no changed-file diagnostics. Application runtime
+remains cf086303; accepted Shared pin 703e34e6 is unchanged. The clean working
+submodule is the tested d81938c4 candidate, not an accepted pin adoption.
 
-AWE 36de1c3 records exact candidate026a061c / build43: Full portable563/0,
-167.39s, no changed-file diagnostics. Application runtime remains cf086303;
-accepted Shared pin703e34e6 stays unchanged. Working candidate026a061c is clean.
-On the same actual Reporter window [0,.00020833335], the new motion candidate is
-.0009507073 (about0.65% smaller); selected position is still .0008597456.
-The 33.4-second diagnostic uses 96,460,800 bytes peak. No full export was repeated.
+The same real Reporter window [0,.00020833335] now has selected position bound
+.0006948511464806923, down from .0008597456196489582, but still above .0005.
+The optional motion bound falls from .0009507073355274673 to
+.000698381436457634. This bounded diagnostic took 30.819 seconds and peaked at
+95,748,096 bytes. It completed without publishing a native animated model.
+No unchanged full conversion was repeated. Source rounding still contributes
+.0002555004 on X and .0002583182 on Z; the written Y contribution drops from
+.0005275006 to .0002432187. Next inspect established source operation images
+and remaining written-joint error before selecting the next code change.
 
-The measured Y palette allowance is .0004773142 before the final vertex dot;
-arithmetic-only dot allowance is .0000303749. A separate36.455s inverse-bind
-probe shows .0002839847 inherited translation allowance before that product.
-Using the image-aware product there yields .0003058188, still worse than the
-already retained .0002954200. No speculative inverse-bind change was made.
-Next: attribute local-factor and ancestor-world error on the head joint chain,
-then tighten a measured inherited allowance using existing contracts. Preserve
-native sampling, all clips/slots/keys, finite admission, accuracy and work caps.
-
-Receipts: docs/validation/granny2-early-runtime-contraction-20261006.json and
-granny2-hierarchy-runtime-images-20261006.json; actual-consumer records in AWE's
-docs/validation/granny2-early-runtime-adoption-20261006.json and
-granny2-hierarchy-runtime-adoption-20261006.json. Ignored bounded-probe details
-are in TestOutput/near-zero-position-20261006/hierarchy-runtime-window-026a
-and hierarchy-bind-attribution-026a; exact candidate payload manifest is
-hierarchy-runtime-026a-payload.json. Reuse that payload for focused diagnostics.
+Actual consumer receipt: AweMultitool/docs/validation/
+granny2-local-components-adoption-20261006.json. Ignored details are in
+TestOutput/near-zero-position-20261006/local-components-window-d819; exact
+consumer payload is identified by local-components-d819-payload.json.
+Earlier hierarchy/inverse-bind measurements and failed full runs remain recorded.
 
 All owned checks are terminal. No strict native animated Reporter output or new
 GUI/render/release acceptance. Peer dirt and Bethesda claims/pins are preserved;
 all M1-M6/TB1-TB6 remain incomplete. No WSL, new backups/checkouts, payload copies,
-pushes or releases. Earlier b101640f correlation/root-normalization fix and its
-failed120s actual export remain documented; do not rerun unchanged conversions.
+pushes or releases. Real-model size review confirms small static/compatibility
+GLBs, duplicate texture/timeline storage in older outputs, and an explicitly
+unverified saved Reporter Blender diagnostic; those are not strict conversion
+acceptance. Do not infer full-model savings from the image-only fixture.
 
 **Last verified runtime: qualified Granny texture selection (October 5).**
 

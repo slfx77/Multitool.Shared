@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 6: Shared026a061c propagates existing runtime images through motion hierarchy; Full Core758/0 and332 focused cases pass. Priorbb29de57 early contraction passes319. AWE36de1c3 records exact026a build43 Full563/0 in167.39s. Bounded real Reporter motion .0009507073, selected .0008597456 still exceeds .0005; no full export repeat. Accepted pin703e34e6 unchanged; working candidate026a061c clean. Inverse-bind probe rules out that product alone; dominant error is inherited from joint worlds/local factors. Next focused chain attribution, then measured tightening with original contracts/limits. All jobs terminal; peer/BMT claims preserved; full program and retail animation remain incomplete. |
+| `foundation` | Shared foundation and AWE migration | October 6: Shared d81938c4 tightens written constant/component motion, Core337/Media52 pass. AWE27b6bdd records build44 Full563/0 in130.07s. Real Reporter selected bound .0006948511 improves from .0008597456 but still exceeds .0005; optional motion .0006983814. No full export repeat or accepted pin change (703e34e6); clean working candidate d81938c4. Next source X/Z operation images and remaining joint error, retaining all original limits. All jobs terminal; peer/BMT claims preserved; full program and native retail animation incomplete. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,9 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Written local components - October 6:** Shared d81938c4 preserves exact signed-unit channels and per-component quaternion matrix images; Core337/Media52 pass. AWE27b6bdd records actual build44 Full563/0 and bounded Reporter selected .0006948511 (previous .0008597456), still above .0005. Optional motion .0006983814; diagnostic30.819s/95,748,096B. No repeated full export, new native animated output or accepted pin change. Current files, receipts, remaining source X/Z and written-joint contributions are in WORKING-STATE. All jobs terminal; peer/BMT claims and unfinished program remain preserved.
+
 
 - **Motion hierarchy image propagation - October 6:** Shared026a061c and its332 focused passes are committed; precedingbb29de57 has319 passes. AWE36de1c3 records actual build43 Full563/0 and bounded real Reporter comparison. Optional bound improves to .0009507073 but selected .0008597456 still fails .0005. An inverse-bind candidate is worse than the existing retained image, so no speculative production change or full rerun followed. Next is inherited local/ancestor error on the active head chain. Receipts and exact current files/payload are in WORKING-STATE. Accepted pin703e34e6, other consumers, peer dirt and all unfinished program gates remain preserved; all jobs terminal.
 

@@ -3,7 +3,7 @@
   "date": "2026-10-06",
   "baseCommit": "205317105b14c2dc51d1cfc3656809ab7b8c88d0",
   "scope": "Skip optional position motion only for already-compliant raw points during admission; complete measurements retain their tighter minima.",
-  "status": "focused-tests-pass-consumer-check-pending",
+  "status": "focused-tests-pass-consumer-build-pass-retail-animation-incomplete",
   "sources": [
     {
       "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticMeasurement.cs",
@@ -125,7 +125,7 @@
     "retryWork": 71,
     "retryMilliseconds": 0.7683
   },
-  "acceptance": "No retail speedup, new animated output, GUI acceptance, consumer adoption or milestone completion is established by these focused tests.",
+  "acceptance": "Full consumer build passes; real animation still fails at the unchanged source-work allowance. No new GLB/Blender or GUI result. Accepted application pin remains unchanged.",
   "runtimeCommit": "1c2e5e2db9d9522c9630c395d6951725b4865536",
   "prefixReuseDiagnostic": {
     "status": "capped-no-production-change",
@@ -153,5 +153,31 @@
         "sha256": "570ff47d7bb53d1b31d27e654f1d663d139a73fb349681405377f3c9997ce5ba"
       }
     ]
-  }
+  },
+  "consumer": {
+    "applicationHead": "63165cd",
+    "sharedCandidate": "1c2e5e2db9d9522c9630c395d6951725b4865536",
+    "acceptedPin": "703e34e6089a500eb846f3cd637383177f502b30",
+    "receipt": "../AweMultitool/docs/validation/granny2-conditional-point-motion-adoption-20261006.json",
+    "receiptSha256": "fef28e6be79c789bac2f15acc60e8e1e733ce8859a1a32ec8da62b60fd5e04a3",
+    "fullPortableBuild": {
+      "warnings": 563,
+      "errors": 0,
+      "seconds": 149.32
+    },
+    "retail": {
+      "elapsedSeconds": 105.1567855,
+      "peakWorkingSetBytes": 107339776,
+      "publicationSucceeded": false,
+      "failure": "Source pose bounds exceed the aggregate work budget.",
+      "sourceWork": 1048574,
+      "aggregateWorkAllowance": 1048576,
+      "attempts": 653,
+      "acceptedWindows": 55,
+      "visitedVertices": 482800,
+      "geometryMilliseconds": 84591.5456
+    },
+    "comparison": "More work completed than the earlier120-second cancellation, with different terminal windows; no complete-clip speedup or fidelity claim."
+  },
+  "next": "Attribute node35 source quaternion widths with existing CoreSourceQuaternionProbe: mapped clocks, selected controls, raw/finalized ranges. Inspect existing normalization/blend correlation before any new hierarchy cache or full-clip repeat."
 }

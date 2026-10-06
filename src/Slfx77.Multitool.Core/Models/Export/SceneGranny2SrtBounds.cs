@@ -52,8 +52,8 @@ public static class SceneGranny2SrtBounds
     /// space for the present control counts. After the original polynomial factor graph succeeds, its image
     /// may use at most 256 complete stored-norm values. After complete frame admission, stable nonsingleton
     /// branches may use source Taylor images and at most 256 complete stored quaternion tuples per source cell
-    /// to narrow their runtime ranges. A constant-work polynomial mean-value image can retain each component's
-    /// dependence on its shared normalization factor. These refinements establish no destination equivalence.</remarks>
+    /// to narrow their runtime ranges. A polynomial mean-value image and bounded stored-norm factor images retain
+    /// each component's dependence on its shared normalization factor. These refinements establish no destination equivalence.</remarks>
     public static SceneGranny2FrameBounds EncloseDefined(SceneGranny2SrtCurve source, float startSeconds, float stopSeconds,
         CancellationToken cancellationToken = default) =>
         Compute(source, startSeconds, stopSeconds, true, cancellationToken);

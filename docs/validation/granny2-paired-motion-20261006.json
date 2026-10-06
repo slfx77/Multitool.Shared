@@ -1,0 +1,114 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "e5d3b18d38b9c880f468ba6fa4b3877a8a32f201",
+  "scope": "Paired native polynomial-factor error and single-unit written skin-motion refinement; original source execution, admission, accuracy limits and work caps retained.",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SrtTaylor.cs",
+      "sha256": "e1446a93afc50f96dfeae678ddf1495ea33eb6f497ef0464485eeab32f482e82"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinPosition.cs",
+      "sha256": "17e48ffee7313918bfc7773d13ce797d39690a17cf21edc38c2d257174634912"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinPositionArithmetic.cs",
+      "sha256": "51fb158fee44fdb4bd002977184cafcdc07b39535e834b069be55f6d20836093"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2PairedNormalizationTests.cs",
+      "sha256": "a95fb8ff2193f2ea8ba1c516a31c9e77761ea4c9bccbd02657c12c4d802d2520"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2SingleUnitMotionTests.cs",
+      "sha256": "7b06bdc6cd7eee520b8aa10f09df0d8aaf7fc22bd52c002293ccef37e3de7116"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneSourceFrameContractionTests.cs",
+      "sha256": "3335daafd66039483e0115795a6422c6c0d32c59139847b59f4b3e564e170ddc"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2NormalizedComponentImages.cs",
+      "sha256": "349990af4372b3e8c53ea0a196c19dba36b0f1f401905caadd27a4177672f162"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2NormalizationImages.cs",
+      "sha256": "e1320a1657a590e3c592ea9309f32ea4a295876159ce9e672adbf1a260c212fa"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SrtBounds.cs",
+      "sha256": "333a75a0f35ec32aa3b0ae17fab3ed3304a13a8f961f7b046a1e051a1debd752"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2NormalizedComponentImageTests.cs",
+      "sha256": "fc416a70261ad5ce66e6204e98e71c765377fe57ce2de3097ee317b5a5b3ab14"
+    }
+  ],
+  "payload": [
+    {
+      "file": "Slfx77.Multitool.Core.dll",
+      "sha256": "fc1da877c544f6e20f983e0aa302b9452bf059ed05952da3dd94ef7959d4023b"
+    },
+    {
+      "file": "Slfx77.Multitool.Core.Tests.dll",
+      "sha256": "e489081b404b34aef0dfeda0e9f8be635276812c43c06f69e6260fe0c3779b0c"
+    }
+  ],
+  "builds": [
+    {
+      "seconds": 117.4,
+      "errors": 0,
+      "profile": "Full Release",
+      "log": "TestOutput/near-zero-position-20261006/paired-native-core-build1.log",
+      "warnings": 760
+    },
+    {
+      "seconds": 89.58,
+      "errors": 0,
+      "profile": "Full Release",
+      "log": "TestOutput/near-zero-position-20261006/paired-native-core-build2.log",
+      "warnings": 511
+    },
+    {
+      "seconds": 44.67,
+      "errors": 0,
+      "log": "TestOutput/near-zero-position-20261006/paired-native-core-build3.log",
+      "warnings": 314,
+      "profile": "Full Release incremental",
+      "changedFileDiagnostics": 0
+    }
+  ],
+  "testAttempts": [
+    {
+      "run": "TestOutput/near-zero-position-20261006/paired-native-core-tests1",
+      "tests": 440,
+      "failures": 1,
+      "skipped": 0,
+      "summedCaseSeconds": 5.409999999999999
+    },
+    {
+      "run": "TestOutput/near-zero-position-20261006/paired-native-core-tests2",
+      "tests": 440,
+      "failures": 1,
+      "skipped": 0,
+      "summedCaseSeconds": 4.9769999999999985
+    },
+    {
+      "run": "TestOutput/near-zero-position-20261006/paired-native-core-tests3",
+      "tests": 440,
+      "failures": 0,
+      "skipped": 0,
+      "summedCaseSeconds": 6.404999999999999
+    }
+  ],
+  "testCorrection": "The two initial runs each failed one preexisting all-phase strict-improvement assertion for Pc53. A reciprocal-branch fixture experiment was reverted. Optional contraction guarantees nonincrease, not strict improvement after every other refinement; Pc24 still requires strict improvement, and both precisions retain every sample-containment, lane-nonincrease, reference/derivative-bit and owner assertion. Direct contraction tests still require strict gain. No production tolerance changed.",
+  "warningCorrection": "Removed the introduced test floating-equality warning and documented the necessary exact +1 written-weight check with one local S1244 exception. Final changed-file diagnostics are zero. Aggregate incremental warning counts are not a remediation trend.",
+  "coverage": "19 new cases plus prior 421: paired residual and transported norm error, 256/257 boundary, singleton, both precisions, branch and finite fallback, cancellation, all four unit slots, inherited error, independent float/FMA schedules, FTZ/subnormal handling, nonunit weights, inactive-slot overflow and atomic publication.",
+  "complexity": {
+    "destination": "O(1), four slots and three axes; fixed stack scratch. Reuses existing dot evidence after full original finite admission; source deformation and emitted weights unchanged.",
+    "normalization": "O(K), K at most existing 256 stored norms; O(1) scratch. No persistent cache or cap increase. Shared enumeration preserves the image-only singleton policy.",
+    "review": "Paired native factor residual is transported over the full reference/stored hull with the polynomial derivative. Every reachable stored norm is covered. Original Value/First/Second retained. Unit refinement retains inherited dot error and all four slots FTZ allowances. Independent read-only review found no actionable defect."
+  },
+  "acceptance": "Shared focused implementation check only. Actual AWE payload comparison, complete native animated output and GUI/release acceptance are pending; accepted consumer pin remains unchanged."
+}

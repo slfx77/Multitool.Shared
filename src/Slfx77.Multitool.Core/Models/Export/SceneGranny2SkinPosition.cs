@@ -248,7 +248,12 @@ internal static class SceneGranny2SkinPosition
     /// <param name="weights">Four unchanged emitted weights.</param><param name="position">Original stored local position.</param>
     /// <param name="results">Receives point-first XYZ followed by matrix-first XYZ after complete execution.</param>
     /// <param name="token">Cancels between slots and axes.</param>
-    /// <remarks>Uses the same Float32, fused and denormal allowances as the original range comparison.</remarks>
+    /// <remarks>Uses the same Float32, fused and denormal allowances as the original range comparison.
+    /// A sole positive-unit written weight may remove redundant normal blend rounding only after every
+    /// original slot and both groupings pass finite admission. The retained dot includes all inherited
+    /// errors; all four slots' flushing allowances and the original reference derivatives remain unchanged.</remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Removing unit-weight arithmetic requires an exact stored +1 weight; a tolerance would admit different executions.")]
     internal static void EncloseDestination(ReadOnlySpan<Scalar> matrices, ReadOnlySpan<float> weights,
         Vector3 position, Span<Scalar> results, CancellationToken token)
     {
@@ -259,20 +264,26 @@ internal static class SceneGranny2SkinPosition
         point[3] = Scalar.Constant(1);
         Span<Scalar> weightedPoints = stackalloc Scalar[3];
         Span<Scalar> weightedMatrix = stackalloc Scalar[12];
+        Span<Scalar> unitDots = stackalloc Scalar[3];
         Span<double> pointMagnitudes = stackalloc double[3];
         Span<double> matrixMagnitudes = stackalloc double[12];
         weightedPoints.Clear(); weightedMatrix.Clear();
         pointMagnitudes.Clear(); matrixMagnitudes.Clear();
         var activeCount = 0;
+        var hasUnitWeight = false;
         for (var slot = 0; slot < 4; slot++)
         {
             token.ThrowIfCancellationRequested();
             if (!weights[slot].Equals(0f)) activeCount++;
+            var unitWeight = weights[slot].Equals(1f);
+            hasUnitWeight |= unitWeight;
             var weight = Scalar.Constant(weights[slot]);
             var operands = matrices.Slice(slot * 16, 16);
             for (var axis = 0; axis < 3; axis++)
             {
-                var term = Arithmetic.MultiplyFloat(Arithmetic.DestinationDot(point, operands, axis), weight);
+                var dot = Arithmetic.DestinationDot(point, operands, axis);
+                if (unitWeight) unitDots[axis] = dot;
+                var term = Arithmetic.MultiplyFloat(dot, weight);
                 weightedPoints[axis] = weightedPoints[axis].Add(term);
                 pointMagnitudes[axis] = Arithmetic.Sum(pointMagnitudes[axis], Arithmetic.Magnitude(term));
             }
@@ -296,6 +307,19 @@ internal static class SceneGranny2SkinPosition
             completed[axis] = pointResult;
             completed[axis + 3] = matrixResult;
         }
+        if (activeCount == 1 && hasUnitWeight)
+            for (var axis = 0; axis < 3; axis++)
+            {
+                token.ThrowIfCancellationRequested();
+                var error = Arithmetic.SingleUnitInfluenceError(unitDots[axis], 4);
+                for (var grouping = 0; grouping < 2; grouping++)
+                {
+                    var lane = grouping * 3 + axis;
+                    var original = completed[lane];
+                    completed[lane] = new Scalar(original.Value, original.First, original.Second,
+                        Math.Min(original.Error, error));
+                }
+            }
         token.ThrowIfCancellationRequested();
         completed.CopyTo(results);
     }

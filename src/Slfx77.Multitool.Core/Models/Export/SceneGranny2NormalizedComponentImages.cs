@@ -11,7 +11,8 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// This optional image encloses each exact-real component times the native factor polynomial by a multivariate
 /// mean-value form over the entire raw quaternion box. A separate graph charges the original ordered native
 /// arithmetic and stores. It assumes no curve or time correlation and changes no source values or derivatives.
-/// Work and stack storage are O(1); there is no enumeration, allocation, tolerance or additional work allowance.</remarks>
+/// Factor-error refinement visits at most 256 complete stored norms; total work is O(K) for K at most 256,
+/// with O(1) stack storage, no retained allocation, and no new tolerance or source-work allowance.</remarks>
 internal static class SceneGranny2NormalizedComponentImages
 {
     /// <summary>Atomically intersects four completed rotation images with a correlated polynomial image.</summary>
@@ -19,14 +20,14 @@ internal static class SceneGranny2NormalizedComponentImages
     /// <param name="precision">The unchanged PC24 or PC53 source operation precision.</param>
     /// <param name="rotationSigns">One admitted keep or negate sign for the entire nonsingleton source window.</param>
     /// <param name="original">Four admitted final component images; all remain unchanged if refinement is unavailable.</param>
-    /// <param name="token">Cancels before fixed-size traversals and before atomic publication.</param>
+    /// <param name="token">Cancels fixed-size traversals, each optional stored norm and atomic publication.</param>
     /// <exception cref="ArgumentException">Either quaternion span does not contain exactly four lanes.</exception>
     /// <exception cref="OperationCanceledException">No partially refined image is published.</exception>
     /// <remarks>The caller retains singleton-time behavior and all original source and branch admission.
     /// The full rounded norm's Float32 image must lie within the inclusive .9f through 1.1f branch; reciprocal
     /// unions, ambiguous signs, nonfinite arithmetic and inconsistent intersections retain the original images.
     /// Numeric sign reversal preserves the squared norm. Strict intersection comparisons preserve the original
-    /// endpoint bits on ties, including signed zero. This O(1) proof never assumes an exactly unit quaternion.</remarks>
+    /// endpoint bits on ties, including signed zero. The bounded proof never assumes an exactly unit quaternion.</remarks>
     internal static void TryContract(ReadOnlySpan<Bound> raw, SceneGranny2Precision precision, int rotationSigns,
         Span<Bound> original, CancellationToken token)
     {
@@ -62,9 +63,10 @@ internal static class SceneGranny2NormalizedComponentImages
             var storedNorm = norm.StoreFloat32();
             storedNorm.RequireFinite();
             var factor = SceneGranny2NormalizationImages.NativePolynomialFactor(storedNorm, precision);
+            factor = SceneGranny2NormalizationImages.RefinePolynomialFactor(storedNorm, factor, precision, token);
             var squaredNorm = ReferenceNorm(raw);
             var polynomial = SceneGranny2NormalizationImages.PolynomialReference(squaredNorm);
-            var derivative = PolynomialDerivative(squaredNorm);
+            var derivative = SceneGranny2NormalizationImages.PolynomialDerivative(squaredNorm);
             var centerFactor = SceneGranny2NormalizationImages.PolynomialReference(ReferenceNorm(centers));
             var negate = rotationSigns == SceneGranny2FrameBounds.NegateRotationSign;
             for (var lane = 0; lane < image.Length; lane++)
@@ -120,16 +122,6 @@ internal static class SceneGranny2NormalizedComponentImages
     /// <returns>The outward squared-norm reference interval.</returns>
     private static Bound ReferenceNorm(ReadOnlySpan<Bound> raw) =>
         raw[2].Square() + raw[1].Square() + raw[0].Square() + raw[3].Square();
-
-    /// <summary>Encloses the exact derivative of the centered factor polynomial with respect to squared norm.</summary>
-    /// <param name="norm">The complete squared-norm reference interval.</param>
-    /// <returns>The outward image of -.5 + .75d - .9375d-squared + .25d-cubed, where d is norm minus one.</returns>
-    private static Bound PolynomialDerivative(Bound norm)
-    {
-        var delta = norm - Bound.Exact(1);
-        return Bound.Exact(-.5) + delta * (Bound.Exact(.75) + delta *
-            (Bound.Exact(-.9375) + delta * Bound.Exact(.25)));
-    }
 
     /// <summary>Encloses one component polynomial by its midpoint value and its complete box gradient.</summary>
     /// <param name="raw">The convex raw quaternion box containing every source input.</param>

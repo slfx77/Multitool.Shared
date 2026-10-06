@@ -153,19 +153,20 @@ internal static class SceneSkinPositionArithmetic
     }
 
     /// <summary>Retains one completed stored-palette dot without charging redundant normal unit-weight operations.</summary>
-    /// <param name="dot">The arithmetic-only DestinationDot result over actual stored palette operands.</param>
+    /// <param name="dot">The completed DestinationDot over actual stored palette operands, including any carried operand errors.</param>
     /// <param name="count">All validated influence slots, including unchanged zero-weight identities.</param>
     /// <returns>The dot error plus unit-copy flushing and the original full-slot reduction flushing allowance.</returns>
     /// <exception cref="NotSupportedException">The supplied dot or full-count arithmetic cannot be proved finite.</exception>
     /// <remarks>
     /// The caller must first complete both original finite grouping proofs and establish exactly one matching
-    /// source/written +1 weight with every other weight exactly zero. A weighted matrix then retains each stored
+    /// source/written +1 weight with every other weight exactly zero. A destination-only caller instead establishes
+    /// that premise for its written weights and retains its independent source proof. A weighted matrix then retains each stored
     /// palette component or its flushed subnormal zero; DestinationDot already covers both operand choices.
     /// Weighted-point multiplication by one and zero additions require no further normal rounding: a stored dot
     /// stays stored, and a fused raw dot requires only the final store already covered by DestinationDot.
     /// Possible unit-copy input/output flushing and every original reduction slot remain charged. This does not
-    /// apply to arbitrary single nonzero weights, changed weights, or an unqualified continuous matrix operand.
-    /// Work and auxiliary storage are constant; source arithmetic and inherited errors are not changed.
+    /// apply to arbitrary single nonzero weights, a source comparison with changed weights, or an unqualified continuous matrix operand.
+    /// Work and auxiliary storage are constant; source arithmetic and every carried dot error are not changed.
     /// </remarks>
     internal static double SingleUnitInfluenceError(Scalar dot, int count)
     {

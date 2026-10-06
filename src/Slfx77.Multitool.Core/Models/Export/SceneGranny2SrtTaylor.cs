@@ -9,7 +9,8 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// <remarks>The parameter is stored source seconds, not output time or a fitted clock. Original source definedness
 /// must already be proved. A fixed contribution sign and one normalization branch are required over the entire
 /// window; ambiguous branches retain the existing range proof. No source curve, quaternion amplitude or dispatch
-/// flag is changed. Each invocation takes logarithmic selector lookup and constant arithmetic and scratch space.</remarks>
+/// flag is changed. Each invocation takes logarithmic selector lookup plus O(K) factor refinement for K at most
+/// 256 complete stored norms, with O(1) arithmetic scratch space and no persistent factor cache.</remarks>
 internal static class SceneGranny2SrtTaylor
 {
     /// <summary>Encloses the exact-reference local pose and all native arithmetic errors on one admitted source window.</summary>
@@ -51,7 +52,7 @@ internal static class SceneGranny2SrtTaylor
         var norm = Add(Multiply(lanes[5], lanes[5], precision), Multiply(lanes[4], lanes[4], precision), precision);
         norm = Add(norm, Multiply(lanes[3], lanes[3], precision), precision);
         norm = Add(norm, Multiply(lanes[6], lanes[6], precision), precision);
-        var factor = NormalizationFactor(norm, precision);
+        var factor = NormalizationFactor(norm, precision, token);
         for (var lane = 3; lane < 7; lane++)
         {
             var component = rotationSigns == SceneGranny2FrameBounds.NegateRotationSign
@@ -65,10 +66,16 @@ internal static class SceneGranny2SrtTaylor
 
     /// <summary>Chooses one stable stored-norm branch while retaining the distinct polynomial and retained-norm graphs.</summary>
     /// <param name="norm">The native z, y, x, w norm before its branch-only Float32 store.</param>
-    /// <param name="precision">The original arithmetic precision.</param><returns>The qualified factor Taylor node.</returns>
+    /// <param name="precision">The original arithmetic precision.</param>
+    /// <param name="token">Cancels before branch selection and every optional stored-norm evaluation.</param>
+    /// <returns>The qualified factor Taylor node with its original reference and derivatives.</returns>
     /// <exception cref="NotSupportedException">A branch crossing, nonpositive norm or nonfinite bound prevents qualification.</exception>
-    private static Node NormalizationFactor(Node norm, SceneGranny2Precision precision)
+    /// <exception cref="OperationCanceledException">The optional factor proof is canceled before publication.</exception>
+    /// <remarks>The original six-operation polynomial graph runs before its error is optionally capped by at most
+    /// 256 complete paired norm evaluations. Reciprocal-root execution and both original branch thresholds remain unchanged.</remarks>
+    private static Node NormalizationFactor(Node norm, SceneGranny2Precision precision, CancellationToken token)
     {
+        token.ThrowIfCancellationRequested();
         norm.RequireFinite();
         if (!(norm.LowInclusive > 0))
             throw new NotSupportedException("A native pose Taylor norm is not provably positive.");
@@ -80,7 +87,8 @@ internal static class SceneGranny2SrtTaylor
             var residual = Round(Node.Constant(3).Subtract(stored), precision);
             var weighted = Multiply(Multiply(residual, residual, precision), stored, precision);
             var remaining = Round(Node.Constant(12).Subtract(weighted), precision);
-            return Multiply(Multiply(remaining, residual, precision), Node.Constant(.0625), precision);
+            var original = Multiply(Multiply(remaining, residual, precision), Node.Constant(.0625), precision);
+            return SceneGranny2NormalizationImages.RefinePolynomialFactor(stored, original, precision, token);
         }
         if (storedHigh < .9f || storedLow > 1.1f)
             return ReciprocalSquareRoot(norm, precision);

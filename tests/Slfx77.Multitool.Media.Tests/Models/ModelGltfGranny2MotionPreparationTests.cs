@@ -81,6 +81,60 @@ public sealed class ModelGltfGranny2MotionPreparationTests
         Assert.Equal(Bytes, fixture.Source.Meshes[0].Primitives[0].SkinInfluences!.Granny2FourWeightBytes);
     }
 
+    /// <summary>A complete vertex scan retains the first rejected original skin and copied slots after later buffer reuse.</summary>
+    [Fact]
+    public void PaletteRetryRetainsFirstRejectedVertexSlots()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var fixture = Prepare(false, token, varyVertexJoints: true);
+        var written = OffsetWrittenTranslations(fixture.Written);
+        const float first = .5f;
+        var last = MathF.BitIncrement(first);
+        var range = SceneSourcePoseBounds.Enclose(ScenePoseEvaluator.CreateSourceSpace(fixture.Source, token),
+            0, first, last, cancellationToken: token);
+        var output = ModelGltfHierarchyLocals.Output(fixture.Plan.Coordinates, token);
+        var sourceNodes = Enumerable.Range(0, fixture.Source.Nodes.Count).ToArray();
+        var nodes = ModelGltfWrittenHierarchyBounds.Enclose(written, sourceNodes, 0, first, last, output, token);
+        var hierarchy = SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(range.WorldMatrices, nodes, output, token);
+        var indexed = sourceNodes.ToDictionary(node => node, node => hierarchy[node]);
+        const int skinIndex = 1;
+        Assert.Equal(skinIndex, fixture.Source.Nodes[1].SkinIndex);
+        var skin = fixture.Source.Skins[skinIndex];
+        var palette = SceneSkinPositionCertificate.PrepareSourcePalettes(
+            skin.JointNodeIndices.Select(node => hierarchy[node]).ToArray(), skin.InverseBindMatrices,
+            range.SkinMatrices[skinIndex], output, token);
+        var progress = new ModelGltfHierarchyProgress(new ModelGltfHierarchyWorkBudget(sourceNodes.Length, 2, 12, 3));
+        var measurement = new ModelGltfGranny2StaticMeasurement(fixture.Plan, written, range, indexed, output,
+            progress, stopAfterExceededAllowance: false);
+
+        measurement.VisitNodeRange(1, palette, range.SkinMatrices[skinIndex],
+            new ModelGltfSkinInfluenceCache(palette), null, token);
+
+        Assert.True(measurement.NeedsPositionMotion);
+        Assert.False(measurement.Declined);
+        Assert.True(measurement.MaximumPositionError > .0005);
+        var snapshot = new OperationCanceledException();
+        progress.Attach(snapshot);
+        Assert.Equal(3L, Assert.IsType<Dictionary<string, object?>>(
+            snapshot.Data[ModelGltfHierarchyProgress.DataKey])["visitedVertices"]);
+        var firstCharges = new List<int>();
+        var expected = SceneSourcePoseBounds.RefineNativePalette(range, skinIndex, [0, 0, 0, 0],
+            chargeWork: firstCharges.Add, cancellationToken: token);
+        var lastCharges = new List<int>();
+        _ = SceneSourcePoseBounds.RefineNativePalette(range, skinIndex, [1, 1, 1, 1],
+            chargeWork: lastCharges.Add, cancellationToken: token);
+        var actualCharges = new List<int>();
+        var actual = measurement.RefineRejectedNativePalette(SceneSourcePoseBounds.MaximumWorkItems, actualCharges.Add, token);
+
+        Assert.NotEmpty(firstCharges);
+        Assert.Empty(lastCharges);
+        Assert.Equal(firstCharges, actualCharges);
+        Assert.Same(fixture.Source, actual.Document);
+        Assert.Same(range.SkinMatrices[0], actual.SkinMatrices[0]);
+        Assert.Same(range.SkinMatrices[skinIndex][1], actual.SkinMatrices[skinIndex][1]);
+        Assert.Equal(expected.SkinMatrices[skinIndex][0].Components, actual.SkinMatrices[skinIndex][0].Components);
+    }
+
     /// <summary>A normal refusal remains a failure after the one allowed retry, while normal-only windows never retry.</summary>
     /// <param name="broad">Whether original raw position evidence already exceeds its allowance.</param>
     /// <param name="admission">Whether the caller permits early rejection instead of requiring complete maxima.</param>
@@ -191,6 +245,21 @@ public sealed class ModelGltfGranny2MotionPreparationTests
             skins: written.Skins, units: written.Units, sourceBasis: written.SourceBasis);
     }
 
+    /// <summary>Offsets emitted translation channels so a small source window has a definite position-only mismatch.</summary>
+    /// <param name="written">The existing prepared fixture document.</param>
+    /// <returns>The same geometry and identities with translated ordinary animation values.</returns>
+    private static ModelDocument OffsetWrittenTranslations(ModelDocument written)
+    {
+        var clip = written.Animations[0];
+        var tracks = clip.TransformTracks.Select(track => track.Property == SceneTransformProperty.Translation
+            ? new SceneTransformTrack(track.NodeIndex, track.Property, track.Times,
+                track.Values.Select((value, lane) => lane % 3 == 0 ? value + .01f : value).ToArray(), track.Interpolation)
+            : track);
+        return new ModelDocument(written.SourceFormat, written.Name, written.Scenes, written.Nodes, written.Meshes,
+            animations: [new SceneAnimation(clip.Name, [], transformTracks: tracks, durationSeconds: clip.DurationSeconds)],
+            skins: written.Skins, units: written.Units, sourceBasis: written.SourceBasis);
+    }
+
     /// <summary>Measures the original transform admission independently of optional destination or motion preparation.</summary>
     private static int OriginalSourceWork(ModelDocument source, float first, float last, CancellationToken token)
     {
@@ -209,7 +278,11 @@ public sealed class ModelGltfGranny2MotionPreparationTests
     }
 
     /// <summary>Uses the existing native-sample, affine-factor, helper-channel and coordinate-root preparation pipeline.</summary>
-    private static Fixture Prepare(bool changeWrittenNormal, CancellationToken token)
+    /// <param name="changeWrittenNormal">Whether the written normals intentionally differ.</param>
+    /// <param name="token">Cancels fixture preparation.</param>
+    /// <param name="varyVertexJoints">Adds an unrelated skin and a constant second joint used by later vertices.</param>
+    /// <returns>Corresponding original, candidate, written and animation-map owners.</returns>
+    private static Fixture Prepare(bool changeWrittenNormal, CancellationToken token, bool varyVertexJoints = false)
     {
         var frame = new SceneGranny2Frame(SceneGrannySrt.Identity,
             SceneGranny2TransformComponents.Translation | SceneGranny2TransformComponents.Rotation,
@@ -220,16 +293,27 @@ public sealed class ModelGltfGranny2MotionPreparationTests
             new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
             new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
         ];
+        int[] slots = varyVertexJoints ? [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1] : Slots;
         var primitive = new ScenePrimitive("raw skin", vertices, [0, 1, 2],
-            skinInfluences: SceneSkinInfluences.FromGranny2FourWeightSse(Slots, Bytes));
+            skinInfluences: SceneSkinInfluences.FromGranny2FourWeightSse(slots, Bytes));
         var clip = new SceneAnimation("linear", [], matrixTracks:
             [new SceneMatrixTrack(0, new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
                 new SceneGrannyCurve(1, 3, Times, [0, 0, 0, 1, 0, 0]), null, null,
                 SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token))], durationSeconds: 1);
-        var source = new ModelDocument("granny2", "motion preparation", [new SceneDefinition("scene", Roots)],
-            [new SceneNode("joint", frame), new SceneNode("skin", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0)],
+        int[] roots = varyVertexJoints ? [3, 1] : Roots;
+        SceneNode[] sourceNodes = varyVertexJoints
+            ? [new SceneNode("joint", frame), new SceneNode("skin", Matrix4x4.Identity, meshIndex: 0, skinIndex: 1),
+                new SceneNode("constant joint", frame),
+                new SceneNode("joint root", Matrix4x4.Identity, children: [0, 2])]
+            : [new SceneNode("joint", frame), new SceneNode("skin", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0)];
+        SceneSkin[] skins = varyVertexJoints
+            ? [new SceneSkin("unrelated", [2], [Matrix4x4.Identity], 2),
+                new SceneSkin("skin", [0, 2], [Matrix4x4.Identity, Matrix4x4.Identity])]
+            : [new SceneSkin("skin", Joint, [Matrix4x4.Identity], 0)];
+        var source = new ModelDocument("granny2", "motion preparation", [new SceneDefinition("scene", roots)],
+            sourceNodes,
             [new SceneMesh("skin", [primitive])], animations: [clip],
-            skins: [new SceneSkin("skin", Joint, [Matrix4x4.Identity], 0)],
+            skins: skins,
             units: new SceneUnits(1, SceneValueProvenance.Authored),
             sourceBasis: new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ, SceneHandedness.RightHanded,
                 provenance: SceneValueProvenance.Authored));

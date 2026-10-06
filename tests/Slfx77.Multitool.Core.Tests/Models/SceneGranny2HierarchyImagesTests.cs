@@ -11,6 +11,8 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks complete stored native-chain images, exact boundary ownership, and optional work admission.</summary>
 public sealed class SceneGranny2HierarchyImagesTests
 {
+    private static readonly int[] TargetJoint = [0];
+
     /// <summary>All final-frame combinations survive complete native composition before the palette image is narrowed.</summary>
     [Fact]
     public void CompleteTwoNodeChainContainsEveryActualTupleAndNarrows()
@@ -187,7 +189,7 @@ public sealed class SceneGranny2HierarchyImagesTests
         var originalPalette = original.SkinMatrices[1];
         var originalComponents = originalPalette[0].Components.ToArray();
         var charges = new List<int>();
-        var result = SceneSourcePoseBounds.RefineNativePalettes(original, 48, charges.Add,
+        var result = SceneSourcePoseBounds.RefineNativePalette(original, 1, TargetJoint, 48, charges.Add,
             TestContext.Current.CancellationToken);
         Assert.Equal(48, Assert.Single(charges));
         Assert.NotSame(original, result);
@@ -217,17 +219,17 @@ public sealed class SceneGranny2HierarchyImagesTests
         var original = Create(SceneGranny2Precision.Pc53, (SceneGranny2TransformComponents)7);
         var charges = new List<int>();
         foreach (var limit in new[] { 0, 47 })
-            Assert.Same(original, SceneSourcePoseBounds.RefineNativePalettes(original, limit, charges.Add,
+            Assert.Same(original, SceneSourcePoseBounds.RefineNativePalette(original, 1, TargetJoint, limit, charges.Add,
                 TestContext.Current.CancellationToken));
         var exact = new SceneSourcePoseEnclosure(original.Document, original.AnimationIndex, 0, 0,
             original.LocalMatrices.ToArray(), original.WorldMatrices.ToArray(), original.SkinMatrices.ToArray(),
             original.NativeFrames.ToArray(), new[] { -1, 0, 1, 2 });
-        Assert.Same(exact, SceneSourcePoseBounds.RefineNativePalettes(exact, 48, charges.Add,
+        Assert.Same(exact, SceneSourcePoseBounds.RefineNativePalette(exact, 1, TargetJoint, 48, charges.Add,
             TestContext.Current.CancellationToken));
         Assert.Empty(charges);
         foreach (var limit in new[] { -1, SceneSourcePoseBounds.MaximumWorkItems + 1 })
-            Assert.Throws<ArgumentOutOfRangeException>(() => SceneSourcePoseBounds.RefineNativePalettes(original,
-                limit, charges.Add, TestContext.Current.CancellationToken));
+            Assert.Throws<ArgumentOutOfRangeException>(() => SceneSourcePoseBounds.RefineNativePalette(original,
+                1, TargetJoint, limit, charges.Add, TestContext.Current.CancellationToken));
     }
 
     /// <summary>The lazy API propagates admission failure and cancellation without publishing or mutating a partial pose.</summary>
@@ -237,26 +239,81 @@ public sealed class SceneGranny2HierarchyImagesTests
         var original = Create(SceneGranny2Precision.Pc24, (SceneGranny2TransformComponents)3);
         var palette = original.SkinMatrices[1];
         var failure = new NotSupportedException("Persistent work admission failed.");
-        Assert.Same(failure, Assert.Throws<NotSupportedException>(() => SceneSourcePoseBounds.RefineNativePalettes(original,
-            48, _ => throw failure, TestContext.Current.CancellationToken)));
+        Assert.Same(failure, Assert.Throws<NotSupportedException>(() => SceneSourcePoseBounds.RefineNativePalette(original,
+            1, TargetJoint, 48, _ => throw failure, TestContext.Current.CancellationToken)));
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         SceneSourcePoseEnclosure? published = null;
         Assert.Equal(cancellation.Token, Assert.Throws<OperationCanceledException>(() => published =
-            SceneSourcePoseBounds.RefineNativePalettes(original, 48, _ => cancellation.Cancel(),
+            SceneSourcePoseBounds.RefineNativePalette(original, 1, TargetJoint, 48, _ => cancellation.Cancel(),
                 cancellation.Token)).CancellationToken);
         Assert.Null(published);
         Assert.Equal(cancellation.Token, Assert.Throws<OperationCanceledException>(() =>
-            SceneSourcePoseBounds.RefineNativePalettes(original, 0, cancellationToken: cancellation.Token)).CancellationToken);
+            SceneSourcePoseBounds.RefineNativePalette(original, 1, TargetJoint, 0, cancellationToken: cancellation.Token)).CancellationToken);
         Assert.Same(palette, original.SkinMatrices[1]);
+    }
+
+    /// <summary>Repeated slots refine one selected joint once and leave a separate loose joint completely untouched.</summary>
+    [Fact]
+    public void TargetedRefinementDeduplicatesSlotsAndSharesUnselectedJoint()
+    {
+        var original = Create(SceneGranny2Precision.Pc53, (SceneGranny2TransformComponents)7, includeParentJoint: true);
+        var untouched = original.SkinMatrices[1][1];
+        Assert.Contains(untouched.Components, static lane => lane.Low < lane.High);
+        int[] selected = [0, 0, 0, 0];
+        var selectionBefore = selected.ToArray();
+        var originalPalette = original.SkinMatrices[1];
+        var charges = new List<int>();
+        var result = SceneSourcePoseBounds.RefineNativePalette(original, 1, selected, 1024, charges.Add,
+            TestContext.Current.CancellationToken);
+        Assert.Equal(48, Assert.Single(charges));
+        Assert.NotSame(original, result);
+        Assert.NotSame(originalPalette[0], result.SkinMatrices[1][0]);
+        Assert.Same(untouched, result.SkinMatrices[1][1]);
+        Assert.Same(original.SkinMatrices[0], result.SkinMatrices[0]);
+        Assert.Same(originalPalette, original.SkinMatrices[1]);
+        Assert.Equal(selectionBefore, selected);
+        foreach (var actual in ActualPalettes(original)) AssertContains(actual, result.SkinMatrices[1][0]);
+    }
+
+    /// <summary>Every requested identity is validated before zero-budget or exact-time no-ops and before any charge.</summary>
+    [Fact]
+    public void InvalidTargetRequestsCannotChargeOrChangeOriginalOwners()
+    {
+        var original = Create(SceneGranny2Precision.Pc53, (SceneGranny2TransformComponents)7);
+        var palette = original.SkinMatrices[1];
+        var exact = new SceneSourcePoseEnclosure(original.Document, original.AnimationIndex, 0, 0,
+            original.LocalMatrices.ToArray(), original.WorldMatrices.ToArray(), original.SkinMatrices.ToArray(),
+            original.NativeFrames.ToArray(), new[] { -1, 0, 1, 2 });
+        var charges = new List<int>();
+        int[][] invalidRequests = [[-1], [0, 2], [0, 0, 0, 0, 0]];
+        foreach (var pose in new[] { original, exact })
+            foreach (var limit in new[] { 0, 48 })
+            {
+                foreach (var indices in invalidRequests)
+                    Assert.Throws<ArgumentOutOfRangeException>(() => SceneSourcePoseBounds.RefineNativePalette(pose,
+                        1, indices, limit, charges.Add, TestContext.Current.CancellationToken));
+                foreach (var skin in new[] { -1, pose.Document.Skins.Count })
+                    Assert.Throws<ArgumentOutOfRangeException>(() => SceneSourcePoseBounds.RefineNativePalette(pose,
+                        skin, TargetJoint, limit, charges.Add, TestContext.Current.CancellationToken));
+                Assert.Throws<ArgumentNullException>(() => SceneSourcePoseBounds.RefineNativePalette(pose,
+                    1, null!, limit, charges.Add, TestContext.Current.CancellationToken));
+                Assert.Same(pose, SceneSourcePoseBounds.RefineNativePalette(pose, 1, Array.Empty<int>(), limit,
+                    charges.Add, TestContext.Current.CancellationToken));
+            }
+        Assert.Empty(charges);
+        Assert.Same(palette, original.SkinMatrices[1]);
+        Assert.Same(palette, exact.SkinMatrices[1]);
     }
 
     /// <summary>Creates already completed native bounds for two joints below an exact ordinary or rigid boundary.</summary>
     /// <param name="precision">Native matrix policy.</param><param name="flags">Current component dispatch flags.</param>
     /// <param name="bindMode">Whether the target uses its authored inverse bind.</param><param name="rigid">Makes the exact boundary a rigid palette attachment.</param>
     /// <param name="quaternionValues">Complete consecutive stored x-rotation values per native node.</param>
+    /// <param name="includeParentJoint">Adds a separate loose target-palette entry for selection-isolation checks.</param>
     /// <returns>A synthetic completed pose with immutable original evidence and unchanged indices.</returns>
     private static SceneSourcePoseEnclosure Create(SceneGranny2Precision precision, SceneGranny2TransformComponents flags,
-        SceneSkinBindMode bindMode = SceneSkinBindMode.InverseBind, bool rigid = false, int quaternionValues = 2)
+        SceneSkinBindMode bindMode = SceneSkinBindMode.InverseBind, bool rigid = false, int quaternionValues = 2,
+        bool includeParentJoint = false)
     {
         var token = TestContext.Current.CancellationToken;
         var seed = Matrix4x4.CreateTranslation(2, 3, 4);
@@ -265,8 +322,11 @@ public sealed class SceneGranny2HierarchyImagesTests
         var leaf = new SceneGranny2Frame(new SceneGrannySrt(new Vector3(-2, 1, .5f), rotation, Matrix4x4.Identity), flags, precision);
         SceneGranny2FrameBounds?[] frames = [null, null, Range(parent, quaternionValues), Range(leaf, quaternionValues)];
         var inverseBind = Matrix4x4.CreateScale(.5f, 2, 1) * Matrix4x4.CreateTranslation(-1, 2, -3);
+        int[] targetJoints = includeParentJoint ? [3, 2] : [3];
+        Matrix4x4[] targetBinds = includeParentJoint ? [inverseBind, inverseBind] : [inverseBind];
+        if (bindMode == SceneSkinBindMode.JointLocalIdentity) targetBinds = [];
         var skins = new[] { new SceneSkin("boundary", [0], [Matrix4x4.Identity]),
-            new SceneSkin("target", [3], bindMode == SceneSkinBindMode.JointLocalIdentity ? [] : [inverseBind]) { BindMode = bindMode } };
+            new SceneSkin("target", targetJoints, targetBinds) { BindMode = bindMode } };
         var document = new ModelDocument("synthetic", "final native chain", [new SceneDefinition("scene", [0])],
             [new SceneNode("driver", seed, [1]), new SceneNode("boundary", Matrix4x4.Identity, [2])
                 { RigidSkinBinding = rigid ? new SceneRigidSkinBinding(0, 0) : null },
@@ -280,7 +340,14 @@ public sealed class SceneGranny2HierarchyImagesTests
         worlds[3] = SceneGranny2TransformBounds.ComposeWorld(frames[3]!, worlds[2], token);
         var palette = bindMode == SceneSkinBindMode.JointLocalIdentity ? worlds[3] :
             SceneGranny2TransformBounds.ComposeSkinMatrix(inverseBind, worlds[3], flags, precision, token);
-        return new SceneSourcePoseEnclosure(document, null, 0, 1, locals, worlds, [[worlds[0]], [palette]], frames,
+        SceneAffineMatrixEnvelope[] targetPalette = [palette];
+        if (includeParentJoint)
+        {
+            var parentPalette = bindMode == SceneSkinBindMode.JointLocalIdentity ? worlds[2] :
+                SceneGranny2TransformBounds.ComposeSkinMatrix(inverseBind, worlds[2], flags, precision, token);
+            targetPalette = [palette, parentPalette];
+        }
+        return new SceneSourcePoseEnclosure(document, null, 0, 1, locals, worlds, [[worlds[0]], targetPalette], frames,
             new[] { -1, 0, 1, 2 });
     }
 

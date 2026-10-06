@@ -2,7 +2,7 @@
   "schema": "component-validation-v1",
   "date": "2026-10-06",
   "baseCommit": "fb28bf7dcd3c3ffc2a7aafa10600623722bff657",
-  "status": "component-pass-consumer-pending",
+  "status": "component-pass-consumer-budget-regression",
   "scope": "Complete bounded finalized native frame images through ancestor and inverse-bind composition",
   "sources": [
     {
@@ -136,5 +136,6 @@
       "sha256": "f66f647bb4b17044a58415b26f9733b134b3d746c19da90a99c70d78160272e2"
     }
   ],
-  "acceptance": "Shared component passes; actual AWE retail conversion, animation fidelity, GUI, Blender and release gates remain open. All M1-M6/TB1-TB6 scope and prior failures remain recorded."
+  "acceptance": "Shared component passes; actual AWE retail conversion, animation fidelity, GUI, Blender and release gates remain open. All M1-M6/TB1-TB6 scope and prior failures remain recorded.",
+  "followup": "docs/validation/granny2-targeted-hierarchy-images-20261006.json"
 }

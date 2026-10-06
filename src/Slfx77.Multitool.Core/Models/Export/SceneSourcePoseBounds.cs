@@ -80,33 +80,58 @@ public static class SceneSourcePoseBounds
             maximumWorkItems, chargeWork, cancellationToken);
     }
 
-    /// <summary>Optionally tightens completed native palettes when a consumer needs a more precise source image.</summary>
+    /// <summary>Optionally tightens the completed native palette entries used by one original four-slot vertex.</summary>
     /// <param name="pose">The complete immutable original enclosure; no source admission is bypassed.</param>
+    /// <param name="skinIndex">The original skin whose selected entries need a more precise source image.</param>
+    /// <param name="jointIndices">At most four original palette ordinals, including duplicate and zero-weight slots.
+    /// Every entry is validated before early returns; duplicates execute once and an empty list is a no-op.</param>
     /// <param name="maximumWorkItems">Remaining composition allowance, from zero through MaximumWorkItems.</param>
     /// <param name="chargeWork">Optional persistent accounting invoked before each complete admitted enumeration.
     /// Exceptions propagate and charges survive unsuccessful refinement or cancellation.</param>
     /// <param name="cancellationToken">Cancels traversal, composition and result publication.</param>
-    /// <returns>The original pose if no palette changes, otherwise a new pose sharing unchanged immutable data.</returns>
-    /// <exception cref="ArgumentNullException">The pose is null.</exception>
-    /// <exception cref="ArgumentOutOfRangeException">The work allowance is outside the supported range.</exception>
+    /// <returns>The original pose if no selected entry changes, otherwise a new pose sharing unchanged immutable data.</returns>
+    /// <exception cref="ArgumentNullException">The pose or joint list is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A skin or joint index is invalid, more than four slots are supplied,
+    /// or the work allowance is outside the supported range.</exception>
     /// <exception cref="OperationCanceledException">No partial result is published after cancellation.</exception>
-    /// <remarks>For J joints, work is O(J*D*F), where D is at most 64 ancestors and F at most 1024
+    /// <remarks>For J distinct selected joints, at most four, work is O(J*D*F), where D is at most 64 ancestors and F at most 1024
     /// complete numeric frame tuples. Each executed native composition is charged in advance. Insufficient
     /// allowance retains the original palette. Fixed scratch and copies of the outer palette array and changed
-    /// joint arrays use O(S+J) additional space for S skins. Local, world and native frame arrays are shared.</remarks>
-    public static SceneSourcePoseEnclosure RefineNativePalettes(SceneSourcePoseEnclosure pose,
-        int maximumWorkItems = MaximumWorkItems, Action<int>? chargeWork = null,
+    /// joint array use O(S+P) additional space for S skins and P entries in the selected palette.
+    /// Local, world and native frame arrays and all unselected palette entries are shared.</remarks>
+    public static SceneSourcePoseEnclosure RefineNativePalette(SceneSourcePoseEnclosure pose,
+        int skinIndex, IReadOnlyList<int> jointIndices, int maximumWorkItems = MaximumWorkItems, Action<int>? chargeWork = null,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(pose);
+        ArgumentNullException.ThrowIfNull(jointIndices);
+        ArgumentOutOfRangeException.ThrowIfNegative(skinIndex);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(skinIndex, pose.SkinMatrices.Count);
+        var slotCount = jointIndices.Count;
+        if (slotCount is < 0 or > 4) throw new ArgumentOutOfRangeException(nameof(jointIndices));
         if (maximumWorkItems is < 0 or > MaximumWorkItems)
             throw new ArgumentOutOfRangeException(nameof(maximumWorkItems));
-        if (maximumWorkItems == 0 || !(pose.StartSeconds < pose.StopSeconds)) return pose;
-        var palettes = pose.SkinMatrices.ToArray();
-        var changed = RefinePalettes(pose, palettes, maximumWorkItems, chargeWork, cancellationToken);
+        Span<int> selected = stackalloc int[4];
+        var selectedCount = 0;
+        for (var slot = 0; slot < slotCount; slot++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var joint = jointIndices[slot];
+            if (joint < 0 || joint >= pose.SkinMatrices[skinIndex].Count)
+                throw new ArgumentOutOfRangeException(nameof(jointIndices));
+            if (!selected[..selectedCount].Contains(joint)) selected[selectedCount++] = joint;
+        }
         cancellationToken.ThrowIfCancellationRequested();
-        return changed ? pose.WithSkinMatrices(palettes) : pose;
+        if (maximumWorkItems == 0 || selectedCount == 0 || !(pose.StartSeconds < pose.StopSeconds)) return pose;
+        var changed = RefinePaletteEntries(pose, skinIndex, selected[..selectedCount], maximumWorkItems,
+            chargeWork, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (changed is null) return pose;
+        var palettes = pose.SkinMatrices.ToArray();
+        palettes[skinIndex] = Array.AsReadOnly(changed);
+        cancellationToken.ThrowIfCancellationRequested();
+        return pose.WithSkinMatrices(palettes);
     }
 
     /// <summary>Shares complete source admission while retaining optional persistent accounting for every attempt.</summary>
@@ -188,39 +213,32 @@ public static class SceneSourcePoseBounds
             evaluator.ParentIndices);
     }
 
-    /// <summary>Refines a private palette copy while preserving the original pose and its complete admission.</summary>
+    /// <summary>Refines selected entries in one private palette copy while preserving the original pose.</summary>
     /// <param name="pose">Completed original source pose whose worlds and frames remain unchanged.</param>
-    /// <param name="ownedPalettes">Privately owned outer copy; changed inner arrays are copied before replacement.</param>
+    /// <param name="skinIndex">The already validated original palette identity.</param>
+    /// <param name="selected">At most four validated distinct palette ordinals, borrowed from fixed caller scratch.</param>
     /// <param name="remaining">Unspent existing per-attempt work allowance.</param>
     /// <param name="chargeWork">Persistent work owner; exceptions propagate and charges are never rolled back.</param>
     /// <param name="token">Cancels joint traversal, enumeration and final publication.</param>
-    /// <returns>Whether any palette entry was tightened in the private copy.</returns>
+    /// <returns>An owned replacement array when an entry tightens, otherwise null without copying the palette.</returns>
     /// <remarks>Each optional search has at most 64 ancestors and 1024 complete numeric tuples. Every executed
     /// native world/palette call is charged before enumeration. Insufficient optional allowance keeps the original
-    /// palette. Changed joint arrays are copied once per skin; source frames/worlds and earlier public poses are immutable.</remarks>
-    private static bool RefinePalettes(SceneSourcePoseEnclosure pose,
-        IReadOnlyList<SceneAffineMatrixEnvelope>[] ownedPalettes, int remaining, Action<int>? chargeWork, CancellationToken token)
+    /// palette. The selected joint array is copied once on change; source frames/worlds and earlier public poses are immutable.</remarks>
+    private static SceneAffineMatrixEnvelope[]? RefinePaletteEntries(SceneSourcePoseEnclosure pose,
+        int skinIndex, ReadOnlySpan<int> selected, int remaining, Action<int>? chargeWork, CancellationToken token)
     {
-        var anyChanged = false;
         Func<int, bool> tryCharge = count => TrySpendOptional(ref remaining, count, chargeWork, token);
-        for (var skin = 0; skin < ownedPalettes.Length; skin++)
+        var original = pose.SkinMatrices[skinIndex];
+        SceneAffineMatrixEnvelope[]? changed = null;
+        foreach (var joint in selected)
         {
             token.ThrowIfCancellationRequested();
-            var original = ownedPalettes[skin];
-            SceneAffineMatrixEnvelope[]? changed = null;
-            for (var joint = 0; joint < original.Count; joint++)
-            {
-                token.ThrowIfCancellationRequested();
-                var refined = SceneGranny2HierarchyImages.TryContract(pose, skin, joint, tryCharge, token);
-                if (ReferenceEquals(refined, original[joint])) continue;
-                changed ??= original.ToArray();
-                changed[joint] = refined;
-            }
-            if (changed is null) continue;
-            ownedPalettes[skin] = Array.AsReadOnly(changed);
-            anyChanged = true;
+            var refined = SceneGranny2HierarchyImages.TryContract(pose, skinIndex, joint, tryCharge, token);
+            if (ReferenceEquals(refined, original[joint])) continue;
+            changed ??= original.ToArray();
+            changed[joint] = refined;
         }
-        return anyChanged;
+        return changed;
     }
 
     /// <summary>Declines optional work before charging when the existing local allowance cannot cover it.</summary>

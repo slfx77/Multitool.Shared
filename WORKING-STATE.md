@@ -41,8 +41,12 @@ Actual Reporter export cooperatively cancels at the original 120 seconds:
 units, 124 requested keys and one refinement pass. No output or watchdog kill.
 Repeated geometry checks account for 106.391 seconds and 515,269 visited vertices;
 the recorded current sample is 0.023050576 seconds, not a completed-clip claim.
-Next optimize repeated geometry/normal preparation in refinement discovery using
-the existing ownership and proof context. Do not extend time/accuracy/work limits.
+Next reuse direction-map cofactors, determinants and norms per existing influence
+cache owner in `ModelGltfGranny2StaticMeasurement.EncloseStoredNormal` and
+`SceneDirectionTransportArithmetic`. Keep runtime and original-fallback owners
+separate, retain all per-vertex checks and charge storage to the cache allowance.
+Compare cached/uncached fields bitwise and retain uncached capacity fallback.
+Do not extend time/accuracy/work limits or claim a speedup before measuring it.
 Evidence: `docs/validation/granny2-single-trs-candidates-20261006.json` and AWE's
 `docs/validation/native-normal-adoption-20261005.json#singleTrsCandidate`.
 

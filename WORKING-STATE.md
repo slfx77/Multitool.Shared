@@ -9,35 +9,29 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: finish native animation export within its existing work limits (October 5).**
+**Active: complete sparse native animation export (October 5).**
 
-Canonical Shared 1e2cd790 makes expensive same-time motion conditional on an
-original raw skin position rejection. It reuses that motion to narrow completed
-source/destination normal images, preserving original admission, slot arithmetic,
-output transforms, thresholds and budget charges. Final Full builds and 143 Core /
-40 Media cases pass; no changed-file diagnostics. New source is in seven runtime
-files: SceneGranny2MotionComparison, SceneGranny2SkinMotion, SceneMotionRuntimeImages,
-SceneSkinInfluencePreparation, SceneSkinPositionPalette, ModelGltfGranny2StaticEvidence
-and ModelGltfGranny2StaticMeasurement, plus two focused test files.
+Shared runtime checkpoint `cee50839` allows one fresh, separately charged motion
+retry when the first normal certificate refuses a conservative image after useful
+raw-position rejection. Original source/direction admission remains; a singular
+retry still fails and incomplete measurements cannot become accepted windows.
+The two Media runtime files and focused test file are committed. Final Full build
+passes (254 aggregate warnings, zero errors); all 45 focused Media cases pass.
+Unchanged Core retains its earlier 143-case result. Review and receipt:
+`docs/complexity/granny2-motion-runtime-images.json` and
+`docs/validation/granny2-motion-runtime-images-20261005.json`.
 
-The preceding 37affd94 candidate improved the sparse 45-second diagnostic from
-about .108 to .769 of 2 seconds, but its unchanged 120-second regression still
-aborted. It also regressed quadratic export: aggregate source-work exhaustion at
-106.136 seconds, versus the preceding 96.338-second pass. Those failed receipts
-remain preserved; eager motion added unnecessary work to already sufficient checks.
+AWE `edd2267` records accepted pin `1e2cd790`: Full portable build, nine static
+checks and unchanged quadratic animation/readback/replay pass (82.138 seconds).
+Sparse still aborts at its original 120-second limit; its 45-second diagnostic
+reaches .743 of two seconds with a normal-domain refusal. Current working AWE pin
+is candidate `cee50839`; Full portable build10 is running. Next: unchanged sparse
+and quadratic consumer regressions, then deliberate pin/receipt adoption.
 
-AWE's committed source is d0cab45 and its accepted pin remains b5b4099a. Its working
-submodule is now 1e2cd790 and its Full portable test-project build9 is in progress.
-Next: unchanged quadratic and sparse actual-operation/saved-GLB/seek regressions;
-commit the consumer pin only after its applicable checks pass. No new render or
-GUI acceptance is claimed. Last authentic visuals remain linked below.
-
-Receipts: docs/validation/granny2-motion-runtime-images-20261005.json,
-docs/validation/granny2-motion-comparison-20261005.json, and AWE's
-native-normal-adoption-20261005.json. Peer dirt and Bethesda source/pins remain
-preserved. All M1-M6 and TB1-TB6 scope remains active; GUI, R1/R2, broader corpus,
-full animation and release acceptance remain open. No WSL, new backup, worktree,
-payload copy, system setting, push or release.
+No new render or GUI acceptance is claimed. Last authentic visuals remain linked
+below. All six milestones and TB1-TB6 remain active; broader animation/corpus,
+GUI, R1/R2 and release acceptance remain open. Peer changes and Bethesda source
+and pins stay preserved. No WSL, backups, clones, payload copies or publication.
 
 **Last verified runtime: qualified Granny texture selection (October 5).**
 

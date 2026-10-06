@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 5: Shared 1e2cd790 conditional motion/normal-image refinement committed; Full builds and 143 Core / 40 Media passes. AWE d0cab45 committed pin b5b4099a retained; working candidate pin1e2cd790 Full build9 running. Previous37affd94 sparse120 aborted and quadratic failed source-work; next unchanged consumer checks. Peer dirt/pins preserved; full program/GUI/R1/R2/release remain open. |
+| `foundation` | Shared foundation and AWE migration | October 5: Shared cee50839 deferred-normal retry committed; Full build and45 Media passes. AWE edd2267 adopts1e2cd790 (static9/quadratic82.138s pass, sparse120 still aborts); working cee50839 candidate Full build10 running. Next unchanged consumer regressions. Peer dirt/BMT pins preserved; full program remains open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,9 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Deferred normal retry - October 5:** Shared cee50839 permits one separately charged full motion retry after a first conservative normal refusal and useful raw-position rejection. Original domain admission remains; singular retries and marked resource failures still propagate. Final Full254/0 and45 Media cases pass, including five new controls; unchanged Core retains143 prior passes. AWE edd2267 adopts earlier1e2cd790 with static9 and unchanged quadratic82.138s pass; sparse120 still aborts. Working cee50839 candidate Full build10 is running, followed by unchanged sparse/quadratic checks. Receipts and current files are linked in WORKING-STATE. No new render/GUI/release claim; full program remains active, peer dirt/BMT pins preserved.
+
 
 - **Conditional motion checkpoint - October 5:** Shared 1e2cd790 is committed with 143 Core and 40 Media passes after Full builds. Optional motion now runs only after useful raw-position rejection; completed normal images retain original admission and arithmetic. Previous 37affd94 advances the sparse 45-second diagnostic to .769/2s but still times out at120s and regresses quadratic through source-work exhaustion; those failures are recorded. AWE d0cab45 keeps accepted pin b5b4099a; working pin1e2cd790 is building as candidate build9. Next unchanged consumer animation checks and deliberate pin adoption. Current files, receipts and open gates are in WORKING-STATE. Peer dirt/BMT source and pins preserved; full program remains incomplete. No WSL, backup, payload copy or publication.
 

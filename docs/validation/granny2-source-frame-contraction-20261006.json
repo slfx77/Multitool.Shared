@@ -1,0 +1,97 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "54e935e4ce44d7a4ba07942d09758d2771b038a9",
+  "status": "focused-tests-pass-consumer-pending",
+  "scope": "Contract finalized native SRT frame errors before local/world propagation, reusing existing sixteen-lane contraction.",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneMotionRuntimeImages.cs",
+      "sha256": "843ce705a7714a6aad3f585fa812217f288222446b49234fa2b743d8e9ca70b2"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSourcePoseTaylor.cs",
+      "sha256": "605b701689c4344a22215ae0af21259b58597d28c3e82ea970a5249113e17168"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneSourcePoseTaylorTests.cs",
+      "sha256": "92f09756deffe58dc19d19a7e4ecd415c88a12409a3e865cfe375544986db252"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneSourceFrameContractionTests.cs",
+      "sha256": "655d9b6b036c5e6f0ff9d6cb48aeb5357741cad90502415562e330091dc944f3"
+    }
+  ],
+  "preserved": [
+    "Original smooth Value/First/Second, native source arithmetic, finite domain, original keys/clips/skin slots and accuracy caps.",
+    "Full-window frame images also enclose endpoint execution; frame lanes are not affine matrix lanes.",
+    "Atomic cancellation and invalid/inconsistent optional-image fallback.",
+    "One extra work item per actual native track per phase; rest work counts unchanged."
+  ],
+  "build": {
+    "profile": "Full Release",
+    "warnings": 758,
+    "errors": 0,
+    "seconds": 74.33,
+    "changedFileDiagnostics": 0
+  },
+  "tests": {
+    "passed": 352,
+    "failed": 0,
+    "skipped": 0,
+    "newCases": 15,
+    "seconds": 3.568,
+    "coverage": "Sixteen arbitrary SRT lanes and identity cells; invalid/nonfinite/disjoint image and source fallback; last-read cancellation; cardinalities; PC24/PC53 native frame and descendant propagation; existing arithmetic, source, hierarchy, skin, work and cancellation cases."
+  },
+  "evidence": [
+    {
+      "path": "TestOutput/near-zero-position-20261006/source-frame-core-build1.log",
+      "sha256": "3d0bf188592ef93f57cacc6078e039e314dabb3755fe4f12960d4fccd3d5e181"
+    },
+    {
+      "path": "TestOutput/near-zero-position-20261006/source-frame-core-tests1/tests.xml",
+      "sha256": "623e01e02ca06d175c8ba7cd6c30ece80325453336b10a46fc8d976f6ceebd1c"
+    },
+    {
+      "path": "TestOutput/near-zero-position-20261006/source-frame-core-tests1/run.json",
+      "sha256": "a4adfeaccac4f93765c1446f8c3bd74d3924a8fa17309c1cf78b27ce30576b74"
+    },
+    {
+      "path": "TestOutput/near-zero-position-20261006/source-frame-core-tests1/component-sources.json",
+      "sha256": "7ce110c7b1567a9adfee61e75bf5963e5e9f8d39bf3f636f75a5a9bd1a0ee7e5"
+    }
+  ],
+  "complexity": [
+    {
+      "callables": "SceneMotionRuntimeImages.ContractErrors overloads",
+      "sourceHash": "843ce705a7714a6aad3f585fa812217f288222446b49234fa2b743d8e9ca70b2",
+      "time": "O(16), fixed sixteen lanes",
+      "auxiliarySpace": "O(16) stack scratch",
+      "assumptions": "Same source/window/value correspondence retained by caller; independent finite complete stored images; no I/O.",
+      "review": "Reviewed exact current source, including atomic publication and cancellation."
+    },
+    {
+      "callables": "SceneSourcePoseTaylor.TryCreate and PrepareLocals",
+      "sourceHash": "605b701689c4344a22215ae0af21259b58597d28c3e82ea970a5249113e17168",
+      "time": "Existing O(nodes + joints + channels) plus logarithmic native selector queries; added O(16 * native tracks) per three phases.",
+      "auxiliarySpace": "Existing O(nodes + joints), added fixed stack scratch only",
+      "assumptions": "SupportsClip retains native track qualification before allocation; original work/storage limits unchanged.",
+      "review": "Reviewed exact current source and exact work boundary tests."
+    },
+    {
+      "callables": "All authored tests and helpers in SceneSourceFrameContractionTests",
+      "sourceHash": "655d9b6b036c5e6f0ff9d6cb48aeb5357741cad90502415562e330091dc944f3",
+      "time": "Fixed sixteen-lane comparisons, two-node native fixtures and three constant samples/phases",
+      "auxiliarySpace": "Fixed fixture arrays and bounded native owner allocations",
+      "externalCosts": "Existing source evaluator and xUnit assertions",
+      "review": "Reviewed current source and all fifteen cases passed."
+    }
+  ],
+  "acceptance": {
+    "sharedImplementation": true,
+    "actualConsumer": false,
+    "retailAnimatedOutput": false,
+    "release": false
+  },
+  "next": "Build exact AWE candidate and measure the same recorded Reporter window before deciding whether a full conversion rerun is justified."
+}

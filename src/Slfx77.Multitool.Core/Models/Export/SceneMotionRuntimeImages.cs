@@ -5,7 +5,7 @@ using Scalar = Slfx77.Multitool.Core.Models.Export.SceneScalarTaylorNode;
 
 namespace Slfx77.Multitool.Core.Models.Export;
 
-/// <summary>Contracts completed stored matrix images using an independently admitted same-time motion graph.</summary>
+/// <summary>Contracts completed stored component images using an independently admitted same-time motion graph.</summary>
 internal static class SceneMotionRuntimeImages
 {
     /// <summary>Reduces owned phase errors against an independently completed image without changing its reference graph.</summary>
@@ -19,9 +19,25 @@ internal static class SceneMotionRuntimeImages
     /// Inconsistent optional evidence retains the original phase. Work and stack storage are O(1); no image or
     /// runtime samples are allocated, and original-domain admission remains authoritative.</remarks>
     internal static void ContractErrors(Span<Scalar> phase, SceneAffineMatrixEnvelope runtime, CancellationToken token)
+        => ContractErrors(phase, runtime.Components, token);
+
+    /// <summary>Contracts sixteen completed scalar errors against their matching stored component images.</summary>
+    /// <param name="phase">Admitted scalar references and derivatives for a full window or one endpoint.</param>
+    /// <param name="runtime">Sixteen completed images for the same values over the full window.</param>
+    /// <param name="token">Cancels each lane and atomic publication.</param>
+    /// <exception cref="ArgumentException">Either collection does not contain sixteen lanes.</exception>
+    /// <exception cref="ArgumentNullException">The runtime collection is null.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation leaves the phase unchanged.</exception>
+    /// <remarks>Component order and source/window correspondence belong to the caller. This overload also accepts
+    /// finalized SRT frames; it does not interpret their lanes as affine matrices. The original references,
+    /// derivatives and finite admission remain authoritative. Invalid or inconsistent optional images retain
+    /// every original lane. Work and stack storage are constant.</remarks>
+    internal static void ContractErrors(Span<Scalar> phase, IReadOnlyList<Bound> runtime, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (phase.Length != 16) throw new ArgumentException("Matrix motion requires sixteen lanes.", nameof(phase));
+        ArgumentNullException.ThrowIfNull(runtime);
+        if (phase.Length != 16) throw new ArgumentException("Motion contraction requires sixteen lanes.", nameof(phase));
+        if (runtime.Count != 16) throw new ArgumentException("Motion contraction requires sixteen runtime lanes.", nameof(runtime));
         try
         {
             Span<Scalar> result = stackalloc Scalar[16];
@@ -31,7 +47,8 @@ internal static class SceneMotionRuntimeImages
                 var original = phase[lane];
                 original.RequireFinite();
                 var admitted = original.Error <= 0 ? original.Value : Bound.FromBounds(original.LowInclusive, original.HighInclusive);
-                var candidate = runtime.Components[lane];
+                var candidate = runtime[lane];
+                if (!double.IsFinite(candidate.Low) || !double.IsFinite(candidate.High) || candidate.Low > candidate.High) return;
                 var low = candidate.Low > admitted.Low ? candidate.Low : admitted.Low;
                 var high = candidate.High < admitted.High ? candidate.High : admitted.High;
                 if (low > high) return;

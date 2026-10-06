@@ -133,7 +133,8 @@ internal sealed class SceneSourcePoseTaylor
             var stack = new int[count];
             for (var phase = Full; phase <= End; phase++)
             {
-                Charge(count);
+                // Only sampled native tracks execute the additional completed-frame contraction.
+                Charge(checked(count + (clip?.MatrixTracks.Count ?? 0)));
                 owner.PrepareLocals(phase, tracks, locals, frames, token);
                 // Charge composition and completed-world contraction before either pass executes.
                 Charge(checked(count * 2));
@@ -192,6 +193,7 @@ internal sealed class SceneSourcePoseTaylor
             {
                 var admitted = Source.NativeFrames[node] ?? throw new NotSupportedException("A source Taylor track has no admitted native frame.");
                 SceneGranny2SrtTaylor.EncloseAdmitted(track, start, stop, admitted.RotationSigns, frame, token);
+                SceneMotionRuntimeImages.ContractErrors(frame, admitted.Lanes, token);
                 SceneGranny2TransformTaylor.BuildLocalComposite(frame, admitted.Components, admitted.Precision, local, token);
             }
             else

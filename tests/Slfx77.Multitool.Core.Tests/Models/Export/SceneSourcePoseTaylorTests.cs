@@ -26,12 +26,12 @@ public sealed class SceneSourcePoseTaylorTests
         var source = SceneSourcePoseBounds.Enclose(evaluator, 0, .125f, .375f, cancellationToken: token);
         var originalWorld = source.WorldMatrices[1].Components.ToArray();
         var charged = 0;
-        var result = SceneSourcePoseTaylor.TryCreate(source, 96, count => charged += count, token);
+        var result = SceneSourcePoseTaylor.TryCreate(source, 99, count => charged += count, token);
         Assert.NotNull(result);
         Assert.Same(source, result.Source);
         Assert.Same(document, result.Source.Document);
-        // One channel, three skins, eleven stored identities and three local/world/contraction/palette passes.
-        Assert.Equal(96, charged);
+        // Includes one additional finalized-frame contraction for the single native track in each phase.
+        Assert.Equal(99, charged);
         Assert.InRange(result.RetainedBytes, 1, SceneGranny2AnimationSampling.MaximumWorkingBytes);
         CheckSamples(evaluator, result);
         for (var phase = SceneSourcePoseTaylor.Start; phase <= SceneSourcePoseTaylor.End; phase++)
@@ -139,7 +139,7 @@ public sealed class SceneSourcePoseTaylorTests
         var before = prior.World(1, SceneSourcePoseTaylor.Full).ToArray();
         SceneSourcePoseTaylor? published = null;
         var exhausted = Assert.Throws<NotSupportedException>(() => published =
-            SceneSourcePoseTaylor.TryCreate(prior.Source, 95, null, token));
+            SceneSourcePoseTaylor.TryCreate(prior.Source, 98, null, token));
         Assert.True(SceneBoundResourceFailure.IsResourceFailure(exhausted));
         Assert.Null(published);
         var failure = new NotSupportedException("external persistent work refusal");

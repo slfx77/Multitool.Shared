@@ -9,6 +9,7 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; next implementation remains the 58b7db64 consumer animation checks below.
 **Active: correct native animation refinement without regressing accepted exports (October 6).**
 
 AWE `cf08630` retains accepted Shared `cee50839`: Full portable and Windows builds,

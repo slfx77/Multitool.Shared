@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>AWE: eight-game visual review — October 6, 2026</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #141619; color: #e5e7eb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.5; }
+    main { max-width: 1480px; margin: auto; padding: clamp(16px, 3vw, 40px); }
+    h1 { margin: 0 0 12px; font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.2; }
+    h2 { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.35; }
+    p { margin: 0 0 14px; }
+    .date, .meta { color: #adb4bf; font-size: .9rem; }
+    .scope { max-width: 86ch; }
+    .notice { padding: 14px 18px; border: 1px solid #515b69; border-radius: 10px; background: #20252c; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr)); gap: 22px; margin: 24px 0; }
+    figure { margin: 0; overflow: hidden; border: 1px solid #3a414b; border-radius: 12px; background: #1c2026; }
+    .preview { display: block; background: #12161f; }
+    img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; color: #adb4bf; }
+    figcaption { padding: 18px; }
+    figcaption p:last-child { margin-bottom: 0; }
+    a { color: #a9ccff; }
+    a:focus-visible { outline: 3px solid #bdd8ff; outline-offset: -4px; border-radius: 4px; }
+    code { overflow-wrap: anywhere; font-size: .85em; }
+    footer { border-top: 1px solid #3a414b; padding-top: 18px; }
+    @media print { :root { background: white; color: black; } .grid { grid-template-columns: 1fr 1fr; } figure { break-inside: avoid; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="date"><time datetime="2026-10-06">October 6, 2026</time></p>
+    <h1>AWE: eight-game visual review</h1>
+    <p class="scope">Representative original game meshes viewed through AWE’s shared native Direct3D 12 renderer, in release order. Click a preview to open its full-size PNG. These are actual source previews, not generated mockups.</p>
+    <p class="notice scope">This gallery is for visual review of source rendering. It does not establish conversion acceptance, complete animation fidelity, original-game shading parity, or finished application migration. All eight meshes rendered successfully. The Battle for Bikini Bottom and Movie examples use rest poses: their selected idle clips were refused by the native root-motion capability check.</p>
+  </header>
+  <div class="grid">
+    <figure>
+      <a class="preview" href="../TestOutput/awe-games-visual-review-20261006/jimmy-boy-genius.png"><img src="../TestOutput/awe-games-visual-review-20261006/jimmy-boy-genius.png" width="800" height="600" alt="Native source preview of DoorPP1 from Jimmy Neutron: Boy Genius."></a>
+      <figcaption>
+        <h2>Jimmy Neutron: Boy Genius <span class="meta">(2001)</span></h2>
+        <p>DoorPP1 — OMT shape</p>
+        <p class="meta"><code>omt/doors.omt</code><br>Exact directory ordinal: <code>6</code></p>
+      </figcaption>
+    </figure>
+    <figure>
+      <a class="preview" href="../TestOutput/awe-games-visual-review-20261006/jimmy-negatron-front2.png"><img src="../TestOutput/awe-games-visual-review-20261006/jimmy-negatron-front2.png" width="800" height="600" loading="lazy" alt="Native source preview of Jimmy from Jimmy Neutron vs. Jimmy Negatron."></a>
+      <figcaption>
+        <h2>Jimmy Neutron vs. Jimmy Negatron <span class="meta">(2002)</span></h2>
+        <p>Jimmy — Granny 1 · Idle at 0.5 seconds</p>
+        <p class="meta"><code>grn/jimmybase.grn</code></p>
+      </figcaption>
+    </figure>
+    <figure>
+      <a class="preview" href="../TestOutput/awe-games-visual-review-20261006/employee-of-month-front.png"><img src="../TestOutput/awe-games-visual-review-20261006/employee-of-month-front.png" width="800" height="600" loading="lazy" alt="Native source preview of SpongeBob from Employee of the Month."></a>
+      <figcaption>
+        <h2>SpongeBob SquarePants: Employee of the Month <span class="meta">(2002)</span></h2>
+        <p>SpongeBob — Granny 1 · Idle at 0.5 seconds</p>
+        <p class="meta"><code>models/people/SB_Model.grn</code></p>
+      </figcaption>
+    </figure>
+    <figure>
+      <a class="preview" href="../TestOutput/awe-games-visual-review-20261006/bikini-bottom-front.png"><img src="../TestOutput/awe-games-visual-review-20261006/bikini-bottom-front.png" width="800" height="600" loading="lazy" alt="Native source preview of SpongeBob from Battle for Bikini Bottom."></a>
+      <figcaption>
+        <h2>SpongeBob SquarePants: Battle for Bikini Bottom <span class="meta">(2003)</span></h2>
+        <p>SpongeBob base body — Granny 2 · Rest pose</p><p class="meta">This is the individual body mesh. The adjacent outfit meshes are not assembled into this preview.</p>
+        <p class="meta"><code>Models/People/sb/SB_Model.GR2</code></p>
+      </figcaption>
+    </figure>
+    <figure>
+      <a class="preview" href="../TestOutput/awe-games-visual-review-20261006/scooby-doo-2.png"><img src="../TestOutput/awe-games-visual-review-20261006/scooby-doo-2.png" width="800" height="600" loading="lazy" alt="Native source preview of the snack prop from Scooby-Doo 2: Monsters Unleashed."></a>
+      <figcaption>
+        <h2>Scooby-Doo 2: Monsters Unleashed <span class="meta">(2004)</span></h2>
+        <p>Snack prop — Granny 2</p>
+        <p class="meta"><code>Models/Items/snack_model.GR2</code></p>
+      </figcaption>
+    </figure>
+    <figure>
+      <a class="preview" href="../TestOutput/awe-games-visual-review-20261006/spongebob-movie-front.png"><img src="../TestOutput/awe-games-visual-review-20261006/spongebob-movie-front.png" width="800" height="600" loading="lazy" alt="Native source preview of Gary from The SpongeBob SquarePants Movie."></a>
+      <figcaption>
+        <h2>The SpongeBob SquarePants Movie <span class="meta">(2004)</span></h2>
+        <p>Gary — Granny 2 · Rest pose</p>
+        <p class="meta"><code>Models/gary/gary_model.GR2</code></p>
+      </figcaption>
+    </figure>
+    <figure>
+      <a class="preview" href="../TestOutput/awe-games-visual-review-20261006/lights-camera-pants.png"><img src="../TestOutput/awe-games-visual-review-20261006/lights-camera-pants.png" width="800" height="600" loading="lazy" alt="Native source preview of the wooden barrel from Lights, Camera, Pants!."></a>
+      <figcaption>
+        <h2>SpongeBob SquarePants: Lights, Camera, Pants! <span class="meta">(2005)</span></h2>
+        <p>Wooden barrel — Granny 2</p>
+        <p class="meta"><code>scenes/L00_Minigames/Javver/models/trashcan_model.GR2</code></p>
+      </figcaption>
+    </figure>
+    <figure>
+      <a class="preview" href="../TestOutput/awe-games-visual-review-20261006/nighty-nightmare.png"><img src="../TestOutput/awe-games-visual-review-20261006/nighty-nightmare.png" width="800" height="600" loading="lazy" alt="Native source preview of Bonefish from Nighty Nightmare."></a>
+      <figcaption>
+        <h2>SpongeBob SquarePants: Nighty Nightmare <span class="meta">(2006)</span></h2>
+        <p>Bonefish — Granny 2 · Idle at 0.5 seconds</p>
+        <p class="meta"><code>models/Bonefish/Bonefish_model.GR2</code></p>
+      </figcaption>
+    </figure>
+  </div>
+  <footer class="meta">
+    <p>Windows capture payload: AWE <code>544faa3084969b249abd1a8d683d09514d87fc01</code>; Shared <code>cee508393093b5f62c850bd708639ee1bd36c3aa</code>. Source paths above are relative to each staged PC game’s <code>DATA1</code> directory.</p>
+    <p>Operation Krabby Patty uses an unrelated engine and is outside AWE’s currently supported game family. The source assets remain in the local private corpus.</p>
+  </footer>
+</main>
+</body>
+</html>

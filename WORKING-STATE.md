@@ -10,32 +10,32 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
-**Active: check signed local destination defects in actual AWE export (October 6).**
+**Active: validate complete destination point paths in AWE (October 6).**
 
-Shared 0fae107f contracts signed local reference defects before taking their
-magnitudes while keeping independently executed rounding outside cancellation.
-Original contribution admission, full traversal, source ownership, cancellation,
-accuracy limits and work ceilings remain unchanged. The two implementation files
-are SceneHierarchyArithmeticCertificate.cs and SceneHierarchyPointComparison.cs.
-New SignedLocalDefectTests and the existing SignedDestinationCutTests cover this
-path: Full Core build passes (759 warnings / 0 errors), then 184 focused cases
-pass with no skips. A narrow analyzer suppression documents why the reconstructed
-bound requires exact equality; this final non-executable change is being compiled
-in the consumer build. Review and evidence: docs/complexity/granny2-signed-local-defects.json
-and docs/validation/granny2-signed-local-defects-20261006.json.
+Shared8fd52929 adds a direct point-image comparison across qualified hierarchy
+paths. It compares the descendant-contracted point through an actual completed
+ancestor with the initial source reference, retaining every strict-descendant
+execution loss separately. Original unsigned traversal, optional local/cut
+candidates, finite admission, ownership, cancellation and all limits remain.
+Implementation: SceneHierarchyPointComparison.cs; six new cases are in
+SceneHierarchyDestinationPathTests.cs. Full Core build758 warnings/0errors,
+zero changed-file diagnostics; all190 focused cases pass. Evidence and callable
+review: docs/validation/granny2-destination-paths-20261006.json and
+ docs/complexity/granny2-destination-paths.json.
 
-AWE remains 6b806a5 with accepted Shared gitlink703e34e6. Its clean working submodule
-is candidate0fae107f; Full portable build18 is running. Next: the real Reporter
-model/idle export with the unchanged120-second cancellation and150-second watchdog,
-then actual saved-output/readback/render if publication succeeds. Candidate839cda87
-previously passed its build but refused vertex157 at time0; that failure remains
-recorded. The accepted703e34e6 sparse/quadratic/static/Windows results are preserved;
-none establishes this candidate's consumer or full-corpus acceptance.
+AWEe967231 keeps accepted gitlink703e34e6. Its clean working submodule8fd52929
+is building in Full portable build19. Next: actual Reporter model/idle export,
+then saved-output/readback/render if publication succeeds. Prior0fae107f passed
+Shared184 and AWE Full build18 (563/0,4:14.20), but Reporter refused vertex199
+at time0: bound0.0005026058708414>0.0005,12.0325714seconds, no output or watchdog.
+Earlier839cda87 refused vertex157; these are distinct-vertex observations rather
+than a like-for-like error measurement. Retained sparse/quadratic/static/Windows
+checks were not rerun after either refusal. Accepted703e34e6 evidence remains.
 
-Bethesda's proposed exact-matrix/channel-base work is separate; no edits to its six
-proposed types or application pin. Peer dirt and historical receipts remain intact.
-All M1-M6/TB1-TB6 scope, GUI/R1/R2 and release acceptance remain open. No WSL, routine
-backup, clone, payload copy, push or release. Last authentic visuals remain below.
+One owned heavy job: AWE build19. No edit to Bethesda's proposed six exact-rest
+node/evaluation types or its consumer pin. Peer dirt and historical receipts remain
+intact. All M1-M6/TB1-TB6, GUI/R1/R2, broader corpus and release work remain open.
+No WSL, routine backup, payload copy, push or release. Last authentic visuals below.
 
 **Last verified runtime: qualified Granny texture selection (October 5).**
 

@@ -21,23 +21,28 @@ image-payload acceptance, not complete NIF conversion parity. The baseline
 control was hashed and removed; the original BMT artifact was not changed.
 Evidence: `docs/validation/gltf-image-payloads-20261006.json`.
 
-Shared `d65cc523` bounds product rounding over at most 64 complete stored Float32
-pairs, after original admission. Core 218 cases pass; AWE `592fb85f` records
-final-source Full build22: 563 warnings / 0 errors in 2:51.41 with no diagnostics
-in the changed production files. Actual Reporter export still refuses the same
-sample at 0.00020833335 seconds, node 42 / vertex 161. Its position bound improved
-from 0.0005059094854534485 to 0.0005031278978741897, still above 0.0005.
+Shared `ace259f2` retains signed arithmetic defects through all four-product
+reduction choices and coalesces proven same-cell stores without dropping raw or
+fused alternatives. Core 229 cases pass after Full 758 warnings / 0 errors;
+AWE `ec9c845a` records final-source Full build23: 563 warnings / 0 errors in
+3:02.69, with no changed-production diagnostics. Actual Reporter export still
+refuses 0.00020833335 seconds, node 42 / vertex 161. Its position bound is now
+0.0005030968122623574, versus preceding 0.0005031278978741897, still above 0.0005.
 The run used 262,507 source-work units, 64 keys and one repair; it ended in
-14.124 seconds with no output, cancellation or watchdog termination.
-Evidence: `docs/validation/granny2-stored-products-20261006.json` and AWE's
+15.636 seconds with no output, cancellation or watchdog termination.
+Evidence: `docs/validation/granny2-signed-dot-defects-20261006.json` and AWE's
 `docs/validation/native-normal-adoption-20261005.json`.
 
-Current edits: `SceneHierarchyDotArithmetic.cs`,
-`SceneHierarchyStoredProductRounding.cs` and focused signed-dot tests. The next
-implementation retains signed rounding defects, coalesces complete same-cell
-stores and preserves raw/fused alternatives. Original admission, accuracy,
-work and timeout limits stay intact. This new component is not yet built.
-Accepted AWE gitlink `703e34e6` remains; working `d65cc523` is a candidate.
+No Foundation runtime edits remain uncommitted. The next investigation is the
+loss of signs between `SceneHierarchyDotArithmetic`, helper-factor preparation
+in `SceneHierarchyArithmeticCertificate`, and `SceneHierarchyPointComparison`'s
+absolute row contraction. Inspect the actual failing node chain before adding
+prepared signed local matrices: current receipts retain magnitudes and cannot
+establish whether those rows are already symmetric. A signed local result would
+need to cover every helper factor and its inherited rounding, retain the old
+candidate and account for its storage; a final-dot residual alone is insufficient.
+Original admission, accuracy, work and timeout limits stay intact.
+Accepted AWE gitlink `703e34e6` remains; working `ace259f2` is a candidate.
 The image optimization has not moved any consumer pin. Duplicate standard
 animation time buffers remain a separate size opportunity; the pinned library
 has no public creation-time reuse hook, so no graph rewrite was introduced.

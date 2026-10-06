@@ -211,6 +211,15 @@ internal sealed class ModelGltfGranny2StaticEvidence
             (node, start, stop) => OrdinaryLocal(node, start, stop, token),
             _budget.RemainingSourceWork, _budget.ChargeSourceWork, token);
         var measurement = MeasureGeometry(derived, null, ranges, prepared, stopAfterExceededAllowance, token);
+        if (first < last && measurement.NeedsPositionMotion &&
+            measurement.MaximumNormalErrorDegrees <= .1)
+        {
+            // A normal-only rejection does not require the optional position comparison. Avoid
+            // preparing three-phase source and written graphs until the unchanged vertex needs position
+            // tightening. Reuse the exact admitted source range; charge the repeated geometry pass.
+            _budget.Charge();
+            measurement = MeasureGeometry(derived, null, ranges, prepared, stopAfterExceededAllowance, token, true);
+        }
         token.ThrowIfCancellationRequested();
         if (measurement.Declined) return null;
         return new ModelGltfGranny2GeometryWindow(sourceAnimation, prepared, first, last,
@@ -252,8 +261,17 @@ internal sealed class ModelGltfGranny2StaticEvidence
     }
 
     /// <summary>Uses the same selected hierarchy, palette identities and geometry visitor for rest and range evidence.</summary>
+    /// <param name="derived">The actual emitted document and its admitted helper hierarchy.</param>
+    /// <param name="pose">Original rest publication, or null for a source range.</param>
+    /// <param name="ranges">Completed original animated domain, or null for rest.</param>
+    /// <param name="preparedAnimation">Actual written clip ordinal, or null for rest.</param>
+    /// <param name="stopAfterExceededAllowance">Stops only rejected attempts after a complete finite vertex.</param>
+    /// <param name="token">Cancels hierarchy preparation and each geometry visit.</param>
+    /// <param name="includeMotion">Adds optional same-time refinement after original position evidence exceeds its allowance.</param>
+    /// <returns>One attempt's maxima, complete only when every retained vertex was visited.</returns>
     private ModelGltfGranny2StaticMeasurement MeasureGeometry(ModelDocument derived, ScenePoseWorkspace? pose,
-        SceneSourcePoseEnclosure? ranges, int? preparedAnimation, bool stopAfterExceededAllowance, CancellationToken token)
+        SceneSourcePoseEnclosure? ranges, int? preparedAnimation, bool stopAfterExceededAllowance, CancellationToken token,
+        bool includeMotion = false)
     {
         var first = ranges?.StartSeconds ?? 0;
         var last = ranges?.StopSeconds ?? 0;
@@ -266,7 +284,7 @@ internal sealed class ModelGltfGranny2StaticEvidence
             _writtenHierarchy = null;
             _writtenHierarchy = ModelGltfWrittenHierarchyBounds.Prepare(derived, _indices, preparedAnimation, _output, token);
         }
-        var nodes = _writtenHierarchy.Enclose(first, last, token, ranges is not null && first < last);
+        var nodes = _writtenHierarchy.Enclose(first, last, token, includeMotion && ranges is not null && first < last);
         var worlds = new SceneAffineMatrixEnvelope[_indices.Length];
         for (var index = 0; index < _indices.Length; index++)
         {
@@ -281,7 +299,7 @@ internal sealed class ModelGltfGranny2StaticEvidence
         var drawn = _indices.Where(node => _plan.Draw.NodeMeshIndices[node] is not null).ToArray();
         var allSkinned = drawn.All(node => _plan.Document.Nodes[node].SkinIndex is not null);
         var completed = EncloseHierarchy(worlds, nodes, _output, first, last, allSkinned, token);
-        var motion = ranges is null ? null : SceneGranny2MotionComparison.TryCreate(ranges, _indices, nodes,
+        var motion = ranges is null || !includeMotion ? null : SceneGranny2MotionComparison.TryCreate(ranges, _indices, nodes,
             _output, _budget.RemainingSourceWork, _budget.ChargeSourceWork, token);
         var hierarchy = new Dictionary<int, SceneHierarchyNodeError>(_indices.Length);
         for (var index = 0; index < _indices.Length; index++) hierarchy.Add(_indices[index], completed[index]);
@@ -336,10 +354,10 @@ internal sealed class ModelGltfGranny2StaticEvidence
                     : null;
                 var palette = positionRefinement?.Palette ??
                     SceneSkinPositionCertificate.PrepareSourcePalettes(joints, binds, original, _output, token);
-                var cache = new ModelGltfSkinInfluenceCache(palette);
                 // Retire the previous skin's optional palette before allocating the next one.
                 measurement.PositionMotion = null;
-                measurement.PositionMotion = motion?.TryPrepareSkin(group.Key, skin.JointNodeIndices, binds, token);
+                measurement.PositionMotion = motion?.TryPrepareSkin(group.Key, skin.JointNodeIndices, binds, palette, token);
+                var cache = new ModelGltfSkinInfluenceCache(palette);
                 Progress.SetStage("geometry");
                 foreach (var node in group)
                 {

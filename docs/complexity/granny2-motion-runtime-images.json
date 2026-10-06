@@ -1,0 +1,180 @@
+{
+  "schema": "callable-review-v1",
+  "scope": "Motion runtime-image contraction and lazy geometry retry: all new/modified authored callable bodies in seven runtime files and two focused test files. Automatic accessors have no separate authored body; the new explicit retry accessor and constructor effects are included.",
+  "hashDefinition": "Exact full-file SHA-256 binds each callable group to this source snapshot; further edits invalidate affected rows until refreshed.",
+  "validationStatus": "Final source: Full builds pass, 143 Core and 40 Media cases pass without failures/skips; no changed-file diagnostics. Current consumer build/animation acceptance remains pending.",
+  "reviewResult": "No runtime correctness blocker identified. Normal-only baseline subdivision is an intentional conservative performance policy. Native/matrix admission remains original and independent; optional contractions intersect completed evidence.",
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneMotionRuntimeImages.cs",
+      "sourceSha256": "273efafa5ac4dd75110a650d6ea98ae0008e4f6acaad1f746c33dc5cbc01f570",
+      "callables": [
+        "Contract"
+      ],
+      "inputSizeVariables": "N: source/selected nodes; J: palette joints; F: written helper factors; T: source channels; K: controls per channel; S: ordered influence slots (four for raw Granny 2); V: visited vertices; Q: fixture samples.",
+      "time": "O(1): sixteen matrix lanes, each using direct Taylor image and endpoint-chord enclosure.",
+      "auxiliarySpace": "O(1): one sixteen-interval scratch array and at most one copied immutable affine envelope.",
+      "assumptionsAndExternalCosts": "Full/start/end graphs must be the same smooth reference over one source interval. Endpoint hull plus h^2/8 times full-window absolute curvature encloses the reference; whole-window runtime error is added once. Original admission runs independently first. Finite failure or disjoint intersection returns the exact original owner; cancellation propagates. Strict endpoint comparisons preserve original signed-zero ties.",
+      "status": "source-reviewed; coordinated corrected-source build and focused checks pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2MotionComparison.cs",
+      "sourceSha256": "ff1cd25ef631907bea6d671c5081f983d9bae331b2d9da20b316e162cb569214",
+      "callables": [
+        "TryPrepareSkin(sourceSkin,writtenJointNodes,writtenInverseBinds,token)",
+        "TryPrepareSkin(sourceSkin,writtenJointNodes,writtenInverseBinds,admittedPalette,token)",
+        "TryPrepareSkinCore"
+      ],
+      "inputSizeVariables": "N: source/selected nodes; J: palette joints; F: written helper factors; T: source channels; K: controls per channel; S: ordered influence slots (four for raw Granny 2); V: visited vertices; Q: fixture samples.",
+      "time": "O(J) palette identity checks, three phase products, two runtime-image contractions per joint and publication; dictionary lookup cost is expected O(1).",
+      "auxiliarySpace": "O(J) new palette phases plus at most two contracted envelopes per joint. Combined retained graphs remain O(N+J+F), checked against the unchanged 128 MiB allowance before allocation.",
+      "assumptionsAndExternalCosts": "Exact SourceRuntime object identities and identical output owner are checked. The caller retains correspondence to the actual written joint hierarchy and binds. Added image storage reserves 1,024 bytes per joint plus fixed scratch; work charges five visits per joint instead of three when images are requested. Callback/resource failures remain outside optional arithmetic fallback. Attachment occurs only after complete construction and cancellation checks.",
+      "status": "source-reviewed; coordinated corrected-source build and focused checks pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinMotion.cs",
+      "sourceSha256": "60192de4b89c890763f883cd2e443183719fd557e5c8e2d9b6bde13e3409d3e5",
+      "callables": [
+        "SceneGranny2SkinMotion(source,original,written,output)",
+        "SceneGranny2SkinMotion(source,original,written,output,palette,token)"
+      ],
+      "inputSizeVariables": "N: source/selected nodes; J: palette joints; F: written helper factors; T: source channels; K: controls per channel; S: ordered influence slots (four for raw Granny 2); V: visited vertices; Q: fixture samples.",
+      "time": "O(1) without a palette; O(J) when contracting two completed runtime images per original joint.",
+      "auxiliarySpace": "O(1) owner fields without contraction; O(J) retained envelope references and at most two fixed-size envelopes per joint.",
+      "assumptionsAndExternalCosts": "Phase arrays are exclusively transferred; source/output/palette owners are borrowed exactly. Constructor follows comparison-owner work/storage admission. Unchanged original joint evidence is never overwritten; no partial owner attaches.",
+      "status": "source-reviewed; coordinated corrected-source build and focused checks pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinMotion.cs",
+      "sourceSha256": "60192de4b89c890763f883cd2e443183719fd557e5c8e2d9b6bde13e3409d3e5",
+      "callables": [
+        "Matches",
+        "SourceRuntime",
+        "DestinationRuntime"
+      ],
+      "inputSizeVariables": "N: source/selected nodes; J: palette joints; F: written helper factors; T: source channels; K: controls per channel; S: ordered influence slots (four for raw Granny 2); V: visited vertices; Q: fixture samples.",
+      "time": "O(1) reference comparison or palette index lookup.",
+      "auxiliarySpace": "O(1), returning only immutable borrowed envelopes.",
+      "assumptionsAndExternalCosts": "All indices are validated by the calling palette/influence operation. Identity is the actual palette reference rather than overlapping values or display names.",
+      "status": "source-reviewed; coordinated corrected-source build and focused checks pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinMotion.cs",
+      "sourceSha256": "60192de4b89c890763f883cd2e443183719fd557e5c8e2d9b6bde13e3409d3e5",
+      "callables": [
+        "RefineSourceDirection"
+      ],
+      "inputSizeVariables": "N: source/selected nodes; J: palette joints; F: written helper factors; T: source channels; K: controls per channel; S: ordered influence slots (four for raw Granny 2); V: visited vertices; Q: fixture samples.",
+      "time": "O(1): exactly four original slots, three direction axes and one complete repeated native direction kernel.",
+      "auxiliarySpace": "O(1) stack candidate arrays; no track traversal or retained per-vertex history.",
+      "assumptionsAndExternalCosts": "Caller first executes TransformDirectionDefined on original admitted palette images. The optional second image retains raw bytes, stored reciprocal, duplicate/zero slots and original paired reductions. It intersects all three completed lanes atomically. Unsupported optional arithmetic retains the original direction; invalid input and cancellation remain observable. Source output conversion and normalization stay downstream.",
+      "status": "source-reviewed; coordinated corrected-source build and focused checks pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinPositionPalette.cs",
+      "sourceSha256": "150f50f2ddf171f2ca06358c625ed2fea623905835339701b2de7800883254f1",
+      "callables": [
+        "SceneSkinPositionPalette",
+        "MotionSourceRuntime",
+        "MotionDestinationRuntime",
+        "SealMotionImages",
+        "AttachMotion"
+      ],
+      "inputSizeVariables": "N: source/selected nodes; J: palette joints; F: written helper factors; T: source channels; K: controls per channel; S: ordered influence slots (four for raw Granny 2); V: visited vertices; Q: fixture samples.",
+      "time": "O(1) own-field initialization, immutable image lookup or locked publication/sealing; blocking lock wait is an external scheduling cost.",
+      "auxiliarySpace": "O(1) gate/state references in addition to the existing O(J) palette. Attached motion retains its already admitted O(J) arrays.",
+      "assumptionsAndExternalCosts": "Original palette entries remain immutable. Attachment is once-only, exact-owner checked and completed before any influence preparation can seal and cache the palette. Volatile publication and the shared lock prevent replacement after consumers observe the phase. No new global cache or independent source owner is introduced.",
+      "status": "source-reviewed; coordinated corrected-source build and focused checks pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinInfluencePreparation.cs",
+      "sourceSha256": "05d6aa815003f4c5468458f4ee1fa782f42adc68172de3645d4f67e5ecb048fe",
+      "callables": [
+        "Prepare"
+      ],
+      "inputSizeVariables": "N: source/selected nodes; J: palette joints; F: written helper factors; T: source channels; K: controls per channel; S: ordered influence slots (four for raw Granny 2); V: visited vertices; Q: fixture samples.",
+      "time": "O(S) validation, influence copies and unchanged weighted matrix/map preparation; optional contracted-map pass adds O(S), not a new asymptotic factor.",
+      "auxiliarySpace": "O(S) owned copied slot/weight arrays plus fixed matrix scratch.",
+      "assumptionsAndExternalCosts": "Every original slot is validated before sealing. Original position/source-relative linear-map arithmetic remains authoritative and unchanged. Influence cache keys retain palette identity; no cache can later observe different motion images. Existing maximum-influence bound remains unchanged.",
+      "status": "source-reviewed; coordinated corrected-source build and focused checks pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinInfluencePreparation.cs",
+      "sourceSha256": "05d6aa815003f4c5468458f4ee1fa782f42adc68172de3645d4f67e5ecb048fe",
+      "callables": [
+        "DestinationRuntimeLinearMap(palette,indices,weights,token)",
+        "DestinationRuntimeLinearMap(palette,indices,weights,useMotion,token)"
+      ],
+      "inputSizeVariables": "N: source/selected nodes; J: palette joints; F: written helper factors; T: source channels; K: controls per channel; S: ordered influence slots (four for raw Granny 2); V: visited vertices; Q: fixture samples.",
+      "time": "O(S): complete original weighted-map pass, optional complete contracted-input pass, then sixteen fixed intersection lanes.",
+      "auxiliarySpace": "O(1) temporary/result matrices independent of S; caller owns slot arrays.",
+      "assumptionsAndExternalCosts": "Original map must complete first. All slots, including zeros and duplicates, participate in both passes. Existing Float32/FMA/FTZ/DAZ allowances remain applied to stored input images; contracted images already include hierarchy/bind/output arithmetic, so output is not applied again. Unavailable optional map preserves original evidence.",
+      "status": "source-reviewed; coordinated corrected-source build and focused checks pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticEvidence.cs",
+      "sourceSha256": "4649976704fb262705721a0db8f9e6b79339d36aa34c6dd92c005d3c3e84cc67",
+      "callables": [
+        "MeasureWindowCore",
+        "MeasureGeometry"
+      ],
+      "inputSizeVariables": "N: source/selected nodes; J: palette joints; F: written helper factors; T: source channels; K: controls per channel; S: ordered influence slots (four for raw Granny 2); V: visited vertices; Q: fixture samples.",
+      "time": "O(original source-domain proof + original geometry proof); at most one additional O(N+J+F+T log K+V) motion/geometry retry per window, plus unchanged per-vertex normal proof costs.",
+      "auxiliarySpace": "O(N+J+F) optional retained/working motion state under existing 128 MiB admission; current geometry/palette/cache ownership remains bounded separately.",
+      "assumptionsAndExternalCosts": "First geometry pass uses original range evidence. Only an over-limit raw four-slot position without a reached ordinary/rigid position failure, and with reached normals within their unchanged allowance, triggers motion. Normal-only failures intentionally keep baseline subdivision to avoid repeated expensive graph preparation. Retry reuses the exact admitted source range, charges another geometry attempt, completes original vertex admission again, and cannot publish incomplete maxima. Prior skin motion is released before preparing the next palette; attachment precedes influence-cache construction.",
+      "status": "source-reviewed; coordinated corrected-source build and focused checks pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticMeasurement.cs",
+      "sourceSha256": "bc1c2d063569fbfb81b3ef7d190f4be57cc2d37ad10d4a97c31023684fcbce1c",
+      "callables": [
+        "NeedsPositionMotion.get",
+        "VisitPrimitive"
+      ],
+      "inputSizeVariables": "N: source/selected nodes; J: palette joints; F: written helper factors; T: source channels; K: controls per channel; S: ordered influence slots (four for raw Granny 2); V: visited vertices; Q: fixture samples.",
+      "time": "O(1) retry predicate; O(V) geometry traversal times existing per-vertex proof cost, with O(1) extra motion/direction refinement per raw vertex.",
+      "auxiliarySpace": "O(1) added state flags and per-vertex scratch; existing bounded influence/normal owners remain borrowed.",
+      "assumptionsAndExternalCosts": "Tracks raw and other position overflows independently without changing allowances. Original source direction admission precedes refinement. Completed stored normal transport and position checks still execute for every reached vertex. Early decline remains an incomplete admission attempt, never a successful geometry window.",
+      "status": "source-reviewed; coordinated corrected-source build and focused checks pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2RuntimePaletteImagesTests.cs",
+      "sourceSha256": "c354ba0615d6138adfe0b09b1f0d0a471f79e762053a48c51588c8c2d77eac7d",
+      "callables": [
+        "ActualInfluenceMapNarrowsWithoutChangingOriginalPosition",
+        "WrongSourceOutputAndLateAttachmentAreRejected",
+        "OriginalInvalidAndOverflowDomainsStillFail",
+        "CancellationLeavesOwnersAndOriginalResultsUntouched",
+        "MatrixChordRetainsCurvatureAndExecutionError",
+        "OptionalFailureIsAtomic",
+        "Fixture",
+        "Palette",
+        "AssertSamples",
+        "Identity"
+      ],
+      "inputSizeVariables": "N: source/selected nodes; J: palette joints; F: written helper factors; T: source channels; K: controls per channel; S: ordered influence slots (four for raw Granny 2); V: visited vertices; Q: fixture samples.",
+      "time": "O(Q*(N+J+T log K)) for actual evaluator samples plus bounded fixture preparation; fixed matrix, owner and failure assertions are O(1).",
+      "auxiliarySpace": "O(N+J) small fixture/phase arrays and O(1) per-sample assertion scratch.",
+      "assumptionsAndExternalCosts": "Tests compare original point/linear-map evidence bit-for-bit, independently sample native byte kernels and actual output scale, and exercise owner mismatch, late attachment, overflow, curvature, runtime-error floor and cancellation. Scale rows use identical degree and knot bits with repeated constant Y/Z controls. No test result is claimed before the coordinated run.",
+      "status": "source-reviewed; coordinated corrected-source build and focused checks pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2MotionPreparationTests.cs",
+      "sourceSha256": "721881ba02a8892a23dd131c12b58cef719347893bc7b90201088590347bbc2c",
+      "callables": [
+        "AcceptedRawWindowDoesNotPrepareOptionalMotion",
+        "NormalRejectionDoesNotSpendOptionalPositionWork",
+        "PositionRetryCompletesEveryVertexAndRetainsBothCharges",
+        "OriginalSourceWork",
+        "Snapshot",
+        "Prepare",
+        "Fixture(primary constructor)"
+      ],
+      "inputSizeVariables": "N: source/selected nodes; J: palette joints; F: written helper factors; T: source channels; K: controls per channel; S: ordered influence slots (four for raw Granny 2); V: visited vertices; Q: fixture samples.",
+      "time": "O(fixed fixture preparation + original admitted geometry proof); sample/key/vertex counts are fixed small constants. Production source-work and repeated-attempt counters are checked explicitly.",
+      "auxiliarySpace": "O(N+J+K+V) small scene, candidate and retained proof fixtures; diagnostics use an O(1) fixed counter map.",
+      "assumptionsAndExternalCosts": "Uses the existing actual source-input, affine-factor, helper-channel and coordinate-output preparation pipeline. Expected baseline work is measured through independent original SourcePoseBounds admission. Cases distinguish already accepted windows, deliberate normal-only rejection, and a useful complete position retry while preserving raw bytes. No timing threshold substitutes for proof.",
+      "status": "source-reviewed; coordinated corrected-source build and focused checks pending"
+    }
+  ]
+}

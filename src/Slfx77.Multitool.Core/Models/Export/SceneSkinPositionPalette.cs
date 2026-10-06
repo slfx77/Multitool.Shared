@@ -9,6 +9,9 @@ namespace Slfx77.Multitool.Core.Models.Export;
 public sealed class SceneSkinPositionPalette
 {
     private readonly SceneSkinPositionJoint[] _joints;
+    private readonly object _motionGate = new();
+    private volatile SceneGranny2SkinMotion? _motion;
+    private bool _motionImagesSealed;
 
     /// <summary>Retains completed privately owned entries and their immutable ideal output context.</summary>
     internal SceneSkinPositionPalette(SceneSkinPositionJoint[] joints, SceneHierarchyOutputTransform? output)
@@ -23,4 +26,32 @@ public sealed class SceneSkinPositionPalette
     internal SceneHierarchyOutputTransform? Output { get; }
     /// <summary>Reads one privately retained entry after the request validates its palette index.</summary>
     internal SceneSkinPositionJoint Joint(int index) => _joints[index];
+
+    /// <summary>Reads an optional contracted actual source image without changing the original palette evidence.</summary>
+    internal SceneAffineMatrixEnvelope? MotionSourceRuntime(int index) => _motion?.SourceRuntime(index);
+
+    /// <summary>Reads an optional contracted actual written image, whose output root is already included.</summary>
+    internal SceneAffineMatrixEnvelope? MotionDestinationRuntime(int index) => _motion?.DestinationRuntime(index);
+
+    /// <summary>Prevents later image changes before an influence cache captures this exact phase.</summary>
+    internal void SealMotionImages()
+    {
+        lock (_motionGate) _motionImagesSealed = true;
+    }
+
+    /// <summary>Publishes one completed matching motion owner before any influence preparation can observe it.</summary>
+    /// <param name="motion">The fully prepared optional source/destination images bound to this exact palette.</param>
+    /// <exception cref="ArgumentException">The motion belongs to a different palette.</exception>
+    /// <exception cref="InvalidOperationException">A different owner is attached or influence preparation already began.</exception>
+    internal void AttachMotion(SceneGranny2SkinMotion motion)
+    {
+        if (!motion.Matches(this)) throw new ArgumentException("Runtime motion images belong to another palette.", nameof(motion));
+        lock (_motionGate)
+        {
+            if (ReferenceEquals(_motion, motion)) return;
+            if (_motion is not null || _motionImagesSealed)
+                throw new InvalidOperationException("Runtime motion images must be attached once before influence preparation.");
+            _motion = motion;
+        }
+    }
 }

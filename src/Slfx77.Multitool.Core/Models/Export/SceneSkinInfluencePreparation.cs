@@ -39,6 +39,7 @@ internal static class SceneSkinInfluencePreparation
         var source = sourceWeights.ToArray();
         var destination = destinationWeights.ToArray();
         Validate(palette, indices, source, destination, token);
+        palette.SealMotionImages();
 
         var matrix = new Scalar[12];
         Span<Scalar> sourceMap = stackalloc Scalar[9];
@@ -95,6 +96,34 @@ internal static class SceneSkinInfluencePreparation
     private static SceneAffineMatrixEnvelope? DestinationRuntimeLinearMap(SceneSkinPositionPalette palette,
         ReadOnlySpan<int> indices, ReadOnlySpan<float> weights, CancellationToken token)
     {
+        var original = DestinationRuntimeLinearMap(palette, indices, weights, false, token);
+        if (original is null) return null;
+        // Finish the original arithmetic before using independently qualified, narrower input images.
+        // Every slot participates in both passes, including duplicate identities and zero weights.
+        if (indices.Length == 0 || palette.MotionDestinationRuntime(indices[0]) is null) return original;
+        var refined = DestinationRuntimeLinearMap(palette, indices, weights, true, token);
+        if (refined is null) return original;
+        var components = new Bound[16];
+        for (var lane = 0; lane < components.Length; lane++)
+        {
+            token.ThrowIfCancellationRequested();
+            var low = Math.Max(original.Components[lane].Low, refined.Components[lane].Low);
+            var high = Math.Min(original.Components[lane].High, refined.Components[lane].High);
+            if (low > high) return original;
+            components[lane] = Bound.FromBounds(low, high);
+        }
+        return new SceneAffineMatrixEnvelope(components);
+    }
+
+    /// <summary>Executes the unchanged weighted-map arithmetic on original or completed motion images.</summary>
+    /// <param name="palette">Exact palette owner whose original proof precedes optional contraction.</param>
+    /// <param name="indices">All ordered joint slots.</param><param name="weights">Actual written weights.</param>
+    /// <param name="useMotion">Selects only independently qualified images attached to this owner.</param>
+    /// <param name="token">Cancels each slot and publication.</param>
+    /// <returns>The complete runtime map, or null for unavailable images or unsupported arithmetic.</returns>
+    private static SceneAffineMatrixEnvelope? DestinationRuntimeLinearMap(SceneSkinPositionPalette palette,
+        ReadOnlySpan<int> indices, ReadOnlySpan<float> weights, bool useMotion, CancellationToken token)
+    {
         var matrix = new Scalar[16];
         Span<double> magnitudes = stackalloc double[9];
         magnitudes.Clear();
@@ -104,7 +133,8 @@ internal static class SceneSkinInfluencePreparation
             for (var slot = 0; slot < indices.Length; slot++)
             {
                 token.ThrowIfCancellationRequested();
-                var image = palette.Joint(indices[slot]).DestinationRuntime;
+                var image = useMotion ? palette.MotionDestinationRuntime(indices[slot]) : palette.Joint(indices[slot]).DestinationRuntime;
+                if (image is null) return null;
                 var weight = Scalar.Constant(weights[slot]);
                 if (!weights[slot].Equals(0f)) activeCount++;
                 for (var row = 0; row < 3; row++)

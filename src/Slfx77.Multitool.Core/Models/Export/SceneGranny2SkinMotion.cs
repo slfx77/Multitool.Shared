@@ -16,15 +16,107 @@ public sealed class SceneGranny2SkinMotion
     private readonly Scalar[][] _original;
     private readonly Scalar[][] _written;
     private readonly SceneHierarchyOutputTransform? _output;
+    private readonly SceneSkinPositionPalette? _palette;
+    private readonly SceneAffineMatrixEnvelope[]? _sourceRuntime;
+    private readonly SceneAffineMatrixEnvelope[]? _destinationRuntime;
 
     /// <summary>Takes exclusive ownership of three completed palette phases and borrows the exact source owner.</summary>
     internal SceneGranny2SkinMotion(SceneSourcePoseEnclosure source, Scalar[][] original, Scalar[][] written,
         SceneHierarchyOutputTransform? output)
+        : this(source, original, written, output, null, CancellationToken.None)
+    {
+    }
+
+    /// <summary>Completes optional runtime contractions before the exact existing palette publishes this owner.</summary>
+    /// <param name="source">Exact completed source window.</param><param name="original">Three owned native palette phases.</param>
+    /// <param name="written">Three owned destination palette phases.</param><param name="output">Their unchanged output context.</param>
+    /// <param name="palette">The original fully admitted matching palette, or null for position-only evidence.</param>
+    /// <param name="token">Cancels per-joint contraction before any attachment.</param>
+    internal SceneGranny2SkinMotion(SceneSourcePoseEnclosure source, Scalar[][] original, Scalar[][] written,
+        SceneHierarchyOutputTransform? output, SceneSkinPositionPalette? palette, CancellationToken token)
     {
         _source = source;
         _original = original;
         _written = written;
         _output = output;
+        _palette = palette;
+        if (palette is null) return;
+        _sourceRuntime = new SceneAffineMatrixEnvelope[palette.JointCount];
+        _destinationRuntime = new SceneAffineMatrixEnvelope[palette.JointCount];
+        var remainderScale = (Bound.Exact(source.StopSeconds) - Bound.Exact(source.StartSeconds)).Square() / Bound.Exact(8);
+        for (var joint = 0; joint < palette.JointCount; joint++)
+        {
+            token.ThrowIfCancellationRequested();
+            var entry = palette.Joint(joint);
+            _sourceRuntime[joint] = SceneMotionRuntimeImages.Contract(entry.SourceRuntime,
+                original[0].AsSpan(joint * 16, 16), original[1].AsSpan(joint * 16, 16),
+                original[2].AsSpan(joint * 16, 16), remainderScale, token);
+            _destinationRuntime[joint] = SceneMotionRuntimeImages.Contract(entry.DestinationRuntime,
+                written[0].AsSpan(joint * 16, 16), written[1].AsSpan(joint * 16, 16),
+                written[2].AsSpan(joint * 16, 16), remainderScale, token);
+        }
+        token.ThrowIfCancellationRequested();
+    }
+
+    /// <summary>Checks the exact original phase owner rather than inferring correspondence from overlapping values.</summary>
+    internal bool Matches(SceneSkinPositionPalette palette) => ReferenceEquals(_palette, palette);
+
+    /// <summary>Returns one optional completed native stored palette image in document space.</summary>
+    internal SceneAffineMatrixEnvelope? SourceRuntime(int joint) => _sourceRuntime?[joint];
+
+    /// <summary>Returns one optional completed target palette image with its actual output transform already applied.</summary>
+    internal SceneAffineMatrixEnvelope? DestinationRuntime(int joint) => _destinationRuntime?[joint];
+
+    /// <summary>Refines a completed original source direction range using the same four-byte native kernel.</summary>
+    /// <param name="indices">All four original ordered slots, including duplicate and zero-weight entries.</param>
+    /// <param name="sourceWeights">Their unchanged original bytes, without renormalization.</param>
+    /// <param name="direction">The exact stored source normal before output conversion.</param>
+    /// <param name="completedOriginal">At least three already admitted original stored direction intervals; trailing lanes remain unchanged.</param>
+    /// <param name="cancellationToken">Cancels optional arithmetic and atomic publication.</param>
+    /// <exception cref="ArgumentException">The original result, vector or influence domain is invalid.</exception>
+    /// <exception cref="OperationCanceledException">No partial direction refinement is published.</exception>
+    /// <remarks>The caller first runs TransformDirectionDefined on its exact original palette. This optional
+    /// second image does not replace that admission, move normalization/output across source stores, or alter
+    /// byte-to-Float32 conversion and paired reduction. Unsupported optional arithmetic keeps all three lanes.</remarks>
+    public void RefineSourceDirection(ReadOnlySpan<int> indices, ReadOnlySpan<byte> sourceWeights,
+        Vector3 direction, Span<Bound> completedOriginal, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (completedOriginal.Length < 3) throw new ArgumentException("A source direction requires three completed lanes.", nameof(completedOriginal));
+        if (indices.Length != 4 || sourceWeights.Length != 4 || !SceneValidation.IsFinite(direction))
+            throw new ArgumentException("Source direction refinement requires four original slots and a finite stored vector.");
+        for (var slot = 0; slot < indices.Length; slot++)
+            if ((uint)indices[slot] >= (uint)(_original[0].Length / 16))
+                throw new ArgumentException("Every source direction slot must address the retained palette.", nameof(indices));
+        for (var axis = 0; axis < 3; axis++)
+            if (!double.IsFinite(completedOriginal[axis].Low) || !double.IsFinite(completedOriginal[axis].High) ||
+                completedOriginal[axis].Low > completedOriginal[axis].High)
+                throw new ArgumentException("The original direction proof must be finite and complete.", nameof(completedOriginal));
+        if (_sourceRuntime is null) return;
+        try
+        {
+            Span<Bound> candidate = stackalloc Bound[3];
+            SceneGranny2SkinBounds.TransformDirectionDefined(direction, indices, sourceWeights,
+                _sourceRuntime, candidate, cancellationToken);
+            for (var axis = 0; axis < 3; axis++)
+            {
+                var original = completedOriginal[axis];
+                var low = candidate[axis].Low > original.Low ? candidate[axis].Low : original.Low;
+                var high = candidate[axis].High < original.High ? candidate[axis].High : original.High;
+                if (low > high) return;
+                candidate[axis] = Bound.FromBounds(low, high);
+            }
+            cancellationToken.ThrowIfCancellationRequested();
+            candidate.CopyTo(completedOriginal);
+        }
+        catch (NotSupportedException failure) when (!SceneBoundResourceFailure.IsResourceFailure(failure))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+        }
+        catch (ArithmeticException)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+        }
     }
 
     /// <summary>Returns a no-larger complete displacement after the same vertex's original native proof succeeds.</summary>

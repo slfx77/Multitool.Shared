@@ -127,6 +127,31 @@ public sealed class SceneGranny2MotionComparison
     /// <returns>Optional complete palette motion; unavailable finite arithmetic preserves the original proof.</returns>
     public SceneGranny2SkinMotion? TryPrepareSkin(int sourceSkin, IReadOnlyList<int> writtenJointNodes,
         IReadOnlyList<Matrix4x4> writtenInverseBinds, CancellationToken cancellationToken = default)
+        => TryPrepareSkinCore(sourceSkin, writtenJointNodes, writtenInverseBinds, null, cancellationToken);
+
+    /// <summary>Attaches optional runtime contractions to the exact original admitted palette before influence preparation.</summary>
+    /// <param name="sourceSkin">Original skin identity within the retained source owner.</param>
+    /// <param name="writtenJointNodes">Actual written joints in unchanged source palette order.</param>
+    /// <param name="writtenInverseBinds">The actual stored binds used to prepare the supplied palette.</param>
+    /// <param name="admittedPalette">The complete original source/destination palette for this same window and output context.</param>
+    /// <param name="cancellationToken">Cancels preparation, contraction and attachment.</param>
+    /// <returns>Completed same-time motion or null when optional arithmetic is unavailable.</returns>
+    /// <exception cref="ArgumentException">The palette does not retain these exact source ranges or output context.</exception>
+    /// <exception cref="InvalidOperationException">Runtime images were already attached or influence preparation began.</exception>
+    /// <remarks>The caller retains the original destination hierarchy and inverse-bind correspondence. Source
+    /// image identities and output are checked here; all original joint evidence remains unchanged. Extra images
+    /// and work are charged against the same existing motion allowance before any allocation or arithmetic.</remarks>
+    public SceneGranny2SkinMotion? TryPrepareSkin(int sourceSkin, IReadOnlyList<int> writtenJointNodes,
+        IReadOnlyList<Matrix4x4> writtenInverseBinds, SceneSkinPositionPalette admittedPalette,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(admittedPalette);
+        return TryPrepareSkinCore(sourceSkin, writtenJointNodes, writtenInverseBinds, admittedPalette, cancellationToken);
+    }
+
+    /// <summary>Shares original palette preparation while optionally retaining atomic same-owner runtime contractions.</summary>
+    private SceneGranny2SkinMotion? TryPrepareSkinCore(int sourceSkin, IReadOnlyList<int> writtenJointNodes,
+        IReadOnlyList<Matrix4x4> writtenInverseBinds, SceneSkinPositionPalette? admittedPalette, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(writtenJointNodes);
         ArgumentNullException.ThrowIfNull(writtenInverseBinds);
@@ -137,9 +162,22 @@ public sealed class SceneGranny2MotionComparison
             throw new ArgumentException("Source and destination motion palettes must retain every joint slot.");
         if (writtenJointNodes.Count > SceneSkinPositionCertificate.MaximumJoints)
             throw SceneBoundResourceFailure.Create("Motion palette exceeds the existing joint budget.");
-        if (_retainedBytes + writtenJointNodes.Count * 6L * 16 * 56 + 8192 > SceneGranny2AnimationSampling.MaximumWorkingBytes)
+        if (admittedPalette is not null)
+        {
+            if (admittedPalette.JointCount != writtenJointNodes.Count || !ReferenceEquals(admittedPalette.Output, _output))
+                throw new ArgumentException("Runtime contractions require the same complete palette and output context.", nameof(admittedPalette));
+            for (var joint = 0; joint < admittedPalette.JointCount; joint++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (!ReferenceEquals(admittedPalette.Joint(joint).SourceRuntime, _source.Source.SkinMatrices[sourceSkin][joint]))
+                    throw new ArgumentException("Runtime contractions require the exact source window's original palette images.", nameof(admittedPalette));
+            }
+        }
+        // Two retained copied envelopes, wrappers and array slots fit within 1,024 bytes per joint.
+        var imageBytesPerJoint = admittedPalette is null ? 0 : 1024;
+        if (_retainedBytes + writtenJointNodes.Count * (6L * 16 * 56 + imageBytesPerJoint) + 8192 > SceneGranny2AnimationSampling.MaximumWorkingBytes)
             throw SceneBoundResourceFailure.Create("Motion palettes exceed the 128 MiB working allowance.");
-        var work = checked(writtenJointNodes.Count * 3);
+        var work = checked(writtenJointNodes.Count * (admittedPalette is null ? 3 : 5));
         if (work > _remainingWork) throw SceneBoundResourceFailure.Create("Motion palette preparation exhausted its work allowance.");
         _remainingWork -= work;
         _chargeWork(work);
@@ -164,7 +202,10 @@ public sealed class SceneGranny2MotionComparison
                 }
             }
             cancellationToken.ThrowIfCancellationRequested();
-            return new SceneGranny2SkinMotion(_source.Source, original, written, _output);
+            var motion = new SceneGranny2SkinMotion(_source.Source, original, written, _output, admittedPalette, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            admittedPalette?.AttachMotion(motion);
+            return motion;
         }
         catch (NotSupportedException failure) when (!SceneBoundResourceFailure.IsResourceFailure(failure)) { return null; }
         catch (ArithmeticException) { return null; }

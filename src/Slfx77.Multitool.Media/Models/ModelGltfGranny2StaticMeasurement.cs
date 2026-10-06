@@ -28,6 +28,8 @@ internal sealed class ModelGltfGranny2StaticMeasurement
     private double _position;
     private double _normal;
     private double _length;
+    private bool _rawPositionExceeded;
+    private bool _otherPositionExceeded;
 
     /// <summary>Optional same-time position comparison for the current original skin group.</summary>
     internal SceneGranny2SkinMotion? PositionMotion { get; set; }
@@ -103,6 +105,9 @@ internal sealed class ModelGltfGranny2StaticMeasurement
 
     /// <summary>Whether a finite over-limit vertex ended an admission attempt without complete window evidence.</summary>
     internal bool Declined { get; private set; }
+
+    /// <summary>Raw four-slot position evidence needs refinement and no reached rigid or ordinary position already rejects it.</summary>
+    internal bool NeedsPositionMotion => _rawPositionExceeded && !_otherPositionExceeded;
 
     /// <summary>The exact generated-morph owner, never inferred from names or arbitrary written targets.</summary>
     internal ModelGltfGranny2NormalCorrection? NormalCorrection { get; set; }
@@ -219,6 +224,7 @@ internal sealed class ModelGltfGranny2StaticMeasurement
                 var error = _pose is null ? proof.MaximumEuclideanDisplacement :
                     StoredPointDifference(Vector3.Transform(original.Position, _pose.WorldMatrices.Span[node]), proof, _output);
                 _position = Math.Max(_position, error);
+                _otherPositionExceeded |= error > .0005 * _plan.Options.Scale;
                 RequireWrittenNormal(original.Normal, prepared.Normal);
                 _normal = Math.Max(_normal, ModelGltfHierarchyDirections.Enclose(_hierarchy[node], source, vertex, _output, token));
             }
@@ -253,6 +259,7 @@ internal sealed class ModelGltfGranny2StaticMeasurement
                             : SceneSkinPositionCertificate.EncloseGranny2DefinedRanges(palette!, indices, bytes, writtenWeights, original.Position, token);
                         positionError = proof.MaximumEuclideanDisplacement;
                     }
+                    _rawPositionExceeded |= positionError > .0005 * _plan.Options.Scale;
                     if (PositionMotion is { } motion)
                         positionError = motion.Refine(indices, bytes, writtenWeights, original.Position, positionError, token);
                     _position = Math.Max(_position, positionError);
@@ -268,6 +275,7 @@ internal sealed class ModelGltfGranny2StaticMeasurement
                     else
                     {
                         SceneGranny2SkinBounds.TransformDirectionDefined(original.Normal, indices, bytes, sourcePalettes, storedVector!, token);
+                        PositionMotion?.RefineSourceDirection(indices, bytes, original.Normal, storedVector!, token);
                         sourceNormal = storedVector!;
                     }
                     IReadOnlyList<Bound> local = corrected
@@ -285,6 +293,7 @@ internal sealed class ModelGltfGranny2StaticMeasurement
                     var influences = cache!.GetOrPrepare(indices, originalWeights, writtenWeights, token);
                     var proof = SceneSkinPositionCertificate.Enclose(influences, original.Position, token);
                     _position = Math.Max(_position, proof.MaximumEuclideanDisplacement);
+                    _otherPositionExceeded |= proof.MaximumEuclideanDisplacement > .0005 * _plan.Options.Scale;
                     RequireWrittenNormal(original.Normal, prepared.Normal);
                     _normal = Math.Max(_normal, ModelGltfHierarchyDirections.Enclose(proof.LinearMap, source, vertex, _output, token));
                 }

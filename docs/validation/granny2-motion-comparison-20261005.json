@@ -1,7 +1,7 @@
 {
   "schema": "component-validation-v1",
   "date": "2026-10-05",
-  "status": "shared-integration-passed-consumer-check-pending",
+  "status": "shared-component-passed-consumer-animation-regression-discovered",
   "baseCommit": "6d9ae074f5fc12b51ee5e43184fbf4fca52c0bbb",
   "change": "Retain native source and actual written motion over identical output seconds; compare endpoint position residuals plus second-derivative remainder and independent runtime losses. Reuse native hierarchy/skin dispatch and emitted interpolation; preserve original complete range admission and fixed conversion limits.",
   "source": [
@@ -169,5 +169,22 @@
     "AWE currently pins prior b5b4099a; actual consumer sparse/quadratic conversion remains to be checked.",
     "No new GUI/rendered, private-corpus, platform, full-program or release acceptance."
   ],
-  "resourceReview": "Original full source/geometry admission runs first. Source plus destination retained/working buffers and current palette are bounded together; persistent preparation charges include destination inverse-bind products. Cancellation and caller/resource failures propagate."
+  "resourceReview": "Original full source/geometry admission runs first. Source plus destination retained/working buffers and current palette are bounded together; persistent preparation charges include destination inverse-bind products. Cancellation and caller/resource failures propagate.",
+  "consumerValidation": {
+    "sparse": "120-second regression aborted; 45-second diagnostic advanced to .769 of 2 seconds without complete output",
+    "application": "AweMultitool",
+    "sharedCommit": "37affd94a1f4c2c533fb7865b13dff5a52f70c41",
+    "receipt": "C:/dev/Multitool/AweMultitool/docs/validation/native-normal-adoption-20261005.json",
+    "followUp": "Make motion preparation conditional on completed raw position rejection and reuse same-owner motion images for normal bounds. Keep failed evidence and original budgets/assertions.",
+    "committedApplicationPinChanged": false,
+    "parentHead": "d0cab45",
+    "build": {
+      "warnings": 563,
+      "framework": "net10.0",
+      "errors": 0,
+      "profile": "Full",
+      "elapsed": "4:16.73"
+    },
+    "quadratic": "failed aggregate source-work allowance at 106.136 seconds; previous b5 candidate passed at 96.338 seconds"
+  }
 }

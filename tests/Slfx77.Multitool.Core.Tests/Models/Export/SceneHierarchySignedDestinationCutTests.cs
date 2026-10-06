@@ -81,11 +81,17 @@ public sealed class SceneHierarchySignedDestinationCutTests
         var recurrence = Assert.IsType<SceneHierarchyPointComparison>(leaf.DestinationPointComparison);
         var errors = new double[3];
         var cuts = new int[3];
-        Assert.True(recurrence.TryEnclose(Point(), null, errors, cuts, TestContext.Current.CancellationToken));
+        var diagnostics = new SceneHierarchyPointAxisAttribution[3];
+        Assert.True(recurrence.TryEnclose(Point(), null, errors, cuts, diagnostics, TestContext.Current.CancellationToken));
         Assert.InRange(errors[0], 3, 3.000000000001);
         Assert.InRange(errors[1], 3, 3.000000000001);
         Assert.InRange(errors[2], 1, 1.000000000001);
         Assert.Equal(IndependentCutDepths, cuts);
+        Assert.Equal(2, diagnostics[0].CutDepth);
+        Assert.InRange(diagnostics[0].Prefix, 2, 2.000000000001);
+        Assert.InRange(diagnostics[0].Tail, 1, 1.000000000001);
+        Assert.Equal(0d, diagnostics[0].DescendantRoundoff);
+        Assert.Equal(-1, diagnostics[0].LargestLocalRoundoffDepth);
         Assert.Equal(3, leaf.DestinationPointComparisonWork);
         // All three admitted world boxes include this same stored execution; descendants may be identity copies.
         var actual = CancellationMatrix() * Matrix4x4.Identity * Matrix4x4.Identity;

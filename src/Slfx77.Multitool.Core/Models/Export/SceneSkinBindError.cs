@@ -144,9 +144,10 @@ internal sealed class SceneSkinBindError
         Span<double> candidate = stackalloc double[3];
         Span<double> contracted = stackalloc double[3];
         Span<int> cutDepths = stackalloc int[3];
+        Span<SceneHierarchyPointAxisAttribution> hierarchyAttribution = stackalloc SceneHierarchyPointAxisAttribution[3];
         for (var row = 0; row < original.Length; row++) original[row] = point[row].Value;
         if (!SceneHierarchyPointComparison.TransformPoint(original, _inverseBind, bindPoint) ||
-            !comparison.TryEnclose(bindPoint, output, candidate, cutDepths, token)) return;
+            !comparison.TryEnclose(bindPoint, output, candidate, cutDepths, hierarchyAttribution, token)) return;
         candidate.CopyTo(contracted);
         for (var axis = 0; axis < 3; axis++)
         {
@@ -160,7 +161,8 @@ internal sealed class SceneSkinBindError
         {
             ContractedHierarchy = SceneAxisTriple.From(contracted),
             ContractionUsed = new SceneAxisFlags(candidate[0] < errors[0], candidate[1] < errors[1], candidate[2] < errors[2]),
-            CutDepth = SceneAxisIndices.From(cutDepths)
+            CutDepth = SceneAxisIndices.From(cutDepths),
+            HierarchyAttribution = SceneHierarchyPointAttribution.From(hierarchyAttribution)
         };
         for (var axis = 0; axis < 3; axis++) errors[axis] = Math.Min(errors[axis], candidate[axis]);
     }

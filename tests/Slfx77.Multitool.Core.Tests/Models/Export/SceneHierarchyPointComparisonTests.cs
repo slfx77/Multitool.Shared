@@ -68,6 +68,14 @@ public sealed class SceneHierarchyPointComparisonTests
             Assert.InRange(attribution.HierarchyContraction[axis], 0, controlAttribution.HierarchyContraction[axis]);
             Assert.Equal(Math.Min(attribution.OriginalBound[axis], attribution.RefinedBound[axis]), proof.Position.DestinationErrors[axis]);
             Assert.Equal(-2, controlAttribution.SingleUnitCutDepth[axis]);
+            Assert.Equal(SceneHierarchyPointBoundKind.None, controlAttribution.SingleUnitHierarchyAttribution[axis].Kind);
+            if (mixedWeights)
+                Assert.Equal(SceneHierarchyPointBoundKind.None, attribution.SingleUnitHierarchyAttribution[axis].Kind);
+            else
+            {
+                Assert.NotEqual(SceneHierarchyPointBoundKind.None, attribution.SingleUnitHierarchyAttribution[axis].Kind);
+                Assert.Equal(attribution.SingleUnitCutDepth[axis], attribution.SingleUnitHierarchyAttribution[axis].CutDepth);
+            }
             if (mixedWeights) Assert.Equal(-2, attribution.SingleUnitCutDepth[axis]);
             else Assert.True(attribution.SingleUnitCutDepth[axis] >= -1);
         }

@@ -280,6 +280,7 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
             ["paletteRoundoff"] = attribution.PaletteRoundoff.ToArray(),
             ["contractedSlots"] = attribution.ContractedSlots,
             ["singleUnitCutDepth"] = attribution.SingleUnitCutDepth.ToArray(),
+            ["singleUnitHierarchyAttribution"] = HierarchyAttributionSnapshot(attribution.SingleUnitHierarchyAttribution),
             ["weightConversion"] = attribution.WeightConversion.ToArray(),
             ["weightedPointRounding"] = attribution.WeightedPointRounding.ToArray(),
             ["groupedMatrixRounding"] = attribution.GroupedMatrixRounding.ToArray(),
@@ -287,6 +288,34 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
             ["pointRounding"] = attribution.PointRounding.ToArray(),
             ["pointRoundingSource"] = attribution.PointRoundingSource.ToArray()
         };
+
+    /// <summary>Copies completed hierarchy selections in X, Y, Z order only while creating a terminal snapshot.</summary>
+    /// <param name="attribution">Fixed value-only hierarchy attribution; default lanes explicitly have no selection.</param>
+    /// <returns>Owned scalar dictionaries with null terms when no known candidate completed.</returns>
+    private static Dictionary<string, object?>[] HierarchyAttributionSnapshot(SceneHierarchyPointAttribution attribution) =>
+        [HierarchyAxisSnapshot(attribution.X), HierarchyAxisSnapshot(attribution.Y), HierarchyAxisSnapshot(attribution.Z)];
+
+    /// <summary>Serializes one completed candidate without inferring a signed interval from absent evidence.</summary>
+    /// <param name="axis">The copied per-axis candidate and executed-rounding diagnostics.</param>
+    /// <returns>Invariant enum names and scalar values; signed differences are null unless explicitly supplied.</returns>
+    private static Dictionary<string, object?> HierarchyAxisSnapshot(SceneHierarchyPointAxisAttribution axis)
+    {
+        var kind = Enum.GetName(axis.Kind);
+        var available = kind is not null && axis.Kind != SceneHierarchyPointBoundKind.None;
+        return new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["kind"] = kind ?? "Unknown",
+            ["cutDepth"] = available ? axis.CutDepth : null,
+            ["prefix"] = available ? axis.Prefix : null,
+            ["tail"] = available ? axis.Tail : null,
+            ["descendantRoundoff"] = available ? axis.DescendantRoundoff : null,
+            ["hasSignedDifference"] = available && axis.HasSignedDifference,
+            ["signedDifference"] = available && axis.HasSignedDifference
+                ? new[] { axis.SignedDifferenceLow, axis.SignedDifferenceHigh } : null,
+            ["largestLocalRoundoff"] = available ? axis.LargestLocalRoundoff : null,
+            ["largestLocalRoundoffDepth"] = available ? axis.LargestLocalRoundoffDepth : null
+        };
+    }
 
     /// <summary>Counts only a complete admitted window after its maxima have been retained.</summary>
     internal void Accepted()

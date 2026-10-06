@@ -12,6 +12,10 @@ public sealed class SceneHierarchyDestinationPathTests
 {
     private static readonly double[] Sentinels = [7, 8, 9];
     private static readonly float[] ParentScales = [2, 2.5f, 3];
+    private static readonly SceneHierarchyPointBoundKind[] DirectKinds =
+        [SceneHierarchyPointBoundKind.DestinationPath, SceneHierarchyPointBoundKind.DestinationRoot];
+    private static readonly SceneHierarchyPointAxisAttribution DiagnosticSentinel = new()
+        { Kind = SceneHierarchyPointBoundKind.ComponentCut, CutDepth = 99, Prefix = 7, Tail = 8 };
 
     /// <summary>A completed ancestor image retains a cancellation lost by separate local defects and matrix components.</summary>
     /// <param name="helper">Includes independently executed nonzero Float32 helper rounding.</param>
@@ -34,6 +38,23 @@ public sealed class SceneHierarchyDestinationPathTests
         Assert.InRange(errors[1], 0, .00001);
         Assert.InRange(errors[2], 0, .00001);
         Assert.Equal(2, child.DestinationPointComparisonWork);
+
+        var recurrence = Assert.IsType<SceneHierarchyPointComparison>(child.DestinationPointComparison);
+        var diagnosticErrors = new double[3];
+        var originalCuts = new int[3];
+        var diagnosticCuts = new int[3];
+        var diagnostics = new SceneHierarchyPointAxisAttribution[3];
+        Assert.True(recurrence.TryEnclose(Point(), output, errors, originalCuts, token));
+        Assert.True(recurrence.TryEnclose(Point(), output, diagnosticErrors, diagnosticCuts, diagnostics, token));
+        Assert.Equal(errors, diagnosticErrors);
+        Assert.Equal(originalCuts, diagnosticCuts);
+        Assert.Contains(diagnostics[0].Kind, DirectKinds);
+        Assert.Equal(diagnosticCuts[0], diagnostics[0].CutDepth);
+        Assert.True(diagnostics[0].HasSignedDifference);
+        Assert.InRange(diagnostics[0].LargestLocalRoundoff, 0, diagnostics[0].DescendantRoundoff);
+        Assert.InRange(Math.Abs(diagnostics[0].Prefix + diagnostics[0].Tail - errors[0]), 0, 1e-11);
+        Assert.InRange(diagnostics[0].SignedDifferenceLow, -errors[0], errors[0]);
+        Assert.InRange(diagnostics[0].SignedDifferenceHigh, -errors[0], errors[0]);
 
         // This legacy child keeps the identical completed image but cannot advance a qualified path to its parent.
         var h = helper ? 1.1f : 1f;
@@ -100,21 +121,38 @@ public sealed class SceneHierarchyDestinationPathTests
         var token = TestContext.Current.CancellationToken;
         var record = Assert.IsType<SceneHierarchyPointComparison>(CreateNodes(false, null)[1].DestinationPointComparison);
         var errors = Sentinels.ToArray();
-        Assert.False(record.TryEnclose(Point(), Output(), errors, token));
+        var diagnostics = new[] { DiagnosticSentinel, DiagnosticSentinel, DiagnosticSentinel };
+        Assert.False(record.TryEnclose(Point(), Output(), errors, [], diagnostics, token));
         Assert.Equal(Sentinels, errors);
+        Assert.All(diagnostics, static value => Assert.Equal(DiagnosticSentinel, value));
         using var canceled = new CancellationTokenSource();
         canceled.Cancel();
         Assert.Equal(canceled.Token, Assert.Throws<OperationCanceledException>(() =>
-            record.TryEnclose(Point(), null, errors, canceled.Token)).CancellationToken);
+            record.TryEnclose(Point(), null, errors, [], diagnostics, canceled.Token)).CancellationToken);
         Assert.Equal(Sentinels, errors);
+        Assert.All(diagnostics, static value => Assert.Equal(DiagnosticSentinel, value));
 
         // The complete exact identity image permits a finite direct comparison; original conservative row charges overflow.
         var identity = Envelope(Matrix4x4.Identity);
         var overflowing = Assert.IsType<SceneHierarchyPointComparison>(SceneHierarchyPointComparison.TryCreateDestination(
             identity, identity, null, null, Uniform(double.MaxValue)))
             .WithCompletedDestinationComparison(identity, identity, null, new double[16]);
-        Assert.False(overflowing.TryEnclose(Point(), null, errors, token));
+        Assert.False(overflowing.TryEnclose(Point(), null, errors, [], diagnostics, token));
         Assert.Equal(Sentinels, errors);
+        Assert.All(diagnostics, static value => Assert.Equal(DiagnosticSentinel, value));
+    }
+
+    /// <summary>An invalid diagnostic destination cannot partially overwrite caller results.</summary>
+    [Fact]
+    public void InvalidDiagnosticLengthPreservesCallerResults()
+    {
+        var record = Assert.IsType<SceneHierarchyPointComparison>(CreateNodes(false, null)[1].DestinationPointComparison);
+        var errors = Sentinels.ToArray();
+        var diagnostics = new[] { DiagnosticSentinel };
+        Assert.Throws<ArgumentException>(() => record.TryEnclose(Point(), null, errors, [], diagnostics,
+            TestContext.Current.CancellationToken));
+        Assert.Equal(Sentinels, errors);
+        Assert.Equal(DiagnosticSentinel, Assert.Single(diagnostics));
     }
 
     /// <summary>Uses deliberately different source references while the actual destination point cancels at its parent.</summary>

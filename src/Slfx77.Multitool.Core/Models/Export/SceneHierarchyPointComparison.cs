@@ -255,14 +255,33 @@ internal sealed class SceneHierarchyPointComparison
     /// <exception cref="OperationCanceledException">Cancellation is requested before publication.</exception>
     /// <remarks>The published lanes are identical to the lane-only overload; the cut depths add no arithmetic and are
     /// written together with the lanes.</remarks>
+    internal bool TryEnclose(ReadOnlySpan<Bound> point, SceneHierarchyOutputTransform? output, Span<double> errors,
+        Span<int> cutDepths, CancellationToken token) => TryEnclose(point, output, errors, cutDepths, [], token);
+
+    /// <summary>Copies the evaluated winning proof terms without changing any bound or publication gate.</summary>
+    /// <param name="point">Four finite exact-real point intervals with homogeneous one.</param>
+    /// <param name="output">The identical phase output owner.</param>
+    /// <param name="errors">Exactly three fallback lanes, unchanged unless the entire query completes.</param>
+    /// <param name="cutDepths">Empty, or three winning cut depths, with minus one for a full traversal.</param>
+    /// <param name="diagnostics">Empty, or three attribution lanes, unchanged on failed or canceled queries.</param>
+    /// <param name="token">Cancellation before work, at each ancestor and immediately before publication.</param>
+    /// <returns>Whether all three original finite traversals and their optional refinements completed.</returns>
+    /// <exception cref="ArgumentException">Either optional diagnostic span is neither empty nor three.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation is requested before publication.</exception>
+    /// <remarks>Attribution uses fixed private stack scratch in the same traversal. Additional descriptive sums
+    /// never feed a bound; the original arithmetic order, strict cut improvements and full-traversal tie precedence
+    /// are unchanged. Separately qualified local rounding excludes the output-root charge and legacy contributions
+    /// whose rounding was not separated. Full traversal diagnostics put the complete selected bound in Prefix.</remarks>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
         "Exact homogeneous one is a structural proof premise; approximate equality would omit real coordinate uncertainty.")]
     internal bool TryEnclose(ReadOnlySpan<Bound> point, SceneHierarchyOutputTransform? output, Span<double> errors,
-        Span<int> cutDepths, CancellationToken token)
+        Span<int> cutDepths, Span<SceneHierarchyPointAxisAttribution> diagnostics, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         if (cutDepths.Length is not (0 or 3))
             throw new ArgumentException("Cut depths require zero or three diagnostic lanes.", nameof(cutDepths));
+        if (diagnostics.Length is not (0 or 3))
+            throw new ArgumentException("Hierarchy attribution requires zero or three diagnostic lanes.", nameof(diagnostics));
         if (point.Length != 4 || errors.Length != 3 || !ReferenceEquals(_output, output) ||
             !point[3].Low.Equals(1d) || !point[3].High.Equals(1d)) return false;
         foreach (var value in point)
@@ -275,28 +294,38 @@ internal sealed class SceneHierarchyPointComparison
         Span<double> pathRoundoff = stackalloc double[3];
         Span<double> best = stackalloc double[3];
         Span<int> bestSteps = stackalloc int[3];
+        Span<SceneHierarchyPointAxisAttribution> prefixDiagnostics = diagnostics.IsEmpty
+            ? Span<SceneHierarchyPointAxisAttribution>.Empty : stackalloc SceneHierarchyPointAxisAttribution[3];
+        Span<SceneHierarchyPointAxisAttribution> bestDiagnostics = diagnostics.IsEmpty
+            ? Span<SceneHierarchyPointAxisAttribution>.Empty : stackalloc SceneHierarchyPointAxisAttribution[3];
         result.Clear();
         refined.Clear();
         pathRoundoff.Clear();
         best.Fill(double.PositiveInfinity);
         bestSteps.Fill(-1);
+        prefixDiagnostics.Fill(new SceneHierarchyPointAxisAttribution { LargestLocalRoundoffDepth = -1 });
+        bestDiagnostics.Clear();
         point.CopyTo(current);
         var destinationPath = _destinationReference is { } reference && TransformPoint(point, reference, initialReference);
         var cursor = this;
         for (var step = 0; step < MaximumDepth; step++)
         {
             token.ThrowIfCancellationRequested();
-            cursor.RefineCompletedCut(current, refined, best, bestSteps, step);
+            cursor.RefineCompletedCut(current, refined, best, bestSteps, step, prefixDiagnostics, bestDiagnostics);
             if (destinationPath && cursor._completedDestinationRuntime is { } runtime)
-                RefineDestinationPath(current, runtime, initialReference, pathRoundoff, best, bestSteps, step);
-            cursor.AccumulateLocal(current, result, refined, destinationPath ? pathRoundoff : Span<double>.Empty);
+                RefineDestinationPath(current, runtime, initialReference, pathRoundoff, best, bestSteps, step,
+                    prefixDiagnostics, bestDiagnostics);
+            cursor.AccumulateLocal(current, result, refined, destinationPath ? pathRoundoff : Span<double>.Empty,
+                prefixDiagnostics, step);
             destinationPath &= cursor._destinationLocalRoundoff;
             if (cursor._parent is null && output is null)
             {
                 // This extra final coefficient fold is optional; the original root traversal did not require it.
                 if (destinationPath && TransformPoint(current, cursor._sourceLocal, next))
-                    RefineDestinationPath(next, null, initialReference, pathRoundoff, best, bestSteps, -1);
-                return Publish(result, refined, best, bestSteps, errors, cutDepths, token);
+                    RefineDestinationPath(next, null, initialReference, pathRoundoff, best, bestSteps, -1,
+                        prefixDiagnostics, bestDiagnostics);
+                return Publish(result, refined, best, bestSteps, errors, cutDepths,
+                    prefixDiagnostics, bestDiagnostics, diagnostics, token);
             }
             if (!TransformPoint(current, cursor._sourceLocal, next)) return false;
             if (cursor._parent is null)
@@ -311,8 +340,10 @@ internal sealed class SceneHierarchyPointComparison
                         if (destinationPath) pathRoundoff[axis] = SceneHierarchyArithmetic.Sum(pathRoundoff[axis], loss);
                     }
                 if (destinationPath)
-                    RefineDestinationPath(next, output!.IdealSourceTransform, initialReference, pathRoundoff, best, bestSteps, -1);
-                return Publish(result, refined, best, bestSteps, errors, cutDepths, token);
+                    RefineDestinationPath(next, output!.IdealSourceTransform, initialReference, pathRoundoff, best, bestSteps, -1,
+                        prefixDiagnostics, bestDiagnostics);
+                return Publish(result, refined, best, bestSteps, errors, cutDepths,
+                    prefixDiagnostics, bestDiagnostics, diagnostics, token);
             }
             next.CopyTo(current);
             cursor = cursor._parent;
@@ -325,10 +356,13 @@ internal sealed class SceneHierarchyPointComparison
     /// <param name="original">The mandatory unsigned traversal, accumulated in its original row order.</param>
     /// <param name="refined">The independently refined prefix, never used to waive original finite admission.</param>
     /// <param name="pathRoundoff">Empty, or the qualified path's three separate execution-loss lanes, updated only for qualified locals.</param>
+    /// <param name="diagnostics">Empty, or private running sums and maxima of separately qualified local rounding.</param>
+    /// <param name="step">The current ancestor depth for the largest-row diagnostic.</param>
     /// <remarks>Executed rounding remains a separate nonnegative sum. Each refined axis first receives all old
     /// row charges before taking a smaller complete local candidate. Nonfinite signed arithmetic retains those
     /// old charges. Fixed scalar scratch adds no matrix array or per-point heap allocation.</remarks>
-    private void AccumulateLocal(ReadOnlySpan<Bound> point, Span<double> original, Span<double> refined, Span<double> pathRoundoff)
+    private void AccumulateLocal(ReadOnlySpan<Bound> point, Span<double> original, Span<double> refined, Span<double> pathRoundoff,
+        Span<SceneHierarchyPointAxisAttribution> diagnostics, int step)
     {
         var parentReference = _parent?._destinationReference ?? _output?.IdealSourceTransform;
         for (var axis = 0; axis < 3; axis++)
@@ -344,7 +378,14 @@ internal sealed class SceneHierarchyPointComparison
                 if (_destinationLocalRoundoff)
                 {
                     var defect = LocalReferenceDefect(_sourceLocal, _destinationReference!, parentReference, row, axis);
-                    rounding = SceneHierarchyArithmetic.Sum(rounding, SceneHierarchyArithmetic.Product(magnitude, contribution));
+                    var rowRoundoff = SceneHierarchyArithmetic.Product(magnitude, contribution);
+                    rounding = SceneHierarchyArithmetic.Sum(rounding, rowRoundoff);
+                    if (!diagnostics.IsEmpty && rowRoundoff > diagnostics[axis].LargestLocalRoundoff)
+                        diagnostics[axis] = diagnostics[axis] with
+                        {
+                            LargestLocalRoundoff = rowRoundoff,
+                            LargestLocalRoundoffDepth = step
+                        };
                     contribution = SceneHierarchyArithmetic.Sum(defect.Magnitude(), contribution);
                     if (!magnitude.Equals(0d) && !defect.Magnitude().Equals(0d))
                     {
@@ -359,6 +400,11 @@ internal sealed class SceneHierarchyPointComparison
             }
             if (_destinationLocalRoundoff && !pathRoundoff.IsEmpty)
                 pathRoundoff[axis] = SceneHierarchyArithmetic.Sum(pathRoundoff[axis], rounding);
+            if (_destinationLocalRoundoff && !diagnostics.IsEmpty)
+                diagnostics[axis] = diagnostics[axis] with
+                {
+                    DescendantRoundoff = SceneHierarchyArithmetic.Sum(diagnostics[axis].DescendantRoundoff, rounding)
+                };
             if (!_destinationLocalRoundoff || !double.IsFinite(signed.Low) || !double.IsFinite(signed.High)) continue;
             var candidate = SceneHierarchyArithmetic.Sum(prefix, SceneHierarchyArithmetic.Sum(signed.Magnitude(), rounding));
             if (double.IsFinite(candidate)) refined[axis] = Math.Min(refined[axis], candidate);
@@ -373,13 +419,18 @@ internal sealed class SceneHierarchyPointComparison
     /// <param name="best">Existing complete minima; an unsupported direct candidate leaves them untouched.</param>
     /// <param name="bestSteps">Winning cut depths, with minus one denoting the completed full-root path.</param>
     /// <param name="step">The current cut depth or minus one for the full root.</param>
+    /// <param name="prefixDiagnostics">Empty, or completed descendant-local rounding descriptions.</param>
+    /// <param name="bestDiagnostics">Empty, or private winner descriptions updated only with the corresponding cut minimum.</param>
     /// <remarks>For actual worlds D and qualified local errors E, q0*D0 = qcut*Dcut + sum(qi*Ei).
     /// Thus intermediate authoritative references cancel algebraically; only completed value intervals are
     /// subtracted. The cut is evaluated before charging its own node, whose losses already belong to Dcut.
     /// Caller-owned original admission and full traversal remain mandatory. Work and stack storage are constant
     /// per existing node visit, and failed optional transforms or nonfinite differences discard only this candidate.</remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
+        "Explicit fixed-size proof and diagnostic spans preserve separate ownership; diagnostic terms never replace arithmetic state.")]
     private static void RefineDestinationPath(ReadOnlySpan<Bound> point, SceneAffineMatrixEnvelope? matrix,
-        ReadOnlySpan<Bound> initialReference, ReadOnlySpan<double> roundoff, Span<double> best, Span<int> bestSteps, int step)
+        ReadOnlySpan<Bound> initialReference, ReadOnlySpan<double> roundoff, Span<double> best, Span<int> bestSteps, int step,
+        ReadOnlySpan<SceneHierarchyPointAxisAttribution> prefixDiagnostics, Span<SceneHierarchyPointAxisAttribution> bestDiagnostics)
     {
         Span<Bound> image = stackalloc Bound[4];
         if (matrix is null) point.CopyTo(image);
@@ -388,10 +439,15 @@ internal sealed class SceneHierarchyPointComparison
         {
             var difference = image[axis] - initialReference[axis];
             if (!double.IsFinite(difference.Low) || !double.IsFinite(difference.High)) continue;
-            var candidate = SceneHierarchyArithmetic.Sum(difference.Magnitude(), roundoff[axis]);
+            var tail = difference.Magnitude();
+            var candidate = SceneHierarchyArithmetic.Sum(tail, roundoff[axis]);
             if (!double.IsFinite(candidate) || candidate >= best[axis]) continue;
             best[axis] = candidate;
             bestSteps[axis] = step;
+            if (!bestDiagnostics.IsEmpty)
+                bestDiagnostics[axis] = Describe(prefixDiagnostics[axis],
+                    step < 0 ? SceneHierarchyPointBoundKind.DestinationRoot : SceneHierarchyPointBoundKind.DestinationPath,
+                    step, roundoff[axis], tail, difference);
         }
     }
 
@@ -401,37 +457,80 @@ internal sealed class SceneHierarchyPointComparison
     /// <param name="best">Three private minima of complete cut candidates; nonfinite candidates leave them unchanged.</param>
     /// <param name="bestSteps">The traversal step that produced each minimum, for diagnostics only.</param>
     /// <param name="step">The current traversal step, zero at the queried node.</param>
+    /// <param name="prefixDiagnostics">Empty, or the existing prefix's qualified local-rounding descriptions.</param>
+    /// <param name="bestDiagnostics">Empty, or private descriptions for the same complete cut minima.</param>
     /// <remarks>The current node's complete matrix comparison already includes its local, ancestor and output-root
     /// losses. Each cut is evaluated before its local charge, and is published only if the original traversal succeeds.
     /// Signed destination differences retain cancellation only within this complete remaining tail; they never
-    /// cancel the separately charged descendant prefix. A strictly smaller finite candidate replaces the minimum.</remarks>
+    /// cancel the separately charged descendant prefix. A strictly smaller finite candidate replaces the minimum.
+    /// The descriptive component tail is summed separately from zero; its different addition order never changes
+    /// the original bound's row-by-row accumulation onto the prefix.</remarks>
     private void RefineCompletedCut(ReadOnlySpan<Bound> point, ReadOnlySpan<double> prefix, Span<double> best,
-        Span<int> bestSteps, int step)
+        Span<int> bestSteps, int step, ReadOnlySpan<SceneHierarchyPointAxisAttribution> prefixDiagnostics,
+        Span<SceneHierarchyPointAxisAttribution> bestDiagnostics)
     {
         if (_completedMatrixComparison is not { } comparison) return;
         for (var axis = 0; axis < 3; axis++)
         {
             var candidate = prefix[axis];
+            var tail = 0d;
+            var kind = SceneHierarchyPointBoundKind.ComponentCut;
+            Bound? signedDifference = null;
             for (var row = 0; row < 4; row++)
-                candidate = SceneHierarchyArithmetic.Sum(candidate, SceneHierarchyArithmetic.Product(
-                    point[row].Magnitude(), comparison[row * 4 + axis]));
+            {
+                var loss = SceneHierarchyArithmetic.Product(point[row].Magnitude(), comparison[row * 4 + axis]);
+                candidate = SceneHierarchyArithmetic.Sum(candidate, loss);
+                if (!bestDiagnostics.IsEmpty) tail = SceneHierarchyArithmetic.Sum(tail, loss);
+            }
             if (_completedDestinationRuntime is { } runtime)
-                candidate = Math.Min(candidate, SceneHierarchyArithmetic.Sum(prefix[axis], SignedCut(point, runtime, comparison, axis)));
+            {
+                var signedTail = SignedCut(point, runtime, comparison, axis, out var difference);
+                var signedCandidate = SceneHierarchyArithmetic.Sum(prefix[axis], signedTail);
+                if (!bestDiagnostics.IsEmpty && signedCandidate < candidate)
+                {
+                    kind = SceneHierarchyPointBoundKind.SignedCut;
+                    tail = signedTail;
+                    signedDifference = difference;
+                }
+                candidate = Math.Min(candidate, signedCandidate);
+            }
             if (!double.IsFinite(candidate) || candidate >= best[axis]) continue;
             best[axis] = candidate;
             bestSteps[axis] = step;
+            if (!bestDiagnostics.IsEmpty)
+                bestDiagnostics[axis] = Describe(prefixDiagnostics[axis], kind, step, prefix[axis], tail, signedDifference);
         }
     }
+
+    /// <summary>Copies a winner and its existing prefix description without performing proof arithmetic.</summary>
+    /// <param name="accumulated">Qualified local-rounding sums and maxima at this cut.</param>
+    /// <param name="kind">The selected complete candidate.</param><param name="step">Its cut depth or minus one.</param>
+    /// <param name="prefix">Its already evaluated prefix.</param><param name="tail">Its tail magnitude.</param>
+    /// <param name="difference">The finite signed tail interval when the selected candidate retained one.</param>
+    /// <returns>A fixed-size value describing only this candidate.</returns>
+    private static SceneHierarchyPointAxisAttribution Describe(SceneHierarchyPointAxisAttribution accumulated,
+        SceneHierarchyPointBoundKind kind, int step, double prefix, double tail, Bound? difference = null) => accumulated with
+    {
+        Kind = kind,
+        CutDepth = step,
+        Prefix = prefix,
+        Tail = tail,
+        HasSignedDifference = difference.HasValue,
+        SignedDifferenceLow = difference?.Low ?? 0,
+        SignedDifferenceHigh = difference?.High ?? 0
+    };
 
     /// <summary>Contracts complete signed component deviations before taking their final magnitude.</summary>
     /// <param name="point">Point intervals after all strict-descendant local contractions.</param>
     /// <param name="runtime">The completed immutable actual world image qualified during attachment.</param>
     /// <param name="comparison">The independently certified symmetric component bounds.</param>
     /// <param name="axis">Comparison-space output column.</param>
+    /// <param name="signedDifference">Receives the finite completed dot interval, or default when the cut is unsupported.</param>
     /// <returns>A complete finite tail bound, or infinity preserving every preexisting candidate.</returns>
     private double SignedCut(ReadOnlySpan<Bound> point, SceneAffineMatrixEnvelope runtime,
-        ReadOnlySpan<double> comparison, int axis)
+        ReadOnlySpan<double> comparison, int axis, out Bound signedDifference)
     {
+        signedDifference = default;
         var sum = Bound.Exact(0);
         var initialized = false;
         for (var row = 0; row < 4; row++)
@@ -444,7 +543,9 @@ internal sealed class SceneHierarchyPointComparison
             sum = initialized ? sum + term : term;
             initialized = true;
         }
-        return double.IsFinite(sum.Low) && double.IsFinite(sum.High) ? sum.Magnitude() : double.PositiveInfinity;
+        if (!double.IsFinite(sum.Low) || !double.IsFinite(sum.High)) return double.PositiveInfinity;
+        signedDifference = sum;
+        return sum.Magnitude();
     }
 
     /// <summary>Intersects independently proved image and symmetric deviations without inventing a value on disagreement.</summary>
@@ -497,11 +598,18 @@ internal sealed class SceneHierarchyPointComparison
     /// <param name="bestSteps">The traversal step behind each cut minimum.</param>
     /// <param name="errors">The caller's original fallback lanes.</param>
     /// <param name="cutDepths">Empty, or three lanes receiving the winning cut step, or minus one for the full traversal.</param>
+    /// <param name="prefixDiagnostics">Empty, or complete traversal descriptions of separately qualified local rounding.</param>
+    /// <param name="bestDiagnostics">Empty, or the private description behind each complete cut minimum.</param>
+    /// <param name="diagnostics">Empty, or caller-owned lanes published only after original finite admission and cancellation checks.</param>
     /// <param name="token">Cancellation checked immediately before copying.</param>
     /// <returns>Whether every lane is finite and publication completed.</returns>
     /// <exception cref="OperationCanceledException">Cancellation is requested before publication.</exception>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
+        "The fixed-size proof, fallback and diagnostic spans remain explicit until their shared atomic publication gate.")]
     private static bool Publish(ReadOnlySpan<double> result, ReadOnlySpan<double> refined, ReadOnlySpan<double> best, ReadOnlySpan<int> bestSteps,
-        Span<double> errors, Span<int> cutDepths, CancellationToken token)
+        Span<double> errors, Span<int> cutDepths, ReadOnlySpan<SceneHierarchyPointAxisAttribution> prefixDiagnostics,
+        ReadOnlySpan<SceneHierarchyPointAxisAttribution> bestDiagnostics, Span<SceneHierarchyPointAxisAttribution> diagnostics,
+        CancellationToken token)
     {
         foreach (var error in result)
             if (!double.IsFinite(error)) return false;
@@ -511,6 +619,13 @@ internal sealed class SceneHierarchyPointComparison
             var full = Math.Min(result[axis], refined[axis]);
             errors[axis] = Math.Min(full, best[axis]);
             if (!cutDepths.IsEmpty) cutDepths[axis] = best[axis] < full ? bestSteps[axis] : -1;
+            if (!diagnostics.IsEmpty)
+            {
+                var fullKind = refined[axis] < result[axis]
+                    ? SceneHierarchyPointBoundKind.SignedLocalTraversal : SceneHierarchyPointBoundKind.OriginalTraversal;
+                diagnostics[axis] = best[axis] < full ? bestDiagnostics[axis] : Describe(prefixDiagnostics[axis],
+                    fullKind, -1, full, 0);
+            }
         }
         return true;
     }

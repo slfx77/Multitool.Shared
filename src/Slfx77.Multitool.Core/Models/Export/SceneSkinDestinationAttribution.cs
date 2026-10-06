@@ -92,6 +92,8 @@ internal readonly record struct SceneSkinBindDestinationSplit
     internal SceneAxisFlags ContractionUsed { get; init; }
     /// <summary>The winning cut's traversal step per axis, minus one for the full traversal, minus two when no contraction completed.</summary>
     internal SceneAxisIndices CutDepth { get; init; }
+    /// <summary>The completed hierarchy candidate per axis, or None when optional contraction did not complete.</summary>
+    internal SceneHierarchyPointAttribution HierarchyAttribution { get; init; }
 
     /// <summary>The hierarchy term behind the published lane.</summary>
     /// <param name="axis">Zero through two.</param>
@@ -141,6 +143,8 @@ public readonly record struct SceneSkinDestinationAttribution
     public int ContractedSlots { get; init; }
     /// <summary>For a single unit influence, the winning cut step per axis: minus one for the full traversal, minus two when absent.</summary>
     public SceneAxisIndices SingleUnitCutDepth { get; init; }
+    /// <summary>The completed single unit influence's hierarchy candidate per axis, or None when unavailable or not single unit.</summary>
+    public SceneHierarchyPointAttribution SingleUnitHierarchyAttribution { get; init; }
     /// <summary>The weight conversion allowance supplied by the certificate.</summary>
     public SceneAxisTriple WeightConversion { get; init; }
     /// <summary>The arithmetic-only weighted-point rounding over actual palette domains.</summary>
@@ -194,6 +198,7 @@ public readonly record struct SceneSkinDestinationAttribution
         PaletteRoundoff = terms.Palette,
         ContractedSlots = terms.ContractedSlots,
         SingleUnitCutDepth = terms.SingleUnitCutDepth,
+        SingleUnitHierarchyAttribution = terms.SingleUnitHierarchyAttribution,
         WeightConversion = terms.WeightConversion,
         WeightedPointRounding = terms.WeightedPointRounding,
         GroupedMatrixRounding = terms.GroupedMatrixRounding,
@@ -224,6 +229,8 @@ internal readonly record struct SceneSkinRefinementTerms
     internal int ContractedSlots { get; init; }
     /// <summary>The single unit influence's winning cut per axis.</summary>
     internal SceneAxisIndices SingleUnitCutDepth { get; init; }
+    /// <summary>The completed single unit influence's hierarchy attribution; default is None for all other cases.</summary>
+    internal SceneHierarchyPointAttribution SingleUnitHierarchyAttribution { get; init; }
     /// <summary>The certificate's weight conversion allowance.</summary>
     internal SceneAxisTriple WeightConversion { get; init; }
     /// <summary>The arithmetic-only weighted-point rounding.</summary>

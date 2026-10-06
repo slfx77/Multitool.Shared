@@ -74,6 +74,7 @@ internal static class SceneSkinPositionRefinement
         var activeCount = 0;
         var singleUnitSlot = -1;
         var contractedSlots = 0;
+        var singleUnitHierarchyAttribution = default(SceneHierarchyPointAttribution);
         try
         {
             for (var slot = 0; slot < indices.Length; slot++)
@@ -95,6 +96,7 @@ internal static class SceneSkinPositionRefinement
                     singleUnitCuts[0] = split.CutDepth.X;
                     singleUnitCuts[1] = split.CutDepth.Y;
                     singleUnitCuts[2] = split.CutDepth.Z;
+                    singleUnitHierarchyAttribution = split.HierarchyAttribution;
                 }
                 SceneSkinInfluencePreparation.RuntimeOperands(joint.SourceRuntime, sourcePalette);
                 SceneSkinInfluencePreparation.RuntimeOperands(joint.DestinationRuntime, destinationPalette);
@@ -200,6 +202,7 @@ internal static class SceneSkinPositionRefinement
                 Palette = SceneAxisTriple.From(paletteSum),
                 ContractedSlots = contractedSlots,
                 SingleUnitCutDepth = SceneAxisIndices.From(singleUnitCuts),
+                SingleUnitHierarchyAttribution = singleUnitSlot >= 0 ? singleUnitHierarchyAttribution : default,
                 WeightConversion = SceneAxisTriple.From(weightErrors),
                 WeightedPointRounding = SceneAxisTriple.From(weightedRounding),
                 GroupedMatrixRounding = SceneAxisTriple.From(groupedRounding),

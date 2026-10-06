@@ -440,7 +440,15 @@ public sealed class ModelGltfHierarchyProgressTests
             Slot2 = SceneSkinSlotIdentity.None, Slot3 = SceneSkinSlotIdentity.None,
             OriginalBound = new SceneAxisTriple(.3, .4, .5), RefinedBound = new SceneAxisTriple(.125, .4, .25),
             RefinedWins = new SceneAxisFlags(true, false, true), PointRoundingSource = new SceneAxisIndices(2, 1, 0),
-            SingleUnitCutDepth = new SceneAxisIndices(3, -1, 0)
+            SingleUnitCutDepth = new SceneAxisIndices(3, -1, 0),
+            SingleUnitHierarchyAttribution = new SceneHierarchyPointAttribution(
+                new SceneHierarchyPointAxisAttribution
+                {
+                    Kind = SceneHierarchyPointBoundKind.DestinationPath, CutDepth = 3,
+                    Prefix = .125, Tail = .25, DescendantRoundoff = .125,
+                    HasSignedDifference = true, SignedDifferenceLow = -.125, SignedDifferenceHigh = .25,
+                    LargestLocalRoundoff = .0625, LargestLocalRoundoffDepth = 1
+                }, default, default)
         };
         progress.NativePositionCompleted(.6, .6, attribution);
         var failure = new NotSupportedException("attributed point");
@@ -456,6 +464,22 @@ public sealed class ModelGltfHierarchyProgressTests
         Assert.Equal(AttributedWins, Assert.IsType<bool[]>(copied["witnessRefinedWins"]));
         Assert.Equal(AttributedSources, Assert.IsType<int[]>(copied["pointRoundingSource"]));
         Assert.Equal(3, Assert.IsType<int[]>(copied["singleUnitCutDepth"])[0]);
+        var hierarchy = Assert.IsType<Dictionary<string, object?>[]>(copied["singleUnitHierarchyAttribution"]);
+        Assert.Equal(3, hierarchy.Length);
+        Assert.Equal("DestinationPath", hierarchy[0]["kind"]);
+        Assert.Equal(3, hierarchy[0]["cutDepth"]);
+        Assert.Equal(.125, hierarchy[0]["prefix"]);
+        Assert.Equal(.25, hierarchy[0]["tail"]);
+        Assert.Equal(.125, hierarchy[0]["descendantRoundoff"]);
+        Assert.Equal(.0625, hierarchy[0]["largestLocalRoundoff"]);
+        Assert.Equal(1, hierarchy[0]["largestLocalRoundoffDepth"]);
+        var signed = Assert.IsType<double[]>(hierarchy[0]["signedDifference"]);
+        Assert.Equal(-.125, signed[0]);
+        Assert.Equal(.25, signed[1]);
+        Assert.Equal("None", hierarchy[1]["kind"]);
+        Assert.Null(hierarchy[1]["prefix"]);
+        Assert.Null(hierarchy[1]["cutDepth"]);
+        Assert.Null(hierarchy[1]["signedDifference"]);
 
         progress.VisitVertex(156);
         progress.NativePositionOriginal(source, .9);

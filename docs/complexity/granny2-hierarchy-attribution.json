@@ -1,0 +1,256 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "date": "2026-10-06",
+  "baseCommit": "8eea115782e98a36eab4efb551a741fd33b19296",
+  "scope": "Changed/new authored callables in eight production and four test files for hierarchy winner attribution. Unchanged nested callbacks and methods, generated record equality/copy/deconstruction members and broader export behavior are excluded.",
+  "sourceHashDefinition": "Exact full working-tree file-byte SHA-256 and length, including checkout newlines. Each source key below identifies the containing file for its review; any file edit invalidates that source's rows. baseCommit identifies the starting checkpoint, not committed coverage of these bytes.",
+  "callableCount": 28,
+  "productionCallableCount": 17,
+  "testCallableCount": 11,
+  "newTestCases": 1,
+  "sources": {
+    "point": {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+      "sourceBytes": 46642,
+      "sourceSha256": "d1d425049f8b9562942f9ab2650d09bc80eba6b4058c54659fad89d8db725e24"
+    },
+    "triple": {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointAttribution.cs",
+      "sourceBytes": 1344,
+      "sourceSha256": "08ed20f7fc98e40ffac55ec7660ac7219a6dc5ce0fa7e4d2f37bcbb5731bcb0b"
+    },
+    "axis": {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointAxisAttribution.cs",
+      "sourceBytes": 2643,
+      "sourceSha256": "1b30b75c833e29d555450d177b987ddec70d662c61553623ed715f341a392428"
+    },
+    "kind": {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointBoundKind.cs",
+      "sourceBytes": 1100,
+      "sourceSha256": "68e4d4c7b3d878e5587803f51030b5a8bbf974782c8de8c3d3c3eb67c8636bfc"
+    },
+    "bind": {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinBindError.cs",
+      "sourceBytes": 22837,
+      "sourceSha256": "68857cd6e6e8e90e96f3ea1895ecf431eeaa0cce8b864e5413d2df5d303fa7a2"
+    },
+    "skinAttribution": {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinDestinationAttribution.cs",
+      "sourceBytes": 14790,
+      "sourceSha256": "ec50ee595771f5701e705e28dca0ab41d77aaba1a1646b6578841369d1311dc4"
+    },
+    "refinement": {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinPositionRefinement.cs",
+      "sourceBytes": 15231,
+      "sourceSha256": "52602a6c32c284587a4b96df07c1a2275be1ff6f75d6714aed3091f0e1c414c1"
+    },
+    "progress": {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyProgress.cs",
+      "sourceBytes": 24531,
+      "sourceSha256": "4fe2e668c297028c8ff32090f57c6ecd9f9ba83002d5a3905adb67cd5840edb3"
+    },
+    "pathTests": {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyDestinationPathTests.cs",
+      "sourceBytes": 13344,
+      "sourceSha256": "f07426786fa4269e3ddb64e8c57ce3dc87445d375b15a8280375a7ce4c0cc9a1"
+    },
+    "pointTests": {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointComparisonTests.cs",
+      "sourceBytes": 36084,
+      "sourceSha256": "d63b06356198bb755826ca0a5cc1d738b0c1b675d85596fea34dd602bab2db85"
+    },
+    "cutTests": {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchySignedDestinationCutTests.cs",
+      "sourceBytes": 13859,
+      "sourceSha256": "9e9daa4ecf34ad7480100a2e2eec4792ac26914826a97c216b78db9c0bea45c4"
+    },
+    "progressTests": {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyProgressTests.cs",
+      "sourceBytes": 26393,
+      "sourceSha256": "76a8fdd015444a7098bb0705483def9a132095b74070d55593482b6ea41a89ac"
+    }
+  },
+  "nonCallableDeclarations": {
+    "kind": "Seven enum values: None(default0), OriginalTraversal, SignedLocalTraversal, ComponentCut, SignedCut, DestinationPath, DestinationRoot. No callable bodies.",
+    "axis": "Ten public automatic init properties: Kind, CutDepth, Prefix, Tail, DescendantRoundoff, HasSignedDifference, SignedDifferenceLow, SignedDifferenceHigh, LargestLocalRoundoff, LargestLocalRoundoffDepth. Fixed scalar value storage, no retained references.",
+    "triple": "Three positional automatic properties X/Y/Z; the explicitly declared positional constructor is counted below, synthesized accessors are not counted again.",
+    "skinAttribution": "Three new automatic value properties: SceneSkinBindDestinationSplit.HierarchyAttribution, SceneSkinRefinementTerms.SingleUnitHierarchyAttribution, SceneSkinDestinationAttribution.SingleUnitHierarchyAttribution. Default values contain None axes.",
+    "pathTests": "DirectKinds and DiagnosticSentinel are fixed static fixture fields, not separate authored callables."
+  },
+  "inputs": {
+    "D": "Retained optional ancestor depth, capped at MaximumDepth=256.",
+    "I": "Retained ordered skin influence slots; each active slot may query a bounded hierarchy.",
+    "dimensions": "Four point lanes, sixteen matrix components and three result/attribution axes are constants.",
+    "tests": "Fixed fixture depths, matrices, influence rows and sample counts; no input-size scaling is claimed from test execution."
+  },
+  "commonExternalCosts": "Existing interval/outward-arithmetic kernels, immutable collection indexing, value copying, cancellation/exception dispatch and runtime allocation/GC are external primitive costs. Test rows also invoke xUnit assertions/diagnostics and existing proof/System.Numerics kernels. No reviewed callable performs I/O; only terminal snapshot creation adds diagnostic heap objects.",
+  "invariants": [
+    "Diagnostics never feed numerical admission or bound selection. Existing operation order, finite/cancellation checks, strict candidate improvement and full-traversal tie precedence remain authoritative. Component Prefix+Tail is descriptive and need not reproduce the published bound bit for bit because the descriptive tail starts at zero.",
+    "OriginalTraversal and SignedLocalTraversal report their complete selected bound in Prefix and zero Tail. Signed intervals are present only for a winning finite signed cut/path. Qualified local rounding excludes unsplit legacy contributions and output-root cost; DestinationRoot Prefix includes root cost, but DescendantRoundoff/LargestLocalRoundoff do not.",
+    "LargestLocalRoundoff is the largest qualified row charge |q|R, retaining the first strictly greatest positive charge's depth; all-zero charges report depth-1. Completed-cut diagnostics describe only their strict-descendant prefix, while full traversals include all visited qualified locals.",
+    "Query scratch is fixed and caller diagnostic lanes publish only after the same complete original proof succeeds. Bind publication additionally requires its unchanged palette-rounding completion. Only a completed single-unit influence publishes skin hierarchy attribution; absent, failed or multi-influence cases retain None.",
+    "Existing serialized fields remain unchanged. New singleUnitHierarchyAttribution is a three-axis array with invariant enum names, explicit None/Unknown and null unavailable terms or absent signed range. Snapshot allocations occur only on terminal refusal, not per point query."
+  ],
+  "validation": {
+    "status": "Final incremental Full Core build and191 cases pass after style-only Publish cleanup; Media46 cases passed before that local extraction.",
+    "builds": {
+      "core1": "Full759 warnings/0errors,00:01:37.01",
+      "media1": "Full254 warnings/0errors,00:00:32.17",
+      "remaining": "Core2 Full197 warnings/0errors in00:00:40.65; no PointComparison diagnostics."
+    },
+    "tests": {
+      "corePassed": 191,
+      "mediaPassed": 46,
+      "scope": "191 unique Core cases pass twice (not382 unique cases), final5.594seconds;46 disjoint Media cases pass in7.680seconds. Style-only extraction does not change arithmetic, types or API."
+    },
+    "diagnostics": "One new S3358 in Publish was addressed by the fullKind local extraction. Two S1244 unit-weight comparisons in SceneSkinPositionRefinement are inherited from destination-path-build1, not introduced here; coordinating agent verified the prior diagnostics.",
+    "acceptance": "No consumer, retail, saved-readback, release or performance acceptance claimed; main agent owns validation receipts."
+  },
+  "reviews": [
+    {
+      "source": "point",
+      "callables": [
+        "TryEnclose(point, output, errors, cutDepths, token)",
+        "TryEnclose(point, output, errors, cutDepths, diagnostics, token)"
+      ],
+      "inputs": "D-node admitted chain, fixed point/result lanes and empty-or-three optional diagnostic spans.",
+      "time": "O(D); the existing overload delegates with empty attribution, and the new overload performs constant diagnostic work per original visit.",
+      "auxiliarySpace": "O(1); two private three-axis attribution spans only when requested, alongside existing fixed scratch. No heap or retained point state.",
+      "assumptionsAndExternalCosts": "Validates optional span shapes before traversal. Same-owner/finite/homogeneous-point premises, complete original traversal and cancellation remain mandatory. Prefix/winner metadata is private until Publish; downstream interval, transform and cut kernels retain their existing costs."
+    },
+    {
+      "source": "point",
+      "callables": [
+        "AccumulateLocal(point, original, refined, pathRoundoff, diagnostics, step)",
+        "RefineCompletedCut(point, prefix, best, bestSteps, step, prefixDiagnostics, bestDiagnostics)",
+        "RefineDestinationPath(point, matrix, initialReference, roundoff, best, bestSteps, step, prefixDiagnostics, bestDiagnostics)",
+        "SignedCut(point, runtime, comparison, axis, out signedDifference)"
+      ],
+      "inputs": "Fixed four-row/three-axis images and bounds, already accumulated prefix and qualified local-rounding metadata.",
+      "time": "O(1) per ancestor visit; finite fixed row/axis loops, additional descriptive sums/maxima and value copies.",
+      "auxiliarySpace": "O(1); scalar/interval locals, borrowed spans and existing four-interval path image scratch.",
+      "assumptionsAndExternalCosts": "AccumulateLocal reuses the existing row-roundoff product for diagnostics and preserves original proof accumulation. Component descriptive tails use independent sums; SignedCut returns the same magnitude plus its already completed interval. Winner descriptions change only with corresponding strict minima; ties keep prior precedence. Unsupported/nonfinite optional evidence preserves original candidates. Interval helpers and Describe are external fixed costs."
+    },
+    {
+      "source": "point",
+      "callables": [
+        "Describe(accumulated, kind, step, prefix, tail, difference)",
+        "Publish(result, refined, best, bestSteps, errors, cutDepths, prefixDiagnostics, bestDiagnostics, diagnostics, token)"
+      ],
+      "inputs": "Fixed completed proof/attribution lanes; optional finite signed interval.",
+      "time": "O(1); fixed record field copies and three-axis admission/minimum/publication.",
+      "auxiliarySpace": "O(1); value records only, no retained caller storage.",
+      "assumptionsAndExternalCosts": "Describe does no proof arithmetic. Publish requires original result finiteness and checks cancellation before writing any caller lane; full traversal wins a cut tie and original traversal wins a signed-local tie. Signed absence remains explicit through flag/zero endpoints. Fixed copies and exception dispatch are external costs."
+    },
+    {
+      "source": "triple",
+      "callables": [
+        "SceneHierarchyPointAttribution(SceneHierarchyPointAxisAttribution X, SceneHierarchyPointAxisAttribution Y, SceneHierarchyPointAxisAttribution Z)",
+        "SceneHierarchyPointAttribution.this[int axis].get",
+        "From(ReadOnlySpan<SceneHierarchyPointAxisAttribution>)"
+      ],
+      "inputs": "Exactly three fixed axis records or axis index0..2.",
+      "time": "O(1); value construction, one bounded switch or three span reads.",
+      "auxiliarySpace": "O(1); immutable fixed value storage, no heap/borrowed span retention.",
+      "assumptionsAndExternalCosts": "The indexer rejects other indices; internal From relies on its caller's three-lane premise. Constructor is explicitly declared through positional record syntax. Runtime value copying and invalid-index exception dispatch are external."
+    },
+    {
+      "source": "bind",
+      "callables": [
+        "DestinationErrors(point, output, errors, out SceneSkinBindDestinationSplit split, token)"
+      ],
+      "inputs": "Fixed point/bind/palette terms and completed destination recurrence of depthD.",
+      "time": "O(D) for the existing optional hierarchy query plus constant palette and attribution copying.",
+      "auxiliarySpace": "O(1); three added axis records on stack and a fixed value triple in the split.",
+      "assumptionsAndExternalCosts": "Initial split defaults to None; hierarchy attribution copies only after transform, hierarchy query, finite palette accumulation and cancellation all succeed. Numeric fallback/minima and existing cut depths are unchanged. Underlying hierarchy/numerical kernels remain external; no new per-query heap allocation."
+    },
+    {
+      "source": "refinement",
+      "callables": [
+        "Refine(influences, point, weightErrors, sourceErrors, destinationErrors, out attribution, token)"
+      ],
+      "inputs": "I ordered slots with admitted weights/palettes, each active slot's bounded hierarchy and fixed point.",
+      "time": "O(I*D) existing refinement, plus constant candidate attribution copies per relevant slot.",
+      "auxiliarySpace": "O(1) added value metadata; existing fixed scratch and possible three-bound comparison allocation are unchanged.",
+      "assumptionsAndExternalCosts": "Captures provisional single-unit metadata during slot work but copies it into completed terms only when final singleUnitSlot>=0. A later active slot cannot leak stale metadata into a multi-influence result. Existing arithmetic, work, cancellation, failure fallback and old diagnostic fields are untouched. Existing per-slot proof and optional comparison allocation costs are external."
+    },
+    {
+      "source": "skinAttribution",
+      "callables": [
+        "SceneSkinDestinationAttribution.Complete(in SceneSkinRefinementTerms)"
+      ],
+      "inputs": "Fixed completed refinement terms, with single-unit eligibility established by the caller.",
+      "time": "O(1); adds one fixed triple copy to existing completion.",
+      "auxiliarySpace": "O(1); larger fixed value record, no additional object/array.",
+      "assumptionsAndExternalCosts": "Only the already evaluated attribution value is copied; it participates in no proof minimum. Default/incomplete starting attribution remains None. Caller final-eligibility gating and runtime value-copy costs are external."
+    },
+    {
+      "source": "progress",
+      "callables": [
+        "AttributionSnapshot(SceneSkinDestinationAttribution)",
+        "HierarchyAttributionSnapshot(SceneHierarchyPointAttribution)",
+        "HierarchyAxisSnapshot(SceneHierarchyPointAxisAttribution)"
+      ],
+      "inputs": "One fixed completed point attribution with three value-only hierarchy axes.",
+      "time": "O(1); fixed dictionary/array construction and enum-name lookup.",
+      "auxiliarySpace": "O(1); three new axis dictionaries, their array and at most three two-double signed intervals, allocated only during terminal snapshot creation.",
+      "assumptionsAndExternalCosts": "Retains all prior fields and adds one new axis-array key. None/unknown names yield null numeric terms; signed range requires both a known available kind and HasSignedDifference. Enum.GetName supplies invariant names with Unknown fallback. Dictionary insertion, boxing, enum lookup and allocation/GC are external; no proof/source owner is retained."
+    },
+    {
+      "source": "pathTests",
+      "callables": [
+        "AncestorRuntimeCutCancelsAcrossDifferentReferences(bool helper, bool converted)",
+        "AvailablePathCannotBypassOriginalAdmissionOrCancellation()",
+        "InvalidDiagnosticLengthPreservesCallerResults()"
+      ],
+      "inputs": "Four existing helper/output theory rows, one existing guard case and one new malformed-span case; fixed depth-two fixtures.",
+      "time": "O(1) for these fixtures; bounded proof calls, three-axis comparisons and three stored parent samples.",
+      "auxiliarySpace": "O(1); fixed result/cut/attribution arrays and exception/assertion data.",
+      "assumptionsAndExternalCosts": "Requires identical numeric errors and cut depths with/without diagnostics, correct direct winner kind/signed range and bounded local-rounding metadata. Foreign output, cancellation, original overflow and invalid diagnostic length preserve caller sentinels. Existing helper/root/legacy containment checks remain. Framework, production and stored matrix execution costs are external."
+    },
+    {
+      "source": "pathTests",
+      "callables": [
+        "AvailablePathCannotBypassOriginalAdmissionOrCancellation: new Assert.All lambda after owner mismatch",
+        "AvailablePathCannotBypassOriginalAdmissionOrCancellation: changed Assert.Throws cancellation lambda",
+        "AvailablePathCannotBypassOriginalAdmissionOrCancellation: new Assert.All lambda after cancellation",
+        "AvailablePathCannotBypassOriginalAdmissionOrCancellation: new Assert.All lambda after unsigned overflow",
+        "InvalidDiagnosticLengthPreservesCallerResults: Assert.Throws lambda"
+      ],
+      "inputs": "One fixed diagnostic value per equality callback, or captured fixed query/diagnostic arrays for exception callbacks.",
+      "time": "O(1) each; equality assertion, pre-canceled query or invalid-length rejection before traversal.",
+      "auxiliarySpace": "O(1); three noncapturing assertion delegates and bounded captured query closures/point arrays.",
+      "assumptionsAndExternalCosts": "The three separately authored equality callbacks each inspect three lanes. Exception callbacks invoke real production rejection paths; they do not simulate failure. Delegate/framework/exception costs are external."
+    },
+    {
+      "source": "pointTests",
+      "callables": [
+        "DestinationReferenceContractionContainsRotatedDeepChain(bool mixedWeights)"
+      ],
+      "inputs": "Two existing fixed deep-chain skin cases: single unit versus mixed repeated/negative/zero weights.",
+      "time": "O(1) for fixed depth, influence count and sample/profile/schedule loops; production query dependence is O(I*D).",
+      "auxiliarySpace": "O(1) fixed fixture/proof/assertion storage.",
+      "assumptionsAndExternalCosts": "Missing recurrence and mixed influences must expose None; a completed single-unit path must carry a non-None kind and its existing cut depth. Other invariance and runtime containment assertions remain. Unchanged nested callbacks are not recounted. Existing production and framework costs are external."
+    },
+    {
+      "source": "cutTests",
+      "callables": [
+        "SignedCutsKeepDescendantPrefixAndIndependentAxisWinners()"
+      ],
+      "inputs": "Existing fixed three-node signed-cut fixture with independent winning axes.",
+      "time": "O(1); depth-three query, fixed scalar/vector assertions.",
+      "auxiliarySpace": "O(1); one added three-axis attribution array.",
+      "assumptionsAndExternalCosts": "Preserves expected3,3,1 bounds and2,1,0 cut depths; X attribution must retain prefix2/tail1. Legacy unsplit contributions are not reported as separate rounding, so descendant rounding iszero and largest-charge depth is-1. Fixed proof/matrix/framework costs are external."
+    },
+    {
+      "source": "progressTests",
+      "callables": [
+        "NativePositionAttributionFollowsItsPoint()"
+      ],
+      "inputs": "One supplied fixed destination attribution, terminal snapshot and subsequent different vertex.",
+      "time": "O(1); fixed snapshot/assertion count.",
+      "auxiliarySpace": "O(1); fixed attribution plus terminal dictionaries/arrays.",
+      "assumptionsAndExternalCosts": "Checks invariant DestinationPath/None names, scalar fields, nullable signed interval and absent-lane nulls while preserving existing cut-depth fields. Moving to the next point must clear the prior attribution. Framework/dictionary/serialization-allocation costs are external; fixture values are diagnostic data, not a geometry proof."
+    }
+  ]
+}

@@ -9,29 +9,29 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: complete sparse native animation export (October 5).**
+**Active: real-asset animation conversion and visual check (October 5).**
 
-Shared runtime checkpoint `cee50839` allows one fresh, separately charged motion
-retry when the first normal certificate refuses a conservative image after useful
-raw-position rejection. Original source/direction admission remains; a singular
-retry still fails and incomplete measurements cannot become accepted windows.
-The two Media runtime files and focused test file are committed. Final Full build
-passes (254 aggregate warnings, zero errors); all 45 focused Media cases pass.
-Unchanged Core retains its earlier 143-case result. Review and receipt:
-`docs/complexity/granny2-motion-runtime-images.json` and
-`docs/validation/granny2-motion-runtime-images-20261005.json`.
+AWE `544faa3` adopts Shared runtime `cee50839`. Both unchanged native-animation
+fixture regressions now pass: sparse root motion 106.638 seconds and quadratic
+shear 81.787 seconds, each within its original 120-second limit. Actual operation
+publication, saved-GLB readback, independent forward/backward replay and retained
+compatibility preparation pass, alongside nine static cases. Full portable build:
+563 warnings, zero errors. Shared has 45 focused Media passes after Full build;
+unchanged Core retains its earlier 143-case result. No tolerance or work-limit change.
 
-AWE `edd2267` records accepted pin `1e2cd790`: Full portable build, nine static
-checks and unchanged quadratic animation/readback/replay pass (82.138 seconds).
-Sparse still aborts at its original 120-second limit; its 45-second diagnostic
-reaches .743 of two seconds with a normal-domain refusal. Current working AWE pin
-is candidate `cee50839`; Full portable build10 is running. Next: unchanged sparse
-and quadratic consumer regressions, then deliberate pin/receipt adoption.
+The completed fix permits one separately charged full motion retry after a first
+conservative normal refusal and useful raw-position rejection. Original source and
+direction admission remain; singular retries still fail. Runtime files:
+`ModelGltfGranny2StaticEvidence.cs`, `ModelGltfGranny2StaticMeasurement.cs`.
+Receipts: `docs/validation/granny2-motion-runtime-images-20261005.json` and AWE
+`docs/validation/native-normal-adoption-20261005.json`. Earlier failures are retained.
 
-No new render or GUI acceptance is claimed. Last authentic visuals remain linked
-below. All six milestones and TB1-TB6 remain active; broader animation/corpus,
-GUI, R1/R2 and release acceptance remain open. Peer changes and Bethesda source
-and pins stay preserved. No WSL, backups, clones, payload copies or publication.
+Next is bounded real NewsReporter model plus idle-clip conversion and authentic
+native previews. AWE's Full Windows build is running at the committed pin. These
+synthetic passes do not establish retail animation or GUI acceptance. Last verified
+visuals remain linked below. All six milestones and TB1-TB6 stay active; full corpus,
+GUI, R1/R2 and release work remains. Peer edits and Bethesda pins are preserved.
+No WSL, backups, clones, payload copies or publication.
 
 **Last verified runtime: qualified Granny texture selection (October 5).**
 

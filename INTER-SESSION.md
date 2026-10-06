@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 5: Shared cee50839 deferred-normal retry committed; Full build and45 Media passes. AWE edd2267 adopts1e2cd790 (static9/quadratic82.138s pass, sparse120 still aborts); working cee50839 candidate Full build10 running. Next unchanged consumer regressions. Peer dirt/BMT pins preserved; full program remains open. |
+| `foundation` | Shared foundation and AWE migration | October 5: AWE544faa3 adopts Shared cee50839; Full portable563/0, static9 and unchanged sparse106.638s/quadratic81.787s pass. Shared45 Media passes;143 prior Core retained. Full Windows build running; next real-asset animated conversion/native preview. Full program/GUI/retail/release remain open; peer dirt/BMT pins preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,9 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Native animation fixtures pass - October 5:** AWE544faa3 adopts exact Shared cee50839 after Full portable563/0, static9 and unchanged sparse106.638s/quadratic81.787s passes. Actual operation publication, independent saved-GLB replay/seek and compatibility preparation pass with original120s limits/assertions. Shared45 Media passes and prior143 Core checks remain. Conservative first-normal refusal now permits one same-source charged retry; true singular/resource failures remain. Earlier failures preserved. Windows build is running before bounded real-asset conversion and native preview. Synthetic fixture acceptance does not close retail, GUI, full animation or release gates; all M1-M6/TB1-TB6 remain active.
+
 
 - **Deferred normal retry - October 5:** Shared cee50839 permits one separately charged full motion retry after a first conservative normal refusal and useful raw-position rejection. Original domain admission remains; singular retries and marked resource failures still propagate. Final Full254/0 and45 Media cases pass, including five new controls; unchanged Core retains143 prior passes. AWE edd2267 adopts earlier1e2cd790 with static9 and unchanged quadratic82.138s pass; sparse120 still aborts. Working cee50839 candidate Full build10 is running, followed by unchanged sparse/quadratic checks. Receipts and current files are linked in WORKING-STATE. No new render/GUI/release claim; full program remains active, peer dirt/BMT pins preserved.
 

@@ -171,7 +171,7 @@
   },
   "deferredNormalCandidate": {
     "baseCommit": "ab0dc3e3ae225b64817755bfa11d198ecb6a6ef0",
-    "status": "shared-component-passed-consumer-pending",
+    "status": "component-and-retained-consumer-animation-passed",
     "change": "Defer only a first broad normal-certificate refusal after original native position/direction admission and a useful raw-position failure. Permit one separately charged full geometry retry using the same source range; propagate the original refusal if not replaced and never defer a second pass. Marked resource failures and cancellation propagate.",
     "source": [
       {
@@ -215,7 +215,61 @@
       "skipped": 0
     },
     "review": "No admission, cancellation, resource-failure or partial-evidence blocker identified by focused review.",
-    "consumer": "AWE edd2267 currently adopts prior1e2cd790; this follow-up is not yet adopted.",
+    "consumer": {
+      "scope": "Synthetic actual-operation, saved-GLB and forward/backward replay passed, nine static cases retained. Retail conversion, rendered export, GUI and release remain open.",
+      "sharedCommit": "cee508393093b5f62c850bd708639ee1bd36c3aa",
+      "applicationCommit": "544faa3084969b249abd1a8d683d09514d87fc01",
+      "receiptSha256": "cacb1a39f44e2790705935310580846b0bc76a1cb85959487fd838833ece9cc9",
+      "receipt": "C:/dev/Multitool/AweMultitool/docs/validation/native-normal-adoption-20261005.json",
+      "build": {
+        "framework": "net10.0",
+        "warnings": 563,
+        "elapsed": "00:03:53.76",
+        "profile": "Full",
+        "changedFileDiagnostics": 0,
+        "errors": 0
+      },
+      "tests": {
+        "sparse": {
+          "receipt": "TestOutput/native-normal-adoption-20261005/sparse-deferred1/run.json",
+          "skipped": 0,
+          "caseSeconds": [
+            106.638
+          ],
+          "passed": 1,
+          "unchangedTimeoutSeconds": 120,
+          "failed": 0
+        },
+        "quadratic": {
+          "receipt": "TestOutput/native-normal-adoption-20261005/quadratic-deferred1/run.json",
+          "skipped": 0,
+          "caseSeconds": [
+            81.787
+          ],
+          "passed": 1,
+          "unchangedTimeoutSeconds": 120,
+          "failed": 0
+        },
+        "static": {
+          "receipt": "TestOutput/native-normal-adoption-20261005/static-deferred1/run.json",
+          "skipped": 0,
+          "caseSeconds": [
+            0.409,
+            0.942,
+            0.408,
+            0.009,
+            0.428,
+            0.089,
+            0.086,
+            0.027,
+            0.002
+          ],
+          "passed": 9,
+          "unchangedTimeoutSeconds": 120,
+          "failed": 0
+        }
+      }
+    },
     "evidence": [
       {
         "path": "TestOutput/native-motion-images-20261005/deferred-build1.log",

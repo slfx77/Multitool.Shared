@@ -12,43 +12,49 @@ consumer integration and release acceptance remain separate states.
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
 **Active: complete AWE real-model animated export (October 6).**
 
-Shared b101640f fixes lost correlation in the native curve verifier's ideal blend
-reference. It retains the original ordered native runtime-error graph and all
-source admission, accuracy and work limits. The captured Reporter Bip01 root
-rotation now admits Full/Start/End pose references under PC24 and PC53. Full Core
-build: 314 warnings, zero errors, no changed-file diagnostics; 309 focused cases
-pass. The preceding four new linear-fixture duration errors were corrected without
-changing assertions; their failed receipt remains recorded.
+Canonical Shared 026a061c carries completed runtime matrix images through the
+existing destination motion hierarchy. It reuses image-aware FloatProduct,
+preserves references/derivatives, factor order and the single output root, and
+charges added work and phase-local storage under the existing caps. Full Core:
+758 warnings/0 errors, no changed-file diagnostics; 332 focused cases pass,
+including four new integration/work/cancellation cases. Production change is
+SceneGranny2MotionComparison.cs; tests are SceneHierarchyRuntimeContractionTests.cs.
 
-Earlier Shared 383f4d74 clears current geometry diagnostics before a motion retry
-(89 focused cases pass); abc31be5 avoids expected optional PC24 endpoint exceptions
-without changing the fallback (125 focused cases pass). All three changes are
-committed in canonical Shared. Current runtime file: SceneGranny2CurveTaylor.cs;
-new regressions: SceneGranny2CorrelatedTaylorTests.cs.
+The preceding bb29de57 contracts factor/source world errors before propagation;
+319 focused cases pass. Its actual AWE build42 passes Full563/0 in189.84s.
+The bounded Reporter motion candidate improves .0010336918 to .0009569422,
+but selected position stays .0008597456 against the fixed .0005 limit.
+AWE 7f897e9 records that result and its independent palette-error attribution.
 
-AWE dabc804 records candidate b101640f / build41: Full portable 563 warnings,
-zero errors, 181.83 seconds, no changed-file diagnostics. The actual Reporter
-operation still cancels at its original 120-second limit (121.387 seconds elapsed,
-101,130,240-byte peak working set); no output. It accepted only 36 tiny windows,
-reaching 1.2417635e-10 seconds. This does not establish meaningful clip coverage
-or an end-to-end speedup. Accepted pin 703e34e6 remains unchanged; the clean working
-submodule is b101640f. No new render or GUI acceptance is claimed.
+AWE 36de1c3 records exact candidate026a061c / build43: Full portable563/0,
+167.39s, no changed-file diagnostics. Application runtime remains cf086303;
+accepted Shared pin703e34e6 stays unchanged. Working candidate026a061c is clean.
+On the same actual Reporter window [0,.00020833335], the new motion candidate is
+.0009507073 (about0.65% smaller); selected position is still .0008597456.
+The33.402s diagnostic uses96,460,800 bytes peak. No full export was repeated.
 
-The bounded same-payload diagnostic confirms the root normalization problem is
-resolved: the complete source/destination motion comparison now exists on
-[0, .00020833335]. Vertex 0 still has position bound .0008597456 against .0005;
-the motion candidate is .0010336918. Reference endpoint residuals and curvature
-are small, but source/destination rounding allowances dominate. Y destination
-rounding alone reaches .000528253. Next: tighten those existing runtime bounds
-against the same ideal reference, retaining all grouping/native guarantees.
-Do not repeat an unchanged full export or raise tolerances, keys or work caps.
+The measured Y palette allowance is .0004773142 before the final vertex dot;
+arithmetic-only dot allowance is .0000303749. A separate36.455s inverse-bind
+probe shows .0002839847 inherited translation allowance before that product.
+Using the image-aware product there yields .0003058188, still worse than the
+already retained .0002954200. No speculative inverse-bind change was made.
+Next: attribute local-factor and ancestor-world error on the head joint chain,
+then tighten a measured inherited allowance using existing contracts. Preserve
+native sampling, all clips/slots/keys, finite admission, accuracy and work caps.
 
-Receipts: docs/validation/granny2-correlated-taylor-20261006.json,
-docs/validation/granny2-correlated-window-20261006.json, and AWE's
-docs/validation/granny2-correlated-taylor-adoption-20261006.json. All owned jobs
-are terminal. Peer dirt, Bethesda claims/pins and all M1-M6/TB1-TB6 requirements
-remain preserved. Consumer, broader corpus, native GUI, full-animation and release
-acceptance remain open. No WSL, backup, worktree, payload copy, push or release.
+Receipts: docs/validation/granny2-early-runtime-contraction-20261006.json and
+granny2-hierarchy-runtime-images-20261006.json; actual-consumer records in AWE's
+docs/validation/granny2-early-runtime-adoption-20261006.json and
+granny2-hierarchy-runtime-adoption-20261006.json. Ignored bounded-probe details
+are in TestOutput/near-zero-position-20261006/hierarchy-runtime-window-026a
+and hierarchy-bind-attribution-026a; exact candidate payload manifest is
+hierarchy-runtime-026a-payload.json. Reuse that payload for focused diagnostics.
+
+All owned checks are terminal. No strict native animated Reporter output or new
+GUI/render/release acceptance. Peer dirt and Bethesda claims/pins are preserved;
+all M1-M6/TB1-TB6 remain incomplete. No WSL, new backups/checkouts, payload copies,
+pushes or releases. Earlier b101640f correlation/root-normalization fix and its
+failed120s actual export remain documented; do not rerun unchanged conversions.
 
 **Last verified runtime: qualified Granny texture selection (October 5).**
 

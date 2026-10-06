@@ -63,7 +63,8 @@ public sealed class SceneGranny2MotionComparison
             cancellationToken.ThrowIfCancellationRequested();
             var node = destination[nodeIndex];
             if (node.Motion is null) return null;
-            work += node.Motion.Count * 3L;
+            // Three phase compositions and three contractions against the same completed local images.
+            work += node.Motion.Count * 6L;
             factors += node.Motion.Count;
             for (var factorIndex = 0; factorIndex < node.Motion.Count; factorIndex++)
             {
@@ -212,7 +213,12 @@ public sealed class SceneGranny2MotionComparison
         catch (ArithmeticException) { return null; }
     }
 
-    /// <summary>Executes each child-to-parent factor chain after its parent, including the actual output root once.</summary>
+    /// <summary>Contracts each completed local image before hierarchy propagation, including the actual output root once.</summary>
+    /// <param name="nodes">Matching admitted factor images and motion owners in child-to-parent factor order.</param>
+    /// <param name="phase">The full output-time window or one of its endpoints.</param>
+    /// <param name="output">The separately admitted coordinate root, outside the local factor images.</param>
+    /// <param name="token">Cancels traversal, per-factor contraction and composition.</param>
+    /// <returns>Complete world graphs retaining the original ideal values and derivatives.</returns>
     private static Scalar[][] Compose(IReadOnlyList<SceneHierarchyDestinationNode> nodes, int phase,
         SceneHierarchyOutputTransform? output, CancellationToken token)
     {
@@ -246,6 +252,7 @@ public sealed class SceneGranny2MotionComparison
                 for (var factor = node.Motion!.Count - 1; factor >= 0; factor--)
                 {
                     var local = node.Motion[factor].Phase(phase).ToArray();
+                    SceneMotionRuntimeImages.ContractErrors(local, node.DestinationFactors[factor], token);
                     result = result is null ? local : SceneHierarchyArithmetic.FloatProduct(local, result);
                 }
                 worlds[index] = result!;

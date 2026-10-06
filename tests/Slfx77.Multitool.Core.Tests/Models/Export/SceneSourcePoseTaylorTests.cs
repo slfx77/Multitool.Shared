@@ -26,12 +26,12 @@ public sealed class SceneSourcePoseTaylorTests
         var source = SceneSourcePoseBounds.Enclose(evaluator, 0, .125f, .375f, cancellationToken: token);
         var originalWorld = source.WorldMatrices[1].Components.ToArray();
         var charged = 0;
-        var result = SceneSourcePoseTaylor.TryCreate(source, 72, count => charged += count, token);
+        var result = SceneSourcePoseTaylor.TryCreate(source, 96, count => charged += count, token);
         Assert.NotNull(result);
         Assert.Same(source, result.Source);
         Assert.Same(document, result.Source.Document);
-        // One channel, three skins, eleven stored identities and three node/local/palette graph passes.
-        Assert.Equal(72, charged);
+        // One channel, three skins, eleven stored identities and three local/world/contraction/palette passes.
+        Assert.Equal(96, charged);
         Assert.InRange(result.RetainedBytes, 1, SceneGranny2AnimationSampling.MaximumWorkingBytes);
         CheckSamples(evaluator, result);
         for (var phase = SceneSourcePoseTaylor.Start; phase <= SceneSourcePoseTaylor.End; phase++)
@@ -49,8 +49,8 @@ public sealed class SceneSourcePoseTaylorTests
             AssertReference(result.Skin(0, 0, phase)[13], 19.5 + y, dy, quadratic ? 1 : 0);
             AssertReference(result.World(5, phase)[13], 20.5 + y, dy, quadratic ? 1 : 0);
             AssertReference(result.Skin(2, 0, phase)[12], 9.5 + x, dx, quadratic ? 2 : 0);
-            Assert.Equal(result.Skin(0, 0, phase).ToArray(), result.World(2, phase).ToArray());
-            Assert.Equal(result.Skin(1, 0, phase).ToArray(), result.World(4, phase).ToArray());
+            AssertContractedReference(result.Skin(0, 0, phase), result.World(2, phase));
+            AssertContractedReference(result.Skin(1, 0, phase), result.World(4, phase));
             Assert.Equal(result.World(1, phase).ToArray(), result.Skin(1, 0, phase).ToArray());
         }
         Assert.Equal(originalWorld, source.WorldMatrices[1].Components);
@@ -139,7 +139,7 @@ public sealed class SceneSourcePoseTaylorTests
         var before = prior.World(1, SceneSourcePoseTaylor.Full).ToArray();
         SceneSourcePoseTaylor? published = null;
         var exhausted = Assert.Throws<NotSupportedException>(() => published =
-            SceneSourcePoseTaylor.TryCreate(prior.Source, 71, null, token));
+            SceneSourcePoseTaylor.TryCreate(prior.Source, 95, null, token));
         Assert.True(SceneBoundResourceFailure.IsResourceFailure(exhausted));
         Assert.Null(published);
         var failure = new NotSupportedException("external persistent work refusal");
@@ -237,6 +237,21 @@ public sealed class SceneSourcePoseTaylorTests
         {
             Assert.True(certificate[lane].IsFinite);
             Assert.InRange((double)actual[lane / 4, lane % 4], certificate[lane].LowInclusive, certificate[lane].HighInclusive);
+        }
+    }
+
+    /// <summary>Allows a completed rigid-world image to tighten error without changing its palette reference or derivatives.</summary>
+    /// <param name="expected">The original palette graph before independent world-image contraction.</param>
+    /// <param name="actual">The corresponding rigid world after contraction.</param>
+    private static void AssertContractedReference(ReadOnlySpan<Node> expected, ReadOnlySpan<Node> actual)
+    {
+        Assert.Equal(expected.Length, actual.Length);
+        for (var lane = 0; lane < expected.Length; lane++)
+        {
+            Assert.Equal(expected[lane].Value, actual[lane].Value);
+            Assert.Equal(expected[lane].First, actual[lane].First);
+            Assert.Equal(expected[lane].Second, actual[lane].Second);
+            Assert.InRange(actual[lane].Error, 0, expected[lane].Error);
         }
     }
 

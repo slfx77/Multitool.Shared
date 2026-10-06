@@ -135,7 +135,8 @@ internal sealed class SceneSourcePoseTaylor
             {
                 Charge(count);
                 owner.PrepareLocals(phase, tracks, locals, frames, token);
-                Charge(count);
+                // Charge composition and completed-world contraction before either pass executes.
+                Charge(checked(count * 2));
                 owner.ComposeWorlds(phase, locals, frames, state, stack, token);
                 Charge(joints);
                 owner.ComposeSkins(phase, token);
@@ -201,7 +202,7 @@ internal sealed class SceneSourcePoseTaylor
         }
     }
 
-    /// <summary>Traverses original parents iteratively, retaining rigid palette replacement before ordinary child composition.</summary>
+    /// <summary>Completes and contracts each original world before its children, retaining rigid palette replacement.</summary>
     /// <param name="phase">The synchronized proof phase.</param><param name="locals">Prepared local certificates.</param>
     /// <param name="frames">Prepared native frame certificates.</param><param name="state">Reusable traversal markers.</param>
     /// <param name="stack">Reusable bounded parent stack.</param><param name="token">Cancellation for each edge and node.</param>
@@ -241,6 +242,7 @@ internal sealed class SceneSourcePoseTaylor
                 else if (parent < 0) locals.AsSpan(node * 16, 16).CopyTo(result);
                 else Product(locals.AsSpan(node * 16, 16), World(parent, phase),
                     definition.WorldComposition == SceneWorldComposition.Granny1Pc53, result);
+                SceneMotionRuntimeImages.ContractErrors(result, Source.WorldMatrices[node], token);
                 state[node] = 2;
             }
         }

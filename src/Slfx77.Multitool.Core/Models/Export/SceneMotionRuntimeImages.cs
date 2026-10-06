@@ -10,11 +10,11 @@ internal static class SceneMotionRuntimeImages
 {
     /// <summary>Reduces owned phase errors against an independently completed image without changing its reference graph.</summary>
     /// <param name="phase">Sixteen admitted matrix scalars for the whole window or one of its endpoints.</param>
-    /// <param name="runtime">The same joint's completed runtime image over that whole window.</param>
+    /// <param name="runtime">The same matrix's completed runtime image over that whole window.</param>
     /// <param name="token">Cancels each lane and atomic publication.</param>
     /// <exception cref="ArgumentException">The phase does not contain sixteen matrix lanes.</exception>
     /// <exception cref="OperationCanceledException">Cancellation leaves every phase lane unchanged.</exception>
-    /// <remarks>The caller retains exact source, joint, bind and output correspondence. A whole-window image
+    /// <remarks>The caller retains exact source, window, factor or joint, bind and output correspondence. A whole-window image
     /// also encloses endpoint execution, but its values never replace the smooth phase reference or derivatives.
     /// Inconsistent optional evidence retains the original phase. Work and stack storage are O(1); no image or
     /// runtime samples are allocated, and original-domain admission remains authoritative.</remarks>

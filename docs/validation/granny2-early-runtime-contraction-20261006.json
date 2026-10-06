@@ -1,0 +1,155 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "b4971d98551d5d85eeda82d9f61b3cec3138402f",
+  "status": "full-build-and-319-focused-cases-pass",
+  "scope": "Apply the existing completed-runtime image contraction before errors propagate through destination factors and source world hierarchies.",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2MotionComparison.cs",
+      "sha256": "7bf588a8167be49ec3b3656c3177a4592f4e35f8b2fe2c24a98c1b9f279fa0cf"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSourcePoseTaylor.cs",
+      "sha256": "6a394af88908d1dfb83fff6b7f34486923c1fc36f380b865bd969ed03f0a2c01"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneMotionRuntimeImages.cs",
+      "sha256": "78594e46affc7c5dfcc1edf1b531d34c540db3d9d5989161160650c959a74127"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyRuntimeContractionTests.cs",
+      "sha256": "0bab459eaf8d84ac59edc374419b68cf08ffce4101e49272694313614d97dd1a"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneSourcePoseTaylorTests.cs",
+      "sha256": "e9ec2215c7dace46dad84b07a801b412145099bbcf41ea797d657520da7e7829"
+    }
+  ],
+  "implementation": [
+    "SceneGranny2MotionComparison.Compose contracts the private copy of each exact factor phase against its matching DestinationFactors image before FloatProduct.",
+    "SceneSourcePoseTaylor.ComposeWorlds contracts each completed native, rigid or ordinary world against the original Source.WorldMatrices image before children consume it.",
+    "Existing ContractErrors preserves ideal values/derivatives and admits only a smaller finite runtime Error; optional inconsistent evidence falls back atomically.",
+    "Whole-window images cover both endpoint phases. The original source, factor, window, native dispatch and coordinate-root correspondence remain authoritative.",
+    "The additional three-per-factor and three-per-node passes are charged before execution. Global work/byte/time limits, original sampling, output data and accuracy thresholds are unchanged."
+  ],
+  "build": {
+    "profile": "Full",
+    "configuration": "Release",
+    "isolated": true,
+    "warnings": 758,
+    "errors": 0,
+    "seconds": 96.34,
+    "changedFileDiagnostics": 0,
+    "log": "TestOutput/near-zero-position-20261006/early-runtime-build1.log"
+  },
+  "tests": {
+    "passed": 319,
+    "failed": 0,
+    "skipped": 0,
+    "newCases": 4,
+    "seconds": 4.263,
+    "runnerSeconds": 9.6632655,
+    "filters": [
+      "*SceneHierarchyRuntimeContractionTests",
+      "*SceneTrsLocalMotionTests",
+      "*SceneMotionRuntimeErrorTests",
+      "*SceneGranny2RuntimePaletteImagesTests",
+      "*SceneGranny2CurveTaylorTests",
+      "*SceneGranny2SrtTaylorTests",
+      "*SceneSourcePoseTaylorTests",
+      "*SceneGranny2TransformTaylorTests",
+      "*SceneGranny2SkinTaylorTests",
+      "*SceneGranny2MotionComparisonTests",
+      "*SceneGranny2SkinMotionTests",
+      "*SceneMotionRuntimeErrorTests",
+      "*SceneGranny2RoundImageTests",
+      "*SceneGranny2CurveBoundsTests",
+      "*SceneGranny2QuaternionSamplerTests"
+    ],
+    "payload": [
+      {
+        "file": "Slfx77.Multitool.Core.dll",
+        "sha256": "191d869775ff2e93edd2121d958f1dd31f74468870c1fda193d9144c26c0e718"
+      },
+      {
+        "file": "Slfx77.Multitool.Core.Tests.dll",
+        "sha256": "f54b65454d63d68697a74ba971838adb4873538a496a800d670e2eba593d4a8a"
+      }
+    ],
+    "result": "TestOutput/near-zero-position-20261006/early-runtime-tests1/tests.xml",
+    "coverage": [
+      "PC24/PC53 static native parent contraction reduces child errors while preserving reference endpoint bits and actual native matrix containment.",
+      "Exact and deliberately wider valid factor images demonstrate inherited tightening while retaining a deliberate .125 written displacement and immutable borrowed motion owners.",
+      "New work passes are charged; one-item-short budgets and cancellation publish no partial source owner.",
+      "Existing mixed native/ordinary/rigid hierarchy samples and analytic derivative checks remain; exact budget becomes96 instead of72 because three passes over eight nodes are now charged. Rigid world references stay identical while their error may contract."
+    ]
+  },
+  "callableReview": [
+    {
+      "source": {
+        "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2MotionComparison.cs",
+        "sha256": "7bf588a8167be49ec3b3656c3177a4592f4e35f8b2fe2c24a98c1b9f279fa0cf"
+      },
+      "methods": [
+        "TryCreate",
+        "Compose"
+      ],
+      "time": "O(N+F+J) for admission and O(N+F) for destination composition",
+      "auxiliarySpace": "O(N+F+J) retained combined graphs; constant stack scratch per contraction",
+      "assumptions": "N nodes, F bounded helper factors, J original source joints; three fixed phases, sixteen lanes.",
+      "externalCosts": "Original native source preparation remains; added contractions perform finite interval arithmetic only."
+    },
+    {
+      "source": {
+        "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSourcePoseTaylor.cs",
+        "sha256": "6a394af88908d1dfb83fff6b7f34486923c1fc36f380b865bd969ed03f0a2c01"
+      },
+      "methods": [
+        "TryCreate",
+        "ComposeWorlds"
+      ],
+      "time": "O(N+J+T) traversal plus existing native-curve selection costs",
+      "auxiliarySpace": "O(N+J) retained graphs and O(N) scratch",
+      "assumptions": "N nodes, J source joints, T retained channels; fixed three phases and native matrix schedules.",
+      "externalCosts": "Existing curve evaluation and caller work callback; no new I/O or ownership."
+    },
+    {
+      "source": {
+        "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyRuntimeContractionTests.cs",
+        "sha256": "0bab459eaf8d84ac59edc374419b68cf08ffce4101e49272694313614d97dd1a"
+      },
+      "methods": [
+        "NativeParentContractionReachesChildWithUnchangedReference",
+        "WrittenFactorContractionImprovesSkinBoundWithoutMutatingBorrowedMotion",
+        "Destination",
+        "ThreePhaseContractionChargesAndCancellationRemainAtomic",
+        "CreateSource",
+        "WithWorlds",
+        "CreateFactor",
+        "Widen",
+        "AssertReferenceBits"
+      ],
+      "time": "O(1) per fixed two-node fixture",
+      "auxiliarySpace": "O(1)",
+      "assumptions": "Fixed matrices, two source nodes, three written factors and three phases.",
+      "externalCosts": "Original native evaluator and admitted bounds; assertion and fixture allocation."
+    },
+    {
+      "source": {
+        "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneSourcePoseTaylorTests.cs",
+        "sha256": "e9ec2215c7dace46dad84b07a801b412145099bbcf41ea797d657520da7e7829"
+      },
+      "methods": [
+        "MixedForestPreservesActualMatricesAndAnalyticDerivatives",
+        "AccountingAndFailureIdentityRemainBoundedAndAtomic",
+        "AssertContractedReference"
+      ],
+      "time": "O(1) for fixed fixtures; O(L) for L compared scalar lanes",
+      "auxiliarySpace": "O(1) additional comparison storage",
+      "assumptions": "Existing bounded fixture graphs and sixteen-lane world/skin matrices.",
+      "externalCosts": "Original sample/evaluator and assertions unchanged."
+    }
+  ],
+  "acceptance": "Portable component acceptance only. AWE candidate adoption and measured real-model benefit are pending; no new complete animated file or visual acceptance is claimed. M1-M6/TB1-TB6 remain active."
+}

@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 6: Shared d81938c4 tightens written constant/component motion, Core337/Media52 pass. AWE27b6bdd records build44 Full563/0 in130.07s. Real Reporter selected bound .0006948511 improves from .0008597456 but still exceeds .0005; optional motion .0006983814. No full export repeat or accepted pin change (703e34e6); clean working candidate d81938c4. Next source X/Z operation images and remaining joint error, retaining all original limits. All jobs terminal; peer/BMT claims preserved; full program and native retail animation incomplete. |
+| `foundation` | Shared foundation and AWE migration | October 6: Shared236f7c1f finalized-frame contraction, Core352 passes. AWE0a6c2c3 build45 Full563/0,131.42s. Reporter selected .0006948511 still fails .0005; optional .0006979614 is only a small improvement. Source attribution locates root quaternion/basis rounding. Next bounded stored-norm images reuse native polynomial; pending source UNBUILT, exact files in WORKING-STATE. Accepted pin703e34e6 unchanged, clean working candidate236f7c1f. Checks terminal; peer claims preserved; program and native retail export incomplete. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,9 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Finalized source frames - October 6:** Shared236f7c1f and352 focused passes integrate early frame contraction. AWE0a6c2c3 records build45 Full563/0 and actual Reporter selected .0006948511, still above .0005. Optional improvement is minor; source-chain attribution points to root native quaternion normalization. No unchanged full export repeat. Next at-most256 stored-norm images reuse the native six-operation factor; pending edits are unbuilt and exact Foundation files are listed in WORKING-STATE. Accepted pins/peer claims preserved; checks terminal; full program remains incomplete.
+
 
 - **Written local components - October 6:** Shared d81938c4 preserves exact signed-unit channels and per-component quaternion matrix images; Core337/Media52 pass. AWE27b6bdd records actual build44 Full563/0 and bounded Reporter selected .0006948511 (previous .0008597456), still above .0005. Optional motion .0006983814; diagnostic30.819s/95,748,096B. No repeated full export, new native animated output or accepted pin change. Current files, receipts, remaining source X/Z and written-joint contributions are in WORKING-STATE. All jobs terminal; peer/BMT claims and unfinished program remain preserved.
 

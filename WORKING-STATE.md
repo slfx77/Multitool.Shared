@@ -12,43 +12,42 @@ consumer integration and release acceptance remain separate states.
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
 **Active: complete AWE real-model animated export (October 6).**
 
-Shared d81938c4 preserves constant signed-unit scale arithmetic and component
-quaternion matrix bounds in written local motion. The common quaternion helper
-now lives in Core; Media delegates to it. Original finite admission, source
-sampling, all clips/slots/keys and accuracy/work limits remain unchanged.
-Core 337 and Media 52 focused cases pass. Final Core/Media build has 451 warnings,
-zero errors and no changed-file diagnostics. Core cases preceded analyzer-only
-annotations; final Media checks include them. The component source receipt is
-docs/validation/granny2-local-components-20261006.json.
+Shared236f7c1f contracts finalized native frame errors before hierarchy
+composition using the existing scalar helper. Full Core758/0 and all352 focused
+cases pass, including15 new SRT/cancellation/propagation cases. Extra work is
+charged per actual native track; rest charges and source arithmetic remain.
+AWE0a6c2c3 records actual candidate236f7c1f/build45, Full portable563/0 in131.42s
+with no changed-file diagnostics. Runtime remains cf086303 and accepted Shared
+pin703e34e6 stays unchanged; clean working candidate is236f7c1f.
 
-AWE 27b6bdd records candidate d81938c4, Full portable build44: 563 warnings,
-zero errors, 130.07 seconds and no changed-file diagnostics. Application runtime
-remains cf086303; accepted Shared pin 703e34e6 is unchanged. The clean working
-submodule is the tested d81938c4 candidate, not an accepted pin adoption.
+The same Reporter window [0,.00020833335] still selects .0006948511464806923
+against .0005. Optional motion changes only .000698381436457634 to
+.0006979614372650643. Bounded comparison27.78s/95,670,272B; no full export repeat.
+Source-chain attribution21.60s/94,326,784B locates roughly1.1e-6/1.2e-6 native
+root quaternion error and3.1e-6 basis error already at Bip01, before descendants.
+Source frame contraction is valid but does not close that dominant rounding gap.
 
-The same real Reporter window [0,.00020833335] now has selected position bound
-.0006948511464806923, down from .0008597456196489582, but still above .0005.
-The optional motion bound falls from .0009507073355274673 to
-.000698381436457634. This bounded diagnostic took 30.819 seconds and peaked at
-95,748,096 bytes. It completed without publishing a native animated model.
-No unchanged full conversion was repeated. Source rounding still contributes
-.0002555004 on X and .0002583182 on Z; the written Y contribution drops from
-.0005275006 to .0002432187. Next inspect established source operation images
-and remaining written-joint error before selecting the next code change.
+In progress: complete stored-norm polynomial images using at most the existing
+256-value cap and the original native six-operation factor. Foundation owns
+SceneGranny2PoseMath.cs, SceneGranny2NormalizationImages.cs,
+SceneGranny2SrtBounds.cs and only the complexity remarks in SceneSourcePoseBounds.cs;
+tests go in SceneGranny2StoredNormImageTests.cs. This pending source is UNBUILT.
+Preserve original interval/domain admission, centered-polynomial fallback,
+quantum, singleton handling, cancellation and all conversion accuracy/work caps.
+The retained PC53 factor must not acquire a Float32 store. No BMT claimed files
+are involved. Next compile focused tests and measure actual consumer effect.
 
-Actual consumer receipt: AweMultitool/docs/validation/
-granny2-local-components-adoption-20261006.json. Ignored details are in
-TestOutput/near-zero-position-20261006/local-components-window-d819; exact
-consumer payload is identified by local-components-d819-payload.json.
-Earlier hierarchy/inverse-bind measurements and failed full runs remain recorded.
+Receipts: docs/validation/granny2-source-frame-contraction-20261006.json and
+AweMultitool/docs/validation/granny2-source-frame-adoption-20261006.json.
+Ignored bounded details: TestOutput/near-zero-position-20261006/
+source-frame-window-236f and source-chain-attribution-236f; exact payload manifest
+source-frame-236f-payload.json. Prior d81938c4 selected bound improvement and all
+older failed exports remain recorded; do not repeat unchanged full runs.
 
-All owned checks are terminal. No strict native animated Reporter output or new
-GUI/render/release acceptance. Peer dirt and Bethesda claims/pins are preserved;
-all M1-M6/TB1-TB6 remain incomplete. No WSL, new backups/checkouts, payload copies,
-pushes or releases. Real-model size review confirms small static/compatibility
-GLBs, duplicate texture/timeline storage in older outputs, and an explicitly
-unverified saved Reporter Blender diagnostic; those are not strict conversion
-acceptance. Do not infer full-model savings from the image-only fixture.
+All owned build/probe processes are terminal while the next source change is
+being prepared. No strict native animated Reporter output or new GUI/render/
+release acceptance. Peer dirt/Bethesda claims/pins preserved; all M1-M6/TB1-TB6
+remain incomplete. No WSL, new backups/checkouts, payload copies or publication.
 
 **Last verified runtime: qualified Granny texture selection (October 5).**
 

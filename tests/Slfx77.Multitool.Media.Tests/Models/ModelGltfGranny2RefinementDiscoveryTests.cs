@@ -85,6 +85,56 @@ public sealed class ModelGltfGranny2RefinementDiscoveryTests
             [(1, 2), (0, 1)], static _ => false, static _ => { }, token));
     }
 
+    /// <summary>Successful probes consume the optional allowance even when a repair batch remains partial or empty.</summary>
+    /// <param name="mixed">Whether alternate probes request repairs instead of every singleton passing.</param>
+    /// <param name="expectedRequests">The exact number of failed probes before the independent probe cap.</param>
+    [Theory]
+    [InlineData(false, 0)]
+    [InlineData(true, 32)]
+    public void PassingAndMixedProbesStopAtTheIndependentWorkCap(bool mixed, int expectedRequests)
+    {
+        var probes = new List<float>();
+        var enumerated = 0;
+        var charged = 0;
+        var count = ModelGltfGranny2RefinementDiscovery.Collect(Windows(() => enumerated++), point =>
+        {
+            // This interval and the imminent callback must both have been charged before the callback runs.
+            Assert.Equal(enumerated + probes.Count + 1, charged);
+            probes.Add(point);
+            return mixed && probes.Count % 2 == 0;
+        }, work => charged += work, TestContext.Current.CancellationToken);
+
+        Assert.Equal(64, ModelGltfGranny2RefinementDiscovery.MaximumProbes);
+        Assert.Equal(expectedRequests, count);
+        Assert.Equal(64, probes.Count);
+        Assert.Equal(64, probes.Distinct().Count());
+        Assert.Equal(22, enumerated);
+        Assert.Equal(86, charged);
+        Assert.Equal(21.5f, probes[^1]);
+    }
+
+    /// <summary>Cancellation from the final allowed callback still propagates instead of returning a capped result.</summary>
+    [Fact]
+    public void CancellationInsideLastAllowedProbePreventsCompletedDiscovery()
+    {
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var probed = 0;
+        var enumerated = 0;
+        var charged = 0;
+        var error = Assert.Throws<OperationCanceledException>(() =>
+            ModelGltfGranny2RefinementDiscovery.Collect(Windows(() => enumerated++), _ =>
+            {
+                Assert.Equal(enumerated + probed + 1, charged);
+                if (++probed == 64) cancellation.Cancel();
+                return false;
+            }, work => charged += work, cancellation.Token));
+
+        Assert.Equal(cancellation.Token, error.CancellationToken);
+        Assert.Equal(64, probed);
+        Assert.Equal(22, enumerated);
+        Assert.Equal(86, charged);
+    }
+
     /// <summary>Refuses any read beyond the partial final interval of the bounded repair batch.</summary>
     /// <param name="visited">Observes each interval actually pulled by the consumer.</param>
     /// <returns>Exactly 22 intervals before the deliberately unreachable failure.</returns>

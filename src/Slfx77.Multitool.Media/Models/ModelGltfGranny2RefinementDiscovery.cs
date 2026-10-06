@@ -8,6 +8,9 @@ internal static class ModelGltfGranny2RefinementDiscovery
     /// <summary>The existing maximum number of distinct requested native samples per refinement batch.</summary>
     internal const int MaximumRequests = 64;
 
+    /// <summary>Maximum optional interior singleton callbacks, including successful proofs that request no sample.</summary>
+    internal const int MaximumProbes = 64;
+
     /// <summary>Checks initial clip endpoints or the last repaired batch before discovering more interior samples.</summary>
     /// <param name="stop">The complete finite nonnegative stored playback extent.</param>
     /// <param name="representedRequests">The previous successful regeneration's requested times, or null for initial endpoints.</param>
@@ -60,8 +63,9 @@ internal static class ModelGltfGranny2RefinementDiscovery
     /// <exception cref="ArgumentNullException">An input or callback is null.</exception>
     /// <exception cref="ArgumentException">An interval is invalid or overlaps its predecessor.</exception>
     /// <exception cref="OperationCanceledException">Cancellation prevents a completed discovery result.</exception>
-    /// <remarks>For K visited intervals, time is O(K) plus at most three charged singleton callbacks per
-    /// interval; auxiliary storage is constant. Adjacent stored times have no interior probe. Callback and
+    /// <remarks>For K visited intervals, time is O(K) plus at most 64 charged singleton callbacks overall,
+    /// with at most three per interval; auxiliary storage is constant. Passing and failing callbacks both
+    /// consume the probe allowance. Adjacent stored times have no interior probe. Callback and
     /// budget failures propagate unchanged. The caller retains requested keys under the existing allowance;
     /// this helper never caches source samples, changes tolerances or publishes fidelity evidence.</remarks>
     internal static int Collect(IEnumerable<(float First, float Last)> windows, Func<float, bool> requestIfFailed,
@@ -72,6 +76,7 @@ internal static class ModelGltfGranny2RefinementDiscovery
         ArgumentNullException.ThrowIfNull(chargeWork);
         token.ThrowIfCancellationRequested();
         var requested = 0;
+        var probes = 0;
         float? previous = null;
         foreach (var window in windows)
         {
@@ -83,11 +88,18 @@ internal static class ModelGltfGranny2RefinementDiscovery
                 throw new ArgumentException("Discovery requires finite ordered nonoverlapping output intervals.", nameof(windows));
             previous = window.Last;
             if (!ModelGltfHierarchyWindows.TrySplit(window, out var middle)) continue;
-            if (Visit(middle, requestIfFailed, chargeWork, token) && ++requested == MaximumRequests) return requested;
-            if (ModelGltfHierarchyWindows.TrySplit((window.First, middle), out var left) &&
-                Visit(left, requestIfFailed, chargeWork, token) && ++requested == MaximumRequests) return requested;
-            if (ModelGltfHierarchyWindows.TrySplit((middle, window.Last), out var right) &&
-                Visit(right, requestIfFailed, chargeWork, token) && ++requested == MaximumRequests) return requested;
+            if (Visit(middle, requestIfFailed, chargeWork, token)) requested++;
+            if (++probes == MaximumProbes || requested == MaximumRequests) return requested;
+            if (ModelGltfHierarchyWindows.TrySplit((window.First, middle), out var left))
+            {
+                if (Visit(left, requestIfFailed, chargeWork, token)) requested++;
+                if (++probes == MaximumProbes || requested == MaximumRequests) return requested;
+            }
+            if (ModelGltfHierarchyWindows.TrySplit((middle, window.Last), out var right))
+            {
+                if (Visit(right, requestIfFailed, chargeWork, token)) requested++;
+                if (++probes == MaximumProbes || requested == MaximumRequests) return requested;
+            }
         }
         token.ThrowIfCancellationRequested();
         return requested;

@@ -30,6 +30,38 @@ public sealed class ModelPackageRequest
         ModelNativeDetail nativeDetail = ModelNativeDetail.Metadata,
         IReadOnlyDictionary<string, string>? appOptions = null, ModelCompanionResolver? companionResolver = null,
         IProgress<ModelWriteProgress>? progress = null)
+        : this(input, outputPath, createCache, estimateMemory, options, nativeDetail, appOptions, companionResolver,
+            progress, null)
+    {
+    }
+
+    /// <summary>Optionally borrows an exact original-source destination written before writer planning.</summary>
+    /// <param name="input">The exact source occurrence retained through execution and failed retirement.</param>
+    /// <param name="outputPath">The absolute ZIP destination, distinct from the input and snapshot.</param>
+    /// <param name="createCache">Creates the same single admitted read scope.</param>
+    /// <param name="estimateMemory">Accounts for reading, companions and streaming serialization.</param>
+    /// <param name="options">Blender policy; null retains the ordinary defaults.</param>
+    /// <param name="nativeDetail">The original read's native retention, independent of snapshot capture.</param>
+    /// <param name="appOptions">Opaque reader choices copied into the existing bounded snapshot.</param>
+    /// <param name="companionResolver">The original borrowed companion resolver.</param>
+    /// <param name="progress">The existing prepublication progress observer.</param>
+    /// <param name="sourceSnapshotOutput">
+    ///     Null disables capture; otherwise an exclusively borrowed writable stream distinct from every input,
+    ///     companion and output. A valid distinct destination is never sought, truncated or closed by the operation.
+    ///     Partial bytes may remain on failure. An invalid alias of the owned input still undergoes input retirement.
+    /// </param>
+    /// <remarks>
+    ///     All arguments are required in this overload to retain the original constructor's binary signature and
+    ///     positional null/default calls. Snapshot bytes qualify a pair only after Converted/exit 0 and successful
+    ///     caller-owned sidecar publication. Opaque stream aliases and filesystem links remain caller responsibilities.
+    ///     Cancellation is cooperative; arbitrary synchronous Write/Flush calls cannot be forcibly interrupted.
+    /// </remarks>
+    /// <exception cref="ArgumentException">The ordinary request or snapshot capability/known path identity is invalid.</exception>
+    public ModelPackageRequest(ModelInputItem input, string outputPath,
+        Func<ModelInputItem, IModelReadCacheScope> createCache,
+        Func<ModelInputItem, ModelMemoryEstimate> estimateMemory, ModelConvertOptions? options,
+        ModelNativeDetail nativeDetail, IReadOnlyDictionary<string, string>? appOptions,
+        ModelCompanionResolver? companionResolver, IProgress<ModelWriteProgress>? progress, Stream? sourceSnapshotOutput)
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(createCache);
@@ -55,6 +87,8 @@ public sealed class ModelPackageRequest
         AppOptions = ModelOptionBag.Copy(appOptions);
         CompanionResolver = companionResolver;
         Progress = progress;
+        SourceSnapshotOutput = sourceSnapshotOutput;
+        ValidateSourceSnapshotOutput();
     }
 
     /// <summary>The exact borrowed occurrence; the operation never disposes its source owner.</summary>
@@ -83,4 +117,28 @@ public sealed class ModelPackageRequest
 
     /// <summary>The borrowed prepublication progress sink.</summary>
     public IProgress<ModelWriteProgress>? Progress { get; }
+
+    /// <summary>The optional borrowed original-source destination; never an output-package-derived oracle.</summary>
+    public Stream? SourceSnapshotOutput { get; }
+
+    /// <summary>Rechecks mutable stream capability and identifiable lexical aliases before operation side effects.</summary>
+    internal void ValidateSourceSnapshotOutput()
+    {
+        ValidateSourceSnapshotOutput(SourceSnapshotOutput, Input, OutputPath);
+    }
+
+    /// <summary>Preserves the original argument name while sharing construction and execution capability checks.</summary>
+    private static void ValidateSourceSnapshotOutput(Stream? sourceSnapshotOutput, ModelInputItem input, string outputPath)
+    {
+        if (sourceSnapshotOutput is not { } output) return;
+        if (!output.CanWrite)
+            throw new ArgumentException("The original source snapshot destination must be writable.",
+                nameof(sourceSnapshotOutput));
+        if (output is not FileStream file || !Path.IsPathFullyQualified(file.Name)) return;
+        var path = ModelPathPolicy.NormalizeAbsolute(file.Name);
+        if (ModelPathPolicy.Comparer.Equals(path, input.PhysicalInputPath) ||
+            ModelPathPolicy.Comparer.Equals(path, outputPath))
+            throw new ArgumentException("The original source snapshot destination aliases the input or package output.",
+                nameof(sourceSnapshotOutput));
+    }
 }

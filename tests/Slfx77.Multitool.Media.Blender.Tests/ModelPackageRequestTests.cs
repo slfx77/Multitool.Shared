@@ -30,6 +30,7 @@ public sealed class ModelPackageRequestTests
         Assert.Equal("blend", request.Options.Format);
         Assert.False(request.Options.Overwrite);
         Assert.Equal(ModelNativeDetail.Metadata, request.NativeDetail);
+        Assert.Null(request.SourceSnapshotOutput);
         Assert.Equal("original", request.AppOptions["variant"]);
         Assert.False(request.AppOptions.ContainsKey("late"));
         Assert.Empty(source.Opened);
@@ -97,5 +98,89 @@ public sealed class ModelPackageRequestTests
             nativeDetail: (ModelNativeDetail)99));
         Assert.Empty(source.Opened);
         Assert.False(Directory.Exists(tree.Root));
+    }
+
+    /// <summary>The old nine-argument call and new explicit snapshot overload retain their distinct signatures.</summary>
+    [Fact]
+    public async Task SnapshotOverloadBorrowsOutputAndPreservesOriginalConstructor()
+    {
+        using var tree = new BlendTestTree();
+        await using var source = new ModelPackageTestSource();
+        var input = ModelInputItem.File(source.Add(), Path.Combine(tree.Root, "input.nif"));
+        var output = Path.Combine(tree.Root, "result.zip");
+        Func<ModelInputItem, IModelReadCacheScope> cache = _ =>
+            throw new InvalidOperationException("Construction must not create a cache.");
+        Func<ModelInputItem, ModelMemoryEstimate> estimate = _ =>
+            throw new InvalidOperationException("Construction must not estimate memory.");
+        var old = new ModelPackageRequest(input, output, cache, estimate, null,
+            ModelNativeDetail.Metadata, null, null, default);
+        Assert.NotNull(typeof(ModelPackageRequest).GetConstructor(
+        [
+            typeof(ModelInputItem), typeof(string), typeof(Func<ModelInputItem, IModelReadCacheScope>),
+            typeof(Func<ModelInputItem, ModelMemoryEstimate>), typeof(ModelConvertOptions), typeof(ModelNativeDetail),
+            typeof(IReadOnlyDictionary<string, string>), typeof(ModelCompanionResolver), typeof(IProgress<ModelWriteProgress>)
+        ]));
+        using var snapshot = new MemoryStream();
+        var options = new Dictionary<string, string> { ["variant"] = "original" };
+        var captured = new ModelPackageRequest(input, output, cache, estimate, null,
+            ModelNativeDetail.Full, options, null, null, snapshot);
+        options["variant"] = "mutated";
+
+        Assert.Null(old.SourceSnapshotOutput);
+        Assert.Same(snapshot, captured.SourceSnapshotOutput);
+        Assert.Same(input, captured.Input);
+        Assert.Equal(ModelNativeDetail.Full, captured.NativeDetail);
+        Assert.Equal("original", captured.AppOptions["variant"]);
+        Assert.Equal(0, snapshot.Length);
+        Assert.True(snapshot.CanWrite);
+        Assert.Empty(source.Opened);
+        Assert.Equal(0, source.DisposeCalls);
+        Assert.False(Directory.Exists(tree.Root));
+    }
+
+    /// <summary>Invalid sink capabilities are rejected before source, estimate or cache work.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SnapshotMustBeWritableAtConstruction(bool disposed)
+    {
+        using var tree = new BlendTestTree();
+        await using var source = new ModelPackageTestSource();
+        var input = ModelInputItem.File(source.Add(), Path.Combine(tree.Root, "input.nif"));
+        using var snapshot = disposed ? new MemoryStream() : new MemoryStream([1, 2, 3], writable: false);
+        if (disposed) await snapshot.DisposeAsync();
+
+        Assert.Throws<ArgumentException>(() => new ModelPackageRequest(input, Path.Combine(tree.Root, "result.zip"),
+            _ => throw new InvalidOperationException("No cache."), _ => throw new InvalidOperationException("No estimate."),
+            null, ModelNativeDetail.Metadata, null, null, null, snapshot));
+        Assert.Empty(source.Opened);
+        Assert.False(Directory.Exists(tree.Root));
+    }
+
+    /// <summary>Known FileStream aliases cannot overwrite the physical input or qualify an existing output as a snapshot.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SnapshotFileAliasIsRefusedWithoutChangingExistingBytes(bool aliasesPackage)
+    {
+        using var tree = new BlendTestTree();
+        await using var source = new ModelPackageTestSource();
+        Directory.CreateDirectory(tree.Root);
+        var inputPath = Path.Combine(tree.Root, "input.nif");
+        var output = Path.Combine(tree.Root, "result.zip");
+        var alias = aliasesPackage ? output : inputPath;
+        var token = TestContext.Current.CancellationToken;
+        await File.WriteAllTextAsync(alias, "original-bytes", token);
+        var input = ModelInputItem.File(source.Add(), inputPath);
+        await using var snapshot = new FileStream(alias, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite);
+
+        Assert.Throws<ArgumentException>(() => new ModelPackageRequest(input, output,
+            _ => throw new InvalidOperationException("No cache."), _ => throw new InvalidOperationException("No estimate."),
+            null, ModelNativeDetail.Metadata, null, null, null, snapshot));
+        Assert.True(snapshot.CanWrite);
+        Assert.Equal(0, snapshot.Position);
+        await snapshot.DisposeAsync();
+        Assert.Equal("original-bytes", await File.ReadAllTextAsync(alias, token));
+        Assert.Empty(source.Opened);
     }
 }

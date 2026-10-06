@@ -15,6 +15,47 @@ Core's existing `ModelDocumentJsonWriter.Write` on the exact immutable `request.
 Serialization occurs after preparation but does not serialize its projected document, buffers or native lanes.
 The reader's retained ModelDocument is the boundary: data discarded before that object exists cannot be recovered.
 
+### Capturing the external original in the admitted package read
+
+`ModelPackageRequest` retains its existing nine-argument constructor and defaults. A separate ten-argument overload
+requires all arguments and accepts nullable `Stream? sourceSnapshotOutput` last. Null disables the optional capture.
+With a destination, `ModelPackageOperation` serializes the exact structure-validated `read.Document` through Core's
+`ModelDocumentJsonWriter` immediately after its existing Conversion read, before `ModelBlendWriter.Plan`. Source,
+companions, opaque identities, app options, requested native detail and cache all belong to that same admitted read.
+Metadata remains the default native detail; this is independent of Conversion purpose. The optional output never comes
+from a prepared document, package member, fidelity row or readback report. The separate Inspection/Full source oracle
+remains useful but is not this same-request original snapshot.
+
+This ordering matters for sources whose occurrence owners generate fresh GUID identities each time they are opened.
+An independently reopened Conversion dump can contain different exact source references despite identical file bytes.
+Do not normalize those identities or retrieve expected values from the package being checked. The pre-Plan capture is
+independent of writer preparation/output, while reader correctness still needs its separate source-derived oracles.
+
+The caller exclusively borrows a writable destination distinct from source, companions and package output. Capability
+and identifiable FileStream input/output aliases are checked before probing or existing-output skips; direct input-stream
+identity is refused before serialization. Filesystem links and opaque wrappers remain caller responsibilities under the
+existing lexical path policy. No seek, truncation, second read or whole-output buffer is added. Valid distinct sinks stay
+open on success and failure. An invalid alias of the owned input still follows ordinary input retirement: its source owner
+is not converted into a borrowed-output owner. Sources and cache retain their existing failed-retirement accounting.
+
+Snapshot serialization uses Core's segmented 64 KiB writes and final Flush within the existing admitted memory run.
+The caller's estimate must account for normal read/companion work and streaming serialization; the package's existing
+128 MiB aggregate cap is unchanged. Core's standalone dump has no independent total-output byte cap. Use a staged file
+or a caller-bounded sink, not an unbounded production memory buffer. Cancellation and the memory watchdog are cooperative:
+the operation cannot forcibly interrupt arbitrary synchronous caller Write/Flush code or close its borrowed stream.
+
+Snapshot write/flush failure or cancellation stops before Plan and package publication. A failed source read produces no
+snapshot. A writer refusal can leave complete snapshot bytes but no ZIP. An early existing-output skip leaves the snapshot
+untouched; a racing-output skip can leave snapshot bytes but still does not qualify a new pair. Existing package outcomes,
+partial accounting, cleanup failures and committed-output behavior on late cancellation remain unchanged.
+
+Qualification requires **the same call's Converted outcome, exit zero, and successful caller-side staged-sidecar
+publication**. Skipped/exit zero is insufficient. The BMT adapter must guard all input/package/sidecar collisions before
+opening destructive outputs, keep old public sidecars intact on failure and discard only its owned unpublished stage.
+The sidecar is committed after successful ZIP publication and sink flush/close. These are two separate file commits;
+a valid ZIP may remain when sidecar publication fails or is canceled. Report that incomplete pair and fail the gate;
+do not delete the valid ZIP as rollback or use a stale sidecar to turn it into acceptance.
+
 The versioned dump preserves original/standard/derived images, legacy mips, palette entries and original/auxiliary
 bytes, raw native state, missing-versus-empty distinctions, original geometry/skin lanes/legacy colors, metadata,
 provenance and diagnostics. Core streams already owned buffers without whole-payload copies. Source strings retain

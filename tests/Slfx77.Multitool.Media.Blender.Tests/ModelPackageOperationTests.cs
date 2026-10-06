@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Text;
+using System.Numerics;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Slfx77.Multitool.Core.Assets;
+using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
+using Slfx77.Multitool.Core.Models.Inspection.Dump;
 using Slfx77.Multitool.Core.Models.Sources;
 using Slfx77.Multitool.Media.Blender.Operations;
 using Xunit;
@@ -409,6 +415,389 @@ public sealed class ModelPackageOperationTests
         Assert.Null(result.UnretiredCache);
     }
 
+    /// <summary>Literal source values precede planning; the package's root scale never replaces source values.</summary>
+    [Theory]
+    [InlineData(ModelNativeDetail.Metadata)]
+    [InlineData(ModelNativeDetail.Full)]
+    public async Task SnapshotCapturesOriginalConversionDocumentAndContext(ModelNativeDetail nativeDetail)
+    {
+        using var tree = new BlendTestTree();
+        await using var source = new ModelPackageTestSource();
+        var input = Input(tree, source);
+        var output = Path.Combine(tree.OutputDirectory, "result.zip");
+        using var snapshot = new SnapshotStream();
+        ModelCompanionResolver resolver = (_, _, token) =>
+        {
+            token.ThrowIfCancellationRequested();
+            return ValueTask.FromResult<IReadOnlyList<ModelSourceItem>>([]);
+        };
+        var reader = new SnapshotReader((item, context) =>
+        {
+            Assert.Same(input.Source, item);
+            Assert.Same(resolver, context.CompanionResolver);
+            Assert.Equal(nativeDetail, context.NativeDetail);
+            Assert.Equal("original-option", context.AppOptions["variant"]);
+            source.Events.Add("source-literal");
+            var document = SnapshotDocument(item.Reference, context.Purpose, context.NativeDetail);
+            var native = Assert.Single(document.NativeStates);
+            Assert.Equal(nativeDetail == ModelNativeDetail.Full, native.HasRawContent);
+            Assert.Equal(nativeDetail == ModelNativeDetail.Full ? 4 : 0, native.RawByteLength);
+            // Explicitly empty retained bytes must remain distinct from Metadata's absent raw bytes.
+            var empty = new SceneNativeState(native.Target, native.Kind, native.Version, native.PayloadJson,
+                rawBytes: ReadOnlyMemory<byte>.Empty);
+            Assert.True(empty.HasRawContent);
+            Assert.Equal(0, empty.RawByteLength);
+            return document;
+        });
+        var options = new Dictionary<string, string> { ["variant"] = "original-option" };
+        snapshot.OnFirstWrite = () =>
+        {
+            Assert.False(File.Exists(output));
+            Assert.True(source.Streams[1].CanRead);
+            Assert.DoesNotContain("cache-dispose", source.Events);
+            source.Events.Add("source-write");
+        };
+        snapshot.OnFlush = () => source.Events.Add("source-flush");
+        var request = new ModelPackageRequest(input, output, _ => new ModelPackageTestCache(source.Events), Estimate,
+            new ModelConvertOptions("blend", scale: 3), nativeDetail, options, resolver,
+            new BlendTestProgress(_ =>
+            {
+                Assert.Equal(1, snapshot.FlushCalls);
+                AssertOriginalSnapshot(snapshot.Bytes, input.Source.Reference, nativeDetail);
+                source.Events.Add("package");
+            }), snapshot);
+        options["variant"] = "mutated-after-request";
+
+        var result = await Operation(reader).ExecuteAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.True(result.Outcome == ModelItemOutcome.Converted, result.Reason);
+        Assert.Equal(0, result.ExitCode);
+        Assert.Single(reader.Inner.Reads);
+        Assert.Equal(ModelReadPurpose.Conversion, reader.Inner.Reads[0].Context.Purpose);
+        Assert.Equal(["stream:1", "cache", "source-literal", "source-write", "source-flush", "package",
+            "stream:2", "cache-dispose"], source.Events);
+        AssertOriginalSnapshot(snapshot.Bytes, input.Source.Reference, nativeDetail);
+        Assert.True(snapshot.CanWrite);
+        Assert.Equal(0, snapshot.DisposeCalls);
+        using var package = new BlendTestPackage(output);
+        Assert.Equal(6d, package.Root.GetProperty("root").GetProperty("scale").GetDouble());
+        Assert.Equal(snapshot.Bytes, package.Read("source/model-document.json"));
+        // The independent expected document is constructed from fixture declarations, never from the output package.
+        using var expected = new MemoryStream();
+        ModelDocumentJsonWriter.Write(expected,
+            SnapshotDocument(input.Source.Reference, ModelReadPurpose.Conversion, nativeDetail),
+            TestContext.Current.CancellationToken);
+        Assert.Equal(expected.ToArray(), snapshot.Bytes);
+        using var inspection = new MemoryStream();
+        ModelDocumentJsonWriter.Write(inspection,
+            SnapshotDocument(input.Source.Reference, ModelReadPurpose.Inspection, nativeDetail),
+            TestContext.Current.CancellationToken);
+        Assert.False(inspection.ToArray().AsSpan().SequenceEqual(snapshot.Bytes));
+    }
+
+    /// <summary>Equal counts, self-consistent JSON and retained package hashes cannot replace literal source expectations.</summary>
+    [Theory]
+    [InlineData("source-id")]
+    [InlineData("native-byte")]
+    [InlineData("unused-material-swap")]
+    [InlineData("source-scalar")]
+    public void SnapshotLiteralOracleRejectsIndependentMutations(string mutation)
+    {
+        var reference = new AssetReference("source-guid-original", "model.nif", "occurrence:7");
+        using var original = new MemoryStream();
+        ModelDocumentJsonWriter.Write(original, SnapshotDocument(reference, ModelReadPurpose.Conversion, ModelNativeDetail.Full),
+            TestContext.Current.CancellationToken);
+        AssertOriginalSnapshot(original.ToArray(), reference, ModelNativeDetail.Full);
+        var root = JsonNode.Parse(original.ToArray())!.AsObject();
+        var document = root["document"]!;
+        switch (mutation)
+        {
+            case "source-id": document["sourceIdentity"] = "source-guid-substituted"; break;
+            case "native-byte": document["nativeStates"]![0]!["rawContent"] = Convert.ToBase64String([0, 255, 7, 8]); break;
+            case "unused-material-swap":
+                var materials = document["materials"]!.AsArray();
+                var first = materials[0]!.DeepClone();
+                materials[0] = materials[1]!.DeepClone();
+                materials[1] = first;
+                break;
+            case "source-scalar": document["units"]!["metersPerUnit"] = 3; break;
+            default: throw new ArgumentOutOfRangeException(nameof(mutation));
+        }
+        var changed = Encoding.UTF8.GetBytes(root.ToJsonString());
+        Assert.IsAssignableFrom<Xunit.Sdk.XunitException>(
+            Record.Exception(() => AssertOriginalSnapshot(changed, reference, ModelNativeDetail.Full)));
+    }
+
+    /// <summary>A structurally valid source that needs material preparation is captured before Plan refuses it.</summary>
+    [Fact]
+    public async Task SnapshotCompletesBeforeWriterPlanningRefusal()
+    {
+        using var tree = new BlendTestTree();
+        await using var source = new ModelPackageTestSource();
+        var input = Input(tree, source);
+        using var snapshot = new SnapshotStream();
+        var reader = new SnapshotReader((item, context) =>
+            SnapshotDocument(item.Reference, context.Purpose, context.NativeDetail, requiresPreparation: true));
+        var result = await Operation(reader).ExecuteAsync(SnapshotRequest(source, input,
+            Path.Combine(tree.OutputDirectory, "result.zip"), snapshot), TestContext.Current.CancellationToken);
+
+        Assert.Equal(ModelItemOutcome.Unsupported, result.Outcome);
+        Assert.Equal(1, result.ExitCode);
+        Assert.Contains("snapshot-test-required", result.Reason, StringComparison.Ordinal);
+        Assert.Null(result.PlannedFidelity);
+        Assert.NotNull(result.Coverage);
+        Assert.Equal(1, snapshot.FlushCalls);
+        using var json = JsonDocument.Parse(snapshot.Bytes);
+        Assert.Equal("conversion-source", json.RootElement.GetProperty("document").GetProperty("name").GetString());
+        Assert.Equal("snapshot-test-required", json.RootElement.GetProperty("document").GetProperty("materials")[0]
+            .GetProperty("source").GetProperty("requiredPreparation").GetProperty("code").GetString());
+        Assert.Empty(Directory.GetFiles(tree.OutputDirectory));
+        Assert.True(snapshot.CanWrite);
+        Assert.Equal(0, snapshot.DisposeCalls);
+        Assert.All(source.Streams, stream => Assert.False(stream.CanRead));
+    }
+
+    /// <summary>Partial write, final flush and mid-snapshot cancellation all stop before a package is planned or staged.</summary>
+    [Theory]
+    [InlineData("write")]
+    [InlineData("flush")]
+    [InlineData("cancel")]
+    public async Task SnapshotFailureRetiresReadAndPreventsPublication(string failure)
+    {
+        using var tree = new BlendTestTree();
+        await using var source = new ModelPackageTestSource();
+        var input = Input(tree, source);
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        using var snapshot = new SnapshotStream
+        {
+            WriteFailure = failure == "write" ? new IOException("snapshot write failed") : null,
+            FlushFailure = failure == "flush" ? new IOException("snapshot flush failed") : null,
+            OnFirstWrite = failure == "cancel" ? cancellation.Cancel : null
+        };
+        var reader = new SnapshotReader((item, context) =>
+            SnapshotDocument(item.Reference, context.Purpose, context.NativeDetail, padding: 150000));
+        var result = await Operation(reader).ExecuteAsync(SnapshotRequest(source, input,
+            Path.Combine(tree.OutputDirectory, "result.zip"), snapshot), cancellation.Token);
+
+        Assert.Equal(failure == "cancel" ? ModelItemOutcome.Canceled : ModelItemOutcome.Failed, result.Outcome);
+        Assert.Equal(failure == "cancel" ? 130 : 1, result.ExitCode);
+        if (failure != "cancel") Assert.Contains("snapshot " + failure + " failed", result.Reason, StringComparison.Ordinal);
+        Assert.True(snapshot.Bytes.Length > 0);
+        Assert.Null(result.PlannedFidelity);
+        Assert.NotNull(result.Coverage);
+        Assert.Null(result.UnretiredInput);
+        Assert.Null(result.UnretiredCache);
+        Assert.True(snapshot.CanWrite);
+        Assert.Equal(0, snapshot.DisposeCalls);
+        Assert.Equal(["stream:1", "cache", "stream:2", "cache-dispose"], source.Events);
+        Assert.Empty(Directory.GetFiles(tree.OutputDirectory));
+    }
+
+    /// <summary>A disposed borrowed sink is rechecked before an existing-output skip or any source/memory work.</summary>
+    [Fact]
+    public async Task SnapshotCapabilityIsRecheckedBeforeExistingOutputSkip()
+    {
+        using var tree = new BlendTestTree();
+        await using var source = new ModelPackageTestSource();
+        var input = Input(tree, source);
+        var output = Path.Combine(tree.OutputDirectory, "result.zip");
+        await File.WriteAllTextAsync(output, "existing", TestContext.Current.CancellationToken);
+        using var snapshot = new SnapshotStream();
+        var request = SnapshotRequest(source, input, output, snapshot);
+        await snapshot.DisposeAsync();
+        var operation = new ModelPackageOperation(new ModelSourceRegistry([new ModelPackageTestReader()]),
+            new ModelMemoryGate(() => throw new InvalidOperationException("No memory observation.")));
+
+        var result = await operation.ExecuteAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.Equal(ModelItemOutcome.Failed, result.Outcome);
+        Assert.Contains("writable", result.Reason, StringComparison.Ordinal);
+        Assert.Empty(source.Opened);
+        Assert.Null(result.MemoryUsage);
+        Assert.Equal("existing", await File.ReadAllTextAsync(output, TestContext.Current.CancellationToken));
+        Assert.Empty(snapshot.Bytes);
+    }
+
+    /// <summary>Only Converted/exit 0 qualifies a capture; both early and post-read skips preserve the competing ZIP.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SnapshotDoesNotConvertSkipIntoPairSuccess(bool afterRead)
+    {
+        using var tree = new BlendTestTree();
+        await using var source = new ModelPackageTestSource();
+        var input = Input(tree, source);
+        var output = Path.Combine(tree.OutputDirectory, "result.zip");
+        var competing = Path.Combine(tree.Root, "competing.zip");
+        await File.WriteAllTextAsync(afterRead ? competing : output, "competing", TestContext.Current.CancellationToken);
+        using var snapshot = new SnapshotStream();
+        var request = SnapshotRequest(source, input, output, snapshot,
+            afterRead ? new BlendTestProgress(_ => File.Move(competing, output)) : null);
+
+        var result = await Operation(new ModelPackageTestReader()).ExecuteAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.Equal(ModelItemOutcome.Skipped, result.Outcome);
+        Assert.Equal(0, result.ExitCode);
+        Assert.Equal(0, result.BytesWritten);
+        Assert.Equal(afterRead ? 1 : 0, snapshot.FlushCalls);
+        Assert.Equal(afterRead, snapshot.Bytes.Length > 0);
+        Assert.Equal("competing", await File.ReadAllTextAsync(output, TestContext.Current.CancellationToken));
+        Assert.Equal([output], Directory.GetFiles(tree.OutputDirectory));
+        Assert.True(snapshot.CanWrite);
+    }
+
+    /// <summary>Pre-cancel and full-reader failure leave the snapshot untouched and do not create a ZIP.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SnapshotIsUntouchedBeforeSuccessfulRead(bool preCanceled)
+    {
+        using var tree = new BlendTestTree();
+        await using var source = new ModelPackageTestSource();
+        var input = Input(tree, source);
+        using var snapshot = new SnapshotStream();
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var reader = new ModelPackageTestReader { OnRead = (_, _, _) => throw new InvalidDataException("read failed") };
+        var request = SnapshotRequest(source, input, Path.Combine(tree.OutputDirectory, "result.zip"), snapshot);
+        if (preCanceled)
+        {
+            await cancellation.CancelAsync();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Operation(reader).ExecuteAsync(request, cancellation.Token));
+            Assert.Empty(source.Opened);
+        }
+        else
+        {
+            var result = await Operation(reader).ExecuteAsync(request, cancellation.Token);
+            Assert.Equal(ModelItemOutcome.Failed, result.Outcome);
+            Assert.Contains("read failed", result.Reason, StringComparison.Ordinal);
+            Assert.All(source.Streams, stream => Assert.False(stream.CanRead));
+        }
+        Assert.Empty(snapshot.Bytes);
+        Assert.Equal(0, snapshot.FlushCalls);
+        Assert.True(snapshot.CanWrite);
+        Assert.Empty(Directory.GetFiles(tree.OutputDirectory));
+    }
+
+    /// <summary>The snapshot does not alter committed-output accounting for late cancellation or failed retirement.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SnapshotPreservesPublishedOutcomeAndCleanupFailure(bool failRetirement)
+    {
+        using var tree = new BlendTestTree();
+        await using var source = new ModelPackageTestSource();
+        var input = Input(tree, source);
+        var output = Path.Combine(tree.OutputDirectory, "result.zip");
+        using var snapshot = new SnapshotStream();
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        ModelPackageTestCache? cache = null;
+        var request = new ModelPackageRequest(input, output,
+            _ => cache = new ModelPackageTestCache(source.Events)
+            {
+                OnDispose = () =>
+                {
+                    Assert.True(File.Exists(output));
+                    Assert.Equal(1, snapshot.FlushCalls);
+                    cancellation.Cancel();
+                },
+                DisposeFailure = failRetirement ? new IOException("cache retirement failed") : null
+            }, Estimate, null, ModelNativeDetail.Metadata, null, null, null, snapshot);
+
+        var result = await Operation(new ModelPackageTestReader()).ExecuteAsync(request, cancellation.Token);
+
+        Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
+        Assert.Equal(failRetirement ? 1 : 0, result.ExitCode);
+        Assert.True(File.Exists(output));
+        Assert.True(snapshot.CanWrite);
+        Assert.Equal(0, snapshot.DisposeCalls);
+        if (failRetirement)
+        {
+            Assert.Contains("cache retirement failed", result.CleanupFailure, StringComparison.Ordinal);
+            Assert.Same(cache, result.UnretiredCache);
+            cache!.DisposeFailure = null;
+            await result.UnretiredCache!.DisposeAsync();
+        }
+        else Assert.Null(result.CleanupFailure);
+    }
+
+    /// <summary>An invalid direct alias is never written; ordinary ownership still retires the opened input.</summary>
+    [Fact]
+    public async Task SnapshotAliasOfOwnedInputIsRejectedAndInputStillRetires()
+    {
+        using var tree = new BlendTestTree();
+        await using var source = new ModelPackageTestSource();
+        var original = source.Add();
+        using var aliased = new MemoryStream();
+        aliased.Write("MDL1"u8);
+        aliased.Position = 0;
+        await using var aliasSource = new SnapshotAliasSource(source, aliased);
+        var item = new ModelSourceItem(aliasSource, original.Entry);
+        var input = ModelInputItem.File(item, Path.Combine(tree.Root, "input.nif"));
+        var output = Path.Combine(tree.OutputDirectory, "result.zip");
+        var request = new ModelPackageRequest(input, output, _ => new ModelPackageTestCache(source.Events), Estimate,
+            null, ModelNativeDetail.Metadata, null, null, null, aliased);
+
+        var result = await Operation(new ModelPackageTestReader()).ExecuteAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.Equal(ModelItemOutcome.Failed, result.Outcome);
+        Assert.Contains("aliases the opened input", result.Reason, StringComparison.Ordinal);
+        Assert.Equal("MDL1"u8.ToArray(), aliased.ToArray());
+        Assert.False(aliased.CanRead);
+        Assert.False(aliased.CanWrite);
+        Assert.Null(result.UnretiredInput);
+        Assert.Null(result.UnretiredCache);
+        Assert.Null(result.PlannedFidelity);
+        Assert.Equal(2, aliasSource.OpenCalls);
+        Assert.Empty(Directory.GetFiles(tree.OutputDirectory));
+        Assert.Equal(["stream:1", "cache", "cache-dispose"], source.Events);
+    }
+
+    /// <summary>The unchanged five-second monitor cancels a cooperative source sink without closing it.</summary>
+    [Fact]
+    public async Task SnapshotSerializationRemainsInsideMemoryWatchdog()
+    {
+        const long gib = 1024L * 1024 * 1024;
+        using var tree = new BlendTestTree();
+        await using var source = new ModelPackageTestSource();
+        var input = Input(tree, source);
+        var available = 8 * gib;
+        var operationToken = CancellationToken.None;
+        var reader = new SnapshotReader((item, context) =>
+            SnapshotDocument(item.Reference, context.Purpose, context.NativeDetail, padding: 150000));
+        reader.Inner.OnRead = (_, _, token) => operationToken = token;
+        using var snapshot = new SnapshotStream
+        {
+            OnFirstWrite = () =>
+            {
+                Interlocked.Exchange(ref available, gib);
+                // Only this synthetic sink cooperates from within its synchronous Write. Production cannot interrupt
+                // arbitrary caller code or close a borrowed stream to force cancellation.
+                if (!operationToken.WaitHandle.WaitOne(TimeSpan.FromSeconds(20)))
+                    throw new TimeoutException("The ordinary memory watchdog did not cancel the cooperative sink.");
+                operationToken.ThrowIfCancellationRequested();
+            }
+        };
+        var operation = new ModelPackageOperation(new ModelSourceRegistry([reader]),
+            new ModelMemoryGate(() => new ModelMemorySample(Interlocked.Read(ref available))));
+
+        var result = await operation.ExecuteAsync(SnapshotRequest(source, input,
+                Path.Combine(tree.OutputDirectory, "result.zip"), snapshot), TestContext.Current.CancellationToken)
+            .WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+
+        Assert.Equal(ModelItemOutcome.Failed, result.Outcome);
+        Assert.Equal("Memory watchdog stopped packaging.", result.Reason);
+        Assert.Equal(gib, result.MemoryUsage!.MinimumAvailableBytes);
+        Assert.NotNull(result.Coverage);
+        Assert.Null(result.PlannedFidelity);
+        Assert.True(snapshot.Bytes.Length > 0);
+        Assert.Equal(0, snapshot.FlushCalls);
+        Assert.True(snapshot.CanWrite);
+        Assert.Equal(0, snapshot.DisposeCalls);
+        Assert.Null(result.UnretiredInput);
+        Assert.Null(result.UnretiredCache);
+        Assert.Empty(Directory.GetFiles(tree.OutputDirectory));
+    }
+
     /// <summary>Creates an exact directly named input with a nonexistent physical mapping.</summary>
     private static ModelInputItem Input(BlendTestTree tree, ModelPackageTestSource source)
     {
@@ -416,7 +805,7 @@ public sealed class ModelPackageOperationTests
     }
 
     /// <summary>Admits only tiny synthetic work without observing the host's physical memory.</summary>
-    private static ModelPackageOperation Operation(ModelPackageTestReader reader)
+    private static ModelPackageOperation Operation(IModelSourceReader reader)
     {
         return new ModelPackageOperation(new ModelSourceRegistry([reader]),
             new ModelMemoryGate(() => new ModelMemorySample(16L * 1024 * 1024 * 1024)));
@@ -434,5 +823,152 @@ public sealed class ModelPackageOperationTests
     {
         return new ModelPackageRequest(input, output, _ => new ModelPackageTestCache(source.Events), Estimate,
             new ModelConvertOptions("blend", overwrite: overwrite), progress: progress);
+    }
+
+    private static ModelPackageRequest SnapshotRequest(ModelPackageTestSource source, ModelInputItem input,
+        string output, Stream snapshot, IProgress<ModelWriteProgress>? progress = null)
+    {
+        return new ModelPackageRequest(input, output, _ => new ModelPackageTestCache(source.Events), Estimate,
+            null, ModelNativeDetail.Metadata, null, null, progress, snapshot);
+    }
+
+    private static ModelDocument SnapshotDocument(AssetReference reference, ModelReadPurpose purpose,
+        ModelNativeDetail detail, bool requiresPreparation = false, int padding = 0)
+    {
+        var minimal = BlendTestScenes.Minimal();
+        var conversion = purpose == ModelReadPurpose.Conversion;
+        var first = new SceneMaterial("unused-first", Vector4.One)
+        {
+            Source = requiresPreparation
+                ? new SceneMaterialSource(Vector4.One, true, SceneLightingModel.Lambert,
+                    requiredPreparation: new SceneMaterialPreparationRequirement("snapshot-test-required", "Unresolved source operation."))
+                : null
+        };
+        var companion = new AssetReference("companion-guid-original", "unused/native.bin", "entry:19");
+        return new ModelDocument("fixture.nif", conversion ? "conversion-source" : "inspection-control",
+            minimal.Scenes, minimal.Nodes, minimal.Meshes,
+            [first, new SceneMaterial("unused-second", new Vector4(0.25f, 0.5f, 0.75f, 1))],
+            sourceIdentity: reference.ToString(),
+            extrasJson: padding == 0 ? "{ \"z\" : 7, \"a\" : null }" : "{\"padding\":\"" + new string('x', padding) + "\"}",
+            units: new SceneUnits(conversion ? 2 : 5, SceneValueProvenance.Authored, "literal-source-units"),
+            sourceBasis: BlendTestScenes.ZUp,
+            nativeStates:
+            [
+                new SceneNativeState(new SceneElementRef(SceneElementKind.Document), "fixture.original", 3,
+                    "{ \"opaque\" : [9, 2], \"empty\" : \"\" }",
+                    new SceneSourceLocation("companion-guid-original", "block:17", 12, 4, companion),
+                    detail == ModelNativeDetail.Full ? new ReadOnlyMemory<byte>([0, 255, 7, 9]) : (ReadOnlyMemory<byte>?)null)
+            ]);
+    }
+
+    private static void AssertOriginalSnapshot(byte[] bytes, AssetReference reference, ModelNativeDetail detail)
+    {
+        using var json = JsonDocument.Parse(bytes);
+        Assert.Equal(1, json.RootElement.GetProperty("schemaVersion").GetInt32());
+        var document = json.RootElement.GetProperty("document");
+        Assert.Equal("conversion-source", document.GetProperty("name").GetString());
+        Assert.Equal(reference.ToString(), document.GetProperty("sourceIdentity").GetString());
+        Assert.Equal("{ \"z\" : 7, \"a\" : null }", document.GetProperty("extrasJson").GetString());
+        Assert.Equal(2d, document.GetProperty("units").GetProperty("metersPerUnit").GetDouble());
+        Assert.Collection(document.GetProperty("materials").EnumerateArray(),
+            material => Assert.Equal("unused-first", material.GetProperty("name").GetString()),
+            material => Assert.Equal("unused-second", material.GetProperty("name").GetString()));
+        Assert.Equal([0.25f, 0.5f, 0.75f, 1f], document.GetProperty("materials")[1].GetProperty("baseColor")
+            .EnumerateArray().Select(value => value.GetSingle()).ToArray());
+        var native = Assert.Single(document.GetProperty("nativeStates").EnumerateArray());
+        Assert.Equal("fixture.original", native.GetProperty("kind").GetString());
+        Assert.Equal(3, native.GetProperty("version").GetInt32());
+        Assert.Equal("{ \"opaque\" : [9, 2], \"empty\" : \"\" }", native.GetProperty("payloadJson").GetString());
+        var location = native.GetProperty("sourceLocation");
+        Assert.Equal("companion-guid-original", location.GetProperty("sourceIdentity").GetString());
+        Assert.Equal("block:17", location.GetProperty("elementIdentity").GetString());
+        Assert.Equal(12, location.GetProperty("byteOffset").GetInt64());
+        Assert.Equal(4, location.GetProperty("byteLength").GetInt64());
+        var asset = location.GetProperty("assetReference");
+        Assert.Equal("companion-guid-original", asset.GetProperty("sourceId").GetString());
+        Assert.Equal("unused/native.bin", asset.GetProperty("path").GetString());
+        Assert.Equal("entry:19", asset.GetProperty("occurrenceId").GetString());
+        Assert.Equal(detail == ModelNativeDetail.Full, native.GetProperty("hasRawContent").GetBoolean());
+        Assert.Equal(detail == ModelNativeDetail.Full ? 4 : 0, native.GetProperty("rawByteLength").GetInt32());
+        if (detail == ModelNativeDetail.Full)
+            Assert.Equal(new byte[] { 0, 255, 7, 9 }, native.GetProperty("rawContent").GetBytesFromBase64());
+        else Assert.Equal(JsonValueKind.Null, native.GetProperty("rawContent").ValueKind);
+    }
+
+    private sealed class SnapshotReader(Func<ModelSourceItem, ModelReadContext, ModelDocument> document) : IModelSourceReader
+    {
+        internal ModelPackageTestReader Inner { get; } = new();
+        public string FormatId => Inner.FormatId;
+        public bool SupportsInspectionWithoutPixelDecoding => true;
+        public ModelProbeResult Probe(ModelSourceCandidate candidate) => Inner.Probe(candidate);
+        public ModelReadResult Read(ModelSourceItem item, ModelReadContext context, CancellationToken cancellationToken)
+        {
+            var read = Inner.Read(item, context, cancellationToken);
+            return new ModelReadResult(document(item, context), read.Coverage);
+        }
+    }
+
+    /// <summary>A tiny forward-only borrowed sink; any accidental seek, position access or close is observable.</summary>
+    private sealed class SnapshotStream : Stream
+    {
+        private readonly MemoryStream _bytes = new();
+        internal byte[] Bytes => _bytes.ToArray();
+        internal int DisposeCalls { get; private set; }
+        internal int FlushCalls { get; private set; }
+        internal Action? OnFirstWrite { get; set; }
+        internal Action? OnFlush { get; set; }
+        internal Exception? WriteFailure { get; init; }
+        internal Exception? FlushFailure { get; init; }
+        public override bool CanRead => false;
+        public override bool CanSeek => false;
+        public override bool CanWrite => DisposeCalls == 0;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+        public override void Write(byte[] buffer, int offset, int count) => Write(buffer.AsSpan(offset, count));
+        public override void Write(ReadOnlySpan<byte> buffer)
+        {
+            ObjectDisposedException.ThrowIf(DisposeCalls != 0, this);
+            var first = _bytes.Length == 0;
+            _bytes.Write(buffer);
+            if (first) OnFirstWrite?.Invoke();
+            if (WriteFailure is { } failure) throw failure;
+        }
+        public override void Flush()
+        {
+            ObjectDisposedException.ThrowIf(DisposeCalls != 0, this);
+            FlushCalls++;
+            OnFlush?.Invoke();
+            if (FlushFailure is { } failure) throw failure;
+        }
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                DisposeCalls++;
+                _bytes.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+    }
+
+    /// <summary>Recognition owns an ordinary stream; only the full read intentionally receives the invalid alias.</summary>
+    private sealed class SnapshotAliasSource(ModelPackageTestSource inner, Stream aliased) : IAssetSource
+    {
+        internal int OpenCalls { get; private set; }
+        public string Id => inner.Id;
+        public string DisplayName => inner.DisplayName;
+        public StringComparer PathComparer => inner.PathComparer;
+        public IAsyncEnumerable<AssetEntry> EnumerateAsync(string? prefix = null, CancellationToken cancellationToken = default)
+            => inner.EnumerateAsync(prefix, cancellationToken);
+        public ValueTask<Stream> OpenReadAsync(AssetReference reference, CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            OpenCalls++;
+            return OpenCalls == 1 ? inner.OpenReadAsync(reference, cancellationToken) : ValueTask.FromResult(aliased);
+        }
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }
 }

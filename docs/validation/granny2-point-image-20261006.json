@@ -2,7 +2,7 @@
   "schema": "component-validation-v1",
   "date": "2026-10-06",
   "baseCommit": "6d19ba3cf0e429a98b91f3a81121a3bdf68ac882",
-  "status": "shared-focused-tests-pass-consumer-pending",
+  "status": "shared-tests-and-consumer-build-pass-retail-animation-incomplete",
   "scope": "Retain complete native palette combinations through the current rejected vertex before merging point axes; preserve original four-slot admission and all existing limits.",
   "sources": [
     {
@@ -175,7 +175,22 @@
     }
   },
   "openGates": [
-    "Actual AWE candidate build and real conversion pending.",
-    "No complete animated GLB, Blender, GUI or release acceptance. All M1-M6/TB1-TB6 remain active."
-  ]
+    "Full actual Reporter conversion remains incomplete after unchanged120-second cancellation.",
+    "No new native animated GLB, Blender, GUI or release acceptance. All M1-M6/TB1-TB6 remain active."
+  ],
+  "consumer": {
+    "applicationCommit": "afff5a6",
+    "candidate": "d27fbdf7b799955cd5dd52068047ba6f1f586c31",
+    "receipt": "../AweMultitool/docs/validation/granny2-point-image-adoption-20261006.json",
+    "build": "Full portable build38:563 warnings/0 errors,153.53s",
+    "retail": "Cooperative120-second cancellation;121.371s elapsed,107753472 peak working-set bytes,505 attempts,662814 work,25 accepted windows; no output.",
+    "lastRefusedVertex": 149,
+    "lastRefusedWindow": [
+      3.1044087E-11,
+      3.7252906E-11
+    ],
+    "lastRefusedPositionBound": 0.0010493812972745384,
+    "acceptedPinUnchanged": true,
+    "interpretation": "Terminal windows differ; no complete animation or performance improvement is claimed."
+  }
 }

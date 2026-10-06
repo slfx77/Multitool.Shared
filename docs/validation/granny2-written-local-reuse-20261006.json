@@ -1,0 +1,72 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "d31cde86a2d52e3f76dc433af41daa06a7a6c9b2",
+  "status": "shared44-passed-consumer-pending",
+  "scope": "Reuse one completed destination local-envelope window during same-owner motion retries",
+  "sources": [
+    {
+      "sha256": "8a4916f23b302b525b2e962eb4c884b2b9ee5de5028f254d1d5dd8848e8cd43b",
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfWrittenHierarchyBounds.cs"
+    },
+    {
+      "sha256": "4d76aeb763f8074b18890572302018fb155a6629cd1d9c6feabfd09f5bb909fd",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfWrittenHierarchyReuseTests.cs"
+    }
+  ],
+  "build": {
+    "errors": 0,
+    "maxNodes": 1,
+    "isolated": true,
+    "elapsed": "00:03:08.63",
+    "changedFileDiagnostics": 0,
+    "warnings": 698,
+    "profile": "Full"
+  },
+  "tests": {
+    "runnerSeconds": 13.477,
+    "passed": 44,
+    "skipped": 0,
+    "newCases": 5,
+    "filters": [
+      "ModelGltfWrittenHierarchyBoundsTests",
+      "ModelGltfWrittenHierarchyReuseTests",
+      "ModelGltfWrittenLocalDestinationTests",
+      "ModelGltfGranny2WindowEvidenceTests",
+      "ModelGltfGranny2MotionPreparationTests"
+    ],
+    "failed": 0
+  },
+  "behavior": [
+    "Exact prepared scene/clip/output owner and bit-identical endpoints qualify reused immutable local images.",
+    "Only one completed local image array retained; previous cache cleared before distinct-window allocation.",
+    "Source, hierarchy, skin, motion, finite-domain admission and persistent work charges remain unchanged.",
+    "Every call rebuilds requested motion and result wrappers; cancellation checked on hits and before completed publication.",
+    "Caller-owned previous results remain immutable after replacement."
+  ],
+  "evidence": [
+    {
+      "sha256": "66767d07444037b95b80bcd301a04ecc7fcf05774401ffce78c71da1fe89f87b",
+      "path": "TestOutput/native-motion-images-20261005/written-reuse-build1.log"
+    },
+    {
+      "sha256": "70dff8a9710bc0abcb9bd74b9360b24a33c23a015b2580ada96f958e1eb0d1c7",
+      "path": "TestOutput/native-motion-images-20261005/written-reuse-tests1/tests.xml"
+    }
+  ],
+  "payload": [
+    {
+      "sha256": "b0fc4c2ba2584008b855155174a08ba1ea0d19215686f045692f7bfb7e86e801",
+      "file": "Slfx77.Multitool.Core.dll"
+    },
+    {
+      "sha256": "03523d725845f9592947bfd7459e8b5f58fa4a7f653b909881c60016a2177246",
+      "file": "Slfx77.Multitool.Media.dll"
+    },
+    {
+      "sha256": "7208ee0f32ada51d8ea78c8ae98b3bc1916ecfb0ce413019094fe958358ca3a0",
+      "file": "Slfx77.Multitool.Media.Tests.dll"
+    }
+  ],
+  "acceptance": "AWE consumer validation pending. Accepted AWE pin remains cee50839; d31 candidate sparse120 abort and retail64.2344s work failure remain recorded separately. No claimed total-runtime improvement from component identity reuse alone."
+}

@@ -10,37 +10,32 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; next implementation is the shared key-time consumer validation below.
-**Active: adopt immutable emitted animation key sharing after consumer checks (October 6).**
+**Active: recheck repaired animation samples before further subdivision (October 6).**
 
-Canonical Shared now shares one defensively owned key-time buffer across each
-factor's four transform channels. New channel values remain copied independently;
-source clocks, curves, fallbacks and policies are not inherited. Existing public
-copying constructors, engine arithmetic, source validation, all output bounds and
-work/memory limits remain unchanged. Actual partition tests prove K rather than
-4K time visits for the same factor, and saved GLB readback retains exact key and
-component bits. This does not claim a fourfold total export speedup.
+Shared d31cde86 shares immutable factor key times and passes 81 Media / 2 Core
+focused cases. Actual AWE 8f69c3b retains accepted Shared cee50839. Its candidate
+Full portable build14 passes 563 warnings / 0 errors in 4:32.88, but the unchanged
+sparse animation case still aborts at 120 seconds. Real Reporter native export
+exhausts aggregate work at 64.2344 seconds, without output. Partition work falls
+from 333856 to 117864; the candidate completes five refinement passes instead
+of four before exhausting work. This is a component improvement, not acceptance.
+Quadratic was not redundantly rerun after the sparse failure.
 
-Full Media build698/0 and Core build314/0 pass, with no changed-file diagnostics.
-All81 Media and2 Core focused cases pass. Changed code is SceneTransformTrack.cs
-and ModelGltfGrannySrtAnimation.cs, with TimeSharing/ChannelSharing tests in Core
-and Media. Source-hashed callable reviews are current. Receipt:
-docs/validation/granny2-shared-key-times-20261006.json.
+Completed implementation files are ModelGltfWrittenHierarchyBounds.cs and focused
+written-hierarchy tests: Full698/0, zero changed-file diagnostics and44 focused cases pass (five new). The exact prepared destination retains only one
+completed local-envelope window, reused by the same-window motion retry. Source
+admission, motion/hierarchy checks, error limits and all budget charges stay in
+place. Current files are ModelGltfGranny2AnimationConversion.cs, RefinementDiscovery.cs and focused tests: recheck initial endpoints and the prior bounded request batch before new interior probes. This targets Reporter's repeated near-zero
+singleton refinement; preflight never substitutes for complete interval evidence. No consumer pin adoption until applicable checks pass.
 
-AWE f2850a8 retains accepted Sharedcee50839. Working candidate58b7db64 passes
-Full portable563/0, but the unchanged sparse case aborts at120s and real Reporter
-native export exhausts aggregate source work at46.4197s without output. Its counted
-work is333856 partition,388941 refinement,217121 geometry,45553 source and63105
-other. Earlier candidate failures remain recorded. Quadratic was not redundantly
-rerun after this sparse regression. Next: build AWE with the committed sharing
-component, then unchanged sparse and real native export checks before adoption.
-
-The eight-game native visual gallery includes corrected front/three-quarter
-character views. Those source renders use accepted Windows payload544faa3/cee50839;
-BFBB and Movie idle root-motion, outfit assembly, automatic source-facing cameras,
-CLI/native export parity and full animation/release acceptance remain outstanding.
-Peer dirt and Bethesda source/pins remain preserved. All M1-M6 and TB1-TB6 scope
-remains active. No WSL, backups, new worktrees, payload copies or publication.
-
+Receipts: docs/validation/granny2-written-local-reuse-20261006.json, granny2-shared-key-times-20261006.json and AWE's
+native-normal-adoption-20261005.json. The eight-game visual gallery retains
+corrected front/three-quarter source renders from accepted 544faa3/cee50839.
+Those renders do not establish exported-animation fidelity. Automatic source-facing
+cameras, BFBB/Movie idle root motion and outfit assembly remain outstanding.
+Peer dirt and Bethesda source/pins remain preserved. All M1-M6/TB1-TB6 scope stays
+active; full animation, GUI and release gates are open. No WSL, new backups,
+worktrees, payload copies or publication.
 **Last verified runtime: qualified Granny texture selection (October 5).**
 
 Canonical AWE `3a049ca` uses retained LCP engine texture-selection rules for the

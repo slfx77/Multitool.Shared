@@ -18,6 +18,9 @@ internal sealed class ModelGltfWrittenHierarchyBounds
     private readonly ModelGltfWrittenLocalBounds[] _locals;
     private readonly int[][] _factors;
     private readonly int?[] _parents;
+    private SceneAffineMatrixEnvelope[]? _completedLocals;
+    private int _completedFirstBits;
+    private int _completedLastBits;
 
     /// <summary>Owns prepared grouping/topology while borrowing exact immutable destination and output owners.</summary>
     private ModelGltfWrittenHierarchyBounds(ModelDocument written, int? animationIndex, SceneHierarchyOutputTransform? output,
@@ -62,11 +65,14 @@ internal sealed class ModelGltfWrittenHierarchyBounds
         return Prepare(written, sourceNodes, animationIndex, output, token).Enclose(first, last, token);
     }
 
-    /// <summary>Evaluates only window-dependent locals using previously admitted exact destination keys and helper chains.</summary>
+    /// <summary>Reuses one completed exact local window while rebuilding requested motion and destination factor wrappers.</summary>
     /// <param name="first">Finite nonnegative inclusive stored output start.</param><param name="last">Inclusive output end.</param>
     /// <param name="token">Cancels each local, factor chain and completed publication.</param>
     /// <param name="includeMotion">Whether to retain optional derivatives after complete local admission.</param>
-    /// <returns>New immutable window evidence; static local envelopes may be shared across calls.</returns>
+    /// <returns>New immutable window evidence; completed local envelopes may be shared on an exact same-owner window.</returns>
+    /// <remarks>Only local runtime images are retained, never hierarchy, geometry or motion evidence. A new
+    /// window releases the previous local array before replacement work; failed or canceled local evaluation
+    /// cannot publish a partial cache. Every call still observes cancellation and the requested motion mode.</remarks>
     internal IReadOnlyList<SceneHierarchyDestinationNode> Enclose(float first, float last, CancellationToken token,
         bool includeMotion = false)
     {
@@ -75,8 +81,7 @@ internal sealed class ModelGltfWrittenHierarchyBounds
             throw new ArgumentOutOfRangeException(nameof(first));
         if (!float.IsFinite(last) || last < first || BitConverter.SingleToInt32Bits(last) < 0)
             throw new ArgumentOutOfRangeException(nameof(last));
-        var locals = new SceneAffineMatrixEnvelope[_locals.Length];
-        for (var index = 0; index < locals.Length; index++) locals[index] = _locals[index].Enclose(first, last, token);
+        var locals = EncloseLocals(first, last, token);
         SceneTrsLocalMotion?[]? motion = null;
         // Retain original range behavior when optional three-phase local storage cannot fit.
         // Reserve current local images/results as well as motion owners before creating any.
@@ -105,6 +110,29 @@ internal sealed class ModelGltfWrittenHierarchyBounds
         return Array.AsReadOnly(results);
     }
 
+    /// <summary>Retains one fully admitted local image array for this immutable destination, clip and selected hierarchy.</summary>
+    /// <param name="first">Validated stored output start.</param><param name="last">Validated stored output end.</param>
+    /// <param name="token">Cancels cache hits, every local enclosure and completed publication.</param>
+    /// <returns>The exact completed images for these endpoint bits, without changing any domain or arithmetic check.</returns>
+    private SceneAffineMatrixEnvelope[] EncloseLocals(float first, float last, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var firstBits = BitConverter.SingleToInt32Bits(first);
+        var lastBits = BitConverter.SingleToInt32Bits(last);
+        if (firstBits == _completedFirstBits && lastBits == _completedLastBits && _completedLocals is { } completed)
+            return completed;
+        // The existing local-image reservation holds only one array. Release it before replacement
+        // allocation, including replacement attempts that later refuse or observe cancellation.
+        _completedLocals = null;
+        var locals = new SceneAffineMatrixEnvelope[_locals.Length];
+        for (var index = 0; index < locals.Length; index++) locals[index] = _locals[index].Enclose(first, last, token);
+        token.ThrowIfCancellationRequested();
+        _completedFirstBits = firstBits;
+        _completedLastBits = lastBits;
+        _completedLocals = locals;
+        return locals;
+    }
+
     /// <summary>Requires a new prepared owner after any destination document, clip ordinal or output-owner change.</summary>
     internal bool Matches(ModelDocument written, int? animationIndex, SceneHierarchyOutputTransform? output) =>
         ReferenceEquals(_written, written) && _animationIndex == animationIndex && ReferenceEquals(_output, output);
@@ -114,9 +142,10 @@ internal sealed class ModelGltfWrittenHierarchyBounds
     /// <param name="sourceNodes">Compact original-node order copied into private helper chains.</param>
     /// <param name="animationIndex">Exact written clip ordinal, or null for rest.</param>
     /// <param name="output">Exact independently retained coordinate owner.</param><param name="token">Cancels all preparation.</param>
-    /// <returns>One bounded reusable owner without copying numeric channel payloads or caching animated window evidence.</returns>
+    /// <returns>One bounded reusable owner without copying numeric channel payloads or retaining completed hierarchy evidence.</returns>
     /// <remarks>Retained metadata plus enclosure scratch are conservatively reserved under the existing 128 MiB allowance.
-    /// Static locals are time independent; every animated local still executes the original destination proof per query.</remarks>
+    /// Static locals are time independent. Animated locals execute the original destination proof for every
+    /// distinct endpoint pair; one completed pair can be reused by a same-window motion retry.</remarks>
     internal static ModelGltfWrittenHierarchyBounds Prepare(ModelDocument written, IReadOnlyList<int> sourceNodes,
         int? animationIndex, SceneHierarchyOutputTransform? output, CancellationToken token)
     {
@@ -214,7 +243,9 @@ internal sealed class ModelGltfWrittenHierarchyBounds
         // Payloads remain borrowed. One local admits at most three 65,536-key channels; its
         // ordered boundary set is the only key-proportional scratch retained during evaluation.
         // Each selected result may additionally retain one folded local envelope and two sixteen-double
-        // recurrence arrays. Reserve 1 KiB once per node; the fixed 64 KiB scratch covers local folding.
+        // recurrence arrays. The 1 KiB per-node reservation includes the one retained completed local
+        // image and its array slot; replacement drops that array before allocating another. No second
+        // local-image set or motion graph is cached. The fixed 64 KiB scratch covers local folding.
         var bytes = 64 * 1024L + written.Nodes.Count * 1024L + selectedCount * 1536L + Math.Min(keys, 3 * 65_536L) * 64;
         if (bytes > ModelGltfAnimatedAffineConversion.MaximumWorkingBytes)
             throw new NotSupportedException("Prepared written hierarchy exceeds the existing 128 MiB working allowance.");

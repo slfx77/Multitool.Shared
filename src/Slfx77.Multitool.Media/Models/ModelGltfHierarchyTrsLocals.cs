@@ -68,6 +68,21 @@ internal static class ModelGltfHierarchyTrsLocals
     private static IEnumerable<(float First, float Last)> Windows(IReadOnlyList<SceneTransformTrack> tracks,
         float first, float last, CancellationToken token)
     {
+        // A domain containing at most eight stored times can use the existing exact sampler
+        // at every time. This covers the whole domain, including interior values, without a
+        // continuous sine allowance that would remain nonzero after further subdivision.
+        var boundedLast = first;
+        for (var count = 1; count < 8 && boundedLast < last; count++)
+            boundedLast = MathF.BitIncrement(boundedLast);
+        if (boundedLast >= last)
+        {
+            for (var time = first; time <= last; time = MathF.BitIncrement(time))
+            {
+                token.ThrowIfCancellationRequested();
+                yield return (time, time);
+            }
+            yield break;
+        }
         var boundaries = new SortedSet<float> { first, last };
         foreach (var times in tracks.Select(static track => track.Times))
         {

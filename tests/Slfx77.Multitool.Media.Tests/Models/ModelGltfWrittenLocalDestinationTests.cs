@@ -12,6 +12,48 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>Checks destination-only local bounds against paired evidence and encoded GLB playback.</summary>
 public sealed class ModelGltfWrittenLocalDestinationTests
 {
+    /// <summary>Small stored-time domains enclose every encoded pose without retaining a continuous interpolation floor.</summary>
+    /// <param name="first">First playback time, including subnormal and ordinary domains.</param>
+    /// <param name="count">Number of representable times, including the first interval above the enumeration cap.</param>
+    [Theory]
+    [InlineData(0f, 5)]
+    [InlineData(0f, 8)]
+    [InlineData(0f, 9)]
+    [InlineData(.5f, 5)]
+    [InlineData(.5f, 8)]
+    [InlineData(.5f, 9)]
+    public void CompleteStoredTimeDomainContainsEncodedInteriorPoses(float first, int count)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var times = new float[count];
+        times[0] = first;
+        for (var index = 1; index < count; index++) times[index] = MathF.BitIncrement(times[index - 1]);
+        var rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, .9f);
+        var node = new SceneNode("written", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One));
+        SceneTransformTrack[] tracks =
+        [new(0, SceneTransformProperty.Rotation, [0, 1], [0, 0, 0, 1, rotation.X, rotation.Y, rotation.Z, rotation.W])];
+        var document = new ModelDocument("fixture", "stored times", [new SceneDefinition("scene", [0])],
+            [node], [], animations: [new SceneAnimation("rotation", [], transformTracks: tracks, durationSeconds: 1)]);
+        var bytes = GltfExporter.Encode(SceneGltfBuilder.Build(document, GltfExportIntent.Interchange, token), token);
+        using var stream = new MemoryStream(bytes, false);
+        var encoded = ModelRoot.ReadGLB(stream);
+        var range = ModelGltfHierarchyTrsLocals.EncloseDestination(node, tracks, first, times[^1], token);
+        var points = times.Select(time => ModelGltfHierarchyTrsLocals.EncloseDestination(node, tracks, time, time, token)).ToArray();
+        for (var lane = 0; lane < 16; lane++)
+        {
+            foreach (var time in times)
+            {
+                var actual = encoded.LogicalNodes[0].GetLocalTransform(encoded.LogicalAnimations[0], time).Matrix;
+                Assert.InRange((double)actual[lane / 4, lane % 4], range.Components[lane].Low, range.Components[lane].High);
+            }
+            if (count <= 8)
+            {
+                Assert.Equal(points.Min(point => point.Components[lane].Low), range.Components[lane].Low);
+                Assert.Equal(points.Max(point => point.Components[lane].High), range.Components[lane].High);
+            }
+        }
+    }
+
     /// <summary>Removing unused source comparisons preserves every destination lane and actual keyed playback.</summary>
     /// <param name="interpolation">The emitted held or continuous interpolation policy.</param>
     /// <param name="angle">Rotation separation exercising weighted and sine interpolation branches.</param>

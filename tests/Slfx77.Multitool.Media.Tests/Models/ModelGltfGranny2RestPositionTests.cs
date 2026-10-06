@@ -8,7 +8,7 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Tests.Models;
 
-/// <summary>Checks optional rest and singleton destination refinement against independently evaluated authoritative raw source points.</summary>
+/// <summary>Checks optional rest and complete-window destination refinement against independently evaluated authoritative raw source points.</summary>
 public sealed class ModelGltfGranny2RestPositionTests
 {
     private static readonly int[] Slots = [0, 0, 0, 0];
@@ -84,7 +84,7 @@ public sealed class ModelGltfGranny2RestPositionTests
         Assert.Equal(original.ReferencePosition, repeated.ReferencePosition);
     }
 
-    /// <summary>Singleton reuse rejects mismatched phases and preserves zero-slot validation, cancellation and defined source failures.</summary>
+    /// <summary>Singleton and range reuse reject mismatched phases and preserve original source admission.</summary>
     [Fact]
     public void SingletonRefinementRetainsItsPhaseAndOriginalSourceAdmission()
     {
@@ -101,7 +101,16 @@ public sealed class ModelGltfGranny2RestPositionTests
         Assert.False(owner.Matches(owner.Palette, range, 1));
         Assert.False(owner.Matches(owner.Palette, null, null));
         var broad = SceneSourcePoseBounds.Enclose(evaluator, 0, 0, 1, cancellationToken: token);
-        Assert.Throws<ArgumentException>(() => SingletonOwner(broad, count => charged += count, token));
+        var (rangeOwner, _) = RangeOwner(broad, count => charged += count, token);
+        var duplicate = SceneSourcePoseBounds.Enclose(evaluator, 0, 0, 1, cancellationToken: token);
+        Assert.True(rangeOwner.Matches(rangeOwner.Palette, broad, 0));
+        Assert.False(owner.Matches(owner.Palette, broad, 0));
+        Assert.False(rangeOwner.Matches(owner.Palette, broad, 0));
+        Assert.False(rangeOwner.Matches(rangeOwner.Palette, duplicate, 0));
+        Assert.False(rangeOwner.Matches(rangeOwner.Palette, samePoint, 0));
+        Assert.False(rangeOwner.Matches(rangeOwner.Palette, broad, 1));
+        Assert.Throws<ArgumentException>(() => rangeOwner.Enclose(InvalidZeroSlot, Bytes, Weights, point, 0, token));
+        Assert.Throws<OperationCanceledException>(() => rangeOwner.Enclose(Slots, Bytes, Weights, point, 0, new CancellationToken(true)));
         Assert.Equal(0, charged);
 
         var identity = Matrix4x4.Identity;
@@ -109,7 +118,7 @@ public sealed class ModelGltfGranny2RestPositionTests
         var source = new ModelDocument("fixture", "zero-slot source overflow", [new SceneDefinition("scene", RootNode)],
             [new SceneNode("identity", identity, ChildNode), new SceneNode("overflow", scale)], [],
             skins: [new SceneSkin("two slots", PairNodes, [identity, identity], 0)]);
-        var sourceRange = SceneSourcePoseBounds.Enclose(ScenePoseEvaluator.CreateSourceSpace(source, token), null, 0, 0,
+        var sourceRange = SceneSourcePoseBounds.Enclose(ScenePoseEvaluator.CreateSourceSpace(source, token), null, 0, 1,
             cancellationToken: token);
         var output = Output();
         var hierarchy = SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(sourceRange.WorldMatrices,
@@ -120,6 +129,46 @@ public sealed class ModelGltfGranny2RestPositionTests
         Assert.Throws<ArithmeticException>(() => overflow.Enclose(InvalidZeroSlot, Bytes, Weights,
             new Vector3(float.MaxValue, 0, 0), 0, token));
         Assert.Equal(0, charged);
+    }
+
+    /// <summary>A complete source range retains interior movement even when both endpoint poses agree.</summary>
+    [Fact]
+    public void RangeRefinementEnclosesInteriorMotionBeyondBothEndpoints()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var range = MovingRange(token);
+        var charged = 0;
+        var (owner, destination) = RangeOwner(range, count => charged += count, token);
+        var point = new Vector3(262144.5f, 0, 0);
+        var original = SceneSkinPositionCertificate.EncloseGranny2DefinedRanges(owner.Palette, Slots, Bytes, Weights, point, token);
+        var bound = owner.Enclose(Slots, Bytes, Weights, point, 0, token);
+        Assert.InRange(bound, 0, original.MaximumEuclideanDisplacement);
+        Assert.True(charged > 0);
+
+        var evaluator = ScenePoseEvaluator.CreateSourceSpace(range.Document, token);
+        var pose = evaluator.CreateWorkspace(0, token);
+        var samples = new Vector3[3];
+        float[] times = [0, .5f, 1];
+        double endpointMaximum = 0;
+        for (var sample = 0; sample < times.Length; sample++)
+        {
+            evaluator.EvaluateClip(pose, 0, times[sample], token);
+            samples[sample] = SceneGranny2SkinMath.TransformPosition(point, Slots, Bytes,
+                pose.GetSkinMatrices(0).ToArray(), token);
+            Assert.InRange(Vector3.Distance(samples[sample], Vector3.Transform(point, destination)), 0, bound);
+            Assert.InRange((double)samples[sample].X, original.ReferencePosition[0].Low, original.ReferencePosition[0].High);
+            if (sample == 1) continue;
+            var endpoint = SceneSourcePoseBounds.Enclose(evaluator, 0, times[sample], times[sample], cancellationToken: token);
+            var (endpointOwner, _) = RangeOwner(endpoint, _ => { }, token);
+            endpointMaximum = Math.Max(endpointMaximum, endpointOwner.Enclose(Slots, Bytes, Weights, point, 0, token));
+        }
+
+        Assert.Equal(samples[0], samples[2]);
+        Assert.NotEqual(samples[0], samples[1]);
+        Assert.True(Vector3.Distance(samples[1], Vector3.Transform(point, destination)) > endpointMaximum);
+        Assert.True(bound > endpointMaximum);
+        Assert.Equal(original.ReferencePosition,
+            SceneSkinPositionCertificate.EncloseGranny2DefinedRanges(owner.Palette, Slots, Bytes, Weights, point, token).ReferencePosition);
     }
 
     /// <summary>The mandatory original proof rejects invalid zero slots and native overflow before optional work can run.</summary>
@@ -324,12 +373,30 @@ public sealed class ModelGltfGranny2RestPositionTests
         var pose = evaluator.CreateWorkspace(0, token);
         evaluator.EvaluateClip(pose, 0, .5f, token);
         var range = SceneSourcePoseBounds.Enclose(evaluator, 0, .5f, .5f, cancellationToken: token);
-        var (owner, destination) = SingletonOwner(range, chargeWork, token);
+        var (owner, destination) = RangeOwner(range, chargeWork, token);
         return (owner, range, pose.GetSkinMatrices(0).ToArray(), destination);
     }
 
+    /// <summary>Retains a native translation curve that leaves and returns to its first pose over the complete window.</summary>
+    /// <param name="token">Cancels source validation and complete native range construction.</param>
+    /// <returns>A source range whose endpoints are identical and whose midpoint has a distinct palette.</returns>
+    private static SceneSourcePoseEnclosure MovingRange(CancellationToken token)
+    {
+        var frame = new SceneGranny2Frame(SceneGrannySrt.Identity, SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24);
+        var nodes = Enumerable.Range(0, 8).Select(index => new SceneNode("native joint", frame,
+            index < 7 ? new[] { index + 1 } : [])).ToArray();
+        var track = new SceneMatrixTrack(7, new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
+            new SceneGrannyCurve(1, 3, [0, .5f, 1], [0, 0, 0, .25f, 0, 0, 0, 0, 0]), null, null,
+            SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token));
+        var source = new ModelDocument("granny2", "native interior motion", [new SceneDefinition("scene", RootNode)], nodes, [],
+            animations: [new SceneAnimation("original", [], matrixTracks: [track], durationSeconds: 1)],
+            skins: [new SceneSkin("source skin", FinalJoint, [Matrix4x4.CreateTranslation(-262144, 0, 0)], 0)]);
+        return SceneSourcePoseBounds.Enclose(ScenePoseEvaluator.CreateSourceSpace(source, token), 0, 0, 1,
+            cancellationToken: token);
+    }
+
     /// <summary>Uses the same deep destination hierarchy and large bind cancellation for one supplied source phase.</summary>
-    private static (ModelGltfGranny2RestPosition Owner, Matrix4x4 Destination) SingletonOwner(
+    private static (ModelGltfGranny2RestPosition Owner, Matrix4x4 Destination) RangeOwner(
         SceneSourcePoseEnclosure range, Action<int> chargeWork, CancellationToken token)
     {
         var nodes = new SceneHierarchyDestinationNode[range.WorldMatrices.Count];

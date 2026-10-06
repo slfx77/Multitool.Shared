@@ -146,7 +146,7 @@ internal sealed class ModelGltfGranny2StaticMeasurement
     /// <param name="palette">Prepared source/destination comparison for this node's original skin, or null when unskinned.</param>
     /// <param name="sourcePalettes">The exact source range's palette list for the original skin; empty when unskinned.</param>
     /// <param name="cache">The influence cache belonging to the supplied palette, or null when unskinned.</param>
-    /// <param name="positionRefinement">Optional destination-only witness retaining this exact singleton source phase.</param>
+    /// <param name="positionRefinement">Optional destination-only witness retaining this exact complete source phase.</param>
     /// <param name="token">Cancels before validation, every primitive/vertex and completed traversal.</param>
     /// <exception cref="ArgumentException">The palette range is not the retained original skin's exact range owner.</exception>
     /// <exception cref="InvalidOperationException">This instance holds a rest snapshot instead of a source range.</exception>
@@ -167,14 +167,14 @@ internal sealed class ModelGltfGranny2StaticMeasurement
         else if (sourcePalettes.Count != 0)
             throw new ArgumentException("An unskinned placement has no source palette range.", nameof(sourcePalettes));
         if (positionRefinement is not null && !positionRefinement.Matches(palette, _sourceRange, _plan.Document.Nodes[node].SkinIndex))
-            throw new ArgumentException("Singleton position evidence must retain this exact source phase and palette.", nameof(positionRefinement));
+            throw new ArgumentException("Position evidence must retain this exact source phase and palette.", nameof(positionRefinement));
         VisitNodeCore(node, palette, null, cache, positionRefinement, token);
     }
 
     /// <summary>Shares original mesh/primitive correspondence and traversal for both source evidence kinds.</summary>
     /// <param name="node">Original placement.</param><param name="palette">Prepared skin comparison when present.</param>
     /// <param name="stored">Rest palette snapshots, or null for a retained source range.</param>
-    /// <param name="cache">Prepared influence cache.</param><param name="restPosition">Matching rest or singleton position owner.</param>
+    /// <param name="cache">Prepared influence cache.</param><param name="restPosition">Matching rest or complete-range position owner.</param>
     /// <param name="token">Cancellation per primitive and publication.</param>
     private void VisitNodeCore(int node, SceneSkinPositionPalette? palette, Matrix4x4[]? stored,
         ModelGltfSkinInfluenceCache? cache, ModelGltfGranny2RestPosition? restPosition, CancellationToken token)

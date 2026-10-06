@@ -301,7 +301,7 @@ internal sealed class ModelGltfGranny2StaticEvidence
         }
         var drawn = _indices.Where(node => _plan.Draw.NodeMeshIndices[node] is not null).ToArray();
         var allSkinned = drawn.All(node => _plan.Document.Nodes[node].SkinIndex is not null);
-        var completed = EncloseHierarchy(worlds, nodes, _output, first, last, allSkinned, token);
+        var completed = EncloseHierarchy(worlds, nodes, _output, first, last, allSkinned, token, includeMotion);
         var motion = ranges is null || !includeMotion ? null : SceneGranny2MotionComparison.TryCreate(ranges, _indices, nodes,
             _output, _budget.RemainingSourceWork, _budget.ChargeSourceWork, token);
         var hierarchy = new Dictionary<int, SceneHierarchyNodeError>(_indices.Length);
@@ -353,7 +353,7 @@ internal sealed class ModelGltfGranny2StaticEvidence
             else
             {
                 var original = ranges.SkinMatrices[group.Key];
-                var positionRefinement = BitConverter.SingleToInt32Bits(first) == BitConverter.SingleToInt32Bits(last)
+                var positionRefinement = includeMotion || BitConverter.SingleToInt32Bits(first) == BitConverter.SingleToInt32Bits(last)
                     ? new ModelGltfGranny2RestPosition(joints, binds, ranges, group.Key, _output, _budget.ChargeSourceWork, token)
                     : null;
                 var palette = positionRefinement?.Palette ??
@@ -382,19 +382,21 @@ internal sealed class ModelGltfGranny2StaticEvidence
     /// <param name="last">Inclusive output-time end; rest uses zero.</param>
     /// <param name="allSkinned">Whether every drawn placement uses the skin visitor.</param>
     /// <param name="token">Cancels the unchanged complete matrix proof.</param>
-    /// <returns>Identical matrix evidence, retaining optional contraction for rest, singleton and rigid phases.</returns>
-    /// <remarks>Broad skinned phases use PrepareSourcePalettes, which does not consume point recurrences.
-    /// Rest and singleton phases can use ModelGltfGranny2RestPosition; rigid phases retain their point proof.
+    /// <param name="includeRangeComparison">Whether a charged interval retry consumes destination-only point evidence.</param>
+    /// <returns>Identical matrix evidence, retaining optional contraction for rest, singleton, retry and rigid phases.</returns>
+    /// <remarks>The initial broad skinned pass uses PrepareSourcePalettes without point recurrences.
+    /// Rest, singleton and interval retry phases use ModelGltfGranny2RestPosition; rigid phases retain their point proof.
     /// Omission removes preparation work only, without reducing any error bound or changing source arithmetic.</remarks>
     /// <exception cref="ArgumentOutOfRangeException">The output window is nonfinite, negative or reversed.</exception>
     internal static IReadOnlyList<SceneHierarchyNodeError> EncloseHierarchy(
         IReadOnlyList<SceneAffineMatrixEnvelope> worlds, IReadOnlyList<SceneHierarchyDestinationNode> nodes,
-        SceneHierarchyOutputTransform? output, float first, float last, bool allSkinned, CancellationToken token)
+        SceneHierarchyOutputTransform? output, float first, float last, bool allSkinned, CancellationToken token,
+        bool includeRangeComparison = false)
     {
         token.ThrowIfCancellationRequested();
         if (!float.IsFinite(first) || first < 0) throw new ArgumentOutOfRangeException(nameof(first));
         if (!float.IsFinite(last) || last < first) throw new ArgumentOutOfRangeException(nameof(last));
-        var includePointComparison = !allSkinned ||
+        var includePointComparison = includeRangeComparison || !allSkinned ||
             BitConverter.SingleToInt32Bits(first) == BitConverter.SingleToInt32Bits(last);
         return SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(worlds, nodes, includePointComparison, output, token);
     }

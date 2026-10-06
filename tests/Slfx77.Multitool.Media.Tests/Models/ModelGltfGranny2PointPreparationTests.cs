@@ -54,4 +54,30 @@ public sealed class ModelGltfGranny2PointPreparationTests
         Assert.Equal(expected.DestinationErrors, actual.DestinationErrors);
         Assert.Equal(expected.DestinationRuntimeWorld.Components, actual.DestinationRuntimeWorld.Components);
     }
+
+    /// <summary>An explicit range retry retains point contraction without changing the completed matrix evidence.</summary>
+    [Fact]
+    public void RangeRetryKeepsContractionAndTheOriginalMatrixBounds()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var identity = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+        var local = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(1.000125f));
+        SceneHierarchyDestinationNode[] nodes = [new(null, [local]), new(0, [local])];
+        SceneAffineMatrixEnvelope[] worlds = [identity, identity];
+        var initial = ModelGltfGranny2StaticEvidence.EncloseHierarchy(worlds, nodes, null,
+            .25f, .5f, true, token);
+        var retry = ModelGltfGranny2StaticEvidence.EncloseHierarchy(worlds, nodes, null,
+            .25f, .5f, true, token, includeRangeComparison: true);
+
+        for (var node = 0; node < nodes.Length; node++)
+        {
+            Assert.Equal(0, initial[node].DestinationPointComparisonWork);
+            Assert.Equal(node + 1, retry[node].DestinationPointComparisonWork);
+            Assert.Equal(initial[node].ReferenceWorld.Components, retry[node].ReferenceWorld.Components);
+            Assert.Equal(initial[node].SourceArithmeticErrors, retry[node].SourceArithmeticErrors);
+            Assert.Equal(initial[node].SourceDocumentArithmeticErrors, retry[node].SourceDocumentArithmeticErrors);
+            Assert.Equal(initial[node].DestinationErrors, retry[node].DestinationErrors);
+            Assert.Equal(initial[node].DestinationRuntimeWorld.Components, retry[node].DestinationRuntimeWorld.Components);
+        }
+    }
 }

@@ -6,11 +6,11 @@ using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Retains one source skin phase and optionally tightens over-limit rest or singleton positions with destination-only evidence.</summary>
+/// <summary>Retains one complete source skin phase and optionally tightens over-limit positions with destination-only evidence.</summary>
 /// <remarks>The coordinator owns the borrowed joint/bind lists for this skin visit. Source palette construction,
 /// native byte arithmetic and every zero slot remain mandatory. The optional four-entry witness preserves slots
 /// and uses only its reference and destination errors; its generic source execution is never a raw-source claim.
-/// At most 128 ordered four-slot destination palettes are reused within this immutable rest or singleton phase. Weights,
+/// At most 128 ordered four-slot destination palettes are reused within this immutable rest or complete window. Weights,
 /// positions and the authoritative raw proof are evaluated for every request.</remarks>
 internal sealed class ModelGltfGranny2RestPosition
 {
@@ -39,10 +39,10 @@ internal sealed class ModelGltfGranny2RestPosition
         _chargeWork = chargeWork;
     }
 
-    /// <summary>Retains a complete singleton source range and the unchanged destination context for its original skin.</summary>
+    /// <summary>Retains a complete source range and the unchanged destination context for its original skin.</summary>
     /// <param name="joints">Matching destination joint evidence for this same source window.</param>
     /// <param name="binds">Actual destination inverse binds in unchanged palette order.</param>
-    /// <param name="sourceRange">The exact completed original source enclosure; broad windows are refused.</param>
+    /// <param name="sourceRange">The exact completed original source enclosure over the same destination window.</param>
     /// <param name="sourceSkin">Original skin ordinal supplying the authoritative native palette range.</param>
     /// <param name="output">The same ideal-source and actual-destination output context.</param>
     /// <param name="chargeWork">Persistent optional-witness work accounting.</param><param name="token">Cancels preparation.</param>
@@ -56,8 +56,6 @@ internal sealed class ModelGltfGranny2RestPosition
         ArgumentNullException.ThrowIfNull(sourceRange);
         ArgumentNullException.ThrowIfNull(chargeWork);
         ArgumentNullException.ThrowIfNull(output);
-        if (BitConverter.SingleToInt32Bits(sourceRange.StartSeconds) != BitConverter.SingleToInt32Bits(sourceRange.StopSeconds))
-            throw new ArgumentException("Optional native position refinement requires a synchronized singleton source window.", nameof(sourceRange));
         ArgumentOutOfRangeException.ThrowIfNegative(sourceSkin);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(sourceSkin, sourceRange.SkinMatrices.Count);
         Palette = SceneSkinPositionCertificate.PrepareSourcePalettes(joints, binds, sourceRange.SkinMatrices[sourceSkin], output, token);
@@ -74,8 +72,8 @@ internal sealed class ModelGltfGranny2RestPosition
 
     /// <summary>Requires the exact phase, palette and original skin identity before sharing this witness with a geometry visit.</summary>
     /// <param name="palette">The visitor's primary source/destination palette.</param>
-    /// <param name="sourceRange">The exact singleton source enclosure, or null for stored rest.</param>
-    /// <param name="sourceSkin">Original skin ordinal for a singleton range, or null for stored rest.</param>
+    /// <param name="sourceRange">The exact complete source enclosure, or null for stored rest.</param>
+    /// <param name="sourceSkin">Original skin ordinal for a range, or null for stored rest.</param>
     /// <returns>Whether every independently retained phase owner matches.</returns>
     internal bool Matches(SceneSkinPositionPalette? palette, SceneSourcePoseEnclosure? sourceRange, int? sourceSkin) =>
         ReferenceEquals(Palette, palette) && ReferenceEquals(_sourceRange, sourceRange) && _sourceSkin == sourceSkin;

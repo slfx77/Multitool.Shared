@@ -294,7 +294,7 @@ internal sealed class ModelGltfGranny2StaticMeasurement
                     SceneStoredNormalRangeError normal;
                     try
                     {
-                        normal = EncloseStoredNormal(sourceNormal, influences, local, token);
+                        normal = EncloseStoredNormal(sourceNormal, influences, local, cache, token);
                     }
                     catch (NotSupportedException failure) when (AllowDeferredNormalRetry &&
                         _sourceRange is { } range && range.StartSeconds < range.StopSeconds &&
@@ -342,6 +342,7 @@ internal sealed class ModelGltfGranny2StaticMeasurement
     /// <param name="source">Complete unchanged native source normal stores for the current phase.</param>
     /// <param name="influences">The same palette and actual written influence owner used by this vertex.</param>
     /// <param name="local">Completed destination local normal stores, including any generated morph arithmetic.</param>
+    /// <param name="cache">The existing bounded influence cache for this exact palette and phase.</param>
     /// <param name="token">Cancellation for both bounded certificate calls and return.</param>
     /// <returns>One complete certificate with matching ideal/runtime attribution, never mixed fields from two proofs.</returns>
     /// <remarks>The completed hull already includes hierarchy, output, inverse binds and blend arithmetic;
@@ -350,15 +351,15 @@ internal sealed class ModelGltfGranny2StaticMeasurement
     /// constant-work normal certificate is inside the refusal catch; source traversal, budgets and factor work
     /// remain outside. An admitted runtime proof avoids duplicate evaluation, and cancellation always propagates.</remarks>
     private SceneStoredNormalRangeError EncloseStoredNormal(IReadOnlyList<Bound> source,
-        SceneSkinPositionInfluences influences, IReadOnlyList<Bound> local, CancellationToken token)
+        SceneSkinPositionInfluences influences, IReadOnlyList<Bound> local, ModelGltfSkinInfluenceCache cache,
+        CancellationToken token)
     {
         SceneStoredNormalRangeError? runtimeProof = null;
-        if (influences.DestinationRuntimeLinearMap is { } runtime)
+        if (influences.DestinationRuntimeLinearMap is not null)
         {
             try
             {
-                runtimeProof = SceneDirectionTransportCertificate.EncloseStoredNormalRange(source, runtime,
-                    CompletedMapErrors, local, _output, cancellationToken: token);
+                runtimeProof = EncloseNormalPath(source, influences, local, cache, true, token);
             }
             catch (NotSupportedException failure) when (!SceneBoundResourceFailure.IsResourceFailure(failure))
             {
@@ -366,11 +367,9 @@ internal sealed class ModelGltfGranny2StaticMeasurement
             }
         }
         if (runtimeProof is { MaximumErrorDegrees: <= ModelGltfHierarchyDirections.MaximumDegrees }) return runtimeProof;
-        var original = influences.LinearMap;
         try
         {
-            var originalProof = SceneDirectionTransportCertificate.EncloseStoredNormalRange(source, original.Reference,
-                original.DestinationErrors, local, _output, cancellationToken: token);
+            var originalProof = EncloseNormalPath(source, influences, local, cache, false, token);
             return runtimeProof is not null && runtimeProof.MaximumErrorDegrees < originalProof.MaximumErrorDegrees
                 ? runtimeProof : originalProof;
         }
@@ -379,6 +378,36 @@ internal sealed class ModelGltfGranny2StaticMeasurement
             token.ThrowIfCancellationRequested();
             return runtimeProof;
         }
+    }
+
+    /// <summary>Uses bounded map-only reuse while retaining the complete uncached path on capacity or preparation refusal.</summary>
+    /// <param name="source">The complete unchanged native source stores for this vertex.</param>
+    /// <param name="influences">The palette-specific influence owner.</param>
+    /// <param name="local">The complete written normal stores, including any generated corrections.</param>
+    /// <param name="cache">The bounded cache containing that owner, if retained.</param>
+    /// <param name="runtime">Whether to use the completed runtime hull rather than the original reference/errors.</param>
+    /// <param name="token">Cancels lookup and every original per-vertex certificate stage.</param>
+    /// <returns>A complete certificate with unchanged ideal and arithmetic attribution.</returns>
+    private SceneStoredNormalRangeError EncloseNormalPath(IReadOnlyList<Bound> source,
+        SceneSkinPositionInfluences influences, IReadOnlyList<Bound> local, ModelGltfSkinInfluenceCache cache,
+        bool runtime, CancellationToken token)
+    {
+        SceneStoredNormalPreparation? preparation = null;
+        try
+        {
+            preparation = cache.GetOrPrepareNormal(influences, runtime, _output, token);
+        }
+        catch (NotSupportedException failure) when (!SceneBoundResourceFailure.IsResourceFailure(failure))
+        {
+            // Preserve the uncached validation and exception order when map-only preparation is unavailable.
+            token.ThrowIfCancellationRequested();
+        }
+        if (preparation is not null)
+            return SceneDirectionTransportCertificate.EncloseStoredNormalRange(source, preparation, local, token);
+        var reference = runtime ? influences.DestinationRuntimeLinearMap! : influences.LinearMap.Reference;
+        var errors = runtime ? CompletedMapErrors : influences.LinearMap.DestinationErrors;
+        return SceneDirectionTransportCertificate.EncloseStoredNormalRange(source, reference, errors, local,
+            _output, cancellationToken: token);
     }
 
     /// <summary>Publishes three independent completed rows without claiming that bounded angles preserve raw lighting amplitude.</summary>

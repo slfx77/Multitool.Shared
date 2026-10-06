@@ -10,16 +10,20 @@ namespace Slfx77.Multitool.Media.Models;
 /// zero weights and duplicate joints, participates in identity. Entries remain bounded by count and a conservative
 /// retained-byte allowance; a full cache prepares later misses without retaining them. No evidence crosses palettes.
 /// Lookup work is O(slots times colliding entries), bounded by 1,024 entries; preparation remains O(slots).
-/// Retained storage is at most 8 MiB by the declared per-entry estimate, excluding the shared immutable palette.
+/// Retained storage is at most 8 MiB by the declared per-entry and normal-preparation estimates, excluding shared
+/// immutable palette/output owners. Normal preparation is optional and uses the same allowance as influence entries.
 /// </remarks>
 internal sealed class ModelGltfSkinInfluenceCache
 {
     internal const int MaximumEntries = 1024;
     internal const long MaximumRetainedBytes = 8L * 1024 * 1024;
-    private const long EntryBaseBytes = 8192;
+    internal const long EntryBaseBytes = 8448;
     private const long BytesPerSlot = 24;
+    private static readonly IReadOnlyList<double> CompletedMapErrors = Array.AsReadOnly(new double[16]);
     private readonly SceneSkinPositionPalette _palette;
     private readonly Dictionary<ulong, List<ModelGltfSkinInfluenceEntry>> _buckets = [];
+    private readonly Dictionary<SceneSkinPositionInfluences, ModelGltfSkinInfluenceEntry> _owners =
+        new(ReferenceEqualityComparer.Instance);
     private int _count;
     private long _retainedBytes;
 
@@ -42,7 +46,8 @@ internal sealed class ModelGltfSkinInfluenceCache
     /// <exception cref="NotSupportedException">Core cannot prove the original finite influence arithmetic.</exception>
     /// <exception cref="OperationCanceledException">Cancellation is requested before the lookup completes.</exception>
     /// <remarks>The caller must not mutate borrowed spans during this call. Input arrays may be reused afterward.
-    /// The estimate covers two copies of the three input arrays plus fixed matrix evidence, key, bucket and owner overhead.
+    /// The estimate covers two copies of the three input arrays plus fixed matrix evidence, key, bucket and both lookup
+    /// indexes. Completed normal-map preparations receive separate conservative charges within the same cap.
     /// Preparation failures and canceled requests are never retained.</remarks>
     internal SceneSkinPositionInfluences GetOrPrepare(ReadOnlySpan<int> indices,
         ReadOnlySpan<float> sourceWeights, ReadOnlySpan<float> writtenWeights, CancellationToken token)
@@ -72,8 +77,37 @@ internal sealed class ModelGltfSkinInfluenceCache
             _buckets.Add(hash, bucket);
         }
         bucket.Add(retained);
+        _owners.Add(prepared, retained);
         _count++;
         _retainedBytes += retainedBytes;
+        return prepared;
+    }
+
+    /// <summary>Reuses successful normal-map preparation only for a retained exact influence and output owner.</summary>
+    /// <param name="influences">An immutable influence owner returned by this cache.</param>
+    /// <param name="runtime">Selects the completed destination hull; false retains the original reference/error proof.</param>
+    /// <param name="output">Exact optional source-to-comparison transform owner, never matched by numeric value.</param>
+    /// <param name="token">Cancels hits, preparation and publication.</param>
+    /// <returns>A completed preparation, or null when this owner/context cannot be retained within the existing cap.</returns>
+    /// <remarks>Two preparations per entry are charged separately. Misses at capacity use the caller's unchanged
+    /// uncached certificate. Failed preparations publish no state and consume no retained-byte allowance.</remarks>
+    internal SceneStoredNormalPreparation? GetOrPrepareNormal(SceneSkinPositionInfluences influences, bool runtime,
+        SceneHierarchyOutputTransform? output, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(influences);
+        token.ThrowIfCancellationRequested();
+        if (!_owners.TryGetValue(influences, out var entry)) return null;
+        if (entry.NormalPreparation(runtime, output) is { } existing) return existing;
+        if (!entry.CanRetainNormal(output) ||
+            SceneStoredNormalPreparation.MaximumRetainedBytes > MaximumRetainedBytes - _retainedBytes) return null;
+        var reference = runtime ? influences.DestinationRuntimeLinearMap : influences.LinearMap.Reference;
+        if (reference is null) return null;
+        var errors = runtime ? CompletedMapErrors : influences.LinearMap.DestinationErrors;
+        var prepared = SceneDirectionTransportCertificate.PrepareStoredNormalRange(reference, errors, output,
+            cancellationToken: token);
+        token.ThrowIfCancellationRequested();
+        entry.RetainNormal(prepared, runtime, output);
+        _retainedBytes += SceneStoredNormalPreparation.MaximumRetainedBytes;
         return prepared;
     }
 

@@ -411,12 +411,19 @@ internal static class ModelGltfGrannySrtAnimation
             var factors = track.Factors;
             var interpolation = factors.Input.Segments.All(static segment => segment.Interpolation == SceneInterpolation.Step)
                 ? SceneInterpolation.Step : SceneInterpolation.Linear;
-            var childRotation = Channel(track.Source.NodeIndex, SceneTransformProperty.Rotation, factors.Times,
-                factors.Children, interpolation, token);
+            var compactChild = HasIdentityChild(factors, token);
+            var childRotation = compactChild
+                ? Channel(track.Source.NodeIndex, SceneTransformProperty.Rotation, [factors.Times[0]],
+                    [factors.Children[0]], interpolation, token)
+                : Channel(track.Source.NodeIndex, SceneTransformProperty.Rotation, factors.Times,
+                    factors.Children, interpolation, token);
             yield return childRotation;
-            yield return Channel(helper, SceneTransformProperty.Rotation, childRotation, factors.Parents, interpolation, token);
-            yield return Channel(helper, SceneTransformProperty.Scale, childRotation, factors.Parents, interpolation, token);
-            yield return Channel(helper, SceneTransformProperty.Translation, childRotation, factors.Parents, interpolation, token);
+            var parentRotation = compactChild
+                ? Channel(helper, SceneTransformProperty.Rotation, factors.Times, factors.Parents, interpolation, token)
+                : Channel(helper, SceneTransformProperty.Rotation, childRotation, factors.Parents, interpolation, token);
+            yield return parentRotation;
+            yield return Channel(helper, SceneTransformProperty.Scale, parentRotation, factors.Parents, interpolation, token);
+            yield return Channel(helper, SceneTransformProperty.Translation, parentRotation, factors.Parents, interpolation, token);
         }
         foreach (var node in plan.Targets)
         {
@@ -437,6 +444,26 @@ internal static class ModelGltfGrannySrtAnimation
                 yield return Channel(plan.Recipes[node].HelperNodeIndex, property, times, identity, SceneInterpolation.Step, token);
             }
         }
+    }
+
+    /// <summary>Recognizes a complete native candidate whose stored child is exactly the single-TRS identity factor.</summary>
+    /// <param name="factors">Complete candidate keys; qualified and nonidentity factors keep their original emission.</param>
+    /// <param name="token">Cancels every retained child comparison.</param>
+    /// <returns>Whether redundant identity keys can become one explicit reset without changing the helper timeline.</returns>
+    /// <remarks>The reset channel remains necessary when the node's rest recipe has a nonidentity rotation.
+    /// All ten stored child components must match the canonical identity bits; no tolerance, quaternion-sign
+    /// substitution, partial-key scan or arbitrary constant-channel reduction is used.</remarks>
+    private static bool HasIdentityChild(ModelGltfAnimatedAffineResult factors, CancellationToken token)
+    {
+        if (factors.Input.Origin != ModelGltfAnimatedAffineOrigin.Granny2Candidate || factors.Times.Count <= 1)
+            return false;
+        var identity = new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
+        foreach (var child in factors.Children)
+        {
+            token.ThrowIfCancellationRequested();
+            if (!SameTrsBits(child, identity)) return false;
+        }
+        return true;
     }
 
     /// <summary>Serializes one immutable factor lane without normalizing or replacing already certified stored values.</summary>

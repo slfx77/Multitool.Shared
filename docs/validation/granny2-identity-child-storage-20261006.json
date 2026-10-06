@@ -1,0 +1,91 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "31d81f7d86938d08429d6452b0d69fd196e7b378",
+  "status": "shared-focused-tests-pass-consumer-adoption-pending",
+  "scope": "Replace redundant native identity-child rotations with one explicit reset key. Preserve helper topology, authored rest, parent keys, interpolation and nonidentity paths.",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGrannySrtAnimation.cs",
+      "sha256": "9dcad27a2887c60e0b05ad01eaa5d41a5ff4aa0d4dcf833ce4ba88773fad09bd"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGrannySrtChannelSharingTests.cs",
+      "sha256": "c91782c131afd7a7dbdcf4a7440c0b2d44202d860fa98be83fa44f0d1e543bcb"
+    }
+  ],
+  "build": {
+    "path": "TestOutput/near-zero-position-20261006/identity-child-build2.log",
+    "sha256": "2949bcac2e4df16a5b7406959242dd807f81e344d162d0b41be52d75d916d2eb",
+    "profile": "Full Release net10.0 isolated",
+    "warnings": 254,
+    "errors": 0,
+    "elapsedSeconds": 40.9,
+    "changedFileDiagnostics": 0
+  },
+  "tests": {
+    "path": "TestOutput/near-zero-position-20261006/identity-child-tests2/tests.xml",
+    "sha256": "12cb3690cec9014d01b4a376431c6ade581179ef65f7251816d78da6acaf9701",
+    "total": 67,
+    "passed": 67,
+    "failed": 0,
+    "skipped": 0,
+    "durationSeconds": 7.281,
+    "coverage": [
+      "Exact serialized child and parent key bits; real GLB reopening",
+      "Source and pinned SharpGLTF animation sampling including endpoints and beyond duration",
+      "Nonidentity authored rest restored separately from clip identity reset",
+      "Explicit native shear keeps nonidentity child and shared full times",
+      "Unchanged animation partition and neighboring motion, window, rest and SRT integration cases"
+    ]
+  },
+  "sizes": [
+    {
+      "fixture": "two-key native translation",
+      "compactGlbBytes": 3008,
+      "expandedGlbBytes": 2976,
+      "savedBytes": -32
+    },
+    {
+      "fixture": "65-key native rotation and translation",
+      "compactGlbBytes": 5836,
+      "expandedGlbBytes": 6812,
+      "savedBytes": 976
+    }
+  ],
+  "sizeScope": "Actual in-memory encoded GLB byte lengths, otherwise identical synthetic documents. The two-key result includes 32 bytes of accessor overhead. These are not regenerated complete real models or Blender files.",
+  "priorAttempt": {
+    "build": "TestOutput/near-zero-position-20261006/identity-child-build1.log",
+    "tests": "TestOutput/near-zero-position-20261006/identity-child-tests1/tests.xml",
+    "total": 38,
+    "passed": 36,
+    "failed": 2,
+    "cause": "Fixture supplied no active scale curves, so native shear was absent. Repaired with explicit native row curves; nonidentity assertions retained."
+  },
+  "review": {
+    "hashDefinition": "Exact full-file source hashes above; changes invalidate review.",
+    "production": {
+      "callables": [
+        "Channels",
+        "HasIdentityChild"
+      ],
+      "time": "For K retained keys, the identity scan adds O(K) with cancellation per key, then existing parent output remains O(K). Other clip handling is unchanged.",
+      "auxiliarySpace": "O(1) scan scratch. Identity child values/time storage becomes O(1); three parent tracks retain O(K) values and one shared O(K) time owner. No extra factorization or tuple cache.",
+      "assumptions": "Only complete Granny2Candidate factors whose ten child TRS lanes match canonical identity bits qualify. Single-key, qualified and nonidentity cases retain existing emission. Existing explicit reset remains because authored rest may differ."
+    },
+    "tests": {
+      "callables": [
+        "FactorChannelsShareOnlyTimesAndAvoidRepeatedPartitionScans",
+        "IdentityChildCompactsWithoutLosingItsRestReset",
+        "SharedTimeChannelsRetainSerializedValues",
+        "Prepare"
+      ],
+      "time": "Bounded two-key and 65-key fixtures; O(K) fixture construction/assertions plus existing native preparation, GLB serialization/readback and pose evaluation costs.",
+      "auxiliarySpace": "O(K+B) for fixture channels and two encoded GLBs of B bytes, bounded by fixed cases. Inline callbacks and assertions are included."
+    }
+  },
+  "openGates": [
+    "Actual consumer pin/build and real animated output remain outstanding.",
+    "No Blender, GUI, full animation or release acceptance claimed."
+  ]
+}

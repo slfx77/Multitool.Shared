@@ -10,29 +10,28 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
-**Active: tighten executed local matrix-rounding precision at the repaired sample (October 6).**
+**Active: investigate bounded stored-product rounding at the repaired sample (October 6).**
 
-Shared b3e8343a adds fixed-size hierarchy winner attribution without changing proof
-arithmetic. Final Full Core build197 warnings/0errors and191 focused cases pass;
-Media Full254/0 and46 cases pass. AWE1a9ffc7d build20 Full563/0 passes in3:21.48,
-with no new scoped diagnostics; the two unit-weight S1244 warnings are inherited.
-Evidence: docs/validation/granny2-hierarchy-attribution-20261006.json; callable
-review: docs/complexity/granny2-hierarchy-attribution.json.
+Shared2e63ad77 commits optional same-cell store residuals after original admission.
+Full Core759 warnings/0errors and202 focused cases pass before a non-executable
+S1244 suppression annotation. Final-source AWE b1fd2f5 build21 Full563/0 passes
+in3:52.51 with no diagnostics in the two changed production files. Evidence:
+docs/validation/granny2-rounding-cells-20261006.json; callable review:
+docs/complexity/granny2-rounding-cells.json.
 
-The actual Reporter run reproduces the exact8fd52929 refusal: clip0 at
-0.00020833335 seconds, node42/vertex161, position bound0.0005059094854534485>0.0005,
-262507 source work,70 attempts,64 requested keys and1 refinement pass. The run
-finishes in21.0161787 seconds at124928000 peak working-set bytes, without output,
-cancellation or watchdog. All three hierarchy winners are DestinationPath. Y's
-separate descendant-rounding prefix0.00020393020572248463 exceeds its signed tail
-0.00012146677741498026; its largest local row-rounding charge is at depth4.
-This is diagnostic attribution, not an arithmetic or performance improvement.
+Reporter native export repeats b3e8343a's exact refusal: clip0 at0.00020833335
+seconds, node42/vertex161, position bound0.0005059094854534485>0.0005,262507 source
+work,70 attempts,64 requested keys and1 refinement pass. All three hierarchy
+attribution axes remain identical. The run ends in17.2391817 seconds at124182528
+peak working-set bytes with no output, cancellation or watchdog. Y's separately
+charged descendant-rounding prefix0.00020393020572248463 still exceeds its signed
+tail0.00012146677741498026. No conversion or performance improvement is claimed.
 
-Next: improve precision of separately executed local matrix-rounding bounds at
-this same sample, preserving the actual operation schedule, complete original
-proof, accuracy limits and work/timeout budgets. AWE's accepted gitlink remains
-703e34e6; working candidate b3e8343a is not adopted. No repeat animation/static/
-Windows gates or saved-file acceptance follows the retail refusal.
+Next: bounded stored-product rounding investigation at this repaired sample,
+preserving the executed schedule, complete original proof, accuracy limits and
+work/timeout budgets. Accepted AWE gitlink703e34e6 remains; committed candidate
+2e63ad77 is not adopted. No animation/static/Windows rerun, saved-file verification
+or Blender preview follows this refusal.
 
 Documented Foundation checks are terminal. Bethesda's claimed exact-rest six
 types and consumer pin remain unmodified by Foundation; peer dirt is preserved.

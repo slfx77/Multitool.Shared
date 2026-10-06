@@ -2,7 +2,7 @@
   "schema": "component-validation-v1",
   "date": "2026-10-06",
   "baseCommit": "75c18acb9f86898cb3ee2dbc699f597dd4db76b5",
-  "status": "focused-tests-pass-consumer-validation-pending",
+  "status": "focused-tests-and-consumer-build-pass-retail-animation-incomplete",
   "scope": "Refine the current still-rejected native position after existing destination and motion comparisons, replacing eager first-raw-vertex targeting.",
   "sources": [
     {
@@ -159,6 +159,6 @@
     "repeatedWork": 38
   },
   "complexity": "docs/complexity/granny2-current-vertex-refinement.json",
-  "consumer": "Pending exact committed AWE candidate build and bounded real Reporter conversion. Accepted pin703e34e6 retained until deliberate adoption.",
+  "consumer": "AWE aa05341 records exact candidate e83c4572; Full build37 563 warnings/0 errors (156.30s). Real Reporter canceled at120s, no output:121.216s elapsed,577 attempts,913879 work,31 accepted windows. Remaining refusal node42/vertex453 is .0005200312455166188 against .0005. Accepted pin703e34e6 unchanged. See ../AweMultitool/docs/validation/granny2-current-vertex-adoption-20261006.json.",
   "acceptance": "Component evidence only. Full M1-M6/TB1-TB6, retail animation, Blender, GUI and release gates remain open."
 }

@@ -33,18 +33,10 @@ internal static class SceneGranny2NormalizationImages
         Domain refined;
         try
         {
-            var norm = ExactImage(storedNorm.Range);
-            var residual = Round(Node.Constant(3).Subtract(norm), precision);
-            var squared = Round(residual.Multiply(residual), precision);
-            var weighted = Round(squared.Multiply(norm), precision);
-            var remainder = Round(Node.Constant(12).Subtract(weighted), precision);
-            var product = Round(remainder.Multiply(residual), precision);
-            var factor = Round(product.Multiply(Node.Constant(.0625)), precision);
-            var delta = storedNorm.Range - Bound.Exact(1);
+            var factor = NativePolynomialFactor(ExactImage(storedNorm.Range), precision);
             // ((12-s*(3-s)^2)*(3-s))/16 = 1-d/2+3*d^2/8-5*d^3/16+d^4/16, d=s-1.
             // Only the exact-real reference changes; factor.Error retains every original rounded operation.
-            var reference = Bound.Exact(1) + delta * (Bound.Exact(-.5) + delta *
-                (Bound.Exact(.375) + delta * (Bound.Exact(-.3125) + delta * Bound.Exact(.0625))));
+            var reference = PolynomialReference(storedNorm.Range);
             refined = Intersect(original, reference, factor.Error);
         }
         catch (NotSupportedException)
@@ -53,6 +45,36 @@ internal static class SceneGranny2NormalizationImages
             return original;
         }
         return StoredNormImage(refined, storedNorm, precision, token);
+    }
+
+    /// <summary>Retains the six original ordered native factor operations and every supplied norm error.</summary>
+    /// <param name="storedNorm">The already admitted stored norm, with its reference and prior execution error.</param>
+    /// <param name="precision">The unchanged PC24 or PC53 operation policy.</param>
+    /// <returns>The retained factor graph without adding a Float32 store.</returns>
+    /// <exception cref="NotSupportedException">An optional operation has no finite enclosure.</exception>
+    /// <remarks>The caller owns original domain and polynomial-branch admission. Work and storage are O(1).
+    /// Seeding with an actual stored image charges only the factor operations; supplying a norm graph also
+    /// carries that graph's earlier arithmetic and store errors through the same six operations.</remarks>
+    internal static Node NativePolynomialFactor(Node storedNorm, SceneGranny2Precision precision)
+    {
+        var residual = Round(Node.Constant(3).Subtract(storedNorm), precision);
+        var squared = Round(residual.Multiply(residual), precision);
+        var weighted = Round(squared.Multiply(storedNorm), precision);
+        var remainder = Round(Node.Constant(12).Subtract(weighted), precision);
+        var product = Round(remainder.Multiply(residual), precision);
+        return Round(product.Multiply(Node.Constant(.0625)), precision);
+    }
+
+    /// <summary>Encloses the exact-real native factor polynomial centered at squared norm one.</summary>
+    /// <param name="norm">The squared-norm reference interval, before any separately charged runtime error.</param>
+    /// <returns>The outward polynomial reference image.</returns>
+    /// <remarks>This O(1) expression is algebraically identical to the unrounded six-operation factor.
+    /// It supplies no native rounding allowance, branch selection, unit projection or source-domain admission.</remarks>
+    internal static Bound PolynomialReference(Bound norm)
+    {
+        var delta = norm - Bound.Exact(1);
+        return Bound.Exact(1) + delta * (Bound.Exact(-.5) + delta *
+            (Bound.Exact(.375) + delta * (Bound.Exact(-.3125) + delta * Bound.Exact(.0625))));
     }
 
     /// <summary>Intersects the completed factor proof with every native result in one bounded stored-norm domain.</summary>

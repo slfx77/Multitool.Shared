@@ -38,9 +38,21 @@ No unchanged full conversion retry, new native animated output or accepted pin
 adoption followed. Exact payload and comparisons:
 `AweMultitool/docs/validation/native-paired-motion-20261006.json`.
 
-Next: address the remaining source-frame and written-hierarchy interval widths
-at node42/vertex101 using the existing detailed motion/chain evidence. The new
-normalization and unit refinements alone do not complete animated conversion.
+Next: retain normalization correlation through the nine SSE rotation-basis
+lanes, before finalized quaternion ranges become independent. Proposed exact-real
+reference: B(r)=c+H(r)P(sum(r_i^2))^2, with the corresponding mean-value gradient;
+retain all native norm/factor/component-store and existing SSE operation errors.
+Final vertex101 points to root source-basis error about1.55e-6 versus destination
+about.18e-6. This is an implementation direction, not yet code or accepted proof.
+Minimal files: SceneGranny2NormalizedComponentImages, TransformTaylor (reuse
+existing rotation graph), SrtBounds, FrameBounds (optional immutable internal
+nine-lane image), and TransformBounds (intersect after original SSE admission).
+Existing public-frame constructors carry no extra image; x87 stays unchanged.
+Retain stable-sign/whole-polynomial-branch premises, original finite admission,
+256-value cap, cancellation, atomic/disjoint fallback and nonunit amplitude.
+Require actual native containment and off-diagonal contraction tests. No source
+edits for this next component yet; the current two refinements alone do not
+complete animated conversion.
 Owned runtime/tests are committed and all owned heavy checks are terminal.
 Bethesda's exact-rest S1 claim remains separate and untouched; preserve its
 source/pins and all peer dirt. Do not edit Shared in consumer submodules.

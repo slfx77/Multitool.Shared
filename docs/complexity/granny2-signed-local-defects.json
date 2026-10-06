@@ -29,11 +29,20 @@
   ],
   "commonExternalCosts": "Interval/outward-arithmetic kernels, collection indexing, allocation/GC, cancellation and exception dispatch are external primitive costs. Test rows additionally incur xUnit assertions/diagnostics and fixed System.Numerics execution. Reviewed callables perform no file/network I/O.",
   "validation": {
-    "status": "Source-reviewed; Full Core build and 184 focused cases passed before the final non-executable S1244 pragma. The coordinating agent reports no executable changes after that build. Final AWE Full build remains pending.",
+    "status": "Source-reviewed; Full Core build and 184 focused cases passed before the final non-executable S1244 pragma. Candidate AWE Full build18 compiled the final source with zero changed Core diagnostics; retail export refused without publication.",
     "build": { "profile": "Full", "warnings": 759, "errors": 0, "elapsed": "00:02:15.96", "log": "TestOutput/native-motion-images-20261005/signed-local-defect-build1.log", "scope": "Pre-final-pragma source; one S1244 finding on proof-required exact reconstruction equality is addressed by the final narrow justified pragma." },
     "tests": { "passed": 184, "failed": 0, "skipped": 0, "testSeconds": 7.018, "runnerSeconds": 10.4395692, "scope": "Includes eleven new cases and the changed existing case, before the non-executable pragma; counts/timing confirmed by the coordinating agent." },
     "receipt": "docs/validation/granny2-signed-local-defects-20261006.json",
-    "acceptance": "No consumer, retail, full-clip, saved-readback, release or performance acceptance claimed."
+    "consumer": {
+      "sharedPin": "0fae107f82728cb1dd1dd246517755782dd59597",
+      "application": "6b806a5baf59c5f6b7b6a270fd98afc82a944d6e",
+      "build": "Full build18: 563 warnings, zero errors, 00:04:14.20; zero path(line,column): warning/error diagnostics for the two changed Core files.",
+      "retail": "12.0325714 seconds; represented initial key at node42/vertex199 has conservative position bound0.0005026058708414 above0.0005. Exit1, no output, no cancellation and no watchdog kill. Prior first-refusal vertex157 is distinct; these bounds do not establish a like-for-like improvement or measured displacement.",
+      "evidence": "Consumer payload and evidence hashes are recorded in the linked validation receipt; all four live runtime DLLs matched progress.json.",
+      "remaining": "No animation/static/Windows rerun after retail refusal; candidate not adopted.",
+      "acceptedPin": "703e34e6089a500eb846f3cd637383177f502b30"
+    },
+    "acceptance": "Candidate build passed but retail refused. Accepted consumer pin remains703e34e6; no full-clip, saved-readback, release or performance acceptance claimed."
   },
   "reviews": [
     {

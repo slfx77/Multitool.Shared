@@ -2,6 +2,7 @@
 
 using System.Runtime.CompilerServices;
 using Slfx77.Multitool.Core.Models.Export;
+using Slfx77.Multitool.Core.Models.Inspection.Dump;
 using Slfx77.Multitool.Core.Models.Sources;
 using Slfx77.Multitool.Core.Operations;
 
@@ -67,6 +68,7 @@ public sealed class ModelPackageOperation : IExecutableOperation<ModelPackageReq
         var started = _timeProvider.GetTimestamp();
         try
         {
+            request.ValidateSourceSnapshotOutput();
             var environment = ModelBlendWriter.PreflightPackage(request.Options.WriterOptions, cancellationToken);
             if (Directory.Exists(request.OutputPath))
                 throw new IOException("The model package destination is an existing directory.");
@@ -165,6 +167,14 @@ public sealed class ModelPackageOperation : IExecutableOperation<ModelPackageReq
             var read = await lifetime.ReadAsync(request.Input.Source, reader, () => request.CreateCache(request.Input),
                 cache => _usedCaches.TryAdd(cache, new object()), request.NativeDetail, request.AppOptions,
                 request.CompanionResolver, ModelReadPurpose.Conversion, cancellationToken).ConfigureAwait(false);
+            if (request.SourceSnapshotOutput is { } sourceOutput)
+            {
+                if (ReferenceEquals(sourceOutput, lifetime.UnretiredInput))
+                    throw new ArgumentException("The original source snapshot destination aliases the opened input.",
+                        nameof(request));
+                ModelDocumentJsonWriter.Write(sourceOutput, read.Document, cancellationToken);
+                cancellationToken.ThrowIfCancellationRequested();
+            }
             var plan = _writer.Plan(read.Document, environment, request.Options, cancellationToken);
             fidelity = plan.Fidelity;
             cancellationToken.ThrowIfCancellationRequested();

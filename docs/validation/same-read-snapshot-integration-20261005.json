@@ -1,0 +1,123 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-05",
+  "status": "component-tested-and-integrated-consumer-adoption-pending",
+  "componentCommit": "8c0b1753417863a9a3c69370e0a9b71e6cccf67b",
+  "componentParent": "39cbf5c2c080b82d8eccc5ac408af79a19d9a9b7",
+  "canonicalMerge": "6b6bcb2dc284f80222235593cce67326d53ffaa5",
+  "scope": "Exactly five granted paths. Committed component blobs equal the tested source snapshot; the canonical merge retains these identical blobs. No rebuilt or copied payload was needed for this integration review.",
+  "files": [
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/Operations/ModelPackageRequest.cs",
+      "bytes": 9289,
+      "sha256": "b8607d5d2d2de7b72ae2f8ebe6c235cee0b128711bdba8bace3f43e99a2f3bfb"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/Operations/ModelPackageOperation.cs",
+      "bytes": 14180,
+      "sha256": "4a7073aea3f05a99113db886e59ad41708159970b8ad5ff7f133304e4c351fd2"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/ModelPackageRequestTests.cs",
+      "bytes": 10043,
+      "sha256": "011a105b1f01791ab28cef241d4ef88907fef73848583593598c3a80381e88bf"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/ModelPackageOperationTests.cs",
+      "bytes": 52211,
+      "sha256": "ca961cddea9ce1dd375bddcb5eaf4dc9b2052089186a0168a460537652e2770b"
+    },
+    {
+      "path": "docs/blender-source-carriers.md",
+      "bytes": 16965,
+      "sha256": "20a65aa6ab4db9be6ef0351df4018c887b10d614a55933d7bdd827279fd7b5f9"
+    }
+  ],
+  "sourceSnapshot": {
+    "sha256": "2cc7261ef62b69193f919f3aa736948d5afaa8abf0e691b0929c8cbcfba29007",
+    "fileCount": 1778,
+    "path": "../BethesdaMultitool/TestOutput/package-source-snapshot-validation-20261005/source-v2.json"
+  },
+  "payloadSnapshot": {
+    "pairs": [
+      {
+        "sha256": "a74e81495443e133f0c4bc429dd6f7318f8243377858ce8319d9f814474ea811",
+        "producerIntermediateConsumerMatch": true,
+        "assembly": "Slfx77.Multitool.Media.Blender.Tests"
+      },
+      {
+        "sha256": "c3c5e46dfd1ce2162bcf51cc237839de2de87b3ad88dfc55596cb275dd43f897",
+        "producerIntermediateConsumerMatch": true,
+        "assembly": "Slfx77.Multitool.Core"
+      },
+      {
+        "sha256": "f814f2bb77d45df1bdf2fadbb1a8f7f5563557ac28ef0cbc82a9539aba992de4",
+        "producerIntermediateConsumerMatch": true,
+        "assembly": "Slfx77.Multitool.Media.Blender"
+      },
+      {
+        "sha256": "5561954f7721f26078ba791198cbc9b163e89cc7988c5232321ad81d33f6f833",
+        "producerIntermediateConsumerMatch": true,
+        "assembly": "Slfx77.Multitool.Media.Processing"
+      }
+    ],
+    "sha256": "a3a271383f4aa135f25f95b17ea3395c4a347f75e9ef3a7236b3c825e013a43c",
+    "runtimeFiles": 109,
+    "path": "../BethesdaMultitool/TestOutput/package-source-snapshot-validation-20261005/payload-v2.json",
+    "sourceSnapshotSha256": "2cc7261ef62b69193f919f3aa736948d5afaa8abf0e691b0929c8cbcfba29007"
+  },
+  "build": {
+    "warningChange": "The repaired fixture removes the existing CS8631 warning; no added warning in the retained build-1/build-6 comparison.",
+    "receipt": "../BethesdaMultitool/TestOutput/package-source-snapshot-validation-20261005/build-6/result.json",
+    "receiptSha256": "32140b15b205089d56332bd9bb7dd31b7d445deaf2b7ebb10e381d55e57e86a0",
+    "errors": 0,
+    "warnings": 416,
+    "mode": "Full Release net10.0, isolated serial compiler, 3 GiB heap",
+    "pdbVerifiedSourceFiles": {
+      "Core": 739,
+      "Tests": 169,
+      "Blender": 239,
+      "Processing": 40
+    },
+    "exitCode": 0
+  },
+  "tests": [
+    {
+      "name": "focused-2",
+      "tests": 46,
+      "failures": 0,
+      "errors": 0,
+      "disabled": 0,
+      "path": "../BethesdaMultitool/TestOutput/package-source-snapshot-validation-20261005/focused-2/focused.junit.xml",
+      "sha256": "ca0e1481eca1191015a2796953cab6ceba9941496a27ca414af31ef4a23ba400",
+      "acceptanceReceiptSha256": "b5e30a481e1b78a2c6c150cb432c8fdb4f17518525486c8c6e3c8ea4511adf05"
+    },
+    {
+      "name": "neighbors-2",
+      "tests": 33,
+      "failures": 0,
+      "errors": 0,
+      "disabled": 0,
+      "path": "../BethesdaMultitool/TestOutput/package-source-snapshot-validation-20261005/neighbors-2/neighbors.junit.xml",
+      "sha256": "b1c95b03905dc2a9adf5d1de4286db8772fa45f04ba45e388f59443705cce888",
+      "acceptanceReceiptSha256": "51b78e9595d50fa9ef6f45adbd71230c8aaaab0e48e73fac690b441e1dbc3f97"
+    }
+  ],
+  "priorFailure": {
+    "case": "SnapshotCapturesOriginalConversionDocumentAndContext(nativeDetail: Metadata)",
+    "failures": 1,
+    "sha256": "60076821233082c2db745b90e465607f612c062bf1794d37ee13d1a6c1b259ec",
+    "path": "../BethesdaMultitool/TestOutput/package-source-snapshot-validation-20261005/focused-1/focused.junit.xml",
+    "tests": 46,
+    "retained": true,
+    "reason": "Untyped-null fixture selected present-empty raw bytes instead of absent content; corrected only the source fixture and retained the original failed evidence."
+  },
+  "reviewedContract": [
+    "Preserves the nine-argument constructor. A separate required ten-argument overload borrows nullable writable sourceSnapshotOutput; null leaves existing behavior unchanged.",
+    "The same structure-validated Conversion read is serialized before writer planning inside the existing read and memory lifetime. Input/cache retirement and committed-output outcomes retain their previous handling.",
+    "Known lexical FileStream input/package aliases are refused before probing or skip decisions. Direct alias of the owned input is refused before serialization and still undergoes normal input retirement. Filesystem links, wrappers and companion aliases remain caller responsibilities.",
+    "A distinct sink remains open. Snapshot writes/flushes may leave partial bytes on failure; cancellation is cooperative and cannot interrupt arbitrary synchronous caller code. Existing-output skips do not qualify a source/package pair.",
+    "Caller must stage the sidecar, protect existing public outputs, and require Converted plus exit zero plus successful sidecar publication. ZIP and sidecar are separate commits; sidecar failure leaves the valid ZIP and fails pair acceptance rather than accepting a stale sidecar."
+  ],
+  "limitations": "Component integration only. No BMT adapter adoption, saved-file pair, retail fixture, GUI or application-release acceptance is established. Prior failed run remains a failure; later focused and disjoint neighbor results do not replace it."
+}

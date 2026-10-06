@@ -69,6 +69,9 @@ internal sealed class ModelGltfGranny2StaticEvidence
     /// <summary>Constant-space cancellation context shared by rest, all clips and abandoned attempts.</summary>
     internal ModelGltfHierarchyProgress Progress { get; }
 
+    /// <summary>Optional exact destination owner for generated normal-only morphs; source morph admission is unchanged.</summary>
+    internal ModelGltfGranny2NormalCorrection? NormalCorrection { get; set; }
+
     /// <summary>Charges actual native resampling and factor work against this export's persistent source allowance.</summary>
     /// <param name="count">Nonnegative work about to execute, including abandoned preparation.</param>
     internal void ChargeRefinementWork(int count) => _budget.ChargeSourceWork(count);
@@ -281,6 +284,8 @@ internal sealed class ModelGltfGranny2StaticEvidence
         var measurement = ranges is null
             ? new ModelGltfGranny2StaticMeasurement(_plan, derived, pose!, hierarchy, _output, Progress)
             : new ModelGltfGranny2StaticMeasurement(_plan, derived, ranges, hierarchy, _output, Progress, stopAfterExceededAllowance);
+        measurement.NormalCorrection = NormalCorrection;
+        measurement.PreparedAnimation = preparedAnimation;
         var drawn = _indices.Where(node => _plan.Draw.NodeMeshIndices[node] is not null).ToArray();
         Progress.SetStage("geometry");
         foreach (var node in drawn)

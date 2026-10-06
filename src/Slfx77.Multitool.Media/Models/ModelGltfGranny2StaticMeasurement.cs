@@ -100,6 +100,12 @@ internal sealed class ModelGltfGranny2StaticMeasurement
     /// <summary>Whether a finite over-limit vertex ended an admission attempt without complete window evidence.</summary>
     internal bool Declined { get; private set; }
 
+    /// <summary>The exact generated-morph owner, never inferred from names or arbitrary written targets.</summary>
+    internal ModelGltfGranny2NormalCorrection? NormalCorrection { get; set; }
+
+    /// <summary>The prepared clip corresponding to this measurement's original source range; null denotes rest.</summary>
+    internal int? PreparedAnimation { get; set; }
+
     /// <summary>Visits every kept primitive in one original placement with its single shared palette phase.</summary>
     /// <param name="node">Original placement and matching written node.</param><param name="palette">Prepared rest-palette comparison.</param>
     /// <param name="stored">Exact completed source skin matrices, or empty when unskinned.</param>
@@ -175,7 +181,8 @@ internal sealed class ModelGltfGranny2StaticMeasurement
         Matrix4x4[]? stored, ModelGltfSkinInfluenceCache? cache, ModelGltfGranny2RestPosition? restPosition,
         CancellationToken token)
     {
-        if (source.Vertices.Count != written.Vertices.Count || written.MorphTargets.Count != 0 || written.Tangents is not null ||
+        var corrected = NormalCorrection?.Owns(_derived, node, written) == true;
+        if (source.Vertices.Count != written.Vertices.Count || written.MorphTargets.Count != 0 && !corrected || written.Tangents is not null ||
             written.NormalMode != SceneNormalMode.Vertex)
             throw new NotSupportedException("Static Granny 2 final geometry changed its vertex or direction domain.");
         var skin = source.SkinInfluences;
@@ -246,7 +253,27 @@ internal sealed class ModelGltfGranny2StaticMeasurement
                     // Both spans intentionally describe the destination-only reference. The actual raw source
                     // normal is independent evidence; decoded raw weight amplitude is not a target map error.
                     var map = cache!.GetOrPrepare(indices, writtenWeights, writtenWeights, token).LinearMap;
-                    if (sourcePalettes is null)
+                    if (corrected)
+                    {
+                        var local = NormalCorrection!.Enclose(_derived, node, prepared.Normal, PreparedAnimation,
+                            _sourceRange?.StartSeconds ?? 0, _sourceRange?.StopSeconds ?? 0, token);
+                        IReadOnlyList<Bound> sourceNormal;
+                        if (sourcePalettes is null)
+                        {
+                            var actual = SceneGranny2SkinMath.TransformDirection(original.Normal, indices, bytes, stored!, token);
+                            sourceNormal = new[] { Bound.Exact(actual.X), Bound.Exact(actual.Y), Bound.Exact(actual.Z) };
+                        }
+                        else
+                        {
+                            SceneGranny2SkinBounds.TransformDirectionDefined(original.Normal, indices, bytes, sourcePalettes, storedVector!, token);
+                            sourceNormal = storedVector!;
+                        }
+                        var normal = SceneDirectionTransportCertificate.EncloseStoredNormalRange(sourceNormal,
+                            map.Reference, map.DestinationErrors, local, _output, cancellationToken: token);
+                        _normal = Math.Max(_normal, normal.MaximumErrorDegrees);
+                        _length = Math.Max(_length, (normal.SourceDocumentLength - Bound.Exact(1)).Magnitude());
+                    }
+                    else if (sourcePalettes is null)
                     {
                         var actual = SceneGranny2SkinMath.TransformDirection(original.Normal, indices, bytes, stored!, token);
                         var normal = SceneDirectionTransportCertificate.EncloseStoredNormal(actual, map.Reference,

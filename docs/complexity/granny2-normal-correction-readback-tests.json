@@ -1,0 +1,159 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "sourceCommit": "6183627cd1a7dcfbdeff7b64f38466fa923aafc9",
+  "scope": "Focused saved-GLB Granny 2 generated-normal regression, including every authored method and assertion/projection delegate in the new file; five executed cases.",
+  "sourceHashDefinition": "SHA256 of complete exact source bytes; any source edit invalidates listed rows.",
+  "callableCount": 15,
+  "reviews": [
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGlbGranny2NormalCorrectionTests.cs",
+      "callable": "Dispose",
+      "sourceSha256": "55741ff1f4e04efcf4bedad46c5709d22eae08e9b416b6de3aaa8315fd866575",
+      "inputVariables": "Fixed three-vertex, two-joint fixture with nine generated targets and at most five readback times; K written morph keys and conversion work are separately bounded by the production writer.",
+      "time": "O(B) external filesystem deletion over this test owned output only",
+      "auxiliarySpace": "O(1), excluding delegated writer/readback allocations",
+      "assumptionsAndExternalCosts": "Expected world points and raw-forward normals are literal source-derived formulas, never production evaluator values. Actual readback uses saved accessors, bind/joint matrices and complete morph vectors. Production writer, SharpGLTF serialization/parsing/sampling, filesystem, cancellation, GC and xUnit costs are external dependencies. No exception or unsupported result counts as success.",
+      "reviewStatus": "static-reviewed; unbuilt and unexecuted pending parent coordination"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGlbGranny2NormalCorrectionTests.cs",
+      "callable": "StaticShearReadsBackCorrectedNormals",
+      "sourceSha256": "55741ff1f4e04efcf4bedad46c5709d22eae08e9b416b6de3aaa8315fd866575",
+      "inputVariables": "Fixed three-vertex, two-joint fixture with nine generated targets and at most five readback times; K written morph keys and conversion work are separately bounded by the production writer.",
+      "time": "O(1), excluding delegated writer/readback work where called",
+      "auxiliarySpace": "O(1), excluding delegated writer/readback allocations",
+      "assumptionsAndExternalCosts": "Expected world points and raw-forward normals are literal source-derived formulas, never production evaluator values. Actual readback uses saved accessors, bind/joint matrices and complete morph vectors. Production writer, SharpGLTF serialization/parsing/sampling, filesystem, cancellation, GC and xUnit costs are external dependencies. No exception or unsupported result counts as success.",
+      "reviewStatus": "static-reviewed; unbuilt and unexecuted pending parent coordination"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGlbGranny2NormalCorrectionTests.cs",
+      "callable": "AnimatedParentScaleReadsBackCorrectedNormals",
+      "sourceSha256": "55741ff1f4e04efcf4bedad46c5709d22eae08e9b416b6de3aaa8315fd866575",
+      "inputVariables": "Fixed three-vertex, two-joint fixture with nine generated targets and at most five readback times; K written morph keys and conversion work are separately bounded by the production writer.",
+      "time": "O(1), excluding delegated writer/readback work where called",
+      "auxiliarySpace": "O(1), excluding delegated writer/readback allocations",
+      "assumptionsAndExternalCosts": "Expected world points and raw-forward normals are literal source-derived formulas, never production evaluator values. Actual readback uses saved accessors, bind/joint matrices and complete morph vectors. Production writer, SharpGLTF serialization/parsing/sampling, filesystem, cancellation, GC and xUnit costs are external dependencies. No exception or unsupported result counts as success.",
+      "reviewStatus": "static-reviewed; unbuilt and unexecuted pending parent coordination"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGlbGranny2NormalCorrectionTests.cs",
+      "callable": "VerifyAsync",
+      "sourceSha256": "55741ff1f4e04efcf4bedad46c5709d22eae08e9b416b6de3aaa8315fd866575",
+      "inputVariables": "Fixed three-vertex, two-joint fixture with nine generated targets and at most five readback times; K written morph keys and conversion work are separately bounded by the production writer.",
+      "time": "O(W + K + B), where W is admitted writer conversion work and B is saved GLB size",
+      "auxiliarySpace": "O(B + K), plus bounded writer workspace",
+      "assumptionsAndExternalCosts": "Expected world points and raw-forward normals are literal source-derived formulas, never production evaluator values. Actual readback uses saved accessors, bind/joint matrices and complete morph vectors. Production writer, SharpGLTF serialization/parsing/sampling, filesystem, cancellation, GC and xUnit costs are external dependencies. No exception or unsupported result counts as success.",
+      "reviewStatus": "static-reviewed; unbuilt and unexecuted pending parent coordination"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGlbGranny2NormalCorrectionTests.cs",
+      "callable": "Source",
+      "sourceSha256": "55741ff1f4e04efcf4bedad46c5709d22eae08e9b416b6de3aaa8315fd866575",
+      "inputVariables": "Fixed three-vertex, two-joint fixture with nine generated targets and at most five readback times; K written morph keys and conversion work are separately bounded by the production writer.",
+      "time": "O(1), excluding delegated writer/readback work where called",
+      "auxiliarySpace": "O(1), excluding delegated writer/readback allocations",
+      "assumptionsAndExternalCosts": "Expected world points and raw-forward normals are literal source-derived formulas, never production evaluator values. Actual readback uses saved accessors, bind/joint matrices and complete morph vectors. Production writer, SharpGLTF serialization/parsing/sampling, filesystem, cancellation, GC and xUnit costs are external dependencies. No exception or unsupported result counts as success.",
+      "reviewStatus": "static-reviewed; unbuilt and unexecuted pending parent coordination"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGlbGranny2NormalCorrectionTests.cs",
+      "callable": "ConvertBasis",
+      "sourceSha256": "55741ff1f4e04efcf4bedad46c5709d22eae08e9b416b6de3aaa8315fd866575",
+      "inputVariables": "Fixed three-vertex, two-joint fixture with nine generated targets and at most five readback times; K written morph keys and conversion work are separately bounded by the production writer.",
+      "time": "O(1), excluding delegated writer/readback work where called",
+      "auxiliarySpace": "O(1), excluding delegated writer/readback allocations",
+      "assumptionsAndExternalCosts": "Expected world points and raw-forward normals are literal source-derived formulas, never production evaluator values. Actual readback uses saved accessors, bind/joint matrices and complete morph vectors. Production writer, SharpGLTF serialization/parsing/sampling, filesystem, cancellation, GC and xUnit costs are external dependencies. No exception or unsupported result counts as success.",
+      "reviewStatus": "static-reviewed; unbuilt and unexecuted pending parent coordination"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGlbGranny2NormalCorrectionTests.cs",
+      "callable": "ReadPalette",
+      "sourceSha256": "55741ff1f4e04efcf4bedad46c5709d22eae08e9b416b6de3aaa8315fd866575",
+      "inputVariables": "Fixed three-vertex, two-joint fixture with nine generated targets and at most five readback times; K written morph keys and conversion work are separately bounded by the production writer.",
+      "time": "O(1), excluding delegated writer/readback work where called",
+      "auxiliarySpace": "O(1), excluding delegated writer/readback allocations",
+      "assumptionsAndExternalCosts": "Expected world points and raw-forward normals are literal source-derived formulas, never production evaluator values. Actual readback uses saved accessors, bind/joint matrices and complete morph vectors. Production writer, SharpGLTF serialization/parsing/sampling, filesystem, cancellation, GC and xUnit costs are external dependencies. No exception or unsupported result counts as success.",
+      "reviewStatus": "static-reviewed; unbuilt and unexecuted pending parent coordination"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGlbGranny2NormalCorrectionTests.cs",
+      "callable": "Angle",
+      "sourceSha256": "55741ff1f4e04efcf4bedad46c5709d22eae08e9b416b6de3aaa8315fd866575",
+      "inputVariables": "Fixed three-vertex, two-joint fixture with nine generated targets and at most five readback times; K written morph keys and conversion work are separately bounded by the production writer.",
+      "time": "O(1), excluding delegated writer/readback work where called",
+      "auxiliarySpace": "O(1), excluding delegated writer/readback allocations",
+      "assumptionsAndExternalCosts": "Expected world points and raw-forward normals are literal source-derived formulas, never production evaluator values. Actual readback uses saved accessors, bind/joint matrices and complete morph vectors. Production writer, SharpGLTF serialization/parsing/sampling, filesystem, cancellation, GC and xUnit costs are external dependencies. No exception or unsupported result counts as success.",
+      "reviewStatus": "static-reviewed; unbuilt and unexecuted pending parent coordination"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGlbGranny2NormalCorrectionTests.cs",
+      "callable": "VerifyAsync: output joint ordinal selector",
+      "sourceSha256": "55741ff1f4e04efcf4bedad46c5709d22eae08e9b416b6de3aaa8315fd866575",
+      "inputVariables": "Fixed three-vertex, two-joint fixture with nine generated targets and at most five readback times; K written morph keys and conversion work are separately bounded by the production writer.",
+      "time": "O(1), excluding delegated writer/readback work where called",
+      "auxiliarySpace": "O(1), excluding delegated writer/readback allocations",
+      "assumptionsAndExternalCosts": "Expected world points and raw-forward normals are literal source-derived formulas, never production evaluator values. Actual readback uses saved accessors, bind/joint matrices and complete morph vectors. Production writer, SharpGLTF serialization/parsing/sampling, filesystem, cancellation, GC and xUnit costs are external dependencies. No exception or unsupported result counts as success.",
+      "reviewStatus": "static-reviewed; unbuilt and unexecuted pending parent coordination"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGlbGranny2NormalCorrectionTests.cs",
+      "callable": "VerifyAsync: original position selector",
+      "sourceSha256": "55741ff1f4e04efcf4bedad46c5709d22eae08e9b416b6de3aaa8315fd866575",
+      "inputVariables": "Fixed three-vertex, two-joint fixture with nine generated targets and at most five readback times; K written morph keys and conversion work are separately bounded by the production writer.",
+      "time": "O(1), excluding delegated writer/readback work where called",
+      "auxiliarySpace": "O(1), excluding delegated writer/readback allocations",
+      "assumptionsAndExternalCosts": "Expected world points and raw-forward normals are literal source-derived formulas, never production evaluator values. Actual readback uses saved accessors, bind/joint matrices and complete morph vectors. Production writer, SharpGLTF serialization/parsing/sampling, filesystem, cancellation, GC and xUnit costs are external dependencies. No exception or unsupported result counts as success.",
+      "reviewStatus": "static-reviewed; unbuilt and unexecuted pending parent coordination"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGlbGranny2NormalCorrectionTests.cs",
+      "callable": "VerifyAsync: original texture-coordinate selector",
+      "sourceSha256": "55741ff1f4e04efcf4bedad46c5709d22eae08e9b416b6de3aaa8315fd866575",
+      "inputVariables": "Fixed three-vertex, two-joint fixture with nine generated targets and at most five readback times; K written morph keys and conversion work are separately bounded by the production writer.",
+      "time": "O(1), excluding delegated writer/readback work where called",
+      "auxiliarySpace": "O(1), excluding delegated writer/readback allocations",
+      "assumptionsAndExternalCosts": "Expected world points and raw-forward normals are literal source-derived formulas, never production evaluator values. Actual readback uses saved accessors, bind/joint matrices and complete morph vectors. Production writer, SharpGLTF serialization/parsing/sampling, filesystem, cancellation, GC and xUnit costs are external dependencies. No exception or unsupported result counts as success.",
+      "reviewStatus": "static-reviewed; unbuilt and unexecuted pending parent coordination"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGlbGranny2NormalCorrectionTests.cs",
+      "callable": "VerifyAsync: original color selector",
+      "sourceSha256": "55741ff1f4e04efcf4bedad46c5709d22eae08e9b416b6de3aaa8315fd866575",
+      "inputVariables": "Fixed three-vertex, two-joint fixture with nine generated targets and at most five readback times; K written morph keys and conversion work are separately bounded by the production writer.",
+      "time": "O(1), excluding delegated writer/readback work where called",
+      "auxiliarySpace": "O(1), excluding delegated writer/readback allocations",
+      "assumptionsAndExternalCosts": "Expected world points and raw-forward normals are literal source-derived formulas, never production evaluator values. Actual readback uses saved accessors, bind/joint matrices and complete morph vectors. Production writer, SharpGLTF serialization/parsing/sampling, filesystem, cancellation, GC and xUnit costs are external dependencies. No exception or unsupported result counts as success.",
+      "reviewStatus": "static-reviewed; unbuilt and unexecuted pending parent coordination"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGlbGranny2NormalCorrectionTests.cs",
+      "callable": "VerifyAsync: zero POSITION delta assertion",
+      "sourceSha256": "55741ff1f4e04efcf4bedad46c5709d22eae08e9b416b6de3aaa8315fd866575",
+      "inputVariables": "Fixed three-vertex, two-joint fixture with nine generated targets and at most five readback times; K written morph keys and conversion work are separately bounded by the production writer.",
+      "time": "O(1), excluding delegated writer/readback work where called",
+      "auxiliarySpace": "O(1), excluding delegated writer/readback allocations",
+      "assumptionsAndExternalCosts": "Expected world points and raw-forward normals are literal source-derived formulas, never production evaluator values. Actual readback uses saved accessors, bind/joint matrices and complete morph vectors. Production writer, SharpGLTF serialization/parsing/sampling, filesystem, cancellation, GC and xUnit costs are external dependencies. No exception or unsupported result counts as success.",
+      "reviewStatus": "static-reviewed; unbuilt and unexecuted pending parent coordination"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGlbGranny2NormalCorrectionTests.cs",
+      "callable": "VerifyAsync: static normal row predicate",
+      "sourceSha256": "55741ff1f4e04efcf4bedad46c5709d22eae08e9b416b6de3aaa8315fd866575",
+      "inputVariables": "Fixed three-vertex, two-joint fixture with nine generated targets and at most five readback times; K written morph keys and conversion work are separately bounded by the production writer.",
+      "time": "O(1), excluding delegated writer/readback work where called",
+      "auxiliarySpace": "O(1), excluding delegated writer/readback allocations",
+      "assumptionsAndExternalCosts": "Expected world points and raw-forward normals are literal source-derived formulas, never production evaluator values. Actual readback uses saved accessors, bind/joint matrices and complete morph vectors. Production writer, SharpGLTF serialization/parsing/sampling, filesystem, cancellation, GC and xUnit costs are external dependencies. No exception or unsupported result counts as success.",
+      "reviewStatus": "static-reviewed; unbuilt and unexecuted pending parent coordination"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGlbGranny2NormalCorrectionTests.cs",
+      "callable": "VerifyAsync: animated normal row predicate",
+      "sourceSha256": "55741ff1f4e04efcf4bedad46c5709d22eae08e9b416b6de3aaa8315fd866575",
+      "inputVariables": "Fixed three-vertex, two-joint fixture with nine generated targets and at most five readback times; K written morph keys and conversion work are separately bounded by the production writer.",
+      "time": "O(1), excluding delegated writer/readback work where called",
+      "auxiliarySpace": "O(1), excluding delegated writer/readback allocations",
+      "assumptionsAndExternalCosts": "Expected world points and raw-forward normals are literal source-derived formulas, never production evaluator values. Actual readback uses saved accessors, bind/joint matrices and complete morph vectors. Production writer, SharpGLTF serialization/parsing/sampling, filesystem, cancellation, GC and xUnit costs are external dependencies. No exception or unsupported result counts as success.",
+      "reviewStatus": "static-reviewed; unbuilt and unexecuted pending parent coordination"
+    }
+  ]
+}

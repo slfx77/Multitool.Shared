@@ -1,0 +1,255 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "sourceCommit": "6183627cd1a7dcfbdeff7b64f38466fa923aafc9",
+  "scope": "Stored-source normal comparison with completed destination local normal boxes. Reviews only changed/new runtime callables plus every authored callable/delegate in the focused test file. Unchanged runtime helpers retain their separate reviews; no complete renderer/export acceptance is claimed.",
+  "sourceHashDefinition": "sourceSha256 hashes complete working-tree file bytes; changes invalidate all listed reviews of the affected file.",
+  "preservedBehavior": [
+    "Existing Vector3 overload retains validation and identical scalar construction and arithmetic ordering.",
+    "Source normal component boxes remain authoritative; no source inverse transpose is evaluated.",
+    "No error tolerance, allowance, source curve, clip, target profile or rounding premise changes.",
+    "Destination boxes must already include completed morph/interpolation/accumulation stores; this certificate does not invent missing upstream arithmetic evidence."
+  ],
+  "callableCount": 24,
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneDirectionTransportCertificate.cs",
+      "callable": "EncloseStoredNormalRange(IReadOnlyList, SceneAffineMatrixEnvelope, IReadOnlyList<double>, Vector3, ...)",
+      "sourceSha256": "c791c546fd5e486f9223ef36780b78c5779143056bfeddc41a08f9c2a6aa819e",
+      "inputVariables": "Fixed three normal lanes and sixteen matrix/error lanes. Test loops use fixed fixture, vector and corner counts.",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Assumes O(1) caller collection indexing and fixed-size existing interval, cofactor and normalization arithmetic. Cancellation callbacks, collection accessors, allocation/GC, exception handling and xUnit diagnostics retain their external costs. No native-source evaluation, scene traversal, source sampling or timeline refinement is introduced.",
+      "reviewStatus": "static-reviewed; compilation and execution pending coordinated parent run"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneDirectionTransportCertificate.cs",
+      "callable": "EncloseStoredNormalRange(IReadOnlyList, SceneAffineMatrixEnvelope, IReadOnlyList<double>, IReadOnlyList<SceneClockInterval>, ...)",
+      "sourceSha256": "c791c546fd5e486f9223ef36780b78c5779143056bfeddc41a08f9c2a6aa819e",
+      "inputVariables": "Fixed three normal lanes and sixteen matrix/error lanes. Test loops use fixed fixture, vector and corner counts.",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Assumes O(1) caller collection indexing and fixed-size existing interval, cofactor and normalization arithmetic. Cancellation callbacks, collection accessors, allocation/GC, exception handling and xUnit diagnostics retain their external costs. No native-source evaluation, scene traversal, source sampling or timeline refinement is introduced.",
+      "reviewStatus": "static-reviewed; compilation and execution pending coordinated parent run"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneDirectionTransportCertificate.cs",
+      "callable": "EncloseStoredNormalRangeCore",
+      "sourceSha256": "c791c546fd5e486f9223ef36780b78c5779143056bfeddc41a08f9c2a6aa819e",
+      "inputVariables": "Fixed three normal lanes and sixteen matrix/error lanes. Test loops use fixed fixture, vector and corner counts.",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Assumes O(1) caller collection indexing and fixed-size existing interval, cofactor and normalization arithmetic. Cancellation callbacks, collection accessors, allocation/GC, exception handling and xUnit diagnostics retain their external costs. No native-source evaluation, scene traversal, source sampling or timeline refinement is introduced.",
+      "reviewStatus": "static-reviewed; compilation and execution pending coordinated parent run"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneDirectionTransportArithmetic.cs",
+      "callable": "CompareStoredNormalRange(..., Vector3, ...)",
+      "sourceSha256": "6a934ce1cfc38e8ff97e6656baff252d419dbecc0a688496de6b22593e9729f6",
+      "inputVariables": "Fixed three normal lanes and sixteen matrix/error lanes. Test loops use fixed fixture, vector and corner counts.",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Assumes O(1) caller collection indexing and fixed-size existing interval, cofactor and normalization arithmetic. Cancellation callbacks, collection accessors, allocation/GC, exception handling and xUnit diagnostics retain their external costs. No native-source evaluation, scene traversal, source sampling or timeline refinement is introduced.",
+      "reviewStatus": "static-reviewed; compilation and execution pending coordinated parent run"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneDirectionTransportArithmetic.cs",
+      "callable": "CompareStoredNormalRange(..., ReadOnlySpan<SceneClockInterval>, ...)",
+      "sourceSha256": "6a934ce1cfc38e8ff97e6656baff252d419dbecc0a688496de6b22593e9729f6",
+      "inputVariables": "Fixed three normal lanes and sixteen matrix/error lanes. Test loops use fixed fixture, vector and corner counts.",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Assumes O(1) caller collection indexing and fixed-size existing interval, cofactor and normalization arithmetic. Cancellation callbacks, collection accessors, allocation/GC, exception handling and xUnit diagnostics retain their external costs. No native-source evaluation, scene traversal, source sampling or timeline refinement is introduced.",
+      "reviewStatus": "static-reviewed; compilation and execution pending coordinated parent run"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneDirectionTransportArithmetic.cs",
+      "callable": "CompareStoredNormalRange(..., SceneScalarTaylorNode[], ...)",
+      "sourceSha256": "6a934ce1cfc38e8ff97e6656baff252d419dbecc0a688496de6b22593e9729f6",
+      "inputVariables": "Fixed three normal lanes and sixteen matrix/error lanes. Test loops use fixed fixture, vector and corner counts.",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Assumes O(1) caller collection indexing and fixed-size existing interval, cofactor and normalization arithmetic. Cancellation callbacks, collection accessors, allocation/GC, exception handling and xUnit diagnostics retain their external costs. No native-source evaluation, scene traversal, source sampling or timeline refinement is introduced.",
+      "reviewStatus": "static-reviewed; compilation and execution pending coordinated parent run"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneStoredDestinationNormalRangeCertificateTests.cs",
+      "callable": "PointBoxesPreserveExistingEvidence",
+      "sourceSha256": "6205e89c34021cb9c8113a080ba6c3f1aa5eb377c123ce8c4aa51a3720fd67a5",
+      "inputVariables": "Fixed three normal lanes and sixteen matrix/error lanes. Test loops use fixed fixture, vector and corner counts.",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Assumes O(1) caller collection indexing and fixed-size existing interval, cofactor and normalization arithmetic. Cancellation callbacks, collection accessors, allocation/GC, exception handling and xUnit diagnostics retain their external costs. No native-source evaluation, scene traversal, source sampling or timeline refinement is introduced.",
+      "reviewStatus": "static-reviewed; compilation and execution pending coordinated parent run"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneStoredDestinationNormalRangeCertificateTests.cs",
+      "callable": "VaryingDestinationBoxesEncloseLiteralAngles",
+      "sourceSha256": "6205e89c34021cb9c8113a080ba6c3f1aa5eb377c123ce8c4aa51a3720fd67a5",
+      "inputVariables": "Fixed three normal lanes and sixteen matrix/error lanes. Test loops use fixed fixture, vector and corner counts.",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Assumes O(1) caller collection indexing and fixed-size existing interval, cofactor and normalization arithmetic. Cancellation callbacks, collection accessors, allocation/GC, exception handling and xUnit diagnostics retain their external costs. No native-source evaluation, scene traversal, source sampling or timeline refinement is introduced.",
+      "reviewStatus": "static-reviewed; compilation and execution pending coordinated parent run"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneStoredDestinationNormalRangeCertificateTests.cs",
+      "callable": "RawForwardSourceIsNotReplacedWithInverseTransposeEvaluation",
+      "sourceSha256": "6205e89c34021cb9c8113a080ba6c3f1aa5eb377c123ce8c4aa51a3720fd67a5",
+      "inputVariables": "Fixed three normal lanes and sixteen matrix/error lanes. Test loops use fixed fixture, vector and corner counts.",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Assumes O(1) caller collection indexing and fixed-size existing interval, cofactor and normalization arithmetic. Cancellation callbacks, collection accessors, allocation/GC, exception handling and xUnit diagnostics retain their external costs. No native-source evaluation, scene traversal, source sampling or timeline refinement is introduced.",
+      "reviewStatus": "static-reviewed; compilation and execution pending coordinated parent run"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneStoredDestinationNormalRangeCertificateTests.cs",
+      "callable": "InvalidDestinationBoxesCannotPublishEvidence",
+      "sourceSha256": "6205e89c34021cb9c8113a080ba6c3f1aa5eb377c123ce8c4aa51a3720fd67a5",
+      "inputVariables": "Fixed three normal lanes and sixteen matrix/error lanes. Test loops use fixed fixture, vector and corner counts.",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Assumes O(1) caller collection indexing and fixed-size existing interval, cofactor and normalization arithmetic. Cancellation callbacks, collection accessors, allocation/GC, exception handling and xUnit diagnostics retain their external costs. No native-source evaluation, scene traversal, source sampling or timeline refinement is introduced.",
+      "reviewStatus": "static-reviewed; compilation and execution pending coordinated parent run"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneStoredDestinationNormalRangeCertificateTests.cs",
+      "callable": "UndefinedDestinationDirectionsRemainUnsupported",
+      "sourceSha256": "6205e89c34021cb9c8113a080ba6c3f1aa5eb377c123ce8c4aa51a3720fd67a5",
+      "inputVariables": "Fixed three normal lanes and sixteen matrix/error lanes. Test loops use fixed fixture, vector and corner counts.",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Assumes O(1) caller collection indexing and fixed-size existing interval, cofactor and normalization arithmetic. Cancellation callbacks, collection accessors, allocation/GC, exception handling and xUnit diagnostics retain their external costs. No native-source evaluation, scene traversal, source sampling or timeline refinement is introduced.",
+      "reviewStatus": "static-reviewed; compilation and execution pending coordinated parent run"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneStoredDestinationNormalRangeCertificateTests.cs",
+      "callable": "CancellationPreventsPublication",
+      "sourceSha256": "6205e89c34021cb9c8113a080ba6c3f1aa5eb377c123ce8c4aa51a3720fd67a5",
+      "inputVariables": "Fixed three normal lanes and sixteen matrix/error lanes. Test loops use fixed fixture, vector and corner counts.",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Assumes O(1) caller collection indexing and fixed-size existing interval, cofactor and normalization arithmetic. Cancellation callbacks, collection accessors, allocation/GC, exception handling and xUnit diagnostics retain their external costs. No native-source evaluation, scene traversal, source sampling or timeline refinement is introduced.",
+      "reviewStatus": "static-reviewed; compilation and execution pending coordinated parent run"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneStoredDestinationNormalRangeCertificateTests.cs",
+      "callable": "EqualBits",
+      "sourceSha256": "6205e89c34021cb9c8113a080ba6c3f1aa5eb377c123ce8c4aa51a3720fd67a5",
+      "inputVariables": "Fixed three normal lanes and sixteen matrix/error lanes. Test loops use fixed fixture, vector and corner counts.",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Assumes O(1) caller collection indexing and fixed-size existing interval, cofactor and normalization arithmetic. Cancellation callbacks, collection accessors, allocation/GC, exception handling and xUnit diagnostics retain their external costs. No native-source evaluation, scene traversal, source sampling or timeline refinement is introduced.",
+      "reviewStatus": "static-reviewed; compilation and execution pending coordinated parent run"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneStoredDestinationNormalRangeCertificateTests.cs",
+      "callable": "InvalidDestinationBoxesCannotPublishEvidence: null destination assertion delegate",
+      "sourceSha256": "6205e89c34021cb9c8113a080ba6c3f1aa5eb377c123ce8c4aa51a3720fd67a5",
+      "inputVariables": "Fixed three normal lanes and sixteen matrix/error lanes. Test loops use fixed fixture, vector and corner counts.",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Assumes O(1) caller collection indexing and fixed-size existing interval, cofactor and normalization arithmetic. Cancellation callbacks, collection accessors, allocation/GC, exception handling and xUnit diagnostics retain their external costs. No native-source evaluation, scene traversal, source sampling or timeline refinement is introduced.",
+      "reviewStatus": "static-reviewed; compilation and execution pending coordinated parent run"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneStoredDestinationNormalRangeCertificateTests.cs",
+      "callable": "InvalidDestinationBoxesCannotPublishEvidence: invalid count assertion delegate",
+      "sourceSha256": "6205e89c34021cb9c8113a080ba6c3f1aa5eb377c123ce8c4aa51a3720fd67a5",
+      "inputVariables": "Fixed three normal lanes and sixteen matrix/error lanes. Test loops use fixed fixture, vector and corner counts.",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Assumes O(1) caller collection indexing and fixed-size existing interval, cofactor and normalization arithmetic. Cancellation callbacks, collection accessors, allocation/GC, exception handling and xUnit diagnostics retain their external costs. No native-source evaluation, scene traversal, source sampling or timeline refinement is introduced.",
+      "reviewStatus": "static-reviewed; compilation and execution pending coordinated parent run"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneStoredDestinationNormalRangeCertificateTests.cs",
+      "callable": "InvalidDestinationBoxesCannotPublishEvidence: malformed interval assertion delegate",
+      "sourceSha256": "6205e89c34021cb9c8113a080ba6c3f1aa5eb377c123ce8c4aa51a3720fd67a5",
+      "inputVariables": "Fixed three normal lanes and sixteen matrix/error lanes. Test loops use fixed fixture, vector and corner counts.",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Assumes O(1) caller collection indexing and fixed-size existing interval, cofactor and normalization arithmetic. Cancellation callbacks, collection accessors, allocation/GC, exception handling and xUnit diagnostics retain their external costs. No native-source evaluation, scene traversal, source sampling or timeline refinement is introduced.",
+      "reviewStatus": "static-reviewed; compilation and execution pending coordinated parent run"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneStoredDestinationNormalRangeCertificateTests.cs",
+      "callable": "InvalidDestinationBoxesCannotPublishEvidence: invalid condition assertion delegate",
+      "sourceSha256": "6205e89c34021cb9c8113a080ba6c3f1aa5eb377c123ce8c4aa51a3720fd67a5",
+      "inputVariables": "Fixed three normal lanes and sixteen matrix/error lanes. Test loops use fixed fixture, vector and corner counts.",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Assumes O(1) caller collection indexing and fixed-size existing interval, cofactor and normalization arithmetic. Cancellation callbacks, collection accessors, allocation/GC, exception handling and xUnit diagnostics retain their external costs. No native-source evaluation, scene traversal, source sampling or timeline refinement is introduced.",
+      "reviewStatus": "static-reviewed; compilation and execution pending coordinated parent run"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneStoredDestinationNormalRangeCertificateTests.cs",
+      "callable": "InvalidDestinationBoxesCannotPublishEvidence: invalid error shape assertion delegate",
+      "sourceSha256": "6205e89c34021cb9c8113a080ba6c3f1aa5eb377c123ce8c4aa51a3720fd67a5",
+      "inputVariables": "Fixed three normal lanes and sixteen matrix/error lanes. Test loops use fixed fixture, vector and corner counts.",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Assumes O(1) caller collection indexing and fixed-size existing interval, cofactor and normalization arithmetic. Cancellation callbacks, collection accessors, allocation/GC, exception handling and xUnit diagnostics retain their external costs. No native-source evaluation, scene traversal, source sampling or timeline refinement is introduced.",
+      "reviewStatus": "static-reviewed; compilation and execution pending coordinated parent run"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneStoredDestinationNormalRangeCertificateTests.cs",
+      "callable": "InvalidDestinationBoxesCannotPublishEvidence: null source assertion delegate",
+      "sourceSha256": "6205e89c34021cb9c8113a080ba6c3f1aa5eb377c123ce8c4aa51a3720fd67a5",
+      "inputVariables": "Fixed three normal lanes and sixteen matrix/error lanes. Test loops use fixed fixture, vector and corner counts.",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Assumes O(1) caller collection indexing and fixed-size existing interval, cofactor and normalization arithmetic. Cancellation callbacks, collection accessors, allocation/GC, exception handling and xUnit diagnostics retain their external costs. No native-source evaluation, scene traversal, source sampling or timeline refinement is introduced.",
+      "reviewStatus": "static-reviewed; compilation and execution pending coordinated parent run"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneStoredDestinationNormalRangeCertificateTests.cs",
+      "callable": "InvalidDestinationBoxesCannotPublishEvidence: null reference assertion delegate",
+      "sourceSha256": "6205e89c34021cb9c8113a080ba6c3f1aa5eb377c123ce8c4aa51a3720fd67a5",
+      "inputVariables": "Fixed three normal lanes and sixteen matrix/error lanes. Test loops use fixed fixture, vector and corner counts.",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Assumes O(1) caller collection indexing and fixed-size existing interval, cofactor and normalization arithmetic. Cancellation callbacks, collection accessors, allocation/GC, exception handling and xUnit diagnostics retain their external costs. No native-source evaluation, scene traversal, source sampling or timeline refinement is introduced.",
+      "reviewStatus": "static-reviewed; compilation and execution pending coordinated parent run"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneStoredDestinationNormalRangeCertificateTests.cs",
+      "callable": "UndefinedDestinationDirectionsRemainUnsupported: zero-inclusive assertion delegate",
+      "sourceSha256": "6205e89c34021cb9c8113a080ba6c3f1aa5eb377c123ce8c4aa51a3720fd67a5",
+      "inputVariables": "Fixed three normal lanes and sixteen matrix/error lanes. Test loops use fixed fixture, vector and corner counts.",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Assumes O(1) caller collection indexing and fixed-size existing interval, cofactor and normalization arithmetic. Cancellation callbacks, collection accessors, allocation/GC, exception handling and xUnit diagnostics retain their external costs. No native-source evaluation, scene traversal, source sampling or timeline refinement is introduced.",
+      "reviewStatus": "static-reviewed; compilation and execution pending coordinated parent run"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneStoredDestinationNormalRangeCertificateTests.cs",
+      "callable": "UndefinedDestinationDirectionsRemainUnsupported: zero-only assertion delegate",
+      "sourceSha256": "6205e89c34021cb9c8113a080ba6c3f1aa5eb377c123ce8c4aa51a3720fd67a5",
+      "inputVariables": "Fixed three normal lanes and sixteen matrix/error lanes. Test loops use fixed fixture, vector and corner counts.",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Assumes O(1) caller collection indexing and fixed-size existing interval, cofactor and normalization arithmetic. Cancellation callbacks, collection accessors, allocation/GC, exception handling and xUnit diagnostics retain their external costs. No native-source evaluation, scene traversal, source sampling or timeline refinement is introduced.",
+      "reviewStatus": "static-reviewed; compilation and execution pending coordinated parent run"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneStoredDestinationNormalRangeCertificateTests.cs",
+      "callable": "UndefinedDestinationDirectionsRemainUnsupported: singular map assertion delegate",
+      "sourceSha256": "6205e89c34021cb9c8113a080ba6c3f1aa5eb377c123ce8c4aa51a3720fd67a5",
+      "inputVariables": "Fixed three normal lanes and sixteen matrix/error lanes. Test loops use fixed fixture, vector and corner counts.",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Assumes O(1) caller collection indexing and fixed-size existing interval, cofactor and normalization arithmetic. Cancellation callbacks, collection accessors, allocation/GC, exception handling and xUnit diagnostics retain their external costs. No native-source evaluation, scene traversal, source sampling or timeline refinement is introduced.",
+      "reviewStatus": "static-reviewed; compilation and execution pending coordinated parent run"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneStoredDestinationNormalRangeCertificateTests.cs",
+      "callable": "CancellationPreventsPublication: canceled assertion delegate",
+      "sourceSha256": "6205e89c34021cb9c8113a080ba6c3f1aa5eb377c123ce8c4aa51a3720fd67a5",
+      "inputVariables": "Fixed three normal lanes and sixteen matrix/error lanes. Test loops use fixed fixture, vector and corner counts.",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Assumes O(1) caller collection indexing and fixed-size existing interval, cofactor and normalization arithmetic. Cancellation callbacks, collection accessors, allocation/GC, exception handling and xUnit diagnostics retain their external costs. No native-source evaluation, scene traversal, source sampling or timeline refinement is introduced.",
+      "reviewStatus": "static-reviewed; compilation and execution pending coordinated parent run"
+    }
+  ]
+}

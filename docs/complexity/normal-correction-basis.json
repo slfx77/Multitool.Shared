@@ -1,0 +1,79 @@
+{
+  "schema": "callable-review-v1",
+  "scope": "Nine-lane destination normal-correction target construction, explicitly supplied map weights, generated linear-track images and their native arithmetic certificate/tests. Caller source interpretation, attachment, whole-clip certification and application adoption remain separate.",
+  "hashDefinition": "Exact full-file SHA-256; any edit invalidates all rows for that file. Inline test lambdas are reviewed with their explicitly named enclosing method and do not introduce independent production ownership. Constants have no callable bodies.",
+  "costVariables": {
+    "V": "Complete prepared primitive vertex count, including unreferenced vertices.",
+    "K": "Generated track key count; each key has exactly nine weight lanes.",
+    "J": "Number of stored-key segments intersecting the requested output window.",
+    "B": "External caller-owned chargeBytes callback cost, including its refusal/cancellation behavior.",
+    "G": "Production glTF construction, binary encoding and SharpGLTF readback cost/storage for the test document.",
+    "A": "Test-framework assertions, exception capture and diagnostics, including captured sequence contents on failure."
+  },
+  "executionStatus": "Source-only review by implementation agent; parent owns builds, execution receipts and integration acceptance.",
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfNormalCorrectionBasis.cs",
+      "sourceSha256": "3f1ec80b498271b63d92696a21a6c2122d44c4dd9b2c902d668e960a6cc27d6d",
+      "callables": ["WorkingBytes(int)", "BuildTargets(ScenePrimitive, Action<long>, CancellationToken)"],
+      "time": "WorkingBytes O(1); BuildTargets O(V) + B with exactly nine complete traversals and eighteen target-array copies",
+      "auxiliarySpace": "O(V): eighteen retained Vector3 arrays and two reusable scratch arrays, plus fixed nine-target wrappers/labels",
+      "assumptionsAndExternalCosts": "Charges 240*V+4096 bytes before proportional allocation through the existing caller's callback. This bounds live managed payload/overhead for this helper, not process RSS, GC retention, GLB packing or the caller's other geometry. Charges survive failed attempts. Constructor array copies are external linear work and cannot be interrupted mid-copy; cancellation runs during fills and between target copies. Full normal domain is checked, flat-derived normals rejected, zero positions supplied, and original primitive fields untouched.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfNormalCorrectionBasis.cs",
+      "sourceSha256": "3f1ec80b498271b63d92696a21a6c2122d44c4dd9b2c902d668e960a6cc27d6d",
+      "callables": ["Weights(Matrix4x4, Matrix4x4, Matrix4x4, CancellationToken)", "RequireFinite(Matrix4x4, string)"],
+      "time": "O(1): three fixed matrices, two three-by-three products and nine stores",
+      "auxiliarySpace": "O(1): nine binary64 scratch lanes and nine returned binary32 weights",
+      "assumptionsAndExternalCosts": "All input components must be finite; only the linear blocks participate in C=sourceForward*idealOutputNormal*transpose(destinationLinear). C-I is stored without positivity clamps. Binary64 construction followed by Float32 stores is a candidate conversion, not an exact engine evaluation; the caller must certify actual written direction against original source stores. Source and destination are never assumed equal.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfNormalCorrectionBasis.cs",
+      "sourceSha256": "3f1ec80b498271b63d92696a21a6c2122d44c4dd9b2c902d668e960a6cc27d6d",
+      "callables": ["EncloseNormal(Vector3, IReadOnlyList<SceneClockInterval>, CancellationToken)", "EncloseWeights(SceneMorphTrack, float, float, CancellationToken)", "ValidateTrack(SceneMorphTrack, CancellationToken)", "IncludeKey(SceneMorphTrack, int, SceneClockInterval[], ref bool)", "Hull(SceneClockInterval, SceneClockInterval)"],
+      "time": "Normal delegation O(1); complete track validation O(K), first-segment search O(log K), intersecting traversal O(J); held-key union and each scalar enclosure O(1)",
+      "auxiliarySpace": "O(1) beyond borrowed immutable key/value arrays: nine result boxes and fixed scalar/normal scratch",
+      "assumptionsAndExternalCosts": "Each query validates all retained keys/values, including data outside its window. Ordinary linear tracks only: no source policy, clock or TBC fields. Binary search avoids scanning unrelated segments after validation. Endpoint copies and adjacent Float32 keys preserve exact holds without inventing an interior time. Root caches weight boxes per node/window; this helper does not own an independent cache or unchecked validation flag. Source clocks and key generation stay with the caller.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneMorphArithmeticCertificate.cs",
+      "sourceSha256": "1b85f02d7fabeaa65a50f55697dbd3b19ff8608a65f581476e8b7dbf1c5124a4",
+      "callables": ["EncloseNineLaneNormal(Vector3, IReadOnlyList<SceneClockInterval>, CancellationToken)", "RequireStored(SceneClockInterval, string)"],
+      "time": "O(1): nine input boxes and three existing four-product dot certificates",
+      "auxiliarySpace": "O(1): fixed scalar operand spans, existing sixteen-subset dot scratch and three returned intervals",
+      "assumptionsAndExternalCosts": "Reuses SceneHierarchyDotArithmetic for arbitrary product association, fused subsets and optional FTZ/DAZ. Per output axis, six basis deltas are exact zero; zero products remain zero for finite weights, and zero additions only copy/flush a partial sum. Existing retained-dot flushing allowances cover these extra identity steps. Output intervals contain completed binary32 local normal stores without final normalization; finite admission and all source/destination transport remain explicit. Caller ranges must enclose actual stored operands.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneMorphArithmeticCertificate.cs",
+      "sourceSha256": "1b85f02d7fabeaa65a50f55697dbd3b19ff8608a65f581476e8b7dbf1c5124a4",
+      "callables": ["EncloseLinearWeight(float, float, float, float, float, float, CancellationToken)", "Flush(SceneClockInterval)", "Optional(SceneClockInterval)", "Store(SceneClockInterval)", "Hull(SceneClockInterval, SceneClockInterval)"],
+      "time": "O(1) fixed time-fraction and two Lerp expression graphs",
+      "auxiliarySpace": "O(1) scalar interval values",
+      "assumptionsAndExternalCosts": "Uses existing monotone Float32 endpoint storage, outward real interval arithmetic, optional intermediate stores and explicit input/output subnormal zero alternatives. Contains weighted-sum and difference-form Lerp, including fused subsets, without forcing signed weights into [0,1]. Refuses nonfinite intermediates and a possibly zero flushed divisor. It does not infer source-engine arithmetic, approximate reciprocal behavior or clocks. Media owns endpoint/key selection; the certificate only encloses one bracketed segment.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneMorphArithmeticCertificateTests.cs",
+      "sourceSha256": "e76fe86b78572a340984d66063642a68ab2a065d685125c116c4df204a6e1036",
+      "callables": ["StoredNormalEnclosesSignedFusedUnfusedAndFlushedExecution(bool)", "LinearWeightContainsIndependentDestinationExecutions(float, float)", "MidpointImageRemainsNarrow()", "InvalidInputsAndUnprovedFiniteArithmeticAreRefused()", "Apply(Vector3, float[], bool, bool, bool)", "Store(float, bool)"],
+      "time": "O(1) fixed profile/sample matrices + A",
+      "auxiliarySpace": "O(1) fixed nine-lane arrays and scalar results + assertion diagnostics",
+      "assumptionsAndExternalCosts": "Four methods execute eight declared cases. Independent actual scalar reduction visits all nine targets, preserving zero additions; forward/reverse order, fused/unfused arithmetic, signed ranges and subnormal flushing are tested. Independent Lerp uses 65 times under four arithmetic profiles. A narrow midpoint test rejects vacuous whole-domain bounds. Overflow, malformed inputs, a flushed divisor and cancellation remain refusal cases. LINQ selection and exception assertion callbacks are included in enclosing method review.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfNormalCorrectionBasisTests.cs",
+      "sourceSha256": "433e4400b835f9e8c6aacec8273b36f85c45453f29bd577a7bf11653d96d50d4",
+      "callables": ["PackedTargetsReproduceExplicitSourceOutputDestinationProduct()", "CallerBudgetAndCancellationOwnPreparation()", "InvalidBaseDomainAndMapOverflowAreRefused()", "GeneratedTrackRetainsHeldEndpointsAndSignedSegmentImages()", "TrackValidationChecksTheCompleteRetainedDomain()", "Primitive()"],
+      "time": "O(V + K + J) on fixed small fixtures + G + A",
+      "auxiliarySpace": "O(V + K) test payload/copies + G output/readback + assertion diagnostics",
+      "assumptionsAndExternalCosts": "Five executed-case definitions check literal noncommuting matrix results through actual encoded GLB accessors, all nine NORMAL and zero POSITION target domains, signed weights and unchanged original geometry. Budget callbacks charge exact storage or fail/cancel before output; their closures and assertion lambdas are included. Distant malformed keys/unreferenced vertices cannot be skipped. Held/adjacent key copies and bounded segment images are checked without comparing two instances of the production sampler. Application/whole-clip fidelity is not claimed by these isolated tests.",
+      "status": "source-reviewed; execution recorded separately"
+    }
+  ]
+}

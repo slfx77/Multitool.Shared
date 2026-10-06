@@ -1,0 +1,265 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-05",
+  "status": "shared-saved-GLB-static-and-animated-normal-correction-passed-consumer-pending",
+  "baseCommit": "6183627cd1a7dcfbdeff7b64f38466fa923aafc9",
+  "source": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneDirectionTransportCertificate.cs",
+      "sha256": "c791c546fd5e486f9223ef36780b78c5779143056bfeddc41a08f9c2a6aa819e"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneDirectionTransportArithmetic.cs",
+      "sha256": "6a934ce1cfc38e8ff97e6656baff252d419dbecc0a688496de6b22593e9729f6"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneMorphArithmeticCertificate.cs",
+      "sha256": "1b85f02d7fabeaa65a50f55697dbd3b19ff8608a65f581476e8b7dbf1c5124a4"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfNormalCorrectionBasis.cs",
+      "sha256": "3f1ec80b498271b63d92696a21a6c2122d44c4dd9b2c902d668e960a6cc27d6d"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2NormalCorrection.cs",
+      "sha256": "c533cdaaa7299f2c31846674a0e355113ec088aacd04cf5efad964127ce47ba0"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2AnimationConversion.cs",
+      "sha256": "e93cf2480ca3b003ab1b404566674d2aeeddfe5c72016d77b2e11903ec4877b5"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticEvidence.cs",
+      "sha256": "48fa95f158cf5c837ec99c066a4472b7a3675bee6e41e931e2cfda17d23e8239"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticMeasurement.cs",
+      "sha256": "e63bdf2d1b01f9efdca33785aaa7303e2264dc14f65ea4c23e7097bbe113f176"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGrannySrtAnimation.cs",
+      "sha256": "6f3e016c3ba6ae0037b1ac495880156a9bf8044e0b707f2fad3ca62101c91271"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneStoredDestinationNormalRangeCertificateTests.cs",
+      "sha256": "6205e89c34021cb9c8113a080ba6c3f1aa5eb377c123ce8c4aa51a3720fd67a5"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneMorphArithmeticCertificateTests.cs",
+      "sha256": "e76fe86b78572a340984d66063642a68ab2a065d685125c116c4df204a6e1036"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfNormalCorrectionBasisTests.cs",
+      "sha256": "433e4400b835f9e8c6aacec8273b36f85c45453f29bd577a7bf11653d96d50d4"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGlbGranny2NormalCorrectionTests.cs",
+      "sha256": "55741ff1f4e04efcf4bedad46c5709d22eae08e9b416b6de3aaa8315fd866575"
+    }
+  ],
+  "scope": "Destination-only correction for raw single-positive-joint Granny skins; broader native animation migration remains incomplete.",
+  "changes": [
+    "A fixed nine-lane normal morph basis realizes source-forward times output-normal times destination-transpose maps. Original positions, raw source normals, slots, frames and animation controls remain unchanged.",
+    "Actual generated weight interpolation and normal accumulation are enclosed under the retained binary32/FMA/FTZ profile before stored-source direction comparison. Existing 0.1-degree and output-position allowances are unchanged.",
+    "Rest defaults, every original prepared clip, coordinate conversion, source/destination identity and factor replacement are integrated into actual writer preparation. Independent correction knots can refine a normal even when a native transform sample already exists.",
+    "Generated geometry copies, key insertion, pose workspaces and correction buffers share the existing factor storage limit. Original-node, complete-palette and basis visits are charged before the corresponding work.",
+    "Only complete single-positive-byte255 common-joint primitive domains enter this correction. Other profiles retain their existing admission and failures; no authored morph, tangent, source clip or placement is omitted."
+  ],
+  "builds": [
+    {
+      "name": "media-build1",
+      "warnings": 704,
+      "errors": 0,
+      "elapsed": "00:01:35.11",
+      "evidence": {
+        "path": "TestOutput/native-normal-correction-20261005/media-build1.log",
+        "sha256": "544e37a0ff2f901f5673febb003676cf3133c5eff043de8a9d60ac7e46ec5201"
+      }
+    },
+    {
+      "name": "core-build1",
+      "warnings": 517,
+      "errors": 0,
+      "elapsed": "00:01:01.62",
+      "evidence": {
+        "path": "TestOutput/native-normal-correction-20261005/core-build1.log",
+        "sha256": "af5fb9e5ad00e021df6bf86a51795371787a940e0120091c2e2ae9bfdd8c7eaf"
+      }
+    },
+    {
+      "name": "media-build2",
+      "warnings": 254,
+      "errors": 0,
+      "elapsed": "00:00:33.02",
+      "evidence": {
+        "path": "TestOutput/native-normal-correction-20261005/media-build2.log",
+        "sha256": "f0d5b0031ad720dd52a68097059538a355b072919f567a23fd57313e3fa56f49"
+      }
+    },
+    {
+      "name": "core-build2",
+      "warnings": 314,
+      "errors": 0,
+      "elapsed": "00:00:35.76",
+      "evidence": {
+        "path": "TestOutput/native-normal-correction-20261005/core-build2.log",
+        "sha256": "580cfd73de64c7aa093ef9fe97554c8e93de2d1eaa75cca56be978d9320c0120"
+      }
+    }
+  ],
+  "tests": [
+    {
+      "name": "core1",
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalRangeCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredNormalRangeCertificateTests.CancellationPreventsRangePublication",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalRangeCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredNormalRangeCertificateTests.VaryingRawSkinRangesEncloseDirectEvaluatorAndDestinationSamples",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalRangeCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredNormalRangeCertificateTests.InvalidRangesAndDestinationInputsRemainExplicit",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalRangeCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredNormalRangeCertificateTests.PublishedSourceRangesAreIndependentAndImmutable",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalRangeCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredNormalRangeCertificateTests.SingletonRangesMatchStoredPointEvidence(amplitude: -3)",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalRangeCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredNormalRangeCertificateTests.SingletonRangesMatchStoredPointEvidence(amplitude: 1.40129846E-45)",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalRangeCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredNormalRangeCertificateTests.SingletonRangesMatchStoredPointEvidence(amplitude: 3.40282347E+38)",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalRangeCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredNormalRangeCertificateTests.ZeroInclusiveRangesCannotPublishDirectionalEvidence",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalRangeCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredNormalRangeCertificateTests.OutputReflectionRetainsNonunitDocumentLength",
+        "Slfx77.Multitool.Core.Tests.SceneStoredDestinationNormalRangeCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredDestinationNormalRangeCertificateTests.PointBoxesPreserveExistingEvidence(mapCase: 2, convertOutput: False)",
+        "Slfx77.Multitool.Core.Tests.SceneStoredDestinationNormalRangeCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredDestinationNormalRangeCertificateTests.PointBoxesPreserveExistingEvidence(mapCase: 2, convertOutput: True)",
+        "Slfx77.Multitool.Core.Tests.SceneStoredDestinationNormalRangeCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredDestinationNormalRangeCertificateTests.PointBoxesPreserveExistingEvidence(mapCase: 1, convertOutput: False)",
+        "Slfx77.Multitool.Core.Tests.SceneStoredDestinationNormalRangeCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredDestinationNormalRangeCertificateTests.PointBoxesPreserveExistingEvidence(mapCase: 0, convertOutput: False)",
+        "Slfx77.Multitool.Core.Tests.SceneStoredDestinationNormalRangeCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredDestinationNormalRangeCertificateTests.PointBoxesPreserveExistingEvidence(mapCase: 1, convertOutput: True)",
+        "Slfx77.Multitool.Core.Tests.SceneStoredDestinationNormalRangeCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredDestinationNormalRangeCertificateTests.PointBoxesPreserveExistingEvidence(mapCase: 0, convertOutput: True)",
+        "Slfx77.Multitool.Core.Tests.SceneStoredDestinationNormalRangeCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredDestinationNormalRangeCertificateTests.RawForwardSourceIsNotReplacedWithInverseTransposeEvaluation",
+        "Slfx77.Multitool.Core.Tests.SceneStoredDestinationNormalRangeCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredDestinationNormalRangeCertificateTests.UndefinedDestinationDirectionsRemainUnsupported",
+        "Slfx77.Multitool.Core.Tests.SceneStoredDestinationNormalRangeCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredDestinationNormalRangeCertificateTests.CancellationPreventsPublication",
+        "Slfx77.Multitool.Core.Tests.SceneStoredDestinationNormalRangeCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredDestinationNormalRangeCertificateTests.InvalidDestinationBoxesCannotPublishEvidence",
+        "Slfx77.Multitool.Core.Tests.SceneStoredDestinationNormalRangeCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredDestinationNormalRangeCertificateTests.VaryingDestinationBoxesEncloseLiteralAngles",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalPairCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredNormalPairCertificateTests.OptionalComparisonMapsRemainIndependent(mapSource: False)",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalPairCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredNormalPairCertificateTests.OptionalComparisonMapsRemainIndependent(mapSource: True)",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalPairCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredNormalPairCertificateTests.ExactBothZeroIsDistinctFromAnyZeroInclusiveDirectionBox",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalPairCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredNormalPairCertificateTests.StoredAmplitudesSurviveSubnormalAndExtremeDirectionComparison(sourceAmplitude: 3.40282347E+38, destinationAmplitude: 1.40129846E-45)",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalPairCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredNormalPairCertificateTests.StoredAmplitudesSurviveSubnormalAndExtremeDirectionComparison(sourceAmplitude: 1.40129846E-45, destinationAmplitude: 3.40282347E+38)",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalPairCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredNormalPairCertificateTests.StoredAmplitudesSurviveSubnormalAndExtremeDirectionComparison(sourceAmplitude: -3, destinationAmplitude: -7)",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalPairCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredNormalPairCertificateTests.SingularIdealMapsRefuseBeforeTheBothZeroConvention(mapSource: False)",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalPairCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredNormalPairCertificateTests.SingularIdealMapsRefuseBeforeTheBothZeroConvention(mapSource: True)",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalPairCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredNormalPairCertificateTests.InvalidStoredDomainsFailOnEitherSide",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalPairCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredNormalPairCertificateTests.PublishedPairOwnsBothBoxesAndCancellationPublishesNothing",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalPairCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredNormalPairCertificateTests.VaryingBoxesEncloseIndependentInverseTransposeSamples",
+        "Slfx77.Multitool.Core.Tests.Models.Export.SceneMorphArithmeticCertificateTests.Slfx77.Multitool.Core.Tests.Models.Export.SceneMorphArithmeticCertificateTests.StoredNormalEnclosesSignedFusedUnfusedAndFlushedExecution(subnormal: True)",
+        "Slfx77.Multitool.Core.Tests.Models.Export.SceneMorphArithmeticCertificateTests.Slfx77.Multitool.Core.Tests.Models.Export.SceneMorphArithmeticCertificateTests.StoredNormalEnclosesSignedFusedUnfusedAndFlushedExecution(subnormal: False)",
+        "Slfx77.Multitool.Core.Tests.Models.Export.SceneMorphArithmeticCertificateTests.Slfx77.Multitool.Core.Tests.Models.Export.SceneMorphArithmeticCertificateTests.LinearWeightContainsIndependentDestinationExecutions(a: -20, b: -1)",
+        "Slfx77.Multitool.Core.Tests.Models.Export.SceneMorphArithmeticCertificateTests.Slfx77.Multitool.Core.Tests.Models.Export.SceneMorphArithmeticCertificateTests.LinearWeightContainsIndependentDestinationExecutions(a: 1.40129846E-45, b: -1.40129846E-45)",
+        "Slfx77.Multitool.Core.Tests.Models.Export.SceneMorphArithmeticCertificateTests.Slfx77.Multitool.Core.Tests.Models.Export.SceneMorphArithmeticCertificateTests.LinearWeightContainsIndependentDestinationExecutions(a: -0.699999988, b: 1.79999995)",
+        "Slfx77.Multitool.Core.Tests.Models.Export.SceneMorphArithmeticCertificateTests.Slfx77.Multitool.Core.Tests.Models.Export.SceneMorphArithmeticCertificateTests.LinearWeightContainsIndependentDestinationExecutions(a: 1.00000002E+20, b: -1.00000002E+20)",
+        "Slfx77.Multitool.Core.Tests.Models.Export.SceneMorphArithmeticCertificateTests.Slfx77.Multitool.Core.Tests.Models.Export.SceneMorphArithmeticCertificateTests.InvalidInputsAndUnprovedFiniteArithmeticAreRefused",
+        "Slfx77.Multitool.Core.Tests.Models.Export.SceneMorphArithmeticCertificateTests.Slfx77.Multitool.Core.Tests.Models.Export.SceneMorphArithmeticCertificateTests.MidpointImageRemainsNarrow",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredNormalCertificateTests.SourceAmplitudeAndSignedZeroRemainIndependentOfAngularLoss(amplitude: -3)",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredNormalCertificateTests.SourceAmplitudeAndSignedZeroRemainIndependentOfAngularLoss(amplitude: 3.40282347E+38)",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredNormalCertificateTests.SourceAmplitudeAndSignedZeroRemainIndependentOfAngularLoss(amplitude: 1.40129846E-45)",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredNormalCertificateTests.WrittenNormalChangesAreChargedWithoutAnAdmissionClamp",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredNormalCertificateTests.NonuniformShearBoundsActualForwardVersusInverseTransposeNormals",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredNormalCertificateTests.CancellationPreventsPublication",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredNormalCertificateTests.StoredForwardNormalDoesNotRequireAnInvertibleSourceMap",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredNormalCertificateTests.ReflectedDestinationPreservesTheActualNormalOrientation",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredNormalCertificateTests.OutputConversionRetainsOriginalLengthAndReflectionSign",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredNormalCertificateTests.DestinationAndOutputProofFailuresRemainExplicit",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalCertificateTests.Slfx77.Multitool.Core.Tests.SceneStoredNormalCertificateTests.MalformedInputsRemainExplicit"
+      ],
+      "junit": {
+        "path": "TestOutput/native-normal-correction-20261005/core1/tests.xml",
+        "sha256": "74cd496ed0be788724c23780ce5132483cb67e1da05e728713c794df721af8ac"
+      },
+      "execution": {
+        "path": "TestOutput/native-normal-correction-20261005/core1/run.json",
+        "sha256": "6e8b03f0b86e60221e55047c7d605f53b077346b65ad9604d4d472929529b36b"
+      }
+    },
+    {
+      "name": "media-static1",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "Slfx77.Multitool.Media.Tests.Models.ModelGltfHierarchyProgressTests.Slfx77.Multitool.Media.Tests.Models.ModelGltfHierarchyProgressTests.NonPositionRefusalClearsPreviousPoint",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGltfHierarchyProgressTests.Slfx77.Multitool.Media.Tests.Models.ModelGltfHierarchyProgressTests.RefusalSnapshotDoesNotRetainScratchOrLaterProgress",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGltfHierarchyProgressTests.Slfx77.Multitool.Media.Tests.Models.ModelGltfHierarchyProgressTests.NativeStageSnapshotOwnsCurrentGeometryAndCumulativeWork",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGltfHierarchyProgressTests.Slfx77.Multitool.Media.Tests.Models.ModelGltfHierarchyProgressTests.CancellationKeepsOriginalTokenAndCountsOnlyAdmittedWindows",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGltfHierarchyProgressTests.Slfx77.Multitool.Media.Tests.Models.ModelGltfHierarchyProgressTests.NativePositionAttributionFollowsItsPoint",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGltfHierarchyProgressTests.Slfx77.Multitool.Media.Tests.Models.ModelGltfHierarchyProgressTests.TerminalRefusalRetainsOriginalMessageAndWorkSnapshot",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGltfHierarchyProgressTests.Slfx77.Multitool.Media.Tests.Models.ModelGltfHierarchyProgressTests.NativePositionSnapshotCannotRetainEarlierVertexOrPartialWitness",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2StaticTests.Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2StaticTests.StaticSkinPublishesBoundedGeometryWithoutMutatingSource(normalLength: 1, absentComponents: False, compactSkin: True, convertUnits: False)",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2StaticTests.Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2StaticTests.StaticSkinPublishesBoundedGeometryWithoutMutatingSource(normalLength: 1, absentComponents: False, compactSkin: False, convertUnits: True)",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2StaticTests.Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2StaticTests.StaticSkinPublishesBoundedGeometryWithoutMutatingSource(normalLength: 1, absentComponents: True, compactSkin: False, convertUnits: False)",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2StaticTests.Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2StaticTests.StaticSkinPublishesBoundedGeometryWithoutMutatingSource(normalLength: 2, absentComponents: False, compactSkin: False, convertUnits: False)",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2StaticTests.Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2StaticTests.StaticSkinPublishesBoundedGeometryWithoutMutatingSource(normalLength: 1, absentComponents: False, compactSkin: False, convertUnits: False)",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2StaticTests.Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2StaticTests.CanceledStaticConversionDoesNotPublish",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2StaticTests.Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2StaticTests.UnboundedNormalChangeRefusesPublication(xScale: -4)",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2StaticTests.Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2StaticTests.UnboundedNormalChangeRefusesPublication(xScale: 4)",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2StaticTests.Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2StaticTests.DuplicatePositiveSourceSlotsAreNotImplicitlyMerged",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2StaticTests.Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2StaticTests.OrdinaryAnimationBesideRawRestIsNotSilentlyDropped",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGltfNormalCorrectionBasisTests.Slfx77.Multitool.Media.Tests.Models.ModelGltfNormalCorrectionBasisTests.InvalidBaseDomainAndMapOverflowAreRefused",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGltfNormalCorrectionBasisTests.Slfx77.Multitool.Media.Tests.Models.ModelGltfNormalCorrectionBasisTests.TrackValidationChecksTheCompleteRetainedDomain",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGltfNormalCorrectionBasisTests.Slfx77.Multitool.Media.Tests.Models.ModelGltfNormalCorrectionBasisTests.PackedTargetsReproduceExplicitSourceOutputDestinationProduct",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGltfNormalCorrectionBasisTests.Slfx77.Multitool.Media.Tests.Models.ModelGltfNormalCorrectionBasisTests.CallerBudgetAndCancellationOwnPreparation",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGltfNormalCorrectionBasisTests.Slfx77.Multitool.Media.Tests.Models.ModelGltfNormalCorrectionBasisTests.GeneratedTrackRetainsHeldEndpointsAndSignedSegmentImages",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2NormalCorrectionTests.Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2NormalCorrectionTests.StaticShearReadsBackCorrectedNormals(compactSkin: False, zUp: True)",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2NormalCorrectionTests.Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2NormalCorrectionTests.StaticShearReadsBackCorrectedNormals(compactSkin: True, zUp: True)",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2NormalCorrectionTests.Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2NormalCorrectionTests.StaticShearReadsBackCorrectedNormals(compactSkin: True, zUp: False)",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2NormalCorrectionTests.Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2NormalCorrectionTests.StaticShearReadsBackCorrectedNormals(compactSkin: False, zUp: False)"
+      ],
+      "junit": {
+        "path": "TestOutput/native-normal-correction-20261005/media-static1/tests.xml",
+        "sha256": "8dd6fd640bd8e032ab302cd4505e58634703e02acac23cbc992cce0443e74566"
+      },
+      "execution": {
+        "path": "TestOutput/native-normal-correction-20261005/media-static1/run.json",
+        "sha256": "f3f687d523bd489fa87c7a5c65ad2c1f5dc34c27919a99c4b70980ae3cad06ae"
+      }
+    },
+    {
+      "name": "media-animation1",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2NormalCorrectionTests.Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2NormalCorrectionTests.AnimatedParentScaleReadsBackCorrectedNormals"
+      ],
+      "junit": {
+        "path": "TestOutput/native-normal-correction-20261005/media-animation1/tests.xml",
+        "sha256": "f63a6a4042c3780e89bf41e6e3ef0beed1f40617d3069ab04bdb851e0cf2462e"
+      },
+      "execution": {
+        "path": "TestOutput/native-normal-correction-20261005/media-animation1/run.json",
+        "sha256": "9fa4f802d5e74f2ccf8360564e1ed30793ffdff43733f09e7ba68230806e7fc2"
+      }
+    }
+  ],
+  "reviews": [
+    {
+      "path": "docs/complexity/stored-destination-normal-range.json",
+      "sha256": "0cf098d75b665866f8b2d41172f43688f430f29da8372a8f11eb7912e047e142"
+    },
+    {
+      "path": "docs/complexity/normal-correction-basis.json",
+      "sha256": "97af5c9f991ee517f1b0a41ffc14185a12c455639a210359116740d23b0dac6a"
+    },
+    {
+      "path": "docs/complexity/granny2-normal-correction-integration.json",
+      "sha256": "867f60908ad9235d752854eb062f403e015003aac1f8eca3544c6ffb0d46bbae"
+    },
+    {
+      "path": "docs/complexity/granny2-normal-correction-readback-tests.json",
+      "sha256": "a9c70e8c3e8fa2c7fd84eb44a2afb6d1c6be3d043ecfd4f429b3ecab6730ce4c"
+    }
+  ],
+  "acceptance": "50 Core cases and 27 Media cases pass, with no skips. Five cases publish and reopen GLB, checking literal source geometry and forward normal directions, exact slots/UVs, nine saved normal targets, zero position deltas, output-basis/skin compaction and changing parent scale. The other cases cover arithmetic schedules, previous overload behavior, malformed inputs, cancellation, allocation refusal and adjacent static/progress behavior.",
+  "diagnostics": "Initial builds exposed six new Media/test warnings and one Core-test warning; all were repaired. Final changed paths have no new diagnostics. Aggregate incremental warning counts are retained, not a whole-repository remediation claim.",
+  "history": "The first two-minute build request expired while another live Bethesda validation held both global slots; no compiler ran. The next request acquired a slot and compiled. No memory policy was bypassed.",
+  "remaining": [
+    "AWE actual quadratic/sparse appearance cases and consumer pin/build adoption are still required.",
+    "General multi-joint normal correction, authored morph composition and production R1/R2 fidelity remain open.",
+    "Independent source/destination interval correlation still causes excessive subdivision; the changing-scale saved-file case took about22 seconds.",
+    "No new actual application GUI interaction, rendered game comparison, release or platform acceptance is claimed."
+  ],
+  "storage": "Small source/review/log artifacts only. Test-owned temporary outputs were cleaned by their fixture. No backup, clone, worktree, payload copy, WSL invocation or public publication."
+}

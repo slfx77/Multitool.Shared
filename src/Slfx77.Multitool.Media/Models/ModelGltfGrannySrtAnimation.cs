@@ -116,6 +116,7 @@ internal static class ModelGltfGrannySrtAnimation
     /// <param name="token">Cancels validation, unions, sampling and factorization.</param>
     /// <param name="chargeWork">Persistent attempt accounting, retained by the caller across successful and failed refinement.</param>
     /// <param name="retainedAdmissionPlan">Optional original admission plan that remains live beside the current plan across retries.</param>
+    /// <param name="additionalRetainedBytes">Other live candidate storage sharing the existing source/factor allowance.</param>
     /// <returns>A new plan sharing unchanged recipes, targets, fidelity and unrelated or invariant native tracks;
     /// the original when no candidate requires resampling.</returns>
     /// <remarks>Invariant candidates retain all existing keys and their exact factor owners. Their unchanged
@@ -124,12 +125,13 @@ internal static class ModelGltfGrannySrtAnimation
     /// <exception cref="NotSupportedException">Key visits, factor accuracy or combined old/new live storage exceed bounded allowances.</exception>
     internal static ModelGltfGrannySrtPlan Refine(ModelGltfGrannySrtPlan plan, ModelDocument originalDocument,
         int clipIndex, IReadOnlyList<float> additionalOutputTimes, CancellationToken token, Action<int>? chargeWork = null,
-        ModelGltfGrannySrtPlan? retainedAdmissionPlan = null)
+        ModelGltfGrannySrtPlan? retainedAdmissionPlan = null, long additionalRetainedBytes = 0)
     {
         token.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(originalDocument);
         ArgumentNullException.ThrowIfNull(additionalOutputTimes);
+        ArgumentOutOfRangeException.ThrowIfNegative(additionalRetainedBytes);
         ArgumentOutOfRangeException.ThrowIfNegative(clipIndex);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(clipIndex, originalDocument.Animations.Count);
         if (additionalOutputTimes.Count > ModelGltfAnimatedAffineConversion.MaximumKeys)
@@ -142,7 +144,8 @@ internal static class ModelGltfGrannySrtAnimation
             if (!ReferenceEquals(originalClips[index], originalDocument.Animations[index]))
                 throw new ArgumentException("Refinement requires unchanged original clip clocks and channel owners.", nameof(originalDocument));
         }
-        var retainedBytes = BaseBytes(originalDocument, token);
+        var retainedBytes = checked(BaseBytes(originalDocument, token) + additionalRetainedBytes);
+        RequireBudget(retainedBytes);
         var owners = new HashSet<ModelGltfAnimatedAffineResult>(ReferenceEqualityComparer.Instance);
         foreach (var track in plan.Tracks)
         {
@@ -312,7 +315,7 @@ internal static class ModelGltfGrannySrtAnimation
     /// <summary>Charges source owners, helper descriptors and all original matrix controls before proportional plan growth.</summary>
     /// <param name="source">Original or same-index rest candidate document.</param><param name="token">Cancels source traversal.</param>
     /// <returns>Conservative retained bytes, counting shared source payloads again when multiple tracks refer to them.</returns>
-    private static long BaseBytes(ModelDocument source, CancellationToken token)
+    internal static long BaseBytes(ModelDocument source, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(source);
@@ -353,7 +356,7 @@ internal static class ModelGltfGrannySrtAnimation
     /// <param name="factors">The exact retained candidate or certified factors.</param><returns>Conservative retained bytes excluding original raw controls.</returns>
     /// <remarks>The 2,048-byte factor-key reservation includes endpoint/envelope owners and simultaneous channel component,
     /// time and constructor-owned copies; the separate input and source-key charges retain earlier matrix chord buffers.</remarks>
-    private static long FactorBytes(ModelGltfAnimatedAffineResult factors) => checked(5120L + factors.Times.Count * 2048L +
+    internal static long FactorBytes(ModelGltfAnimatedAffineResult factors) => checked(5120L + factors.Times.Count * 2048L +
         factors.Input.Times.Count * 512L + (factors.Input.GrannySource?.Times.Count ?? 0) * 512L);
 
     /// <summary>Rejects aggregate live storage before it can exceed the existing candidate working allowance.</summary>

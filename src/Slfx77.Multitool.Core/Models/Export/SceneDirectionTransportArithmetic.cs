@@ -118,13 +118,34 @@ internal static class SceneDirectionTransportArithmetic
     /// <param name="idealOutput">Optional ideal inverse-transpose source output conversion.</param>
     /// <returns>Original source length and a conservative ideal-direction difference in comparison-space degrees.</returns>
     internal static (Bound SourceLength, double Degrees) CompareStoredNormalRange(ReadOnlySpan<Bound> sourceDocumentNormal,
-        SceneAffineMatrixEnvelope destinationReference, Vector3 destinationNormal, SceneAffineMatrixEnvelope? idealOutput)
+        SceneAffineMatrixEnvelope destinationReference, Vector3 destinationNormal, SceneAffineMatrixEnvelope? idealOutput) =>
+        CompareStoredNormalRange(sourceDocumentNormal, destinationReference, Vector(destinationNormal), idealOutput);
+
+    /// <summary>Compares source stores with ideal destination transport of every admitted local normal store.</summary>
+    /// <param name="sourceDocumentNormal">Three validated completed source component intervals.</param>
+    /// <param name="destinationReference">Complete comparison-space destination reference.</param>
+    /// <param name="destinationNormal">Three validated completed destination local component intervals.</param>
+    /// <param name="idealOutput">Optional ideal inverse-transpose source output conversion.</param>
+    /// <returns>Original source length and conservative ideal direction difference in degrees.</returns>
+    internal static (Bound SourceLength, double Degrees) CompareStoredNormalRange(ReadOnlySpan<Bound> sourceDocumentNormal,
+        SceneAffineMatrixEnvelope destinationReference, ReadOnlySpan<Bound> destinationNormal,
+        SceneAffineMatrixEnvelope? idealOutput) =>
+        CompareStoredNormalRange(sourceDocumentNormal, destinationReference, Vector(destinationNormal), idealOutput);
+
+    /// <summary>Retains one comparison schedule for exact and interval destination inputs without evaluating a source map.</summary>
+    /// <param name="sourceDocumentNormal">Three validated completed source component intervals.</param>
+    /// <param name="destinationReference">Complete comparison-space destination reference.</param>
+    /// <param name="destinationNormal">Completed destination local normal expressions with zero extra input error.</param>
+    /// <param name="idealOutput">Optional ideal source output conversion after storage.</param>
+    /// <returns>Original source length and the ideal comparison-space angular enclosure.</returns>
+    private static (Bound SourceLength, double Degrees) CompareStoredNormalRange(ReadOnlySpan<Bound> sourceDocumentNormal,
+        SceneAffineMatrixEnvelope destinationReference, Scalar[] destinationNormal, SceneAffineMatrixEnvelope? idealOutput)
     {
         var source = Vector(sourceDocumentNormal);
         var length = NormInterval(source);
         if (!(length.Low > 0)) throw Unresolved();
         if (idealOutput is not null) source = IdealNormal(idealOutput, source);
-        var destination = IdealNormal(destinationReference, Vector(destinationNormal));
+        var destination = IdealNormal(destinationReference, destinationNormal);
         return (length, InputChange(source, destination, 1));
     }
 

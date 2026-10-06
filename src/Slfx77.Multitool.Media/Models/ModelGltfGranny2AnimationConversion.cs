@@ -40,6 +40,9 @@ internal static class ModelGltfGranny2AnimationConversion
         ApplyCore(ModelGlbPlan plan, ModelDocument derived, ModelGltfAnimationMap map,
             ModelGltfGranny2StaticEvidence context, CancellationToken token)
     {
+        var normals = new ModelGltfGranny2NormalCorrection(plan, context.ChargeRefinementWork, token);
+        derived = normals.Prepare(derived, map, token);
+        context.NormalCorrection = normals;
         var rows = new List<ModelFidelityRow>(context.MeasureRest(derived, token));
         var factors = plan.GrannySrt;
         for (var clip = 0; clip < plan.Document.Animations.Count; clip++)
@@ -61,7 +64,7 @@ internal static class ModelGltfGranny2AnimationConversion
                     track.Source.Granny2Srt is not null && ModelGltfGrannySrtAnimation.CanRefineNativeTrack(
                         track, context.ChargeRefinementWork, token)).ToArray();
                 ModelGltfGranny2GeometryWindow bounds;
-                try { bounds = MeasureClip(plan, derived, map, context, clip, prepared, nativeTracks, keys, token); }
+                try { bounds = MeasureClip(plan, derived, map, context, normals, clip, prepared, nativeTracks, keys, token); }
                 catch (NotSupportedException failure) when (plan.Environment is ModelGlbEnvironment { Owner.UnverifiedGranny2Diagnostic: true })
                 {
                     // Internal test seam only: this clip keeps its consistent destination and factors, and later
@@ -77,9 +80,11 @@ internal static class ModelGltfGranny2AnimationConversion
                 context.Progress.Begin(clip, null, 0);
                 context.Progress.SetStage("refinement");
                 factors = ModelGltfGrannySrtAnimation.Refine(factors, plan.Document, clip,
-                    keys.ToArray(), token, context.ChargeRefinementWork, plan.GrannySrt);
+                    keys.ToArray(), token, context.ChargeRefinementWork, plan.GrannySrt, normals.RetainedBytes);
                 context.Progress.SetStage("destination");
                 derived = ModelGltfLowering.WithAnimation(plan, derived, factors, map, clip, token);
+                normals.UpdateFactors(factors, token);
+                derived = normals.WithClip(derived, map, clip, keys.ToArray(), token);
                 context.Progress.RefinementCompleted();
             }
         }
@@ -108,6 +113,7 @@ internal static class ModelGltfGranny2AnimationConversion
     /// <summary>Visits gap-free clip windows until completion or a bounded batch of failed native sample positions needs repair.</summary>
     /// <param name="plan">Source-bound output allowances.</param><param name="derived">Current actual destination.</param>
     /// <param name="map">Original and prepared identities.</param><param name="context">Persistent evidence/work owner.</param>
+    /// <param name="normals">Exact destination-only normal correction and independent refinement knots.</param>
     /// <param name="clip">Original clip index.</param><param name="prepared">Matching destination clip index.</param>
     /// <param name="nativeTracks">Repairable candidate factors with their actual native sampling times; invariant owners are excluded.</param>
     /// <param name="keys">Receives only native refinement requests; any request invalidates this pass's aggregate.</param>
@@ -120,7 +126,8 @@ internal static class ModelGltfGranny2AnimationConversion
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
         "Exact Float32 extent representability prevents an unproved omitted or extended playback interval.")]
     private static ModelGltfGranny2GeometryWindow MeasureClip(ModelGlbPlan plan, ModelDocument derived,
-        ModelGltfAnimationMap map, ModelGltfGranny2StaticEvidence context, int clip, int prepared,
+        ModelGltfAnimationMap map, ModelGltfGranny2StaticEvidence context,
+        ModelGltfGranny2NormalCorrection normals, int clip, int prepared,
         IReadOnlyList<ModelGltfGrannySrtTrack> nativeTracks, SortedSet<float> keys, CancellationToken token)
     {
         context.Progress.SetStage("partition");
@@ -152,7 +159,7 @@ internal static class ModelGltfGranny2AnimationConversion
                 if (!ModelGltfHierarchyWindows.TryRefine(window, out var left, out var right))
                 {
                     if (failure is not null) throw failure;
-                    if (RequestKey(nativeTracks, window.First, keys, token)) context.Progress.RequestedKey();
+                    if (RequestKey(nativeTracks, window.First, keys, normals.CanRefine(prepared, window.First, token), token)) context.Progress.RequestedKey();
                     if (keys.Count >= MaximumRefinementBatchKeys) return total;
                     continue;
                 }
@@ -163,7 +170,7 @@ internal static class ModelGltfGranny2AnimationConversion
                 var singleton = context.MeasureWindowForAdmission(derived, map, clip, point, point, pending.Count, token);
                 if (singleton is null || !Admitted(singleton, plan.Options.Scale))
                 {
-                    if (RequestKey(nativeTracks, point, keys, token)) context.Progress.RequestedKey();
+                    if (RequestKey(nativeTracks, point, keys, normals.CanRefine(prepared, point, token), token)) context.Progress.RequestedKey();
                     if (keys.Count >= MaximumRefinementBatchKeys) return total;
                     continue;
                 }
@@ -199,12 +206,13 @@ internal static class ModelGltfGranny2AnimationConversion
     /// <summary>Requests an absent native key on a repairable track or refuses a point with no eligible resampling target.</summary>
     /// <param name="tracks">Repairable factors retaining original native sampling times separately from factor-inserted keys.</param>
     /// <param name="seconds">Failed singleton output time.</param><param name="keys">Bounded shared refinement batch.</param>
+    /// <param name="normalSampleAbsent">Whether the exact correction owner can repair this point with a new normal sample.</param>
     /// <param name="token">Cancels target/channel scans.</param>
     /// <returns>Whether this pass added a distinct request, rather than revisiting an already requested point.</returns>
     private static bool RequestKey(IReadOnlyList<ModelGltfGrannySrtTrack> tracks, float seconds,
-        SortedSet<float> keys, CancellationToken token)
+        SortedSet<float> keys, bool normalSampleAbsent, CancellationToken token)
     {
-        var absent = false;
+        var absent = normalSampleAbsent;
         foreach (var track in tracks)
         {
             token.ThrowIfCancellationRequested();
@@ -243,8 +251,9 @@ internal static class ModelGltfGranny2AnimationConversion
             throw new NotSupportedException("Native geometry conversion requires a finite nonnegative complete playback extent.");
         var boundaries = new SortedSet<float> { 0, stop };
         var visits = 0;
-        foreach (var track in written.TransformTracks)
-            foreach (var time in track.Times)
+        foreach (var times in written.TransformTracks.Select(static track => track.Times)
+                     .Concat(written.MorphTracks.Select(static track => track.Times)))
+            foreach (var time in times)
             {
                 token.ThrowIfCancellationRequested();
                 chargeWork(1);
@@ -275,11 +284,11 @@ internal static class ModelGltfGranny2AnimationConversion
         var target = new SceneElementRef(SceneElementKind.Animation, clip);
         yield return new ModelFidelityRow(target, "transform/granny2-animated-position",
             bounds is null ? null : ModelFidelityOutcome.Approximated, "granny2.animated-position",
-            "Every retained placement over the complete stored-Float32 playback interval compares original native worlds, palettes and skin stores with actual emitted helper channels and destination point arithmetic. No clip, selector interval or failed window is omitted; no morph or rendered-pixel equivalence is claimed.",
+            "Every retained placement over the complete stored-Float32 playback interval compares original native worlds, palettes and skin stores with actual emitted helper channels and destination point arithmetic. Generated normal-only morphs have zero position deltas. No clip, selector interval or failed window is omitted; authored morphs and rendered pixels require separate evidence.",
             bounds is null ? null : new ModelFidelityBounds("complete clip output-position displacement", "output-coordinate units", .0005 * scale, bounds.MaximumPositionError));
         yield return new ModelFidelityRow(target, "transform/granny2-animated-normal",
             bounds is null ? null : ModelFidelityOutcome.Approximated, "granny2.animated-normal",
-            "Every retained authored direction over the complete stored-Float32 playback interval compares original forward native normal stores with actual destination inverse-transpose/normalization under the declared binary32 profile. Undefined and singular domains are refused; lighting and pixels remain unverified.",
+            "Every retained authored direction over the complete stored-Float32 playback interval compares original forward native normal stores with actual destination generated-normal morphs, inverse-transpose and normalization under the declared binary32 profile. Undefined and singular domains are refused; lighting and pixels remain unverified.",
             bounds is null ? null : new ModelFidelityBounds("complete clip normal direction", "degrees", ModelGltfHierarchyDirections.MaximumDegrees, bounds.MaximumNormalErrorDegrees));
         ModelFidelityOutcome? amplitude = null;
         if (bounds is not null)

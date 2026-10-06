@@ -124,6 +124,96 @@ public sealed class SceneHierarchyRuntimeContractionTests
         Assert.Same(source, complete.Source);
     }
 
+    /// <summary>Runtime images follow noncommuting helper factors and unordered parents, applying the output root only once.</summary>
+    /// <param name="withOutput">Whether an independently admitted nonuniform output scale is present.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ProductImagesRetainHelperOrderAndSingleOutputRoot(bool withOutput)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var (source, destination, output) = ProductFixture(withOutput);
+        var charged = 0;
+        var comparison = SceneGranny2MotionComparison.TryCreate(source, [1, 0], destination, output,
+            1000, count => charged += count, token);
+        Assert.NotNull(comparison);
+        Assert.Equal(withOutput ? 58 : 55, charged);
+        var skin = comparison.TryPrepareSkin(0, [1], [Matrix4x4.Identity], token);
+        Assert.NotNull(skin);
+        var point = new Vector3(1, 2, 3);
+        var bound = skin.Refine([0, 0, 0, 0], [255, 0, 0, 0], [1, 0, 0, 0], point, 1, token);
+        Assert.InRange(bound, 0, .01);
+
+        var evaluator = ScenePoseEvaluator.CreateSourceSpace(source.Document, token);
+        var pose = evaluator.CreateWorkspace(0, token);
+        evaluator.EvaluateRest(pose, token);
+        var actual = SceneGranny2SkinMath.TransformPosition(point, [0, 0, 0, 0], [255, 0, 0, 0],
+            pose.GetSkinMatrices(0).ToArray(), token);
+        Assert.Equal(new Vector3(1090, -476, 246), actual);
+        if (withOutput) actual *= new Vector3(2, 3, 4);
+        var expected = withOutput ? new Vector3(2180, -1428, 984) : new Vector3(1090, -476, 246);
+        Assert.InRange((double)Vector3.Distance(expected, actual), 0, bound);
+    }
+
+    /// <summary>Every executed product-image pass is charged before publication, including the optional root edge.</summary>
+    /// <param name="withOutput">Whether each destination root executes an additional matrix product.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ProductImageWorkAndCancellationRemainAtomic(bool withOutput)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var (source, destination, output) = ProductFixture(withOutput);
+        var required = withOutput ? 58 : 55;
+        var charged = 0;
+        Assert.NotNull(SceneGranny2MotionComparison.TryCreate(source, [1, 0], destination, output,
+            required, count => charged += count, token));
+        Assert.Equal(required, charged);
+        SceneGranny2MotionComparison? published = null;
+        charged = 0;
+        var exhausted = Assert.Throws<NotSupportedException>(() => published = SceneGranny2MotionComparison.TryCreate(
+            source, [1, 0], destination, output, required - 1, count => charged += count, token));
+        Assert.True(SceneBoundResourceFailure.IsResourceFailure(exhausted));
+        Assert.Null(published);
+        Assert.Equal(required - 1, charged);
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
+        charged = 0;
+        var canceled = Assert.Throws<OperationCanceledException>(() => published = SceneGranny2MotionComparison.TryCreate(
+            source, [1, 0], destination, output, required,
+            count => { charged += count; cancellation.Cancel(); }, cancellation.Token));
+        Assert.Equal(cancellation.Token, canceled.CancellationToken);
+        Assert.Null(published);
+        Assert.Equal(withOutput ? 33 : 30, charged);
+    }
+
+    /// <summary>Builds a native parent and scaled child, splitting the written child into ordered scale and translation factors.</summary>
+    /// <param name="withOutput">Whether to include a separate exact output scale.</param>
+    /// <returns>The completed source, child-first compact destination and unchanged output context.</returns>
+    private static (SceneSourcePoseEnclosure Source, SceneHierarchyDestinationNode[] Destination,
+        SceneHierarchyOutputTransform? Output) ProductFixture(bool withOutput)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var parent = new SceneGranny2Frame(new SceneGrannySrt(new Vector3(1024, -512, 256),
+            Quaternion.Identity, Matrix4x4.Identity), SceneGranny2TransformComponents.Translation, SceneGranny2Precision.Pc24);
+        var child = Matrix4x4.CreateScale(2) * Matrix4x4.CreateTranslation(64, 32, -16);
+        var document = new ModelDocument("fixture", "runtime product order", [new SceneDefinition("scene", [0])],
+            [new SceneNode("parent", parent, [1]), new SceneNode("child", child)], [],
+            skins: [new SceneSkin("skin", [1], [Matrix4x4.Identity], 0)]);
+        var source = SceneSourcePoseBounds.Enclose(ScenePoseEvaluator.CreateSourceSpace(document, token),
+            null, .25f, .375f, cancellationToken: token);
+        var root = CreateFactor(new Vector3(1024, -512, 256));
+        var translation = CreateFactor(new Vector3(64, 32, -16));
+        var scale = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(2));
+        var scaleMotion = SceneTrsLocalMotion.CreateConstant(scale, .25f, .375f, token);
+        SceneHierarchyDestinationNode[] destination =
+        [
+            new(1, [scale, translation.Image], [scaleMotion, translation.Motion]),
+            new(null, [root.Image], [root.Motion])
+        ];
+        var outputImage = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(2, 3, 4));
+        return (source, destination, withOutput ? new SceneHierarchyOutputTransform(outputImage, outputImage, new double[16]) : null);
+    }
+
     /// <summary>Builds a static native parent, ordinary child and identity-bound child palette with actual source dispatch.</summary>
     /// <param name="precision">Native parent precision.</param><param name="rotated">Whether to amplify a nontrivial parent rotation.</param>
     /// <returns>The validated native source evaluator.</returns>

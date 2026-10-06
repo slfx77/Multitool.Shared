@@ -63,8 +63,10 @@ public sealed class SceneGranny2MotionComparison
             cancellationToken.ThrowIfCancellationRequested();
             var node = destination[nodeIndex];
             if (node.Motion is null) return null;
-            // Three phase compositions and three contractions against the same completed local images.
+            // Three phase compositions and contractions, plus one image-aware rounding pass per actual product.
             work += node.Motion.Count * 6L;
+            var products = node.Motion.Count - (node.ParentIndex is null && output is null ? 1 : 0);
+            work += products * 3L;
             factors += node.Motion.Count;
             for (var factorIndex = 0; factorIndex < node.Motion.Count; factorIndex++)
             {
@@ -77,6 +79,8 @@ public sealed class SceneGranny2MotionComparison
         if (work >= maximumWorkItems || sourceNodes.Count > SceneHierarchyArithmeticCertificate.MaximumNodes)
             throw SceneBoundResourceFailure.Create("Motion comparison exceeds the remaining work allowance.");
         var destinationBytes = 4096 + sourceNodes.Count * (3L * 16 * 56 + 128) + factors * (3L * 16 * 56 + 128);
+        // One phase's runtime images and bounded product scratch are temporary, not retained skin state.
+        var compositionScratch = 32_768L + sourceNodes.Count * (16L * 16 + 256 + IntPtr.Size);
         long joints = 0;
         foreach (var skin in source.Document.Skins)
         {
@@ -85,7 +89,7 @@ public sealed class SceneGranny2MotionComparison
         }
         var sourcePeak = 4096 + (source.Document.Nodes.Count + joints) * 48L * 56 +
             (source.Document.Skins.Count + 1L) * sizeof(int) + source.Document.Nodes.Count * (32L * 56 + IntPtr.Size + 5) + 65_536;
-        if (sourcePeak + destinationBytes > SceneGranny2AnimationSampling.MaximumWorkingBytes)
+        if (sourcePeak + destinationBytes + compositionScratch > SceneGranny2AnimationSampling.MaximumWorkingBytes)
             throw SceneBoundResourceFailure.Create("Motion worlds exceed the 128 MiB working allowance.");
         var remaining = maximumWorkItems;
 
@@ -213,16 +217,19 @@ public sealed class SceneGranny2MotionComparison
         catch (ArithmeticException) { return null; }
     }
 
-    /// <summary>Contracts each completed local image before hierarchy propagation, including the actual output root once.</summary>
+    /// <summary>Propagates completed runtime images beside the original hierarchy, including the actual output root once.</summary>
     /// <param name="nodes">Matching admitted factor images and motion owners in child-to-parent factor order.</param>
     /// <param name="phase">The full output-time window or one of its endpoints.</param>
     /// <param name="output">The separately admitted coordinate root, outside the local factor images.</param>
     /// <param name="token">Cancels traversal, per-factor contraction and composition.</param>
     /// <returns>Complete world graphs retaining the original ideal values and derivatives.</returns>
+    /// <remarks>One phase-local image array preserves operand bounds for child products. It is retired before
+    /// composing the next phase; the returned scalar graphs retain all inherited and newly introduced errors.</remarks>
     private static Scalar[][] Compose(IReadOnlyList<SceneHierarchyDestinationNode> nodes, int phase,
         SceneHierarchyOutputTransform? output, CancellationToken token)
     {
         var worlds = new Scalar[nodes.Count][];
+        var runtimeWorlds = new SceneAffineMatrixEnvelope[nodes.Count];
         var state = new byte[nodes.Count];
         var path = new int[nodes.Count];
         for (var start = 0; start < nodes.Count; start++)
@@ -247,15 +254,32 @@ public sealed class SceneGranny2MotionComparison
                 var index = path[--count];
                 var node = nodes[index];
                 Scalar[]? result = null;
-                if (node.ParentIndex is { } parent) result = worlds[parent];
-                else if (output is not null) result = SceneHierarchyArithmetic.Nodes(output.ActualDestinationRoot);
+                SceneAffineMatrixEnvelope? runtime = null;
+                if (node.ParentIndex is { } parent)
+                {
+                    result = worlds[parent];
+                    runtime = runtimeWorlds[parent];
+                }
+                else if (output is not null)
+                {
+                    result = SceneHierarchyArithmetic.Nodes(output.ActualDestinationRoot);
+                    runtime = output.ActualDestinationRoot;
+                }
                 for (var factor = node.Motion!.Count - 1; factor >= 0; factor--)
                 {
                     var local = node.Motion[factor].Phase(phase).ToArray();
-                    SceneMotionRuntimeImages.ContractErrors(local, node.DestinationFactors[factor], token);
-                    result = result is null ? local : SceneHierarchyArithmetic.FloatProduct(local, result);
+                    var localRuntime = node.DestinationFactors[factor];
+                    SceneMotionRuntimeImages.ContractErrors(local, localRuntime, token);
+                    if (result is null)
+                    {
+                        result = local;
+                        runtime = SceneHierarchyArithmetic.RuntimeEnvelope(local, localRuntime);
+                    }
+                    else
+                        result = SceneHierarchyArithmetic.FloatProduct(local, result, localRuntime, runtime!, out runtime);
                 }
                 worlds[index] = result!;
+                runtimeWorlds[index] = runtime!;
                 state[index] = 2;
             }
         }

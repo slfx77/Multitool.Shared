@@ -409,11 +409,12 @@ internal static class ModelGltfGrannySrtAnimation
             var factors = track.Factors;
             var interpolation = factors.Input.Segments.All(static segment => segment.Interpolation == SceneInterpolation.Step)
                 ? SceneInterpolation.Step : SceneInterpolation.Linear;
-            yield return Channel(track.Source.NodeIndex, SceneTransformProperty.Rotation, factors.Times,
+            var childRotation = Channel(track.Source.NodeIndex, SceneTransformProperty.Rotation, factors.Times,
                 factors.Children, interpolation, token);
-            yield return Channel(helper, SceneTransformProperty.Rotation, factors.Times, factors.Parents, interpolation, token);
-            yield return Channel(helper, SceneTransformProperty.Scale, factors.Times, factors.Parents, interpolation, token);
-            yield return Channel(helper, SceneTransformProperty.Translation, factors.Times, factors.Parents, interpolation, token);
+            yield return childRotation;
+            yield return Channel(helper, SceneTransformProperty.Rotation, childRotation, factors.Parents, interpolation, token);
+            yield return Channel(helper, SceneTransformProperty.Scale, childRotation, factors.Parents, interpolation, token);
+            yield return Channel(helper, SceneTransformProperty.Translation, childRotation, factors.Parents, interpolation, token);
         }
         foreach (var node in plan.Targets)
         {
@@ -438,7 +439,23 @@ internal static class ModelGltfGrannySrtAnimation
 
     /// <summary>Serializes one immutable factor lane without normalizing or replacing already certified stored values.</summary>
     private static SceneTransformTrack Channel(int node, SceneTransformProperty property, IReadOnlyList<float> times,
-        IReadOnlyList<SceneTrs> values, SceneInterpolation interpolation, CancellationToken token)
+        IReadOnlyList<SceneTrs> values, SceneInterpolation interpolation, CancellationToken token) =>
+        new(node, property, times, Components(property, values, token), interpolation);
+
+    /// <summary>Serializes a sibling factor lane while reusing the first channel's owned immutable key times.</summary>
+    /// <param name="node">The exact target node.</param><param name="property">The independently emitted component.</param>
+    /// <param name="timeOwner">The first factor channel owning the copied output times.</param>
+    /// <param name="values">The certified stored factor values.</param><param name="interpolation">The emitted policy.</param>
+    /// <param name="token">Cancels component extraction.</param><returns>An independent channel sharing only key times.</returns>
+    private static SceneTransformTrack Channel(int node, SceneTransformProperty property, SceneTransformTrack timeOwner,
+        IReadOnlyList<SceneTrs> values, SceneInterpolation interpolation, CancellationToken token) =>
+        SceneTransformTrack.CreateKeyedWithSharedTimes(timeOwner, node, property,
+            Components(property, values, token), interpolation);
+
+    /// <summary>Copies exact factor components without normalizing their stored Float32 values.</summary>
+    /// <param name="property">The component to extract.</param><param name="values">The certified stored factors.</param>
+    /// <param name="token">Cancels each factor visit.</param><returns>Key-major rotation, scale or translation components.</returns>
+    private static float[] Components(SceneTransformProperty property, IReadOnlyList<SceneTrs> values, CancellationToken token)
     {
         var width = property == SceneTransformProperty.Rotation ? 4 : 3;
         var components = new float[checked(values.Count * width)];
@@ -458,6 +475,6 @@ internal static class ModelGltfGrannySrtAnimation
                 components[index * width + 2] = vector.Z;
             }
         }
-        return new SceneTransformTrack(node, property, times, components, interpolation);
+        return components;
     }
 }

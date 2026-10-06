@@ -1,0 +1,143 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "a015457d",
+  "status": "shared83-passed-consumer-pending",
+  "scope": "Share immutable key times across each four-channel factor; existing public copying constructor unchanged",
+  "source": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneTransformTrack.cs",
+      "sha256": "30cc7907e71aa4fc1897dfe206ff566f07c2f611a517239a8c925fe235d5855f"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGrannySrtAnimation.cs",
+      "sha256": "d5bd5007128bfd0f7d2c9c78ef1b844a7e4a5dab9b337da28634d242ce0741ad"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneTransformTrackTimeSharingTests.cs",
+      "sha256": "3e062ecf5c0eb3f20bad4a47f187cec3e39653687138bf707ec8b1df41009f12"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGrannySrtChannelSharingTests.cs",
+      "sha256": "a3de9167b48884c495893239acb0ca2a16e9efb257f2fbd8d116c32876dcce1d"
+    }
+  ],
+  "expectedEffect": "Partition visits K rather than 4K for the same factor; no claim for all clip work or consumer runtime",
+  "priorConsumer": {
+    "sharedPin": "58b7db644a8044592cc9856f47c17bbf14b89b5d",
+    "status": "not-adopted",
+    "build": {
+      "profile": "Full",
+      "warnings": 563,
+      "errors": 0,
+      "elapsed": "00:04:56.02",
+      "log": "TestOutput/native-normal-adoption-20261005/build13.log"
+    },
+    "sparse": {
+      "outcome": "aborted-at-unchanged-120-second-limit",
+      "exitCode": 3,
+      "completed": 0,
+      "junitCancelledCaseSeconds": 118.212,
+      "report": "TestOutput/native-normal-adoption-20261005/sparse-interval-keys1/tests.xml"
+    },
+    "retail": {
+      "outcome": "aggregate-source-work-exhausted",
+      "published": false,
+      "elapsedSeconds": 46.4197194,
+      "peakWorkingSetBytes": 140140544,
+      "sourceWork": 1048576,
+      "sourceWorkByStage": {
+        "partition": 333856,
+        "refinement": 388941,
+        "locals": 0,
+        "geometry": 217121,
+        "source": 45553,
+        "destination": 0,
+        "palette": 0,
+        "other": 63105
+      },
+      "requestedKeys": 256,
+      "refinementPasses": 4,
+      "report": "TestOutput/native-export-integration-20261005/retail-native-58b7db64/progress.json"
+    },
+    "quadratic": "Not rerun after sparse regression",
+    "next": "Validate canonical immutable emitted-key sharing, then unchanged actual consumer checks; accepted pin remains cee50839."
+  },
+  "builds": [
+    {
+      "project": "Media.Tests",
+      "profile": "Full",
+      "warnings": 698,
+      "errors": 0,
+      "elapsed": "00:02:32.82",
+      "changedFileDiagnostics": 0,
+      "log": "TestOutput/native-motion-images-20261005/shared-times-media-build1.log"
+    },
+    {
+      "project": "Core.Tests",
+      "profile": "Full",
+      "warnings": 314,
+      "errors": 0,
+      "elapsed": "00:01:27.14",
+      "changedFileDiagnostics": 0,
+      "log": "TestOutput/native-motion-images-20261005/shared-times-core-build1.log"
+    }
+  ],
+  "tests": [
+    {
+      "project": "Media.Tests",
+      "passed": 81,
+      "failed": 0,
+      "skipped": 0,
+      "runnerSeconds": 20.126,
+      "report": "TestOutput/native-motion-images-20261005/shared-times-media-tests1/tests.xml",
+      "verifiedEffect": "Actual four factor channels share one owned Times; partition callback visits K instead of 4K; emitted GLB component and time bits are unchanged on saved readback."
+    },
+    {
+      "project": "Core.Tests",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "runnerSeconds": 5.997,
+      "report": "TestOutput/native-motion-images-20261005/shared-times-core-tests1/tests.xml",
+      "verifiedEffect": "Public constructors still copy; shared owner times and values resist external mutation; new properties, values, interpolation and metadata remain independent."
+    }
+  ],
+  "acceptance": "Pending focused checks and actual AWE sparse/quadratic/retail conversion; unchanged accepted consumer pin cee50839.",
+  "evidence": [
+    {
+      "path": "TestOutput/native-motion-images-20261005/shared-times-media-build1.log",
+      "sha256": "6f88fbe829590ac48e8d394a2f81a6800afbcfc2fdaea3fbe834156c52b6c489"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/shared-times-core-build1.log",
+      "sha256": "4147f28300e94c7415d77e840264c58e13df06ecb3eae195aee3f9a445ea76f9"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/shared-times-media-tests1/tests.xml",
+      "sha256": "d7e831849bc25ec11289b2d23dbc55c62afad2dd27f919b93ccf05051d8abe1e"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/shared-times-core-tests1/tests.xml",
+      "sha256": "d2d96cf9dcb83cd7e75e6b671b204bdc71cf6424c18acbcd3430eaa37bc1dd60"
+    }
+  ],
+  "payload": [
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+      "sha256": "f47683fd6974e02f2835b24a9ff4c06fd9a6701f9c9447062642deb1ef351196"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+      "sha256": "33bce0985da8b8eed7298596d028f1f5834bf0e4f2abaabd167df0341f02f64d"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.dll",
+      "sha256": "9b8dbc23a125a90eba3eef1747b3dc7bbc531ec946faa619c0eedef2e8971228"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.Tests.dll",
+      "sha256": "4d8e66035d608ca212be6beaa770085b9bfc0639193ecec56ee7705875438711"
+    }
+  ]
+}

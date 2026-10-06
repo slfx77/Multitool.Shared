@@ -177,10 +177,10 @@
       "caseSeconds": 41.246
     }
   },
-  "next": "Promote helpers only within native-input intervals containing failed requests, deduplicating interval scans. Retain all native keys, unchanged factors where possible, and full certification. Next implementation/build/consumer checks pending.",
+  "next": "Validate immutable sharing of emitted time buffers in the canonical source, keeping public constructor copying, values, thresholds, memory reservations and work limits unchanged; actual consumer acceptance remains open.",
   "intervalCandidate": {
     "baseCommit": "6d0fa80fbca63a3baac1b23b3220e7e214b7c38f",
-    "status": "shared-tests-passed-consumer-pending",
+    "status": "shared79-passed-consumer-failed-not-adopted",
     "change": "Promote helper times only in native input intervals containing new requests; scan each affected interval once; preserve all prior native keys and fresh full proof.",
     "build": {
       "errors": 0,
@@ -258,6 +258,46 @@
         "sha256": "f2e504db609d7074798e436bc533e211efde67c44d262e38aa5d109208e49747",
         "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.dll"
       }
-    ]
+    ],
+    "consumer": {
+      "sharedPin": "58b7db644a8044592cc9856f47c17bbf14b89b5d",
+      "status": "not-adopted",
+      "build": {
+        "profile": "Full",
+        "warnings": 563,
+        "errors": 0,
+        "elapsed": "00:04:56.02",
+        "log": "TestOutput/native-normal-adoption-20261005/build13.log"
+      },
+      "sparse": {
+        "outcome": "aborted-at-unchanged-120-second-limit",
+        "exitCode": 3,
+        "completed": 0,
+        "junitCancelledCaseSeconds": 118.212,
+        "report": "TestOutput/native-normal-adoption-20261005/sparse-interval-keys1/tests.xml"
+      },
+      "retail": {
+        "outcome": "aggregate-source-work-exhausted",
+        "published": false,
+        "elapsedSeconds": 46.4197194,
+        "peakWorkingSetBytes": 140140544,
+        "sourceWork": 1048576,
+        "sourceWorkByStage": {
+          "partition": 333856,
+          "refinement": 388941,
+          "locals": 0,
+          "geometry": 217121,
+          "source": 45553,
+          "destination": 0,
+          "palette": 0,
+          "other": 63105
+        },
+        "requestedKeys": 256,
+        "refinementPasses": 4,
+        "report": "TestOutput/native-export-integration-20261005/retail-native-58b7db64/progress.json"
+      },
+      "quadratic": "Not rerun after sparse regression",
+      "next": "Validate canonical immutable emitted-key sharing, then unchanged actual consumer checks; accepted pin remains cee50839."
+    }
   }
 }

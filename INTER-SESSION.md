@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 6: AWEcf08630 retains accepted Sharedcee50839. Candidate6d0fa80f passes77Shared cases/AWE Full563/0 but sparse41.246s and retail45.439s fail source-work; not adopted. New affected-native-interval resampling revision passes Full698/0, zero changed-file diagnostics and79focused tests. Next exact AWE build/unchanged sparse/retail checks. Full program and peer/BMT pins preserved; actual renders/current files in WORKING-STATE. |
+| `foundation` | Shared foundation and AWE migration | October 6: immutable emitted time sharing passes Full Media698/0, Core314/0 and81+2 focused cases; consumer pending. AWEf2850a8 retains accepted Sharedcee50839. Candidate58b7db64 Full563/0 but sparse120 aborts and retail46.4197s fails aggregate work; not adopted. Next exact AWE sharing build and unchanged checks. Current files/receipts/visual gallery in WORKING-STATE; full scope and peer/BMT pins preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.

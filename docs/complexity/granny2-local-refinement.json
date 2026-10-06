@@ -1,8 +1,8 @@
 {
   "schema": "callable-review-v1",
   "hashDefinition": "Exact full-file SHA256 binds the reviewed callable groups; subsequent source changes invalidate affected reviews.",
-  "scope": "Affected-native-interval refinement, existing emitted partition reuse and diagnostic attribution, with focused callable reviews and tests.",
-  "status": "source-reviewed-interval-revision79-tests-passed-consumer-pending",
+  "scope": "Affected-native-interval refinement, immutable factor-channel time sharing, existing emitted partition reuse and diagnostic attribution, with focused callable reviews and tests.",
+  "status": "time-sharing-source-reviewed-shared83-passed-consumer-pending",
   "reviews": [
     {
       "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2RefinementKeys.cs",
@@ -18,7 +18,7 @@
       "time": "O((N + R + V) log U + R log N + A log H), with expected O(1) affected-interval HashSet lookup. Find is O(log N) or O(log H), Add O(log U), RequireBudget and Visit O(1) excluding the external callback.",
       "auxiliarySpace": "O(U + A): private key tree/final array and affected-interval set. Before insertion, each union key and each retained interval index reserves 128 bytes alongside caller retainedBytes. U keeps the unchanged 65,536-key limit; A is at most N - 1. The combined reservation must fit the unchanged 128 MiB allowance.",
       "assumptionsAndExternalCosts": "Completed immutable factor owners establish sorted finite native/helper domains. Every prior native key remains. Exact native requests do not expand intervals; absent requests select the original native cell even after earlier requests add keys to the union. Each affected interval is scanned once, inclusively; untouched helper intervals remain unpromoted. All returned times are freshly sampled and factored by existing preparation, never inherited source evidence. Every native/request/helper visit and binary comparison is charged; callback failures and cancellation propagate before publication. HashSet reservation precedes insertion, and cancellation is observed at the next charged visit before scanning its helper range.",
-      "status": "interval revision Full698/0, changed-file diagnostics0 and79focused passes; consumer pending"
+      "status": "Interval revision: Full 698 warnings / 0 errors, zero changed-file diagnostics and 79 focused passes; runtime 58 consumer failed (sparse 120-second abort; retail source-work exhaustion at 46.4197 seconds)."
     },
     {
       "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2AnimationPartition.cs",
@@ -32,19 +32,74 @@
       "time": "Prepare O(C + K log U); each Windows O(U); constructor O(1)",
       "auxiliarySpace": "O(U + min(C,1024)) preparation; O(U) final owner; iterator O(1)",
       "assumptionsAndExternalCosts": "Only identical immutable time references reuse validation; independent equal arrays remain separately validated/charged. One owner per immutable candidate; no geometry evidence reuse or new source samples. Million-visit limit unchanged.",
-      "status": "interval revision Full698/0, changed-file diagnostics0 and79focused passes; consumer pending"
+      "status": "Interval revision: Full 698 warnings / 0 errors, zero changed-file diagnostics and 79 focused passes; runtime 58 consumer failed (sparse 120-second abort; retail source-work exhaustion at 46.4197 seconds)."
     },
     {
       "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGrannySrtAnimation.cs",
-      "sourceSha256": "8a27beb2169719f6a47958f03a355826ead0620a421aa70bf315fe702af71891",
+      "sourceSha256": "d5bd5007128bfd0f7d2c9c78ef1b844a7e4a5dab9b337da28634d242ce0741ad",
       "callables": [
         "Refine"
       ],
       "inputSizeVariables": "T planned tracks; N native keys; H helper keys; R requests; A affected original native intervals; V visited helper keys; U retained union keys; F generated factors",
       "time": "O(T) owner traversal plus per-varying-track O((N + R + V) log U + R log N + A log H) merge and unchanged native sampling/adaptive Lower work, including persistent callback charges.",
       "auxiliarySpace": "Original/current/replacement factor owners remain charged together. Temporary merge storage is O(U + A) with per-key/per-interval reservation; fresh native input and adaptive factor buffers retain their existing combined working allowance.",
-      "assumptionsAndExternalCosts": "This revision changes only Refine XML/comments; its existing call consumes the newly bounded interval merge. Equal input/union counts retain exact factor owners after complete request validation. Changed tracks preserve native source identities/selectors and require fresh complete Lower and whole-clip geometry proof. Engine arithmetic, output limits and publication rules are unchanged.",
-      "status": "interval revision Full698/0, changed-file diagnostics0 and79focused passes; consumer pending"
+      "assumptionsAndExternalCosts": "Refine and its interval-merge call are unchanged by the current time-sharing revision. The whole-file hash has changed because Channels and its extraction helpers changed; this callable review was renewed against that exact file rather than retaining the stale interval-only hash. Equal input/union counts retain exact factor owners after complete request validation. Changed tracks preserve native source identities/selectors and require fresh complete Lower and whole-clip geometry proof. Engine arithmetic, output limits and publication rules are unchanged.",
+      "status": "Source-reviewed; Full Media698/0 and Core314/0; changed-file diagnostics0; Media81 and Core2 passed; actual consumer pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneTransformTrack.cs",
+      "sourceSha256": "30cc7907e71aa4fc1897dfe206ff566f07c2f611a517239a8c925fe235d5855f",
+      "callables": [
+        "SceneTransformTrack(SceneTransformTrack timeOwner, int nodeIndex, SceneTransformProperty property, IEnumerable<float> values, SceneInterpolation interpolation)",
+        "CreateKeyedWithSharedTimes"
+      ],
+      "inputSizeVariables": "K immutable time keys owned by the existing sealed track; V component values supplied for the new channel",
+      "time": "O(V) enumeration and copying plus O(V) null-entry scan in SceneCollections.Copy; O(1) time-buffer sharing. No K-key scan or copy occurs in the factory.",
+      "auxiliarySpace": "O(V) privately copied component values and O(1) new track/read-only collection ownership. The existing K-key immutable time buffer remains live through the new reference; it is not copied.",
+      "assumptionsAndExternalCosts": "Only a sealed SceneTransformTrack can supply time ownership. Its public constructor already copies external times, and the new factory never trusts an arbitrary read-only list. New values retain SceneCollections.Copy defensive ownership and enumerable failure behavior; enumeration cost is external and may exceed O(V) for a caller-supplied generator. Node/property/interpolation are explicit; state is Keyed and clock, fallbacks, source policy and all curve metadata remain absent. Existing public construction, scene validation, signed-time rules and WithNodeIndex behavior are unchanged.",
+      "status": "Source-reviewed; Full Media698/0 and Core314/0; changed-file diagnostics0; Media81 and Core2 passed; actual consumer pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGrannySrtAnimation.cs",
+      "sourceSha256": "d5bd5007128bfd0f7d2c9c78ef1b844a7e4a5dab9b337da28634d242ce0741ad",
+      "callables": [
+        "Channels",
+        "Channel(int node, SceneTransformProperty property, IReadOnlyList<float> times, IReadOnlyList<SceneTrs> values, SceneInterpolation interpolation, CancellationToken token)",
+        "Channel(int node, SceneTransformProperty property, SceneTransformTrack timeOwner, IReadOnlyList<SceneTrs> values, SceneInterpolation interpolation, CancellationToken token)",
+        "Components"
+      ],
+      "inputSizeVariables": "P planned tracks; O ordinary channels; Q target nodes; S visited factor input segments; K output time keys per active factor; V emitted scalar components; C source clip controls for unchanged inactive-target Window work",
+      "time": "Active emission costs O(P + O + S + sum(K + V)): each active factor copies its K times once and extracts/copies four independent value buffers. The time-owner Channel costs O(V); the copying Channel costs O(K + V); Components costs O(V). Existing inactive-target handling remains O(Q*O) ordinary-channel scans plus ModelGltfGrannySrtInput.Window traversal of C controls and bounded constant-channel construction.",
+      "auxiliarySpace": "Per active factor, O(K + V) retained channel payload and O(V) temporary component arrays, plus O(P + O) active/property sets at most. Retained source/factor owners and conservative FactorBytes reservations are unchanged. Lazy enumeration retains already yielded channels only through its consumer.",
+      "assumptionsAndExternalCosts": "The first child rotation channel copies factor times through the unchanged public constructor. Only the same factor's other three channels share that sealed track's owned times; component values, target nodes and interpolation are explicit. Current partition identity reuse therefore visits K rather than 4K keys for these four channels, subject to its bounded 1024-owner cache; no cross-factor, cross-clip, normal-track or whole-export fourfold claim is made. Component Float32 bits, order, cancellation visits, fallback channels, source arithmetic, all work/storage caps and factor reservation accounting remain unchanged.",
+      "status": "Source-reviewed; Full Media698/0 and Core314/0; changed-file diagnostics0; Media81 and Core2 passed; actual consumer pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneTransformTrackTimeSharingTests.cs",
+      "sourceSha256": "3e062ecf5c0eb3f20bad4a47f187cec3e39653687138bf707ec8b1df41009f12",
+      "callables": [
+        "FactorySharesOwnedTimesAndCopiesIndependentValues",
+        "FactoryDoesNotInheritSourceSemantics"
+      ],
+      "inputSizeVariables": "K fixture times and V fixture component values; both tests use two keys and six or eight values",
+      "time": "O(K + V) fixture public construction, new value copies and comparisons; identity, metadata and rejected-mutation assertions O(1).",
+      "auxiliarySpace": "O(K + V) independently retained caller/track arrays; all current fixtures are small fixed instances.",
+      "assumptionsAndExternalCosts": "Mutating original times, original values and new values discriminates defensive ownership. Reference identity separates public copies from factory sharing; read-only mutation attempts fail. Explicit node/property/interpolation and absent inherited clock/fallback/source policy are checked along with null-owner/value rejection. These tests establish ownership, not whole-scene validity or retail fidelity.",
+      "status": "Source-reviewed; Full Media698/0 and Core314/0; changed-file diagnostics0; Media81 and Core2 passed; actual consumer pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGrannySrtChannelSharingTests.cs",
+      "sourceSha256": "a3de9167b48884c495893239acb0ca2a16e9efb257f2fbd8d116c32876dcce1d",
+      "callables": [
+        "FactorChannelsShareOnlyTimesAndAvoidRepeatedPartitionScans",
+        "SharedTimeChannelsRetainSerializedValues",
+        "Prepare"
+      ],
+      "inputSizeVariables": "K emitted factor keys; V emitted scalar values; U partition boundaries; F factor-preparation work; B serialized GLB bytes",
+      "time": "Prepare includes unchanged native sampling/adaptive factorization F plus O(K + V) channel emission. Partition comparison costs O(K log U) for shared times versus O(4K log U) for deliberately copied independent time owners. GLB test adds actual SceneGltfBuilder/GltfExporter encoding and SceneGlbImporter decoding costs plus O(K + V) exact bit comparisons.",
+      "auxiliarySpace": "Existing bounded factor-preparation storage plus O(K + V + U + B) retained fixture channels, independent copies, partitions, GLB payload and readback; importer/writer allocation remains an explicit external cost.",
+      "assumptionsAndExternalCosts": "Actual Granny translation preparation and production Channels generate the tested four channels. Tests check one shared time identity, four distinct value owners, independent target/property values, exact observed K-versus-4K partition charges and identical boundaries. Standard GLB readback compares interpolation and every key/value Float32 encoding. This verifies ownership and serialization for a small real preparation path, not retail conversion completion or a measured whole-export speedup.",
+      "status": "Source-reviewed; Full Media698/0 and Core314/0; changed-file diagnostics0; Media81 and Core2 passed; actual consumer pending"
     },
     {
       "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2AnimationConversion.cs",
@@ -56,7 +111,7 @@
       "time": "One O(C+K log U) partition preparation per candidate plus existing discovery/window/geometry proof; no second full key scan",
       "auxiliarySpace": "O(U) retained boundary owner plus existing bounded depth-first window stack and geometry evidence",
       "assumptionsAndExternalCosts": "New owner each changed candidate; provisional maxima discarded when keys requested. Sampling, scalar proof, limits and exact source/written ownership unchanged.",
-      "status": "interval revision Full698/0, changed-file diagnostics0 and79focused passes; consumer pending"
+      "status": "Interval revision: Full 698 warnings / 0 errors, zero changed-file diagnostics and 79 focused passes; runtime 58 consumer failed (sparse 120-second abort; retail source-work exhaustion at 46.4197 seconds)."
     },
     {
       "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyProgress.cs",
@@ -70,7 +125,7 @@
       "time": "O(1) time per stage/snapshot; snapshot copies existing fixed-size fields",
       "auxiliarySpace": "O(1) persistent and terminal storage",
       "assumptionsAndExternalCosts": "Observes completed budget deltas only; prior preparation assignedother, refusedchargesexcluded. No new work allocation/proof/cancellation semantics. Unknown phases collapse intoother.",
-      "status": "interval revision Full698/0, changed-file diagnostics0 and79focused passes; consumer pending"
+      "status": "Interval revision: Full 698 warnings / 0 errors, zero changed-file diagnostics and 79 focused passes; runtime 58 consumer failed (sparse 120-second abort; retail source-work exhaustion at 46.4197 seconds)."
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2AnimationPartitionTests.cs",
@@ -80,7 +135,7 @@
       "time": "Production costs above plus O(K log K) expected unions; independent membership checks can be O(K*H); fixed work-attribution assertions O(1)",
       "auxiliarySpace": "O(K+H+F) test snapshots and synthetic factors; budget test retains one bounded million-key track",
       "assumptionsAndExternalCosts": "Exact neighbor/selector/ownership and mutation checks, callback/cancellation/refusal controls, fresh factor bounds and unchanged consumer tests remain required. Fixture execution is not retail or GUI fidelity.",
-      "status": "interval revision Full698/0, changed-file diagnostics0 and79focused passes; consumer pending"
+      "status": "Interval revision: Full 698 warnings / 0 errors, zero changed-file diagnostics and 79 focused passes; runtime 58 consumer failed (sparse 120-second abort; retail source-work exhaustion at 46.4197 seconds)."
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2RefinementKeysTests.cs",
@@ -100,7 +155,7 @@
       "time": "Production merge costs above plus O((N + H + R) log(N + H + R)) independent expected-union construction and O(H*U) membership assertions. ConstantFactors uses native sampling preparation plus O(H) exact identity factor construction.",
       "auxiliarySpace": "O(N + H + R + U + A) fixture, expected-result and production scratch. Exact budget cases exercise only these small actual owners; no maximum-sized allocation is used to simulate exhaustion.",
       "assumptionsAndExternalCosts": "Two original native intervals discriminate full affected-cell promotion from unchanged dense helper regions. Different and duplicate requests in one cell verify exact additional request/native-lookup charges and no second helper scan. Existing edge/interior native keys retain reuse. Invalid/signed-zero requests, interval-set and helper-union storage exhaustion, and callback cancellation after interval reservation remain explicit. Synthetic identity factors have exact matching identity envelope metadata; they make no retail/geometry fidelity claim.",
-      "status": "interval revision Full698/0, changed-file diagnostics0 and79focused passes; consumer pending"
+      "status": "Interval revision: Full 698 warnings / 0 errors, zero changed-file diagnostics and 79 focused passes; runtime 58 consumer failed (sparse 120-second abort; retail source-work exhaustion at 46.4197 seconds)."
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2CandidatePlanTests.cs",
@@ -117,7 +172,7 @@
       "time": "Native planning/refinement and adaptive Lower retain their existing source/work costs. The changed test independently finds original interval endpoints with O(R*N) linear scans, unions matching helper keys in O(R*H log U), and checks distant membership in O(H*U). Native sample assertions cost O(U log K) times fixed frame/matrix work; fresh factor-envelope/coverage assertions are O(F).",
       "auxiliarySpace": "O(N + H + U + F) retained original/replacement snapshots and independent expected keys, plus existing admitted factor preparation scratch.",
       "assumptionsAndExternalCosts": "Only RefinementKeepsNativeSelectorKeysWithoutPromotingHelperSubdivisions changes in this revision. Its varying-shear/repeated-selector fixture requests two different times in the first original native interval, verifies all helper times there are resampled, and retains a nonempty unpromoted helper region elsewhere. Exact native values, prior owner immutability, source/topology/fidelity identity and complete fresh factor bounds remain checked. Unchanged reuse/ownership helper coverage is listed explicitly; saved GLB replay and whole-clip consumer tests are not weakened or substituted.",
-      "status": "interval revision Full698/0, changed-file diagnostics0 and79focused passes; consumer pending"
+      "status": "Interval revision: Full 698 warnings / 0 errors, zero changed-file diagnostics and 79 focused passes; runtime 58 consumer failed (sparse 120-second abort; retail source-work exhaustion at 46.4197 seconds)."
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyProgressTests.cs",
@@ -127,8 +182,8 @@
       "time": "Production costs above plus O(K log K) expected unions; independent membership checks can be O(K*H); fixed work-attribution assertions O(1)",
       "auxiliarySpace": "O(K+H+F) test snapshots and synthetic factors; budget test retains one bounded million-key track",
       "assumptionsAndExternalCosts": "Exact neighbor/selector/ownership and mutation checks, callback/cancellation/refusal controls, fresh factor bounds and unchanged consumer tests remain required. Fixture execution is not retail or GUI fidelity.",
-      "status": "interval revision Full698/0, changed-file diagnostics0 and79focused passes; consumer pending"
+      "status": "Interval revision: Full 698 warnings / 0 errors, zero changed-file diagnostics and 79 focused passes; runtime 58 consumer failed (sparse 120-second abort; retail source-work exhaustion at 46.4197 seconds)."
     }
   ],
-  "validationStatus": "The prior 77 passing focused checks and AWE Full 563 warnings / 0 errors belong to the preceding nearest-neighbor revision. The affected-native-interval revision is source-reviewed; its coordinated build is in progress, and focused tests plus actual consumer acceptance remain pending. Prior numerical receipts are unchanged; no new fidelity or performance result is claimed."
+  "validationStatus": "Interval revision58b7db64 retains79 Shared passes, but AWE Full563/0 sparse120s abort and retail46.4197s source-work failure prevent adoption. New immutable time-sharing revision passes Full Media698/0 and Core314/0, no changed-file diagnostics, Media81 and Core2. The actual four-factor-channel partition test proves K rather than4K time visits and GLB readback retains component/time bits. These checks do not establish consumer runtime or retail conversion; accepted AWE pin remains cee50839."
 }

@@ -83,6 +83,38 @@ public sealed class SceneTransformTrack
         GrannyCurve = source.GrannyCurve;
     }
 
+    /// <summary>Shares an owned time buffer and copies values for an independent ordinary keyed channel.</summary>
+    /// <param name="timeOwner">The sealed track owning the immutable key times.</param>
+    /// <param name="nodeIndex">The exact destination node.</param>
+    /// <param name="property">The destination transform component.</param>
+    /// <param name="values">The new channel's key-major components.</param>
+    /// <param name="interpolation">The new channel's explicit interpolation policy.</param>
+    private SceneTransformTrack(SceneTransformTrack timeOwner, int nodeIndex, SceneTransformProperty property,
+        IEnumerable<float> values, SceneInterpolation interpolation)
+    {
+        ArgumentNullException.ThrowIfNull(timeOwner);
+        NodeIndex = nodeIndex;
+        Property = property;
+        Times = timeOwner.Times;
+        Values = SceneCollections.Copy(values);
+        Interpolation = interpolation;
+        State = SceneAnimationChannelState.Keyed;
+    }
+
+    /// <summary>Creates an ordinary keyed channel sharing only an existing track's immutable key times.</summary>
+    /// <param name="timeOwner">The sealed track whose defensively copied time buffer is reused.</param>
+    /// <param name="nodeIndex">The exact destination node, independent of the time owner.</param>
+    /// <param name="property">The new channel's translation, rotation or scale component.</param>
+    /// <param name="values">New key-major components, defensively copied without changing their encodings.</param>
+    /// <param name="interpolation">The new channel's explicit ordinary-key interpolation policy.</param>
+    /// <returns>A keyed track with shared times, separately owned values and no inherited source metadata.</returns>
+    /// <remarks>Source clocks, fallbacks, curves and policies are not inherited. As with the copying constructor,
+    /// scene validation checks the resulting key layout and interpolation; signed keys still require an applicable clock.</remarks>
+    /// <exception cref="ArgumentNullException">The time owner or values are null.</exception>
+    public static SceneTransformTrack CreateKeyedWithSharedTimes(SceneTransformTrack timeOwner, int nodeIndex,
+        SceneTransformProperty property, IEnumerable<float> values, SceneInterpolation interpolation) =>
+        new(timeOwner, nodeIndex, property, values, interpolation);
+
     /// <summary>The exact target node; labels are not identities.</summary>
     public int NodeIndex { get; }
 

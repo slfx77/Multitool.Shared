@@ -34,9 +34,9 @@ tight; a matrix-only contraction initially did not affect the selected point.
 The final public-source fixture checks real point improvement, unchanged source
 owners, fewer repeated charges, tighter motion retention and failure propagation.
 
-AWE 32b3bef is building candidate e83c4572 with Full Release portable build37. Its accepted committed pin remains 703e34e6; working candidate adoption is pending.
+AWE aa05341 records candidate e83c4572: Full build37 passed (563 warnings/0 errors,156.30s); Reporter canceled at120s without output (121.216s,577 attempts,913879 work,31 accepted windows). Latest refusal is node42/vertex453, position .0005200312455166188, normal .03942518509546808. Accepted pin703e34e6 remains unchanged.
 
-Next: Finish the exact consumer build, then one bounded real Reporter native conversion.
+Next: Reproduce the exact remaining vertex453/window on the same payload, then inspect its completed bound; no unchanged full-clip rerun.
 
 Receipts: docs/validation/granny2-current-vertex-refinement-20261006.json and
 docs/complexity/granny2-current-vertex-refinement.json. Earlier d18c3534 build36

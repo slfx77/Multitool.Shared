@@ -10,44 +10,46 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
-**Active: finish real native animation conversion; tighten qualified arithmetic images (October 6).**
+**Active: finish real native animation conversion; propagate completed palette images (October 6).**
 
-Shared `e0538d87` contracts Float32 store error using the complete runtime
-interval's monotone stored image. Original finite/overflow admission and the
-generic error remain; Value/First/Second are unchanged across all three Taylor
-phases. Full Core/test build758/0 and176 cases pass, including eight new cases.
-Initial runner rejected internal-wildcard filters without executing tests;
-corrected runner passes. No changed-file analyzer findings. Prior native endpoint
-TRS simplificationd4c1bf79 remains; no threshold or source arithmetic was changed.
+Shared `c8345268` contracts PC24 error using the completed binary64 runtime
+interval and the unchanged native significand rounder. Original finite/domain
+admission, PC53 behavior and binary64 exponent range remain. Only Error contracts;
+Value/First/Second stay unchanged across Full/Start/End. Full Core/test build758/0
+and190 cases pass, including eight new cases. No changed-file analyzer findings.
+No tolerance, source arithmetic, work or time limit changed.
 
-AWE `f572820` records exact candidate build31 Full563/0 (178.85s), followed by
-real Reporter cancellation at unchanged120s (121.429s), peak103051264 bytes.
-No output or watchdog kill. Two batches request116 keys. Last refusal is
-[2.4835271E-11,2.4835273E-11], node42/vertex149, position0.0017386122680494358.
-The same-payload followup reproduces both batches and the exact refusal in37.68s.
-Complete bound0.0026541440170943535 at vertex206; normal0.042311959845844474.
-Motion is available and its raw calculation matches Refine bit-for-bit, but
-its generic arithmetic error dominates: raw0.15506894 at206, source0.045-0.075,
-target0.023-0.025, endpoint residual about1E-5 and curvature about1E-34.
-These are conservative bounds, not observed deformation; no speedup is claimed.
+AWE `fb7d313` records exact candidate build32 Full563/0 (155.99s). Real Reporter
+still cancels at120s (121.401s), peak100851712 bytes, without output or watchdog
+kill. Two batches request116 keys. Last refusal is[3.303285E-11,3.303304E-11],
+node42/vertex429, position0.0006152362814981285. Same-payload probe reproduces
+that refusal and both batches in35.23s. Complete window bound0.0019743972252761225
+at518; normal0.04231086829013713. Raw motion matches Refine bitwise: .0365316263
+at518, source errors .00557-.00926, destination .01328-.01383, endpoint residual
+about1E-5 and curvature about1E-30. These are conservative bounds, not observed
+deformation; different windows do not establish a controlled improvement.
 
-Next implementation: `SceneGranny2ImageRefinement.Round` can contract PC24 error
-from the already completed binary64 interval using existing selected-significand
-rounding. Keep original RequireFinite first, PC53 unchanged, the binary64 exponent
-range and unchanged reference derivatives. Optional endpoint ArithmeticException
-must retain the original bound. Exposing the existing `SceneGrannyCurveArithmetic.Round`
-internally avoids a second rounding implementation. Add focused carried-error,
-two-stage midpoint, wide-exponent and subnormal-fallback cases before adoption.
-Do not independently collapse full/start/end references or relax export limits.
+Next concrete code location: `SceneGranny2SkinMotion` constructor already computes
+contracted `_sourceRuntime`/`_destinationRuntime` palette images, but Refine still
+reads the larger original `_original[phase]`/`_written[phase]` Taylor errors.
+Reuse the existing `SceneHierarchyArithmetic.RefineRuntime` error-only pattern:
+intersect each phase's original runtime hull with its matching completed palette
+image and bound its distance from unchanged Value. Tighten both sides; source
+errors alone exceed .0005. Keep the same joint/bind/window/output owner, original
+admission first, unchanged derivatives and common Full/Start/End reference graph.
+Source stays document-space; destination includes output root already. Do not copy
+palette.Joint.Destination.Error, which belongs to a different reference. Whole-window
+images cover endpoint phases conservatively. This followup is reviewed only, not
+implemented or tested. Add focused carried-error/reference/ownership controls.
 
-Receipts: `docs/validation/taylor-store-runtime-image-20261006.json` and AWE
-`docs/validation/taylor-store-image-adoption-20261006.json`. Ignored same-payload
-probe is `TestOutput/near-zero-position-20261006` with a small Core friend helper;
-it references actual AWE assemblies, copies no runtime payload, and now records
-raw motion terms. All owned heavy jobs are terminal. Accepted AWE pin703e34e6
-remains unchanged; workinge0538d87 is a candidate only. Peer dirt/BMT claims and
-pins remain untouched. Full M1-M6/TB1-TB6, native animated output, Blender, GUI
-and release acceptance remain open. No WSL, backup, new checkout or publication.
+Receipts: `docs/validation/pc24-runtime-image-20261006.json` and AWE
+`docs/validation/pc24-runtime-image-adoption-20261006.json`. Ignored bounded probe
+remains `TestOutput/near-zero-position-20261006`; actual consumer assemblies are
+referenced directly, with no runtime payload copy. All owned heavy jobs terminal.
+Accepted AWE pin703e34e6 remains unchanged; workingc8345268 is candidate only.
+Peer dirt/BMT claims and pins remain untouched. M1-M6/TB1-TB6, native animated
+output, Blender, GUI and release gates stay open. No WSL, backup, new checkout
+or publication.
 **Last verified runtime: qualified Granny texture selection (October 5).**
 
 Canonical AWE `3a049ca` uses retained LCP engine texture-selection rules for the

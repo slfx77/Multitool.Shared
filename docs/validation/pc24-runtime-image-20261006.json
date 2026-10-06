@@ -2,7 +2,7 @@
   "schema": "component-validation-v1",
   "date": "2026-10-06",
   "baseCommit": "9a4f73665bb65bec399fcb9c9c7ecdf081ea9111",
-  "status": "component-pass-consumer-check-pending",
+  "status": "component-and-consumer-build-pass-retail-native-animation-incomplete",
   "scope": "Tighten PC24 runtime error using the completed binary64 interval and existing native significand rounding",
   "sources": [
     {
@@ -83,5 +83,74 @@
   "limits": [
     "Real Reporter native animation remains incomplete until the actual consumer operation succeeds.",
     "Blender, GUI, broader application migration and release gates remain open."
-  ]
+  ],
+  "consumer": {
+    "applicationReceiptCommit": "fb7d3135749e7567aa8af96b591c0c4ced955d0f",
+    "receipt": "../AweMultitool/docs/validation/pc24-runtime-image-adoption-20261006.json",
+    "buildWarnings": 563,
+    "buildErrors": 0,
+    "buildSeconds": 155.99,
+    "elapsedSeconds": 121.4014215,
+    "publicationSucceeded": false,
+    "peakWorkingSetBytes": 100851712,
+    "acceptedPinUnchanged": "703e34e6089a500eb846f3cd637383177f502b30"
+  },
+  "followup": {
+    "path": "TestOutput/near-zero-position-20261006/round-image-motion-terms/probe.json",
+    "sha256": "b01f08c061bd040c2729472dbe173dbbb7166559dc826b526b2d144fc607bbe7",
+    "passed": true,
+    "seconds": 35.2324554,
+    "window": [
+      3.303285E-11,
+      3.303304E-11
+    ],
+    "exactRefusalReproduced": true,
+    "completePositionBound": 0.0019743972252761225,
+    "completeNormalDegrees": 0.04231086829013713,
+    "cases": [
+      {
+        "vertex": 429,
+        "rawCandidate": 0.009554823648382577,
+        "selected": 0.0006152362814981285,
+        "bitwiseMatched": true,
+        "sourceErrors": [
+          0.002668668154086621,
+          0.001496301448483452,
+          0.0019948905907143403
+        ],
+        "destinationErrorMaxima": [
+          0.003447620529811957,
+          0.0033430129516034417,
+          0.0035074198024096508
+        ],
+        "endpointResidualMaxima": [
+          8.386701090046246E-06,
+          5.352672843628171E-06,
+          3.341914520227363E-06
+        ]
+      },
+      {
+        "vertex": 518,
+        "rawCandidate": 0.03653162628166699,
+        "selected": 0.0019743972252761225,
+        "bitwiseMatched": true,
+        "sourceErrors": [
+          0.009260550876163634,
+          0.005566042135676247,
+          0.007307693530763443
+        ],
+        "destinationErrorMaxima": [
+          0.013826015376778857,
+          0.013277945627052647,
+          0.013804370185163785
+        ],
+        "endpointResidualMaxima": [
+          1.216207603960129E-05,
+          1.4090124835774989E-06,
+          3.3214037449269544E-06
+        ]
+      }
+    ],
+    "conclusion": "The complete-window raw motion calculation matches Refine bitwise. Conservative source and destination arithmetic errors dominate; endpoint residuals are about1E-5 and curvature contributions about1E-30. These are bounds rather than observed deformation. Different windows are not a controlled before/after comparison."
+  }
 }

@@ -10,46 +10,46 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
-**Active: tighten native animation rounding; image payload sharing is implemented (October 6).**
+**Active: remove redundant export storage; complete native animation within existing limits (October 6).**
 
-Shared `66b7e286` stores identical encoded image bytes once while retaining separate
-image records, names, extras, material bindings and samplers. Full Media build
-456 warnings / 0 errors and 153 focused cases pass. A saved-GLB check using the
-real mongrel's 23 PNGs with minimal geometry fell from 16,006,848 to 3,580,848
-bytes (77.63% saved), with all image bytes and bindings unchanged. This is
-image-payload acceptance, not complete NIF conversion parity. The baseline
-control was hashed and removed; the original BMT artifact was not changed.
-Evidence: `docs/validation/gltf-image-payloads-20261006.json`.
+Shared `66b7e286` shares identical encoded image payloads while retaining separate
+image records and material bindings. The real mongrel's 23 PNGs, used in a minimal
+geometry check, fell from 16,006,848 to 3,580,848 bytes (77.63% saved); full NIF
+conversion parity remains separate. Shared `71e046b7` now also shares byte-identical
+standard animation timestamp buffers, retaining every accessor/channel/clip and
+its interpolation. Actual saved-GLB tests cover ordinary and property-aware writers,
+exact BIN savings, all stored values, signed zero, ownership and cancellation.
+Evidence: `docs/validation/gltf-image-payloads-20261006.json` and
+`docs/validation/gltf-animation-inputs-20261006.json`.
 
-Shared `ace259f2` retains signed arithmetic defects through all four-product
-reduction choices and coalesces proven same-cell stores without dropping raw or
-fused alternatives. Core 229 cases pass after Full 758 warnings / 0 errors;
-AWE `ec9c845a` records final-source Full build23: 563 warnings / 0 errors in
-3:02.69, with no changed-production diagnostics. Actual Reporter export still
-refuses 0.00020833335 seconds, node 42 / vertex 161. Its position bound is now
-0.0005030968122623574, versus preceding 0.0005031278978741897, still above 0.0005.
-The run used 262,507 source-work units, 64 keys and one repair; it ended in
-15.636 seconds with no output, cancellation or watchdog termination.
-Evidence: `docs/validation/granny2-signed-dot-defects-20261006.json` and AWE's
-`docs/validation/native-normal-adoption-20261005.json`.
+The signed-local diagnostic reproduced the actual Reporter chain, but would only
+reduce the old 0.0005030968122623574 bound to 0.0005013731201187948, still above
+0.0005. Its temporary API/tests were restored to committed source; no unused
+per-node signed storage was added. Reproduction patch and small receipts remain
+in the existing ignored probe folder. Evidence: `granny2-signed-local-investigation-20261006.json`.
 
-No Foundation runtime edits remain uncommitted. The next investigation is the
-loss of signs between `SceneHierarchyDotArithmetic`, helper-factor preparation
-in `SceneHierarchyArithmeticCertificate`, and `SceneHierarchyPointComparison`'s
-absolute row contraction. Inspect the actual failing node chain before adding
-prepared signed local matrices: current receipts retain magnitudes and cannot
-establish whether those rows are already symmetric. A signed local result would
-need to cover every helper factor and its inherited rounding, retain the old
-candidate and account for its storage; a final-dot residual alone is insufficient.
-Original admission, accuracy, work and timeout limits stay intact.
-Accepted AWE gitlink `703e34e6` remains; working `ace259f2` is a candidate.
-The image optimization has not moved any consumer pin. Duplicate standard
-animation time buffers remain a separate size opportunity; the pinned library
-has no public creation-time reuse hook, so no graph rewrite was introduced.
+Shared `fa2557f6` instead tries a certified single-TRS parent with identity child
+before the existing two-factor SVD path. Every endpoint/interval proof, cumulative
+budget and whole-track fallback remains. Combined final tests pass 136/0/0,
+including ten timestamp and six single-TRS cases. Full builds pass; two introduced
+findings were fixed, with no new findings in the new files. These are component
+results, not complete real-animation acceptance.
 
-All completed Foundation build/test/smoke processes are terminal. Bethesda's
-claimed exact-rest types and consumer pin, and peer working-tree changes,
-remain preserved. M1-M6/TB1-TB6, broader corpus, GUI and release gates stay open.
+AWE `844c1b4` records final-source Full build24 (563 warnings / 0 errors, 3:13.84).
+Actual Reporter export cooperatively cancels at the original 120 seconds:
+121.243 seconds total, 119,496,704 peak bytes, 482 attempts, 929,934 source-work
+units, 124 requested keys and one refinement pass. No output or watchdog kill.
+Repeated geometry checks account for 106.391 seconds and 515,269 visited vertices;
+the recorded current sample is 0.023050576 seconds, not a completed-clip claim.
+Next optimize repeated geometry/normal preparation in refinement discovery using
+the existing ownership and proof context. Do not extend time/accuracy/work limits.
+Evidence: `docs/validation/granny2-single-trs-candidates-20261006.json` and AWE's
+`docs/validation/native-normal-adoption-20261005.json#singleTrsCandidate`.
+
+All Foundation source is committed and all owned heavy jobs are terminal.
+Accepted AWE gitlink `703e34e6` remains; working `fa2557f6` is a candidate only.
+Bethesda's claimed types/pin and peer dirt remain preserved. M1-M6/TB1-TB6,
+broader corpus, GUI, Blender animation and release acceptance remain open.
 
 **Last verified runtime: qualified Granny texture selection (October 5).**
 

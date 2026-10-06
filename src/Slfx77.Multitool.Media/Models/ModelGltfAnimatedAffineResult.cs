@@ -9,7 +9,9 @@ namespace Slfx77.Multitool.Media.Models;
 /// <remarks>Rotation LINEAR means ideal shortest-path SLERP of mathematically normalized stored quaternions.
 /// Scale and translation LINEAR mean real linear interpolation. Destination Float32 evaluation, clocks,
 /// hierarchy composition, geometry displacement and mixed-policy GLB serialization require separate admission.
-/// Raw Granny 2 candidates additionally require complete source-to-output comparison; factor bounds alone do not qualify them.</remarks>
+/// Raw Granny 2 candidates additionally require complete source-to-output comparison; factor bounds alone do not qualify them.
+/// Native-sample candidates retain finite chord deviations without imposing a fidelity limit against those
+/// unqualified intermediate chords. Their endpoint storage checks and final native geometry checks remain separate.</remarks>
 internal sealed class ModelGltfAnimatedAffineResult
 {
     /// <summary>Publishes fully prepared factor buffers and immutable source-indexed interval evidence.</summary>
@@ -37,6 +39,6 @@ internal sealed class ModelGltfAnimatedAffineResult
     internal IReadOnlyList<SceneTrs> Parents { get; }
     /// <summary>Closed first-point evidence, also covering a zero-duration source window.</summary>
     internal ModelGltfAnimatedAffineSegment FirstPoint { get; }
-    /// <summary>One independently admitted interval for every adjacent key pair.</summary>
+    /// <summary>One independently bounded chord deviation for every adjacent key pair; raw candidates remain unqualified.</summary>
     internal IReadOnlyList<ModelGltfAnimatedAffineSegment> Segments { get; }
 }

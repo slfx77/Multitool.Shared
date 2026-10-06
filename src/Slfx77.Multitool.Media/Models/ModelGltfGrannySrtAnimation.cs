@@ -82,7 +82,9 @@ internal static class ModelGltfGrannySrtAnimation
                     else
                         input = singleton ? ModelGltfSingletonMatrix.Prepare(clip, track, token) :
                             ModelGltfGrannySrtInput.Prepare(clip, track, token);
-                    var factors = ModelGltfAnimatedAffineConversion.Lower(input, retainedBytes, charge, token);
+                    var factors = nativeCandidate
+                        ? ModelGltfAnimatedAffineConversion.LowerNativeCandidate(input, retainedBytes, charge, token)
+                        : ModelGltfAnimatedAffineConversion.Lower(input, retainedBytes, charge, token);
                     var nextBytes = checked(retainedBytes + FactorBytes(factors));
                     RequireBudget(nextBytes);
                     if (nativeCandidate)
@@ -200,7 +202,7 @@ internal static class ModelGltfGrannySrtAnimation
             var heldBytes = checked(retainedBytes + sizeof(float) * (long)keys.Length);
             var input = ModelGltfGranny2AnimationInput.Prepare(originalDocument.Animations[clipIndex], track.Source,
                 keys, heldBytes, chargeWork, token);
-            var factors = ModelGltfAnimatedAffineConversion.Lower(input, heldBytes, chargeWork, token);
+            var factors = ModelGltfAnimatedAffineConversion.LowerNativeCandidate(input, heldBytes, chargeWork, token);
             retainedBytes = checked(retainedBytes + FactorBytes(factors));
             RequireBudget(retainedBytes);
             replacements.Add(new ModelGltfGrannySrtTrack(track.AnimationIndex, track.TrackIndex, track.Source, factors));

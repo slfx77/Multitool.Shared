@@ -1,0 +1,128 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "bf3678be98652d4c2e7e665ae7cd213f74339c5a",
+  "status": "component-pass-consumer-retail-validation-pending",
+  "scope": "Use native endpoint TRS candidates instead of fitting artificial matrix-chord shear; preserve the final original-native geometry gate",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneTrsRotationImages.cs",
+      "sha256": "582c8a082535e0f6c456dc6c3b2ab36e260dfbe7fc2247686994b07b727ae2b1"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfAnimatedAffineConversion.cs",
+      "sha256": "7fc239de19b555a8bb5702b3e3021f44b4b474cd2ee1ec3bae9686cd5317c327"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfAnimatedAffineResult.cs",
+      "sha256": "8a31eaf54af41f9c4a8cbc2c32676d33c32a97cfae2bbc3db8a2dec9cf5014b1"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGrannySrtAnimation.cs",
+      "sha256": "41d16573ccb68afd10d355d5a232c600d07545629de9fec8277f10f93f7be48e"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfNativeTrsCandidateTests.cs",
+      "sha256": "48c4d69a107841367f2d3603e12c76913714a90f630816e0e81dd7e4f73871f2"
+    }
+  ],
+  "cause": {
+    "trace": "TestOutput/near-zero-position-20261006/written-factor-trace",
+    "payload": "6da4c1827571a9ba56a89612f8c90e6f37b230b0",
+    "observation": "Reporter hand and upper-arm candidates contained 1797 and 1823 SVD keys with large helper rotations over tiny time windows. Raw native candidate matrix chords have no source-fidelity certificate; fitting their artificial interior shear is unnecessary."
+  },
+  "invariants": [
+    "Existing Lower chord-fitting behavior and tests remain unchanged. Only raw Granny2 Plan/Refine uses the new path.",
+    "Native endpoints retain the existing 1e-6 normalized reconstruction guard; intermediate finite chord error is retained honestly and never promoted to source evidence.",
+    "Genuine endpoint shear falls back to the existing fitter. Shared cancellation, work accounting and storage admission remain mandatory across attempts.",
+    "Final original-native complete geometry proof remains required with unchanged .0005 position and .1 degree normal limits. No source changes or time/work/tolerance relaxation.",
+    "S1244 suppression is limited to identical stored sine arguments; tolerant equality would be unsound."
+  ],
+  "build": {
+    "profile": "Full",
+    "isolated": true,
+    "maxNodes": 1,
+    "initial": {
+      "log": "TestOutput/near-zero-position-20261006/native-candidate-build1.log",
+      "warnings": 699,
+      "errors": 0,
+      "seconds": 87.53
+    },
+    "final": {
+      "log": "TestOutput/near-zero-position-20261006/native-candidate-build3.log",
+      "warnings": 254,
+      "errors": 0,
+      "seconds": 31.35
+    },
+    "corrections": [
+      "Test exact time lookup uses stored Float32 bits.",
+      "Final test includes explicit nonnull source-animation collection assertion."
+    ],
+    "warningsAreExisting": true
+  },
+  "tests": {
+    "initial": {
+      "path": "TestOutput/near-zero-position-20261006/native-candidate-tests1",
+      "total": 152,
+      "passed": 151,
+      "failed": 1,
+      "skipped": 0,
+      "seconds": 97.971,
+      "failure": "New test incorrectly required collection-wrapper identity. Existing plan copies the wrapper; corrected assertion preserves original animation object identity.",
+      "payload": [
+        {
+          "file": "SharpGLTF.Core.dll",
+          "sha256": "29cd0b8bb60f28cbbbdc04948a187c454c88f8e20b31c93d8135b77d08ec1bdb"
+        },
+        {
+          "file": "Slfx77.Multitool.Core.dll",
+          "sha256": "a7294df5e6dc3d1f86d5d1e6e7780df2bf1b551722e503e47d4aa56faaa44119"
+        },
+        {
+          "file": "Slfx77.Multitool.Media.dll",
+          "sha256": "51dc65c48d0fb703cedff3c170a9f9a739d5e826263fd7ca7e1144ed41bd32f8"
+        },
+        {
+          "file": "Slfx77.Multitool.Media.Tests.dll",
+          "sha256": "8acfef2ae6b4f302b507e64c03b7c653abb49fa6d105a4136b17a51cfaf3ea4f"
+        }
+      ]
+    },
+    "final": {
+      "path": "TestOutput/near-zero-position-20261006/native-candidate-tests3",
+      "total": 7,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 1.9,
+      "payload": [
+        {
+          "file": "SharpGLTF.Core.dll",
+          "sha256": "29cd0b8bb60f28cbbbdc04948a187c454c88f8e20b31c93d8135b77d08ec1bdb"
+        },
+        {
+          "file": "Slfx77.Multitool.Core.dll",
+          "sha256": "a7294df5e6dc3d1f86d5d1e6e7780df2bf1b551722e503e47d4aa56faaa44119"
+        },
+        {
+          "file": "Slfx77.Multitool.Media.dll",
+          "sha256": "51dc65c48d0fb703cedff3c170a9f9a739d5e826263fd7ca7e1144ed41bd32f8"
+        },
+        {
+          "file": "Slfx77.Multitool.Media.Tests.dll",
+          "sha256": "4981d26cec018d46b798109b39ee1ddbfe4a7bd1e715a08d7d3573d09c8b3335"
+        }
+      ]
+    },
+    "coverage": [
+      "Native quaternion interpolation differs from a sheared matrix chord.",
+      "Actual original-native geometry rejects incorrect interior nlerp/slerp and admits a native resample.",
+      "Genuine shear fallback, ordinary-input rejection, work exhaustion, cancellation and retained memory admission."
+    ],
+    "note": "151 initial successes retained; seven changed/new cases rerun after test-only corrections. Runtime source unchanged between these test runs."
+  },
+  "limits": [
+    "Real Reporter export and consumer adoption remain pending.",
+    "No new saved-native animation, Blender output, visual acceptance or release claim."
+  ]
+}

@@ -113,6 +113,8 @@ public static class SceneTrsRotationImages
     /// <param name="inverseSine">The actual stored reciprocal-sine constant used by the sampler.</param>
     /// <returns>Every admitted Float32 sine result multiplied by the retained constant and stored again.</returns>
     /// <exception cref="NotSupportedException">An argument, sine, or product image is not finite.</exception>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "The reciprocal relation requires identical stored sine arguments; a tolerance would admit unequal calls.")]
     private static B SineWeight(B amount, float omega, float inverseSine)
     {
         var argument = Store(amount * B.Exact(omega));

@@ -16,7 +16,7 @@ namespace Slfx77.Multitool.Media.Models;
 /// Float32 time exhaustion and bounded work/memory exhaustion explicitly refuse the whole conversion.</remarks>
 internal static class ModelGltfAnimatedAffineConversion
 {
-    /// <summary>The independent normalized factor-storage and ideal helper-interpolation allowance.</summary>
+    /// <summary>The normalized endpoint-storage allowance and the certified-chord path's interpolation allowance.</summary>
     internal const double MaximumNormalizedFactorError = 1e-6;
     /// <summary>The maximum original or derived key count.</summary>
     internal const int MaximumKeys = SceneGranny1SrtComponentConversion.MaximumKeys;
@@ -63,6 +63,50 @@ internal static class ModelGltfAnimatedAffineConversion
     internal static ModelGltfAnimatedAffineResult Lower(ModelGltfAnimatedAffineInput source, long retainedBytes,
         Action<int>? chargeWork, CancellationToken token)
     {
+        var inputBytes = PrepareInput(source, retainedBytes, chargeWork, token);
+        var attempts = 0;
+        return LowerChords(source, inputBytes, chargeWork, ref attempts, token);
+    }
+
+    /// <summary>Proposes native-sample TRS keys while leaving their intermediate motion to the original-native geometry proof.</summary>
+    /// <param name="source">Raw Granny 2 samples with no source-to-chord certificate.</param>
+    /// <param name="token">Cancels preparation and complete candidate publication.</param>
+    /// <returns>Finite candidate factors retaining their actual chord-deviation bounds, never source-qualified evidence.</returns>
+    internal static ModelGltfAnimatedAffineResult LowerNativeCandidate(ModelGltfAnimatedAffineInput source,
+        CancellationToken token) => LowerNativeCandidate(source, 0, null, token);
+
+    /// <summary>Prefers native endpoint factors without fitting an unqualified matrix chord's artificial interior shear.</summary>
+    /// <param name="source">Raw native samples; qualified sources must use <see cref="Lower(ModelGltfAnimatedAffineInput, CancellationToken)"/>.</param>
+    /// <param name="retainedBytes">Other live plan buffers reserved throughout preparation.</param>
+    /// <param name="chargeWork">Persistent work accounting, including unsuccessful candidate work.</param>
+    /// <param name="token">Cancels before allocation, each endpoint and publication.</param>
+    /// <returns>Candidate-only factors, falling back to the existing chord fitter when a native endpoint needs shear.</returns>
+    /// <exception cref="ArgumentException">The input is not an unqualified Granny 2 candidate.</exception>
+    /// <exception cref="NotSupportedException">The unchanged memory/work domain or fallback factorization cannot be admitted.</exception>
+    /// <remarks>Each native sample still satisfies the existing endpoint reconstruction allowance. Intermediate
+    /// chord deviations are retained in full, even above that allowance: the chord is not the native source.
+    /// Only the separate complete original-native geometry comparison can authorize export. Failed attempts
+    /// release their buffers and retain both the shared work charges and local attempt counter before fallback.</remarks>
+    internal static ModelGltfAnimatedAffineResult LowerNativeCandidate(ModelGltfAnimatedAffineInput source,
+        long retainedBytes, Action<int>? chargeWork, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(source);
+        if (source.Origin != ModelGltfAnimatedAffineOrigin.Granny2Candidate || source.HasSourceEvidence)
+            throw new ArgumentException("Native candidate factors require an unqualified Granny 2 source.", nameof(source));
+        var inputBytes = PrepareInput(source, retainedBytes, chargeWork, token);
+        var attempts = 0;
+        return NativeSampleFactors(source, inputBytes, chargeWork, ref attempts, token) ??
+               LowerChords(source, inputBytes, chargeWork, ref attempts, token);
+    }
+
+    /// <summary>Admits the same source shape and shared storage reservation for either factor proposal path.</summary>
+    /// <param name="source">Immutable typed chord owner.</param><param name="retainedBytes">Other live storage.</param>
+    /// <param name="chargeWork">Persistent source-visit accounting.</param><param name="token">Cancels input admission.</param>
+    /// <returns>The complete input and caller-retained byte reservation.</returns>
+    private static long PrepareInput(ModelGltfAnimatedAffineInput source, long retainedBytes,
+        Action<int>? chargeWork, CancellationToken token)
+    {
         token.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(source);
         ArgumentOutOfRangeException.ThrowIfNegative(retainedBytes);
@@ -72,7 +116,19 @@ internal static class ModelGltfAnimatedAffineConversion
         token.ThrowIfCancellationRequested();
         var inputBytes = checked(InputBytes(source, token) + retainedBytes);
         CheckBudget(inputBytes, 2);
-        var attempts = 0;
+        return inputBytes;
+    }
+
+    /// <summary>Retains the certified-chord single-TRS attempt and complete SVD fallback under one attempt counter.</summary>
+    /// <param name="source">Original chord owner and its separate source-evidence kind.</param>
+    /// <param name="inputBytes">Already admitted input and retained storage.</param>
+    /// <param name="chargeWork">Persistent work accounting across both families.</param>
+    /// <param name="attempts">Shared adaptive-attempt count, including any prior candidate attempt.</param>
+    /// <param name="token">Cancels before complete factors are returned.</param>
+    /// <returns>Factors satisfying the existing complete-chord admission rules.</returns>
+    private static ModelGltfAnimatedAffineResult LowerChords(ModelGltfAnimatedAffineInput source, long inputBytes,
+        Action<int>? chargeWork, ref int attempts, CancellationToken token)
+    {
         // Native matrices can be ordinary TRS despite tiny stored nonorthogonality. Prefer one
         // parent TRS with an exact identity child, but retain that mode for the whole attempt.
         // Every interval is still certified. A rejected attempt retains all work charges and
@@ -80,6 +136,54 @@ internal static class ModelGltfAnimatedAffineConversion
         if (source.Origin == ModelGltfAnimatedAffineOrigin.Granny2Candidate &&
             LowerCore(source, inputBytes, chargeWork, true, ref attempts, token) is { } single) return single;
         return LowerCore(source, inputBytes, chargeWork, false, ref attempts, token)!;
+    }
+
+    /// <summary>Factors only retained native sample times, preserving every finite full-chord error as unqualified evidence.</summary>
+    /// <param name="source">Original raw candidate owner.</param><param name="inputBytes">Admitted live input reservation.</param>
+    /// <param name="chargeWork">Persistent work accounting.</param><param name="attempts">Shared bounded attempt counter.</param>
+    /// <param name="token">Cancels each native sample and publication.</param>
+    /// <returns>A complete single-TRS candidate, or null after a representation failure; resource failures propagate.</returns>
+    private static ModelGltfAnimatedAffineResult? NativeSampleFactors(ModelGltfAnimatedAffineInput source,
+        long inputBytes, Action<int>? chargeWork, ref int attempts, CancellationToken token)
+    {
+        CheckBudget(inputBytes, checked(source.Times.Count + 2));
+        chargeWork?.Invoke(1);
+        token.ThrowIfCancellationRequested();
+        var first = Point(source, 0, source.Times[0], null, true);
+        if (first is null) return null;
+        var firstBound = PointBound(source, first, true);
+        if (firstBound is null) return null;
+        var times = new float[source.Times.Count];
+        var children = new SceneTrs[times.Length];
+        var parents = new SceneTrs[times.Length];
+        var segments = new ModelGltfAnimatedAffineSegment[source.Segments.Count];
+        times[0] = first.Seconds;
+        children[0] = first.Child;
+        parents[0] = first.Parent;
+        var previous = first;
+        for (var index = 0; index < segments.Length; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (++attempts > 2 * MaximumKeys)
+                throw new NotSupportedException("Animated affine conversion exceeded its bounded factorization work allowance.");
+            chargeWork?.Invoke(1);
+            token.ThrowIfCancellationRequested();
+            var next = Point(source, index, source.Times[index + 1], previous, true);
+            if (next is null) return null;
+            var original = source.Segments[index];
+            if (!ModelGltfAnimatedAffineCertificate.TryBound(previous, next, false,
+                    out var error, out var child, out var parent)) return null;
+            segments[index] = new ModelGltfAnimatedAffineSegment(previous.Seconds, next.Seconds,
+                original.SourceSegmentIndex, original.Interpolation, 0, 0, 0, error,
+                original.ReferenceMagnitude, child, parent, false);
+            times[index + 1] = next.Seconds;
+            children[index + 1] = next.Child;
+            parents[index + 1] = next.Parent;
+            previous = next;
+        }
+        chargeWork?.Invoke(times.Length);
+        token.ThrowIfCancellationRequested();
+        return new ModelGltfAnimatedAffineResult(source, times, children, parents, firstBound, segments);
     }
 
     /// <summary>Uses one factor family throughout a complete adaptive attempt, with shared bounded work accounting.</summary>

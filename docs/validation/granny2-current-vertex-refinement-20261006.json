@@ -160,5 +160,37 @@
   },
   "complexity": "docs/complexity/granny2-current-vertex-refinement.json",
   "consumer": "AWE aa05341 records exact candidate e83c4572; Full build37 563 warnings/0 errors (156.30s). Real Reporter canceled at120s, no output:121.216s elapsed,577 attempts,913879 work,31 accepted windows. Remaining refusal node42/vertex453 is .0005200312455166188 against .0005. Accepted pin703e34e6 unchanged. See ../AweMultitool/docs/validation/granny2-current-vertex-adoption-20261006.json.",
-  "acceptance": "Component evidence only. Full M1-M6/TB1-TB6, retail animation, Blender, GUI and release gates remain open."
+  "acceptance": "Component evidence only. Full M1-M6/TB1-TB6, retail animation, Blender, GUI and release gates remain open.",
+  "remainingRefusal": {
+    "path": "TestOutput/near-zero-position-20261006/current-vertex-consumer/probe.json",
+    "sha256": "308ae6bd7f3e8d7f2ddf37d5c3ac59242b82f76b7126e8bb4cd085ae4cfcaab6",
+    "passed": true,
+    "samePayload": true,
+    "seconds": 28.2696274,
+    "peakWorkingSetBytes": 96018432,
+    "node": 42,
+    "vertex": 453,
+    "slots": [
+      28,
+      0,
+      0,
+      0
+    ],
+    "window": [
+      3.3032944E-11,
+      3.3032948E-11
+    ],
+    "original": 0.0007296488852458634,
+    "afterMotion": 0.0007246040022083971,
+    "afterCurrentVertexRetry": 0.0005200312455166188,
+    "matchesProduction": true,
+    "withinAllowance": false,
+    "retryWork": 2122,
+    "changedPaletteEntries": [
+      28
+    ],
+    "conclusion": "Targeting is now correct; native joint28 palette contraction improves .0007296488852458634 to .0005200312455166188 but remains above .0005. Existing optional destination witness is looser (.0005558327919021726). The broad independent source-point and destination-reference boxes remain. This is proof-bound evidence, not measured visual error or complete export acceptance.",
+    "next": "Measure whether keeping complete native tuple-to-point correlation through the existing bounded hierarchy image enumeration tightens this exact point; do not change tolerance, native schedules, original zero-slot admission, or run another unchanged clip."
+  },
+  "nextStorageSimplification": "Source review: successful single-TRS candidate has an exact identity child rotation repeated at every output key. Retain its node and explicit reset channel, compact that channel to one key, and let parent rotation own full key times. Rest recipes can have nonidentity children, so omitting channel/topology is not justified. Existing arithmetic recognizes exact zero/unit identity operations; this is not evidence that identity edges cause the remaining bound. Implementation and output measurements remain pending."
 }

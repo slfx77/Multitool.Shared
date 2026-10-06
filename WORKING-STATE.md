@@ -34,9 +34,9 @@ tight; a matrix-only contraction initially did not affect the selected point.
 The final public-source fixture checks real point improvement, unchanged source
 owners, fewer repeated charges, tighter motion retention and failure propagation.
 
-AWE aa05341 records candidate e83c4572: Full build37 passed (563 warnings/0 errors,156.30s); Reporter canceled at120s without output (121.216s,577 attempts,913879 work,31 accepted windows). Latest refusal is node42/vertex453, position .0005200312455166188, normal .03942518509546808. Accepted pin703e34e6 remains unchanged.
+AWE aa05341 records candidate e83c4572: Full build37 passed (563 warnings/0 errors,156.30s); Reporter canceled at120s without output (121.216s,577 attempts,913879 work,31 accepted windows). Accepted pin703e34e6 remains unchanged. Same-payload28.27s diagnosis reproduces node42/vertex453 exactly: joint28 refinement improves .0007296489 to .0005200312, still above .0005; normal .0394252 remains below .1. Targeting is correct; complete point/reference boxes remain conservative.
 
-Next: Reproduce the exact remaining vertex453/window on the same payload, then inspect its completed bound; no unchanged full-clip rerun.
+Next: Test retained native tuple-to-point correlation for this exact refusal before another full clip. Separately compact proven identity child rotation to one explicit key while preserving node/reset semantics; implementation and saved-output checks pending.
 
 Receipts: docs/validation/granny2-current-vertex-refinement-20261006.json and
 docs/complexity/granny2-current-vertex-refinement.json. Earlier d18c3534 build36

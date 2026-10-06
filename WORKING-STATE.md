@@ -10,43 +10,47 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
-**Active: finish real native animation conversion; trace the remaining written hierarchy bound (October 6).**
+**Active: finish real native animation conversion after simplifying native transform candidates (October 6).**
 
-Shared `6da4c182` correlates identical stored sine arguments with their paired
-rounded reciprocal. Original finite checks, four-ULP sine allowance, reciprocal
-and product rounding remain. No tolerances, output keys or source data changed.
-It also records the position stopping vertex separately from the largest completed
-normal. The previous handoff's vertex149 attribution was wrong: same-payload
-probe04 identified vertex153; vertex149 was the preceding largest normal.
+Shared `d4c1bf79` keeps native endpoint TRS keys instead of fitting artificial
+shear inside unqualified matrix chords. Genuine endpoint shear retains the old
+fallback. Existing chord conversion, source ownership, work/storage/cancellation
+and final original-native geometry limits remain unchanged. This reduces needless
+candidate complexity; it does not itself prove a smaller or faithful saved file.
 
-Full Shared incremental build254/0 and all133 focused tests pass. Initial Core
-build reports two S1244 warnings requiring a narrow exact-identity exception;
-the incremental test build cannot establish their absence. Initial new-test
-method-name compile failure and its correction remain in the receipt.
-AWE `e6731df` records actual candidate build29 Full565/0 (2:43.63). Its real
-Reporter operation still cancels at unchanged120s (121.324s total), peak123957248
-bytes, without publication or watchdog kill. It now accepts nonzero windows,
-but progress near3.1E-12 seconds is not meaningful clip completion.
+Full Shared build254/0 and seven new cases pass. Initial selected152 run had151
+passes and one incorrect new collection-wrapper identity assertion; the corrected
+test preserves original animation identity. Existing151 successes remain recorded.
+AWE `0004f96` records exact candidate build30 Full563/0 (157.99s), no changed-file
+diagnostics, and real Reporter cancellation at unchanged120s (121.238s elapsed).
+Peak working set107651072 bytes; no output and no watchdog kill. Two native repair
+batches requested116 keys, then interval certification progressed only to3.1E-11s.
+Last refusal [3.1044087E-11,3.4148497E-11], node42/vertex161,
+position0.0005882848252106441 >0.0005; normal0.0016812874493703138 <0.1.
 
-The last refusal is [3.1044386E-12,3.1044444E-12], node42/vertex153,
-position0.0005435200104837954 >0.0005, normal0.004226499774363783 <0.1.
-The focused same-payload followup reproduces this exactly; complete-mesh bound
-is0.000754513484480994 at vertex335. Written hierarchy uncertainty dominates;
-the optional motion calculation does not improve the result. Source position
-is already tightly bounded, so a source-only normalization helper is not the
-next useful change. A stored-complement transition is a plausible lead, not
-yet a measured argument trace. Trace that written contribution before another
-refinement or full export.
+Receipts: `docs/validation/granny2-native-trs-candidate-20261006.json` and AWE
+`docs/validation/native-trs-candidate-adoption-20261006.json`. The preceding
+written-factor trace identified1797/1823 unnecessary helper keys; original-source
+fidelity remains mandatory after the simpler candidate proposal. Existing static
+GLBs and diagnostic Reporter GLB/.blend remain distinct from accepted native
+animation. Prior failures, image/timestamp sharing and all feature scope remain.
 
-Changed runtime: `SceneTrsRotationImages` and `ModelGltfHierarchyProgress`, with
-their two focused test files. Receipts: `docs/validation/granny2-correlated-sine-20261006.json`
-and AWE `docs/validation/native-correlated-sine-adoption-20261006.json`.
-Existing static GLBs and diagnostic Reporter GLB/.blend do not establish accepted
-native animation. Prior image sharing, timestamp sharing, single-TRS lowering
-and bounded repair discovery remain; the ineffective normal cache stays withdrawn.
+Same-payload followup reproduces both batches (64+52 requests) and the exact
+refusal in33.02s. Complete-window position bound is0.001994712521818758 at
+vertex518, normal0.042310868705276214. Its source point hull widths are about
+0.002216/0.002083/0.000704, versus destination arithmetic0.000154/0.000160/0.000064.
+Motion refinement does not improve the result. The earlier destination-dominated
+diagnosis no longer applies. Current hand/upper-arm channels use374 keys after
+two repair batches; this is not a controlled saved-file size measurement.
 
-Owned code and receipts are committed; all owned heavy jobs are terminal.
-Accepted AWE pin703e34e6 remains unchanged; working6da4c182 is a candidate only.
+Next: expose the existing motion comparison's raw endpoint residual, curvature,
+source error and both target errors for vertices518/161 in the bounded probe.
+Its rounded-store Taylor graph retains generic error even where stored images
+collapse; determine that actual contribution before changing production code.
+Preserve the same reference graph across full/start/end phases. No repeated full
+export without a useful change, threshold relaxation or independently collapsed
+Taylor endpoints. All owned build/test/probe jobs are terminal.
+Accepted AWE pin703e34e6 remains unchanged; workingd4c1bf79 is a candidate only.
 Peer changes and Bethesda claims/pins remain untouched. Full M1-M6/TB1-TB6,
 GUI/corpus/Blender/release acceptance remain open. No WSL, backup, checkout copy,
 payload copy, push or publication.

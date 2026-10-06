@@ -2,7 +2,7 @@
   "schema": "component-validation-v1",
   "date": "2026-10-06",
   "baseCommit": "bf3678be98652d4c2e7e665ae7cd213f74339c5a",
-  "status": "component-pass-consumer-retail-validation-pending",
+  "status": "component-and-consumer-build-pass-retail-native-animation-incomplete",
   "scope": "Use native endpoint TRS candidates instead of fitting artificial matrix-chord shear; preserve the final original-native geometry gate",
   "sources": [
     {
@@ -122,7 +122,68 @@
     "note": "151 initial successes retained; seven changed/new cases rerun after test-only corrections. Runtime source unchanged between these test runs."
   },
   "limits": [
-    "Real Reporter export and consumer adoption remain pending.",
-    "No new saved-native animation, Blender output, visual acceptance or release claim."
-  ]
+    "Actual Reporter still cancels at unchanged120 seconds without output; accepted consumer pin remains unchanged.",
+    "No new accepted native animation, Blender output, smaller saved-file measurement, visual acceptance or release claim."
+  ],
+  "consumer": {
+    "applicationReceiptCommit": "0004f96acd9a560305bb8854447fb0355ab484c8",
+    "receipt": "../AweMultitool/docs/validation/native-trs-candidate-adoption-20261006.json",
+    "candidate": "d4c1bf794b2d50a836c9e68295f1b51e848f2b1e",
+    "buildWarnings": 563,
+    "buildErrors": 0,
+    "buildSeconds": 157.99,
+    "nativePublished": false,
+    "elapsedSeconds": 121.238282,
+    "peakWorkingSetBytes": 107651072,
+    "acceptedPinUnchanged": "703e34e6089a500eb846f3cd637383177f502b30"
+  },
+  "focusedFollowup": {
+    "path": "TestOutput/near-zero-position-20261006/native-candidate-followup/probe.json",
+    "sha256": "a615c641830d79fe4ca3622518a7162ab35e921e18e900266379a0d3d4843176",
+    "passed": true,
+    "elapsedSeconds": 33.0176685,
+    "exactRefusalReproduced": true,
+    "repairBatches": [
+      {
+        "pass": 1,
+        "count": 64,
+        "cumulativeRequests": 64
+      },
+      {
+        "pass": 2,
+        "count": 52,
+        "cumulativeRequests": 116
+      }
+    ],
+    "window": [
+      3.1044087E-11,
+      3.4148497E-11
+    ],
+    "stoppingNode": 42,
+    "stoppingVertex": 161,
+    "stoppingPositionError": 0.0005882848252106441,
+    "completeWindow": {
+      "SourceAnimationIndex": 0,
+      "PreparedAnimationIndex": 0,
+      "StartSeconds": 3.1044087E-11,
+      "StopSeconds": 3.4148497E-11,
+      "MaximumPositionError": 0.001994712521818758,
+      "MaximumNormalErrorDegrees": 0.042310868705276214,
+      "MaximumRawNormalLengthChange": 0.00044548729912041734
+    },
+    "worstVertex": 518,
+    "sourcePositionWidths": [
+      0.0022163391113991793,
+      0.002082824707095199,
+      0.0007038116455109211
+    ],
+    "destinationArithmeticErrors": [
+      0.00015389475058654115,
+      0.00015989053891777715,
+      6.444805028155085E-05
+    ],
+    "motionMaximum": 0.001994712521818758,
+    "factorObservation": "Current hand/upper-arm/forearm/root rotation channels use374 keys after two native repair batches. Prior hand/upper-arm trace used1797/1823 keys after one different repair batch; this is candidate structure evidence, not a controlled saved-file reduction.",
+    "conclusion": "Remaining full bound includes broad overlapping original-native and ideal destination point hulls, not just written arithmetic. The previous destination-dominated diagnosis no longer applies to this payload/window. Motion refinement does not improve this bound."
+  }
 }

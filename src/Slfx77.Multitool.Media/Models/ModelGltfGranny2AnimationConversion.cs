@@ -55,6 +55,7 @@ internal static class ModelGltfGranny2AnimationConversion
                     throw new NotSupportedException("An original geometry clip has no destination animation; partial clip publication is refused.");
                 continue;
             }
+            float[]? representedRequests = null;
             while (true)
             {
                 context.Progress.Begin(clip, null, 0);
@@ -64,7 +65,7 @@ internal static class ModelGltfGranny2AnimationConversion
                     track.Source.Granny2Srt is not null && ModelGltfGrannySrtAnimation.CanRefineNativeTrack(
                         track, context.ChargeRefinementWork, token)).ToArray();
                 ModelGltfGranny2GeometryWindow bounds;
-                try { bounds = MeasureClip(plan, derived, map, context, normals, clip, prepared, nativeTracks, keys, token); }
+                try { bounds = MeasureClip(plan, derived, map, context, normals, clip, prepared, nativeTracks, keys, representedRequests, token); }
                 catch (NotSupportedException failure) when (plan.Environment is ModelGlbEnvironment { Owner.UnverifiedGranny2Diagnostic: true })
                 {
                     // Internal test seam only: this clip keeps its consistent destination and factors, and later
@@ -79,12 +80,14 @@ internal static class ModelGltfGranny2AnimationConversion
                 }
                 context.Progress.Begin(clip, null, 0);
                 context.Progress.SetStage("refinement");
+                var requestedTimes = keys.ToArray();
                 factors = ModelGltfGrannySrtAnimation.Refine(factors, plan.Document, clip,
-                    keys.ToArray(), token, context.ChargeRefinementWork, plan.GrannySrt, normals.RetainedBytes);
+                    requestedTimes, token, context.ChargeRefinementWork, plan.GrannySrt, normals.RetainedBytes);
                 context.Progress.SetStage("destination");
                 derived = ModelGltfLowering.WithAnimation(plan, derived, factors, map, clip, token);
                 normals.UpdateFactors(factors, token);
-                derived = normals.WithClip(derived, map, clip, keys.ToArray(), token);
+                derived = normals.WithClip(derived, map, clip, requestedTimes, token);
+                representedRequests = requestedTimes;
                 context.Progress.RefinementCompleted();
             }
         }
@@ -117,6 +120,7 @@ internal static class ModelGltfGranny2AnimationConversion
     /// <param name="clip">Original clip index.</param><param name="prepared">Matching destination clip index.</param>
     /// <param name="nativeTracks">Repairable candidate factors with their actual native sampling times; invariant owners are excluded.</param>
     /// <param name="keys">Receives only native refinement requests; any request invalidates this pass's aggregate.</param>
+    /// <param name="representedRequests">Previous regenerated request batch, or null before the first clip attempt.</param>
     /// <param name="token">Cancels window traversal.</param>
     /// <returns>Maxima of accepted windows, publishable only when no keys were requested.</returns>
     /// <remarks>A full request batch abandons pending windows and provisional maxima. The caller repairs the
@@ -128,7 +132,8 @@ internal static class ModelGltfGranny2AnimationConversion
     private static ModelGltfGranny2GeometryWindow MeasureClip(ModelGlbPlan plan, ModelDocument derived,
         ModelGltfAnimationMap map, ModelGltfGranny2StaticEvidence context,
         ModelGltfGranny2NormalCorrection normals, int clip, int prepared,
-        IReadOnlyList<ModelGltfGrannySrtTrack> nativeTracks, SortedSet<float> keys, CancellationToken token)
+        IReadOnlyList<ModelGltfGrannySrtTrack> nativeTracks, SortedSet<float> keys,
+        IReadOnlyList<float>? representedRequests, CancellationToken token)
     {
         context.Progress.SetStage("partition");
         var extent = ModelGltfGrannySrtInput.Window(plan.Document.Animations[clip], token).Seconds;
@@ -138,18 +143,21 @@ internal static class ModelGltfGranny2AnimationConversion
         var total = new ModelGltfGranny2GeometryWindow(clip, prepared, 0, stop, 0, 0, 0);
         var partition = ModelGltfGranny2AnimationPartition.Prepare(derived.Animations[prepared], stop,
             context.ChargeRefinementWork, token);
-        // These isolated probes discover repairs, never accepted windows. Any request discards this
-        // candidate before the expensive adaptive proof; only a repair-free candidate enters it below.
-        var discovered = ModelGltfGranny2RefinementDiscovery.Collect(
-            partition.Windows(token), point =>
-            {
-                context.Progress.Begin(clip, (point, point), 0);
-                var singleton = context.MeasureWindowForAdmission(derived, map, clip, point, point, 0, token);
-                if (singleton is not null && Admitted(singleton, plan.Options.Scale)) return false;
-                if (!RequestKey(nativeTracks, point, keys, normals.CanRefine(prepared, point, token), token)) return false;
-                context.Progress.RequestedKey();
-                return true;
-            }, context.ChargeRefinementWork, token);
+        Func<float, bool> requestIfFailed = point =>
+        {
+            context.Progress.Begin(clip, (point, point), 0);
+            var singleton = context.MeasureWindowForAdmission(derived, map, clip, point, point, 0, token);
+            if (singleton is not null && Admitted(singleton, plan.Options.Scale)) return false;
+            if (!RequestKey(nativeTracks, point, keys, normals.CanRefine(prepared, point, token), token)) return false;
+            context.Progress.RequestedKey();
+            return true;
+        };
+        // Preflight checks whether existing candidate keys can pass before requesting more nearby samples.
+        // These isolated probes produce no accepted windows; all geometry still requires the full proof below.
+        if (ModelGltfGranny2RefinementDiscovery.Preflight(stop, representedRequests, requestIfFailed,
+                context.ChargeRefinementWork, token)) return total;
+        var discovered = ModelGltfGranny2RefinementDiscovery.Collect(partition.Windows(token), requestIfFailed,
+            context.ChargeRefinementWork, token);
         if (discovered != 0) return total;
         foreach (var initial in partition.Windows(token))
         {

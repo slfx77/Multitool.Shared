@@ -1,0 +1,74 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "670d1719fd2cc9645300d5bacd6e0a65be42388c",
+  "status": "shared29-passed-consumer-pending",
+  "scope": "Recheck initial endpoints and previous bounded repaired-key batch before requesting further interior samples",
+  "source": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2AnimationConversion.cs",
+      "sha256": "fd4cebbaedc997834815639f5ae7f4f9684c70d2acb84ad720bc341e6f86adfe"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2RefinementDiscovery.cs",
+      "sha256": "15f34f07b02c2f3c84094822d81b4233722934282ab8bebf4fd3afed6814f8c2"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2RefinementPreflightTests.cs",
+      "sha256": "12ef708a2df603b86d8cdbad9c766425ded62be71b8e0a0f1a2058c9bbee0da0"
+    }
+  ],
+  "build": {
+    "maxNodes": 1,
+    "warnings": 698,
+    "elapsed": "00:02:34.21",
+    "errors": 0,
+    "profile": "Full",
+    "changedFileDiagnostics": 0,
+    "isolated": true
+  },
+  "tests": {
+    "passed": 29,
+    "newCases": 13,
+    "skipped": 0,
+    "filters": [
+      "ModelGltfGranny2RefinementDiscoveryTests",
+      "ModelGltfGranny2RefinementPreflightTests",
+      "ModelGltfGranny2WindowEvidenceTests"
+    ],
+    "runnerSeconds": 17.284,
+    "failed": 0
+  },
+  "behavior": [
+    "Initial zero/end probes, then at most64 prior requests from completed factor and normal regeneration.",
+    "Exact Float32 request deduplication in fixed256-byte stack storage; existing callbacks and actual unique probe charges retained.",
+    "Repairable absent samples still request refinement; a failed represented key retains the existing refusal.",
+    "Preflight does not produce accepted windows or replace complete original clip verification.",
+    "Partition validation, source arithmetic, fixed error limits, work/memory ceilings and cancellation remain unchanged."
+  ],
+  "evidence": [
+    {
+      "path": "TestOutput/native-motion-images-20261005/repair-preflight-build1.log",
+      "sha256": "f8ec2843e352aa48ce5a487b7956491965996c473d6242934ae36dad2b473f78"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/repair-preflight-tests1/tests.xml",
+      "sha256": "13e575eec46463f8343ba6a0a745b4432baa391f1e2920b035c4a4c4b4c3d105"
+    }
+  ],
+  "payload": [
+    {
+      "file": "Slfx77.Multitool.Core.dll",
+      "sha256": "7e5f545313af2633d689549c13b9e0b7b51d99e4d9ccd3c07a3457c26d980347"
+    },
+    {
+      "file": "Slfx77.Multitool.Media.dll",
+      "sha256": "95befcc4cda879e50c4b2af4e388e814abb29368604427c5028bd9ff6e0e1a79"
+    },
+    {
+      "file": "Slfx77.Multitool.Media.Tests.dll",
+      "sha256": "2f14ee5a6d74e3e122657c779cf51c838c8c44a47dc6357822e606b7dd6f5c88"
+    }
+  ],
+  "acceptance": "Combined actual AWE consumer validation pending with previous670d1719 local-window reuse; accepted pin remainscee50839. Prior d31 retail receipt records interrupted witness and refinement exhaustion, not measured displacement."
+}

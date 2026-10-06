@@ -1,8 +1,8 @@
 {
   "schema": "callable-review-v1",
   "hashDefinition": "Exact full-file SHA256 binds the reviewed callable groups; subsequent source changes invalidate affected reviews.",
-  "scope": "Affected-native-interval refinement, immutable factor-channel time sharing, existing emitted partition reuse, diagnostic attribution and exact completed-local-window reuse, with focused callable reviews and tests.",
-  "status": "written-local-reuse-shared44-passed-consumer-pending",
+  "scope": "Affected-native-interval refinement, immutable factor-channel time sharing, emitted partition reuse, diagnostic attribution, exact completed-local-window reuse and bounded repaired-key preflight, with focused callable reviews and tests.",
+  "status": "repair-preflight-shared29-passed-consumer-pending",
   "reviews": [
     {
       "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2RefinementKeys.cs",
@@ -104,13 +104,14 @@
     {
       "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2AnimationConversion.cs",
       "sourceSha256": "def2df53cfb17dd3b9902bb25547d5586c5b27f4cad46ad9989781ef504c1307",
+      "supersededBySourceSha256": "fd4cebbaedc997834815639f5ae7f4f9684c70d2acb84ad720bc341e6f86adfe",
       "callables": [
         "MeasureClip"
       ],
       "inputSizeVariables": "C/K/U emitted channels/keys/boundaries; W proof windows; V geometry visits",
       "time": "One O(C+K log U) partition preparation per candidate plus existing discovery/window/geometry proof; no second full key scan",
       "auxiliarySpace": "O(U) retained boundary owner plus existing bounded depth-first window stack and geometry evidence",
-      "assumptionsAndExternalCosts": "New owner each changed candidate; provisional maxima discarded when keys requested. Sampling, scalar proof, limits and exact source/written ownership unchanged.",
+      "assumptionsAndExternalCosts": "Historical partition-reuse review at the recorded source hash. The file changed for repaired-key preflight; this row is superseded for current code by the explicit ApplyCore/MeasureClip review below. New owner each changed candidate; provisional maxima discarded when keys requested. Sampling, scalar proof, limits and exact source/written ownership unchanged in this historical revision.",
       "status": "Interval revision: Full 698 warnings / 0 errors, zero changed-file diagnostics and 79 focused passes; runtime 58 consumer failed (sparse 120-second abort; retail source-work exhaustion at 46.4197 seconds)."
     },
     {
@@ -229,7 +230,53 @@
       "auxiliarySpace": "Fixed small original/replacement prepared owners, factor snapshots, one source enclosure and optional motion owner. Current tests retain only a bounded handful of windows and candidates; no maximum-sized synthetic allocation or mutable-source test seam is introduced.",
       "assumptionsAndExternalCosts": "Reference identity proves actual envelope reuse, while fresh wrappers and public SceneGranny2MotionComparison admission distinguish requested motion from ordinary results. Fresh-owner numeric comparison checks exact envelope parity. Adjacent Float32 endpoints replace the sole cache entry; returning to an earlier pair recomputes animated images. Candidate/clip/output identity changes use distinct owners. Both pre-canceled hits and pre-canceled replacement queries preserve the original token and completed prior result; cancellation after partial local execution is guarded by production publication order rather than a timer-race test. These five cases establish scoped reuse behavior, not a measured consumer speedup or whole-clip fidelity.",
       "status": "Source-reviewed; Full698 warnings/0 errors, changed-file diagnostics0; 44 focused cases passed including5 new; actual AWE consumer pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2AnimationConversion.cs",
+      "sourceSha256": "fd4cebbaedc997834815639f5ae7f4f9684c70d2acb84ad720bc341e6f86adfe",
+      "callables": [
+        "ApplyCore",
+        "MeasureClip",
+        "MeasureClip.requestIfFailed lambda"
+      ],
+      "inputSizeVariables": "A original clips; P candidate passes; C/K/U emitted channels/visited keys/distinct boundaries per candidate; R previous requests, at most64; W adaptive proof windows; V geometry visits; F native refinement/factorization work",
+      "time": "Per candidate, unchanged O(C + K log U) partition preparation plus at most two initial endpoint or R repaired-key singleton certificates before existing interior discovery. Preflight adds O(R squared) bounded integer deduplication and each actual external certificate cost. A singleton callback performs complete existing source/hierarchy preparation and geometry checks until completion or the first declined vertex, then existing missing-key searches if needed. Successful preflight does not replace any of the remaining W adaptive proofs. ApplyCore retains unchanged native refinement/factorization F, normal regeneration and per-clip traversal across P passes.",
+      "auxiliarySpace": "One retained previous-request array per active clip, at most64 floats (256 payload bytes). Its replacement reuses one keys.ToArray result for factor and normal regeneration; conservative transient old/new overlap is at most128 floats (512 payload bytes), plus fixed array headers. Preflight additionally uses exactly256 stack bytes. Existing O(U) partition ownership, at-most64 pending request tree, bounded adaptive stack, factor/source/normal storage and 128 MiB working allowance remain unchanged.",
+      "assumptionsAndExternalCosts": "The serial coordinator assigns representedRequests only after Refine, WithAnimation and WithClip all succeed. The same exact singleton callback serves preflight and midpoint discovery, retaining cancellation, persistent actual-work charges, missing-source/normal-sample repair and the original fully-represented-key refusal. Partition admission still runs first. Preflight returns immediately on a repair request; a refusal leaves the current completed vertex diagnostics available for terminal attachment. No preflight result calls Accepted or accumulates published maxima, and the entire existing adaptive clip proof remains mandatory. The old partition-only source-hash row is historical, superseded by this current full-file review.",
+      "status": "Source-reviewed; Full698 warnings/0 errors, changed-file diagnostics0; 29 focused passes including13 new; actual AWE consumer pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2RefinementDiscovery.cs",
+      "sourceSha256": "15f34f07b02c2f3c84094822d81b4233722934282ab8bebf4fd3afed6814f8c2",
+      "callables": [
+        "Preflight",
+        "Visit"
+      ],
+      "inputSizeVariables": "R previous request entries, at most64; Q exact distinct probed keys, at mostR or two initial endpoints; G_i external singleton proof work for probe i",
+      "time": "Preflight O(R squared + sum(G_i)) using bounded linear scans over seen integer encodings; it stops at the first new repair or callback failure. Visit is O(1) excluding chargeWork and requestIfFailed, both external callbacks with retained costs and failure behavior. Duplicate entries are validated but do not repeat singleton charges or certificates.",
+      "auxiliarySpace": "Exactly64 Int32 stack entries (256 bytes), O(1) scalar state and borrowed immutable caller request ownership. No per-key heap object, source-sample cache, geometry evidence or new resource allowance is introduced.",
+      "assumptionsAndExternalCosts": "Null previous batch means initial0/stop; numeric zero extent probes positive zero once. Previous requests retain finite, nonnegative sign-bit and complete-window admission, and batches above64 are refused before proof callbacks. Exact bit dedup preserves adjacent Float32 keys. Every actual probe checks cancellation, charges the existing persistent work owner, checks cancellation again, invokes the unchanged certificate/missing-key policy, then checks cancellation before returning. Original callback and budget failures propagate. False means only no repair requested; it is never full-window acceptance.",
+      "status": "Source-reviewed; Full698 warnings/0 errors, changed-file diagnostics0; 29 focused passes including13 new; actual AWE consumer pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2RefinementPreflightTests.cs",
+      "sourceSha256": "12ef708a2df603b86d8cdbad9c766425ded62be71b8e0a0f1a2058c9bbee0da0",
+      "callables": [
+        "InitialEndpointsPrecedeInteriorDiscovery",
+        "ZeroDurationHasOneEndpoint",
+        "RepairedBatchKeepsExactTimeIdentityWithoutRepeatingEndpoints",
+        "RepairableFailureReturnsImmediately",
+        "RepresentedFailurePreservesOriginalRefusal",
+        "InvalidRequestsNeverExecuteCertificate",
+        "OversizedAndNegativeZeroRequestsAreRefused",
+        "WorkFailuresAndCancellationRemainTerminal"
+      ],
+      "inputSizeVariables": "Small fixed endpoint/request fixtures; one65-entry array tests rejection before probes;13 executed theory/fact cases",
+      "time": "Production bounded preflight costs above with O(1) observer/refusal callbacks and O(Q) expected-probe comparisons. No production geometry conversion is run by these helper-focused cases; unchanged window-evidence integration tests remain separate.",
+      "auxiliarySpace": "O(Q) small observed-probe lists plus the single bounded65-entry invalid batch and production256-byte stack dedup. Existing callback and cancellation owners are disposed within their tests.",
+      "assumptionsAndExternalCosts": "Cases distinguish initial endpoints from repaired batches, both zero-extent encodings, duplicate versus adjacent stored keys, immediate repair return, original represented-key refusal, nonfinite/out-of-range/signed-zero requests, oversized-batch refusal and persistent budget/cancellation ordering. These controls verify scheduling and exception behavior, not source fidelity, consumer success or full-proof completion.",
+      "status": "source-reviewed-validation-pending;13 new cases pending execution"
     }
   ],
-  "validationStatus": "Interval revision58b7db64 retains79 Shared passes, but AWE Full563/0 sparse120s abort and retail46.4197s source-work failure prevent adoption. New immutable time-sharing revision passes Full Media698/0 and Core314/0, no changed-file diagnostics, Media81 and Core2. The actual four-factor-channel partition test proves K rather than4K time visits and GLB readback retains component/time bits. These checks do not establish consumer runtime or retail conversion; accepted AWE pin remains cee50839."
+  "validationStatus": "Interval revision58b7db64 retains79 Shared passes, but AWE Full563/0 sparse120s abort and retail46.4197s source-work failure prevent adoption. Immutable time-sharing passes Full Media698/0 and Core314/0, no changed-file diagnostics, Media81 and Core2; the four-factor-channel test proves K rather than4K time visits and GLB readback retains component/time bits. Actual d31cde86 consumer still failed: sparse120s timeout and retail source-work exhaustion at64.2344s. Written-local reuse670d1719 passes Full698/0 and44 focused cases; consumer evidence remains pending. The current repaired-key preflight is source-reviewed with its coordinated build running and focused/consumer validation pending. Historical receipts are unchanged; accepted AWE pin remains cee50839."
 }

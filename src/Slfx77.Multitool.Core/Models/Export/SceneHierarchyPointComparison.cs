@@ -19,6 +19,9 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// Qualified destination records keep executed rounding separately in the existing local-bound array. Their
 /// signed local reference defect is reconstructed from immutable owners, preserving cancellation within each
 /// point dot while the complete original unsigned traversal remains a mandatory publication guard.
+/// A continuous qualified destination path may also telescope its intermediate references: the contracted
+/// point through a completed actual ancestor world is compared directly with the initial reference point,
+/// adding every strict-descendant execution loss separately. Legacy local records stop only this optional path.
 /// This is algebra on exact-real error coefficients, not a reassociated runtime matrix or point execution.
 /// Every phase retains at most one immutable fixed-size record per admitted node, O(N) total memory.
 /// A query uses fixed stack scratch, no vertex cache or recursion, and at most MaximumDepth iterations;
@@ -268,20 +271,33 @@ internal sealed class SceneHierarchyPointComparison
         Span<Bound> next = stackalloc Bound[4];
         Span<double> result = stackalloc double[3];
         Span<double> refined = stackalloc double[3];
+        Span<Bound> initialReference = stackalloc Bound[4];
+        Span<double> pathRoundoff = stackalloc double[3];
         Span<double> best = stackalloc double[3];
         Span<int> bestSteps = stackalloc int[3];
         result.Clear();
         refined.Clear();
+        pathRoundoff.Clear();
         best.Fill(double.PositiveInfinity);
         bestSteps.Fill(-1);
         point.CopyTo(current);
+        var destinationPath = _destinationReference is { } reference && TransformPoint(point, reference, initialReference);
         var cursor = this;
         for (var step = 0; step < MaximumDepth; step++)
         {
             token.ThrowIfCancellationRequested();
             cursor.RefineCompletedCut(current, refined, best, bestSteps, step);
-            cursor.AccumulateLocal(current, result, refined);
-            if (cursor._parent is null && output is null) return Publish(result, refined, best, bestSteps, errors, cutDepths, token);
+            if (destinationPath && cursor._completedDestinationRuntime is { } runtime)
+                RefineDestinationPath(current, runtime, initialReference, pathRoundoff, best, bestSteps, step);
+            cursor.AccumulateLocal(current, result, refined, destinationPath ? pathRoundoff : Span<double>.Empty);
+            destinationPath &= cursor._destinationLocalRoundoff;
+            if (cursor._parent is null && output is null)
+            {
+                // This extra final coefficient fold is optional; the original root traversal did not require it.
+                if (destinationPath && TransformPoint(current, cursor._sourceLocal, next))
+                    RefineDestinationPath(next, null, initialReference, pathRoundoff, best, bestSteps, -1);
+                return Publish(result, refined, best, bestSteps, errors, cutDepths, token);
+            }
             if (!TransformPoint(current, cursor._sourceLocal, next)) return false;
             if (cursor._parent is null)
             {
@@ -292,7 +308,10 @@ internal sealed class SceneHierarchyPointComparison
                         var loss = SceneHierarchyArithmetic.Product(next[row].Magnitude(), output!.MaximumRootComponentErrors[row * 4 + axis]);
                         result[axis] = SceneHierarchyArithmetic.Sum(result[axis], loss);
                         refined[axis] = SceneHierarchyArithmetic.Sum(refined[axis], loss);
+                        if (destinationPath) pathRoundoff[axis] = SceneHierarchyArithmetic.Sum(pathRoundoff[axis], loss);
                     }
+                if (destinationPath)
+                    RefineDestinationPath(next, output!.IdealSourceTransform, initialReference, pathRoundoff, best, bestSteps, -1);
                 return Publish(result, refined, best, bestSteps, errors, cutDepths, token);
             }
             next.CopyTo(current);
@@ -305,10 +324,11 @@ internal sealed class SceneHierarchyPointComparison
     /// <param name="point">Current point intervals after descendant coefficient contractions.</param>
     /// <param name="original">The mandatory unsigned traversal, accumulated in its original row order.</param>
     /// <param name="refined">The independently refined prefix, never used to waive original finite admission.</param>
+    /// <param name="pathRoundoff">Empty, or the qualified path's three separate execution-loss lanes, updated only for qualified locals.</param>
     /// <remarks>Executed rounding remains a separate nonnegative sum. Each refined axis first receives all old
     /// row charges before taking a smaller complete local candidate. Nonfinite signed arithmetic retains those
     /// old charges. Fixed scalar scratch adds no matrix array or per-point heap allocation.</remarks>
-    private void AccumulateLocal(ReadOnlySpan<Bound> point, Span<double> original, Span<double> refined)
+    private void AccumulateLocal(ReadOnlySpan<Bound> point, Span<double> original, Span<double> refined, Span<double> pathRoundoff)
     {
         var parentReference = _parent?._destinationReference ?? _output?.IdealSourceTransform;
         for (var axis = 0; axis < 3; axis++)
@@ -337,9 +357,41 @@ internal sealed class SceneHierarchyPointComparison
                 original[axis] = SceneHierarchyArithmetic.Sum(original[axis], loss);
                 refined[axis] = SceneHierarchyArithmetic.Sum(refined[axis], loss);
             }
+            if (_destinationLocalRoundoff && !pathRoundoff.IsEmpty)
+                pathRoundoff[axis] = SceneHierarchyArithmetic.Sum(pathRoundoff[axis], rounding);
             if (!_destinationLocalRoundoff || !double.IsFinite(signed.Low) || !double.IsFinite(signed.High)) continue;
             var candidate = SceneHierarchyArithmetic.Sum(prefix, SceneHierarchyArithmetic.Sum(signed.Magnitude(), rounding));
             if (double.IsFinite(candidate)) refined[axis] = Math.Min(refined[axis], candidate);
+        }
+    }
+
+    /// <summary>Telescopes a qualified destination path against the original query reference without subtracting error bounds.</summary>
+    /// <param name="point">Exact-real descendant-contracted point intervals at this cut, or after the final root local.</param>
+    /// <param name="matrix">Completed actual cut world, ideal output at the full root, or null for an untransformed full root.</param>
+    /// <param name="initialReference">The unchanged initial point times its exact authoritative reference owner.</param>
+    /// <param name="roundoff">Every strict-descendant execution loss; at the full root, all local losses and the separate output-root loss.</param>
+    /// <param name="best">Existing complete minima; an unsupported direct candidate leaves them untouched.</param>
+    /// <param name="bestSteps">Winning cut depths, with minus one denoting the completed full-root path.</param>
+    /// <param name="step">The current cut depth or minus one for the full root.</param>
+    /// <remarks>For actual worlds D and qualified local errors E, q0*D0 = qcut*Dcut + sum(qi*Ei).
+    /// Thus intermediate authoritative references cancel algebraically; only completed value intervals are
+    /// subtracted. The cut is evaluated before charging its own node, whose losses already belong to Dcut.
+    /// Caller-owned original admission and full traversal remain mandatory. Work and stack storage are constant
+    /// per existing node visit, and failed optional transforms or nonfinite differences discard only this candidate.</remarks>
+    private static void RefineDestinationPath(ReadOnlySpan<Bound> point, SceneAffineMatrixEnvelope? matrix,
+        ReadOnlySpan<Bound> initialReference, ReadOnlySpan<double> roundoff, Span<double> best, Span<int> bestSteps, int step)
+    {
+        Span<Bound> image = stackalloc Bound[4];
+        if (matrix is null) point.CopyTo(image);
+        else if (!TransformPoint(point, matrix, image)) return;
+        for (var axis = 0; axis < 3; axis++)
+        {
+            var difference = image[axis] - initialReference[axis];
+            if (!double.IsFinite(difference.Low) || !double.IsFinite(difference.High)) continue;
+            var candidate = SceneHierarchyArithmetic.Sum(difference.Magnitude(), roundoff[axis]);
+            if (!double.IsFinite(candidate) || candidate >= best[axis]) continue;
+            best[axis] = candidate;
+            bestSteps[axis] = step;
         }
     }
 

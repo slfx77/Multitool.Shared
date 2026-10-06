@@ -1,0 +1,64 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "b8e178bd2ffd17872e0a8fe9832e840ab6718fc4",
+  "status": "shared190-passed-consumer-pending",
+  "scope": "Compare completed destination point images directly across qualified hierarchy paths",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+      "sha256": "1fe22197d7c8d76d880c81b0d4c1e288b3b95da55e7ebf93e9628cabba0cd428"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyDestinationPathTests.cs",
+      "sha256": "3ab6eec555c06d298db7cdc0fdd9b9ed7657318d84dc32d0eaeaf16346b79ae1"
+    }
+  ],
+  "build": {
+    "profile": "Full",
+    "isolated": true,
+    "maxNodes": 1,
+    "warnings": 758,
+    "errors": 0,
+    "changedFileDiagnostics": 0,
+    "elapsed": "00:02:08.55"
+  },
+  "tests": {
+    "passed": 190,
+    "failed": 0,
+    "skipped": 0,
+    "newCases": 6,
+    "elapsedSeconds": 6.585,
+    "runnerSeconds": 12.4385251
+  },
+  "evidence": [
+    {
+      "path": "TestOutput/native-motion-images-20261005/destination-path-build1.log",
+      "sha256": "2080894f8faf990a67fc622f9da4acf5d45afe093bfc6ac06f39f4e82b99f52f"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/destination-path-tests1/run.json",
+      "sha256": "e642dbde4493a0bce45555358bec0fcc656d359a8f94ce98ebc7ffdfd011a3e5"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/destination-path-tests1/tests.xml",
+      "sha256": "be114e0bf38cc08762d8b4d7ee0a243a64b65e3607a1796f8f6e2f8436676732"
+    }
+  ],
+  "payload": [
+    {
+      "file": "Slfx77.Multitool.Core.dll",
+      "sha256": "2a1e37fb9ca45a7f15a693e9a4360fe70cfd08ecb4f9618a4c0fb5d111eff79a"
+    },
+    {
+      "file": "Slfx77.Multitool.Media.dll",
+      "sha256": "28c01fb4c4e29e83cda8fd07d6e4d19d9725942f88dda60ae9b64bd8c20c516a"
+    },
+    {
+      "file": "Slfx77.Multitool.Core.Tests.dll",
+      "sha256": "656a4a52820ea8f0ba10539d82a70b62f5f299ee6a00a45391b72af63e938906"
+    }
+  ],
+  "complexity": "docs/complexity/granny2-destination-paths.json",
+  "acceptance": "Actual AWE build, Reporter output and saved-file verification pending. Existing source, accuracy limits, resampling and execution budgets unchanged; prior accepted pin703e34e6 remains."
+}

@@ -9,40 +9,35 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: connect native source-motion evidence to the position comparison (October 5).**
+**Active: finish native animation export within its existing work limits (October 5).**
 
-Canonical Shared `b5b4099a` adds qualified native curve and local-pose Taylor
-graphs with separate operation/store errors, and optional no-wider source images
-after original domain admission. All233 affected Core cases pass; the nine-case
-test-only analyzer repair also passes. Full build760/0 included two corrected
-test-only findings; the fixture-only rebuild has314 existing warnings/zero errors.
-AWE `d0cab45` pins `b5b4099a`, passes Full portable rebuild563/0, and retains the
-unchanged quadratic export regression: actual publication, saved GLB readback
-and independent forward/backward replay pass in96.338s within the original120s.
+Canonical Shared 1e2cd790 makes expensive same-time motion conditional on an
+original raw skin position rejection. It reuses that motion to narrow completed
+source/destination normal images, preserving original admission, slot arithmetic,
+output transforms, thresholds and budget charges. Final Full builds and 143 Core /
+40 Media cases pass; no changed-file diagnostics. New source is in seven runtime
+files: SceneGranny2MotionComparison, SceneGranny2SkinMotion, SceneMotionRuntimeImages,
+SceneSkinInfluencePreparation, SceneSkinPositionPalette, ModelGltfGranny2StaticEvidence
+and ModelGltfGranny2StaticMeasurement, plus two focused test files.
 
-Sparse root-motion remains incomplete. Its45s diagnostic reaches about .1084/2s
-(previously .1047/2s); source-image narrowing alone is not a material throughput
-fix. Position remains limiting (.00072895 >.0005), with normal below its limit
-(.00038405 <.1). No tolerance, source arithmetic or regression assertion changed.
-Receipts: `docs/validation/granny2-source-taylor-20261005.json` and AWE
-`docs/validation/native-normal-adoption-20261005.json`. The prematurely started
-consumer build and misfiltered test rerun were stopped; their partial results are
-preserved and excluded. Corrected exact-pin rebuild/focused reruns passed.
+The preceding 37affd94 candidate improved the sparse 45-second diagnostic from
+about .108 to .769 of 2 seconds, but its unchanged 120-second regression still
+aborted. It also regressed quadratic export: aggregate source-work exhaustion at
+106.136 seconds, versus the preceding 96.338-second pass. Those failed receipts
+remain preserved; eager motion added unnecessary work to already sufficient checks.
 
-Shared `e1e979bd` adds the next native local/world/skin matrix Taylor primitives,
-preserving dispatch, x87 spills, SSE stores and original inverse binds. Full Core
-build758/0 and all113 focused cases pass, including23 new cases; no changed-file
-diagnostics. These internal primitives are not yet called by the export path.
-Receipt: `docs/validation/granny2-transform-taylor-20261005.json`.
+AWE's committed source is d0cab45 and its accepted pin remains b5b4099a. Its working
+submodule is now 1e2cd790 and its Full portable test-project build9 is in progress.
+Next: unchanged quadratic and sparse actual-operation/saved-GLB/seek regressions;
+commit the consumer pin only after its applicable checks pass. No new render or
+GUI acceptance is claimed. Last authentic visuals remain linked below.
 
-Next: attach motion evidence to the exact completed `SceneSourcePoseEnclosure`,
-retain actual clock correspondence, propagate through original skin slots, and
-compare against written interpolation on the same output window. The complete
-native-domain owner is `SceneSourcePoseBounds.EncloseCore`; arbitrary transform
-range boxes alone cannot supply its stored-Float32 producer premises. All owned
-checks are terminal and runtime work is committed. Peer dirt and other consumer
-pins remain untouched. GUI/rendered fidelity, R1/R2, full animation/corpus/platform
-and release gates remain open; all six milestones and TB1-TB6 stay active.
+Receipts: docs/validation/granny2-motion-runtime-images-20261005.json,
+docs/validation/granny2-motion-comparison-20261005.json, and AWE's
+native-normal-adoption-20261005.json. Peer dirt and Bethesda source/pins remain
+preserved. All M1-M6 and TB1-TB6 scope remains active; GUI, R1/R2, broader corpus,
+full animation and release acceptance remain open. No WSL, new backup, worktree,
+payload copy, system setting, push or release.
 
 **Last verified runtime: qualified Granny texture selection (October 5).**
 

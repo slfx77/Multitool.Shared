@@ -9,39 +9,40 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: tighten sparse-root position bounds after quadratic export passes (October 5).**
+**Active: connect native source-motion evidence to the position comparison (October 5).**
 
-Canonical Shared runtime `3204d884` retains the shared stored fraction inside
-weighted morph interpolation. Original domain checks, additive alternatives,
-binary32 rounding, fused subsets and DAZ/FTZ remain. Full Core test-project build
-passes (758 existing warnings/zero errors, no changed-file diagnostics); all20
-focused cases pass. AWE `f901396` records that exact Shared pin and a Full portable
-build (563 warnings/zero errors). Its previously timing-out quadratic animation
-regression now passes in91.619s, including actual ModelExportOperation publication,
-saved GLB readback, independent forward/backward analytical replay and the retained
-compatibility path. The original120s limit and test assertions are unchanged.
-Receipts: `docs/validation/morph-linear-weight-correlation-20261005.json` and AWE
-`docs/validation/native-normal-adoption-20261005.json`.
+Canonical Shared `b5b4099a` adds qualified native curve and local-pose Taylor
+graphs with separate operation/store errors, and optional no-wider source images
+after original domain admission. All233 affected Core cases pass; the nine-case
+test-only analyzer repair also passes. Full build760/0 included two corrected
+test-only findings; the fixture-only rebuild has314 existing warnings/zero errors.
+AWE `d0cab45` pins `b5b4099a`, passes Full portable rebuild563/0, and retains the
+unchanged quadratic export regression: actual publication, saved GLB readback
+and independent forward/backward replay pass in96.338s within the original120s.
 
-The separate sparse root-motion regression still aborts at120s with no completed
-case. Its bounded45s diagnostic reaches approximately .1047s of2s after one
-refinement pass. The last refusal is position (.0014026 >.0005); normal error is
-well below its limit (.0003843 <.1). Next implementation: tighten the same-time
-source/written position comparison in the existing Granny2 skin evidence; do not
-relax tolerances, invent source derivatives or substitute sampled correctness.
-`SceneGranny2SkinPosition.DestinationErrors` currently subtracts independent
-source-point and written-point ranges. The retained source/target relationship
-must be qualified before cancellation of those ranges is used.
+Sparse root-motion remains incomplete. Its45s diagnostic reaches about .1084/2s
+(previously .1047/2s); source-image narrowing alone is not a material throughput
+fix. Position remains limiting (.00072895 >.0005), with normal below its limit
+(.00038405 <.1). No tolerance, source arithmetic or regression assertion changed.
+Receipts: `docs/validation/granny2-source-taylor-20261005.json` and AWE
+`docs/validation/native-normal-adoption-20261005.json`. The prematurely started
+consumer build and misfiltered test rerun were stopped; their partial results are
+preserved and excluded. Corrected exact-pin rebuild/focused reruns passed.
 
-Earlier Shared `98a22fd5` completed destination runtime maps passed59 Core and28
-Media cases, plus a five-case test-only rerun; AWE5fcdfe2 passed nine static cases.
-Those historical receipts and all earlier timeouts remain. This component progress
-does not close real-corpus throughput, general multi-joint normal correction,
-current Windows GUI/render acceptance, native R1/R2 or the six-milestone program.
+Shared `e1e979bd` adds the next native local/world/skin matrix Taylor primitives,
+preserving dispatch, x87 spills, SSE stores and original inverse binds. Full Core
+build758/0 and all113 focused cases pass, including23 new cases; no changed-file
+diagnostics. These internal primitives are not yet called by the export path.
+Receipt: `docs/validation/granny2-transform-taylor-20261005.json`.
 
-All owned build/test/diagnostic processes are terminal. Canonical Shared runtime
-and AWE source/pin are committed; remaining Shared dirt is preserved peer work.
-No BMT pin change, WSL, system change, new backup, payload copy or publication.
+Next: attach motion evidence to the exact completed `SceneSourcePoseEnclosure`,
+retain actual clock correspondence, propagate through original skin slots, and
+compare against written interpolation on the same output window. The complete
+native-domain owner is `SceneSourcePoseBounds.EncloseCore`; arbitrary transform
+range boxes alone cannot supply its stored-Float32 producer premises. All owned
+checks are terminal and runtime work is committed. Peer dirt and other consumer
+pins remain untouched. GUI/rendered fidelity, R1/R2, full animation/corpus/platform
+and release gates remain open; all six milestones and TB1-TB6 stay active.
 
 **Last verified runtime: qualified Granny texture selection (October 5).**
 

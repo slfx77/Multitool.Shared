@@ -1,0 +1,65 @@
+{
+  "schema": "callable-review-v1",
+  "scope": "Native transform Taylor primitives and focused tests; consumer source-motion integration remains outstanding.",
+  "hashDefinition": "Exact full-file SHA-256; edits invalidate these rows.",
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2TransformTaylor.cs",
+      "sourceSha256": "5faaff4a2b48ee9f7b1d14c6efc5a1bfa51985b7523672adf50217294a92e0cf",
+      "callables": [
+        "BuildLocalComposite",
+        "ComposeWorld",
+        "ComposeSkinMatrix",
+        "Validate",
+        "ValidateLanes",
+        "Publish",
+        "BuildComposite",
+        "X87Rotation",
+        "X87Product",
+        "ComposeFull",
+        "TranslationLane",
+        "ComposeSseAffine",
+        "SseRotation",
+        "Add",
+        "Subtract",
+        "Multiply",
+        "Twice",
+        "SseAdd",
+        "SseSubtract",
+        "SseMultiply",
+        "SseDoubledProduct",
+        "Store"
+      ],
+      "inputSizeVariables": "Exactly16 frame/matrix lanes, three spatial axes, at most27 source reduction-order entries. K: fixed test sample count.",
+      "time": "O(1) per composition; fixed native matrix, quaternion and inverse-bind operation counts.",
+      "auxiliarySpace": "O(1) bounded scalar spans/fixture arrays; no hierarchy traversal, retained cache or per-time history.",
+      "assumptionsAndExternalCosts": "Exact source producer must have completed original finite-domain/affine admission. Derivatives retain the caller-established common parameter; no clocks or parent identity are inferred. Native x87 partial stores, operation order, SSE stores, dispatch and inverse binds remain explicit. SourcePoseBounds.EncloseCore supplies qualified stored-Float32 producer premises; arbitrary public TransformBounds alone does not. Test assertion/report allocation remains external.",
+      "status": "source-reviewed; focused checks passed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2TransformTaylorTests.cs",
+      "sourceSha256": "1d634ca4e9fa1140694a25c81349f8b9f5c8d3dcda303e3ae26c8ba406d6ac01",
+      "callables": [
+        "EveryDispatchEnclosesOriginalNativeExecution",
+        "ShearAndTranslationDerivativesMatchIndependentPolynomials",
+        "TranslationOnlyRetainsParentAndAnalyticDerivatives",
+        "RetainedNativeMatrixCaptureIsEnclosed",
+        "InvalidInputsAndCancellationPreserveDestination",
+        "Frame",
+        "Parent",
+        "VariableFrame",
+        "FrameNodes",
+        "MatrixNodes",
+        "AssertMatrix",
+        "AssertRuntime",
+        "AssertReference",
+        "Sentinels"
+      ],
+      "inputSizeVariables": "Exactly16 frame/matrix lanes, three spatial axes, at most27 source reduction-order entries. K: fixed test sample count.",
+      "time": "O(K) per fixed-size native fixture, with constant work per matrix/derivative assertion.",
+      "auxiliarySpace": "O(1) bounded scalar spans/fixture arrays; no hierarchy traversal, retained cache or per-time history.",
+      "assumptionsAndExternalCosts": "Exact source producer must have completed original finite-domain/affine admission. Derivatives retain the caller-established common parameter; no clocks or parent identity are inferred. Native x87 partial stores, operation order, SSE stores, dispatch and inverse binds remain explicit. SourcePoseBounds.EncloseCore supplies qualified stored-Float32 producer premises; arbitrary public TransformBounds alone does not. Test assertion/report allocation remains external.",
+      "status": "source-reviewed; focused checks passed"
+    }
+  ]
+}

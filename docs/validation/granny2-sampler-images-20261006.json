@@ -3,7 +3,7 @@
   "date": "2026-10-06",
   "baseCommit": "d8dc27235dbc7d55bc426d094a7f8d11ecb2533b",
   "scope": "Complete PC24 sampler normalization images after original finite-domain admission; retained source arithmetic, values and output formats are unchanged.",
-  "status": "focused-tests-pass-consumer-validation-pending",
+  "status": "focused-tests-pass-consumer-build-pass-retail-animation-incomplete",
   "sources": [
     {
       "path": "src/Slfx77.Multitool.Core/Models/SceneGranny2QuaternionSampler.cs",
@@ -140,5 +140,50 @@
     "buildWarnings": 759,
     "buildErrors": 0,
     "correctedDiagnostic": "S3973 nested foreach braces in the new test only; unchanged runtime. Final build314/0 and affected11/11 pass."
+  },
+  "consumer": {
+    "application": "AweMultitool",
+    "candidate": "5337f5ba9898cc564d9d2e76d3a159dee83fb8c6",
+    "receipt": "../AweMultitool/docs/validation/granny2-sampler-image-adoption-20261006.json",
+    "buildWarnings": 563,
+    "buildErrors": 0,
+    "buildSeconds": 145.26,
+    "newChangedFileDiagnostics": 0,
+    "publicationSucceeded": false,
+    "fidelityVerified": false,
+    "elapsedSeconds": 114.1351218,
+    "peakWorkingSetBytes": 103841792,
+    "sourceWork": 1048571,
+    "sourceWorkLimit": 1048576,
+    "visitedVertices": 542267,
+    "acceptedWindows": 69,
+    "lastAcceptedStopSeconds": 1.7384766E-10,
+    "failure": "Source pose bounds exceed the aggregate work budget.",
+    "acceptedPinChanged": false
+  },
+  "windowReplay": {
+    "status": "diagnostic-assertion-failed-replay-returned-complete-window",
+    "runs": [
+      "TestOutput/near-zero-position-20261006/point-image-consumer-5337",
+      "TestOutput/near-zero-position-20261006/point-image-consumer-5337-bits"
+    ],
+    "firstRunSeconds": 32.5850004,
+    "secondRunSeconds": 37.92,
+    "outputTimes": [
+      1.7384766E-10,
+      1.7384841E-10
+    ],
+    "outputTimeBits": [
+      "2F3F25C4",
+      "2F3F25FA"
+    ],
+    "completeStoredTimeCount": 55,
+    "actualDeclinedBits": "3F40F8BD4F31A8A6",
+    "expectedDeclinedBits": "3F40F8BD4F31A8A6",
+    "admissionIsNull": false,
+    "currentNode": 42,
+    "currentVertex": 1394,
+    "meaning": "The exact frozen payload and inputs, original116 requested keys and two repair batches were checked. The complete-window result was nonnull. Progress retained a first-pass declined bound while the second motion pass completed. End-of-traversal vertex1394 is not an identified failed vertex. Do not relax the replay assertion or use this as full-clip acceptance.",
+    "next": "Separate current and first-pass geometry outcomes and capture an actual over-limit wider window before additional contraction work or unchanged full-clip runs."
   }
 }

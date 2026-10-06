@@ -12,36 +12,35 @@ consumer integration and release acceptance remain separate states.
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
 **Active: complete AWE real-model animated export (October 6).**
 
-Canonical Shared1c2e5e2d skips optional position motion for already-compliant
-raw points during export admission. Full measurements still refine every point;
-all original four-slot, normal, source-ownership and cancellation checks remain.
-No accuracy, work limit, serialized data or output format changes. The active
-runtime file is ModelGltfGranny2StaticMeasurement.cs, with one new behavioral
-case in ModelGltfGranny2MotionPreparationTests.cs. All77 focused cases pass;
-the one changed test passes again after warning cleanup. Final Full build has
-254 warnings/zero errors and no changed-file diagnostics. Source is committed.
+Shared5337f5ba contracts already-admitted PC24 quaternion normalization over
+complete small register domains, reusing the original native kernel. It preserves
+the retained W register, original grids and all finite-domain checks. PC53 and
+wider-exponent W decline; caps, accuracy, source arithmetic and serialized outputs
+are unchanged. Runtime files: SceneGranny2SamplerImages, SceneGranny2CurveBounds,
+and the accessibility-only change in SceneGranny2QuaternionSampler. Source is
+committed in canonical Shared. All268 focused Core cases pass; final affected11
+pass after one test-brace warning repair. Full final build314 warnings/0 errors,
+with no changed-file diagnostics.
 
-The exact d27fbdf7 Reporter diagnostic reproduces node42/vertex149's position
-bound .0010493812972745384 versus .0005. The optional point image cannot admit
-18,432 native frame combinations across12 varying lanes. A bounded exact-state
-reuse experiment reduces256 forearm transitions to76 states, but still reaches
-at least1,025 hand states after1,871 transitions. It cannot finish within the
-existing1,024-state bound, so no production state cache or cap increase was added.
-This rules out that proposed shortcut; it does not establish conversion success.
+The completed source-only probe uses exact AWE build39/Shared1c2e5e2d inputs.
+Historical Hand node35 has four pre-normalization tuples; the complete native
+image fixes its W range to0.3409635126590729 and tightens final pose Y/Z/W.
+The later Hand interval gains no scalar tightening. The earlier same-store-cell
+proposal offered no useful result and was not implemented. These are numerical
+findings, not a completed conversion. Source-hand-4 took2.37seconds.
 
-AWE63165cd records exact1c2e5e2d build39: Full portable563 warnings/0 errors in149.32s, no changed-file diagnostics. Real Reporter reaches482800 vertex visits/55 tiny accepted windows, then exhausts the unchanged1048576 source-work limit at105.157s; no output. Earlier d27 reached386280 visits/25 windows before120s cancellation; cutoffs differ, so no complete-clip speedup claim. Candidate checkout is clean; accepted pin703e34e6 remains unchanged.
+AWEcc4a3b1 records exact5337f5ba build40: Full portable563 warnings/0 errors in145.26s, no changed-file diagnostics. Real Reporter exhausts the unchanged1048576 source-work allowance after114.135s,542267 vertex visits and69 accepted tiny windows; no output. The furthest accepted time is only1.7384766e-10s. Accepted pin703e34e6 stays unchanged. A frozen-payload replay of the last recorded55-time window returns a complete result after its motion retry; a stale first-pass declined bound remains in progress. Its end-of-traversal vertex1394 is not a failed vertex. Both failed diagnostic assertions and exact matching bound bits are retained.
 
-Next: Use the existing CoreSourceQuaternionProbe for Hand node35 to identify mapped source times, selected curve controls and raw versus finalized bounds; no further full-clip run until a useful source change. Preserve original accuracy/work limits.
+Next: Distinguish first-pass rejection from completed motion retry and identify a wider genuinely over-limit window driving subdivision/source work. Reuse existing source/point machinery; complete-time Float32 enumeration is only a reviewed candidate, with no production implementation or cache. No unchanged full-clip rerun.
 
-Current receipt: docs/validation/granny2-conditional-point-motion-20261006.json.
-Earlier d27fbdf7 tuple-to-point refinement passes46 Core/67 Media cases;
-6d19ba3c identity reset-key compaction passes67 Media cases. Earlier real
-Reporter120-second cancellations and diagnostic outputs remain historical.
-The accepted application pin is unchanged until actual adoption passes.
-M1-M6/TB1-TB6, complete retail animation, Blender, GUI and release gates remain
-open. Peer dirt and BMT ownership/pins are preserved; no planned changes to
-its SceneNode/TRS/channel-base/evaluator files. No WSL, backups, new checkouts,
-payload copies or publication.
+Receipts: docs/validation/granny2-sampler-images-20261006.json and AWE's
+docs/validation/granny2-sampler-image-adoption-20261006.json. Prior1c2e5e2d
+real Reporter exhausted1048576 source work after105.157seconds/482800 vertex
+visits/55 tiny accepted windows; no output. Historical failures remain recorded.
+The accepted AWE Shared pin703e34e6 remains until actual adoption passes.
+All M1-M6/TB1-TB6, complete retail animation, Blender, GUI, quality and release
+gates remain open. Peer dirt, BMT source and claims/pins are preserved. No WSL,
+backup, new checkout, payload copy, system change or publication.
 **Last verified runtime: qualified Granny texture selection (October 5).**
 
 Canonical AWE `3a049ca` uses retained LCP engine texture-selection rules for the

@@ -10,39 +10,29 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
-**Active: tighten the completed destination hierarchy bound (October 6).**
+**Active: check signed destination hierarchy bounds in AWE (October 6).**
 
-AWE7e790bd now adopts exact Shared703e34e6 in its canonical working checkout.
-Shared670d1719 retains one immutable completed local-envelope window for retries;
-703e34e6 checks initial endpoints and the prior bounded repaired-key batch before
-further interior discovery. Shared Full builds pass698 warnings/0errors; separate,
-overlapping focused runs pass44 and29 cases. No error limit or work budget changed.
+Canonical Shared 839cda87 retains signed deviations from completed destination
+runtime/reference images alongside the existing unsigned hierarchy cuts. Exact
+reference/output owners, complete original traversal, descendant losses and all
+accuracy/work limits remain required. One borrowed runtime reference is added per
+node; no additional matrix array or per-vertex heap allocation is introduced.
 
-Actual AWE Full portable build16 passes563 warnings/0errors in3:44.93; Windows
-build2 passes215 warnings/0errors in7:26.48. All nine static cases and both retained
-sparse/quadratic animation cases pass under their unchanged120-second limits.
-They verify actual operation publication, independent saved-GLB replay/seek and
-compatibility preparation. Runner times are91.605/79.517seconds. The premature
-build15 was canceled before validation and is explicitly excluded. All owned
-builds/tests are terminal; no unchanged test rerun is needed.
+All 173 focused Core hierarchy/skin/motion cases pass. After one test-only analyzer
+repair, the final incremental Full build passes with 314 warnings / 0 errors,
+zero changed-file diagnostics, and all eight changed cases pass again. These eight
+cases overlap the 173-case run. Receipt and source-hashed callable review:
+docs/validation/granny2-signed-destination-cuts-20261006.json and
+docs/complexity/granny2-signed-destination-cuts.json.
 
-Real Reporter native export remains refused and publishes no GLB. Preflight now
-reaches a complete irreducible endpoint result in10.301637seconds, with87730 source
-work items and no resampling. At clip0,time0,node42,vertex155 its conservative
-position bound is0.0005055947043673954 against0.0005; normal remains below0.1degree.
-The optional destination witness completed. This is not measured displacement.
-Prior timeout/work-exhaustion receipts remain historical and are not erased.
+AWE 7e790bd retains accepted pin 703e34e6 (Full portable 563/0, Windows 215/0,
+static nine and unchanged sparse/quadratic native export/readback/seek passes).
+Its clean working submodule is now candidate 839cda87. Full portable build17 is
+running after the local pin switch completed; next is a bounded actual Reporter
+export before any further consumer adoption. Prior Reporter 703e34e6 refuses at
+clip 0, time 0, node 42, vertex 155: conservative position bound
+0.0005055947043673954 exceeds 0.0005. No output or measured displacement.
 
-Next implementation: retain signed deviations from completed destination runtime
-and reference matrix images at hierarchy cuts, with an independent signed-dot
-candidate alongside existing absolute bounds. Preserve cancellation, full original
-admission, descendant error, palette/point roundoff and all limits. Do not apply
-this destination witness to unqualified native source errors. Relevant next files:
-SceneHierarchyArithmeticCertificate.cs and SceneHierarchyPointComparison.cs.
-No code for this next candidate has been written or validated yet.
-
-Receipts: docs/validation/granny2-written-local-reuse-20261006.json,
-granny2-repair-preflight-20261006.json and AWE's native-normal-adoption-20261005.json.
 The eight-game gallery retains corrected front/three-quarter source renders from
 544faa3/cee50839; source renders do not establish exported-animation fidelity.
 Automatic source-facing cameras, BFBB/Movie idle root motion and outfit assembly,

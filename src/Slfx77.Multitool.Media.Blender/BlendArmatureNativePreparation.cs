@@ -190,9 +190,10 @@ internal static class BlendArmatureNativePreparation
             else writer.WriteNull("parent");
             writer.WriteBoolean("directMatrix", layout.IsDirectMatrix(index));
             writer.WriteStartArray("localMatrix");
+            var destinationLocal = layout.GetDestinationRestMatrix(index);
             for (var row = 0; row < 4; row++)
                 for (var column = 0; column < 4; column++)
-                    BlenderPackageNumberWriter.Write(writer, node.LocalTransform[row, column], "G17");
+                    BlenderPackageNumberWriter.Write(writer, destinationLocal[row, column], "G17");
             writer.WriteEndArray();
             if (node.LocalTrs is { } trs)
             {

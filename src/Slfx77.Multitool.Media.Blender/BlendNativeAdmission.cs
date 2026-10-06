@@ -66,7 +66,7 @@ internal static class BlendNativeAdmission
         foreach (var node in document.Nodes)
         {
             token.ThrowIfCancellationRequested();
-            if (node.Granny2Transform is not null) return true;
+            if (node.Granny2Transform is not null || node.RigidSkinBinding is not null) return true;
         }
         foreach (var clip in document.Animations)
         {

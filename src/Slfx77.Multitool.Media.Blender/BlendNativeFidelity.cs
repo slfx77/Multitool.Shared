@@ -155,10 +155,15 @@ internal static class BlendNativeFidelity
                         "matrix-component", observed, observed));
             }
             if (row.FeatureId == "transform")
+            {
+                if (result.Hierarchy.Source.Nodes[node].RigidSkinBinding is not null)
+                    return Row(row, ModelFidelityOutcome.Converted, BlendReasonCodes.NodeMatrix,
+                        "The rigid palette association uses its selected inverse bind or joint-local identity under the original joint, without vertex skinning. Original declarations remain retained; complete world and geometry errors are reported separately.");
                 return Row(row, ModelFidelityOutcome.Converted, BlendReasonCodes.NodeMatrix,
                     result.Hierarchy.Layout.IsDirectMatrix(node)
                         ? "The complete stored local matrix uses identity components and the native parent-inverse matrix; original declarations remain retained. Complete world and geometry errors are reported separately."
                         : "Authored local components retain their source representation within the measured mixed native hierarchy. Complete world and geometry errors are reported separately.");
+            }
         }
         if (target.Kind == SceneElementKind.Skin && row.FeatureId == "bind")
             return Row(row, ModelFidelityOutcome.Converted, "bind-native-measured",

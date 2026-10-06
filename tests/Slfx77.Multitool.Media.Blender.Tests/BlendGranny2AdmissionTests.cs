@@ -11,7 +11,7 @@ namespace Slfx77.Multitool.Media.Blender.Tests;
 /// <summary>Separates pending native plans from unprepared raw package refusals without using the GLB writer.</summary>
 public sealed class BlendGranny2AdmissionTests
 {
-    /// <summary>Supported raw sources plan as pending, while direct unprepared packages and unsupported rigid bindings refuse.</summary>
+    /// <summary>Raw sources and rigid bindings plan as pending, while every direct unprepared package still refuses.</summary>
     /// <param name="kind">Typed rest, a present empty track, raw channels or skin, or an ordinary rigid palette binding.</param>
     [Theory]
     [InlineData("rest")]
@@ -27,23 +27,14 @@ public sealed class BlendGranny2AdmissionTests
         SceneValidation.ValidateStructure(source, token);
         var writer = new ModelBlendWriter(tree.Settings);
         var options = BlendTestDocuments.Options();
-        if (kind == "rigid")
-        {
-            var planError = Assert.Throws<NotSupportedException>(() => writer.Plan(source,
-                BlendTestDocuments.UnlocatedEnvironment(), options, token));
-            Assert.Contains("rigid", planError.Message, StringComparison.OrdinalIgnoreCase);
-        }
-        else
-        {
-            var plan = Assert.IsType<BlendWritePlan>(writer.Plan(source,
-                BlendTestDocuments.UnlocatedEnvironment(), options, token));
-            Assert.NotNull(plan.NativeLayout);
-            Assert.True(plan.Fidelity.PendingCount > 0);
-            Assert.Null(plan.Recipe.NativeGeometryResult);
-            Assert.Throws<InvalidOperationException>(() => writer.ResolveFidelity(plan, token));
-            Assert.True(plan.Fidelity.PendingCount > 0);
-            Assert.Same(source, plan.Document);
-        }
+        var plan = Assert.IsType<BlendWritePlan>(writer.Plan(source,
+            BlendTestDocuments.UnlocatedEnvironment(), options, token));
+        Assert.NotNull(plan.NativeLayout);
+        Assert.True(plan.Fidelity.PendingCount > 0);
+        Assert.Null(plan.Recipe.NativeGeometryResult);
+        Assert.Throws<InvalidOperationException>(() => writer.ResolveFidelity(plan, token));
+        Assert.True(plan.Fidelity.PendingCount > 0);
+        Assert.Same(source, plan.Document);
         var request = new BlenderPackageRequest(source, options, new ModelFidelityReport([], token), []);
         var manifestError = Assert.Throws<NotSupportedException>(() => BlenderPackageWriter.BuildManifest(request, token));
         var path = Path.Combine(tree.OutputDirectory, "unsupported-granny2.zip");

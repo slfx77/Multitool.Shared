@@ -65,7 +65,7 @@ internal sealed class BlendNativeHierarchyPhase
         for (var node = 0; node < count; node++)
         {
             token.ThrowIfCancellationRequested();
-            _rest[node] = SceneAffineMatrixEnvelope.FromMatrix(Source.Nodes[node].LocalTransform);
+            _rest[node] = SceneAffineMatrixEnvelope.FromMatrix(layout.GetDestinationRestMatrix(node));
             foreach (var child in Source.Nodes[node].Children) _parents[child] = node;
         }
     }

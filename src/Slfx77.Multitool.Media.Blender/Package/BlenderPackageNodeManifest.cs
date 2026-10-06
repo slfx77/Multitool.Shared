@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Text.Json.Serialization;
+using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.Media.Blender.Package;
 
@@ -12,8 +13,9 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 /// <param name="Parent">The parent node index derived from the document's child lists, or null for a topological root.</param>
 /// <param name="Children">Exact child node indices in source order.</param>
 /// <param name="LocalMatrix">
-///     Sixteen row-major values of the authored row-vector local matrix (v' = v × M; translation in
-///     elements 12–14).
+///     Sixteen row-major values of the executed row-vector local matrix (v' = v × M; translation in
+///     elements 12–14). An explicit rigid binding uses its selected inverse bind; the original identity-local
+///     declaration and binding remain in the source snapshot.
 /// </param>
 /// <param name="Trs">The authored translation, rotation and scale, or null for a matrix-only node.</param>
 /// <param name="Mesh">The reusable mesh index, or null for a node without geometry.</param>
@@ -50,6 +52,11 @@ public sealed record BlenderPackageNodeManifest(
     /// <summary>Original raw rest-frame bits, component dispatch and precision, separate from the executed local matrix.</summary>
     [JsonConverter(typeof(BlenderPackageRawJsonConverter))]
     public string? Granny2Transform { get; init; }
+
+    /// <summary>Original rigid palette association, retained separately from its bounded direct-matrix lowering.</summary>
+    /// <remarks>This additive metadata does not select another execution path. Its node remains unskinned and
+    /// uses the existing direct-matrix layout, with the selected inverse bind or joint-local identity as its local.</remarks>
+    public SceneRigidSkinBinding? RigidSkinBinding { get; init; }
 
     /// <summary>Version thirteen's explicit identity-component and complete parent-inverse layout; null keeps authored TRS.</summary>
     public bool? DirectMatrix { get; init; }

@@ -4414,6 +4414,7 @@ def _create_node_object(ctx, index, entry, world):
         _set_prop(obj, "mt_source_trs", entry["trs"])
     _set_prop(obj, "mt_world_composition", entry.get("worldComposition"))
     _set_prop(obj, "mt_granny2_transform", entry.get("granny2Transform"))
+    _set_prop(obj, "mt_rigid_skin_binding", entry.get("rigidSkinBinding"))
     if entry.get("role") is not None:
         _set_prop(obj, "mt_role", _enum(entry.get("role"), NODE_ROLES, what="node role"))
     _set_prop(obj, "mt_presentation", entry.get("presentation"))
@@ -6692,12 +6693,53 @@ def _animation_granny2_rest(source):
         raise PackageError("Raw Granny 2 rest metadata requires sixteen unchanged finite Float32 component encodings.")
 
 
+def _animation_rigid_skin_binding(manifest, index, node):
+    """Validate rigid palette provenance against its already lowered direct rest, without changing source metadata."""
+    binding = node["rigidSkinBinding"]
+    if not isinstance(binding, dict) or set(binding) != {"skinIndex", "jointIndex"}:
+        raise PackageError("A rigid skin binding requires exactly its original skinIndex and jointIndex.")
+    if (node.get("directMatrix") is not True or node.get("trs") is not None or node.get("skin") is not None
+            or node.get("worldComposition") not in (None, "Standard") or "granny2Transform" in node):
+        raise PackageError("A rigid skin binding requires an unskinned standard direct-matrix mesh node without TRS or native rest metadata.")
+    mesh_index = _animation_integer(node.get("mesh"), "rigid skin binding mesh")
+    meshes = manifest.get("meshes")
+    if not isinstance(meshes, list) or mesh_index >= len(meshes) or not isinstance(meshes[mesh_index], dict):
+        raise PackageError("A rigid skin binding requires its original mesh.")
+    skin_index = _animation_integer(binding["skinIndex"], "rigid skin binding skinIndex")
+    joint_index = _animation_integer(binding["jointIndex"], "rigid skin binding jointIndex")
+    skins = manifest.get("skins")
+    if not isinstance(skins, list) or skin_index >= len(skins) or not isinstance(skins[skin_index], dict):
+        raise PackageError("A rigid skin binding names an absent original skin.")
+    skin = skins[skin_index]
+    joints = skin.get("joints")
+    if not isinstance(joints, list) or not 1 <= len(joints) <= 65_536 or joint_index >= len(joints):
+        raise PackageError("A rigid skin binding names an absent original palette joint.")
+    joint_node = _animation_integer(joints[joint_index], "rigid skin binding joint node")
+    parent = _animation_integer(node.get("parent"), "rigid skin binding immediate parent")
+    if joint_node >= len(manifest["nodes"]) or joint_node == index or parent != joint_node:
+        raise PackageError("A rigid skin binding must remain the immediate child of its exact original palette joint.")
+    mode = skin.get("bindMode", "InverseBind")
+    if mode == "JointLocalIdentity":
+        # Retained inverse binds do not participate in this binding mode. Existing palette validation still applies.
+        expected = np.eye(4)
+    elif mode == "InverseBind":
+        binds = skin.get("inverseBinds")
+        if not isinstance(binds, list) or len(binds) != len(joints):
+            raise PackageError("A rigid skin binding requires the matching original inverse-bind palette.")
+        expected = _animation_matrix(binds[joint_index], "rigid skin binding inverse bind")
+    else:
+        raise PackageError("A rigid skin binding has an unsupported bind interpretation.")
+    actual = _animation_matrix(node.get("localMatrix"), "rigid skin binding direct rest")
+    if actual.astype(F32).tobytes() != expected.astype(F32).tobytes():
+        raise PackageError("A rigid skin binding direct rest must preserve its selected Float32 inverse bind or identity.")
+
+
 def _animation_native_layout(manifest):
     """Validate explicit original-node matrix selection in versions thirteen through seventeen before scene mutation."""
     nodes = manifest.get("nodes") or []
     explicit = manifest.get("packageVersion") in (13, 14, 15, 16, 17)
     if not explicit:
-        if any("directMatrix" in node or "granny2Transform" in node for node in nodes):
+        if any("directMatrix" in node or "granny2Transform" in node or "rigidSkinBinding" in node for node in nodes):
             raise PackageError("Explicit node matrix layouts require package version 13 through 17.")
         return frozenset()
     if (_evaluation_version(manifest) != 4 or not isinstance(nodes, list) or not 0 < len(nodes) <= 65_536
@@ -6711,6 +6753,8 @@ def _animation_native_layout(manifest):
         raise PackageError("Explicit native hierarchy bounds require original node targets.")
     selected = set()
     for index, node in enumerate(nodes):
+        if "rigidSkinBinding" in node:
+            _animation_rigid_skin_binding(manifest, index, node)
         if "granny2Transform" in node:
             _animation_granny2_rest(node["granny2Transform"])
         if "directMatrix" in node:
@@ -6744,6 +6788,8 @@ def _animation_native_layout(manifest):
             index = channel.get("node")
             if type(index) is not int or not 0 <= index < len(nodes):
                 raise PackageError("A transform channel requires an exact original node index.")
+            if "rigidSkinBinding" in nodes[index]:
+                raise PackageError("A rigid skin binding cannot execute a transform channel on its bound node.")
             if (prop == "LocalMatrix") != (index in selected):
                 raise PackageError("A direct matrix node cannot execute component, Euler or basis channels; every LocalMatrix target must be selected.")
     return frozenset(selected)

@@ -268,7 +268,7 @@ internal static class BlenderPackageManifestBuilder
             }
 
             nodes.Add(new BlenderPackageNodeManifest(node.Name, parents[index], node.Children,
-                ToArray(node.LocalTransform), trs,
+                ToArray(layout?.GetDestinationRestMatrix(index) ?? node.LocalTransform), trs,
                 node.MeshIndex, node.SkinIndex, OptionalName(node.Role), node.MorphWeights?.ToArray(), billboard,
                 presentation,
                 node.ExtrasJson)
@@ -278,6 +278,7 @@ internal static class BlenderPackageManifestBuilder
                 WorldComposition = node.WorldComposition == SceneWorldComposition.Standard ? null : Name(node.WorldComposition),
                 Granny2Transform = node.Granny2Transform is { } rawRest
                     ? BlendGranny2RestMetadata.Create(rawRest, cancellationToken) : null,
+                RigidSkinBinding = node.RigidSkinBinding,
                 DirectMatrix = layout?.IsDirectMatrix(index) == true ? true : null
             });
         }

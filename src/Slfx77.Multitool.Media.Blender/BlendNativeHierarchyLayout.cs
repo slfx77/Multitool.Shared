@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 
@@ -26,6 +27,21 @@ internal sealed class BlendNativeHierarchyLayout
 
     /// <summary>Returns whether one original node executes identity components and a complete parent-inverse matrix.</summary>
     internal bool IsDirectMatrix(int nodeIndex) => _direct[nodeIndex];
+
+    /// <summary>Returns the exact stored destination local used by measurement, comparison and final import.</summary>
+    /// <param name="nodeIndex">The original node index in this layout's structurally validated source.</param>
+    /// <returns>The selected rigid palette's inverse bind, identity for joint-local binding, or the authored local.</returns>
+    /// <remarks>A rigid node remains an unskinned child of its palette joint. Its original identity-local declaration
+    /// stays in the source document; complete hierarchy and geometry comparison must bound destination arithmetic.
+    /// Selection takes constant time and allocates no storage.</remarks>
+    internal Matrix4x4 GetDestinationRestMatrix(int nodeIndex)
+    {
+        var node = Source.Nodes[nodeIndex];
+        if (node.RigidSkinBinding is not { } binding) return node.LocalTransform;
+        var skin = Source.Skins[binding.SkinIndex];
+        return skin.BindMode == SceneSkinBindMode.JointLocalIdentity
+            ? Matrix4x4.Identity : skin.InverseBindMatrices[binding.JointIndex];
+    }
 
     /// <summary>Requires the same immutable document association before another component consumes the layout.</summary>
     internal void RequireSource(ModelDocument document)
@@ -80,8 +96,8 @@ internal sealed class BlendNativeHierarchyLayout
         {
             cancellationToken.ThrowIfCancellationRequested();
             var node = document.Nodes[index];
-            if (node.Billboard is not null || BlendBillboardConstraints.IsCameraFacing(node) || node.RigidSkinBinding is not null)
-                throw new NotSupportedException("Explicit native hierarchy layout does not substitute presentation or rigid skin binding helpers.");
+            if (node.Billboard is not null || BlendBillboardConstraints.IsCameraFacing(node))
+                throw new NotSupportedException("Explicit native hierarchy layout does not substitute presentation helpers.");
             if (!Enum.IsDefined(node.WorldComposition) ||
                 (!direct[index] && (node.LocalTrs is null || node.WorldComposition != SceneWorldComposition.Standard || node.Granny2Transform is not null)))
                 throw new NotSupportedException("A matrix-only or native source node requires its explicit direct matrix layout.");

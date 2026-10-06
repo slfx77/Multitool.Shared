@@ -36,11 +36,16 @@ internal static class SceneGranny2ImageRefinement
         var result = precision == SceneGranny2Precision.Pc24 ? binary64.Round(Pc24Unit, 0) : binary64;
         result.RequireFinite();
         if (precision != SceneGranny2Precision.Pc24) return result;
+        var low = binary64.LowInclusive;
+        var high = binary64.HighInclusive;
+        // Outward bounds around zero can be binary64 subnormals even after the actual source
+        // execution was admitted. The optional PC24 endpoint kernel rejects these values;
+        // retain the same fallback directly instead of throwing for each zero-valued operation.
+        if (double.IsSubnormal(low) || double.IsSubnormal(high)) return result;
         try
         {
             var arithmetic = new SceneGrannyCurveArithmetic(true);
-            var image = Bound.FromBounds(arithmetic.Round(binary64.LowInclusive),
-                arithmetic.Round(binary64.HighInclusive));
+            var image = Bound.FromBounds(arithmetic.Round(low), arithmetic.Round(high));
             var error = (image - value.Value).Magnitude();
             return new Node(value.Value, value.First, value.Second, Math.Min(result.Error, error));
         }

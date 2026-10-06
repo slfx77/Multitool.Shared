@@ -3,7 +3,7 @@
   "date": "2026-10-06",
   "scope": "Single-TRS-first candidate generation for Granny2 matrix chords, retaining the existing two-node representation and complete SVD fallback. Three source files only; no accuracy, source-evidence, topology or consumer-pin changes.",
   "runtimeCommit": "fa2557f69474f6c3c98d591263a4fd7b40abc57d",
-  "status": "source-reviewed-component-tests-pass-consumer-pending",
+  "status": "component-tests-pass-consumer-build-pass-retail-cancelled",
   "hashDefinition": "Exact full-file SHA256 binds every callable group below. Subsequent source changes invalidate the affected review. Tests ran against the final uncommitted source before the runtime commit; run.json records the then-current base HEAD and exact assembly hashes.",
   "validation": {
     "analyzerProfile": "Full",
@@ -37,8 +37,36 @@
       "scope": "Combined animated-affine/factorization, builder/writer/visibility and timestamp-sharing fixtures; all six new single-TRS cases passed."
     },
     "consumer": {
-      "status": "pending",
-      "note": "Actual AWE build24 and unchanged retail export are parent-owned follow-up validation. No retail acceptance, trajectory fidelity, file-size or performance improvement is established by these component results."
+      "status": "not-adopted",
+      "applicationReceiptCommit": "844c1b4",
+      "applicationReceipt": "../AweMultitool/docs/validation/native-normal-adoption-20261005.json#singleTrsCandidate",
+      "candidatePin": "fa2557f69474f6c3c98d591263a4fd7b40abc57d",
+      "acceptedPin": "703e34e6089a500eb846f3cd637383177f502b30",
+      "build": {
+        "elapsed": "00:03:13.84",
+        "errors": 0,
+        "warnings": 563,
+        "profile": "Full"
+      },
+      "retail": {
+        "visitedVertices": 515269,
+        "watchdogKilled": false,
+        "sourceWork": 929934,
+        "window": [
+          0.023050576,
+          0.023050576
+        ],
+        "attempts": 482,
+        "publicationSucceeded": false,
+        "outcome": "cooperative cancellation at original120s",
+        "requestedKeys": 124,
+        "geometryMilliseconds": 106391.4015,
+        "lastRefusal": null,
+        "elapsedSeconds": 121.2431166,
+        "refinementPasses": 1,
+        "peakWorkingSetBytes": 119496704
+      },
+      "next": "Inspect repeated geometry/normal work in refinement discovery. No threshold, accuracy, watchdog or work limit changed. Position at cancellation is progress context, not full-clip acceptance or a measured trajectory error."
     }
   },
   "reviews": [

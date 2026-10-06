@@ -325,10 +325,16 @@ internal static class SceneGranny2TransformTaylor
     /// <summary>Stores the SSE product before its independently stored addition to itself.</summary>
     /// <param name="a">First stored factor.</param><param name="b">Second stored factor.</param>
     /// <returns>The native doubled-product certificate.</returns>
+    /// <remarks>Doubling a stored Float32 value is exact whenever the result remains finite, including gradual
+    /// underflow values in the original source model without FTZ. The original addition and store still admit
+    /// their complete finite domain first. Only newly charged rounding is removed; the unchanged sum reference,
+    /// both derivatives and twice the carried product error remain represented.</remarks>
     private static Node SseDoubledProduct(Node a, Node b)
     {
         var product = SseMultiply(a, b);
-        return SseAdd(product, product);
+        var unrounded = product.Add(product);
+        var original = Store(Round(unrounded, SceneGranny2Precision.Pc53));
+        return new Node(original.Value, original.First, original.Second, Math.Min(original.Error, unrounded.Error));
     }
 
     /// <summary>Charges one explicit Float32 store without changing the reference derivatives.</summary>

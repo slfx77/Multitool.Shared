@@ -194,7 +194,8 @@ internal sealed class SceneSourcePoseTaylor
                 var admitted = Source.NativeFrames[node] ?? throw new NotSupportedException("A source Taylor track has no admitted native frame.");
                 SceneGranny2SrtTaylor.EncloseAdmitted(track, start, stop, admitted.RotationSigns, frame, token);
                 SceneMotionRuntimeImages.ContractErrors(frame, admitted.Lanes, token);
-                SceneGranny2TransformTaylor.BuildLocalComposite(frame, admitted.Components, admitted.Precision, local, token);
+                // Source already admitted the original native local composite. ComposeWorlds consumes
+                // this frame or a rigid palette replacement; it never reads this node's Taylor local matrix.
             }
             else
             {

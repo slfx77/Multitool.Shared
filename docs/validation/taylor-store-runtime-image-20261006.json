@@ -19,542 +19,60 @@
     "sha256": "1ae7c7964e43c4ecc00fa046c3d92230c2747539a8516c63c60a8aa7bc8e57ed",
     "passed": true,
     "seconds": 40.1502384,
-    "refused": {
-      "available": true,
-      "completed": true,
-      "vertex": 161,
-      "indices": [
-        41,
-        0,
-        0,
-        0
-      ],
-      "sourceWeights": "/wAAAA==",
-      "writtenWeights": [
-        1,
-        0,
-        0,
-        0
-      ],
-      "first": 3.1044087E-11,
-      "last": 3.4148497E-11,
-      "beforeMotion": 0.0005882848252106441,
-      "actualSelected": 0.0005882848252106441,
-      "replayed": 0.0005882848252106441,
-      "rawCandidate": 0.17781234868794535,
-      "rawViaRefine": 0.17781234868794535,
-      "selected": 0.0005882848252106441,
-      "bitwiseMatched": true,
-      "remainderScale": {
-        "Low": 1.2046694754607804E-24,
-        "High": 1.2046694754607819E-24
+    "cases": [
+      {
+        "vertex": 161,
+        "rawCandidate": 0.17781234868794535,
+        "selected": 0.0005882848252106441,
+        "bitwiseMatched": true,
+        "sourceErrors": [
+          0.09039238245145689,
+          0.054795783891667026,
+          0.08679701076187601
+        ],
+        "destinationErrorMaxima": [
+          0.02461672478722932,
+          0.022627718004827106,
+          0.024513770178775655
+        ],
+        "endpointResidualMaxima": [
+          1.1815304112872129E-05,
+          1.3926432245625621E-05,
+          3.4742882188965045E-06
+        ],
+        "curvatureMaxima": [
+          1.256258414953432E-23,
+          4.000639541675794E-22,
+          3.261040426213065E-22
+        ]
       },
-      "axes": [
-        {
-          "axis": 0,
-          "maximum": 0.1150209225427991,
-          "groupings": [
-            {
-              "grouping": 0,
-              "name": "point-first",
-              "firstEndpointResidual": 1.181529964355832E-05,
-              "lastEndpointResidual": 1.181530389260388E-05,
-              "maximumEndpointResidual": 1.181530389260388E-05,
-              "curvatureMagnitude": 10.428241443346254,
-              "curvatureContribution": 1.256258414953432E-23,
-              "sourceError": 0.09039238245145689,
-              "destinationError": 0.02459486721873713,
-              "sourceFirstValue": {
-                "Low": -33.419338114225255,
-                "High": -33.41933811385078
-              },
-              "sourceLastValue": {
-                "Low": -33.419338114229106,
-                "High": -33.41933811384695
-              },
-              "destinationFirstValue": {
-                "Low": -33.41932629906502,
-                "High": -33.41932629892561
-              },
-              "destinationLastValue": {
-                "Low": -33.419326299065474,
-                "High": -33.41932629892521
-              },
-              "sourceSecond": {
-                "Low": -10.428289379953155,
-                "High": -10.401788362290715
-              },
-              "destinationSecond": {
-                "Low": -4.793660690895259E-05,
-                "High": -4.793660690237259E-05
-              },
-              "completeAxisBound": 0.11499906497408664
-            },
-            {
-              "grouping": 1,
-              "name": "matrix-first",
-              "firstEndpointResidual": 1.181529983540486E-05,
-              "lastEndpointResidual": 1.1815304112872129E-05,
-              "maximumEndpointResidual": 1.1815304112872129E-05,
-              "curvatureMagnitude": 10.428241443346254,
-              "curvatureContribution": 1.256258414953432E-23,
-              "sourceError": 0.09039238245145689,
-              "destinationError": 0.02461672478722932,
-              "sourceFirstValue": {
-                "Low": -33.419338114225255,
-                "High": -33.41933811385078
-              },
-              "sourceLastValue": {
-                "Low": -33.419338114229106,
-                "High": -33.41933811384695
-              },
-              "destinationFirstValue": {
-                "Low": -33.41932629906524,
-                "High": -33.41932629892542
-              },
-              "destinationLastValue": {
-                "Low": -33.419326299065666,
-                "High": -33.41932629892499
-              },
-              "sourceSecond": {
-                "Low": -10.428289379953155,
-                "High": -10.401788362290715
-              },
-              "destinationSecond": {
-                "Low": -4.793660690895311E-05,
-                "High": -4.7936606902372125E-05
-              },
-              "completeAxisBound": 0.1150209225427991
-            }
-          ]
-        },
-        {
-          "axis": 1,
-          "maximum": 0.07743742832873977,
-          "groupings": [
-            {
-              "grouping": 0,
-              "name": "point-first",
-              "firstEndpointResidual": 1.3926430483479637E-05,
-              "lastEndpointResidual": 1.3926432245625621E-05,
-              "maximumEndpointResidual": 1.3926432245625621E-05,
-              "curvatureMagnitude": 332.0943730350238,
-              "curvatureContribution": 4.000639541675794E-22,
-              "sourceError": 0.054795783891667026,
-              "destinationError": 0.0226237689730353,
-              "sourceFirstValue": {
-                "Low": 185.76731632668358,
-                "High": 185.76731632691502
-              },
-              "sourceLastValue": {
-                "Low": 185.76731632668188,
-                "High": 185.76731632691667
-              },
-              "destinationFirstValue": {
-                "Low": 185.76730240048454,
-                "High": 185.76730240059774
-              },
-              "destinationLastValue": {
-                "Low": 185.76730240048443,
-                "High": 185.76730240059732
-              },
-              "sourceSecond": {
-                "Low": -332.0945660011369,
-                "High": -332.07920363757415
-              },
-              "destinationSecond": {
-                "Low": -0.00019296611316761903,
-                "High": -0.0001929661131625582
-              },
-              "completeAxisBound": 0.07743347929694797
-            },
-            {
-              "grouping": 1,
-              "name": "matrix-first",
-              "firstEndpointResidual": 1.3926430511901346E-05,
-              "lastEndpointResidual": 1.3926432245625621E-05,
-              "maximumEndpointResidual": 1.3926432245625621E-05,
-              "curvatureMagnitude": 332.0943730350238,
-              "curvatureContribution": 4.000639541675794E-22,
-              "sourceError": 0.054795783891667026,
-              "destinationError": 0.022627718004827106,
-              "sourceFirstValue": {
-                "Low": 185.76731632668358,
-                "High": 185.76731632691502
-              },
-              "sourceLastValue": {
-                "Low": 185.76731632668188,
-                "High": 185.76731632691667
-              },
-              "destinationFirstValue": {
-                "Low": 185.7673024004845,
-                "High": 185.76730240059774
-              },
-              "destinationLastValue": {
-                "Low": 185.76730240048443,
-                "High": 185.7673024005973
-              },
-              "sourceSecond": {
-                "Low": -332.0945660011369,
-                "High": -332.07920363757415
-              },
-              "destinationSecond": {
-                "Low": -0.0001929661131676202,
-                "High": -0.00019296611316255724
-              },
-              "completeAxisBound": 0.07743742832873977
-            }
-          ]
-        },
-        {
-          "axis": 2,
-          "maximum": 0.11131425522887058,
-          "groupings": [
-            {
-              "grouping": 0,
-              "name": "point-first",
-              "firstEndpointResidual": 3.474283976956372E-06,
-              "lastEndpointResidual": 3.4742881656057993E-06,
-              "maximumEndpointResidual": 3.4742881656057993E-06,
-              "curvatureMagnitude": 270.700012961292,
-              "curvatureContribution": 3.261040426213065E-22,
-              "sourceError": 0.08679701076187601,
-              "destinationError": 0.024509455306596924,
-              "sourceFirstValue": {
-                "Low": -5.58415606685651,
-                "High": -5.584156066497096
-              },
-              "sourceLastValue": {
-                "Low": -5.584156066860659,
-                "High": -5.584156066492943
-              },
-              "destinationFirstValue": {
-                "Low": -5.584159540781073,
-                "High": -5.584159540660033
-              },
-              "destinationLastValue": {
-                "Low": -5.584159540781108,
-                "High": -5.5841595406595355
-              },
-              "sourceSecond": {
-                "Low": 270.6733839471195,
-                "High": 270.7000374859603
-              },
-              "destinationSecond": {
-                "Low": 2.4524668373565448E-05,
-                "High": 2.4524668379755592E-05
-              },
-              "completeAxisBound": 0.11130994035663856
-            },
-            {
-              "grouping": 1,
-              "name": "matrix-first",
-              "firstEndpointResidual": 3.474284030247077E-06,
-              "lastEndpointResidual": 3.4742882188965045E-06,
-              "maximumEndpointResidual": 3.4742882188965045E-06,
-              "curvatureMagnitude": 270.700012961292,
-              "curvatureContribution": 3.261040426213065E-22,
-              "sourceError": 0.08679701076187601,
-              "destinationError": 0.024513770178775655,
-              "sourceFirstValue": {
-                "Low": -5.58415606685651,
-                "High": -5.584156066497096
-              },
-              "sourceLastValue": {
-                "Low": -5.584156066860659,
-                "High": -5.584156066492943
-              },
-              "destinationFirstValue": {
-                "Low": -5.584159540781126,
-                "High": -5.584159540659976
-              },
-              "destinationLastValue": {
-                "Low": -5.584159540781162,
-                "High": -5.584159540659479
-              },
-              "sourceSecond": {
-                "Low": 270.6733839471195,
-                "High": 270.7000374859603
-              },
-              "destinationSecond": {
-                "Low": 2.4524668373564984E-05,
-                "High": 2.4524668379756056E-05
-              },
-              "completeAxisBound": 0.11131425522887058
-            }
-          ]
-        }
-      ],
-      "note": "Exact existing Full/Start/End palette arrays and Refine arithmetic; whole-window source.Error is added once, with both destination groupings and all four source slots retained."
-    },
-    "worst": {
-      "available": true,
-      "completed": true,
-      "vertex": 518,
-      "indices": [
-        28,
-        0,
-        0,
-        0
-      ],
-      "sourceWeights": "/wAAAA==",
-      "writtenWeights": [
-        1,
-        0,
-        0,
-        0
-      ],
-      "first": 3.1044087E-11,
-      "last": 3.4148497E-11,
-      "beforeMotion": 0.001994712521818758,
-      "actualSelected": 0.001994712521818758,
-      "replayed": 0.001994712521818758,
-      "rawCandidate": 0.07570489927511204,
-      "rawViaRefine": 0.07570489927511204,
-      "selected": 0.001994712521818758,
-      "bitwiseMatched": true,
-      "remainderScale": {
-        "Low": 1.2046694754607804E-24,
-        "High": 1.2046694754607819E-24
-      },
-      "axes": [
-        {
-          "axis": 0,
-          "maximum": 0.05053472640818774,
-          "groupings": [
-            {
-              "grouping": 0,
-              "name": "point-first",
-              "firstEndpointResidual": 1.2162078760979968E-05,
-              "lastEndpointResidual": 1.2162076863830864E-05,
-              "maximumEndpointResidual": 1.2162078760979968E-05,
-              "curvatureMagnitude": 205.30493439810337,
-              "curvatureContribution": 2.473245876308735E-22,
-              "sourceError": 0.03669654894722646,
-              "destinationError": 0.01381151892751436,
-              "sourceFirstValue": {
-                "Low": 32.4269317441147,
-                "High": 32.42693174427906
-              },
-              "sourceLastValue": {
-                "Low": 32.42693174411612,
-                "High": 32.426931744277645
-              },
-              "destinationFirstValue": {
-                "Low": 32.4269195822003,
-                "High": 32.42691958227162
-              },
-              "destinationLastValue": {
-                "Low": 32.42691958220078,
-                "High": 32.42691958227125
-              },
-              "sourceSecond": {
-                "Low": 205.30093106836324,
-                "High": 205.30495572562322
-              },
-              "destinationSecond": {
-                "Low": 2.132751986714088E-05,
-                "High": 2.1327519867458158E-05
-              },
-              "completeAxisBound": 0.05052022995350181
-            },
-            {
-              "grouping": 1,
-              "name": "matrix-first",
-              "firstEndpointResidual": 1.2162078895983088E-05,
-              "lastEndpointResidual": 1.2162076970412274E-05,
-              "maximumEndpointResidual": 1.2162078895983088E-05,
-              "curvatureMagnitude": 205.30493439810337,
-              "curvatureContribution": 2.473245876308735E-22,
-              "sourceError": 0.03669654894722646,
-              "destinationError": 0.013826015382065295,
-              "sourceFirstValue": {
-                "Low": 32.4269317441147,
-                "High": 32.42693174427906
-              },
-              "sourceLastValue": {
-                "Low": 32.42693174411612,
-                "High": 32.426931744277645
-              },
-              "destinationFirstValue": {
-                "Low": 32.42691958220016,
-                "High": 32.42691958227173
-              },
-              "destinationLastValue": {
-                "Low": 32.426919582200675,
-                "High": 32.426919582271374
-              },
-              "sourceSecond": {
-                "Low": 205.30093106836324,
-                "High": 205.30495572562322
-              },
-              "destinationSecond": {
-                "Low": 2.132751986714066E-05,
-                "High": 2.132751986745838E-05
-              },
-              "completeAxisBound": 0.05053472640818774
-            }
-          ]
-        },
-        {
-          "axis": 1,
-          "maximum": 0.03750542788561656,
-          "groupings": [
-            {
-              "grouping": 0,
-              "name": "point-first",
-              "firstEndpointResidual": 1.4090149349499372E-06,
-              "lastEndpointResidual": 1.4090118085618999E-06,
-              "maximumEndpointResidual": 1.4090149349499372E-06,
-              "curvatureMagnitude": 365.4573963818634,
-              "curvatureContribution": 4.402553700026026E-22,
-              "sourceError": 0.02422607323931596,
-              "destinationError": 0.013262079142499102,
-              "sourceFirstValue": {
-                "Low": 58.888988101477445,
-                "High": 58.8889881015897
-              },
-              "sourceLastValue": {
-                "Low": 58.88898810147975,
-                "High": 58.8889881015875
-              },
-              "destinationFirstValue": {
-                "Low": 58.88898951042755,
-                "High": 58.88898951049238
-              },
-              "destinationLastValue": {
-                "Low": 58.88898951042775,
-                "High": 58.888989510491555
-              },
-              "sourceSecond": {
-                "Low": -365.4573646643237,
-                "High": -365.4551362985396
-              },
-              "destinationSecond": {
-                "Low": 3.1717539699333436E-05,
-                "High": 3.171753969956997E-05
-              },
-              "completeAxisBound": 0.03748956139675002
-            },
-            {
-              "grouping": 1,
-              "name": "matrix-first",
-              "firstEndpointResidual": 1.4090151267964759E-06,
-              "lastEndpointResidual": 1.4090120004084385E-06,
-              "maximumEndpointResidual": 1.4090151267964759E-06,
-              "curvatureMagnitude": 365.4573963818634,
-              "curvatureContribution": 4.402553700026026E-22,
-              "sourceError": 0.02422607323931596,
-              "destinationError": 0.013277945631173795,
-              "sourceFirstValue": {
-                "Low": 58.888988101477445,
-                "High": 58.8889881015897
-              },
-              "sourceLastValue": {
-                "Low": 58.88898810147975,
-                "High": 58.8889881015875
-              },
-              "destinationFirstValue": {
-                "Low": 58.88898951042736,
-                "High": 58.88898951049257
-              },
-              "destinationLastValue": {
-                "Low": 58.88898951042753,
-                "High": 58.88898951049175
-              },
-              "sourceSecond": {
-                "Low": -365.4573646643237,
-                "High": -365.4551362985396
-              },
-              "destinationSecond": {
-                "Low": 3.171753969933337E-05,
-                "High": 3.171753969957002E-05
-              },
-              "completeAxisBound": 0.03750542788561656
-            }
-          ]
-        },
-        {
-          "axis": 2,
-          "maximum": 0.04208106557849126,
-          "groupings": [
-            {
-              "grouping": 0,
-              "name": "point-first",
-              "firstEndpointResidual": 3.321404592693256E-06,
-              "lastEndpointResidual": 3.321404717038235E-06,
-              "maximumEndpointResidual": 3.321404717038235E-06,
-              "curvatureMagnitude": 16.716303528145176,
-              "curvatureContribution": 2.013762060289387E-23,
-              "sourceError": 0.028273373982565936,
-              "destinationError": 0.013797155413118434,
-              "sourceFirstValue": {
-                "Low": -3.464262403452173,
-                "High": -3.464262403329316
-              },
-              "sourceLastValue": {
-                "Low": -3.4642624034524254,
-                "High": -3.4642624033290423
-              },
-              "destinationFirstValue": {
-                "Low": -3.464259082099171,
-                "High": -3.4642590820475805
-              },
-              "destinationLastValue": {
-                "Low": -3.4642590820990717,
-                "High": -3.4642590820477084
-              },
-              "sourceSecond": {
-                "Low": -16.716273798657284,
-                "High": -16.712301480937544
-              },
-              "destinationSecond": {
-                "Low": 2.9729487886542005E-05,
-                "High": 2.9729487886858266E-05
-              },
-              "completeAxisBound": 0.042073850800401415
-            },
-            {
-              "grouping": 1,
-              "name": "matrix-first",
-              "firstEndpointResidual": 3.321404668632511E-06,
-              "lastEndpointResidual": 3.3214047858720623E-06,
-              "maximumEndpointResidual": 3.3214047858720623E-06,
-              "curvatureMagnitude": 16.716303528145176,
-              "curvatureContribution": 2.013762060289387E-23,
-              "sourceError": 0.028273373982565936,
-              "destinationError": 0.01380437019113945,
-              "sourceFirstValue": {
-                "Low": -3.464262403452173,
-                "High": -3.464262403329316
-              },
-              "sourceLastValue": {
-                "Low": -3.4642624034524254,
-                "High": -3.4642624033290423
-              },
-              "destinationFirstValue": {
-                "Low": -3.464259082099247,
-                "High": -3.4642590820475045
-              },
-              "destinationLastValue": {
-                "Low": -3.4642590820991406,
-                "High": -3.4642590820476395
-              },
-              "sourceSecond": {
-                "Low": -16.716273798657284,
-                "High": -16.712301480937544
-              },
-              "destinationSecond": {
-                "Low": 2.972948788654193E-05,
-                "High": 2.9729487886858348E-05
-              },
-              "completeAxisBound": 0.04208106557849126
-            }
-          ]
-        }
-      ],
-      "note": "Exact existing Full/Start/End palette arrays and Refine arithmetic; whole-window source.Error is added once, with both destination groupings and all four source slots retained."
-    }
+      {
+        "vertex": 518,
+        "rawCandidate": 0.07570489927511204,
+        "selected": 0.001994712521818758,
+        "bitwiseMatched": true,
+        "sourceErrors": [
+          0.03669654894722646,
+          0.02422607323931596,
+          0.028273373982565936
+        ],
+        "destinationErrorMaxima": [
+          0.013826015382065295,
+          0.013277945631173795,
+          0.01380437019113945
+        ],
+        "endpointResidualMaxima": [
+          1.2162078895983088E-05,
+          1.4090151267964759E-06,
+          3.3214047858720623E-06
+        ],
+        "curvatureMaxima": [
+          2.473245876308735E-22,
+          4.402553700026026E-22,
+          2.013762060289387E-23
+        ]
+      }
+    ]
   },
   "reason": "Raw motion candidates .17781234868794535 at161 and .07570489927511204 at518 are dominated by conservative runtime errors, not endpoint residuals or curvature. These are error enclosures, not measured actual deformation.",
   "invariants": [

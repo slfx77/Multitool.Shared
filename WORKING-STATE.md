@@ -31,7 +31,7 @@ AWE 36de1c3 records exact candidate026a061c / build43: Full portable563/0,
 accepted Shared pin703e34e6 stays unchanged. Working candidate026a061c is clean.
 On the same actual Reporter window [0,.00020833335], the new motion candidate is
 .0009507073 (about0.65% smaller); selected position is still .0008597456.
-The33.402s diagnostic uses96,460,800 bytes peak. No full export was repeated.
+The 33.4-second diagnostic uses 96,460,800 bytes peak. No full export was repeated.
 
 The measured Y palette allowance is .0004773142 before the final vertex dot;
 arithmetic-only dot allowance is .0000303749. A separate36.455s inverse-bind

@@ -2,7 +2,7 @@
   "schema": "component-validation-v1",
   "date": "2026-10-06",
   "baseCommit": "8eea115782e98a36eab4efb551a741fd33b19296",
-  "status": "shared191-core-46-media-passed-consumer-pending",
+  "status": "shared191-core-46-media-consumer-build-passed-same-retail-refusal",
   "scope": "Fixed-size hierarchy winner attribution without changed proof arithmetic",
   "sources": [
     {
@@ -112,6 +112,45 @@
       "sha256": "9f4d11ce22ce0699b46e8d449c5da820a729343453f6db7cf973323ecca60700"
     }
   ],
+  "consumer": {
+    "sharedPin": "b3e8343a19e6d31f35f7bc46d499e0a9dde36ff2",
+    "application": "1a9ffc7d3b74c3131926ee73be07b52f7a466d25",
+    "status": "diagnostics-recorded-same-retail-refusal-not-adopted",
+    "acceptedPin": "703e34e6089a500eb846f3cd637383177f502b30",
+    "build": {
+      "profile": "Full", "warnings": 563, "errors": 0, "elapsed": "00:03:21.48",
+      "newScopedDiagnostics": 0, "inheritedScopedWarnings": 2,
+      "diagnosticScope": "Eight component production files, matching filename(line,column): warning/error only. The two SceneSkinPositionRefinement S1244 warnings at87,71 and87,106 are present in build19 at86,71 and86,106; all other scoped files have no diagnostics."
+    },
+    "retail": {
+      "elapsedSeconds": 21.0161787, "peakWorkingSetBytes": 124928000,
+      "sourceWork": 262507, "attempts": 70, "requestedKeys": 64, "refinementPasses": 1,
+      "clip": 0, "window": [0.00020833335, 0.00020833335], "node": 42, "vertex": 161,
+      "positionBound": 0.0005059094854534485, "positionLimit": 0.0005,
+      "exitCode": 1, "publicationSucceeded": false, "fidelityVerified": false,
+      "cancellationRequested": false, "watchdogKilled": false, "actualDisplacementMeasured": false,
+      "comparison": "The bound, sample time, node/vertex, source work, attempts, requested keys and refinement passes match the8fd52929 receipt exactly. Elapsed time differs; this diagnostic run establishes no arithmetic or performance improvement.",
+      "singleUnitHierarchyAttribution": [
+        { "kind": "DestinationPath", "cutDepth": 10, "prefix": 0.00009634274031545546, "tail": 0.00008720734093969897, "descendantRoundoff": 0.00009634274031545546, "hasSignedDifference": true, "signedDifference": [-0.0000007162742008404167, 0.00008720734093969897], "largestLocalRoundoff": 0.00001048049836337548, "largestLocalRoundoffDepth": 5 },
+        { "kind": "DestinationPath", "cutDepth": 7, "prefix": 0.00020393020572248463, "tail": 0.00012146677741498026, "descendantRoundoff": 0.00020393020572248463, "hasSignedDifference": true, "signedDifference": [-0.00012146677741498026, 0.00001068057244424381], "largestLocalRoundoff": 0.00002384185798121056, "largestLocalRoundoffDepth": 4 },
+        { "kind": "DestinationPath", "cutDepth": 7, "prefix": 0.00004170873727229756, "tail": 0.00008536849550289106, "descendantRoundoff": 0.00004170873727229756, "hasSignedDifference": true, "signedDifference": [-0.000009199290505357284, 0.00008536849550289106], "largestLocalRoundoff": 0.00000678579052653702, "largestLocalRoundoffDepth": 5 }
+      ],
+      "finding": "At the refused point, Y's selected DestinationPath has separately charged descendant-rounding prefix0.00020393020572248463, exceeding its signed tail magnitude0.00012146677741498026. Its largest local row-rounding charge is0.00002384185798121056 at depth4. These describe existing conservative bounds, not measured displacement."
+    },
+    "payload": [
+      { "file": "AweMultitool.dll", "bytes": 2235392, "sha256": "58e30e67ad6e98fe6580cddeb00f9789b269bdb2c1f5eb427ffccdbb17e11d06" },
+      { "file": "Slfx77.Multitool.Core.dll", "bytes": 2390016, "sha256": "bfdd7d042516e4b87af63efc1f72989b079ba2df0231e01ed2dfbe3c48463b8c" },
+      { "file": "Slfx77.Multitool.Media.dll", "bytes": 1450496, "sha256": "419503d8e8d55f17fc2d89d4e3f3a5e496fe3227f7c36873e24babee658e8fe8" },
+      { "file": "Slfx77.Multitool.Media.Processing.dll", "bytes": 100352, "sha256": "9f0ebb3758006be6352998d86ec10b4adf01ae7126701f6615727f6122e6852c" }
+    ],
+    "payloadVerification": "All four live AWE tests/AweMultitool.Tests/bin/Release/net10.0 runtime DLL hashes and lengths match progress.json.",
+    "evidence": [
+      { "path": "../AweMultitool/TestOutput/native-normal-adoption-20261005/build20.log", "sha256": "8d606a53b6aba9e25879e9630bcec3b94f4e09a8eb385d5609daa24192e19d4e" },
+      { "path": "../AweMultitool/TestOutput/native-export-integration-20261005/retail-native-b3e8343a/progress.json", "sha256": "7da9cb331cbb4be01f59dcbcc6e360e0cbc151a4341afadfd43ba5c496182b3d" },
+      { "path": "../AweMultitool/TestOutput/native-export-integration-20261005/retail-native-b3e8343a/process.json", "sha256": "f0be47472ea88c785dba97e76c30fccc3c1bda2184a8e3f519a37cd80ad1aa60" }
+    ],
+    "remaining": "No animation/static/Windows rerun or saved-file verification claimed for this refused candidate."
+  },
   "complexity": "docs/complexity/granny2-hierarchy-attribution.json",
-  "acceptance": "Actual AWE build and same Reporter refusal run pending; accepted consumer pin remains703e34e6. Diagnostic opt-in invariance, publication guards, single/multi influence propagation and serialization are covered."
+  "acceptance": "Shared191 Core/46 Media cases and AWE Full build pass. Retail records the same represented repaired-sample refusal with new hierarchy attribution, without publication, cancellation or watchdog. Accepted consumer pin remains703e34e6; no arithmetic, performance, full-clip or release improvement claimed."
 }

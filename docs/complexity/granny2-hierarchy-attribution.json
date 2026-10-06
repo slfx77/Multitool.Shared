@@ -92,7 +92,7 @@
     "Existing serialized fields remain unchanged. New singleUnitHierarchyAttribution is a three-axis array with invariant enum names, explicit None/Unknown and null unavailable terms or absent signed range. Snapshot allocations occur only on terminal refusal, not per point query."
   ],
   "validation": {
-    "status": "Final incremental Full Core build and191 cases pass after style-only Publish cleanup; Media46 cases passed before that local extraction.",
+    "status": "Final Full Core/191 cases and Media46 cases pass. AWE Full build20 passes; the retail diagnostic run reproduces the same repaired-sample refusal and adds completed hierarchy attribution.",
     "builds": {
       "core1": "Full759 warnings/0errors,00:01:37.01",
       "media1": "Full254 warnings/0errors,00:00:32.17",
@@ -104,7 +104,17 @@
       "scope": "191 unique Core cases pass twice (not382 unique cases), final5.594seconds;46 disjoint Media cases pass in7.680seconds. Style-only extraction does not change arithmetic, types or API."
     },
     "diagnostics": "One new S3358 in Publish was addressed by the fullKind local extraction. Two S1244 unit-weight comparisons in SceneSkinPositionRefinement are inherited from destination-path-build1, not introduced here; coordinating agent verified the prior diagnostics.",
-    "acceptance": "No consumer, retail, saved-readback, release or performance acceptance claimed; main agent owns validation receipts."
+    "consumer": {
+      "sharedPin": "b3e8343a19e6d31f35f7bc46d499e0a9dde36ff2",
+      "application": "1a9ffc7d3b74c3131926ee73be07b52f7a466d25",
+      "build": "Full563 warnings/0errors,00:03:21.48. No new diagnostics in eight production files; only the two inherited SceneSkinPositionRefinement S1244 warnings remain.",
+      "retail": "21.0161787 seconds,124928000 peak bytes. Bound0.0005059094854534485 above0.0005 at clip0/t0.00020833335,node42/vertex161;262507 work,70 attempts,64 keys,1 refinement pass. These arithmetic/work results exactly match8fd52929; no output, cancellation or watchdog kill.",
+      "finding": "All three winners are DestinationPath. Y has descendant-rounding prefix0.00020393020572248463 greater than signed tail0.00012146677741498026; its largest local row-rounding charge is0.00002384185798121056 at depth4. This attributes the existing bound and establishes no arithmetic or performance improvement.",
+      "receipt": "docs/validation/granny2-hierarchy-attribution-20261006.json",
+      "evidence": "The receipt retains the exact three-axis object and hashes for four runtime DLLs plus build20/progress/process evidence; live DLLs match the execution receipt.",
+      "acceptedPin": "703e34e6089a500eb846f3cd637383177f502b30"
+    },
+    "acceptance": "Candidate not adopted; accepted consumer pin remains703e34e6. No animation/static/Windows rerun, saved-readback, full-clip, release or performance acceptance claimed."
   },
   "reviews": [
     {

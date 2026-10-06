@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 6: Shared8fd52929 direct destination point paths: Full Core758/0 and190 focused passes; AWE build19Full563/0. Reporter passes original endpoint, requests64samples/1repair, then refuses t0.00020833335 vertex161 bound0.000505909485>0.0005; no output. AWE1a9ffc7 keeps accepted703e34e6, working8fd52929 unadopted. Next targeted hierarchy candidate/rounding attribution at repaired singleton; no new runtime edits or heavy job. Bethesda exact-rest six types/pin and peer dirt untouched. Full scope remains open. |
+| `foundation` | Shared foundation and AWE migration | October 6: Shared b3e8343a hierarchy attribution;191 Core/46 Media cases pass, AWE1a9ffc7d build20 Full563/0. Same repaired-sample refusal t0.00020833335/node42/vertex161, bound0.0005059094854534485>0.0005,262507work/64keys/1repair; no output/cancel/watchdog. Y descendant-rounding prefix0.0002039302057 exceeds signed tail0.0001214667774. Next improve executed local matrix-rounding precision with unchanged proof/schedule/limits. Accepted703e34e6 retained; b3e8343a unadopted. Bethesda claimed six exact-rest types/pin and peer dirt untouched; full scope open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.

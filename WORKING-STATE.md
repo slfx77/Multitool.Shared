@@ -10,36 +10,33 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
-**Active: isolate the remaining destination bound at a repaired animation sample (October 6).**
+**Active: tighten executed local matrix-rounding precision at the repaired sample (October 6).**
 
-Shared8fd52929 compares destination point images directly across qualified hierarchy
-paths, retaining every strict-descendant execution loss and original traversal guard.
-Source: SceneHierarchyPointComparison.cs; six new cases: SceneHierarchyDestinationPathTests.cs.
-Full Core build758 warnings/0errors, zero changed-file diagnostics;190 focused cases pass.
-Actual AWE Full portable build19 passes563 warnings/0errors in3:30.40, with no changed
-Core diagnostics. Evidence: docs/validation/granny2-destination-paths-20261006.json;
-callable review: docs/complexity/granny2-destination-paths.json.
+Shared b3e8343a adds fixed-size hierarchy winner attribution without changing proof
+arithmetic. Final Full Core build197 warnings/0errors and191 focused cases pass;
+Media Full254/0 and46 cases pass. AWE1a9ffc7d build20 Full563/0 passes in3:21.48,
+with no new scoped diagnostics; the two unit-weight S1244 warnings are inherited.
+Evidence: docs/validation/granny2-hierarchy-attribution-20261006.json; callable
+review: docs/complexity/granny2-hierarchy-attribution.json.
 
-Reporter now passes the previously refused initial key. It requests64 samples and
-completes1repair before refusing t0.00020833335 at node42/vertex161: bound
-0.0005059094854534485>0.0005;16.5588603seconds,126844928bytes peak,262507source work.
-There is no published output, cancellation or watchdog. Its largest remaining
-term is the destination hierarchy contraction; reported cut depth alone cannot
-distinguish the winning original/direct candidate or separate descendant rounding
-from the completed cut image. The exact-sample route uses ModelGltfGranny2RestPosition
-and EncloseSourceWorlds; motion is disabled when first==last, and the written
-rotation already uses a held singleton image. Next: expose only that missing
-attribution at the actual refused sample before selecting another arithmetic change.
+The actual Reporter run reproduces the exact8fd52929 refusal: clip0 at
+0.00020833335 seconds, node42/vertex161, position bound0.0005059094854534485>0.0005,
+262507 source work,70 attempts,64 requested keys and1 refinement pass. The run
+finishes in21.0161787 seconds at124928000 peak working-set bytes, without output,
+cancellation or watchdog. All three hierarchy winners are DestinationPath. Y's
+separate descendant-rounding prefix0.00020393020572248463 exceeds its signed tail
+0.00012146677741498026; its largest local row-rounding charge is at depth4.
+This is diagnostic attribution, not an arithmetic or performance improvement.
 
-AWE main checkout1a9ffc7 records this result. Its accepted gitlink stays703e34e6;
-clean working candidate8fd52929 is not adopted. Earlier0fae107f/839cda87 refusals and
-all accepted sparse/quadratic/static/Windows receipts remain preserved. No repeat
-of those consumer gates after the latest retail refusal, and no converted visual
-or full-clip acceptance. All owned build/test processes are terminal.
+Next: improve precision of separately executed local matrix-rounding bounds at
+this same sample, preserving the actual operation schedule, complete original
+proof, accuracy limits and work/timeout budgets. AWE's accepted gitlink remains
+703e34e6; working candidate b3e8343a is not adopted. No repeat animation/static/
+Windows gates or saved-file acceptance follows the retail refusal.
 
-Bethesda's exact-rest six types and consumer pin remain untouched. Peer dirt and
-historical receipts remain intact. All M1-M6/TB1-TB6, GUI/R1/R2, broader corpus and
-release work remain open. No WSL, routine backup, payload copy, push or release.
+Documented Foundation checks are terminal. Bethesda's claimed exact-rest six
+types and consumer pin remain unmodified by Foundation; peer dirt is preserved.
+M1-M6/TB1-TB6, GUI/R1/R2, broader corpus and release acceptance remain open.
 
 **Last verified runtime: qualified Granny texture selection (October 5).**
 

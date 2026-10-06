@@ -10,51 +10,40 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
-**Active: finish real native animation conversion; trace the remaining position refusal (October 6).**
+**Active: finish real native animation conversion; refine the actual rejected vertex (October 6).**
 
-Shared `d18c3534` targets complete finalized-frame palette images to the first
-rejecting raw vertex's original four joint slots. Slots are copied before buffer
-reuse, validated and deduplicated; unrelated joints consume no optional work.
-Original source admission, immutable pose ownership, native arithmetic, one retry,
-fidelity thresholds and work ceilings remain unchanged. Source: Core
-SceneGranny2HierarchyImages/SceneStoredFloatDomain/SceneSourcePoseBounds and
-SceneSourcePoseEnclosure; Media ModelGltfGranny2StaticEvidence and
-ModelGltfGranny2StaticMeasurement; focused hierarchy/motion-preparation tests.
+Shared e83c4572 replaces eager first-raw-vertex targeting with optional refinement
+of each position still rejected after existing destination and motion comparisons.
+The existing charged second geometry pass is retained. Each skin/window attempts
+at most 128 distinct joints, keeps only its latest immutable narrowed palette,
+and shares the bounded destination cache. All original slots, including zero
+weights, source admission, numerical limits, budgets and cancellation remain.
+Changed runtime files: ModelGltfGranny2RestPosition, ModelGltfGranny2StaticEvidence
+and ModelGltfGranny2StaticMeasurement; tests: MotionPreparationTests.
 
-Final Full Core/test511/0 and Media/test254/0 builds pass, with223 Core and49 Media
-cases passing and no changed-file diagnostics. The first targeted Core build764/0
-had six new style findings corrected before final checks. A new Media fixture first
-failed because its joints lacked a common ancestor; the corrected fixture retains
-all assertions and independently checks first-vertex ownership after later buffer
-reuse. These are focused checks, not repository-wide diagnostic clearance.
+The same-payload Reporter probe reproduced the prior rejection exactly. First raw
+vertex149/joint36 already passes its destination witness; remaining vertex441/joint29
+needs its own palette refinement. That focused correction reduces the bound from
+.0005138195599472704 to .00040812344200668894 against .0005, with 1440 native work.
+This is two-point evidence, not complete-window or animation acceptance.
 
-AWE `32b3bef` records actual build36 Full563/0 (167.08s), using the exact working
-candidate d18c3534. Reporter still cancels at120s without output or watchdog kill:
-121.237s elapsed,104452096-byte peak,551 attempts,723792 source work,28 accepted
-windows,116 requested keys across two repair passes. Latest refusal42/441 is
-.0005138195599472704 position against.0005; normal .03942518509546808 is below.1.
-The refused window is[3.303285E-11,3.303323E-11]. Accepted pin703e34e6 is unchanged;
-the working candidate is tested, not complete animation adoption.
+Final Full Media/test build6 passes with 254 warnings and zero errors; all 51
+focused cases pass, no skips or changed-file diagnostics. Earlier fixture failures
+are retained: tiny domains were already singleton; identity binds were already
+tight; a matrix-only contraction initially did not affect the selected point.
+The final public-source fixture checks real point improvement, unchanged source
+owners, fewer repeated charges, tighter motion retention and failure propagation.
 
-The preceding whole-pose candidate5e892cbc failed after91.754s at1048555 source
-work,2 accepted windows; its source-stage work was535969 versus84831 for targeted
-refinement. The early budget regression is removed, but different terminal windows
-and vertices prevent claiming a controlled speed or accuracy improvement. Complete
-palette-image diagnostics (joint28:576 tuples; joint41:16) remain component evidence.
+AWE 32b3bef is building candidate e83c4572 with Full Release portable build37. Its accepted committed pin remains 703e34e6; working candidate adoption is pending.
 
-Next: compare the exact recorded42/441 refusal with original/targeted palettes and
-completed point evidence. Check whether the first raw rejecting vertex selects the
-same joints as the later remaining failure. Retain candidate/window correspondence;
-do not assume tighter palette components establish conversion. No further unchanged
-full-clip run is justified until that distinction drives an implementation change.
+Next: Finish the exact consumer build, then one bounded real Reporter native conversion.
 
-Receipts: Shared docs/validation/granny2-hierarchy-images-20261006.json and
-granny2-targeted-hierarchy-images-20261006.json; AWE docs/validation/
-granny2-hierarchy-images-adoption-20261006.json and
-granny2-targeted-hierarchy-adoption-20261006.json. Earlier failures remain recorded.
-All owned jobs terminal; no new GLB/Blender artifact. Peer dirt/BMT claims/pins are
-preserved. Full M1-M6/TB1-TB6, retail animation, Blender, GUI and release gates remain
-open. No WSL, backup, checkout, payload copy or publication.
+Receipts: docs/validation/granny2-current-vertex-refinement-20261006.json and
+docs/complexity/granny2-current-vertex-refinement.json. Earlier d18c3534 build36
+still records Reporter cancellation at120s, 551 attempts, 723792 work, 28 accepted
+windows and no output. Broader M1-M6/TB1-TB6, real animation, Blender, GUI and
+release acceptance remain open. Peer changes, BMT claims and other pins are
+preserved. No WSL, backup, new checkout, payload copy or publication.
 **Last verified runtime: qualified Granny texture selection (October 5).**
 
 Canonical AWE `3a049ca` uses retained LCP engine texture-selection rules for the

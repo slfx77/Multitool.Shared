@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 6: Sharedd18c3534 targets native palette images to first rejected four-slot vertex; Full511/0 and254/0,223Core+49Media pass. AWE32b3bef records build36 Full563/0 and Reporter120s cancellation/no output:551attempts,723792work,28accepted; refusal42/441 .0005138195599472704. Whole-pose5e892cbc budget regression is removed; next compare original/targeted palettes and actual remaining point failure. Accepted703e34e6 unchanged, workingd18c3534 candidate. All jobs terminal; peer dirt/claims/pins and full scope preserved. |
+| `foundation` | Shared foundation and AWE migration | October 6: Shared e83c4572 refines the current still-rejected vertex; Full 254 warnings/0 errors and 51 focused passes. Exact Reporter probe fixes wrong targeting: vertex441/joint29 bound .0005138196 -> .0004081234 under .0005; this is not complete animation. AWE 32b3bef is building candidate e83c4572 with Full Release portable build37. Its accepted committed pin remains 703e34e6; working candidate adoption is pending. Next: Finish the exact consumer build, then one bounded real Reporter native conversion. Peer dirt/claims/pins and full scope preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.

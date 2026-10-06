@@ -2,7 +2,7 @@
   "schema": "component-validation-v1",
   "date": "2026-10-06",
   "baseCommit": "a8c011f87b02503dcc28c0ff9819c38f5ef96075",
-  "status": "shared173-and-final8-passed-consumer-pending",
+  "status": "shared173-and-final8-passed-awe-built-retail-incomplete",
   "scope": "Retain signed completed destination world deviations at hierarchy cuts",
   "sources": [
     {
@@ -88,5 +88,15 @@
     }
   ],
   "complexity": "docs/complexity/granny2-signed-destination-cuts.json",
-  "acceptance": "Actual AWE candidate and retail Reporter validation pending; accepted consumer pin remains703e34e6. The prior endpoint bound is conservative, not measured displacement."
+  "acceptance": "Shared component checks and exact candidate AWE portable build pass. Reporter advances past the prior failing vertex but still refuses a completed endpoint bound at vertex157; no output. Candidate not adopted; existing703e34e6 consumer acceptance remains unchanged.",
+  "consumer": {
+    "sharedPin": "839cda872fcd6b76e5cd8c3a027eb71e8eed0e29",
+    "applicationTested": "7e790bd49e8f6a8c51acbbb3416e605d7eb1e5b4",
+    "applicationReceiptCommit": "6b806a5baf59c5f6b7b6a270fd98afc82a944d6e",
+    "receipt": "../AweMultitool/docs/validation/native-normal-adoption-20261005.json#signedDestinationCandidate",
+    "portableBuild": "Full563 warnings/0errors in3:54.27",
+    "retail": "No output; initial failed vertex advances155 to157, bound0.000502604064560766 exceeds0.0005; this is a conservative bound, not measured displacement.",
+    "acceptedPin": "703e34e6089a500eb846f3cd637383177f502b30",
+    "remaining": "Retained animation/static/Windows checks not repeated after retail refusal; candidate not adopted."
+  }
 }

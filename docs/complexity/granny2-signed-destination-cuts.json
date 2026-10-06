@@ -32,8 +32,8 @@
     "tests1": { "passed": 173, "failures": 0, "errors": 0, "xmlSeconds": 5.205, "report": "TestOutput/native-motion-images-20261005/signed-destination-tests1/tests.xml", "scope": "Before the test-only IndependentCutDepths extraction; runtime source unchanged." },
     "build2": { "profile": "Full", "warnings": 314, "errors": 0, "changedFileDiagnostics": 0, "elapsed": "00:01:09.44", "log": "TestOutput/native-motion-images-20261005/signed-destination-build2.log" },
     "tests2": { "passed": 8, "failures": 0, "errors": 0, "xmlSeconds": 0.446, "runnerSeconds": 3.851, "report": "TestOutput/native-motion-images-20261005/signed-destination-tests2/tests.xml", "scope": "All eight changed cases after the test-only warning repair; a focused rerun, not eight additional unique cases." },
-    "status": "Local build and focused reports terminal; final zero changed-file diagnostics and test runner timing confirmed by the coordinating agent. Ready for source checkpoint; downstream validation remains pending.",
-    "consumerStatus": "Exact-source AWE consumer and retail validation pending. Prior-pin consumer results do not accept this change. No full-clip completion, saved export, release acceptance or measured total-runtime improvement claimed."
+    "status": "Local build and focused reports terminal; final zero changed-file diagnostics. Runtime source committed at839cda87; actual AWE portable build passes563/0, but retail remains refused.",
+    "consumerStatus": "AWE7e790bd with exact candidate839cda87 passes Full portable build17. Reporter advances from failing vertex155 to157, then refuses bound0.000502604064560766 against0.0005 at time0; no output or measured displacement. Candidate not adopted; retained animation and Windows checks remain pending. See AWE receipt signedDestinationCandidate."
   },
   "reviews": [
     {

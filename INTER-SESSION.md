@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 6: Shared 839cda87 signed destination hierarchy cuts committed; 173 focused Core passes, final Full 314/0 and eight overlapping changed-case passes. AWE 7e790bd accepted pin 703e34e6 remains; clean working candidate 839cda87 Full portable build17 running, then actual Reporter. Prior Reporter endpoint bound 0.000505595 exceeds 0.0005; no output. Exact files/receipts in WORKING-STATE. Peer/BMT pins and full scope preserved. |
+| `foundation` | Shared foundation and AWE migration | October 6: Shared 839cda87 signed completed hierarchy cuts pass 173 Core cases and eight overlapping final cases, Full 314/0. Actual AWE build17 Full 563/0 passes; Reporter passes former vertex155 then refuses vertex157 at time0, bound0.000502604 exceeds0.0005, no output. AWE6b806a5 accepted gitlink703e34e6; clean working candidate839cda87 not adopted. Next signed local reference-defect prefix with separate rounding; no code yet. All owned jobs terminal. Exact files/receipts in WORKING-STATE; peer/BMT pins and full scope preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.

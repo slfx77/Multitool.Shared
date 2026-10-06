@@ -1,0 +1,83 @@
+{
+  "schema": "callable-review-v1",
+  "hashDefinition": "Exact full-file SHA256 binds the reviewed callable groups; subsequent source changes invalidate affected reviews.",
+  "scope": "Optional signed arithmetic defects for already-admitted four-product Float32 dots; six production callables and twelve new/changed test methods/local functions, with eleven new test cases.",
+  "status": "source-reviewed-focused-tests-pass-consumer-pending",
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyDotArithmetic.cs",
+      "sourceSha256": "0d66b4326e38a8c33caef6a99271b77980e1f0f2d98b9cd0ab6b792464a521a0",
+      "callables": [
+        "Enclose(ReadOnlySpan<Scalar> leftOperands, ReadOnlySpan<Scalar> rightOperands, bool refineStores)"
+      ],
+      "inputSizeVariables": "Exactly four left and four right stored-operand envelopes; 16 subset slots and 25 evaluated unordered partitions. Each eligible leaf pair domain remains capped at 64 combinations.",
+      "time": "O(1) per dot, independent of hierarchy depth, vertices, keys and window width. Signed and unsigned states share the existing subset traversal and one capped product-pair traversal per eligible leaf; no second enumeration or hierarchy traversal.",
+      "auxiliarySpace": "O(1), no heap allocation. Refinement adds one 16-entry interval stack table (256 bytes of endpoint payload) to the unchanged interval/error/zero tables. The non-refinement path uses an empty signed span.",
+      "assumptionsAndExternalCosts": "The caller still establishes original finite admission and separately propagates inherited source-reference error. S is the exact-real sum image of actual unflushed leaf products. Signed defects are relative to S, never to the ideal source reference. Leaf residuals include raw zero plus unchanged DAZ/FTZ allowances; every partition retains raw and stored alternatives. Existing unsigned arithmetic order and non-refinement result are unchanged. Any nonfinite optional signed proof disables only that candidate; the final result is the minimum of completed unsigned and signed bounds. No source sampling, resource limits or work-counter policy changes.",
+      "status": "source-reviewed-focused-tests-pass"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyDotArithmetic.cs",
+      "sourceSha256": "0d66b4326e38a8c33caef6a99271b77980e1f0f2d98b9cd0ab6b792464a521a0",
+      "callables": [
+        "TryPartitionDefect",
+        "Hull",
+        "Finite"
+      ],
+      "inputSizeVariables": "Fixed interval endpoints, one nonnegative store radius and one proven-zero-child flag.",
+      "time": "O(1) per call; no loops, callbacks or external evaluation.",
+      "auxiliarySpace": "O(1) scalar and interval locals; no allocation or retained owner.",
+      "assumptionsAndExternalCosts": "If the complete pre-store image S+E rounds to one finite Float32 c, the stored defect is c-S: prior defects are absorbed by that store. Hull with raw E preserves fused execution, and the original output-flushing allowance remains. Multiple cells use E plus the unchanged unsigned store radius. A proven-zero child repeats a storage choice already enclosed by the other child's hull. Raw intermediates are never restricted to the Float32 lattice. Finite guards precede checked interval construction; failure publishes no partial signed result.",
+      "status": "source-reviewed-focused-tests-pass"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyStoredProductRounding.cs",
+      "sourceSha256": "f3df4b10255c105467bac2d28e9067890ca668f3ce744ad0ddb2252f380d7a6d",
+      "callables": [
+        "TryEnclose(Bound left, Bound right, out double error)",
+        "TryEnclose(Bound left, Bound right, out double error, out Bound residual)"
+      ],
+      "inputSizeVariables": "L and R contained finite Float32 values; both counts are bounded by 64 and enumeration requires L*R <= 64.",
+      "time": "O(L+R+L*R), bounded O(1) under the unchanged cap. The original overload delegates to the signed overload; both results come from one traversal.",
+      "auxiliarySpace": "O(1) scalar extrema and counters; no arrays, allocation, callbacks or persistent storage.",
+      "assumptionsAndExternalCosts": "Two finite Float32 operands multiply exactly in binary64. Each finite Float32 product store contributes its outward signed residual and unchanged absolute magnitude; the signed hull starts at zero to retain raw fusion. Input DAZ and output FTZ remain caller-owned charges. Empty/nonfinite domains, cap exhaustion or overflowing stores return false with both outputs zero; only complete enumeration publishes either result. No time sampling or correlated-store assumption is introduced.",
+      "status": "source-reviewed-focused-tests-pass"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyRoundingCellTests.cs",
+      "sourceSha256": "dc62df3845b97a2cefdecec045f49bd675c01ead12bb4dd245c9a1ac4984a8f1",
+      "callables": [
+        "SignedProductResidualIncludesItsBiasAndRawZero",
+        "OppositeSignedLeavesImproveThePriorAbsoluteBound",
+        "OneCellStoreCoalescesTheIncomingDefect",
+        "SignedDefectsRetainIndependentDazAndFtzChoices",
+        "FailedSignedProductProofLeavesBothOutputsEmpty",
+        "PairCapFallbackRetainsEveryStoredOperand",
+        "SignedCancellationRetainsInheritedErrorAndOriginalReference"
+      ],
+      "inputSizeVariables": "Eleven fixed cases: two bias signs, opposite leaves, one-cell coalescence, subnormals, four failure domains, all 65 cap-fallback operands and inherited/reference/raw-scratch preservation.",
+      "time": "O(1) for bounded fixtures. The three selected complete-storage fixtures each execute 61,440 raw/stored tree choices in addition to 672 existing stored/FMA choices; the cap fallback visits exactly 65 stored values with 672 choices each.",
+      "auxiliarySpace": "O(1), fixed four/sixteen-lane arrays, interval values and existing certificate/test objects.",
+      "assumptionsAndExternalCosts": "For a=BitIncrement(1), opposite product residuals have magnitude 2^-46. The new result must retain the reachable +/-2^-46 mixed-FMA errors while staying strictly below the d65 absolute-leaf lower bound 2^-45. The one-cell fixture checks absorption without charging an incoming defect twice. Original overflow tests remain unchanged. Calls actual arithmetic/certificate code and xUnit; no tolerance, resource limit or source input changes.",
+      "status": "source-reviewed-focused-tests-pass"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyRoundingCellTests.cs",
+      "sourceSha256": "dc62df3845b97a2cefdecec045f49bd675c01ead12bb4dd245c9a1ac4984a8f1",
+      "callables": [
+        "CheckOrders",
+        "CheckOrders.Check",
+        "OptionalProduct",
+        "OptionalSum",
+        "OptionalStore"
+      ],
+      "inputSizeVariables": "Four factors; 24 permutations, five explicit binary trees, 128 independently selected node-storage masks and four DAZ/FTZ profiles. The extra masks are enabled only for three small dyadic fixtures.",
+      "time": "O(1) under the fixed domains; each execution follows at most four products and three additions. Existing hardware serial/paired FMA observations remain.",
+      "auxiliarySpace": "O(1), scalar/tuple locals and assertion-framework costs; no dynamic-programming table or unbounded schedule generation.",
+      "assumptionsAndExternalCosts": "Fixture products and sums are exactly representable in binary64, so raw nodes execute a separate exact reference rather than the production interval recurrence. Stored nodes cast to Float32 and apply FTZ; DAZ applies to stored operands only. A local assertion compares every result with the same unflushed real dot. Host Float32/FMA and xUnit are the only external numerical operations; process-wide arithmetic controls are unchanged.",
+      "status": "source-reviewed-focused-tests-pass"
+    }
+  ],
+  "date": "2026-10-06",
+  "validation": "Final frozen source passed Full Core build1: 758 warnings/0 errors in 1:28.14, no diagnostics in the three changed files. All 229 focused cases passed, 0 failed/skipped, 6.218 s; 11 new cases retain independent raw/stored execution and demonstrate strict improvement over the preceding absolute bound. Actual AWE consumer validation/adoption remains pending; no retail conversion or performance claim. Receipt: docs/validation/granny2-signed-dot-defects-20261006.json."
+}

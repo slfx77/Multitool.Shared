@@ -1,0 +1,95 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "8d35fbcdd1cf96f01465171e015de0e1072d583b",
+  "status": "focused-tests-pass-consumer-pending",
+  "scope": "Optional signed defect table in the existing four-product subset traversal; original unsigned and non-refinement proofs remain.",
+  "currentSources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyDotArithmetic.cs",
+      "sha256": "0d66b4326e38a8c33caef6a99271b77980e1f0f2d98b9cd0ab6b792464a521a0"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyStoredProductRounding.cs",
+      "sha256": "f3df4b10255c105467bac2d28e9067890ca668f3ce744ad0ddb2252f380d7a6d"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyRoundingCellTests.cs",
+      "sha256": "dc62df3845b97a2cefdecec045f49bd675c01ead12bb4dd245c9a1ac4984a8f1"
+    }
+  ],
+  "proof": [
+    "Signed defects are relative to the exact-real sum of actual unflushed operands, with inherited source-reference errors propagated separately.",
+    "Product residual hulls include raw zero and come from the existing capped complete pair traversal. DAZ/FTZ and all original unsigned additions remain.",
+    "A proven common Float32 store c uses signed defect c-S, then unions raw incoming defects; multiple cells retain the old store-radius allowance. No intermediate raw value is snapped to the Float32 lattice.",
+    "Only completed finite signed evidence may lower the original result. Original admission, raw scratch semantics, caller ownership and work/accuracy limits remain unchanged."
+  ],
+  "build": {
+    "status": "passed",
+    "profile": "Full",
+    "framework": "net10.0",
+    "warnings": 758,
+    "errors": 0,
+    "elapsed": "00:01:28.14",
+    "changedFileDiagnostics": 0,
+    "diagnosticScope": "SceneHierarchyDotArithmetic.cs, SceneHierarchyStoredProductRounding.cs and SceneHierarchyRoundingCellTests.cs; filename(line,column): warning/error matches only."
+  },
+  "tests": {
+    "status": "passed",
+    "total": 229,
+    "retainedCases": 218,
+    "newCases": 11,
+    "passed": 229,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 6.218,
+    "runnerSeconds": 11.2932699,
+    "xmlAggregateSeconds": 4.592,
+    "filters": [
+      "*SceneHierarchy*",
+      "*SceneSkinPosition*",
+      "*SceneSkinPalette*",
+      "*SceneGranny2MotionComparisonTests",
+      "*SceneSkinStoredDotArithmeticTests"
+    ]
+  },
+  "payload": [
+    {
+      "file": "Slfx77.Multitool.Core.dll",
+      "sha256": "eeaf8b0db3ca7630f5aaa0088a1ad277bc186085c94a6b08c423072a7c7ac6c5"
+    },
+    {
+      "file": "Slfx77.Multitool.Media.dll",
+      "sha256": "777774bc5a0e931972e2666027b6b03b2704bbb112e2ce5bdbbd7299b7cc01d3"
+    },
+    {
+      "file": "Slfx77.Multitool.Core.Tests.dll",
+      "sha256": "4d9c61b66b94caaa06ca6ac15e7e1d9fb89fbd1722f4849cb941a8b8259139be"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "TestOutput/native-motion-images-20261005/signed-dot-core-build1.log",
+      "sha256": "0d56e15bd387062b31dc16622e9a4a4c0a015e6dc6ad8c6ef15a4e8b0e4f331e"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/signed-dot-core-tests1/tests.xml",
+      "sha256": "7e9b7f94b270f292b8fce7d40063a2f66aa1a4c8443518780b517a47d36d0268"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/signed-dot-core-tests1/tests.log",
+      "sha256": "81096b7efff77cb13189586ac44e81e9b583805115bba059f42b99ead3030511"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/signed-dot-core-tests1/run.json",
+      "sha256": "01d8e294729627d5ef356673ff0657308b76741d716eb84e0f0bd2374f406a4b"
+    }
+  ],
+  "priorEvidence": "Earlier failed and corrected stored-product component tests, plus the actual d65 consumer refusal, remain recorded in docs/validation/granny2-stored-products-20261006.json.",
+  "consumer": {
+    "acceptedPin": "703e34e6089a500eb846f3cd637383177f502b30",
+    "status": "pending"
+  },
+  "complexity": "docs/complexity/granny2-signed-dot-defects.json",
+  "acceptance": "The exact final runtime and test sources passed the 229-case focused suite. Discriminating fixtures improve on the preceding unsigned refined proof while retaining reachable mixed-FMA errors. Actual consumer conversion, adoption, performance, saved-file, GUI and release acceptance remain pending."
+}

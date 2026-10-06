@@ -22,17 +22,30 @@ internal static class SceneHierarchyStoredProductRounding
     /// <returns>False for an empty or nonfinite lattice, more than 64 pairs, or a product that rounds to infinity.</returns>
     /// <remarks>No partial maximum is published. This is exhaustive evaluation of an admitted stored domain,
     /// not sampling of scene time or an assumption that independently executing stores share their result.</remarks>
+    internal static bool TryEnclose(Bound left, Bound right, out double error) =>
+        TryEnclose(left, right, out error, out _);
+
+    /// <summary>Retains the signed store residual and its existing magnitude in the same capped pair traversal.</summary>
+    /// <param name="left">Complete unflushed stored left domain.</param><param name="right">Matching right domain.</param>
+    /// <param name="error">The unchanged maximum absolute product-store error, or zero on failure.</param>
+    /// <param name="residual">Complete signed product-store residual, including zero for raw fusion, or zero on failure.</param>
+    /// <returns>Whether all pairs were exhausted within the same 64-pair cap and every store stayed finite.</returns>
+    /// <remarks>The residual is relative to each pair's exact unflushed product. Input DAZ and output FTZ remain
+    /// separate caller-owned allowances; no partial signed or unsigned result is published.</remarks>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
         "Only exact equality of the real product and stored value proves zero store error; no tolerance is admissible.")]
-    internal static bool TryEnclose(Bound left, Bound right, out double error)
+    internal static bool TryEnclose(Bound left, Bound right, out double error, out Bound residual)
     {
         error = 0;
+        residual = default;
         if (!SceneHierarchyFloatImages.TryStoredRange(left, out var firstLeft, out var lastLeft) ||
             !SceneHierarchyFloatImages.TryStoredRange(right, out var firstRight, out var lastRight) ||
             !TryCount(firstLeft, lastLeft, out var leftCount) ||
             !TryCount(firstRight, lastRight, out var rightCount) || leftCount > MaximumPairs / rightCount) return false;
 
         var maximum = 0d;
+        var low = 0d;
+        var high = 0d;
         var a = firstLeft;
         for (var leftIndex = 0; leftIndex < leftCount; leftIndex++)
         {
@@ -43,12 +56,18 @@ internal static class SceneHierarchyStoredProductRounding
                 var rounded = (float)product;
                 if (!float.IsFinite(rounded)) return false;
                 if (!product.Equals((double)rounded))
-                    maximum = Math.Max(maximum, (Bound.Exact(rounded) - Bound.Exact(product)).Magnitude());
+                {
+                    var difference = Bound.Exact(rounded) - Bound.Exact(product);
+                    maximum = Math.Max(maximum, difference.Magnitude());
+                    low = Math.Min(low, difference.Low);
+                    high = Math.Max(high, difference.High);
+                }
                 b = MathF.BitIncrement(b);
             }
             a = MathF.BitIncrement(a);
         }
         error = maximum;
+        residual = Bound.FromBounds(low, high);
         return true;
     }
 

@@ -12,6 +12,8 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// inherited error separately. Unfused products may contribute any error within their bounds, including zero,
 /// so fused subsets are also enclosed when their final addition is rounded. Input and output subnormal flushing
 /// remain included. Time and stack space are fixed independently of the scene, key count and parameter width.
+/// The optional refined proof also retains signed defects relative to the exact sums of the actual unflushed
+/// leaves. A proven single-cell store coalesces prior defects; every raw alternative remains in the signed hull.
 /// </remarks>
 internal static class SceneHierarchyDotArithmetic
 {
@@ -63,9 +65,12 @@ internal static class SceneHierarchyDotArithmetic
         Span<Bound> sums = stackalloc Bound[16];
         Span<double> errors = stackalloc double[16];
         Span<bool> zero = stackalloc bool[16];
+        Span<Bound> defects = refineStores ? stackalloc Bound[16] : [];
         sums.Clear();
         errors.Clear();
         zero.Clear();
+        defects.Clear();
+        var signedValid = refineStores;
         for (var lane = 0; lane < 4; lane++)
         {
             var slot = 1 << lane;
@@ -84,11 +89,26 @@ internal static class SceneHierarchyDotArithmetic
                        SceneHierarchyArithmetic.IsRuntimeConstant(right, 1) ||
                        SceneHierarchyArithmetic.IsRuntimeConstant(right, -1);
             var rounding = unit ? 0 : Store(sums[slot], inputLoss, refineStores);
+            var productDefect = default(Bound);
+            var hasProductDefect = false;
             // A stored pair's product is exact in binary64. DAZ replaces that product by zero,
             // whose store is exact; inputLoss still charges its complete displacement from the unflushed pair.
-            if (refineStores && !unit && SceneHierarchyStoredProductRounding.TryEnclose(a, b, out var productRounding))
+            if (refineStores && !unit && SceneHierarchyStoredProductRounding.TryEnclose(a, b,
+                    out var productRounding, out productDefect))
+            {
                 rounding = Math.Min(rounding, productRounding);
+                hasProductDefect = true;
+            }
             errors[slot] = Add(Add(inputLoss, rounding), MinimumNormal);
+            if (signedValid)
+            {
+                signedValid = double.IsFinite(errors[slot]) && Finite(sums[slot]);
+                if (!signedValid) continue;
+                var residual = hasProductDefect ? productDefect : Bound.FromBounds(-rounding, rounding);
+                var flushing = Add(inputLoss, MinimumNormal);
+                defects[slot] = residual + Bound.FromBounds(-flushing, flushing);
+                signedValid = Finite(defects[slot]);
+            }
         }
         for (var mask = 1; mask < 16; mask++)
         {
@@ -99,6 +119,8 @@ internal static class SceneHierarchyDotArithmetic
             if (zero[mask]) continue;
             sums[mask] = sums[first] + sums[rest];
             var maximum = 0d;
+            var signedMaximum = default(Bound);
+            var hasSignedMaximum = false;
             for (var left = (mask - 1) & mask; left > 0; left = (left - 1) & mask)
             {
                 var right = mask ^ left;
@@ -107,11 +129,65 @@ internal static class SceneHierarchyDotArithmetic
                 var before = Add(Add(errors[left], errors[right]), 2 * MinimumNormal);
                 var rounding = zero[left] || zero[right] ? 0 : Store(sums[mask], before, refineStores);
                 maximum = Math.Max(maximum, Add(Add(before, rounding), MinimumNormal));
+                if (signedValid)
+                {
+                    var raw = defects[left] + defects[right] + Bound.FromBounds(-2 * MinimumNormal, 2 * MinimumNormal);
+                    signedValid = TryPartitionDefect(sums[mask], raw, rounding,
+                        zero[left] || zero[right], out var candidate);
+                    if (!signedValid) continue;
+                    signedMaximum = hasSignedMaximum ? Hull(signedMaximum, candidate) : candidate;
+                    hasSignedMaximum = true;
+                }
             }
             errors[mask] = maximum;
+            if (signedValid) defects[mask] = signedMaximum;
         }
-        return errors[15];
+        return signedValid ? Math.Min(errors[15], defects[15].Magnitude()) : errors[15];
     }
+
+    /// <summary>Encloses one partition's raw and stored defects without adding inherited source-reference error.</summary>
+    /// <param name="reference">Exact-real sum image of the actual unflushed leaves, not the ideal source reference.</param>
+    /// <param name="raw">Signed child defects plus the existing symmetric child-input flushing allowance.</param>
+    /// <param name="rounding">The unchanged unsigned proof's complete store radius for this partition.</param>
+    /// <param name="zeroChild">Whether adding a proven zero only repeats the child's already admitted storage choice.</param>
+    /// <param name="defect">Complete raw/stored hull with the original output-flushing allowance, or zero on failure.</param>
+    /// <returns>False when the optional signed arithmetic cannot establish finite endpoints.</returns>
+    /// <remarks>All inputs to a single rounding cell produce its constant stored value c, so their net stored
+    /// defect is c-reference. Prior defects are absorbed by that store, not added again. The raw branch is always
+    /// retained, including for fused subsets. Other cells use the existing unsigned radius; no raw value is snapped
+    /// to the Float32 lattice. A failed optional proof preserves the unsigned traversal's result.</remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Exact equality of finite rounded endpoints proves one rounding cell; approximate equality is unsound.")]
+    private static bool TryPartitionDefect(Bound reference, Bound raw, double rounding, bool zeroChild,
+        out Bound defect)
+    {
+        defect = default;
+        if (!Finite(reference) || !Finite(raw) || !double.IsFinite(rounding)) return false;
+        var stored = raw;
+        if (!zeroChild)
+        {
+            var input = reference + raw;
+            if (!Finite(input)) return false;
+            var low = (float)input.Low;
+            var high = (float)input.High;
+            if (!float.IsFinite(low) || !float.IsFinite(high)) return false;
+            stored = low.Equals(high)
+                ? Bound.Exact(low) - reference
+                : raw + Bound.FromBounds(-rounding, rounding);
+        }
+        if (!Finite(stored)) return false;
+        var result = Hull(raw, stored) + Bound.FromBounds(-MinimumNormal, MinimumNormal);
+        if (!Finite(result)) return false;
+        defect = result;
+        return true;
+    }
+
+    /// <summary>Combines complete finite alternatives without an additional arithmetic rounding charge.</summary>
+    private static Bound Hull(Bound first, Bound second) =>
+        Bound.FromBounds(Math.Min(first.Low, second.Low), Math.Max(first.High, second.High));
+
+    /// <summary>Guards optional interval construction so nonfinite alternatives decline rather than throw.</summary>
+    private static bool Finite(Bound value) => double.IsFinite(value.Low) && double.IsFinite(value.High);
 
     /// <summary>Refines new rounding over bounded stored operands and proven Float32 cells after original matrix admission.</summary>
     /// <param name="local">Sixteen complete stored local operand envelopes.</param>

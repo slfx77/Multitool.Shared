@@ -1,0 +1,130 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-05",
+  "status": "focused-source-and-saved-file-checks-passed-consumer-throughput-open",
+  "baseCommit": "afe543f127aa828d51723e078bf44d83f6f2df55",
+  "problem": "Native normal comparison used a source-relative reference/error map despite passing written weights on both sides. Independent source width and source/target differences inflated both ideal comparison and target arithmetic.",
+  "change": "Retain a completed destination runtime linear-map hull on the existing prepared influence owner; preserve original point/map evidence and optional complete-proof fallback. No tolerance, source or clip changes.",
+  "source": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinInfluencePreparation.cs",
+      "sha256": "357cf6d372f73bfc97bf1052a881ae8b67ca9d06301fa8c433eca580149fb864"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinPositionInfluences.cs",
+      "sha256": "c4dd94f068ef3a2374ec5eea5457568b6b53ca11ff42f8997cc53ca6ebc6faf9"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticMeasurement.cs",
+      "sha256": "09ac8d39e62e316bba4b019c2e5a2e8b2e89c51be5dce4da0085c3cda49f1134"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneSkinDestinationRuntimeMapTests.cs",
+      "sha256": "905f1bf9f07d29bc95972f7f9c69aa2bf67f06fcaa644438da0438c9fdac2e8c"
+    }
+  ],
+  "review": {
+    "path": "docs/complexity/native-destination-normal-map.json",
+    "sha256": "ff68665eb182bb30f644c23df368cc5205bfcd4238dd85c6f5ff82db2cf8295d"
+  },
+  "builds": [
+    {
+      "name": "runtime-map-core1",
+      "warnings": 759,
+      "errors": 0,
+      "elapsed": "00:03:02.05",
+      "evidence": {
+        "path": "TestOutput/native-direction-bounds-20261005/runtime-map-core1.log",
+        "sha256": "360aa51c9f12d9ac473f3d499fecbb88355fd5e566130634bcc3e0eda7fde6f4"
+      }
+    },
+    {
+      "name": "runtime-map-core2",
+      "warnings": 314,
+      "errors": 0,
+      "elapsed": "00:00:58.53",
+      "evidence": {
+        "path": "TestOutput/native-direction-bounds-20261005/runtime-map-core2.log",
+        "sha256": "2132891ab7984cee56f1265119c6456cc6d61a62e45749a40519ae6784d82eed"
+      }
+    },
+    {
+      "name": "runtime-map-media1",
+      "warnings": 254,
+      "errors": 0,
+      "elapsed": "00:00:58.24",
+      "evidence": {
+        "path": "TestOutput/native-direction-bounds-20261005/runtime-map-media1.log",
+        "sha256": "23c1e0bbe83f09dd388b7fa563df8a6feecf8adf519db7a7338042eac6db9853"
+      }
+    }
+  ],
+  "tests": [
+    {
+      "name": "runtime-map-core-tests1",
+      "passed": 59,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": "4.099",
+      "classes": [
+        "Slfx77.Multitool.Core.Tests.SceneSkinDestinationRuntimeMapTests",
+        "Slfx77.Multitool.Core.Tests.SceneSkinPreparedInfluenceTests",
+        "Slfx77.Multitool.Core.Tests.SceneSkinSparseReductionTests",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalAcuteAngleTests",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalCertificateTests",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalPairCertificateTests",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalRangeCertificateTests"
+      ],
+      "evidence": {
+        "path": "TestOutput/native-direction-bounds-20261005/runtime-map-core-tests1/tests.xml",
+        "sha256": "61d26fc6c765874a97a97b2b3ad120a816cc7749c4b05c9b6c71ab6668d258b8"
+      }
+    },
+    {
+      "name": "runtime-map-media-tests1",
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": "14.137",
+      "classes": [
+        "Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2NormalCorrectionTests",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2StaticTests",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGltfHierarchyProgressTests",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGltfSkinInfluenceCacheTests"
+      ],
+      "evidence": {
+        "path": "TestOutput/native-direction-bounds-20261005/runtime-map-media-tests1/tests.xml",
+        "sha256": "fcbfff48bd7e970065e2c29c9c8d2ba66969a8ae51503c5f935b56f4bc2765f9"
+      }
+    },
+    {
+      "name": "runtime-map-core-tests2",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": "0.963",
+      "classes": [
+        "Slfx77.Multitool.Core.Tests.SceneSkinDestinationRuntimeMapTests"
+      ],
+      "evidence": {
+        "path": "TestOutput/native-direction-bounds-20261005/runtime-map-core-tests2/tests.xml",
+        "sha256": "39b69f81592a46f98a1a95211ed338e7c9bcff9e800485b04b0075ef662f064d"
+      }
+    }
+  ],
+  "payload": [
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+      "sha256": "8d6e62f8332617a508823fdcc0d5c0a7eb4132aef5e1b8c2749421339b929638"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+      "sha256": "7d3a2f0299c88b5040bbc221c87a8b0f093bca0a184d9047a81bf4a865802937"
+    }
+  ],
+  "limitations": [
+    "Actual AWE quadratic and sparse-root conversion remains to be checked after deliberate pin adoption.",
+    "No new GUI, render, general multi-joint normal correction, platform or release acceptance.",
+    "Initial Core test build introduced one S8969 warning; a test-only null-forgiving-operator removal clears it in core2. Runtime assemblies remain identical. Aggregate unrelated warnings remain."
+  ]
+}

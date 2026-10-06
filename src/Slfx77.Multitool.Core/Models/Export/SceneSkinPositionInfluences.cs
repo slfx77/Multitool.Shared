@@ -25,9 +25,12 @@ public sealed class SceneSkinPositionInfluences
     /// <param name="matrix">Twelve completed destination weighted-matrix reference/error lanes.</param>
     /// <param name="refinementMatrix">Optional arithmetic-only weighted-matrix evidence over actual palette domains.</param>
     /// <param name="linearMap">Completed original all-influence source/destination linear-map evidence.</param>
+    /// <param name="destinationRuntimeLinearMap">Optional completed destination linear-map hull over actual stored inputs.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
+        "One immutable owner retains copied inputs, original point evidence and separate completed destination inputs without replacing either proof.")]
     internal SceneSkinPositionInfluences(SceneSkinPositionPalette palette, int[] jointIndices,
         float[] sourceWeights, float[] destinationWeights, Scalar[] matrix, Scalar[]? refinementMatrix,
-        SceneSkinLinearMapEvidence linearMap)
+        SceneSkinLinearMapEvidence linearMap, SceneAffineMatrixEnvelope? destinationRuntimeLinearMap)
     {
         Palette = palette;
         _jointIndices = jointIndices;
@@ -36,6 +39,7 @@ public sealed class SceneSkinPositionInfluences
         _matrix = matrix;
         _refinementMatrix = refinementMatrix;
         LinearMap = linearMap;
+        DestinationRuntimeLinearMap = destinationRuntimeLinearMap;
     }
 
     /// <summary>Number of retained ordered slots, including duplicates and unchanged zero weights.</summary>
@@ -43,6 +47,14 @@ public sealed class SceneSkinPositionInfluences
 
     /// <summary>Position-independent linear-map evidence preserving the original source and destination arithmetic.</summary>
     public SceneSkinLinearMapEvidence LinearMap { get; }
+
+    /// <summary>Optional completed destination linear-map hull for this exact palette phase and written influence vector.</summary>
+    /// <remarks>The three-by-three hull contains actual destination hierarchy, output, inverse-bind and weighted-map
+    /// arithmetic, including existing fused-subset and denormal-flushing allowances. It is a completed stored-input
+    /// domain for subsequent normal transport, not the original ideal source reference. Translation is structurally
+    /// zero and the affine border is identity. Do not add source-relative matrix errors or reapply the output transform
+    /// to this hull. Null retains the original <see cref="LinearMap"/> path when optional preparation is unavailable.</remarks>
+    public SceneAffineMatrixEnvelope? DestinationRuntimeLinearMap { get; }
 
     /// <summary>The immutable palette whose exact phase and coordinate context qualify this prepared evidence.</summary>
     internal SceneSkinPositionPalette Palette { get; }

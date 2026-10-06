@@ -16,6 +16,7 @@ namespace Slfx77.Multitool.Media.Models;
 /// An instance is private to one attempt and must be discarded after a failed or canceled visit.</remarks>
 internal sealed class ModelGltfGranny2StaticMeasurement
 {
+    private static readonly ReadOnlyCollection<double> CompletedMapErrors = Array.AsReadOnly(new double[16]);
     private readonly ModelGlbPlan _plan;
     private readonly ModelDocument _derived;
     private readonly ScenePoseWorkspace? _pose;
@@ -250,51 +251,29 @@ internal sealed class ModelGltfGranny2StaticMeasurement
                         positionError = proof.MaximumEuclideanDisplacement;
                     }
                     _position = Math.Max(_position, positionError);
-                    // Both spans intentionally describe the destination-only reference. The actual raw source
-                    // normal is independent evidence; decoded raw weight amplitude is not a target map error.
-                    var map = cache!.GetOrPrepare(indices, writtenWeights, writtenWeights, token).LinearMap;
-                    if (corrected)
-                    {
-                        var local = NormalCorrection!.Enclose(_derived, node, prepared.Normal, PreparedAnimation,
-                            _sourceRange?.StartSeconds ?? 0, _sourceRange?.StopSeconds ?? 0, token);
-                        IReadOnlyList<Bound> sourceNormal;
-                        if (sourcePalettes is null)
-                        {
-                            var actual = SceneGranny2SkinMath.TransformDirection(original.Normal, indices, bytes, stored!, token);
-                            sourceNormal = new[] { Bound.Exact(actual.X), Bound.Exact(actual.Y), Bound.Exact(actual.Z) };
-                        }
-                        else
-                        {
-                            SceneGranny2SkinBounds.TransformDirectionDefined(original.Normal, indices, bytes, sourcePalettes, storedVector!, token);
-                            sourceNormal = storedVector!;
-                        }
-                        var normal = SceneDirectionTransportCertificate.EncloseStoredNormalRange(sourceNormal,
-                            map.Reference, map.DestinationErrors, local, _output, cancellationToken: token);
-                        _progress?.NativeNormalCompleted(normal.IdealDirectionErrorDegrees,
-                            normal.DestinationArithmeticErrorDegrees, normal.MaximumErrorDegrees);
-                        _normal = Math.Max(_normal, normal.MaximumErrorDegrees);
-                        _length = Math.Max(_length, (normal.SourceDocumentLength - Bound.Exact(1)).Magnitude());
-                    }
-                    else if (sourcePalettes is null)
+                    // The completed destination hull uses actual written weights and palette images. Its
+                    // legacy source-relative map remains available if the optional normal proof cannot admit.
+                    var influences = cache!.GetOrPrepare(indices, writtenWeights, writtenWeights, token);
+                    IReadOnlyList<Bound> sourceNormal;
+                    if (sourcePalettes is null)
                     {
                         var actual = SceneGranny2SkinMath.TransformDirection(original.Normal, indices, bytes, stored!, token);
-                        var normal = SceneDirectionTransportCertificate.EncloseStoredNormal(actual, map.Reference,
-                            map.DestinationErrors, prepared.Normal, _output, cancellationToken: token);
-                        _progress?.NativeNormalCompleted(normal.IdealDirectionErrorDegrees,
-                            normal.DestinationArithmeticErrorDegrees, normal.MaximumErrorDegrees);
-                        _normal = Math.Max(_normal, normal.MaximumErrorDegrees);
-                        _length = Math.Max(_length, (normal.SourceDocumentLength - Bound.Exact(1)).Magnitude());
+                        sourceNormal = new[] { Bound.Exact(actual.X), Bound.Exact(actual.Y), Bound.Exact(actual.Z) };
                     }
                     else
                     {
                         SceneGranny2SkinBounds.TransformDirectionDefined(original.Normal, indices, bytes, sourcePalettes, storedVector!, token);
-                        var normal = SceneDirectionTransportCertificate.EncloseStoredNormalRange(storedVector!, map.Reference,
-                            map.DestinationErrors, prepared.Normal, _output, cancellationToken: token);
-                        _progress?.NativeNormalCompleted(normal.IdealDirectionErrorDegrees,
-                            normal.DestinationArithmeticErrorDegrees, normal.MaximumErrorDegrees);
-                        _normal = Math.Max(_normal, normal.MaximumErrorDegrees);
-                        _length = Math.Max(_length, (normal.SourceDocumentLength - Bound.Exact(1)).Magnitude());
+                        sourceNormal = storedVector!;
                     }
+                    IReadOnlyList<Bound> local = corrected
+                        ? NormalCorrection!.Enclose(_derived, node, prepared.Normal, PreparedAnimation,
+                            _sourceRange?.StartSeconds ?? 0, _sourceRange?.StopSeconds ?? 0, token)
+                        : new[] { Bound.Exact(prepared.Normal.X), Bound.Exact(prepared.Normal.Y), Bound.Exact(prepared.Normal.Z) };
+                    var normal = EncloseStoredNormal(sourceNormal, influences, local, token);
+                    _progress?.NativeNormalCompleted(normal.IdealDirectionErrorDegrees,
+                        normal.DestinationArithmeticErrorDegrees, normal.MaximumErrorDegrees);
+                    _normal = Math.Max(_normal, normal.MaximumErrorDegrees);
+                    _length = Math.Max(_length, (normal.SourceDocumentLength - Bound.Exact(1)).Magnitude());
                 }
                 else
                 {
@@ -316,6 +295,49 @@ internal sealed class ModelGltfGranny2StaticMeasurement
                 _progress?.Declined(_position, _normal, _length);
                 return;
             }
+        }
+    }
+
+    /// <summary>Uses completed destination matrix inputs without charging source-relative map width as target arithmetic.</summary>
+    /// <param name="source">Complete unchanged native source normal stores for the current phase.</param>
+    /// <param name="influences">The same palette and actual written influence owner used by this vertex.</param>
+    /// <param name="local">Completed destination local normal stores, including any generated morph arithmetic.</param>
+    /// <param name="token">Cancellation for both bounded certificate calls and return.</param>
+    /// <returns>One complete certificate with matching ideal/runtime attribution, never mixed fields from two proofs.</returns>
+    /// <remarks>The completed hull already includes hierarchy, output, inverse binds and blend arithmetic;
+    /// zero additional map errors do not remove any of those costs. Subsequent normal execution is still charged.
+    /// Optional domain refusal or an over-limit result retries the original source-relative proof. Only this
+    /// constant-work normal certificate is inside the refusal catch; source traversal, budgets and factor work
+    /// remain outside. An admitted runtime proof avoids duplicate evaluation, and cancellation always propagates.</remarks>
+    private SceneStoredNormalRangeError EncloseStoredNormal(IReadOnlyList<Bound> source,
+        SceneSkinPositionInfluences influences, IReadOnlyList<Bound> local, CancellationToken token)
+    {
+        SceneStoredNormalRangeError? runtimeProof = null;
+        if (influences.DestinationRuntimeLinearMap is { } runtime)
+        {
+            try
+            {
+                runtimeProof = SceneDirectionTransportCertificate.EncloseStoredNormalRange(source, runtime,
+                    CompletedMapErrors, local, _output, cancellationToken: token);
+            }
+            catch (NotSupportedException)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+        }
+        if (runtimeProof is { MaximumErrorDegrees: <= ModelGltfHierarchyDirections.MaximumDegrees }) return runtimeProof;
+        var original = influences.LinearMap;
+        try
+        {
+            var originalProof = SceneDirectionTransportCertificate.EncloseStoredNormalRange(source, original.Reference,
+                original.DestinationErrors, local, _output, cancellationToken: token);
+            return runtimeProof is not null && runtimeProof.MaximumErrorDegrees < originalProof.MaximumErrorDegrees
+                ? runtimeProof : originalProof;
+        }
+        catch (NotSupportedException) when (runtimeProof is not null)
+        {
+            token.ThrowIfCancellationRequested();
+            return runtimeProof;
         }
     }
 

@@ -75,8 +75,68 @@ internal static class SceneSkinInfluencePreparation
             matrix[lane] = Arithmetic.FinishSparseFloatSum(matrix[lane], matrixMagnitudes[lane], indices.Length, activeCount);
         var linearMap = LinearMap(sourceMap, matrix, palette.Output, token);
         var refinement = RefinementMatrix(palette, indices, source, destination, token);
+        var destinationRuntime = DestinationRuntimeLinearMap(palette, indices, destination, token);
         token.ThrowIfCancellationRequested();
-        return new SceneSkinPositionInfluences(palette, indices, source, destination, matrix, refinement, linearMap);
+        return new SceneSkinPositionInfluences(palette, indices, source, destination, matrix, refinement, linearMap,
+            destinationRuntime);
+    }
+
+    /// <summary>Encloses the completed destination weighted linear map directly from its actual stored palette inputs.</summary>
+    /// <param name="palette">The validated phase owner, whose destination images already contain hierarchy, binds and output.</param>
+    /// <param name="indices">Every copied joint slot, including duplicate identities and zero contributions.</param>
+    /// <param name="weights">Actual copied written weights, without normalization or source-weight substitution.</param>
+    /// <param name="token">Cancels each slot and completed publication.</param>
+    /// <returns>An immutable completed-input hull, or null if this optional arithmetic cannot be admitted.</returns>
+    /// <remarks>Each stored-palette image is authoritative for this destination phase: prior hierarchy and
+    /// inverse-bind rounding is already inside it. Products and reduction retain the existing binary32,
+    /// fused-subset and FTZ/DAZ allowances. The resulting hull includes their error, so subsequent normal
+    /// transport must not add that matrix error again. This does not replace any source-relative position
+    /// or map evidence. O(slots) work and constant temporary/retained storage; no source box is consulted.</remarks>
+    private static SceneAffineMatrixEnvelope? DestinationRuntimeLinearMap(SceneSkinPositionPalette palette,
+        ReadOnlySpan<int> indices, ReadOnlySpan<float> weights, CancellationToken token)
+    {
+        var matrix = new Scalar[16];
+        Span<double> magnitudes = stackalloc double[9];
+        magnitudes.Clear();
+        var activeCount = 0;
+        try
+        {
+            for (var slot = 0; slot < indices.Length; slot++)
+            {
+                token.ThrowIfCancellationRequested();
+                var image = palette.Joint(indices[slot]).DestinationRuntime;
+                var weight = Scalar.Constant(weights[slot]);
+                if (!weights[slot].Equals(0f)) activeCount++;
+                for (var row = 0; row < 3; row++)
+                {
+                    for (var axis = 0; axis < 3; axis++)
+                    {
+                        var lane = row * 4 + axis;
+                        var operand = new Scalar(image.Components[lane], default, default, 0);
+                        var term = Arithmetic.MultiplyStoredFloat(operand, weight);
+                        matrix[lane] = matrix[lane].Add(term);
+                        magnitudes[row * 3 + axis] = Arithmetic.Sum(magnitudes[row * 3 + axis], Arithmetic.Magnitude(term));
+                    }
+                }
+            }
+            for (var row = 0; row < 3; row++)
+            {
+                for (var axis = 0; axis < 3; axis++)
+                {
+                    var lane = row * 4 + axis;
+                    matrix[lane] = Arithmetic.FinishSparseFloatSum(matrix[lane], magnitudes[row * 3 + axis],
+                        indices.Length, activeCount);
+                }
+            }
+            matrix[15] = Scalar.Constant(1);
+            token.ThrowIfCancellationRequested();
+            return SceneHierarchyArithmetic.RuntimeEnvelope(matrix);
+        }
+        catch (NotSupportedException)
+        {
+            token.ThrowIfCancellationRequested();
+            return null;
+        }
     }
 
     /// <summary>Validates every copied identity and weight before any zero slot may be skipped by optional work.</summary>

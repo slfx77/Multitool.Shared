@@ -122,9 +122,12 @@ internal static class SceneGranny2CurveTaylor
             var inverse = Round(Node.Constant(1).Subtract(amount), precision);
             for (var lane = 0; lane < curve.ComponentCount; lane++)
             {
-                var first = Round(inverse.Multiply(Node.Constant(controls[lane])), precision);
-                var last = Round(amount.Multiply(Node.Constant(controls[curve.ComponentCount + lane])), precision);
-                result[lane] = Round(first.Add(last), precision);
+                var a = Node.Constant(controls[lane]);
+                var b = Node.Constant(controls[curve.ComponentCount + lane]);
+                var first = Round(inverse.Multiply(a), precision);
+                var last = Round(amount.Multiply(b), precision);
+                var original = Round(first.Add(last), precision);
+                result[lane] = Correlate(original, a.Add(amount.Multiply(b.Subtract(a))));
             }
             return;
         }
@@ -141,11 +144,48 @@ internal static class SceneGranny2CurveTaylor
         var secondWeight = Round(mix.Subtract(final), precision);
         for (var lane = 0; lane < curve.ComponentCount; lane++)
         {
-            var first = Round(firstWeight.Multiply(Node.Constant(controls[lane])), precision);
-            var second = Round(secondWeight.Multiply(Node.Constant(controls[curve.ComponentCount + lane])), precision);
-            var third = Round(final.Multiply(Node.Constant(controls[2 * curve.ComponentCount + lane])), precision);
-            result[lane] = Round(Round(first.Add(second), precision).Add(third), precision);
+            var a = Node.Constant(controls[lane]);
+            var b = Node.Constant(controls[curve.ComponentCount + lane]);
+            var c = Node.Constant(controls[2 * curve.ComponentCount + lane]);
+            var first = Round(firstWeight.Multiply(a), precision);
+            var second = Round(secondWeight.Multiply(b), precision);
+            var third = Round(final.Multiply(c), precision);
+            var original = Round(Round(first.Add(second), precision).Add(third), precision);
+            result[lane] = Correlate(original,
+                a.Add(mix.Multiply(b.Subtract(a))).Add(final.Multiply(c.Subtract(b))));
         }
+    }
+
+    /// <summary>Contracts an identical ideal reference while retaining every original runtime rounding loss.</summary>
+    /// <param name="original">The completed, ordered native blend graph and its unchanged error allowance.</param>
+    /// <param name="equivalent">An algebraically identical anchored reference using the same controls and weights.</param>
+    /// <returns>The intersected reference and derivatives, or the original node if any intersection is unavailable.</returns>
+    /// <remarks>
+    /// Round and Store preserve the ideal function. Anchoring at a control avoids treating complementary weights
+    /// independently, especially for nearly equal controls. The alternative graph supplies no runtime error bound.
+    /// This optional contraction takes constant time and space and never changes source-domain admission.
+    /// </remarks>
+    private static Node Correlate(Node original, Node equivalent)
+    {
+        var value = Intersect(original.Value, equivalent.Value);
+        var first = Intersect(original.First, equivalent.First);
+        var second = Intersect(original.Second, equivalent.Second);
+        return value is { } v && first is { } d1 && second is { } d2
+            ? new Node(v, d1, d2, original.Error)
+            : original;
+    }
+
+    /// <summary>Intersects two independently enclosing intervals without rounding their existing endpoints.</summary>
+    /// <param name="original">The enclosure from the original ideal operation graph.</param>
+    /// <param name="equivalent">The enclosure from its algebraically identical anchored form.</param>
+    /// <returns>A finite ordered intersection, or null when the optional contraction is unavailable.</returns>
+    private static Bound? Intersect(Bound original, Bound equivalent)
+    {
+        var low = Math.Max(original.Low, equivalent.Low);
+        var high = Math.Min(original.High, equivalent.High);
+        return double.IsFinite(low) && double.IsFinite(high) && low <= high
+            ? Bound.FromBounds(low, high)
+            : null;
     }
 
     /// <summary>Retains xyz memory stores and register W in the native approximate quaternion normalization.</summary>

@@ -33,7 +33,7 @@ candidate 839cda87; retained animation/static/Windows checks were not repeated a
 its retail refusal. All owned build/test processes are terminal. Candidate adoption
 and full export acceptance remain pending.
 
-Next exact code target: DestinationPointComparison in SceneHierarchyArithmeticCertificate
+Current implementation files: SceneHierarchyArithmeticCertificate.cs, SceneHierarchyPointComparison.cs and new SceneHierarchySignedLocalDefectTests.cs. DestinationPointComparison
 currently stores |A| + R componentwise, where A = L*S_parent - S and R is separately
 executed factor-rounding error. TryEnclose then loses the signs in descendant
 prefixes. Add an independent local |sum(q*A)| + sum(|q|*R) candidate, preserving
@@ -45,8 +45,7 @@ including zero products. Preserve original contribution admission, ordinary/sour
 record semantics, record-copy mode, finite fallback and cancellation. This remains
 O(depth), fixed scratch and one flag per node, without another matrix array or
 per-vertex allocation. Cover uncertain inputs, helper-factor rounding, both root
-forms, descendant prefix and failed/canceled traversal. No implementation or
-Reporter benefit for this next proposal is claimed yet.
+forms, descendant prefix and failed/canceled traversal. Implementation is in progress, unbuilt; no Reporter benefit is claimed.
 
 Receipts: docs/validation/granny2-signed-destination-cuts-20261006.json,
 docs/complexity/granny2-signed-destination-cuts.json and AWE's

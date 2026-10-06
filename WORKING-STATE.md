@@ -12,35 +12,44 @@ consumer integration and release acceptance remain separate states.
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
 **Active: complete AWE real-model animated export (October 6).**
 
-Shared5337f5ba contracts already-admitted PC24 quaternion normalization over
-complete small register domains, reusing the original native kernel. It preserves
-the retained W register, original grids and all finite-domain checks. PC53 and
-wider-exponent W decline; caps, accuracy, source arithmetic and serialized outputs
-are unchanged. Runtime files: SceneGranny2SamplerImages, SceneGranny2CurveBounds,
-and the accessibility-only change in SceneGranny2QuaternionSampler. Source is
-committed in canonical Shared. All268 focused Core cases pass; final affected11
-pass after one test-brace warning repair. Full final build314 warnings/0 errors,
-with no changed-file diagnostics.
+Shared b101640f fixes lost correlation in the native curve verifier's ideal blend
+reference. It retains the original ordered native runtime-error graph and all
+source admission, accuracy and work limits. The captured Reporter Bip01 root
+rotation now admits Full/Start/End pose references under PC24 and PC53. Full Core
+build: 314 warnings, zero errors, no changed-file diagnostics; 309 focused cases
+pass. The preceding four new linear-fixture duration errors were corrected without
+changing assertions; their failed receipt remains recorded.
 
-The completed source-only probe uses exact AWE build39/Shared1c2e5e2d inputs.
-Historical Hand node35 has four pre-normalization tuples; the complete native
-image fixes its W range to0.3409635126590729 and tightens final pose Y/Z/W.
-The later Hand interval gains no scalar tightening. The earlier same-store-cell
-proposal offered no useful result and was not implemented. These are numerical
-findings, not a completed conversion. Source-hand-4 took2.37seconds.
+Earlier Shared 383f4d74 clears current geometry diagnostics before a motion retry
+(89 focused cases pass); abc31be5 avoids expected optional PC24 endpoint exceptions
+without changing the fallback (125 focused cases pass). All three changes are
+committed in canonical Shared. Current runtime file: SceneGranny2CurveTaylor.cs;
+new regressions: SceneGranny2CorrelatedTaylorTests.cs.
 
-AWEcc4a3b1 records exact5337f5ba build40: Full portable563 warnings/0 errors in145.26s, no changed-file diagnostics. Real Reporter exhausts the unchanged1048576 source-work allowance after114.135s,542267 vertex visits and69 accepted tiny windows; no output. The furthest accepted time is only1.7384766e-10s. Accepted pin703e34e6 stays unchanged. A frozen-payload replay of the last recorded55-time window returns a complete result after its motion retry; a stale first-pass declined bound remains in progress. Its end-of-traversal vertex1394 is not a failed vertex. Both failed diagnostic assertions and exact matching bound bits are retained.
+AWE dabc804 records candidate b101640f / build41: Full portable 563 warnings,
+zero errors, 181.83 seconds, no changed-file diagnostics. The actual Reporter
+operation still cancels at its original 120-second limit (121.387 seconds elapsed,
+101,130,240-byte peak working set); no output. It accepted only 36 tiny windows,
+reaching 1.2417635e-10 seconds. This does not establish meaningful clip coverage
+or an end-to-end speedup. Accepted pin 703e34e6 remains unchanged; the clean working
+submodule is b101640f. No new render or GUI acceptance is claimed.
 
-Next: Distinguish first-pass rejection from completed motion retry and identify a wider genuinely over-limit window driving subdivision/source work. Reuse existing source/point machinery; complete-time Float32 enumeration is only a reviewed candidate, with no production implementation or cache. No unchanged full-clip rerun.
+The bounded same-payload diagnostic confirms the root normalization problem is
+resolved: the complete source/destination motion comparison now exists on
+[0, .00020833335]. Vertex 0 still has position bound .0008597456 against .0005;
+the motion candidate is .0010336918. Reference endpoint residuals and curvature
+are small, but source/destination rounding allowances dominate. Y destination
+rounding alone reaches .000528253. Next: tighten those existing runtime bounds
+against the same ideal reference, retaining all grouping/native guarantees.
+Do not repeat an unchanged full export or raise tolerances, keys or work caps.
 
-Receipts: docs/validation/granny2-sampler-images-20261006.json and AWE's
-docs/validation/granny2-sampler-image-adoption-20261006.json. Prior1c2e5e2d
-real Reporter exhausted1048576 source work after105.157seconds/482800 vertex
-visits/55 tiny accepted windows; no output. Historical failures remain recorded.
-The accepted AWE Shared pin703e34e6 remains until actual adoption passes.
-All M1-M6/TB1-TB6, complete retail animation, Blender, GUI, quality and release
-gates remain open. Peer dirt, BMT source and claims/pins are preserved. No WSL,
-backup, new checkout, payload copy, system change or publication.
+Receipts: docs/validation/granny2-correlated-taylor-20261006.json,
+docs/validation/granny2-correlated-window-20261006.json, and AWE's
+docs/validation/granny2-correlated-taylor-adoption-20261006.json. All owned jobs
+are terminal. Peer dirt, Bethesda claims/pins and all M1-M6/TB1-TB6 requirements
+remain preserved. Consumer, broader corpus, native GUI, full-animation and release
+acceptance remain open. No WSL, backup, worktree, payload copy, push or release.
+
 **Last verified runtime: qualified Granny texture selection (October 5).**
 
 Canonical AWE `3a049ca` uses retained LCP engine texture-selection rules for the

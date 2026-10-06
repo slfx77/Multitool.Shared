@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 6: Shared236f7c1f finalized-frame contraction, Core352 passes. AWE0a6c2c3 build45 Full563/0,131.42s. Reporter selected .0006948511 still fails .0005; optional .0006979614 is only a small improvement. Source attribution locates root quaternion/basis rounding. Next bounded stored-norm images reuse native polynomial; pending source UNBUILT, exact files in WORKING-STATE. Accepted pin703e34e6 unchanged, clean working candidate236f7c1f. Checks terminal; peer claims preserved; program and native retail export incomplete. |
+| `foundation` | Shared foundation and AWE migration | October 6: Shared19baf456 stored-norm images, Core420 passes; AWEb280089 candidate build46 Full563/0. Reporter bound improves .0006948511 to .0006239690 but still fails .0005. Real compatibility GLB shrinks14.0154% with all geometry/animation/image content identical. Accepted pin703e34e6 retained, working candidate19baf456. Next exact SSE doubling in SceneGranny2TransformTaylor plus focused tests is UNBUILT; all jobs terminal. Full program remains incomplete; peer claims preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,9 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Native normalization and real export storage - October 6:** Shared19baf456 passes420 Core cases. AWEb280089 records Full build46 (563/0), improved Reporter bound .0006239690 versus .0005 and a successful compatibility export of498,580 bytes, down14.0154%. All172 accessor payloads/metadata,81 channels,241 keys per channel and image/remaining JSON match the prior GLB; savings are timestamp storage only. Strict native export remains open. Next exact stored-Float32 SSE doubling is unbuilt in the two paths listed in WORKING-STATE. No accepted pin move/full native retry; all owned jobs terminal and peer claims preserved.
+
 
 - **Finalized source frames - October 6:** Shared236f7c1f and352 focused passes integrate early frame contraction. AWE0a6c2c3 records build45 Full563/0 and actual Reporter selected .0006948511, still above .0005. Optional improvement is minor; source-chain attribution points to root native quaternion normalization. No unchanged full export repeat. Next at-most256 stored-norm images reuse the native six-operation factor; pending edits are unbuilt and exact Foundation files are listed in WORKING-STATE. Accepted pins/peer claims preserved; checks terminal; full program remains incomplete.
 

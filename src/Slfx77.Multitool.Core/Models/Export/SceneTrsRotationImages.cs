@@ -121,7 +121,29 @@ public static class SceneTrsRotationImages
         // minimum subnormals. A singleton argument still retains this platform allowance.
         var error = A.Add(A.Multiply(8 * A.UnitRoundoff, sine.Magnitude()), 4d * float.Epsilon);
         var storedSine = Store(sine + B.Around(0, error));
-        return Store(storedSine * B.Exact(inverseSine));
+        var original = Store(storedSine * B.Exact(inverseSine));
+        if (!argument.Low.Equals((double)omega) || !argument.High.Equals((double)omega) || !(storedSine.Low > 0))
+            return original;
+        // Identical stored arguments call the same deterministic MathF.Sin within this pinned
+        // sampling execution. For any admitted sine result s, its reciprocal is RN32(1/s),
+        // so |s * RN32(1/s) - 1| <= |s| * reciprocalRoundoff. The sine still ranges over
+        // its full four-ULP allowance; no observed sine value or exact unit weight is substituted.
+        // Complete the original finite proof above before intersecting this independent relation.
+        try
+        {
+            var reciprocal = B.Exact(1) / storedSine;
+            var reciprocalRoundoff = Float32RoundingBound.MaximumRoundoff(reciprocal.Low, reciprocal.High);
+            if (!double.IsFinite(reciprocalRoundoff)) return original;
+            var radius = A.Multiply(storedSine.High, reciprocalRoundoff);
+            var candidate = Store(B.Around(1, radius));
+            var low = Math.Max(original.Low, candidate.Low);
+            var high = Math.Min(original.High, candidate.High);
+            return low <= high ? B.FromBounds(low, high) : original;
+        }
+        catch (NotSupportedException)
+        {
+            return original;
+        }
     }
 
     /// <summary>Encloses Core's ordered binary64 norm and divisions, then stores the four results.</summary>

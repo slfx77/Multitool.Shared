@@ -14,6 +14,57 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>Checks ordinary rotation images against actual source poses and destination playback.</summary>
 public sealed class ModelGltfHierarchyRotationImageTests
 {
+    /// <summary>A complete near-zero interval retains reciprocal rounding without an independent constant-sine floor.</summary>
+    [Fact]
+    public void IdenticalStoredSineArgumentsRetainSamplesWithinTheCorrelatedWeightImage()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var first = Quaternion.Identity;
+        var last = new Quaternion(MathF.Sqrt(1 - .75f * .75f), 0, 0, .75f);
+        const float end = 2.507722E-39f;
+        Assert.True(end > 8 * float.Epsilon);
+        Assert.Equal(1f, 1f - end);
+        foreach (var binary32Time in new[] { false, true })
+        {
+            Assert.True(SceneTrsRotationImages.TrySample((0, 1), (0, end), first, last, binary32Time, out var raw));
+            // Reciprocal and final-product stores remain present. Four unit roundoffs cover this
+            // component's image; the previous independent four-ULP sine image is distinctly wider.
+            Assert.True(raw[3].High - raw[3].Low <= 4 * SceneTrsBoundArithmetic.UnitRoundoff);
+            foreach (var seconds in new[] { 0f, float.Epsilon, end * .25f, end * .5f, end })
+                Check(Quaternion.Slerp(first, last, seconds), raw);
+        }
+
+        var source = Document((0, 1), first, last);
+        var bytes = GltfExporter.Encode(SceneGltfBuilder.Build(source, GltfExportIntent.Interchange, token), token);
+        using var stream = new MemoryStream(bytes, false);
+        var graph = ModelRoot.ReadGLB(stream);
+        var animation = Assert.Single(graph.LogicalAnimations);
+        var evaluator = new ScenePoseEvaluator(source, token);
+        var pose = evaluator.CreateWorkspace(0, token);
+        Assert.True(ModelGltfHierarchyRotationImages.TryEnclose((0, 1), (0, end), first, last,
+            out var originals, out var targets));
+        Assert.True(ModelGltfHierarchyTrsImages.TryEnclose(originals, ZeroVector(), UnitVector(), out var sourceMatrices));
+        foreach (var seconds in new[] { 0f, float.Epsilon, end * .25f, end * .5f, end })
+        {
+            evaluator.EvaluateClip(pose, 0, seconds, token);
+            Check(pose.LocalMatrices.Span[0], sourceMatrices);
+            Check(graph.LogicalNodes[0].GetLocalTransform(animation, seconds).Rotation, targets);
+        }
+    }
+
+    /// <summary>An argument interval touching omega cannot borrow the exact shared-argument relation for its interior.</summary>
+    [Fact]
+    public void ArgumentRangeTouchingOmegaRetainsNonconstantSineWeights()
+    {
+        var first = Quaternion.Identity;
+        var last = new Quaternion(MathF.Sqrt(1 - .75f * .75f), 0, 0, .75f);
+        Assert.True(SceneTrsRotationImages.TrySample((0, 1), (0, .5f), first, last, true, out var raw));
+        for (var sample = 0; sample <= 32; sample++)
+            Check(Quaternion.Slerp(first, last, sample / 64f), raw);
+        Assert.True(raw[3].Low < .99);
+        Assert.True(raw[3].High >= 1);
+    }
+
     /// <summary>Every stored time in small genuine intervals remains enclosed without replacing changing, antipodal, or equal keys.</summary>
     /// <param name="antipodal">Stores the final equivalent orientation with the opposite quaternion sign.</param>
     /// <param name="lastAngle">Selects equal keys, the near-collinear weighted branch, or the genuine sine branch.</param>

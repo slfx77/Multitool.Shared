@@ -352,6 +352,8 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
         // A structural refusal does not attribute its failure to a completed normal comparison.
         _nativeNormal = null;
         _refusedNativeNormal = null;
+        _refusedNode = null;
+        _refusedVertex = null;
         if (failure.Data[ModelGltfSkinPositionFailure.DataKey] is not IReadOnlyDictionary<string, object> point) return;
         if (point.TryGetValue("node", out var node) && node is int nodeIndex) _refusedNode = nodeIndex;
         if (point.TryGetValue("vertex", out var vertex) && vertex is int vertexIndex) _refusedVertex = vertexIndex;
@@ -360,15 +362,16 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
 
     /// <summary>Records a measured-window rejection and its incomplete maxima before the next attempt clears them.</summary>
     /// <param name="reason">Bounded diagnostic reason; it does not change the coordinator's admission decision.</param>
-    /// <remarks>The last rejected prefix remains diagnostic only and cannot contribute to accepted evidence.</remarks>
+    /// <remarks>The last rejected prefix remains diagnostic only and cannot contribute to accepted evidence.
+    /// Its stopping vertex is separate from the vertex with the largest completed normal bound.</remarks>
     internal void Refined(string reason)
     {
         _refined++;
         _lastRefusal = reason.Length <= 512 ? reason : reason[..512];
         _refusedClip = _clip;
         _refusedWindow = _window;
-        _refusedNode = null;
-        _refusedVertex = null;
+        _refusedNode = _declinedPosition.HasValue ? _node : null;
+        _refusedVertex = _declinedPosition.HasValue ? _vertex : null;
         _refusedBound = null;
         _refusedPosition = _declinedPosition;
         _refusedNormal = _declinedNormal;

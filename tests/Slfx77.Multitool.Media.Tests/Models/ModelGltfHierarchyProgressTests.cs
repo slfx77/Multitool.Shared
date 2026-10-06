@@ -216,6 +216,8 @@ public sealed class ModelGltfHierarchyProgressTests
         progress.SetStage("geometry");
         progress.LocateNode(82);
         progress.LocatePrimitive(7);
+        progress.VisitVertex(149);
+        progress.NativeNormalCompleted(.01, .01, .02);
         progress.VisitVertex(155);
         progress.Declined(.0006, .02, .01);
         progress.Refined("Native geometry window exceeds its fixed allowance.");
@@ -236,7 +238,7 @@ public sealed class ModelGltfHierarchyProgressTests
         Assert.Equal(82, data["node"]);
         Assert.Equal(7, data["primitive"]);
         Assert.Equal(155, data["vertex"]);
-        Assert.Equal(1L, data["visitedVertices"]);
+        Assert.Equal(2L, data["visitedVertices"]);
         Assert.Equal(.0006, data["declinedPositionBound"]);
         Assert.Equal(.02, data["declinedNormalDegrees"]);
         Assert.Equal(.01, data["declinedRawNormalLengthChange"]);
@@ -257,6 +259,10 @@ public sealed class ModelGltfHierarchyProgressTests
         Assert.Equal(.0006, next["lastRefusedPositionBound"]);
         Assert.Equal(.02, next["lastRefusedNormalDegrees"]);
         Assert.Equal(.01, next["lastRefusedRawNormalLengthChange"]);
+        Assert.Equal(82, next["lastRefusedNode"]);
+        Assert.Equal(155, next["lastRefusedVertex"]);
+        var normal = Assert.IsType<Dictionary<string, object?>>(next["lastRefusedNativeNormal"]);
+        Assert.Equal(149, normal["vertex"]);
         Assert.Equal(2, next["lastRefusedClip"]);
         Assert.Equal(RefusedWindow, Assert.IsType<float[]>(next["lastRefusedWindow"]));
         // A later structural refusal cannot inherit an earlier window's incomplete numeric maxima.
@@ -267,6 +273,8 @@ public sealed class ModelGltfHierarchyProgressTests
         Assert.Null(final["lastRefusedPositionBound"]);
         Assert.Null(final["lastRefusedNormalDegrees"]);
         Assert.Null(final["lastRefusedRawNormalLengthChange"]);
+        Assert.Null(final["lastRefusedNode"]);
+        Assert.Null(final["lastRefusedVertex"]);
         Assert.Equal(.0006, next["lastRefusedPositionBound"]);
         ReadOnlySpan<string> timingNames = ["sourceMilliseconds", "destinationMilliseconds", "paletteMilliseconds"];
         foreach (var name in timingNames) Assert.True(Assert.IsType<double>(data[name]) >= 0);

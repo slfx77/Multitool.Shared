@@ -68,6 +68,14 @@ internal sealed class ModelGltfWrittenLocalBounds
         return result;
     }
 
+    /// <summary>Retains optional same-time derivatives after this local's complete ordinary proof has succeeded.</summary>
+    /// <param name="first">Inclusive stored output start.</param><param name="last">Inclusive stored output end.</param>
+    /// <param name="token">Cancels the bounded stable-branch evaluation.</param>
+    /// <returns>Motion for the exact admitted node and channels, or null across unsupported branches.</returns>
+    internal SceneTrsLocalMotion? EncloseMotion(float first, float last, CancellationToken token) =>
+        _rest is null ? SceneTrsLocalMotion.TryCreate(_node, _tracks, first, last, token) :
+            SceneTrsLocalMotion.CreateConstant(_rest, first, last, token);
+
     /// <summary>Validates immutable written key payloads once and retains only owned grouping metadata.</summary>
     /// <param name="node">Exact final ordinary node.</param><param name="tracks">Actual emitted immutable channels.</param>
     /// <param name="token">Cancels complete admission and any static local evaluation.</param>

@@ -29,6 +29,9 @@ internal sealed class ModelGltfGranny2StaticMeasurement
     private double _normal;
     private double _length;
 
+    /// <summary>Optional same-time position comparison for the current original skin group.</summary>
+    internal SceneGranny2SkinMotion? PositionMotion { get; set; }
+
     /// <summary>Retains the original static entry point and its per-vertex acceptance limits.</summary>
     /// <param name="plan">The original raw source, output options and retained draw identities.</param>
     /// <param name="derived">Final ordinary geometry with placement-specific mesh and compacted skin bindings.</param>
@@ -250,6 +253,8 @@ internal sealed class ModelGltfGranny2StaticMeasurement
                             : SceneSkinPositionCertificate.EncloseGranny2DefinedRanges(palette!, indices, bytes, writtenWeights, original.Position, token);
                         positionError = proof.MaximumEuclideanDisplacement;
                     }
+                    if (PositionMotion is { } motion)
+                        positionError = motion.Refine(indices, bytes, writtenWeights, original.Position, positionError, token);
                     _position = Math.Max(_position, positionError);
                     // The completed destination hull uses actual written weights and palette images. Its
                     // legacy source-relative map remains available if the optional normal proof cannot admit.

@@ -160,6 +160,32 @@ internal static class SceneGranny2SkinPosition
     private static double[] DestinationErrors(SceneSkinPositionPalette palette, ReadOnlySpan<int> indices,
         ReadOnlySpan<float> weights, Vector3 position, Bound[] source, CancellationToken token)
     {
+        Span<Scalar> matrices = stackalloc Scalar[64];
+        for (var slot = 0; slot < 4; slot++)
+            SceneSkinInfluencePreparation.RuntimeOperands(palette.Joint(indices[slot]).DestinationRuntime, matrices.Slice(slot * 16, 16));
+        Span<Scalar> results = stackalloc Scalar[6];
+        EncloseDestination(matrices, weights, position, results, token);
+        var errors = new double[3];
+        for (var axis = 0; axis < 3; axis++)
+        {
+            var pointError = Arithmetic.Sum((results[axis].Value - source[axis]).Magnitude(), results[axis].Error);
+            var matrixError = Arithmetic.Sum((results[axis + 3].Value - source[axis]).Magnitude(), results[axis + 3].Error);
+            errors[axis] = Math.Max(pointError, matrixError);
+        }
+        return errors;
+    }
+
+    /// <summary>Executes both original destination grouping bounds while retaining incoming motion derivatives.</summary>
+    /// <param name="matrices">Four ordered sixteen-lane palette operands, including duplicate and zero-weight slots.</param>
+    /// <param name="weights">Four unchanged emitted weights.</param><param name="position">Original stored local position.</param>
+    /// <param name="results">Receives point-first XYZ followed by matrix-first XYZ after complete execution.</param>
+    /// <param name="token">Cancels between slots and axes.</param>
+    /// <remarks>Uses the same Float32, fused and denormal allowances as the original range comparison.</remarks>
+    internal static void EncloseDestination(ReadOnlySpan<Scalar> matrices, ReadOnlySpan<float> weights,
+        Vector3 position, Span<Scalar> results, CancellationToken token)
+    {
+        if (matrices.Length != 64 || weights.Length != 4 || results.Length < 6)
+            throw new ArgumentException("Destination position motion requires four complete matrix and weight slots.");
         Span<Scalar> point = stackalloc Scalar[4];
         for (var axis = 0; axis < 3; axis++) point[axis] = Scalar.Constant(position[axis]);
         point[3] = Scalar.Constant(1);
@@ -167,7 +193,6 @@ internal static class SceneGranny2SkinPosition
         Span<Scalar> weightedMatrix = stackalloc Scalar[12];
         Span<double> pointMagnitudes = stackalloc double[3];
         Span<double> matrixMagnitudes = stackalloc double[12];
-        Span<Scalar> operands = stackalloc Scalar[16];
         weightedPoints.Clear(); weightedMatrix.Clear();
         pointMagnitudes.Clear(); matrixMagnitudes.Clear();
         var activeCount = 0;
@@ -176,7 +201,7 @@ internal static class SceneGranny2SkinPosition
             token.ThrowIfCancellationRequested();
             if (!weights[slot].Equals(0f)) activeCount++;
             var weight = Scalar.Constant(weights[slot]);
-            SceneSkinInfluencePreparation.RuntimeOperands(palette.Joint(indices[slot]).DestinationRuntime, operands);
+            var operands = matrices.Slice(slot * 16, 16);
             for (var axis = 0; axis < 3; axis++)
             {
                 var term = Arithmetic.MultiplyFloat(Arithmetic.DestinationDot(point, operands, axis), weight);
@@ -194,16 +219,16 @@ internal static class SceneGranny2SkinPosition
         }
         for (var lane = 0; lane < weightedMatrix.Length; lane++)
             weightedMatrix[lane] = Arithmetic.FinishSparseFloatSum(weightedMatrix[lane], matrixMagnitudes[lane], 4, activeCount);
-        var errors = new double[3];
+        Span<Scalar> completed = stackalloc Scalar[6];
         for (var axis = 0; axis < 3; axis++)
         {
             token.ThrowIfCancellationRequested();
             var pointResult = Arithmetic.FinishSparseFloatSum(weightedPoints[axis], pointMagnitudes[axis], 4, activeCount);
             var matrixResult = Arithmetic.DestinationDot(point, weightedMatrix, axis, 3);
-            var pointError = Arithmetic.Sum((pointResult.Value - source[axis]).Magnitude(), pointResult.Error);
-            var matrixError = Arithmetic.Sum((matrixResult.Value - source[axis]).Magnitude(), matrixResult.Error);
-            errors[axis] = Math.Max(pointError, matrixError);
+            completed[axis] = pointResult;
+            completed[axis + 3] = matrixResult;
         }
-        return errors;
+        token.ThrowIfCancellationRequested();
+        completed.CopyTo(results);
     }
 }

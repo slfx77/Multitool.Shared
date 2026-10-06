@@ -39,8 +39,32 @@ internal static class SceneGranny2CurveTaylor
             SceneGranny2CurveBounds.EncloseQuaternionDefined(curve, start, stop, precision, admitted[..capacity], token);
         else
             SceneGranny2CurveBounds.EncloseNumericDefined(curve, start, stop, precision, admitted[..capacity], token);
+        EncloseAdmitted(curve, start, stop, precision, quaternion, destination, token);
+    }
+
+    /// <summary>Reuses a complete native-domain premise while retaining selector and destination checks.</summary>
+    /// <param name="curve">The unchanged source already covered by the caller's complete defined-domain proof.</param>
+    /// <param name="start">First included stored source time within that proof.</param>
+    /// <param name="stop">Last included stored time on the same original selector.</param>
+    /// <param name="precision">The admitted source precision.</param><param name="quaternion">The admitted channel interpretation.</param>
+    /// <param name="destination">At least ComponentCount lanes; publication remains atomic.</param>
+    /// <param name="token">Cancels before arithmetic and publication.</param>
+    /// <exception cref="ArgumentException">A destination or quaternion width is invalid.</exception>
+    /// <exception cref="ArgumentNullException">The source is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The interval or precision is invalid.</exception>
+    /// <exception cref="NotSupportedException">A selector changes or the additional finite proof is unavailable.</exception>
+    /// <remarks>This does not establish native definedness; only an owner retaining that exact source premise may use it.</remarks>
+    internal static void EncloseAdmitted(SceneGrannyCurve curve, float start, float stop,
+        SceneGranny2Precision precision, bool quaternion, Span<Node> destination, CancellationToken token)
+    {
         token.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(curve);
+        if (!float.IsFinite(stop) || stop < start) throw new ArgumentOutOfRangeException(nameof(stop));
+        if (destination.Length < curve.ComponentCount || quaternion && curve.ComponentCount != 4)
+            throw new ArgumentException("The native curve or Taylor destination has an invalid width.", nameof(destination));
         var selected = SceneGranny2CurveWindow.Select(curve, start, precision);
+        if (selected != SceneGranny2CurveWindow.Select(curve, stop, precision))
+            throw new NotSupportedException("A Granny 2 Taylor graph requires one unchanged native selector.");
         Span<Node> result = stackalloc Node[4];
         if (curve.ControlPointCount == 1 || curve.Degree == 0)
         {

@@ -11,6 +11,27 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// quaternion nor asserts equality between separately rounded samplers. Work and storage are constant per branch.</remarks>
 public static class SceneTrsRotationBounds
 {
+    /// <summary>Bounds the pinned destination's conditional sanitation against its normalized exact-real reference.</summary>
+    /// <param name="norm">Admitted exact raw-reference norm from <see cref="Linear"/>.</param>
+    /// <param name="rawError">Complete nonnegative raw quaternion vector deviation from that reference numerator.</param>
+    /// <returns>The Euclidean destination error retaining both outcomes of an unresolved sanitation threshold.</returns>
+    /// <exception cref="NotSupportedException">A required length operation cannot remain finite Float32.</exception>
+    /// <remarks>Uses the pinned SharpGLTF 0.00769 length tolerance, including length and subtraction rounding.
+    /// The caller retains Linear's positive normalization floor and finite raw-interpolation admission.</remarks>
+    public static double SanitizedError(B norm, double rawError)
+    {
+        var normalizedError = (B.Exact(rawError) / (B.Exact(norm.Low) - B.Exact(rawError))).High;
+        var normalized = A.Add(normalizedError, 64 * A.UnitRoundoff);
+        var skipped = A.Add(rawError, (norm - B.Exact(1)).Magnitude());
+        var actualLow = (B.Exact(norm.Low) - B.Exact(rawError)).Low;
+        var actualHigh = A.Add(norm.High, rawError);
+        var lengthError = A.Multiply(16 * A.UnitRoundoff, actualHigh);
+        var low = (B.Exact(actualLow) - B.Exact(lengthError)).Low;
+        var high = (B.Exact(actualHigh) + B.Exact(lengthError)).High;
+        if (low > 1 - (double).00769f && high < 1 + (double).00769f) return skipped;
+        return low > 1 + (double).00769f || high < 1 - (double).00769f ? normalized : Math.Max(skipped, normalized);
+    }
+
     /// <summary>Retains the admitted common reference, raw deviations and complete source normalization error.</summary>
     /// <param name="first">Original first stored XYZW key.</param>
     /// <param name="last">Original final stored key, retaining its authored sign.</param>

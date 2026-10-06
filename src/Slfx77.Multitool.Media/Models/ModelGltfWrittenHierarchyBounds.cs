@@ -65,8 +65,10 @@ internal sealed class ModelGltfWrittenHierarchyBounds
     /// <summary>Evaluates only window-dependent locals using previously admitted exact destination keys and helper chains.</summary>
     /// <param name="first">Finite nonnegative inclusive stored output start.</param><param name="last">Inclusive output end.</param>
     /// <param name="token">Cancels each local, factor chain and completed publication.</param>
+    /// <param name="includeMotion">Whether to retain optional derivatives after complete local admission.</param>
     /// <returns>New immutable window evidence; static local envelopes may be shared across calls.</returns>
-    internal IReadOnlyList<SceneHierarchyDestinationNode> Enclose(float first, float last, CancellationToken token)
+    internal IReadOnlyList<SceneHierarchyDestinationNode> Enclose(float first, float last, CancellationToken token,
+        bool includeMotion = false)
     {
         token.ThrowIfCancellationRequested();
         if (!float.IsFinite(first) || BitConverter.SingleToInt32Bits(first) < 0)
@@ -75,6 +77,15 @@ internal sealed class ModelGltfWrittenHierarchyBounds
             throw new ArgumentOutOfRangeException(nameof(last));
         var locals = new SceneAffineMatrixEnvelope[_locals.Length];
         for (var index = 0; index < locals.Length; index++) locals[index] = _locals[index].Enclose(first, last, token);
+        SceneTrsLocalMotion?[]? motion = null;
+        // Retain original range behavior when optional three-phase local storage cannot fit.
+        // Reserve current local images/results as well as motion owners before creating any.
+        var motionBytes = 65_536L + _locals.Length * 4096L + _factors.Length * 2048L;
+        if (includeMotion && motionBytes <= ModelGltfAnimatedAffineConversion.MaximumWorkingBytes)
+        {
+            motion = new SceneTrsLocalMotion?[_locals.Length];
+            for (var index = 0; index < locals.Length; index++) motion[index] = _locals[index].EncloseMotion(first, last, token);
+        }
         var results = new SceneHierarchyDestinationNode[_factors.Length];
         for (var index = 0; index < results.Length; index++)
         {
@@ -82,7 +93,13 @@ internal sealed class ModelGltfWrittenHierarchyBounds
             var chain = _factors[index];
             var factors = new SceneAffineMatrixEnvelope[chain.Length];
             for (var factor = 0; factor < factors.Length; factor++) factors[factor] = locals[chain[factor]];
-            results[index] = new SceneHierarchyDestinationNode(_parents[index], factors);
+            SceneTrsLocalMotion[]? factorMotion = null;
+            if (motion is not null && chain.All(local => motion[local] is not null))
+            {
+                factorMotion = new SceneTrsLocalMotion[chain.Length];
+                for (var factor = 0; factor < chain.Length; factor++) factorMotion[factor] = motion[chain[factor]]!;
+            }
+            results[index] = new SceneHierarchyDestinationNode(_parents[index], factors, factorMotion);
         }
         token.ThrowIfCancellationRequested();
         return Array.AsReadOnly(results);

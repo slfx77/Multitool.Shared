@@ -4,7 +4,6 @@ using System.Numerics;
 using SharpGLTF.Transforms;
 using Slfx77.Multitool.Core.Models.Export;
 using B = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
-using A = Slfx77.Multitool.Media.Models.ModelGltfTrsDestinationArithmetic;
 
 namespace Slfx77.Multitool.Media.Models;
 
@@ -72,20 +71,7 @@ internal static class ModelGltfHierarchyTrsRotation
         var reference = source.Reference;
         var norm = source.Norm;
         var rawError = source.RawError;
-        var normalizedError = (B.Exact(rawError) / (B.Exact(norm.Low) - B.Exact(rawError))).High;
-        var normalizedTarget = A.Add(normalizedError, 64 * A.UnitRoundoff);
-        var rawTarget = A.Add(rawError, (norm - B.Exact(1)).Magnitude());
-        var actualLow = (B.Exact(norm.Low) - B.Exact(rawError)).Low;
-        var actualHigh = A.Add(norm.High, rawError);
-        var lengthError = A.Multiply(16 * A.UnitRoundoff, actualHigh);
-        // Sanitized uses abs(Length()-1) > 0.00769. Include the Length and subtraction rounding before
-        // selecting a branch; an unresolved comparison retains both possible normalization outcomes.
-        var computedLow = (B.Exact(actualLow) - B.Exact(lengthError)).Low;
-        var computedHigh = (B.Exact(actualHigh) + B.Exact(lengthError)).High;
-        var skipped = computedLow > 1 - (double).00769f && computedHigh < 1 + (double).00769f;
-        var normalized = computedLow > 1 + (double).00769f || computedHigh < 1 - (double).00769f;
-        var targetError = skipped ? rawTarget : Math.Max(rawTarget, normalizedTarget);
-        if (normalized) targetError = normalizedTarget;
+        var targetError = SceneTrsRotationBounds.SanitizedError(norm, rawError);
         ModelGltfQuaternionComponentErrors.TryEnclose(reference, norm, source.RawComponents,
             out sourceComponents, out destinationComponents);
         return (reference, source.SourceError, targetError, 1, null, null);

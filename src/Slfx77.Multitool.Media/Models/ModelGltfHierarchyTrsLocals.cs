@@ -304,25 +304,7 @@ internal static class ModelGltfHierarchyTrsLocals
 
     /// <summary>Encloses both weighted and difference-form binary32 Lerp with one shared rounded time fraction.</summary>
     private static double VectorError(float first, float last, double fractionError)
-    {
-        if (first.Equals(0f) && last.Equals(0f)) return 0;
-        var firstMagnitude = Math.Abs((double)first);
-        var lastMagnitude = Math.Abs((double)last);
-        var magnitude = Math.Max(firstMagnitude, lastMagnitude);
-        var difference = (B.Exact(last) - B.Exact(first)).Magnitude();
-        var timing = A.Multiply(difference, fractionError);
-        // The actual fraction is in [0,1]: its numerator is monotone and no larger than its divisor.
-        // Shared r gives (1-r)A+rB = A+(B-A)r before the independently rounded operations.
-        var complement = A.Multiply(firstMagnitude, A.Round(1));
-        var weightedProducts = A.Add(A.Round(A.Add(firstMagnitude, complement)), A.Round(lastMagnitude));
-        var weighted = A.Add(timing, A.Add(complement, weightedProducts));
-        weighted = A.Add(weighted, A.Round(A.Add(magnitude, weighted)));
-        var differenceError = A.Round(difference);
-        var productError = A.Round(A.Add(difference, differenceError));
-        var differenceForm = A.Add(timing, A.Add(differenceError, productError));
-        differenceForm = A.Add(differenceForm, A.Round(A.Add(magnitude, differenceForm)));
-        return Math.Max(weighted, differenceForm);
-    }
+        => SceneTrsVectorBounds.DestinationError(first, last, fractionError);
 
     /// <summary>Handles actual held/key-point execution separately from continuous ordinary rotation spans.</summary>
     /// <param name="track">Original rotation channel, or null for the authored rest rotation.</param>

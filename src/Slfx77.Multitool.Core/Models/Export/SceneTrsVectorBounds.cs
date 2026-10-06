@@ -8,6 +8,30 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// <summary>Shared finite interpolation images for stored ordinary vector channels.</summary>
 public static class SceneTrsVectorBounds
 {
+    /// <summary>Bounds both qualified Float32 Lerp schedules around the same exact-time affine reference.</summary>
+    /// <param name="first">Finite original first stored component.</param><param name="last">Finite final stored component.</param>
+    /// <param name="fractionError">The previously admitted nonnegative stored-time fraction error.</param>
+    /// <returns>Complete absolute deviation for weighted, difference-form and fused interpolation.</returns>
+    /// <exception cref="NotSupportedException">A required operation may leave the finite Float32 profile.</exception>
+    /// <remarks>The rounded fraction remains in zero through one. The same fraction occurs in both weighted
+    /// terms; only the complement and executed arithmetic receive independent rounding allowances.</remarks>
+    public static double DestinationError(float first, float last, double fractionError)
+    {
+        if (first.Equals(0f) && last.Equals(0f)) return 0;
+        var a = Math.Abs((double)first);
+        var b = Math.Abs((double)last);
+        var magnitude = Math.Max(a, b);
+        var difference = (B.Exact(last) - B.Exact(first)).Magnitude();
+        var timing = A.Multiply(difference, fractionError);
+        var complement = A.Multiply(a, A.Round(1));
+        var weighted = A.Add(timing, A.Add(complement, A.Add(A.Round(A.Add(a, complement)), A.Round(b))));
+        weighted = A.Add(weighted, A.Round(A.Add(magnitude, weighted)));
+        var differenceError = A.Round(difference);
+        var additive = A.Add(timing, A.Add(differenceError, A.Round(A.Add(difference, differenceError))));
+        additive = A.Add(additive, A.Round(A.Add(magnitude, additive)));
+        return Math.Max(weighted, additive);
+    }
+
     /// <summary>Encloses source weighted binary64 interpolation and its final Float32 store around an exact reference.</summary>
     /// <param name="first">Original first stored component.</param>
     /// <param name="last">Original final stored component.</param>

@@ -38,11 +38,11 @@ internal static class SceneGranny2SrtTaylor
         for (var lane = 0; lane < lanes.Length; lane++) lanes[lane] = Node.Constant(0);
         lanes[6] = lanes[7] = lanes[11] = lanes[15] = Node.Constant(1);
         if (source.Translation is { } translation)
-            SceneGranny2CurveTaylor.Enclose(translation, start, stop, source.SamplingPrecision, false, lanes[..3], token);
+            SceneGranny2CurveTaylor.EncloseAdmitted(translation, start, stop, source.SamplingPrecision, false, lanes[..3], token);
         if (source.Rotation is { } rotation)
-            SceneGranny2CurveTaylor.Enclose(rotation, start, stop, source.SamplingPrecision, true, lanes.Slice(3, 4), token);
+            SceneGranny2CurveTaylor.EncloseAdmitted(rotation, start, stop, source.SamplingPrecision, true, lanes.Slice(3, 4), token);
         for (var row = 0; row < source.ScaleRows.Count; row++)
-            SceneGranny2CurveTaylor.Enclose(source.ScaleRows[row], start, stop, source.SamplingPrecision,
+            SceneGranny2CurveTaylor.EncloseAdmitted(source.ScaleRows[row], start, stop, source.SamplingPrecision,
                 false, lanes.Slice(7 + row * 3, 3), token);
 
         // Exact global sign changes leave each native rounded square unchanged. Keep the unsigned

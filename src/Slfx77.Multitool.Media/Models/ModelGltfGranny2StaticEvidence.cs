@@ -266,7 +266,7 @@ internal sealed class ModelGltfGranny2StaticEvidence
             _writtenHierarchy = null;
             _writtenHierarchy = ModelGltfWrittenHierarchyBounds.Prepare(derived, _indices, preparedAnimation, _output, token);
         }
-        var nodes = _writtenHierarchy.Enclose(first, last, token);
+        var nodes = _writtenHierarchy.Enclose(first, last, token, ranges is not null && first < last);
         var worlds = new SceneAffineMatrixEnvelope[_indices.Length];
         for (var index = 0; index < _indices.Length; index++)
         {
@@ -281,6 +281,8 @@ internal sealed class ModelGltfGranny2StaticEvidence
         var drawn = _indices.Where(node => _plan.Draw.NodeMeshIndices[node] is not null).ToArray();
         var allSkinned = drawn.All(node => _plan.Document.Nodes[node].SkinIndex is not null);
         var completed = EncloseHierarchy(worlds, nodes, _output, first, last, allSkinned, token);
+        var motion = ranges is null ? null : SceneGranny2MotionComparison.TryCreate(ranges, _indices, nodes,
+            _output, _budget.RemainingSourceWork, _budget.ChargeSourceWork, token);
         var hierarchy = new Dictionary<int, SceneHierarchyNodeError>(_indices.Length);
         for (var index = 0; index < _indices.Length; index++) hierarchy.Add(_indices[index], completed[index]);
         var measurement = ranges is null
@@ -335,6 +337,9 @@ internal sealed class ModelGltfGranny2StaticEvidence
                 var palette = positionRefinement?.Palette ??
                     SceneSkinPositionCertificate.PrepareSourcePalettes(joints, binds, original, _output, token);
                 var cache = new ModelGltfSkinInfluenceCache(palette);
+                // Retire the previous skin's optional palette before allocating the next one.
+                measurement.PositionMotion = null;
+                measurement.PositionMotion = motion?.TryPrepareSkin(group.Key, skin.JointNodeIndices, binds, token);
                 Progress.SetStage("geometry");
                 foreach (var node in group)
                 {

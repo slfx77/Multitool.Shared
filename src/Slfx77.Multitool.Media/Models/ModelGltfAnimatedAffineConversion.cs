@@ -72,14 +72,38 @@ internal static class ModelGltfAnimatedAffineConversion
         token.ThrowIfCancellationRequested();
         var inputBytes = checked(InputBytes(source, token) + retainedBytes);
         CheckBudget(inputBytes, 2);
+        var attempts = 0;
+        // Native matrices can be ordinary TRS despite tiny stored nonorthogonality. Prefer one
+        // parent TRS with an exact identity child, but retain that mode for the whole attempt.
+        // Every interval is still certified. A rejected attempt retains all work charges and
+        // releases its provisional buffers before the unchanged SVD fallback allocates others.
+        if (source.Origin == ModelGltfAnimatedAffineOrigin.Granny2Candidate &&
+            LowerCore(source, inputBytes, chargeWork, true, ref attempts, token) is { } single) return single;
+        return LowerCore(source, inputBytes, chargeWork, false, ref attempts, token)!;
+    }
+
+    /// <summary>Uses one factor family throughout a complete adaptive attempt, with shared bounded work accounting.</summary>
+    /// <param name="source">The unchanged matrix chords and source-evidence owner.</param>
+    /// <param name="inputBytes">Already admitted input and caller-retained storage.</param>
+    /// <param name="chargeWork">Persistent callback, including work from an abandoned optional attempt.</param>
+    /// <param name="singleTrs">Keeps every child exactly identity; false uses the original aligned SVD.</param>
+    /// <param name="attempts">Shared adaptive-attempt count, never reset by fallback.</param>
+    /// <param name="token">Cancels both candidate families before completed publication.</param>
+    /// <returns>Complete factors, or null when the optional family cannot certify a local endpoint or interval.</returns>
+    /// <remarks>Resource and callback failures propagate unchanged. Only an optional representation failure
+    /// returns null. No candidate sample establishes source evidence, and no partial factors survive fallback.</remarks>
+    private static ModelGltfAnimatedAffineResult? LowerCore(ModelGltfAnimatedAffineInput source, long inputBytes,
+        Action<int>? chargeWork, bool singleTrs, ref int attempts, CancellationToken token)
+    {
         chargeWork?.Invoke(1);
         token.ThrowIfCancellationRequested();
-        var first = Point(source, 0, source.Times[0], null);
-        var firstBound = PointBound(source, first);
+        var first = Point(source, 0, source.Times[0], null, singleTrs);
+        if (first is null) return null;
+        var firstBound = PointBound(source, first, singleTrs);
+        if (firstBound is null) return null;
         var keys = new List<ModelGltfAnimatedAffineEndpoint> { first };
         var segments = new List<ModelGltfAnimatedAffineSegment>();
         var pending = new Stack<float>();
-        var attempts = 0;
         for (var sourceIndex = 0; sourceIndex < source.Segments.Count; sourceIndex++)
         {
             var original = source.Segments[sourceIndex];
@@ -93,7 +117,8 @@ internal static class ModelGltfAnimatedAffineConversion
                 chargeWork?.Invoke(1);
                 token.ThrowIfCancellationRequested();
                 var start = keys[^1];
-                var end = Point(source, sourceIndex, stop, start);
+                var end = Point(source, sourceIndex, stop, start, singleTrs);
+                if (end is null) return null;
                 if (TryAdmit(original, start, end, out var error, out var child, out var parent))
                 {
                     if (keys.Count >= MaximumKeys)
@@ -108,11 +133,17 @@ internal static class ModelGltfAnimatedAffineConversion
                     continue;
                 }
                 if (original.IsSelectorBridge || original.LinearBridge)
+                {
+                    if (singleTrs) return null;
                     throw new NotSupportedException("An animated affine selector endpoint exceeds the stored-factor allowance.");
+                }
                 var middle = (float)(((double)start.Seconds + stop) * .5);
                 if (!(middle > start.Seconds && middle < stop))
+                {
+                    if (singleTrs) return null;
                     throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
                         $"Animated affine factor continuity cannot be certified at Float32 time resolution: segment {sourceIndex}, [{start.Seconds:R}, {stop:R}], factor error {error:R}, limit {(Bound.Exact(MaximumNormalizedFactorError) * Bound.Exact(original.ReferenceMagnitude)).Low:R}, endpoint errors [{start.MaximumError:R}, {end.MaximumError:R}]."));
+                }
                 pending.Push(stop);
                 pending.Push(middle);
             }
@@ -134,7 +165,7 @@ internal static class ModelGltfAnimatedAffineConversion
         return new ModelGltfAnimatedAffineResult(source, times, children, parents, firstBound, segments.ToArray());
     }
 
-    /// <summary>Applies the unchanged endpoint/curvature allowance and original selector policy to the aligned SVD factors.</summary>
+    /// <summary>Applies the unchanged endpoint/curvature allowance and original selector policy to either factor family.</summary>
     private static bool TryAdmit(ModelGltfAnimatedAffineInputSegment original, ModelGltfAnimatedAffineEndpoint start,
         ModelGltfAnimatedAffineEndpoint end, out double error, out Bound[] child, out Bound[] parent)
     {
@@ -146,18 +177,39 @@ internal static class ModelGltfAnimatedAffineConversion
         return bounded && (original.LinearBridge || error <= limit.Low);
     }
 
-    /// <summary>Factors a stored source endpoint or an outward interval of its original matrix chord.</summary>
-    private static ModelGltfAnimatedAffineEndpoint Point(ModelGltfAnimatedAffineInput source,
-        int segment, float seconds, ModelGltfAnimatedAffineEndpoint? previous)
+    /// <summary>Factors one chord position without changing the selected family or its reconstruction allowance.</summary>
+    /// <param name="source">The retained original matrix chords.</param><param name="segment">Containing chord index.</param>
+    /// <param name="seconds">Exact stored output time.</param><param name="previous">Prior SVD endpoint for axis alignment.</param>
+    /// <param name="singleTrs">Whether to require one TRS parent and an exact identity child.</param>
+    /// <returns>An independently checked endpoint, or null only when the optional single-TRS representation fails.</returns>
+    private static ModelGltfAnimatedAffineEndpoint? Point(ModelGltfAnimatedAffineInput source,
+        int segment, float seconds, ModelGltfAnimatedAffineEndpoint? previous, bool singleTrs)
     {
         var reference = Reference(source, segment, seconds);
         var matrix = StoredMatrix(reference);
-        if (!ModelGltfAffineFactorization.TryFactorAnimated(matrix, out var child, out var parent, out _))
-            throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
-                $"Animated affine endpoint {seconds:R} has no finite rank-completed two-TRS factorization."));
-        if (previous is not null)
-            (child, parent) = ModelGltfAnimatedAffineAlignment.Align(child, parent, previous);
+        SceneTrs child;
+        SceneTrs parent;
+        if (singleTrs)
+        {
+            if (!ModelGltfSingleTrsFactorization.TryFactor(matrix, out parent)) return null;
+            child = new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
+            // SVD axis permutations must not reintroduce a rotated child in this family.
+        }
+        else
+        {
+            if (!ModelGltfAffineFactorization.TryFactorAnimated(matrix, out child, out parent, out _))
+                throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
+                    $"Animated affine endpoint {seconds:R} has no finite rank-completed two-TRS factorization."));
+            if (previous is not null)
+                (child, parent) = ModelGltfAnimatedAffineAlignment.Align(child, parent, previous);
+        }
         var error = ModelGltfAnimatedAffineCertificate.EndpointError(child, parent, reference);
+        if (singleTrs)
+        {
+            var magnitude = source.Segments.Count == 0 ? source.Magnitude : source.Segments[segment].ReferenceMagnitude;
+            if (!double.IsFinite(error) || error > (Bound.Exact(MaximumNormalizedFactorError) * Bound.Exact(magnitude)).Low)
+                return null;
+        }
         if (!double.IsFinite(error)) throw new NotSupportedException("Animated affine endpoint reconstruction is not finite.");
         return new ModelGltfAnimatedAffineEndpoint(seconds, child, parent, reference, error);
     }
@@ -195,13 +247,16 @@ internal static class ModelGltfAnimatedAffineConversion
         return result;
     }
 
-    /// <summary>Retains finite first-point evidence even when no interval exists.</summary>
-    private static ModelGltfAnimatedAffineSegment PointBound(ModelGltfAnimatedAffineInput source,
-        ModelGltfAnimatedAffineEndpoint first)
+    /// <summary>Retains finite first-point evidence, or declines the optional family without publishing a partial result.</summary>
+    private static ModelGltfAnimatedAffineSegment? PointBound(ModelGltfAnimatedAffineInput source,
+        ModelGltfAnimatedAffineEndpoint first, bool singleTrs)
     {
         if (!ModelGltfAnimatedAffineCertificate.TryBound(first, first, true, out var error, out var child, out var parent) ||
             error > (Bound.Exact(MaximumNormalizedFactorError) * Bound.Exact(source.Magnitude)).Low)
+        {
+            if (singleTrs) return null;
             throw new NotSupportedException("The first animated affine endpoint exceeds the stored-factor allowance.");
+        }
         return new ModelGltfAnimatedAffineSegment(first.Seconds, first.Seconds, -1, SceneInterpolation.Step,
             source.HasSourceEvidence ? source.MaximumAbsoluteComponentError : 0,
             0, 0, error, source.Magnitude, child, parent, source.HasSourceEvidence);

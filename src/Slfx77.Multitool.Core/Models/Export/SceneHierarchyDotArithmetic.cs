@@ -25,15 +25,6 @@ internal static class SceneHierarchyDotArithmetic
     internal static double Enclose(Scalar[] local, Scalar[] parent, int row, int column) =>
         Enclose(local, parent, row, column, false);
 
-    /// <summary>Refines new rounding inside one proven Float32 rounding cell after original matrix admission.</summary>
-    /// <param name="local">Sixteen complete stored local operand envelopes.</param>
-    /// <param name="parent">Sixteen complete stored parent operand envelopes.</param>
-    /// <param name="row">Local row from zero through three.</param><param name="column">Parent column from zero through two.</param>
-    /// <returns>A conservative arithmetic-only error with every grouping, fusion and flushing alternative retained.</returns>
-    /// <remarks>This optional refinement does not replace the original product's finite admission or its inherited errors.</remarks>
-    internal static double EncloseWithinCells(Scalar[] local, Scalar[] parent, int row, int column) =>
-        Enclose(local, parent, row, column, true);
-
     /// <summary>Collects the four actual products for the original or already-admitted refined proof.</summary>
     /// <param name="local">Sixteen local operands.</param><param name="parent">Sixteen parent operands.</param>
     /// <param name="row">Local row.</param><param name="column">Parent column.</param>
@@ -64,7 +55,7 @@ internal static class SceneHierarchyDotArithmetic
     /// <summary>Encloses all subset reductions with the selected conservative store proof.</summary>
     /// <param name="leftOperands">Four stored Float32 operand envelopes.</param>
     /// <param name="rightOperands">Four matching stored Float32 operand envelopes.</param>
-    /// <param name="refineStores">True only for optional refinement after unchanged admission.</param>
+    /// <param name="refineStores">True only for stored-product and rounding-cell refinement after unchanged admission.</param>
     /// <returns>The complete arithmetic-only allowance, or infinity if finite rounding is unproved.</returns>
     private static double Enclose(ReadOnlySpan<Scalar> leftOperands, ReadOnlySpan<Scalar> rightOperands, bool refineStores)
     {
@@ -92,7 +83,12 @@ internal static class SceneHierarchyDotArithmetic
                        SceneHierarchyArithmetic.IsRuntimeConstant(left, -1) ||
                        SceneHierarchyArithmetic.IsRuntimeConstant(right, 1) ||
                        SceneHierarchyArithmetic.IsRuntimeConstant(right, -1);
-            errors[slot] = Add(Add(inputLoss, unit ? 0 : Store(sums[slot], inputLoss, refineStores)), MinimumNormal);
+            var rounding = unit ? 0 : Store(sums[slot], inputLoss, refineStores);
+            // A stored pair's product is exact in binary64. DAZ replaces that product by zero,
+            // whose store is exact; inputLoss still charges its complete displacement from the unflushed pair.
+            if (refineStores && !unit && SceneHierarchyStoredProductRounding.TryEnclose(a, b, out var productRounding))
+                rounding = Math.Min(rounding, productRounding);
+            errors[slot] = Add(Add(inputLoss, rounding), MinimumNormal);
         }
         for (var mask = 1; mask < 16; mask++)
         {
@@ -116,6 +112,22 @@ internal static class SceneHierarchyDotArithmetic
         }
         return errors[15];
     }
+
+    /// <summary>Refines new rounding over bounded stored operands and proven Float32 cells after original matrix admission.</summary>
+    /// <param name="local">Sixteen complete stored local operand envelopes.</param>
+    /// <param name="parent">Sixteen complete stored parent operand envelopes.</param>
+    /// <param name="row">Local row from zero through three.</param><param name="column">Parent column from zero through two.</param>
+    /// <returns>A conservative arithmetic-only error with every grouping, fusion and flushing alternative retained.</returns>
+    /// <remarks>This optional refinement does not replace the original product's finite admission or its inherited errors.</remarks>
+    internal static double EncloseWithinCells(Scalar[] local, Scalar[] parent, int row, int column) =>
+        Enclose(local, parent, row, column, true);
+
+    /// <summary>Refines an already-admitted stored skin dot without changing inherited errors or fused alternatives.</summary>
+    /// <param name="leftOperands">Four complete stored point envelopes.</param>
+    /// <param name="rightOperands">Four complete stored matrix envelopes; continuous blends are not eligible.</param>
+    /// <returns>A conservative arithmetic-only bound over every existing grouping and flushing choice.</returns>
+    internal static double EncloseWithinCells(ReadOnlySpan<Scalar> leftOperands, ReadOnlySpan<Scalar> rightOperands) =>
+        Enclose(leftOperands, rightOperands, true);
 
     /// <summary>Uses proven representable constants or the complete actual-operand enclosure.</summary>
     /// <param name="value">A finite Float32 operand with ideal reference and inherited error.</param>

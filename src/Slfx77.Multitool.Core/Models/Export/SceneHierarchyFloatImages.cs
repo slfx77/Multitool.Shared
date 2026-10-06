@@ -169,12 +169,32 @@ internal static class SceneHierarchyFloatImages
             image = Flush(Bound.FromBounds(low, high));
             return true;
         }
-        var first = (float)low;
-        var last = (float)high;
-        if (first < low) first = MathF.BitIncrement(first);
-        if (last > high) last = MathF.BitDecrement(last);
-        if (!float.IsFinite(first) || !float.IsFinite(last) || last < first) return false;
+        if (!TryStoredRange(value, out var first, out var last)) return false;
         image = Flush(Bound.FromBounds(first, last));
+        return true;
+    }
+
+    /// <summary>Finds the finite Float32 values contained in a complete operand interval before input flushing.</summary>
+    /// <param name="value">The original unflushed operand image; the caller establishes its stored-value premise.</param>
+    /// <param name="first">The least contained Float32 value, or zero on failure.</param>
+    /// <param name="last">The greatest contained Float32 value, or zero on failure.</param>
+    /// <returns>Whether the finite interval contains at least one stored numeric value.</returns>
+    /// <remarks>Only established stored leaves may use this restriction. Raw fused intermediates remain continuous.
+    /// This helper adds no zero for DAZ: callers retain their original unflushed reference and account for flushing
+    /// separately. Signed zeros are the same numeric value. Work and storage are constant.</remarks>
+    internal static bool TryStoredRange(Bound value, out float first, out float last)
+    {
+        first = last = 0;
+        var low = value.Low;
+        var high = value.High;
+        if (!double.IsFinite(low) || !double.IsFinite(high) || low > high) return false;
+        var minimum = (float)low;
+        var maximum = (float)high;
+        if (minimum < low) minimum = MathF.BitIncrement(minimum);
+        if (maximum > high) maximum = MathF.BitDecrement(maximum);
+        if (!float.IsFinite(minimum) || !float.IsFinite(maximum) || maximum < minimum) return false;
+        first = minimum;
+        last = maximum;
         return true;
     }
 

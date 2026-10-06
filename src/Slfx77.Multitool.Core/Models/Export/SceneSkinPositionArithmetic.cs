@@ -57,7 +57,7 @@ internal static class SceneSkinPositionArithmetic
             // are propagated independently without introducing another reference or execution order.
             var exact = Scalar.Constant(0);
             for (var row = 0; row < 4; row++) exact = exact.Add(point[row].Multiply(operands[row]));
-            var arithmetic = SceneHierarchyDotArithmetic.Enclose(point, operands);
+            var arithmetic = SceneHierarchyDotArithmetic.EncloseWithinCells(point, operands);
             var candidate = Sum(exact.Error, arithmetic);
             if (double.IsFinite(candidate))
                 result = new Scalar(result.Value, result.First, result.Second, Math.Min(result.Error, candidate));

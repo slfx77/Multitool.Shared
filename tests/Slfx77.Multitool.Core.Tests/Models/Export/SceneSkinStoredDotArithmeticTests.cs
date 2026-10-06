@@ -13,6 +13,33 @@ public sealed class SceneSkinStoredDotArithmeticTests
 {
     private static readonly float Tiny = 32 * float.Epsilon;
 
+    /// <summary>Exact products across several stored cells tighten the actual skin path without erasing operand variation.</summary>
+    [Fact]
+    public void StoredPowerOfTwoProductsAvoidContinuousCellRounding()
+    {
+        const float step = 1f / 8388608;
+        Scalar[] point = [Scalar.Constant(2), Scalar.Constant(0), Scalar.Constant(0), Scalar.Constant(1)];
+        Scalar[] operands = [new(Bound.FromBounds(1.25, 1.25 + 8 * step), default, default, 0),
+            Scalar.Constant(0), Scalar.Constant(0), Scalar.Constant(0)];
+        var palette = Pack(operands, 4);
+        var previous = Legacy(point, palette, 4);
+        var refined = Arithmetic.DestinationDot(point, palette, 0);
+        AssertReferenceUnchanged(previous, refined);
+        Assert.True(refined.Error < previous.Error * .000001);
+        float[] positions = [2, 0, 0, 1];
+        float[] coefficients = [1.25f, 0, 0, 0];
+        for (var offset = 0; offset <= 8; offset++)
+        {
+            coefficients[0] = 1.25f + offset * step;
+            var reference = Dot64(positions, coefficients);
+            foreach (var order in Orders())
+                for (var fusion = 0; fusion < 3; fusion++)
+                    for (var profile = 0; profile < 4; profile++)
+                        Assert.InRange(Math.Abs(Execute(positions, coefficients, order, fusion, profile) - reference),
+                            0, refined.Error);
+        }
+    }
+
     /// <summary>Narrow moving operands avoid whole-image decorrelation while all term orders and sampled fused schedules remain enclosed.</summary>
     [Fact]
     public void CancellingStoredProductsImproveTheLegacyBoundAcrossIndependentSchedules()

@@ -1,0 +1,64 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "date": "2026-10-06",
+  "baseCommit": "4ca0528c31cd169460423ffb78e807b5f5104cb5",
+  "scope": "Seven changed/new production callables and twelve test methods/local functions/assertion callbacks; eight new executed cases.",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyDotArithmetic.cs",
+      "sha256": "578f9491d3b780ecd4db152bd26173196a51d953679d7051cc8c11fb172d00ac"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyArithmetic.cs",
+      "sha256": "80c7cf63175c8898932bdd1cdfe5abc8f1fd3afee4d87dfe0396b0d1a31e519c"
+    },
+    {
+      "sha256": "832dcfcd256ee70a79c4548fdc0d00346924d3c0f7ea4333c1311659569373fc",
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyRoundingCellTests.cs"
+    }
+  ],
+  "proof": [
+    "Nearest Float32 rounding is monotone: equal finite rounded endpoints imply one result over the full widened input interval.",
+    "Outward distance from that result to both input endpoints bounds all rounding residuals. The original half-spacing bound remains an independent upper bound.",
+    "The input interval includes all preceding arithmetic losses. Existing DAZ/FTZ charges, every subset partition and raw fused alternatives remain unchanged.",
+    "Original FloatProductCore and its finite admission run first; the public rounding helper and existing Enclose methods retain their original bounds.",
+    "The refinement propagates inherited error separately and never substitutes actual-image references for the original Taylor fields."
+  ],
+  "reviews": [
+    {
+      "callables": [
+        "Enclose(Scalar[],Scalar[],int,int)",
+        "EncloseWithinCells",
+        "Enclose(Scalar[],Scalar[],int,int,bool)",
+        "Enclose(ReadOnlySpan<Scalar>,ReadOnlySpan<Scalar>)",
+        "Enclose(ReadOnlySpan<Scalar>,ReadOnlySpan<Scalar>,bool)",
+        "Store",
+        "RefineFloatArithmetic"
+      ],
+      "inputs": "Four-product dots, sixteen subsets, twelve nonstructural affine lanes.",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1); fixed stack scratch, existing fixed matrix arrays only.",
+      "externalCosts": "Interval endpoints, finite Float32 casts and existing scalar operations. Optional raw scratch recomputes its established bound; no measured performance improvement claimed."
+    },
+    {
+      "inputs": "Fixed four-lane fixtures:24 permutations,5 binary trees,serial/paired FMA,4 DAZ/FTZ profiles;9 stored inputs exhaust the multicell fixture.",
+      "externalCosts": "Host nearest Float32 arithmetic and FMA, explicit subnormal classification and xUnit assertions.",
+      "time": "O(1) for the fixed fixture domains",
+      "auxiliarySpace": "O(1); fixed arrays and assertion framework objects.",
+      "callables": [
+        "SameCellBoundsRetainAllReductionAndFlushChoices",
+        "MidpointAndMultipleCellsKeepTheOriginalRadius",
+        "ProductRetainsInheritedErrorAndOriginalRawArithmetic",
+        "OriginalProductOverflowStillRefuses",
+        "OriginalProductOverflowStillRefuses two assertion lambdas",
+        "Matrices",
+        "CheckOrders",
+        "CheckOrders.Check",
+        "Add",
+        "Fused",
+        "Flush"
+      ]
+    }
+  ],
+  "validation": "Full Core759 warnings/0errors in1:47.84;202 cases pass,0failed/0skipped,8.336seconds. One new S1244 is narrowly justified by a method attribute added after this run; no arithmetic, test or API change. Final-source AWE compilation and retail run pending."
+}

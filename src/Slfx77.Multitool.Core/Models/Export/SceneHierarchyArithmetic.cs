@@ -224,8 +224,10 @@ internal static class SceneHierarchyArithmetic
     /// The unchanged exact product propagates operand errors against the original reference. Error-free nodes of
     /// the actual images serve only as rounding domains for the existing dot DP; their reference or error is never
     /// substituted for inherited evidence. This retains every association, fused subset and denormal-flushing
-    /// allowance. Unsupported optional arithmetic leaves the original proof intact. Work and storage are O(1)
-    /// for sixteen affine lanes and fixed-size four-product dots; every original finite check precedes this call.
+    /// allowance. A complete same-cell store domain may tighten rounding after original admission; exported raw
+    /// scratch retains its established half-spacing proof. Unsupported optional arithmetic leaves the original
+    /// proof intact. Work and storage are O(1) for sixteen affine lanes and fixed-size four-product dots;
+    /// every original finite check precedes this call.
     /// </remarks>
     private static void RefineFloatArithmetic(Scalar[] local, Scalar[] parent,
         SceneAffineMatrixEnvelope actualLocal, SceneAffineMatrixEnvelope actualParent, Scalar[] result,
@@ -241,8 +243,9 @@ internal static class SceneHierarchyArithmetic
                 for (var column = 0; column < 3; column++)
                 {
                     var index = row * 4 + column;
-                    var arithmetic = SceneHierarchyDotArithmetic.Enclose(localOperands, parentOperands, row, column);
-                    if (!dotArithmetic.IsEmpty) dotArithmetic[index] = arithmetic;
+                    var arithmetic = SceneHierarchyDotArithmetic.EncloseWithinCells(localOperands, parentOperands, row, column);
+                    if (!dotArithmetic.IsEmpty)
+                        dotArithmetic[index] = SceneHierarchyDotArithmetic.Enclose(localOperands, parentOperands, row, column);
                     var candidate = Sum(inherited[index].Error, arithmetic);
                     if (!double.IsFinite(candidate)) continue;
                     var original = result[index];

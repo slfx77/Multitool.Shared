@@ -22,7 +22,24 @@ internal static class SceneHierarchyDotArithmetic
     /// <param name="parent">Corresponding parent operands, including their inherited uncertainty.</param>
     /// <param name="row">Local row from zero through three.</param><param name="column">Parent column from zero through two.</param>
     /// <returns>A conservative nonnegative error, or infinity if the optional refinement cannot prove finite rounding.</returns>
-    internal static double Enclose(Scalar[] local, Scalar[] parent, int row, int column)
+    internal static double Enclose(Scalar[] local, Scalar[] parent, int row, int column) =>
+        Enclose(local, parent, row, column, false);
+
+    /// <summary>Refines new rounding inside one proven Float32 rounding cell after original matrix admission.</summary>
+    /// <param name="local">Sixteen complete stored local operand envelopes.</param>
+    /// <param name="parent">Sixteen complete stored parent operand envelopes.</param>
+    /// <param name="row">Local row from zero through three.</param><param name="column">Parent column from zero through two.</param>
+    /// <returns>A conservative arithmetic-only error with every grouping, fusion and flushing alternative retained.</returns>
+    /// <remarks>This optional refinement does not replace the original product's finite admission or its inherited errors.</remarks>
+    internal static double EncloseWithinCells(Scalar[] local, Scalar[] parent, int row, int column) =>
+        Enclose(local, parent, row, column, true);
+
+    /// <summary>Collects the four actual products for the original or already-admitted refined proof.</summary>
+    /// <param name="local">Sixteen local operands.</param><param name="parent">Sixteen parent operands.</param>
+    /// <param name="row">Local row.</param><param name="column">Parent column.</param>
+    /// <param name="refineStores">Whether a complete single-cell domain may tighten a store radius.</param>
+    /// <returns>A nonnegative arithmetic-only bound, or infinity on an unproved finite domain.</returns>
+    private static double Enclose(Scalar[] local, Scalar[] parent, int row, int column, bool refineStores)
     {
         Span<Scalar> left = stackalloc Scalar[4];
         Span<Scalar> right = stackalloc Scalar[4];
@@ -31,7 +48,7 @@ internal static class SceneHierarchyDotArithmetic
             left[lane] = local[row * 4 + lane];
             right[lane] = parent[lane * 4 + column];
         }
-        return Enclose(left, right);
+        return Enclose(left, right, refineStores);
     }
 
     /// <summary>Bounds only new arithmetic for a four-product dot of already stored Float32 operands.</summary>
@@ -41,7 +58,15 @@ internal static class SceneHierarchyDotArithmetic
     /// <remarks>The complete source-reference operand error must be propagated separately. Raw fused results
     /// and stored results are both admitted; the stored alternative bounds the final rounding of a raw subset.
     /// This overload does not establish finite admission or qualify continuous unrounded leaf operands.</remarks>
-    internal static double Enclose(ReadOnlySpan<Scalar> leftOperands, ReadOnlySpan<Scalar> rightOperands)
+    internal static double Enclose(ReadOnlySpan<Scalar> leftOperands, ReadOnlySpan<Scalar> rightOperands) =>
+        Enclose(leftOperands, rightOperands, false);
+
+    /// <summary>Encloses all subset reductions with the selected conservative store proof.</summary>
+    /// <param name="leftOperands">Four stored Float32 operand envelopes.</param>
+    /// <param name="rightOperands">Four matching stored Float32 operand envelopes.</param>
+    /// <param name="refineStores">True only for optional refinement after unchanged admission.</param>
+    /// <returns>The complete arithmetic-only allowance, or infinity if finite rounding is unproved.</returns>
+    private static double Enclose(ReadOnlySpan<Scalar> leftOperands, ReadOnlySpan<Scalar> rightOperands, bool refineStores)
     {
         if (leftOperands.Length != 4 || rightOperands.Length != 4) return double.PositiveInfinity;
         Span<Bound> sums = stackalloc Bound[16];
@@ -67,7 +92,7 @@ internal static class SceneHierarchyDotArithmetic
                        SceneHierarchyArithmetic.IsRuntimeConstant(left, -1) ||
                        SceneHierarchyArithmetic.IsRuntimeConstant(right, 1) ||
                        SceneHierarchyArithmetic.IsRuntimeConstant(right, -1);
-            errors[slot] = Add(Add(inputLoss, unit ? 0 : Store(sums[slot], inputLoss)), MinimumNormal);
+            errors[slot] = Add(Add(inputLoss, unit ? 0 : Store(sums[slot], inputLoss, refineStores)), MinimumNormal);
         }
         for (var mask = 1; mask < 16; mask++)
         {
@@ -84,7 +109,7 @@ internal static class SceneHierarchyDotArithmetic
                 if (right == 0 || left > right) continue;
                 // Both child results may flush before addition, and the stored sum may flush afterward.
                 var before = Add(Add(errors[left], errors[right]), 2 * MinimumNormal);
-                var rounding = zero[left] || zero[right] ? 0 : Store(sums[mask], before);
+                var rounding = zero[left] || zero[right] ? 0 : Store(sums[mask], before, refineStores);
                 maximum = Math.Max(maximum, Add(Add(before, rounding), MinimumNormal));
             }
             errors[mask] = maximum;
@@ -105,10 +130,24 @@ internal static class SceneHierarchyDotArithmetic
     /// <summary>Bounds one nearest Float32 rounding after all upstream new arithmetic deviations.</summary>
     /// <param name="reference">The sum or product of the actual unrounded input operands.</param>
     /// <param name="error">New upstream rounding and input-flushing error.</param>
+    /// <param name="refine">Whether a complete same-cell input domain may tighten the original half-spacing bound.</param>
     /// <returns>The full-interval store radius, or infinity on an unproved finite domain.</returns>
-    private static double Store(Bound reference, double error) =>
-        SceneGranny1SrtFloat32StoreBound.MaximumRoundoff(
-            Math.BitDecrement(reference.Low - error), Math.BitIncrement(reference.High + error));
+    /// <remarks>Nearest rounding is monotone. Equal rounded endpoints prove that every interior input rounds
+    /// to the same value, so the largest outward endpoint distance bounds the complete cell segment. Flushing
+    /// is charged separately by the caller. Raw fused intermediates remain continuous and are never snapped.</remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Identical stored endpoints prove one rounding cell; approximate equality could cross cells and understate rounding.")]
+    private static double Store(Bound reference, double error, bool refine)
+    {
+        var low = Math.BitDecrement(reference.Low - error);
+        var high = Math.BitIncrement(reference.High + error);
+        var original = SceneGranny1SrtFloat32StoreBound.MaximumRoundoff(low, high);
+        if (!refine || !double.IsFinite(original)) return original;
+        var rounded = (float)low;
+        if (!rounded.Equals((float)high)) return original;
+        var residual = (Bound.Exact(rounded) - Bound.FromBounds(low, high)).Magnitude();
+        return Math.Min(original, residual);
+    }
 
     /// <summary>Adds nonnegative bounds outward while preserving an exact zero.</summary>
     /// <param name="first">The first certified error.</param><param name="second">The second certified error.</param>

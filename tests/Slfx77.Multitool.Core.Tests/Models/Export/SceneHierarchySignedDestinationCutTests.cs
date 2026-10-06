@@ -25,9 +25,11 @@ public sealed class SceneHierarchySignedDestinationCutTests
         var signed = new double[3];
         Assert.True(node.TryContractDestinationPoint(Point(), null, signed, token));
         Assert.All(signed, static error => Assert.InRange(error, 0, 1e-12));
-        var original = Assert.IsType<SceneHierarchyPointComparison>(node.DestinationPointComparison);
-        // Generic replacement deliberately keeps the existing unsigned certificate alone.
-        var unsigned = original.WithCompletedMatrixComparison(node.DestinationErrors.ToArray());
+        Assert.IsType<SceneHierarchyPointComparison>(node.DestinationPointComparison);
+        // Build the original component-only recurrence explicitly; copies preserve qualified local evidence.
+        var unsigned = Assert.IsType<SceneHierarchyPointComparison>(SceneHierarchyPointComparison.TryCreateDestination(
+            reference, runtime, null, null, node.DestinationErrors.ToArray()))
+            .WithCompletedMatrixComparison(node.DestinationErrors.ToArray());
         var previous = new double[3];
         Assert.True(unsigned.TryEnclose(Point(), null, previous, token));
         Assert.All(previous, static error => Assert.InRange(error, 2, 2.000000000001));

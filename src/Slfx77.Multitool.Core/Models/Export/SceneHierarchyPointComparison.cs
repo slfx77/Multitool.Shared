@@ -16,6 +16,9 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// Destination cuts may also retain signs from their completed actual world image minus the identical reference
 /// owner, intersected with the original component errors before point contraction. Only immutable image owners
 /// are borrowed; no additional matrix array or per-query heap storage is retained.
+/// Qualified destination records keep executed rounding separately in the existing local-bound array. Their
+/// signed local reference defect is reconstructed from immutable owners, preserving cancellation within each
+/// point dot while the complete original unsigned traversal remains a mandatory publication guard.
 /// This is algebra on exact-real error coefficients, not a reassociated runtime matrix or point execution.
 /// Every phase retains at most one immutable fixed-size record per admitted node, O(N) total memory.
 /// A query uses fixed stack scratch, no vertex cache or recursion, and at most MaximumDepth iterations;
@@ -34,16 +37,18 @@ internal sealed class SceneHierarchyPointComparison
     private readonly int _depth;
     private readonly SceneAffineMatrixEnvelope? _destinationReference;
     private readonly SceneAffineMatrixEnvelope? _completedDestinationRuntime;
+    private readonly bool _destinationLocalRoundoff;
 
     /// <summary>Owns a copy of finite local bounds and shares only immutable evidence from this same phase.</summary>
     /// <param name="sourceLocal">Source local image or folded destination-local coefficients for the separate destination recurrence.</param>
     /// <param name="parent">Completed optional parent record, or null only for an original root.</param>
     /// <param name="output">The unchanged phase output context, including root difference bounds.</param>
-    /// <param name="localContributions">Sixteen finite nonnegative node-local losses with an exact zero affine border.</param>
+    /// <param name="localContributions">Sixteen finite nonnegative node-local losses, or separately qualified rounding, with an exact zero affine border.</param>
     /// <param name="destinationReference">Exact reference owner for destination-only evidence; null for source-runtime comparison.</param>
+    /// <param name="destinationLocalRoundoff">Whether the existing array contains rounding alone after exact reconstruction of the original contributions was checked.</param>
     private SceneHierarchyPointComparison(SceneAffineMatrixEnvelope sourceLocal, SceneHierarchyPointComparison? parent,
         SceneHierarchyOutputTransform? output, ReadOnlySpan<double> localContributions,
-        SceneAffineMatrixEnvelope? destinationReference = null)
+        SceneAffineMatrixEnvelope? destinationReference = null, bool destinationLocalRoundoff = false)
     {
         _sourceLocal = sourceLocal;
         _parent = parent;
@@ -51,6 +56,7 @@ internal sealed class SceneHierarchyPointComparison
         _localContributions = localContributions.ToArray();
         _depth = (parent?._depth ?? 0) + 1;
         _destinationReference = destinationReference;
+        _destinationLocalRoundoff = destinationLocalRoundoff;
     }
 
     /// <summary>Shares existing immutable recurrence evidence and owns the completed matrix comparison snapshot.</summary>
@@ -68,6 +74,7 @@ internal sealed class SceneHierarchyPointComparison
         _depth = source._depth;
         _destinationReference = source._destinationReference;
         _completedDestinationRuntime = destinationRuntime;
+        _destinationLocalRoundoff = source._destinationLocalRoundoff;
     }
 
     /// <summary>Creates optional phase evidence only for a complete bounded chain with finite local contributions.</summary>
@@ -98,7 +105,23 @@ internal sealed class SceneHierarchyPointComparison
     /// <returns>A bounded destination-only recurrence, or null when its complete parent chain is unavailable.</returns>
     internal static SceneHierarchyPointComparison? TryCreateDestination(SceneAffineMatrixEnvelope reference,
         SceneAffineMatrixEnvelope local, SceneHierarchyNodeError? parent, SceneHierarchyOutputTransform? output,
-        ReadOnlySpan<double> contributions)
+        ReadOnlySpan<double> contributions) => TryCreateDestination(reference, local, parent, output, contributions, []);
+
+    /// <summary>Optionally separates executed rounding from a destination's signed local reference defect.</summary>
+    /// <param name="reference">The unchanged authoritative comparison reference owner.</param>
+    /// <param name="local">The exact-real folded product of the admitted actual destination factors.</param>
+    /// <param name="parent">Matching completed destination-parent evidence, or null only for a root.</param>
+    /// <param name="output">The identical ideal-source and actual-destination output owner.</param>
+    /// <param name="contributions">The original complete component contributions, admitted before optional separation.</param>
+    /// <param name="roundoff">Empty, or sixteen independently proved errors of the completed factor execution relative to its exact product over actual parent operands.</param>
+    /// <returns>The original recurrence, optionally retaining only rounding in its existing array when every original contribution reconstructs exactly.</returns>
+    /// <remarks>Parent identities, depth and all original contribution checks remain mandatory. Invalid separate
+    /// rounding or a reconstruction mismatch retains the original array meaning. No error is obtained by subtracting
+    /// bounds. The qualified form uses one mode flag and the same sixteen-double allocation; reference owners are
+    /// already retained. Preparation takes constant work after the caller's bounded factor folding.</remarks>
+    internal static SceneHierarchyPointComparison? TryCreateDestination(SceneAffineMatrixEnvelope reference,
+        SceneAffineMatrixEnvelope local, SceneHierarchyNodeError? parent, SceneHierarchyOutputTransform? output,
+        ReadOnlySpan<double> contributions, ReadOnlySpan<double> roundoff)
     {
         var previous = parent?.DestinationPointComparison;
         if (parent is not null && (previous is null || previous._depth >= MaximumDepth ||
@@ -107,7 +130,54 @@ internal sealed class SceneHierarchyPointComparison
         for (var lane = 0; lane < contributions.Length; lane++)
             if (!double.IsFinite(contributions[lane]) || contributions[lane] < 0 ||
                 ((lane & 3) == 3 && !contributions[lane].Equals(0d))) return null;
-        return new SceneHierarchyPointComparison(local, previous, output, contributions, reference);
+        var separate = QualifiesLocalRoundoff(reference, local, parent?.ReferenceWorld ?? output?.IdealSourceTransform,
+            contributions, roundoff);
+        return new SceneHierarchyPointComparison(local, previous, output, separate ? roundoff : contributions, reference, separate);
+    }
+
+    /// <summary>Requires exact reconstruction of every admitted original component contribution.</summary>
+    /// <param name="reference">The unchanged destination comparison reference.</param><param name="local">Folded actual local coefficients.</param>
+    /// <param name="parentReference">The exact parent reference or ideal output root, absent only for an untransformed root.</param>
+    /// <param name="contributions">The original finite admitted local contributions.</param><param name="roundoff">Optional separately proved executed rounding.</param>
+    /// <returns>Whether replacing the array payload by rounding preserves the entire original unsigned proof exactly.</returns>
+    private static bool QualifiesLocalRoundoff(SceneAffineMatrixEnvelope reference, SceneAffineMatrixEnvelope local,
+        SceneAffineMatrixEnvelope? parentReference, ReadOnlySpan<double> contributions, ReadOnlySpan<double> roundoff)
+    {
+        if (!ValidComparison(roundoff)) return false;
+        for (var lane = 0; lane < roundoff.Length; lane++)
+        {
+            if ((lane & 3) == 3)
+            {
+                if (!roundoff[lane].Equals(0d)) return false;
+                continue;
+            }
+            var defect = LocalReferenceDefect(local, reference, parentReference, lane / 4, lane & 3);
+#pragma warning disable S1244 // Exact reconstruction preserves the original proof; a tolerance could admit a smaller bound.
+            if (!double.IsFinite(defect.Low) || !double.IsFinite(defect.High) ||
+                !SceneHierarchyArithmetic.Sum(defect.Magnitude(), roundoff[lane]).Equals(contributions[lane])) return false;
+#pragma warning restore S1244
+        }
+        return true;
+    }
+
+    /// <summary>Reconstructs the original local reference defect with exactly the admitted matrix-product interval order.</summary>
+    /// <param name="local">Actual folded local coefficients.</param><param name="reference">Unchanged current authoritative reference.</param>
+    /// <param name="parentReference">Matching parent reference or ideal output root, or null for a root with no output.</param>
+    /// <param name="row">Local row.</param><param name="axis">Comparison-space column.</param>
+    /// <returns>The same signed interval used by the original component contribution, without allocating matrix nodes.</returns>
+    /// <remarks>All four products and ascending additions, including zero terms, match ExactProduct. A root
+    /// without output uses the local component directly instead of introducing an identity multiplication.</remarks>
+    private static Bound LocalReferenceDefect(SceneAffineMatrixEnvelope local, SceneAffineMatrixEnvelope reference,
+        SceneAffineMatrixEnvelope? parentReference, int row, int axis)
+    {
+        var value = local.Components[row * 4 + axis];
+        if (parentReference is not null)
+        {
+            value = local.Components[row * 4] * parentReference.Components[axis];
+            for (var lane = 1; lane < 4; lane++)
+                value += local.Components[row * 4 + lane] * parentReference.Components[lane * 4 + axis];
+        }
+        return value - reference.Components[row * 4 + axis];
     }
 
     /// <summary>Checks both immutable owners before treating a recurrence as destination error relative to a reference.</summary>
@@ -197,9 +267,11 @@ internal sealed class SceneHierarchyPointComparison
         Span<Bound> current = stackalloc Bound[4];
         Span<Bound> next = stackalloc Bound[4];
         Span<double> result = stackalloc double[3];
+        Span<double> refined = stackalloc double[3];
         Span<double> best = stackalloc double[3];
         Span<int> bestSteps = stackalloc int[3];
         result.Clear();
+        refined.Clear();
         best.Fill(double.PositiveInfinity);
         bestSteps.Fill(-1);
         point.CopyTo(current);
@@ -207,26 +279,68 @@ internal sealed class SceneHierarchyPointComparison
         for (var step = 0; step < MaximumDepth; step++)
         {
             token.ThrowIfCancellationRequested();
-            cursor.RefineCompletedCut(current, result, best, bestSteps, step);
-            for (var axis = 0; axis < 3; axis++)
-                for (var row = 0; row < 4; row++)
-                    result[axis] = SceneHierarchyArithmetic.Sum(result[axis], SceneHierarchyArithmetic.Product(
-                        current[row].Magnitude(), cursor._localContributions[row * 4 + axis]));
-            if (cursor._parent is null && output is null) return Publish(result, best, bestSteps, errors, cutDepths, token);
+            cursor.RefineCompletedCut(current, refined, best, bestSteps, step);
+            cursor.AccumulateLocal(current, result, refined);
+            if (cursor._parent is null && output is null) return Publish(result, refined, best, bestSteps, errors, cutDepths, token);
             if (!TransformPoint(current, cursor._sourceLocal, next)) return false;
             if (cursor._parent is null)
             {
                 // The root recurrence ends at actualDestinationRoot - idealSourceTransform.
                 for (var axis = 0; axis < 3; axis++)
                     for (var row = 0; row < 4; row++)
-                        result[axis] = SceneHierarchyArithmetic.Sum(result[axis], SceneHierarchyArithmetic.Product(
-                            next[row].Magnitude(), output!.MaximumRootComponentErrors[row * 4 + axis]));
-                return Publish(result, best, bestSteps, errors, cutDepths, token);
+                    {
+                        var loss = SceneHierarchyArithmetic.Product(next[row].Magnitude(), output!.MaximumRootComponentErrors[row * 4 + axis]);
+                        result[axis] = SceneHierarchyArithmetic.Sum(result[axis], loss);
+                        refined[axis] = SceneHierarchyArithmetic.Sum(refined[axis], loss);
+                    }
+                return Publish(result, refined, best, bestSteps, errors, cutDepths, token);
             }
             next.CopyTo(current);
             cursor = cursor._parent;
         }
         return false;
+    }
+
+    /// <summary>Runs every original row charge and optionally contracts only the signed local reference defect.</summary>
+    /// <param name="point">Current point intervals after descendant coefficient contractions.</param>
+    /// <param name="original">The mandatory unsigned traversal, accumulated in its original row order.</param>
+    /// <param name="refined">The independently refined prefix, never used to waive original finite admission.</param>
+    /// <remarks>Executed rounding remains a separate nonnegative sum. Each refined axis first receives all old
+    /// row charges before taking a smaller complete local candidate. Nonfinite signed arithmetic retains those
+    /// old charges. Fixed scalar scratch adds no matrix array or per-point heap allocation.</remarks>
+    private void AccumulateLocal(ReadOnlySpan<Bound> point, Span<double> original, Span<double> refined)
+    {
+        var parentReference = _parent?._destinationReference ?? _output?.IdealSourceTransform;
+        for (var axis = 0; axis < 3; axis++)
+        {
+            var prefix = refined[axis];
+            var signed = Bound.Exact(0);
+            var initialized = false;
+            var rounding = 0d;
+            for (var row = 0; row < 4; row++)
+            {
+                var contribution = _localContributions[row * 4 + axis];
+                var magnitude = point[row].Magnitude();
+                if (_destinationLocalRoundoff)
+                {
+                    var defect = LocalReferenceDefect(_sourceLocal, _destinationReference!, parentReference, row, axis);
+                    rounding = SceneHierarchyArithmetic.Sum(rounding, SceneHierarchyArithmetic.Product(magnitude, contribution));
+                    contribution = SceneHierarchyArithmetic.Sum(defect.Magnitude(), contribution);
+                    if (!magnitude.Equals(0d) && !defect.Magnitude().Equals(0d))
+                    {
+                        var term = point[row] * defect;
+                        signed = initialized ? signed + term : term;
+                        initialized = true;
+                    }
+                }
+                var loss = SceneHierarchyArithmetic.Product(magnitude, contribution);
+                original[axis] = SceneHierarchyArithmetic.Sum(original[axis], loss);
+                refined[axis] = SceneHierarchyArithmetic.Sum(refined[axis], loss);
+            }
+            if (!_destinationLocalRoundoff || !double.IsFinite(signed.Low) || !double.IsFinite(signed.High)) continue;
+            var candidate = SceneHierarchyArithmetic.Sum(prefix, SceneHierarchyArithmetic.Sum(signed.Magnitude(), rounding));
+            if (double.IsFinite(candidate)) refined[axis] = Math.Min(refined[axis], candidate);
+        }
     }
 
     /// <summary>Independently caps the complete remaining hierarchy tail without altering its accumulated prefix.</summary>
@@ -326,6 +440,7 @@ internal sealed class SceneHierarchyPointComparison
 
     /// <summary>Publishes a complete finite optional result without exposing partial or canceled scratch.</summary>
     /// <param name="result">Three completed private accumulation lanes.</param>
+    /// <param name="refined">Three complete prefixes whose signed local candidates preserve all executed rounding.</param>
     /// <param name="best">Independent complete cut minima, or positive infinity when no finite cut is available.</param>
     /// <param name="bestSteps">The traversal step behind each cut minimum.</param>
     /// <param name="errors">The caller's original fallback lanes.</param>
@@ -333,7 +448,7 @@ internal sealed class SceneHierarchyPointComparison
     /// <param name="token">Cancellation checked immediately before copying.</param>
     /// <returns>Whether every lane is finite and publication completed.</returns>
     /// <exception cref="OperationCanceledException">Cancellation is requested before publication.</exception>
-    private static bool Publish(ReadOnlySpan<double> result, ReadOnlySpan<double> best, ReadOnlySpan<int> bestSteps,
+    private static bool Publish(ReadOnlySpan<double> result, ReadOnlySpan<double> refined, ReadOnlySpan<double> best, ReadOnlySpan<int> bestSteps,
         Span<double> errors, Span<int> cutDepths, CancellationToken token)
     {
         foreach (var error in result)
@@ -341,8 +456,9 @@ internal sealed class SceneHierarchyPointComparison
         token.ThrowIfCancellationRequested();
         for (var axis = 0; axis < 3; axis++)
         {
-            errors[axis] = Math.Min(result[axis], best[axis]);
-            if (!cutDepths.IsEmpty) cutDepths[axis] = best[axis] < result[axis] ? bestSteps[axis] : -1;
+            var full = Math.Min(result[axis], refined[axis]);
+            errors[axis] = Math.Min(full, best[axis]);
+            if (!cutDepths.IsEmpty) cutDepths[axis] = best[axis] < full ? bestSteps[axis] : -1;
         }
         return true;
     }

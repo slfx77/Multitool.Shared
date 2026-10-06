@@ -220,7 +220,9 @@ public static class SceneHierarchyArithmeticCertificate
     /// <param name="token">Cancels local folding and optional publication.</param>
     /// <returns>Optional evidence for D−S = (L*S_parent−S+roundoff) + L*(D_parent−S_parent).</returns>
     /// <remarks>All original matrix admission has already completed. One fixed-size local image and two
-    /// sixteen-lane arrays per node remain bounded by MaximumNodes; query depth is independently capped.</remarks>
+    /// sixteen-lane arrays per node remain bounded by MaximumNodes; query depth is independently capped. The
+    /// existing local-contribution array may retain executed rounding separately only after the original full
+    /// component bounds have been admitted and exact reconstruction from the immutable owners is verified.</remarks>
     private static SceneHierarchyPointComparison? DestinationPointComparison(SceneAffineMatrixEnvelope reference,
         SceneHierarchyDestinationNode node, SceneHierarchyNodeError? parent, SceneHierarchyOutputTransform? outputTransform,
         Scalar[] completed, CancellationToken token)
@@ -240,16 +242,19 @@ public static class SceneHierarchyArithmeticCertificate
             var ideal = parentReference is null ? local : SceneHierarchyArithmetic.ExactProduct(local,
                 SceneHierarchyArithmetic.Nodes(parentReference));
             Span<double> contributions = stackalloc double[16];
+            Span<double> roundoff = stackalloc double[16];
             contributions.Clear();
+            roundoff.Clear();
             for (var lane = 0; lane < contributions.Length; lane++)
             {
                 if ((lane & 3) == 3) continue;
                 contributions[lane] = SceneHierarchyArithmetic.Sum(
                     (ideal[lane].Value - reference.Components[lane]).Magnitude(), completed[lane].Error);
+                roundoff[lane] = completed[lane].Error;
             }
             token.ThrowIfCancellationRequested();
             return SceneHierarchyPointComparison.TryCreateDestination(reference, SceneHierarchyArithmetic.Envelope(local),
-                parent, outputTransform, contributions);
+                parent, outputTransform, contributions, roundoff);
         }
         catch (NotSupportedException)
         {

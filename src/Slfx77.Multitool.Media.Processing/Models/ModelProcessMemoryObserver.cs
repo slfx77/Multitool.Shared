@@ -7,9 +7,9 @@ namespace Slfx77.Multitool.Media.Processing.Models;
 /// <summary>Connects the portable model executor to the existing platform memory observations without launching a tool.</summary>
 public static class ModelProcessMemoryObserver
 {
-    /// <summary>Creates the shared model gate with real current-process and available-physical-memory observations.</summary>
+    /// <summary>Creates the shared model gate with actual process, physical and platform capacity observations.</summary>
     /// <param name="timeProvider">Optional clock used by the shared admission and watchdog scheduling.</param>
-    /// <returns>A gate retaining the fixed four-GiB admission floor and two-GiB watchdog floor.</returns>
+    /// <returns>A gate retaining the original capacity requirement and execution reserve under the observed OS policy.</returns>
     public static ModelMemoryGate CreateGate(TimeProvider? timeProvider = null)
     {
         return new ModelMemoryGate(Capture, timeProvider);
@@ -22,7 +22,7 @@ public static class ModelProcessMemoryObserver
     {
         using var process = Process.GetCurrentProcess();
         var sample = ProcessMemorySnapshot.Capture(process);
-        return new ModelMemorySample(sample.AvailablePhysicalMemoryBytes, sample.PrivateMemoryBytes,
+        return new ModelMemorySample(sample.Capacity, sample.PrivateMemoryBytes,
             sample.WorkingSetBytes);
     }
 }

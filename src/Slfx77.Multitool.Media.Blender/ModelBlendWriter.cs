@@ -219,6 +219,12 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
             var memory = run.MemoryUsage is { } observed
                 ? new ModelWriterMemoryUsage(observed.PeakPrivateMemoryBytes, observed.PeakWorkingSetBytes,
                     observed.MinimumAvailablePhysicalMemoryBytes, observed.PeakJobMemoryBytes)
+                {
+                    LastCapacity = observed.LastCapacity,
+                    AdmissionCapacity = observed.AdmissionCapacity,
+                    MinimumAvailableCommitBytes = observed.MinimumAvailableCommitBytes,
+                    RequiredAvailableCapacityBytes = observed.RequiredAvailableCapacityBytes
+                }
                 : null;
 
             // Publication is the last observable action; observers cannot turn a committed file into a failure.

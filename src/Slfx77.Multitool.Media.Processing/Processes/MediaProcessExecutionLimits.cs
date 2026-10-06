@@ -7,13 +7,16 @@ namespace Slfx77.Multitool.Media.Processes;
 /// </remarks>
 public sealed class MediaProcessExecutionLimits
 {
-    /// <summary>The physical-memory admission floor; callers cannot lower it.</summary>
+    /// <summary>The capacity admission floor; callers cannot lower it.</summary>
     public const long MinimumAdmissionBytes = 4L * 1024 * 1024 * 1024;
 
     /// <summary>Creates a bounded policy without launching a process or reserving memory.</summary>
     /// <param name="deadline">Whole-run deadline including output completion; null means ten minutes.</param>
     /// <param name="maximumMemoryBytes">Per-process and Windows job ceiling; null disables the ceiling.</param>
-    /// <param name="minimumAvailablePhysicalMemoryBytes">Available physical memory below which monitoring fails.</param>
+    /// <param name="minimumAvailablePhysicalMemoryBytes">
+    ///     Execution reserve: current commit headroom on Windows, available physical memory elsewhere.
+    ///     The parameter name is retained for source compatibility.
+    /// </param>
     /// <param name="memoryPollInterval">
     ///     Observation interval from ten milliseconds through five seconds; null means five
     ///     seconds.
@@ -50,12 +53,20 @@ public sealed class MediaProcessExecutionLimits
     /// <summary>The optional memory ceiling, in bytes.</summary>
     public long? MaximumMemoryBytes { get; }
 
-    /// <summary>The minimum available physical memory accepted during execution, in bytes.</summary>
+    /// <summary>The execution reserve in bytes, retaining the original physical-only property name.</summary>
+    /// <remarks>Windows applies this reserve to current commit headroom and independently requires one GiB physical.</remarks>
     public long MinimumAvailablePhysicalMemoryBytes { get; }
+
+    /// <summary>The capacity reserve required throughout execution, independently of the process memory ceiling.</summary>
+    public long MinimumAvailableCapacityBytes => MinimumAvailablePhysicalMemoryBytes;
 
     /// <summary>The interval between memory observations.</summary>
     public TimeSpan MemoryPollInterval { get; }
 
-    /// <summary>The fixed admission floor or ceiling plus reserve, whichever is greater.</summary>
+    /// <summary>The fixed admission floor or ceiling plus reserve, retaining the original physical-only property name.</summary>
+    /// <remarks>Windows applies this requirement to current commit headroom, not to available physical bytes.</remarks>
     public long RequiredAvailablePhysicalMemoryBytes { get; }
+
+    /// <summary>The fixed capacity floor or process ceiling plus reserve, whichever is greater.</summary>
+    public long RequiredAvailableCapacityBytes => RequiredAvailablePhysicalMemoryBytes;
 }

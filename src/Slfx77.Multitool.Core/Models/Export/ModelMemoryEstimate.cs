@@ -1,9 +1,9 @@
 namespace Slfx77.Multitool.Core.Models.Export;
 
-/// <summary>Retains an explained per-model admission estimate with the program's fixed physical-memory reserve.</summary>
+/// <summary>Retains an explained per-model capacity estimate with the program's fixed execution reserve.</summary>
 public sealed class ModelMemoryEstimate
 {
-    /// <summary>The minimum available physical memory before admitting a model.</summary>
+    /// <summary>The minimum available capacity before admission, interpreted by the measured system-memory policy.</summary>
     public const long MinimumAvailableBytes = 4L * 1024 * 1024 * 1024;
 
     /// <summary>The reserve included in a model's estimated working requirement and monitored during execution.</summary>
@@ -38,6 +38,6 @@ public sealed class ModelMemoryEstimate
     /// <summary>The assumptions supporting this estimate.</summary>
     public string Evidence { get; }
 
-    /// <summary>The available physical bytes required before executing this item.</summary>
+    /// <summary>The available bytes required before execution: physical availability or Windows current commit headroom.</summary>
     public long RequiredAvailableBytes { get; }
 }

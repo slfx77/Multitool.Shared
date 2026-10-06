@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Globalization;
+using Slfx77.Multitool.Core.Concurrency;
 
 namespace Slfx77.Multitool.Media.Processes;
 
@@ -9,27 +11,46 @@ internal sealed class MediaProcessExecution : IAsyncDisposable
     private readonly CancellationTokenSource _execution;
     private readonly TaskCompletionSource _failure = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly MediaProcessExecutionLimits _limits;
+    private readonly SystemMemoryCapacity _admissionCapacity;
     private readonly CancellationTokenSource _monitorCancellation;
-    private readonly ProcessMemoryWatchdog _watchdog = new();
+    private readonly ProcessMemoryWatchdog _watchdog;
     private WindowsJobObject? _job;
     private Task? _monitor;
 
-    /// <summary>Checks physical-memory admission before starting the operation deadline.</summary>
+    /// <summary>Checks the OS capacity policy before starting the operation deadline.</summary>
     /// <param name="limits">Validated immutable execution policy.</param>
     /// <param name="diagnosticName">Stable operation label used in failure text.</param>
     /// <param name="cancellationToken">Caller cancellation linked to execution and monitoring.</param>
     /// <exception cref="ProcessMemoryLimitException">Available memory is below the fixed admission requirement.</exception>
     public MediaProcessExecution(MediaProcessExecutionLimits limits, string diagnosticName,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken) : this(limits, diagnosticName, SystemAvailableMemory.CaptureCapacity,
+            cancellationToken)
     {
+    }
+
+    /// <summary>Checks replaceable system capacity without starting a process or substituting unknown counters.</summary>
+    /// <param name="limits">The unchanged capacity requirement, process ceiling, reserve and deadlines.</param>
+    /// <param name="diagnosticName">Stable operation label retained in admission failures.</param>
+    /// <param name="capture">A validated platform observation; failures propagate before timers or process ownership exist.</param>
+    /// <param name="cancellationToken">Cancels before observation and before admitting execution.</param>
+    internal MediaProcessExecution(MediaProcessExecutionLimits limits, string diagnosticName,
+        Func<SystemMemoryCapacity> capture, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(limits);
+        ArgumentNullException.ThrowIfNull(capture);
         cancellationToken.ThrowIfCancellationRequested();
-        var available = SystemAvailableMemory.GetAvailablePhysicalMemoryBytes();
+        var capacity = capture() ?? throw new IOException("The process admission observer returned no system-capacity observation.");
         cancellationToken.ThrowIfCancellationRequested();
-        if (available < limits.RequiredAvailablePhysicalMemoryBytes)
+        if (!capacity.MeetsRequirement(limits.RequiredAvailableCapacityBytes))
             throw new ProcessMemoryLimitException(
                 $"{diagnosticName} process was not started: available physical memory " +
-                $"{available} bytes is below the required {limits.RequiredAvailablePhysicalMemoryBytes} bytes.");
+                $"{capacity.AvailablePhysicalBytes} bytes; required physical memory " +
+                $"{capacity.GetRequiredPhysicalBytes(limits.RequiredAvailableCapacityBytes)} bytes; " +
+                $"current commit headroom {capacity.AvailableCommitBytes?.ToString(CultureInfo.InvariantCulture) ?? "not applicable"}; " +
+                $"required capacity {limits.RequiredAvailableCapacityBytes} bytes under {capacity.PolicyId}.");
         _limits = limits;
+        _admissionCapacity = capacity;
+        _watchdog = new ProcessMemoryWatchdog(capacity.PolicyId);
         _deadline = new CancellationTokenSource(limits.Deadline);
         _execution = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _deadline.Token);
         _monitorCancellation = CancellationTokenSource.CreateLinkedTokenSource(_execution.Token);
@@ -71,7 +92,14 @@ internal sealed class MediaProcessExecution : IAsyncDisposable
         var sampled = _watchdog.LastSnapshot.HasValue;
         return new MediaProcessMemoryUsage(sampled ? _watchdog.PeakPrivateMemoryBytes : null,
             sampled ? _watchdog.PeakWorkingSetBytes : null, _watchdog.MinimumAvailablePhysicalMemoryBytes,
-            OperatingSystem.IsWindows() ? _job?.GetPeakMemoryBytes() : null);
+            OperatingSystem.IsWindows() ? _job?.GetPeakMemoryBytes() : null)
+        {
+            AdmissionCapacity = _admissionCapacity,
+            LastCapacity = _watchdog.LastSnapshot?.Capacity ?? _admissionCapacity,
+            MinimumAvailableCommitBytes = _admissionCapacity.AvailableCommitBytes is { } admittedCommit
+                ? Math.Min(admittedCommit, _watchdog.MinimumAvailableCommitBytes ?? admittedCommit) : null,
+            RequiredAvailableCapacityBytes = _limits.RequiredAvailableCapacityBytes
+        };
     }
 
     /// <summary>Closes the job even if the parent exited, then joins canceled observation before process disposal.</summary>
@@ -90,7 +118,7 @@ internal sealed class MediaProcessExecution : IAsyncDisposable
         try
         {
             await _watchdog.ObserveAsync(process, _limits.MaximumMemoryBytes,
-                _limits.MinimumAvailablePhysicalMemoryBytes, _limits.MemoryPollInterval,
+                _limits.MinimumAvailableCapacityBytes, _limits.MemoryPollInterval,
                 _monitorCancellation.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (_monitorCancellation.IsCancellationRequested)

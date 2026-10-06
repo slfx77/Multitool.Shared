@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.InteropServices;
+using Slfx77.Multitool.Core.Concurrency;
 
 namespace Slfx77.Multitool.Media.Processes;
 
@@ -13,6 +14,42 @@ namespace Slfx77.Multitool.Media.Processes;
 /// </remarks>
 public static partial class SystemAvailableMemory
 {
+    /// <summary>Reads the applicable system capacity without launching a helper or starting WSL.</summary>
+    /// <returns>Windows current commit and physical capacity, or the existing non-Windows physical observation.</returns>
+    /// <exception cref="Win32Exception">Windows rejected the current system performance query.</exception>
+    /// <exception cref="IOException">A required native counter is missing, inconsistent or cannot fit in bytes.</exception>
+    /// <exception cref="PlatformNotSupportedException">This OS has no implemented memory observation.</exception>
+    public static SystemMemoryCapacity CaptureCapacity()
+    {
+        if (!OperatingSystem.IsWindows()) return new SystemMemoryCapacity(GetAvailablePhysicalMemoryBytes());
+        var size = (uint)Marshal.SizeOf<WindowsPerformanceInformation>();
+        if (!GetPerformanceInfo(out var information, size))
+            throw new Win32Exception(Marshal.GetLastPInvokeError(), "Could not read current Windows memory capacity.");
+        if (information.Size != size) throw new IOException("Windows returned an incomplete memory-capacity observation.");
+        return FromWindowsCounters(information.PageSize, information.PhysicalTotal, information.PhysicalAvailable,
+            information.CommitTotal, information.CommitLimit);
+    }
+
+    /// <summary>Validates complete native page counters before converting them to signed byte counts.</summary>
+    /// <param name="pageSize">The native page size in bytes.</param>
+    /// <param name="totalPhysicalPages">Current physical capacity in pages.</param>
+    /// <param name="availablePhysicalPages">Immediately reusable physical pages.</param>
+    /// <param name="committedPages">Current system commitment in pages.</param>
+    /// <param name="commitLimitPages">Current commit limit, excluding hypothetical future pagefile growth.</param>
+    /// <returns>A complete commit-aware observation; zero headroom remains valid exhaustion.</returns>
+    /// <exception cref="IOException">Native counters are missing, inconsistent or overflow supported byte counts.</exception>
+    /// <remarks>Uses constant time and space. No physical-only fallback can conceal a failed Windows observation.</remarks>
+    internal static SystemMemoryCapacity FromWindowsCounters(ulong pageSize, ulong totalPhysicalPages,
+        ulong availablePhysicalPages, ulong committedPages, ulong commitLimitPages)
+    {
+        if (pageSize == 0 || pageSize > long.MaxValue || totalPhysicalPages == 0 || commitLimitPages == 0 ||
+            availablePhysicalPages > totalPhysicalPages || committedPages > commitLimitPages ||
+            totalPhysicalPages > (ulong)long.MaxValue / pageSize || commitLimitPages > (ulong)long.MaxValue / pageSize)
+            throw new IOException("Windows returned invalid or overflowing system memory counters.");
+        return new SystemMemoryCapacity((long)(availablePhysicalPages * pageSize),
+            (long)(committedPages * pageSize), (long)(commitLimitPages * pageSize));
+    }
+
     /// <summary>Reads the OS observation of available physical bytes; zero means actual memory exhaustion.</summary>
     /// <returns>A nonnegative observation in bytes.</returns>
     /// <exception cref="PlatformNotSupportedException">This OS has no implemented physical-memory observation.</exception>
@@ -95,6 +132,15 @@ public static partial class SystemAvailableMemory
             _ = MachPortDeallocate(task, task);
         }
     }
+
+    /// <summary>Reads current Windows system page counters through the supported Kernel32 export.</summary>
+    /// <param name="information">The complete native performance structure.</param>
+    /// <param name="size">The native structure size in bytes.</param>
+    /// <returns>Whether the observation succeeded.</returns>
+    [LibraryImport("kernel32.dll", EntryPoint = "K32GetPerformanceInfo", SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool GetPerformanceInfo(out WindowsPerformanceInformation information, uint size);
 
     /// <summary>Reads Windows physical and virtual memory counters.</summary>
     /// <param name="status">Length-initialized native counter structure.</param>

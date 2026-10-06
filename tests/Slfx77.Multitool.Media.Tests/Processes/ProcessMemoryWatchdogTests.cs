@@ -1,3 +1,4 @@
+using Slfx77.Multitool.Core.Concurrency;
 using Slfx77.Multitool.Media.Processes;
 using Xunit;
 
@@ -6,7 +7,83 @@ namespace Slfx77.Multitool.Media.Tests.Processes;
 /// <summary>Exercises real observer scheduling with byte-sized synthetic readings and no memory allocation pressure.</summary>
 public sealed class ProcessMemoryWatchdogTests
 {
+    private const long Gibibyte = 1024L * 1024 * 1024;
     private static readonly TimeSpan FastPoll = TimeSpan.FromMilliseconds(10);
+
+    /// <summary>Windows accepts equality at its physical floor and commit reserve, then observes later commit pressure.</summary>
+    [Fact]
+    public async Task WindowsCommitReserveReplacesPhysicalReserveAndRetainsPressureEvidence()
+    {
+        var admitted = new ProcessMemorySnapshot(new SystemMemoryCapacity(Gibibyte, 8 * Gibibyte, 10 * Gibibyte), 50, 60);
+        var refused = new ProcessMemorySnapshot(new SystemMemoryCapacity(Gibibyte, 8 * Gibibyte + 1, 10 * Gibibyte), 55, 65);
+        var samples = new Queue<ProcessMemorySnapshot>([admitted, refused]);
+        var watchdog = new ProcessMemoryWatchdog();
+
+        var error = await Assert.ThrowsAsync<ProcessMemoryLimitException>(() => watchdog.ObserveAsync(() => false,
+            samples.Dequeue, 100, 2 * Gibibyte, FastPoll, TestContext.Current.CancellationToken));
+
+        Assert.Empty(samples);
+        Assert.Equal(refused, error.Snapshot);
+        Assert.Equal(Gibibyte, watchdog.MinimumAvailablePhysicalMemoryBytes);
+        Assert.Equal(2 * Gibibyte - 1, watchdog.MinimumAvailableCommitBytes);
+        Assert.Equal(55, watchdog.PeakPrivateMemoryBytes);
+        Assert.Equal(65, watchdog.PeakWorkingSetBytes);
+    }
+
+    /// <summary>Abundant commit capacity cannot substitute for the Windows physical-memory floor.</summary>
+    [Fact]
+    public async Task WindowsPhysicalPressureFailsDespiteAvailableCommit()
+    {
+        var sample = new ProcessMemorySnapshot(new SystemMemoryCapacity(Gibibyte - 1, 0, 10 * Gibibyte), 50, 60);
+        var watchdog = new ProcessMemoryWatchdog();
+        var error = await Assert.ThrowsAsync<ProcessMemoryLimitException>(() => watchdog.ObserveAsync(() => false,
+            () => sample, 100, 2 * Gibibyte, FastPoll, TestContext.Current.CancellationToken));
+        Assert.Equal(sample, error.Snapshot);
+        Assert.Equal(10 * Gibibyte, watchdog.MinimumAvailableCommitBytes);
+    }
+
+    /// <summary>A valid Windows system observation does not weaken either original process-memory ceiling.</summary>
+    /// <param name="privateBytes">The observed private-process bytes.</param>
+    /// <param name="residentBytes">The observed resident-process bytes.</param>
+    [Theory]
+    [InlineData(101L, 50L)]
+    [InlineData(50L, 101L)]
+    public async Task WindowsCommitPolicyRetainsPrivateAndResidentCeilings(long privateBytes, long residentBytes)
+    {
+        var sample = new ProcessMemorySnapshot(new SystemMemoryCapacity(Gibibyte, 0, 10 * Gibibyte),
+            privateBytes, residentBytes);
+        var watchdog = new ProcessMemoryWatchdog();
+        var error = await Assert.ThrowsAsync<ProcessMemoryLimitException>(() => watchdog.ObserveAsync(() => false,
+            () => sample, 100, 2 * Gibibyte, FastPoll, TestContext.Current.CancellationToken));
+        Assert.Equal(sample, error.Snapshot);
+        Assert.Contains("process private memory", error.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>A missing Windows policy cannot silently turn later monitoring into physical-only admission.</summary>
+    [Fact]
+    public async Task PolicyChangeFailsWithoutReplacingTheLastValidObservation()
+    {
+        var first = new ProcessMemorySnapshot(new SystemMemoryCapacity(Gibibyte, 0, 10 * Gibibyte), 50, 60);
+        var samples = new Queue<ProcessMemorySnapshot>([first, new ProcessMemorySnapshot(10 * Gibibyte, 50, 60)]);
+        var watchdog = new ProcessMemoryWatchdog();
+        await Assert.ThrowsAsync<IOException>(() => watchdog.ObserveAsync(() => false, samples.Dequeue, 100,
+            2 * Gibibyte, FastPoll, TestContext.Current.CancellationToken));
+        Assert.Empty(samples);
+        Assert.Equal(first, watchdog.LastSnapshot);
+        Assert.Equal(10 * Gibibyte, watchdog.MinimumAvailableCommitBytes);
+    }
+
+    /// <summary>The first watchdog observation must use the same policy that admitted the process.</summary>
+    [Fact]
+    public async Task FirstObservationCannotReplaceTheAdmissionPolicy()
+    {
+        var admitted = new SystemMemoryCapacity(Gibibyte, 0, 10 * Gibibyte);
+        var watchdog = new ProcessMemoryWatchdog(admitted.PolicyId);
+        await Assert.ThrowsAsync<IOException>(() => watchdog.ObserveAsync(() => false,
+            () => new ProcessMemorySnapshot(10 * Gibibyte, 50, 60), 100, 2 * Gibibyte, FastPoll,
+            TestContext.Current.CancellationToken));
+        Assert.Null(watchdog.LastSnapshot);
+    }
 
     /// <summary>A low first reading fails immediately and retains the observed values.</summary>
     [Fact]
@@ -68,6 +145,7 @@ public sealed class ProcessMemoryWatchdogTests
         Assert.Equal(100, watchdog.PeakPrivateMemoryBytes);
         Assert.Equal(100, watchdog.PeakWorkingSetBytes);
         Assert.Equal(200, watchdog.MinimumAvailablePhysicalMemoryBytes);
+        Assert.Null(watchdog.MinimumAvailableCommitBytes);
         Assert.Equal(new ProcessMemorySnapshot(225, 80, 80), watchdog.LastSnapshot);
     }
 

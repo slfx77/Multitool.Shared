@@ -18,9 +18,23 @@ public sealed class ProcessMemoryWatchdog
     private readonly object _sync = new();
     private ProcessMemorySnapshot? _lastSnapshot;
     private long? _minimumAvailable;
+    private long? _minimumAvailableCommit;
     private long? _peakPrivate;
     private long _peakResident;
     private int _started;
+    private string? _policyId;
+
+    /// <summary>Creates an observer whose first valid capacity sample establishes its platform policy.</summary>
+    public ProcessMemoryWatchdog() : this(null)
+    {
+    }
+
+    /// <summary>Creates an observer that must retain the exact policy used by process admission.</summary>
+    /// <param name="policyId">The admitted policy identifier, or null to adopt the first valid observation.</param>
+    internal ProcessMemoryWatchdog(string? policyId)
+    {
+        _policyId = policyId;
+    }
 
     /// <summary>Gets the largest observed private byte count, or null before a reading or when the OS has no counter.</summary>
     public long? PeakPrivateMemoryBytes
@@ -49,6 +63,15 @@ public sealed class ProcessMemoryWatchdog
         }
     }
 
+    /// <summary>Gets the least current system commit headroom observed, or null without a Windows capacity sample.</summary>
+    public long? MinimumAvailableCommitBytes
+    {
+        get
+        {
+            lock (_sync) return _minimumAvailableCommit;
+        }
+    }
+
     /// <summary>Gets the latest valid observation, including an observation that triggered a limit failure.</summary>
     public ProcessMemorySnapshot? LastSnapshot
     {
@@ -61,7 +84,10 @@ public sealed class ProcessMemoryWatchdog
     /// <summary>Observes memory until the exact process exits, caller cancellation, a threshold breach, or a read failure.</summary>
     /// <param name="process">The exact launched process; its lifetime remains the caller's responsibility.</param>
     /// <param name="maximumMemoryBytes">Optional positive ceiling for either private or resident process bytes.</param>
-    /// <param name="minimumAvailablePhysicalMemoryBytes">Positive available-memory floor; equality is permitted.</param>
+    /// <param name="minimumAvailablePhysicalMemoryBytes">
+    ///     Positive execution reserve: current commit headroom on Windows, physical availability otherwise.
+    ///     Equality is permitted; the name remains for source compatibility.
+    /// </param>
     /// <param name="pollInterval">Observation interval from 10 milliseconds through five seconds.</param>
     /// <param name="cancellationToken">Stops the observer and retains cancellation identity.</param>
     /// <returns>A task that completes normally only after the exact process has exited.</returns>
@@ -78,7 +104,7 @@ public sealed class ProcessMemoryWatchdog
     /// <param name="hasExited">Observes exact parent liveness.</param>
     /// <param name="capture">Reads one validated memory observation.</param>
     /// <param name="maximumMemoryBytes">Optional process memory ceiling.</param>
-    /// <param name="minimumAvailablePhysicalMemoryBytes">Available physical memory floor.</param>
+    /// <param name="minimumAvailablePhysicalMemoryBytes">Available-capacity reserve under the sample's explicit platform policy.</param>
     /// <param name="pollInterval">Bounded interval between readings.</param>
     /// <param name="cancellationToken">Stops observation.</param>
     /// <returns>The single observer execution task.</returns>
@@ -113,21 +139,29 @@ public sealed class ProcessMemoryWatchdog
             }
 
             cancellationToken.ThrowIfCancellationRequested();
-            if (snapshot.PrivateMemoryBytes is <= 0 || snapshot.WorkingSetBytes <= 0 ||
+            if (snapshot.Capacity is null || snapshot.PrivateMemoryBytes is <= 0 || snapshot.WorkingSetBytes <= 0 ||
                 snapshot.AvailablePhysicalMemoryBytes < 0)
                 throw new IOException("The process memory watchdog received an unknown memory observation.");
             lock (_sync)
             {
+                if (_policyId is { } policy && !StringComparer.Ordinal.Equals(policy, snapshot.Capacity.PolicyId))
+                    throw new IOException("The process memory watchdog received a different system-capacity policy during one execution.");
+                _policyId = snapshot.Capacity.PolicyId;
                 _lastSnapshot = snapshot;
                 if (snapshot.PrivateMemoryBytes is { } privateBytes)
                     _peakPrivate = Math.Max(_peakPrivate ?? 0, privateBytes);
                 _peakResident = Math.Max(_peakResident, snapshot.WorkingSetBytes);
                 _minimumAvailable = Math.Min(_minimumAvailable ?? long.MaxValue, snapshot.AvailablePhysicalMemoryBytes);
+                if (snapshot.Capacity.AvailableCommitBytes is { } commitBytes)
+                    _minimumAvailableCommit = Math.Min(_minimumAvailableCommit ?? long.MaxValue, commitBytes);
             }
 
-            if (snapshot.AvailablePhysicalMemoryBytes < minimumAvailablePhysicalMemoryBytes)
+            if (!snapshot.Capacity.MeetsRequirement(minimumAvailablePhysicalMemoryBytes))
                 throw new ProcessMemoryLimitException($"Process memory watchdog: available physical memory " +
-                                                      $"{snapshot.AvailablePhysicalMemoryBytes} bytes is below the required {minimumAvailablePhysicalMemoryBytes} bytes.",
+                                                      $"{snapshot.AvailablePhysicalMemoryBytes} bytes; required physical memory " +
+                                                      $"{snapshot.Capacity.GetRequiredPhysicalBytes(minimumAvailablePhysicalMemoryBytes)} bytes; " +
+                                                      $"current commit headroom {snapshot.Capacity.AvailableCommitBytes?.ToString(CultureInfo.InvariantCulture) ?? "not applicable"}; " +
+                                                      $"required capacity {minimumAvailablePhysicalMemoryBytes} bytes under {snapshot.Capacity.PolicyId}.",
                     snapshot);
             if (maximumMemoryBytes is { } maximum &&
                 (snapshot.PrivateMemoryBytes > maximum || snapshot.WorkingSetBytes > maximum))

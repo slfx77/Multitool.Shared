@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Slfx77.Multitool.Core.Assets;
+using Slfx77.Multitool.Core.Concurrency;
 using Slfx77.Multitool.Core.Models.Sources;
 
 namespace Slfx77.Multitool.Core.Models.Export;
@@ -338,6 +339,12 @@ internal sealed class ModelConvertReportWriter : IAsyncDisposable
         WriteNullableNumber("peakWorkingSetBytes", memory.PeakWorkingSetBytes);
         WriteNullableNumber("minimumAvailableBytes", memory.MinimumAvailableBytes);
         _json.WriteNumber("admissionWaitSeconds", memory.AdmissionWait.TotalSeconds);
+        _json.WriteString("policyId", memory.PolicyId);
+        WriteNullableNumber("requiredPhysicalBytes", memory.RequiredPhysicalBytes);
+        WriteNullableNumber("requiredCommitBytes", memory.RequiredCommitBytes);
+        WriteNullableNumber("minimumAvailableCommitBytes", memory.MinimumAvailableCommitBytes);
+        WriteCapacity("admissionCapacity", memory.AdmissionCapacity);
+        WriteCapacity("lastCapacity", memory.LastCapacity);
         _json.WriteEndObject();
     }
 
@@ -355,6 +362,34 @@ internal sealed class ModelConvertReportWriter : IAsyncDisposable
         WriteNullableNumber("peakWorkingSetBytes", memory.PeakWorkingSetBytes);
         WriteNullableNumber("minimumAvailableBytes", memory.MinimumAvailableBytes);
         WriteNullableNumber("peakJobBytes", memory.PeakJobBytes);
+        _json.WriteString("policyId", memory.PolicyId);
+        WriteNullableNumber("requiredAvailableCapacityBytes", memory.RequiredAvailableCapacityBytes);
+        WriteNullableNumber("requiredPhysicalBytes", memory.RequiredPhysicalBytes);
+        WriteNullableNumber("requiredCommitBytes", memory.RequiredCommitBytes);
+        WriteNullableNumber("minimumAvailableCommitBytes", memory.MinimumAvailableCommitBytes);
+        WriteCapacity("admissionCapacity", memory.AdmissionCapacity);
+        WriteCapacity("lastCapacity", memory.LastCapacity);
+        _json.WriteEndObject();
+    }
+
+    /// <summary>Writes one actual system-capacity tuple without combining independently observed minima.</summary>
+    /// <param name="name">The bounded report field identifying admission or the last observation.</param>
+    /// <param name="capacity">The complete measured tuple, or null when no such observation is known.</param>
+    private void WriteCapacity(string name, SystemMemoryCapacity? capacity)
+    {
+        if (capacity is null)
+        {
+            _json.WriteNull(name);
+            return;
+        }
+
+        _json.WriteStartObject(name);
+        _json.WriteString("policyId", capacity.PolicyId);
+        _json.WriteBoolean("usesCommitHeadroom", capacity.UsesCommitHeadroom);
+        _json.WriteNumber("availablePhysicalBytes", capacity.AvailablePhysicalBytes);
+        WriteNullableNumber("committedBytes", capacity.CommittedBytes);
+        WriteNullableNumber("commitLimitBytes", capacity.CommitLimitBytes);
+        WriteNullableNumber("availableCommitBytes", capacity.AvailableCommitBytes);
         _json.WriteEndObject();
     }
 

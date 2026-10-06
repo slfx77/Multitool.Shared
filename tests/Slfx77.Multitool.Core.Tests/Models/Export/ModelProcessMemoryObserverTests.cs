@@ -14,6 +14,24 @@ public sealed class ModelProcessMemoryObserverTests
             "The maintained physical-memory adapter supports Windows, Linux and macOS.");
         var sample = ModelProcessMemoryObserver.Capture();
         Assert.True(sample.AvailablePhysicalBytes >= 0);
+        Assert.Equal(sample.AvailablePhysicalBytes, sample.Capacity.AvailablePhysicalBytes);
+        Assert.Equal(OperatingSystem.IsWindows(), sample.Capacity.UsesCommitHeadroom);
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.Equal("windows-current-commit", sample.Capacity.PolicyId);
+            Assert.NotNull(sample.Capacity.CommittedBytes);
+            Assert.True(sample.Capacity.CommitLimitBytes > 0);
+            Assert.True(sample.Capacity.AvailableCommitBytes >= 0);
+            Assert.Equal(sample.Capacity.CommitLimitBytes - sample.Capacity.CommittedBytes,
+                sample.Capacity.AvailableCommitBytes);
+        }
+        else
+        {
+            Assert.Equal("physical", sample.Capacity.PolicyId);
+            Assert.Null(sample.Capacity.CommittedBytes);
+            Assert.Null(sample.Capacity.CommitLimitBytes);
+            Assert.Null(sample.Capacity.AvailableCommitBytes);
+        }
         Assert.True(sample.ProcessWorkingSetBytes > 0);
         if (OperatingSystem.IsMacOS()) Assert.Null(sample.ProcessPrivateBytes);
         else Assert.True(sample.ProcessPrivateBytes > 0);

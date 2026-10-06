@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Slfx77.Multitool.Core.Concurrency;
 using Slfx77.Multitool.Media.Processes;
 using Xunit;
 
@@ -23,7 +24,78 @@ public sealed class MediaProcessExecutionTests
         Assert.Equal(2 * Gibibyte, limits.MinimumAvailablePhysicalMemoryBytes);
         Assert.Equal(TimeSpan.FromSeconds(5), limits.MemoryPollInterval);
         Assert.Equal(6 * Gibibyte, limits.RequiredAvailablePhysicalMemoryBytes);
+        Assert.Equal(6 * Gibibyte, limits.RequiredAvailableCapacityBytes);
+        Assert.Equal(2 * Gibibyte, limits.MinimumAvailableCapacityBytes);
         Assert.Same(limits, new MediaProcessOptions { ExecutionLimits = limits }.ExecutionLimits);
+    }
+
+    /// <summary>Windows admission uses measured commit headroom while preserving the full process cap and reserve.</summary>
+    [Fact]
+    public async Task WindowsAdmissionRetainsThresholdsAndCapacityEvidenceWithoutLaunchingAProcess()
+    {
+        var capacity = new SystemMemoryCapacity(Gibibyte, 4 * Gibibyte, 10 * Gibibyte);
+        var limits = new MediaProcessExecutionLimits();
+        await using var execution = new MediaProcessExecution(limits, "capacity fixture", () => capacity,
+            TestContext.Current.CancellationToken);
+        var memory = await execution.CompleteObservationsAsync();
+
+        Assert.Same(capacity, memory.AdmissionCapacity);
+        Assert.Same(capacity, memory.LastCapacity);
+        Assert.Equal(capacity.PolicyId, memory.PolicyId);
+        Assert.Equal(Gibibyte, memory.RequiredPhysicalBytes);
+        Assert.Equal(6 * Gibibyte, memory.RequiredCommitBytes);
+        Assert.Equal(6 * Gibibyte, memory.RequiredAvailableCapacityBytes);
+        Assert.Equal(6 * Gibibyte, memory.MinimumAvailableCommitBytes);
+        Assert.Equal(4 * Gibibyte, limits.MaximumMemoryBytes);
+        Assert.Equal(2 * Gibibyte, limits.MinimumAvailableCapacityBytes);
+        Assert.Equal(TimeSpan.FromMinutes(10), limits.Deadline);
+        Assert.Null(memory.MinimumAvailablePhysicalMemoryBytes);
+        Assert.Null(memory.PeakPrivateMemoryBytes);
+        Assert.Null(memory.PeakWorkingSetBytes);
+        Assert.Null(memory.PeakJobMemoryBytes);
+    }
+
+    /// <summary>Neither abundant commit capacity nor abundant physical memory can replace the other Windows threshold.</summary>
+    /// <param name="physicalBytes">Available resident capacity.</param>
+    /// <param name="committedBytes">Current system commitment under a ten-GiB limit.</param>
+    [Theory]
+    [InlineData(Gibibyte - 1, 0L)]
+    [InlineData(10 * Gibibyte, 4 * Gibibyte + 1)]
+    public void WindowsAdmissionRejectsEitherCapacityShortage(long physicalBytes, long committedBytes)
+    {
+        var capacity = new SystemMemoryCapacity(physicalBytes, committedBytes, 10 * Gibibyte);
+        Assert.Throws<ProcessMemoryLimitException>(() => new MediaProcessExecution(new MediaProcessExecutionLimits(),
+            "capacity fixture", () => capacity, TestContext.Current.CancellationToken));
+    }
+
+    /// <summary>Physical-only observers retain the original six-GiB default threshold and report no invented commit evidence.</summary>
+    [Fact]
+    public async Task PhysicalOnlyAdmissionRetainsOriginalThreshold()
+    {
+        var limits = new MediaProcessExecutionLimits();
+        Assert.Throws<ProcessMemoryLimitException>(() => new MediaProcessExecution(limits, "capacity fixture",
+            () => new SystemMemoryCapacity(6 * Gibibyte - 1), TestContext.Current.CancellationToken));
+        var capacity = new SystemMemoryCapacity(6 * Gibibyte);
+        await using var execution = new MediaProcessExecution(limits, "capacity fixture", () => capacity,
+            TestContext.Current.CancellationToken);
+        var memory = await execution.CompleteObservationsAsync();
+        Assert.Equal(6 * Gibibyte, memory.RequiredPhysicalBytes);
+        Assert.Null(memory.RequiredCommitBytes);
+        Assert.Null(memory.MinimumAvailableCommitBytes);
+        Assert.Same(capacity, memory.AdmissionCapacity);
+    }
+
+    /// <summary>Unknown admission readings fail without starting timers or manufacturing a physical-only observation.</summary>
+    [Fact]
+    public void AdmissionObservationFailurePropagatesAndNullIsRejected()
+    {
+        var failure = new IOException("Windows commit counters unavailable");
+        var limits = new MediaProcessExecutionLimits();
+        var actual = Assert.Throws<IOException>(() => new MediaProcessExecution(limits, "capacity fixture",
+            () => throw failure, TestContext.Current.CancellationToken));
+        Assert.Same(failure, actual);
+        Assert.Throws<IOException>(() => new MediaProcessExecution(limits, "capacity fixture",
+            () => null!, TestContext.Current.CancellationToken));
     }
 
     /// <summary>A selected deadline rejects nonpositive durations and values outside a cancellation timer's range.</summary>
@@ -176,11 +248,20 @@ public sealed class MediaProcessExecutionTests
             Assert.Null(memory.PeakPrivateMemoryBytes);
         else
             Assert.InRange(Assert.IsType<long>(memory.PeakPrivateMemoryBytes), 1, TestMemoryCeiling);
-        Assert.True(availableBytes >= 2 * Gibibyte);
         if (OperatingSystem.IsWindows())
+        {
+            Assert.True(availableBytes >= SystemMemoryCapacity.WindowsMinimumPhysicalBytes);
+            Assert.True(memory.MinimumAvailableCommitBytes >= 2 * Gibibyte);
+            Assert.True(Assert.IsType<SystemMemoryCapacity>(memory.LastCapacity).UsesCommitHeadroom);
             Assert.True(memory.PeakJobMemoryBytes is > 0);
+        }
         else
+        {
+            Assert.True(availableBytes >= 2 * Gibibyte);
+            Assert.Null(memory.MinimumAvailableCommitBytes);
+            Assert.False(Assert.IsType<SystemMemoryCapacity>(memory.LastCapacity).UsesCommitHeadroom);
             Assert.Null(memory.PeakJobMemoryBytes);
+        }
     }
 
     /// <summary>
@@ -214,7 +295,7 @@ public sealed class MediaProcessExecutionTests
         }
     }
 
-    /// <summary>Creates a small real-process limit profile without lowering the runner's physical-memory admission floor.</summary>
+    /// <summary>Creates a small real-process limit profile without lowering the runner's platform-capacity admission floor.</summary>
     /// <param name="deadline">The maximum duration from preparation through output completion.</param>
     /// <param name="completionGrace">An optional shorter bound after a pipe closes or the parent exits.</param>
     /// <returns>Captured-output options with frequent bounded observations and room for the fixture's two shell processes.</returns>
@@ -230,8 +311,9 @@ public sealed class MediaProcessExecutionTests
     /// <summary>Skips actual child execution when this host cannot satisfy the non-overridable admission floor.</summary>
     private static void RequireProcessAdmission()
     {
-        Assert.SkipWhen(SystemAvailableMemory.GetAvailablePhysicalMemoryBytes() < 4 * Gibibyte,
-            "Execution-limit integration requires at least 4 GiB of available physical memory.");
+        var capacity = SystemAvailableMemory.CaptureCapacity();
+        Assert.SkipUnless(capacity.MeetsRequirement(4 * Gibibyte),
+            "Execution-limit integration requires the unchanged four-GiB capacity floor under the current OS policy.");
     }
 
     /// <summary>Creates an independent test cancellation source with allowances for cold shell startup and cleanup.</summary>

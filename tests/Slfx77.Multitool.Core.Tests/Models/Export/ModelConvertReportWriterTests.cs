@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Slfx77.Multitool.Core.Concurrency;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Slfx77.Multitool.Core.Models.Sources;
@@ -91,7 +92,67 @@ public sealed class ModelConvertReportWriterTests
         Assert.Equal(1, json.GetProperty("fidelity").GetProperty("pending").GetInt32());
         Assert.Equal(JsonValueKind.Null, json.GetProperty("memory").GetProperty("peakPrivateBytes").ValueKind);
         Assert.Equal(5, json.GetProperty("memory").GetProperty("admissionWaitSeconds").GetDouble());
+        Assert.Equal(JsonValueKind.Null, json.GetProperty("memory").GetProperty("lastCapacity").ValueKind);
+        Assert.Equal(JsonValueKind.Null, json.GetProperty("memory").GetProperty("policyId").ValueKind);
         Assert.Equal(1, root.GetProperty("totals").GetProperty("Failed").GetInt64());
+    }
+
+    /// <summary>Host and writer reports distinguish actual commit tuples from physical minima and capacity requirements.</summary>
+    [Fact]
+    public async Task WritesAdditiveCommitPolicyWithoutRelabelingPhysicalEvidence()
+    {
+        const long gib = 1024L * 1024 * 1024;
+        await using var source = new ModelOutputTestSource();
+        var item = Item(source);
+        var plan = Plan([item]);
+        var admission = new SystemMemoryCapacity(2 * gib, 7 * gib, 12 * gib);
+        var last = new SystemMemoryCapacity(gib, 9 * gib, 12 * gib);
+        var estimate = new ModelMemoryEstimate(16, 0, "Known source length.");
+        var memory = new ModelMemoryUsage(estimate, 100, 200, gib, TimeSpan.FromSeconds(5), last, 3 * gib)
+        {
+            AdmissionCapacity = admission
+        };
+        var writerMemory = new ModelWriterMemoryUsage(300, 400, gib, 500)
+        {
+            AdmissionCapacity = admission,
+            LastCapacity = new SystemMemoryCapacity(gib, 10 * gib, 12 * gib),
+            MinimumAvailableCommitBytes = 2 * gib,
+            RequiredAvailableCapacityBytes = 4 * gib
+        };
+        var result = new ModelConversionItemResult(item, ModelItemOutcome.Converted, null, 100,
+            memory: memory, writerMemory: writerMemory);
+        using var output = new MemoryStream();
+        await using (var writer = new ModelConvertReportWriter(output, plan))
+        {
+            await writer.WriteItemAsync(new ModelConversionDetail(result));
+            await writer.CompleteAsync(Final(plan, [result]));
+        }
+
+        using var document = JsonDocument.Parse(output.ToArray());
+        var row = document.RootElement.GetProperty("items")[0];
+        var host = row.GetProperty("memory");
+        Assert.Equal("windows-current-commit", host.GetProperty("policyId").GetString());
+        Assert.Equal(4 * gib, host.GetProperty("estimate").GetProperty("requiredAvailableBytes").GetInt64());
+        Assert.Equal(gib, host.GetProperty("minimumAvailableBytes").GetInt64());
+        Assert.Equal(gib, host.GetProperty("requiredPhysicalBytes").GetInt64());
+        Assert.Equal(4 * gib, host.GetProperty("requiredCommitBytes").GetInt64());
+        Assert.Equal(3 * gib, host.GetProperty("minimumAvailableCommitBytes").GetInt64());
+        Assert.Equal(5 * gib, host.GetProperty("admissionCapacity").GetProperty("availableCommitBytes").GetInt64());
+        var tuple = host.GetProperty("lastCapacity");
+        Assert.Equal(gib, tuple.GetProperty("availablePhysicalBytes").GetInt64());
+        Assert.Equal(9 * gib, tuple.GetProperty("committedBytes").GetInt64());
+        Assert.Equal(12 * gib, tuple.GetProperty("commitLimitBytes").GetInt64());
+        Assert.True(tuple.GetProperty("usesCommitHeadroom").GetBoolean());
+        var external = row.GetProperty("writerMemory");
+        Assert.Equal("windows-current-commit", external.GetProperty("policyId").GetString());
+        Assert.Equal(gib, external.GetProperty("minimumAvailableBytes").GetInt64());
+        Assert.Equal(2 * gib, external.GetProperty("minimumAvailableCommitBytes").GetInt64());
+        Assert.Equal(gib, external.GetProperty("requiredPhysicalBytes").GetInt64());
+        Assert.Equal(4 * gib, external.GetProperty("requiredCommitBytes").GetInt64());
+        Assert.Equal(4 * gib, external.GetProperty("requiredAvailableCapacityBytes").GetInt64());
+        Assert.Equal(10 * gib, external.GetProperty("lastCapacity").GetProperty("committedBytes").GetInt64());
+        Assert.Equal(300, external.GetProperty("peakPrivateBytes").GetInt64());
+        Assert.Equal(500, external.GetProperty("peakJobBytes").GetInt64());
     }
 
     /// <summary>Canceled runs preserve terminal items and never advertise a report path before atomic publication.</summary>

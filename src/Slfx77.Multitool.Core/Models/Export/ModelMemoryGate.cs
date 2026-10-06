@@ -17,8 +17,8 @@ public sealed class ModelMemoryGate
     private readonly Func<ModelMemorySample> _capture;
     private readonly TimeProvider _timeProvider;
 
-    /// <summary>Borrows a physical-memory observer and a monotonic clock; policy thresholds cannot be lowered by callers.</summary>
-    /// <param name="capture">An operating-system observation that throws when physical availability cannot be measured.</param>
+    /// <summary>Borrows a system-memory observer and a monotonic clock; policy thresholds cannot be lowered by callers.</summary>
+    /// <param name="capture">An operating-system observation that throws when required capacity counters cannot be measured.</param>
     /// <param name="timeProvider">The timer/elapsed-time provider, or the system provider.</param>
     /// <exception cref="ArgumentNullException">The observer is null.</exception>
     public ModelMemoryGate(Func<ModelMemorySample> capture, TimeProvider? timeProvider = null)
@@ -59,8 +59,9 @@ public sealed class ModelMemoryGate
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var sample = await Task.Run(() => Capture(state), cancellationToken).ConfigureAwait(false);
-                if (sample.AvailablePhysicalBytes >= estimate.RequiredAvailableBytes)
+                if (sample.Capacity.MeetsRequirement(estimate.RequiredAvailableBytes))
                 {
+                    state.AdmissionCapacity = sample.Capacity;
                     admitted = true;
                     break;
                 }
@@ -163,7 +164,7 @@ public sealed class ModelMemoryGate
 
                 // Custom timer providers may fire on their caller's thread; capture explicitly stays on the pool.
                 var sample = await Task.Run(() => Capture(state), stopToken).ConfigureAwait(false);
-                if (sample.AvailablePhysicalBytes < ModelMemoryEstimate.ExecutionReserveBytes)
+                if (!sample.Capacity.MeetsRequirement(ModelMemoryEstimate.ExecutionReserveBytes))
                 {
                     state.MemoryPressure = true;
                     await CancelItemAsync(itemCancellation, state).ConfigureAwait(false);
@@ -195,11 +196,11 @@ public sealed class ModelMemoryGate
         }
     }
 
-    /// <summary>Observes a mandatory physical counter and updates bounded sampling evidence.</summary>
+    /// <summary>Observes a mandatory explicit system capacity and updates bounded sampling evidence.</summary>
     private ModelMemorySample Capture(ModelMemoryRunState state)
     {
         var sample = _capture() ??
-                     throw new InvalidOperationException("The memory observer returned no physical-memory sample.");
+                     throw new InvalidOperationException("The memory observer returned no system-memory sample.");
         state.Observe(sample);
         return sample;
     }

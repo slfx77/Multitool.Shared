@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using Slfx77.Multitool.Core.Concurrency;
 using Slfx77.Multitool.Core.Models.Export;
 using Slfx77.Multitool.Core.Settings;
 using Slfx77.Multitool.Media.Processes;
@@ -205,6 +206,9 @@ public sealed class ModelBlendWriterTests : IDisposable
     public async Task StubbedRunCommitsAndCleansUp()
     {
         string? packagePath = null;
+        const long gib = 1024L * 1024 * 1024;
+        var admissionCapacity = new SystemMemoryCapacity(3 * gib, 10 * gib, 20 * gib);
+        var lastCapacity = new SystemMemoryCapacity(2 * gib, 12 * gib, 20 * gib);
         var writer = new ModelBlendWriter(_tree.Settings)
         {
             RunOverride = (_, package, staged, _) =>
@@ -212,7 +216,13 @@ public sealed class ModelBlendWriterTests : IDisposable
                 packagePath = package;
                 Assert.True(File.Exists(package));
                 File.WriteAllBytes(staged, "BLENDER-v500"u8.ToArray());
-                return Task.FromResult(new BlenderRunResult("", "{}", new MediaProcessMemoryUsage(null, 2, 3, 4)));
+                return Task.FromResult(new BlenderRunResult("", "{}", new MediaProcessMemoryUsage(null, 2, 3, 4)
+                {
+                    AdmissionCapacity = admissionCapacity,
+                    LastCapacity = lastCapacity,
+                    MinimumAvailableCommitBytes = 8 * gib,
+                    RequiredAvailableCapacityBytes = 6 * gib
+                }));
             }
         };
         var environment = LocatedEnvironment(CreateStubExecutable("blender.exe"));
@@ -232,6 +242,13 @@ public sealed class ModelBlendWriterTests : IDisposable
         Assert.Equal(2, result.WriterMemory.PeakWorkingSetBytes);
         Assert.Equal(3, result.WriterMemory.MinimumAvailableBytes);
         Assert.Equal(4, result.WriterMemory.PeakJobBytes);
+        Assert.Same(admissionCapacity, result.WriterMemory.AdmissionCapacity);
+        Assert.Same(lastCapacity, result.WriterMemory.LastCapacity);
+        Assert.Equal(8 * gib, result.WriterMemory.MinimumAvailableCommitBytes);
+        Assert.Equal(6 * gib, result.WriterMemory.RequiredAvailableCapacityBytes);
+        Assert.Equal(gib, result.WriterMemory.RequiredPhysicalBytes);
+        Assert.Equal(6 * gib, result.WriterMemory.RequiredCommitBytes);
+        Assert.Equal("windows-current-commit", result.WriterMemory.PolicyId);
         Assert.False(File.Exists(packagePath));
         Assert.False(Directory.Exists(Path.GetDirectoryName(packagePath)));
         Assert.Empty(Directory.GetFiles(Path.GetDirectoryName(output)!, ".*.tmp"));

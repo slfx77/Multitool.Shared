@@ -1,3 +1,4 @@
+using Slfx77.Multitool.Core.Concurrency;
 using Slfx77.Multitool.Core.Models.Export;
 using Xunit;
 
@@ -40,6 +41,222 @@ public sealed class ModelMemoryGateTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new ModelMemoryUsage(Estimate(), 0, 0, -1, TimeSpan.Zero));
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             new ModelMemoryUsage(Estimate(), 0, 0, 0, TimeSpan.FromTicks(-1)));
+        Assert.Throws<ArgumentNullException>(() => new ModelMemorySample((SystemMemoryCapacity)null!));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new ModelMemorySample(new SystemMemoryCapacity(GiB), -1));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new ModelMemoryUsage(Estimate(), 0, 0, 0, TimeSpan.Zero, null, -1));
+    }
+
+    /// <summary>Legacy samples retain physical-only admission even when created on a Windows host.</summary>
+    [Fact]
+    public void LegacySampleExplicitlyRetainsPhysicalPolicy()
+    {
+        var sample = new ModelMemorySample(3 * GiB, 100, 200);
+        Assert.Equal("physical", sample.Capacity.PolicyId);
+        Assert.False(sample.Capacity.UsesCommitHeadroom);
+        Assert.Null(sample.Capacity.AvailableCommitBytes);
+        Assert.Equal(3 * GiB, sample.AvailablePhysicalBytes);
+        Assert.False(sample.Capacity.MeetsRequirement(Estimate().RequiredAvailableBytes));
+    }
+
+    /// <summary>Windows admission accepts exact physical and current-commit boundaries for the unchanged estimate.</summary>
+    /// <param name="sourceBytes">Source bytes determining the unchanged expanded requirement.</param>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(GiB)]
+    public async Task WindowsAdmissionUsesExactCommitAndPhysicalBoundaries(long sourceBytes)
+    {
+        var estimate = new ModelMemoryEstimate(sourceBytes, 0, "Measured synthetic source.");
+        var capacity = new SystemMemoryCapacity(GiB, 8 * GiB, 8 * GiB + estimate.RequiredAvailableBytes);
+        var gate = new ModelMemoryGate(() => new ModelMemorySample(capacity, 100, 200));
+        var result = await gate.RunAsync(estimate, _ => Task.FromResult("converted"), TestContext.Current.CancellationToken);
+        Assert.True(result.Admitted);
+        Assert.False(result.MemoryPressure);
+        Assert.Null(result.Failure);
+        Assert.Equal("converted", result.Result);
+        Assert.Same(capacity, result.Usage.AdmissionCapacity);
+        Assert.Same(capacity, result.Usage.LastCapacity);
+        Assert.Equal("windows-current-commit", result.Usage.PolicyId);
+        Assert.Equal(GiB, result.Usage.MinimumAvailableBytes);
+        Assert.Equal(GiB, result.Usage.RequiredPhysicalBytes);
+        Assert.Equal(estimate.RequiredAvailableBytes, result.Usage.RequiredCommitBytes);
+        Assert.Equal(estimate.RequiredAvailableBytes, result.Usage.MinimumAvailableCommitBytes);
+    }
+
+    /// <summary>Abundant commit cannot replace the physical floor, and abundant RAM cannot replace current commit.</summary>
+    /// <param name="physicalPressure">Selects the independently insufficient capacity counter.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task WindowsAdmissionRefusesEitherInsufficientCapacity(bool physicalPressure)
+    {
+        var clock = new ModelMemoryTimeProvider();
+        var capacity = new SystemMemoryCapacity(physicalPressure ? GiB - 1 : 8 * GiB, 8 * GiB,
+            8 * GiB + (physicalPressure ? 8 * GiB : 4 * GiB - 1));
+        var gate = new ModelMemoryGate(() => new ModelMemorySample(capacity), clock);
+        var run = gate.RunAsync<string>(Estimate(), _ => throw new InvalidOperationException("Input must stay unopened."),
+            TestContext.Current.CancellationToken);
+        for (var index = 0; index < 12; index++)
+        {
+            await clock.WaitForTimerAsync(TestContext.Current.CancellationToken);
+            clock.Advance(TimeSpan.FromSeconds(5));
+        }
+
+        var result = await run;
+        Assert.False(result.Admitted);
+        Assert.True(result.MemoryPressure);
+        Assert.False(result.Canceled);
+        Assert.Null(result.Failure);
+        Assert.Null(result.Usage.AdmissionCapacity);
+        Assert.Same(capacity, result.Usage.LastCapacity);
+        Assert.Equal(TimeSpan.FromSeconds(60), result.Usage.AdmissionWait);
+    }
+
+    /// <summary>Each Windows capacity constraint independently cancels and drains a running operation.</summary>
+    /// <param name="physicalPressure">Selects physical rather than commit reserve pressure.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task WindowsWatchdogStopsOnEitherCapacityConstraint(bool physicalPressure)
+    {
+        var clock = new ModelMemoryTimeProvider();
+        var admission = new SystemMemoryCapacity(4 * GiB, 8 * GiB, 16 * GiB);
+        var pressure = new SystemMemoryCapacity(physicalPressure ? GiB - 1 : 4 * GiB, 8 * GiB,
+            8 * GiB + (physicalPressure ? 8 * GiB : 2 * GiB - 1));
+        var sample = new ModelMemorySample(admission);
+        var started = Signal();
+        var gate = new ModelMemoryGate(() => Volatile.Read(ref sample), clock);
+        var run = gate.RunAsync<string>(Estimate(), async token =>
+        {
+            started.TrySetResult();
+            await Task.Delay(Timeout.InfiniteTimeSpan, token);
+            return "unreachable";
+        }, TestContext.Current.CancellationToken);
+        await started.Task.WaitAsync(TestContext.Current.CancellationToken);
+        await clock.WaitForTimerAsync(TestContext.Current.CancellationToken);
+        Volatile.Write(ref sample, new ModelMemorySample(pressure));
+        clock.Advance(TimeSpan.FromSeconds(5));
+        var result = await run;
+        Assert.True(result.Admitted);
+        Assert.True(result.MemoryPressure);
+        Assert.False(result.Canceled);
+        Assert.Null(result.Result);
+        Assert.Null(result.Failure);
+        Assert.Same(admission, result.Usage.AdmissionCapacity);
+        Assert.Same(pressure, result.Usage.LastCapacity);
+        Assert.Equal(pressure.AvailablePhysicalBytes, result.Usage.MinimumAvailableBytes);
+        Assert.Equal(pressure.AvailableCommitBytes, result.Usage.MinimumAvailableCommitBytes);
+    }
+
+    /// <summary>The Windows execution reserve accepts equality without reinstating the larger admission requirement.</summary>
+    [Fact]
+    public async Task WindowsExecutionRetainsExactReserveAndPhysicalFloor()
+    {
+        var clock = new ModelMemoryTimeProvider();
+        var sample = new ModelMemorySample(new SystemMemoryCapacity(GiB, 8 * GiB, 12 * GiB));
+        var finish = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var gate = new ModelMemoryGate(() => Volatile.Read(ref sample), clock);
+        var run = gate.RunAsync(Estimate(), _ => finish.Task, TestContext.Current.CancellationToken);
+        await clock.WaitForTimerAsync(TestContext.Current.CancellationToken);
+        Volatile.Write(ref sample, new ModelMemorySample(new SystemMemoryCapacity(GiB, 10 * GiB, 12 * GiB)));
+        clock.Advance(TimeSpan.FromSeconds(5));
+        await clock.WaitForTimerAsync(TestContext.Current.CancellationToken);
+        finish.TrySetResult("done");
+        var result = await run;
+        Assert.Equal("done", result.Result);
+        Assert.False(result.MemoryPressure);
+        Assert.Null(result.Failure);
+        Assert.Equal(GiB, result.Usage.MinimumAvailableBytes);
+        Assert.Equal(2 * GiB, result.Usage.MinimumAvailableCommitBytes);
+        Assert.Equal(4 * GiB, result.Usage.AdmissionCapacity!.AvailableCommitBytes);
+        Assert.Equal(2 * GiB, result.Usage.LastCapacity!.AvailableCommitBytes);
+    }
+
+    /// <summary>Caller cancellation ends a Windows commit-capacity wait without executing or recording pressure.</summary>
+    [Fact]
+    public async Task CallerCancellationRetiresWindowsAdmissionWait()
+    {
+        var clock = new ModelMemoryTimeProvider();
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var capacity = new SystemMemoryCapacity(8 * GiB, 10 * GiB, 12 * GiB);
+        var gate = new ModelMemoryGate(() => new ModelMemorySample(capacity), clock);
+        var run = gate.RunAsync<string>(Estimate(), _ => throw new InvalidOperationException("Input must stay unopened."),
+            cancellation.Token);
+        await clock.WaitForTimerAsync(TestContext.Current.CancellationToken);
+        await cancellation.CancelAsync();
+        var result = await run;
+        Assert.False(result.Admitted);
+        Assert.True(result.Canceled);
+        Assert.False(result.MemoryPressure);
+        Assert.Null(result.Failure);
+        Assert.Null(result.Usage.AdmissionCapacity);
+        Assert.Same(capacity, result.Usage.LastCapacity);
+    }
+
+    /// <summary>A policy change fails either phase without replacing the last accepted tuple or aggregate observations.</summary>
+    /// <param name="windowsFirst">Whether the first accepted sample uses current commit rather than physical availability.</param>
+    /// <param name="admitted">Whether the change occurs after admission rather than during its wait.</param>
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task PolicyChangeRejectsSampleBeforeUpdatingEvidence(bool windowsFirst, bool admitted)
+    {
+        var clock = new ModelMemoryTimeProvider();
+        var initialCommitLimit = (admitted ? 16 : 11) * GiB;
+        var initialPhysicalCapacity = (admitted ? 8 : 3) * GiB;
+        var original = windowsFirst
+            ? new SystemMemoryCapacity(8 * GiB, 8 * GiB, initialCommitLimit)
+            : new SystemMemoryCapacity(initialPhysicalCapacity);
+        var changed = windowsFirst
+            ? new SystemMemoryCapacity(4 * GiB)
+            : new SystemMemoryCapacity(GiB, 8 * GiB, 12 * GiB);
+        var sample = new ModelMemorySample(original, 100, 200);
+        var started = Signal();
+        var gate = new ModelMemoryGate(() => Volatile.Read(ref sample), clock);
+        var run = gate.RunAsync<string>(Estimate(), async token =>
+        {
+            started.TrySetResult();
+            await Task.Delay(Timeout.InfiniteTimeSpan, token);
+            return "unreachable";
+        }, TestContext.Current.CancellationToken);
+        if (admitted) await started.Task.WaitAsync(TestContext.Current.CancellationToken);
+        await clock.WaitForTimerAsync(TestContext.Current.CancellationToken);
+        Volatile.Write(ref sample, new ModelMemorySample(changed, 300, 400));
+        clock.Advance(TimeSpan.FromSeconds(5));
+
+        var result = await run;
+        Assert.IsType<IOException>(result.Failure);
+        Assert.Equal(admitted, result.Admitted);
+        Assert.Equal(admitted, started.Task.IsCompleted);
+        Assert.False(result.MemoryPressure);
+        Assert.False(result.Canceled);
+        Assert.Null(result.Result);
+        Assert.Same(original, result.Usage.LastCapacity);
+        if (admitted) Assert.Same(original, result.Usage.AdmissionCapacity);
+        else Assert.Null(result.Usage.AdmissionCapacity);
+        Assert.Equal(original.PolicyId, result.Usage.PolicyId);
+        Assert.Equal(original.AvailablePhysicalBytes, result.Usage.MinimumAvailableBytes);
+        Assert.Equal(original.AvailableCommitBytes, result.Usage.MinimumAvailableCommitBytes);
+        Assert.Equal(100, result.Usage.PeakPrivateBytes);
+        Assert.Equal(200, result.Usage.PeakWorkingSetBytes);
+    }
+
+    /// <summary>An absent system observation cannot become zero counters or permissive admission.</summary>
+    [Fact]
+    public async Task UnknownCapacityFailsBeforeExecution()
+    {
+        var gate = new ModelMemoryGate(() => null!);
+        var result = await gate.RunAsync<string>(Estimate(), _ => throw new InvalidOperationException("Input must stay unopened."),
+            TestContext.Current.CancellationToken);
+        Assert.False(result.Admitted);
+        Assert.False(result.MemoryPressure);
+        Assert.IsType<InvalidOperationException>(result.Failure);
+        Assert.Null(result.Usage.LastCapacity);
+        Assert.Null(result.Usage.PolicyId);
+        Assert.Null(result.Usage.RequiredPhysicalBytes);
+        Assert.Null(result.Usage.MinimumAvailableCommitBytes);
     }
 
     /// <summary>

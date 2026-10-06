@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Slfx77.Multitool.Core.Concurrency;
 
 namespace Slfx77.Multitool.Media.Processes;
 
@@ -14,17 +15,32 @@ public readonly record struct ProcessMemorySnapshot
     /// <param name="privateMemoryBytes">Positive process-private bytes, or null when unavailable on this platform.</param>
     /// <param name="workingSetBytes">Positive resident process bytes.</param>
     public ProcessMemorySnapshot(long availablePhysicalMemoryBytes, long? privateMemoryBytes, long workingSetBytes)
+        : this(new SystemMemoryCapacity(availablePhysicalMemoryBytes), privateMemoryBytes, workingSetBytes)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(availablePhysicalMemoryBytes);
+    }
+
+    /// <summary>Retains a complete system capacity observation and the exact process's measured counters.</summary>
+    /// <param name="capacity">Validated physical-only or Windows current-commit observation.</param>
+    /// <param name="privateMemoryBytes">Positive process-private bytes, or null where unavailable.</param>
+    /// <param name="workingSetBytes">Positive resident process bytes.</param>
+    /// <exception cref="ArgumentNullException">The system observation is missing.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A supplied process counter is nonpositive.</exception>
+    public ProcessMemorySnapshot(SystemMemoryCapacity capacity, long? privateMemoryBytes, long workingSetBytes)
+    {
+        ArgumentNullException.ThrowIfNull(capacity);
         if (privateMemoryBytes is <= 0) throw new ArgumentOutOfRangeException(nameof(privateMemoryBytes));
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(workingSetBytes);
-        AvailablePhysicalMemoryBytes = availablePhysicalMemoryBytes;
+        Capacity = capacity;
+        AvailablePhysicalMemoryBytes = capacity.AvailablePhysicalBytes;
         PrivateMemoryBytes = privateMemoryBytes;
         WorkingSetBytes = workingSetBytes;
     }
 
     /// <summary>Gets the available physical bytes reported by the OS.</summary>
     public long AvailablePhysicalMemoryBytes { get; }
+
+    /// <summary>The explicit system admission policy and measured capacity.</summary>
+    public SystemMemoryCapacity Capacity { get; }
 
     /// <summary>Gets private bytes reported by the exact process, or null when the OS has no available counter.</summary>
     public long? PrivateMemoryBytes { get; }
@@ -39,12 +55,12 @@ public readonly record struct ProcessMemorySnapshot
     public static ProcessMemorySnapshot Capture(Process process)
     {
         ArgumentNullException.ThrowIfNull(process);
-        var available = SystemAvailableMemory.GetAvailablePhysicalMemoryBytes();
+        var capacity = SystemAvailableMemory.CaptureCapacity();
         process.Refresh();
         long? privateBytes = OperatingSystem.IsMacOS() ? null : process.PrivateMemorySize64;
         var residentBytes = process.WorkingSet64;
         if (privateBytes is <= 0 || residentBytes <= 0)
             throw new IOException("The owned process did not provide a positive required memory counter.");
-        return new ProcessMemorySnapshot(available, privateBytes, residentBytes);
+        return new ProcessMemorySnapshot(capacity, privateBytes, residentBytes);
     }
 }

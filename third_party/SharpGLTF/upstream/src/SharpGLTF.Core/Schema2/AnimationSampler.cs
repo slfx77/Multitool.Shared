@@ -99,12 +99,28 @@ internal sealed partial class AnimationSampler :
 
         var root = LogicalParent.LogicalParent;
 
-        var buffer = root.CreateBufferView(input.Count * 4);
+        var factory = root.AnimationInputBufferFactory;
+        BufferView buffer;
+        if (factory is null)
+        {
+            buffer = root.CreateBufferView(input.Count * 4);
+        }
+        else
+        {
+            var byteLength = checked(input.Count * 4);
+            buffer = factory(input);
+            Guard.MustShareLogicalParent(root, nameof(root), buffer, nameof(ModelRoot.AnimationInputBufferFactory));
+            Guard.IsTrue(buffer.Content.Count == byteLength, nameof(ModelRoot.AnimationInputBufferFactory),
+                "Animation input storage must contain exactly four bytes per key.");
+            Guard.IsTrue(buffer.ByteStride == 0 && buffer.IsDataBuffer,
+                nameof(ModelRoot.AnimationInputBufferFactory),
+                "Animation input storage must have zero stride and no target.");
+        }
         var accessor = root.CreateAccessor("Animation.Input");
 
         accessor.SetData(buffer, 0, input.Count, AttributeFormat.Float1);
 
-        input._CopyTo(accessor.AsScalarArray());
+        if (factory is null) input._CopyTo(accessor.AsScalarArray());
 
         accessor.UpdateBounds();
 

@@ -127,6 +127,7 @@ public static class SceneGltfBuilder
         SceneGltfSkinBuilder.AddSkins(model, document, cancellationToken);
         if (includeAnimations)
         {
+            using var inputs = new SceneGltfAnimationInputs(model, cancellationToken);
             SceneGltfAnimationBuilder.AddAnimations(model, document, cancellationToken);
             AddPresentationAnimations(model, document, cancellationToken);
         }

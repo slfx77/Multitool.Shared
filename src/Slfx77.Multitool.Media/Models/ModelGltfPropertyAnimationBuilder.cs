@@ -24,6 +24,7 @@ internal static class ModelGltfPropertyAnimationBuilder
         if (model.LogicalAnimations.Count != 0)
             throw new InvalidDataException("Property animation emission requires an unpopulated animation domain.");
         prepared.AnimationMap.RequireCounts(source.Animations.Count, prepared.Document.Animations.Count);
+        using var inputs = new SceneGltfAnimationInputs(model, token);
         var channels = prepared.PropertyChannels.ToLookup(channel => channel.SourceAnimation);
         var visibility = prepared.VisibilityChannels.ToLookup(channel => channel.SourceAnimation);
         model.UseAnimationPointer(true);

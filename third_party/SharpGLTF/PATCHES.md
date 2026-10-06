@@ -8,9 +8,9 @@ original hashes. The historical combined patch changes seven source files.
 `PATCH.json` retains their original and patched hashes and the combined artifact
 `patches/0004-preserve-camera-lens-validation.patch`.
 The current bundle identity is
-`multitool.validation.1.animation-pointer.2.camera.1.rest-matrix.1`.
-Its additional `0005` patch applies to the owner-extracted `NodeCurveSamplers.cs`,
-with an explicit maintained-source base and separate hashes; see below.
+`multitool.validation.1.animation-pointer.2.camera.1.rest-matrix.1.animation-input.1`.
+Its additional `0005` and `0006` patches apply to maintained extracted types,
+with explicit maintained-source bases and separate hashes; see below.
 The earlier `patches/0001-validate-all-skin-sets.patch` and
 `patches/0002-validate-skin-sets-and-numeric-animation-pointer.patch` are retained
 unchanged.
@@ -109,7 +109,7 @@ original project from entering this assembly. Other upstream target frameworks
 are retained as source metadata but have not been built by this candidate.
 The wrapper retains assembly version `1.0.0.0` and file version `1.0.0.1` for the
 existing compatibility boundary. Its informational version now includes
-`multitool.validation.1.animation-pointer.2.camera.1.rest-matrix.1`, identifying the maintained
+`multitool.validation.1.animation-pointer.2.camera.1.rest-matrix.1.animation-input.1`, identifying the maintained
 bundle. The existing notice-copy rule includes every patch artifact, the current
 manifest and this description in build/publish output.
 
@@ -199,3 +199,36 @@ and `UPSTREAM.json` remain historical provenance and are unchanged.
 TRS channels still animate, and checks reflected/rounded coordinate parents.
 The tests and local certificates do not establish geometry or complete consumer
 publication acceptance; execution results belong to the integrating receipt.
+
+## Opt-in animation input storage
+
+`Schema2/ModelRoot.cs` adds `AnimationInputBufferFactory`, an optional
+`Func<IReadOnlyList<float>, BufferView>` callback. Null preserves the existing
+independent allocation path. `Schema2/AnimationSampler.cs` invokes an installed
+factory before allocating an input accessor. It checks the returned view's model
+ownership, exact checked `count * 4` byte length, zero stride and absent target.
+An invalid result fails before accessor allocation; any objects allocated by the
+callback itself remain the callback owner's responsibility.
+
+The factory supplies complete, exact Float32 timestamp bytes. The sampler creates
+a distinct `Animation.Input` accessor with the existing format and bounds update,
+without copying over factory-provided storage. Accessor, sampler and channel
+identity remain separate even when inputs share a view. Output allocation,
+interpolation and cubic endpoint handling are unchanged. The hook itself neither
+searches existing graph objects nor removes accessors, buffers or views.
+
+This is an explicit graph-construction contract: the caller owns exact-byte
+comparison, copied storage, cancellation during factory work and clearing the
+callback after exclusive construction. Returned storage must remain immutable.
+The hook does not retain input collections, introduce global cache state, or
+serialize its callback. Synchronous upstream bounds calculation retains its
+existing cancellation boundary. Callback failures propagate to the constructing
+caller; this hook does not publish files or change writer cleanup.
+
+`patches/0006-enable-animation-input-buffer-factory.patch` applies to the maintained
+source at `e36007f669fd3b4bfd74da7c166aba4f4c0e9164`, after the owner extraction of
+`AnimationSampler.cs` and `ModelRoot.cs`. `PATCH.json.additionalPatches` records
+the base Git-blob hashes, patched-file hashes and patch hash. It is not represented
+as directly applicable to the unsplit upstream sources. Previous artifacts and
+`UPSTREAM.json` remain unchanged. Tests and execution receipts belong to the
+integrating writer change; the hook alone establishes no size or fidelity result.

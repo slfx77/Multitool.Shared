@@ -1,0 +1,181 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "6d19ba3cf0e429a98b91f3a81121a3bdf68ac882",
+  "status": "shared-focused-tests-pass-consumer-pending",
+  "scope": "Retain complete native palette combinations through the current rejected vertex before merging point axes; preserve original four-slot admission and all existing limits.",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2HierarchyImages.cs",
+      "sha256": "37538aaa7513875be85111576f5c3fce8b17c7bc326fd11a7799227158a05959"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinPosition.cs",
+      "sha256": "c24a22a5b28441b2111a29cb13cf294df917fe137c5b8bd248a3ebd94ca39858"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinPositionCertificate.cs",
+      "sha256": "cad33e6c146eec5fd41f437d022bead08ed646af5ec1db8ae8be25fd16ba4ffc"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinPositionPalette.cs",
+      "sha256": "9c9cb3bc88696d75c1031efb2bfb23a819f3020ea71631e358e3f5740b039800"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2RestPosition.cs",
+      "sha256": "76aba6db062cccbc5d65252d2c7151619d6e4164122a8d343dd6fd217a8a1fac"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2PointImageTests.cs",
+      "sha256": "4289a778ed7f08cde1583509590112be3d73f23d5456a1de8e7f00a169080fe1"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2MotionPreparationTests.cs",
+      "sha256": "bc10d2619206bf099f7cfea2dacf47c428df83045a47c785ef89f49f26494d82"
+    }
+  ],
+  "motivation": {
+    "probe": "TestOutput/near-zero-position-20261006/current-vertex-point-image/probe.json",
+    "sha256": "fdce2a6fe2e6e539c4a3ef1bb0207cc00cd8c4260cfae59bf304f41e1450fa64",
+    "consumer": "AWE build37 / Shared e83c4572",
+    "node": 42,
+    "vertex": 453,
+    "joint": 28,
+    "window": [
+      3.3032944E-11,
+      3.3032948E-11
+    ],
+    "before": 0.0005200312455166188,
+    "completePoint": 0.0004913008696136564,
+    "limit": 0.0005,
+    "tuples": 288,
+    "nativeEdges": 6,
+    "elapsedSeconds": 30.8883212,
+    "peakWorkingSetBytes": 96235520,
+    "scope": "Same-payload exact refusal reproduced first. One complete point image only; no normal, window, clip or publication acceptance."
+  },
+  "invariants": [
+    "One existing native enumeration loop; no new curve/hierarchy implementation or tuple cache.",
+    "Typed palette preparation retains the exact immutable source pose, skin and output context. Matrix-only callers keep existing behavior.",
+    "Original four-slot defined admission precedes no-owner, weight, cap and budget fallbacks. Exactly one byte255 contribution is eligible; all four runtime slots still execute.",
+    "Finite inactive representatives come from their original admitted boxes; no identity substitution. Active duplicates receive the same actual tuple matrix.",
+    "Complete source image intersects original bounds and uses existing ideal output mapping before atomic publication. Caller retains tighter previous minima.",
+    "Fixed admission charge9, optional Q*(D+10), Q<=1024 and D<=64. Accounting exceptions and cancellation propagate; original per-joint work remains Q*(D+1).",
+    "Media invokes point refinement only after existing original, destination, motion and per-joint refinements still fail. Reuses the same bounded destination cache and comparison."
+  ],
+  "builds": [
+    {
+      "path": "TestOutput/near-zero-position-20261006/point-image-core-build1.log",
+      "sha256": "ac9986a7b0633b3236175c85177ef7d352a40177b48c6e26426fc577bd9df23c",
+      "profile": "Full Release net10.0 isolated",
+      "summary": "  C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\OriginalAssetExportOperationTests.cs(283,60): warning xUnit1030: Test methods should not call ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing), as it may bypass parallelization limits. Ensure ConfigureAwaitOptions.ContinueOnCapturedContext in the flags. (https://xunit.net/xunit.analyzers/rules/xUnit1030) [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Slfx77.Multitool.Core.Tests.csproj]\n  C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\NativeWaveformCacheTests.cs(356,9): warning S6966: Await CancelAsync instead. [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Slfx77.Multitool.Core.Tests.csproj]\n  C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\OriginalAssetExportOperationTests.cs(274,50): warning S6966: Await ReadAllBytesAsync instead. [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Slfx77.Multitool.Core.Tests.csproj]\n\n    761 Warning(s)\n    0 Error(s)\n\nFileLogger wrote to: C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261006\\point-image-core-build1.log\n\nTime Elapsed 00:01:28.25"
+    },
+    {
+      "path": "TestOutput/near-zero-position-20261006/point-image-core-build2.log",
+      "sha256": "a69d52fd0a02c8c008bd1c336cf24b513687470880358fdbcf8752de67bd6fec",
+      "profile": "Full Release net10.0 isolated",
+      "summary": "  C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\OwnedPreparationTests.cs(193,28): warning S5034: Refactor this 'ValueTask' usage to consume it only once. [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Slfx77.Multitool.Core.Tests.csproj]\n  C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\OwnedPreparationTests.cs(176,9): warning S6966: Await DisposeAsync instead. [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Slfx77.Multitool.Core.Tests.csproj]\n  C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\OwnedPreparationTests.cs(214,9): warning S6966: Await DisposeAsync instead. [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Slfx77.Multitool.Core.Tests.csproj]\n\n    513 Warning(s)\n    0 Error(s)\n\nFileLogger wrote to: C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261006\\point-image-core-build2.log\n\nTime Elapsed 00:00:56.94"
+    },
+    {
+      "path": "TestOutput/near-zero-position-20261006/point-image-core-build3.log",
+      "sha256": "2c55262cdaf8c995ce05376487c19b042414e8b7c3ab3205c9286cbe263e1a99",
+      "profile": "Full Release net10.0 isolated",
+      "summary": "  C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\ReadOnlyFileRangeStreamTests.cs(164,15): warning S6966: Await ReadAsync instead. [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Slfx77.Multitool.Core.Tests.csproj]\n  C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\ReadOnlyFileRangeStreamTests.cs(189,9): warning S6966: Await DisposeAsync instead. [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Slfx77.Multitool.Core.Tests.csproj]\n  C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\ReadOnlyFileRangeStreamTests.cs(199,25): warning S6966: Await ReadAsync instead. [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Slfx77.Multitool.Core.Tests.csproj]\n\n    314 Warning(s)\n    0 Error(s)\n\nFileLogger wrote to: C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261006\\point-image-core-build3.log\n\nTime Elapsed 00:00:31.31"
+    },
+    {
+      "path": "TestOutput/near-zero-position-20261006/point-image-media-build1.log",
+      "sha256": "33e3273e5d0696d5ac9eaaad77d0b3a782f1a17ec53a61a98314448a01e8ca09",
+      "profile": "Full Release net10.0 isolated",
+      "summary": "  C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Models\\ModelGltfReflectedFaceTests.cs(245,64): warning S3358: Extract this nested ternary operation into an independent statement. [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Slfx77.Multitool.Media.Tests.csproj]\n  C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Models\\ModelGltfExclusiveMorphTests.cs(506,47): warning S3358: Extract this nested ternary operation into an independent statement. [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Slfx77.Multitool.Media.Tests.csproj]\n  C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Models\\ModelGltfReflectedFaceTests.cs(298,9): warning S6966: Await CancelAsync instead. [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Slfx77.Multitool.Media.Tests.csproj]\n\n    254 Warning(s)\n    0 Error(s)\n\nFileLogger wrote to: C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261006\\point-image-media-build1.log\n\nTime Elapsed 00:00:26.70"
+    }
+  ],
+  "tests": [
+    {
+      "path": "TestOutput/near-zero-position-20261006/point-image-core-tests3/tests.xml",
+      "total": 46,
+      "passed": 46,
+      "failed": 0,
+      "skipped": 0,
+      "sha256": "3adb99312385b4b3a6656020b21a331852d27d788649cc7c47d4c198d9ada71c"
+    },
+    {
+      "path": "TestOutput/near-zero-position-20261006/point-image-media-tests1/tests.xml",
+      "total": 67,
+      "passed": 67,
+      "failed": 0,
+      "skipped": 0,
+      "sha256": "141a72acb925bf0555af984a2cd255c21e700cce62057ee8dffc3545d77fab9b"
+    }
+  ],
+  "priorFailures": {
+    "path": "TestOutput/near-zero-position-20261006/point-image-core-tests1/tests.xml",
+    "passed": 44,
+    "failed": 2,
+    "cause": "Overflow fixture reached palette preparation overflow before the target point kernel. Quarter-maximum scale and eight-unit point preserve the required point-overflow assertions.",
+    "laterPass": "point-image-core-tests2:46/46; then only test constant-array reuse changed, with final46/46 rerun."
+  },
+  "diagnostics": "New exact Float32 representative check has a narrow S1244 justification; two test constant-array allocations were shared. No remaining changed-file diagnostics in final builds.",
+  "callableReview": {
+    "hashDefinition": "Exact full-file hashes above. Any edit invalidates affected review; inline callbacks belong to their enclosing callable.",
+    "variables": "K native frame tuples<=1024; D native ancestors<=64; J palette joints; S source skins; V requested vertices; C retained destination combinations<=128; external arithmetic and source-bound construction retain their existing limits.",
+    "hierarchy": {
+      "auxiliarySpace": "Fixed bounded stack scratch for64 frames,10 varying lanes,4 matrices and16 image lanes; no K-sized retained allocation.",
+      "time": "O(K*(D+4)) per optional point, plus fixed 16-lane preflight per ancestor. Existing matrix mode O(K*(D+1)). No truncated domain is published.",
+      "callables": [
+        "TryContract",
+        "TryContractPoint",
+        "TryEnclose",
+        "TryStoredRepresentative"
+      ]
+    },
+    "position": {
+      "auxiliarySpace": "Fixed four envelope references, three-axis ranges and one accounting closure; output published only after complete success.",
+      "time": "Constant four-slot original admission/output mapping plus optional hierarchy cost above.",
+      "callables": [
+        "SceneGranny2SkinPosition.TryRefineSourcePoint",
+        "SceneSkinPositionCertificate.TryRefineGranny2SourcePoint"
+      ]
+    },
+    "ownership": {
+      "auxiliarySpace": "Existing O(J) privately owned joint entries plus two references/identity values; borrowed immutable source graph is not copied.",
+      "time": "Existing O(J) palette construction and arithmetic validation, with O(1) immutable source ownership.",
+      "callables": [
+        "SceneSkinPositionPalette constructor",
+        "SceneSkinPositionCertificate.PrepareSourcePalettes overloads",
+        "SceneSkinPositionCertificate.PrepareSourcePalettesCore"
+      ]
+    },
+    "media": {
+      "auxiliarySpace": "Existing capped destination cache and latest refined source/palette, plus fixed three-axis output; no additional unbounded cache.",
+      "time": "Existing per-joint and point work, followed only for a still-rejected point by the bounded point-image cost and existing destination comparison. Cache lookup expected O(1), worst O(C). No extra geometry traversal.",
+      "callables": [
+        "ModelGltfGranny2RestPosition range constructor",
+        "RefineRejected diagnostic overload",
+        "EncloseCore",
+        "CompareDestination"
+      ]
+    },
+    "tests": {
+      "auxiliarySpace": "Bounded fixture arrays, two source snapshots and assertion data. Independent shifted source poses sampled at0,.5,1 supplement the complete Core tuple containment assertions.",
+      "time": "Fixed fixtures and16 explicitly enumerated native combinations; cap case uses33-value input preflight. Existing source/evaluator/export preparation costs are external.",
+      "callables": [
+        "CompletePointImageContainsEveryTupleAndStrictlyNarrows",
+        "UnavailableImageRetainsEveryOutputLane",
+        "InvalidZeroByteSlotCannotBecomeOptionalFallback",
+        "NativeSourceOverflowPropagatesBeforeOptionalFallback",
+        "CancellationAndWorkFailuresPreserveOutputAndPropagate",
+        "Create",
+        "Prepare",
+        "BroadReference",
+        "Range",
+        "ActualPalettes",
+        "Frame",
+        "PaletteRetryTargetsTheLaterStillRejectedVertex"
+      ]
+    }
+  },
+  "openGates": [
+    "Actual AWE candidate build and real conversion pending.",
+    "No complete animated GLB, Blender, GUI or release acceptance. All M1-M6/TB1-TB6 remain active."
+  ]
+}

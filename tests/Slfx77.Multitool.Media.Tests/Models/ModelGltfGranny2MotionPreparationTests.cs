@@ -128,8 +128,24 @@ public sealed class ModelGltfGranny2MotionPreparationTests
         var shifted = RetryPoint + Vector3.UnitX;
         var shiftedOriginal = fixture.Owner.Enclose(MovingSlots, PointBytes, PointWeights, shifted, 0, token);
         var shiftedExpected = fixture.ExpectedOwner.Enclose(MovingSlots, PointBytes, PointWeights, shifted, 0, token);
-        Assert.Equal(Math.Min(shiftedOriginal, shiftedExpected), fixture.Owner.RefineRejected(
-            MovingSlots, PointBytes, PointWeights, shifted, shiftedOriginal, 0, token));
+        var shiftedResult = fixture.Owner.RefineRejected(
+            MovingSlots, PointBytes, PointWeights, shifted, shiftedOriginal, 0, token);
+        Assert.InRange(shiftedResult, 0, Math.Min(shiftedOriginal, shiftedExpected));
+        // A complete point image can improve on the earlier matrix-only minimum. Verify the
+        // resulting bound against independently evaluated source positions, not only its size.
+        var evaluator = ScenePoseEvaluator.CreateSourceSpace(fixture.Range.Document, token);
+        var pose = evaluator.CreateWorkspace(0, token);
+        evaluator.EvaluateClip(pose, 0, 0, token);
+        var destinationWorld = pose.WorldMatrices.Span[2];
+        var destinationPoint = Vector3.Transform(Vector3.Transform(shifted,
+            fixture.Range.Document.Skins[0].InverseBindMatrices[0]), destinationWorld);
+        foreach (var seconds in new[] { 0f, .5f, 1f })
+        {
+            evaluator.EvaluateClip(pose, 0, seconds, token);
+            var sourcePoint = SceneGranny2SkinMath.TransformPosition(shifted, MovingSlots, PointBytes,
+                pose.GetSkinMatrices(0).ToArray(), token);
+            Assert.InRange(Vector3.Distance(sourcePoint, destinationPoint), 0, shiftedResult);
+        }
     }
 
     /// <summary>Optional native refinement cannot replace a tighter completed motion bound with its larger independent witness.</summary>

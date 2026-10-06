@@ -84,6 +84,74 @@ internal static class SceneGranny2SkinPosition
         Vector3 position, CancellationToken token) =>
         EncloseRanges(palette, indices, sourceWeights, writtenWeights, position, true, token);
 
+    /// <summary>Admits the original source point before optionally retaining native tuple correlation through its final stores.</summary>
+    /// <param name="palette">Exact retained source and output owner.</param><param name="indices">Four original ordered slots.</param>
+    /// <param name="weights">Four unchanged source bytes.</param><param name="position">Finite original stored point.</param>
+    /// <param name="sourceReference">Three output-space lanes published only after complete strict improvement.</param>
+    /// <param name="maximumWorkItems">Remaining bounded work allowance, including the fixed admission charge.</param>
+    /// <param name="chargeWork">Persistent accounting, always invoked outside optional arithmetic catches.</param>
+    /// <param name="token">Cancels all admission, tuple and publication stages.</param>
+    /// <returns>Whether a complete no-wider output-space image strictly improves at least one lane.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
+        "Retains the original four-slot point, atomic result and persistent bounded work with its exact source owner.")]
+    internal static bool TryRefineSourcePoint(SceneSkinPositionPalette palette, ReadOnlySpan<int> indices,
+        ReadOnlySpan<byte> weights, Vector3 position, Span<Bound> sourceReference, int maximumWorkItems,
+        Action<int>? chargeWork, CancellationToken token)
+    {
+        // Validation is shared; these finite placeholders are not evaluated or used as destination weights.
+        Validate(palette, indices, weights, [0f, 0f, 0f, 0f], position, token);
+        if (sourceReference.Length < 3)
+            throw new ArgumentException("The source point image requires three destination lanes.", nameof(sourceReference));
+        if (maximumWorkItems is < 0 or > SceneSourcePoseBounds.MaximumWorkItems)
+            throw new ArgumentOutOfRangeException(nameof(maximumWorkItems));
+        chargeWork?.Invoke(9);
+        var matrices = new SceneAffineMatrixEnvelope[4];
+        for (var slot = 0; slot < matrices.Length; slot++) matrices[slot] = palette.Joint(indices[slot]).SourceRuntime;
+        Span<Bound> point = stackalloc Bound[3];
+        SceneGranny2SkinBounds.TransformPositionDefined(position, [0, 1, 2, 3], weights, matrices, point, token);
+        var originalReference = SourceReference(point, palette.Output);
+        if (palette.SourcePose is not { } pose || palette.SourceSkin is not { } skin ||
+            maximumWorkItems <= 9 || !(pose.StartSeconds < pose.StopSeconds)) return false;
+        var remaining = maximumWorkItems - 9;
+        // The owner is immutable and supplied only by typed preparation; neither source frames nor output
+        // can be substituted by this request. Work-owner exceptions escape the optional enumerator.
+        if (!SceneGranny2HierarchyImages.TryContractPoint(pose, skin, indices, weights, position, point,
+                count =>
+                {
+                    if (count > remaining) return false;
+                    chargeWork?.Invoke(count);
+                    remaining -= count;
+                    return true;
+                }, token)) return false;
+        try
+        {
+            var reference = SourceReference(point, palette.Output);
+            var improved = false;
+            for (var axis = 0; axis < 3; axis++)
+            {
+                var low = reference[axis].Low > originalReference[axis].Low ? reference[axis].Low : originalReference[axis].Low;
+                var high = reference[axis].High < originalReference[axis].High ? reference[axis].High : originalReference[axis].High;
+                if (low > high) return false;
+                improved |= low > originalReference[axis].Low || high < originalReference[axis].High;
+                reference[axis] = Bound.FromBounds(low, high);
+            }
+            token.ThrowIfCancellationRequested();
+            if (!improved) return false;
+            reference.AsSpan().CopyTo(sourceReference);
+            return true;
+        }
+        catch (NotSupportedException)
+        {
+            token.ThrowIfCancellationRequested();
+            return false;
+        }
+        catch (ArithmeticException)
+        {
+            token.ThrowIfCancellationRequested();
+            return false;
+        }
+    }
+
     /// <summary>Validates all four slots, including zero weights, before either native comparison path.</summary>
     /// <param name="palette">Required immutable source and destination evidence.</param><param name="indices">Original identities.</param>
     /// <param name="sourceWeights">Complete native bytes.</param><param name="writtenWeights">Finite destination weights.</param>

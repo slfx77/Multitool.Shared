@@ -62,7 +62,7 @@ internal sealed class ModelGltfGranny2RestPosition
         ArgumentNullException.ThrowIfNull(output);
         ArgumentOutOfRangeException.ThrowIfNegative(sourceSkin);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(sourceSkin, sourceRange.SkinMatrices.Count);
-        Palette = SceneSkinPositionCertificate.PrepareSourcePalettes(joints, binds, sourceRange.SkinMatrices[sourceSkin], output, token);
+        Palette = SceneSkinPositionCertificate.PrepareSourcePalettes(joints, binds, sourceRange, sourceSkin, output, token);
         _joints = joints;
         _binds = binds;
         _output = output;
@@ -159,19 +159,29 @@ internal sealed class ModelGltfGranny2RestPosition
             {
                 _chargeWork(_joints.Count);
                 var palette = SceneSkinPositionCertificate.PrepareSourcePalettes(_joints, _binds,
-                    refined.SkinMatrices[skin], _output, token);
+                    refined, skin, _output, token);
                 _refinedSourceRange = refined;
                 _refinedPalette = palette;
             }
             foreach (var joint in fresh[..count]) _attemptedNativeJoints.Add(joint);
         }
-        if (_refinedPalette is null) return currentError;
-        _chargeWork(9); // Includes narrowed primary proof even when its optional witness is unnecessary.
-        var candidate = EncloseCore(_refinedPalette, indices, bytes, writtenWeights, position, limit, progress, token);
-        token.ThrowIfCancellationRequested();
-        var selected = Math.Min(currentError, candidate);
-        progress?.NativePositionCompleted(candidate, selected);
-        return selected;
+        if (_refinedPalette is not null)
+        {
+            _chargeWork(9); // Includes narrowed primary proof even when its optional witness is unnecessary.
+            var candidate = EncloseCore(_refinedPalette, indices, bytes, writtenWeights, position, limit, progress, token);
+            token.ThrowIfCancellationRequested();
+            currentError = Math.Min(currentError, candidate);
+            progress?.NativePositionCompleted(candidate, currentError);
+        }
+        if (currentError <= limit) return currentError;
+        Span<Bound> sourcePoint = stackalloc Bound[3];
+        if (!SceneSkinPositionCertificate.TryRefineGranny2SourcePoint(_refinedPalette ?? Palette,
+            indices, bytes, position, sourcePoint,
+            GetRemainingSourceWork?.Invoke() ?? SceneSourcePoseBounds.MaximumWorkItems, _chargeWork, token))
+            return currentError;
+        var reference = sourcePoint.ToArray();
+        progress?.NativePositionOriginal(reference, currentError);
+        return CompareDestination(reference, indices, writtenWeights, position, currentError, progress, token);
     }
 
     /// <summary>Compares one admitted original or narrowed source palette against this owner's unchanged destination.</summary>
@@ -192,7 +202,19 @@ internal sealed class ModelGltfGranny2RestPosition
         var error = original.MaximumEuclideanDisplacement;
         progress?.NativePositionOriginal(original.ReferencePosition, error);
         if (error <= limit) return error;
+        return CompareDestination(original.ReferencePosition, indices, writtenWeights, position, error, progress, token);
+    }
 
+    /// <summary>Reuses the unchanged destination witness for an admitted source palette or complete native point image.</summary>
+    /// <param name="sourceReference">Three complete source ranges after this owner's ideal output mapping.</param>
+    /// <param name="indices">Four original ordered slots.</param><param name="writtenWeights">Actual destination weights.</param>
+    /// <param name="position">Unchanged source point.</param><param name="error">Already completed minimum to retain.</param>
+    /// <param name="progress">Optional current-vertex diagnostics.</param><param name="token">Cancels preparation and comparison.</param>
+    /// <returns>The minimum completed bound, preserving accounting failures and the bounded per-owner cache.</returns>
+    private double CompareDestination(IReadOnlyList<Bound> sourceReference, ReadOnlySpan<int> indices,
+        ReadOnlySpan<float> writtenWeights, Vector3 position, double error,
+        ModelGltfHierarchyProgress? progress, CancellationToken token)
+    {
         // Reserve the capped destination-palette cache as well as a transient miss, one influence
         // proof, the primary palette and its existing influence cache before optional allocation.
         var workingBytes = checked((_joints.Count + (long)indices.Length) * 4096 +
@@ -229,7 +251,7 @@ internal sealed class ModelGltfGranny2RestPosition
             }
             var witness = SceneSkinPositionCertificate.Enclose(destination!, LocalSlots, writtenWeights,
                 writtenWeights, position, token);
-            var candidate = Difference(original.ReferencePosition, witness.Position, progress);
+            var candidate = Difference(sourceReference, witness.Position, progress);
             token.ThrowIfCancellationRequested();
             var selected = Math.Min(error, candidate);
             progress?.NativePositionCompleted(candidate, selected,

@@ -14,16 +14,23 @@ public sealed class SceneSkinPositionPalette
     private bool _motionImagesSealed;
 
     /// <summary>Retains completed privately owned entries and their immutable ideal output context.</summary>
-    internal SceneSkinPositionPalette(SceneSkinPositionJoint[] joints, SceneHierarchyOutputTransform? output)
+    internal SceneSkinPositionPalette(SceneSkinPositionJoint[] joints, SceneHierarchyOutputTransform? output,
+        SceneSourcePoseEnclosure? sourcePose = null, int? sourceSkin = null)
     {
         _joints = joints;
         Output = output;
+        SourcePose = sourcePose;
+        SourceSkin = sourceSkin;
     }
 
     /// <summary>Exact number of joint slots available to source and destination influence indices.</summary>
     public int JointCount => _joints.Length;
     /// <summary>The validated linear output context, applied after source point storage.</summary>
     internal SceneHierarchyOutputTransform? Output { get; }
+    /// <summary>The exact immutable native source owner, retained only by typed source-palette preparation.</summary>
+    internal SceneSourcePoseEnclosure? SourcePose { get; }
+    /// <summary>The original skin within SourcePose, with unchanged joint ordinals.</summary>
+    internal int? SourceSkin { get; }
     /// <summary>Reads one privately retained entry after the request validates its palette index.</summary>
     internal SceneSkinPositionJoint Joint(int index) => _joints[index];
 

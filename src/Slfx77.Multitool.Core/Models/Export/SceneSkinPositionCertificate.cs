@@ -133,7 +133,44 @@ public static class SceneSkinPositionCertificate
     /// bounded by MaximumJoints. Lists must not be concurrently mutated during preparation.</remarks>
     public static SceneSkinPositionPalette PrepareSourcePalettes(IReadOnlyList<SceneHierarchyNodeError> joints,
         IReadOnlyList<Matrix4x4> inverseBinds, IReadOnlyList<SceneAffineMatrixEnvelope> sourcePalettes,
+        SceneHierarchyOutputTransform? output = null, CancellationToken cancellationToken = default) =>
+        PrepareSourcePalettesCore(joints, inverseBinds, sourcePalettes, output, null, null, cancellationToken);
+
+    /// <summary>Prepares matching destination evidence while retaining one exact immutable native source pose and skin.</summary>
+    /// <param name="joints">Destination hierarchy evidence in the original joint order and output context.</param>
+    /// <param name="inverseBinds">Actual stored destination inverse binds in the same order.</param>
+    /// <param name="sourcePose">Completed source enclosure whose frames, worlds and palettes remain owned together.</param>
+    /// <param name="sourceSkin">Original skin ordinal within that exact source enclosure.</param>
+    /// <param name="output">The same ideal source and actual destination output transformation.</param>
+    /// <param name="cancellationToken">Cancels validation and preparation before publication.</param>
+    /// <returns>Prepared palette evidence with the source ownership needed for optional native point refinement.</returns>
+    /// <exception cref="ArgumentNullException">A required input is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The source skin is outside its owner.</exception>
+    /// <exception cref="ArgumentException">Joint counts, matrices or output correspondence are invalid.</exception>
+    /// <exception cref="NotSupportedException">Existing palette or output admission fails.</exception>
+    /// <exception cref="OperationCanceledException">No partial palette is published.</exception>
+    public static SceneSkinPositionPalette PrepareSourcePalettes(IReadOnlyList<SceneHierarchyNodeError> joints,
+        IReadOnlyList<Matrix4x4> inverseBinds, SceneSourcePoseEnclosure sourcePose, int sourceSkin,
         SceneHierarchyOutputTransform? output = null, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(sourcePose);
+        ArgumentOutOfRangeException.ThrowIfNegative(sourceSkin);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(sourceSkin, sourcePose.SkinMatrices.Count);
+        return PrepareSourcePalettesCore(joints, inverseBinds, sourcePose.SkinMatrices[sourceSkin], output,
+            sourcePose, sourceSkin, cancellationToken);
+    }
+
+    /// <summary>Shares unchanged palette arithmetic while optionally retaining its validated source owner.</summary>
+    /// <param name="joints">Admitted destination joint evidence.</param><param name="inverseBinds">Actual destination binds.</param>
+    /// <param name="sourcePalettes">Original source ranges.</param><param name="output">Matching linear output context.</param>
+    /// <param name="sourcePose">Optional exact source owner supplied only by typed preparation.</param>
+    /// <param name="sourceSkin">Its validated original skin ordinal.</param><param name="cancellationToken">Cancels preparation.</param>
+    /// <returns>The same completed arithmetic with optional immutable source ownership.</returns>
+    private static SceneSkinPositionPalette PrepareSourcePalettesCore(IReadOnlyList<SceneHierarchyNodeError> joints,
+        IReadOnlyList<Matrix4x4> inverseBinds, IReadOnlyList<SceneAffineMatrixEnvelope> sourcePalettes,
+        SceneHierarchyOutputTransform? output, SceneSourcePoseEnclosure? sourcePose, int? sourceSkin,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(joints);
         ArgumentNullException.ThrowIfNull(inverseBinds);
@@ -177,7 +214,7 @@ public static class SceneSkinPositionCertificate
             result[joint] = new SceneSkinPositionJoint(source, destination, sourceRuntime, destinationRuntime, null);
         }
         cancellationToken.ThrowIfCancellationRequested();
-        return new SceneSkinPositionPalette(result, output);
+        return new SceneSkinPositionPalette(result, output, sourcePose, sourceSkin);
     }
 
     /// <summary>Prepares an immutable complete influence vector for reuse across positions in the same palette phase.</summary>
@@ -267,6 +304,37 @@ public static class SceneSkinPositionCertificate
         Vector3 position, CancellationToken cancellationToken = default) =>
         SceneGranny2SkinPosition.EncloseDefinedRanges(palette, jointIndices, sourceWeights, destinationWeights,
             position, cancellationToken);
+
+    /// <summary>Optionally retains complete native transform combinations through one original four-slot source point.</summary>
+    /// <param name="palette">Typed source-palette preparation retaining the exact pose, skin and output owner.</param>
+    /// <param name="jointIndices">Four original ordered slots, including duplicates and zero-weight slots.</param>
+    /// <param name="sourceWeights">Four unchanged bytes; optional enumeration requires exactly one 255 and three zeros.</param>
+    /// <param name="position">The finite unchanged stored local point.</param>
+    /// <param name="sourceReference">At least three lanes, changed atomically only on complete strict improvement.
+    /// Successful lanes include this palette's existing ideal output conversion.</param>
+    /// <param name="maximumWorkItems">Remaining allowance from zero through MaximumWorkItems. Fixed nine-item
+    /// original admission is always charged; optional enumeration must fit the remaining allowance.</param>
+    /// <param name="chargeWork">Optional persistent accounting, invoked before admission and complete enumeration.
+    /// Exceptions propagate and delivered charges survive unsuccessful work.</param>
+    /// <param name="cancellationToken">Cancels original admission, each native tuple and atomic publication.</param>
+    /// <returns>True for a completed stricter source point image; otherwise false with the destination unchanged.</returns>
+    /// <exception cref="ArgumentNullException">The palette is null.</exception>
+    /// <exception cref="ArgumentException">The point, slots or destination length is invalid.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The optional work allowance is outside its supported range.</exception>
+    /// <exception cref="ArithmeticException">Original native execution cannot be proved finite, including zero slots.</exception>
+    /// <exception cref="OperationCanceledException">No partial image is published.</exception>
+    /// <remarks>Original all-slot admission precedes no-owner, unsupported-weight and optional-budget fallbacks.
+    /// At most 1,024 complete final-frame tuples traverse at most 64 native ancestors; every tuple executes the
+    /// actual four-slot point kernel before its axes are merged. No source sample or tuple cache is retained.
+    /// Destination comparison, normals, time coverage and whole-clip acceptance remain separate.</remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
+        "Keeps original four-slot inputs, atomic output and bounded persistent accounting with the retained palette owner.")]
+    public static bool TryRefineGranny2SourcePoint(SceneSkinPositionPalette palette,
+        ReadOnlySpan<int> jointIndices, ReadOnlySpan<byte> sourceWeights, Vector3 position,
+        Span<SceneClockInterval> sourceReference, int maximumWorkItems = SceneSourcePoseBounds.MaximumWorkItems,
+        Action<int>? chargeWork = null, CancellationToken cancellationToken = default) =>
+        SceneGranny2SkinPosition.TryRefineSourcePoint(palette, jointIndices, sourceWeights, position,
+            sourceReference, maximumWorkItems, chargeWork, cancellationToken);
 
     /// <summary>Certifies one exact Float32 position and its complete source/written influence vector.</summary>
     /// <param name="palette">Prepared joint arithmetic for this phase.</param><param name="jointIndices">Exact shared slot identities.</param>

@@ -43,6 +43,96 @@ public sealed class SceneScalarTaylorStoreImageTests
         AssertRoundedSamples(source, stored);
     }
 
+    /// <summary>A broad interval within one binade retains only its actual half-spacing instead of a larger relative allowance.</summary>
+    /// <param name="exponent">The binade scale, covering small, ordinary and large finite magnitudes.</param>
+    [Theory]
+    [InlineData(-100)]
+    [InlineData(0)]
+    [InlineData(80)]
+    public void BroadOffBinadeDomainsUseAbsoluteHalfSpacing(int exponent)
+    {
+        var scale = Math.ScaleB(1d, exponent);
+        var halfSpacing = Math.ScaleB(1d, exponent - 24);
+        foreach (var sign in new[] { -1, 1 })
+        {
+            var low = sign < 0 ? -1.75 * scale : 1.25 * scale;
+            var high = sign < 0 ? -1.25 * scale : 1.75 * scale;
+            var source = new Node(Bound.FromBounds(low, high), Bound.FromBounds(-0d, 2), Bound.Exact(-3), 0);
+            var original = source.Round(Node.Float32RoundingUnit, Node.Float32SubnormalUnit);
+
+            var stored = source.StoreFloat32();
+
+            stored.RequireFinite();
+            AssertReferenceUnchanged(source, stored);
+            Assert.InRange(stored.Error, halfSpacing, Math.BitIncrement(halfSpacing));
+            Assert.True(stored.Error < .6 * original.Error);
+            AssertRoundedSamples(source, stored);
+            // An interior midpoint attains the half-spacing even though the broad domain's endpoints are exact floats.
+            var lower = (float)(1.5 * scale);
+            var midpoint = sign * (((double)lower + MathF.BitIncrement(lower)) * .5);
+            var actualError = Math.Abs((double)(float)midpoint - midpoint);
+            Assert.InRange(actualError, halfSpacing, stored.Error);
+        }
+    }
+
+    /// <summary>Carried uncertainty reaching the next exponent range must select its larger Float32 spacing.</summary>
+    [Fact]
+    public void CarriedErrorSelectsTheReachedExponentBoundary()
+    {
+        var upperHalfSpacing = Math.ScaleB(1d, -24);
+        var carried = 4 * upperHalfSpacing;
+        foreach (var sign in new[] { -1, 1 })
+        {
+            var lowerMagnitude = .75;
+            var upperMagnitude = 1 - upperHalfSpacing * .5;
+            var source = new Node(Bound.FromBounds(sign < 0 ? -upperMagnitude : lowerMagnitude,
+                sign < 0 ? -lowerMagnitude : upperMagnitude), Bound.Exact(2), Bound.FromBounds(-3, -0d), carried);
+
+            var stored = source.StoreFloat32();
+
+            stored.RequireFinite();
+            AssertReferenceUnchanged(source, stored);
+            Assert.InRange(stored.Error, carried + upperHalfSpacing, Math.BitIncrement(carried + upperHalfSpacing));
+            Assert.True(stored.Error < source.Round(Node.Float32RoundingUnit, Node.Float32SubnormalUnit).Error);
+            AssertRoundedSamples(source, stored);
+            // This reference lies below one, but its perturbed register hits an odd/even midpoint above one and rounds away.
+            var reference = sign * (1 - upperHalfSpacing);
+            var runtime = reference + sign * carried;
+            var actualError = Math.Abs((double)(float)runtime - reference);
+            Assert.True(actualError > carried + upperHalfSpacing * .5);
+            Assert.InRange(actualError, 0, stored.Error);
+        }
+    }
+
+    /// <summary>Carried error across the minimum normal magnitude retains subnormal inputs and the nonzero half-minimum spacing.</summary>
+    [Fact]
+    public void CarriedErrorAcrossGradualUnderflowRetainsActualCasts()
+    {
+        var minimumNormal = Math.ScaleB(1d, -126);
+        var quantum = (double)float.Epsilon;
+        var carried = 4 * quantum;
+        foreach (var sign in new[] { -1, 1 })
+        {
+            var lowMagnitude = minimumNormal - 8 * quantum;
+            var highMagnitude = minimumNormal - 2 * quantum;
+            var source = new Node(Bound.FromBounds(sign < 0 ? -highMagnitude : lowMagnitude,
+                sign < 0 ? -lowMagnitude : highMagnitude), Bound.FromBounds(-0d, 1), Bound.Exact(-2), carried);
+
+            var stored = source.StoreFloat32();
+
+            stored.RequireFinite();
+            AssertReferenceUnchanged(source, stored);
+            Assert.InRange(stored.Error, carried + .5 * quantum, Math.BitIncrement(carried + .5 * quantum));
+            Assert.True(stored.Error < source.Round(Node.Float32RoundingUnit, Node.Float32SubnormalUnit).Error);
+            AssertRoundedSamples(source, stored);
+            var reference = sign * (minimumNormal - 2.5 * quantum);
+            var actual = (float)(reference + sign * carried);
+            Assert.True(float.IsSubnormal((float)reference));
+            Assert.True(float.IsNormal(actual));
+            Assert.InRange(Math.Abs((double)actual - reference), carried + .5 * quantum, stored.Error);
+        }
+    }
+
     /// <summary>Exact binary32 midpoints retain ties-to-even and gradual underflow for both signs.</summary>
     /// <param name="positiveLowerBits">The positive lower neighbor, including zero and the first subnormal.</param>
     [Theory]

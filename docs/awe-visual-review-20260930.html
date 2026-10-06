@@ -52,11 +52,12 @@
   <header>
     <h1>AWE native rendering: visual review</h1>
     <p class="muted">Native animation and model captures: October 5, 2026 · Image recovery GUI captures: October 4 · Historical comparisons: September 25–30</p>
-    <p class="intro">The latest preview plays the Reporter's original Granny 2 animation beside its diagnostic GLB, rendered with textures by AWE's native Direct3D 12 backend. The animated conversion remains unverified. The barrel captures exposed a transparency defect even though the original and exported models matched each other. Click any image to open the original.</p>
+    <p class="intro">The latest comparison shows the Reporter's original Granny 2 animation beside a fresh export from the existing Granny CLI, rendered by AWE's native Direct3D 12 backend. The new Models export path now passes both retained animation fixtures; its real-character check remains separate. Click any image to open the original.</p>
     <p class="muted">Later processing update: shared encoded-input reads now allocate about 80% fewer bytes for seekable input and 60% fewer for forward-only input in the recorded 4 MiB comparison. This changes buffering, not the layouts shown below. <a href="shared-bounded-input.md">Measured results and pending build checks</a>.</p>
     <p class="notice"><strong>Eye posing remains authored.</strong> These captures do not add or demonstrate gaze tracking toward the viewer. The character GUI also retains its visible “Incomplete preview” warning. Earlier screenshots retain their recorded source versions; the current static export increment does not establish completed migration or a clean release.</p>
   </header>
   <nav aria-label="Review sections">
+    <a href="#reporter-roundtrip">Fresh character export comparison</a>
     <a href="#material-selection">Current material-selection check</a>
     <a href="#prepared-captures">Preparation reuse checkpoint</a>
     <a href="#barrel-depth">Barrel transparency correction</a>
@@ -76,6 +77,23 @@
     <a href="#jimmy">Historical Jimmy portrait</a>
     <a href="#door">Jimmy Neutron model</a>
   </nav>
+
+  <section id="reporter-roundtrip" aria-labelledby="reporter-roundtrip-title">
+    <h2 id="reporter-roundtrip-title">NewsReporter: original animation and CLI export</h2>
+    <p>October 5: the actual NewsReporter model and <code>reporter_idle1.GR2</code> from <em>Lights, Camera, Pants!</em>, PC September 16, 2005 revision. Both frames use the same native camera and animation position of 0.5 seconds.</p>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/native-motion-images-20261005/reporter-compatibility-cee50839/reporter-source-half.png"><img src="../TestOutput/native-motion-images-20261005/reporter-compatibility-cee50839/reporter-source-half.png" width="640" height="480" alt="Original Granny model at half a second of idle, with a hand at its headset and purple jacket."></a></div>
+        <figcaption>Original GR2 model and animation. <a href="../TestOutput/native-motion-images-20261005/reporter-compatibility-cee50839/reporter-source-0.png">Original at zero seconds</a>.</figcaption>
+      </figure>
+      <figure>
+        <div class="image"><a href="../TestOutput/native-motion-images-20261005/reporter-compatibility-cee50839/reporter-export-half.png"><img src="../TestOutput/native-motion-images-20261005/reporter-compatibility-cee50839/reporter-export-half.png" width="640" height="480" alt="Reopened CLI GLB at half a second, closely matching the original character and idle pose."></a></div>
+        <figcaption>Reopened GLB from the existing Granny CLI. <a href="../TestOutput/native-motion-images-20261005/reporter-compatibility-cee50839/reporter-export-0.png">Export at zero seconds</a>.</figcaption>
+      </figure>
+    </div>
+    <p class="meta">AWE <code>544faa3</code>, Shared <code>cee50839</code>. Full Windows build passes with 215 aggregate warnings and zero errors. Four native captures pass. The original PNGs exactly match the preceding source captures. The exported frames differ at 274 pixels (zero seconds) and 284 pixels (0.5 seconds), with maximum channel differences of 70 and 85 out of 255. <a href="../TestOutput/native-motion-images-20261005/reporter-compatibility-cee50839/run.json">Capture commands and hashes</a> · <a href="../TestOutput/native-motion-images-20261005/reporter-compatibility-cee50839/pixel-comparison.json">Pixel comparison</a>.</p>
+    <p class="notice">This is the retained CLI interchange path, not the newly validated Models export path. The latter now passes unchanged sparse and quadratic synthetic animation tests, including saved-file replay, but the real-character Models conversion stops at the 128 MiB animation working allowance before publication. <a href="validation/awe-native-animation-retail-20261005.json">Separate path results and remaining work</a>. Two rendered poses do not establish complete clip fidelity, original-game shading or GUI acceptance.</p>
+  </section>
 
   <section id="material-selection" aria-labelledby="material-selection-title">
     <h2 id="material-selection-title">Material selection follows the identified game revision</h2>

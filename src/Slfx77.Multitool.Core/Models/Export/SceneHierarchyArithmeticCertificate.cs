@@ -206,7 +206,10 @@ public static class SceneHierarchyArithmeticCertificate
             ? DestinationPointComparison(reference, node, parent, output, factors!, token)
             : null;
         return new SceneHierarchyNodeError(reference, sourceErrors, errors, sourceWorld, sourceErrors,
-            sourceWorld, runtime!) { DestinationPointComparison = point?.WithCompletedMatrixComparison(errors) };
+            sourceWorld, runtime!)
+        {
+            DestinationPointComparison = point?.WithCompletedDestinationComparison(reference, runtime!, output, errors)
+        };
     }
 
     /// <summary>Contracts destination rounding through actual local factors while retaining authoritative source-world references.</summary>

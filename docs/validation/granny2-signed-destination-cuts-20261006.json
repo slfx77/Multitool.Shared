@@ -1,0 +1,92 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "a8c011f87b02503dcc28c0ff9819c38f5ef96075",
+  "status": "shared173-and-final8-passed-consumer-pending",
+  "scope": "Retain signed completed destination world deviations at hierarchy cuts",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyArithmeticCertificate.cs",
+      "sha256": "c8308f0460aa1875a1d6a295206cd432048c7eeb93e0f5caa0c8a60d94160e1a"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+      "sha256": "22b8536b4c4e6dccf4868a84229898c2b629ddc7c832975fc6b8d2088b1908ce"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchySignedDestinationCutTests.cs",
+      "sha256": "fd7862a4c3e63af2a3d6ae9164adcf16eb356e46e2dd09d8321c2cdc94cf6220"
+    }
+  ],
+  "build": {
+    "profile": "Full",
+    "isolated": true,
+    "maxNodes": 1,
+    "initialWarnings": 759,
+    "initialErrors": 0,
+    "initialElapsed": "00:02:17.95",
+    "finalIncrementalWarnings": 314,
+    "finalErrors": 0,
+    "finalElapsed": "00:01:09.44",
+    "changedFileDiagnostics": 0,
+    "repair": "CA1861 in one test assertion: expected cut depths moved to static readonly field; runtime unchanged."
+  },
+  "tests": {
+    "neighboringPassed": 173,
+    "neighboringFailed": 0,
+    "finalChangedPassed": 8,
+    "finalChangedFailed": 0,
+    "newCases": 8,
+    "skipped": 0,
+    "note": "Eight final cases overlap the173-case run; no181-case unique-count claim."
+  },
+  "behavior": [
+    "Only completed destination world/reference images with matching immutable reference and output ownership qualify.",
+    "Each signed component is intersected with its existing symmetric bound; empty or nonfinite intersections retain the unsigned candidate.",
+    "Signed contraction preserves the separately charged descendant prefix, complete original traversal and publication/cancellation guards.",
+    "Existing source arithmetic, palette/point roundoff, error limits and work ceilings are unchanged.",
+    "Adds one borrowed runtime-image reference per node; no additional matrix array or per-vertex heap allocations."
+  ],
+  "evidence": [
+    {
+      "path": "TestOutput/native-motion-images-20261005/signed-destination-build1.log",
+      "sha256": "0f36022cb95243be1cd45c45d29d8f8d43eea672a9c22297420bb7bebcc52916"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/signed-destination-build2.log",
+      "sha256": "9831b4d319e5859cbac681edeaaafb26fa3baec62daa26659b5f6d3ffad469ed"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/signed-destination-tests1/tests.xml",
+      "sha256": "1c37e174e35d47d51563e193e01c8bcc18f76f54ebd44c246193c74122098324"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/signed-destination-tests1/run.json",
+      "sha256": "615d55db2b2543c4a1637f5c3d2e4fb3f74b92028dbbafed8abfee57faef641a"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/signed-destination-tests2/tests.xml",
+      "sha256": "5d45810b945ff772caa5b3c78c9b0317a893821ff14d73b81dcf178233e535a2"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/signed-destination-tests2/run.json",
+      "sha256": "a7fa0123f04015ac50c6c947151f80db3437c2f5d21f33b472f206a52f078126"
+    }
+  ],
+  "payload": [
+    {
+      "file": "Slfx77.Multitool.Core.dll",
+      "sha256": "cfc405236a132ea09f7acc5d9477490192d4a4d9658a1421556d32bc5a0a5e5a"
+    },
+    {
+      "file": "Slfx77.Multitool.Media.dll",
+      "sha256": "57adb3e940b83db8656a03ca433579db32c5f75102734fe53229d93fc76043c5"
+    },
+    {
+      "file": "Slfx77.Multitool.Core.Tests.dll",
+      "sha256": "e886d708f086307cf0bc26b1fed8c43eb52e888e32b1a8d0e509c69929ed62a6"
+    }
+  ],
+  "complexity": "docs/complexity/granny2-signed-destination-cuts.json",
+  "acceptance": "Actual AWE candidate and retail Reporter validation pending; accepted consumer pin remains703e34e6. The prior endpoint bound is conservative, not measured displacement."
+}

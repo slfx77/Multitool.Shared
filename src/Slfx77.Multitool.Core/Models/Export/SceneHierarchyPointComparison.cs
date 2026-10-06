@@ -13,6 +13,9 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// D-S = (L*S_parent-S+destinationRoundoff) + L*(D_parent-S_parent), retaining the exact reference owner.
 /// A completed matrix comparison at any node independently bounds the remaining tail before that node's local
 /// contribution is charged. The smallest complete cut per axis may refine a successfully completed traversal.
+/// Destination cuts may also retain signs from their completed actual world image minus the identical reference
+/// owner, intersected with the original component errors before point contraction. Only immutable image owners
+/// are borrowed; no additional matrix array or per-query heap storage is retained.
 /// This is algebra on exact-real error coefficients, not a reassociated runtime matrix or point execution.
 /// Every phase retains at most one immutable fixed-size record per admitted node, O(N) total memory.
 /// A query uses fixed stack scratch, no vertex cache or recursion, and at most MaximumDepth iterations;
@@ -30,6 +33,7 @@ internal sealed class SceneHierarchyPointComparison
     private readonly double[]? _completedMatrixComparison;
     private readonly int _depth;
     private readonly SceneAffineMatrixEnvelope? _destinationReference;
+    private readonly SceneAffineMatrixEnvelope? _completedDestinationRuntime;
 
     /// <summary>Owns a copy of finite local bounds and shares only immutable evidence from this same phase.</summary>
     /// <param name="sourceLocal">Source local image or folded destination-local coefficients for the separate destination recurrence.</param>
@@ -52,7 +56,9 @@ internal sealed class SceneHierarchyPointComparison
     /// <summary>Shares existing immutable recurrence evidence and owns the completed matrix comparison snapshot.</summary>
     /// <param name="source">The unchanged local recurrence and completed parent chain for this phase.</param>
     /// <param name="comparison">Sixteen admitted finite nonnegative complete comparison-space matrix errors.</param>
-    private SceneHierarchyPointComparison(SceneHierarchyPointComparison source, ReadOnlySpan<double> comparison)
+    /// <param name="destinationRuntime">Optional completed actual destination image matched to the retained reference and output owners.</param>
+    private SceneHierarchyPointComparison(SceneHierarchyPointComparison source, ReadOnlySpan<double> comparison,
+        SceneAffineMatrixEnvelope? destinationRuntime = null)
     {
         _sourceLocal = source._sourceLocal;
         _parent = source._parent;
@@ -61,6 +67,7 @@ internal sealed class SceneHierarchyPointComparison
         _completedMatrixComparison = comparison.ToArray();
         _depth = source._depth;
         _destinationReference = source._destinationReference;
+        _completedDestinationRuntime = destinationRuntime;
     }
 
     /// <summary>Creates optional phase evidence only for a complete bounded chain with finite local contributions.</summary>
@@ -118,10 +125,40 @@ internal sealed class SceneHierarchyPointComparison
     /// their original full-contraction behavior; no matrix error replaces a prefix or a separately executed loss.</remarks>
     internal SceneHierarchyPointComparison WithCompletedMatrixComparison(ReadOnlySpan<double> comparison)
     {
-        if (comparison.Length != 16) return this;
-        foreach (var error in comparison)
-            if (!double.IsFinite(error) || error < 0) return this;
+        if (!ValidComparison(comparison)) return this;
         return new SceneHierarchyPointComparison(this, comparison);
+    }
+
+    /// <summary>Retains signed destination deviations from an already completed same-reference world image.</summary>
+    /// <param name="reference">The identical authoritative reference owner used when creating this destination recurrence.</param>
+    /// <param name="runtime">The complete actual destination world image from that same node, window and output execution.</param>
+    /// <param name="output">The identical output owner used by the recurrence.</param>
+    /// <param name="comparison">Sixteen completed destination-versus-reference component bounds, including every ancestor and root loss.</param>
+    /// <returns>A record with the existing copied bounds and a borrowed runtime owner, or the original record for invalid owners or bounds.</returns>
+    /// <remarks>The caller must complete original matrix admission before attachment. A nonfinite or disjoint
+    /// image difference disables only the signed candidate; the independently certified unsigned comparison remains.
+    /// Validation takes constant work. Storage adds one immutable owner reference to the existing bound snapshot,
+    /// and each query uses fixed scratch within its unchanged bounded ancestor traversal.</remarks>
+    internal SceneHierarchyPointComparison WithCompletedDestinationComparison(SceneAffineMatrixEnvelope reference,
+        SceneAffineMatrixEnvelope runtime, SceneHierarchyOutputTransform? output, ReadOnlySpan<double> comparison)
+    {
+        if (_destinationReference is null || runtime is null || !MatchesDestinationReference(reference, output) || !ValidComparison(comparison))
+            return this;
+        for (var lane = 0; lane < comparison.Length; lane++)
+            if (!TrySignedDifference(runtime.Components[lane], reference.Components[lane], comparison[lane], out _))
+                return new SceneHierarchyPointComparison(this, comparison);
+        return new SceneHierarchyPointComparison(this, comparison, runtime);
+    }
+
+    /// <summary>Requires a complete finite nonnegative component snapshot before retaining any optional cut.</summary>
+    /// <param name="comparison">Candidate whole-matrix error bounds.</param>
+    /// <returns>Whether all sixteen independent bounds are admissible.</returns>
+    private static bool ValidComparison(ReadOnlySpan<double> comparison)
+    {
+        if (comparison.Length != 16) return false;
+        foreach (var error in comparison)
+            if (!double.IsFinite(error) || error < 0) return false;
+        return true;
     }
 
     /// <summary>Bounds all three exact-real point-world differences in one iterative parent traversal.</summary>
@@ -200,7 +237,8 @@ internal sealed class SceneHierarchyPointComparison
     /// <param name="step">The current traversal step, zero at the queried node.</param>
     /// <remarks>The current node's complete matrix comparison already includes its local, ancestor and output-root
     /// losses. Each cut is evaluated before its local charge, and is published only if the original traversal succeeds.
-    /// A strictly smaller finite candidate replaces the minimum, which is the value Math.Min selected before.</remarks>
+    /// Signed destination differences retain cancellation only within this complete remaining tail; they never
+    /// cancel the separately charged descendant prefix. A strictly smaller finite candidate replaces the minimum.</remarks>
     private void RefineCompletedCut(ReadOnlySpan<Bound> point, ReadOnlySpan<double> prefix, Span<double> best,
         Span<int> bestSteps, int step)
     {
@@ -211,10 +249,53 @@ internal sealed class SceneHierarchyPointComparison
             for (var row = 0; row < 4; row++)
                 candidate = SceneHierarchyArithmetic.Sum(candidate, SceneHierarchyArithmetic.Product(
                     point[row].Magnitude(), comparison[row * 4 + axis]));
+            if (_completedDestinationRuntime is { } runtime)
+                candidate = Math.Min(candidate, SceneHierarchyArithmetic.Sum(prefix[axis], SignedCut(point, runtime, comparison, axis)));
             if (!double.IsFinite(candidate) || candidate >= best[axis]) continue;
             best[axis] = candidate;
             bestSteps[axis] = step;
         }
+    }
+
+    /// <summary>Contracts complete signed component deviations before taking their final magnitude.</summary>
+    /// <param name="point">Point intervals after all strict-descendant local contractions.</param>
+    /// <param name="runtime">The completed immutable actual world image qualified during attachment.</param>
+    /// <param name="comparison">The independently certified symmetric component bounds.</param>
+    /// <param name="axis">Comparison-space output column.</param>
+    /// <returns>A complete finite tail bound, or infinity preserving every preexisting candidate.</returns>
+    private double SignedCut(ReadOnlySpan<Bound> point, SceneAffineMatrixEnvelope runtime,
+        ReadOnlySpan<double> comparison, int axis)
+    {
+        var sum = Bound.Exact(0);
+        var initialized = false;
+        for (var row = 0; row < 4; row++)
+        {
+            var lane = row * 4 + axis;
+            if (!TrySignedDifference(runtime.Components[lane], _destinationReference!.Components[lane],
+                    comparison[lane], out var difference)) return double.PositiveInfinity;
+            if (point[row].Magnitude().Equals(0d) || difference.Magnitude().Equals(0d)) continue;
+            var term = point[row] * difference;
+            sum = initialized ? sum + term : term;
+            initialized = true;
+        }
+        return double.IsFinite(sum.Low) && double.IsFinite(sum.High) ? sum.Magnitude() : double.PositiveInfinity;
+    }
+
+    /// <summary>Intersects independently proved image and symmetric deviations without inventing a value on disagreement.</summary>
+    /// <param name="runtime">Complete actual destination component image.</param><param name="reference">Its unchanged reference interval.</param>
+    /// <param name="error">Admitted nonnegative finite component bound.</param>
+    /// <param name="difference">Receives their signed common deviation interval only when nonempty and finite.</param>
+    /// <returns>Whether the optional signed component has a valid intersection.</returns>
+    private static bool TrySignedDifference(Bound runtime, Bound reference, double error, out Bound difference)
+    {
+        difference = default;
+        var image = runtime - reference;
+        if (!double.IsFinite(image.Low) || !double.IsFinite(image.High)) return false;
+        var low = Math.Max(image.Low, -error);
+        var high = Math.Min(image.High, error);
+        if (low > high) return false;
+        difference = Bound.FromBounds(low, high);
+        return true;
     }
 
     /// <summary>Contracts one affine matrix as exact-real interval algebra, retaining signs until after each complete dot.</summary>

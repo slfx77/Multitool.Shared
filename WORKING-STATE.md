@@ -9,42 +9,42 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: native normal correction adopted; animation throughput remains open (October 5).**
+**Active: tighten native animation normal bounds; AWE adoption building (October 5).**
 
-Shared `ff5a0864` writes destination-only normal correction for the qualified
-common-single-joint Granny skin profile. The unchanged source is still checked
-against actual emitted morph/skin arithmetic. All 77 focused checks pass, including
-five saved-GLB readbacks. General multi-joint correction remains open.
+Shared `429f44e0` intersects stored-normal direction comparisons with an outward
+acute cross/dot bound and records ideal-versus-destination error attribution.
+All 61 Core and 29 Media cases pass, including animated saved-GLB readback. Full
+Core/Media builds pass; retained failed attempts include a stale intermediate
+library and an unsupported test-runner report option, both corrected before tests.
+Receipt: `docs/validation/native-direction-bounds-20261005.json`.
 
-AWE `3951e20` pins Shared `4510b4d8`. Its Full isolated portable build passes
-with 563 warnings and zero errors; all nine static appearance cases pass. The
-original quadratic animation still exceeds 120 seconds, completing zero cases.
-Sparse-root animation also remains incomplete. Neither timeout is accepted as a
-supported conversion. See AWE `docs/validation/native-normal-adoption-20261005.json`.
+Earlier Shared `536c0bf2` validates generated channels once, omits unused broad
+point preparation, and discovers replacement keys before full-clip proof (74
+focused passes). AWE's Full portable build at that pin passes (563 warnings/zero
+errors), but its unchanged quadratic case still aborts at 120s. Its 45s diagnostic
+completed one refinement pass and then repeatedly narrowed normal-angle windows.
+This is not accepted conversion or a controlled speedup. Prior receipts remain in
+AWE `docs/validation/native-normal-adoption-20261005.json`.
 
-Current uncommitted implementation removes repeated validation of immutable normal
-tracks and unused point-contraction preparation in broad all-skinned windows.
-Files: `ModelGltfNormalCorrectionTrack.cs`, `ModelGltfNormalCorrectionBasis.cs`,
-`ModelGltfGranny2NormalCorrection.cs`, `SceneHierarchyArithmeticCertificate.cs`,
-`ModelGltfGranny2StaticEvidence.cs` and their focused tests/reviews. One Full Media
-build is running; these optimizations are not yet accepted. They preserve the
-existing bounds and do not solve the remaining source/destination correlation gap.
+AWE HEAD `3951e20` records Shared `4510b4d8`; the clean candidate submodule is now
+`429f44e0`. One Full isolated portable test-project build is active. Next run the
+actual quadratic conversion and inspect the new attribution if it remains slow;
+commit the deliberate consumer pin with its results. No owned runtime source is
+dirty in canonical Shared. Other dirty files are preserved peer work.
 
-Bethesda's five-file same-read source snapshot `8c0b1753` is integrated at
-`6b6bcb2d`: committed files and supplied payloads match 46 focused plus 33 neighboring
-passing cases. No duplicate build was run. Caller-owned sidecar publication,
-consumer adoption and retail acceptance remain separate requirements; see
-`docs/validation/same-read-snapshot-integration-20261005.json`.
+Bethesda's five-file same-read snapshot `8c0b1753` is integrated at `6b6bcb2d`;
+matched committed files/payloads and supplied 46+33 passes are recorded in
+`docs/validation/same-read-snapshot-integration-20261005.json`. Caller-side sidecar
+publication, BMT adoption and retail acceptance remain separate.
 
-Windows admission now requires 1 GiB available physical RAM and 4 GiB current
-commit headroom, including allocated pagefile backing. AWE's build admitted at
-3.32/63.16 GiB. Configured future pagefile growth is not guaranteed capacity;
-non-Windows retains its physical floor. Coordinator25 checks already pass.
-No WSL, pagefile settings, backups, payload copies or public publication.
+Windows admission includes current allocated pagefile backing: 1 GiB available
+physical plus 4 GiB commit headroom. AWE build2 admitted at 1.69/43.73 GiB; the
+25 coordinator cases already pass. No WSL, system changes, backup generations,
+new checkouts, payload copies or public publication.
 
-Actual GUI export/report interaction, current-pin Windows build, native rendering
-and full R1/R2, M1-M6/TB1-TB6/platform/release acceptance remain open. Peer dirt and
-other consumer pins are preserved. The latest actual rendered evidence remains
+Current-pin Windows build, actual GUI export/report interaction, general
+multi-joint correction, native R1/R2, M1-M6/TB1-TB6 and platform/release gates
+remain open. Latest actual rendered evidence remains
 `docs/awe-visual-review-20260930.html#material-selection`.
 
 **Last verified runtime: qualified Granny texture selection (October 5).**

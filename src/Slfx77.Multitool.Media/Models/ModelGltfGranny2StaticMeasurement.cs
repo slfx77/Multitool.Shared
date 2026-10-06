@@ -272,7 +272,10 @@ internal sealed class ModelGltfGranny2StaticMeasurement
                         positionError = proof.MaximumEuclideanDisplacement;
                     }
                     _rawPositionExceeded |= positionError > .0005 * _plan.Options.Scale;
-                    if (PositionMotion is { } motion)
+                    // Admission needs a complete bound within the allowance, not a smaller bound
+                    // for an already accepted point. Full measurements retain every refinement.
+                    if (PositionMotion is { } motion &&
+                        (!_stopAfterExceededAllowance || positionError > .0005 * _plan.Options.Scale))
                         positionError = motion.Refine(indices, bytes, writtenWeights, original.Position, positionError, token);
                     if (RefineRejectedPositions && restPosition is not null && positionError > .0005 * _plan.Options.Scale)
                         positionError = restPosition.RefineRejected(indices, bytes, writtenWeights, original.Position,

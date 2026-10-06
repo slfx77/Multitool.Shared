@@ -1,0 +1,129 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "205317105b14c2dc51d1cfc3656809ab7b8c88d0",
+  "scope": "Skip optional position motion only for already-compliant raw points during admission; complete measurements retain their tighter minima.",
+  "status": "focused-tests-pass-consumer-check-pending",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticMeasurement.cs",
+      "sha256": "7252b13524d05407b1e0b3cfea7e2457a6f39c96c08a1a698e1ed94aac52bd36"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2MotionPreparationTests.cs",
+      "sha256": "67847a343f65c620b468b0d7c54c4573c4b694f9837f9cd3fabf9f248219a3bc"
+    }
+  ],
+  "invariants": [
+    "Original all-four-slot point admission still runs before the guard.",
+    "Normal, raw-normal length, cancellation, aggregate work charges, source identities and later rejected-point refinements are unchanged.",
+    "The same fixed position allowance applies. Admission may report a looser complete within-limit bound; full measurement still runs every optional refinement.",
+    "No serialized geometry, animation keys, textures, output format or work budgets changed."
+  ],
+  "validation": {
+    "firstBuild": {
+      "profile": "Full",
+      "errors": 0,
+      "warnings": 700,
+      "seconds": 75.01,
+      "newDiagnostics": "Two CA2201 warnings in new test, corrected by using OperationCanceledException as the progress attachment owner."
+    },
+    "firstTests": {
+      "passed": 77,
+      "failed": 0,
+      "skipped": 0
+    },
+    "finalBuild": {
+      "profile": "Full",
+      "errors": 0,
+      "warnings": 254,
+      "seconds": 28.2,
+      "changedFileDiagnostics": 0
+    },
+    "finalTests": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "scope": "Reran changed regression after exception-type-only correction; earlier77-case run covers unchanged runtime."
+    }
+  },
+  "payload": [
+    {
+      "file": "Slfx77.Multitool.Core.dll",
+      "sha256": "cafb6cad071e292304525b38481b5fa088590d4f02188f583313e348b8b97681"
+    },
+    {
+      "file": "Slfx77.Multitool.Media.dll",
+      "sha256": "e5a5182dc1b47ac86eabc147a348d377f692ba06320ce0eccb628256e912c960"
+    },
+    {
+      "file": "Slfx77.Multitool.Media.Tests.dll",
+      "sha256": "8591eb831368122917786866cc195449a1f1bf9289b9fcc24b988c24f5e1f480"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "TestOutput/near-zero-position-20261006/conditional-motion-media-build1.log",
+      "sha256": "78491b150fdeb0de3daea82ad902ac128ddd951aba7bf9181477582b8cafcfb5"
+    },
+    {
+      "path": "TestOutput/near-zero-position-20261006/conditional-motion-media-build2.log",
+      "sha256": "13220deb19563b59ae0f3a59ad6d1399e3f6e8aba5a6c624a21ccba937992131"
+    },
+    {
+      "path": "TestOutput/near-zero-position-20261006/conditional-motion-tests1/tests.xml",
+      "sha256": "ae561265a75d5eeb7ddc55913feab09e21bc52ea824ead5fd8397e58ef566e8f"
+    },
+    {
+      "path": "TestOutput/near-zero-position-20261006/conditional-motion-tests1/run.json",
+      "sha256": "4297c77083992db5f0c3674e474c33bcab35cd804bd4a9f0f74e16027fa35052"
+    },
+    {
+      "path": "TestOutput/near-zero-position-20261006/conditional-motion-tests2/tests.xml",
+      "sha256": "18ef5dba7e865386172aa25268f3cdb549050976187ede6ce6113b952f1548a4"
+    },
+    {
+      "path": "TestOutput/near-zero-position-20261006/conditional-motion-tests2/run.json",
+      "sha256": "ef877c68e39d5ffba44cd4a4ef0ee844399fb058cc935196752139c404d982e4"
+    },
+    {
+      "path": "TestOutput/near-zero-position-20261006/point-image-consumer-d27/probe.json",
+      "sha256": "510a405d8ffd2a8628c044be6f746ef2ea7976614b705cc3a6fab20102a45e4a"
+    }
+  ],
+  "review": [
+    {
+      "callable": "ModelGltfGranny2StaticMeasurement.VisitPrimitive",
+      "sha256Lf": "bef9f46ba4a54bac2f4f617ae3b6cc5c50d6f0f37f630999594fb2be4992dba8",
+      "inputVariables": "V vertices; P reached point refinements; native and destination preparation external",
+      "time": "O(V + sum of existing position/normal certificate costs). Guard O(1) per vertex and removes optional motion for compliant admission points only.",
+      "auxiliarySpace": "No additional allocation or retained storage; existing palette/cache and certificate storage unchanged.",
+      "status": "reviewed"
+    },
+    {
+      "callable": "ModelGltfGranny2MotionPreparationTests.AdmissionKeepsCompliantRawBoundsAndStillMeasuresEveryNormal",
+      "sha256Lf": "a53e328644eadc1217e9812472e0f02620eecff99604722e2613ec1a6df6f819",
+      "inputVariables": "Fixed2-node/3-vertex native fixture",
+      "time": "O(1) for fixed fixture, including bounded source and written preparation and both geometry passes",
+      "auxiliarySpace": "O(1) for fixed fixture",
+      "status": "reviewed"
+    }
+  ],
+  "latestRealRefusal": {
+    "candidate": "d27fbdf7b799955cd5dd52068047ba6f1f586c31",
+    "node": 42,
+    "vertex": 149,
+    "window": [
+      3.1044087E-11,
+      3.7252906E-11
+    ],
+    "positionBound": 0.0010493812972745384,
+    "allowance": 0.0005,
+    "motionAndPointRetryImproved": false,
+    "pointImageAvailable": false,
+    "reason": "18432 native frame tuples /12 varying lanes exceed existing1024tuple/10lane cap. No tuples evaluated; no complete image or output claimed.",
+    "retryWork": 71,
+    "retryMilliseconds": 0.7683
+  },
+  "acceptance": "No retail speedup, new animated output, GUI acceptance, consumer adoption or milestone completion is established by these focused tests."
+}

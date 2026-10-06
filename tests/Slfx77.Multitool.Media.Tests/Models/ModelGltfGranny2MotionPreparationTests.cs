@@ -87,6 +87,66 @@ public sealed class ModelGltfGranny2MotionPreparationTests
         Assert.Equal(Bytes, fixture.Source.Meshes[0].Primitives[0].SkinInfluences!.Granny2FourWeightBytes);
     }
 
+    /// <summary>An admitted motion-pass point retains its completed bound while full measurement still requests tighter minima.</summary>
+    [Fact]
+    public void AdmissionKeepsCompliantRawBoundsAndStillMeasuresEveryNormal()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var fixture = Prepare(false, token);
+        const float first = .5f;
+        const float last = .50005f;
+        var range = SceneSourcePoseBounds.Enclose(ScenePoseEvaluator.CreateSourceSpace(fixture.Source, token),
+            0, first, last, cancellationToken: token);
+        var output = ModelGltfHierarchyLocals.Output(fixture.Plan.Coordinates, token);
+        var writtenHierarchy = ModelGltfWrittenHierarchyBounds.Prepare(fixture.Written, Roots, 0, output, token);
+        var nodes = writtenHierarchy.Enclose(first, last, token, true);
+        var hierarchy = ModelGltfGranny2StaticEvidence.EncloseHierarchy(range.WorldMatrices, nodes,
+            output, first, last, true, token, true);
+        var indexed = new Dictionary<int, SceneHierarchyNodeError> { [0] = hierarchy[0], [1] = hierarchy[1] };
+        Matrix4x4[] binds = [Matrix4x4.Identity];
+        var charges = new List<int>();
+        var owner = new ModelGltfGranny2RestPosition([hierarchy[0]], binds, range, 0, output, charges.Add, token);
+        var comparison = SceneGranny2MotionComparison.TryCreate(range, Roots, nodes, output,
+            SceneSourcePoseBounds.MaximumWorkItems, charges.Add, token);
+        Assert.NotNull(comparison);
+        var motion = comparison.TryPrepareSkin(0, Joint, binds, owner.Palette, token);
+        Assert.NotNull(motion);
+        var completedRaw = fixture.Source.Meshes[0].Primitives[0].Vertices.Max(vertex =>
+            owner.Enclose(MovingSlots, PointBytes, PointWeights, vertex.Position, .0005, token));
+        Assert.InRange(completedRaw, double.Epsilon, .0005);
+        var originalBytes = fixture.Source.Meshes[0].Primitives[0].SkinInfluences!.Granny2FourWeightBytes!.ToArray();
+        var admissionProgress = new ModelGltfHierarchyProgress(new ModelGltfHierarchyWorkBudget(2, 1, 12, 3));
+        var completeProgress = new ModelGltfHierarchyProgress(new ModelGltfHierarchyWorkBudget(2, 1, 12, 3));
+        var admission = new ModelGltfGranny2StaticMeasurement(fixture.Plan, fixture.Written, range, indexed,
+            output, admissionProgress, stopAfterExceededAllowance: true) { PositionMotion = motion, RefineRejectedPositions = true };
+        var complete = new ModelGltfGranny2StaticMeasurement(fixture.Plan, fixture.Written, range, indexed,
+            output, completeProgress) { PositionMotion = motion, RefineRejectedPositions = true };
+        charges.Clear();
+
+        admission.VisitNodeRange(1, owner.Palette, range.SkinMatrices[0],
+            new ModelGltfSkinInfluenceCache(owner.Palette), owner, token);
+        complete.VisitNodeRange(1, owner.Palette, range.SkinMatrices[0],
+            new ModelGltfSkinInfluenceCache(owner.Palette), owner, token);
+
+        Assert.False(admission.Declined);
+        Assert.False(complete.Declined);
+        Assert.Equal(completedRaw, admission.MaximumPositionError);
+        Assert.InRange(complete.MaximumPositionError, 0, .0005);
+        Assert.True(complete.MaximumPositionError < admission.MaximumPositionError,
+            "Full measurement must retain its optional tighter minimum; admission already has a complete compliant bound.");
+        Assert.InRange(admission.MaximumNormalErrorDegrees, 0, .1);
+        Assert.Equal(complete.MaximumNormalErrorDegrees, admission.MaximumNormalErrorDegrees);
+        Assert.Equal(complete.MaximumRawNormalLengthChange, admission.MaximumRawNormalLengthChange);
+        Assert.Empty(charges);
+        var admitted = new OperationCanceledException();
+        admissionProgress.Attach(admitted);
+        var measured = new OperationCanceledException();
+        completeProgress.Attach(measured);
+        Assert.Equal(3L, Assert.IsType<Dictionary<string, object?>>(admitted.Data[ModelGltfHierarchyProgress.DataKey])["visitedVertices"]);
+        Assert.Equal(3L, Assert.IsType<Dictionary<string, object?>>(measured.Data[ModelGltfHierarchyProgress.DataKey])["visitedVertices"]);
+        Assert.Equal(originalBytes, fixture.Source.Meshes[0].Primitives[0].SkinInfluences!.Granny2FourWeightBytes);
+    }
+
     /// <summary>An accepted earlier vertex spends no palette work; a later failing vertex refines its own native joint.</summary>
     [Fact]
     public void PaletteRetryTargetsTheLaterStillRejectedVertex()

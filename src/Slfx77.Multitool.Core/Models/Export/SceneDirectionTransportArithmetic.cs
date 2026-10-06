@@ -146,7 +146,7 @@ internal static class SceneDirectionTransportArithmetic
         if (!(length.Low > 0)) throw Unresolved();
         if (idealOutput is not null) source = IdealNormal(idealOutput, source);
         var destination = IdealNormal(destinationReference, destinationNormal);
-        return (length, InputChange(source, destination, 1));
+        return (length, StoredInputChange(source, destination));
     }
 
     /// <summary>Compares independent completed stores without charging or inventing either side's execution arithmetic.</summary>
@@ -167,7 +167,7 @@ internal static class SceneDirectionTransportArithmetic
         if (!bothZero && (!(sourceLength.Low > 0) || !(destinationLength.Low > 0))) throw Unresolved();
         if (sourceToComparison is not null) source = IdealNormal(sourceToComparison, source);
         if (destinationToComparison is not null) destination = IdealNormal(destinationToComparison, destination);
-        return (sourceLength, destinationLength, bothZero, bothZero ? 0 : InputChange(source, destination, 1));
+        return (sourceLength, destinationLength, bothZero, bothZero ? 0 : StoredInputChange(source, destination));
     }
 
     /// <summary>Recognizes an identically zero box; signed zeros agree here while the original endpoints remain retained.</summary>
@@ -351,6 +351,56 @@ internal static class SceneDirectionTransportArithmetic
             degrees = Sum(degrees, Product(90, normalization));
         }
         return degrees;
+    }
+
+    /// <summary>Intersects independent completed-store direction bounds without adding execution or normalization error.</summary>
+    /// <param name="first">Original stored direction after its optional ideal comparison transform.</param>
+    /// <param name="last">Destination stored direction after its optional ideal comparison transform.</param>
+    /// <returns>The smaller of the existing normalized-distance bound and a qualified acute-angle bound.</returns>
+    /// <remarks>The existing calculation runs first, preserving its domain failures. The supplementary bound
+    /// does not assume equal amplitudes, correlated boxes or shared parameter values. Runtime arithmetic
+    /// remains separately charged by the calling certificate.</remarks>
+    private static double StoredInputChange(Scalar[] first, Scalar[] last) =>
+        Math.Min(InputChange(first, last, 1), AcuteInputChange(first, last));
+
+    /// <summary>Bounds an acute angle directly from outward cross-product and dot-product enclosures.</summary>
+    /// <param name="first">Three finite ideal source component intervals.</param>
+    /// <param name="last">Three finite ideal destination component intervals.</param>
+    /// <returns>A conservative degree bound, or 180 when the optional calculation supplies no improvement.</returns>
+    /// <remarks>Each vector is divided by a constant positive magnitude, preserving every direction without
+    /// interval normalization. A strictly positive dot floor proves an acute angle, where theta is at most
+    /// tan(theta) = |cross|/dot in radians. Outward arithmetic and a lower bound on pi qualify conversion to
+    /// degrees without a transcendental-function error premise. This is ideal comparison arithmetic only;
+    /// completed stores and their original lengths are never changed.</remarks>
+    private static double AcuteInputChange(Scalar[] first, Scalar[] last)
+    {
+        double firstScale = 0, lastScale = 0;
+        for (var lane = 0; lane < 3; lane++)
+        {
+            firstScale = Math.Max(firstScale, first[lane].Value.Magnitude());
+            lastScale = Math.Max(lastScale, last[lane].Value.Magnitude());
+        }
+        if (!(firstScale > 0) || !(lastScale > 0) || !double.IsFinite(firstScale) || !double.IsFinite(lastScale)) return 180;
+        Span<Bound> a = stackalloc Bound[3];
+        Span<Bound> b = stackalloc Bound[3];
+        var dot = Bound.Exact(0);
+        for (var lane = 0; lane < 3; lane++)
+        {
+            a[lane] = first[lane].Value / Bound.Exact(firstScale);
+            b[lane] = last[lane].Value / Bound.Exact(lastScale);
+            dot += a[lane] * b[lane];
+        }
+        if (!(dot.Low > 0)) return 180;
+        var crossSquared = Bound.Exact(0);
+        for (var lane = 0; lane < 3; lane++)
+        {
+            var j = (lane + 1) % 3;
+            var k = (lane + 2) % 3;
+            crossSquared += (a[j] * b[k] - a[k] * b[j]).Square();
+        }
+        var ratio = crossSquared.Sqrt() / Bound.Exact(dot.Low);
+        var degrees = (ratio * (Bound.Exact(180) / Bound.Exact(Math.BitDecrement(Math.PI)))).High;
+        return double.IsFinite(degrees) && degrees >= 0 ? Math.Min(180, degrees) : 180;
     }
 
     /// <summary>Bounds the angular change of two independently enclosed nonzero inputs through an invertible common map.</summary>

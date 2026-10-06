@@ -270,6 +270,8 @@ internal sealed class ModelGltfGranny2StaticMeasurement
                         }
                         var normal = SceneDirectionTransportCertificate.EncloseStoredNormalRange(sourceNormal,
                             map.Reference, map.DestinationErrors, local, _output, cancellationToken: token);
+                        _progress?.NativeNormalCompleted(normal.IdealDirectionErrorDegrees,
+                            normal.DestinationArithmeticErrorDegrees, normal.MaximumErrorDegrees);
                         _normal = Math.Max(_normal, normal.MaximumErrorDegrees);
                         _length = Math.Max(_length, (normal.SourceDocumentLength - Bound.Exact(1)).Magnitude());
                     }
@@ -278,6 +280,8 @@ internal sealed class ModelGltfGranny2StaticMeasurement
                         var actual = SceneGranny2SkinMath.TransformDirection(original.Normal, indices, bytes, stored!, token);
                         var normal = SceneDirectionTransportCertificate.EncloseStoredNormal(actual, map.Reference,
                             map.DestinationErrors, prepared.Normal, _output, cancellationToken: token);
+                        _progress?.NativeNormalCompleted(normal.IdealDirectionErrorDegrees,
+                            normal.DestinationArithmeticErrorDegrees, normal.MaximumErrorDegrees);
                         _normal = Math.Max(_normal, normal.MaximumErrorDegrees);
                         _length = Math.Max(_length, (normal.SourceDocumentLength - Bound.Exact(1)).Magnitude());
                     }
@@ -286,6 +290,8 @@ internal sealed class ModelGltfGranny2StaticMeasurement
                         SceneGranny2SkinBounds.TransformDirectionDefined(original.Normal, indices, bytes, sourcePalettes, storedVector!, token);
                         var normal = SceneDirectionTransportCertificate.EncloseStoredNormalRange(storedVector!, map.Reference,
                             map.DestinationErrors, prepared.Normal, _output, cancellationToken: token);
+                        _progress?.NativeNormalCompleted(normal.IdealDirectionErrorDegrees,
+                            normal.DestinationArithmeticErrorDegrees, normal.MaximumErrorDegrees);
                         _normal = Math.Max(_normal, normal.MaximumErrorDegrees);
                         _length = Math.Max(_length, (normal.SourceDocumentLength - Bound.Exact(1)).Magnitude());
                     }

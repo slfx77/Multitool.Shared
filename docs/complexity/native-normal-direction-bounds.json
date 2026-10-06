@@ -1,0 +1,77 @@
+{
+  "schema": "callable-review-v1",
+  "scope": "Completed-store normal direction bound and constant-space native attribution; other unchanged callable reviews remain historical.",
+  "hashDefinition": "Exact full-file SHA-256; subsequent edits invalidate affected rows.",
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneDirectionTransportArithmetic.cs",
+      "sourceSha256": "7ed52f2b3f851b2ac13274e9ddc32eb683f7806615be3f4feaab65f2dccc63ee",
+      "callables": [
+        "CompareStoredNormalRange(ReadOnlySpan<Bound>, SceneAffineMatrixEnvelope, Scalar[], SceneAffineMatrixEnvelope?)",
+        "CompareStoredNormalPair(ReadOnlySpan<Bound>, ReadOnlySpan<Bound>, SceneAffineMatrixEnvelope?, SceneAffineMatrixEnvelope?)",
+        "StoredInputChange(Scalar[], Scalar[])",
+        "AcuteInputChange(Scalar[], Scalar[])"
+      ],
+      "time": "O(1) fixed three-component and 3x3 arithmetic. Existing normalized-distance bound executes before optional cross/dot work.",
+      "auxiliarySpace": "O(1); six stack intervals and fixed scalar/matrix temporaries.",
+      "assumptionsAndExternalCosts": "Each vector uses an independent positive constant scale. Positive dot lower bound qualifies theta <= tan(theta); outward arithmetic and a lower pi bound convert radians to degrees. Both independent bounds cover the same vector pairs, so their minimum remains an enclosure. No time correlation, equal amplitude, or unqualified transcendental accuracy is assumed. Existing domain failures, reflection signs, raw lengths and separate destination runtime charges remain. Optional nonacute/nonfinite results return the geometric 180-degree bound.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyProgress.cs",
+      "sourceSha256": "efa324e57fa4347bb68c8ddb5036078e7b95b73671a7ea9385ec680b7fb2efa2",
+      "callables": [
+        "Begin(int, (float, float)?, int)",
+        "NativeNormalCompleted(double, double, double)",
+        "NativeNormalSnapshot((double, double, double, int?, int?, int?)?)",
+        "Refined(NotSupportedException)",
+        "Refined(string)",
+        "Attach(Exception)"
+      ],
+      "time": "O(1) for six scalar attribution fields; existing bounded snapshot and exception-data work remains.",
+      "auxiliarySpace": "O(1) retained fields and fixed-size terminal dictionaries; no proof or source retention.",
+      "assumptionsAndExternalCosts": "Only completed native normal certificates supply values. Largest per-window bound keeps its own source identity; equal maxima keep first. Begin clears current attribution, numeric refusal copies last, structural refusal clears it. Diagnostic-only values never enter numerical acceptance, counters, cancellation or serialized model output.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticMeasurement.cs",
+      "sourceSha256": "0ad051503f7f21e95117fa95307a3de77c0eb11c8f633a7b8c35396195af4ed8",
+      "callables": [
+        "VisitPrimitive"
+      ],
+      "time": "Existing O(V*S + C) geometry traversal for V vertices, S influence slots and C external certificate cost. Adds O(1) copied scalar getters per completed native normal.",
+      "auxiliarySpace": "Existing O(S) influence scratch and certificate work; diagnostic addition O(1).",
+      "assumptionsAndExternalCosts": "All three native normal branches feed existing proof getters to the optional progress owner. No repeated numerical evaluation, source mutation, partial acceptance or new budget.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneStoredNormalAcuteAngleTests.cs",
+      "sourceSha256": "5953689c106c526e4c9d5bb65246e66ca49842f161e693e6ee340dc49579c660",
+      "callables": [
+        "RadialAmplitudeDoesNotBecomeAngularError",
+        "AcuteWedgeEnclosesTrueAngleWithLinearWidth",
+        "ObliqueBoxesRetainIndependentCornerCoverage",
+        "RangeComparisonLeavesDestinationArithmeticUnchanged",
+        "NonacuteAndUndefinedDirectionsKeepOriginalPolicy",
+        "Corner",
+        "Angle"
+      ],
+      "time": "O(1) bounded cases; oblique controls compare 8*8 independent corner pairs. External assertion formatting on failure is separate.",
+      "auxiliarySpace": "O(1) fixture boxes, complete proof outputs and test diagnostics.",
+      "assumptionsAndExternalCosts": "Eight cases use independent scalar angles, wide/extreme amplitude boxes, exact reflection, existing undefined/zero/cancellation policy and equal destination execution terms. These are bounds checks, not actual conversion throughput or rendered fidelity.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyProgressTests.cs",
+      "sourceSha256": "e92175a63ca55896aa13213ff1cfc1e085b356b98637cb40b43679afdc9dea92",
+      "callables": [
+        "NativeNormalSnapshotRetainsLargestWindowBoundAndFirstEqualIdentity",
+        "NativeNormalSnapshotDoesNotAttributeStructuralOrUnmeasuredRefusal"
+      ],
+      "time": "O(1) fixed progress transitions and diagnostic snapshots.",
+      "auxiliarySpace": "O(1) bounded fixtures and snapshot dictionaries.",
+      "assumptionsAndExternalCosts": "Tests preserve work counters and check maximum identity, equal ties, snapshot ownership, next-window invalidation and structural refusal. No timing threshold or implementation-count-only test.",
+      "status": "source-reviewed; execution recorded separately"
+    }
+  ]
+}

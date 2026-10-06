@@ -210,6 +210,101 @@ public sealed class ModelGltfHierarchyProgressTests
         foreach (var name in timingNames) Assert.True(Assert.IsType<double>(data[name]) >= 0);
     }
 
+    /// <summary>Normal diagnostics retain the largest visited bound and its own components and identity across traversal.</summary>
+    [Fact]
+    public void NativeNormalSnapshotRetainsLargestWindowBoundAndFirstEqualIdentity()
+    {
+        var work = new ModelGltfHierarchyWorkBudget(1, 1, 4, 1);
+        var progress = new ModelGltfHierarchyProgress(work);
+        progress.Begin(2, (.25f, .5f), 1);
+        progress.SetStage("geometry");
+        progress.LocateNode(82);
+        progress.LocatePrimitive(7);
+        progress.VisitVertex(155);
+        progress.NativeNormalCompleted(.01, .02, .03);
+        progress.VisitVertex(156);
+        progress.NativeNormalCompleted(.001, .002, .003);
+        progress.LocatePrimitive(8);
+        progress.VisitVertex(0);
+        progress.NativeNormalCompleted(.02, .01, .03);
+        progress.SetStage("palette");
+        var failure = new OperationCanceledException();
+        progress.Attach(failure);
+        var data = Assert.IsType<Dictionary<string, object?>>(failure.Data[ModelGltfHierarchyProgress.DataKey]);
+        var first = Assert.IsType<Dictionary<string, object?>>(data["nativeNormal"]);
+        Assert.Equal(.01, first["idealDirectionErrorDegrees"]);
+        Assert.Equal(.02, first["destinationArithmeticErrorDegrees"]);
+        Assert.Equal(.03, first["maximumErrorDegrees"]);
+        Assert.Equal(82, first["node"]);
+        Assert.Equal(7, first["primitive"]);
+        Assert.Equal(155, first["vertex"]);
+
+        progress.SetStage("geometry");
+        progress.LocateNode(83);
+        progress.LocatePrimitive(2);
+        progress.VisitVertex(4);
+        progress.NativeNormalCompleted(.06, .04, .1);
+        progress.Declined(.0001, .1, .02);
+        progress.Refined("Native geometry window exceeds its fixed allowance.");
+        progress.Begin(3, (.5f, .75f), 0);
+        progress.Attach(failure);
+        data = Assert.IsType<Dictionary<string, object?>>(failure.Data[ModelGltfHierarchyProgress.DataKey]);
+        Assert.Null(data["nativeNormal"]);
+        var refused = Assert.IsType<Dictionary<string, object?>>(data["lastRefusedNativeNormal"]);
+        Assert.Equal(.06, refused["idealDirectionErrorDegrees"]);
+        Assert.Equal(.04, refused["destinationArithmeticErrorDegrees"]);
+        Assert.Equal(.1, refused["maximumErrorDegrees"]);
+        Assert.Equal(83, refused["node"]);
+        Assert.Equal(2, refused["primitive"]);
+        Assert.Equal(4, refused["vertex"]);
+        Assert.Equal(6, refused.Count);
+        Assert.All(refused.Values, static value => Assert.True(value is double or int));
+        Assert.Equal(.03, first["maximumErrorDegrees"]);
+        Assert.Equal(155, first["vertex"]);
+        Assert.Equal(0, data["attempts"]);
+        Assert.Equal(0, data["sourceWork"]);
+        Assert.Equal(0, data["acceptedWindows"]);
+        Assert.Equal(1, data["refinedAttempts"]);
+    }
+
+    /// <summary>Structural or unattributed refusals clear normal attribution without altering prior exception snapshots.</summary>
+    [Fact]
+    public void NativeNormalSnapshotDoesNotAttributeStructuralOrUnmeasuredRefusal()
+    {
+        var progress = new ModelGltfHierarchyProgress(new ModelGltfHierarchyWorkBudget(1, 1, 4, 1));
+        progress.Begin(2, (.25f, .5f), 1);
+        progress.SetStage("geometry");
+        progress.LocateNode(82);
+        progress.LocatePrimitive(7);
+        progress.VisitVertex(155);
+        progress.NativeNormalCompleted(.06, .04, .1);
+        progress.Declined(.0001, .1, .02);
+        progress.Refined("Native geometry window exceeds its fixed allowance.");
+        var original = new OperationCanceledException();
+        progress.Attach(original);
+        var retained = Assert.IsType<Dictionary<string, object?>>(original.Data[ModelGltfHierarchyProgress.DataKey]);
+
+        // Even a structural refusal in the same attempt cannot borrow the preceding numeric attribution.
+        progress.Refined(new NotSupportedException("unsupported source domain"));
+        var later = new OperationCanceledException();
+        progress.Attach(later);
+        var cleared = Assert.IsType<Dictionary<string, object?>>(later.Data[ModelGltfHierarchyProgress.DataKey]);
+        Assert.Null(cleared["nativeNormal"]);
+        Assert.Null(cleared["lastRefusedNativeNormal"]);
+
+        progress.Begin(3, (.5f, .75f), 0);
+        progress.LocateNode(90);
+        progress.LocatePrimitive(1);
+        progress.VisitVertex(3);
+        progress.NativeNormalCompleted(.02, .03, .05);
+        progress.Refined("Unmeasured window rejection.");
+        progress.Attach(later);
+        cleared = Assert.IsType<Dictionary<string, object?>>(later.Data[ModelGltfHierarchyProgress.DataKey]);
+        Assert.Null(cleared["lastRefusedNativeNormal"]);
+        Assert.Equal(.1, Assert.IsType<Dictionary<string, object?>>(retained["nativeNormal"])["maximumErrorDegrees"]);
+        Assert.Equal(.1, Assert.IsType<Dictionary<string, object?>>(retained["lastRefusedNativeNormal"])["maximumErrorDegrees"]);
+    }
+
     /// <summary>Point diagnostics copy scalar values and cannot survive a new vertex, partial witness or phase.</summary>
     [Fact]
     public void NativePositionSnapshotCannotRetainEarlierVertexOrPartialWitness()

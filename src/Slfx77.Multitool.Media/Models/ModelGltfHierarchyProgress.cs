@@ -46,6 +46,8 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
     private double? _declinedPosition;
     private double? _declinedNormal;
     private double? _declinedLength;
+    private (double Ideal, double Destination, double Maximum, int? Node, int? Primitive, int? Vertex)? _nativeNormal;
+    private (double Ideal, double Destination, double Maximum, int? Node, int? Primitive, int? Vertex)? _refusedNativeNormal;
     private readonly (Bound Source, Bound Witness, double Difference, double Residual)[] _nativePositionAxes =
         new (Bound, Bound, double, double)[3];
     private double? _nativePositionOriginal;
@@ -66,6 +68,7 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
         _declinedPosition = null;
         _declinedNormal = null;
         _declinedLength = null;
+        _nativeNormal = null;
         LocateNode(null);
     }
 
@@ -114,6 +117,33 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
         _visitedVertices++;
         ClearNativePosition();
     }
+
+    /// <summary>Retains scalar attribution for the largest completed native normal bound in the current window.</summary>
+    /// <param name="idealDegrees">The completed proof's ideal source-to-destination direction error.</param>
+    /// <param name="destinationDegrees">The same proof's destination arithmetic error radius.</param>
+    /// <param name="maximumDegrees">The same proof's already computed combined angular bound.</param>
+    /// <remarks>Equal maxima retain the first visited source identity. This diagnostic does not retain the proof,
+    /// change its numerical bounds or claim that the current visited prefix covers the complete window.</remarks>
+    internal void NativeNormalCompleted(double idealDegrees, double destinationDegrees, double maximumDegrees)
+    {
+        if (_nativeNormal is { } previous && maximumDegrees <= previous.Maximum) return;
+        _nativeNormal = (idealDegrees, destinationDegrees, maximumDegrees, _node, _primitive, _vertex);
+    }
+
+    /// <summary>Copies one completed native normal attribution into a fixed set of owned scalar values.</summary>
+    /// <param name="normal">Current-window or last-refused attribution, or null when none remains applicable.</param>
+    /// <returns>A scalar-only diagnostic dictionary, or null; no proof or source buffer is retained.</returns>
+    private static Dictionary<string, object?>? NativeNormalSnapshot(
+        (double Ideal, double Destination, double Maximum, int? Node, int? Primitive, int? Vertex)? normal) =>
+        normal is { } value ? new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["idealDirectionErrorDegrees"] = value.Ideal,
+            ["destinationArithmeticErrorDegrees"] = value.Destination,
+            ["maximumErrorDegrees"] = value.Maximum,
+            ["node"] = value.Node,
+            ["primitive"] = value.Primitive,
+            ["vertex"] = value.Vertex
+        } : null;
 
     /// <summary>Copies the completed authoritative point reference without retaining its proof or source buffers.</summary>
     /// <param name="source">Three reference intervals from the mandatory native position proof.</param>
@@ -251,6 +281,9 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
     internal void Refined(NotSupportedException failure)
     {
         Refined(failure.Message);
+        // A structural refusal does not attribute its failure to a completed normal comparison.
+        _nativeNormal = null;
+        _refusedNativeNormal = null;
         if (failure.Data[ModelGltfSkinPositionFailure.DataKey] is not IReadOnlyDictionary<string, object> point) return;
         if (point.TryGetValue("node", out var node) && node is int nodeIndex) _refusedNode = nodeIndex;
         if (point.TryGetValue("vertex", out var vertex) && vertex is int vertexIndex) _refusedVertex = vertexIndex;
@@ -272,6 +305,7 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
         _refusedPosition = _declinedPosition;
         _refusedNormal = _declinedNormal;
         _refusedLength = _declinedLength;
+        _refusedNativeNormal = _declinedNormal.HasValue ? _nativeNormal : null;
     }
 
     /// <summary>Adds an owned snapshot to the original terminal failure without replacing it or its cancellation token.</summary>
@@ -301,6 +335,7 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
             ["declinedNormalDegrees"] = _declinedNormal,
             ["declinedRawNormalLengthChange"] = _declinedLength,
             ["nativePosition"] = NativePositionSnapshot(),
+            ["nativeNormal"] = NativeNormalSnapshot(_nativeNormal),
             ["localMilliseconds"] = _localTicks * 1000d / Stopwatch.Frequency,
             ["geometryMilliseconds"] = _geometryTicks * 1000d / Stopwatch.Frequency,
             ["sourceMilliseconds"] = _sourceTicks * 1000d / Stopwatch.Frequency,
@@ -317,7 +352,8 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
             ["lastRefusedBound"] = _refusedBound,
             ["lastRefusedPositionBound"] = _refusedPosition,
             ["lastRefusedNormalDegrees"] = _refusedNormal,
-            ["lastRefusedRawNormalLengthChange"] = _refusedLength
+            ["lastRefusedRawNormalLengthChange"] = _refusedLength,
+            ["lastRefusedNativeNormal"] = NativeNormalSnapshot(_refusedNativeNormal)
         };
     }
 }

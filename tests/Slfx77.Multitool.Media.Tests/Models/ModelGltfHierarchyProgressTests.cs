@@ -14,6 +14,7 @@ public sealed class ModelGltfHierarchyProgressTests
     private static readonly double[] AttributedOriginal = [.3, .4, .5];
     private static readonly bool[] AttributedWins = [true, false, true];
     private static readonly int[] AttributedSources = [2, 1, 0];
+    private static readonly float[] RefusedWindow = [.25f, .5f];
 
     /// <summary>A terminal resource refusal retains its original identity and complete consumed source-work count.</summary>
     [Fact]
@@ -138,7 +139,7 @@ public sealed class ModelGltfHierarchyProgressTests
         Assert.Equal(2, data["lastRefusedClip"]);
     }
 
-    /// <summary>Current geometry and work counters are copied, while a new window clears stale placement identities.</summary>
+    /// <summary>A canceled follow-up retains the preceding refusal's maxima while clearing current-window geometry and keeping work cumulative.</summary>
     [Fact]
     public void NativeStageSnapshotOwnsCurrentGeometryAndCumulativeWork()
     {
@@ -155,6 +156,7 @@ public sealed class ModelGltfHierarchyProgressTests
         progress.LocatePrimitive(7);
         progress.VisitVertex(155);
         progress.Declined(.0006, .02, .01);
+        progress.Refined("Native geometry window exceeds its fixed allowance.");
         progress.RequestedKey();
         progress.RequestedKey();
         progress.RefinementCompleted();
@@ -190,6 +192,20 @@ public sealed class ModelGltfHierarchyProgressTests
         Assert.Null(next["declinedPositionBound"]);
         Assert.Null(next["declinedNormalDegrees"]);
         Assert.Null(next["declinedRawNormalLengthChange"]);
+        Assert.Equal(.0006, next["lastRefusedPositionBound"]);
+        Assert.Equal(.02, next["lastRefusedNormalDegrees"]);
+        Assert.Equal(.01, next["lastRefusedRawNormalLengthChange"]);
+        Assert.Equal(2, next["lastRefusedClip"]);
+        Assert.Equal(RefusedWindow, Assert.IsType<float[]>(next["lastRefusedWindow"]));
+        // A later structural refusal cannot inherit an earlier window's incomplete numeric maxima.
+        progress.Refined(new NotSupportedException("unsupported source domain"));
+        var refused = new NotSupportedException();
+        progress.Attach(refused);
+        var final = Assert.IsType<Dictionary<string, object?>>(refused.Data[ModelGltfHierarchyProgress.DataKey]);
+        Assert.Null(final["lastRefusedPositionBound"]);
+        Assert.Null(final["lastRefusedNormalDegrees"]);
+        Assert.Null(final["lastRefusedRawNormalLengthChange"]);
+        Assert.Equal(.0006, next["lastRefusedPositionBound"]);
         ReadOnlySpan<string> timingNames = ["sourceMilliseconds", "destinationMilliseconds", "paletteMilliseconds"];
         foreach (var name in timingNames) Assert.True(Assert.IsType<double>(data[name]) >= 0);
     }

@@ -36,6 +36,9 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
     private int? _refusedNode;
     private int? _refusedVertex;
     private double? _refusedBound;
+    private double? _refusedPosition;
+    private double? _refusedNormal;
+    private double? _refusedLength;
     private int? _node;
     private int? _primitive;
     private int? _vertex;
@@ -254,8 +257,9 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
         if (point.TryGetValue("vertexBound", out var bound) && bound is double displacement) _refusedBound = displacement;
     }
 
-    /// <summary>Records a measured-window rejection without manufacturing a numerical exception.</summary>
+    /// <summary>Records a measured-window rejection and its incomplete maxima before the next attempt clears them.</summary>
     /// <param name="reason">Bounded diagnostic reason; it does not change the coordinator's admission decision.</param>
+    /// <remarks>The last rejected prefix remains diagnostic only and cannot contribute to accepted evidence.</remarks>
     internal void Refined(string reason)
     {
         _refined++;
@@ -265,6 +269,9 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
         _refusedNode = null;
         _refusedVertex = null;
         _refusedBound = null;
+        _refusedPosition = _declinedPosition;
+        _refusedNormal = _declinedNormal;
+        _refusedLength = _declinedLength;
     }
 
     /// <summary>Adds an owned snapshot to the original terminal failure without replacing it or its cancellation token.</summary>
@@ -307,7 +314,10 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
             ["lastRefusedWindow"] = _refusedWindow is { } refused ? new[] { refused.First, refused.Last } : null,
             ["lastRefusedNode"] = _refusedNode,
             ["lastRefusedVertex"] = _refusedVertex,
-            ["lastRefusedBound"] = _refusedBound
+            ["lastRefusedBound"] = _refusedBound,
+            ["lastRefusedPositionBound"] = _refusedPosition,
+            ["lastRefusedNormalDegrees"] = _refusedNormal,
+            ["lastRefusedRawNormalLengthChange"] = _refusedLength
         };
     }
 }

@@ -2,7 +2,7 @@
   "schema": "component-validation-v1",
   "date": "2026-10-06",
   "baseCommit": "8d64404f09dfa5b797eb16b412ae1402ce993324",
-  "status": "component-pass-consumer-pending",
+  "status": "component-and-consumer-build-pass-retail-native-animation-incomplete",
   "scope": "Complete bounded stored quaternion finalization images for admitted native Granny 2 source windows",
   "sources": [
     {
@@ -137,8 +137,143 @@
     }
   },
   "remaining": [
-    "Actual committed AWE consumer build and real Reporter native operation.",
+    "Real native animation conversion remains incomplete; accepted AWE pin is unchanged.",
     "Independent saved GLB and Blender animation verification remains open.",
     "Full M1-M6 and TB1-TB6 remain active; component tests do not establish application/release acceptance."
-  ]
+  ],
+  "consumer": {
+    "applicationCommit": "dabd017cf1bbdf847ef52244af5509973e68382b",
+    "sharedCandidate": "93fbb2903a34c39f9bcf5588425b9ddf35a54b58",
+    "acceptedPin": "703e34e6089a500eb846f3cd637383177f502b30",
+    "receipt": "../AweMultitool/docs/validation/granny2-rotation-images-adoption-20261006.json",
+    "build": "Full563/0,163.74s",
+    "retail": "120s cancellation without output; no watchdog kill; peak107798528 bytes",
+    "lastRefusal": "node42/vertex161 .0005882848252106441 over[3.1044087E-11,3.4148497E-11]"
+  },
+  "followup": {
+    "path": "TestOutput/near-zero-position-20261006/rotation-images-consumer/probe.json",
+    "sha256": "9eb2254c468a9cf378da7cf4994bfbaa0edeff44a1387f15889c94ffc8ade535",
+    "passed": true,
+    "seconds": 43.1944442,
+    "maximumSelected": 0.0007605010464847394,
+    "refusedVertex": 161,
+    "refusedRawMotion": 0.0017856912436267412,
+    "refusedSelected": 0.0005882848252106441,
+    "worstVertex": 512,
+    "worstRawMotion": 0.000992066982220102,
+    "worstSelected": 0.0007605010464847394,
+    "rotationImages": [
+      {
+        "node": 0,
+        "name": "Bip01",
+        "tuples": 8,
+        "rawCounts": [
+          2,
+          2,
+          1,
+          2
+        ],
+        "currentWidths": [
+          0,
+          0,
+          0,
+          5.960464477539063E-08
+        ],
+        "completeImageWidths": [
+          0,
+          0,
+          0,
+          5.960464477539063E-08
+        ]
+      },
+      {
+        "node": 23,
+        "name": "Bip01 L UpperArm",
+        "tuples": 72,
+        "rawCounts": [
+          3,
+          2,
+          3,
+          4
+        ],
+        "currentWidths": [
+          1.862645149230957E-08,
+          5.960464477539063E-08,
+          3.725290298461914E-08,
+          1.7881393432617188E-07
+        ],
+        "completeImageWidths": [
+          1.862645149230957E-08,
+          5.960464477539063E-08,
+          3.725290298461914E-08,
+          1.7881393432617188E-07
+        ]
+      },
+      {
+        "node": 34,
+        "name": "Bip01 R Forearm",
+        "tuples": 4,
+        "rawCounts": [
+          1,
+          2,
+          2,
+          1
+        ],
+        "currentWidths": [
+          0,
+          4.440892098500626E-16,
+          2.980232238769531E-08,
+          0
+        ],
+        "completeImageWidths": [
+          0,
+          4.440892098500626E-16,
+          2.980232238769531E-08,
+          0
+        ]
+      },
+      {
+        "node": 35,
+        "name": "Bip01 R Hand",
+        "tuples": 2,
+        "rawCounts": [
+          1,
+          2,
+          1,
+          1
+        ],
+        "currentWidths": [
+          0,
+          7.450580596923828E-09,
+          0,
+          0
+        ],
+        "completeImageWidths": [
+          0,
+          7.450580596923828E-09,
+          0,
+          0
+        ]
+      }
+    ],
+    "palettes": [
+      {
+        "slot": 0,
+        "width": 5.960464477539063E-08,
+        "endpointBitsEqual": false
+      },
+      {
+        "slot": 28,
+        "width": 0.00026702880859375,
+        "endpointBitsEqual": false
+      },
+      {
+        "slot": 41,
+        "width": 0.00018310546875,
+        "endpointBitsEqual": false
+      }
+    ],
+    "conclusion": "The finalized rotation boxes already equal exhaustive runtime images for varying nodes0/23/34/35. Remaining amplification occurs through hierarchy/palette and source/destination execution-error bounds; no more finalizer contraction is justified by this probe. Root0 changes by one Float32 step over this window, unlike the previous narrower refusal. Endpoint palettes differ, so constant-pose reuse is invalid.",
+    "next": "Trace joint41 and joint28 source world/palette image composition and the existing point-recurrence rounding allowances. Assess a bounded complete native hierarchy image refinement after original admission, reusing existing contracts. Preserve source precision, signs, actual matrix stores, work accounting and fixed export thresholds. No new export or same-window performance claim."
+  }
 }

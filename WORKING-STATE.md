@@ -10,51 +10,49 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
-**Active: finish real native animation conversion; isolate upper-arm quaternion bounds (October 6).**
+**Active: finish real native animation conversion; tighten hierarchy/palette bounds (October 6).**
 
-Shared `e3d3a882` propagates completed palette images into the owned native and
-written motion errors. All Full/Start/End Value/First/Second fields remain
-unchanged; original palette/window/output correspondence and admission stay
-in force. Both image passes finish before error contraction. Each sixteen-lane
-update is atomic; six additional passes per joint are charged under the existing
-work ceiling, with no retained allocation. Full Core/test build758/0 (79.23s)
-and196 cases pass, including six new error/reference/cancellation/constructor
-integration cases. No changed-file diagnostics or changed fidelity/time limits.
+Shared `93fbb290` adds complete stored quaternion finalization images after the
+original domain/sign/precision admission. The existing 256-tuple domain logic is
+shared with ordinary TRS images; native accumulation and normalization are reused.
+Stable nonsingleton windows only; exact rotations skip work. Unsupported/capped
+or inconsistent evidence retains the original image; cancellation is atomic.
+No new keys, persistent cache, fidelity threshold or resource ceiling. Per-cell
+work is explicitly bounded. Full Core/test build511/0 (56.31s),187 cases including
+12 new cases pass; no changed-file diagnostics. Earlier build763/0 had five new
+style findings, corrected before the final build/test. Warning totals reflect
+incremental graph execution, not repository-wide remediation.
 
-AWE `cf3c656` records build33 Full563/0 (158.59s). Actual Reporter still cancels
-at120s without output or watchdog kill, peak100864000 bytes. Two batches116keys;
-refusal node42/vertex429 .0006152362814981285 over[3.2984344E-11,3.3081357E-11].
-Matching probe in34.09s reproduces the refusal. Raw motion now .0006347587254882658
-at429, selected .0006152362814981285; full worst677 .0019656715788545815,
-raw .001970367214253295. Source errors .00113036/.00110206/.000365008 dominate
-target .000238069/.000210391/.000129965; endpoint residuals about1E-5. Arithmetic
-propagation is connected but native conversion is still incomplete.
+AWE `dabd017` records candidate build34 Full563/0 (163.74s). Actual Reporter still
+cancels at120s without output or watchdog kill, peak107798528 bytes. Two repair
+batches116keys; last refusal42/161 .0005882848252106441 over
+[3.1044087E-11,3.4148497E-11]. Accepted pin703e34e6 remains unchanged; working
+93fbb290 is a tested candidate, not completed animation adoption.
 
-A second same-payload source-stage probe adds two singleton source enclosures.
-All inspected endpoint frame/local/world/skin intervals have zero width. Whole
-window ancestors through22 LClavicle also have zero width. First width is at23
-LUpperArm: Pc24, Translation+Rotation, sign1, quaternion6.556510925292969E-7;
-local1.5497207641601562E-6, world1.6093254089355469E-6. Descendant local frames
-are singleton, but world widths grow to .0001220703125 at28 LFinger12 and skin
-width .001129150390625. Slot24 skin width .00031280517578125; slot0 stays exact.
-Endpoint palettes differ, so a constant-pose shortcut is invalid. Native world
-composition uses frame+parent directly, not the local matrix.
+The matching bounded probe finishes in43.19s and reproduces that refusal exactly.
+Full worst512 is .0007605010464847394; raw motion .000992066982220102. At161,
+raw motion .0017856912436267412 cannot improve the selected .0005882848252106441.
+Source and destination execution bounds dominate tiny endpoint residuals and
+curvature. Final rotation boxes now equal exhaustive runtime images at varying
+nodes0/23/34/35 (8/72/4/2 raw tuples). No further finalizer tightening is justified.
+Root0 changes one Float32 step over this window; palette28 width .00026702880859375,
+palette41 .00018310546875. Endpoint palettes differ, so constant-pose reuse is
+invalid. These are different refusal windows, not a controlled performance test.
 
-Next: instrument node23 raw stored quaternion curve ranges, accumulated norm,
-normalization factor and final stores. Existing BoundArithmetic already uses
-exact monotone endpoint images; avoid another generic rounding change. Determine
-finite Float32 input-lattice sizes before proposing bounded exhaustive finalizer
-images. Preserve original domain/sign/precision/normalization branches, and do
-not treat endpoint samples as whole-window proof. This next stage is not coded.
+Next: trace joint41/joint28 native world/palette composition and existing
+SceneGranny2WorldPointImages rounding allowances. Assess a bounded complete
+hierarchy image refinement using existing source ownership and original admission;
+retain all source precisions, signs, stores, work accounting and export thresholds.
+Do not restart quaternion normalization work or assume endpoint constancy.
 
-Receipts: Shared `docs/validation/motion-palette-errors-20261006.json`; AWE
-`docs/validation/motion-palette-errors-adoption-20261006.json`. Ignored probe
-`TestOutput/near-zero-position-20261006` now includes source-stage summaries in
-`palette-source-stages`; earlier raw results stay untouched. All owned heavy
-jobs terminal. Accepted AWE pin703e34e6 remains unchanged; workinge3d3a882 is a
-candidate only. Peer dirt/BMT claims and pins preserved. Full M1-M6/TB1-TB6,
+Receipts: `docs/validation/granny2-rotation-images-20261006.json`; AWE
+`docs/validation/granny2-rotation-images-adoption-20261006.json`. Ignored diagnostic
+`TestOutput/near-zero-position-20261006/rotation-images-consumer` uses the actual
+build34 payload and retained inputs; earlier evidence remains. All owned heavy
+jobs terminal. Peer changes/BMT claims/pins preserved. Full M1-M6/TB1-TB6,
 Blender, native animation, GUI and release gates remain open. No WSL, backup,
 new checkout, payload copy or publication.
+
 **Last verified runtime: qualified Granny texture selection (October 5).**
 
 Canonical AWE `3a049ca` uses retained LCP engine texture-selection rules for the

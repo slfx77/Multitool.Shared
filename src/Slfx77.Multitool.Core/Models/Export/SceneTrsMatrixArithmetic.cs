@@ -116,7 +116,9 @@ public static class SceneTrsMatrixArithmetic
     /// <exception cref="NotSupportedException">Input evidence is malformed or intermediate Float32 finiteness is not proved.</exception>
     /// <remarks>Polynomial differences retain the same moving reference in both evaluations. Runtime arithmetic
     /// is bounded separately over the perturbed quaternion image by the existing schedule proof. No equality
-    /// between independently executed source and destination operations is assumed. Work and storage are constant.</remarks>
+    /// between independently executed source and destination operations is assumed. After original finite admission,
+    /// independently stored runtime images may further contract complete errors against the same ideal matrix.
+    /// This preserves lanes independent of an uncertain quaternion component. Work and storage are constant.</remarks>
     public static double[] RotationComponentErrors(IReadOnlyList<B> reference,
         IReadOnlyList<double> inputErrors, double referenceNorm)
     {
@@ -170,6 +172,15 @@ public static class SceneTrsMatrixArithmetic
                 var index = row * 4 + column;
                 arithmetic[index] = A.Add(arithmetic[index], sensitivity);
             }
+        if (SceneTrsQuaternionImages.TryRuntimeImages(actual, out var runtime))
+        {
+            var ideal = Matrix(reference);
+            for (var lane = 0; lane < arithmetic.Length; lane++)
+            {
+                var distance = (runtime[lane] - ideal[lane]).Magnitude();
+                if (double.IsFinite(distance)) arithmetic[lane] = Math.Min(arithmetic[lane], distance);
+            }
+        }
         return arithmetic;
     }
 

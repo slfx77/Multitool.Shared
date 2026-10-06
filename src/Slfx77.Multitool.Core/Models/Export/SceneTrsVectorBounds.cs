@@ -14,7 +14,15 @@ public static class SceneTrsVectorBounds
     /// <returns>Complete absolute deviation for weighted, difference-form and fused interpolation.</returns>
     /// <exception cref="NotSupportedException">A required operation may leave the finite Float32 profile.</exception>
     /// <remarks>The rounded fraction remains in zero through one. The same fraction occurs in both weighted
-    /// terms; only the complement and executed arithmetic receive independent rounding allowances.</remarks>
+    /// terms; only the complement and executed arithmetic receive independent rounding allowances.
+    /// Equal signed-unit controls retain their exact stored result after the original finite checks:
+    /// difference-form interpolation has zero delta; weighted interpolation has exact unit products.
+    /// For a stored fraction at least one half the complement is exact by Sterbenz's lemma. Below
+    /// one half its rounding deviation is at most 2^-25, inside the unit's nearest-even rounding
+    /// cell, including the lower midpoint which rounds to the even unit. Fused evaluation removes
+    /// intermediate rounding without changing that result. Arbitrary equal controls are not exact.</remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Only exactly equal signed-unit controls prove zero interpolation error; a tolerance would erase real motion or rounding.")]
     public static double DestinationError(float first, float last, double fractionError)
     {
         if (first.Equals(0f) && last.Equals(0f)) return 0;
@@ -29,7 +37,8 @@ public static class SceneTrsVectorBounds
         var differenceError = A.Round(difference);
         var additive = A.Add(timing, A.Add(differenceError, A.Round(A.Add(difference, differenceError))));
         additive = A.Add(additive, A.Round(A.Add(magnitude, additive)));
-        return Math.Max(weighted, additive);
+        var original = Math.Max(weighted, additive);
+        return first.Equals(last) && Math.Abs(first).Equals(1f) ? 0 : original;
     }
 
     /// <summary>Encloses source weighted binary64 interpolation and its final Float32 store around an exact reference.</summary>

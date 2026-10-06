@@ -48,7 +48,7 @@ internal static class SceneTrsLocalTaylor
         Span<Node> rotation = stackalloc Node[4];
         Vector(tracks[0], branches[0], rest.Translation, first, last, translation);
         Vector(tracks[2], branches[2], rest.Scale, first, last, scale);
-        var (rotationError, referenceNorm) = Rotation(tracks[1], branches[1], rest.Rotation,
+        var (rotationError, referenceNorm, componentErrors) = Rotation(tracks[1], branches[1], rest.Rotation,
             first, last, rotation);
         var quaternion = new B[4];
         for (var lane = 0; lane < 4; lane++) quaternion[lane] = rotation[lane].Value;
@@ -73,11 +73,55 @@ internal static class SceneTrsLocalTaylor
             if (Math.Max(Math.Abs(lane.LowInclusive), Math.Abs(lane.HighInclusive)) > float.MaxValue)
                 throw new NotSupportedException("Written local motion may leave the admitted finite Float32 domain.");
         }
+        if (componentErrors.Length == 4)
+            RefineRotation(quaternion, componentErrors, referenceNorm, scale, result, token);
         token.ThrowIfCancellationRequested();
         return result;
     }
 
+    /// <summary>Refines component losses only after the complete original scaled matrix has passed finite admission.</summary>
+    /// <param name="quaternion">The same normalized smooth rotation reference.</param>
+    /// <param name="components">Qualified deviations of its four independently executed stored components.</param>
+    /// <param name="norm">Original reference norm bound.</param><param name="scale">Unchanged scale references and runtime errors.</param>
+    /// <param name="result">The complete original local graph; only its errors may contract.</param>
+    /// <param name="token">Cancels before atomic publication.</param>
+    /// <remarks>Optional arithmetic failure preserves every original lane. Work and scratch are constant for nine linear lanes.</remarks>
+    private static void RefineRotation(B[] quaternion, double[] components, double norm,
+        ReadOnlySpan<Node> scale, Node[] result, CancellationToken token)
+    {
+        try
+        {
+            var errors = SceneTrsMatrixArithmetic.RotationComponentErrors(quaternion, components, norm);
+            var reference = SceneTrsMatrixArithmetic.Matrix(quaternion);
+            Span<double> refined = stackalloc double[16];
+            for (var row = 0; row < 3; row++)
+            {
+                token.ThrowIfCancellationRequested();
+                for (var column = 0; column < 3; column++)
+                {
+                    var lane = row * 4 + column;
+                    refined[lane] = Math.Min(result[lane].Error, SceneTrsMatrixArithmetic.ScaleError(
+                        reference[lane], scale[row].Value, errors[lane], scale[row].Error));
+                }
+            }
+            token.ThrowIfCancellationRequested();
+            for (var row = 0; row < 3; row++)
+                for (var column = 0; column < 3; column++)
+                {
+                    var lane = row * 4 + column;
+                    var original = result[lane];
+                    result[lane] = new Node(original.Value, original.First, original.Second, refined[lane]);
+                }
+        }
+        catch (NotSupportedException)
+        {
+            // The original finite proof remains valid when optional component evidence is unavailable.
+        }
+    }
+
     /// <summary>Retains the exact affine vector reference and both qualified Float32 Lerp execution orders.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Only identical stored controls have an exactly constant ideal reference; runtime interpolation error remains separate.")]
     private static void Vector(SceneTransformTrack? track, int upper, Vector3 rest,
         float first, float last, Span<Node> result)
     {
@@ -99,14 +143,17 @@ internal static class SceneTrsLocalTaylor
         {
             var a = track.Values[lower * 3 + lane];
             var b = track.Values[upper * 3 + lane];
-            var reference = Node.Constant(a).Add(amount.Multiply(Node.Constant(b).Subtract(Node.Constant(a))));
+            // The smooth affine reference is exactly constant for equal controls. Execution may still round;
+            // retain its separate complete bound unless the sampler proves an exact zero or signed unit.
+            var reference = a.Equals(b) ? Node.Constant(a) :
+                Node.Constant(a).Add(amount.Multiply(Node.Constant(b).Subtract(Node.Constant(a))));
             result[lane] = new Node(reference.Value, reference.First, reference.Second,
                 SceneTrsVectorBounds.DestinationError(a, b, fractionError));
         }
     }
 
     /// <summary>Differentiates the same normalized reference used by the existing destination sanitation proof.</summary>
-    private static (double Error, double Norm) Rotation(SceneTransformTrack? track, int upper, Quaternion rest,
+    private static (double Error, double Norm, double[] Components) Rotation(SceneTransformTrack? track, int upper, Quaternion rest,
         float first, float last, Span<Node> result)
     {
         var linear = track is not null && track.Interpolation == SceneInterpolation.Linear &&
@@ -122,7 +169,7 @@ internal static class SceneTrsLocalTaylor
             if (!(norm.Low - lengthError > 1 - (double).00769f && norm.High + lengthError < 1 + (double).00769f))
                 throw new NotSupportedException("Held destination sanitation is not proved to retain the stored quaternion.");
             for (var lane = 0; lane < 4; lane++) result[lane] = Node.Constant(values[lane].Low);
-            return (0, norm.High);
+            return (0, norm.High, []);
         }
         var lower = upper - 1;
         var a = SceneTrsSourceChannels.ReadRotationKey(track!.Values, lower);
@@ -164,7 +211,10 @@ internal static class SceneTrsLocalTaylor
             result[lane] = new Node(Intersect(normalized.Value, admitted.Reference[lane]),
                 normalized.First, normalized.Second, 0);
         }
-        return (SceneTrsRotationBounds.SanitizedError(admitted.Norm, admitted.RawError), 1);
+        var error = SceneTrsRotationBounds.SanitizedError(admitted.Norm, admitted.RawError);
+        SceneTrsQuaternionComponentErrors.TryEnclose(admitted.Reference, admitted.Norm, admitted.RawComponents,
+            out _, out var components);
+        return (error, 1, components);
     }
 
     /// <summary>Forms one exact stored-key time fraction with derivatives in output seconds.</summary>

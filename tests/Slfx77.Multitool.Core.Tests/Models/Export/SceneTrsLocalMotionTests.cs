@@ -12,6 +12,93 @@ namespace Slfx77.Multitool.Core.Tests.Models.Export;
 /// <summary>Checks written-local derivatives against analytical curves and independently executed destination matrices.</summary>
 public sealed class SceneTrsLocalMotionTests
 {
+    /// <summary>Equal signed-unit vector keys remain exact through the admitted weighted, difference and fused schedules.</summary>
+    /// <param name="unit">The positive or negative unit endpoint.</param>
+    [Theory]
+    [InlineData(1f)]
+    [InlineData(-1f)]
+    public void SignedUnitKeysRetainExactScaleAndBoundaryExecution(float unit)
+    {
+        Assert.Equal(0, SceneTrsVectorBounds.DestinationError(unit, unit, 4 * SceneTrsBoundArithmetic.UnitRoundoff));
+        ReadOnlySpan<float> amounts =
+        [0, float.Epsilon, MathF.ScaleB(1, -126), MathF.ScaleB(1, -25), MathF.BitDecrement(MathF.ScaleB(1, -24)),
+            MathF.ScaleB(1, -24), MathF.BitIncrement(MathF.ScaleB(1, -24)), MathF.BitDecrement(.5f), .5f,
+            MathF.BitIncrement(.5f), MathF.BitDecrement(1), 1];
+        foreach (var amount in amounts)
+        {
+            TestContext.Current.CancellationToken.ThrowIfCancellationRequested();
+            var complement = 1 - amount;
+            var first = complement * unit;
+            var second = amount * unit;
+            Assert.Equal(unit, first + second);
+            Assert.Equal(unit, MathF.FusedMultiplyAdd(amount, unit, first));
+            Assert.Equal(unit, MathF.FusedMultiplyAdd(complement, unit, second));
+            Assert.Equal(unit, unit + (unit - unit) * amount);
+            Assert.Equal(unit, MathF.FusedMultiplyAdd(unit - unit, amount, unit));
+        }
+        var rest = new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
+        SceneTransformTrack[] tracks = [new(0, SceneTransformProperty.Scale, [0, 2], [unit, unit, unit, unit, unit, unit])];
+        var motion = RequireMotion(new SceneNode("signed unit scale", rest), tracks, .2f, 1.6f);
+        for (var phase = 0; phase < 3; phase++)
+            for (var axis = 0; axis < 3; axis++)
+            {
+                var diagonal = motion.Phase(phase)[axis * 5];
+                Contains(diagonal.Value, unit);
+                Assert.InRange(diagonal.Value.High - diagonal.Value.Low, 0, 1e-12);
+                Assert.InRange(diagonal.First.Magnitude(), 0, 1e-12);
+                Assert.InRange(diagonal.Second.Magnitude(), 0, 1e-12);
+                Assert.Equal(0, diagonal.Error);
+            }
+        AssertSamples(motion, rest, tracks);
+    }
+
+    /// <summary>Equal nonunit keys retain an exact ideal constant without discarding possible weighted-interpolation rounding.</summary>
+    [Fact]
+    public void EqualNonunitVectorKeysKeepRuntimeLossAndFiniteAdmission()
+    {
+        const float value = .1f;
+        Assert.True(SceneTrsVectorBounds.DestinationError(value, value, 0) > 0);
+        Assert.True(SceneTrsVectorBounds.DestinationError(-1, 1, 0) > 0);
+        Assert.Throws<NotSupportedException>(() => SceneTrsVectorBounds.DestinationError(float.MaxValue, float.MaxValue, 0));
+        var rest = new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
+        SceneTransformTrack[] tracks = [new(0, SceneTransformProperty.Translation, [0, 2], [value, 0, 0, value, 0, 0])];
+        var motion = RequireMotion(new SceneNode("constant reference", rest), tracks, .2f, 1.6f);
+        for (var phase = 0; phase < 3; phase++)
+        {
+            var translation = motion.Phase(phase)[12];
+            Assert.Equal((double)value, translation.Value.Low);
+            Assert.Equal((double)value, translation.Value.High);
+            Assert.Equal(0, translation.First.Magnitude());
+            Assert.Equal(0, translation.Second.Magnitude());
+            Assert.True(translation.Error > 0);
+        }
+        AssertSamples(motion, rest, tracks);
+    }
+
+    /// <summary>Animated identity rotations preserve idle matrix diagonals instead of adding an unrelated quaternion-radius loss.</summary>
+    /// <param name="negate">Whether the equivalent stored quaternion uses negative W.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RepeatedCardinalRotationKeepsIdleDiagonalsTight(bool negate)
+    {
+        var rotation = negate ? -Quaternion.Identity : Quaternion.Identity;
+        var rest = new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
+        SceneTransformTrack[] tracks =
+        [RotationTrack(rotation, rotation), new(0, SceneTransformProperty.Scale, [0, 2], [1, 1, 1, 1, 1, 1])];
+        var motion = RequireMotion(new SceneNode("idle identity", rest), tracks, .2f, 1.6f);
+        for (var phase = 0; phase < 3; phase++)
+            for (var axis = 0; axis < 3; axis++)
+            {
+                var diagonal = motion.Phase(phase)[axis * 5];
+                Contains(diagonal.Value, 1);
+                Assert.InRange(diagonal.Error, 0, 1e-10);
+                Assert.InRange(diagonal.First.Magnitude(), 0, 1e-10);
+                Assert.InRange(diagonal.Second.Magnitude(), 0, 1e-10);
+            }
+        AssertSamples(motion, rest, tracks);
+    }
+
     /// <summary>Written vector motion uses output seconds and retains reflected scales without decomposition.</summary>
     [Fact]
     public void TranslationAndScaleDerivativesUseOutputSeconds()

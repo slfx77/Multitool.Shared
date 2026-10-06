@@ -94,8 +94,47 @@ public static class SceneMorphArithmeticCertificate
         var difference = Optional(b - a);
         var delta = Optional(Flush(difference) * Flush(amount));
         var additive = Store(a + Flush(delta));
+        weighted = ContractWeightedImage(weighted, amount, firstWeight, lastWeight);
         cancellationToken.ThrowIfCancellationRequested();
         return Hull(weighted, additive);
+    }
+
+    /// <summary>Retains the shared stored fraction inside an already admitted weighted interpolation.</summary>
+    /// <param name="original">The unchanged weighted execution image after its complete finite-domain checks.</param>
+    /// <param name="amount">The actual stored fraction, including time arithmetic and optional flushing.</param>
+    /// <param name="first">The exact first stored control.</param><param name="last">The exact last stored control.</param>
+    /// <returns>The original image intersected with a correlated reference, or the original if the optional proof fails.</returns>
+    /// <remarks>The identity (1-t)*a+t*b = a+t*(b-a) uses the same actual stored t, not an ideal clock.
+    /// Complement subtraction, both products, the final sum and every operand keep their binary32 and DAZ/FTZ
+    /// allowances. Symmetric errors include zero for fused-away stores. The generic product/reduction helpers
+    /// admit unrounded intermediates; stored-operand dot shortcuts would not apply to a fused complement.
+    /// This fixed-size refinement neither changes the additive alternative nor introduces new domain refusals.</remarks>
+    private static B ContractWeightedImage(B original, B amount, float first, float last)
+    {
+        try
+        {
+            var fraction = new Scalar(amount, B.Exact(0), B.Exact(0), 0);
+            // Subtraction can flush its amount input independently of the other use of the stored fraction.
+            var complement = Scalar.Constant(1).Subtract(fraction.Round(0, MinimumNormal))
+                .Round(Scalar.Float32RoundingUnit, MinimumNormal);
+            var left = SceneSkinPositionArithmetic.MultiplyFloat(complement, Scalar.Constant(first));
+            var right = SceneSkinPositionArithmetic.MultiplyFloat(fraction, Scalar.Constant(last));
+            var magnitude = SceneSkinPositionArithmetic.Sum(SceneSkinPositionArithmetic.Magnitude(left),
+                SceneSkinPositionArithmetic.Magnitude(right));
+            var sum = SceneSkinPositionArithmetic.FinishFloatSum(left.Add(right), magnitude, 2);
+            var change = SceneSkinPositionArithmetic.SignedWeightChange(first, last);
+            var reference = B.Exact(first) + amount * change;
+            var refined = reference + B.Around(0, sum.Error);
+            var low = Math.Max(original.Low, refined.Low);
+            var high = Math.Min(original.High, refined.High);
+            return double.IsFinite(low) && double.IsFinite(high) && low <= high
+                ? B.FromBounds(low, high) : original;
+        }
+        catch (NotSupportedException)
+        {
+            // Optional widening may exceed the helper's domain even though the original image was admitted.
+            return original;
+        }
     }
 
     /// <summary>Rejects a purported stored-value range outside the finite binary32 domain.</summary>

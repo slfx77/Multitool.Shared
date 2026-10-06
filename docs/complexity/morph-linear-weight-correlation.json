@@ -1,0 +1,37 @@
+{
+  "schema": "callable-review-v1",
+  "scope": "Retain the shared stored fraction inside generated weighted morph interpolation, with existing admission and arithmetic alternatives.",
+  "hashDefinition": "Exact full-file SHA-256; edits invalidate these rows.",
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneMorphArithmeticCertificate.cs",
+      "sourceSha256": "fe9a3a6d864f193baa7621ede7caf0ca7143f7759fe5476e0ddc1e7d103a4d01",
+      "callables": [
+        "EncloseLinearWeight",
+        "ContractWeightedImage"
+      ],
+      "time": "O(1) fixed scalar operations per requested weight interval.",
+      "auxiliarySpace": "O(1) scalar value types; no retained cache or proportional allocation.",
+      "assumptionsAndExternalCosts": "Original weighted and additive finite admission runs first. The exact reference a+t*(b-a) shares only the actual already stored fraction. Independent operand flushing, complement rounding, products and final reduction are separately charged using existing generic helpers that permit fused-away stores. Only the original weighted image is intersected; optional failure retains it. Additive alternatives, source data, thresholds and cancellation remain unchanged.",
+      "status": "source-reviewed; focused checks passed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneMorphLinearWeightCorrelationTests.cs",
+      "sourceSha256": "2ec6aceeacb7eb66f4fca130139f540b77ae284793c3234e91a0ea5c895f88e3",
+      "callables": [
+        "EqualControlsDoNotAcquireWholeControlMagnitudeWidth",
+        "NearbyControlsRetainSmallVariation",
+        "SignedAndSubnormalExecutionsRemainEnclosed",
+        "SubnormalAmountKeepsFlushedExecutions",
+        "OriginalAdmissionAndCancellationRemainRequired",
+        "AssertSampledExecutions",
+        "AssertContains",
+        "Store"
+      ],
+      "time": "O(S*P) per sampled case, fixed S=129 sample times and P=2 flush profiles, six arithmetic schedules; refusal checks O(1).",
+      "auxiliarySpace": "O(1) outside xUnit assertion/report allocations.",
+      "assumptionsAndExternalCosts": "Independent scalar Float32, fused multiply-add and binary64 intermediate executions check containment. Tight-width assertions discriminate loss of the shared fraction; original overflow/refusal/cancellation checks remain. Samples complement the arithmetic derivation; they are not complete proof over a continuous domain.",
+      "status": "source-reviewed; focused checks passed"
+    }
+  ]
+}

@@ -136,10 +136,12 @@ internal static class ModelGltfGranny2AnimationConversion
         if (!double.IsFinite(extent) || !((double)stop).Equals(extent))
             throw new NotSupportedException("Native geometry conversion requires an exact stored-Float32 complete output extent.");
         var total = new ModelGltfGranny2GeometryWindow(clip, prepared, 0, stop, 0, 0, 0);
+        var partition = ModelGltfGranny2AnimationPartition.Prepare(derived.Animations[prepared], stop,
+            context.ChargeRefinementWork, token);
         // These isolated probes discover repairs, never accepted windows. Any request discards this
         // candidate before the expensive adaptive proof; only a repair-free candidate enters it below.
         var discovered = ModelGltfGranny2RefinementDiscovery.Collect(
-            Partition(derived.Animations[prepared], stop, context.ChargeRefinementWork, token), point =>
+            partition.Windows(token), point =>
             {
                 context.Progress.Begin(clip, (point, point), 0);
                 var singleton = context.MeasureWindowForAdmission(derived, map, clip, point, point, 0, token);
@@ -149,7 +151,7 @@ internal static class ModelGltfGranny2AnimationConversion
                 return true;
             }, context.ChargeRefinementWork, token);
         if (discovered != 0) return total;
-        foreach (var initial in Partition(derived.Animations[prepared], stop, context.ChargeRefinementWork, token))
+        foreach (var initial in partition.Windows(token))
         {
             var pending = new Stack<(float First, float Last)>();
             pending.Push(initial);
@@ -254,37 +256,6 @@ internal static class ModelGltfGranny2AnimationConversion
             else last = middle - 1;
         }
         return false;
-    }
-
-    /// <summary>Partitions actual emitted keys across the entire original playback extent without changing key values.</summary>
-    private static IEnumerable<(float First, float Last)> Partition(SceneAnimation written, float stop,
-        Action<int> chargeWork, CancellationToken token)
-    {
-        if (!float.IsFinite(stop) || stop < 0)
-            throw new NotSupportedException("Native geometry conversion requires a finite nonnegative complete playback extent.");
-        var boundaries = new SortedSet<float> { 0, stop };
-        var visits = 0;
-        foreach (var times in written.TransformTracks.Select(static track => track.Times)
-                     .Concat(written.MorphTracks.Select(static track => track.Times)))
-            foreach (var time in times)
-            {
-                token.ThrowIfCancellationRequested();
-                chargeWork(1);
-                if (++visits > ModelGltfHierarchyProof.MaximumNodePhaseVisits)
-                    throw new NotSupportedException("Native geometry partition exceeds 1,048,576 emitted-key visits.");
-                if (!float.IsFinite(time) || time < 0 || time > stop)
-                    throw new NotSupportedException("Emitted native geometry keys do not fit the original complete playback extent.");
-                boundaries.Add(time);
-            }
-        var previous = 0f;
-        if (boundaries.Count == 1) { yield return (0, 0); yield break; }
-        foreach (var boundary in boundaries)
-        {
-            token.ThrowIfCancellationRequested();
-            if (boundary <= previous) continue;
-            yield return (previous, boundary);
-            previous = boundary;
-        }
     }
 
     /// <summary>Reserves or completes the same original-clip feature IDs, with amplitude loss distinct from directional error.</summary>

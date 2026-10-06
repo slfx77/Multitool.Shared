@@ -1,0 +1,117 @@
+{
+  "schema": "callable-review-v1",
+  "hashDefinition": "Exact full-file SHA256 binds the reviewed callable groups; subsequent source changes invalidate affected reviews.",
+  "scope": "Changed native neighborhood refinement, emitted partition reuse, diagnostic attribution and their focused tests.",
+  "status": "source-reviewed-focused-tests-passed-consumer-pending",
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2RefinementKeys.cs",
+      "sourceSha256": "081dbe66ef7668426ea788ff04e26ee62b04926f0cfc1c6323fb8eba48365c78",
+      "callables": [
+        "Merge",
+        "Find",
+        "AddNeighbor",
+        "Add",
+        "RequireBudget",
+        "Visit"
+      ],
+      "inputSizeVariables": "N native keys; H helper keys; R requested keys; U distinct union keys",
+      "time": "O(N log U + R(log N + log H + log U)); scalar helpers O(1), Find O(log H) or O(log N)",
+      "auxiliarySpace": "O(U) union and output; existing128MiB and65536key allowances reserve128bytes per unique key before allocation",
+      "assumptionsAndExternalCosts": "Completed immutable factors establish sorted inputs. Every native input retained. At most two helper neighbors per genuinely absent request; all are freshly sampled, never inherited source evidence. Callback and cancellation costs charged before visits.",
+      "status": "source-reviewed; focused77pass; final SuppressMessage compilation and consumer checks pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2AnimationPartition.cs",
+      "sourceSha256": "f0d1a6759aa62f90108a67fed6f3c6d0a2dfc765a5774d9ec7fbbfd37593d526",
+      "callables": [
+        "ModelGltfGranny2AnimationPartition",
+        "Prepare",
+        "Windows"
+      ],
+      "inputSizeVariables": "C channels; K actually visited keys; U distinct boundaries",
+      "time": "Prepare O(C + K log U); each Windows O(U); constructor O(1)",
+      "auxiliarySpace": "O(U + min(C,1024)) preparation; O(U) final owner; iterator O(1)",
+      "assumptionsAndExternalCosts": "Only identical immutable time references reuse validation; independent equal arrays remain separately validated/charged. One owner per immutable candidate; no geometry evidence reuse or new source samples. Million-visit limit unchanged.",
+      "status": "source-reviewed; focused77pass; final SuppressMessage compilation and consumer checks pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGrannySrtAnimation.cs",
+      "sourceSha256": "a7dd2372b6f9c64f74685c7b1d93354253a138f8738b4714342bb31a9a9ddf83",
+      "callables": [
+        "Refine"
+      ],
+      "inputSizeVariables": "T planned tracks; N native keys; H helper keys; R requests; F generated factors",
+      "time": "O(T) owner validation plus per-varying-track neighborhood merge and existing native preparation/adaptive Lower costs",
+      "auxiliarySpace": "Existing original/current/replacement owners charged together; O(N+3R) union, bounded adaptive factors",
+      "assumptionsAndExternalCosts": "Unchanged union shares exact existing factors. Changed tracks retain native identities/selectors and require fresh complete factor and clip proof. Native renderer and original engine arithmetic unchanged.",
+      "status": "source-reviewed; focused77pass; final SuppressMessage compilation and consumer checks pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2AnimationConversion.cs",
+      "sourceSha256": "def2df53cfb17dd3b9902bb25547d5586c5b27f4cad46ad9989781ef504c1307",
+      "callables": [
+        "MeasureClip"
+      ],
+      "inputSizeVariables": "C/K/U emitted channels/keys/boundaries; W proof windows; V geometry visits",
+      "time": "One O(C+K log U) partition preparation per candidate plus existing discovery/window/geometry proof; no second full key scan",
+      "auxiliarySpace": "O(U) retained boundary owner plus existing bounded depth-first window stack and geometry evidence",
+      "assumptionsAndExternalCosts": "New owner each changed candidate; provisional maxima discarded when keys requested. Sampling, scalar proof, limits and exact source/written ownership unchanged.",
+      "status": "source-reviewed; focused77pass; final SuppressMessage compilation and consumer checks pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyProgress.cs",
+      "sourceSha256": "70c41621ae3efd7ebd825b21a509a713efa86acdec5714005f8c92fa6255eb0a",
+      "callables": [
+        "SetStage",
+        "SourceWorkSnapshot",
+        "Attach"
+      ],
+      "inputSizeVariables": "Fixed8phase counters; existing fixed-size terminal snapshot",
+      "time": "O(1) time per stage/snapshot; snapshot copies existing fixed-size fields",
+      "auxiliarySpace": "O(1) persistent and terminal storage",
+      "assumptionsAndExternalCosts": "Observes completed budget deltas only; prior preparation assignedother, refusedchargesexcluded. No new work allocation/proof/cancellation semantics. Unknown phases collapse intoother.",
+      "status": "source-reviewed; focused77pass; final SuppressMessage compilation and consumer checks pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2AnimationPartitionTests.cs",
+      "sourceSha256": "07df6ddde43194f8711196c1da86d61b71f1f8e90cdc8a2d8d0ca30c7a91f4a3",
+      "callables": "All newly added/changed tests and fixture helpers in this component",
+      "inputSizeVariables": "Fixture key/channel/request counts and output factor count; bounded source curves; one explicit million-key budget case",
+      "time": "Production costs above plus O(K log K) expected unions; independent membership checks can be O(K*H); fixed work-attribution assertions O(1)",
+      "auxiliarySpace": "O(K+H+F) test snapshots and synthetic factors; budget test retains one bounded million-key track",
+      "assumptionsAndExternalCosts": "Exact neighbor/selector/ownership and mutation checks, callback/cancellation/refusal controls, fresh factor bounds and unchanged consumer tests remain required. Fixture execution is not retail or GUI fidelity.",
+      "status": "source-reviewed; focused77pass; final SuppressMessage compilation and consumer checks pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2RefinementKeysTests.cs",
+      "sourceSha256": "79e636ab107bcd198b52825dc46ce5e1c5e2651afc11b808098c14b406f9ebe8",
+      "callables": "All newly added/changed tests and fixture helpers in this component",
+      "inputSizeVariables": "Fixture key/channel/request counts and output factor count; bounded source curves; one explicit million-key budget case",
+      "time": "Production costs above plus O(K log K) expected unions; independent membership checks can be O(K*H); fixed work-attribution assertions O(1)",
+      "auxiliarySpace": "O(K+H+F) test snapshots and synthetic factors; budget test retains one bounded million-key track",
+      "assumptionsAndExternalCosts": "Exact neighbor/selector/ownership and mutation checks, callback/cancellation/refusal controls, fresh factor bounds and unchanged consumer tests remain required. Fixture execution is not retail or GUI fidelity.",
+      "status": "source-reviewed; focused77pass; final SuppressMessage compilation and consumer checks pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2CandidatePlanTests.cs",
+      "sourceSha256": "b085d48d1b421f528c6b8436aafd815d2894b9ecf90b4e4306359134de89b00a",
+      "callables": "All newly added/changed tests and fixture helpers in this component",
+      "inputSizeVariables": "Fixture key/channel/request counts and output factor count; bounded source curves; one explicit million-key budget case",
+      "time": "Production costs above plus O(K log K) expected unions; independent membership checks can be O(K*H); fixed work-attribution assertions O(1)",
+      "auxiliarySpace": "O(K+H+F) test snapshots and synthetic factors; budget test retains one bounded million-key track",
+      "assumptionsAndExternalCosts": "Exact neighbor/selector/ownership and mutation checks, callback/cancellation/refusal controls, fresh factor bounds and unchanged consumer tests remain required. Fixture execution is not retail or GUI fidelity.",
+      "status": "source-reviewed; focused77pass; final SuppressMessage compilation and consumer checks pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyProgressTests.cs",
+      "sourceSha256": "428ca51346f320f328e6a7432412948523213cb23fbd34115856d097b3d6958c",
+      "callables": "All newly added/changed tests and fixture helpers in this component",
+      "inputSizeVariables": "Fixture key/channel/request counts and output factor count; bounded source curves; one explicit million-key budget case",
+      "time": "Production costs above plus O(K log K) expected unions; independent membership checks can be O(K*H); fixed work-attribution assertions O(1)",
+      "auxiliarySpace": "O(K+H+F) test snapshots and synthetic factors; budget test retains one bounded million-key track",
+      "assumptionsAndExternalCosts": "Exact neighbor/selector/ownership and mutation checks, callback/cancellation/refusal controls, fresh factor bounds and unchanged consumer tests remain required. Fixture execution is not retail or GUI fidelity.",
+      "status": "source-reviewed; focused77pass; final SuppressMessage compilation and consumer checks pending"
+    }
+  ]
+}

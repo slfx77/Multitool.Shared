@@ -15,6 +15,25 @@ source. It separates existing adoption, adapter work and unfinished prerequisite
 and identifies recorded-pin/working-checkout differences before the next consumer
 pass. This is source planning evidence, not a new build or GUI acceptance result.
 
+**AWE native animated export — October 5:** AWE `cf08630` retains accepted Shared
+`cee50839`: Full portable/Windows builds, nine static checks and both unchanged
+animated export/readback/seek fixtures pass. Real native Models export remains
+incomplete. Candidate `64652885` passes the earlier retail allocation point but
+exhausts source work and regresses the sparse fixture; it is not adopted.
+[Current work](../WORKING-STATE.md) and [the retained failure receipt](validation/granny2-native-refinement-keys-20261005.json)
+separate this candidate from the accepted pin.
+
+The `granny` CLI already invokes `ModelExportOperation`, but supplies its legacy
+document overload. Its successful GLB is therefore a retained interchange result,
+not a successful certified native Models export. Remaining CLI integration should
+reuse the same `Gr2PreparedModel` for native preparation and the existing CLI census,
+then pass the prepared request overload. Preserve GR1 behavior, GR2 animation
+preflight, texture-observer order, byte sniffing, output layout and per-file errors;
+do not substitute a source request that parses both model and animation again.
+Close native writer support before changing the behavior of previously successful
+CLI conversions. [Actual source/CLI renders](awe-visual-review-20260930.html#reporter-roundtrip)
+are labeled with this distinction.
+
 **AWE Files frame recovery — October 4:** source `886c49f5` / Shared pin
 `535f8b87` passes Windows Release with zero warnings/errors. Actual native Files
 interaction retains usable pixels and restores the selector after a corrupt

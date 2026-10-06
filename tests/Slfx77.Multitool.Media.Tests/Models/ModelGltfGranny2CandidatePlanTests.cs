@@ -123,7 +123,7 @@ public sealed class ModelGltfGranny2CandidatePlanTests
         AssertNativeSamples(refined.Tracks[1].Factors.Input, token);
     }
 
-    /// <summary>Varying shear rebuilds certified helpers without promoting their synthetic knots to native source inputs.</summary>
+    /// <summary>Varying shear resamples only requested helper neighborhoods while distant synthetic knots remain unpromoted.</summary>
     [Fact]
     public void RefinementKeepsNativeSelectorKeysWithoutPromotingHelperSubdivisions()
     {
@@ -156,10 +156,23 @@ public sealed class ModelGltfGranny2CandidatePlanTests
             retainedAdmissionPlan: plan);
 
         var replacement = Assert.Single(refined.Tracks).Factors;
-        var expectedKeys = priorNativeKeys.Concat(AdditionalTimes).Distinct().Order().ToArray();
+        var expectedKeys = new SortedSet<float>(priorNativeKeys.Concat(AdditionalTimes));
+        foreach (var seconds in AdditionalTimes)
+        {
+            if (priorNativeKeys.Contains(seconds)) continue;
+            // Independent linear lookup checks strict neighbors, including an exactly matching helper.
+            var before = priorHelperKeys.Where(time => time < seconds).ToArray();
+            var after = priorHelperKeys.Where(time => time > seconds).ToArray();
+            if (before.Length != 0) expectedKeys.Add(before[^1]);
+            if (after.Length != 0) expectedKeys.Add(after[0]);
+        }
         Assert.Equal(expectedKeys.Select(BitConverter.SingleToInt32Bits),
             replacement.Input.Times.Select(BitConverter.SingleToInt32Bits));
-        Assert.All(synthesized, seconds => Assert.DoesNotContain(seconds, replacement.Input.Times));
+        Assert.InRange(replacement.Input.Times.Count, priorNativeKeys.Length,
+            priorNativeKeys.Length + 3 * AdditionalTimes.Distinct().Count());
+        var distant = synthesized.Except(expectedKeys).ToArray();
+        Assert.NotEmpty(distant);
+        Assert.All(distant, seconds => Assert.DoesNotContain(seconds, replacement.Input.Times));
         Assert.NotSame(prior, replacement);
         Assert.Same(prior, Assert.Single(plan.Tracks).Factors);
         Assert.Equal(priorNativeKeys, prior.Input.Times);
@@ -172,6 +185,26 @@ public sealed class ModelGltfGranny2CandidatePlanTests
         Assert.Same(plan.Fidelity, refined.Fidelity);
         AssertNativeSamples(replacement.Input, token);
         AssertFreshFactorBounds(replacement);
+    }
+
+    /// <summary>A shared repair request already sampled by this varying track retains its exact factors and complete plan.</summary>
+    [Fact]
+    public void ExistingNativeRequestsReuseVaryingTrackWithoutReplacingFactors()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var (original, candidate) = Documents(token);
+        var plan = Plan(candidate, token);
+        var prior = plan.Tracks[0];
+        Assert.True(ModelGltfGrannySrtAnimation.CanRefineNativeTrack(prior, null, token));
+        var charged = 0;
+
+        var result = ModelGltfGrannySrtAnimation.Refine(plan, original, 0, prior.Factors.Input.Times, token,
+            count => charged += count, plan);
+
+        Assert.Same(plan, result);
+        Assert.Same(prior, result.Tracks[0]);
+        Assert.Same(prior.Factors, result.Tracks[0].Factors);
+        Assert.True(charged > prior.Factors.Input.Times.Count);
     }
 
     /// <summary>All-invariant requests retain validation, duplicate visit charges and callback/cancellation identity without allocation.</summary>

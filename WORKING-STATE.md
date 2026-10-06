@@ -9,32 +9,37 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: bound animation refinement for the real Reporter asset (October 5).**
+**Active: correct native animation refinement without regressing accepted exports (October 6).**
 
-AWE `cf08630` retains tested Shared pin `cee50839` (runtime adoption `544faa3`).
-Full portable and Windows builds pass with 563/215 aggregate warnings and zero
-errors. Both unchanged native animation fixtures pass: sparse 106.638 seconds,
-quadratic 81.787 seconds; saved-GLB forward/backward replay and nine static cases
-pass. Shared has 45 focused Media passes; unchanged Core retains143 prior passes.
+AWE cf08630 retains accepted Shared cee50839: Full portable and Windows builds,
+static9, sparse106.638s and quadratic81.787s pass. Its working submodule64652885
+is a candidate, not an adoption. Build11 passes Full563 warnings/0errors. The
+candidate avoids the real Reporter asset's initial128MiB refusal but reaches the
+aggregate source-work cap after53.466s/four refinements. Sparse also regresses
+from its earlier pass to source-work exhaustion after71.849s. Both failures are
+preserved; quadratic was not redundantly rerun after this regression.
 
-Real NewsReporter CLI compatibility export publishes; fresh native source/GLB
-captures at0 and0.5seconds are in `docs/awe-visual-review-20260930.html#reporter-roundtrip`.
-They closely match visually but have274/284 changed pixels. This CLI still uses
-its existing interchange route, separate from the new Models native writer.
-The actual Models operation fails after21.132seconds at the128MiB animation
-working allowance, with no output. Receipt: `docs/validation/awe-native-animation-retail-20261005.json`.
+Current edits in canonical Shared: ModelGltfGrannySrtAnimation,
+ModelGltfGranny2RefinementKeys and its focused tests, CandidatePlanTests,
+ModelGltfGranny2AnimationConversion/AnimationPartition and partition tests,
+plus constant-space ModelGltfHierarchyProgress work attribution and its tests.
+Native inputs/selectors remain retained; only failed-key neighborhoods gain new
+samples. Exact unchanged factor owners are reused. A prepared emitted-key
+partition avoids a second scan within the same unchanged candidate. No tolerance,
+work allowance, memory allowance or source arithmetic is relaxed. Full Shared build699/0 and77 focused tests pass in29.693s. One exact-time Sonar warning has a documented annotation-only correction; final consumer compilation is pending. These new edits
+are COMPONENT-TESTED, CONSUMER-PENDING; next is the AWE Full build and unchanged sparse/real-model checks.
 
-Current tested component (included in this checkpoint): `ModelGltfGrannySrtAnimation.cs`,
-`ModelGltfGranny2CandidatePlanTests.cs`, `ModelGltfGranny2WindowEvidenceTests.cs`.
-Refinement now unions prior native input times with requested times instead of
-promoting every synthesized helper subdivision to another native sample. Helpers
-are regenerated and fully checked; prior source/selector/requested times, original
-owners, whole-clip proof and128MiB cap remain. A discriminating varying-shear and
-selector test is added. Full Media build passes698/0; all40 focused candidate/window/factor cases pass. AWE adoption remains pending. Next unchanged consumer animation checks and bounded real-model retry.
+Real native source and retained CLI comparison images are available at
+[the visual review](docs/awe-visual-review-20260930.html#reporter-roundtrip).
+That CLI GLB belongs to the retained interchange route; it does not establish
+native Models export success. Shared GUI/native animation/retail/release gates
+remain open. Receipts: docs/validation/granny2-native-refinement-keys-20261005.json
+and docs/validation/awe-native-animation-retail-20261005.json.
 
-All M1-M6 and TB1-TB6 stay active. Retail animation, CLI/Models parity, original-game
-shading, GUI and release acceptance remain open. Peer edits and Bethesda pins are
-preserved. No WSL, backups, clones, application payload copies or publication.
+The canonical mailbox has no new peer integration beyond the already integrated
+Bethesda snapshot5 component. Preserve peer dirt, BMT pins and source. The full
+six milestones and TB1-TB6 remain active. No WSL, backups, new worktrees, payload
+copies, system changes, push or release.
 
 **Last verified runtime: qualified Granny texture selection (October 5).**
 

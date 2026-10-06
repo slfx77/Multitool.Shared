@@ -23,6 +23,7 @@ public sealed class ModelGltfHierarchyProgressTests
         var work = new ModelGltfHierarchyWorkBudget(1, 1, 4, 0);
         var progress = new ModelGltfHierarchyProgress(work);
         progress.Begin(2, (.25f, .5f), 1);
+        progress.SetStage("source");
         work.ChargeSourceWork(Slfx77.Multitool.Core.Models.Export.SceneSourcePoseBounds.MaximumWorkItems);
         var failure = Assert.Throws<NotSupportedException>(() => work.ChargeSourceWork(1));
         var message = failure.Message;
@@ -36,6 +37,67 @@ public sealed class ModelGltfHierarchyProgressTests
         var expectedWindow = new[] { .25f, .5f };
         Assert.Equal(expectedWindow, Assert.IsType<float[]>(data["window"]));
         Assert.Equal(0, data["acceptedWindows"]);
+        var stages = Assert.IsType<Dictionary<string, int>>(data["sourceWorkByStage"]);
+        Assert.Equal(SceneSourcePoseBounds.MaximumWorkItems, stages["source"]);
+        Assert.Equal(SceneSourcePoseBounds.MaximumWorkItems, stages.Values.Sum());
+        Assert.Equal(0, work.RemainingSourceWork);
+        Assert.Equal(0, work.Attempts);
+    }
+
+    /// <summary>Stage attribution counts prior preparation, flushes the active phase once and owns every snapshot.</summary>
+    [Fact]
+    public void SourceWorkStagesSumToActualChargesWithoutChangingAdmission()
+    {
+        var work = new ModelGltfHierarchyWorkBudget(1, 1, 4, 0);
+        work.ChargeSourceWork(7);
+        var progress = new ModelGltfHierarchyProgress(work);
+        work.ChargeSourceWork(3);
+        (string Stage, int Charge)[] phases =
+        [
+            ("partition", 5), ("refinement", 11), ("locals", 13), ("geometry", 17),
+            ("source", 19), ("destination", 23), ("palette", 29)
+        ];
+        foreach (var phase in phases)
+        {
+            progress.SetStage(phase.Stage);
+            work.ChargeSourceWork(phase.Charge);
+        }
+        var failure = new OperationCanceledException();
+        progress.Attach(failure);
+        var data = Assert.IsType<Dictionary<string, object?>>(failure.Data[ModelGltfHierarchyProgress.DataKey]);
+        var stages = Assert.IsType<Dictionary<string, int>>(data["sourceWorkByStage"]);
+        Assert.Equal(8, stages.Count);
+        foreach (var phase in phases) Assert.Equal(phase.Charge, stages[phase.Stage]);
+        Assert.Equal(10, stages["other"]);
+        Assert.Equal(127, data["sourceWork"]);
+        Assert.Equal(127, stages.Values.Sum());
+        Assert.Equal("palette", data["stage"]);
+
+        // Snapshot flushing and repeated stage names must not count any charge twice.
+        var repeated = new OperationCanceledException();
+        progress.Attach(repeated);
+        var repeatedData = Assert.IsType<Dictionary<string, object?>>(repeated.Data[ModelGltfHierarchyProgress.DataKey]);
+        var repeatedStages = Assert.IsType<Dictionary<string, int>>(repeatedData["sourceWorkByStage"]);
+        Assert.NotSame(stages, repeatedStages);
+        Assert.Equal(stages, repeatedStages);
+        progress.SetStage("unrecognized phase");
+        work.ChargeSourceWork(31);
+        progress.SetStage("another unrecognized phase");
+        work.ChargeSourceWork(41);
+        var later = new OperationCanceledException();
+        progress.Attach(later);
+        var laterData = Assert.IsType<Dictionary<string, object?>>(later.Data[ModelGltfHierarchyProgress.DataKey]);
+        var laterStages = Assert.IsType<Dictionary<string, int>>(laterData["sourceWorkByStage"]);
+        Assert.Equal(8, laterStages.Count);
+        Assert.Equal(82, laterStages["other"]);
+        Assert.Equal(199, laterData["sourceWork"]);
+        Assert.Equal(199, laterStages.Values.Sum());
+        Assert.Equal(127, stages.Values.Sum());
+        Assert.Equal(SceneSourcePoseBounds.MaximumWorkItems - 199, work.RemainingSourceWork);
+        Assert.Equal(0, work.Attempts);
+        Assert.Equal(0, laterData["acceptedWindows"]);
+        Assert.Equal(0, laterData["refinedAttempts"]);
+        Assert.Equal(0L, laterData["visitedVertices"]);
     }
 
     /// <summary>Accepted windows remain distinct from charged and discarded attempts, with exact last-domain context.</summary>

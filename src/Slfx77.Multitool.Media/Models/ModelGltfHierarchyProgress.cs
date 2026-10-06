@@ -20,6 +20,15 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
     private long _destinationTicks;
     private long _paletteTicks;
     private long _otherTicks;
+    private int _remainingSourceWork = SceneSourcePoseBounds.MaximumWorkItems;
+    private int _partitionSourceWork;
+    private int _refinementSourceWork;
+    private int _localSourceWork;
+    private int _geometrySourceWork;
+    private int _sourceSourceWork;
+    private int _destinationSourceWork;
+    private int _paletteSourceWork;
+    private int _otherSourceWork;
     private string _stage = "preparation";
     private int _clip = -1;
     private (float First, float Last)? _window;
@@ -72,10 +81,26 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
         LocateNode(null);
     }
 
-    /// <summary>Accumulates elapsed work under the preceding stage and records the next fixed planner stage.</summary>
+    /// <summary>Accumulates elapsed time and completed source-work charges under the preceding stage.</summary>
     /// <param name="stage">Local construction, geometry proof, or another planner stage.</param>
+    /// <remarks>Charges predating this progress owner belong to preparation/other. Only observed budget
+    /// consumption is attributed; refused charges never enter these diagnostic counters.</remarks>
     internal void SetStage(string stage)
     {
+        var remaining = work.RemainingSourceWork;
+        var charged = _remainingSourceWork - remaining;
+        switch (_stage)
+        {
+            case "partition": _partitionSourceWork += charged; break;
+            case "refinement": _refinementSourceWork += charged; break;
+            case "locals": _localSourceWork += charged; break;
+            case "geometry": _geometrySourceWork += charged; break;
+            case "source": _sourceSourceWork += charged; break;
+            case "destination": _destinationSourceWork += charged; break;
+            case "palette": _paletteSourceWork += charged; break;
+            default: _otherSourceWork += charged; break;
+        }
+        _remainingSourceWork = remaining;
         var now = Stopwatch.GetTimestamp();
         var elapsed = now - _stamp;
         if (_stage == "locals") _localTicks += elapsed;
@@ -88,6 +113,20 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
         _stage = stage;
         if (stage != "geometry") ClearNativePosition();
     }
+
+    /// <summary>Copies the fixed source-work buckets after the current stage has been flushed.</summary>
+    /// <returns>Eight owned counters whose sum equals the authoritative completed source-work total.</returns>
+    private Dictionary<string, int> SourceWorkSnapshot() => new(StringComparer.Ordinal)
+    {
+        ["partition"] = _partitionSourceWork,
+        ["refinement"] = _refinementSourceWork,
+        ["locals"] = _localSourceWork,
+        ["geometry"] = _geometrySourceWork,
+        ["source"] = _sourceSourceWork,
+        ["destination"] = _destinationSourceWork,
+        ["palette"] = _paletteSourceWork,
+        ["other"] = _otherSourceWork
+    };
 
     /// <summary>Records an original node before its work and clears identities from the preceding placement.</summary>
     /// <param name="node">Original node index, or null outside a particular placement.</param>
@@ -319,6 +358,7 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
         {
             ["attempts"] = work.Attempts,
             ["sourceWork"] = Slfx77.Multitool.Core.Models.Export.SceneSourcePoseBounds.MaximumWorkItems - work.RemainingSourceWork,
+            ["sourceWorkByStage"] = SourceWorkSnapshot(),
             ["acceptedWindows"] = _accepted,
             ["refinedAttempts"] = _refined,
             ["requestedKeys"] = _requestedKeys,

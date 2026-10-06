@@ -68,8 +68,76 @@
     }
   ],
   "priorRetailFailure": "docs/validation/awe-native-animation-retail-20261005.json",
-  "consumer": "AWE remains pinned tocee50839; bounded real-model retry and unchanged animation regressions pending.",
+  "consumer": "AWE cf08630 retains committed cee50839. Candidate64652885 builds, passes the prior retail allocation point but exhausts source work; sparse previously passed and now fails source work. Candidate is not adopted.",
   "date": "2026-10-05",
   "change": "Refinement preserves prior native input times plus requested times, regenerating certified helper subdivision. It no longer promotes every synthetic helper time into a source sample.",
-  "status": "shared-component-passed-consumer-pending"
+  "status": "shared-tests-passed-consumer-regression-found",
+  "aweCandidate": {
+    "commit": "646528853e5a784b49e2d94be4b2b6ca85f7abc6",
+    "build": {
+      "errors": 0,
+      "log": "AweMultitool/TestOutput/native-normal-adoption-20261005/build11.log",
+      "warnings": 563,
+      "elapsed": "00:04:16.30",
+      "profile": "Full"
+    },
+    "sparse": {
+      "failure": "Aggregate source-work exhaustion in normal correction WithClip",
+      "previousCaseSeconds": 106.638,
+      "passed": 0,
+      "unchangedTimeoutSeconds": 120,
+      "receipt": "AweMultitool/TestOutput/native-normal-adoption-20261005/sparse-native-keys1/run.json",
+      "caseSeconds": 71.849,
+      "failed": 1,
+      "previousPassed": true
+    },
+    "quadratic": "Not rerun after sparse regression; no new pass claimed.",
+    "retail": {
+      "published": false,
+      "elapsedSeconds": 53.4657386,
+      "peakWorkingSetBytes": 147689472,
+      "progress": {
+        "attempts": 267,
+        "sourceWork": 1048576,
+        "acceptedWindows": 1,
+        "refinedAttempts": 0,
+        "requestedKeys": 256,
+        "refinementPasses": 4,
+        "clip": 0,
+        "window": null,
+        "pendingSiblings": 0,
+        "stage": "partition",
+        "node": null,
+        "primitive": null,
+        "vertex": null,
+        "visitedVertices": 47937,
+        "declinedPositionBound": null,
+        "declinedNormalDegrees": null,
+        "declinedRawNormalLengthChange": null,
+        "nativePosition": null,
+        "nativeNormal": null,
+        "localMilliseconds": 0,
+        "geometryMilliseconds": 21338.0757,
+        "sourceMilliseconds": 518.1736,
+        "destinationMilliseconds": 5559.1709,
+        "paletteMilliseconds": 1684.0617,
+        "otherMilliseconds": 11759.7491,
+        "lastRefusal": null,
+        "lastAcceptedClip": -1,
+        "lastAcceptedWindow": null,
+        "lastRefusedClip": null,
+        "lastRefusedWindow": null,
+        "lastRefusedNode": null,
+        "lastRefusedVertex": null,
+        "lastRefusedBound": null,
+        "lastRefusedPositionBound": null,
+        "lastRefusedNormalDegrees": null,
+        "lastRefusedRawNormalLengthChange": null,
+        "lastRefusedNativeNormal": null
+      },
+      "receipt": "AweMultitool/TestOutput/native-export-integration-20261005/retail-native-64652885/progress.json",
+      "failure": "GLB source geometry certification exceeds 1,048,576 aggregate source work items."
+    },
+    "next": "Target native resampling around failed key neighborhoods, preserve all original/native/selector keys, and regenerate factors under unchanged limits; complete consumer evidence remains required."
+  }
 }

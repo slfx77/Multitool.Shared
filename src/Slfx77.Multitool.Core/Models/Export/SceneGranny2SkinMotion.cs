@@ -32,6 +32,9 @@ public sealed class SceneGranny2SkinMotion
     /// <param name="written">Three owned destination palette phases.</param><param name="output">Their unchanged output context.</param>
     /// <param name="palette">The original fully admitted matching palette, or null for position-only evidence.</param>
     /// <param name="token">Cancels per-joint contraction before any attachment.</param>
+    /// <remarks>Completed same-window images also tighten each owned phase's execution error. The common
+    /// smooth references and derivatives remain unchanged; source stays in document space, while destination
+    /// already includes its output root. No owner is published until every joint completes.</remarks>
     internal SceneGranny2SkinMotion(SceneSourcePoseEnclosure source, Scalar[][] original, Scalar[][] written,
         SceneHierarchyOutputTransform? output, SceneSkinPositionPalette? palette, CancellationToken token)
     {
@@ -54,6 +57,11 @@ public sealed class SceneGranny2SkinMotion
             _destinationRuntime[joint] = SceneMotionRuntimeImages.Contract(entry.DestinationRuntime,
                 written[0].AsSpan(joint * 16, 16), written[1].AsSpan(joint * 16, 16),
                 written[2].AsSpan(joint * 16, 16), remainderScale, token);
+            for (var phase = 0; phase < 3; phase++)
+            {
+                SceneMotionRuntimeImages.ContractErrors(original[phase].AsSpan(joint * 16, 16), _sourceRuntime[joint], token);
+                SceneMotionRuntimeImages.ContractErrors(written[phase].AsSpan(joint * 16, 16), _destinationRuntime[joint], token);
+            }
         }
         token.ThrowIfCancellationRequested();
     }

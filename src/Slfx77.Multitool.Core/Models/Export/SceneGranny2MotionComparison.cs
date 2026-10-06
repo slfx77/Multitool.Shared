@@ -177,7 +177,8 @@ public sealed class SceneGranny2MotionComparison
         var imageBytesPerJoint = admittedPalette is null ? 0 : 1024;
         if (_retainedBytes + writtenJointNodes.Count * (6L * 16 * 56 + imageBytesPerJoint) + 8192 > SceneGranny2AnimationSampling.MaximumWorkingBytes)
             throw SceneBoundResourceFailure.Create("Motion palettes exceed the 128 MiB working allowance.");
-        var work = checked(writtenJointNodes.Count * (admittedPalette is null ? 3 : 5));
+        // Three phase compositions, two completed images and six error contractions per admitted joint.
+        var work = checked(writtenJointNodes.Count * (admittedPalette is null ? 3 : 11));
         if (work > _remainingWork) throw SceneBoundResourceFailure.Create("Motion palette preparation exhausted its work allowance.");
         _remainingWork -= work;
         _chargeWork(work);

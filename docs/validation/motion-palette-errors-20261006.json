@@ -1,0 +1,102 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "8a75f2b5f080596683630df39737738eba3bbcf2",
+  "status": "component-pass-consumer-check-pending",
+  "scope": "Propagate completed same-owner palette images into the existing motion error terms without changing any ideal reference",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneMotionRuntimeImages.cs",
+      "sha256": "5e8e608123824577211792985ef0c0e1733b8614632fcf3fdf9b8091b8a9c4e3"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinMotion.cs",
+      "sha256": "dfa29725ed3742d1d0e7efd9d758613b12f191b4e0f1caccb0db9176abd7e667"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2MotionComparison.cs",
+      "sha256": "455fd973e59a24c903ccc9401b421c5242a86540ee107b0639e3fff32ef559b7"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneMotionRuntimeErrorTests.cs",
+      "sha256": "0735f9a3f3bd4bd35756d377071b9b4d4f172d7b5e8a8c257ddb0930aa25a0bf"
+    }
+  ],
+  "invariants": [
+    "Compute completed source/destination images before changing owned phase errors.",
+    "Intersect each phase runtime hull with its same-joint whole-window image; reduce only the original error bound by outward distance from unchanged Value.",
+    "All full/start/end Value/First/Second fields stay bit-identical. Source remains document-space and destination retains its already applied output root.",
+    "Original finite-domain and exact palette identity/output gates stay authoritative; inconsistent optional evidence retains the complete phase and cancellation publishes no partial phase.",
+    "Null-palette path is unchanged. Six additional fixed-size passes are charged per joint under the existing ceiling; no new retained allocations or output keys.",
+    "No fidelity, resource or time limit changed."
+  ],
+  "priorEvidence": "docs/validation/pc24-runtime-image-20261006.json#followup",
+  "build": {
+    "profile": "Full",
+    "isolated": true,
+    "maxNodes": 1,
+    "warnings": 758,
+    "errors": 0,
+    "seconds": 79.23,
+    "changedFileDiagnostics": 0,
+    "log": "TestOutput/near-zero-position-20261006/palette-errors-build1.log"
+  },
+  "tests": {
+    "total": 196,
+    "passed": 196,
+    "failed": 0,
+    "skipped": 0,
+    "newCases": 6,
+    "seconds": 4.965,
+    "path": "TestOutput/near-zero-position-20261006/palette-errors-tests1",
+    "filters": [
+      "*SceneMotionRuntimeErrorTests",
+      "*SceneGranny2RoundImageTests",
+      "*SceneGranny2DomainArithmeticTests",
+      "*SceneScalarTaylor*",
+      "*SceneGranny2CurveTaylorTests",
+      "*SceneGranny2SrtTaylorTests",
+      "*SceneGranny2SrtTaylorImageTests",
+      "*SceneGranny2SkinTaylorTests",
+      "*SceneGranny2TransformTaylorTests",
+      "*SceneGranny2SkinMotionTests",
+      "*SceneGranny2MotionComparisonTests",
+      "*SceneGranny2RuntimePaletteImagesTests",
+      "*SceneSourcePoseTaylorTests",
+      "*SceneSkinPosition*",
+      "*SceneHierarchyArithmeticCertificateTests",
+      "*SceneGranny1SrtComponent*",
+      "*SceneDirectionTransport*"
+    ],
+    "payload": [
+      {
+        "file": "Slfx77.Multitool.Core.dll",
+        "sha256": "d06f6ac0c7872c70741d475404ce4f1ed512cac5a7c4597f15ebcae63c592db1"
+      },
+      {
+        "file": "Slfx77.Multitool.Core.Tests.dll",
+        "sha256": "0c4871018bea7ded562f780a05c8b032db74570092c4fb417d3a7c3daf322b1f"
+      }
+    ]
+  },
+  "complexity": [
+    {
+      "callable": "SceneMotionRuntimeImages.ContractErrors",
+      "time": "O(1) for sixteen lanes",
+      "auxiliarySpace": "O(1), sixteen scalar stack slots",
+      "externalCosts": "None",
+      "review": "Atomic publication, coherent phase references, carried uncertainty and outward enclosure reviewed against exact hashes."
+    },
+    {
+      "callable": "SceneGranny2SkinMotion constructor / SceneGranny2MotionComparison.TryPrepareSkinCore",
+      "time": "O(joints), with six extra constant-size image-error contractions per joint",
+      "auxiliarySpace": "No additional retained storage; bounded helper stack only",
+      "externalCosts": "Existing cancellation and charged-work callbacks remain",
+      "review": "Owned phase arrays, original source/output correspondence and unchanged original work ceiling reviewed."
+    }
+  ],
+  "limits": [
+    "Real Reporter native animation remains incomplete pending actual consumer export.",
+    "Blender, GUI, application migration and release gates remain open."
+  ]
+}

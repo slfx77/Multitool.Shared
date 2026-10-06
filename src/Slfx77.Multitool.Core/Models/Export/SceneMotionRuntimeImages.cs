@@ -8,6 +8,50 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// <summary>Contracts completed stored matrix images using an independently admitted same-time motion graph.</summary>
 internal static class SceneMotionRuntimeImages
 {
+    /// <summary>Reduces owned phase errors against an independently completed image without changing its reference graph.</summary>
+    /// <param name="phase">Sixteen admitted matrix scalars for the whole window or one of its endpoints.</param>
+    /// <param name="runtime">The same joint's completed runtime image over that whole window.</param>
+    /// <param name="token">Cancels each lane and atomic publication.</param>
+    /// <exception cref="ArgumentException">The phase does not contain sixteen matrix lanes.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation leaves every phase lane unchanged.</exception>
+    /// <remarks>The caller retains exact source, joint, bind and output correspondence. A whole-window image
+    /// also encloses endpoint execution, but its values never replace the smooth phase reference or derivatives.
+    /// Inconsistent optional evidence retains the original phase. Work and stack storage are O(1); no image or
+    /// runtime samples are allocated, and original-domain admission remains authoritative.</remarks>
+    internal static void ContractErrors(Span<Scalar> phase, SceneAffineMatrixEnvelope runtime, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (phase.Length != 16) throw new ArgumentException("Matrix motion requires sixteen lanes.", nameof(phase));
+        try
+        {
+            Span<Scalar> result = stackalloc Scalar[16];
+            for (var lane = 0; lane < result.Length; lane++)
+            {
+                token.ThrowIfCancellationRequested();
+                var original = phase[lane];
+                original.RequireFinite();
+                var admitted = original.Error <= 0 ? original.Value : Bound.FromBounds(original.LowInclusive, original.HighInclusive);
+                var candidate = runtime.Components[lane];
+                var low = candidate.Low > admitted.Low ? candidate.Low : admitted.Low;
+                var high = candidate.High < admitted.High ? candidate.High : admitted.High;
+                if (low > high) return;
+                var error = (Bound.FromBounds(low, high) - original.Value).Magnitude();
+                if (!double.IsFinite(error)) return;
+                result[lane] = new Scalar(original.Value, original.First, original.Second, Math.Min(original.Error, error));
+            }
+            token.ThrowIfCancellationRequested();
+            result.CopyTo(phase);
+        }
+        catch (NotSupportedException failure) when (!SceneBoundResourceFailure.IsResourceFailure(failure))
+        {
+            token.ThrowIfCancellationRequested();
+        }
+        catch (ArithmeticException)
+        {
+            token.ThrowIfCancellationRequested();
+        }
+    }
+
     /// <summary>Intersects all sixteen original lanes with complete Taylor and endpoint-chord runtime images.</summary>
     /// <param name="original">The completed original affine runtime image; its admission remains authoritative.</param>
     /// <param name="whole">Sixteen full-window reference derivatives and independent execution errors.</param>

@@ -120,8 +120,8 @@ internal static class ModelGltfGrannySrtAnimation
     /// <returns>A new plan sharing unchanged recipes, targets, fidelity and unrelated or invariant native tracks;
     /// the original when no candidate requires resampling.</returns>
     /// <remarks>Invariant candidates retain all existing keys and their exact factor owners. Varying candidates
-    /// preserve actual native input keys, including selectors and prior requests, and resample only the nearest
-    /// helper neighbors around new requests. Distant synthetic helper subdivisions are regenerated rather than
+    /// preserve actual native input keys, including selectors and prior requests, and resample the helper
+    /// keys in native intervals containing new requests. Unaffected helper subdivisions are regenerated rather than
     /// promoted wholesale. Requests already present in a track's native input retain that track unchanged.
     /// All changed candidates still require complete source-to-written geometry evidence.</remarks>
     /// <exception cref="ArgumentException">The document no longer retains the exact planned sources or requested times are invalid.</exception>
@@ -188,7 +188,7 @@ internal static class ModelGltfGrannySrtAnimation
                 replacements.Add(track);
                 continue;
             }
-            // Retain native samples and only the helper neighborhood of genuinely new requests.
+            // Retain native samples and only the native intervals affected by genuinely new requests.
             // All returned keys are sampled afresh; earlier plans stay live until complete publication.
             var keys = ModelGltfGranny2RefinementKeys.Merge(track.Factors, additionalOutputTimes,
                 retainedBytes, chargeWork, token);

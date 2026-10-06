@@ -2,7 +2,7 @@
   "schema": "component-validation-v1",
   "date": "2026-10-06",
   "baseCommit": "646528853e5a784b49e2d94be4b2b6ca85f7abc6",
-  "status": "shared-tests-passed-consumer-pending",
+  "status": "shared-tests-passed-consumer-regression-unresolved",
   "previousCandidate": "docs/validation/granny2-native-refinement-keys-20261005.json",
   "change": "Sample only requested native neighborhoods, reuse unchanged factors and one emitted partition per candidate; terminal progress reports actual source work by fixed stage.",
   "review": "docs/complexity/granny2-local-refinement.json",
@@ -15,7 +15,7 @@
     "newDiagnostics": "One S1244 exact timestamp comparison warning. Added documented SuppressMessage after the build/tests; method bodies unchanged. Consumer Full build will validate final annotation.",
     "profile": "Full"
   },
-  "consumer": "AWEcf08630 retains acceptedcee50839; current64652885 is not adopted after sparse regression",
+  "consumer": "AWEcf08630 retains accepted Sharedcee50839. Candidate6d0fa80f is not adopted: sparse and retail both exhaust aggregate source work; no new GLB published.",
   "fullProgram": "incomplete",
   "tests": {
     "report": "TestOutput/native-motion-images-20261005/local-keys-tests1/tests.xml",
@@ -93,5 +93,171 @@
       "sha256": "069e94a1fc97575e8919ee5904db57b2aef6990315f537af2cbb20398c538661",
       "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.dll"
     }
-  ]
+  ],
+  "componentCommit": "6d0fa80fbca63a3baac1b23b3220e7e214b7c38f",
+  "consumerBuild": {
+    "admittedPhysicalGiB": 1.69,
+    "warnings": 563,
+    "candidatePin": "6d0fa80fbca63a3baac1b23b3220e7e214b7c38f",
+    "elapsed": "00:04:42.17",
+    "note": "Build verifies the final exact-time annotation. No new consumer runtime pass or pin adoption yet.",
+    "profile": "Full",
+    "errors": 0,
+    "log": "AweMultitool/TestOutput/native-normal-adoption-20261005/build12.log",
+    "changedFileWarnings": 0,
+    "sha256": "f9278e9e6f2e9c1fe585b8f343b0de309a4d569d05108837bcb42b6b006a71ed",
+    "admittedCurrentCommitHeadroomGiB": 52.08,
+    "applicationCommit": "cf086303409333c2e9e05b0c525c5a51182a743f"
+  },
+  "consumerTests": {
+    "quadratic": "Not rerun after sparse failure.",
+    "retail": {
+      "receipt": "AweMultitool/TestOutput/native-export-integration-20261005/retail-native-6d0fa80f/progress.json",
+      "progress": {
+        "attempts": 263,
+        "sourceWork": 1048576,
+        "sourceWorkByStage": {
+          "partition": 310934,
+          "refinement": 411863,
+          "locals": 0,
+          "geometry": 217121,
+          "source": 45553,
+          "destination": 0,
+          "palette": 0,
+          "other": 63105
+        },
+        "acceptedWindows": 1,
+        "refinedAttempts": 0,
+        "requestedKeys": 256,
+        "refinementPasses": 4,
+        "clip": 0,
+        "window": null,
+        "pendingSiblings": 0,
+        "stage": "partition",
+        "node": null,
+        "primitive": null,
+        "vertex": null,
+        "visitedVertices": 42470,
+        "declinedPositionBound": null,
+        "declinedNormalDegrees": null,
+        "declinedRawNormalLengthChange": null,
+        "nativePosition": null,
+        "nativeNormal": null,
+        "localMilliseconds": 0,
+        "geometryMilliseconds": 20210.0946,
+        "sourceMilliseconds": 283.3839,
+        "destinationMilliseconds": 4838.3378,
+        "paletteMilliseconds": 1782.9279,
+        "otherMilliseconds": 10992.2935,
+        "lastRefusal": null,
+        "lastAcceptedClip": -1,
+        "lastAcceptedWindow": null,
+        "lastRefusedClip": null,
+        "lastRefusedWindow": null,
+        "lastRefusedNode": null,
+        "lastRefusedVertex": null,
+        "lastRefusedBound": null,
+        "lastRefusedPositionBound": null,
+        "lastRefusedNormalDegrees": null,
+        "lastRefusedRawNormalLengthChange": null,
+        "lastRefusedNativeNormal": null
+      },
+      "peakWorkingSetBytes": 137629696,
+      "elapsedSeconds": 45.4394154,
+      "failure": "GLB source geometry certification exceeds 1,048,576 aggregate source work items.",
+      "published": false
+    },
+    "sparse": {
+      "receipt": "AweMultitool/TestOutput/native-normal-adoption-20261005/sparse-local-keys1/run.json",
+      "passed": 0,
+      "failed": 1,
+      "unchangedTimeoutSeconds": 120,
+      "failure": "Aggregate source work in normal-correction sample regeneration",
+      "runnerSeconds": 43.044,
+      "caseSeconds": 41.246
+    }
+  },
+  "next": "Promote helpers only within native-input intervals containing failed requests, deduplicating interval scans. Retain all native keys, unchanged factors where possible, and full certification. Next implementation/build/consumer checks pending.",
+  "intervalCandidate": {
+    "baseCommit": "6d0fa80fbca63a3baac1b23b3220e7e214b7c38f",
+    "status": "shared-tests-passed-consumer-pending",
+    "change": "Promote helper times only in native input intervals containing new requests; scan each affected interval once; preserve all prior native keys and fresh full proof.",
+    "build": {
+      "errors": 0,
+      "elapsed": "00:02:45.81",
+      "changedFileWarnings": 0,
+      "profile": "Full",
+      "log": "TestOutput/native-motion-images-20261005/interval-keys-build1.log",
+      "warnings": 698
+    },
+    "tests": {
+      "failed": 0,
+      "report": "TestOutput/native-motion-images-20261005/interval-keys-tests1/tests.xml",
+      "skipped": 0,
+      "passed": 79,
+      "runnerSeconds": 15.352
+    },
+    "source": [
+      {
+        "sha256": "a648e59451c783437313adc625b207e7f8ec4ac7a2424bdb5ee28eb88176935a",
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2RefinementKeys.cs"
+      },
+      {
+        "sha256": "f0d1a6759aa62f90108a67fed6f3c6d0a2dfc765a5774d9ec7fbbfd37593d526",
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2AnimationPartition.cs"
+      },
+      {
+        "sha256": "8a27beb2169719f6a47958f03a355826ead0620a421aa70bf315fe702af71891",
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGrannySrtAnimation.cs"
+      },
+      {
+        "sha256": "def2df53cfb17dd3b9902bb25547d5586c5b27f4cad46ad9989781ef504c1307",
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2AnimationConversion.cs"
+      },
+      {
+        "sha256": "70c41621ae3efd7ebd825b21a509a713efa86acdec5714005f8c92fa6255eb0a",
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyProgress.cs"
+      },
+      {
+        "sha256": "07df6ddde43194f8711196c1da86d61b71f1f8e90cdc8a2d8d0ca30c7a91f4a3",
+        "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2AnimationPartitionTests.cs"
+      },
+      {
+        "sha256": "8eec24b4062af6033f744dcd70f62e3921c6e6af2251e84116bde71375e4d6db",
+        "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2RefinementKeysTests.cs"
+      },
+      {
+        "sha256": "f9b84fe11141b708f694185e5433ad803eeeee6219485d012479b6f12cafd382",
+        "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2CandidatePlanTests.cs"
+      },
+      {
+        "sha256": "428ca51346f320f328e6a7432412948523213cb23fbd34115856d097b3d6958c",
+        "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyProgressTests.cs"
+      }
+    ],
+    "evidence": [
+      {
+        "sha256": "6ddf052b1a8ece75ed596f88dd9d999bdf178001e1ca5a0b6fdde7bfc45cd8a4",
+        "path": "TestOutput/native-motion-images-20261005/interval-keys-build1.log"
+      },
+      {
+        "sha256": "3c577446eb2a0b7127ac5b4eb90e2dd13f59a1a156253e70d2e4f22b063da527",
+        "path": "TestOutput/native-motion-images-20261005/interval-keys-tests1/tests.xml"
+      }
+    ],
+    "payload": [
+      {
+        "sha256": "0a481fcbb27d1b15b3db9b0a820c68b005c2af2939cc158b7e544b968bacc2d0",
+        "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.dll"
+      },
+      {
+        "sha256": "3e9d774605aabd058f02914ba61b2673e9b189b5206ac57b9a12da47db4012be",
+        "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.dll"
+      },
+      {
+        "sha256": "f2e504db609d7074798e436bc533e211efde67c44d262e38aa5d109208e49747",
+        "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.dll"
+      }
+    ]
+  }
 }

@@ -11,35 +11,39 @@ consumer integration and release acceptance remain separate states.
 
 **Active: correct native animation refinement without regressing accepted exports (October 6).**
 
-AWE cf08630 retains accepted Shared cee50839: Full portable and Windows builds,
-static9, sparse106.638s and quadratic81.787s pass. Its working submodule64652885
-is a candidate, not an adoption. Build11 passes Full563 warnings/0errors. The
-candidate avoids the real Reporter asset's initial128MiB refusal but reaches the
-aggregate source-work cap after53.466s/four refinements. Sparse also regresses
-from its earlier pass to source-work exhaustion after71.849s. Both failures are
-preserved; quadratic was not redundantly rerun after this regression.
+AWE `cf08630` retains accepted Shared `cee50839`: Full portable and Windows builds,
+nine static checks, sparse 106.638s and quadratic 81.787s pass. Its working pin
+`6d0fa80f` is a candidate, not an adoption. That candidate passes Full AWE build
+563 warnings / zero errors and 77 Shared component checks, but sparse fails at the
+aggregate source-work cap after 41.246s. Real Reporter native export fails at the
+same cap after 45.439s; no GLB is published. Its charged work is 310,934 partition,
+411,863 refinement, 217,121 geometry, 45,553 source and 63,105 other. Earlier
+candidate `64652885` failures and the accepted fixture passes remain recorded.
+Quadratic was not redundantly rerun after these sparse regressions.
 
-Current edits in canonical Shared: ModelGltfGrannySrtAnimation,
-ModelGltfGranny2RefinementKeys and its focused tests, CandidatePlanTests,
-ModelGltfGranny2AnimationConversion/AnimationPartition and partition tests,
-plus constant-space ModelGltfHierarchyProgress work attribution and its tests.
-Native inputs/selectors remain retained; only failed-key neighborhoods gain new
-samples. Exact unchanged factor owners are reused. A prepared emitted-key
-partition avoids a second scan within the same unchanged candidate. No tolerance,
-work allowance, memory allowance or source arithmetic is relaxed. Full Shared build699/0 and77 focused tests pass in29.693s. One exact-time Sonar warning has a documented annotation-only correction; final consumer compilation is pending. These new edits
-are COMPONENT-TESTED, CONSUMER-PENDING; next is the AWE Full build and unchanged sparse/real-model checks.
+Current canonical edits: `ModelGltfGranny2RefinementKeys`, the corresponding
+RefinementKeys/CandidatePlan tests, and `ModelGltfGrannySrtAnimation` XML comments.
+The new revision resamples helper times only within native input intervals that
+contain failed requests. It scans each affected interval once and retains all
+prior native/selector keys, while leaving unrelated helper intervals unpromoted.
+Each retained interval/key remains charged to existing work and memory limits.
+Exact unchanged factor owners, full factor certification and whole-clip checks
+remain. This interval revision passes Full Shared build698/0 and79focused tests in15.352s; no changed-file diagnostics. Consumer validation remains pending. The prior 77 passes apply to the nearest-neighbor revision, not this one.
+Next: focused component checks and actual AWE sparse/retail conversion.
 
-Real native source and retained CLI comparison images are available at
-[the visual review](docs/awe-visual-review-20260930.html#reporter-roundtrip).
-That CLI GLB belongs to the retained interchange route; it does not establish
-native Models export success. Shared GUI/native animation/retail/release gates
-remain open. Receipts: docs/validation/granny2-native-refinement-keys-20261005.json
-and docs/validation/awe-native-animation-retail-20261005.json.
+[Actual source and retained CLI comparison renders](docs/awe-visual-review-20260930.html#reporter-roundtrip)
+remain available. The CLI GLB uses the retained interchange path, not the native
+Models writer. CLI preparation parity, retail animation, interactive GUI and
+release gates stay open. Current receipts are
+`docs/validation/granny2-local-refinement-20261005.json`,
+`docs/validation/granny2-native-refinement-keys-20261005.json` and AWE's
+`docs/validation/native-normal-adoption-20261005.json` (leading current-state row).
 
-The canonical mailbox has no new peer integration beyond the already integrated
-Bethesda snapshot5 component. Preserve peer dirt, BMT pins and source. The full
-six milestones and TB1-TB6 remain active. No WSL, backups, new worktrees, payload
-copies, system changes, push or release.
+The memory admission change works: the AWE build completed after admission at
+1.69 GiB available physical memory and 52.08 GiB current commit headroom. No WSL
+was started. Preserve peer dirt and BMT source/pins; snapshot5 remains integrated.
+The full six milestones and TB1-TB6 stay active. No backups, new worktrees,
+payload copies, system changes, pushes or releases.
 
 **Last verified runtime: qualified Granny texture selection (October 5).**
 

@@ -123,7 +123,7 @@ public sealed class ModelGltfGranny2CandidatePlanTests
         AssertNativeSamples(refined.Tracks[1].Factors.Input, token);
     }
 
-    /// <summary>Varying shear resamples only requested helper neighborhoods while distant synthetic knots remain unpromoted.</summary>
+    /// <summary>Varying shear resamples the affected native interval while other intervals retain unpromoted helper knots.</summary>
     [Fact]
     public void RefinementKeepsNativeSelectorKeysWithoutPromotingHelperSubdivisions()
     {
@@ -147,29 +147,29 @@ public sealed class ModelGltfGranny2CandidatePlanTests
         var priorNativeKeys = prior.Input.Times.ToArray();
         var priorHelperKeys = prior.Times.ToArray();
         var priorNativeValues = prior.Input.Values.ToArray();
-        var synthesized = priorHelperKeys.Except(priorNativeKeys).Except(AdditionalTimes).ToArray();
+        float[] requests = [.25f, .375f, .25f];
+        var synthesized = priorHelperKeys.Except(priorNativeKeys).Except(requests).ToArray();
         Assert.NotEmpty(synthesized);
         Assert.Contains(.5f, priorNativeKeys);
         Assert.Contains(MathF.BitIncrement(.5f), priorNativeKeys);
 
-        var refined = ModelGltfGrannySrtAnimation.Refine(plan, original, 0, AdditionalTimes, token,
+        var refined = ModelGltfGrannySrtAnimation.Refine(plan, original, 0, requests, token,
             retainedAdmissionPlan: plan);
 
         var replacement = Assert.Single(refined.Tracks).Factors;
-        var expectedKeys = new SortedSet<float>(priorNativeKeys.Concat(AdditionalTimes));
-        foreach (var seconds in AdditionalTimes)
+        var expectedKeys = new SortedSet<float>(priorNativeKeys.Concat(requests));
+        foreach (var seconds in requests)
         {
             if (priorNativeKeys.Contains(seconds)) continue;
-            // Independent linear lookup checks strict neighbors, including an exactly matching helper.
-            var before = priorHelperKeys.Where(time => time < seconds).ToArray();
-            var after = priorHelperKeys.Where(time => time > seconds).ToArray();
-            if (before.Length != 0) expectedKeys.Add(before[^1]);
-            if (after.Length != 0) expectedKeys.Add(after[0]);
+            // Independent linear lookup selects original native endpoints, not an interval split by an earlier request.
+            var before = priorNativeKeys.Last(time => time < seconds);
+            var after = priorNativeKeys.First(time => time > seconds);
+            expectedKeys.UnionWith(priorHelperKeys.Where(time => time >= before && time <= after));
         }
         Assert.Equal(expectedKeys.Select(BitConverter.SingleToInt32Bits),
             replacement.Input.Times.Select(BitConverter.SingleToInt32Bits));
-        Assert.InRange(replacement.Input.Times.Count, priorNativeKeys.Length,
-            priorNativeKeys.Length + 3 * AdditionalTimes.Distinct().Count());
+        Assert.All(priorHelperKeys.Where(static time => time <= .5f),
+            seconds => Assert.Contains(seconds, replacement.Input.Times));
         var distant = synthesized.Except(expectedKeys).ToArray();
         Assert.NotEmpty(distant);
         Assert.All(distant, seconds => Assert.DoesNotContain(seconds, replacement.Input.Times));

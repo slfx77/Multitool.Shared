@@ -2,10 +2,10 @@
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Retains native samples and a bounded local helper neighborhood around each genuinely new repair request.</summary>
+/// <summary>Retains native samples and helper subdivisions only in native intervals containing new repair requests.</summary>
 internal static class ModelGltfGranny2RefinementKeys
 {
-    /// <summary>Merges native input keys, new requests and their nearest helper neighbors for fresh native resampling.</summary>
+    /// <summary>Merges native input keys, requests and helper times within their affected native intervals for fresh resampling.</summary>
     /// <param name="prior">A completed factor owner with immutable sorted native input and helper times.</param>
     /// <param name="requested">Requested original output instants, including duplicates.</param>
     /// <param name="retainedBytes">Other live source/factor buffers sharing the unchanged working allowance.</param>
@@ -16,13 +16,15 @@ internal static class ModelGltfGranny2RefinementKeys
     /// <exception cref="ArgumentOutOfRangeException">Retained bytes are negative or a requested instant is invalid.</exception>
     /// <exception cref="NotSupportedException">The existing key or working-memory allowance is exhausted.</exception>
     /// <exception cref="OperationCanceledException">Cancellation prevents publication.</exception>
-    /// <remarks>For N native keys, H helper keys, R requests and U union keys, work is
-    /// O(N log U + R(log N + log H + log U)); scratch is O(U). Only completed factor owners qualify the
-    /// unvisited sorted helper domain. Each new request adds at most itself and two helper keys; an exact
-    /// helper hit adds its strict predecessor and successor. Existing native requests do not expand neighbors.
-    /// Every distinct union key reserves 128 bytes before insertion, including the tree and final array,
-    /// under the existing 65,536-key and 128 MiB limits. Returned keys are native sampling requests only:
-    /// no helper matrix values or prior factor certificates become source evidence.</remarks>
+    /// <remarks>For N native keys, H helper keys, R requests, A affected native intervals, V helper keys
+    /// visited within those intervals and U union keys, work is O((N + R + V) log U + R log N + A log H),
+    /// assuming expected constant-time interval-set lookup; scratch is O(U + A). Only completed factor owners
+    /// qualify the unvisited sorted helper domain. Each affected native interval is scanned once even when
+    /// several requests belong to it; helper times elsewhere are not promoted. Existing native requests do
+    /// not expand intervals. Every distinct union key and retained interval index reserves 128 bytes before
+    /// insertion, covering tree/final-array storage and interval-set growth under the unchanged 65,536-key
+    /// and 128 MiB limits. Returned times are sampled afresh; no helper values or prior certificates become
+    /// source evidence.</remarks>
     internal static float[] Merge(ModelGltfAnimatedAffineResult prior, IReadOnlyList<float> requested,
         long retainedBytes, Action<int>? chargeWork, CancellationToken token)
     {
@@ -30,27 +32,40 @@ internal static class ModelGltfGranny2RefinementKeys
         ArgumentNullException.ThrowIfNull(requested);
         ArgumentOutOfRangeException.ThrowIfNegative(retainedBytes);
         token.ThrowIfCancellationRequested();
-        RequireBudget(retainedBytes, 0);
+        RequireBudget(retainedBytes, 0, 0);
         if (requested.Count > ModelGltfAnimatedAffineConversion.MaximumKeys)
             throw new NotSupportedException("Native refinement exceeds the 65,536 requested-key visit budget.");
         var native = prior.Input.Times;
         var helpers = prior.Times;
         var stop = native[^1];
         var union = new SortedSet<float>();
+        var affected = new HashSet<int>();
         foreach (var seconds in native)
         {
             Visit(chargeWork, token);
-            Add(union, seconds, stop, retainedBytes);
+            Add(union, seconds, stop, retainedBytes, 0);
         }
         foreach (var seconds in requested)
         {
             Visit(chargeWork, token);
-            Add(union, seconds, stop, retainedBytes);
-            if (Find(native, seconds, chargeWork, token) >= 0) continue;
-            var index = Find(helpers, seconds, chargeWork, token);
-            var insertion = index >= 0 ? index : ~index;
-            AddNeighbor(union, helpers, insertion - 1, stop, retainedBytes, chargeWork, token);
-            AddNeighbor(union, helpers, index >= 0 ? index + 1 : insertion, stop, retainedBytes, chargeWork, token);
+            Add(union, seconds, stop, retainedBytes, affected.Count);
+            var nativeIndex = Find(native, seconds, chargeWork, token);
+            if (nativeIndex >= 0) continue;
+            var interval = ~nativeIndex - 1;
+            if (affected.Contains(interval)) continue;
+            RequireBudget(retainedBytes, union.Count, affected.Count + 1);
+            affected.Add(interval);
+            Visit(chargeWork, token);
+            var first = Find(helpers, native[interval], chargeWork, token);
+            Visit(chargeWork, token);
+            var last = Find(helpers, native[interval + 1], chargeWork, token);
+            if (first < 0) first = ~first;
+            if (last < 0) last = ~last - 1;
+            for (var index = first; index <= last; index++)
+            {
+                Visit(chargeWork, token);
+                Add(union, helpers[index], stop, retainedBytes, affected.Count);
+            }
         }
         token.ThrowIfCancellationRequested();
         var result = union.ToArray();
@@ -80,38 +95,27 @@ internal static class ModelGltfGranny2RefinementKeys
         return ~first;
     }
 
-    /// <summary>Visits an existing neighboring helper key without wrapping an endpoint or scanning the helper domain.</summary>
-    /// <param name="union">The privately growing native request union.</param><param name="helpers">Completed helper keys.</param>
-    /// <param name="index">Neighbor index, possibly outside the endpoint domain.</param><param name="stop">Complete output extent.</param>
-    /// <param name="retainedBytes">Caller storage reservation.</param><param name="chargeWork">Persistent accounting.</param>
-    /// <param name="token">Cancels before reading and retaining a neighbor.</param>
-    private static void AddNeighbor(SortedSet<float> union, IReadOnlyList<float> helpers, int index,
-        float stop, long retainedBytes, Action<int>? chargeWork, CancellationToken token)
-    {
-        if ((uint)index >= (uint)helpers.Count) return;
-        Visit(chargeWork, token);
-        Add(union, helpers[index], stop, retainedBytes);
-    }
-
     /// <summary>Validates a visited time and reserves bounded tree/final-array storage before inserting a distinct key.</summary>
     /// <param name="union">The private sorted union.</param><param name="seconds">A visited native, requested or helper time.</param>
     /// <param name="stop">Complete original output extent.</param><param name="retainedBytes">Caller storage reservation.</param>
-    private static void Add(SortedSet<float> union, float seconds, float stop, long retainedBytes)
+    /// <param name="intervals">Already retained affected-interval indices.</param>
+    private static void Add(SortedSet<float> union, float seconds, float stop, long retainedBytes, int intervals)
     {
         if (!float.IsFinite(seconds) || BitConverter.SingleToInt32Bits(seconds) < 0 || seconds > stop)
             throw new ArgumentOutOfRangeException(nameof(seconds), "Refinement instants must fit the finite nonnegative complete output window.");
         if (union.Contains(seconds)) return;
         if (union.Count == ModelGltfAnimatedAffineConversion.MaximumKeys)
             throw new NotSupportedException("Native refinement exceeds 65,536 distinct retained output keys.");
-        RequireBudget(retainedBytes, union.Count + 1);
+        RequireBudget(retainedBytes, union.Count + 1, intervals);
         union.Add(seconds);
     }
 
-    /// <summary>Preserves the shared working cap while reserving every live union node and eventual array entry.</summary>
+    /// <summary>Reserves every live union node/final-array entry and amortized interval-set storage under the shared cap.</summary>
     /// <param name="retainedBytes">Other buffers live during the union.</param><param name="keys">Distinct retained keys.</param>
-    private static void RequireBudget(long retainedBytes, int keys)
+    /// <param name="intervals">Distinct affected intervals, at most one fewer than the native input keys.</param>
+    private static void RequireBudget(long retainedBytes, int keys, int intervals)
     {
-        if (checked(retainedBytes + 128L * keys) > ModelGltfAnimatedAffineConversion.MaximumWorkingBytes)
+        if (checked(retainedBytes + 128L * keys + 128L * intervals) > ModelGltfAnimatedAffineConversion.MaximumWorkingBytes)
             throw new NotSupportedException("The combined animated affine plan exceeds its 128 MiB working allowance.");
     }
 

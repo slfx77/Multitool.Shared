@@ -1,25 +1,24 @@
 {
   "schema": "callable-review-v1",
   "hashDefinition": "Exact full-file SHA256 binds the reviewed callable groups; subsequent source changes invalidate affected reviews.",
-  "scope": "Changed native neighborhood refinement, emitted partition reuse, diagnostic attribution and their focused tests.",
-  "status": "source-reviewed-focused-tests-passed-consumer-pending",
+  "scope": "Affected-native-interval refinement, existing emitted partition reuse and diagnostic attribution, with focused callable reviews and tests.",
+  "status": "source-reviewed-interval-revision79-tests-passed-consumer-pending",
   "reviews": [
     {
       "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2RefinementKeys.cs",
-      "sourceSha256": "081dbe66ef7668426ea788ff04e26ee62b04926f0cfc1c6323fb8eba48365c78",
+      "sourceSha256": "a648e59451c783437313adc625b207e7f8ec4ac7a2424bdb5ee28eb88176935a",
       "callables": [
         "Merge",
         "Find",
-        "AddNeighbor",
         "Add",
         "RequireBudget",
         "Visit"
       ],
-      "inputSizeVariables": "N native keys; H helper keys; R requested keys; U distinct union keys",
-      "time": "O(N log U + R(log N + log H + log U)); scalar helpers O(1), Find O(log H) or O(log N)",
-      "auxiliarySpace": "O(U) union and output; existing128MiB and65536key allowances reserve128bytes per unique key before allocation",
-      "assumptionsAndExternalCosts": "Completed immutable factors establish sorted inputs. Every native input retained. At most two helper neighbors per genuinely absent request; all are freshly sampled, never inherited source evidence. Callback and cancellation costs charged before visits.",
-      "status": "source-reviewed; focused77pass; final SuppressMessage compilation and consumer checks pending"
+      "inputSizeVariables": "N native keys; H helper keys; R requested keys; A distinct affected original native intervals; V visited helper keys in affected intervals; U distinct union keys",
+      "time": "O((N + R + V) log U + R log N + A log H), with expected O(1) affected-interval HashSet lookup. Find is O(log N) or O(log H), Add O(log U), RequireBudget and Visit O(1) excluding the external callback.",
+      "auxiliarySpace": "O(U + A): private key tree/final array and affected-interval set. Before insertion, each union key and each retained interval index reserves 128 bytes alongside caller retainedBytes. U keeps the unchanged 65,536-key limit; A is at most N - 1. The combined reservation must fit the unchanged 128 MiB allowance.",
+      "assumptionsAndExternalCosts": "Completed immutable factor owners establish sorted finite native/helper domains. Every prior native key remains. Exact native requests do not expand intervals; absent requests select the original native cell even after earlier requests add keys to the union. Each affected interval is scanned once, inclusively; untouched helper intervals remain unpromoted. All returned times are freshly sampled and factored by existing preparation, never inherited source evidence. Every native/request/helper visit and binary comparison is charged; callback failures and cancellation propagate before publication. HashSet reservation precedes insertion, and cancellation is observed at the next charged visit before scanning its helper range.",
+      "status": "interval revision Full698/0, changed-file diagnostics0 and79focused passes; consumer pending"
     },
     {
       "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2AnimationPartition.cs",
@@ -33,19 +32,19 @@
       "time": "Prepare O(C + K log U); each Windows O(U); constructor O(1)",
       "auxiliarySpace": "O(U + min(C,1024)) preparation; O(U) final owner; iterator O(1)",
       "assumptionsAndExternalCosts": "Only identical immutable time references reuse validation; independent equal arrays remain separately validated/charged. One owner per immutable candidate; no geometry evidence reuse or new source samples. Million-visit limit unchanged.",
-      "status": "source-reviewed; focused77pass; final SuppressMessage compilation and consumer checks pending"
+      "status": "interval revision Full698/0, changed-file diagnostics0 and79focused passes; consumer pending"
     },
     {
       "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGrannySrtAnimation.cs",
-      "sourceSha256": "a7dd2372b6f9c64f74685c7b1d93354253a138f8738b4714342bb31a9a9ddf83",
+      "sourceSha256": "8a27beb2169719f6a47958f03a355826ead0620a421aa70bf315fe702af71891",
       "callables": [
         "Refine"
       ],
-      "inputSizeVariables": "T planned tracks; N native keys; H helper keys; R requests; F generated factors",
-      "time": "O(T) owner validation plus per-varying-track neighborhood merge and existing native preparation/adaptive Lower costs",
-      "auxiliarySpace": "Existing original/current/replacement owners charged together; O(N+3R) union, bounded adaptive factors",
-      "assumptionsAndExternalCosts": "Unchanged union shares exact existing factors. Changed tracks retain native identities/selectors and require fresh complete factor and clip proof. Native renderer and original engine arithmetic unchanged.",
-      "status": "source-reviewed; focused77pass; final SuppressMessage compilation and consumer checks pending"
+      "inputSizeVariables": "T planned tracks; N native keys; H helper keys; R requests; A affected original native intervals; V visited helper keys; U retained union keys; F generated factors",
+      "time": "O(T) owner traversal plus per-varying-track O((N + R + V) log U + R log N + A log H) merge and unchanged native sampling/adaptive Lower work, including persistent callback charges.",
+      "auxiliarySpace": "Original/current/replacement factor owners remain charged together. Temporary merge storage is O(U + A) with per-key/per-interval reservation; fresh native input and adaptive factor buffers retain their existing combined working allowance.",
+      "assumptionsAndExternalCosts": "This revision changes only Refine XML/comments; its existing call consumes the newly bounded interval merge. Equal input/union counts retain exact factor owners after complete request validation. Changed tracks preserve native source identities/selectors and require fresh complete Lower and whole-clip geometry proof. Engine arithmetic, output limits and publication rules are unchanged.",
+      "status": "interval revision Full698/0, changed-file diagnostics0 and79focused passes; consumer pending"
     },
     {
       "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2AnimationConversion.cs",
@@ -57,7 +56,7 @@
       "time": "One O(C+K log U) partition preparation per candidate plus existing discovery/window/geometry proof; no second full key scan",
       "auxiliarySpace": "O(U) retained boundary owner plus existing bounded depth-first window stack and geometry evidence",
       "assumptionsAndExternalCosts": "New owner each changed candidate; provisional maxima discarded when keys requested. Sampling, scalar proof, limits and exact source/written ownership unchanged.",
-      "status": "source-reviewed; focused77pass; final SuppressMessage compilation and consumer checks pending"
+      "status": "interval revision Full698/0, changed-file diagnostics0 and79focused passes; consumer pending"
     },
     {
       "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyProgress.cs",
@@ -71,7 +70,7 @@
       "time": "O(1) time per stage/snapshot; snapshot copies existing fixed-size fields",
       "auxiliarySpace": "O(1) persistent and terminal storage",
       "assumptionsAndExternalCosts": "Observes completed budget deltas only; prior preparation assignedother, refusedchargesexcluded. No new work allocation/proof/cancellation semantics. Unknown phases collapse intoother.",
-      "status": "source-reviewed; focused77pass; final SuppressMessage compilation and consumer checks pending"
+      "status": "interval revision Full698/0, changed-file diagnostics0 and79focused passes; consumer pending"
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2AnimationPartitionTests.cs",
@@ -81,27 +80,44 @@
       "time": "Production costs above plus O(K log K) expected unions; independent membership checks can be O(K*H); fixed work-attribution assertions O(1)",
       "auxiliarySpace": "O(K+H+F) test snapshots and synthetic factors; budget test retains one bounded million-key track",
       "assumptionsAndExternalCosts": "Exact neighbor/selector/ownership and mutation checks, callback/cancellation/refusal controls, fresh factor bounds and unchanged consumer tests remain required. Fixture execution is not retail or GUI fidelity.",
-      "status": "source-reviewed; focused77pass; final SuppressMessage compilation and consumer checks pending"
+      "status": "interval revision Full698/0, changed-file diagnostics0 and79focused passes; consumer pending"
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2RefinementKeysTests.cs",
-      "sourceSha256": "79e636ab107bcd198b52825dc46ce5e1c5e2651afc11b808098c14b406f9ebe8",
-      "callables": "All newly added/changed tests and fixture helpers in this component",
-      "inputSizeVariables": "Fixture key/channel/request counts and output factor count; bounded source curves; one explicit million-key budget case",
-      "time": "Production costs above plus O(K log K) expected unions; independent membership checks can be O(K*H); fixed work-attribution assertions O(1)",
-      "auxiliarySpace": "O(K+H+F) test snapshots and synthetic factors; budget test retains one bounded million-key track",
-      "assumptionsAndExternalCosts": "Exact neighbor/selector/ownership and mutation checks, callback/cancellation/refusal controls, fresh factor bounds and unchanged consumer tests remain required. Fixture execution is not retail or GUI fidelity.",
-      "status": "source-reviewed; focused77pass; final SuppressMessage compilation and consumer checks pending"
+      "sourceSha256": "8eec24b4062af6033f744dcd70f62e3921c6e6af2251e84116bde71375e4d6db",
+      "callables": [
+        "NewRequestsRetainOnlyAffectedNativeInterval",
+        "ExistingNativeEdgesDoNotExpandHelpers",
+        "DuplicateRequestsDoNotInflateStorageOrEraseWork",
+        "DistinctRequestsShareOneAffectedIntervalScan",
+        "InvalidRequestDoesNotPublish",
+        "NegativeZeroRequestRemainsInvalid",
+        "IntervalBudgetFailurePreservesSourcesAndCharges",
+        "LookupFailureAndCancellationRetainCallbackIdentity",
+        "ConstantFactors"
+      ],
+      "inputSizeVariables": "N native fixture keys; H helper fixture keys; R requests; A affected intervals; U union keys; all current fixtures have three native keys and nine helper keys",
+      "time": "Production merge costs above plus O((N + H + R) log(N + H + R)) independent expected-union construction and O(H*U) membership assertions. ConstantFactors uses native sampling preparation plus O(H) exact identity factor construction.",
+      "auxiliarySpace": "O(N + H + R + U + A) fixture, expected-result and production scratch. Exact budget cases exercise only these small actual owners; no maximum-sized allocation is used to simulate exhaustion.",
+      "assumptionsAndExternalCosts": "Two original native intervals discriminate full affected-cell promotion from unchanged dense helper regions. Different and duplicate requests in one cell verify exact additional request/native-lookup charges and no second helper scan. Existing edge/interior native keys retain reuse. Invalid/signed-zero requests, interval-set and helper-union storage exhaustion, and callback cancellation after interval reservation remain explicit. Synthetic identity factors have exact matching identity envelope metadata; they make no retail/geometry fidelity claim.",
+      "status": "interval revision Full698/0, changed-file diagnostics0 and79focused passes; consumer pending"
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2CandidatePlanTests.cs",
-      "sourceSha256": "b085d48d1b421f528c6b8436aafd815d2894b9ecf90b4e4306359134de89b00a",
-      "callables": "All newly added/changed tests and fixture helpers in this component",
-      "inputSizeVariables": "Fixture key/channel/request counts and output factor count; bounded source curves; one explicit million-key budget case",
-      "time": "Production costs above plus O(K log K) expected unions; independent membership checks can be O(K*H); fixed work-attribution assertions O(1)",
-      "auxiliarySpace": "O(K+H+F) test snapshots and synthetic factors; budget test retains one bounded million-key track",
-      "assumptionsAndExternalCosts": "Exact neighbor/selector/ownership and mutation checks, callback/cancellation/refusal controls, fresh factor bounds and unchanged consumer tests remain required. Fixture execution is not retail or GUI fidelity.",
-      "status": "source-reviewed; focused77pass; final SuppressMessage compilation and consumer checks pending"
+      "sourceSha256": "f9b84fe11141b708f694185e5433ad803eeeee6219485d012479b6f12cafd382",
+      "callables": [
+        "RefinePreservesPriorKeysSourceIdentityAndUnchangedTopology",
+        "RefinementReusesInvariantNativeTrackBesideVaryingOriginalMotion",
+        "RefinementKeepsNativeSelectorKeysWithoutPromotingHelperSubdivisions",
+        "ExistingNativeRequestsReuseVaryingTrackWithoutReplacingFactors",
+        "AssertFreshFactorBounds",
+        "AssertNativeSamples"
+      ],
+      "inputSizeVariables": "N retained native keys; H prior helper keys; R requests; U replacement native keys; F replacement factor keys; K original curve controls",
+      "time": "Native planning/refinement and adaptive Lower retain their existing source/work costs. The changed test independently finds original interval endpoints with O(R*N) linear scans, unions matching helper keys in O(R*H log U), and checks distant membership in O(H*U). Native sample assertions cost O(U log K) times fixed frame/matrix work; fresh factor-envelope/coverage assertions are O(F).",
+      "auxiliarySpace": "O(N + H + U + F) retained original/replacement snapshots and independent expected keys, plus existing admitted factor preparation scratch.",
+      "assumptionsAndExternalCosts": "Only RefinementKeepsNativeSelectorKeysWithoutPromotingHelperSubdivisions changes in this revision. Its varying-shear/repeated-selector fixture requests two different times in the first original native interval, verifies all helper times there are resampled, and retains a nonempty unpromoted helper region elsewhere. Exact native values, prior owner immutability, source/topology/fidelity identity and complete fresh factor bounds remain checked. Unchanged reuse/ownership helper coverage is listed explicitly; saved GLB replay and whole-clip consumer tests are not weakened or substituted.",
+      "status": "interval revision Full698/0, changed-file diagnostics0 and79focused passes; consumer pending"
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyProgressTests.cs",
@@ -111,7 +127,8 @@
       "time": "Production costs above plus O(K log K) expected unions; independent membership checks can be O(K*H); fixed work-attribution assertions O(1)",
       "auxiliarySpace": "O(K+H+F) test snapshots and synthetic factors; budget test retains one bounded million-key track",
       "assumptionsAndExternalCosts": "Exact neighbor/selector/ownership and mutation checks, callback/cancellation/refusal controls, fresh factor bounds and unchanged consumer tests remain required. Fixture execution is not retail or GUI fidelity.",
-      "status": "source-reviewed; focused77pass; final SuppressMessage compilation and consumer checks pending"
+      "status": "interval revision Full698/0, changed-file diagnostics0 and79focused passes; consumer pending"
     }
-  ]
+  ],
+  "validationStatus": "The prior 77 passing focused checks and AWE Full 563 warnings / 0 errors belong to the preceding nearest-neighbor revision. The affected-native-interval revision is source-reviewed; its coordinated build is in progress, and focused tests plus actual consumer acceptance remain pending. Prior numerical receipts are unchanged; no new fidelity or performance result is claimed."
 }

@@ -40,7 +40,8 @@ public static class SceneGranny2TransformBounds
     /// <exception cref="ArgumentException">Fewer than nine result lanes are supplied.</exception>
     /// <exception cref="ArithmeticException">An original basis operation cannot remain finite.</exception>
     /// <remarks>The caller selects the native SSE world branch. This shares its actual rotation graph rather
-    /// than substituting the different x87 local-composite export. Work and storage are constant.</remarks>
+    /// than substituting the different x87 local-composite export. Original basis admission precedes any
+    /// intersection with internally retained normalization evidence. Work and storage are constant.</remarks>
     internal static void CopySseRotationBounds(SceneGranny2FrameBounds local, Span<Bound> result, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
@@ -246,7 +247,9 @@ public static class SceneGranny2TransformBounds
     /// <param name="local">Stored ranges and at most two correlated contribution-sign alternatives.</param>
     /// <param name="arithmetic">Original x87 precision.</param><param name="sse">Selects the existing SSE graph.</param>
     /// <param name="result">Nine rotation coefficients, before unchanged scale and parent composition.</param>
-    /// <remarks>Fixed scratch and at most two graphs; alternatives never multiply across hierarchy nodes.</remarks>
+    /// <remarks>Fixed scratch and at most two graphs; alternatives never multiply across hierarchy nodes.
+    /// After the complete original graph succeeds, only SSE may intersect independently proved normalization
+    /// evidence. An unavailable intersection retains all original lanes; x87 coefficients remain unchanged.</remarks>
     private static void EncloseRotation(SceneGranny2FrameBounds local, Arithmetic arithmetic, bool sse,
         Span<Bound> result)
     {
@@ -264,6 +267,27 @@ public static class SceneGranny2TransformBounds
                 for (var lane = 0; lane < result.Length; lane++) result[lane] = Arithmetic.Union(result[lane], alternative[lane]);
             first = false;
         }
+        if (sse && local.SseRotationImage is { } image) ContractSseRotation(result, image);
+    }
+
+    /// <summary>Atomically intersects an admitted SSE basis with its optional complete source-normalization image.</summary>
+    /// <param name="original">Nine original stored coefficient ranges after complete SSE admission.</param>
+    /// <param name="image">Nine immutable independently proved coefficients from the same admitted source window.</param>
+    /// <remarks>No graph operation is skipped. Strict comparisons preserve original endpoint bits on ties;
+    /// any unavailable or disjoint lane retains the entire original basis. Work and scratch storage are O(1).
+    /// The surrounding operation checks cancellation before publishing any caller-visible result.</remarks>
+    private static void ContractSseRotation(Span<Bound> original, IReadOnlyList<Bound> image)
+    {
+        if (image.Count != 9) return;
+        Span<Bound> candidate = stackalloc Bound[9];
+        for (var lane = 0; lane < candidate.Length; lane++)
+        {
+            var low = image[lane].Low > original[lane].Low ? image[lane].Low : original[lane].Low;
+            var high = image[lane].High < original[lane].High ? image[lane].High : original[lane].High;
+            if (!double.IsFinite(low) || !double.IsFinite(high) || low > high) return;
+            candidate[lane] = Bound.FromBounds(low, high);
+        }
+        candidate.CopyTo(original);
     }
 
     /// <summary>Doubles an interval with the source's retained addition rather than a fused operation.</summary>

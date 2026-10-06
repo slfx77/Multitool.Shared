@@ -30,23 +30,61 @@ internal static class SceneGranny2NormalizedComponentImages
     /// endpoint bits on ties, including signed zero. The bounded proof never assumes an exactly unit quaternion.</remarks>
     internal static void TryContract(ReadOnlySpan<Bound> raw, SceneGranny2Precision precision, int rotationSigns,
         Span<Bound> original, CancellationToken token)
+        => TryContractCore(raw, precision, rotationSigns, original, [], token);
+
+    /// <summary>Contracts admitted components and optionally encloses their complete normalized SSE rotation basis.</summary>
+    /// <param name="raw">Four admitted stored curve outputs before contribution and pose finalization.</param>
+    /// <param name="precision">The unchanged native finalization precision.</param>
+    /// <param name="rotationSigns">One admitted contribution sign over the complete source window.</param>
+    /// <param name="original">Four completed component images, intersected only after optional arithmetic finishes.</param>
+    /// <param name="sseRotation">Exactly nine private row-major basis lanes, unchanged unless a complete image succeeds.</param>
+    /// <param name="token">Cancels preparation, bounded norm enumeration, basis construction and publication.</param>
+    /// <returns>True when the nine-lane SSE image is published; component contraction can succeed independently.</returns>
+    /// <exception cref="ArgumentException">A quaternion or basis span has the wrong cardinality.</exception>
+    /// <exception cref="OperationCanceledException">Both supplied destinations retain their original contents.</exception>
+    /// <remarks>Raw norm, native factor and complete paired enumeration are prepared once for both images.
+    /// The independent basis image retains all native component stores and SSE operations; its consumer must
+    /// first execute the original SSE basis and intersect all nine lanes atomically. It is never x87 evidence.
+    /// Costs O(K) time for at most 256 stored norms and O(1) scratch, without another enumeration or source sample.</remarks>
+    internal static bool TryContractWithSseRotation(ReadOnlySpan<Bound> raw, SceneGranny2Precision precision,
+        int rotationSigns, Span<Bound> original, Span<Bound> sseRotation, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (sseRotation.Length != 9)
+            throw new ArgumentException("An SSE rotation image requires nine lanes.", nameof(sseRotation));
+        return TryContractCore(raw, precision, rotationSigns, original, sseRotation, token);
+    }
+
+    /// <summary>Shares original normalization preparation between component contraction and optional basis evidence.</summary>
+    /// <param name="raw">The four admitted stored curve-output ranges.</param>
+    /// <param name="precision">The original native operation precision.</param>
+    /// <param name="rotationSigns">The admitted stable contribution sign.</param>
+    /// <param name="original">Four completed component images, atomically contracted on success.</param>
+    /// <param name="sseRotation">Nine optional basis output lanes, or an empty span for component-only callers.</param>
+    /// <param name="token">Cancels bounded arithmetic and the combined publication boundary.</param>
+    /// <returns>Whether a complete optional SSE basis image was also published.</returns>
+    private static bool TryContractCore(ReadOnlySpan<Bound> raw, SceneGranny2Precision precision, int rotationSigns,
+        Span<Bound> original, Span<Bound> sseRotation, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         if (raw.Length != 4) throw new ArgumentException("A raw rotation requires four lanes.", nameof(raw));
         if (original.Length != 4) throw new ArgumentException("A rotation requires four lanes.", nameof(original));
         if (precision is not (SceneGranny2Precision.Pc24 or SceneGranny2Precision.Pc53) ||
-            rotationSigns is not (SceneGranny2FrameBounds.KeepRotationSign or SceneGranny2FrameBounds.NegateRotationSign)) return;
+            rotationSigns is not (SceneGranny2FrameBounds.KeepRotationSign or SceneGranny2FrameBounds.NegateRotationSign)) return false;
 
         Span<Node> inputs = stackalloc Node[4];
+        Span<Node> normalized = stackalloc Node[4];
         Span<Bound> centers = stackalloc Bound[4];
         Span<Bound> deltas = stackalloc Bound[4];
         Span<Bound> image = stackalloc Bound[4];
+        Span<Bound> rotationImage = stackalloc Bound[9];
+        var hasRotation = false;
         for (var lane = 0; lane < raw.Length; lane++)
         {
             token.ThrowIfCancellationRequested();
-            if (!IsFinite(raw[lane]) || !IsFinite(original[lane])) return;
+            if (!IsFinite(raw[lane]) || !IsFinite(original[lane])) return false;
             var center = raw[lane].Center();
-            if (!double.IsFinite(center) || center < raw[lane].Low || center > raw[lane].High) return;
+            if (!double.IsFinite(center) || center < raw[lane].Low || center > raw[lane].High) return false;
             inputs[lane] = ExactImage(raw[lane]);
             centers[lane] = Bound.Exact(center);
             deltas[lane] = raw[lane] - centers[lane];
@@ -59,7 +97,7 @@ internal static class SceneGranny2NormalizedComponentImages
             // The stored node below separately carries that conversion's loss into the factor error graph.
             var storedLow = (float)norm.LowInclusive;
             var storedHigh = (float)norm.HighInclusive;
-            if (!(storedLow >= .9f && storedHigh <= 1.1f)) return;
+            if (!(storedLow >= .9f && storedHigh <= 1.1f)) return false;
             var storedNorm = norm.StoreFloat32();
             storedNorm.RequireFinite();
             var factor = SceneGranny2NormalizationImages.NativePolynomialFactor(storedNorm, precision);
@@ -81,27 +119,32 @@ internal static class SceneGranny2NormalizedComponentImages
                 }
                 var execution = Round(factor.Multiply(component), precision).StoreFloat32();
                 execution.RequireFinite();
+                normalized[lane] = execution;
                 var candidate = reference + Bound.Around(0, execution.Error);
-                if (!IsFinite(candidate)) return;
+                if (!IsFinite(candidate)) return false;
                 var prior = original[lane];
                 var low = candidate.Low > prior.Low ? candidate.Low : prior.Low;
                 var high = candidate.High < prior.High ? candidate.High : prior.High;
-                if (low > high) return;
+                if (low > high) return false;
                 image[lane] = Bound.FromBounds(low, high);
             }
+            if (!sseRotation.IsEmpty)
+                hasRotation = SceneGranny2NormalizedRotationImages.TryEnclose(raw, normalized, rotationImage, token);
         }
         catch (NotSupportedException)
         {
             token.ThrowIfCancellationRequested();
-            return;
+            return false;
         }
         catch (ArithmeticException)
         {
             token.ThrowIfCancellationRequested();
-            return;
+            return false;
         }
         token.ThrowIfCancellationRequested();
         image.CopyTo(original);
+        if (hasRotation) rotationImage.CopyTo(sseRotation);
+        return hasRotation;
     }
 
     /// <summary>Encloses the native z-squared, y-squared, x-squared, w-squared norm and every ordered rounding.</summary>

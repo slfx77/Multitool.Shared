@@ -53,7 +53,8 @@ public static class SceneGranny2SrtBounds
     /// may use at most 256 complete stored-norm values. After complete frame admission, stable nonsingleton
     /// branches may use source Taylor images and at most 256 complete stored quaternion tuples per source cell
     /// to narrow their runtime ranges. A polynomial mean-value image and bounded stored-norm factor images retain
-    /// each component's dependence on its shared normalization factor. These refinements establish no destination equivalence.</remarks>
+    /// each component's dependence on its shared normalization factor. The same prepared component proof may retain
+    /// nine correlated SSE basis images without another norm enumeration. These refinements establish no destination equivalence.</remarks>
     public static SceneGranny2FrameBounds EncloseDefined(SceneGranny2SrtCurve source, float startSeconds, float stopSeconds,
         CancellationToken cancellationToken = default) =>
         Compute(source, startSeconds, stopSeconds, true, cancellationToken);
@@ -97,6 +98,8 @@ public static class SceneGranny2SrtBounds
         // Keep the existing public hull and its domain checks above. Only a genuinely ambiguous contribution
         // needs additional boxes, each finalized with the same admitted norm/factor and original stores.
         Span<Bound> alternatives = stackalloc Bound[8];
+        Span<Bound> sseRotation = stackalloc Bound[9];
+        var hasSseRotation = false;
         var bothSigns = signs == (SceneGranny2FrameBounds.KeepRotationSign | SceneGranny2FrameBounds.NegateRotationSign);
         if (bothSigns)
         {
@@ -109,13 +112,18 @@ public static class SceneGranny2SrtBounds
         if (requireDefinedDomain && startSeconds < stopSeconds && !bothSigns)
         {
             SceneGranny2RotationImages.TryContract(rawRotation, source, lanes.AsSpan(3, 4), cancellationToken);
-            SceneGranny2NormalizedComponentImages.TryContract(rawRotation, source.SamplingPrecision,
-                signs, lanes.AsSpan(3, 4), cancellationToken);
+            if ((source.Components & SceneGranny2TransformComponents.Rotation) != 0 &&
+                (source.Components & SceneGranny2TransformComponents.ScaleShear) == 0)
+                hasSseRotation = SceneGranny2NormalizedComponentImages.TryContractWithSseRotation(rawRotation,
+                    source.SamplingPrecision, signs, lanes.AsSpan(3, 4), sseRotation, cancellationToken);
+            else
+                SceneGranny2NormalizedComponentImages.TryContract(rawRotation, source.SamplingPrecision,
+                    signs, lanes.AsSpan(3, 4), cancellationToken);
             SceneGranny2SrtImages.TryContract(source, startSeconds, stopSeconds, signs, lanes, cancellationToken);
         }
         cancellationToken.ThrowIfCancellationRequested();
         return new SceneGranny2FrameBounds(lanes, source.Components, source.SamplingPrecision, signs,
-            bothSigns ? alternatives : []);
+            bothSigns ? alternatives : [], hasSseRotation ? sseRotation : []);
     }
 
     /// <summary>Selects the numeric or quaternion channel contract while retaining one arithmetic graph for each.</summary>

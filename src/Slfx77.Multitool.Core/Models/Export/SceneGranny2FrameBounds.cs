@@ -7,7 +7,8 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// <summary>Owns immutable runtime ranges for a qualified Granny 2 frame's sixteen stored SRT lanes.</summary>
 /// <remarks>These are raw translation, quaternion and scale/shear ranges, not a composite matrix or a hierarchy proof.
 /// The component flags retain channel presence independently of the numerical ranges. Internally produced frames
-/// may additionally retain two complete quaternion alternatives; public component ranges remain their original hull.</remarks>
+/// may additionally retain two complete quaternion alternatives or an independently proved nine-lane SSE basis
+/// image. Public component ranges remain their original hull; independently supplied frames acquire neither premise.</remarks>
 public sealed class SceneGranny2FrameBounds
 {
     /// <summary>The unchanged unit-weight contribution slot; also the independent public-frame default.</summary>
@@ -34,10 +35,13 @@ public sealed class SceneGranny2FrameBounds
     /// <param name="components">Original native dispatch flags.</param><param name="precision">Original precision.</param>
     /// <param name="rotationSigns">Present contribution-sign slots; a single slot reuses the public rotation ranges.</param>
     /// <param name="rotationAlternatives">Eight ranges, keep then negate, only when both slots are present.</param>
-    /// <remarks>The additional owned storage is bounded by eight intervals. Publicly supplied independent ranges
-    /// occupy one slot without acquiring any new correlation premise.</remarks>
+    /// <param name="sseRotationImage">An optional complete nine-lane image proved from the original admitted source;
+    /// consumers must admit and intersect their original SSE basis before using it. Never x87 evidence.</param>
+    /// <remarks>Additional owned storage is bounded by eight alternative and nine basis intervals. Publicly supplied
+    /// independent ranges occupy one slot without acquiring any new correlation premise. All evidence is copied.</remarks>
     internal SceneGranny2FrameBounds(IReadOnlyList<Bound> lanes, SceneGranny2TransformComponents components,
-        SceneGranny2Precision precision, int rotationSigns, ReadOnlySpan<Bound> rotationAlternatives)
+        SceneGranny2Precision precision, int rotationSigns, ReadOnlySpan<Bound> rotationAlternatives,
+        ReadOnlySpan<Bound> sseRotationImage = default)
     {
         ArgumentNullException.ThrowIfNull(lanes);
         const SceneGranny2TransformComponents known = SceneGranny2TransformComponents.Translation |
@@ -66,7 +70,13 @@ public sealed class SceneGranny2FrameBounds
                 lane.Low < hull.Low || lane.High > hull.High)
                 throw new ArgumentException("Quaternion alternatives must be finite subsets of the public hull.", nameof(rotationAlternatives));
         }
+        if (sseRotationImage.Length is not (0 or 9))
+            throw new ArgumentException("An optional SSE rotation image requires nine ranges.", nameof(sseRotationImage));
+        foreach (var lane in sseRotationImage)
+            if (!double.IsFinite(lane.Low) || !double.IsFinite(lane.High) || lane.High < lane.Low)
+                throw new ArgumentException("SSE rotation images must be finite and ordered.", nameof(sseRotationImage));
         _rotationAlternatives = bothSigns ? rotationAlternatives.ToArray() : null;
+        SseRotationImage = sseRotationImage.IsEmpty ? null : Array.AsReadOnly(sseRotationImage.ToArray());
         RotationSigns = rotationSigns;
         Lanes = Array.AsReadOnly(copy);
         Translation = Array.AsReadOnly(copy[..3]);
@@ -96,6 +106,11 @@ public sealed class SceneGranny2FrameBounds
 
     /// <summary>Present keep/negate contribution slots, retained independently across source selector windows.</summary>
     internal int RotationSigns { get; }
+
+    /// <summary>An independently proved stored SSE basis in row-major order, or null for independent component ranges.</summary>
+    /// <remarks>Only the original SSE rotation graph may consume this immutable evidence, after its complete
+    /// admission and an atomic intersection. X87 local composites and scale/shear composition never use it.</remarks>
+    internal IReadOnlyList<Bound>? SseRotationImage { get; }
 
     /// <summary>Copies one complete quaternion box; absent alternatives never manufacture zero components.</summary>
     /// <param name="sign">One present keep or negate contribution sign.</param>

@@ -1,0 +1,97 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "d04f1d994d0464e5f2df2c88db656732be49b461",
+  "scope": "Preserve shared native polynomial normalization correlation through complete SSE basis images, while retaining the original native operation graph and every arithmetic allowance.",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2NormalizedRotationImages.cs",
+      "sha256": "25a943e0009d5ccf41f2a7770fdc482bd2ec6e02e9a568a723e6f613d72cff39"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2FrameBounds.cs",
+      "sha256": "126ca58a523089251820a39a43d4ab160eaff8154e5d8e5ee3a0e556135da397"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2TransformTaylor.cs",
+      "sha256": "b51824f40a4a421c45306cae4acaa8e4b15e41103fd4bea82a31830ba9d84433"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2TransformBounds.cs",
+      "sha256": "7527ac16dea0db71ae695ac02c9d13a2bbdaa227b100f726366c2eb0e5ab04cd"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2NormalizedRotationImageTests.cs",
+      "sha256": "9c5e41f9cfc3650153ceb348f231a9d85845249f15b80d26557085c29e54cb7f"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2NormalizedComponentImages.cs",
+      "sha256": "1a9b58dcdd3d528f622189c97783f8ac58b54d010df0fed8187c4d41d5ac808b"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SrtBounds.cs",
+      "sha256": "706e220972ba2a88de1d08a5667da3d41a7cbb83ae7789234da8535942be5012"
+    }
+  ],
+  "payload": [
+    {
+      "file": "Slfx77.Multitool.Core.dll",
+      "sha256": "cfe359845d4615da9f908c6067888cf076ae70867098fc59137c071554326313"
+    },
+    {
+      "file": "Slfx77.Multitool.Core.Tests.dll",
+      "sha256": "ef2d59f34dd30c220e3f6e4288e008023de32abfa2ca67da1e79a81fccacdfba"
+    }
+  ],
+  "builds": [
+    {
+      "errors": 0,
+      "changedFileDiagnostics": 6,
+      "profile": "Full Release",
+      "warnings": 764,
+      "seconds": 107.06,
+      "log": "TestOutput/near-zero-position-20261006/normalized-basis-core-build1.log"
+    },
+    {
+      "errors": 0,
+      "changedFileDiagnostics": 0,
+      "profile": "Full Release incremental",
+      "warnings": 314,
+      "seconds": 48.78,
+      "log": "TestOutput/near-zero-position-20261006/normalized-basis-core-build2.log"
+    }
+  ],
+  "testAttempts": [
+    {
+      "run": "TestOutput/near-zero-position-20261006/normalized-basis-core-tests1",
+      "seconds": 9.74,
+      "failed": 0,
+      "skipped": 0,
+      "passed": 576
+    },
+    {
+      "run": "TestOutput/near-zero-position-20261006/normalized-basis-core-tests2",
+      "seconds": 8.481,
+      "failed": 0,
+      "skipped": 0,
+      "passed": 576
+    }
+  ],
+  "newCases": 12,
+  "coverage": "Complete1089 stored root-shape tuples under both source precisions and signs; strict off-diagonal contraction, actual native-arithmetic containment, retained nonunit amplitude, SrtBounds integration, public-frame isolation, unchanged x87 bits, defensive ownership, branch/sign/shape/cancellation fallback and late-lane atomic intersection. Prior440 and124 additional existing transform/hierarchy/defined-domain cases pass.",
+  "oracle": "Qualified managed native finalization and SSE world kernels plus independent complete tuple enumeration; no fresh original DLL capture or engine pixel comparison.",
+  "warningCorrection": "Two redundant null-forgiving operators removed; two parameters narrowed to their actual array type; one method-scoped S4143 exception documents deliberate post-construction mutation to test defensive copying. Runtime unchanged between attempts. Aggregate incremental warning counts are not a remediation trend.",
+  "complexity": {
+    "ownership": "At most nine additional owned immutable intervals per qualified frame. Public constructors do not acquire normalization evidence. SSE original admission runs before atomic intersection; x87 never consumes it.",
+    "basis": "O(1): nine mean-value lanes over four raw components and original SSE operation graph. No source sampling, second normalization enumeration, cache or tolerance/cap change.",
+    "normalization": "O(K), K at most existing256 norm values, shared preparation and enumeration for component and basis images; O(1) stack scratch.",
+    "review": "Independent read-only review of algebra, full error transport, branch gating, ownership and cancellation found no actionable defect. All new callables use fixed-size traversal except the existing capped norm enumeration; source hashes identify this review.",
+    "proof": "B(r)=c+H(r)P(sum(r_i^2))^2. Gradient P^2*dH/dr_k+4*r_k*P*Pprime*H preserves exact-real correlation; the reused node graph retains original ordered norm/factor/component multiplication+stores and all SSE errors. Stable sign and complete stored polynomial branch required."
+  },
+  "limitations": [
+    "Existing multi-cell source-frame aggregation conservatively drops optional basis evidence; propagation across those unions remains incomplete.",
+    "Singleton time, ambiguous contribution signs, non-polynomial branches, public frames and x87 keep their previous paths.",
+    "Current bounded Reporter window is an unclocked stable-selector single-cell path; full consumer conversion still requires measurement."
+  ],
+  "acceptance": "Shared focused implementation checks only. Actual AWE build/comparison, full native animated output, GUI and release gates remain pending."
+}

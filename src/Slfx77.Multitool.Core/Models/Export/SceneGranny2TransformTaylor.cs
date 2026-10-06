@@ -75,6 +75,28 @@ internal static class SceneGranny2TransformTaylor
         Publish(result, destination, token);
     }
 
+    /// <summary>Copies the original SSE rotation graph with all inherited component and native operation errors.</summary>
+    /// <param name="rotation">Exactly four admitted finalized quaternion certificates.</param>
+    /// <param name="destination">Exactly nine row-major coefficient lanes, atomically published.</param>
+    /// <param name="token">Cancels validation, execution and publication.</param>
+    /// <exception cref="ArgumentException">A quaternion or basis span has the wrong cardinality.</exception>
+    /// <exception cref="NotSupportedException">An input or source operation cannot be enclosed finitely.</exception>
+    /// <exception cref="OperationCanceledException">No partial basis is published.</exception>
+    /// <remarks>This O(1) wrapper reuses the same separately stored products, doubling and sums as ComposeWorld.
+    /// It neither normalizes the quaternion nor substitutes the different x87 local-composite expression.</remarks>
+    internal static void CopySseRotation(ReadOnlySpan<Node> rotation, Span<Node> destination, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (rotation.Length != 4 || destination.Length != 9)
+            throw new ArgumentException("An SSE rotation requires four quaternion and nine basis lanes.");
+        foreach (var lane in rotation) lane.RequireFinite();
+        Span<Node> result = stackalloc Node[9];
+        SseRotation(rotation, result);
+        foreach (var lane in result) lane.RequireFinite();
+        token.ThrowIfCancellationRequested();
+        result.CopyTo(destination);
+    }
+
     /// <summary>Retains the original inverse bind and native scale-bit dispatch when forming a skin palette matrix.</summary>
     /// <param name="inverseBind">The original finite affine inverse bind, without reconstruction.</param>
     /// <param name="world">Sixteen admitted stored-world certificates.</param>

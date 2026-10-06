@@ -61,5 +61,12 @@
     }
   ],
   "externalCosts": "Interval arithmetic, stack allocation, immutable reference access, cancellation dispatch, and test framework assertions. No I/O in reviewed callables. Extra fixed arithmetic is not a measured speed improvement.",
-  "validation": "Full Core build758 warnings/0errors, zero changed-file diagnostics;190 focused cases pass, including6 new cases. Actual consumer pending; docs/validation/granny2-destination-paths-20261006.json."
+  "validation": "Full Core build758 warnings/0errors, zero changed-file diagnostics;190 focused cases pass, including6 new cases. Candidate AWE Full build19 passed563 warnings/0errors in3:30.40, with zero SceneHierarchyPointComparison.cs diagnostics. Hashed evidence and runtime payload: docs/validation/granny2-destination-paths-20261006.json.",
+  "consumer": {
+    "sharedPin": "8fd52929a10e0939282dadbd3cb678a44812f145",
+    "application": "e9672318c23c8e27495913b5b81b7716bc1d68f3",
+    "retail": "16.5588603 seconds,126844928 peak working-set bytes,262507 source work,70 attempts,64 requested keys and1 refinement pass. Prior initial-key refusal clears, but represented repaired sample at clip0/t0.00020833335,node42/vertex161 refuses with conservative position bound0.0005059094854534485 above0.0005. No publication, cancellation or watchdog kill; no measured displacement or full-clip/performance success.",
+    "remaining": "No other consumer checks; candidate not adopted. Animation/static/Windows and saved-readback acceptance are not claimed.",
+    "acceptedPin": "703e34e6089a500eb846f3cd637383177f502b30"
+  }
 }

@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 6: Shared8fd52929 direct destination point paths committed in SceneHierarchyPointComparison plus6 new tests; Full Core758 warnings/0errors and190 focused passes. AWEe967231 accepted703e34e6 retained, working8fd52929 Full portable build19 running. Prior0fae107f built563/0 but Reporter refused vertex199 at time0, no output. Next actual Reporter export; direct path retains separately charged execution rounding and every original traversal guard. No planned edits to Bethesda exact-rest six types or pin. Peer dirt and full scope preserved. |
+| `foundation` | Shared foundation and AWE migration | October 6: Shared8fd52929 direct destination point paths: Full Core758/0 and190 focused passes; AWE build19Full563/0. Reporter passes original endpoint, requests64samples/1repair, then refuses t0.00020833335 vertex161 bound0.000505909485>0.0005; no output. AWE1a9ffc7 keeps accepted703e34e6, working8fd52929 unadopted. Next targeted hierarchy candidate/rounding attribution at repaired singleton; no new runtime edits or heavy job. Bethesda exact-rest six types/pin and peer dirt untouched. Full scope remains open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.

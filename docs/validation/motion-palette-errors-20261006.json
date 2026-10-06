@@ -2,7 +2,7 @@
   "schema": "component-validation-v1",
   "date": "2026-10-06",
   "baseCommit": "8a75f2b5f080596683630df39737738eba3bbcf2",
-  "status": "component-pass-consumer-check-pending",
+  "status": "component-and-consumer-build-pass-retail-native-animation-incomplete",
   "scope": "Propagate completed same-owner palette images into the existing motion error terms without changing any ideal reference",
   "sources": [
     {
@@ -98,5 +98,122 @@
   "limits": [
     "Real Reporter native animation remains incomplete pending actual consumer export.",
     "Blender, GUI, application migration and release gates remain open."
-  ]
+  ],
+  "consumer": {
+    "applicationReceiptCommit": "cf3c656d96360d6882da06636f0586178a75139e",
+    "receipt": "../AweMultitool/docs/validation/motion-palette-errors-adoption-20261006.json",
+    "buildWarnings": 563,
+    "buildErrors": 0,
+    "buildSeconds": 158.59,
+    "elapsedSeconds": 121.4093322,
+    "publicationSucceeded": false,
+    "peakWorkingSetBytes": 100864000,
+    "acceptedPinUnchanged": "703e34e6089a500eb846f3cd637383177f502b30"
+  },
+  "followup": {
+    "path": "TestOutput/near-zero-position-20261006/palette-error-motion-terms/probe.json",
+    "sha256": "7c29fcb839056a81932ff512ccdd3017e5f8e1dd281c98a8f8ba60c3da0c207a",
+    "passed": true,
+    "seconds": 34.088791,
+    "window": [
+      3.2984344E-11,
+      3.3081357E-11
+    ],
+    "completePositionBound": 0.0019656715788545815,
+    "completeNormalDegrees": 0.04231086829013713,
+    "cases": [
+      {
+        "vertex": 429,
+        "rawCandidate": 0.0006347587254882658,
+        "selected": 0.0006152362814981285,
+        "bitwiseMatched": true,
+        "sourceErrors": [
+          0.00035230161331615867,
+          0.0003297649202664847,
+          0.0001402669698199582
+        ],
+        "destinationErrorMaxima": [
+          6.398405519547624E-05,
+          0.00010052027585061297,
+          3.747580219259917E-05
+        ],
+        "endpointResidualMaxima": [
+          8.38670194269753E-06,
+          5.352673369429795E-06,
+          3.341915427945708E-06
+        ]
+      },
+      {
+        "vertex": 677,
+        "rawCandidate": 0.001970367214253295,
+        "selected": 0.0019656715788545815,
+        "bitwiseMatched": true,
+        "sourceErrors": [
+          0.001130358058166382,
+          0.0011020603443646485,
+          0.0003650080792236829
+        ],
+        "destinationErrorMaxima": [
+          0.00023806899010025975,
+          0.00021039059397764961,
+          0.0001299647257519965
+        ],
+        "endpointResidualMaxima": [
+          1.2658988971736564E-05,
+          1.4610355592026283E-06,
+          3.608824838075009E-06
+        ]
+      }
+    ],
+    "conclusion": "Raw motion matches Refine bitwise and now uses tighter complete palette images, but source execution errors still dominate the retained displacement bound. These are conservative enclosures, not observed deformation."
+  },
+  "sourceStages": {
+    "path": "TestOutput/near-zero-position-20261006/palette-source-stages/probe.json",
+    "sha256": "7d3439453e3a4cf9de3a8512991976651ecaf9bea74e7de830e7ace68286fc75",
+    "passed": true,
+    "seconds": 34.5995809,
+    "firstWideningNode": 23,
+    "name": "Bip01 L UpperArm",
+    "precision": "Pc24",
+    "components": "Translation, Rotation",
+    "rotationSigns": 1,
+    "wholeRotationWidth": 6.556510925292969E-07,
+    "singletonRotationWidths": [
+      0,
+      0
+    ],
+    "wholeLocalWidth": 1.5497207641601562E-06,
+    "wholeWorldWidth": 1.6093254089355469E-06,
+    "ancestorsBefore23AreSingleton": true,
+    "allInspectedEndpointStagesAreSingleton": true,
+    "endpointPalettesEqual": false,
+    "skinWidths": [
+      {
+        "slot": 0,
+        "node": 0,
+        "whole": 0,
+        "first": 0,
+        "last": 0,
+        "endpointBitsEqual": true
+      },
+      {
+        "slot": 24,
+        "node": 24,
+        "whole": 0.00031280517578125,
+        "first": 0,
+        "last": 0,
+        "endpointBitsEqual": false
+      },
+      {
+        "slot": 28,
+        "node": 28,
+        "whole": 0.001129150390625,
+        "first": 0,
+        "last": 0,
+        "endpointBitsEqual": false
+      }
+    ],
+    "conclusion": "First interval width arises at node23 quaternion sampling/finalization; later native worlds use frame+parent directly and amplify it. Two singleton endpoints are exact but differ, so endpoint equality or a constant-pose shortcut is not justified.",
+    "next": "Instrument node23 raw stored quaternion curve ranges, norm/factor and final component stores to locate correlation loss. Check finite Float32 lattice cardinalities before considering bounded exhaustive finalizer images. Preserve original domain admission and all source sign/precision/branch policies."
+  }
 }

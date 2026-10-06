@@ -287,7 +287,7 @@ public static class SceneGltfBuilder
         return samplers;
     }
 
-    /// <summary>Copies encoded images and binds independent sampling policies without matching labels.</summary>
+    /// <summary>Shares byte-identical encoded storage while preserving every image and independent sampling identity.</summary>
     /// <param name="model">The output graph, which receives source-ordered images and materials.</param>
     /// <param name="document">The validated source images, samplers and material bindings.</param>
     /// <param name="pngOnly">Excludes optional DDS alternatives while preserving level-zero PNG indices.</param>
@@ -295,18 +295,19 @@ public static class SceneGltfBuilder
     private static void AddMaterials(ModelRoot model, ModelDocument document, bool pngOnly,
         CancellationToken cancellationToken)
     {
+        var payloads = new SceneGltfImagePayloads();
         foreach (var source in document.Images)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var image = model.CreateImage(source.Name);
-            image.Content = new MemoryImage(source.CopyContent());
+            image.Content = new MemoryImage(payloads.CopyOrReuse(source, cancellationToken));
             if (source.ExtrasJson is not null) image.Extras = CloneExtras(source.ExtrasJson);
         }
 
         // PNG image indices remain source ordered. DDS alternatives follow them and retain the original top PNG as fallback.
         var authoredImages = pngOnly
             ? new Image?[document.Images.Count]
-            : AddAuthoredMipImages(model, document, cancellationToken);
+            : AddAuthoredMipImages(model, document, payloads, cancellationToken);
         foreach (var source in document.Materials)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -394,10 +395,11 @@ public static class SceneGltfBuilder
     /// <summary>Appends DDS alternatives under a 512 MiB aggregate conversion working-payload ceiling.</summary>
     /// <param name="model">The graph already containing every original top PNG in source order.</param>
     /// <param name="document">The admitted source images and their optional authored lower levels.</param>
+    /// <param name="payloads">Shares encoded storage only; image names, extras and fallback identities remain separate.</param>
     /// <param name="cancellationToken">Cancellation during decoding and bounded copies.</param>
     /// <returns>Source-indexed DDS alternatives, or null where the original PNG needs no alternative.</returns>
     /// <exception cref="InvalidDataException">Conversion exceeds its conservative working-payload ceiling.</exception>
-    private static Image?[] AddAuthoredMipImages(ModelRoot model, ModelDocument document,
+    private static Image?[] AddAuthoredMipImages(ModelRoot model, ModelDocument document, SceneGltfImagePayloads payloads,
         CancellationToken cancellationToken)
     {
         var result = new Image?[document.Images.Count];
@@ -415,7 +417,7 @@ public static class SceneGltfBuilder
             if (source.MipLevels.Count == 0) continue;
             var encoded = RgbaDdsMipChain.Encode(source, reserve, cancellationToken);
             var image = model.CreateImage(source.Name);
-            image.Content = new MemoryImage(encoded);
+            image.Content = new MemoryImage(payloads.ReuseOwned(encoded, cancellationToken));
             if (source.ExtrasJson is not null) image.Extras = CloneExtras(source.ExtrasJson);
             result[index] = image;
         }

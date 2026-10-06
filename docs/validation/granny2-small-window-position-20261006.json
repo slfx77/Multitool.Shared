@@ -2,7 +2,7 @@
   "schema": "component-validation-v1",
   "date": "2026-10-06",
   "baseCommit": "fea6f6c3e11733474a5964b6589e06333448faba",
-  "status": "component-pass-consumer-pending",
+  "status": "component-and-consumer-build-pass-retail-native-animation-incomplete",
   "scope": "Reuse destination-only position evidence on charged complete-window retries and exhaustively enclose stored-time domains of at most eight values",
   "sources": [
     {
@@ -51,7 +51,7 @@
     "rangeWitnessOnly": 0.0007074859597224079,
     "completeBaseline": 0.013499172260814516,
     "firstRefinementKeys": 63,
-    "scope": "Exact prior AWE payload and input hashes checked; complete native range preserved. Diagnostic independently composes existing destination evidence; product integration still needs consumer execution.",
+    "scope": "Exact prior AWE payload and input hashes checked; complete native range preserved. Diagnostic independently composes existing destination evidence. Actual current consumer result recorded separately.",
     "limit": 0.0005,
     "vertices": 1395
   },
@@ -84,8 +84,27 @@
     "TestOutput/near-zero-position-20261006/probe03/probe.json"
   ],
   "limits": [
-    "No complete real native animation export yet.",
-    "AWE candidate build and actual Reporter operation pending; accepted consumer pin unchanged.",
+    "Real native Reporter still cancels at unchanged120s limit with no output.",
+    "Accepted AWE pin remains703e34e6; working31945f31 remains a candidate.",
     "Full M1-M6/TB1-TB6, GUI, Blender and release acceptance remain incomplete."
-  ]
+  ],
+  "consumer": {
+    "applicationReceiptCommit": "8a2d68e",
+    "receipt": "../AweMultitool/docs/validation/native-small-window-adoption-20261006.json",
+    "sharedCandidate": "31945f319af51b42d1265b8801a891d3b7590898",
+    "buildWarnings": 563,
+    "buildErrors": 0,
+    "buildSeconds": 165.64,
+    "retailElapsedSeconds": 121.2428377,
+    "peakWorkingSetBytes": 124325888,
+    "publicationSucceeded": false,
+    "lastRefusedWindow": [
+      0,
+      2.507722E-39
+    ],
+    "lastRefusedPositionBound": 0.0005008520229178322,
+    "normalDegrees": 0.003930923566814213,
+    "visitedVertices": 379435,
+    "next": "Focused same-payload attribution at vertex149 before another full export."
+  }
 }

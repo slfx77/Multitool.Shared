@@ -1,0 +1,52 @@
+{
+  "schema": "callable-review-v1",
+  "scope": "Omit unused destination point-contraction preparation in broad all-skinned Granny 2 geometry windows. This is a throughput optimization; common-time source/destination correlation and the sparse-animation timeout remain unresolved.",
+  "hashDefinition": "Exact full-file SHA-256. Any edit invalidates every row for its file. Inline predicates/assertion callbacks are included with their enclosing callable.",
+  "costVariables": {
+    "N": "Selected hierarchy nodes, limited by the existing 65536-node admission.",
+    "F": "Executed destination factors per selected node, at most sixteen.",
+    "D": "Drawn placements among the selected source nodes.",
+    "J,V": "Palette joint count and drawn vertex visits, including repeated placements.",
+    "G": "Existing external source/hierarchy, palette and complete geometry certificate work and caches; no new numeric certificate or allowance is introduced.",
+    "A": "Test assertion and failure-diagnostic costs, including copied collection contents on failure."
+  },
+  "executionStatus": "Source review only; parent owns serialized builds, focused tests and before/after probe receipts.",
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyArithmeticCertificate.cs",
+      "sourceSha256": "c418f29f7aa79322af47a73362b99a76e45ba36c63977c449b11c2752030844e",
+      "callables": ["EncloseSourceWorlds(IReadOnlyList<SceneAffineMatrixEnvelope>, IReadOnlyList<SceneHierarchyDestinationNode>, SceneHierarchyOutputTransform?, CancellationToken)", "EncloseSourceWorlds(IReadOnlyList<SceneAffineMatrixEnvelope>, IReadOnlyList<SceneHierarchyDestinationNode>, bool, SceneHierarchyOutputTransform?, CancellationToken)", "EncloseSourceWorldNode(SceneAffineMatrixEnvelope, SceneHierarchyDestinationNode, SceneHierarchyNodeError?, SceneHierarchyOutputTransform?, bool, CancellationToken)"],
+      "time": "O(N*F) matrix preparation with fixed-size arithmetic per factor. The false branch omits a second local-factor fold and optional recurrence construction, while preserving all original required operations.",
+      "auxiliarySpace": "O(N) copied traversal/result arrays plus per-node fixed matrix evidence; omitted recurrences allocate no local/parent point-contraction metadata.",
+      "assumptionsAndExternalCosts": "The original overload and stored-world wrapper still include contraction. All five new-overload arguments are required, preserving existing two/three/four-argument resolution, including a default literal. Both branches run the identical source-domain, count, parent/cycle and finite destination arithmetic checks. Source worlds remain authoritative, not reconstructed locals. Optional point omission does not alter any matrix/runtime/source/error lane or source error semantics. This is not a bound on process RSS or downstream geometry costs. No lazy closures retain intermediate scalar arrays.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticEvidence.cs",
+      "sourceSha256": "304c595b7ddd67507af4883ce6e513cbcc97c482a6fe0d4d7ffc2ffb27347a96",
+      "callables": ["MeasureGeometry(ModelDocument, ScenePoseWorkspace?, SceneSourcePoseEnclosure?, int?, bool, CancellationToken)", "EncloseHierarchy(IReadOnlyList<SceneAffineMatrixEnvelope>, IReadOnlyList<SceneHierarchyDestinationNode>, SceneHierarchyOutputTransform?, float, float, bool, CancellationToken)"],
+      "time": "Existing O(N*F + D + J) traversal plus G; classification adds O(D) without another drawn-placement array. EncloseHierarchy itself has O(1) policy work plus the complete Core hierarchy call.",
+      "auxiliarySpace": "Existing O(N + D + J) metadata and certificate/cache storage; no retained policy owner or per-window cache is added.",
+      "assumptionsAndExternalCosts": "Existing Preflight requires every primitive of a skinned placement to retain its source influence stream. Only a genuine non-singleton phase with every drawn placement skinned omits the witness: PrepareSourcePalettes discards that recurrence and cannot consume it. Rest is [0,0]; rest/singleton ModelGltfGranny2RestPosition and every phase containing a rigid placement keep contraction. Complete source bounds, original clocks/native stores, palette identity, skin bytes, tolerances, cancellation and cumulative work limits remain unchanged. No sparse-export completion or reduction in required subdivisions is claimed.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyOptionalPointComparisonTests.cs",
+      "sourceSha256": "9a61ccb9bf899e15fa5a2f16746037ef9f057a1fc016e4f58a37bd963f15b97d",
+      "callables": ["OmissionPreservesAllMatrixEvidence(bool)", "StoredSnapshotOverloadRetainsContraction()", "OmissionRetainsAdmissionAndCancellation()", "Moving(Matrix4x4, float, float)", "AssertEnvelope(SceneAffineMatrixEnvelope, SceneAffineMatrixEnvelope)", "AssertBits(IReadOnlyList<double>, IReadOnlyList<double>)"],
+      "time": "O(N*F + G) for fixed two-node/four-slot fixtures plus A; vector comparisons are linear in the supplied fixed-size component count.",
+      "auxiliarySpace": "Fixed bounded fixtures and both complete proof/palette outputs plus assertion diagnostics.",
+      "assumptionsAndExternalCosts": "Three test methods define four cases. Moving source ranges, forward parents, helper factors and optional signed output conversion compare every matrix/error lane bitwise, including source runtime and direct comparison arrays. The actual broad raw four-byte skin path checks identical reference/error/displacement results. An omitted point query leaves its output buffer untouched. Existing stored-world defaults, malformed graphs/domains and cancellation are independently covered; output equivalence is not inferred solely from witness counts.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2PointPreparationTests.cs",
+      "sourceSha256": "1c21751775553eb3b7e9ada61557c51f461e9abb1c73360d54080cf6007b39b7",
+      "callables": ["PhaseKeepsOnlyConsumedWitness(float, float, bool, bool)", "SignedZeroRetainsExactSingletonPolicy()"],
+      "time": "Two fixed one-node hierarchy proofs per case plus A.",
+      "auxiliarySpace": "Fixed one-node fixture and proof results plus assertion diagnostics.",
+      "assumptionsAndExternalCosts": "Six cases execute the same internal phase entry point called by production MeasureGeometry: rest, positive-time singleton, broad all-skinned interval, adjacent-Float32 interval, a phase containing rigid geometry, and signed-zero identity. The signed-zero case confirms the existing native singleton policy uses exact stored bits, preserving identical -0/-0 while treating -0/+0 as distinct. They observe witness preparation and compare unchanged matrix/runtime error results. Source fixtures, mixed-game adoption and timing remain separate parent-run acceptance.",
+      "status": "source-reviewed; execution recorded separately"
+    }
+  ]
+}

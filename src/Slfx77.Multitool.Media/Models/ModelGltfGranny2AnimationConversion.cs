@@ -12,7 +12,7 @@ namespace Slfx77.Multitool.Media.Models;
 /// discarded for a clip whose factors change. Source work and geometry visits never reset on retries.</remarks>
 internal static class ModelGltfGranny2AnimationConversion
 {
-    private const int MaximumRefinementBatchKeys = 64;
+    private const int MaximumRefinementBatchKeys = ModelGltfGranny2RefinementDiscovery.MaximumRequests;
 
     /// <summary>Certifies rest and every actual geometry clip, refining native keys only when required.</summary>
     /// <param name="plan">Original source, immutable draw maps and initial candidate factors.</param>
@@ -136,6 +136,19 @@ internal static class ModelGltfGranny2AnimationConversion
         if (!double.IsFinite(extent) || !((double)stop).Equals(extent))
             throw new NotSupportedException("Native geometry conversion requires an exact stored-Float32 complete output extent.");
         var total = new ModelGltfGranny2GeometryWindow(clip, prepared, 0, stop, 0, 0, 0);
+        // These isolated probes discover repairs, never accepted windows. Any request discards this
+        // candidate before the expensive adaptive proof; only a repair-free candidate enters it below.
+        var discovered = ModelGltfGranny2RefinementDiscovery.Collect(
+            Partition(derived.Animations[prepared], stop, context.ChargeRefinementWork, token), point =>
+            {
+                context.Progress.Begin(clip, (point, point), 0);
+                var singleton = context.MeasureWindowForAdmission(derived, map, clip, point, point, 0, token);
+                if (singleton is not null && Admitted(singleton, plan.Options.Scale)) return false;
+                if (!RequestKey(nativeTracks, point, keys, normals.CanRefine(prepared, point, token), token)) return false;
+                context.Progress.RequestedKey();
+                return true;
+            }, context.ChargeRefinementWork, token);
+        if (discovered != 0) return total;
         foreach (var initial in Partition(derived.Animations[prepared], stop, context.ChargeRefinementWork, token))
         {
             var pending = new Stack<(float First, float Last)>();

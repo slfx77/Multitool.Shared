@@ -83,6 +83,26 @@ public static class SceneHierarchyArithmeticCertificate
         IReadOnlyList<SceneAffineMatrixEnvelope> sourceWorlds,
         IReadOnlyList<SceneHierarchyDestinationNode> destinationNodes,
         SceneHierarchyOutputTransform? outputTransform = null, CancellationToken cancellationToken = default)
+        => EncloseSourceWorlds(sourceWorlds, destinationNodes, true, outputTransform, cancellationToken);
+
+    /// <summary>Completes the same matrix proof while optionally omitting unused point-contraction evidence.</summary>
+    /// <param name="sourceWorlds">Authoritative source runtime ranges over the complete common window.</param>
+    /// <param name="destinationNodes">Matching destination identities and executed local factors.</param>
+    /// <param name="includePointComparison">Whether to construct the optional destination point recurrence.</param>
+    /// <param name="outputTransform">The same ideal source and executed destination output context.</param>
+    /// <param name="cancellationToken">Cancels admission, traversal and completed publication.</param>
+    /// <returns>The unchanged matrix/source/runtime bounds, with no point recurrence when omitted.</returns>
+    /// <exception cref="ArgumentNullException">A list is null.</exception>
+    /// <exception cref="ArgumentException">Counts, entries, parents or cycles are invalid.</exception>
+    /// <exception cref="NotSupportedException">The original node or finite arithmetic admission fails.</exception>
+    /// <exception cref="OperationCanceledException">No partial result is published.</exception>
+    /// <remarks>Omitting the optional recurrence never changes source arithmetic, matrix errors or runtime
+    /// images. Callers that need rigid or skin point contraction must retain it. The existing overload always
+    /// includes it. This controls preparation work, not an alternative arithmetic or fidelity policy.</remarks>
+    public static IReadOnlyList<SceneHierarchyNodeError> EncloseSourceWorlds(
+        IReadOnlyList<SceneAffineMatrixEnvelope> sourceWorlds,
+        IReadOnlyList<SceneHierarchyDestinationNode> destinationNodes, bool includePointComparison,
+        SceneHierarchyOutputTransform? outputTransform, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(sourceWorlds);
         ArgumentNullException.ThrowIfNull(destinationNodes);
@@ -130,7 +150,8 @@ public static class SceneHierarchyArithmeticCertificate
                 var current = stack[--depth];
                 var node = nodes[current];
                 results[current] = EncloseSourceWorldNode(worlds[current], node,
-                    node.ParentIndex is { } parent ? results[parent] : null, outputTransform, cancellationToken);
+                    node.ParentIndex is { } parent ? results[parent] : null, outputTransform,
+                    includePointComparison, cancellationToken);
                 state[current] = 2;
             }
         }
@@ -143,11 +164,12 @@ public static class SceneHierarchyArithmeticCertificate
     /// <param name="node">The actual destination factor chain.</param>
     /// <param name="parent">Completed destination-parent evidence, or null for a root.</param>
     /// <param name="output">Ideal source output and actual destination root, or null.</param>
+    /// <param name="includePointComparison">Whether the caller will consume the optional point recurrence.</param>
     /// <param name="token">Cancellation before each factor and before returning completed evidence.</param>
     /// <returns>Complete finite matrix bounds without a source-local point recurrence.</returns>
     private static SceneHierarchyNodeError EncloseSourceWorldNode(SceneAffineMatrixEnvelope sourceWorld,
         SceneHierarchyDestinationNode node, SceneHierarchyNodeError? parent,
-        SceneHierarchyOutputTransform? output, CancellationToken token)
+        SceneHierarchyOutputTransform? output, bool includePointComparison, CancellationToken token)
     {
         var reference = sourceWorld;
         if (output is not null)
@@ -180,7 +202,9 @@ public static class SceneHierarchyArithmeticCertificate
         }
         token.ThrowIfCancellationRequested();
         var sourceErrors = new double[16];
-        var point = DestinationPointComparison(reference, node, parent, output, factors!, token);
+        var point = includePointComparison
+            ? DestinationPointComparison(reference, node, parent, output, factors!, token)
+            : null;
         return new SceneHierarchyNodeError(reference, sourceErrors, errors, sourceWorld, sourceErrors,
             sourceWorld, runtime!) { DestinationPointComparison = point?.WithCompletedMatrixComparison(errors) };
     }

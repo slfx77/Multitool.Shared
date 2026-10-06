@@ -15,7 +15,7 @@ internal sealed class ModelGltfGranny2NormalCorrection
 {
     private readonly ModelGlbPlan _plan;
     private readonly Dictionary<int, int> _joints = [];
-    private readonly Dictionary<(int Clip, int Node), SceneMorphTrack> _tracks = [];
+    private readonly Dictionary<(int Clip, int Node), ModelGltfNormalCorrectionTrack> _tracks = [];
     private readonly Dictionary<int, IReadOnlyList<SceneClockInterval>> _windowWeights = [];
     private (int? Clip, float First, float Last)? _window;
     private readonly Action<int> _chargeWork;
@@ -162,7 +162,7 @@ internal sealed class ModelGltfGranny2NormalCorrection
             foreach (var time in track.Times) AddTime(times, stop, time, token);
         foreach (var node in _joints.Keys)
             if (_tracks.TryGetValue((index, node), out var prior))
-                foreach (var time in prior.Times) AddTime(times, stop, time, token);
+                foreach (var time in prior.Track.Times) AddTime(times, stop, time, token);
         foreach (var time in additional) AddTime(times, stop, time, token);
         var keys = times.ToArray();
         ChargeBytes(checked((long)_joints.Count * keys.Length * 9 * sizeof(float) * 3));
@@ -184,7 +184,8 @@ internal sealed class ModelGltfGranny2NormalCorrection
         {
             token.ThrowIfCancellationRequested();
             var track = new SceneMorphTrack(node, 9, keys, values[node]);
-            _tracks[(index, node)] = track;
+            ChargeBytes(64);
+            _tracks[(index, node)] = new ModelGltfNormalCorrectionTrack(track, token);
             tracks.Add(track);
         }
         var animations = derived.Animations.ToArray();
@@ -230,7 +231,7 @@ internal sealed class ModelGltfGranny2NormalCorrection
     {
         token.ThrowIfCancellationRequested();
         if (_joints.Count == 0) return false;
-        var track = _tracks[(preparedClip, _joints.First().Key)];
+        var track = _tracks[(preparedClip, _joints.First().Key)].Track;
         var first = 0;
         var last = track.Times.Count - 1;
         while (first <= last)
@@ -257,7 +258,7 @@ internal sealed class ModelGltfGranny2NormalCorrection
         if (!ReferenceEquals(_document, document) || !_joints.ContainsKey(node))
             throw new ArgumentException("Normal correction evidence requires its current exact destination.", nameof(document));
         if (preparedClip is { } index &&
-            !document.Animations[index].MorphTracks.Contains(_tracks[(index, node)]))
+            !document.Animations[index].MorphTracks.Contains(_tracks[(index, node)].Track))
             throw new ArgumentException("Normal correction evidence requires its exact emitted channel.", nameof(document));
         var window = (preparedClip, first, last);
         if (_window != window)
@@ -268,7 +269,7 @@ internal sealed class ModelGltfGranny2NormalCorrection
         if (!_windowWeights.TryGetValue(node, out var weights))
         {
             weights = preparedClip is { } clip
-                ? ModelGltfNormalCorrectionBasis.EncloseWeights(_tracks[(clip, node)], first, last, token)
+                ? _tracks[(clip, node)].Enclose(first, last, token)
                 : document.Nodes[node].MorphWeights!.Select(static value => SceneClockInterval.Exact(value)).ToArray();
             _windowWeights.Add(node, weights);
         }

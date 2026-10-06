@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Diagnostics.CodeAnalysis;
+using System.Collections.ObjectModel;
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -134,13 +135,45 @@ internal static class ModelGltfNormalCorrectionBasis
     /// <exception cref="InvalidDataException">Key, value, target or node domains are invalid.</exception>
     /// <exception cref="NotSupportedException">A track policy or required arithmetic cannot be qualified.</exception>
     /// <exception cref="OperationCanceledException">Cancellation was requested.</exception>
-    [SuppressMessage("Sonar", "S1244", Justification = "Exact stored-key equality and Float32 adjacency select copy-only endpoints; tolerance could omit an actual interior sample.")]
     internal static IReadOnlyList<B> EncloseWeights(SceneMorphTrack track, float first, float last, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(track);
         token.ThrowIfCancellationRequested();
-        if (!float.IsFinite(first) || !float.IsFinite(last) || first > last) throw new ArgumentOutOfRangeException(nameof(first));
+        ValidateWindow(first, last);
         ValidateTrack(track, token);
+        return EncloseWeightsCore(track, first, last, token);
+    }
+
+    /// <summary>Queries an exact immutable track whose complete key and value domains were already validated by its owner.</summary>
+    /// <param name="owner">The validating owner of the exact generated channel.</param>
+    /// <param name="first">Inclusive finite output-time start.</param><param name="last">Inclusive finite output-time end.</param>
+    /// <param name="token">Cancels every query and visited segment, including previously queried windows.</param>
+    /// <returns>The same complete stored-weight images as standalone validation followed by enclosure.</returns>
+    internal static IReadOnlyList<B> EncloseOwnedWeights(ModelGltfNormalCorrectionTrack owner, float first, float last,
+        CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(owner);
+        token.ThrowIfCancellationRequested();
+        ValidateWindow(first, last);
+        return EncloseWeightsCore(owner.Track, first, last, token);
+    }
+
+    /// <summary>Rejects a malformed query window before track validation or arithmetic.</summary>
+    /// <param name="first">Inclusive output-time start.</param><param name="last">Inclusive output-time end.</param>
+    /// <exception cref="ArgumentOutOfRangeException">An endpoint is nonfinite or the window is reversed.</exception>
+    private static void ValidateWindow(float first, float last)
+    {
+        if (!float.IsFinite(first) || !float.IsFinite(last) || first > last) throw new ArgumentOutOfRangeException(nameof(first));
+    }
+
+    /// <summary>Shares unchanged endpoint, adjacency and interpolation arithmetic for validated standalone and owned queries.</summary>
+    /// <param name="track">The complete immutable channel whose domain has already been validated.</param>
+    /// <param name="first">Inclusive validated output-time start.</param><param name="last">Inclusive validated output-time end.</param>
+    /// <param name="token">Cancels after binary search, during crossed segments and before publication.</param>
+    /// <returns>Nine immutable stored-weight images with identical endpoint bits for either entry path.</returns>
+    [SuppressMessage("Sonar", "S1244", Justification = "Exact stored-key equality and Float32 adjacency select copy-only endpoints; tolerance could omit an actual interior sample.")]
+    private static ReadOnlyCollection<B> EncloseWeightsCore(SceneMorphTrack track, float first, float last, CancellationToken token)
+    {
         var result = new B[TargetCount];
         var initialized = false;
         if (first <= track.Times[0]) IncludeKey(track, 0, result, ref initialized);
@@ -176,7 +209,7 @@ internal static class ModelGltfNormalCorrectionBasis
     /// <param name="track">The complete retained generated track.</param><param name="token">Cancellation during key and value scans.</param>
     /// <exception cref="NotSupportedException">Clock or interpolation semantics are outside this generated profile.</exception>
     /// <exception cref="InvalidDataException">A key, value or identity is invalid.</exception>
-    private static void ValidateTrack(SceneMorphTrack track, CancellationToken token)
+    internal static void ValidateTrack(SceneMorphTrack track, CancellationToken token)
     {
         if (track.Interpolation != SceneInterpolation.Linear || track.Clock is not null || track.SourcePolicy is not null ||
             track.TbcParameters is not null || track.TbcEndpoints is not null)

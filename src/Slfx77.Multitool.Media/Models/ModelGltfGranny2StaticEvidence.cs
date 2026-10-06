@@ -278,7 +278,9 @@ internal sealed class ModelGltfGranny2StaticEvidence
             worlds[index] = ranges is null
                 ? SceneAffineMatrixEnvelope.FromMatrix(pose!.WorldMatrices.Span[original]) : ranges.WorldMatrices[original];
         }
-        var completed = SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(worlds, nodes, _output, token);
+        var drawn = _indices.Where(node => _plan.Draw.NodeMeshIndices[node] is not null).ToArray();
+        var allSkinned = drawn.All(node => _plan.Document.Nodes[node].SkinIndex is not null);
+        var completed = EncloseHierarchy(worlds, nodes, _output, first, last, allSkinned, token);
         var hierarchy = new Dictionary<int, SceneHierarchyNodeError>(_indices.Length);
         for (var index = 0; index < _indices.Length; index++) hierarchy.Add(_indices[index], completed[index]);
         var measurement = ranges is null
@@ -286,7 +288,6 @@ internal sealed class ModelGltfGranny2StaticEvidence
             : new ModelGltfGranny2StaticMeasurement(_plan, derived, ranges, hierarchy, _output, Progress, stopAfterExceededAllowance);
         measurement.NormalCorrection = NormalCorrection;
         measurement.PreparedAnimation = preparedAnimation;
-        var drawn = _indices.Where(node => _plan.Draw.NodeMeshIndices[node] is not null).ToArray();
         Progress.SetStage("geometry");
         foreach (var node in drawn)
         {
@@ -344,6 +345,31 @@ internal sealed class ModelGltfGranny2StaticEvidence
         }
         token.ThrowIfCancellationRequested();
         return measurement;
+    }
+
+    /// <summary>Prepares point contraction only for phases whose geometry visitor can consume it.</summary>
+    /// <param name="worlds">Complete authoritative source world ranges in compact original order.</param>
+    /// <param name="nodes">Matching actual destination parents and factors.</param>
+    /// <param name="output">The retained source/output comparison context.</param>
+    /// <param name="first">Inclusive stored output-time start; rest uses zero.</param>
+    /// <param name="last">Inclusive output-time end; rest uses zero.</param>
+    /// <param name="allSkinned">Whether every drawn placement uses the skin visitor.</param>
+    /// <param name="token">Cancels the unchanged complete matrix proof.</param>
+    /// <returns>Identical matrix evidence, retaining optional contraction for rest, singleton and rigid phases.</returns>
+    /// <remarks>Broad skinned phases use PrepareSourcePalettes, which does not consume point recurrences.
+    /// Rest and singleton phases can use ModelGltfGranny2RestPosition; rigid phases retain their point proof.
+    /// Omission removes preparation work only, without reducing any error bound or changing source arithmetic.</remarks>
+    /// <exception cref="ArgumentOutOfRangeException">The output window is nonfinite, negative or reversed.</exception>
+    internal static IReadOnlyList<SceneHierarchyNodeError> EncloseHierarchy(
+        IReadOnlyList<SceneAffineMatrixEnvelope> worlds, IReadOnlyList<SceneHierarchyDestinationNode> nodes,
+        SceneHierarchyOutputTransform? output, float first, float last, bool allSkinned, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (!float.IsFinite(first) || first < 0) throw new ArgumentOutOfRangeException(nameof(first));
+        if (!float.IsFinite(last) || last < first) throw new ArgumentOutOfRangeException(nameof(last));
+        var includePointComparison = !allSkinned ||
+            BitConverter.SingleToInt32Bits(first) == BitConverter.SingleToInt32Bits(last);
+        return SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(worlds, nodes, includePointComparison, output, token);
     }
 
     /// <summary>Collects the exact layer-selected forest while retaining source node identities.</summary>

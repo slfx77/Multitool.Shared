@@ -9,30 +9,39 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: preserve generated morph interpolation correlation; AWE adoption building (October 5).**
+**Active: tighten sparse-root position bounds after quadratic export passes (October 5).**
 
-Canonical Shared `3204d884` retains the shared stored fraction inside weighted
-morph interpolation, with all original finite-domain checks and additive/fused/
-DAZ/FTZ alternatives. Full Core test-project build passes (758 existing warnings,
-zero errors, no changed-file diagnostics); all 20 focused cases pass, including
-12 new cases. Receipt: `docs/validation/morph-linear-weight-correlation-20261005.json`.
-
-Shared `98a22fd5` separately retains completed destination runtime skin maps,
-removing source-relative width from destination normal arithmetic. Its 59 Core
-and 28 Media cases pass, with five Core cases repeated after a test-only cleanup.
-AWE `5fcdfe2` records that exact pin, a Full portable build (563 warnings/zero
-errors) and nine static appearance/export passes. Its actual quadratic diagnostic
-still cancels after 45.113s: the last refusal reports .136365 degrees ideal error
-and .000514 degrees destination arithmetic. The target arithmetic improvement
-does not close whole-clip throughput. Earlier 120s timeouts remain recorded.
-Receipts: `docs/validation/native-destination-normal-map-20261005.json` and AWE
+Canonical Shared runtime `3204d884` retains the shared stored fraction inside
+weighted morph interpolation. Original domain checks, additive alternatives,
+binary32 rounding, fused subsets and DAZ/FTZ remain. Full Core test-project build
+passes (758 existing warnings/zero errors, no changed-file diagnostics); all20
+focused cases pass. AWE `f901396` records that exact Shared pin and a Full portable
+build (563 warnings/zero errors). Its previously timing-out quadratic animation
+regression now passes in91.619s, including actual ModelExportOperation publication,
+saved GLB readback, independent forward/backward analytical replay and the retained
+compatibility path. The original120s limit and test assertions are unchanged.
+Receipts: `docs/validation/morph-linear-weight-correlation-20261005.json` and AWE
 `docs/validation/native-normal-adoption-20261005.json`.
 
-The clean AWE candidate submodule is now `3204d884`; one Full isolated portable
-build is active. Next run the bounded actual quadratic conversion, then save its
-result and deliberate pin. No owned runtime source is dirty in canonical Shared.
-Other dirty files are preserved peer work. No current GUI/render, complete native
-animation, general multi-joint correction or release acceptance is claimed.
+The separate sparse root-motion regression still aborts at120s with no completed
+case. Its bounded45s diagnostic reaches approximately .1047s of2s after one
+refinement pass. The last refusal is position (.0014026 >.0005); normal error is
+well below its limit (.0003843 <.1). Next implementation: tighten the same-time
+source/written position comparison in the existing Granny2 skin evidence; do not
+relax tolerances, invent source derivatives or substitute sampled correctness.
+`SceneGranny2SkinPosition.DestinationErrors` currently subtracts independent
+source-point and written-point ranges. The retained source/target relationship
+must be qualified before cancellation of those ranges is used.
+
+Earlier Shared `98a22fd5` completed destination runtime maps passed59 Core and28
+Media cases, plus a five-case test-only rerun; AWE5fcdfe2 passed nine static cases.
+Those historical receipts and all earlier timeouts remain. This component progress
+does not close real-corpus throughput, general multi-joint normal correction,
+current Windows GUI/render acceptance, native R1/R2 or the six-milestone program.
+
+All owned build/test/diagnostic processes are terminal. Canonical Shared runtime
+and AWE source/pin are committed; remaining Shared dirt is preserved peer work.
+No BMT pin change, WSL, system change, new backup, payload copy or publication.
 
 **Last verified runtime: qualified Granny texture selection (October 5).**
 

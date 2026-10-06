@@ -10,52 +10,32 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
-**Active: retain signed local destination defects before prefix accumulation (October 6).**
+**Active: check signed local destination defects in actual AWE export (October 6).**
 
-Canonical Shared 839cda87 adds signed completed destination hierarchy cuts.
-Original admission, reference/output ownership, descendant losses and all limits
-remain required. Shared focused checks pass 173 cases; after a test-only analyzer
-repair, final Full build passes 314 warnings / 0 errors, zero changed-file
-diagnostics, and all eight changed cases pass again. The eight overlap the 173.
+Shared 0fae107f contracts signed local reference defects before taking their
+magnitudes while keeping independently executed rounding outside cancellation.
+Original contribution admission, full traversal, source ownership, cancellation,
+accuracy limits and work ceilings remain unchanged. The two implementation files
+are SceneHierarchyArithmeticCertificate.cs and SceneHierarchyPointComparison.cs.
+New SignedLocalDefectTests and the existing SignedDestinationCutTests cover this
+path: Full Core build passes (759 warnings / 0 errors), then 184 focused cases
+pass with no skips. A narrow analyzer suppression documents why the reconstructed
+bound requires exact equality; this final non-executable change is being compiled
+in the consumer build. Review and evidence: docs/complexity/granny2-signed-local-defects.json
+and docs/validation/granny2-signed-local-defects-20261006.json.
 
-Actual AWE candidate 839cda87 passes Full portable build17 (563 warnings / 0 errors,
-3:54.27). Reporter advances past the former failing vertex 155 but still refuses
-at vertex 157, clip 0, time 0, node 42: position bound 0.000502604064560766 exceeds
-0.0005; normal bound remains 0.00302882 degrees. The completed optional witness is
-used. Runtime is 11.39 seconds, peak working set 100864000 bytes, source work 87774,
-no resampling, no published output and no measured actual displacement. Distinct
-vertices' bounds are not a same-vertex comparison or a general speed claim.
+AWE remains 6b806a5 with accepted Shared gitlink703e34e6. Its clean working submodule
+is candidate0fae107f; Full portable build18 is running. Next: the real Reporter
+model/idle export with the unchanged120-second cancellation and150-second watchdog,
+then actual saved-output/readback/render if publication succeeds. Candidate839cda87
+previously passed its build but refused vertex157 at time0; that failure remains
+recorded. The accepted703e34e6 sparse/quadratic/static/Windows results are preserved;
+none establishes this candidate's consumer or full-corpus acceptance.
 
-AWE main working checkout is 6b806a5. Its accepted gitlink remains 703e34e6, previously
-verified by Full portable/Windows builds, nine static cases and unchanged sparse/
-quadratic native export, saved-GLB replay and seek. Working submodule is clean
-candidate 839cda87; retained animation/static/Windows checks were not repeated after
-its retail refusal. All owned build/test processes are terminal. Candidate adoption
-and full export acceptance remain pending.
-
-Current implementation files: SceneHierarchyArithmeticCertificate.cs, SceneHierarchyPointComparison.cs and new SceneHierarchySignedLocalDefectTests.cs. DestinationPointComparison
-currently stores |A| + R componentwise, where A = L*S_parent - S and R is separately
-executed factor-rounding error. TryEnclose then loses the signs in descendant
-prefixes. Add an independent local |sum(q*A)| + sum(|q|*R) candidate, preserving
-rounding outside cancellation and the complete original unsigned traversal.
-For qualified destination records only, the existing sixteen-double array can
-retain R under a mode flag; reconstruct A from existing immutable local/reference/
-parent/output owners in exactly the original ExactProduct operation order,
-including zero products. Preserve original contribution admission, ordinary/source
-record semantics, record-copy mode, finite fallback and cancellation. This remains
-O(depth), fixed scratch and one flag per node, without another matrix array or
-per-vertex allocation. Cover uncertain inputs, helper-factor rounding, both root
-forms, descendant prefix and failed/canceled traversal. Implementation is in progress, unbuilt; no Reporter benefit is claimed.
-
-Receipts: docs/validation/granny2-signed-destination-cuts-20261006.json,
-docs/complexity/granny2-signed-destination-cuts.json and AWE's
-native-normal-adoption-20261005.json (signedDestinationCandidate). Prior failures
-remain recorded. Corrected eight-game front/three-quarter source renders remain
-in docs/awe-eight-games-visual-review-20261006.html; automatic source-facing cameras,
-BFBB/Movie idle root motion and outfit assembly remain open. Source renders do not
-prove converted-animation fidelity. Peer dirt and Bethesda source/pins are preserved;
-all M1-M6/TB1-TB6 scope, GUI, full-animation/corpus and release gates remain active.
-No WSL, new backup, worktree, payload copy or publication.
+Bethesda's proposed exact-matrix/channel-base work is separate; no edits to its six
+proposed types or application pin. Peer dirt and historical receipts remain intact.
+All M1-M6/TB1-TB6 scope, GUI/R1/R2 and release acceptance remain open. No WSL, routine
+backup, clone, payload copy, push or release. Last authentic visuals remain below.
 
 **Last verified runtime: qualified Granny texture selection (October 5).**
 

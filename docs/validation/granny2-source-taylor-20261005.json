@@ -1,0 +1,133 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-05",
+  "status": "source-component-passed-consumer-throughput-pending",
+  "baseCommit": "432e574e63604f66f78bb2e96ec268c9f6c8d767",
+  "change": "Add source-time Taylor graphs for qualified Granny2 curves and local poses. Preserve original PC24/PC53 stores, retained-register quaternion W, separate pose normalization branches, and native residual amplitudes. After original complete admission, intersect runtime component images with the endpoint chord plus an outward curvature remainder and execution error.",
+  "source": [
+    {
+      "sha256": "b338d4953dd800075750bb0a9dc48c9753ad56ac8a1df865b9c0ec13fbf5d0a7",
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2CurveTaylor.cs"
+    },
+    {
+      "sha256": "b25d9d575b81c1a2da3a3d90d439e78177ccf0c347dd9582ed8f0d262cfb627b",
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SrtTaylor.cs"
+    },
+    {
+      "sha256": "4824c1c6c6ae1d97810576530c9bc708b04a6e8be3fd219b627b961d92c8f3a1",
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SrtImages.cs"
+    },
+    {
+      "sha256": "418aa47bdae333ffdd1a37df8208666255b00470c634bbd364fd81c3a7777854",
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SrtBounds.cs"
+    },
+    {
+      "sha256": "8ee41f4e12e4444deb22aef5221542db4a517d54059b02b4ed4f581bf248c7e6",
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2CurveTaylorTests.cs"
+    },
+    {
+      "sha256": "e9f5d293adc9b088afb8e664c5d15e433698e46519fd7b42fee5a6e989f79f49",
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2SrtTaylorTests.cs"
+    },
+    {
+      "sha256": "6f399003501780f07a4cf6b06541013337d76ae9aa0e1dcf11ae449abdc6c265",
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2SrtTaylorImageTests.cs"
+    }
+  ],
+  "builds": [
+    {
+      "errors": 0,
+      "warnings": 760,
+      "notes": "Two test-only findings, S1244 and CA1859, repaired afterward without runtime or assertion relaxation.",
+      "elapsed": "00:02:35.26",
+      "profile": "Full",
+      "framework": "net10.0",
+      "path": "TestOutput/native-source-taylor-20261005/core-build1.log",
+      "admission": {
+        "physicalGiB": 1.51,
+        "commitHeadroomGiB": 40.76
+      }
+    },
+    {
+      "notes": "Only changed test project compiles. Existing314 diagnostics; runtime dependencies reused.",
+      "errors": 0,
+      "profile": "Full",
+      "framework": "net10.0",
+      "path": "TestOutput/native-source-taylor-20261005/core-build2.log",
+      "elapsed": "00:00:55.95",
+      "warnings": 314
+    }
+  ],
+  "tests": [
+    {
+      "passed": 233,
+      "runnerSeconds": 4.453,
+      "newCases": 52,
+      "path": "TestOutput/native-source-taylor-20261005/core-tests1/tests.xml",
+      "skipped": 0,
+      "failed": 0
+    },
+    {
+      "notes": "Only the corrected test fixture rerun; production source unchanged.",
+      "passed": 9,
+      "runnerSeconds": 1.948,
+      "path": "TestOutput/native-source-taylor-20261005/core-tests3/tests.xml",
+      "skipped": 0,
+      "failed": 0
+    }
+  ],
+  "interruptedCheck": {
+    "outcome": "stopped-owned-run",
+    "path": "TestOutput/native-source-taylor-20261005/core-tests2/tests.log",
+    "reason": "Dynamic PowerShell argument splatting did not retain the intended one-class filter. Stopped the exact owned test process after detecting unrelated classes; partial results are not counted. Static literal filter restored and nine intended cases pass."
+  },
+  "review": {
+    "sha256": "b9cf9e2d649bd5be4be37c16dfa365274ddb3ba6caa1ab7a0b91ae742492f321",
+    "path": "docs/complexity/granny2-source-taylor.json"
+  },
+  "evidence": [
+    {
+      "sha256": "11cb4e02663aaa6a99639491ef27c33a091f3401e2e8ba584bb71c7f937750c3",
+      "path": "TestOutput/native-source-taylor-20261005/source1.json"
+    },
+    {
+      "sha256": "25c1e7500438945e07e58c9884497c78d608966615ca26149e77b7b01756ad55",
+      "path": "TestOutput/native-source-taylor-20261005/core-build1.log"
+    },
+    {
+      "sha256": "c38f77cf962fda460c41fafd3303fe836b6d85d9883702157be347e60b016f4b",
+      "path": "TestOutput/native-source-taylor-20261005/core-build2.log"
+    },
+    {
+      "sha256": "a6ef7c832159a177c312a93deacaca3f0f06c11fb20a4b1c45d1eb580a160bd5",
+      "path": "TestOutput/native-source-taylor-20261005/core-tests1/tests.xml"
+    },
+    {
+      "sha256": "92d39177b7c049b11142cd7daf22a36e4f8544c340afd7766df7af8359486d04",
+      "path": "TestOutput/native-source-taylor-20261005/core-tests2/tests.log"
+    },
+    {
+      "sha256": "3c36a068eea0e37e80ce18f64df81e635c73bf105d90b420b74fe9d2588040cd",
+      "path": "TestOutput/native-source-taylor-20261005/core-tests3/tests.xml"
+    }
+  ],
+  "payload": [
+    {
+      "sha256": "5f7142bb1fd0dd3c2b16d696b68a5b2f6653149c13e99e7cf7fa508886ce372e",
+      "path": "src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll"
+    },
+    {
+      "sha256": "5f7142bb1fd0dd3c2b16d696b68a5b2f6653149c13e99e7cf7fa508886ce372e",
+      "path": "tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.dll"
+    },
+    {
+      "sha256": "e8c2cd5cffc3061b1b738ad00ff938487d2be1b497d8fd58d96501f51bae28d1",
+      "path": "tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.Tests.dll"
+    }
+  ],
+  "limitations": [
+    "This narrows original-source component images; it does not yet prove shared output-clock correspondence or retain Taylor dependence through world matrices, native skin slots and written interpolation.",
+    "Sparse-root and quadratic consumer throughput must be measured at the actual new pin; prior3204 quadratic pass and sparse timeout remain historical.",
+    "No source alteration, tolerance increase, dropped animation, GUI/rendered parity or complete-program acceptance."
+  ]
+}

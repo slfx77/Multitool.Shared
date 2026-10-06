@@ -48,7 +48,8 @@ public static class SceneGranny2SrtBounds
     /// <remarks>Uses the same ordered curve and pose graphs as Enclose, including singleton windows and present
     /// empty tracks. Conservative refusal does not establish a source failure. This is a source evaluation proof,
     /// not a smooth conversion or destination error proof. Costs O(log(P) + log(Q) + log(S)) time and constant
-    /// space for the present control counts.</remarks>
+    /// space for the present control counts. After complete admission, stable nonsingleton branches may use
+    /// source Taylor images to narrow their runtime ranges; this establishes no destination equivalence.</remarks>
     public static SceneGranny2FrameBounds EncloseDefined(SceneGranny2SrtCurve source, float startSeconds, float stopSeconds,
         CancellationToken cancellationToken = default) =>
         Compute(source, startSeconds, stopSeconds, true, cancellationToken);
@@ -98,6 +99,8 @@ public static class SceneGranny2SrtBounds
                 alternatives[4 + lane] = Store(arithmetic.Multiply(factor, Negate(unaligned[lane]))).Range;
             }
         }
+        if (requireDefinedDomain && startSeconds < stopSeconds && !bothSigns)
+            SceneGranny2SrtImages.TryContract(source, startSeconds, stopSeconds, signs, lanes, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         return new SceneGranny2FrameBounds(lanes, source.Components, source.SamplingPrecision, signs,
             bothSigns ? alternatives : []);

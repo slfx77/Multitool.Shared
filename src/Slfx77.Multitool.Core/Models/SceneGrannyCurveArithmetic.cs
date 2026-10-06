@@ -62,7 +62,7 @@ internal readonly struct SceneGrannyCurveArithmetic
     /// <exception cref="ArithmeticException">A result is nonfinite or a nonzero PC24 intermediate is binary64-subnormal.</exception>
     /// <remarks>Time and auxiliary space are constant. PC24 rounds the discarded 29 bits using ties to even;
     /// it therefore retains very small or large intermediate exponents until an explicit Float32 store.</remarks>
-    private double Round(double value)
+    internal double Round(double value)
     {
         if (!double.IsFinite(value)) throw new ArithmeticException("Granny curve arithmetic is not finite.");
         if (!_singleSignificand) return value;

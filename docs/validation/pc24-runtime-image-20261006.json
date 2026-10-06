@@ -1,0 +1,87 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "9a4f73665bb65bec399fcb9c9c7ecdf081ea9111",
+  "status": "component-pass-consumer-check-pending",
+  "scope": "Tighten PC24 runtime error using the completed binary64 interval and existing native significand rounding",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2ImageRefinement.cs",
+      "sha256": "76ff3ac4ad1662c39c4ab5384a7d73ffbec2258148fd01bd04e8db1a38bbf7bc"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneGrannyCurveArithmetic.cs",
+      "sha256": "bafb83217d990a63c6c3dd4b2c760f5da8d31f39be380ebf7dc44072b4fced47"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2RoundImageTests.cs",
+      "sha256": "e626b800ce265358c1fcd84aa2ef06b6d8c5a4175aa658dc4e161ddf73c63771"
+    }
+  ],
+  "invariants": [
+    "Original finite and source-domain admission remain authoritative.",
+    "Binary64 rounding precedes the monotone PC24 image; binary64 exponent range is retained.",
+    "Only the minimum of two conservative error allowances changes; ideal value and both derivatives remain bit-identical.",
+    "Unsupported endpoint arithmetic falls back to the original allowance. PC53 and runtime Round body are unchanged.",
+    "No tolerance, time, work, key-count, or publication limits changed."
+  ],
+  "build": {
+    "profile": "Full",
+    "isolated": true,
+    "maxNodes": 1,
+    "warnings": 758,
+    "errors": 0,
+    "seconds": 92.31,
+    "changedFileDiagnostics": 0,
+    "log": "TestOutput/near-zero-position-20261006/round-image-build1.log"
+  },
+  "tests": {
+    "total": 190,
+    "passed": 190,
+    "failed": 0,
+    "skipped": 0,
+    "newCases": 8,
+    "seconds": 6.013,
+    "path": "TestOutput/near-zero-position-20261006/round-image-tests1",
+    "filters": [
+      "*SceneGranny2RoundImageTests",
+      "*SceneGranny2DomainArithmeticTests",
+      "*SceneScalarTaylor*",
+      "*SceneGranny2CurveTaylorTests",
+      "*SceneGranny2SrtTaylorTests",
+      "*SceneGranny2SrtTaylorImageTests",
+      "*SceneGranny2SkinTaylorTests",
+      "*SceneGranny2TransformTaylorTests",
+      "*SceneGranny2SkinMotionTests",
+      "*SceneGranny2MotionComparisonTests",
+      "*SceneGranny2RuntimePaletteImagesTests",
+      "*SceneSourcePoseTaylorTests",
+      "*SceneSkinPosition*",
+      "*SceneHierarchyArithmeticCertificateTests",
+      "*SceneGranny1SrtComponent*",
+      "*SceneDirectionTransport*"
+    ],
+    "payload": [
+      {
+        "file": "Slfx77.Multitool.Core.dll",
+        "sha256": "f24515909762cae73b5504655f39189db52f56a98ca141092e3adf4266927efa"
+      },
+      {
+        "file": "Slfx77.Multitool.Core.Tests.dll",
+        "sha256": "0572465152c872aeffed84dac846cf0f3eb0ed30f394dd46edde769f9445b0c9"
+      }
+    ]
+  },
+  "complexity": {
+    "callable": "SceneGranny2ImageRefinement.Round",
+    "time": "O(1)",
+    "auxiliarySpace": "O(1)",
+    "externalCosts": "None; bounded scalar interval operations and native bit rounding.",
+    "review": "Original finite admission, two-stage image and coherent reference graph reviewed against the source hashes above."
+  },
+  "priorEvidence": "docs/validation/taylor-store-runtime-image-20261006.json#followup",
+  "limits": [
+    "Real Reporter native animation remains incomplete until the actual consumer operation succeeds.",
+    "Blender, GUI, broader application migration and release gates remain open."
+  ]
+}

@@ -26,13 +26,28 @@ internal static class SceneGranny2ImageRefinement
     /// <exception cref="NotSupportedException">The optional arithmetic allowance is not finite.</exception>
     /// <remarks>PC24 retains the binary64 exponent. Its original graph has already rejected nonzero binary64
     /// subnormal intermediates, so the significand-only rounding needs no Float32 underflow allowance.
-    /// The binary64 operation still retains its own gradual-underflow allowance in either precision.</remarks>
+    /// The binary64 operation still retains its own gradual-underflow allowance in either precision.
+    /// After finite admission, the complete binary64 runtime interval supplies a monotone PC24 result image.
+    /// Its distance from the unchanged ideal reference can tighten the generic error without altering derivatives.
+    /// Unavailable endpoint arithmetic retains the original allowance; this never replaces original-domain admission.</remarks>
     internal static Node Round(Node value, SceneGranny2Precision precision)
     {
-        var result = value.Round(Binary64Unit, double.Epsilon);
-        if (precision == SceneGranny2Precision.Pc24) result = result.Round(Pc24Unit, 0);
+        var binary64 = value.Round(Binary64Unit, double.Epsilon);
+        var result = precision == SceneGranny2Precision.Pc24 ? binary64.Round(Pc24Unit, 0) : binary64;
         result.RequireFinite();
-        return result;
+        if (precision != SceneGranny2Precision.Pc24) return result;
+        try
+        {
+            var arithmetic = new SceneGrannyCurveArithmetic(true);
+            var image = Bound.FromBounds(arithmetic.Round(binary64.LowInclusive),
+                arithmetic.Round(binary64.HighInclusive));
+            var error = (image - value.Value).Magnitude();
+            return new Node(value.Value, value.First, value.Second, Math.Min(result.Error, error));
+        }
+        catch (ArithmeticException)
+        {
+            return result;
+        }
     }
 
     /// <summary>Intersects independently proved images without changing the original discrete source grid or tied endpoint bits.</summary>

@@ -133,9 +133,9 @@
       "animation": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Nighty Nightmare (2006-7-13, PC - Final)\\DATA1\\models\\Bonefish\\Bonefish_idle1.GR2",
       "animationSha256": "5fa586646c4473e65d0c05b0e4750a027979ce23338f3716a2da3d01922727bf",
       "pose": "Selected idle at 0.5 seconds",
-      "image": "TestOutput/awe-games-visual-review-20261006/nighty-nightmare.png",
-      "sha256": "c52608bec73d5005fe807de591dc141510e5c6dd9b4032102a728f00b1aa4709",
-      "bytes": 46765,
+      "image": "TestOutput/awe-games-visual-review-20261006/nighty-nightmare-front.png",
+      "sha256": "07e81d1a39df0b04db883772a031768585bb81d780061b7b328867f7d6decdfe",
+      "bytes": 57046,
       "exitCode": 0,
       "visuallyInspected": true
     }
@@ -144,10 +144,11 @@
     "Battle for Bikini Bottom idle: accumulation flags 0x00000001 require qualified root-motion handling; rest pose captured.",
     "Movie Gary idle: accumulation flags 0x00000003 require qualified root-motion handling; rest pose captured.",
     "BFBB base body is shown without separate outfit meshes.",
-    "Default camera assumes -Z facing; EOM, BFBB, Gary and Jimmy use explicit per-source camera positions in this review.",
+    "Default camera assumes -Z facing; EOM, BFBB, Gary, Jimmy and Bonefish use explicit per-source camera positions in this review.",
     "No converted output, complete animation or original-game shading parity acceptance is asserted."
   ],
   "artifacts": "TestOutput/awe-games-visual-review-20261006",
   "failedAttemptsRetained": "run.json and initial per-game logs",
-  "nextImplementation": "Consumer checks for Shared58b7db64; accepted AWE pin remains cee50839."
+  "nextImplementation": "Consumer checks for Shared58b7db64; accepted AWE pin remains cee50839.",
+  "cameraReview": "After user feedback, rechecked the final front views of Jimmy, both SpongeBobs and Gary; replaced the Bonefish side view with a freshly captured front three-quarter view. Initial rear-view attempts are excluded from the gallery. No runtime/pin change."
 }

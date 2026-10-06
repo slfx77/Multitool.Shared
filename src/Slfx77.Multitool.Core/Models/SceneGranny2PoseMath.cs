@@ -123,12 +123,7 @@ public static class SceneGranny2PoseMath
         var storedNorm = (float)norm;
         double factor;
         if (storedNorm >= .9f && storedNorm <= 1.1f)
-        {
-            var residual = arithmetic.Subtract(3, storedNorm);
-            var squared = arithmetic.Multiply(residual, residual);
-            var weighted = arithmetic.Multiply(squared, storedNorm);
-            factor = arithmetic.Multiply(arithmetic.Multiply(arithmetic.Subtract(12, weighted), residual), .0625);
-        }
+            factor = PolynomialNormalizationFactor(storedNorm, arithmetic);
         else factor = arithmetic.Divide(1, arithmetic.SquareRoot(norm));
 
         var result = new Quaternion(
@@ -138,5 +133,20 @@ public static class SceneGranny2PoseMath
             SceneGrannyCurveArithmetic.Store(arithmetic.Multiply(factor, rotation.W)));
         cancellationToken.ThrowIfCancellationRequested();
         return result;
+    }
+
+    /// <summary>Evaluates the original six ordered operations of the near-unit pose-normalization factor.</summary>
+    /// <param name="storedNorm">The actual Float32 norm already selected into the inclusive .9f through 1.1f branch.</param>
+    /// <param name="arithmetic">The unchanged PC24 or PC53 operation policy.</param>
+    /// <returns>The retained finite factor without adding a Float32 store.</returns>
+    /// <exception cref="ArithmeticException">A required operation cannot remain finite in the selected policy.</exception>
+    /// <remarks>The caller owns branch selection and prior source admission. This constant-time scalar kernel is
+    /// shared by native execution and complete stored-norm images; it does not recompute a norm or normalize inputs.</remarks>
+    internal static double PolynomialNormalizationFactor(float storedNorm, SceneGrannyCurveArithmetic arithmetic)
+    {
+        var residual = arithmetic.Subtract(3, storedNorm);
+        var squared = arithmetic.Multiply(residual, residual);
+        var weighted = arithmetic.Multiply(squared, storedNorm);
+        return arithmetic.Multiply(arithmetic.Multiply(arithmetic.Subtract(12, weighted), residual), .0625);
     }
 }

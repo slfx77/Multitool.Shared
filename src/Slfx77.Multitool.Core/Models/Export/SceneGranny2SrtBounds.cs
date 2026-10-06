@@ -29,7 +29,8 @@ public static class SceneGranny2SrtBounds
     /// <exception cref="OperationCanceledException">No partial frame is published.</exception>
     /// <remarks>Costs O(log(P) + log(Q) + log(S)) time and constant space for the present control counts.
     /// A present empty track supplies identities and still performs contribution and pose finalization; it never
-    /// substitutes the bind frame. Singleton windows use the same interval graph as larger windows.</remarks>
+    /// substitutes the bind frame. Singleton windows use the same interval graph as larger windows. An optional
+    /// polynomial factor image visits at most 256 complete stored-norm values with constant scratch space.</remarks>
     public static SceneGranny2FrameBounds Enclose(SceneGranny2SrtCurve source, float startSeconds, float stopSeconds,
         CancellationToken cancellationToken = default) =>
         Compute(source, startSeconds, stopSeconds, false, cancellationToken);
@@ -48,9 +49,10 @@ public static class SceneGranny2SrtBounds
     /// <remarks>Uses the same ordered curve and pose graphs as Enclose, including singleton windows and present
     /// empty tracks. Conservative refusal does not establish a source failure. This is a source evaluation proof,
     /// not a smooth conversion or destination error proof. Costs O(log(P) + log(Q) + log(S)) time and constant
-    /// space for the present control counts. After complete admission, stable nonsingleton branches may use
-    /// source Taylor images and at most 256 complete stored quaternion tuples per source cell to narrow
-    /// their runtime ranges; this establishes no destination equivalence.</remarks>
+    /// space for the present control counts. After the original polynomial factor graph succeeds, its image
+    /// may use at most 256 complete stored-norm values. After complete frame admission, stable nonsingleton
+    /// branches may use source Taylor images and at most 256 complete stored quaternion tuples per source cell
+    /// to narrow their runtime ranges; these refinements establish no destination equivalence.</remarks>
     public static SceneGranny2FrameBounds EncloseDefined(SceneGranny2SrtCurve source, float startSeconds, float stopSeconds,
         CancellationToken cancellationToken = default) =>
         Compute(source, startSeconds, stopSeconds, true, cancellationToken);
@@ -87,7 +89,8 @@ public static class SceneGranny2SrtBounds
         // rest-relative dot crosses zero; the union of +q and -q need not imply an attainable zero norm.
         var norm = Norm(orientation, arithmetic);
         var signs = Accumulate(orientation, source.BindFrame.Rotation, source.QuaternionMode, arithmetic);
-        var factor = NormalizationFactor(norm, arithmetic, source.SamplingPrecision, startSeconds < stopSeconds);
+        var factor = NormalizationFactor(norm, arithmetic, source.SamplingPrecision, startSeconds < stopSeconds,
+            cancellationToken);
         for (var lane = 0; lane < orientation.Length; lane++)
             lanes[3 + lane] = Store(arithmetic.Multiply(factor, orientation[lane])).Range;
         // Keep the existing public hull and its domain checks above. Only a genuinely ambiguous contribution
@@ -165,10 +168,12 @@ public static class SceneGranny2SrtBounds
     /// <param name="arithmetic">The unchanged original arithmetic and complete-domain policy.</param>
     /// <param name="precision">The same source operation precision, used by optional image refinement.</param>
     /// <param name="refinePolynomial">Whether this non-singleton time request may refine the polynomial factor image.</param>
+    /// <param name="token">Cancels the optional complete stored-norm image and final publication.</param>
     /// <returns>The eligible factor union with original discrete-grid metadata.</returns>
     /// <exception cref="NotSupportedException">The retained norm cannot be proved strictly positive.</exception>
+    /// <exception cref="OperationCanceledException">The optional factor image is canceled.</exception>
     private static Domain NormalizationFactor(Domain norm, SceneGranny2DomainArithmetic arithmetic,
-        SceneGranny2Precision precision, bool refinePolynomial)
+        SceneGranny2Precision precision, bool refinePolynomial, CancellationToken token)
     {
         if (!(norm.Low > 0))
             throw new NotSupportedException("Granny 2 pose enclosure cannot prove a positive accumulated quaternion norm.");
@@ -188,7 +193,7 @@ public static class SceneGranny2SrtBounds
             factor = arithmetic.Multiply(arithmetic.Multiply(arithmetic.Subtract(Domain.Exact(12), weighted), residual),
                 Domain.Exact(.0625));
             if (refinePolynomial && selected.Low < selected.High)
-                factor = SceneGranny2NormalizationImages.Polynomial(factor, selected, precision);
+                factor = SceneGranny2NormalizationImages.Polynomial(factor, selected, precision, token);
         }
         if (reciprocal)
         {

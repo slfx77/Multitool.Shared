@@ -2,7 +2,7 @@
   "schema": "component-validation-v1",
   "date": "2026-10-06",
   "baseCommit": "7db2e9f8a1596a92cb269c2e14acaf9348e6142a",
-  "status": "component-pass-consumer-retail-validation-pending",
+  "status": "component-and-consumer-build-pass-retail-native-animation-incomplete",
   "scope": "Tighten explicit Float32 store runtime error using its complete monotone stored image without changing the ideal Taylor reference",
   "sources": [
     {
@@ -135,7 +135,76 @@
     "review": "Original admission and reference-graph preservation reviewed; exact changed source hash above."
   },
   "limits": [
-    "Consumer build and real Reporter validation pending.",
-    "Component checks do not establish complete native animation, smaller files, Blender or GUI acceptance."
-  ]
+    "Real native animated Reporter remains incomplete; no output or size/speedup claim.",
+    "Blender/GUI/release acceptance and full six-milestone program remain open."
+  ],
+  "consumer": {
+    "applicationReceiptCommit": "f572820c9c06c97e89c91a962ae9641b55822be2",
+    "receipt": "../AweMultitool/docs/validation/taylor-store-image-adoption-20261006.json",
+    "buildWarnings": 563,
+    "buildErrors": 0,
+    "buildSeconds": 178.85,
+    "elapsedSeconds": 121.4294725,
+    "publicationSucceeded": false,
+    "peakWorkingSetBytes": 103051264,
+    "acceptedPinUnchanged": "703e34e6089a500eb846f3cd637383177f502b30"
+  },
+  "followup": {
+    "path": "TestOutput/near-zero-position-20261006/store-image-motion-terms/probe.json",
+    "sha256": "48e911710bead6d54bed04cd2c4b0581d52ea3395e905ba7885ca95d3303af48",
+    "passed": true,
+    "seconds": 37.6789728,
+    "window": [
+      2.4835271E-11,
+      2.4835273E-11
+    ],
+    "exactRefusalReproduced": true,
+    "completePositionBound": 0.0026541440170943535,
+    "completeNormalDegrees": 0.042311959845844474,
+    "cases": [
+      {
+        "vertex": 149,
+        "rawCandidate": 0.09341141627411623,
+        "selected": 0.0017386122680494358,
+        "bitwiseMatched": true,
+        "sourceErrors": [
+          0.04510379523356539,
+          0.026835668483244063,
+          0.0458467334039208
+        ],
+        "destinationErrorMaxima": [
+          0.014154577061546549,
+          0.01299435195784876,
+          0.014364788965368193
+        ],
+        "endpointResidualMaxima": [
+          1.2308902697100168E-05,
+          9.280847308446029E-06,
+          6.783340227300983E-07
+        ]
+      },
+      {
+        "vertex": 206,
+        "rawCandidate": 0.1550689409964308,
+        "selected": 0.0026541440170943535,
+        "bitwiseMatched": true,
+        "sourceErrors": [
+          0.07535028650675468,
+          0.044856561629302454,
+          0.07279434623619582
+        ],
+        "destinationErrorMaxima": [
+          0.024667580808184656,
+          0.022669186031086915,
+          0.024560038638564045
+        ],
+        "endpointResidualMaxima": [
+          1.2081793656193442E-05,
+          1.3849006649024888E-05,
+          4.6857100803876514E-06
+        ]
+      }
+    ],
+    "conclusion": "Arithmetic error still dominates motion; this different refusal window is not a controlled before/after performance comparison. Review native PC24 rounding allowances before explicit stores, retaining original exponent range and original-domain gates."
+  }
 }

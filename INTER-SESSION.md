@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 6: Shared30a3b459 SSE exact doubling/unused local work removed;425 Core passes. AWE74a0ce6 candidate build47 Full563/0; selected Reporter .0006239690 still fails .0005. Prior real compatibility GLB14.0154% smaller with content identical. Next shared processing admission must use Windows current commit plus1GiBphysical before production static Blender attempt; exact files in WORKING-STATE, no memory edits yet. All jobs terminal; accepted pin703e34e6 retained, working30a3b459. Peer claims preserved; full program incomplete. |
+| `foundation` | Shared foundation and AWE migration | October 6: Shared4823fbb8 rigid Blender binding committed (69 C#/22 Python pass), preceded by5e4a9b5b commit-aware processing admission (142 pass). Actual AWE build49 Full563/0; production static barrel .blend465,932B succeeds, fresh reopen/solid native render and240v/324tri retained. AWE receipt commit a65c023; accepted pin703e34e6 retained, working4823fbb8. Native animated Reporter still fails .0006239690 versus .0005; all checks terminal, full program incomplete. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,9 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Production static Blender output - October 6:** Shared5e4a9b5b makes processing admission Windows-commit-aware while preserving physical floor and limits (142 focused passes). Shared4823fbb8 lowers rigid palette attachments through one existing direct-matrix path with source metadata retained (69 C#/22 Python passes). AWE build49 Full563/0 then converts the original no-clip barrel through its normal CLI in15.779s to465,932B. Fresh Blender5.1.1 reopen/render retains240vertices/324triangles, exact stored position/index hashes, original rigid binding and one packed texture; visual is solid and saved SHA unchanged. AWEa65c023 commits the receipt; production1 refusal is preserved. WORKING-STATE links actual blend/render/readback. Accepted pin703e34e6 remains, working4823fbb8. Animated Reporter, broader corpus/GUI/release and full program remain open. Peer claims/dirt preserved; no owned process remains.
+
 
 - **Native SSE and next real Blender gate - October 6:** Shared30a3b459 passes425 focused Core cases; AWE74a0ce6 records build47 Full563/0 and a complete bounded real Reporter result. Selected .0006239690 remains above .0005; optional improvement is negligible, so no repeated full native export. The successful486.9KiB compatibility GLB preserves all prior content. Next correct shared model/external-process physical-only admission using current Windows commit headroom and a physical floor, retaining budgets, watchdog/job limits and non-Windows behavior; no memory source edits yet. WORKING-STATE lists exact files and the original static no-clip barrel route for production Blender validation. All jobs terminal, accepted pins and peer claims preserved; full program remains incomplete.
 

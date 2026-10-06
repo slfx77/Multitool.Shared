@@ -3,6 +3,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Numerics;
+using System.Runtime.ExceptionServices;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
@@ -103,11 +104,19 @@ internal sealed class ModelGltfGranny2StaticMeasurement
     /// <summary>Maximum original raw document-space normal length-to-unit change, separately from directional error.</summary>
     internal double MaximumRawNormalLengthChange => _length;
 
-    /// <summary>Whether a finite over-limit vertex ended an admission attempt without complete window evidence.</summary>
+    /// <summary>Whether an over-limit vertex or deferred normal refusal ended the attempt without complete evidence.</summary>
     internal bool Declined { get; private set; }
 
     /// <summary>Raw four-slot position evidence needs refinement and no reached rigid or ordinary position already rejects it.</summary>
     internal bool NeedsPositionMotion => _rawPositionExceeded && !_otherPositionExceeded;
+
+    /// <summary>Allows only the coordinator's first broad pass to defer a reached normal-certificate refusal.</summary>
+    /// <remarks>The second pass must leave this false even when optional motion preparation is unavailable.</remarks>
+    internal bool AllowDeferredNormalRetry { get; set; }
+
+    /// <summary>The original normal refusal retained for rethrow if no separately charged retry replaces this attempt.</summary>
+    /// <remarks>Every bound on this incomplete measurement remains unpublished while a refusal is retained.</remarks>
+    internal ExceptionDispatchInfo? DeferredNormalFailure { get; private set; }
 
     /// <summary>The exact generated-morph owner, never inferred from names or arbitrary written targets.</summary>
     internal ModelGltfGranny2NormalCorrection? NormalCorrection { get; set; }
@@ -282,7 +291,24 @@ internal sealed class ModelGltfGranny2StaticMeasurement
                         ? NormalCorrection!.Enclose(_derived, node, prepared.Normal, PreparedAnimation,
                             _sourceRange?.StartSeconds ?? 0, _sourceRange?.StopSeconds ?? 0, token)
                         : new[] { Bound.Exact(prepared.Normal.X), Bound.Exact(prepared.Normal.Y), Bound.Exact(prepared.Normal.Z) };
-                    var normal = EncloseStoredNormal(sourceNormal, influences, local, token);
+                    SceneStoredNormalRangeError normal;
+                    try
+                    {
+                        normal = EncloseStoredNormal(sourceNormal, influences, local, token);
+                    }
+                    catch (NotSupportedException failure) when (AllowDeferredNormalRetry &&
+                        _sourceRange is { } range && range.StartSeconds < range.StopSeconds &&
+                        NeedsPositionMotion && double.IsFinite(_position) && double.IsFinite(_length) &&
+                        _normal <= ModelGltfHierarchyDirections.MaximumDegrees && !SceneBoundResourceFailure.IsResourceFailure(failure))
+                    {
+                        // Only normal comparison is deferred. Original position, all four native direction
+                        // slots, written influence arithmetic and any local correction already completed.
+                        // No normal result is invented and this incomplete attempt cannot be published.
+                        token.ThrowIfCancellationRequested();
+                        DeferredNormalFailure = ExceptionDispatchInfo.Capture(failure);
+                        Declined = true;
+                        return;
+                    }
                     _progress?.NativeNormalCompleted(normal.IdealDirectionErrorDegrees,
                         normal.DestinationArithmeticErrorDegrees, normal.MaximumErrorDegrees);
                     _normal = Math.Max(_normal, normal.MaximumErrorDegrees);
@@ -334,7 +360,7 @@ internal sealed class ModelGltfGranny2StaticMeasurement
                 runtimeProof = SceneDirectionTransportCertificate.EncloseStoredNormalRange(source, runtime,
                     CompletedMapErrors, local, _output, cancellationToken: token);
             }
-            catch (NotSupportedException)
+            catch (NotSupportedException failure) when (!SceneBoundResourceFailure.IsResourceFailure(failure))
             {
                 token.ThrowIfCancellationRequested();
             }
@@ -348,7 +374,7 @@ internal sealed class ModelGltfGranny2StaticMeasurement
             return runtimeProof is not null && runtimeProof.MaximumErrorDegrees < originalProof.MaximumErrorDegrees
                 ? runtimeProof : originalProof;
         }
-        catch (NotSupportedException) when (runtimeProof is not null)
+        catch (NotSupportedException failure) when (runtimeProof is not null && !SceneBoundResourceFailure.IsResourceFailure(failure))
         {
             token.ThrowIfCancellationRequested();
             return runtimeProof;

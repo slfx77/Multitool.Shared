@@ -216,11 +216,14 @@ internal sealed class ModelGltfGranny2StaticEvidence
         {
             // A normal-only rejection does not require the optional position comparison. Avoid
             // preparing three-phase source and written graphs until the unchanged vertex needs position
-            // tightening. Reuse the exact admitted source range; charge the repeated geometry pass.
+            // tightening. A first-pass normal box refusal can also reach this one retry after original
+            // finite native position/direction admission. Reuse the exact source range and charge the
+            // repeated geometry pass; a second normal refusal propagates instead of being deferred again.
             _budget.Charge();
             measurement = MeasureGeometry(derived, null, ranges, prepared, stopAfterExceededAllowance, token, true);
         }
         token.ThrowIfCancellationRequested();
+        measurement.DeferredNormalFailure?.Throw();
         if (measurement.Declined) return null;
         return new ModelGltfGranny2GeometryWindow(sourceAnimation, prepared, first, last,
             measurement.MaximumPositionError, measurement.MaximumNormalErrorDegrees, measurement.MaximumRawNormalLengthChange);
@@ -308,6 +311,7 @@ internal sealed class ModelGltfGranny2StaticEvidence
             : new ModelGltfGranny2StaticMeasurement(_plan, derived, ranges, hierarchy, _output, Progress, stopAfterExceededAllowance);
         measurement.NormalCorrection = NormalCorrection;
         measurement.PreparedAnimation = preparedAnimation;
+        measurement.AllowDeferredNormalRetry = ranges is not null && first < last && !includeMotion;
         Progress.SetStage("geometry");
         foreach (var node in drawn)
         {

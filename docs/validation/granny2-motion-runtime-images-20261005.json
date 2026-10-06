@@ -2,7 +2,7 @@
   "schema": "component-validation-v1",
   "date": "2026-10-05",
   "baseCommit": "37affd94a1f4c2c533fb7865b13dff5a52f70c41",
-  "status": "shared-component-passed-consumer-pending",
+  "status": "component-static-and-quadratic-consumer-passed-sparse-outstanding",
   "change": "Compute optional native/written motion only after a completed raw four-slot position rejects its original allowance and no reached rigid/ordinary position or normal already rejects it. Charge fresh geometry and retain exact source ranges. Attach bounded chord/Taylor runtime images to the original palette before influence preparation; rerun unchanged source and destination normal arithmetic after original admission, intersect without changing position references, thresholds or output transforms.",
   "source": [
     {
@@ -79,7 +79,7 @@
     "Predecessor37affd94 actual AWE sparse120 timeout and quadratic source-work failure remain in the companion motion-comparison/adoption receipts."
   ],
   "scope": {
-    "consumer": "pending",
+    "consumer": "AWE edd2267 adopts exact1e2cd790; Full portable build563/0, nine static passes and unchanged quadratic pass82.138s. Sparse120 still aborts.",
     "geometryRetry": "Separately charged; original range owner reused; no source resampling or tolerance change",
     "gui": "not exercised",
     "additionalImageWorkPerJoint": 2,
@@ -148,5 +148,101 @@
       "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.dll",
       "sha256": "8806c0707e226cbb14cd2768277ef7fddaf3e6a562063c9de1f1f98124377d2f"
     }
-  ]
+  ],
+  "consumer": {
+    "sparse45Window": [
+      0.74316406,
+      0.74365234
+    ],
+    "staticPassed": 9,
+    "buildErrors": 0,
+    "buildWarnings": 563,
+    "sparse120": "aborted",
+    "applicationCommit": "edd2267",
+    "sourceWork": 345919,
+    "sharedCommit": "1e2cd790064d739c3929450398191d7f5d25fc70",
+    "receiptSha256": "8f089fadac0845661230076a9b501e701d3dc236cc9b808bd43603683ae93f3b",
+    "quadraticPassed": 1,
+    "quadraticCaseSeconds": 82.138,
+    "lastRefusal": "Direction transport cannot prove a finite nonzero vector and invariant determinant",
+    "sparse45Seconds": 45.1179393,
+    "next": "Narrow first-pass normal-certificate deferral, permitting one same-source motion retry. Current source for that follow-up is not part of this candidate receipt.",
+    "receipt": "C:/dev/Multitool/AweMultitool/docs/validation/native-normal-adoption-20261005.json"
+  },
+  "deferredNormalCandidate": {
+    "baseCommit": "ab0dc3e3ae225b64817755bfa11d198ecb6a6ef0",
+    "status": "shared-component-passed-consumer-pending",
+    "change": "Defer only a first broad normal-certificate refusal after original native position/direction admission and a useful raw-position failure. Permit one separately charged full geometry retry using the same source range; propagate the original refusal if not replaced and never defer a second pass. Marked resource failures and cancellation propagate.",
+    "source": [
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticEvidence.cs",
+        "sha256": "b15571eb522323157ab905b553a1dbc829294d5d17d4d1888ed4ce355538a56b"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticMeasurement.cs",
+        "sha256": "d312f79c193a58ca1478a41b5e886d0d4eb12e98fa8bf9411399cb3807ef62b6"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2MotionPreparationTests.cs",
+        "sha256": "ec041c0459da04fd31a3f57ef507b25c859fe477c80e9da9048dfca6f69ea68b"
+      }
+    ],
+    "builds": [
+      {
+        "elapsed": "00:02:31.00",
+        "warnings": 699,
+        "note": "Test xUnit2031 corrected before final source build.",
+        "errors": 0,
+        "path": "TestOutput/native-motion-images-20261005/deferred-build1.log",
+        "profile": "Full"
+      },
+      {
+        "elapsed": "00:00:54.03",
+        "warnings": 254,
+        "note": "Incremental test rebuild; warning count is not remediation trend.",
+        "errors": 0,
+        "path": "TestOutput/native-motion-images-20261005/deferred-build2.log",
+        "profile": "Full",
+        "changedFileDiagnostics": 0
+      }
+    ],
+    "tests": {
+      "newCases": 5,
+      "passed": 45,
+      "scope": "Four singular/normal-only admission combinations and one synthetic measurement-seam successful refinement, with all 40 neighboring cases retained. Synthetic refinement is not consumer fidelity evidence.",
+      "failed": 0,
+      "seconds": 10.039,
+      "skipped": 0
+    },
+    "review": "No admission, cancellation, resource-failure or partial-evidence blocker identified by focused review.",
+    "consumer": "AWE edd2267 currently adopts prior1e2cd790; this follow-up is not yet adopted.",
+    "evidence": [
+      {
+        "path": "TestOutput/native-motion-images-20261005/deferred-build1.log",
+        "sha256": "ed37bc144648dfbaf2bf0beef903ec3ebd148f4b26f9315d77172eb44bf0ad27"
+      },
+      {
+        "path": "TestOutput/native-motion-images-20261005/deferred-build2.log",
+        "sha256": "b408946557d263c14c685ccd875556df1ccb51d263e4ec73713fc122a49dcb19"
+      },
+      {
+        "path": "TestOutput/native-motion-images-20261005/deferred-tests1/tests.xml",
+        "sha256": "e123ace9cea979022f578e8c94c7db5dbf41592d9935f7c5ea0ae7195f5fe730"
+      }
+    ],
+    "payload": [
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+        "sha256": "dcb64d9e58299397ce9eb50fd3baa21ac0fe14844f1b93476e10a6d35e31d911"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+        "sha256": "a418523bd9d123322728c005f9a21eb8936e6d5d8ae1ff84c7c90c56a42d86a4"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.dll",
+        "sha256": "d71d996787f2107de41b8d601791c4903a69b6a30f67377de2d34dd909e5ca64"
+      }
+    ]
+  }
 }

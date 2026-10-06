@@ -5,6 +5,7 @@ using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Slfx77.Multitool.Media.Models;
 using Xunit;
+using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 
 namespace Slfx77.Multitool.Media.Tests.Models;
 
@@ -78,6 +79,116 @@ public sealed class ModelGltfGranny2MotionPreparationTests
         Assert.Equal(4L, progress["visitedVertices"]);
         Assert.True(Assert.IsType<int>(progress["sourceWork"]) > OriginalSourceWork(fixture.Source, .25f, .75f, token));
         Assert.Equal(Bytes, fixture.Source.Meshes[0].Primitives[0].SkinInfluences!.Granny2FourWeightBytes);
+    }
+
+    /// <summary>A normal refusal remains a failure after the one allowed retry, while normal-only windows never retry.</summary>
+    /// <param name="broad">Whether original raw position evidence already exceeds its allowance.</param>
+    /// <param name="admission">Whether the caller permits early rejection instead of requiring complete maxima.</param>
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void UnprovedNormalCannotBecomePartialEvidence(bool broad, bool admission)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var fixture = Prepare(false, token);
+        var singular = SingularWrittenScale(fixture.Written);
+        var baseline = new ModelGltfGranny2StaticEvidence(fixture.Plan, singular, token);
+        var originalFailure = Assert.Throws<NotSupportedException>(() =>
+            baseline.MeasureWindow(singular, fixture.Map, 0, .5f, .5f, token));
+        var evidence = new ModelGltfGranny2StaticEvidence(fixture.Plan, singular, token);
+        var first = broad ? .25f : .5f;
+        var last = broad ? .75f : .500001f;
+
+        var failure = Assert.Throws<NotSupportedException>(() =>
+        {
+            if (admission) _ = evidence.MeasureWindowForAdmission(singular, fixture.Map, 0, first, last, 0, token);
+            else _ = evidence.MeasureWindow(singular, fixture.Map, 0, first, last, token);
+        });
+
+        Assert.Equal(originalFailure.Message, failure.Message);
+        Assert.Equal(broad ? 2 : 1, evidence.Attempts);
+        var progress = Snapshot(evidence);
+        Assert.Equal(broad ? 2L : 1L, progress["visitedVertices"]);
+        Assert.Equal(0, progress["acceptedWindows"]);
+        var originalWork = OriginalSourceWork(fixture.Source, first, last, token);
+        var work = Assert.IsType<int>(progress["sourceWork"]);
+        if (broad) Assert.True(work > originalWork);
+        else Assert.Equal(originalWork, work);
+    }
+
+    /// <summary>A finite widened factor can refuse the first normal proof and succeed only with a fresh contracted palette.</summary>
+    [Fact]
+    public void FreshMotionPassResolvesDeferredNormalBoxRefusal()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var fixture = Prepare(false, token);
+        var range = SceneSourcePoseBounds.Enclose(ScenePoseEvaluator.CreateSourceSpace(fixture.Source, token),
+            0, .25f, .75f, cancellationToken: token);
+        var output = ModelGltfHierarchyLocals.Output(fixture.Plan.Coordinates, token);
+        var prepared = ModelGltfWrittenHierarchyBounds.Prepare(fixture.Written, Roots, 0, output, token);
+        var nodes = prepared.Enclose(.25f, .75f, token, true).ToArray();
+        var factors = nodes[0].DestinationFactors.ToArray();
+        var lanes = factors[0].Components.ToArray();
+        // This larger finite image still encloses the actual identity scale. Independent interval
+        // normal inversion must refuse its zero-inclusive determinant until motion contracts it.
+        lanes[0] = Bound.FromBounds(-.5, 2.5);
+        factors[0] = new SceneAffineMatrixEnvelope(lanes);
+        var parent = Assert.Single(Enumerable.Range(0, fixture.Written.Nodes.Count),
+            node => fixture.Written.Nodes[node].Children.Contains(0));
+        Assert.Equal(fixture.Plan.GrannySrt.Recipes[0].HelperNodeIndex, parent);
+        int[] factorNodes = [0, parent];
+        Assert.Equal(factors.Length, factorNodes.Length);
+        var motions = factorNodes.Select(node => SceneTrsLocalMotion.TryCreate(fixture.Written.Nodes[node],
+            fixture.Written.Animations[0].TransformTracks.Where(track => track.NodeIndex == node).ToArray(),
+            .25f, .75f, token)).ToArray();
+        Assert.All(motions, static motion => Assert.NotNull(motion));
+        nodes[0] = new SceneHierarchyDestinationNode(nodes[0].ParentIndex, factors,
+            motions.Select(static motion => motion!).ToArray());
+        var hierarchy = SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(range.WorldMatrices, nodes, output, token);
+        var indexed = new Dictionary<int, SceneHierarchyNodeError> { [0] = hierarchy[0], [1] = hierarchy[1] };
+        Matrix4x4[] binds = [Matrix4x4.Identity];
+        var firstPalette = SceneSkinPositionCertificate.PrepareSourcePalettes([hierarchy[0]], binds,
+            range.SkinMatrices[0], output, token);
+        var first = new ModelGltfGranny2StaticMeasurement(fixture.Plan, fixture.Written, range, indexed, output,
+            stopAfterExceededAllowance: true) { AllowDeferredNormalRetry = true };
+
+        first.VisitNodeRange(1, firstPalette, range.SkinMatrices[0], new ModelGltfSkinInfluenceCache(firstPalette), null, token);
+
+        Assert.True(first.Declined);
+        Assert.True(first.NeedsPositionMotion);
+        Assert.NotNull(first.DeferredNormalFailure);
+        Assert.IsType<NotSupportedException>(first.DeferredNormalFailure.SourceException);
+        Assert.True(first.MaximumPositionError > .0005);
+        var comparison = SceneGranny2MotionComparison.TryCreate(range, Roots, nodes, output,
+            SceneSourcePoseBounds.MaximumWorkItems, _ => { }, token);
+        Assert.NotNull(comparison);
+        var retryPalette = SceneSkinPositionCertificate.PrepareSourcePalettes([hierarchy[0]], binds,
+            range.SkinMatrices[0], output, token);
+        var motion = comparison.TryPrepareSkin(0, Joint, binds, retryPalette, token);
+        Assert.NotNull(motion);
+        var retry = new ModelGltfGranny2StaticMeasurement(fixture.Plan, fixture.Written, range, indexed, output,
+            stopAfterExceededAllowance: true) { PositionMotion = motion };
+
+        retry.VisitNodeRange(1, retryPalette, range.SkinMatrices[0], new ModelGltfSkinInfluenceCache(retryPalette), null, token);
+
+        Assert.False(retry.Declined);
+        Assert.Null(retry.DeferredNormalFailure);
+        Assert.InRange(retry.MaximumPositionError, 0, .0005);
+        Assert.InRange(retry.MaximumNormalErrorDegrees, 0, .1);
+    }
+
+    /// <summary>Retains actual candidate channels and source identity while making every written scale singular.</summary>
+    private static ModelDocument SingularWrittenScale(ModelDocument written)
+    {
+        var clip = written.Animations[0];
+        var tracks = clip.TransformTracks.Select(track => track.Property == SceneTransformProperty.Scale
+            ? new SceneTransformTrack(track.NodeIndex, track.Property, track.Times,
+                new float[track.Values.Count], track.Interpolation) : track);
+        return new ModelDocument(written.SourceFormat, written.Name, written.Scenes, written.Nodes, written.Meshes,
+            animations: [new SceneAnimation(clip.Name, [], transformTracks: tracks, durationSeconds: clip.DurationSeconds)],
+            skins: written.Skins, units: written.Units, sourceBasis: written.SourceBasis);
     }
 
     /// <summary>Measures the original transform admission independently of optional destination or motion preparation.</summary>

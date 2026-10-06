@@ -17,6 +17,12 @@ public sealed class ModelGltfGranny2MotionPreparationTests
     private static readonly int[] Joint = [0];
     private static readonly int[] Slots = new int[12];
     private static readonly byte[] Bytes = [255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0];
+    private static readonly int[] MovingSlots = [0, 0, 0, 0];
+    private static readonly int[] IdentitySlots = [1, 1, 1, 1];
+    private static readonly int[] InvalidSlots = [0, 0, 0, 2];
+    private static readonly byte[] PointBytes = [255, 0, 0, 0];
+    private static readonly float[] PointWeights = [1, 0, 0, 0];
+    private static readonly Vector3 RetryPoint = Vector3.Zero;
 
     /// <summary>An already acceptable interval spends exactly the unchanged original source admission work.</summary>
     [Fact]
@@ -81,58 +87,90 @@ public sealed class ModelGltfGranny2MotionPreparationTests
         Assert.Equal(Bytes, fixture.Source.Meshes[0].Primitives[0].SkinInfluences!.Granny2FourWeightBytes);
     }
 
-    /// <summary>A complete vertex scan retains the first rejected original skin and copied slots after later buffer reuse.</summary>
+    /// <summary>An accepted earlier vertex spends no palette work; a later failing vertex refines its own native joint.</summary>
     [Fact]
-    public void PaletteRetryRetainsFirstRejectedVertexSlots()
+    public void PaletteRetryTargetsTheLaterStillRejectedVertex()
     {
         var token = TestContext.Current.CancellationToken;
-        var fixture = Prepare(false, token, varyVertexJoints: true);
-        var written = OffsetWrittenTranslations(fixture.Written);
-        const float first = .5f;
-        var last = MathF.BitIncrement(first);
-        var range = SceneSourcePoseBounds.Enclose(ScenePoseEvaluator.CreateSourceSpace(fixture.Source, token),
-            0, first, last, cancellationToken: token);
-        var output = ModelGltfHierarchyLocals.Output(fixture.Plan.Coordinates, token);
-        var sourceNodes = Enumerable.Range(0, fixture.Source.Nodes.Count).ToArray();
-        var nodes = ModelGltfWrittenHierarchyBounds.Enclose(written, sourceNodes, 0, first, last, output, token);
-        var hierarchy = SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(range.WorldMatrices, nodes, output, token);
-        var indexed = sourceNodes.ToDictionary(node => node, node => hierarchy[node]);
-        const int skinIndex = 1;
-        Assert.Equal(skinIndex, fixture.Source.Nodes[1].SkinIndex);
-        var skin = fixture.Source.Skins[skinIndex];
-        var palette = SceneSkinPositionCertificate.PrepareSourcePalettes(
-            skin.JointNodeIndices.Select(node => hierarchy[node]).ToArray(), skin.InverseBindMatrices,
-            range.SkinMatrices[skinIndex], output, token);
-        var progress = new ModelGltfHierarchyProgress(new ModelGltfHierarchyWorkBudget(sourceNodes.Length, 2, 12, 3));
-        var measurement = new ModelGltfGranny2StaticMeasurement(fixture.Plan, written, range, indexed, output,
-            progress, stopAfterExceededAllowance: false);
+        var charges = new List<int>();
+        var fixture = PreparePaletteRetry(charges.Add, token);
+        var originalPalette = fixture.Range.SkinMatrices[0];
+        var unrelatedPalette = fixture.Range.SkinMatrices[1];
+        var limit = (fixture.OriginalPosition + fixture.ExpectedPosition) / 2;
+        Assert.True(fixture.ExpectedPosition < limit && limit < fixture.OriginalPosition);
+        Assert.InRange(fixture.AcceptedPosition, 0, limit);
 
-        measurement.VisitNodeRange(1, palette, range.SkinMatrices[skinIndex],
-            new ModelGltfSkinInfluenceCache(palette), null, token);
+        var accepted = fixture.Owner.RefineRejected(IdentitySlots, PointBytes, PointWeights, Vector3.Zero,
+            fixture.AcceptedPosition, limit, token);
 
-        Assert.True(measurement.NeedsPositionMotion);
-        Assert.False(measurement.Declined);
-        Assert.True(measurement.MaximumPositionError > .0005);
-        var snapshot = new OperationCanceledException();
-        progress.Attach(snapshot);
-        Assert.Equal(3L, Assert.IsType<Dictionary<string, object?>>(
-            snapshot.Data[ModelGltfHierarchyProgress.DataKey])["visitedVertices"]);
-        var firstCharges = new List<int>();
-        var expected = SceneSourcePoseBounds.RefineNativePalette(range, skinIndex, [0, 0, 0, 0],
-            chargeWork: firstCharges.Add, cancellationToken: token);
-        var lastCharges = new List<int>();
-        _ = SceneSourcePoseBounds.RefineNativePalette(range, skinIndex, [1, 1, 1, 1],
-            chargeWork: lastCharges.Add, cancellationToken: token);
-        var actualCharges = new List<int>();
-        var actual = measurement.RefineRejectedNativePalette(SceneSourcePoseBounds.MaximumWorkItems, actualCharges.Add, token);
+        Assert.Equal(fixture.AcceptedPosition, accepted);
+        Assert.Empty(charges);
+        var result = fixture.Owner.RefineRejected(MovingSlots, PointBytes, PointWeights, RetryPoint,
+            fixture.OriginalPosition, limit, token);
 
-        Assert.NotEmpty(firstCharges);
-        Assert.Empty(lastCharges);
-        Assert.Equal(firstCharges, actualCharges);
-        Assert.Same(fixture.Source, actual.Document);
-        Assert.Same(range.SkinMatrices[0], actual.SkinMatrices[0]);
-        Assert.Same(range.SkinMatrices[skinIndex][1], actual.SkinMatrices[skinIndex][1]);
-        Assert.Equal(expected.SkinMatrices[skinIndex][0].Components, actual.SkinMatrices[skinIndex][0].Components);
+        Assert.Equal(fixture.ExpectedOwner.Enclose(MovingSlots, PointBytes, PointWeights, RetryPoint, limit, token), result);
+        Assert.True(result < fixture.OriginalPosition);
+        Assert.NotEmpty(charges);
+        var firstWork = charges.Sum();
+        Assert.Same(originalPalette, fixture.Range.SkinMatrices[0]);
+        Assert.Same(unrelatedPalette, fixture.Range.SkinMatrices[1]);
+        Assert.True(fixture.Owner.Matches(fixture.Owner.Palette, fixture.Range, 0));
+        Assert.Equal(fixture.OriginalPosition, fixture.Owner.Enclose(MovingSlots, PointBytes, PointWeights, RetryPoint, 0, token));
+        Assert.InRange(fixture.ActualDisplacement, 0, result);
+
+        var beforeRepeat = charges.Sum();
+        var repeated = fixture.Owner.RefineRejected(MovingSlots, PointBytes, PointWeights, RetryPoint,
+            fixture.OriginalPosition, limit, token);
+        var repeatedWork = charges.Sum() - beforeRepeat;
+        Assert.Equal(result, repeated);
+        Assert.True(repeatedWork < firstWork,
+            "An already attempted joint must not pay native enumeration and complete palette preparation again.");
+        var shifted = RetryPoint + Vector3.UnitX;
+        var shiftedOriginal = fixture.Owner.Enclose(MovingSlots, PointBytes, PointWeights, shifted, 0, token);
+        var shiftedExpected = fixture.ExpectedOwner.Enclose(MovingSlots, PointBytes, PointWeights, shifted, 0, token);
+        Assert.Equal(Math.Min(shiftedOriginal, shiftedExpected), fixture.Owner.RefineRejected(
+            MovingSlots, PointBytes, PointWeights, shifted, shiftedOriginal, 0, token));
+    }
+
+    /// <summary>Optional native refinement cannot replace a tighter completed motion bound with its larger independent witness.</summary>
+    [Fact]
+    public void PaletteRetryPreservesAnAlreadyTighterMotionBound()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var fixture = PreparePaletteRetry(_ => { }, token);
+        var existing = fixture.ExpectedPosition / 2;
+        Assert.True(existing > 0);
+
+        Assert.Equal(existing, fixture.Owner.RefineRejected(MovingSlots, PointBytes, PointWeights,
+            RetryPoint, existing, existing / 2, token));
+        Assert.True(fixture.Owner.Matches(fixture.Owner.Palette, fixture.Range, 0));
+    }
+
+    /// <summary>Invalid zero slots, cancellation and persistent budget failures cannot become a successful palette retry.</summary>
+    [Fact]
+    public void PaletteRetryPreservesAdmissionCancellationAndBudgetFailures()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var charges = new List<int>();
+        var fixture = PreparePaletteRetry(charges.Add, token);
+        Assert.Throws<ArgumentException>(() => fixture.Owner.RefineRejected(InvalidSlots, PointBytes,
+            PointWeights, RetryPoint, fixture.OriginalPosition, 0, token));
+        Assert.Throws<OperationCanceledException>(() => fixture.Owner.RefineRejected(MovingSlots, PointBytes,
+            PointWeights, RetryPoint, fixture.OriginalPosition, 0, new CancellationToken(true)));
+        Assert.Equal(9, Assert.Single(charges));
+        Assert.True(fixture.Owner.Matches(fixture.Owner.Palette, fixture.Range, 0));
+
+        var failure = new NotSupportedException("persistent palette retry allowance");
+        var refused = PreparePaletteRetry(_ => throw failure, token);
+        Assert.Same(failure, Assert.Throws<NotSupportedException>(() => refused.Owner.RefineRejected(MovingSlots,
+            PointBytes, PointWeights, RetryPoint, refused.OriginalPosition, 0, token)));
+        using var cancellation = new CancellationTokenSource();
+        var charged = 0;
+        var canceled = PreparePaletteRetry(count => { charged += count; cancellation.Cancel(); }, token);
+        Assert.Throws<OperationCanceledException>(() => canceled.Owner.RefineRejected(MovingSlots, PointBytes,
+            PointWeights, RetryPoint, canceled.OriginalPosition, 0, cancellation.Token));
+        Assert.True(charged > 0);
+        Assert.True(canceled.Owner.Matches(canceled.Owner.Palette, canceled.Range, 0));
     }
 
     /// <summary>A normal refusal remains a failure after the one allowed retry, while normal-only windows never retry.</summary>
@@ -233,6 +271,81 @@ public sealed class ModelGltfGranny2MotionPreparationTests
         Assert.InRange(retry.MaximumNormalErrorDegrees, 0, .1);
     }
 
+    /// <summary>Constructs complete public native source bounds with a nontrivial chain and a separate exact identity joint.</summary>
+    /// <param name="chargeWork">Persistent accounting used only by the owner under test.</param>
+    /// <param name="token">Cancels original admission and independent expected-witness preparation.</param>
+    /// <returns>The original owner, independent complete refined witness and actual native displacement.</returns>
+    private static (ModelGltfGranny2RestPosition Owner, ModelGltfGranny2RestPosition ExpectedOwner,
+        SceneSourcePoseEnclosure Range, double OriginalPosition, double ExpectedPosition, double AcceptedPosition,
+        double ActualDisplacement) PreparePaletteRetry(Action<int> chargeWork, CancellationToken token)
+    {
+        var components = SceneGranny2TransformComponents.Translation | SceneGranny2TransformComponents.Rotation |
+            SceneGranny2TransformComponents.ScaleShear;
+        var rotation = SceneGranny2PoseMath.NormalizeAccumulatedRotation(new Quaternion(.2f, .3f, .1f, .9f),
+            SceneGranny2Precision.Pc53, token);
+        var parent = new SceneGranny2Frame(new SceneGrannySrt(new Vector3(1, -2, 3), rotation, Matrix4x4.Identity),
+            components, SceneGranny2Precision.Pc53);
+        var joint = new SceneGranny2Frame(new SceneGrannySrt(new Vector3(-2, 1, .5f), rotation, Matrix4x4.Identity),
+            components, SceneGranny2Precision.Pc53);
+        var boundary = new SceneGranny2Frame(new SceneGrannySrt(new Vector3(2, 3, 4), Quaternion.Identity,
+            Matrix4x4.Identity), SceneGranny2TransformComponents.Translation, SceneGranny2Precision.Pc53);
+        Matrix4x4[] binds = [Matrix4x4.CreateScale(.5f, 2, 1) * Matrix4x4.CreateTranslation(-1, 2, -3), Matrix4x4.Identity];
+        var source = new ModelDocument("granny2", "late native palette retry", [new SceneDefinition("scene", [4])],
+            [new SceneNode("boundary", boundary, [1]),
+             new SceneNode("native parent", parent, [2]), new SceneNode("native joint", joint),
+             new SceneNode("identity joint", Matrix4x4.Identity),
+             new SceneNode("common root", Matrix4x4.Identity, [0, 3])], [],
+            animations: [new SceneAnimation("small native movement", [],
+                matrixTracks: [NativeTrack(1, parent, token), NativeTrack(2, joint, token)], durationSeconds: 1)],
+            skins: [new SceneSkin("target", [2, 3], binds),
+                    new SceneSkin("unrelated", [3], [Matrix4x4.Identity])]);
+        var evaluator = ScenePoseEvaluator.CreateSourceSpace(source, token);
+        var actual = evaluator.CreateWorkspace(0, token);
+        evaluator.EvaluateClip(actual, 0, 0, token);
+        var range = SceneSourcePoseBounds.Enclose(evaluator, 0, 0, 1, cancellationToken: token);
+        var refined = SceneSourcePoseBounds.RefineNativePalette(range, 0, MovingSlots, cancellationToken: token);
+        Assert.NotSame(range, refined);
+        Assert.Same(range.SkinMatrices[0][1], refined.SkinMatrices[0][1]);
+        Assert.Same(range.SkinMatrices[1], refined.SkinMatrices[1]);
+        var identity = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+        var output = new SceneHierarchyOutputTransform(identity, identity, new double[16]);
+        var destinationWorld = actual.WorldMatrices.Span[2];
+        var hierarchy = SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(
+            [range.WorldMatrices[2], range.WorldMatrices[3]],
+            [new SceneHierarchyDestinationNode(null, [SceneAffineMatrixEnvelope.FromMatrix(destinationWorld)]),
+             new SceneHierarchyDestinationNode(null, [identity])], output, token);
+        var baseline = new ModelGltfGranny2RestPosition(hierarchy, binds, range, 0, output, _ => { }, token);
+        var expected = new ModelGltfGranny2RestPosition(hierarchy, binds, refined, 0, output, _ => { }, token);
+        var originalPosition = baseline.Enclose(MovingSlots, PointBytes, PointWeights, RetryPoint, 0, token);
+        var expectedPosition = expected.Enclose(MovingSlots, PointBytes, PointWeights, RetryPoint, 0, token);
+        Assert.True(expectedPosition < originalPosition,
+            $"The complete native source image must tighten the actual point witness: {expectedPosition:R} versus {originalPosition:R}.");
+        var acceptedPosition = baseline.Enclose(IdentitySlots, PointBytes, PointWeights, Vector3.Zero, 0, token);
+        var sourcePoint = SceneGranny2SkinMath.TransformPosition(RetryPoint, MovingSlots, PointBytes,
+            actual.GetSkinMatrices(0).ToArray(), token);
+        var displacement = Vector3.Distance(sourcePoint, Vector3.Transform(Vector3.Transform(RetryPoint, binds[0]), destinationWorld));
+        return (new ModelGltfGranny2RestPosition(hierarchy, binds, range, 0, output, chargeWork, token),
+            expected, range, originalPosition, expectedPosition, acceptedPosition, displacement);
+    }
+
+    /// <summary>Retains small translation and rotation domains with authored scale on the actual PC53 matrix path.</summary>
+    /// <param name="node">Original animated node index.</param><param name="frame">Authored native bind frame.</param>
+    /// <param name="token">Cancels original quaternion binding and curve admission.</param>
+    /// <returns>A native track whose translation-x and rotation-x endpoints each differ by one stored Float32 value.</returns>
+    private static SceneMatrixTrack NativeTrack(int node, SceneGranny2Frame frame, CancellationToken token)
+    {
+        var translation = frame.Transform.Translation;
+        var quaternion = frame.Transform.Rotation;
+        return new SceneMatrixTrack(node, new SceneGranny2SrtCurve(frame.Transform,
+            new SceneGrannyCurve(1, 3, Times,
+                [translation.X, translation.Y, translation.Z, MathF.BitIncrement(translation.X), translation.Y, translation.Z]),
+            new SceneGrannyCurve(1, 4, Times, [quaternion.X, quaternion.Y, quaternion.Z, quaternion.W,
+                MathF.BitIncrement(quaternion.X), quaternion.Y, quaternion.Z, quaternion.W]),
+            [new SceneGrannyCurve(0, 3, [0], [1, 0, 0]), new SceneGrannyCurve(0, 3, [0], [0, 1, 0]),
+             new SceneGrannyCurve(0, 3, [0], [0, 0, 1])],
+            SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc53, token));
+    }
+
     /// <summary>Retains actual candidate channels and source identity while making every written scale singular.</summary>
     private static ModelDocument SingularWrittenScale(ModelDocument written)
     {
@@ -240,21 +353,6 @@ public sealed class ModelGltfGranny2MotionPreparationTests
         var tracks = clip.TransformTracks.Select(track => track.Property == SceneTransformProperty.Scale
             ? new SceneTransformTrack(track.NodeIndex, track.Property, track.Times,
                 new float[track.Values.Count], track.Interpolation) : track);
-        return new ModelDocument(written.SourceFormat, written.Name, written.Scenes, written.Nodes, written.Meshes,
-            animations: [new SceneAnimation(clip.Name, [], transformTracks: tracks, durationSeconds: clip.DurationSeconds)],
-            skins: written.Skins, units: written.Units, sourceBasis: written.SourceBasis);
-    }
-
-    /// <summary>Offsets emitted translation channels so a small source window has a definite position-only mismatch.</summary>
-    /// <param name="written">The existing prepared fixture document.</param>
-    /// <returns>The same geometry and identities with translated ordinary animation values.</returns>
-    private static ModelDocument OffsetWrittenTranslations(ModelDocument written)
-    {
-        var clip = written.Animations[0];
-        var tracks = clip.TransformTracks.Select(track => track.Property == SceneTransformProperty.Translation
-            ? new SceneTransformTrack(track.NodeIndex, track.Property, track.Times,
-                track.Values.Select((value, lane) => lane % 3 == 0 ? value + .01f : value).ToArray(), track.Interpolation)
-            : track);
         return new ModelDocument(written.SourceFormat, written.Name, written.Scenes, written.Nodes, written.Meshes,
             animations: [new SceneAnimation(clip.Name, [], transformTracks: tracks, durationSeconds: clip.DurationSeconds)],
             skins: written.Skins, units: written.Units, sourceBasis: written.SourceBasis);

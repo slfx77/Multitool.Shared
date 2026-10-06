@@ -1,0 +1,95 @@
+{
+  "schema": "callable-review-v1",
+  "baseCommit": "75c18acb",
+  "scope": "Refine the current Granny 2 vertex only when its completed original, rest-position and motion comparisons still exceed the unchanged position allowance. This review covers changed callables, not every method in the four files.",
+  "hashDefinition": "Exact full-file SHA-256 of the reviewed working files. Any edit, including line-ending changes, invalidates rows for that file. Inline accounting and assertion callbacks are included with their enclosing callable; new auto-properties have no separately authored accessor bodies.",
+  "executionStatus": "focused-tests-pass-consumer-validation-pending; see docs/validation/granny2-current-vertex-refinement-20261006.json. No complete consumer or release acceptance.",
+  "costVariables": {
+    "N": "Selected hierarchy nodes and their existing source/written preparation work.",
+    "V": "Visited vertices, including repeated drawn placements.",
+    "P": "Joint count in the current original skin palette.",
+    "S": "Skin count in the original source document.",
+    "R": "Distinct native joints attempted by one rest-position owner, at most 128 per skin/window; each call presents exactly four original slots and attempts at most four fresh distinct joints.",
+    "Q,D": "Complete stored-frame Cartesian tuples and native ancestor depth for one optional joint image: Q <= 1024 and D <= 64. An unsupported or larger domain returns the original evidence; neither domain is truncated.",
+    "C": "Retained destination-only four-slot palettes, capped at 128 per owner. A cache miss after the cap can still perform transient preparation.",
+    "H": "Existing bounded source/destination ancestor work consumed by one complete four-slot point comparison, including the charged destination point contractions.",
+    "G": "Unchanged source admission, native curve, hierarchy, normal, motion and influence-certificate costs delegated to existing implementations.",
+    "A": "Test assertions and any failure-diagnostic collection formatting."
+  },
+  "componentInvariants": [
+    "No Core numerical implementation, tolerance, source time, written channel, encoded output or four-slot policy changes in this component.",
+    "Complete original point admission precedes optional current-vertex refinement. The completed minimum is retained; a weaker narrowed witness cannot replace a tighter motion result.",
+    "Original source ownership is unchanged. Only the latest refined source and prepared palette are retained; destination witnesses are shared only within the exact original skin/window/output owner.",
+    "The existing aggregate source-work ceiling remains authoritative. Tuple work is charged as Q*(D+1), repeated original and narrowed point preparation each charges nine work items, changed palette preparation charges P, and existing destination-query charges remain in force. Callback failures and cancellation propagate.",
+    "Narrowed point diagnostics accompany the selected completed bound. Lazy native enumeration occurs during the geometry stage, so its stage subtotal is not directly comparable with the former eager source-stage subtotal."
+  ],
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2RestPosition.cs",
+      "sourceSha256": "a91b833732bc74ab9464272aab08c5079db7ddca8752d6bcdd77ea738a371b7a",
+      "callables": [
+        "Enclose(ReadOnlySpan<int>, ReadOnlySpan<byte>, ReadOnlySpan<float>, Vector3, double, ModelGltfHierarchyProgress?, CancellationToken)",
+        "EncloseCore(SceneSkinPositionPalette, ReadOnlySpan<int>, ReadOnlySpan<byte>, ReadOnlySpan<float>, Vector3, double, ModelGltfHierarchyProgress?, CancellationToken)"
+      ],
+      "time": "The forwarding overload adds O(1). EncloseCore retains the prior four-slot admission and point comparison, O(1 + H) plus the applicable part of G. Dictionary lookup is expected O(1), worst O(C), with C <= 128. A miss prepares a fixed four-slot destination witness; every query still pays its point and ancestor work, including cache hits.",
+      "auxiliarySpace": "Fixed four-slot and three-axis scratch plus existing certificate results. Destination cache retains O(C) four-slot palettes; a miss has one additional transient palette. No second destination dictionary is introduced.",
+      "assumptionsAndExternalCosts": "Source and destination identities, raw bytes, ordered zero-weight slots and output transform remain unchanged. The extracted body accepts the original or narrowed source palette while reusing only destination evidence. Original admission is outside the optional unsupported-arithmetic fallback, and accounting callbacks remain outside that catch. Existing working-memory admission is retained; this is not a process-RSS bound.",
+      "status": "source-reviewed; focused checks pass; consumer validation pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2RestPosition.cs",
+      "sourceSha256": "a91b833732bc74ab9464272aab08c5079db7ddca8752d6bcdd77ea738a371b7a",
+      "callables": [
+        "RefineRejected(ReadOnlySpan<int>, ReadOnlySpan<byte>, ReadOnlySpan<float>, Vector3, double, double, CancellationToken)",
+        "RefineRejected(ReadOnlySpan<int>, ReadOnlySpan<byte>, ReadOnlySpan<float>, Vector3, double, double, ModelGltfHierarchyProgress?, CancellationToken)"
+      ],
+      "time": "Accepted, rest and singleton-window exits are O(1). A rejecting call repeats complete original admission, tests four slots against the bounded attempted set, and may perform a second complete narrowed point proof: O(1 + H) plus their existing G costs. A fresh batch additionally costs O(sum(Q*(D+1)) + P + S) when it changes a palette. Across an owner, native enumeration is attempted at most once for each of R <= 128 joints; copying and prepared-palette construction may recur per successful fresh batch. Hash-set operations have expected constant cost and a fixed worst bound of 128 entries.",
+      "auxiliarySpace": "Fixed four-slot scratch and O(R) attempted-joint metadata. The latest refined pose retains O(P + S) copied reference arrays and its changed joint envelopes, plus O(P) additional prepared palette storage. Complete native enumeration uses fixed tuple/ancestor scratch rather than retaining Q poses. Peak admission reserves the original, previous and replacement prepared palettes, palette-reference copies, the bounded shared destination cache, existing influence cache and fixed native scratch.",
+      "assumptionsAndExternalCosts": "The optional remaining-work callback reads the current coordinator allowance immediately before Core enumeration. Only fresh joints enter RefineNativePalette; duplicate and already attempted joints do not enumerate again. Original normal/motion graphs remain authoritative for their separate paths. Source copies and their old/new preparation overlap at peak; obsolete narrowed owners are replaced rather than accumulated. No extra geometry pass, new Core math or numerical limit is introduced.",
+      "status": "source-reviewed; focused checks pass; consumer validation pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticEvidence.cs",
+      "sourceSha256": "1c33e7c9c4e215a4ae5752125958d1e742305e38bfaa3f80fe70f44bf20a4069",
+      "callables": [
+        "MeasureWindowCore(ModelDocument, ModelGltfAnimationMap, int, float, float, bool, CancellationToken)",
+        "MeasureGeometry(ModelDocument, ScenePoseWorkspace?, SceneSourcePoseEnclosure?, int?, bool, CancellationToken, bool)"
+      ],
+      "time": "Preserves original complete source admission and at most the existing one charged geometry retry. Existing traversal and preparation are O(N + V + summed palette sizes) plus G and current-vertex refinement costs from the preceding rows. The policy assignment and remaining-budget callback are O(1); the obsolete eager first-target palette call is removed.",
+      "auxiliarySpace": "Existing hierarchy, grouping, motion and source evidence plus one active skin/window refinement owner and its bounded storage. The new budget callback captures the existing coordinator; it does not copy source data or introduce a second ownership graph.",
+      "assumptionsAndExternalCosts": "Only the existing second pass enables RefineRejectedPositions. Normal-only policy, deferred failure propagation, original source range, aggregate work ceilings and complete-window acceptance remain unchanged. Skin owners are constructed from original group identity; source narrowing occurs only inside their current rejected point comparison.",
+      "status": "source-reviewed; focused checks pass; consumer validation pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticMeasurement.cs",
+      "sourceSha256": "63fb81d9e45756e9132f93c7295e0f34eeb9066b34f1ead4401f0b1d65cc10a0",
+      "callables": [
+        "VisitPrimitive(int, ScenePrimitive, ScenePrimitive, SceneSkinPositionPalette?, Matrix4x4[]?, ModelGltfSkinInfluenceCache?, ModelGltfGranny2RestPosition?, CancellationToken)"
+      ],
+      "time": "Retains the existing O(V) vertex loop and normal/influence/motion costs G. Each raw vertex adds an O(1) post-motion policy check; only a still-rejected current point incurs the bounded refinement costs above. All vertices retain their existing complete point admission; this change performs no separate vertex traversal.",
+      "auxiliarySpace": "Existing reusable four-slot/weight buffers and proof results. Removed the retained first-rejected slot copy and skin fields; the current synchronous call consumes the buffers before reuse. Refinement storage belongs to the bounded current skin/window owner.",
+      "assumptionsAndExternalCosts": "Target slots come from the actual vertex whose final position bound still fails, after the completed motion comparison. The original source skin and output identity are checked by the existing visitor/owner contract. Normal preparation still uses the original palette and source envelopes. Progress receives the current vertex's narrowed evidence; maximum-position aggregation uses the completed minimum.",
+      "status": "source-reviewed; focused checks pass; consumer validation pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2MotionPreparationTests.cs",
+      "sourceSha256": "a6bd89cf9c1eedb83bb745806ae9b86829d9076d55c1f5c12d2042b0abadff62",
+      "callables": [
+        "PaletteRetryTargetsTheLaterStillRejectedVertex()",
+        "PaletteRetryPreservesAnAlreadyTighterMotionBound()",
+        "PaletteRetryPreservesAdmissionCancellationAndBudgetFailures()",
+        "PreparePaletteRetry(Action<int>, CancellationToken)",
+        "NativeTrack(int, SceneGranny2Frame, CancellationToken)"
+      ],
+      "time": "Fixed-size fixtures and a fixed number of original/narrowed point calls, plus native curve construction, source-bound admission, exact tuple enumeration and hierarchy-certificate costs G under their unchanged limits, plus A. NativeTrack constructs fixed-size curve arrays; constructor validation and native quaternion binding are delegated costs rather than assumed free.",
+      "auxiliarySpace": "Fixed node, skin, key and vertex data, retained original/expected proof owners, bounded charge lists and assertion diagnostics. The expected witness is prepared independently through the public Core path; no private-state reflection or unbounded fixture generation is added.",
+      "assumptionsAndExternalCosts": "The source fixture includes an exact native boundary under a common root, animated native parent/joint paths and an unrelated identity joint/skin. Assertions target current-vertex selection, original-owner immutability, reuse without repeated enumeration, unchanged point dependence, minimum-bound retention, zero-slot admission, cancellation and persistent callback failures. All 51 focused cases pass, including these assertions; the fixture retains nonidentity inverse bind and one-ULP translation/rotation domains over the full window. Source changes invalidate these hashes.",
+      "status": "source-reviewed; focused checks pass; consumer validation pending"
+    }
+  ],
+  "retiredCallables": [
+    "ModelGltfGranny2StaticMeasurement.RefineRejectedNativePalette(int, Action<int>, CancellationToken)",
+    "ModelGltfGranny2MotionPreparationTests.PaletteRetryRetainsFirstRejectedVertexSlots()",
+    "ModelGltfGranny2MotionPreparationTests.OffsetWrittenTranslations(ModelDocument)"
+  ]
+}

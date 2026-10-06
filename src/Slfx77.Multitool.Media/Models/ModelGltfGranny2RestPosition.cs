@@ -15,6 +15,7 @@ namespace Slfx77.Multitool.Media.Models;
 internal sealed class ModelGltfGranny2RestPosition
 {
     private const int MaximumCachedPalettes = 128;
+    private const int MaximumRefinedJoints = 128;
     private const long PaletteBytes = 4 * 4096 + 128;
     private static readonly int[] LocalSlots = [0, 1, 2, 3];
     private readonly IReadOnlyList<SceneHierarchyNodeError> _joints;
@@ -24,6 +25,9 @@ internal sealed class ModelGltfGranny2RestPosition
     private readonly SceneSourcePoseEnclosure? _sourceRange;
     private readonly int? _sourceSkin;
     private readonly Dictionary<(int, int, int, int), SceneSkinPositionPalette> _destinations = [];
+    private readonly HashSet<int> _attemptedNativeJoints = [];
+    private SceneSourcePoseEnclosure? _refinedSourceRange;
+    private SceneSkinPositionPalette? _refinedPalette;
 
     /// <summary>Creates the primary authoritative palette and keeps its exact destination preparation context.</summary>
     internal ModelGltfGranny2RestPosition(IReadOnlyList<SceneHierarchyNodeError> joints,
@@ -70,6 +74,9 @@ internal sealed class ModelGltfGranny2RestPosition
     /// <summary>The same authoritative source palette consumed by the existing normal and influence paths.</summary>
     internal SceneSkinPositionPalette Palette { get; }
 
+    /// <summary>Reads the coordinator's current aggregate allowance before optional native enumeration.</summary>
+    internal Func<int>? GetRemainingSourceWork { get; init; }
+
     /// <summary>Requires the exact phase, palette and original skin identity before sharing this witness with a geometry visit.</summary>
     /// <param name="palette">The visitor's primary source/destination palette.</param>
     /// <param name="sourceRange">The exact complete source enclosure, or null for stored rest.</param>
@@ -91,10 +98,97 @@ internal sealed class ModelGltfGranny2RestPosition
     /// <returns>The same minimum completed bound as the diagnostic-free entry point.</returns>
     internal double Enclose(ReadOnlySpan<int> indices, ReadOnlySpan<byte> bytes,
         ReadOnlySpan<float> writtenWeights, Vector3 position, double limit, ModelGltfHierarchyProgress? progress, CancellationToken token)
+        => EncloseCore(Palette, indices, bytes, writtenWeights, position, limit, progress, token);
+
+    /// <summary>Refines only joints used by a position still rejected after the existing completed comparisons.</summary>
+    /// <param name="indices">The current vertex's four original ordered palette slots.</param>
+    /// <param name="bytes">The same four raw source weights, including zero slots.</param>
+    /// <param name="writtenWeights">The actual corresponding destination weights.</param>
+    /// <param name="position">The unchanged source vertex.</param>
+    /// <param name="currentError">The already completed bound, including any motion refinement.</param>
+    /// <param name="limit">The unchanged output allowance.</param>
+    /// <param name="token">Cancels original admission, native enumeration and completed comparison.</param>
+    /// <returns>The smaller completed bound, or the current bound when optional refinement cannot improve it.</returns>
+    /// <remarks>Original point admission is repeated before inspecting slots. Each of at most 128 original
+    /// joints is attempted once per skin/window. Only the latest immutable source and its prepared palette are
+    /// retained. Destination evidence remains shared with this exact owner's original comparison; no source
+    /// normal, motion reference, source time or output channel is replaced. Point and palette preparation are
+    /// charged separately from complete native tuple work. Accounting exceptions always propagate.</remarks>
+    internal double RefineRejected(ReadOnlySpan<int> indices, ReadOnlySpan<byte> bytes,
+        ReadOnlySpan<float> writtenWeights, Vector3 position, double currentError, double limit, CancellationToken token)
+        => RefineRejected(indices, bytes, writtenWeights, position, currentError, limit, null, token);
+
+    /// <summary>Retains the narrowed point diagnostics alongside the current vertex's independently completed minimum.</summary>
+    /// <param name="indices">Original ordered palette slots.</param><param name="bytes">Original four source bytes.</param>
+    /// <param name="writtenWeights">Actual destination weights.</param><param name="position">Unchanged source point.</param>
+    /// <param name="currentError">Completed original and motion minimum.</param><param name="limit">Fixed allowance.</param>
+    /// <param name="progress">Current-vertex attribution owner, or null without diagnostics.</param>
+    /// <param name="token">Cancels admission and optional refinement.</param><returns>The minimum completed bound.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
+        "Keeps the unchanged four-slot point comparison and its completed minimum with optional current-vertex diagnostics.")]
+    internal double RefineRejected(ReadOnlySpan<int> indices, ReadOnlySpan<byte> bytes,
+        ReadOnlySpan<float> writtenWeights, Vector3 position, double currentError, double limit,
+        ModelGltfHierarchyProgress? progress, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (currentError <= limit || _sourceRange is null || _sourceSkin is not { } skin ||
+            !(_sourceRange.StartSeconds < _sourceRange.StopSeconds)) return currentError;
+        // Keep the primary palette, previous narrowed palette and a replacement alive at peak, along
+        // with the bounded destination cache, immutable palette-reference copies and fixed tuple scratch.
+        var workingBytes = checked(_joints.Count * (3L * 4096 + 32) +
+            _sourceRange.Document.Skins.Count * 16L + MaximumCachedPalettes * PaletteBytes +
+            ModelGltfSkinInfluenceCache.MaximumRetainedBytes + 128 * 1024);
+        if (workingBytes > ModelGltfAnimatedAffineConversion.MaximumWorkingBytes) return currentError;
+
+        _chargeWork(9); // Four original slots, four influence slots and the repeated comparison.
+        currentError = Math.Min(currentError, Enclose(indices, bytes, writtenWeights, position, limit, progress, token));
+        if (currentError <= limit) return currentError;
+        Span<int> fresh = stackalloc int[4];
+        var count = 0;
+        foreach (var joint in indices)
+        {
+            if (!_attemptedNativeJoints.Contains(joint) && !fresh[..count].Contains(joint)) fresh[count++] = joint;
+        }
+        if (_attemptedNativeJoints.Count + count > MaximumRefinedJoints) return currentError;
+        var previous = _refinedSourceRange ?? _sourceRange;
+        if (count != 0)
+        {
+            var refined = SceneSourcePoseBounds.RefineNativePalette(previous, skin, fresh[..count].ToArray(),
+                GetRemainingSourceWork?.Invoke() ?? SceneSourcePoseBounds.MaximumWorkItems, _chargeWork, token);
+            if (!ReferenceEquals(previous, refined))
+            {
+                _chargeWork(_joints.Count);
+                var palette = SceneSkinPositionCertificate.PrepareSourcePalettes(_joints, _binds,
+                    refined.SkinMatrices[skin], _output, token);
+                _refinedSourceRange = refined;
+                _refinedPalette = palette;
+            }
+            foreach (var joint in fresh[..count]) _attemptedNativeJoints.Add(joint);
+        }
+        if (_refinedPalette is null) return currentError;
+        _chargeWork(9); // Includes narrowed primary proof even when its optional witness is unnecessary.
+        var candidate = EncloseCore(_refinedPalette, indices, bytes, writtenWeights, position, limit, progress, token);
+        token.ThrowIfCancellationRequested();
+        var selected = Math.Min(currentError, candidate);
+        progress?.NativePositionCompleted(candidate, selected);
+        return selected;
+    }
+
+    /// <summary>Compares one admitted original or narrowed source palette against this owner's unchanged destination.</summary>
+    /// <param name="palette">Source palette retaining the same document, skin, window and output identity.</param>
+    /// <param name="indices">Four original ordered slots.</param><param name="bytes">Original raw weights.</param>
+    /// <param name="writtenWeights">Actual destination weights.</param><param name="position">Unchanged source point.</param>
+    /// <param name="limit">Fixed output allowance.</param><param name="progress">Optional current-vertex diagnostics.</param>
+    /// <param name="token">Cancels admission, destination preparation and comparison.</param>
+    /// <returns>The minimum of completed original and destination-only comparison bounds.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
+        "Retains the exact source palette with the existing ordered source/destination point and diagnostic context.")]
+    private double EncloseCore(SceneSkinPositionPalette palette, ReadOnlySpan<int> indices, ReadOnlySpan<byte> bytes,
+        ReadOnlySpan<float> writtenWeights, Vector3 position, double limit, ModelGltfHierarchyProgress? progress, CancellationToken token)
     {
         var original = _sourceRange is null
-            ? SceneSkinPositionCertificate.EncloseGranny2Stored(Palette, indices, bytes, writtenWeights, position, token)
-            : SceneSkinPositionCertificate.EncloseGranny2DefinedRanges(Palette, indices, bytes, writtenWeights, position, token);
+            ? SceneSkinPositionCertificate.EncloseGranny2Stored(palette, indices, bytes, writtenWeights, position, token)
+            : SceneSkinPositionCertificate.EncloseGranny2DefinedRanges(palette, indices, bytes, writtenWeights, position, token);
         var error = original.MaximumEuclideanDisplacement;
         progress?.NativePositionOriginal(original.ReferencePosition, error);
         if (error <= limit) return error;

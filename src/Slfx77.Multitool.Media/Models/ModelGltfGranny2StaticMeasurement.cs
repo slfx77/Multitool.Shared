@@ -31,8 +31,6 @@ internal sealed class ModelGltfGranny2StaticMeasurement
     private double _length;
     private bool _rawPositionExceeded;
     private bool _otherPositionExceeded;
-    private int? _positionRefinementSkin;
-    private int[]? _positionRefinementJoints;
 
     /// <summary>Optional same-time position comparison for the current original skin group.</summary>
     internal SceneGranny2SkinMotion? PositionMotion { get; set; }
@@ -112,24 +110,8 @@ internal sealed class ModelGltfGranny2StaticMeasurement
     /// <summary>Raw four-slot position evidence needs refinement and no reached rigid or ordinary position already rejects it.</summary>
     internal bool NeedsPositionMotion => _rawPositionExceeded && !_otherPositionExceeded;
 
-    /// <summary>Refines only the original four joint slots behind the first rejected raw position.</summary>
-    /// <param name="maximumWorkItems">The caller's remaining aggregate source allowance.</param>
-    /// <param name="chargeWork">Persistent accounting before any complete native enumeration.</param>
-    /// <param name="token">Cancels refinement without replacing the original source owner.</param>
-    /// <returns>The original source range or its immutable targeted palette refinement.</returns>
-    /// <exception cref="InvalidOperationException">This measurement describes rest rather than a source window.</exception>
-    /// <remarks>The saved slot indices are copied once from the rejecting vertex. Later vertices cannot alter
-    /// the target, and unrelated skins and joints consume no optional composition work.</remarks>
-    internal SceneSourcePoseEnclosure RefineRejectedNativePalette(int maximumWorkItems, Action<int> chargeWork,
-        CancellationToken token)
-    {
-        token.ThrowIfCancellationRequested();
-        if (_sourceRange is null) throw new InvalidOperationException("Palette refinement requires a completed source window.");
-        return _positionRefinementSkin is { } skin
-            ? SceneSourcePoseBounds.RefineNativePalette(_sourceRange, skin, _positionRefinementJoints!,
-                maximumWorkItems, chargeWork, token)
-            : _sourceRange;
-    }
+    /// <summary>Permits the charged second pass to refine the current position after cheaper comparisons fail.</summary>
+    internal bool RefineRejectedPositions { get; set; }
 
     /// <summary>Allows only the coordinator's first broad pass to defer a reached normal-certificate refusal.</summary>
     /// <remarks>The second pass must leave this false even when optional motion preparation is unavailable.</remarks>
@@ -290,14 +272,11 @@ internal sealed class ModelGltfGranny2StaticMeasurement
                         positionError = proof.MaximumEuclideanDisplacement;
                     }
                     _rawPositionExceeded |= positionError > .0005 * _plan.Options.Scale;
-                    if (positionError > .0005 * _plan.Options.Scale && _sourceRange is not null &&
-                        _positionRefinementJoints is null && _plan.Document.Nodes[node].SkinIndex is { } rejectedSkin)
-                    {
-                        _positionRefinementSkin = rejectedSkin;
-                        _positionRefinementJoints = indices.ToArray();
-                    }
                     if (PositionMotion is { } motion)
                         positionError = motion.Refine(indices, bytes, writtenWeights, original.Position, positionError, token);
+                    if (RefineRejectedPositions && restPosition is not null && positionError > .0005 * _plan.Options.Scale)
+                        positionError = restPosition.RefineRejected(indices, bytes, writtenWeights, original.Position,
+                            positionError, .0005 * _plan.Options.Scale, _progress, token);
                     _position = Math.Max(_position, positionError);
                     // The completed destination hull uses actual written weights and palette images. Its
                     // legacy source-relative map remains available if the optional normal proof cannot admit.

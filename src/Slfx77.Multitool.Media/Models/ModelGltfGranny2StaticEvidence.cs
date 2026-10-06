@@ -217,12 +217,11 @@ internal sealed class ModelGltfGranny2StaticEvidence
             // A normal-only rejection does not require the optional position comparison. Avoid
             // preparing three-phase source and written graphs until the unchanged vertex needs position
             // tightening. A first-pass normal box refusal can also reach this one retry after original
-            // finite native position/direction admission. Tighten only the first rejecting vertex's native
-            // palette slots, under the remaining source budget, and charge the repeated geometry pass. A second
-            // normal refusal propagates instead of being deferred again.
+            // finite native position/direction admission. The charged second pass tightens only positions
+            // still rejected after its existing comparisons, using each current vertex's own native slots.
+            // A second normal refusal propagates instead of being deferred again.
             _budget.Charge();
             Progress.SetStage("source");
-            ranges = measurement.RefineRejectedNativePalette(_budget.RemainingSourceWork, _budget.ChargeSourceWork, token);
             measurement = MeasureGeometry(derived, null, ranges, prepared, stopAfterExceededAllowance, token, true);
         }
         token.ThrowIfCancellationRequested();
@@ -315,6 +314,7 @@ internal sealed class ModelGltfGranny2StaticEvidence
         measurement.NormalCorrection = NormalCorrection;
         measurement.PreparedAnimation = preparedAnimation;
         measurement.AllowDeferredNormalRetry = ranges is not null && first < last && !includeMotion;
+        measurement.RefineRejectedPositions = includeMotion;
         Progress.SetStage("geometry");
         foreach (var node in drawn)
         {
@@ -358,6 +358,7 @@ internal sealed class ModelGltfGranny2StaticEvidence
                 var original = ranges.SkinMatrices[group.Key];
                 var positionRefinement = includeMotion || BitConverter.SingleToInt32Bits(first) == BitConverter.SingleToInt32Bits(last)
                     ? new ModelGltfGranny2RestPosition(joints, binds, ranges, group.Key, _output, _budget.ChargeSourceWork, token)
+                    { GetRemainingSourceWork = () => _budget.RemainingSourceWork }
                     : null;
                 var palette = positionRefinement?.Palette ??
                     SceneSkinPositionCertificate.PrepareSourcePalettes(joints, binds, original, _output, token);

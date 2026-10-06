@@ -78,43 +78,6 @@ public static class SceneDirectionTransportCertificate
             destination.Normal, destination.Condition, destination.Sign);
     }
 
-    /// <summary>Prepares reusable map-only work for complete stored-normal range comparisons.</summary>
-    /// <param name="destinationReference">The immutable destination map covering the caller's complete common window.</param>
-    /// <param name="destinationErrors">Sixteen complete map errors, consumed without retaining the caller's collection.</param>
-    /// <param name="output">The exact optional ideal source output context after source storage.</param>
-    /// <param name="minimumReciprocalCondition">Exclusive finite runtime condition threshold in [0,1).</param>
-    /// <param name="cancellationToken">Cancels before preparation, between bounded stages and before publication.</param>
-    /// <returns>One immutable completed preparation; no normal vector or angular bound is cached or admitted.</returns>
-    /// <exception cref="ArgumentNullException">The map or error collection is null.</exception>
-    /// <exception cref="ArgumentException">Error cardinality or affine-border errors are invalid.</exception>
-    /// <exception cref="ArgumentOutOfRangeException">An error or condition threshold is invalid.</exception>
-    /// <exception cref="NotSupportedException">Map finiteness, determinant sign or runtime condition cannot be proved.</exception>
-    /// <exception cref="OperationCanceledException">Cancellation prevents publication of any preparation.</exception>
-    /// <remarks>Only the existing scaled-map, cofactor, determinant, condition and ideal-map work is retained.
-    /// Operation order and runtime profile remain unchanged. The caller must not mutate errors during this call;
-    /// later mutation cannot affect the owned preparation. Map/output owners are immutable and borrowed.
-    /// Work and storage are O(1); cache owners must reserve SceneStoredNormalPreparation.MaximumRetainedBytes
-    /// for each retained preparation. Original APIs remain independent unprepared evaluation paths.</remarks>
-    public static SceneStoredNormalPreparation PrepareStoredNormalRange(SceneAffineMatrixEnvelope destinationReference,
-        IReadOnlyList<double> destinationErrors, SceneHierarchyOutputTransform? output = null,
-        double minimumReciprocalCondition = DefaultMinimumReciprocalCondition,
-        CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(destinationReference);
-        cancellationToken.ThrowIfCancellationRequested();
-        ValidateErrors(destinationErrors);
-        if (!double.IsFinite(minimumReciprocalCondition) || minimumReciprocalCondition < 0 || minimumReciprocalCondition >= 1)
-            throw new ArgumentOutOfRangeException(nameof(minimumReciprocalCondition));
-        var runtime = Arithmetic.PrepareStoredNormalMap(destinationReference, destinationErrors, minimumReciprocalCondition);
-        cancellationToken.ThrowIfCancellationRequested();
-        var sourceIdeal = output is null ? null : Arithmetic.PrepareIdealNormal(output.IdealSourceTransform);
-        cancellationToken.ThrowIfCancellationRequested();
-        var destinationIdeal = Arithmetic.PrepareIdealNormal(destinationReference);
-        cancellationToken.ThrowIfCancellationRequested();
-        return new SceneStoredNormalPreparation(destinationReference, output, minimumReciprocalCondition,
-            runtime, destinationIdeal, sourceIdeal);
-    }
-
     /// <summary>Compares complete stored source normal ranges with the qualified destination normal execution.</summary>
     /// <param name="sourceDocumentNormal">Three finite Float32-bounded component envelopes after original source deformation and storage.</param>
     /// <param name="destinationReference">Destination map envelope in comparison space over the same source/output time domain.</param>
@@ -191,40 +154,6 @@ public static class SceneDirectionTransportCertificate
             throw new ArgumentOutOfRangeException(nameof(minimumReciprocalCondition));
         return EncloseStoredNormalRangeCore(source, destinationReference, destinationErrors, written, output,
             minimumReciprocalCondition, cancellationToken);
-    }
-
-    /// <summary>Compares complete stored normal ranges using already admitted immutable map preparation.</summary>
-    /// <param name="sourceDocumentNormal">Three original finite Float32-bounded source stores before ideal output conversion.</param>
-    /// <param name="preparation">The completed destination map, errors, output and arithmetic-profile owner for this phase.</param>
-    /// <param name="destinationNormal">Three completed finite Float32-bounded destination local normal stores.</param>
-    /// <param name="cancellationToken">Cancels before validation, between bounded stages and before publication.</param>
-    /// <returns>The same source amplitude, ideal angle, arithmetic radius, condition and sign as unprepared evaluation.</returns>
-    /// <exception cref="ArgumentNullException">The preparation or either component collection is null.</exception>
-    /// <exception cref="ArgumentException">A component collection has invalid cardinality.</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A component range is invalid or outside the finite Float32 domain.</exception>
-    /// <exception cref="NotSupportedException">A complete nonzero direction or finite vector execution cannot be proved.</exception>
-    /// <exception cref="OperationCanceledException">Cancellation prevents publication of a result, including on reuse.</exception>
-    /// <remarks>All input overflow, transport, source-length, normalization and angular checks still execute per call.
-    /// Preparation establishes no vector definedness or source-domain correspondence; the caller must provide stores
-    /// from the same window and output phase covered by its map. Work and per-result owned storage remain O(1).
-    /// Failed or canceled evaluation leaves the immutable preparation unchanged and publishes no partial result.</remarks>
-    public static SceneStoredNormalRangeError EncloseStoredNormalRange(IReadOnlyList<SceneClockInterval> sourceDocumentNormal,
-        SceneStoredNormalPreparation preparation, IReadOnlyList<SceneClockInterval> destinationNormal,
-        CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(sourceDocumentNormal);
-        ArgumentNullException.ThrowIfNull(preparation);
-        ArgumentNullException.ThrowIfNull(destinationNormal);
-        cancellationToken.ThrowIfCancellationRequested();
-        var source = CopyStoredNormalRange(sourceDocumentNormal, nameof(sourceDocumentNormal));
-        var written = CopyStoredNormalRange(destinationNormal, nameof(destinationNormal));
-        cancellationToken.ThrowIfCancellationRequested();
-        var destination = Arithmetic.EvaluateStoredNormal(preparation.Runtime, written);
-        cancellationToken.ThrowIfCancellationRequested();
-        var comparison = Arithmetic.CompareStoredNormalRange(source, preparation, written);
-        cancellationToken.ThrowIfCancellationRequested();
-        return new SceneStoredNormalRangeError(Array.AsReadOnly(source), comparison.SourceLength, comparison.Degrees,
-            destination.Normal, destination.Condition, destination.Sign);
     }
 
     /// <summary>Shares source-store comparison and the unchanged destination profile for point and interval local normals.</summary>

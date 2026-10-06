@@ -35,76 +35,6 @@ internal static class SceneDirectionTransportArithmetic
         SceneAffineMatrixEnvelope reference, IReadOnlyList<double> errors, ReadOnlySpan<Bound> normal,
         double minimumCondition) => Evaluate(reference, errors, Vector(normal), null, true, minimumCondition);
 
-    /// <summary>Executes every vector-dependent stage against completed immutable binary32 map work.</summary>
-    /// <param name="preparation">The completed runtime map preparation for this same input phase.</param>
-    /// <param name="normal">Three validated completed stored-component intervals.</param>
-    /// <returns>The unchanged arithmetic radius, condition floor and determinant sign.</returns>
-    internal static (double Normal, double Condition, int Sign) EvaluateStoredNormal(
-        SceneStoredNormalMapPreparation preparation, ReadOnlySpan<Bound> normal)
-    {
-        var input = Vector(normal);
-        if (Product(8, Sum(input[0].Value.Magnitude(), Sum(input[1].Value.Magnitude(), input[2].Value.Magnitude()))) > float.MaxValue)
-            throw new NotSupportedException("Direction transport may overflow the actual scaled binary32 normal kernel.");
-        var transported = Forward(preparation.Cofactors, input, FloatUnit, float.Epsilon);
-        var normalFloor = ProductFloor(NormFloor(input), preparation.NormalFloorFactor);
-        var normalError = Direction(transported, normalFloor, true, true);
-        return (normalError, preparation.Condition, preparation.Sign);
-    }
-
-    /// <summary>Prepares only the input-independent work of the unchanged scaled binary32 normal kernel.</summary>
-    /// <param name="reference">Immutable destination reference over the complete caller-qualified window.</param>
-    /// <param name="errors">Validated component errors, consumed without retaining the mutable collection.</param>
-    /// <param name="minimumCondition">Validated exclusive reciprocal-condition threshold.</param>
-    /// <returns>Private rounded cofactors and completed map scalars; no input direction is admitted.</returns>
-    /// <remarks>The operation order matches Evaluate. Normal-component overflow and every vector-dependent
-    /// check remain in the prepared evaluator. Work and owned storage are fixed for a three-by-three map.</remarks>
-    internal static SceneStoredNormalMapPreparation PrepareStoredNormalMap(SceneAffineMatrixEnvelope reference,
-        IReadOnlyList<double> errors, double minimumCondition)
-    {
-        var map = Map(reference, errors);
-        double maximum = 0;
-        foreach (var value in map) maximum = Math.Max(maximum, Magnitude(value));
-        if (!(maximum > 0)) throw Unresolved();
-        if (maximum > float.MaxValue)
-            throw new NotSupportedException("Direction transport may overflow the actual scaled binary32 normal kernel.");
-        var scale = Math.ScaleB(1, Math.ILogB(maximum) + 1);
-        var scaled = new Scalar[9];
-        for (var lane = 0; lane < 9; lane++)
-        {
-            var value = map[lane];
-            scaled[lane] = new Scalar(value.Value / Bound.Exact(scale), Bound.Exact(0), Bound.Exact(0),
-                Divide(value.Error, scale)).Round(FloatUnit, float.Epsilon);
-        }
-        var cofactor = Cofactors(scaled, FloatUnit, float.Epsilon);
-        var determinant = Dot([scaled[0], scaled[1], scaled[2]], [cofactor[0], cofactor[1], cofactor[2]],
-            FloatUnit, float.Epsilon);
-        var determinantFloor = PositiveMagnitude(determinant.Value);
-        var runtimeDeterminantFloor = SubtractFloor(determinantFloor, determinant.Error);
-        if (!(runtimeDeterminantFloor > 0)) throw Unresolved();
-        var conditionDenominator = Product(RowNorm(scaled, false), RowNorm(cofactor, true));
-        for (var operation = 0; operation < 8; operation++)
-            conditionDenominator = Sum(conditionDenominator,
-                Sum(Product(FloatUnit, conditionDenominator), float.Epsilon));
-        var condition = (Bound.Exact(runtimeDeterminantFloor) / Bound.Exact(conditionDenominator)).Low;
-        condition = SubtractFloor(condition, Sum(Product(FloatUnit, condition), float.Epsilon));
-        if (!(condition > minimumCondition))
-            throw new NotSupportedException("Direction transport cannot prove the requested reciprocal condition; narrow the parameter window or retain the diagnostic.");
-        return new SceneStoredNormalMapPreparation(cofactor,
-            DivideFloor(determinantFloor, NormUpper(scaled, false)), condition, determinant.Value.Low > 0 ? 1 : -1);
-    }
-
-    /// <summary>Prepares the original ideal cofactor and determinant-sign work without runtime rounding.</summary>
-    /// <param name="reference">The immutable exact-real map whose complete determinant sign must be proved.</param>
-    /// <returns>Private ideal cofactors, distinct from rounded destination cofactors.</returns>
-    internal static SceneStoredNormalIdealPreparation PrepareIdealNormal(SceneAffineMatrixEnvelope reference)
-    {
-        var map = Map(reference, new double[16]);
-        var cofactor = Cofactors(map, 0, 0);
-        var determinant = Dot([map[0], map[1], map[2]], [cofactor[0], cofactor[1], cofactor[2]], 0, 0);
-        if (!(PositiveMagnitude(determinant.Value) > 0)) throw Unresolved();
-        return new SceneStoredNormalIdealPreparation(cofactor, determinant.Value.High < 0);
-    }
-
     /// <summary>Shares the qualified cofactor and normalization schedule for exact and interval normal inputs.</summary>
     /// <param name="reference">Common exact-real affine reference.</param><param name="errors">Already charged map errors.</param>
     /// <param name="input">Three actual normal component expressions, without an invented input store.</param>
@@ -181,23 +111,6 @@ internal static class SceneDirectionTransportArithmetic
         return Divide(Product(NormUpper(map, false), NormUpper(cofactor, false)), floor);
     }
 
-    /// <summary>Compares new source/written boxes using only previously completed map-dependent ideal work.</summary>
-    /// <param name="sourceDocumentNormal">Three validated original source stores before ideal output conversion.</param>
-    /// <param name="preparation">The exact destination and optional output preparation.</param>
-    /// <param name="destinationNormal">Three validated completed destination local stores.</param>
-    /// <returns>The unchanged source amplitude and ideal comparison-space angular enclosure.</returns>
-    internal static (Bound SourceLength, double Degrees) CompareStoredNormalRange(
-        ReadOnlySpan<Bound> sourceDocumentNormal, SceneStoredNormalPreparation preparation,
-        ReadOnlySpan<Bound> destinationNormal)
-    {
-        var source = Vector(sourceDocumentNormal);
-        var length = NormInterval(source);
-        if (!(length.Low > 0)) throw Unresolved();
-        if (preparation.SourceIdeal is { } output) source = IdealNormal(output, source);
-        var destination = IdealNormal(preparation.DestinationIdeal, Vector(destinationNormal));
-        return (length, StoredInputChange(source, destination));
-    }
-
     /// <summary>Compares complete stored source normal ranges with an ideal destination normal without inventing source-map execution.</summary>
     /// <param name="sourceDocumentNormal">Three finite stored-source component ranges before ideal output conversion.</param>
     /// <param name="destinationReference">Complete comparison-space destination reference.</param>
@@ -267,20 +180,6 @@ internal static class SceneDirectionTransportArithmetic
             if (!component.Low.Equals(0d) || !component.High.Equals(0d)) return false;
         }
         return true;
-    }
-
-    /// <summary>Applies prepared ideal cofactors while preserving post-product reflection-sign correction.</summary>
-    /// <param name="preparation">Completed ideal cofactor and determinant-sign owner.</param>
-    /// <param name="normal">Fresh vector nodes; neither vector results nor normalization are cached.</param>
-    /// <returns>The same positive multiple of the ideal transported direction as the unprepared path.</returns>
-    private static Scalar[] IdealNormal(SceneStoredNormalIdealPreparation preparation, Scalar[] normal)
-    {
-        var result = Forward(preparation.Cofactors, normal, 0, 0);
-        if (preparation.Reflected)
-        {
-            for (var lane = 0; lane < result.Length; lane++) result[lane] = result[lane].Multiply(Scalar.Constant(-1));
-        }
-        return result;
     }
 
     /// <summary>Retains an exact ideal inverse-transpose direction, including reflection sign, without normalization or runtime rounding.</summary>
@@ -386,7 +285,7 @@ internal static class SceneDirectionTransportArithmetic
     /// <param name="map">Nine row-major map or cofactor entries.</param><param name="input">Three raw components.</param>
     /// <param name="unit">Operation relative error.</param><param name="underflow">Absolute underflow allowance.</param>
     /// <returns>Three reference outputs with separately propagated execution errors.</returns>
-    private static Scalar[] Forward(ReadOnlySpan<Scalar> map, Scalar[] input, double unit, double underflow) =>
+    private static Scalar[] Forward(Scalar[] map, Scalar[] input, double unit, double underflow) =>
         [Dot(input, [map[0], map[3], map[6]], unit, underflow),
          Dot(input, [map[1], map[4], map[7]], unit, underflow),
          Dot(input, [map[2], map[5], map[8]], unit, underflow)];

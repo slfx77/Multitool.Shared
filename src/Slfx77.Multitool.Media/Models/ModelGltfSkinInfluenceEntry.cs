@@ -12,9 +12,6 @@ internal sealed class ModelGltfSkinInfluenceEntry
     private readonly int[] _indices;
     private readonly int[] _sourceBits;
     private readonly int[] _writtenBits;
-    private SceneStoredNormalPreparation? _runtimeNormal;
-    private SceneStoredNormalPreparation? _originalNormal;
-    private SceneHierarchyOutputTransform? _normalOutput;
 
     /// <summary>Copies a validated signature before the caller reuses its scratch arrays.</summary>
     /// <param name="indices">Borrowed complete ordered joint identities.</param>
@@ -43,34 +40,6 @@ internal sealed class ModelGltfSkinInfluenceEntry
 
     /// <summary>Immutable prepared evidence for the original palette and exact privately retained signature.</summary>
     internal SceneSkinPositionInfluences Evidence { get; }
-
-    /// <summary>Retrieves only the selected arithmetic path under the exact retained output context.</summary>
-    /// <param name="runtime">Selects the completed runtime hull instead of the original reference and errors.</param>
-    /// <param name="output">The caller's immutable comparison-space transform owner.</param>
-    /// <returns>A completed matching preparation, or null when it has not been retained.</returns>
-    internal SceneStoredNormalPreparation? NormalPreparation(bool runtime, SceneHierarchyOutputTransform? output)
-    {
-        if (!ReferenceEquals(output, _normalOutput)) return null;
-        return runtime ? _runtimeNormal : _originalNormal;
-    }
-
-    /// <summary>Allows only one output owner per entry so changing contexts cannot grow the cache without bound.</summary>
-    /// <param name="output">The requested comparison-space transform owner.</param>
-    /// <returns>Whether no preparation has been retained or the exact output owner matches.</returns>
-    internal bool CanRetainNormal(SceneHierarchyOutputTransform? output) =>
-        (_runtimeNormal is null && _originalNormal is null) || ReferenceEquals(output, _normalOutput);
-
-    /// <summary>Publishes one completed map preparation after the cache reserves its conservative storage charge.</summary>
-    /// <param name="preparation">The immutable preparation for this entry's exact selected map.</param>
-    /// <param name="runtime">Whether this is runtime-hull rather than source-relative evidence.</param>
-    /// <param name="output">The exact output context shared by both retained paths.</param>
-    internal void RetainNormal(SceneStoredNormalPreparation preparation, bool runtime,
-        SceneHierarchyOutputTransform? output)
-    {
-        _normalOutput = output;
-        if (runtime) _runtimeNormal = preparation;
-        else _originalNormal = preparation;
-    }
 
     /// <summary>Resolves a hash match using the count and every stored signature bit.</summary>
     /// <param name="indices">Borrowed candidate identities in original order.</param>

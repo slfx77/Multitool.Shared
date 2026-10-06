@@ -17,7 +17,7 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// </remarks>
 public static class SceneSourcePoseBounds
 {
-    /// <summary>Maximum aggregate node, skin, joint, channel and native source-cell work items per request.</summary>
+    /// <summary>Maximum aggregate node, skin, joint, channel, native source-cell and optional composition work per request.</summary>
     public const int MaximumWorkItems = 1_048_576;
 
     /// <summary>Encloses rest or clip transforms at every stored Float32 output instant in the requested window.</summary>
@@ -43,8 +43,9 @@ public static class SceneSourcePoseBounds
     /// does not claim that morph/property samplers or vertex deformation succeed because transforms are admitted.
     /// For N nodes, J joints, T channels and W source cells, adapter work is O(N+J+T+W*(log K+Q)), plus the existing
     /// bounded clock searches and external callback costs; K is the largest native control count. Q is at most
-    /// 256 complete stored quaternion tuples per cell, canceled between tuples without partial publication. Space is
-    /// O(N+J+W), excluding caller callback storage. Reuses immutable document data and bounds before allocation.
+    /// 256 complete stored quaternion tuples per cell, canceled between tuples without partial publication.
+    /// Space is O(N+J+W), excluding caller callback storage. Reuses immutable document data and bounds
+    /// before allocation. Optional completed palette refinement is a separate explicit operation.
     /// Native transform completeness uses stored Float32 operands: between stores, products have grid at least
     /// 2^-298 and retained sums/doubling preserve it, excluding the PC24 binary64-subnormal gap. Actual finite
     /// endpoint/store checks still execute, including local composites before native or rigid world dispatch.
@@ -61,7 +62,8 @@ public static class SceneSourcePoseBounds
     /// <param name="startSeconds">Inclusive stored Float32 output start.</param><param name="stopSeconds">Inclusive output end.</param>
     /// <param name="encloseOrdinaryLocal">Existing complete ordinary local provider, when required.</param>
     /// <param name="maximumWorkItems">This attempt's positive allocation limit, normally the caller's remaining allowance.</param>
-    /// <param name="chargeWork">Charges admitted node, skin, joint and channel blocks and each emitted native cell before publication.
+    /// <param name="chargeWork">Charges admitted node, skin, joint and channel blocks and each emitted native cell
+    /// before execution and publication.
     /// The caller retains this accounting across retries; charges are never rolled back after failure or cancellation.</param>
     /// <param name="cancellationToken">Cancels accounting, source work and result publication.</param>
     /// <returns>A complete immutable enclosure; callback exceptions propagate without publishing a partial result.</returns>
@@ -76,6 +78,35 @@ public static class SceneSourcePoseBounds
         ArgumentNullException.ThrowIfNull(chargeWork);
         return EncloseCore(evaluator, animationIndex, startSeconds, stopSeconds, encloseOrdinaryLocal,
             maximumWorkItems, chargeWork, cancellationToken);
+    }
+
+    /// <summary>Optionally tightens completed native palettes when a consumer needs a more precise source image.</summary>
+    /// <param name="pose">The complete immutable original enclosure; no source admission is bypassed.</param>
+    /// <param name="maximumWorkItems">Remaining composition allowance, from zero through MaximumWorkItems.</param>
+    /// <param name="chargeWork">Optional persistent accounting invoked before each complete admitted enumeration.
+    /// Exceptions propagate and charges survive unsuccessful refinement or cancellation.</param>
+    /// <param name="cancellationToken">Cancels traversal, composition and result publication.</param>
+    /// <returns>The original pose if no palette changes, otherwise a new pose sharing unchanged immutable data.</returns>
+    /// <exception cref="ArgumentNullException">The pose is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The work allowance is outside the supported range.</exception>
+    /// <exception cref="OperationCanceledException">No partial result is published after cancellation.</exception>
+    /// <remarks>For J joints, work is O(J*D*F), where D is at most 64 ancestors and F at most 1024
+    /// complete numeric frame tuples. Each executed native composition is charged in advance. Insufficient
+    /// allowance retains the original palette. Fixed scratch and copies of the outer palette array and changed
+    /// joint arrays use O(S+J) additional space for S skins. Local, world and native frame arrays are shared.</remarks>
+    public static SceneSourcePoseEnclosure RefineNativePalettes(SceneSourcePoseEnclosure pose,
+        int maximumWorkItems = MaximumWorkItems, Action<int>? chargeWork = null,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(pose);
+        if (maximumWorkItems is < 0 or > MaximumWorkItems)
+            throw new ArgumentOutOfRangeException(nameof(maximumWorkItems));
+        if (maximumWorkItems == 0 || !(pose.StartSeconds < pose.StopSeconds)) return pose;
+        var palettes = pose.SkinMatrices.ToArray();
+        var changed = RefinePalettes(pose, palettes, maximumWorkItems, chargeWork, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        return changed ? pose.WithSkinMatrices(palettes) : pose;
     }
 
     /// <summary>Shares complete source admission while retaining optional persistent accounting for every attempt.</summary>
@@ -155,6 +186,54 @@ public static class SceneSourcePoseBounds
         cancellationToken.ThrowIfCancellationRequested();
         return new SceneSourcePoseEnclosure(document, animationIndex, startSeconds, stopSeconds, locals, worlds, palettes, frames,
             evaluator.ParentIndices);
+    }
+
+    /// <summary>Refines a private palette copy while preserving the original pose and its complete admission.</summary>
+    /// <param name="pose">Completed original source pose whose worlds and frames remain unchanged.</param>
+    /// <param name="ownedPalettes">Privately owned outer copy; changed inner arrays are copied before replacement.</param>
+    /// <param name="remaining">Unspent existing per-attempt work allowance.</param>
+    /// <param name="chargeWork">Persistent work owner; exceptions propagate and charges are never rolled back.</param>
+    /// <param name="token">Cancels joint traversal, enumeration and final publication.</param>
+    /// <returns>Whether any palette entry was tightened in the private copy.</returns>
+    /// <remarks>Each optional search has at most 64 ancestors and 1024 complete numeric tuples. Every executed
+    /// native world/palette call is charged before enumeration. Insufficient optional allowance keeps the original
+    /// palette. Changed joint arrays are copied once per skin; source frames/worlds and earlier public poses are immutable.</remarks>
+    private static bool RefinePalettes(SceneSourcePoseEnclosure pose,
+        IReadOnlyList<SceneAffineMatrixEnvelope>[] ownedPalettes, int remaining, Action<int>? chargeWork, CancellationToken token)
+    {
+        var anyChanged = false;
+        Func<int, bool> tryCharge = count => TrySpendOptional(ref remaining, count, chargeWork, token);
+        for (var skin = 0; skin < ownedPalettes.Length; skin++)
+        {
+            token.ThrowIfCancellationRequested();
+            var original = ownedPalettes[skin];
+            SceneAffineMatrixEnvelope[]? changed = null;
+            for (var joint = 0; joint < original.Count; joint++)
+            {
+                token.ThrowIfCancellationRequested();
+                var refined = SceneGranny2HierarchyImages.TryContract(pose, skin, joint, tryCharge, token);
+                if (ReferenceEquals(refined, original[joint])) continue;
+                changed ??= original.ToArray();
+                changed[joint] = refined;
+            }
+            if (changed is null) continue;
+            ownedPalettes[skin] = Array.AsReadOnly(changed);
+            anyChanged = true;
+        }
+        return anyChanged;
+    }
+
+    /// <summary>Declines optional work before charging when the existing local allowance cannot cover it.</summary>
+    /// <param name="remaining">Existing per-attempt allowance, consumed only on admission.</param>
+    /// <param name="count">Complete bounded composition count.</param><param name="chargeWork">Persistent external accounting.</param>
+    /// <param name="token">Cancels before any charge.</param><returns>Whether the entire optional operation was charged.</returns>
+    /// <remarks>Exceptions from the work owner propagate unchanged; no optional arithmetic catch surrounds this callback.</remarks>
+    private static bool TrySpendOptional(ref int remaining, int count, Action<int>? chargeWork, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (count > remaining) return false;
+        Spend(ref remaining, count, chargeWork, token);
+        return true;
     }
 
     /// <summary>Admits aggregate fixed traversal and palette storage before proportional arrays are allocated.</summary>

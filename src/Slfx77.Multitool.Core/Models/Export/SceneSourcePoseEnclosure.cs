@@ -35,6 +35,28 @@ public sealed class SceneSourcePoseEnclosure
         _parents = parents;
     }
 
+    /// <summary>Shares immutable pose data while taking ownership of a completed replacement palette array.</summary>
+    /// <param name="source">The original immutable enclosure.</param>
+    /// <param name="skins">Exclusively owned outer array containing immutable complete palette wrappers.</param>
+    /// <remarks>Only the outer wrapper is allocated here; construction takes constant time and space.</remarks>
+    private SceneSourcePoseEnclosure(SceneSourcePoseEnclosure source, IReadOnlyList<SceneAffineMatrixEnvelope>[] skins)
+    {
+        Document = source.Document;
+        AnimationIndex = source.AnimationIndex;
+        StartSeconds = source.StartSeconds;
+        StopSeconds = source.StopSeconds;
+        LocalMatrices = source.LocalMatrices;
+        WorldMatrices = source.WorldMatrices;
+        SkinMatrices = Array.AsReadOnly(skins);
+        NativeFrames = source.NativeFrames;
+        _parents = source._parents;
+    }
+
+    /// <summary>Publishes an internally owned palette copy without modifying any previously returned enclosure.</summary>
+    /// <param name="skins">Complete immutable palettes in original skin and joint order; ownership is transferred.</param>
+    /// <returns>A new enclosure sharing all unchanged immutable owners.</returns>
+    internal SceneSourcePoseEnclosure WithSkinMatrices(IReadOnlyList<SceneAffineMatrixEnvelope>[] skins) => new(this, skins);
+
     /// <summary>The unchanged source identity; declared units and basis remain uninterpreted.</summary>
     public ModelDocument Document { get; }
     /// <summary>The original animation index, or null for rest.</summary>

@@ -1,0 +1,140 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "fb28bf7dcd3c3ffc2a7aafa10600623722bff657",
+  "status": "component-pass-consumer-pending",
+  "scope": "Complete bounded finalized native frame images through ancestor and inverse-bind composition",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneStoredFloatDomain.cs",
+      "sha256": "307a1df40ffb4ddc6790d06a2032f61e84bedb38b82f063fce262b1d5d6f77d4"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneStoredQuaternionDomain.cs",
+      "sha256": "9b5f8e85e488345dd3cff1a1385d61da210d59c3a0b33f8c80e9fb498f8d1a3f"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2HierarchyImages.cs",
+      "sha256": "6897da56dab9cda2e4bf45ecb2e080f6d9ced43fdd10ea1ff35391a9f244272f"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSourcePoseBounds.cs",
+      "sha256": "da22ba77c1bb0d9e8d1387162fd14a6da8266bf1d0cc0445d166e1dcde32b47f"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSourcePoseEnclosure.cs",
+      "sha256": "c2a7294943fc73b03b1bff8bc76092167b69404fd7b7baf15cdd58abf02cd37c"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticEvidence.cs",
+      "sha256": "0d80d44959ba2c377e31a191635db06b8f60bbb889cc0fe3e68cd5aa227d64c8"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2HierarchyImagesTests.cs",
+      "sha256": "7ca6ff938d56cdfa6db6255e3021f9856f6babf7a545dca605170ee07301bca2"
+    }
+  ],
+  "invariants": [
+    "Original complete source-domain admission remains mandatory; Enclose performs no eager refinement.",
+    "RefineNativePalettes returns an immutable new pose only when palettes change; original worlds, locals, frames, source identity and parents are shared unchanged.",
+    "Complete finalized frame products only: maximum 1024 numeric tuples and 64 native ancestors. Unsupported non-singleton ordinary/rigid boundaries, caps, arithmetic or disjoint images retain the original envelope.",
+    "Actual native world and inverse-bind kernels preserve flags and precision. Singleton signed-zero equivalence applies only to finalized add/subtract/multiply/store composition; quaternion domains still include both zero encodings.",
+    "Each complete Q*(D+1) composition enumeration is charged before execution. Caller failures and cancellation propagate; insufficient optional budget is an uncharged no-op.",
+    "Media invokes refinement only within the existing single charged position retry. No time, fidelity or aggregate work ceiling changes; no extra exported data or persistent cache."
+  ],
+  "review": [
+    "Numerical boundaries, immutable ownership and original admission independently reviewed.",
+    "Additional optional composition work may exhaust the existing shared work allowance sooner; actual consumer acceptance remains required. No arbitrary reserve or swallowed budget failure introduced."
+  ],
+  "diagnostic": {
+    "path": "TestOutput/near-zero-position-20261006/native-chain-images/probe.json",
+    "sha256": "daca7a5a8f9389d3c7903de3b82040f80289fc785afdc9eefaf9849b21fbb6a8",
+    "payload": "Actual AWE build34 / Shared93fbb290",
+    "joint28": {
+      "tuples": 576,
+      "nativeDepth": 12,
+      "oldMaximumWidth": 0.00026702880859375,
+      "imageMaximumWidth": 6.103515625E-05
+    },
+    "joint41": {
+      "tuples": 16,
+      "nativeDepth": 12,
+      "oldMaximumWidth": 0.00018310546875,
+      "imageMaximumWidth": 3.0517578125E-05
+    },
+    "scope": "Component evidence only; complete frame boxes do not establish source-time correlation or export success."
+  },
+  "builds": [
+    {
+      "log": "TestOutput/near-zero-position-20261006/hierarchy-images-build1.log",
+      "profile": "Full",
+      "warnings": 766,
+      "errors": 0,
+      "seconds": 96.87,
+      "note": "Eight introduced analyzer findings corrected before final build."
+    },
+    {
+      "log": "TestOutput/near-zero-position-20261006/hierarchy-images-build2.log",
+      "profile": "Full",
+      "warnings": 717,
+      "errors": 0,
+      "seconds": 100.79,
+      "changedFileDiagnostics": 0
+    },
+    {
+      "log": "TestOutput/near-zero-position-20261006/hierarchy-images-media-build1.log",
+      "profile": "Full",
+      "warnings": 254,
+      "errors": 0,
+      "seconds": 39.59,
+      "changedFileDiagnostics": 0
+    }
+  ],
+  "tests": [
+    {
+      "path": "TestOutput/near-zero-position-20261006/hierarchy-images-tests1/tests.xml",
+      "sha256": "f78b507fb3c34a39e95dfdc2914227314e2b354dff63cc5db036d01966bb011e",
+      "passed": 197,
+      "failed": 2,
+      "skipped": 0
+    },
+    {
+      "path": "TestOutput/near-zero-position-20261006/hierarchy-images-tests2/tests.xml",
+      "sha256": "af633368badf439db62cc73b3f11d1089091599fe23fd069f93381d85e7195d1",
+      "passed": 221,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/hierarchy-images-media-tests1/tests.xml",
+      "sha256": "5eae24170b9775fb4279530acd14fabc6e8b4d5d2df7ec8a2f432944e290ad2c",
+      "passed": 48,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "fixtureCorrection": "Initial Pc24/SSE fixture had an already tight original image. Its final test independently hulls all 16 actual tuples and verifies exact original-image agreement; Pc53/full-scale retains strict contraction and lazy ownership assertions.",
+  "payload": [
+    {
+      "name": "Core",
+      "path": "tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+      "sha256": "9b4b1124114994dd70beacae2bc369aca7d22b101d4a7f96ee595eed863a66f2"
+    },
+    {
+      "name": "Media",
+      "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+      "sha256": "b9db17d9c357bd3c012b8fb3bda0b00910723fa86d01704256cb6597126db132"
+    },
+    {
+      "name": "Core.Tests",
+      "path": "tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.Tests.dll",
+      "sha256": "f091f5a1469dac77a6231065f5975733854c7ca4762e367887933aa0a0c11acb"
+    },
+    {
+      "name": "Media.Tests",
+      "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.dll",
+      "sha256": "f66f647bb4b17044a58415b26f9733b134b3d746c19da90a99c70d78160272e2"
+    }
+  ],
+  "acceptance": "Shared component passes; actual AWE retail conversion, animation fidelity, GUI, Blender and release gates remain open. All M1-M6/TB1-TB6 scope and prior failures remain recorded."
+}

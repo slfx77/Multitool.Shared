@@ -217,9 +217,13 @@ internal sealed class ModelGltfGranny2StaticEvidence
             // A normal-only rejection does not require the optional position comparison. Avoid
             // preparing three-phase source and written graphs until the unchanged vertex needs position
             // tightening. A first-pass normal box refusal can also reach this one retry after original
-            // finite native position/direction admission. Reuse the exact source range and charge the
-            // repeated geometry pass; a second normal refusal propagates instead of being deferred again.
+            // finite native position/direction admission. Tighten complete native palette images only
+            // here, under the remaining source budget, and charge the repeated geometry pass. A second
+            // normal refusal propagates instead of being deferred again.
             _budget.Charge();
+            Progress.SetStage("source");
+            ranges = SceneSourcePoseBounds.RefineNativePalettes(ranges,
+                _budget.RemainingSourceWork, _budget.ChargeSourceWork, token);
             measurement = MeasureGeometry(derived, null, ranges, prepared, stopAfterExceededAllowance, token, true);
         }
         token.ThrowIfCancellationRequested();

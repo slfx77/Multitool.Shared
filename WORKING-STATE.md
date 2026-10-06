@@ -10,32 +10,41 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
-**Active: investigate bounded stored-product rounding at the repaired sample (October 6).**
+**Active: tighten native animation rounding; image payload sharing is implemented (October 6).**
 
-Shared2e63ad77 commits optional same-cell store residuals after original admission.
-Full Core759 warnings/0errors and202 focused cases pass before a non-executable
-S1244 suppression annotation. Final-source AWE b1fd2f5 build21 Full563/0 passes
-in3:52.51 with no diagnostics in the two changed production files. Evidence:
-docs/validation/granny2-rounding-cells-20261006.json; callable review:
-docs/complexity/granny2-rounding-cells.json.
+Shared `66b7e286` stores identical encoded image bytes once while retaining separate
+image records, names, extras, material bindings and samplers. Full Media build
+456 warnings / 0 errors and 153 focused cases pass. A saved-GLB check using the
+real mongrel's 23 PNGs with minimal geometry fell from 16,006,848 to 3,580,848
+bytes (77.63% saved), with all image bytes and bindings unchanged. This is
+image-payload acceptance, not complete NIF conversion parity. The baseline
+control was hashed and removed; the original BMT artifact was not changed.
+Evidence: `docs/validation/gltf-image-payloads-20261006.json`.
 
-Reporter native export repeats b3e8343a's exact refusal: clip0 at0.00020833335
-seconds, node42/vertex161, position bound0.0005059094854534485>0.0005,262507 source
-work,70 attempts,64 requested keys and1 refinement pass. All three hierarchy
-attribution axes remain identical. The run ends in17.2391817 seconds at124182528
-peak working-set bytes with no output, cancellation or watchdog. Y's separately
-charged descendant-rounding prefix0.00020393020572248463 still exceeds its signed
-tail0.00012146677741498026. No conversion or performance improvement is claimed.
+Shared `d65cc523` bounds product rounding over at most 64 complete stored Float32
+pairs, after original admission. Core 218 cases pass; AWE `592fb85f` records
+final-source Full build22: 563 warnings / 0 errors in 2:51.41 with no diagnostics
+in the changed production files. Actual Reporter export still refuses the same
+sample at 0.00020833335 seconds, node 42 / vertex 161. Its position bound improved
+from 0.0005059094854534485 to 0.0005031278978741897, still above 0.0005.
+The run used 262,507 source-work units, 64 keys and one repair; it ended in
+14.124 seconds with no output, cancellation or watchdog termination.
+Evidence: `docs/validation/granny2-stored-products-20261006.json` and AWE's
+`docs/validation/native-normal-adoption-20261005.json`.
 
-Next: bounded stored-product rounding investigation at this repaired sample,
-preserving the executed schedule, complete original proof, accuracy limits and
-work/timeout budgets. Accepted AWE gitlink703e34e6 remains; committed candidate
-2e63ad77 is not adopted. No animation/static/Windows rerun, saved-file verification
-or Blender preview follows this refusal.
+Current edits: `SceneHierarchyDotArithmetic.cs`,
+`SceneHierarchyStoredProductRounding.cs` and focused signed-dot tests. The next
+implementation retains signed rounding defects, coalesces complete same-cell
+stores and preserves raw/fused alternatives. Original admission, accuracy,
+work and timeout limits stay intact. This new component is not yet built.
+Accepted AWE gitlink `703e34e6` remains; working `d65cc523` is a candidate.
+The image optimization has not moved any consumer pin. Duplicate standard
+animation time buffers remain a separate size opportunity; the pinned library
+has no public creation-time reuse hook, so no graph rewrite was introduced.
 
-Documented Foundation checks are terminal. Bethesda's claimed exact-rest six
-types and consumer pin remain unmodified by Foundation; peer dirt is preserved.
-M1-M6/TB1-TB6, GUI/R1/R2, broader corpus and release acceptance remain open.
+All completed Foundation build/test/smoke processes are terminal. Bethesda's
+claimed exact-rest types and consumer pin, and peer working-tree changes,
+remain preserved. M1-M6/TB1-TB6, broader corpus, GUI and release gates stay open.
 
 **Last verified runtime: qualified Granny texture selection (October 5).**
 

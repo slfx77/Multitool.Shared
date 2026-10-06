@@ -1,0 +1,144 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "8d64404f09dfa5b797eb16b412ae1402ce993324",
+  "status": "component-pass-consumer-pending",
+  "scope": "Complete bounded stored quaternion finalization images for admitted native Granny 2 source windows",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneStoredQuaternionDomain.cs",
+      "sha256": "1cd2fc30b949922b45768deeb735207d2e6fe86d186b25462d4259b29cec0f20"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneTrsNormalizedRotationMatrixImages.cs",
+      "sha256": "e3fc7085157505da7acfdc4e965b15fb0a34d5accc3c8509d9f88b63c91ea449"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2RotationImages.cs",
+      "sha256": "afa5a84b46a64c4f778c0e3a63d9bb1d2dd059b03205e449d450e7e2d9f85bad"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SrtBounds.cs",
+      "sha256": "d88563b339ba6c7af7a8cc73e0301b2332c3a9d369a5b92e26e161b280b50466"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSourcePoseBounds.cs",
+      "sha256": "35e53b48b4eb53ccde629db283ae3ab8ab7a8e4ffe74a1ac800ec7ee395fc5d0"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2RotationImagesTests.cs",
+      "sha256": "c08eeac58faf2769df2ebf86710efa7a9ccf238877a2fcac3b9ab9d2cda2ecab"
+    }
+  ],
+  "invariants": [
+    "Original curve, normalization, sign, finite-domain, and stored-output admission completes first.",
+    "Stable-sign nonsingleton defined windows only; ambiguous sign alternatives and singleton source evaluation unchanged.",
+    "Reuse existing 256-tuple stored-domain logic with exact Float32 endpoints and both signed zeros. No partial enumeration or rounded endpoints.",
+    "Invoke actual native accumulation and normalization with original bind/mode/sampling precision. Do not renormalize curve output or replace runtime arithmetic.",
+    "Intersect only the four finalized quaternion lanes atomically; caps, unsupported tuples, invalid/disjoint images retain original. Cancellation propagates.",
+    "Already exact rotations skip optional enumeration. Constant scratch; no cached tuples, extra keys or exported bytes.",
+    "Existing source budget counts cells; each charged cell has at most 256 optional finalizers. No work, fidelity or time ceilings changed."
+  ],
+  "diagnostic": {
+    "path": "TestOutput/near-zero-position-20261006/quaternion-finalization-lattice/probe.json",
+    "sha256": "0e9cb3037f5016f74256c849aec8aae3f07166caacf07b6e7ed8de356d2c6a41",
+    "sourcePayload": "AWE build33 / Shared e3d3a882",
+    "node": 23,
+    "sourceWindow": [
+      3.2984344E-11,
+      3.3081357E-11
+    ],
+    "precision": "Pc24",
+    "mode": "Keep",
+    "laneCounts": [
+      3,
+      2,
+      3,
+      4
+    ],
+    "tuples": 72,
+    "beforeWidths": [
+      3.725290298461914E-08,
+      4.76837158203125E-07,
+      8.940696716308594E-08,
+      6.556510925292969E-07
+    ],
+    "completeImageWidths": [
+      1.862645149230957E-08,
+      5.960464477539063E-08,
+      3.725290298461914E-08,
+      1.7881393432617188E-07
+    ],
+    "limitation": "Complete independent raw-component image, not time correlation or completed export."
+  },
+  "build": {
+    "profile": "Full",
+    "isolated": true,
+    "maxNodes": 1,
+    "warnings": 511,
+    "errors": 0,
+    "seconds": 56.31,
+    "changedFileDiagnostics": 0,
+    "log": "TestOutput/near-zero-position-20261006/rotation-images-build2.log",
+    "note": "Incremental graph warning totals are not a remediation trend."
+  },
+  "tests": {
+    "total": 187,
+    "passed": 187,
+    "failed": 0,
+    "skipped": 0,
+    "newCases": 12,
+    "seconds": 3.283,
+    "path": "TestOutput/near-zero-position-20261006/rotation-images-tests2",
+    "filters": [
+      "*SceneGranny2RotationImagesTests",
+      "*SceneGranny2SrtBoundsTests",
+      "*SceneGranny2DefinedBoundsTests",
+      "*SceneGranny2ContributionMatrixBoundsTests",
+      "*SceneGranny2HierarchyBoundsTests",
+      "*SceneGranny2NormalizationImageBoundsTests",
+      "*SceneGranny2TransformBoundsTests",
+      "*SceneGranny2SrtTaylorImageTests",
+      "*SceneGranny2SkinMotionTests",
+      "*SceneGranny2MotionComparisonTests",
+      "*SceneSourcePose*",
+      "*SceneMotionRuntimeErrorTests"
+    ],
+    "payload": [
+      {
+        "file": "Slfx77.Multitool.Core.dll",
+        "sha256": "09624212d9811500149f36601d264fbc6ba1c2ac14c36ff04c3499d58f7eed36"
+      },
+      {
+        "file": "Slfx77.Multitool.Core.Tests.dll",
+        "sha256": "12a0d926ab794a8a4ae1ed5313af7e019e25ef059ae2150bb8d5cd5eb5f1a22d"
+      }
+    ]
+  },
+  "priorAttempt": {
+    "build": "TestOutput/near-zero-position-20261006/rotation-images-build1.log",
+    "warnings": 763,
+    "errors": 0,
+    "seconds": 77.56,
+    "tests": "TestOutput/near-zero-position-20261006/rotation-images-tests1",
+    "passed": 187,
+    "correction": "Five new analyzer findings fixed; final source rebuilt and tests rerun."
+  },
+  "review": {
+    "status": "focused-runtime-review-passed",
+    "scope": "Complete domain/sign/precision/signed-zero/atomicity/cancellation and existing cell work accounting",
+    "callables": {
+      "SceneGranny2RotationImages": "TryContract O(Q), Q<=256; O(1) scratch. Native fixed arithmetic external cost. No retained allocation.",
+      "SceneTrsNormalizedRotationMatrixImages": "Existing O(Q<=256) matrix images unchanged; additional four-lane stack copy.",
+      "SceneStoredQuaternionDomain": "TryCreate/Ordered/FromOrdered O(1) time and space; exact endpoints preflight complete product <=256.",
+      "SceneGranny2SrtBounds": "Compute adds O(Q<=256) only after original admission; EncloseDefined contract updated; original logarithmic curve cost retained.",
+      "SceneGranny2RotationImagesTests": "Fixed bounded synthetic lattices and source controls; NativeImage O(product lane counts), Raw O(sum lane counts), comparison O(lanes); constant test limits.",
+      "SceneSourcePoseBounds": "Documentation states existing cell accounting with O(W*(log K+Q)), unchanged implementation."
+    }
+  },
+  "remaining": [
+    "Actual committed AWE consumer build and real Reporter native operation.",
+    "Independent saved GLB and Blender animation verification remains open.",
+    "Full M1-M6 and TB1-TB6 remain active; component tests do not establish application/release acceptance."
+  ]
+}

@@ -41,8 +41,9 @@ public static class SceneSourcePoseBounds
     /// <remarks>
     /// General binary64 or continuous output-time mapping requires separate correspondence evidence. This method
     /// does not claim that morph/property samplers or vertex deformation succeed because transforms are admitted.
-    /// For N nodes, J joints, T channels and W source cells, adapter work is O(N+J+T+W log K), plus the existing
-    /// bounded clock searches and external callback costs; K is the largest native control count. Space is
+    /// For N nodes, J joints, T channels and W source cells, adapter work is O(N+J+T+W*(log K+Q)), plus the existing
+    /// bounded clock searches and external callback costs; K is the largest native control count. Q is at most
+    /// 256 complete stored quaternion tuples per cell, canceled between tuples without partial publication. Space is
     /// O(N+J+W), excluding caller callback storage. Reuses immutable document data and bounds before allocation.
     /// Native transform completeness uses stored Float32 operands: between stores, products have grid at least
     /// 2^-298 and retained sums/doubling preserve it, excluding the PC24 binary64-subnormal gap. Actual finite

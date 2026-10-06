@@ -16,7 +16,7 @@ namespace Slfx77.Multitool.Core.Models.Export;
 public static class SceneTrsNormalizedRotationMatrixImages
 {
     /// <summary>The maximum complete Cartesian product admitted for an optional source matrix image.</summary>
-    public const int MaximumTuples = 256;
+    public const int MaximumTuples = SceneStoredQuaternionDomain.MaximumTuples;
 
     /// <summary>Encloses source quaternion normalization and matrix construction without first merging normalized components.</summary>
     /// <param name="raw">Exactly four finite intervals whose endpoints are stored Float32 components in XYZW order.</param>
@@ -36,7 +36,10 @@ public static class SceneTrsNormalizedRotationMatrixImages
         token.ThrowIfCancellationRequested();
         Span<uint> starts = stackalloc uint[4];
         Span<int> counts = stackalloc int[4];
-        if (!TryDomain(raw, starts, counts, out var tuples)) return false;
+        if (raw is null || raw.Count != 4) return false;
+        Span<B> stored = stackalloc B[4];
+        for (var lane = 0; lane < stored.Length; lane++) stored[lane] = raw[lane];
+        if (!SceneStoredQuaternionDomain.TryCreate(stored, starts, counts, out var tuples)) return false;
         var point = new B[4];
         B[]? union = null;
         try
@@ -49,7 +52,7 @@ public static class SceneTrsNormalizedRotationMatrixImages
                 {
                     var digit = (uint)(remaining % counts[lane]);
                     remaining /= counts[lane];
-                    point[lane] = B.Exact(FromOrdered(starts[lane] + digit));
+                    point[lane] = B.Exact(SceneStoredQuaternionDomain.FromOrdered(starts[lane] + digit));
                 }
                 var normalized = SceneTrsRotationImages.NormalizeSource(point);
                 if (!SceneTrsQuaternionImages.TryRuntimeImages(normalized, out var matrix)) return false;
@@ -71,52 +74,4 @@ public static class SceneTrsNormalizedRotationMatrixImages
         return true;
     }
 
-    /// <summary>Maps four stored Float32 ranges to complete ordered integer domains within the Cartesian-product cap.</summary>
-    /// <param name="raw">Borrowed raw component intervals, validated before integer conversion.</param>
-    /// <param name="starts">Receives the first inclusive ordered Float32 key per lane.</param>
-    /// <param name="counts">Receives complete positive lane cardinalities when admission succeeds.</param>
-    /// <param name="tuples">Receives the total admitted tuple count, or zero on unsupported input.</param>
-    /// <returns>Whether all endpoints are finite and exactly stored and the complete product fits the fixed cap.</returns>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
-        "Domain admission requires an exact Float32 round trip; a tolerance could admit rounded endpoints and omit stored tuples.")]
-    private static bool TryDomain(IReadOnlyList<B> raw, Span<uint> starts, Span<int> counts, out int tuples)
-    {
-        tuples = 0;
-        if (raw is null || raw.Count != 4) return false;
-        var product = 1;
-        for (var lane = 0; lane < 4; lane++)
-        {
-            var value = raw[lane];
-            var low = (float)value.Low;
-            var high = (float)value.High;
-            if (!double.IsFinite(value.Low) || !double.IsFinite(value.High) || value.Low > value.High ||
-                !float.IsFinite(low) || !float.IsFinite(high) ||
-                !((double)low).Equals(value.Low) || !((double)high).Equals(value.High)) return false;
-            // In this total ordering -0 immediately precedes +0; numeric interval endpoints include both.
-            var start = low.Equals(0f) ? 0x7fffffffu : Ordered(low);
-            var end = high.Equals(0f) ? 0x80000000u : Ordered(high);
-            if (end < start) return false;
-            var cardinality = (ulong)end - start + 1;
-            if (cardinality > MaximumTuples || product > MaximumTuples / (int)cardinality) return false;
-            starts[lane] = start;
-            counts[lane] = (int)cardinality;
-            product *= counts[lane];
-        }
-        tuples = product;
-        return true;
-    }
-
-    /// <summary>Orders finite Float32 bit patterns numerically, retaining consecutive negative and positive zeros.</summary>
-    /// <param name="value">A finite stored component.</param><returns>Its monotone unsigned integer key.</returns>
-    private static uint Ordered(float value)
-    {
-        var bits = BitConverter.SingleToUInt32Bits(value);
-        return (bits & 0x80000000u) == 0 ? bits | 0x80000000u : ~bits;
-    }
-
-    /// <summary>Restores one finite Float32 representation from an admitted inclusive integer range.</summary>
-    /// <param name="value">An ordered key between validated finite endpoints.</param>
-    /// <returns>The exact stored component, preserving either signed zero.</returns>
-    private static float FromOrdered(uint value) => BitConverter.UInt32BitsToSingle(
-        (value & 0x80000000u) == 0 ? ~value : value & 0x7fffffffu);
 }

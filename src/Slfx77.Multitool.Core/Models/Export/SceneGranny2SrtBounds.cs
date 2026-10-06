@@ -49,7 +49,8 @@ public static class SceneGranny2SrtBounds
     /// empty tracks. Conservative refusal does not establish a source failure. This is a source evaluation proof,
     /// not a smooth conversion or destination error proof. Costs O(log(P) + log(Q) + log(S)) time and constant
     /// space for the present control counts. After complete admission, stable nonsingleton branches may use
-    /// source Taylor images to narrow their runtime ranges; this establishes no destination equivalence.</remarks>
+    /// source Taylor images and at most 256 complete stored quaternion tuples per source cell to narrow
+    /// their runtime ranges; this establishes no destination equivalence.</remarks>
     public static SceneGranny2FrameBounds EncloseDefined(SceneGranny2SrtCurve source, float startSeconds, float stopSeconds,
         CancellationToken cancellationToken = default) =>
         Compute(source, startSeconds, stopSeconds, true, cancellationToken);
@@ -75,6 +76,8 @@ public static class SceneGranny2SrtBounds
                 lanes.AsSpan(7 + row * 3, 3), false, requireDefinedDomain, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         var arithmetic = new SceneGranny2DomainArithmetic(source.SamplingPrecision, requireDefinedDomain);
+        Span<Bound> rawRotation = stackalloc Bound[4];
+        lanes.AsSpan(3, 4).CopyTo(rawRotation);
         Span<Domain> orientation = stackalloc Domain[4];
         for (var lane = 0; lane < orientation.Length; lane++)
             orientation[lane] = Domain.FromStoredRange(lanes[3 + lane]);
@@ -100,7 +103,10 @@ public static class SceneGranny2SrtBounds
             }
         }
         if (requireDefinedDomain && startSeconds < stopSeconds && !bothSigns)
+        {
+            SceneGranny2RotationImages.TryContract(rawRotation, source, lanes.AsSpan(3, 4), cancellationToken);
             SceneGranny2SrtImages.TryContract(source, startSeconds, stopSeconds, signs, lanes, cancellationToken);
+        }
         cancellationToken.ThrowIfCancellationRequested();
         return new SceneGranny2FrameBounds(lanes, source.Components, source.SamplingPrecision, signs,
             bothSigns ? alternatives : []);

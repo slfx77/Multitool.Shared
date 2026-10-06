@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 5: AWE544faa3 adopts Shared cee50839; Full portable563/0, static9 and unchanged sparse106.638s/quadratic81.787s pass. Shared45 Media passes;143 prior Core retained. Full Windows build running; next real-asset animated conversion/native preview. Full program/GUI/retail/release remain open; peer dirt/BMT pins preserved. |
+| `foundation` | Shared foundation and AWE migration | October 5: AWEcf08630 keeps tested cee50839 (portable/Windows build, static9, sparse106.638s/quadratic81.787s pass). Fresh real character CLI/source visuals recorded; Models export hits128MiB before publication. Foundation edits ModelGltfGrannySrtAnimation +CandidatePlan/WindowEvidenceTests to avoid helper-key promotion; Full Shared698/0 and40 focused passes; consumer adoption pending. Full program and peer/BMT pins preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.

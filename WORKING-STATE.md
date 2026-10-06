@@ -9,29 +9,32 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: real-asset animation conversion and visual check (October 5).**
+**Active: bound animation refinement for the real Reporter asset (October 5).**
 
-AWE `544faa3` adopts Shared runtime `cee50839`. Both unchanged native-animation
-fixture regressions now pass: sparse root motion 106.638 seconds and quadratic
-shear 81.787 seconds, each within its original 120-second limit. Actual operation
-publication, saved-GLB readback, independent forward/backward replay and retained
-compatibility preparation pass, alongside nine static cases. Full portable build:
-563 warnings, zero errors. Shared has 45 focused Media passes after Full build;
-unchanged Core retains its earlier 143-case result. No tolerance or work-limit change.
+AWE `cf08630` retains tested Shared pin `cee50839` (runtime adoption `544faa3`).
+Full portable and Windows builds pass with 563/215 aggregate warnings and zero
+errors. Both unchanged native animation fixtures pass: sparse 106.638 seconds,
+quadratic 81.787 seconds; saved-GLB forward/backward replay and nine static cases
+pass. Shared has 45 focused Media passes; unchanged Core retains143 prior passes.
 
-The completed fix permits one separately charged full motion retry after a first
-conservative normal refusal and useful raw-position rejection. Original source and
-direction admission remain; singular retries still fail. Runtime files:
-`ModelGltfGranny2StaticEvidence.cs`, `ModelGltfGranny2StaticMeasurement.cs`.
-Receipts: `docs/validation/granny2-motion-runtime-images-20261005.json` and AWE
-`docs/validation/native-normal-adoption-20261005.json`. Earlier failures are retained.
+Real NewsReporter CLI compatibility export publishes; fresh native source/GLB
+captures at0 and0.5seconds are in `docs/awe-visual-review-20260930.html#reporter-roundtrip`.
+They closely match visually but have274/284 changed pixels. This CLI still uses
+its existing interchange route, separate from the new Models native writer.
+The actual Models operation fails after21.132seconds at the128MiB animation
+working allowance, with no output. Receipt: `docs/validation/awe-native-animation-retail-20261005.json`.
 
-Next is bounded real NewsReporter model plus idle-clip conversion and authentic
-native previews. AWE's Full Windows build is running at the committed pin. These
-synthetic passes do not establish retail animation or GUI acceptance. Last verified
-visuals remain linked below. All six milestones and TB1-TB6 stay active; full corpus,
-GUI, R1/R2 and release work remains. Peer edits and Bethesda pins are preserved.
-No WSL, backups, clones, payload copies or publication.
+Current tested component (included in this checkpoint): `ModelGltfGrannySrtAnimation.cs`,
+`ModelGltfGranny2CandidatePlanTests.cs`, `ModelGltfGranny2WindowEvidenceTests.cs`.
+Refinement now unions prior native input times with requested times instead of
+promoting every synthesized helper subdivision to another native sample. Helpers
+are regenerated and fully checked; prior source/selector/requested times, original
+owners, whole-clip proof and128MiB cap remain. A discriminating varying-shear and
+selector test is added. Full Media build passes698/0; all40 focused candidate/window/factor cases pass. AWE adoption remains pending. Next unchanged consumer animation checks and bounded real-model retry.
+
+All M1-M6 and TB1-TB6 stay active. Retail animation, CLI/Models parity, original-game
+shading, GUI and release acceptance remain open. Peer edits and Bethesda pins are
+preserved. No WSL, backups, clones, application payload copies or publication.
 
 **Last verified runtime: qualified Granny texture selection (October 5).**
 

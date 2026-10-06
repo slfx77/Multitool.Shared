@@ -59,7 +59,7 @@ public sealed class ModelGltfGranny2CandidatePlanTests
             channel => Assert.Equal(raw.Factors.Times, channel.Times));
     }
 
-    /// <summary>Successive native resampling retains earlier keys and unrelated tracks while leaving every prior plan intact.</summary>
+    /// <summary>Successive native resampling retains actual input keys and unrelated tracks while leaving prior helper plans intact.</summary>
     [Fact]
     public void RefinePreservesPriorKeysSourceIdentityAndUnchangedTopology()
     {
@@ -67,6 +67,7 @@ public sealed class ModelGltfGranny2CandidatePlanTests
         var (original, candidate) = Documents(token);
         var plan = Plan(candidate, token);
         var originalKeys = plan.Tracks[0].Factors.Times.ToArray();
+        var originalInputKeys = plan.Tracks[0].Factors.Input.Times.ToArray();
         var requested = AdditionalTimes.ToArray();
         var charged = 0;
         var refined = ModelGltfGrannySrtAnimation.Refine(plan, original, 0, requested, token, count => charged += count, plan);
@@ -83,8 +84,8 @@ public sealed class ModelGltfGranny2CandidatePlanTests
         Assert.Same(plan.Tracks[1], second.Tracks[1]);
         Assert.Same(plan.Tracks[2], second.Tracks[2]);
         Assert.Equal(originalKeys, plan.Tracks[0].Factors.Times);
-        Assert.All(originalKeys, seconds => Assert.Contains(seconds, refined.Tracks[0].Factors.Input.Times));
-        Assert.All(refined.Tracks[0].Factors.Times, seconds => Assert.Contains(seconds, second.Tracks[0].Factors.Input.Times));
+        Assert.All(originalInputKeys, seconds => Assert.Contains(seconds, refined.Tracks[0].Factors.Input.Times));
+        Assert.All(refined.Tracks[0].Factors.Input.Times, seconds => Assert.Contains(seconds, second.Tracks[0].Factors.Input.Times));
         Assert.All(AdditionalTimes, seconds => Assert.Contains(seconds, second.Tracks[0].Factors.Input.Times));
         Assert.Contains(.5f, second.Tracks[0].Factors.Input.Times);
         Assert.Same(plan.Tracks[0].Source, second.Tracks[0].Source);
@@ -116,10 +117,61 @@ public sealed class ModelGltfGranny2CandidatePlanTests
         Assert.Same(invariant.Source, original.Animations[0].MatrixTracks[1]);
         Assert.Equal(priorKeys, refined.Tracks[1].Factors.Times);
         Assert.DoesNotContain(.75f, refined.Tracks[1].Factors.Input.Times);
-        Assert.All(varying.Factors.Times, seconds => Assert.Contains(seconds, refined.Tracks[0].Factors.Input.Times));
+        Assert.All(varying.Factors.Input.Times, seconds => Assert.Contains(seconds, refined.Tracks[0].Factors.Input.Times));
         Assert.All(AdditionalTimes, seconds => Assert.Contains(seconds, refined.Tracks[0].Factors.Input.Times));
         AssertNativeSamples(refined.Tracks[0].Factors.Input, token);
         AssertNativeSamples(refined.Tracks[1].Factors.Input, token);
+    }
+
+    /// <summary>Varying shear rebuilds certified helpers without promoting their synthetic knots to native source inputs.</summary>
+    [Fact]
+    public void RefinementKeepsNativeSelectorKeysWithoutPromotingHelperSubdivisions()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var raw = new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
+            new SceneGrannyCurve(0, 3, [0, .5f, .5f, 1],
+                [0, 0, 0, 1, 0, 0, 2, 0, 0, 3, 0, 0]), null,
+            [new(1, 3, SourceTimes, [2, .1f, 0, 2, .6f, 0]),
+                new(1, 3, SourceTimes, [0, 3, .2f, 0, 3, .4f]),
+                new(1, 3, SourceTimes, [0, 0, 4, 0, 0, 4])],
+            SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token);
+        var track = new SceneMatrixTrack(0, raw);
+        var rest = new SceneGranny2Frame(SceneGrannySrt.Identity, raw.Components, SceneGranny2Precision.Pc24);
+        var original = new ModelDocument("granny2", "refined shear", [new SceneDefinition("scene", [0])],
+            [new SceneNode("raw", rest)], [], animations:
+            [new SceneAnimation("motion", [], matrixTracks: [track], durationSeconds: 1)]);
+        var candidate = new ModelDocument(original.SourceFormat, original.Name, original.Scenes,
+            [new SceneNode("raw", original.Nodes[0].LocalTransform)], [], animations: original.Animations);
+        var plan = Plan(candidate, token);
+        var prior = Assert.Single(plan.Tracks).Factors;
+        var priorNativeKeys = prior.Input.Times.ToArray();
+        var priorHelperKeys = prior.Times.ToArray();
+        var priorNativeValues = prior.Input.Values.ToArray();
+        var synthesized = priorHelperKeys.Except(priorNativeKeys).Except(AdditionalTimes).ToArray();
+        Assert.NotEmpty(synthesized);
+        Assert.Contains(.5f, priorNativeKeys);
+        Assert.Contains(MathF.BitIncrement(.5f), priorNativeKeys);
+
+        var refined = ModelGltfGrannySrtAnimation.Refine(plan, original, 0, AdditionalTimes, token,
+            retainedAdmissionPlan: plan);
+
+        var replacement = Assert.Single(refined.Tracks).Factors;
+        var expectedKeys = priorNativeKeys.Concat(AdditionalTimes).Distinct().Order().ToArray();
+        Assert.Equal(expectedKeys.Select(BitConverter.SingleToInt32Bits),
+            replacement.Input.Times.Select(BitConverter.SingleToInt32Bits));
+        Assert.All(synthesized, seconds => Assert.DoesNotContain(seconds, replacement.Input.Times));
+        Assert.NotSame(prior, replacement);
+        Assert.Same(prior, Assert.Single(plan.Tracks).Factors);
+        Assert.Equal(priorNativeKeys, prior.Input.Times);
+        Assert.Equal(priorHelperKeys, prior.Times);
+        Assert.Equal(priorNativeValues, prior.Input.Values);
+        Assert.Same(track, replacement.Input.CandidateSource);
+        Assert.Same(plan.SourceAnimations, refined.SourceAnimations);
+        Assert.Same(plan.Recipes, refined.Recipes);
+        Assert.Same(plan.Targets, refined.Targets);
+        Assert.Same(plan.Fidelity, refined.Fidelity);
+        AssertNativeSamples(replacement.Input, token);
+        AssertFreshFactorBounds(replacement);
     }
 
     /// <summary>All-invariant requests retain validation, duplicate visit charges and callback/cancellation identity without allocation.</summary>
@@ -370,6 +422,31 @@ public sealed class ModelGltfGranny2CandidatePlanTests
         var result = ModelGltfGrannySrtAnimation.Plan(candidate, new Dictionary<int, ModelGltfAffineNode>(), limitations, token);
         Assert.Empty(limitations);
         return result;
+    }
+
+    /// <summary>Checks complete fresh factor coverage and its unchanged chord-only allowance without claiming native interpolation fidelity.</summary>
+    /// <param name="factors">A complete replacement produced by the existing affine factorizer.</param>
+    private static void AssertFreshFactorBounds(ModelGltfAnimatedAffineResult factors)
+    {
+        Assert.False(factors.Input.HasSourceEvidence);
+        Assert.Equal(factors.Input.Times[0], factors.Times[0]);
+        Assert.Equal(factors.Input.Times[^1], factors.Times[^1]);
+        Assert.Equal(factors.Times.Count, factors.Children.Count);
+        Assert.Equal(factors.Times.Count, factors.Parents.Count);
+        Assert.Equal(factors.Times.Count - 1, factors.Segments.Count);
+        Assert.InRange(factors.FirstPoint.MaximumAbsoluteFactorError, 0,
+            ModelGltfAnimatedAffineConversion.MaximumNormalizedFactorError * factors.FirstPoint.ReferenceMagnitude);
+        for (var index = 0; index < factors.Segments.Count; index++)
+        {
+            var segment = factors.Segments[index];
+            Assert.Equal(factors.Times[index], segment.StartSeconds);
+            Assert.Equal(factors.Times[index + 1], segment.StopSeconds);
+            Assert.False(segment.HasSourceEvidence);
+            Assert.InRange(segment.MaximumAbsoluteFactorError, 0,
+                ModelGltfAnimatedAffineConversion.MaximumNormalizedFactorError * segment.ReferenceMagnitude);
+            Assert.Equal(16, segment.ChildMatrixEnclosure.Count);
+            Assert.Equal(16, segment.ParentMatrixEnclosure.Count);
+        }
     }
 
     /// <summary>Checks that refinement resamples the original native frame at every retained input key.</summary>

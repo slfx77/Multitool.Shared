@@ -1,0 +1,75 @@
+{
+  "schema": "component-validation-v1",
+  "payload": [
+    {
+      "sha256": "713bba3191f1c4018f2f056bb5424a6ced20ef027575615c69d36ef7cd01bf95",
+      "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.dll"
+    },
+    {
+      "sha256": "5585f469b33849e7148f9b54cce4b1b5218bb6958086c87689cc7537083959a8",
+      "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.dll"
+    },
+    {
+      "sha256": "89e39f3892b218b67d50b3cd49e687edda557160d473f994a988d0db1786af56",
+      "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.dll"
+    }
+  ],
+  "evidence": [
+    {
+      "sha256": "224368966fdf37a4f5f93ecb3bbec3bab0d389259f2a2c0378ea20b9ce733aa6",
+      "path": "TestOutput/native-motion-images-20261005/native-keys-build1.log"
+    },
+    {
+      "sha256": "0a9e58092a5b1fca3cdb8fdfa4dedd8fdb1850bbd61190d61bdd6d8bd9654331",
+      "path": "TestOutput/native-motion-images-20261005/native-keys-tests1/tests.xml"
+    }
+  ],
+  "review": "docs/complexity/granny2-native-refinement-keys.json",
+  "fullProgram": "incomplete",
+  "reviewResult": "No lost source-proof, selector or refinement invariant identified in focused independent review.",
+  "baseCommit": "189db3429ea93eed40ed840faa24027c042fa892",
+  "tests": {
+    "classes": [
+      "ModelGltfGranny2CandidatePlanTests",
+      "ModelGltfGranny2WindowEvidenceTests",
+      "ModelGltfAnimatedAffineConversionTests"
+    ],
+    "runnerSeconds": 17.94,
+    "failed": 0,
+    "newCases": 1,
+    "passed": 40,
+    "skipped": 0
+  },
+  "limits": {
+    "sourceWork": "unchanged",
+    "maximumKeys": 65536,
+    "sourceGeometryAllowances": "unchanged",
+    "maximumWorkingBytes": 134217728
+  },
+  "build": {
+    "warnings": 698,
+    "elapsed": "00:02:18.04",
+    "errors": 0,
+    "profile": "Full",
+    "changedFileDiagnostics": 0
+  },
+  "source": [
+    {
+      "sha256": "f60a2fcc6c1557123b45c7732b4ee850edfce803caefb41345be750e5006d582",
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGrannySrtAnimation.cs"
+    },
+    {
+      "sha256": "4794f9c37ee37513d8757d653585183e3e0f15df3de1d704139b4d90325a5a1f",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2CandidatePlanTests.cs"
+    },
+    {
+      "sha256": "e7d8a9abdacc9a63fa35c6408e270b128584e520fc284d3ff95a3e9401cde12b",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2WindowEvidenceTests.cs"
+    }
+  ],
+  "priorRetailFailure": "docs/validation/awe-native-animation-retail-20261005.json",
+  "consumer": "AWE remains pinned tocee50839; bounded real-model retry and unchanged animation regressions pending.",
+  "date": "2026-10-05",
+  "change": "Refinement preserves prior native input times plus requested times, regenerating certified helper subdivision. It no longer promotes every synthetic helper time into a source sample.",
+  "status": "shared-component-passed-consumer-pending"
+}

@@ -378,9 +378,9 @@ public sealed class ModelGltfGranny2WindowEvidenceTests
 
         var result = ModelGltfGranny2AnimationConversion.Apply(fixture.Plan, changed, fixture.Map, token);
         var refined = result.Factors.Tracks.Single(static track => track.AnimationIndex == 1);
-        Assert.Equal(64, refined.Factors.Input.Times.Count(time => !original.Factors.Times.Contains(time)));
+        Assert.Equal(64, refined.Factors.Input.Times.Count(time => !original.Factors.Input.Times.Contains(time)));
         Assert.DoesNotContain(64.5f / 128, refined.Factors.Input.Times);
-        Assert.All(original.Factors.Times, time => Assert.Contains(time, refined.Factors.Input.Times));
+        Assert.All(original.Factors.Input.Times, time => Assert.Contains(time, refined.Factors.Input.Times));
         Assert.Equal(originalTimes, original.Factors.Input.Times);
         Assert.Same(original.Source, refined.Source);
         Assert.Same(fixture.Source.Animations, result.Factors.SourceAnimations);

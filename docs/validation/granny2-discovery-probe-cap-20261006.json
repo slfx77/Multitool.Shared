@@ -1,0 +1,69 @@
+{
+  "schema": "callable-review-v1",
+  "date": "2026-10-06",
+  "runtimeCommit": "d9e3ec54d3ce5a8a081e96a33e6e1d0a63f338ba",
+  "status": "component-checks-pass-consumer-validation-pending",
+  "scope": "Bound optional preliminary singleton checks by actual callback count, independent of whether checks request repairs. Full adaptive certification is unchanged.",
+  "rationale": "Real Reporter runs spent about105-106s in geometry while preliminary discovery limited only failed requests. The preceding bounded normal-map cache demonstrated no real gain and was withdrawn at9c472dcb. This smaller change prevents a long all-pass preliminary scan without weakening final acceptance.",
+  "hashDefinition": "Full-file SHA256 binds changed callables. Later source edits invalidate affected rows. Build/tests ran against final source before its commit, with assembly hashes in run.json.",
+  "validation": {
+    "consumer": {
+      "candidatePin": "d9e3ec54d3ce5a8a081e96a33e6e1d0a63f338ba",
+      "next": "AWE Full build26 and unchanged120-second Reporter operation.",
+      "status": "pending",
+      "acceptedPin": "703e34e6089a500eb846f3cd637383177f502b30"
+    },
+    "tests": {
+      "newCases": 3,
+      "consoleSeconds": 5.362,
+      "failed": 0,
+      "skipped": 0,
+      "run": "TestOutput/native-motion-images-20261005/discovery-probe-cap-tests1/run.json",
+      "passed": 46,
+      "results": "TestOutput/native-motion-images-20261005/discovery-probe-cap-tests1/tests.xml",
+      "scope": "Discovery, represented-key preflight, emitted interval partition, saved-GLB normal correction and motion preparation."
+    },
+    "build": {
+      "seconds": 90.63,
+      "log": "TestOutput/native-motion-images-20261005/discovery-probe-cap-build1.log",
+      "errors": 0,
+      "warnings": 698,
+      "profile": "Full",
+      "newChangedFileDiagnostics": 0
+    }
+  },
+  "preserved": [
+    "All complete final proof windows and fixed position/normal allowances",
+    "Original source sampling, clocks, prepared/written identity and source leases",
+    "Existing request batch, work, memory and cancellation limits",
+    "GLB channels, texture payloads and output conventions"
+  ],
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2RefinementDiscovery.cs",
+      "callables": [
+        "Collect"
+      ],
+      "inputSizeVariables": "K visited emitted intervals and P external singleton-certificate cost.",
+      "time": "O(K + min(3K,64)*P), with work charged before each actual visit and probe. Adjacent Float32 endpoints require no proof callback.",
+      "auxiliarySpace": "O(1); one additional probe counter, no new sample or geometry cache.",
+      "assumptionsAndExternalCosts": "This is optional repair discovery only. Returning zero requests still executes the unchanged complete adaptive clip proof. At most64 failed repair requests remain; cancellation and callback/resource errors propagate, including the final allowed probe.",
+      "sourceSha256": "9578bdefa8548f84fd63ea2c953efa2672c12a9d2805817e962ba3eb3dbea026",
+      "status": "source-reviewed-component-tests-pass"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2RefinementDiscoveryTests.cs",
+      "callables": [
+        "PassingAndMixedProbesStopAtTheIndependentWorkCap",
+        "CancellationInsideLastAllowedProbePreventsCompletedDiscovery",
+        "new assertion/callback delegates"
+      ],
+      "inputSizeVariables": "P=64 fixed probes, K=22 visited intervals in each new case.",
+      "time": "O(P) expected hash behavior for distinct-probe assertions, O(P squared) worst case; all subject callback and charge work is bounded.",
+      "auxiliarySpace": "O(P) captured probe list and distinct-query set; O(1) other state.",
+      "assumptionsAndExternalCosts": "Existing four cases unchanged. Three new cases show all-pass and mixed partial batches stop before the generator sentinel, and cancellation inside the64th callback prevents successful return.",
+      "sourceSha256": "7b184c6b4cedb1a387b5dcd59b1ebb79a705e5e5b32e21c02ade0209572e1ad6",
+      "status": "source-reviewed-component-tests-pass"
+    }
+  ]
+}

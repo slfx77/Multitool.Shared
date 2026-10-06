@@ -10,44 +10,71 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
-**Active: complete AWE real-model animated export (October 6).**
+**Active: finish real AWE model exports (October 6).**
 
-Shared `19baf456` contracts native normalization factors using complete stored-norm
-images of at most 256 values. Full Core build: 758 warnings, zero errors and zero
-changed-file diagnostics; all 420 focused tests pass. Native arithmetic, retained
-PC53 factor precision, original admission, cancellation and work limits remain.
-AWE `b280089` records candidate `19baf456` / build46: Full portable 563 warnings,
-zero errors, 153.97 seconds. Runtime remains `cf086303`; accepted Shared pin
-`703e34e6` remains unchanged; clean working candidate is `19baf456`.
+Shared `30a3b459` preserves exact stored-Float32 SSE doubling and removes an unused
+native Taylor local-matrix calculation. Original source admission, reference and
+derivatives, work limits, cancellation and x87 behavior remain unchanged. Full
+Core build: 758 warnings/zero errors, zero changed-file diagnostics; all 425 focused
+cases pass. AWE `74a0ce6` records candidate build47 Full563/0 in165.34 seconds.
+Application runtime remains `cf086303`; accepted Shared pin `703e34e6` remains;
+the clean detached working candidate is `30a3b459`.
 
-The fixed Reporter window [0,.00020833335] improves from .0006948511464806923 to
-.0006239690072778793, still above .0005. Optional motion is .0006359546226037689.
-The bounded run took 23.47 seconds / 96,137,216 peak bytes. Root quaternion errors
-fall to .895e-6 / .942e-6, but native basis and destination errors remain. No
-unchanged full native export repeat or successful strict native output is claimed.
+Reporter native animation is still incomplete. The fixed [0,.00020833335] window
+selects .0006239690072778793 versus .0005, unchanged from `19baf456`. Optional motion
+moves only .0006359546226037689 to .0006359442465367991. Probe27.682s/96,059,392 peak
+bytes; no performance improvement or new native animated output is claimed. No
+unchanged full-export repeat is justified. The preceding stored-norm component
+reduced the selected bound from .0006948511; remaining source and destination
+rounding remain recorded, not waived.
 
-A real compatibility Reporter export completes in 1.603 seconds / 76,140,544 peak
-bytes and shrinks from 579,848 to 498,580 bytes (14.0154%). Exact timestamp sharing
-saves 77,120 payload bytes plus 4,148 JSON bytes. All 172 accessor payloads and
-metadata, 81 channels, 241 keys per channel, image bytes and other root JSON match
-the prior output. This is storage-only equivalence, not native/Blender fidelity.
-Output: AweMultitool/TestOutput/native-export-integration-20261005/retail-size-19ba.
+The production compatibility Reporter GLB succeeds at498,580 bytes (486.9 KiB),
+down14.0154% from579,848. All172 accessor payloads/metadata,81 channels,241 keys per
+channel, image bytes and other root JSON remain identical. Timestamp sharing saves
+77,120 binary plus4,148 JSON bytes. Export1.603s/76,140,544 peak bytes. Output and
+comparison: AweMultitool/TestOutput/native-export-integration-20261005/retail-size-19ba.
+This proves storage-only equivalence, not native/Blender fidelity.
 
-In progress: preserve exact doubling of already stored Float32 SSE products in
-SceneGranny2TransformTaylor.cs, with SceneGranny2SseDoublingTests.cs. These are the
-only newly owned source/test paths; the next component is UNBUILT. Retain original
-finite admission and the complete reference/derivative graph. BMT claimed files
-remain untouched. All Foundation build/export/probe processes are terminal.
+Next implementation: correct the two shared production memory gates, then attempt
+an actual static Blender export. Both still require physical RAM alone: model
+estimate roughly4.25GiB and default Blender6GiB, despite Windows current commit
+headroom around50GiB. Keep the existing estimates/job ceiling/reserves as capacity
+requirements; on Windows require at least1GiB physical plus sufficient current
+system commit headroom. During execution retain physical floor plus existing
+commit reserve and all process/job/time limits. Non-Windows physical rules remain.
+Unknown Windows counters must fail; do not count hypothetical pagefile growth or
+silently relabel existing report fields.
+
+Foundation owns this upcoming component; NO MEMORY SOURCE CHANGES YET. Extend
+existing ModelMemorySample/Gate/RunState/Usage and ModelConvertReportWriter in
+Core/Models/Export, with one reusable pure capacity policy if needed. Processing
+paths: Processes/SystemAvailableMemory, ProcessMemorySnapshot, MediaProcessExecution,
+MediaProcessExecutionLimits, ProcessMemoryWatchdog and MediaProcessMemoryUsage;
+Models/ModelProcessMemoryObserver. Use current GetPerformanceInfo commit total/limit,
+checked page-byte conversion, and existing injectable observations/tests. Preserve
+physical-only fake observers explicitly. No BMT claim overlaps these paths. Tests:
+ModelMemoryGateTests, ModelProcessMemoryObserverTests, ProcessMemorySnapshotTests,
+ProcessMemoryWatchdogTests and MediaProcessExecutionTests; include equality, shortage,
+unknown/overflow counters, pressure after admission and unchanged cleanup/deadlines.
+
+Real static source: original LCP DATA1/scenes/L00_Minigames/Javver/models/trashcan_model.GR2,
+77,527 bytes, SHA2561f1f4f2b053f80480b23b5ff71b868269bcc366a997f56ddebc2a113601e24d8.
+It contains zero original clips,240 vertices,324 triangles and an embedded texture;
+no animation suppression is needed. Production AWE command: mesh convert <source>
+<fresh-output.blend> --format blend --source-meters-per-unit 1 --source-root <DATA1>
+--report <fresh-report.json>. Installed required Blender5.1.1 is available. Original
+missing external texture warning and embedded fallback provenance must survive.
+Success requires Converted, no pending fidelity rows, saved-file reopening and
+geometry/material/image evidence. Do not use GLB as input or a test bypass.
 
 Receipts: docs/validation/granny2-stored-norm-images-20261006.json and
-AweMultitool/docs/validation/granny2-stored-norm-adoption-20261006.json.
-Exact candidate manifest and bounded results remain in
-TestOutput/near-zero-position-20261006/stored-norm-19ba-payload.json and
-stored-norm-window-19ba. Earlier failures and source attribution remain preserved.
-
-Full M1-M6/TB1-TB6, native retail animation, GUI and release gates remain open.
-No WSL, backups, new checkout, payload copies or publication. Preserve peer dirt
-and consumer pins; verify a measured gain before another full native export.
+granny2-sse-doubling-20261006.json; AWE corresponding
+stored-norm-adoption and sse-doubling-adoption receipts. Exact latest manifest:
+TestOutput/near-zero-position-20261006/sse-doubling-30a3-payload.json; probe:
+sse-doubling-window-30a3. All owned jobs terminal; no source edits pending.
+All M1-M6/TB1-TB6, animated/native/Blender/GUI/release gates remain incomplete.
+Peer dirt, pins, old evidence and external corpora are preserved. No WSL, backup,
+new checkout, payload copies or publication.
 
 **Last verified runtime: qualified Granny texture selection (October 5).**
 

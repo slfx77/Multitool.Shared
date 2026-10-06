@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 6: Shared19baf456 stored-norm images, Core420 passes; AWEb280089 candidate build46 Full563/0. Reporter bound improves .0006948511 to .0006239690 but still fails .0005. Real compatibility GLB shrinks14.0154% with all geometry/animation/image content identical. Accepted pin703e34e6 retained, working candidate19baf456. Next exact SSE doubling in SceneGranny2TransformTaylor plus focused tests is UNBUILT; all jobs terminal. Full program remains incomplete; peer claims preserved. |
+| `foundation` | Shared foundation and AWE migration | October 6: Shared30a3b459 SSE exact doubling/unused local work removed;425 Core passes. AWE74a0ce6 candidate build47 Full563/0; selected Reporter .0006239690 still fails .0005. Prior real compatibility GLB14.0154% smaller with content identical. Next shared processing admission must use Windows current commit plus1GiBphysical before production static Blender attempt; exact files in WORKING-STATE, no memory edits yet. All jobs terminal; accepted pin703e34e6 retained, working30a3b459. Peer claims preserved; full program incomplete. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,9 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Native SSE and next real Blender gate - October 6:** Shared30a3b459 passes425 focused Core cases; AWE74a0ce6 records build47 Full563/0 and a complete bounded real Reporter result. Selected .0006239690 remains above .0005; optional improvement is negligible, so no repeated full native export. The successful486.9KiB compatibility GLB preserves all prior content. Next correct shared model/external-process physical-only admission using current Windows commit headroom and a physical floor, retaining budgets, watchdog/job limits and non-Windows behavior; no memory source edits yet. WORKING-STATE lists exact files and the original static no-clip barrel route for production Blender validation. All jobs terminal, accepted pins and peer claims preserved; full program remains incomplete.
+
 
 - **Native normalization and real export storage - October 6:** Shared19baf456 passes420 Core cases. AWEb280089 records Full build46 (563/0), improved Reporter bound .0006239690 versus .0005 and a successful compatibility export of498,580 bytes, down14.0154%. All172 accessor payloads/metadata,81 channels,241 keys per channel and image/remaining JSON match the prior GLB; savings are timestamp storage only. Strict native export remains open. Next exact stored-Float32 SSE doubling is unbuilt in the two paths listed in WORKING-STATE. No accepted pin move/full native retry; all owned jobs terminal and peer claims preserved.
 

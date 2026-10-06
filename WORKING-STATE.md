@@ -12,57 +12,63 @@ consumer integration and release acceptance remain separate states.
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
 **Active: finish real AWE model exports (October 6).**
 
-Canonical Shared `4823fbb8` adds rigid palette attachment lowering to the Blender
-writer. Measurement, hierarchy/geometry comparison and final package use the same
-selected inverse bind or joint-local identity under the original joint. No vertex
-weights or animation are invented. Original source and binding metadata survive.
-Full Blender build passes (215 warnings, zero errors); 69 focused C# and 22 Python
-cases pass. Exact changed files and hashes are in
-`docs/validation/blender-rigid-binding-20261006.json`.
+Canonical Shared `1bd0e53d` retains native quaternion component/norm correlation
+with a constant-work mean-value image. It carries the original norm accumulation,
+Float32 store, six polynomial operations and final component rounding separately;
+original branch admission, source arithmetic, budgets and accuracy limits remain.
+Full Core Release build passes (758 warnings, zero errors, 130.86 seconds), and
+421 focused cases pass, including 12 new cases. Receipt and exact source hashes:
+`docs/validation/granny2-normalized-components-20261006.json`.
 
-Prior `5e4a9b5b` finishes Windows processing admission using current commit headroom
-and a 1 GiB physical floor, preserving estimates, reserves, watchdog/job ceilings,
-deadlines, cancellation and physical report counters. Its 142 focused cases pass.
-No future pagefile growth, helper process, WSL or system-setting change is involved.
-Receipt: `docs/validation/processing-commit-memory-20261006.json`.
+Preceding `45b6375b` tightens Float32 Taylor stores using their actual spacing;
+193 focused cases pass. Actual AWE build50 passes (563 warnings, zero errors),
+but all 12 selected Reporter bounds equal the preceding `4823fbb8` results.
+The bounded diagnostic now continues through at most 12 left-child windows,
+retaining its original source/key/work limits and at most two focused analyses.
+It no longer stops merely because the first complete-motion window declines.
 
-Actual AWE `74a0ce6` / runtime `cf086303`, working Shared `4823fbb8`, passes Full
-portable build49 (563 warnings, zero errors, 154.85 seconds). Its normal production
-CLI successfully converts the original LCP static barrel in 15.779 seconds:
-465,932 bytes (455.0 KiB), with zero pending fidelity rows. Original source has
-zero clips, 240 vertices and 324 triangles; no animation was suppressed. Bounds:
-position 0.0000064856866 m within 0.0005 m; normal 0.0004444257 degrees within 0.1.
-Both model and Blender process admission succeed with 2-3 GiB physical memory and
-ample current commit headroom. Earlier production1 rigid refusal remains recorded.
+Actual AWE `308883f` / runtime `cf086303` uses clean detached working Shared
+`1bd0e53d`. Full portable build51 passes (563 warnings, zero errors, 219.01 seconds).
+The same original Reporter model, animation and two repair batches/116 requested
+keys finish the short diagnostic in 36.116 seconds, peak working set 104,038,400 B.
+Eleven selected first-failure bounds improve slightly; the twelfth is unchanged.
+At [0,.00020833335], position improves from .0006239690072778793 to
+.0006226040290093955, still above .0005. All 12 complete-window attempts decline.
+First-failing vertices change from 0 to 2, 3 and 88 as windows shrink; those prefix
+bounds are not whole-clip measurements. No performance improvement or successful
+native animated export is claimed. No unchanged full export retry was performed.
+Consumer receipt: `AweMultitool/docs/validation/native-component-normalization-20261006.json`.
 
-Fresh saved-file reopen and Cycles render succeed under Blender 5.1.1. The saved
-mesh retains all 240 vertices/324 triangles, exact stored position/index hashes,
-the original rigid association and a single packed 256x256 image, without vertex
-groups or an armature modifier on the mesh. Carrier checks report no failures.
-The rendered barrel is solid. The saved file SHA remains unchanged. This is not
-engine pixel parity or an independently supplied original-dump comparison.
+The accepted AWE Shared pin remains `703e34e6`; the new working candidate is not
+accepted wholesale. The consumer source and exact runtime DLL hashes are retained
+in the receipt. Probe inputs/results remain in the existing bounded
+`TestOutput/near-zero-position-20261006/` directory. No payload copies were made.
 
-Actual artifacts: `AweMultitool/TestOutput/static-barrel-blend-20261006/production2/`
-contains `trashcan.blend`, `barrel-review.png`, fresh readback, conversion report and
-receipts. AWE checkpoint `a65c023` commits its concise acceptance record at
-`docs/validation/static-barrel-blender-20261006.json`; runtime source is unchanged.
-Accepted Shared pin `703e34e6` remains; the clean detached working candidate is
-`4823fbb8`. No broad consumer pin adoption is claimed.
+The real static barrel remains successful: Shared `4823fbb8` lowered its original
+rigid palette attachment through the common direct-matrix path. Production AWE
+saved `trashcan.blend` at 465,932 B (455.0 KiB), with zero pending fidelity rows.
+Fresh Blender 5.1.1 reopen and solid Cycles render retain 240 vertices/324 triangles,
+exact stored geometry hashes, the original rigid association and one packed image.
+Original source has no clips; no animation was suppressed. Actual files are in
+`AweMultitool/TestOutput/static-barrel-blend-20261006/production2/`; the receipt is
+`AweMultitool/docs/validation/static-barrel-blender-20261006.json` (commit `a65c023`).
+This does not establish engine pixel parity or an independent original-dump comparison.
 
-Reporter native animation remains incomplete. Its fixed [0,.00020833335] window
-selects 0.0006239690072778793 versus 0.0005; an unchanged full export is not justified.
-The production compatibility Reporter GLB is 498,580 bytes (486.9 KiB), 14.0154%
-smaller with all 172 accessor payloads/metadata, 81 channels, 241 keys/channel,
-image and other root JSON unchanged. Timestamp sharing saves 81,268 bytes. That
-storage-only result does not close native or Blender animation fidelity.
+The compatibility Reporter GLB is 498,580 B (486.9 KiB), 14.0154% smaller solely by
+sharing timestamps. All 172 accessors, 81 channels, 241 keys/channel, image and
+remaining JSON match the prior output. This is not strict native/Blender animation
+acceptance. The measured Blender carrier overhead remains recorded at
+`docs/validation/real-model-export-sizes-20261006.json`; provenance cannot silently
+be discarded to reduce size.
 
-Next: continue the native animated conversion gap from the retained bounded
-Reporter evidence, with actual saved output and visual verification. Review the
-measured Blender carrier overhead without silently dropping source provenance.
-All owned checks are terminal and source edits committed. Peer dirt and BMT
-claims/pins remain preserved. M1-M6/TB1-TB6, broader corpus, GUI, full animation and
-release acceptance remain open. No WSL, new backup, clone/worktree, payload copy,
-push or release.
+Next: address the remaining native animated position-bound floor using the latest
+real-model evidence, then obtain actual saved output and visual verification.
+Further tiny store refinements alone have not closed the gap. The new component
+is committed; no maintained source/test edit or owned heavy process remains.
+Bethesda's latest exact-rest S1 claim is read and has no overlap with these four
+Foundation implementation/test paths. Its claims, source, pins and peer dirt remain
+preserved. M1-M6/TB1-TB6, broader corpus, GUI, full animation and release acceptance
+remain open. No WSL, new backup, clone/worktree, payload copy, push or release.
 
 **Last verified runtime: qualified Granny texture selection (October 5).**
 

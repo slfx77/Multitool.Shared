@@ -46,5 +46,5 @@
     "review": "Full rounded norm image must remain inside the original polynomial branch. Reference norm and component dependence are retained; separate native graph carries all new rounding losses. Original admission, budgets, signs, time windows and derivatives are unchanged. Atomic intersections retain previous evidence when optional arithmetic is unavailable.",
     "time": "O(1), fixed four-component mean-value and native arithmetic graphs"
   },
-  "acceptance": "Focused shared checks pass. Actual AWE Reporter measurement pending; no new animated output or relaxed fidelity limit."
+  "acceptance": "Shared focused checks and actual AWE build51 pass. Same-input bounded Reporter comparison finishes but all twelve windows still decline; eleven selected prefix bounds improve slightly and the twelfth is unchanged. No full-clip, new animated output, performance improvement or accepted pin claim. AWE308883f records exact payload and measurements in docs/validation/native-component-normalization-20261006.json."
 }

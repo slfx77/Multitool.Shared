@@ -110,5 +110,5 @@
     "normalization": "O(K), K at most existing 256 stored norms; O(1) scratch. No persistent cache or cap increase. Shared enumeration preserves the image-only singleton policy.",
     "review": "Paired native factor residual is transported over the full reference/stored hull with the polynomial derivative. Every reachable stored norm is covered. Original Value/First/Second retained. Unit refinement retains inherited dot error and all four slots FTZ allowances. Independent read-only review found no actionable defect."
   },
-  "acceptance": "Shared focused implementation check only. Actual AWE payload comparison, complete native animated output and GUI/release acceptance are pending; accepted consumer pin remains unchanged."
+  "acceptance": "Shared440 focused cases and actual AWE Full build52 pass. Same-input bounded Reporter comparison completes with twelve declines: tracked prefix .0006226040 to .0005502928, final first failure advances from vertex88 to101 at .0005135089>.0005. These are prefix bounds, not whole-window maxima. No speedup, full-clip/new native animated output or accepted pin claim. AWEb10d061 records exact payload and comparisons in docs/validation/native-paired-motion-20261006.json. Next remaining source-frame and written hierarchy widths; BMT exact-rest S1 claim preserved."
 }

@@ -9,43 +9,30 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: tighten native animation normal bounds; AWE adoption building (October 5).**
+**Active: preserve generated morph interpolation correlation; AWE adoption building (October 5).**
 
-Shared `429f44e0` intersects stored-normal direction comparisons with an outward
-acute cross/dot bound and records ideal-versus-destination error attribution.
-All 61 Core and 29 Media cases pass, including animated saved-GLB readback. Full
-Core/Media builds pass; retained failed attempts include a stale intermediate
-library and an unsupported test-runner report option, both corrected before tests.
-Receipt: `docs/validation/native-direction-bounds-20261005.json`.
+Canonical Shared `3204d884` retains the shared stored fraction inside weighted
+morph interpolation, with all original finite-domain checks and additive/fused/
+DAZ/FTZ alternatives. Full Core test-project build passes (758 existing warnings,
+zero errors, no changed-file diagnostics); all 20 focused cases pass, including
+12 new cases. Receipt: `docs/validation/morph-linear-weight-correlation-20261005.json`.
 
-Earlier Shared `536c0bf2` validates generated channels once, omits unused broad
-point preparation, and discovers replacement keys before full-clip proof (74
-focused passes). AWE's Full portable build at that pin passes (563 warnings/zero
-errors), but its unchanged quadratic case still aborts at 120s. Its 45s diagnostic
-completed one refinement pass and then repeatedly narrowed normal-angle windows.
-This is not accepted conversion or a controlled speedup. Prior receipts remain in
-AWE `docs/validation/native-normal-adoption-20261005.json`.
+Shared `98a22fd5` separately retains completed destination runtime skin maps,
+removing source-relative width from destination normal arithmetic. Its 59 Core
+and 28 Media cases pass, with five Core cases repeated after a test-only cleanup.
+AWE `5fcdfe2` records that exact pin, a Full portable build (563 warnings/zero
+errors) and nine static appearance/export passes. Its actual quadratic diagnostic
+still cancels after 45.113s: the last refusal reports .136365 degrees ideal error
+and .000514 degrees destination arithmetic. The target arithmetic improvement
+does not close whole-clip throughput. Earlier 120s timeouts remain recorded.
+Receipts: `docs/validation/native-destination-normal-map-20261005.json` and AWE
+`docs/validation/native-normal-adoption-20261005.json`.
 
-AWE HEAD `3951e20` records Shared `4510b4d8`; the clean candidate submodule is now
-`429f44e0`. One Full isolated portable test-project build is active. Next run the
-actual quadratic conversion and inspect the new attribution if it remains slow;
-commit the deliberate consumer pin with its results. No owned runtime source is
-dirty in canonical Shared. Other dirty files are preserved peer work.
-
-Bethesda's five-file same-read snapshot `8c0b1753` is integrated at `6b6bcb2d`;
-matched committed files/payloads and supplied 46+33 passes are recorded in
-`docs/validation/same-read-snapshot-integration-20261005.json`. Caller-side sidecar
-publication, BMT adoption and retail acceptance remain separate.
-
-Windows admission includes current allocated pagefile backing: 1 GiB available
-physical plus 4 GiB commit headroom. AWE build2 admitted at 1.69/43.73 GiB; the
-25 coordinator cases already pass. No WSL, system changes, backup generations,
-new checkouts, payload copies or public publication.
-
-Current-pin Windows build, actual GUI export/report interaction, general
-multi-joint correction, native R1/R2, M1-M6/TB1-TB6 and platform/release gates
-remain open. Latest actual rendered evidence remains
-`docs/awe-visual-review-20260930.html#material-selection`.
+The clean AWE candidate submodule is now `3204d884`; one Full isolated portable
+build is active. Next run the bounded actual quadratic conversion, then save its
+result and deliberate pin. No owned runtime source is dirty in canonical Shared.
+Other dirty files are preserved peer work. No current GUI/render, complete native
+animation, general multi-joint correction or release acceptance is claimed.
 
 **Last verified runtime: qualified Granny texture selection (October 5).**
 

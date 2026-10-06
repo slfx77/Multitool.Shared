@@ -125,5 +125,33 @@
     "retryWork": 71,
     "retryMilliseconds": 0.7683
   },
-  "acceptance": "No retail speedup, new animated output, GUI acceptance, consumer adoption or milestone completion is established by these focused tests."
+  "acceptance": "No retail speedup, new animated output, GUI acceptance, consumer adoption or milestone completion is established by these focused tests.",
+  "runtimeCommit": "1c2e5e2db9d9522c9630c395d6951725b4865536",
+  "prefixReuseDiagnostic": {
+    "status": "capped-no-production-change",
+    "source": "Saved exact same-payload native frame preflight; no model re-read or curve sampling.",
+    "input": "TestOutput/near-zero-position-20261006/point-image-consumer-d27/probe.json",
+    "result": "TestOutput/near-zero-position-20261006/prefix-image-probe/result2.json",
+    "seconds": 0.1497255,
+    "nativeWorkItems": 2287,
+    "maximumWorkItems": 20480,
+    "maximumStates": 1024,
+    "measured": "Forearm reduces256 transitions to76 exact stored worlds. Hand has5472 candidate transitions; after1871 transitions at least1025 distinct stored worlds are required.",
+    "outcome": "Complete palette/point image unavailable. Exact prefix deduplication alone does not fit this bounded case; do not introduce its cache or alter production limits.",
+    "firstAttempt": "Helper compiled, but serialization was disabled by the actual AWE runtime configuration. Explicit diagnostic TypeInfoResolver fixed output; second build/run completed and reported the cap truthfully.",
+    "evidence": [
+      {
+        "path": "TestOutput/near-zero-position-20261006/prefix-image-probe/Program.cs",
+        "sha256": "0bb0747da57063e33124babe8c589993cabfcacf880825164c3146d811ddb913"
+      },
+      {
+        "path": "TestOutput/near-zero-position-20261006/prefix-image-probe/prefix-image-probe.csproj",
+        "sha256": "53d60f6dfaa2baf8245b76ee53bb3235ca236b060046d85b95158be30b3c13b8"
+      },
+      {
+        "path": "TestOutput/near-zero-position-20261006/prefix-image-probe/result2.json",
+        "sha256": "570ff47d7bb53d1b31d27e654f1d663d139a73fb349681405377f3c9997ce5ba"
+      }
+    ]
+  }
 }

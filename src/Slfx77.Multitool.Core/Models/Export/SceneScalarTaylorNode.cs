@@ -164,12 +164,18 @@ internal readonly struct SceneScalarTaylorNode
 
     /// <summary>Charges an explicit round-to-nearest Float32 store, including gradual underflow and overflow admission.</summary>
     /// <returns>An enclosing stored value, or an inadmissible node if any widened source value can store as nonfinite.</returns>
-    /// <remarks>This is a store boundary only; preceding x87 or other arithmetic must have its own qualified schedule.</remarks>
+    /// <remarks>This is a store boundary only; preceding x87 or other arithmetic must have its own qualified schedule.
+    /// Monotone rounding of the complete runtime interval provides an independent stored image. Its distance from
+    /// the unchanged ideal value can reduce the generic error, including inside one rounding cell. The ideal value
+    /// and both derivatives remain unchanged, so full-window and endpoint evaluations retain one reference graph.</remarks>
     internal SceneScalarTaylorNode StoreFloat32()
     {
         if (!IsFinite || !float.IsFinite((float)LowInclusive) || !float.IsFinite((float)HighInclusive))
             return Unbounded;
-        return Round(Float32RoundingUnit, Float32SubnormalUnit);
+        var original = Round(Float32RoundingUnit, Float32SubnormalUnit);
+        var stored = Bound.FromBounds((float)LowInclusive, (float)HighInclusive);
+        var error = (stored - Value).Magnitude();
+        return new SceneScalarTaylorNode(Value, First, Second, Math.Min(original.Error, error));
     }
 
 

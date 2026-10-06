@@ -221,6 +221,7 @@ internal sealed class ModelGltfGranny2StaticEvidence
             // still rejected after its existing comparisons, using each current vertex's own native slots.
             // A second normal refusal propagates instead of being deferred again.
             _budget.Charge();
+            Progress.BeginGeometryPass();
             Progress.SetStage("source");
             measurement = MeasureGeometry(derived, null, ranges, prepared, stopAfterExceededAllowance, token, true);
         }

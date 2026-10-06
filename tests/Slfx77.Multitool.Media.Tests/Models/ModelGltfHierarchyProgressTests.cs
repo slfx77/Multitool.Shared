@@ -15,6 +15,7 @@ public sealed class ModelGltfHierarchyProgressTests
     private static readonly bool[] AttributedWins = [true, false, true];
     private static readonly int[] AttributedSources = [2, 1, 0];
     private static readonly float[] RefusedWindow = [.25f, .5f];
+    private static readonly float[] RetryWindow = [.5f, .75f];
 
     /// <summary>A terminal resource refusal retains its original identity and complete consumed source-work count.</summary>
     [Fact]
@@ -426,6 +427,163 @@ public sealed class ModelGltfHierarchyProgressTests
         nextData = Assert.IsType<Dictionary<string, object?>>(next.Data[ModelGltfHierarchyProgress.DataKey]);
         Assert.Null(nextData["nativePosition"]);
         Assert.Equal(.75, Assert.IsType<double[][]>(point["sourceReference"])[0][0]);
+    }
+
+    /// <summary>A same-window geometry retry clears the preceding prefix while retaining history, context and cumulative work.</summary>
+    [Fact]
+    public void GeometryRetryClearsCurrentEvidenceWithoutResettingHistoryOrCounters()
+    {
+        var work = new ModelGltfHierarchyWorkBudget(1, 1, 4, 1);
+        var progress = new ModelGltfHierarchyProgress(work);
+        progress.Begin(0, (0, .25f), 0);
+        work.Charge();
+        progress.Accepted();
+        progress.Begin(2, (.25f, .5f), 1);
+        work.Charge();
+        progress.SetStage("geometry");
+        progress.LocateNode(82);
+        progress.LocatePrimitive(7);
+        progress.VisitVertex(149);
+        progress.NativeNormalCompleted(.01, .01, .02);
+        progress.VisitVertex(155);
+        progress.Declined(.0006, .02, .01);
+        progress.Refined("Earlier window declined.");
+        progress.RequestedKey();
+        progress.RequestedKey();
+        progress.RefinementCompleted();
+
+        progress.Begin(3, (.5f, .75f), 2);
+        work.Charge();
+        progress.SetStage("geometry");
+        work.ChargeSourceWork(17);
+        progress.LocateNode(84);
+        progress.LocatePrimitive(3);
+        progress.VisitVertex(160);
+        progress.NativePositionOriginal([Bound.Exact(1), Bound.Exact(2), Bound.Exact(3)], .0012);
+        progress.NativeNormalCompleted(.06, .02, .08);
+        progress.Declined(.0012, .08, .04);
+        var before = Snapshot(progress);
+        Assert.NotNull(before["nativePosition"]);
+        Assert.NotNull(before["nativeNormal"]);
+
+        work.Charge();
+        progress.BeginGeometryPass();
+        var retry = Snapshot(progress);
+
+        ReadOnlySpan<string> current = ["declinedPositionBound", "declinedNormalDegrees", "declinedRawNormalLengthChange",
+            "node", "primitive", "vertex", "nativePosition", "nativeNormal"];
+        foreach (var key in current) Assert.Null(retry[key]);
+        Assert.Equal(3, retry["clip"]);
+        Assert.Equal(RetryWindow, Assert.IsType<float[]>(retry["window"]));
+        Assert.Equal(2, retry["pendingSiblings"]);
+        Assert.Equal("geometry", retry["stage"]);
+        Assert.Equal(3, before["attempts"]);
+        Assert.Equal(4, retry["attempts"]);
+        Assert.Equal(3L, retry["visitedVertices"]);
+        Assert.Equal(1, retry["acceptedWindows"]);
+        Assert.Equal(1, retry["refinedAttempts"]);
+        Assert.Equal(2, retry["requestedKeys"]);
+        Assert.Equal(1, retry["refinementPasses"]);
+        Assert.Equal(0, retry["lastAcceptedClip"]);
+        Assert.Equal(new[] { 0, .25f }, Assert.IsType<float[]>(retry["lastAcceptedWindow"]));
+        Assert.Equal("Earlier window declined.", retry["lastRefusal"]);
+        Assert.Equal(2, retry["lastRefusedClip"]);
+        Assert.Equal(RefusedWindow, Assert.IsType<float[]>(retry["lastRefusedWindow"]));
+        Assert.Equal(82, retry["lastRefusedNode"]);
+        Assert.Equal(155, retry["lastRefusedVertex"]);
+        Assert.Equal(.0006, retry["lastRefusedPositionBound"]);
+        Assert.Equal(.02, retry["lastRefusedNormalDegrees"]);
+        Assert.Equal(.01, retry["lastRefusedRawNormalLengthChange"]);
+        var historicalNormal = Assert.IsType<Dictionary<string, object?>>(retry["lastRefusedNativeNormal"]);
+        Assert.Equal(149, historicalNormal["vertex"]);
+        Assert.Equal(.02, historicalNormal["maximumErrorDegrees"]);
+        Assert.Equal(17, retry["sourceWork"]);
+        Assert.Equal(Assert.IsType<Dictionary<string, int>>(before["sourceWorkByStage"]),
+            Assert.IsType<Dictionary<string, int>>(retry["sourceWorkByStage"]));
+
+        progress.SetStage("source");
+        work.ChargeSourceWork(5);
+        var later = Snapshot(progress);
+        Assert.Equal(22, later["sourceWork"]);
+        var stages = Assert.IsType<Dictionary<string, int>>(later["sourceWorkByStage"]);
+        Assert.Equal(17, stages["geometry"]);
+        Assert.Equal(5, stages["source"]);
+        Assert.Equal(22, stages.Values.Sum());
+        Assert.Equal(SceneSourcePoseBounds.MaximumWorkItems - 22, work.RemainingSourceWork);
+        ReadOnlySpan<string> timings = ["localMilliseconds", "geometryMilliseconds", "sourceMilliseconds",
+            "destinationMilliseconds", "paletteMilliseconds", "otherMilliseconds"];
+        foreach (var key in timings)
+            Assert.True(Assert.IsType<double>(later[key]) >= Assert.IsType<double>(before[key]));
+        Assert.Equal(.0012, before["declinedPositionBound"]);
+        Assert.Equal(160, before["vertex"]);
+        Assert.Equal(17, before["sourceWork"]);
+    }
+
+    /// <summary>A later retry decline reports only its own maxima and identities, even when its normal maximum is smaller.</summary>
+    [Fact]
+    public void GeometryRetryDeclineReplacesCurrentPrefixAndNormalAttribution()
+    {
+        var work = new ModelGltfHierarchyWorkBudget(1, 1, 4, 1);
+        var progress = new ModelGltfHierarchyProgress(work);
+        progress.Begin(0, (.25f, .5f), 1);
+        work.Charge();
+        progress.SetStage("geometry");
+        progress.LocateNode(82);
+        progress.LocatePrimitive(7);
+        progress.VisitVertex(155);
+        progress.NativeNormalCompleted(.06, .04, .1);
+        progress.Declined(.002, .1, .03);
+        var first = Snapshot(progress);
+
+        work.Charge();
+        progress.BeginGeometryPass();
+        progress.SetStage("source");
+        progress.SetStage("geometry");
+        progress.LocateNode(85);
+        progress.LocatePrimitive(2);
+        progress.VisitVertex(9);
+        progress.NativeNormalCompleted(.015, .005, .02);
+        progress.Declined(.0007, .02, .002);
+        progress.Refined("Retry declined.");
+        var retry = Snapshot(progress);
+
+        Assert.Equal(.0007, retry["declinedPositionBound"]);
+        Assert.Equal(.02, retry["declinedNormalDegrees"]);
+        Assert.Equal(.002, retry["declinedRawNormalLengthChange"]);
+        Assert.Equal(85, retry["node"]);
+        Assert.Equal(2, retry["primitive"]);
+        Assert.Equal(9, retry["vertex"]);
+        Assert.Equal(85, retry["lastRefusedNode"]);
+        Assert.Equal(9, retry["lastRefusedVertex"]);
+        Assert.Equal(.0007, retry["lastRefusedPositionBound"]);
+        Assert.Equal(.02, retry["lastRefusedNormalDegrees"]);
+        Assert.Equal(.002, retry["lastRefusedRawNormalLengthChange"]);
+        foreach (var key in new[] { "nativeNormal", "lastRefusedNativeNormal" })
+        {
+            var normal = Assert.IsType<Dictionary<string, object?>>(retry[key]);
+            Assert.Equal(.015, normal["idealDirectionErrorDegrees"]);
+            Assert.Equal(.005, normal["destinationArithmeticErrorDegrees"]);
+            Assert.Equal(.02, normal["maximumErrorDegrees"]);
+            Assert.Equal(85, normal["node"]);
+            Assert.Equal(2, normal["primitive"]);
+            Assert.Equal(9, normal["vertex"]);
+        }
+        Assert.Equal(2, retry["attempts"]);
+        Assert.Equal(2L, retry["visitedVertices"]);
+        Assert.Equal(0, retry["acceptedWindows"]);
+        Assert.Equal(1, retry["refinedAttempts"]);
+        Assert.Equal(.002, first["declinedPositionBound"]);
+        Assert.Equal(.1, Assert.IsType<Dictionary<string, object?>>(first["nativeNormal"])["maximumErrorDegrees"]);
+    }
+
+    /// <summary>Captures the public diagnostic payload without inspecting or modifying private progress fields.</summary>
+    /// <param name="progress">The progress owner at the current admission boundary.</param>
+    /// <returns>An owned snapshot attached to an otherwise unchanged diagnostic exception.</returns>
+    private static Dictionary<string, object?> Snapshot(ModelGltfHierarchyProgress progress)
+    {
+        var failure = new NotSupportedException("Progress snapshot.");
+        progress.Attach(failure);
+        return Assert.IsType<Dictionary<string, object?>>(failure.Data[ModelGltfHierarchyProgress.DataKey]);
     }
 
     /// <summary>A supplied witness attribution is copied into the snapshot as scalars and arrays, then cleared with its point.</summary>

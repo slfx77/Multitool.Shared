@@ -74,6 +74,15 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
         _clip = clip;
         _window = window;
         _pending = pending;
+        BeginGeometryPass();
+    }
+
+    /// <summary>Starts fresh current-pass diagnostics without discarding the window, history or cumulative work.</summary>
+    /// <remarks>A completed motion retry must not expose its first pass's declined prefix as current evidence.
+    /// Historical refusals remain separate. This clears fixed scalar fields in constant time and space and
+    /// does not alter source work, attempt counts, elapsed-stage accounting or numerical admission.</remarks>
+    internal void BeginGeometryPass()
+    {
         _declinedPosition = null;
         _declinedNormal = null;
         _declinedLength = null;

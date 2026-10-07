@@ -9,6 +9,39 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Camera-continuity GUI attempt remains incomplete (October 7).**
+
+AWE **d2933f6**, recorded/working Shared **6771da4c**, matches the preceding
+Windows payload. Three bounded attempts launched Jimmy Level1/story 108 and
+closed normally with zero retained native cleanup failures, but all stopped
+in automation setup before camera assertions. Duplicate UIA projections were
+resolved by runtime identity; the final driver targeted Levels under its
+collapsed Maps parent. Its existing `Explore.maps.Levels` ID is correct; the
+driver must first expand Maps or invoke its remembered parent route. No
+application navigation change is justified by that failure.
+
+Both window and screen capture show a black client, including the initial
+shell. Those images were inspected; the cause is not yet isolated between
+composition and capture. There is no fresh visual, camera, panel-retention or
+localization-retention acceptance. Original en-US was confirmed in the final
+attempt. [Exact incomplete receipt](../AweMultitool/docs/validation/awe-camera-continuity-attempt-20261007.json)
+is AWE **dd2e410**; prior failures are retained and the test loop is stopped.
+
+Shared **441f6950** documents the existing drained cancellation ownership on
+ThumbnailCacheControl with a field-scoped S2930 exception. Full Release x64
+WinUI build passes with 546 broader warnings and zero errors; runtime is
+unchanged and no extra test was added. Native-player shutdown also correctly
+remains noncancelable after bridge drainage, so no speculative change was made.
+Existing AWE collision integration already enables visual wall resolution;
+Phong material admission still needs verified source interpretation.
+
+All owned jobs/windows are terminal. Application source/pins and peer claims
+remain untouched; small logs/screenshots only, no backups or payload copies.
+Next: diagnose the black-client/capture boundary and correct parent navigation
+before a fresh focused GUI check; continue independent implementation without
+repeating unchanged animation conversions. All M1-M6/TB1-TB6 remain active.
+
+
 **Independent native animation timelines now export and reimport (October 7).**
 
 Shared **6771da4c** adds a GLB-specific typed timeline overload, structural

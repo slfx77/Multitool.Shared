@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 7: Shared6771da4c and AWE 824dfd2 implement/adopt qualified independent native GLB timeline export/import. 35 Shared and59 AWE cases pass; portable0/0, Windows758/0, receiptd2933f6. Ordinary output playback, no source-carrier execution or numerical relaxation. Coupled/partial blends and real-game/visual/release remain open. Owned jobs terminal; peer claims preserved. |
+| `foundation` | Shared foundation and AWE migration | October 7: AWE dd2e410 records incomplete camera-continuity checks at pin 6771da4c; driver stopped before assertions and client captures are black. All three applications closed normally; no visual acceptance. Shared 441f6950 documents existing cache disposal, Full WinUI 546 warnings/0 errors. Runtime/pins unchanged, peer claims preserved; full program active. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,9 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Bounded GUI attempt and cache ownership — October 7:** AWE dd2e410 records three incomplete same-payload runs at pin6771da4c. UIA duplicate projections and a collapsed Maps parent stopped setup before assertions; the route ID is correct. All owned windows closed normally with zero native cleanup failures, but both capture methods show a black client and no visual acceptance is claimed. Shared441f6950 adds only the scoped S2930 lifetime explanation; Full WinUI546 warnings/0errors. No runtime/pin changes, repeated animation run, backups or publication. Current files and next diagnosis are in WORKING-STATE; peer claims/dirt and full M1-M6/TB1-TB6 remain preserved.
+
 
 - **Independent native timelines delivered — October 7:** Shared6771da4c and AWE 824dfd2 preserve selected independent clips through certified GLB writing, exact final-index metadata, Shared import and actual layered pose evaluation. Source/lowered dependency closures must each have one matching clip owner, positive weight1 and bounded intervals; existing per-clip qualification remains unchanged. 35 Shared/59 AWE distinct passes, final portable0/0 and x64 Windows758/0; receiptd2933f6. AWE recorded/working pin is6771da4c. Source carriers stay nonexecuting; structural separability supersedes the earlier blanket reconstruction prerequisite, not arbitrary blended-playback fidelity. General/coupled timelines, real-game visual and release evidence stay open. Earlier harness/fixture failures preserved; all owned code committed/jobs terminal, no copies/backups/publication. Peer gallery/world/exact-rest claims and dirt preserved; full M1-M6/TB1-TB6 remains active.
 

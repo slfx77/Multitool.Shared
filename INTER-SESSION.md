@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 7: AWE67795b9 fixes loose texture fallback overwrites; receiptb6646c4. 46 focused passes, portable/Windows Full0/0, actual CLI four outputs retain original pixels versus three before. Pin6771da4c unchanged. Black client also occurs without a source; capture-service failure is an unproven lead. Owned jobs terminal, peer claims preserved; full program active. |
+| `foundation` | Shared foundation and AWE migration | October 7: Shared948bfcf5 selected-placement framing and AWE80dd3e3 header-only dialogue resolution delivered; adoption d45d6c6 records pin948bfcf5. 72 Shared/32 AWE focused passes; Full Windows757 warnings/0errors. Actual AWE framing and reviewed screenshots pass; normal native shutdown. Display sleep likely explains earlier black captures, not controlled proof. Owned claims released, peer dirt/pins and full program preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,9 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Selected framing and dialogue delivered — October 7:** Shared948bfcf5 reuses the current camera and inspection presentation to frame exact selected placements; AWE80dd3e3 removes decoded dialogue reconstruction. 72 Shared/32 AWE focused cases pass; Full AWE Windows757/0. Adoption d45d6c6 records pin948bfcf5 and exact payload receipt. Actual GROUND picking/framing/whole-scene checks pass, screenshots reviewed, source/selection/playback retained. First missed automation and earlier test-oracle/invocation failures preserved. Normal captures after display wake require no app/service repair; broader continuity and renderer fidelity stay open. All owned jobs terminal and runtime claims released; peer changes/pins and M1-M6/TB1-TB6 remain preserved. No copies, backups or publication.
+
 
 - **Loose texture outputs preserved — October 7:** AWE67795b9 fixes fallback-name reservations in the common GUI/CLI operation; receiptb6646c4. 46 focused cases pass, portable/Windows Full0/0; actual old CLI reported four successes with three files, repaired CLI retains all four original pixels. Names, failed reservations, container policy and cancellation are preserved except deliberate collision repair. No Shared runtime/pin change; under25KiB regression evidence, no copies/backups/publication. Ordinary no-source GUI also captures black; Desktop Duplication fails and Windows capture service is StopPending, an unproven lead. No new visual acceptance. All owned jobs terminal; peer dirt and full M1-M6/TB1-TB6 remain preserved.
 

@@ -9,6 +9,54 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Selected-placement framing and dialogue allocation delivered (October 7).**
+
+Shared **948bfcf5** adds the localized, accessible `SceneInspection.Frame`
+command through the existing camera owner. It frames the exact selected node's
+current geometry, using the retained inspection presentation and coherent pose;
+source, surface and binding guards reject stale publication. Ordinary whole-scene
+Frame is unchanged. Five existing native scene files, new SceneSelectionFraming,
+the common catalog and focused test wiring comprise this committed slice.
+
+AWE **80dd3e3** reads only dialogue table header columns during voice resolution,
+preserving original decoded rows, identities, parsing rules and cancellation.
+Its two runtime files and new focused test file are committed. The synthetic
+1,024-row case retains 8,232,960 decoded text bytes while allocating 395,456 bytes
+for resolution; this is an allocation regression, not a timing benchmark.
+
+**72 Shared and 32 AWE focused checks pass, none skipped.** Final Full builds
+pass: AWE portable 0 warnings/errors; Shared Windows 104 existing warnings/0
+errors (incremental); actual AWE Windows 757 existing warnings/0 errors. All
+three introduced diagnostics were fixed. Original invalid reporter invocation
+and billboard test-oracle failure remain recorded; the oracle now applies the
+documented rigid mesh correction with unchanged tolerances.
+
+AWE **d45d6c6** adopts recorded/working Shared **948bfcf5** with the
+[consumer receipt](../AweMultitool/docs/validation/awe-selection-framing-dialogue-20261007.json).
+All nine consumer Git blobs match the committed canonical source; the catalog's
+raw newline bytes differ and both hashes are retained. The actual built AWE
+passes picking, selected framing and whole-scene framing on Jimmy Level1/story
+108, preserving source/selection/playback. The accepted hit is GROUND node 158,
+occurrence 130. Initial center-click automation produced no inspection and is
+retained; foreground plus stationary SendInput at a reviewed point passed.
+
+[Before](TestOutput/awe-selection-dialogue-20261007/selection-gui2/before.png)
+and [after selected framing](TestOutput/awe-selection-dialogue-20261007/selection-gui2/after-selection-frame.png)
+were visually reviewed. The existing 25 preview warnings remain. Ordinary
+[startup](TestOutput/awe-selection-dialogue-20261007/awake-startup.png) and scene
+captures are normal after the owner reported sleeping displays, without an app
+repair or service restart. Display/capture state is the likely explanation for
+earlier black images, not a proven controlled sleep/wake diagnosis. The broader
+camera-continuity/navigation/localization suite remains unaccepted.
+
+All owned jobs and windows are terminal, with normal exit and zero retained
+native cleanup failures. Owned runtime claims are released; peer changes and
+all other pins are preserved. No new backup, checkout, payload copy, WSL,
+system-setting change or publication. Next: continue unfinished AWE scene/map
+adoption using actual visual evidence. M1-M6/TB1-TB6, broader animation/material,
+platform, quality and release acceptance remain open.
+
+
 **Loose-texture export collisions repaired (October 7).**
 
 AWE **67795b9** reserves every loose-image fallback before decoding. Authored
@@ -1100,7 +1148,7 @@ scoped exact-Float32 comparison exception `6646f2bc` compiles at `b844acc0`.
 HierarchyNormalizedMatrixMedia04 passes Full isolated Media/test builds with
 201/254 existing warnings, zero errors, and no changed-file diagnostics. All
 126 selected cases pass, including all 15 new cases; no failures or skips.
-Source and retained dependency hashes remain unchanged. Earlier attempts01–03
+Source and retained dependency hashes remain unchanged. Earlier attempts01-03
 are historical memory-admission failures, with attempt02 compiling the earlier
 runtime before test admission expired. The runner now records explicit stages;
 its optional exact-input resume path remains unexecuted.
@@ -1267,7 +1315,7 @@ without retaining a full raw array beside the decoded string. Source-identical
 pin `8ecc8b7c` is adopted in AWE `9f12960`. `StreamedTextPortable02` passes all
 129 focused cases (201 existing Media / 254 test warnings, no new findings).
 `StreamedTextAllocation01` reduces measured allocation about 19.1%, from
-21,025,224 to 16,995,432–17,002,336 bytes for 4 MiB + 1 input, preserving exact
+21,025,224 to 16,995,432-17,002,336 bytes for 4 MiB + 1 input, preserving exact
 text and independently framed hashes. This is allocation, not RSS/time evidence.
 `StreamedTextAwePortable01` passes Full Media/app/test compilation (201/0/16
 existing warnings); its initial invalid runner filter is corrected without
@@ -1431,7 +1479,7 @@ All six milestones and TB1-TB6 stay active and incomplete.
 
 Previous verified component:
 
-**Animated transmission integrated — Shared runtime `7c30743`, verified
+**Animated transmission integrated - Shared runtime `7c30743`, verified
 pin `31605bc`; AWE adoption `3de7d42`, tested `da60d70`, records `73a8445`.**
 Static transmission and exact texture occurrences now survive source summaries,
 composition, GLB/Blender export and native UV animation. Blender uses package 11
@@ -1454,7 +1502,7 @@ NMT with all six milestones and TB1-TB6 active.
 
 Previous verified component:
 
-**AWE retained Granny texture streaming verified — runtime `3c75f6e`, tested
+**AWE retained Granny texture streaming verified - runtime `3c75f6e`, tested
 source `4c3449c`, records `4a6e4d2`, unchanged Shared pin `7825bd3`.**
 The production Granny1/2 preview/conversion resolver uses Shared snapshots and
 first-frame image decoding. Unknown-length sibling inputs spool with bounded
@@ -1483,7 +1531,7 @@ TB1-TB6 remain active.
 
 Previous verified component:
 
-**BMT production mesh residency verified — runtime `618ece87`, corrected tests
+**BMT production mesh residency verified - runtime `618ece87`, corrected tests
 `77d3473b`, exact Shared pin `a8617ef`.** The real world cache delegates admission,
 publication and completed-release accounting to Shared. Batch, skinner and recording
 pins retain exact identities; uncertain submission never publishes. Native upload
@@ -1516,7 +1564,7 @@ publication; peer files and other consumer pins remain preserved.
 
 Previous completed component:
 
-**BMT fixed reference pipelines adopted — `bfd5c059`, unchanged Shared pin
+**BMT fixed reference pipelines adopted - `bfd5c059`, unchanged Shared pin
 `d455164`.** The actual application factory delegates mandatory opaque/coverage,
 shadow/mirror, optional game specializations, grass, eye and skin pipelines to
 existing Shared dependent-root families and keyed caches. BMT retains shader
@@ -1548,7 +1596,7 @@ peer edits, storage and publication remain unchanged.
 
 Previous AWE adoption checkpoint:
 
-**AWE rendering foundation adopted — built source `9ec200a`, Shared pin `7825bd3`.**
+**AWE rendering foundation adopted - built source `9ec200a`, Shared pin `7825bd3`.**
 The canonical AWE checkout now consumes the extracted compiler, programmable
 pipelines, declared passes, public recording adapter, submission retirement and
 owned descriptor tables through its existing Shared SceneRenderer. Commit
@@ -1582,7 +1630,7 @@ proof and physical arena accounting. All six milestones and TB1-TB6 remain activ
 
 Previous resource-cache checkpoint:
 
-**Exact-entry resource publication integrated — Shared runtime `d3e162c`.**
+**Exact-entry resource publication integrated - Shared runtime `d3e162c`.**
 Core now owns bounded reservation, candidate publication, pinned borrowing and
 retryable retirement for native-resource caches. The byte and entry limits include
 pending and retiring owners. An exact accepted candidate can replace the resident;
@@ -1612,7 +1660,7 @@ milestones, TB1-TB6 and AWE/full application fidelity/release gates remain open.
 
 Previous descriptor checkpoint:
 
-**Owned descriptor residency integrated — Shared `6959576`, runtime `1a82883`.**
+**Owned descriptor residency integrated - Shared `6959576`, runtime `1a82883`.**
 Core's bounded contiguous range leases and the native shader descriptor owner
 replace raw heap construction and handle arithmetic in the actual scene texture,
 material, sampler and opaque-pass tables. Exact allocation identities prevent an
@@ -1638,7 +1686,7 @@ TB1-TB6, actual application adoption and game-world acceptance remain open.
 
 Previous submission publication checkpoint:
 
-**Submission publication integrated — Shared `c6309fa`, runtime `9855609`.**
+**Submission publication integrated - Shared `c6309fa`, runtime `9855609`.**
 Core's existing retirement owner now supplies bounded, reference-deduplicated
 submission participants with explicit submitted, definitely abandoned and uncertain
 outcomes. Shared's device dispatches actual Execute facts before Present; later
@@ -1667,7 +1715,7 @@ complete world cache or game-world acceptance. All six milestones/TB1-TB6 remain
 
 Previous submission retirement checkpoint:
 
-**Submission resource retirement integrated — Shared `c960c25`, runtime `88f81fa`.**
+**Submission resource retirement integrated - Shared `c960c25`, runtime `88f81fa`.**
 Core now owns bounded recording/submission/fence retirement bookkeeping, extracted
 from BMT donor `8108af41`. Shared's existing Direct3D12Device supplies its actual
 execute, signal, completion and abandonment facts. The scoped public
@@ -1707,7 +1755,7 @@ and TB1-TB6 remain active.
 
 Previous public recording checkpoint:
 
-**Public native recording integrated — Shared `013e96e` (runtime `5525228`).**
+**Public native recording integrated - Shared `013e96e` (runtime `5525228`).**
 `Direct3D12RenderContext` now lets an application renderer prepare resources and
 record its own shaders on Shared's stock native device/surface/fence owners.
 Scoped contexts and device-wide guards reject reentry and premature ownership
@@ -1741,7 +1789,7 @@ application adoption and all six milestones/TB1-TB6 remain outstanding.
 
 Previous transmission checkpoint:
 
-**Sharp transmission sample repair verified — `d5cc13b` (runtime `8d0110c`).**
+**Sharp transmission sample repair verified - `d5cc13b` (runtime `8d0110c`).**
 Canonical Shared now retains a bounded original-sample opaque copy alongside its
 resolved roughness mips. Only transmissive four-sample draws use sample-frequency
 shading. Combined adapter-aligned allocations are admitted before replacement;
@@ -1778,7 +1826,7 @@ adoption, all six milestones and TB1-TB6 remain outstanding.
 
 Previous pass checkpoint (the transmission defect below is now repaired):
 
-**Declared native passes implemented — `67b03cb`; transmission acceptance remains open.** Canonical `Shaders/ShaderPass*` supplies
+**Declared native passes implemented - `67b03cb`; transmission acceptance remains open.** Canonical `Shaders/ShaderPass*` supplies
 caller-ordered dependencies, exact subresource transitions, UAV ordering, native
 binding admission and mandatory success-only caller rebinding. The real
 `SceneOpaqueSnapshot` copy/mip path and `SceneRenderer` now use it. BMT donor
@@ -1808,7 +1856,7 @@ Receipts: `DeclaredPassNativeBuild01`, `NativeTests01`, `GalleryBuild01`,
 all leases; all checks are terminal. No consumer pin, peer source, backup or
 publication changed. The pass-file claim is released; the program stays active.
 
-**Programmable pipeline ownership verified — Shared `67ca4fe`.** Canonical
+**Programmable pipeline ownership verified - Shared `67ca4fe`.** Canonical
 changes are `WinUI.Direct3D12.Shaders/ShaderPipelineResources.cs`, that project's
 references/locks, `Scenes/ScenePipelineResources.cs`, two native test files and
 the shader component document. The default renderer now delegates root/PSO
@@ -1831,7 +1879,7 @@ terminal. Next: extract BMT pass binding/restoration and scheduling, followed by
 resource/world residency and actual BMT rendering-path adoption. This advances
 construction/ownership and does not complete the BYOS or application migration gate.
 
-**SA-K4 implemented and verified — Shared `303ce00`.** Oversized GLB fidelity
+**SA-K4 implemented and verified - Shared `303ce00`.** Oversized GLB fidelity
 carriers automatically summarize identical morph declarations within exact
 mesh/primitive domains. Inclusive sparse ranges retain every target; known error
 observations use their maximum and remain separate from unknown observations.
@@ -1851,7 +1899,7 @@ and retail Redguard cover-row update; no consumer source or pin changed. File
 claims are released and all checks are terminal. AWE migration and the BMT-first
 BYOS extraction below remain the active program; this does not complete them.
 
-**SA-K3 implemented and verified — Shared `77e1f8a`, runtime `73a1fbb`.** GLB
+**SA-K3 implemented and verified - Shared `77e1f8a`, runtime `73a1fbb`.** GLB
 selection omits and reports vector/scalar morph tracks for directly declared,
 unselected exclusive members. Selected motion, clip indices, original clock
 windows and source data remain intact; a held endpoint prevents shorter playback
@@ -2197,7 +2245,7 @@ independent destination actions use Shared ownership. Its actual export and
 pending-picker interaction checks remain open. Scripts/Gen4 ordinary exports and
 Gen4's unopened format caption retain their earlier passing evidence below.
 
-**Scripts export ownership integrated — AWE runtime `90e1d29`, unchanged Shared pin `2efa1a6`.**
+**Scripts export ownership integrated - AWE runtime `90e1d29`, unchanged Shared pin `2efa1a6`.**
 `ScriptsTab.Export.cs`, `ScriptsTab.DialogueExport.cs`, `ScriptsTab.xaml.cs` and
 `ScriptsTab.Audio.cs` now use existing `ExclusiveWorkflowOperation` owners for
 file/TSV exports, voice exports and independent destination browsing. Local busy
@@ -2213,7 +2261,7 @@ and concurrent voice-export interaction remain open. No new portable tests: this
 wiring is excluded from the portable application target. All claims released;
 checks terminal, no running AWE. Shared runtime and other consumer pins unchanged.
 
-**Verified GLB property animation — AWE `1f1cdaf`, exact Shared pin `2efa1a6`.**
+**Verified GLB property animation - AWE `1f1cdaf`, exact Shared pin `2efa1a6`.**
 Material color/alpha/emission/specular, UV-transform and visibility import are
 preserved through AWE's metadata/matrix adapters. Hidden rest survives composition,
 exports and pose evaluation, including scenes without a property bank.
@@ -2237,8 +2285,8 @@ retirement, consolidated GUI/lifecycle/private-game checks, quality and locked
 publish/platform acceptance remain. AWE continues before NMT. Earlier checkpoint
 sections below retain their historical acceptance states.
 
-**Files verified-idle portraits â€” AWE runtime `e5656f3`, main `b35f909`, unchanged Shared pin `ac42ed0`.**
-Files now reuses Modelsâ€™ exact Negatron membership and measured LCP idle evidence
+**Files verified-idle portraits �?" AWE runtime `e5656f3`, main `b35f909`, unchanged Shared pin `ac42ed0`.**
+Files now reuses Models�?T exact Negatron membership and measured LCP idle evidence
 through retained source-relative reads. Executable/scene evidence, model, clip and
 consumed textures share a fingerprint; recipe v3 retains role/revision and fallback
 identity. Explicit selections win. Duplicate or unavailable automatic clips retain
@@ -2255,10 +2303,10 @@ and checks terminal. Other consumers/peer files unchanged; no backups or publica
 AWE remains active before NMT. Native transmission still blocks a class of imported
 GLB previews and must be implemented/validated before that browser fallback retires.
 
-**AWE shared waveform adoption and Files portraits â€” runtime `1d941ed`, main `bbe4621`, Shared pin `ac42ed0`.**
+**AWE shared waveform adoption and Files portraits �?" runtime `1d941ed`, main `bbe4621`, Shared pin `ac42ed0`.**
 Audio, Scripts and Files remove eager PCM preparation and hard-coded waveform
-cache overrides, using Sharedâ€™s existing deferred selected-track analysis. Files
-uses Modelsâ€™ verified Granny face framing; recipe v2 invalidates prior full-body
+cache overrides, using Shared�?Ts existing deferred selected-track analysis. Files
+uses Models�?T verified Granny face framing; recipe v2 invalidates prior full-body
 artwork while preserving source-default pose/timeline. The obsolete application
 PCM factory is deleted; golden prepared-byte/sample checks remain.
 
@@ -2282,7 +2330,7 @@ and the exact submodule pin; portable/CLI code is unchanged.
 
 Locked Windows Release passes with 26 existing warnings, zero errors and no
 changed-file diagnostics. Actual AWE verifies Textures' invalid-path message,
-direct export with exact 64Ã—64 pixel readback, retained destination/preview and
+direct export with exact 64A-64 pixel readback, retained destination/preview and
 live common-caption/status localization. Scripts' native field is also observed.
 Receipts: `ExportDestinationsAweGui01`. PID47928 closed normally after the sole
 launch; System-default language restored. All source claims are released and
@@ -2318,7 +2366,7 @@ and Recovery remove their local exclusive-action controllers in favor of
 `Core/Workflows/ExclusiveWorkflowOperation`, retaining their existing job/scan
 cancellation and application status policy. Models, Files and Audio transfer
 optional producer/source ownership to the existing `ThumbnailLoader`; final
-retirement drains worker â†’ decoder â†’ input lease. Failed retirement retains its
+retirement drains worker �+' decoder �+' input lease. Failed retirement retains its
 owner and unreleased dependencies without retry. AWE's 70-line
 `ModelThumbnailSession` is deleted, and combined workflow retirement retains all
 failures. Other consumer pins and peer source remain untouched.
@@ -2340,7 +2388,7 @@ checkpoint text below retains its original acceptance state.
 Shared `294f34d` supplies the native `Operations/OutputFolderControl`, used by AWE
 Scenes `a1ae2fc`; valid absolute paths need no stock-picker interaction. Browse
 remains optional. Actual GUI validation confirms inline relative-path rejection,
-two exact 4Ã—4 scene-grid PNGs in their relative folders, default-grid skipping,
+two exact 4A-4 scene-grid PNGs in their relative folders, default-grid skipping,
 retained destination/format/preview and live pseudo-localization. System-default
 language was restored and PID29484 closed normally after the one announced launch.
 
@@ -2733,7 +2781,7 @@ private fixtures, callable reviews and all remaining six-milestone/TB1-TB6 gates
 stay open. Shared runtime and other application pins are unchanged. Peer changes
 are preserved; no backup generations, extra checkouts or publication.
 
-**Previous checkpoint: native audio artwork (Milestone 3 / TB2â€“TB3).** Canonical
+**Previous checkpoint: native audio artwork (Milestone 3 / TB2�?"TB3).** Canonical
 Shared `d2596c5` supplies bounded Windows artwork through the existing media
 thumbnail path and common persistent cache. AWE main `63ad4d6`, tested runtime
 `a23bf59`, pins that exact commit. Audio and Files adopt it without separate image
@@ -2805,7 +2853,7 @@ migration and acceptance stay incomplete.
 
 **Previous increment: compressed DDS in native scene import (Milestones 3/4).**
 Shared **0a5dd2d** adds `DdsSceneImageDecoder` to the existing GLB image reader.
-BC1â€“BC5 UNORM and typed BC7 use the shared tile decoders for every authored mip.
+BC1�?"BC5 UNORM and typed BC7 use the shared tile decoders for every authored mip.
 Partial chains, raw samples, independent PNG fallback identity, sampler/UV/material
 bindings and source metadata remain. Canonical RGBA8 retains its existing path;
 unsupported formats/alpha interpretations remain explicit. No GPU shader or game
@@ -3224,7 +3272,7 @@ Receipts are under canonical Shared `TestOutput/archive-waveform-20260914/`.
 | `ReflectedFacesPythonTests01` | **56c5f3a**: admission timed out; Python tests did not execute. |
 | `ReflectedFaceProbe01` / `ReflectedFaceProbe02/Attempt02` | Standalone Blender 5.1.1 EEVEE renders establish native handedness; the normal-preserving graph passes 16 saved/reopened observations. DrawnWinding runtime correspondence now passes Integration04; AuthoredFront remains pending. |
 | `TypedFacingAweBuild01/Tests01/Gui01` | Tested **76d1dc2**, exact Shared **c7bb6e9**: portable Release (37 existing warnings), all **227** selected cases and Windows GUI Release (zero warnings/errors) pass. GUI compiled, not launched; main **5579066** adds the adoption record. |
-| `TypedFacingBlenderBuild04/Integration04` | **c7bb6e9**: Release passes with two existing warnings. Real Blender 5.1.1 saves/reopens all ten constructions; 13 placements Ã— 15 camera/time requests = **195** matrix/geometry observations, exact determinant signs and repeatability, no playback callbacks. |
+| `TypedFacingBlenderBuild04/Integration04` | **c7bb6e9**: Release passes with two existing warnings. Real Blender 5.1.1 saves/reopens all ten constructions; 13 placements A- 15 camera/time requests = **195** matrix/geometry observations, exact determinant signs and repeatability, no playback callbacks. |
 | `TypedFacingCoreBuild01/Tests01` | **c7bb6e9**: Core Release (45 existing warnings), all **42** focused presentation cases pass; exact unfaced original/inherited correction retained. |
 | `TypedFacingBlenderTests01` | **805d4c7**, unchanged C# construction/reporting through c7bb6e9: all **102** portable classification/package/animation cases pass. |
 | `TypedFacingPythonTests01` | **c7bb6e9**: all **96** importer methods pass with mocked Blender surfaces. |

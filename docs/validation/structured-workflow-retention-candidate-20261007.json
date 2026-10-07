@@ -35,6 +35,20 @@
       "warnings": 286,
       "errors": 0,
       "elapsedSeconds": 91.28
+    },
+    {
+      "log": "workflow-gallery-build4.log",
+      "sha256": "A8F8CAC3EF66F0C2CDBEE83B9D213534CB45FBD12BD0396D02358F24527142F8",
+      "warnings": 929,
+      "errors": 0,
+      "elapsedSeconds": 197.08
+    },
+    {
+      "log": "workflow-gallery-build5.log",
+      "sha256": "82AE4C163BD12B0373C8999A067A81F3EB20E5FFC0BAC04DFBADF2EB3E517ECC",
+      "warnings": 268,
+      "errors": 0,
+      "elapsedSeconds": 109.47
     }
   ],
   "nativeProbes": [
@@ -70,6 +84,30 @@
       "exitCode": 1,
       "passedChecks": 3,
       "failedCheck": 4,
+      "remainingChecks": "unrun",
+      "released": true,
+      "windowClosed": true
+    },
+    {
+      "directory": "workflow-probe4",
+      "runSha256": "C0F3B7822C4444D1052BEE91ED1C3E0D99DC2E776362D4E133E19835F20C15E7",
+      "nativeSha256": "0DB69038C5B1BE4C2F42F6F748C0C059BCFAF1E41764E3D50135DE2BCF063316",
+      "passed": false,
+      "exitCode": 1,
+      "passedChecks": 3,
+      "failedCheck": 4,
+      "remainingChecks": "unrun",
+      "released": true,
+      "windowClosed": true
+    },
+    {
+      "directory": "workflow-probe5",
+      "runSha256": "016FA5AD9FA33E3772697D953337F2EE9DDB951CDDF1F535B814D638990E21CB",
+      "nativeSha256": "520A88380739B28ECE1B880B2F2F291B664022F059A5C44F9978AA49977CF46D",
+      "passed": false,
+      "exitCode": 1,
+      "passedChecks": 4,
+      "failedCheck": 5,
       "remainingChecks": "unrun",
       "released": true,
       "windowClosed": true
@@ -116,9 +154,22 @@
     "priorReceipt": "docs/validation/awe-timeline-candidate-withdrawal-20261007.json"
   },
   "limits": [
-    "Original 12 native dialogue gates remain required; new metadata checks do not replace them.",
-    "Build 3 completed with 286 warnings and zero errors in 91.28 seconds. Local probe XML-documentation warnings are being repaired; no validation rerun is claimed.",
-    "No accepted pin or application acceptance. Candidate AWE build/GUI result is pending and is not recorded here.",
-    "No tooltip fix or cause of the baseline blank controls is established."
-  ]
+    "Original 12 native dialogue gates and all five added checks remain required. Probe5 reached only check5.",
+    "Build4:929 warnings/0 errors,197.08s; build5:268 warnings/0 errors,109.47s. These include dependency diagnostics and are not clean release gates.",
+    "No accepted pin, application playback acceptance or timestamp-hover repair. The initial blank transport cause remains unresolved.",
+    "Earlier failed probes remain historical evidence; later diagnosis does not convert them into passes."
+  ],
+  "latestFindings": {
+    "probe4": "A late outer Loaded notification was the only failed retention conjunct. Zero Unloaded events, identical visual ancestry and roots, all native owners, final waveform, native Normal state and the paused 2-second clock were retained. Progressive waveform completion is now awaited before identity capture.",
+    "probe5": "Initially hidden StackPanel workflow now matches the application composition. Paused insertion passes. Playing removal retains all native ownership/presentation/clock conditions, but check 5 still fails a metadata-removal assertion. Remaining checks did not run; pooled visual versus active presentation is not yet distinguished.",
+    "policy": "Loaded is diagnostic, while every Unloaded event, owner replacement, ancestry change, inactive native control, missing caption or clock failure still fails. No production playback workaround was added.",
+    "actualAwe": "Runtime4 still fails initial stock-control readiness. AWE receipt awe-dialogue-mount-candidate-20261007.json records the actual candidate separately; no gallery result establishes its repair."
+  },
+  "pendingProbeCorrection": {
+    "path": "tools/Slfx77.Multitool.ControlGallery/NativeDialogueProbeWindow.cs",
+    "sha256": "087C4751D6C4D1E5B947D2CC6B3A8AB5831D8C46F63CA29AB042628D92742974",
+    "built": false,
+    "run": false,
+    "behavior": "Insertion/removal metadata checks require a currently admitted ListView container with matching item and visible ancestry. Bounded diagnostics retain hidden/recycled matches. All native identity, lifetime, clock and 17 named checks remain required. This correction is unverified; probe5 remains failed."
+  }
 }

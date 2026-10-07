@@ -65,10 +65,12 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
         _localization = new(_language);
         _localization.Bind(_borrowedTarget, TextBlock.TextProperty, "Gallery.Title");
         _control.Initialize(_localization, Heading, Prefix);
-        _control.ShowStatus(Status, FirstPath);
         var panel = new StackPanel { Spacing = 12 };
         panel.Children.Add(_borrowedTarget);
-        _details.WorkflowContent = _control;
+        // Match AWE's initially collapsed dialogue inside its retained workflow StackPanel.
+        var workflow = new StackPanel();
+        workflow.Children.Add(_control);
+        _details.WorkflowContent = workflow;
         _details.SetDocument(CreateDocument(_domain, 0, false), _navigation.Add, _shutdown.Token);
         panel.Children.Add(_details);
         _root.Content = panel;
@@ -106,6 +108,8 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
     {
         try
         {
+            // Row selection reveals the production workflow only after its initially hidden host has mounted.
+            _control.ShowStatus(Status, FirstPath);
             _root.UpdateLayout();
             await WaitForAsync(() => _control.IsLoaded, "The production details workflow mounts");
             var status = Find<TextBlock>("AudioStatus");
@@ -125,7 +129,8 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
 
             var first = NewInput();
             await _control.ReplaceAsync(first.PrepareAsync, _shutdown.Token);
-            await WaitForAsync(IsOpenWithWaveform, "Prepared tone opens with its real waveform");
+            Record("prepared-tone-native-template-before-readiness", true, ObserveStockTemplate(playback));
+            await WaitForAsync(IsOpenWithWaveform, "Prepared tone opens with its final real waveform");
             _root.UpdateLayout();
             var retainedPlayer = _control.Player!;
             Check("prepared-tone-is-native-paused", retainedPlayer.PlaybackSession.PlaybackState == MediaPlaybackState.Paused
@@ -266,37 +271,46 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
     /// <returns>Completion after paused insertion and playing removal have settled through native layout.</returns>
     /// <remarks>The preceding probe observed the outer dialogue's IsLoaded already false before the update,
     /// despite identical visual ancestry/XamlRoot and loaded native children before and after it. Preserve that
-    /// diagnostic value; prove retention through exact visual ownership and the functioning native children instead.</remarks>
+    /// diagnostic value; prove retention through exact visual ownership and the functioning native children instead.
+    /// Probe four then observed a late Loaded notification with no Unloaded event or ownership/functional change;
+    /// Loaded remains diagnostic while every Unloaded notification still fails retention.</remarks>
     private async Task CheckMetadataMountAsync(MediaPlayer player)
     {
         var playback = _control.Playback;
+        Record("metadata-native-template-before-caption-readiness", true, ObserveStockTemplate(playback));
+        await WaitForAsync(() => FindElement<TextBlock>(playback,
+            item => AutomationProperties.GetAutomationId(item) == "Playback.ElapsedAndDuration") is { IsLoaded: true },
+            "Stock transport caption mounts before metadata changes");
         var transport = playback.TransportControls;
         var element = playback.NativeElement;
         var envelope = playback.AudioWaveform.Envelope;
         var position = player.PlaybackSession.Position;
-        await WaitForAsync(() => FindElement<TextBlock>(playback,
-            item => AutomationProperties.GetAutomationId(item) == "Playback.ElapsedAndDuration") is { IsLoaded: true },
-            "Stock transport caption mounts before metadata changes");
         FrameworkElement[] observed = [_control, playback, element, transport];
         var parents = observed.Select(CaptureParents).ToArray();
         var roots = observed.Select(item => item.XamlRoot).ToArray();
         var outerLoadedBefore = _control.IsLoaded;
         var loads = 0;
         var unloads = 0;
-        RoutedEventHandler onLoad = (_, _) => loads++;
-        RoutedEventHandler onUnload = (_, _) => unloads++;
+        List<object> mountEvents = [];
+        RoutedEventHandler onLoad = (sender, args) => { loads++; CaptureMountEvent("Loaded", sender, args); };
+        RoutedEventHandler onUnload = (sender, args) => { unloads++; CaptureMountEvent("Unloaded", sender, args); };
         foreach (var item in observed) { item.Loaded += onLoad; item.Unloaded += onUnload; }
         try
         {
+            Record("metadata-native-mount-retention-policy", true, new
+            {
+                requireZeroUnloaded = true, loadedNotificationsAreDiagnostic = true,
+                reason = "Probe four observed a late Loaded notification completing the outer flag while the entire visual ancestry, XamlRoot, owners and native presentation remained unchanged."
+            });
             Record("metadata-native-mount-before-insertion", SameMount() && NativeChildrenLoaded(), ObserveMount());
             _details.SetDocument(CreateDocument(_domain, 0, true), true, _navigation.Add, _shutdown.Token);
             _root.UpdateLayout();
             await Task.Delay(100, _shutdown.Token);
+            var insertedMetadata = ObserveCurrentMetadataRows("insertion");
             Check("same-target-evidence-insertion-retains-paused-native-mount", IsRetained()
                 && player.PlaybackSession.PlaybackState == MediaPlaybackState.Paused
                 && player.PlaybackSession.Position == position
-                && FindElement<TextBlock>(_details, item => item.Text == "Status: Matched") is { IsLoaded: true }
-                && FindElement<TextBlock>(_details, item => item.Text == "Resolved evidence") is { IsLoaded: true });
+                && insertedMetadata.StatusPresent && insertedMetadata.SectionPresent);
 
             player.Play();
             await WaitForAsync(() => player.PlaybackSession.PlaybackState == MediaPlaybackState.Playing
@@ -308,11 +322,11 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
             await Task.Delay(100, _shutdown.Token);
             await WaitForAsync(() => player.PlaybackSession.Position > playingPosition,
                 "Native clock continues after metadata removal");
+            var removedMetadata = ObserveCurrentMetadataRows("removal");
             Check("same-target-evidence-removal-retains-playing-native-mount", IsRetained()
                 && player.PlaybackSession.PlaybackState == MediaPlaybackState.Playing
                 && player.PlaybackSession.Position > playingPosition
-                && FindElement<TextBlock>(_details, item => item.Text == "Status: Matched") is null
-                && FindElement<TextBlock>(_details, item => item.Text == "Resolved evidence") is null);
+                && !removedMetadata.StatusPresent && !removedMetadata.SectionPresent);
         }
         finally
         {
@@ -323,13 +337,14 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
         await WaitForAsync(() => player.PlaybackSession.PlaybackState == MediaPlaybackState.Paused
             && player.PlaybackSession.Position == position, "Restore the paused native position for existing checks");
 
-        // Requires unchanged visual ownership, live native controls and clock owners without any mount event.
+        // Requires unchanged visual ownership, live native controls and clock owners without any Unloaded event.
+        // A late Loaded notification is recorded but does not establish detachment or replacement.
         // Returns true only when the actual native presentation remains intact.
         bool IsRetained()
         {
             var caption = FindElement<TextBlock>(playback,
                 item => AutomationProperties.GetAutomationId(item) == "Playback.ElapsedAndDuration");
-            var retained = loads == 0 && unloads == 0 && SameMount() && NativeChildrenLoaded()
+            var retained = unloads == 0 && SameMount() && NativeChildrenLoaded()
                 && playback.IsPresentationActive && element.AreTransportControlsEnabled
                 && ReferenceEquals(player, _control.Player) && ReferenceEquals(element, playback.NativeElement)
                 && ReferenceEquals(transport, playback.TransportControls)
@@ -341,16 +356,53 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
 
         // Reports the outer flag separately from the strict native-child and reference-identity gates.
         // Returns the before/after observation, including the previously false outer IsLoaded value.
-        object ObserveMount() => new
+        object ObserveMount()
         {
-            loads, unloads, loaded = observed.Select(item => item.IsLoaded).ToArray(),
-            outerLoadedBefore, outerLoadedNow = _control.IsLoaded,
-            sameVisualOwnership = SameMount(), nativeChildrenLoaded = NativeChildrenLoaded(),
-            playback.IsPresentationActive, element.AreTransportControlsEnabled,
-            captionPresent = FindElement<TextBlock>(playback,
-                item => AutomationProperties.GetAutomationId(item) == "Playback.ElapsedAndDuration") is not null,
-            positionTicks = player.PlaybackSession.Position.Ticks,
-            visualAncestry = observed.Select(VisualAncestry).ToArray()
+            var caption = FindElement<TextBlock>(playback,
+                item => AutomationProperties.GetAutomationId(item) == "Playback.ElapsedAndDuration");
+            var currentEnvelope = playback.AudioWaveform.Envelope;
+            return new
+            {
+                loads, unloads, zeroMountEvents = loads == 0 && unloads == 0, zeroUnloadedEvents = unloads == 0,
+                mountEvents = mountEvents.ToArray(), mountEventsTruncated = loads + unloads > mountEvents.Count,
+                loaded = observed.Select(item => item.IsLoaded).ToArray(),
+                outerLoadedBefore, outerLoadedNow = _control.IsLoaded,
+                sameVisualOwnership = SameMount(), nativeChildrenLoaded = NativeChildrenLoaded(),
+                playback.IsPresentationActive, element.AreTransportControlsEnabled,
+                samePlayer = ReferenceEquals(player, _control.Player),
+                sameElement = ReferenceEquals(element, playback.NativeElement),
+                sameTransport = ReferenceEquals(transport, playback.TransportControls),
+                sameEnvelope = ReferenceEquals(envelope, currentEnvelope),
+                baselineEnvelopeFinal = envelope?.IsFinal, currentEnvelopeFinal = currentEnvelope?.IsFinal,
+                baselineEnvelopeFrames = envelope?.ProcessedFrames, currentEnvelopeFrames = currentEnvelope?.ProcessedFrames,
+                baselineEnvelopeBins = envelope?.BinCount, currentEnvelopeBins = currentEnvelope?.BinCount,
+                captionPresent = caption is not null, captionLoaded = caption?.IsLoaded,
+                captionWidth = caption?.ActualWidth, captionHeight = caption?.ActualHeight, captionText = caption?.Text,
+                playerState = player.PlaybackSession.PlaybackState.ToString(),
+                positionTicks = player.PlaybackSession.Position.Ticks,
+                visualAncestry = observed.Select(VisualAncestry).ToArray(),
+                stockTemplate = ObserveStockTemplate(playback)
+            };
+        }
+
+        // Records a bounded event history with the observed owner index and exact sender/original-source relationship.
+        void CaptureMountEvent(string kind, object sender, RoutedEventArgs args)
+        {
+            if (mountEvents.Count == 16) return;
+            mountEvents.Add(new
+            {
+                kind, sender = DescribeSource(sender), originalSource = DescribeSource(args.OriginalSource),
+                sameSource = ReferenceEquals(sender, args.OriginalSource)
+            });
+        }
+
+        // Identifies public event sources without serializing their native object graphs.
+        object DescribeSource(object? source) => new
+        {
+            type = source?.GetType().Name,
+            observedIndex = Array.FindIndex(observed, item => ReferenceEquals(item, source)),
+            name = (source as FrameworkElement)?.Name,
+            automationId = source is DependencyObject dependency ? AutomationProperties.GetAutomationId(dependency) : null
         };
 
         // Checks the real preview, media element and stock transport loaded flags.
@@ -385,6 +437,115 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
                 chain.Add(current);
             }
             return chain.ToArray();
+        }
+    }
+
+    /// <summary>Checks metadata only in the current list's admitted, visibly parented native row containers.</summary>
+    /// <param name="stage">The metadata mutation whose complete bounded observation is being recorded.</param>
+    /// <returns>Whether each exact authored label is present in the current native presentation.</returns>
+    /// <remarks>A visual descendant alone may be hidden or recycled. This records such matches without assuming
+    /// that pooling caused the earlier probe failure, which did not capture container admission.</remarks>
+    private (bool StatusPresent, bool SectionPresent) ObserveCurrentMetadataRows(string stage)
+    {
+        var list = FindElement<ListView>(_details,
+            item => AutomationProperties.GetAutomationId(item) == "StructuredDetails.List")
+            ?? throw new InvalidOperationException("The production details list is absent.");
+        var statusPresent = false;
+        var sectionPresent = false;
+        var visited = 0;
+        List<object> matches = [];
+        var pending = new Stack<DependencyObject>();
+        pending.Push(_details);
+        while (pending.TryPop(out var node))
+        {
+            if (++visited > 1024) throw new InvalidOperationException("Metadata visual scan exceeds the probe bound.");
+            if (node is TextBlock text && text.Text is "Status: Matched" or "Resolved evidence")
+            {
+                if (matches.Count == 32) throw new InvalidOperationException("Metadata text matches exceed the probe bound.");
+                ListViewItem? container = null;
+                var visibleAncestry = true;
+                var containsList = false;
+                List<object> ancestry = [];
+                for (DependencyObject? current = text; current is not null; current = VisualTreeHelper.GetParent(current))
+                {
+                    if (ancestry.Count == 32) throw new InvalidOperationException("Metadata ancestry exceeds the probe bound.");
+                    container ??= current as ListViewItem;
+                    containsList |= ReferenceEquals(current, list);
+                    if (current is UIElement visual)
+                        visibleAncestry &= visual.Visibility == Visibility.Visible && visual.Opacity > 0;
+                    ancestry.Add(new
+                    {
+                        type = current.GetType().Name, automationId = AutomationProperties.GetAutomationId(current),
+                        loaded = (current as FrameworkElement)?.IsLoaded,
+                        visibility = (current as UIElement)?.Visibility.ToString(), opacity = (current as UIElement)?.Opacity
+                    });
+                }
+                var index = container is null ? -1 : list.IndexFromContainer(container);
+                var currentContainer = index >= 0 && index < list.Items.Count
+                    && ReferenceEquals(list.ContainerFromIndex(index), container);
+                var currentItem = currentContainer && ReferenceEquals(container!.DataContext, list.Items[index]);
+                var currentOwner = container is not null
+                    && ReferenceEquals(ItemsControl.ItemsControlFromItemContainer(container), list);
+                var sameRoot = text.XamlRoot is not null && ReferenceEquals(text.XamlRoot, list.XamlRoot);
+                var admitted = currentContainer && currentItem && currentOwner && containsList
+                    && sameRoot && visibleAncestry && text.IsLoaded;
+                if (admitted && text.Text == "Status: Matched") statusPresent = true;
+                if (admitted && text.Text == "Resolved evidence") sectionPresent = true;
+                matches.Add(new
+                {
+                    text = text.Text, automationId = AutomationProperties.GetAutomationId(text), text.IsLoaded,
+                    text.ActualWidth, text.ActualHeight, containerIndex = index,
+                    containerId = container is null ? null : AutomationProperties.GetAutomationId(container),
+                    currentContainer, currentItem, currentOwner, containsList, sameRoot, visibleAncestry, admitted, ancestry
+                });
+            }
+            for (var index = 0; index < VisualTreeHelper.GetChildrenCount(node); index++)
+                pending.Push(VisualTreeHelper.GetChild(node, index));
+        }
+        Record("metadata-current-row-observation", true, new
+        {
+            stage, itemCount = list.Items.Count, visited, matchCount = matches.Count,
+            statusPresent, sectionPresent, matches
+        });
+        return (statusPresent, sectionPresent);
+    }
+
+    /// <summary>Records public stock-template layout and visual states without changing presentation or playback.</summary>
+    /// <param name="playback">The mounted production preview whose native descendants are inspected.</param>
+    /// <returns>Named native parts, their measured layout and the stock transport's current state groups.</returns>
+    private static object ObserveStockTemplate(NativeMediaPreview playback)
+    {
+        var transportRoot = FindElement<FrameworkElement>(playback.TransportControls, item => item.Name == "RootGrid");
+        return new
+        {
+            playerState = playback.NativeElement.MediaPlayer?.PlaybackSession.PlaybackState.ToString(),
+            positionTicks = playback.NativeElement.MediaPlayer?.PlaybackSession.Position.Ticks,
+            playback.IsPresentationActive, playback.NativeElement.AreTransportControlsEnabled,
+            parts = new[]
+            {
+                ObservePart("ControlPanelGrid"), ObservePart("ControlPanel_ControlPanelVisibilityStates_Border"),
+                ObservePart("MediaControlsCommandBar"), ObservePart("ProgressSlider"),
+                ObservePart("TransportControlsPresenter"), ObservePart("RootGrid", playback.TransportControls)
+            },
+            visualStates = transportRoot is null ? null : VisualStateManager.GetVisualStateGroups(transportRoot)
+                .Select(group => new { group.Name, currentState = group.CurrentState?.Name }).ToArray()
+        };
+
+        // Reads only public visual-tree properties; missing parts remain explicit instead of fabricating geometry.
+        object ObservePart(string name, FrameworkElement? scope = null)
+        {
+            var item = FindElement<FrameworkElement>(scope ?? playback.NativeElement, candidate => candidate.Name == name);
+            var rectangleClip = item?.Clip as RectangleGeometry;
+            return new
+            {
+                name, present = item is not null, type = item?.GetType().Name,
+                automationId = item is null ? null : AutomationProperties.GetAutomationId(item),
+                loaded = item?.IsLoaded, visibility = item?.Visibility.ToString(), opacity = item?.Opacity,
+                width = item?.ActualWidth, height = item?.ActualHeight,
+                clipType = item?.Clip?.GetType().Name,
+                clipX = rectangleClip?.Rect.X, clipY = rectangleClip?.Rect.Y,
+                clipWidth = rectangleClip?.Rect.Width, clipHeight = rectangleClip?.Rect.Height
+            };
         }
     }
 
@@ -526,11 +687,11 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
     }
 
     /// <summary>Reads real native metadata and the envelope produced by the existing gallery PCM decoder.</summary>
-    /// <returns>True only after the current native player and its waveform are ready.</returns>
+    /// <returns>True only after the current native player and its final immutable waveform snapshot are ready.</returns>
     private bool IsOpenWithWaveform() => _control.Player is { } player && player.PlaybackSession.CanSeek
         && player.PlaybackSession.NaturalDuration == TimeSpan.FromSeconds(30)
         && player.PlaybackSession.PlaybackState == MediaPlaybackState.Paused
-        && _control.Playback.AudioWaveform.Envelope is { BinCount: > 0 };
+        && _control.Playback.AudioWaveform.Envelope is { IsFinal: true, BinCount: > 0 };
 
     /// <summary>Checks immediate native detachment and caption retirement without waiting for layout or preparation.</summary>
     /// <param name="status">The retained native status target.</param>

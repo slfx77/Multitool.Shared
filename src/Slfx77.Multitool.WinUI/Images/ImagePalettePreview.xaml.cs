@@ -23,6 +23,7 @@ public sealed partial class ImagePalettePreview : UserControl
     public ImagePalettePreview()
     {
         InitializeComponent();
+        Entries.ContainerContentChanging += OnContainerContentChanging;
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
         RefreshStrings();
@@ -88,7 +89,7 @@ public sealed partial class ImagePalettePreview : UserControl
     /// <summary>Publishes metadata directly on each recycled native container without reflection-based item bindings.</summary>
     /// <param name="sender">The virtualized palette list.</param>
     /// <param name="args">The container's current source item and recycling state.</param>
-    private void OnContainerContentChanging(ListViewBase sender, ContainerContentChangingEventArgs args)
+    private static void OnContainerContentChanging(ListViewBase sender, ContainerContentChangingEventArgs args)
     {
         if (args.InRecycleQueue)
         {

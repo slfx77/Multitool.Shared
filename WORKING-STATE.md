@@ -12,6 +12,12 @@ consumer integration and release acceptance remain separate states.
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
 **Active: independent AWE workflows and bounded animation work (October 7).**
 
+**S1 integrated; recovered Shape preview in progress (October 7).**
+
+Canonical Shared **b5ac32c6** merges Bethesda **09183f66** unchanged (34 files), preserving history and peer ownership. Full Core/Media builds pass with 757/254 aggregate warnings and zero errors; **156 Core + 52 Media focused tests pass**. The nine touched-file warnings are unchanged. Peer broader-suite failures match the parent evidence and remain open. [Integration receipt](docs/validation/exact-rest-integration-20261007.json). S2/S3/S4 writer follow-ups remain separate; no new retail animation or consumer-pin claim.
+
+Current AWE implementation: **CarvedShapePreviewRequest.cs**, **CarvedShapePreviewOperation.cs**, **AweOperations.cs**, **RecoveryTab.Models.cs**, **RecoveryTab.Preview.cs**, **RecoveryTab.xaml**, **MainWindow.xaml.cs**, **en-US.json**, and **CarvedShapePreviewOperationTests.cs**. Reuse the retained scan range and Shared native viewport for explicitly untextured recovered geometry. Next acceptance: focused portable/Windows builds, actual camera/inspection and source-retirement interaction plus screenshot. Other completed workflows below are not rerun without a relevant change. Accepted gitlink703e34e6 and working527e3533 stay unchanged. No broad animation retry, backup or publication.
+
 **Parallel audio, OMT thumbnails and native playback delivery (October 7).**
 
 AWE **c07393d** adds explicit `audio --include-encoded`, sharing the native Audio
@@ -60,8 +66,8 @@ This is focused native acceptance, not completed AWE migration or release readin
 All owned runtime edits are committed and checks are terminal. Accepted gitlink
 **703e34e6** remains; clean working candidate is **527e3533**. No animation retry.
 Continue the remaining AWE workflow/adoption checklist without repeating these
-checks absent a relevant change. Bethesda's S1 offer **09183f66** is read and remains
-separate/unintegrated; its branch, other pins and peer dirt are preserved.
+checks absent a relevant change. Bethesda's S1 offer **09183f66** is now integrated as recorded above; its branch,
+other pins and peer dirt are preserved.
 Earlier setup **0292c1d/b6be827**, bounded thumbnails **7a8ad5d**, canvas recovery
 **2e2d85a** and Scenes metadata **71c089c** remain delivered. All six milestones,
 TB1-TB6 and broad platform/publish/quality gates stay active and incomplete.

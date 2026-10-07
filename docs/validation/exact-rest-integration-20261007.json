@@ -1,0 +1,42 @@
+{
+  "component": "Exact-rest linear-slot node form (Bethesda S1)",
+  "status": "Integrated and focused canonical checks pass; writer follow-ups and broader suite failures remain open",
+  "date": "2026-10-07",
+  "source": {
+    "canonicalBase": "8117c3402ab6e32cbdab7c83c4d616c88a35768a",
+    "peerCommit": "09183f66300cd8ade2a465bf87d87bef77a83b2e",
+    "peerParent": "62c428116e83d81578b39ffd412c72c295560614",
+    "mergeCommit": "b5ac32c66db633025281d54af8413d7dd89b0548",
+    "integratedFiles": 34,
+    "fileBlobMismatchesAgainstPeer": 0,
+    "merge": "History-preserving merge into canonical Shared; no overlapping subsequent model-path changes, no peer branch/worktree or consumer-pin changes"
+  },
+  "behavior": [
+    "SceneLinearTrs retains stored translation, general linear rotation slot and scale; driven channels replace their components without implicitly decomposing ordinary matrix-only nodes.",
+    "Evaluation, layer mixing, validation, composition, serialization and analysis retain the exact-rest form.",
+    "Writer-side helpers measure and report rest approximation; direct GLB entry rejects unlowered linear-slot component targets instead of publishing a matrix with TRS animation."
+  ],
+  "canonicalChecks": {
+    "coreBuild": { "profile": "Full", "isolated": true, "maxNodes": 1, "warnings": 757, "errors": 0, "seconds": 93.02, "log": "TestOutput/exact-rest-integration-20261007/core-build1.log" },
+    "mediaBuild": { "profile": "Full", "isolated": true, "maxNodes": 1, "warnings": 254, "errors": 0, "seconds": 32.63, "log": "TestOutput/exact-rest-integration-20261007/media-build1.log" },
+    "coreTests": { "passed": 156, "failed": 0, "skipped": 0, "seconds": 3.19, "manifest": "TestOutput/exact-rest-integration-20261007/core-tests2/run.json", "report": "TestOutput/exact-rest-integration-20261007/core-tests2/tests.xml" },
+    "mediaTests": { "passed": 52, "failed": 0, "skipped": 0, "seconds": 4.526, "manifest": "TestOutput/exact-rest-integration-20261007/media-tests1/run.json", "report": "TestOutput/exact-rest-integration-20261007/media-tests1/tests.xml" },
+    "warningReview": "The nine warnings on touched files match the peer list exactly and are on unchanged lines. Aggregate warning counts are not a remediation trend.",
+    "initialHarnessFailure": "core-tests1 used AWE's --report-xunit-junit spelling; Shared's runner rejects it. Exit5, no tests executed. Corrected to --report-junit with explicit class filters; original log retained."
+  },
+  "peerEvidenceReviewed": {
+    "directory": "C:/dev/Multitool/BethesdaMultitool/TestOutput/exact-rest-s1-landing-20261007",
+    "runs": ["s1r3-core-all-1", "s1r3-media-models-1", "s1r3-media-root-1", "baseline-core-1", "baseline-media-1"],
+    "core": { "passed": 5508, "failed": 14, "skipped": 2 },
+    "mediaModels": { "passed": 1391, "failed": 1, "skipped": 0 },
+    "mediaRoot": { "passed": 88, "failed": 0, "skipped": 0 },
+    "baselineComparison": "All15 failures match the clean parent receipts by complete parameterized name, exception type and exact message; no extra baseline failures. Parent checks used Fast; final peer checks used Full.",
+    "sourceCorrespondence": "Read-only PDB verification ties retained Core/Media runtime and test DLLs to the clean S1 tree. Runners recorded timestamps/paths but not contemporaneous DLL hashes; this historical limitation remains. Generated virtual documents are separately unverified.",
+    "openFailureClasses": ["SceneGranny1SrtCertificateStoreTests", "SceneGranny1SrtTraceTests", "SceneHierarchyNativeStoreTests", "SceneMatrixWindowConversionTests", "ModelGltfGranny2CandidatePlanTests"]
+  },
+  "remaining": [
+    "Bethesda S2 exact GLB carrier, S3 Blender carrier/package change and S4 raw-amplitude rotation are separate future slices.",
+    "No real-game writer, new visual fidelity, application-pin adoption, full-suite passing or release-readiness claim.",
+    "All six milestones and TB1-TB6 remain active; independent AWE recovered Shape preview is the next application implementation."
+  ]
+}

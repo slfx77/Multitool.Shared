@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 7: AWE c07393d encoded Audio CLI (37 passes), 00e5b9e bounded OMT thumbnails (76 passes), receipt63fc13a; Full portable0/0 and Windows759/0. Shared527e3533 native row retention passes18 gallery and7 actual AWE checks; corrected pointer automation, screenshot reviewed, all owned jobs/GUI terminal. Accepted703e34e6/working527e3533. No animation retry; S1 offer09183f66 read/separate; peer dirt and full program preserved. |
+| `foundation` | Shared foundation and AWE migration | October7: Shared S1 peer09183f66 integrated unchanged at b5ac32c6; Full builds0errors,208 focused passes. Active AWE recovered Shape native preview; completed Audio/OMT/playback evidence retained. Accepted703e34e6/working527e3533 unchanged; peer branches/dirt preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,8 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **S1 integrated; independent Recovery Shape work active — October 7:** Canonical merge b5ac32c6 retains all34 peer09183f66 file blobs unchanged. Full Core/Media builds757/254 warnings and0errors;156Core+52Media focused cases pass. Nine touched-file warnings remain on unchanged lines. Peer15 broader failures match parent62c42811 by exact name/type/message; those remain open. Receipt docs/validation/exact-rest-integration-20261007.json. S2/S3/S4 and peer branch/pins untouched. Active AWE files: new CarvedShapePreviewRequest/Operation and tests, AweOperations, new RecoveryTab.Models.cs, RecoveryTab.Preview.cs/XAML, MainWindow.xaml.cs and en-US.json. Geometry-only retained-range recovery preview; source/export semantics preserved. Root owns one build/test/GUI pipeline; no animation retry or publication.
 
 - **Parallel Audio, OMT and native playback delivery — October 7:** AWE c07393d/00e5b9e/63fc13a commits explicit encoded Audio CLI and bounded cached OMT capture;37/76 focused passes, Full portable0/0, Windows759/0. Shared527e3533 fixes current-row lifecycle and passes18 native gallery checks. Same payload actual AWE passes7 hover/scroll/seek/drag/play/departure checks after replacing invalid pointer automation with SendInput plus measured Thumb targeting; previous failures preserved, no speculative pointer runtime change. Screenshot reviewed; all owned jobs/GUI terminal and runtime claims released. WORKING-STATE links exact files/receipts. Accepted703e34e6/working527e3533; no animation retry/adoption/publication. BMT S1 offer09183f66 remains separate; peer dirt and entire M1-M6/TB1-TB6 program preserved.
 

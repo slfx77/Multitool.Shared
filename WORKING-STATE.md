@@ -9,6 +9,43 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Native curve/pose storage and visible AWE capture (October 7).**
+
+Shared **465bc4e8** and AWE **9349962** apply the proven PC24 rounded-register
+store rule to `SceneGranny2CurveTaylor.cs` and `SceneGranny2SrtTaylor.cs`.
+These curve/pose bounds feed the original native source-frame path; source
+arithmetic, derivatives, admission, PC53/underflow behavior and work limits remain
+unchanged. Six new curve/SRT cases join the existing focused coverage: **87 pass**.
+Full builds pass with existing warning debt: Shared Core tests **749/0**, AWE
+portable **537/0**, x64 Windows **747/0** (warnings/errors). No diagnostic names
+the changed runtime or new test file. AWE recorded/working pins both equal
+465bc4e8; the application source and pin are committed and clean.
+
+The original Reporter window [00000000,345A740F] with all 116 repair-key bits
+and the historical source-work floor still declines at vertex 137. Its position
+bound is **0.000554290153025817**, versus the preceding current-payload
+0.000554823488360669 and unchanged **0.0005** limit. The probe completes in
+4.85 seconds. This small improvement does not qualify the whole animation;
+no full conversion was repeated. [Exact payload/window result](TestOutput/near-zero-position-20261007/pc24-curve-store-1/probe.json)
+and [build/test logs](TestOutput/pc24-curve-store-20261007/) retain current source,
+built assembly identities, prior comparison and unchanged limits.
+
+The actual AWE palette window now has a **visible screenshot**, reviewed at
+1500 x 940: native shell, rounded panels, image controls and the eight-entry
+palette flyout with keyboard focus. All six interaction checks pass; settings
+were restored and the window exited normally. [Screenshot](TestOutput/palette-inspection-20261007/awake-display-1/source-palette.png)
+and [result](TestOutput/palette-inspection-20261007/awake-display-1/result.json)
+identify AWE 9b6818c / Shared dd246885, before this numerical-only change.
+Display sleep is a plausible capture dependency, not a proven sole cause.
+Broader DPI, themes and resizing remain open; this is not animation/export
+visual acceptance. No operating-system or capture-service settings changed.
+
+Runtime claims are released and all owned jobs/windows are terminal. Inherited
+Shared changes and Bethesda ownership/pins are preserved. Next: remaining
+hierarchy-bound error, without relaxing accuracy/work limits or repeating an
+unchanged full export. All M1-M6/TB1-TB6 and release gates remain incomplete.
+No payload copy, routine backup, WSL or publication.
+
 **Native animation store refinement (October 7).**
 
 Shared **dd246885** and AWE **9b6818c** retain original Float32 store admission

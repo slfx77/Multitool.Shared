@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 7: Shared dd246885/AWE 9b6818c remove redundant proven PC24 store error. 75 focused passes; Full Shared749/0, portable537/0, Windows747/0. Actual current Reporter bound .000554823 remains above .0005; no animated-export acceptance. Exact pins recorded/working, app clean, claims released/jobs terminal; peer dirt and full program preserved. |
+| `foundation` | Shared foundation and AWE migration | October 7: Shared 465bc4e8 / AWE 9349962 retain exact PC24 curve/pose stores; 87 focused passes and Full 749/0, 537/0, 747/0. Reporter remains declined .000554290 vs .0005; no full export repeated. Actual palette screenshot visible with 6 interaction passes on preceding payload; broader visuals open. Exact pins/app clean, owned jobs terminal/claims released; peer dirt/full scope preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,8 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Curve/pose storage and visible capture - October 7:** Shared 465bc4e8 / AWE 9349962 extend proven PC24 stores into native source-frame bounds, with 87 focused passes and Full builds. Same Reporter window, 116 key bits and work floor still decline .000554290 vs .0005; no full conversion repeated. Actual visible AWE palette capture and 6 interaction passes are from 9b6818c / dd246885, before numerical-only changes. WORKING-STATE links source/payload/logs/image, previous comparison and outstanding gates. Exact recorded/working pins, app clean, claims released/owned jobs terminal. Peer dirt/Bethesda pins and all M1-M6/TB1-TB6 preserved; no backups/copies/WSL/publication.
 
 - **PC24 store refinement delivered - October 7:** Shared dd246885/AWE 9b6818c preserve original admission and tighten only provably exact stores. 75 focused tests and Full builds pass with existing warning debt. Current Reporter window still declines at .000554823 versus .0005; the older .000576944 comparison includes intervening producer changes. Original116 keys/work floor retained, no full conversion or visual acceptance. WORKING-STATE links small local logs and source/payload results, including first harness failures. Claims released, jobs terminal, exact pins/application clean, peer dirt and all M1-M6/TB1-TB6 preserved; no copies/backups/WSL/publication.
 

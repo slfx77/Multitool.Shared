@@ -15,6 +15,13 @@ source. It separates existing adoption, adapter work and unfinished prerequisite
 and identifies recorded-pin/working-checkout differences before the next consumer
 pass. This is source planning evidence, not a new build or GUI acceptance result.
 
+**AWE native curve/pose storage and visible palette — October 7:** AWE `9349962`
+pins Shared `465bc4e8`; 87 focused cases and Full portable/Windows builds pass.
+The real Reporter window still declines at 0.000554290 versus 0.0005; whole
+animated-export acceptance remains open. A genuine visible palette screenshot
+and six interaction passes identify the preceding 9b6818c/dd246885 payload.
+See [the active work record](../WORKING-STATE.md) for exact evidence and limits.
+
 **AWE native animation storage bounds — October 7:** AWE `9b6818c` pins Shared
 `dd246885`. Proven PC24 stores retain original admission without duplicate error.
 75 focused cases and Full portable/Windows builds pass. The current real Reporter

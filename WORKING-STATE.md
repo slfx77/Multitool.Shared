@@ -9,6 +9,34 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Loose-texture export collisions repaired (October 7).**
+
+AWE **67795b9** reserves every loose-image fallback before decoding. Authored
+names matching an earlier fallback no longer overwrite successful PNGs; later
+collisions get deterministic ordinal suffixes. GUI and CLI use the same existing
+TextureExportOperation. Original two-file names, failed-decode reservations,
+container behavior, relative folders and cancellation boundaries are preserved.
+
+**46 focused tests pass, none skipped.** The actual old CLI reported four successes
+but retained three files; the repaired CLI retains four files with all original
+pixels. Full portable and Windows x64 builds both pass with **0 warnings/errors**.
+The in-process wrapper did not finalize Tee logs; terminal results are recorded
+as observations, not reconstructed logs. No repeated build for logging.
+[Source, payload and before/after receipt](../AweMultitool/docs/validation/awe-loose-texture-collisions-20261007.json)
+is AWE **b6646c4**. Three changed code/test files are committed; Shared pin stays
+**6771da4c**. Existing build directories were reused; local regression evidence
+is under 25 KiB before this progress script, with no payload copies or backups.
+
+The separate black-client investigation reproduces on ordinary no-source startup,
+so a loaded scene is unnecessary. Desktop Duplication failed before a frame;
+Windows reports repeated capture-service timeouts and the service was StopPending.
+This is an unproven diagnostic lead, not an application fix or visual acceptance.
+The owned diagnostic app closed normally; all owned jobs are terminal. Peer
+claims/dirt remain preserved. Next: continue unfinished AWE implementation and
+resolve the desktop/capture boundary before more GUI acceptance. Full M1-M6 and
+TB1-TB6 remain active; broader animation, platform, quality and release gates stay open.
+
+
 **Camera-continuity GUI attempt remains incomplete (October 7).**
 
 AWE **d2933f6**, recorded/working Shared **6771da4c**, matches the preceding

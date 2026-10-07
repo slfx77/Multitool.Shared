@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 7: AWE dd2e410 records incomplete camera-continuity checks at pin 6771da4c; driver stopped before assertions and client captures are black. All three applications closed normally; no visual acceptance. Shared 441f6950 documents existing cache disposal, Full WinUI 546 warnings/0 errors. Runtime/pins unchanged, peer claims preserved; full program active. |
+| `foundation` | Shared foundation and AWE migration | October 7: AWE67795b9 fixes loose texture fallback overwrites; receiptb6646c4. 46 focused passes, portable/Windows Full0/0, actual CLI four outputs retain original pixels versus three before. Pin6771da4c unchanged. Black client also occurs without a source; capture-service failure is an unproven lead. Owned jobs terminal, peer claims preserved; full program active. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,9 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Loose texture outputs preserved — October 7:** AWE67795b9 fixes fallback-name reservations in the common GUI/CLI operation; receiptb6646c4. 46 focused cases pass, portable/Windows Full0/0; actual old CLI reported four successes with three files, repaired CLI retains all four original pixels. Names, failed reservations, container policy and cancellation are preserved except deliberate collision repair. No Shared runtime/pin change; under25KiB regression evidence, no copies/backups/publication. Ordinary no-source GUI also captures black; Desktop Duplication fails and Windows capture service is StopPending, an unproven lead. No new visual acceptance. All owned jobs terminal; peer dirt and full M1-M6/TB1-TB6 remain preserved.
+
 
 - **Bounded GUI attempt and cache ownership — October 7:** AWE dd2e410 records three incomplete same-payload runs at pin6771da4c. UIA duplicate projections and a collapsed Maps parent stopped setup before assertions; the route ID is correct. All owned windows closed normally with zero native cleanup failures, but both capture methods show a black client and no visual acceptance is claimed. Shared441f6950 adds only the scoped S2930 lifetime explanation; Full WinUI546 warnings/0errors. No runtime/pin changes, repeated animation run, backups or publication. Current files and next diagnosis are in WORKING-STATE; peer claims/dirt and full M1-M6/TB1-TB6 remain preserved.
 

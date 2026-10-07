@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Runtime.CompilerServices;
@@ -32,6 +33,7 @@ public sealed class ScenePoseEvaluator
     private readonly SceneMatrixCurve[][] _matrixCurves;
     private readonly int[] _order;
     private readonly int[] _parents;
+    private readonly FrozenSet<int>?[] _replacedSlots;
 
     /// <summary>Validates all source domains and prepares an iterative parent-before-child traversal.</summary>
     /// <param name="document">Already owned source data; it is retained without mutation or a GLB intermediate.</param>
@@ -99,12 +101,14 @@ public sealed class ScenePoseEvaluator
         }
 
         _matrixCurves = new SceneMatrixCurve[document.Animations.Count][];
+        _replacedSlots = new FrozenSet<int>?[document.Animations.Count];
         for (var clip = 0; clip < document.Animations.Count; clip++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (document.Animations[clip].TransformBases.Count != 0) HasTransformBases = true;
             if (document.Animations[clip].MorphTargetTracks.Count != 0) HasMorphTargetTracks = true;
             if (document.Animations[clip].PropertyTracks.Count != 0) HasPropertyTracks = true;
+            _replacedSlots[clip] = ReplacedSlots(document, document.Animations[clip], cancellationToken);
             var tracks = document.Animations[clip].MatrixTracks;
             _matrixCurves[clip] = new SceneMatrixCurve[tracks.Count];
             for (var track = 0; track < tracks.Count; track++)
@@ -316,6 +320,10 @@ public sealed class ScenePoseEvaluator
     ///     If any positive layer supplies a transform basis for a node, every layer driving that node's
     ///     components or basis contributes its complete sampled local matrix, including authored components
     ///     without channels. These matrices use one weight per contributing layer and authored rest residual.
+    ///     A linear-slot node (<see cref="SceneNode.LocalLinearTrs" />) uses its stored translation, slot and scale as
+    ///     rest: a total rotation weight of at least one replaces the whole slot with the mixed rotation, a smaller
+    ///     positive total blends the slot's nine linear elements toward that rotation's matrix, no rotation weight
+    ///     keeps the slot exact, and a complete layer matrix keeps the slot unless that layer samples the rotation.
     ///     A positive Granny 1 SRT matrix contribution selects its native parent-matrix arithmetic for that node;
     ///     local matrix mixing remains the Shared policy above, not native Granny layer blending.
     ///     Granny 2 source nodes instead require one full-weight transform contribution and retain its native frame;
@@ -455,9 +463,14 @@ public sealed class ScenePoseEvaluator
         }
     }
 
-    /// <summary>Restores exact local matrices and authored components, without decomposing matrix-only nodes.</summary>
+    /// <summary>Restores exact local matrices and explicit component bases, without decomposing matrix-only nodes.</summary>
     /// <param name="state">Unpublished destination bank.</param>
     /// <param name="cancellationToken">Cancellation observed per source node.</param>
+    /// <remarks>
+    ///     A linear-slot node starts from its stored translation and scale. Its placeholder rotation never reaches a
+    ///     published local: only a clip that samples the node's rotation composes the components without the stored
+    ///     slot, and the node's last recompose in that clip follows the sample.
+    /// </remarks>
     private void Reset(ScenePoseState state, CancellationToken cancellationToken)
     {
         state.Properties?.Reset(cancellationToken);
@@ -467,7 +480,7 @@ public sealed class ScenePoseEvaluator
             state.LocalMatrices[node] = Document.Nodes[node].LocalTransform;
             if (state.GrannyWorldComposition.Length != 0) state.GrannyWorldComposition[node] = 0;
             if (state.Granny2Frames.Length != 0) state.Granny2Frames[node] = Document.Nodes[node].Granny2Transform;
-            state.Components[node] = Document.Nodes[node].LocalTrs.GetValueOrDefault();
+            state.Components[node] = SceneComponentBase.Seed(Document.Nodes[node]);
             var destination = state.MorphWeights[node];
             if (SceneMorphDefaults.Get(Document, node) is not { } defaults) Array.Clear(destination);
             else
@@ -484,6 +497,10 @@ public sealed class ScenePoseEvaluator
     /// <param name="clipIndex">Exact validated clip.</param>
     /// <param name="seconds">Finite absolute time.</param>
     /// <param name="cancellationToken">Cancellation observed during channel work.</param>
+    /// <remarks>
+    ///     A linear-slot node keeps its stored slot unless this clip samples its rotation. The decision is made once
+    ///     per clip, so the node's last recompose follows all of its component writes whatever the track order.
+    /// </remarks>
     private void ApplyClip(ScenePoseState state, int clipIndex, float seconds, CancellationToken cancellationToken)
     {
         state.Properties?.ApplyClip(Document.Animations[clipIndex], seconds, cancellationToken);
@@ -511,7 +528,8 @@ public sealed class ScenePoseEvaluator
             }
 
             state.Components[track.NodeIndex] = components;
-            state.LocalMatrices[track.NodeIndex] = components.ToMatrix();
+            state.LocalMatrices[track.NodeIndex] = SceneComponentBase.Compose(Document.Nodes[track.NodeIndex],
+                components, ReplacesSlot(clipIndex, track.NodeIndex));
         }
 
         foreach (var track in clip.EulerRotationTracks)
@@ -523,13 +541,15 @@ public sealed class ScenePoseEvaluator
                 Rotation = ScenePoseChannel.SampleEulerRotation(track, trackSeconds, cancellationToken)
             };
             state.Components[track.NodeIndex] = components;
-            state.LocalMatrices[track.NodeIndex] = components.ToMatrix();
+            state.LocalMatrices[track.NodeIndex] = SceneComponentBase.Compose(Document.Nodes[track.NodeIndex],
+                components, ReplacesSlot(clipIndex, track.NodeIndex));
         }
 
         foreach (var basis in clip.TransformBases)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            state.LocalMatrices[basis.NodeIndex] = state.Components[basis.NodeIndex].ToMatrix() * basis.PostTransform;
+            state.LocalMatrices[basis.NodeIndex] = SceneComponentBase.Compose(Document.Nodes[basis.NodeIndex],
+                state.Components[basis.NodeIndex], ReplacesSlot(clipIndex, basis.NodeIndex)) * basis.PostTransform;
         }
 
         for (var track = 0; track < clip.MatrixTracks.Count; track++)
@@ -565,6 +585,42 @@ public sealed class ScenePoseEvaluator
             state.MorphWeights[track.NodeIndex][track.TargetIndex] = vector[0];
         }
     }
+
+    /// <summary>Lists the linear-slot nodes whose stored slot one clip replaces with a sampled rotation.</summary>
+    /// <param name="document">The validated source whose node forms select linear-slot targets.</param>
+    /// <param name="clip">One validated clip; translation, scale, matrix and basis channels never replace a slot.</param>
+    /// <param name="cancellationToken">Cancellation checked per transform and Euler track.</param>
+    /// <returns>
+    ///     The nodes driven by a keyed or constant quaternion rotation or by any Euler rotation, or null when the clip
+    ///     replaces no slot.
+    /// </returns>
+    private static FrozenSet<int>? ReplacedSlots(ModelDocument document, SceneAnimation clip,
+        CancellationToken cancellationToken)
+    {
+        var nodes = new HashSet<int>();
+        foreach (var track in clip.TransformTracks)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (track.Property == SceneTransformProperty.Rotation &&
+                track.State != SceneAnimationChannelState.NotDriven &&
+                document.Nodes[track.NodeIndex].LocalLinearTrs is not null)
+                nodes.Add(track.NodeIndex);
+        }
+
+        foreach (var node in clip.EulerRotationTracks.Select(static track => track.NodeIndex))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (document.Nodes[node].LocalLinearTrs is not null) nodes.Add(node);
+        }
+
+        return nodes.Count == 0 ? null : nodes.ToFrozenSet();
+    }
+
+    /// <summary>Reports whether one clip replaces a linear-slot node's stored slot with a sampled rotation.</summary>
+    /// <param name="clipIndex">A validated source clip index.</param>
+    /// <param name="node">A validated source node index.</param>
+    /// <returns>True only for a linear-slot node that the clip drives with a rotation sample.</returns>
+    private bool ReplacesSlot(int clipIndex, int node) => _replacedSlots[clipIndex]?.Contains(node) == true;
 
     /// <summary>Composes the complete source forest, then forms every palette using its declared bind interpretation.</summary>
     /// <param name="state">Unpublished bank with sampled local matrices.</param>

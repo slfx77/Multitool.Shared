@@ -45,6 +45,16 @@ Transform tracks also retain `state` (`NotDriven`, `Constant` or `Keyed`), nulla
 key arrays. A keyed static fallback remains separate from the original keys or
 source curve; dumping never substitutes it for either payload.
 
+A node built from linear-slot components (`SceneNode.LocalLinearTrs`) writes
+`localLinearTrs` directly after `localTrs`, which is `null` for that node, and
+before `restPoseProvenance`. Its members, in order, are `translation` `[x,y,z]`,
+`rotationSlot` (the stored slot as sixteen row-major numbers, exactly as
+authored) and `scale` `[x,y,z]`; `localTransform` holds their exact composite.
+Every other node omits the member, so a document without linear-slot nodes
+dumps exactly as before and `schemaVersion` stays 1. The numbers use the same
+shortest round-trip Float32 spelling as every other value: an exponent uses an
+uppercase `E` (`-1.5E-06`) and a negative zero is written `-0`.
+
 An open-uniform clamped B-spline stores `degree` (zero through three),
 `componentCount`, `controlPointCount`, signed `startSeconds`/`stopSeconds`,
 `isQuantized`, `controlPoints`, `quantizedControlPoints`, `bias` and `multiplier`.

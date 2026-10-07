@@ -78,6 +78,34 @@ public sealed class SceneNode
         Granny2Transform = transform;
     }
 
+    /// <summary>Retains stored components whose rotation slot is the exact source matrix, for channels that replace whole slots.</summary>
+    /// <param name="name">The source label, which need not be unique.</param>
+    /// <param name="transform">The stored translation, rotation slot and scale; never decomposed or normalized.</param>
+    /// <param name="children">Ordered child node indices.</param>
+    /// <param name="meshIndex">An optional reusable mesh index.</param>
+    /// <param name="extrasJson">Optional object-shaped source metadata.</param>
+    /// <param name="skinIndex">An optional skin index bound to this mesh instance.</param>
+    /// <param name="presentation">Optional camera-dependent presentation inherited by descendants.</param>
+    /// <param name="morphWeights">Optional complete rest weights overriding the mesh defaults for this placement.</param>
+    /// <param name="cameraIndex">An optional authored camera definition placed by these components.</param>
+    /// <exception cref="ArgumentException">
+    ///     The components are invalid, including a default value, which is checked before the label; or metadata is
+    ///     valid JSON but is not an object.
+    /// </exception>
+    /// <exception cref="ArgumentNullException">The label is null.</exception>
+    /// <exception cref="System.Text.Json.JsonException">Metadata is malformed JSON.</exception>
+    /// <remarks><see cref="LocalTransform" /> is <see cref="SceneLinearTrs.ToMatrix" />, so rest is the stored matrix;
+    ///     <see cref="LocalTrs" /> stays null, so a consumer that requires quaternion components keeps refusing this node.
+    ///     Transform, Euler and basis channels may target it.</remarks>
+    public SceneNode(string name, SceneLinearTrs transform, IEnumerable<int>? children = null,
+        int? meshIndex = null, string? extrasJson = null, int? skinIndex = null,
+        SceneNodePresentation? presentation = null, IEnumerable<float>? morphWeights = null, int? cameraIndex = null)
+        : this(name, LinearRest(transform), children, meshIndex, extrasJson, skinIndex, presentation, morphWeights,
+            cameraIndex)
+    {
+        LocalLinearTrs = transform;
+    }
+
     /// <summary>The unchanged Granny 2 rest frame, or null for ordinary matrix/component nodes.</summary>
     /// <remarks>Its native world dispatch is applied even at a root. It cannot be reconstructed from LocalTransform.</remarks>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -102,8 +130,16 @@ public sealed class SceneNode
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public SceneWorldComposition WorldComposition { get; init; }
 
-    /// <summary>Explicit authored components, or null for a matrix-only node.</summary>
+    /// <summary>Explicit authored quaternion components, or null for a matrix-only, linear-slot or Granny 2 node.</summary>
     public SceneTrs? LocalTrs { get; }
+
+    /// <summary>Stored components with a general linear rotation slot, or null for TRS, Granny 2 and matrix-only nodes.</summary>
+    /// <remarks>Exclusive with <see cref="LocalTrs" /> and <see cref="Granny2Transform" /> by construction, and
+    ///     <see cref="LocalTransform" /> equals <see cref="SceneLinearTrs.ToMatrix" /> bit for bit. A translation or scale
+    ///     channel replaces that component and keeps the stored slot; a quaternion or Euler channel replaces the whole slot;
+    ///     a transform basis multiplies after the composed components; undriven components keep these values.</remarks>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public SceneLinearTrs? LocalLinearTrs { get; }
 
     /// <summary>Optional evidence for the local rest transform, including invented or assumed source data.</summary>
     /// <remarks>
@@ -148,4 +184,14 @@ public sealed class SceneNode
 
     /// <summary>Scoped source metadata as immutable JSON.</summary>
     public string? ExtrasJson { get; }
+
+    /// <summary>Validates the components, then composes the exact rest matrix.</summary>
+    /// <param name="transform">The stored components, including a default value that validation rejects.</param>
+    /// <returns>The element-rule composite of the validated components.</returns>
+    /// <exception cref="ArgumentException">The components are invalid.</exception>
+    private static Matrix4x4 LinearRest(in SceneLinearTrs transform)
+    {
+        SceneLinearTrs.Validate(transform, nameof(transform));
+        return transform.ToMatrix();
+    }
 }

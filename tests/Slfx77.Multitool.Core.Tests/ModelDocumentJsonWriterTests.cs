@@ -11,6 +11,20 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks the dump against exact retained source values, independently of renderer or interchange admission.</summary>
 public sealed class ModelDocumentJsonWriterTests
 {
+    /// <summary>The member sequence of every matrix or quaternion node, which linear-slot support must not change.</summary>
+    private static readonly string[] OrdinaryNodeProperties =
+    [
+        "name", "visible", "localTransform", "localTrs", "restPoseProvenance", "children", "meshIndex", "skinIndex",
+        "cameraIndex", "presentation", "role", "billboard", "morphWeights", "extrasJson"
+    ];
+
+    /// <summary>The same sequence with the linear-slot member between the null quaternion member and provenance.</summary>
+    private static readonly string[] LinearNodeProperties =
+    [
+        "name", "visible", "localTransform", "localTrs", "localLinearTrs", "restPoseProvenance", "children",
+        "meshIndex", "skinIndex", "cameraIndex", "presentation", "role", "billboard", "morphWeights", "extrasJson"
+    ];
+
     /// <summary>The versioned document envelope retains exact metadata and explicit absent or empty domains.</summary>
     [Fact]
     public void WritesVersionedCompleteRoot()
@@ -180,6 +194,64 @@ public sealed class ModelDocumentJsonWriterTests
         Singles([-2, 0, 4], document.GetProperty("nodes")[1].GetProperty("localTrs").GetProperty("scale"));
         Singles(expectedMatrix, document.GetProperty("skins")[0].GetProperty("inverseBindMatrices")[0]);
         Singles([minusZero], document.GetProperty("meshes")[0].GetProperty("morphWeights"));
+    }
+
+    /// <summary>Linear-slot components follow the null quaternion member with their exact stored bits and composite.</summary>
+    /// <remarks>Expected values are the constructor inputs and the hand products of the element rule: 2 * (.5, -0, 2),
+    /// -1 * (0, 1, 0) and 4 * (epsilon, 0, -4), where 4 * 2^-149 is the exact subnormal with bits 4. Values are compared
+    /// as Float32 bits, so the negative zeros and the subnormal cannot pass as other values.</remarks>
+    [Fact]
+    public void WritesLinearSlotComponentsAfterTheNullQuaternionMember()
+    {
+        var minusZero = BitConverter.Int32BitsToSingle(int.MinValue);
+        var linear = new SceneLinearTrs(new Vector3(minusZero, -1.5e-6f, 12.25f),
+            new Matrix4x4(.5f, minusZero, 2, 0, 0, 1, 0, 0, float.Epsilon, 0, -4, 0, 0, 0, 0, 1),
+            new Vector3(2, -1, 4));
+        var source = new ModelDocument("fixture", "same", [new SceneDefinition("same", [0])],
+            [new SceneNode("same", linear, meshIndex: 0)], [ScenePoseTestScenes.Triangle()]);
+
+        using var json = Dump(source);
+        var node = json.RootElement.GetProperty("document").GetProperty("nodes")[0];
+        Assert.Equal(LinearNodeProperties, node.EnumerateObject().Select(property => property.Name));
+        Assert.Equal(JsonValueKind.Null, node.GetProperty("localTrs").ValueKind);
+        var written = node.GetProperty("localLinearTrs");
+        string[] expectedLinearProperties = ["translation", "rotationSlot", "scale"];
+        Assert.Equal(expectedLinearProperties, written.EnumerateObject().Select(property => property.Name));
+        Singles([minusZero, -1.5e-6f, 12.25f], written.GetProperty("translation"));
+        Singles([.5f, minusZero, 2, 0, 0, 1, 0, 0, float.Epsilon, 0, -4, 0, 0, 0, 0, 1],
+            written.GetProperty("rotationSlot"));
+        Singles([2, -1, 4], written.GetProperty("scale"));
+        Singles(
+        [
+            1, minusZero, 4, 0, minusZero, -1, minusZero, 0, BitConverter.Int32BitsToSingle(4), 0, -16, 0,
+            minusZero, -1.5e-6f, 12.25f, 1
+        ], node.GetProperty("localTransform"));
+    }
+
+    /// <summary>Matrix and quaternion nodes omit the linear-slot member, so their dumps keep the original member sequence.</summary>
+    /// <remarks>Control: writing the member as null on every node would add "localLinearTrs" to both sequences
+    /// (rejects "always write null"); the linear-slot case above pins where the member goes when present.</remarks>
+    [Fact]
+    public void OmitsLinearSlotComponentsFromMatrixAndQuaternionNodes()
+    {
+        var source = new ModelDocument("fixture", "same", [new SceneDefinition("same", [0, 1])],
+            [
+                new SceneNode("same", Matrix4x4.CreateTranslation(1, 2, 3), meshIndex: 0),
+                new SceneNode("same", new SceneTrs(Vector3.UnitX, Quaternion.Identity, Vector3.One))
+            ],
+            [ScenePoseTestScenes.Triangle()]);
+
+        using var json = Dump(source);
+        var nodes = json.RootElement.GetProperty("document").GetProperty("nodes");
+        Assert.Equal(2, nodes.GetArrayLength());
+        foreach (var node in nodes.EnumerateArray())
+        {
+            Assert.Equal(OrdinaryNodeProperties, node.EnumerateObject().Select(property => property.Name));
+            Assert.False(node.TryGetProperty("localLinearTrs", out _));
+        }
+
+        Assert.Equal(JsonValueKind.Null, nodes[0].GetProperty("localTrs").ValueKind);
+        Assert.Equal(JsonValueKind.Object, nodes[1].GetProperty("localTrs").ValueKind);
     }
 
     /// <summary>Cubic tangents, repeated matrix knots and independent authored durations remain source data.</summary>

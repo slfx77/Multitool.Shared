@@ -15,8 +15,8 @@ internal static class SceneNodeSourceValidation
     ///     owner.
     /// </param>
     /// <exception cref="InvalidDataException">
-    ///     A role is unknown, source behavior is unlowered, or the two billboard forms
-    ///     disagree.
+    ///     A role is unknown, a Granny 2 frame or linear-slot components meet another world-composition policy,
+    ///     source behavior is unlowered, or the two billboard forms disagree.
     /// </exception>
     internal static void Validate(ModelDocument document, bool requireLegacyInterpretation,
         CancellationToken cancellationToken, bool retainSourcePresentation = false)
@@ -29,6 +29,8 @@ internal static class SceneNodeSourceValidation
                 throw new InvalidDataException($"Node {index} has an undefined world-composition policy.");
             if (node.Granny2Transform is not null && node.WorldComposition != SceneWorldComposition.Standard)
                 throw new InvalidDataException($"Node {index} mixes Granny 2 frame arithmetic with another world-composition policy.");
+            if (node.LocalLinearTrs is not null && node.WorldComposition != SceneWorldComposition.Standard)
+                throw new InvalidDataException($"Node {index} mixes linear-slot components with another world-composition policy.");
             if (node.Role is { } role && !Enum.IsDefined(role))
                 throw new InvalidDataException($"Node {index} has an undefined source role.");
             if (requireLegacyInterpretation &&

@@ -26,7 +26,7 @@ internal static class SceneCurveTrackValidation
             if (track.Order != SceneEulerOrder.Xyz) Fail("Unknown Euler composition order.");
             if (!components.Add((track.NodeIndex, SceneTransformProperty.Rotation)))
                 Fail("A clip cannot repeat a node's rotation driver, including Euler and quaternion channels.");
-            if (document.Nodes[track.NodeIndex].LocalTrs is null)
+            if (!SceneComponentBase.Has(document.Nodes[track.NodeIndex]))
                 Fail("Euler channels require explicit authored base components; matrix decomposition is not implicit.");
             var signed = animation.Clock is not null || track.Clock is not null;
             ValidateCurve(track.X, 1, signed, cancellationToken);

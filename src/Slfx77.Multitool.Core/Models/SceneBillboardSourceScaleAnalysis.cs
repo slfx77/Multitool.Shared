@@ -12,10 +12,12 @@ public static class SceneBillboardSourceScaleAnalysis
     /// <exception cref="ArgumentNullException">The document is null.</exception>
     /// <exception cref="OperationCanceledException">Analysis is canceled before a complete result is returned.</exception>
     /// <remarks>
-    ///     Ordinary translation and rotation do not drive scale. Any driven scale channel, including a positive
-    ///     constant, needs source-scale separation rather than inference from a decomposed matrix. Matrix animation is
-    ///     admitted only when its complete supported interpolation preserves the rest basis. Cost is linear in nodes,
-    ///     edges, channels and visited matrix keys, with node-bounded auxiliary storage.
+    ///     Translation and the rotation of authored TRS components do not drive scale. Any driven scale channel,
+    ///     including a positive constant, needs source-scale separation rather than inference from a decomposed matrix.
+    ///     A driven quaternion or Euler rotation on a linear-slot node replaces the stored slot, whose singular values
+    ///     need not be one, so it is marked like a driven scale; a translation channel keeps the slot. Matrix animation
+    ///     is admitted only when its complete supported interpolation preserves the rest basis. Cost is linear in
+    ///     nodes, edges, channels and visited matrix keys, with node-bounded auxiliary storage.
     /// </remarks>
     public static bool[] FindAnimatedScalePaths(ModelDocument document, CancellationToken cancellationToken = default)
     {
@@ -29,9 +31,18 @@ public static class SceneBillboardSourceScaleAnalysis
             foreach (var track in clip.TransformTracks)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if (track.Property == SceneTransformProperty.Scale &&
-                    track.State != SceneAnimationChannelState.NotDriven)
+                if (track.State != SceneAnimationChannelState.NotDriven &&
+                    (track.Property == SceneTransformProperty.Scale ||
+                     (track.Property == SceneTransformProperty.Rotation &&
+                      document.Nodes[track.NodeIndex].LocalLinearTrs is not null)))
                     Mark(track.NodeIndex, affected, pending);
+            }
+
+            foreach (var node in clip.EulerRotationTracks.Select(static track => track.NodeIndex))
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (document.Nodes[node].LocalLinearTrs is not null)
+                    Mark(node, affected, pending);
             }
 
             foreach (var track in clip.MatrixTracks)

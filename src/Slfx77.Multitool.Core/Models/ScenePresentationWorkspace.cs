@@ -683,9 +683,13 @@ public sealed class ScenePresentationWorkspace
             var node = Document.Nodes[index];
             var parent = _parents[index];
             if (parent >= 0) changesBasis[index] |= changesBasis[parent];
-            signedScale[index] = (parent >= 0 && signedScale[parent]) || (node.LocalTrs is { } trs &&
-                                                                          (trs.Scale.X < 0 || trs.Scale.Y < 0 ||
-                                                                           trs.Scale.Z < 0));
+            // A stored component scale (authored TRS or linear-slot) declares its sign explicitly; a reflection carried
+            // by a matrix or a stored slot is left to the facing orientation check below.
+            signedScale[index] = (parent >= 0 && signedScale[parent]) ||
+                                 (node.LocalTrs is { } trs &&
+                                  (trs.Scale.X < 0 || trs.Scale.Y < 0 || trs.Scale.Z < 0)) ||
+                                 (node.LocalLinearTrs is { } linear &&
+                                  (linear.Scale.X < 0 || linear.Scale.Y < 0 || linear.Scale.Z < 0));
             if (node.RigidSkinBinding is { } rigid)
             {
                 var rigidSkin = Document.Skins[rigid.SkinIndex];

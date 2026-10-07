@@ -43,7 +43,7 @@ internal static class SceneRigidSkinValidation
             if (parents[index] != skin.JointNodeIndices[binding.JointIndex])
                 throw new InvalidDataException($"Rigid node {index} must be an immediate child of its selected palette joint.");
             if (node.MeshIndex is null || node.SkinIndex is not null || !node.LocalTransform.IsIdentity ||
-                node.LocalTrs is not null || node.Granny2Transform is not null ||
+                node.LocalTrs is not null || node.LocalLinearTrs is not null || node.Granny2Transform is not null ||
                 node.WorldComposition != SceneWorldComposition.Standard)
                 throw new InvalidDataException($"Rigid node {index} requires an unskinned mesh and an identity matrix-only local transform.");
         }

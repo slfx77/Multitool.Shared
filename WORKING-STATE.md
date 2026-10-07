@@ -21,10 +21,16 @@ build: zero warnings/errors, 102.30 seconds; **41/41 focused tests pass**.
 [Canvas receipt](../AweMultitool/docs/validation/canvas-shared-recovery-20261007.json).
 Earlier carving 17a82b8/fd37847 retains its 15 focused passes.
 
-Independent UI work now targets **ScenesTab.xaml, ScenesTab.Table.cs and
-Resources/en-US.json** in canonical AWE: complete localized row tooltips and
-accessibility metadata without changing selection, preview or export ownership.
-Implementation and its actual native interaction check are in progress.
+AWE **71c089c** completes the independent Scenes metadata implementation in
+ScenesTab.xaml, ScenesTab.Table.cs and Resources/en-US.json. Full Windows build
+passes with three referenced-project WIN2D0001 warnings and zero errors (158.96s).
+Ten actual native checks pass: complete accessible help, English/pseudo/restored
+tooltips including language changes before first hover, retained selection and
+authored preview. Both screenshots were visually reviewed; the owned window closed
+normally and the original language was restored. Chapter and generation-2 missing-art
+rows remain explicit fixture gaps. [Receipt](../AweMultitool/docs/validation/scenes-complete-metadata-20261007.json),
+[English screenshot](TestOutput/awe-scene-metadata-20261007/check1/01-english-tooltip-preview.png),
+[pseudo-localized screenshot](TestOutput/awe-scene-metadata-20261007/check1/02-pseudo-tooltip-preview.png).
 
 Shared e569d5ff preserves the native workflow row during metadata changes.
 Gallery build5 passes (268 warnings/0 errors, 109.47 seconds). Probe5 passes the
@@ -33,7 +39,7 @@ during removal, but still fails the separate removed-metadata assertion.
 The probe's raw text search includes hidden/recycled descendants; the next scoped
 probe correction checks admitted visible rows. Pooling is not yet proven as the
 run5 cause. All failed attempts remain recorded; no full native acceptance.
-Current Shared edit: **tools/Slfx77.Multitool.ControlGallery/NativeDialogueProbeWindow.cs**.
+Shared 2b6247a4 commits the corrected admitted-row probe in **tools/Slfx77.Multitool.ControlGallery/NativeDialogueProbeWindow.cs**; that final correction is unbuilt/unrun. No further diagnostic-only rerun occurred.
 [Candidate evidence](docs/validation/structured-workflow-retention-candidate-20261007.json).
 
 Actual AWE runtime4 still has blank controls on initial dialogue selection;

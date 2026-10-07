@@ -12,50 +12,53 @@ consumer integration and release acceptance remain separate states.
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
 **Active: independent AWE workflows and bounded animation work (October 7).**
 
-**S1 integrated; recovered Shape preview implemented (October 7).**
+**Files image export and native Recovery inspection (October 7).**
 
-Canonical Shared **b5ac32c6** merges Bethesda **09183f66** unchanged (34 files),
-preserving history and peer ownership. Full Core/Media builds: 757/254 aggregate
-warnings, zero errors; **156 Core + 52 Media focused tests pass**. Nine touched-file
-warnings are unchanged. The peer's 15 broader failures match the parent evidence
-and remain open. [Integration receipt](docs/validation/exact-rest-integration-20261007.json).
-S2/S3/S4 writer follow-ups remain separate; no new retail animation or pin adoption.
+AWE **0461ac0** adds **Export displayed image PNG** to Files through the existing
+**TextureExportOperation** and Shared PNG publisher. It captures authored pixels,
+the successful frame/mip, safe catalog occurrence path and source lease; raw checked
+entry export remains unchanged. Runtime files: **ArchiveTab.ImageExport.cs**,
+**ArchiveTab.cs**, **PreparedImageExportRequest.cs**, **TextureExportOperation.cs**,
+and **en-US.json**. **ArchiveDisplayedImageExportTests.cs** covers retained pixels,
+duplicate paths, original bytes, cancellation and failed publication.
 
-AWE **9ffb0df** adds native recovered Shape presentation through the existing
-**NativeModelPresenter**. The registered **CarvedShapePreviewOperation/Request**
-borrows the exact scan range, applies existing source/geometry limits and OMT
-polygon preparation, and emits an owned Shared scene. Original materials, textures
-and visibility are explicitly unresolved; neutral double-sided lighting is a
-preview choice. Original raw `.bin` exports remain unchanged. **RecoveryTab.Models.cs**,
-**RecoveryTab.Preview.cs/XAML**, **MainWindow.xaml.cs**, **AweOperations.cs** and
-**en-US.json** connect camera, inspection, localization and native shutdown ownership.
-**CarvedShapePreviewOperationTests.cs** supplies six new portable cases.
+**66 focused portable tests pass.** Full portable build: 547 aggregate warnings,
+zero errors. Windows first build: 214 warnings/zero errors; two new cleanup-path
+diagnostics were fixed without suppression. Final incremental Full Windows build:
+**zero warnings/errors**. Actual Files GUI: **four checks pass**, including later
+GIF frame, authored DDS mip, damaged-frame recovery and live-language status.
+All three PNGs equal the retained Textures exports byte for byte. Screenshots were
+reviewed; an initial black capture is retained, not interpreted as a proved
+compositor defect. [Files receipt](../AweMultitool/docs/validation/awe-files-displayed-image-export-20261007.json).
 
-Full portable and Windows builds pass with **zero warnings/errors**; **79 focused
-portable cases pass**. The first run had four new failures from generic JsonArray
-serialization with reflection disabled; explicit JsonValue creation fixes those
-without changing assertions. Initial failure retained. Actual UIA checks pass ten
-source/ready-state/camera-command/localization/transition/handle-release checks.
-The first GUI harness expected a layout-panel accessibility peer that does not
-exist; the corrected harness targets the actual unique native viewport and retains
-its strict readiness, class and dimension assertions.
+Canonical Shared **c72d882d** lowers excessive default ambient light and supplies a
+directional key in **NativeScenePresenter.cs**; explicitly unlit materials bypass
+it. AWE tests the identical one-file change as immutable **9bfc195d**, on its prior
+working **527e3533**. No consumer-submodule source was edited.
+Actual Recovery pointer picking identifies a rasterized triangle and retains the
+selected occurrence through wireframe mode. The first cube fixture had reversed
+source winding; its inspection evidence remains valid, but its flat ambient-only
+appearance cannot establish lighting. The corrected fixture and final visual
+assessment are in the [lighting receipt](docs/validation/native-preview-lighting-20261007.json).
 
-**Visual and picking acceptance remain open.** Window capture, screen capture and
-one maximized capture show the entire client black; no cause is established. UIA
-responds and reports the exact geometry-ready state, but that is not rendered
-appearance evidence. The single inspection attempt observed no selected hit and
-is not counted as a pass. No repeated unchanged capture loop or speculative runtime
-fix followed. Owned AWE PID8792 closed normally; all owned checks are terminal.
-[Recovery receipt](../AweMultitool/docs/validation/awe-recovered-shape-preview-20261007.json),
-[GUI result](TestOutput/awe-recovery-shape-20261007/check2/result.json),
-[visual gap](TestOutput/awe-recovery-shape-20261007/visual-review.json).
+Correction to the preceding review: earlier check2 image01 is black, but images02
+and03 show the UI/cube and image04 shows Canvas. The earlier whole-client-black
+summary was too broad. Original failures and captures remain intact.
+[Recovery receipt](../AweMultitool/docs/validation/awe-recovered-shape-preview-20261007.json).
+[Current GUI screenshots](docs/awe-visual-review-20260930.html#files-displayed-image).
 
-Current implementation is committed. Next: resolve the actual black-client/visual
-boundary and verify a real Shape pick, while continuing independent applicable AWE
-work. Do not rerun completed audio/OMT checks or full animation conversion without
-a relevant change. Accepted gitlink **703e34e6**, working **527e3533**, peer branches,
-BMT pins, mixed peer docs/locks/license deletion and all M1-M6/TB1-TB6 scope remain.
-No backups, payload copies, publication or release-readiness claim.
+Shared **b5ac32c6** still integrates Bethesda **09183f66** unchanged: **156 Core +
+52 Media** focused passes, Full builds zero errors. The 15 broader parent-matching
+failures remain open; S2/S3/S4 writer follow-ups remain separately owned.
+[S1 receipt](docs/validation/exact-rest-integration-20261007.json).
+
+All owned runs are terminal and GUIs closed normally. Next: continue independent
+AWE workflow work and improve the compact Recovery preview layout; native material
+fidelity, full animation and wider adoption/release gates remain open. No unchanged
+full animation retry. Accepted Shared gitlink **703e34e6** is unchanged; working
+**9bfc195d** is clean. Peer source, branches, BMT pins, mixed docs/locks/license
+deletion and the entire M1-M6/TB1-TB6 program remain preserved. No backups, payload
+copies, public pushes or releases.
 
 **Parallel audio, OMT thumbnails and native playback delivery (October 7).**
 

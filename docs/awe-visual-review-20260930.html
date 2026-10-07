@@ -52,12 +52,14 @@
   <header>
     <h1>AWE native rendering: visual review</h1>
     <p class="notice"><a href="awe-eight-games-visual-review-20261006.html"><strong>October 6: one native mesh preview from each of the eight supported AWE games</strong></a> — characters and props, with full-size images and explicit animation limits.</p>
-    <p class="muted">Native animation and model captures: October 5, 2026 · Image recovery GUI captures: October 4 · Historical comparisons: September 25–30</p>
+    <p class="muted">Files and Recovery GUI: October 7, 2026 · Native animation and model captures: October 5 · Historical comparisons: September 25–30</p>
     <p class="intro">The latest comparison shows the Reporter's original Granny 2 animation beside a fresh export from the existing Granny CLI, rendered by AWE's native Direct3D 12 backend. The new Models export path now passes both retained animation fixtures; its real-character check remains separate. Click any image to open the original.</p>
     <p class="muted">Later processing update: shared encoded-input reads now allocate about 80% fewer bytes for seekable input and 60% fewer for forward-only input in the recorded 4 MiB comparison. This changes buffering, not the layouts shown below. <a href="shared-bounded-input.md">Measured results and pending build checks</a>.</p>
     <p class="notice"><strong>Eye posing remains authored.</strong> These captures do not add or demonstrate gaze tracking toward the viewer. The character GUI also retains its visible “Incomplete preview” warning. Earlier screenshots retain their recorded source versions; the current static export increment does not establish completed migration or a clean release.</p>
   </header>
   <nav aria-label="Review sections">
+    <a href="#files-displayed-image">Export the displayed image frame or mip</a>
+    <a href="#recovery-inspection">Recovered geometry inspection</a>
     <a href="#reporter-roundtrip">Fresh character export comparison</a>
     <a href="#material-selection">Current material-selection check</a>
     <a href="#prepared-captures">Preparation reuse checkpoint</a>
@@ -78,6 +80,38 @@
     <a href="#jimmy">Historical Jimmy portrait</a>
     <a href="#door">Jimmy Neutron model</a>
   </nav>
+
+  <section id="files-displayed-image" aria-labelledby="files-displayed-image-title">
+    <h2 id="files-displayed-image-title">Files: export the displayed image frame or mip</h2>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/awe-recovery-shape-20261007/files-check2/dds-exported.png"><img src="../TestOutput/awe-recovery-shape-20261007/files-check2/dds-exported.png" loading="lazy" alt="Actual AWE Files pane displaying an authored DDS mip, with Export displayed image PNG and the successful output status."></a></div>
+        <figcaption class="meta">October 7 · AWE <code>0461ac0</code> · working Shared <code>9bfc195d</code><br><a href="../../AweMultitool/docs/validation/awe-files-displayed-image-export-20261007.json">Implementation and actual GUI receipt</a></figcaption>
+      </figure>
+      <div>
+        <p>Files now exports the authored RGBA pixels of the selected frame or mip through the same Shared PNG writer used by Textures. The command retains the successful preview and its source identity; exporting checked original files remains separate.</p>
+        <p>Actual GUI checks exported a later GIF frame and an authored DDS mip. Both files matched the preceding Textures exports byte for byte. A damaged later frame retained the valid first frame, which could still be exported. Changing the language retained the completed output status.</p>
+        <p class="meta"><a href="../TestOutput/awe-recovery-shape-20261007/files-check2/gif-exported.png">GIF frame screenshot</a> · <a href="../TestOutput/awe-recovery-shape-20261007/files-check2/failed-frame-exported.png">Damaged-frame recovery screenshot</a></p>
+        <p class="notice">These are small synthetic fixtures. They establish the displayed-frame workflow, not broad archive or image-format compatibility. The first black capture is retained in the receipt; the passing run activated the actual preview before examining its pixels.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="recovery-inspection" aria-labelledby="recovery-inspection-title">
+    <h2 id="recovery-inspection-title">Recovery: inspect the recovered geometry</h2>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/awe-recovery-shape-20261007/check-picking3/01-selected-shape.png"><img src="../TestOutput/awe-recovery-shape-20261007/check-picking3/01-selected-shape.png" loading="lazy" alt="Actual AWE OMT carving pane with a selected shaded synthetic cube, original source offset and a rasterized triangle hit in the native inspector."></a></div>
+        <figcaption class="meta">October 7 · AWE <code>0461ac0</code> · working Shared <code>9bfc195d</code><br><a href="../../AweMultitool/docs/validation/awe-recovered-shape-preview-20261007.json">Recovered Shape receipt</a></figcaption>
+      </figure>
+      <div>
+        <p>The native preview reads the recovered shape from the retained scan range. A real pointer click selected primitive 0, triangle 2 and retained the source generation, scene, node and occurrence identity. Switching to wireframe retained that selected object.</p>
+        <p>Shared's default ambient light now leaves room for directional shading. The first synthetic cube had the wrong source winding; correcting that fixture, without another application change, exposed the distinct shaded faces shown here. The earlier images remain recorded.</p>
+        <p class="notice">This fixture is a synthetic cube. Original materials, textures and visibility remain unresolved and are disclosed by the preview. This verifies inspection and the default illumination on known geometry, not original game-material fidelity. The preview is compact at this window size.</p>
+        <p class="meta"><a href="../TestOutput/awe-recovery-shape-20261007/check-picking3/03-unselected-lit.png">Unselected shaded geometry</a> · <a href="../TestOutput/awe-recovery-shape-20261007/check-picking3/02-selected-wireframe.png">Wireframe screenshot</a> · <a href="../TestOutput/awe-recovery-shape-20261007/check-picking3/result.json">Exact interaction evidence</a></p>
+      </div>
+    </div>
+  </section>
 
   <section id="reporter-roundtrip" aria-labelledby="reporter-roundtrip-title">
     <h2 id="reporter-roundtrip-title">NewsReporter: original animation and CLI export</h2>

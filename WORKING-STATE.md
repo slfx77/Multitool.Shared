@@ -9,6 +9,31 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Portrait role and texture status completed; recovery collision fix active (October 7).**
+
+AWE **80334f1** replaces stale texture failures with source-owned, localized ready
+status. Five actual GUI checks pass, retaining the selected GIF frame through
+pseudo/English language changes. [Reviewed screenshots](docs/awe-visual-review-20260930.html#recovery-layout).
+AWE **eb56af4** carries registered character identity into full-model portrait
+fallback and both cache recipes. Measured anatomy remains authoritative; unqualified
+models retain the prop preset. It also repairs four reflection-dependent archive
+model identity calls through one generated context, preserving existing JSON bytes.
+**94 tests pass, three existing explicit corpus cases are unrun; final Full portable
+and Windows builds have zero warnings/errors.** Earlier 13/10-failure attempts are
+retained. [Exact receipt](../AweMultitool/docs/validation/awe-portrait-role-texture-status-20261007.json).
+Real registered-character artwork without facial landmarks remains unverified;
+camera direction/containment, role propagation and cache identity are tested.
+
+Active independent implementation: AWE **CLI/CarveCommand.cs** and
+**Core/Operations/CarveExportDestinations.cs**, with
+**tests/CLI/CarveCommandStreamTests.cs**. Reuse destination reservations so nested
+same-stem sources cannot overwrite one another, while preserving ordinary flat
+CLI paths and serial input ownership. This candidate has not been built or tested.
+No owned heavy process or GUI remains running at this checkpoint. Shared runtime
+and accepted gitlink remain unchanged (working **9bfc195d**, accepted **703e34e6**).
+Peer source/pins and S2/S3/S4 ownership remain preserved. Full M1-M6/TB1-TB6,
+animation, native fidelity and release acceptance remain incomplete.
+
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
 **Active: independent AWE workflows and bounded animation work (October 7).**
 
@@ -32,9 +57,7 @@ Changed application files: **RecoveryTab.xaml**, **RecoveryTab.xaml.cs**,
 **RecoveryTab.Models.cs**, **TexturesTab.xaml.cs**, **TexturePreviewPreparation.cs**,
 and **TexturePreviewAdmissionTests.cs**. They are committed; no runtime files remain
 under active edit. Both owned GUIs closed normally; builds/tests are terminal.
-An existing status issue remains: the global bar retains a prior error after valid
-preview recovery. Next independent work: clear stale preview status through its
-current owner, and carry qualified actor/prop identity into portrait fallback.
+The status and portrait follow-up above closes these two implementation items; the dated receipt retains their original findings.
 Animation, richer native fidelity and wider adoption/release gates remain open.
 Canonical Shared runtime **c72d882d**, working consumer **9bfc195d**, and accepted
 gitlink **703e34e6** remain unchanged. BMT S1 is integrated; peer S2/S3/S4 claims,

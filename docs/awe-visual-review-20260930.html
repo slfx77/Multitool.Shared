@@ -96,7 +96,17 @@
       </figure>
     </div>
     <p class="meta">October 7 · AWE layout commit <code>b8bd91b</code> · working Shared <code>9bfc195d</code>. Synthetic recovered geometry, with unresolved source materials explicitly reported. These screenshots do not establish game-rendering or animation fidelity.</p>
-    <p><a href="../../AweMultitool/docs/validation/awe-recovery-layout-texture-limits-20261007.json">Build and interaction receipt</a>. The parallel Textures change refuses oversized previews before pixel allocation and restores its empty hint: <a href="../TestOutput/awe-recovery-shape-20261007/texture-admission-check2/03-policy-refusal.png">actual refusal</a>, <a href="../TestOutput/awe-recovery-shape-20261007/texture-admission-check2/04-recovered.png">subsequent valid frame</a>. The global status bar still retains the previous error after recovery; that remaining behavior is recorded separately.</p>
+    <p><a href="../../AweMultitool/docs/validation/awe-recovery-layout-texture-limits-20261007.json">Build and interaction receipt</a>. The parallel Textures change refuses oversized previews before pixel allocation and restores its empty hint: <a href="../TestOutput/awe-recovery-shape-20261007/texture-admission-check2/03-policy-refusal.png">actual refusal</a>, <a href="../TestOutput/awe-recovery-shape-20261007/texture-admission-check2/04-recovered.png">subsequent valid frame</a>. Follow-up <code>80334f1</code> also replaces the stale error with a localized ready status, retaining the selected frame through language changes.</p>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/awe-recovery-shape-20261007/texture-status-check1/04-recovered.png"><img src="../TestOutput/awe-recovery-shape-20261007/texture-status-check1/04-recovered.png" alt="Actual Textures window showing blue GIF frame 2 and Image ready in the bottom status bar after an oversized image was refused" loading="lazy"></a></div>
+        <figcaption>Successful image selection clears the previous failure through the current preview owner.</figcaption>
+      </figure>
+      <figure>
+        <div class="image"><a href="../TestOutput/awe-recovery-shape-20261007/texture-status-check1/05-pseudo-status.png"><img src="../TestOutput/awe-recovery-shape-20261007/texture-status-check1/05-pseudo-status.png" alt="Actual pseudo-localized Textures window retaining blue GIF frame 2 and its translated ready status" loading="lazy"></a></div>
+        <figcaption>Language changes retain frame 2, its pixels and export capture. Status is visible again when returning from Settings to Textures.</figcaption>
+      </figure>
+    </div>
   </section>
 
   <section id="files-displayed-image" aria-labelledby="files-displayed-image-title">

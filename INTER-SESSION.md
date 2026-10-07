@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 7: Shared948bfcf5 selected-placement framing and AWE80dd3e3 header-only dialogue resolution delivered; adoption d45d6c6 records pin948bfcf5. 72 Shared/32 AWE focused passes; Full Windows757 warnings/0errors. Actual AWE framing and reviewed screenshots pass; normal native shutdown. Display sleep likely explains earlier black captures, not controlled proof. Owned claims released, peer dirt/pins and full program preserved. |
+| `foundation` | Shared foundation and AWE migration | October 7: Shared d6afb7d9 clearcoat committed and AWE e49b37b adopts exact pin. 48 consumer cases and Full portable/Windows builds pass. Native offscreen render and Blender readback pass; window interaction passes but GUI capture stays black and visually unaccepted. Exact receipt in WORKING-STATE. Synthetic fixture, no broader game/rendered-Blender parity claim. Claims released; peer dirt/pins and full program preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,9 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Clearcoat delivered - October 7:** Shared d6afb7d9 supplies Core/GLB/native/Blender clearcoat with independent maps and explicit tangent/fidelity admission. AWE e49b37b adopts exact pin; 48 consumer passes and Full builds. Native offscreen render, window interaction, source-retaining framing and normal shutdown pass; GUI capture remains black and visually unaccepted. Saved Blender graph readback passes. WORKING-STATE and consumer awe-clearcoat-20261007.json retain exact source/payload, visual boundaries and repaired harness failures. Earlier seven continuity assertions pass twice with black captures still visually inconclusive. Synthetic fixture only; broader game material, animation, Blender-rendered, quality/platform/release evidence remains open. Claims released, all owned jobs terminal, inherited peer dirt/pins and M1-M6/TB1-TB6 preserved. No backups, copies, WSL or publication.
+
 
 - **Selected framing and dialogue delivered — October 7:** Shared948bfcf5 reuses the current camera and inspection presentation to frame exact selected placements; AWE80dd3e3 removes decoded dialogue reconstruction. 72 Shared/32 AWE focused cases pass; Full AWE Windows757/0. Adoption d45d6c6 records pin948bfcf5 and exact payload receipt. Actual GROUND picking/framing/whole-scene checks pass, screenshots reviewed, source/selection/playback retained. First missed automation and earlier test-oracle/invocation failures preserved. Normal captures after display wake require no app/service repair; broader continuity and renderer fidelity stay open. All owned jobs terminal and runtime claims released; peer changes/pins and M1-M6/TB1-TB6 remain preserved. No copies, backups or publication.
 

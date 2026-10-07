@@ -9,6 +9,52 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Clearcoat adopted in AWE (October 7).**
+
+Canonical Shared **d6afb7d9** carries clearcoat through Core source/dump/composition,
+GLB reading/writing, native material sampling and Blender. Independent R/G/normal
+maps, UV transforms, source values and explicit limitations are retained. The
+coat-only normal path requires its geometry basis; unsupported input is reported.
+Blender uses a version 18 envelope with the existing constructionVersion retained.
+This closes the supported direct-GLB clearcoat browser fallback without an AWE
+runtime duplicate. AWE **e49b37b** records the exact Shared pin and four
+new adapter/export cases. Its existing unknown-extension fixture now explicitly
+creates JSON strings under disabled reflection; all assertions are unchanged.
+
+237 Core, 93 distinct Media, 60 native, 26 Blender portable and one actual Blender
+save/reopen case pass. Media totals retain 47 unchanged earlier property cases;
+the final guard ran 46 cases. Python has 234 distinct passes/one explicit skip
+across its full and repaired focused runs. One unrelated explicit Blender
+integration remains not run. AWE's final 48 cases pass; incremental portable
+Full build is 0/0, Windows Full 747 warnings/0 errors. Initial
+harness/fixture failures are preserved in the
+[exact source/payload receipt](../AweMultitool/docs/validation/awe-clearcoat-20261007.json).
+
+The actual AWE native capture and window both present the synthetic clearcoat
+fixture; framing retains the source and shutdown drains normally. Visual status:
+Native offscreen PNGs reviewed: plain sphere left and clearcoat sphere right in native-front.png, with the independent coat highlight visible. Actual AWE UIA/presentation/framing and shutdown checks pass; the desktop screenshot remains black, so GUI visual acceptance is still open. No game-corpus or Blender rendered-equivalence claim.
+The [native comparison render](TestOutput/clearcoat-20261007/awe-visual1/native-front.png)
+shows the plain sphere on the left and the coated sphere on the right.
+The [GLB](TestOutput/clearcoat-20261007/visual-fixture.glb) is 35,316 bytes;
+the independently tested [Blender file](TestOutput/clearcoat-20261007/blender2/artifacts/clearcoat.blend)
+is 120,587 bytes. No private-game clearcoat or Blender rendered-equivalence claim.
+The GPU vertex stride increases from 128 to 152 bytes and root usage from 56 to 60
+DWORDs including four tables; checked resource budgets remain enforced. Broader
+performance parity is not established.
+
+Earlier same-payload continuity checks at AWE d45d6c6/Shared948bfcf5 pass all seven
+camera, collapse, selection and language-retention assertions twice. Their black
+screenshots remain visually inconclusive; these results do not replace visual
+acceptance or establish display sleep as the sole cause.
+
+All owned code is committed, jobs/windows terminal and claims released. Inherited
+mailbox/docs/lock/license changes and other consumer pins remain preserved. No
+new backup, checkout, payload copy, WSL, setting change or publication. Next:
+continue AWE's remaining real-game Models/Levels adoption; full animation,
+material fidelity, platform, quality and release gates remain open. All original
+M1-M6/TB1-TB6 scope remains active.
+
+
 **Selected-placement framing and dialogue allocation delivered (October 7).**
 
 Shared **948bfcf5** adds the localized, accessible `SceneInspection.Frame`

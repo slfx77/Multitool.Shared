@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Slfx77.Multitool.WinUI.Images.ImagePalettePreview"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:images="using:Slfx77.Multitool.WinUI.Images">
+    <Grid Width="320" RowSpacing="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <TextBlock x:Name="SummaryText" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+        <TextBlock x:Name="ExplanationText" Grid.Row="1" TextWrapping="Wrap"
+                   Style="{StaticResource CaptionTextBlockStyle}"
+                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        <ListView x:Name="Entries" Grid.Row="2" MaxHeight="320" SelectionMode="Single"
+                  AutomationProperties.AutomationId="Image.PaletteEntries">
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="AutomationProperties.Name" Value="{Binding Description}" />
+                    <Setter Property="ToolTipService.ToolTip" Value="{Binding Description}" />
+                </Style>
+            </ListView.ItemContainerStyle>
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="images:ImagePaletteEntryPresentation">
+                    <Grid ColumnSpacing="8" Padding="0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="32" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Width="32" Height="24" Background="{x:Bind Swatch, Mode=OneTime}"
+                                BorderThickness="1" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                                CornerRadius="{ThemeResource ControlCornerRadius}" />
+                        <TextBlock Grid.Column="1" Text="{x:Bind IndexLabel, Mode=OneTime}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Text="{x:Bind RgbaHex, Mode=OneTime}" VerticalAlignment="Center" />
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+    </Grid>
+</UserControl>

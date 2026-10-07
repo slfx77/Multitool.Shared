@@ -1,0 +1,116 @@
+{
+  "date": "2026-10-07",
+  "status": "candidates-withdrawn-tooltip-unresolved",
+  "candidateAcceptance": false,
+  "tooltipFixed": false,
+  "roots": {
+    "shared": "C:/dev/Multitool/Multitool.Shared",
+    "awe": "C:/dev/Multitool/AweMultitool",
+    "evidence": "C:/dev/Multitool/Multitool.Shared/TestOutput/awe-seek-hint-20261007"
+  },
+  "withdrawal": {
+    "sharedCommit": "94699c7cbd52cd8e630178a7667318c0c0c48640",
+    "withdrawnCandidates": ["fc279753de182d1f7781110d78288ea874c33541", "28fde7209fe6021e277e70368ca0a59a619235fd"],
+    "consumerWorkingShared": "4cb4d234cd1293624829e1b61085a7edbdbaafb4",
+    "restoredFile": "src/Slfx77.Multitool.WinUI/Playback/PlaybackTimelinePresentation.cs",
+    "restoredFileSha256": "73A04AA72EA7E981394F7D353189E1378401585262C6B3F88396D7493F1816BA",
+    "restoredGitBlob": "5e447e685a88a61663add87f61224b9604cd44db",
+    "verified": "Canonical working file, withdrawal commit and 4cb4d234 have the same Git blob. Both viewport/unload candidates were removed."
+  },
+  "originalReproduction": {
+    "pid": 37156,
+    "hover2": {
+      "path": "hover2.json",
+      "sha256": "489D2CA5608C5573CF7954BA9310D268A72E0A3AEC818DA2A850A275019A226A",
+      "observation": "Playback.Waveform.PositionToolTip was visible as 0:00 before this scroll and absent afterward. This round alone did not reproduce persistence.",
+      "screenshots": ["hover2-before.png", "hover2-after.png"]
+    },
+    "transport2": {
+      "path": "transport2.json",
+      "sha256": "B20E56E8A0725DB90E3674646F6A6D703B2DBBACA9B0EFE822556AC482D60705",
+      "observation": "After returning and moving to the stock transport thumb, the waveform tooltip remained visible before and after scrolling, at the same recorded rectangle. The retained ID was Playback.Waveform.PositionToolTip, not Playback.PositionToolTip.",
+      "screenshots": ["transport2-before.png", "transport2-after.png"]
+    }
+  },
+  "candidateFixture": {
+    "manifest": "fixture/manifest.json",
+    "tableBytes": 283,
+    "tableSha256": "F6B9755D8F0831378275DAC4E0FF405A3B7D51EEEDFC14AF9F817BAF19CE14B7",
+    "voice": "fixture/VO/scene/scenebaa.sbv",
+    "voiceBytes": 480044,
+    "voiceSha256": "7B27BFA75693F9506B7DED107BD91F02191A75A023653D6B01A75EEB0150D89A",
+    "description": "Synthetic line 5 voice: 30 seconds of PCM16 mono at 8000 Hz. Original six-row synthetic table retained byte-for-byte."
+  },
+  "candidateRuns": [
+    {
+      "candidate": "fc279753de182d1f7781110d78288ea874c33541",
+      "runtimeManifest": "runtime1/process.json",
+      "runtimeManifestSha256": "F2AD8BB72A7696882DF302378AC65FA49B86F5BC9941D9E976A991891E051E38",
+      "timelineSourceSha256": "36124B3E075EA7BB810B8F7C34A4E45F488F354026989188C59E704B8DA85E96",
+      "winuiDllSha256": "7BEC77D889A6DD42F786FA8204E2B23E2E2B698BB3C7898B17C2ED485BFC9DF8",
+      "pid": 11964,
+      "startedUtc": "2026-10-07T08:57:55.0835749Z",
+      "checks": [
+        {
+          "path": "check1/result.json",
+          "sha256": "BD57C08176295948E087D912119DF9398D03D440662B0CED903A9E20BFF24318",
+          "failure": "Playback.ElapsedAndDuration had no UIA element before the harness added an explicit readiness wait.",
+          "completedChecks": 0,
+          "screenshot": "check1/failure.png"
+        },
+        {
+          "path": "check2/result.json",
+          "sha256": "315363B909C79C0CC8017F2ABD8705AA09B2E8C90568B2B3D186940840F6916D",
+          "completed": "Ready, paused, position 0, caption 0:00 / 0:30.",
+          "failure": "Actual waveform timestamp did not open.",
+          "screenshot": "check2/failure.png"
+        }
+      ],
+      "independentHoverProbe": {"path": "candidate-hover1.json", "observation": "Both before and after tooltip lists were empty."},
+      "closure": {"path": "runtime1/closed.json", "normalClose": true, "finishedUtc": "2026-10-07T09:03:00.8354978Z"}
+    },
+    {
+      "candidate": "28fde7209fe6021e277e70368ca0a59a619235fd",
+      "runtimeManifest": "runtime2/process.json",
+      "runtimeManifestSha256": "C9E777AED6AF31D74B1EA4F503F566933772AA58584D8DCEBE3728007C99D78B",
+      "timelineSourceSha256": "7A6D4624F2693E30BC106722DEB092CC308B4DAD639624056CDFC5139DCFDAEA",
+      "winuiDllSha256": "2938FE0DF4DF05D5693165293D1FC33E081565D5FF86DF26EFFE7C8281690360",
+      "pid": 37836,
+      "startedUtc": "2026-10-07T09:11:35.0945395Z",
+      "check": {
+        "path": "check3/result.json",
+        "sha256": "DFC89829C03C5DEAD457D6EBFF83B7E444B37D4515193F029F96A3233C01984A",
+        "failure": "Native wait-for Playback.ElapsedAndDuration timed out after 15035 ms.",
+        "completedChecks": 0,
+        "screenshot": "check3/failure.png",
+        "interpretation": "The missing stock transport caption prevented readiness and hover checks; its cause was not established."
+      },
+      "closure": {"path": "runtime2/closed.json", "normalClose": true, "finishedUtc": "2026-10-07T09:15:14.1367417Z"}
+    }
+  ],
+  "builds": [
+    {"root": "evidence", "log": "shared-build1.log", "warnings": 548, "errors": 0, "elapsedSeconds": 131.29},
+    {"root": "evidence", "log": "shared-build2.log", "warnings": 548, "errors": 0, "elapsedSeconds": 102.79},
+    {"root": "awe", "log": "TestOutput/native-export-integration-20261005/seek-hint-archive-windows-build1.log", "warnings": 212, "errors": 0, "elapsedSeconds": 233.17},
+    {"root": "awe", "log": "TestOutput/native-export-integration-20261005/seek-hint-archive-windows-build2.log", "warnings": 759, "errors": 0, "elapsedSeconds": 251.42}
+  ],
+  "rollbackBuild": {
+    "root": "awe",
+    "log": "TestOutput/native-export-integration-20261005/seek-hint-withdrawal-windows-build3.log",
+    "logSha256": "8A05A6017E23380E32883025F5F9AB613B8E18B64361BA245B01622AE1991CB8",
+    "exitCode": 0,
+    "warnings": 759,
+    "errors": 0,
+    "elapsedSeconds": 285.37,
+    "applicationCommitAtLaunch": "5009761d0c866043eefd29301ad667ba66a2ed88",
+    "applicationDocumentationCommitAtReceipt": "15f5e9ccd143b524c173ea7881a5da8c13549f3f",
+    "consumerWorkingShared": "4cb4d234cd1293624829e1b61085a7edbdbaafb4",
+    "guiRunAfterRollback": false
+  },
+  "limitations": [
+    "Neither candidate passed the native lifecycle harness; no tooltip fix or candidate acceptance is claimed.",
+    "The retained failures do not establish general regression causation, a native caption failure cause, or that either proposed event change alone caused hover suppression.",
+    "Keyboard/drag, continued playback during scroll, and departure/return gates were not reached by these candidate checks.",
+    "Build completion and normal process closure do not establish GUI behavior. Warning counts are recorded without a new warning-classification claim."
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "scope": "Three original Reporter curve coefficient domains at the recorded deepest window; no key preparation, point proof or candidate execution.",
+  "outcome": "Proposed refinement is ineligible; no runtime implementation or conversion retry.",
+  "run": {
+    "sha256": "835DB85A98FEFB62CF9DD3D29905AD58E0BF43F17BD16AFC156F37FA1359E80A",
+    "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/near-zero-position-20261007/blend-cell-metadata-1/run.json"
+  },
+  "probe": {
+    "sha256": "8023BD72822909BCDC19E0D3A3B6B94F849FEFB60AC974BEDF797E1179D36753",
+    "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/near-zero-position-20261007/blend-cell-metadata-1/probe.json"
+  },
+  "window": [
+    "00000000",
+    "345A740F"
+  ],
+  "curves": [
+    {
+      "node": 0,
+      "name": "Bip01",
+      "precision": "Pc24",
+      "degree": 2,
+      "knots": [
+        0,
+        0,
+        0.0016666668,
+        0.03290365
+      ],
+      "mix": {
+        "Low": -1.4901161193847656E-08,
+        "High": 0.000244140625,
+        "QuantumExponent": -149
+      },
+      "complement": {
+        "Low": 0.999755859375,
+        "High": 1,
+        "QuantumExponent": -24
+      },
+      "completeComplementCount": 4097,
+      "countBasis": "Inclusive Float32 bit-pattern distance of the recorded positive endpoints; diagnostic count field is null because an earlier gate rejected.",
+      "cap": 256,
+      "eligible": false
+    },
+    {
+      "node": 33,
+      "name": "Bip01 R UpperArm",
+      "precision": "Pc24",
+      "degree": 2,
+      "knots": [
+        0,
+        0,
+        0.0016666668,
+        0.03290365
+      ],
+      "mix": {
+        "Low": -1.4901161193847656E-08,
+        "High": 0.000244140625,
+        "QuantumExponent": -149
+      },
+      "complement": {
+        "Low": 0.999755859375,
+        "High": 1,
+        "QuantumExponent": -24
+      },
+      "completeComplementCount": 4097,
+      "countBasis": "Inclusive Float32 bit-pattern distance of the recorded positive endpoints; diagnostic count field is null because an earlier gate rejected.",
+      "cap": 256,
+      "eligible": false
+    },
+    {
+      "node": 34,
+      "name": "Bip01 R Forearm",
+      "precision": "Pc24",
+      "degree": 2,
+      "knots": [
+        0,
+        0,
+        0.0016666668,
+        0.03290365
+      ],
+      "mix": {
+        "Low": -1.4901161193847656E-08,
+        "High": 0.000244140625,
+        "QuantumExponent": -149
+      },
+      "complement": {
+        "Low": 0.999755859375,
+        "High": 1,
+        "QuantumExponent": -24
+      },
+      "completeComplementCount": 4097,
+      "countBasis": "Inclusive Float32 bit-pattern distance of the recorded positive endpoints; diagnostic count field is null because an earlier gate rejected.",
+      "cap": 256,
+      "eligible": false
+    }
+  ],
+  "chargedSourceWork": 9,
+  "runtimeSeconds": 1.8365041,
+  "peakWorkingSetBytes": 71536640,
+  "conclusion": "All three mix enclosures extend below zero, outside the proposed qualified domain. Independently, all complement enclosures contain 4097 stored values, exceeding the unchanged 256 cap. No proposed cells were evaluated and no bound improvement was measured.",
+  "nextEvidence": "A source-versus-written singleton comparison would separate arithmetic/representation discrepancy from interval conservatism; not performed by this receipt.",
+  "limits": [
+    "No gate or work cap changed.",
+    "Historical payload lineage is not current-payload acceptance.",
+    "All twelve previously refused Reporter windows and the full animation gate remain open."
+  ]
+}

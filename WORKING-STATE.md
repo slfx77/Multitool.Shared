@@ -12,6 +12,39 @@ consumer integration and release acceptance remain separate states.
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
 **Active: independent AWE workflows and bounded animation work (October 7).**
 
+**Archive export consolidation delivered; media candidate withdrawn (October 7).**
+AWE 5009761 removes the duplicate per-item export result and recovery handling.
+Files GUI and CLI now compose the same Shared RecoverableOperation while retaining
+partial success, original failures, cancellation, output paths and CLI conventions.
+All 41 focused tests pass after a fixture-local serialization repair; the initial
+40/41 failure remains recorded. Full portable build: 547 warnings, zero errors.
+The final restored Windows build passes with 759 warnings, zero errors. Counts
+include recompiled dependencies; these are not warning-free or release gates.
+Actual Files GUI export interaction was not rerun in this slice.
+[Archive receipt](../AweMultitool/docs/validation/archive-shared-results-20261007.json).
+
+Shared fc279753 and 28fde720 attempted to retire the waveform timestamp on scroll.
+Live checks did not accept either candidate: one could not open the thumb hint,
+and the final run timed out waiting for stock media controls. Cause is not proven.
+Both changes were withdrawn in 94699c7c; PlaybackTimelinePresentation is restored
+to its 4cb4d234 contents. The original tooltip issue remains open. Both owned
+candidate GUIs closed normally; no GUI acceptance is claimed for the restored build.
+[Withdrawal receipt](docs/validation/awe-timeline-candidate-withdrawal-20261007.json).
+
+The proposed Granny coefficient-cell refinement was measured before implementation.
+All three recorded domains fail its eligibility gate and independently contain
+4,097 complement values versus the unchanged 256 cap. No runtime change, relaxed
+bound, repeated conversion or animation acceptance resulted. This avenue is closed.
+[Diagnostic](docs/validation/granny2-coefficient-cell-eligibility-20261007.json).
+
+AWE implementation 5009761 and receipt 15f5e9c are committed; accepted Shared pin
+703e34e6 remains unchanged, with clean working submodule 4cb4d234. Current runtime
+edits are complete or withdrawn. Next media work must diagnose native mount/template
+lifecycle before another tooltip change; continue independent applicable AWE workflows
+alongside bounded animation work. All owned builds/tests/GUIs are terminal.
+Peer source, locks, license deletion and BMT S1 remain preserved. All six milestones,
+TB1-TB6, broader consumer parity and release acceptance remain open.
+
 **Independent dialogue and test-quality delivery (October 7).**
 AWE 947c461/42f01cb shows admitted voice status, raw resolver reasons, exact
 table/row identity and every candidate in the existing Shared native details.

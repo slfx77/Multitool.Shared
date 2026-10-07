@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 7: AWE 947c461/42f01cb adds source-bound dialogue evidence and quality repairs. Final Full Windows/portable builds 0 warnings/errors; 195 focused passes, 5 existing explicit cases not run; final native GUI evidence assertions pass; English seek-hint overlap recorded. Owned jobs terminal. Accepted 703e34e6/working 4cb4d234 unchanged; animation/full program incomplete. Peer dirt/BMT S1 preserved. |
+| `foundation` | Shared foundation and AWE migration | October 7: AWE 5009761 shared Archive export recovery committed, 41 focused passes; receipt 15f5e9c. Final portable547/0 and restored Windows759/0. Tooltip candidates withdrawn in Shared94699c7c after failed native checks; original issue open. Coefficient-cell proposal ruled out without runtime edits. Accepted703e34e6/working4cb4d234; all owned jobs terminal. Peer changes/BMT S1 preserved; full animation/program incomplete. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,9 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Parallel export delivery and bounded failed candidates - October 7:** AWE5009761 uses Shared per-item recovery for Files GUI/CLI; 41 focused tests pass, original failure retained. Full portable547/0; restored Windows759/0. [Archive receipt](../AweMultitool/docs/validation/archive-shared-results-20261007.json). Shared94699c7c withdraws both unaccepted tooltip changes; original issue remains, candidate GUIs closed normally. [Native receipt](docs/validation/awe-timeline-candidate-withdrawal-20261007.json). [Coefficient diagnostic](docs/validation/granny2-coefficient-cell-eligibility-20261007.json) rules out the proposed refinement (4097 values versus256 cap) without runtime changes or conversion retry. Accepted703e34e6/working4cb4d234; owned work terminal, peer dirt/BMT S1 preserved. Broader migration, full animation and release gates remain open.
+
 
 - **Parallel dialogue and quality delivery - October 7:** AWE 947c461/42f01cb exposes original voice-resolution evidence in Shared native details. Final Full builds 0/0; 195 focused passes, 5 existing explicit cases unrun; native evidence assertions pass; an English seek-hint overlay remains recorded. Fourteen prior warnings, trace metadata and failing fixtures repaired with assertions retained. [Receipt](../AweMultitool/docs/validation/awe-dialogue-evidence-20261007.json). Owned processes terminal; no animation acceptance, Shared runtime edit or pin adoption. Full scope, BMT S1 and peer changes preserved.
 

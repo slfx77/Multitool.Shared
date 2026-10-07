@@ -15,6 +15,13 @@ source. It separates existing adoption, adapter work and unfinished prerequisite
 and identifies recorded-pin/working-checkout differences before the next consumer
 pass. This is source planning evidence, not a new build or GUI acceptance result.
 
+**AWE native animation storage bounds — October 7:** AWE `9b6818c` pins Shared
+`dd246885`. Proven PC24 stores retain original admission without duplicate error.
+75 focused cases and Full portable/Windows builds pass. The current real Reporter
+window still declines at 0.000554823 versus the unchanged 0.0005 limit; no full
+animated-export or new visual acceptance. Current producer differences and earlier
+runner failures remain in [the active work record](../WORKING-STATE.md).
+
 **AWE source palettes — October 7:** AWE `5e900c9` adopts Shared `c97f903f`.
 Textures supplies original OMT color-table bytes and interpretation through existing
 ScenePalette; Shared owns the virtualized native inspector, keyboard metadata,

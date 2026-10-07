@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 7: Shared c97f903f/AWE 5e900c9 add native source-palette inspection and original OMT palette retention. 55 focused tests and six final GUI checks pass; Full portable 537/0, Shared 537/0, Windows 747/0. Captures remain black and visually unaccepted; failures retained. Recorded/working pin c97f903f; application clean, claims released, owned jobs terminal; peer dirt and full program preserved. |
+| `foundation` | Shared foundation and AWE migration | October 7: Shared dd246885/AWE 9b6818c remove redundant proven PC24 store error. 75 focused passes; Full Shared749/0, portable537/0, Windows747/0. Actual current Reporter bound .000554823 remains above .0005; no animated-export acceptance. Exact pins recorded/working, app clean, claims released/jobs terminal; peer dirt and full program preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,8 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **PC24 store refinement delivered - October 7:** Shared dd246885/AWE 9b6818c preserve original admission and tighten only provably exact stores. 75 focused tests and Full builds pass with existing warning debt. Current Reporter window still declines at .000554823 versus .0005; the older .000576944 comparison includes intervening producer changes. Original116 keys/work floor retained, no full conversion or visual acceptance. WORKING-STATE links small local logs and source/payload results, including first harness failures. Claims released, jobs terminal, exact pins/application clean, peer dirt and all M1-M6/TB1-TB6 preserved; no copies/backups/WSL/publication.
 
 - **Source palettes delivered - October 7:** Shared c97f903f/AWE 5e900c9 reuse Core ScenePalette for native image inspection, preserving original OMT bytes/colors/duplicates and separate transparency/legacy interpretation. 55 focused tests and six final GUI checks pass; Full builds pass with existing diagnostic debt. Actual accessible-row binding defect and a type-name compile failure were repaired; earlier failed evidence retained. Fresh screenshots still black; layout acceptance remains open. WORKING-STATE links small logs, source and payload. AWE recorded/working pin c97f903f; runtime claims released, owned jobs/windows terminal, peer dirt/pins and all M1-M6/TB1-TB6 preserved. No copies, backups, WSL or publication.
 

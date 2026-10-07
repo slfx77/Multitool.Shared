@@ -9,6 +9,36 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Native animation store refinement (October 7).**
+
+Shared **dd246885** and AWE **9b6818c** retain original Float32 store admission
+while removing duplicate storage error only for explicitly rounded PC24 registers
+whose complete runtime range proves exact representability. PC53, subnormal,
+zero-crossing, uncertain and overflowing domains keep their original behavior.
+The two runtime files are `SceneGranny2ImageRefinement.cs` and
+`SceneGranny2NormalizedComponentImages.cs`; 12 new boundary cases join existing
+component, rotation, point, normalization and pose coverage. All 75 focused cases
+pass. Full builds pass with existing warning debt: Shared Core tests 749/0,
+AWE portable 537/0 and x64 Windows 747/0 (warnings/errors). No changed-file
+diagnostic remains. Recorded and working AWE Shared pins are both dd246885.
+
+The original Reporter window [00000000,345A740F], 116 repair-key bits and historical
+source-work floor were replayed against the current built consumer. Vertex 137
+still declines: position bound **0.000554823488360669**, above unchanged **0.0005**;
+normal bound 0.0017031809850144555 degrees is within unchanged 0.1 degrees.
+The older position bound was 0.000576944457654254. Eleven intervening AWE producer
+changes are recorded, so this is not an isolated before/after attribution. The
+probe took 4.59 seconds and charged 436,094 source work items; no full conversion
+or new animated-export acceptance is claimed.
+
+[Build/test logs](TestOutput/pc24-store-20261007/) and the
+[current window result](TestOutput/near-zero-position-20261007/pc24-store-2/probe.json)
+retain exact sources/payloads and the initial runner-option and stale-manifest
+failures. Runtime claims are released and all owned jobs are terminal. Application
+source/pin are committed and clean; inherited Shared changes are preserved. No
+new GUI/visual claim, payload copy, backup, WSL or publication. Next: remaining
+hierarchy error within the same limits; all M1-M6/TB1-TB6 and release gates remain.
+
 **AWE source palette inspection (October 7).**
 
 Shared runtime **c97f903f** and AWE **5e900c9** deliver the applicable M3 palette

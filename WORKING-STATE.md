@@ -12,52 +12,50 @@ consumer integration and release acceptance remain separate states.
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
 **Active: independent AWE workflows and bounded animation work (October 7).**
 
-AWE 83eda297c81cbe3d93e043002c96254d8fb21e85 completes recovered-canvas preview in the independent
-Recovery pane. The registered portable operation borrows the original scan handle
-through ReadOnlyFileRangeStream and the existing OmCv decoder/Files image limits;
-it writes nothing and does not reopen source paths. Shared ImagePreviewControl,
-LatestOnlyJob and PresentationActivity retain channel/zoom/selection, retire stale
-work, and drain source reads before scan replacement or disposal. Structured
-candidate details and selected/all export remain available. Explicit localization
-also repairs the preexisting blank Recovery kind choices.
+AWE 17488dac1b269a59a5af63ccbca99a3a60e5c2df adds paused native preview for recovered WAVE rows in
+the independent Recovery pane. Original retained scan ranges use the same bounded
+stream preparation as Audio, then Shared NativeMediaSession/NativeMediaPreview,
+Windows-first decoding and waveform. No whole-payload array or source-path reopen.
+Selection/source replacement drains player work before temporary inputs and scan
+handles retire; canvas channel/zoom behavior remains retained.
 
-Full portable build: 16 unchanged test warnings, zero errors. Focused checks:
-66 passed, zero failed, one existing explicit corpus case not run. The first
-runner attempt used incompatible report flags and executed zero tests; its receipt
-is retained. Final Windows Full build: 0 warnings, zero errors,
-166.82 seconds. Actual native GUI verifies authored 2x2 canvas pixels and
-alpha, 100% zoom, pseudo/English navigation retention, Wave selection clearing,
-canvas restoration and replacement-scan retirement with exclusive old-file reopen.
-Screenshots were reviewed, original language restored and the owned GUI closed
-normally. The initial GUI failure exposed blank kind labels; subsequent harness
-coordinate and retained-popup failures are also preserved. Evidence:
-[Recovery receipt](../AweMultitool/docs/validation/awe-recovery-canvas-preview-20261007.json),
-[actual GUI result](TestOutput/awe-recovery-canvas-20261006/check4/result.json),
-[canvas screenshot](TestOutput/awe-recovery-canvas-20261006/check4/01-canvas-rgba.png).
-Scope is the tiny synthetic fixture, not full corpus, every cancellation race,
-all recovery media previews or release acceptance.
+Full portable build: 16 unchanged warnings, zero errors, 204.63 seconds.
+Focused tests: 42 passed, zero failed/skipped, 2.608 JUnit seconds (11.854 wall).
+Windows Full build: zero warnings/errors, 198.57 seconds. Actual GUI evidence
+combines two runs with identical source/DLL hashes: paused native waveform,
+manual-play clock advancement to 242.9 ms, departure/return reset, original scan
+exclusive reopen, temporary-file deletion and restored volume; then fresh WAVE
+to Canvas selection, audio retirement and actual canvas pixels. Screenshots
+reviewed. The first run's missing-collapsed-peer assertion and cleanup failure are
+retained. Its process later disappeared with unknown exit cause; no normal-first-
+exit claim. Only the fresh runtime has recorded normal closure. This is focused
+combined evidence, not a passing uninterrupted run or broad lifecycle acceptance.
+[WAVE receipt](../AweMultitool/docs/validation/awe-recovery-wave-preview-20261007.json), [prior partial run](TestOutput/awe-recovery-wave-20261007/check3/result.json),
+[fresh transition](TestOutput/awe-recovery-wave-20261007/transition1/result.json).
 
-Animation remains unfinished. AWE 2f328eb records Shared 4cb4d234's original
-bounded Reporter comparison: all twelve windows decline at vertex 137; deepest
-bound .000576944457654254 exceeds unchanged .0005 (42.52 seconds, peak 109572096 B).
-[Actual animation receipt](../AweMultitool/docs/validation/native-local-defect-consumer-20261007.json).
+Active implementation: an explicit export of the currently displayed texture
+frame/mip, preserving existing base-frame selected/checked export defaults. Reuse
+the existing prepared pixels and PNG operation; verify authored DDS mip and GIF/
+APNG frame pixels and dimensions. Claimed AWE files: TexturesTab.xaml,
+TexturesTab.xaml.cs, TexturesTab.Export.cs, TextureExportRequest.cs,
+TextureExportOperation.cs and TextureExportOperationTests.cs. This new slice is
+unbuilt and unaccepted; en-US.json and AweOperations.cs are not part of that claim.
+
+Animation remains unfinished: AWE 2f328eb / Shared 4cb4d234 declines all twelve
+original Reporter windows; deepest .000576944457654254 remains above .0005.
+The signed-local-2 diagnostic preserves original bitwise correspondence, but
+paired Y/Z defects lose; a possible sign-postprocessing estimate .000572210353
+still exceeds .0005. Stop this sign-retention avenue. No production edit or full
+conversion retry follows from it. [Signed diagnostic](TestOutput/near-zero-position-20261007/signed-local-2/probe.json),
+[original consumer receipt](../AweMultitool/docs/validation/native-local-defect-consumer-20261007.json).
 Accepted Shared gitlink remains 703e34e6; working candidate remains 4cb4d234.
-Next animation evidence is signed per-ancestor source/destination defects at this
-measured point. No unchanged full conversion retry or accepted animation claim.
 
-Earlier independent deliveries remain: Scenes 9164756 captures batch depth before
-picking and preserves complete scene layers, with actual both-order GUI/CLI pixel
-parity ([receipt](../AweMultitool/docs/validation/awe-scene-batch-depth-20261006.json));
-Audio d0b040e adds encoded discovery, native playback/artwork/waveform and exact
-original export, alongside streamed Files thumbnails 05d9ade
-([receipt](../AweMultitool/docs/validation/awe-encoded-audio-streaming-thumbnails-20261006.json)).
-
-Continue substantive AWE browsing/media/operation implementation alongside bounded
-animation work. All six milestones and TB1-TB6 remain active and incomplete;
-broader consumer/corpus/platform/release acceptance is open. Keep heavy validation
-serial. BMT S1, peer sections/dirt and all other pins remain preserved. No new
-backup, payload copy, WSL, public push or release is implied by this checkpoint.
-All owned builds, tests and GUI processes are terminal; source claims are released.
+Earlier deliveries: Recovery canvas 83eda29 ([receipt](../AweMultitool/docs/validation/awe-recovery-canvas-preview-20261007.json)),
+Scenes batch depth 9164756 ([receipt](../AweMultitool/docs/validation/awe-scene-batch-depth-20261006.json)),
+Audio d0b040e and streamed Files thumbnails 05d9ade ([receipt](../AweMultitool/docs/validation/awe-encoded-audio-streaming-thumbnails-20261006.json)).
+All M1-M6 and TB1-TB6 remain incomplete; corpus/platform/release and broader media
+acceptance remain open. Keep heavy checks serial, preserve BMT S1, peer sections/
+dirt and other pins. No new backup, payload copy, WSL, public push or release.
 
 **Previous export component (October 6).**
 

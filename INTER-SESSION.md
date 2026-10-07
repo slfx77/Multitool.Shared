@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 7: AWE 83eda297c81cbe3d93e043002c96254d8fb21e85 Recovery canvas preview and localized kind labels; portable 66 pass/1 explicit not run, Windows 0/0, actual canvas/channel/zoom/localization/retirement GUI passes. Animation 2f328eb with Shared 4cb4d234 still declines 12/12, deepest .000576944457654254 > .0005; next signed per-ancestor evidence, no full retry. Accepted 703e34e6/working 4cb4d234. Scenes 9164756/Audio d0b040e delivered; BMT S1/peer dirt preserved, full program incomplete. |
+| `foundation` | Shared foundation and AWE migration | October 7: AWE 17488dac1b269a59a5af63ccbca99a3a60e5c2df recovered WAVE preview; portable 42 pass/0 skip, Windows 0/0. Focused combined GUI checks pass with first-run failure/unknown exit retained; fresh runtime normal close. Next displayed texture frame/mip export. Signed-local-2 bitwise correspondence passes but paired Y/Z lose; possible .000572210353 > .0005, stop sign-retention avenue/no full retry. Accepted 703e34e6/working 4cb4d234. BMT S1/peer dirt preserved; full program incomplete. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,9 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Recovery WAVE checkpoint - October 7:** AWE 17488dac1b269a59a5af63ccbca99a3a60e5c2df adds retained-range bounded preparation and paused Shared native playback/waveform. Portable Full 16 unchanged warnings/0 errors, 42 pass/0 skip; Windows Full 0/0. Two identical-payload GUI runs cover clock/navigation/replacement and WAVE-to-Canvas retirement; original partial failure and unknown first exit retained, only fresh runtime closed normally. [Receipt](../AweMultitool/docs/validation/awe-recovery-wave-preview-20261007.json). Next explicit displayed texture frame/mip export, existing defaults preserved. Signed-local-2 matches original bits but paired Y/Z lose; possible .000572210353 still > .0005, stop sign-retention avenue without production edit/full retry. Accepted 703e34e6/working 4cb4d234. Peer dirt/BMT S1 preserved; all milestones/TB1-TB6 incomplete.
+
 
 - **Recovery canvas preview checkpoint - October 7:** AWE 83eda297c81cbe3d93e043002c96254d8fb21e85 adds direct bounded preview from the retained scan handle, Shared channel/zoom presentation and source-work retirement; localized kind labels repaired. Portable 16 unchanged warnings/0 errors, 66 pass/1 existing explicit corpus notrun; final Windows 0/0 in 166.82s. Actual canvas/alpha/zoom, pseudo-English selection retention, Wave clearing and replacement handle release pass; initial runner/GUI failures retained. [Recovery receipt](../AweMultitool/docs/validation/awe-recovery-canvas-preview-20261007.json) and [GUI result](TestOutput/awe-recovery-canvas-20261006/check4/result.json). Animation 2f328eb/Shared 4cb4d234 still declines all 12 windows, deepest .000576944457654254 > .0005; next signed per-ancestor defect evidence, no full retry. Accepted 703e34e6/working 4cb4d234; Scenes 9164756 and Audio d0b040e evidence remains linked in WORKING-STATE. Peer dirt/BMT S1 preserved; all M1-M6/TB1-TB6 remain incomplete.
 

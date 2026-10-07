@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 6: AWE d267627 commits recovery-only Audio discovery and dialogue-only TSV GUI export through existing owners. Full portable16 unchanged-test warnings/0errors; focused38pass/2explicit corpus not run; final Windows0/0. Actual Audio discovery/recovery/native waveform/checks/exact export/refresh and dialogue GUI=CLI bytes, picker cancel and gameplay-only admission pass. Screenshots/receipts in WORKING-STATE. Animation unchanged: Shared311a82f7/Core172, Reporter still declines .0005790903>.0005; no rerun/output/adoption. Accepted703e34e6, clean working311a82f7. All owned jobs/GUIs terminal; BMT S1/peer dirt preserved. |
+| `foundation` | Shared foundation and AWE migration | October 6: AWE05d9ade streams Files thumbnails; d0b040e connects encoded Audio candidates to shared Windows-first playback/artwork/waveform and exact original export. Full portable16 unchanged warnings/0errors,122pass/2explicit notrun; Windows0/0. Actual six-file GUI/list-gallery/native waveform/checks/exact8642B MP3 export pass, screenshot reviewed. Receipt/links in WORKING-STATE. Animation unchanged311a82f7; no rerun/adoption. Accepted703e34e6, clean working311a82f7. All owned jobs/GUI terminal; BMT S1/peer dirt preserved; full program incomplete. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,9 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Independent encoded Audio and thumbnail delivery - October 6:** AWE05d9ade removes the whole encoded-image allocation through existing bounded immutable materialization; d0b040e adds opt-in encoded Audio discovery/native preview/artwork/waveform and original-byte export. Full portable16 unchanged-test warnings/0errors;122pass/2explicit notrun; Windows0/0. Actual GUI six-file discovery, list/gallery continuity, independent checks and exact8642B MP3 export pass. Screenshot reviewed; receipt and current files in WORKING-STATE. Initial build/test/harness failures retained. No Shared runtime change, animation rerun, pin adoption or publication; owned GUI/jobs terminal, BMT S1/peer dirt preserved. All M1-M6/TB1-TB6 scope remains incomplete.
+
 
 - **Independent Audio and Scripts delivery - October 6:** AWE `d267627` exposes valid recovery-only audio banks without eager carving and adds dialogue-only TSV export through the existing source-bound operation. Focused38pass/2explicit corpus not run; final Full portable16 unchanged-test warnings/0errors and Windows0/0. Actual native Audio recovery/waveform/checks/exact WAV export/refresh and dialogue GUI=CLI bytes, picker cancellation and gameplay-only admission pass. Screenshots and two compact receipts are linked in WORKING-STATE; harness failures remain recorded. No Shared runtime edit, animation rerun, pin adoption or publication. Owned processes terminal, BMT S1/peer dirt preserved; all M1-M6/TB1-TB6 scope remains incomplete.
 

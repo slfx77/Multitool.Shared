@@ -1,0 +1,124 @@
+{
+  "date": "2026-10-07",
+  "status": "candidate-not-accepted-native-retention-gate-failed",
+  "runtimeCommit": "e569d5fff148ce2217cf82ddee9f8a1249bd9d2a",
+  "runtimeSources": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Documents/StructuredDetailsView.xaml.cs",
+      "sha256": "253C5A924F78D129F15FDEEE40024F73D60A8B2506D9ECD0BEE75F467B34E3F9"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Documents/StructuredDetailRow.cs",
+      "sha256": "B8BF5186569DB24E5D4F6CCCE966555F52B0CD15A8C1F2EA83E29B603482E6DB"
+    }
+  ],
+  "scope": "Same-target metadata updates retain the StructuredDetailsView workflow row through observable insertion/removal.",
+  "evidenceRoot": "C:/dev/Multitool/Multitool.Shared/TestOutput/awe-seek-hint-20261007",
+  "builds": [
+    {
+      "log": "workflow-gallery-build1.log",
+      "sha256": "45959f88f99623364afd617735b02dc08ae822574d3549912431bcea7a87590c",
+      "warnings": 935,
+      "errors": 0,
+      "elapsedSeconds": 207.21
+    },
+    {
+      "log": "workflow-gallery-build2.log",
+      "sha256": "7056551348678ed1fde563be65abbe7c600186678388aa84e1fd7172f57466b7",
+      "warnings": 269,
+      "errors": 0,
+      "elapsedSeconds": 94.48
+    },
+    {
+      "log": "workflow-gallery-build3.log",
+      "sha256": "410a4a15cf0add8fe991ec104c4e16322c85d4680a1f423dcc3566015f71cfe4",
+      "warnings": 286,
+      "errors": 0,
+      "elapsedSeconds": 91.28
+    }
+  ],
+  "nativeProbes": [
+    {
+      "directory": "workflow-probe1",
+      "runSha256": "f3d0bb5c3df26e038d3ef2febeba81896f671c2d28139144b3c13d1d9f4ec981",
+      "nativeSha256": "41e3eb28015fac9dee6222aa9036d5a74f21b0deb3439c7c42c89ad8394f4917",
+      "passed": false,
+      "exitCode": 1,
+      "passedChecks": 3,
+      "failedCheck": 4,
+      "remainingChecks": "unrun",
+      "released": true,
+      "windowClosed": true
+    },
+    {
+      "directory": "workflow-probe2",
+      "runSha256": "e826c6d3d61444ec028f2c079b1712f0bf8804f6a8be7cf6e005479e3487dc9d",
+      "nativeSha256": "ddcd258e8a6613570365d8a5bd237153132fa9e4e8e5c19ec0939020e6425c24",
+      "passed": false,
+      "exitCode": 1,
+      "passedChecks": 3,
+      "failedCheck": 4,
+      "remainingChecks": "unrun",
+      "released": true,
+      "windowClosed": true
+    },
+    {
+      "directory": "workflow-probe3",
+      "runSha256": "96e909a94c17951dd7056dd1da7137583d4ce9d5e49c8ec4528348f1bbaa9a5b",
+      "nativeSha256": "227a230556c34febf20780b784bb58b97e06ed450f62cd34727ef9f378573cbc",
+      "passed": false,
+      "exitCode": 1,
+      "passedChecks": 3,
+      "failedCheck": 4,
+      "remainingChecks": "unrun",
+      "released": true,
+      "windowClosed": true
+    }
+  ],
+  "failure": {
+    "name": "same-target-evidence-insertion-retains-paused-native-mount",
+    "firstThreePassed": [
+      "mounted-layout-selectable-path-and-identities",
+      "audio-defaults",
+      "prepared-tone-is-native-paused"
+    ],
+    "interpretation": "All three native probes FAILED check 4. No remaining check ran; successful builds and owner release do not establish retention."
+  },
+  "probe3Observation": {
+    "sameVisualOwnership": true,
+    "nativeChildrenLoaded": true,
+    "presentationActive": true,
+    "transportControlsEnabled": true,
+    "captionPresent": true,
+    "loads": 0,
+    "unloads": 0,
+    "outerLoadedBefore": true,
+    "outerLoadedNow": false,
+    "positionTicks": 20000000,
+    "originalState": "paused at 2 seconds",
+    "retainedPredicate": false,
+    "unresolved": "Another IsRetained term remains false; exact failing identity/envelope or loaded nonzero caption geometry term was not recorded. Caption presence alone is insufficient."
+  },
+  "payload": {
+    "winuiDllSha256": "298E8D0D0CC296B895FD2039C9855A62880BDE43266AE9065B9E9A97CAED5BD2",
+    "identityEvidence": "Each hashed run.json retains exact source and gallery/WinUI/Core/Media DLL hashes. Native JSONL retains bounded ancestry; it is not duplicated here."
+  },
+  "actualAweBaseline": {
+    "runtimeManifest": "runtime3/process.json",
+    "runtimeManifestSha256": "9f1155ebde94ac14298f6177ef9074394a544fd92366dd00f79e5d78518d5263",
+    "sharedRuntime": "4cb4d234cd1293624829e1b61085a7edbdbaafb4",
+    "observation": "Restored runtime initially had blank native transport controls; Settings departure/return restored them. This is prior baseline evidence, not candidate acceptance.",
+    "retainedEvidence": [
+      "restored-mount-commands.json",
+      "restored-mount-ui.json",
+      "restored-mount.png"
+    ],
+    "priorReceipt": "docs/validation/awe-timeline-candidate-withdrawal-20261007.json"
+  },
+  "limits": [
+    "Original 12 native dialogue gates remain required; new metadata checks do not replace them.",
+    "Build 3 completed with 286 warnings and zero errors in 91.28 seconds. Local probe XML-documentation warnings are being repaired; no validation rerun is claimed.",
+    "No accepted pin or application acceptance. Candidate AWE build/GUI result is pending and is not recorded here.",
+    "No tooltip fix or cause of the baseline blank controls is established."
+  ]
+}

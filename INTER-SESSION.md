@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 7: AWE 5009761 shared Archive export recovery committed, 41 focused passes; receipt 15f5e9c. Final portable547/0 and restored Windows759/0. Tooltip candidates withdrawn in Shared94699c7c after failed native checks; original issue open. Coefficient-cell proposal ruled out without runtime edits. Accepted703e34e6/working4cb4d234; all owned jobs terminal. Peer changes/BMT S1 preserved; full animation/program incomplete. |
+| `foundation` | Shared foundation and AWE migration | October 7: AWE17a82b8/fd37847 carving shared recovery committed;15 focused passes, Full0/0. Shared e569d5ff native workflow retention candidate; gallery check4 still fails despite stable mount/clock. Actual AWE outcome recorded in WORKING-STATE. Accepted703e34e6/workinge569d5ff. Singleton endpoint evidence does not close animation. Peer dirt/BMT S1 preserved; full program incomplete. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,9 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Parallel carving and workflow candidate - October 7:** AWE17a82b8/fd37847 delivers shared CLI recovery with15 focused passes and Full0/0. Shared e569d5ff preserves native workflow rows during metadata updates; three new gallery probes fail check4, so no acceptance claim. AWE ScriptsTab.Audio/Details are committed as516ff2e; the actual initial transport check still fails. Exact GUI evidence is in WORKING-STATE. Singleton CPU endpoint .0000192869 is below .0005 but full interval/animation remains unresolved; no runtime animation edit or full retry. Candidate and diagnostic receipts linked in WORKING-STATE. Original tooltip issue, all six milestones/TB1-TB6 remain open; accepted703e34e6 and peer/BMT S1 preserved.
+
 
 - **Parallel export delivery and bounded failed candidates - October 7:** AWE5009761 uses Shared per-item recovery for Files GUI/CLI; 41 focused tests pass, original failure retained. Full portable547/0; restored Windows759/0. [Archive receipt](../AweMultitool/docs/validation/archive-shared-results-20261007.json). Shared94699c7c withdraws both unaccepted tooltip changes; original issue remains, candidate GUIs closed normally. [Native receipt](docs/validation/awe-timeline-candidate-withdrawal-20261007.json). [Coefficient diagnostic](docs/validation/granny2-coefficient-cell-eligibility-20261007.json) rules out the proposed refinement (4097 values versus256 cap) without runtime changes or conversion retry. Accepted703e34e6/working4cb4d234; owned work terminal, peer dirt/BMT S1 preserved. Broader migration, full animation and release gates remain open.
 

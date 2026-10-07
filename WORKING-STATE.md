@@ -12,6 +12,30 @@ consumer integration and release acceptance remain separate states.
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
 **Active: independent AWE workflows and bounded animation work (October 7).**
 
+**Parallel carving delivery and native workflow candidate (October 7).**
+AWE 17a82b8 (receipt fd37847) moves CLI recovered exports into the existing Shared
+sequential/recoverable runner, preserving per-item failures, successful files,
+source ownership and CLI conventions. Final-item cancellation now propagates;
+15 focused tests pass and the Full portable build has zero warnings/errors.
+[Carving receipt](../AweMultitool/docs/validation/carve-shared-recovery-20261007.json).
+
+Shared e569d5ff retains the exact native workflow row while same-target facts and
+sections change. Actual native ancestry/root, active child controls and the paused
+clock survive, but the new gallery regression still fails another retention
+condition; three attempts are retained and no gallery acceptance is claimed.
+The maintained probe still fails. Its post-run local-comment/assignment warning fixes are unbuilt. The envelope identity baseline may race progressive waveform publication; isolate that from the actual initial stock-template failure before another probe run.
+[Candidate evidence](docs/validation/structured-workflow-retention-candidate-20261007.json).
+AWE Full Windows build2 passed with759 warnings/0 errors in271s. Actual runtime4 still shows blank stock controls on first matched-line selection; the initial readiness check failed before seek/play/replacement assertions. Screenshot reviewed and owned window closed normally. AWE ScriptsTab.Audio.cs/Details.cs are committed unchanged from the tested source as516ff2e; initial-transport acceptance remains open. [Actual candidate receipt](../AweMultitool/docs/validation/awe-dialogue-mount-candidate-20261007.json). Build1 was excluded because local checkout finished after it began; no evidence is claimed from that stopped attempt.
+The original timestamp-hover issue remains open. Accepted Shared gitlink 703e34e6
+is retained; the clean working candidate is e569d5ff. No BMT S1 or peer edits.
+
+The singleton animation diagnostic observes a CPU endpoint difference of
+0.0000192869 against the unchanged 0.0005 limit; this neither certifies all target
+arithmetic nor resolves the retained 0.0005769445 interval decline. No runtime
+animation edit, full conversion retry or animation acceptance followed.
+[Bounded diagnostic](docs/validation/granny2-singleton-source-written-20261007.json).
+All six milestones, TB1-TB6 and release gates remain active and incomplete.
+
 **Archive export consolidation delivered; media candidate withdrawn (October 7).**
 AWE 5009761 removes the duplicate per-item export result and recovery handling.
 Files GUI and CLI now compose the same Shared RecoverableOperation while retaining

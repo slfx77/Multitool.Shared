@@ -2,12 +2,16 @@ using System.Diagnostics;
 using System.Text.Json;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Slfx77.Multitool.Core.Documents;
+using Slfx77.Multitool.Core.Inspection;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Media.Audio;
+using Slfx77.Multitool.WinUI.Documents;
 using Slfx77.Multitool.WinUI.Localization;
 using Slfx77.Multitool.WinUI.Playback;
 using Slfx77.Multitool.WinUI.Shell;
@@ -29,6 +33,10 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
         DocumentText.Raw("00:30"), DocumentText.Resource("Gallery.Waveform.Signal"));
     private readonly string _receipt;
     private readonly NativeDialoguePreview _control = new();
+    private readonly StructuredDetailsView _details = new() { Height = 620 };
+    private readonly InspectionDomain _domain = new(new object(), 0, new object(), new object(), new object(), 2);
+    private readonly List<InspectionTarget> _navigation = [];
+    private readonly Dictionary<object, int> _visualIdentities = new(ReferenceEqualityComparer.Instance);
     private readonly DisplayLanguage _language = new(GalleryStrings.Create, language: "en-US");
     private readonly LocalizationController _localization;
     private readonly TextBlock _borrowedTarget = new();
@@ -60,11 +68,13 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
         _control.ShowStatus(Status, FirstPath);
         var panel = new StackPanel { Spacing = 12 };
         panel.Children.Add(_borrowedTarget);
-        panel.Children.Add(_control);
+        _details.WorkflowContent = _control;
+        _details.SetDocument(CreateDocument(_domain, 0, false), _navigation.Add, _shutdown.Token);
+        panel.Children.Add(_details);
         _root.Content = panel;
         Content = _root;
         Title = "Native dialogue ownership probe";
-        AppWindow.Resize(new SizeInt32(800, 540));
+        AppWindow.Resize(new SizeInt32(800, 740));
         _lifetime = new(this, _root, ReleaseOwnersAsync, ReportFailure);
         _root.Loaded += OnLoaded;
         Closed += OnClosed;
@@ -90,13 +100,14 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
         await _lifetime.CloseAsync();
     }
 
-    /// <summary>Exercises twelve native display, localization, preparation and retirement invariants.</summary>
+    /// <summary>Exercises native display, retained workflow mounting, localization, preparation and retirement invariants.</summary>
     /// <returns>Completion of the bounded probe observations.</returns>
     private async Task RunAsync()
     {
         try
         {
             _root.UpdateLayout();
+            await WaitForAsync(() => _control.IsLoaded, "The production details workflow mounts");
             var status = Find<TextBlock>("AudioStatus");
             var heading = Find<TextBlock>("Heading");
             var path = Find<TextBlock>("AudioPath");
@@ -131,6 +142,7 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
             var retainedEnvelope = playback.AudioWaveform.Envelope;
             var retainedElement = playback.NativeElement;
             var retainedTransport = playback.TransportControls;
+            await CheckMetadataMountAsync(retainedPlayer);
             _language.SetLanguage(DisplayLanguage.PseudoLanguage);
             Check("localized-document-retains-playback", status.Text == Status.Resolve(_language)
                 && heading.Text == Heading.Resolve(_language) && status.Text.Contains('[')
@@ -183,6 +195,7 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
             await pendingClear;
             Check("held-clear-cannot-resurrect", IsCleared(status, path) && clearInput.DisposeCalls == 1
                 && !File.Exists(clearInput.FilePath));
+            await CheckDocumentRetirementAsync();
 
             var failureGate = NewGate();
             _control.ShowStatus(DocumentText.Raw("Failing old row"), FirstPath);
@@ -226,6 +239,245 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
             _completed = true;
         }
         catch (Exception error) { ReportFailure(error); }
+    }
+
+    /// <summary>Builds one exact occurrence with metadata on both sides of the mounted native workflow.</summary>
+    /// <param name="domain">The source/catalog identity used for every target.</param>
+    /// <param name="occurrence">The represented occurrence, distinct from its outgoing link.</param>
+    /// <param name="evidence">Whether asynchronously resolved facts and a section have arrived.</param>
+    /// <param name="linkLabel">Distinct display evidence when the source or represented target changes.</param>
+    /// <returns>A bounded copied document whose evidence changes the workflow's ordinal.</returns>
+    private static StructuredDocument CreateDocument(InspectionDomain domain, int occurrence, bool evidence,
+        string linkLabel = "Probe link") => new(
+        domain, DocumentText.Raw("Dialogue line"), new InspectionTarget(domain, occurrence),
+        facts: evidence
+            ? [new(DocumentText.Raw("Bytes"), DocumentText.Raw("48")),
+                new(DocumentText.Raw("Status"), DocumentText.Raw("Matched")),
+                new(DocumentText.Raw("Candidates"), DocumentText.Raw("1"))]
+            : [new(DocumentText.Raw("Bytes"), DocumentText.Raw("48"))],
+        links: [new(DocumentText.Raw(linkLabel), new InspectionTarget(domain, 1 - occurrence))],
+        sections: evidence
+            ? [new(DocumentText.Raw("Resolved evidence"),
+                [new(DocumentText.Raw("Source"), DocumentText.Raw(FirstPath))])]
+            : []);
+
+    /// <summary>Requires same-occurrence metadata changes to preserve the actual mounted native workflow and clock.</summary>
+    /// <param name="player">The already prepared paused player; no new media owner is created.</param>
+    /// <returns>Completion after paused insertion and playing removal have settled through native layout.</returns>
+    /// <remarks>The preceding probe observed the outer dialogue's IsLoaded already false before the update,
+    /// despite identical visual ancestry/XamlRoot and loaded native children before and after it. Preserve that
+    /// diagnostic value; prove retention through exact visual ownership and the functioning native children instead.</remarks>
+    private async Task CheckMetadataMountAsync(MediaPlayer player)
+    {
+        var playback = _control.Playback;
+        var transport = playback.TransportControls;
+        var element = playback.NativeElement;
+        var envelope = playback.AudioWaveform.Envelope;
+        var position = player.PlaybackSession.Position;
+        await WaitForAsync(() => FindElement<TextBlock>(playback,
+            item => AutomationProperties.GetAutomationId(item) == "Playback.ElapsedAndDuration") is { IsLoaded: true },
+            "Stock transport caption mounts before metadata changes");
+        FrameworkElement[] observed = [_control, playback, element, transport];
+        var parents = observed.Select(CaptureParents).ToArray();
+        var roots = observed.Select(item => item.XamlRoot).ToArray();
+        var outerLoadedBefore = _control.IsLoaded;
+        var loads = 0;
+        var unloads = 0;
+        RoutedEventHandler onLoad = (_, _) => loads++;
+        RoutedEventHandler onUnload = (_, _) => unloads++;
+        foreach (var item in observed) { item.Loaded += onLoad; item.Unloaded += onUnload; }
+        try
+        {
+            Record("metadata-native-mount-before-insertion", SameMount() && NativeChildrenLoaded(), ObserveMount());
+            _details.SetDocument(CreateDocument(_domain, 0, true), true, _navigation.Add, _shutdown.Token);
+            _root.UpdateLayout();
+            await Task.Delay(100, _shutdown.Token);
+            Check("same-target-evidence-insertion-retains-paused-native-mount", IsRetained()
+                && player.PlaybackSession.PlaybackState == MediaPlaybackState.Paused
+                && player.PlaybackSession.Position == position
+                && FindElement<TextBlock>(_details, item => item.Text == "Status: Matched") is { IsLoaded: true }
+                && FindElement<TextBlock>(_details, item => item.Text == "Resolved evidence") is { IsLoaded: true });
+
+            player.Play();
+            await WaitForAsync(() => player.PlaybackSession.PlaybackState == MediaPlaybackState.Playing
+                && player.PlaybackSession.Position > position, "Native playback advances before metadata removal");
+            var playingPosition = player.PlaybackSession.Position;
+            Record("metadata-native-mount-before-removal", SameMount() && NativeChildrenLoaded(), ObserveMount());
+            _details.SetDocument(CreateDocument(_domain, 0, false), true, _navigation.Add, _shutdown.Token);
+            _root.UpdateLayout();
+            await Task.Delay(100, _shutdown.Token);
+            await WaitForAsync(() => player.PlaybackSession.Position > playingPosition,
+                "Native clock continues after metadata removal");
+            Check("same-target-evidence-removal-retains-playing-native-mount", IsRetained()
+                && player.PlaybackSession.PlaybackState == MediaPlaybackState.Playing
+                && player.PlaybackSession.Position > playingPosition
+                && FindElement<TextBlock>(_details, item => item.Text == "Status: Matched") is null
+                && FindElement<TextBlock>(_details, item => item.Text == "Resolved evidence") is null);
+        }
+        finally
+        {
+            player.Pause();
+            player.PlaybackSession.Position = position;
+            foreach (var item in observed) { item.Loaded -= onLoad; item.Unloaded -= onUnload; }
+        }
+        await WaitForAsync(() => player.PlaybackSession.PlaybackState == MediaPlaybackState.Paused
+            && player.PlaybackSession.Position == position, "Restore the paused native position for existing checks");
+
+        // Requires unchanged visual ownership, live native controls and clock owners without any mount event.
+        // Returns true only when the actual native presentation remains intact.
+        bool IsRetained()
+        {
+            var caption = FindElement<TextBlock>(playback,
+                item => AutomationProperties.GetAutomationId(item) == "Playback.ElapsedAndDuration");
+            var retained = loads == 0 && unloads == 0 && SameMount() && NativeChildrenLoaded()
+                && playback.IsPresentationActive && element.AreTransportControlsEnabled
+                && ReferenceEquals(player, _control.Player) && ReferenceEquals(element, playback.NativeElement)
+                && ReferenceEquals(transport, playback.TransportControls)
+                && ReferenceEquals(envelope, playback.AudioWaveform.Envelope)
+                && caption is { IsLoaded: true, ActualWidth: > 0, ActualHeight: > 0 };
+            Record("metadata-native-mount-observation", retained, ObserveMount());
+            return retained;
+        }
+
+        // Reports the outer flag separately from the strict native-child and reference-identity gates.
+        // Returns the before/after observation, including the previously false outer IsLoaded value.
+        object ObserveMount() => new
+        {
+            loads, unloads, loaded = observed.Select(item => item.IsLoaded).ToArray(),
+            outerLoadedBefore, outerLoadedNow = _control.IsLoaded,
+            sameVisualOwnership = SameMount(), nativeChildrenLoaded = NativeChildrenLoaded(),
+            playback.IsPresentationActive, element.AreTransportControlsEnabled,
+            captionPresent = FindElement<TextBlock>(playback,
+                item => AutomationProperties.GetAutomationId(item) == "Playback.ElapsedAndDuration") is not null,
+            positionTicks = player.PlaybackSession.Position.Ticks,
+            visualAncestry = observed.Select(VisualAncestry).ToArray()
+        };
+
+        // Checks the real preview, media element and stock transport loaded flags.
+        // Returns true only when all three native children remain loaded.
+        bool NativeChildrenLoaded() => playback.IsLoaded && element.IsLoaded && transport.IsLoaded;
+
+        // Compares every visual ancestor by reference and retains a nonnull shared XamlRoot.
+        // Returns false on detachment, reparenting, root replacement or an initially detached workflow.
+        bool SameMount()
+        {
+            for (var index = 0; index < observed.Length; index++)
+            {
+                if (roots[index] is null || !ReferenceEquals(roots[index], _details.XamlRoot)
+                    || !ReferenceEquals(roots[index], observed[index].XamlRoot) || parents[index].Length < 2) return false;
+                var current = CaptureParents(observed[index]);
+                if (current.Length != parents[index].Length) return false;
+                for (var ancestor = 0; ancestor < current.Length; ancestor++)
+                    if (!ReferenceEquals(current[ancestor], parents[index][ancestor])) return false;
+            }
+            return true;
+        }
+
+        // Captures the actual bounded parent chain, including the retained element itself.
+        // element: one native workflow element whose reference identity is preserved.
+        // Returns every ancestor through the visual root; an excessive chain fails instead of comparing a prefix.
+        static DependencyObject[] CaptureParents(FrameworkElement element)
+        {
+            List<DependencyObject> chain = [];
+            for (DependencyObject? current = element; current is not null; current = VisualTreeHelper.GetParent(current))
+            {
+                if (chain.Count == 32) throw new InvalidOperationException("Native workflow ancestry exceeds the probe bound.");
+                chain.Add(current);
+            }
+            return chain.ToArray();
+        }
+    }
+
+    /// <summary>Replaces visible native link authorization on target/source changes and removes it on explicit clear.</summary>
+    /// <returns>Completion after the original document is restored for the existing preparation/ownership checks.</returns>
+    private async Task CheckDocumentRetirementAsync()
+    {
+        LinkPeer("Probe link").Invoke();
+        await WaitForAsync(() => _navigation.Count == 1, "Current native reference invokes its admitted target");
+        if (!_navigation[0].Equals(new InspectionTarget(_domain, 1)))
+            throw new InvalidOperationException("Native reference selected the wrong original occurrence.");
+        _details.SetDocument(CreateDocument(_domain, 1, false, "Target replacement link"), true, _navigation.Add, _shutdown.Token);
+        _root.UpdateLayout();
+        await WaitForAsync(() => Link("Target replacement link") is { IsLoaded: true }, "Replacement target link mounts");
+        LinkPeer("Target replacement link").Invoke();
+        await WaitForAsync(() => _navigation.Count == 2, "Replacement target link invokes");
+        Check("different-target-retires-native-reference", Link("Probe link") is null
+            && _navigation[1].Equals(new InspectionTarget(_domain, 0)));
+        var replacement = new InspectionDomain(new object(), 0, new object(), new object(), new object(), 2);
+        _details.SetDocument(CreateDocument(replacement, 1, false, "Source replacement link"), true, _navigation.Add, _shutdown.Token);
+        _root.UpdateLayout();
+        await WaitForAsync(() => Link("Source replacement link") is { IsLoaded: true }, "Replacement source link mounts");
+        LinkPeer("Source replacement link").Invoke();
+        await WaitForAsync(() => _navigation.Count == 3, "Replacement source link invokes");
+        Check("different-source-retires-native-reference", Link("Target replacement link") is null
+            && _navigation[2].Equals(new InspectionTarget(replacement, 0)));
+        _details.Clear();
+        _root.UpdateLayout();
+        await Task.Delay(75, _shutdown.Token);
+        Check("cleared-document-retires-native-reference", Link("Source replacement link") is null
+            && FindElement<HyperlinkButton>(_details, _ => true) is null && _navigation.Count == 3);
+        _details.SetDocument(CreateDocument(_domain, 0, false), _navigation.Add, _shutdown.Token);
+        _control.ShowStatus(Status, FirstPath);
+        _root.UpdateLayout();
+        await WaitForAsync(() => _control.XamlRoot is not null && ReferenceEquals(_control.XamlRoot, _details.XamlRoot)
+            && VisualTreeHelper.GetParent(_control) is not null
+            && FindElement<NativeDialoguePreview>(_details, item => ReferenceEquals(item, _control)) is not null,
+            "Workflow rejoins its actual details parent/root after deliberate retirement");
+
+        // Finds the currently realized reference by its distinct authored display label.
+        // label: the exact label for this document generation.
+        // Returns the current native link, or null when that presentation has retired.
+        HyperlinkButton? Link(string label) => FindElement<HyperlinkButton>(_details,
+            item => AutomationProperties.GetName(item) == label);
+
+        // Uses the real native Invoke provider for the currently admitted reference.
+        // label: the exact current link label.
+        // Returns the provider belonging to the realized native HyperlinkButton.
+        IInvokeProvider LinkPeer(string label)
+        {
+            _root.UpdateLayout();
+            var button = Link(label)
+                ?? throw new InvalidOperationException("Expected the realized native reference.");
+            return new HyperlinkButtonAutomationPeer(button).GetPattern(PatternInterface.Invoke) as IInvokeProvider
+                ?? throw new InvalidOperationException("Native reference has no Invoke provider.");
+        }
+    }
+
+    /// <summary>Records bounded real visual-parent chains with collision-free process-local reference identities.</summary>
+    /// <param name="element">One of the four retained native workflow elements.</param>
+    /// <returns>Public loaded/visibility/automation metadata; no native addresses or private template fields.</returns>
+    private object VisualAncestry(FrameworkElement element)
+    {
+        List<object> ancestors = [];
+        DependencyObject? current = element;
+        while (current is not null && ancestors.Count < 32)
+        {
+            var parent = VisualTreeHelper.GetParent(current);
+            var xamlRoot = (current as FrameworkElement)?.XamlRoot;
+            ancestors.Add(new
+            {
+                identity = Identity(current), parentIdentity = parent is null ? (int?)null : Identity(parent),
+                xamlRootIdentity = xamlRoot is null ? (int?)null : Identity(xamlRoot),
+                type = current.GetType().Name, automationId = AutomationProperties.GetAutomationId(current),
+                name = (current as FrameworkElement)?.Name, loaded = (current as FrameworkElement)?.IsLoaded,
+                visibility = (current as UIElement)?.Visibility.ToString()
+            });
+            current = parent;
+        }
+        return new { ancestors, truncated = current is not null };
+
+        // Assigns a stable process-local ID by exact reference identity, without exposing native addresses.
+        // value: an observed visual object or XamlRoot.
+        // Returns the same collision-free ID on subsequent observations of that object.
+        int Identity(object value)
+        {
+            if (!_visualIdentities.TryGetValue(value, out var identity))
+            {
+                identity = _visualIdentities.Count + 1;
+                _visualIdentities.Add(value, identity);
+            }
+            return identity;
+        }
     }
 
     /// <summary>Allocates one counted file owner using the gallery's existing PCM fixture.</summary>
@@ -317,15 +569,26 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
     /// <exception cref="InvalidOperationException">The expected native descendant is absent.</exception>
     private T Find<T>(string suffix) where T : FrameworkElement
     {
+        return FindElement<T>(_control, target => AutomationProperties.GetAutomationId(target) == Prefix + "." + suffix)
+            ?? throw new InvalidOperationException("Missing native dialogue descendant: " + suffix);
+    }
+
+    /// <summary>Finds an actual mounted control without inspecting private template state.</summary>
+    /// <typeparam name="T">The expected native type.</typeparam>
+    /// <param name="root">The owned visual subtree.</param>
+    /// <param name="matches">The public identity predicate.</param>
+    /// <returns>The matching control, or null before it mounts.</returns>
+    private static T? FindElement<T>(DependencyObject root, Func<T, bool> matches) where T : FrameworkElement
+    {
         var pending = new Stack<DependencyObject>();
-        pending.Push(_control);
+        pending.Push(root);
         while (pending.TryPop(out var node))
         {
-            if (node is T target && AutomationProperties.GetAutomationId(target) == Prefix + "." + suffix) return target;
+            if (node is T target && matches(target)) return target;
             for (var index = 0; index < VisualTreeHelper.GetChildrenCount(node); index++)
                 pending.Push(VisualTreeHelper.GetChild(node, index));
         }
-        throw new InvalidOperationException("Missing native dialogue descendant: " + suffix);
+        return null;
     }
 
     /// <summary>Records and enforces one focused observation with the real native position and owner counts.</summary>
@@ -376,6 +639,8 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
         List<Exception> errors = [];
         try { await _control.DisposeAsync(); }
         catch (Exception error) { errors.Add(error); }
+        try { _details.Dispose(); }
+        catch (Exception error) { errors.Add(error); }
         try { _localization.Dispose(); }
         catch (Exception error) { errors.Add(error); }
         try { _root.Content = null; }
@@ -392,7 +657,7 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
     private void OnClosed(object sender, WindowEventArgs args)
     {
         Closed -= OnClosed;
-        Record("completed", _completed && _released && _failures.Count == 0 && _checks == 12,
+        Record("completed", _completed && _released && _failures.Count == 0 && _checks == 17,
             new { checks = _checks, completed = _completed, released = _released, windowClosed = true, failures = _failures });
     }
 

@@ -94,6 +94,11 @@ public sealed class NativeSceneCameraInput : IDisposable
         }
     }
 
+    /// <summary>Checks that retained controls borrow this exact view's current input owner.</summary>
+    /// <param name="view">The view associated with the controls' source binding.</param>
+    /// <returns>True only for this view and a live, uncanceled input binding.</returns>
+    internal bool IsBoundToView(NativeSceneView view) => ReferenceEquals(_view, view) && IsBound;
+
     /// <summary>Gets the exact input generation for controls that retain a binding across queued callbacks.</summary>
     public long BindingIdentity
     {
@@ -379,6 +384,32 @@ public sealed class NativeSceneCameraInput : IDisposable
                       throw new InvalidOperationException("The viewport has no current surface.");
         PublishCamera(domain, binding, CameraViewCommands.Frame(_state!, bounds,
             (float)surface.PixelWidth / surface.PixelHeight, _state!.Limits.MinimumDistance));
+    }
+
+    /// <summary>Frames the exact selected placement in the current pose while retaining playback and selection history.</summary>
+    /// <remarks>
+    ///     Uses current deformation and camera presentation, not retained hit coordinates or another occurrence of
+    ///     the same mesh. The ordinary Frame command continues to frame the complete scene. This command changes
+    ///     only the free camera and its pivot; inspection hit evidence expires through normal camera publication.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">The free camera, active surface or visible geometric selection is unavailable.</exception>
+    /// <exception cref="OperationCanceledException">The source, input binding or selected placement changes.</exception>
+    /// <exception cref="ArithmeticException">The selected geometry or fitted camera is not representable.</exception>
+    public void FrameSelection()
+    {
+        var domain = BeginCameraCommand();
+        var binding = _binding;
+        var selected = _view.Inspection;
+        var previous = _state!;
+        var candidate = _controller.CreateSelectionFrame(this, domain, binding, selected, previous,
+            _sourceCancellation);
+        RequireCurrent(domain, binding);
+        var current = _view.Inspection;
+        if (!ReferenceEquals(_state, previous) || !ReferenceEquals(current.Domain, selected.Domain) ||
+            !ReferenceEquals(current.SelectedTarget, selected.SelectedTarget) ||
+            current.SelectedNodeIndex != selected.SelectedNodeIndex)
+            throw new OperationCanceledException("The selected placement or camera changed before framing.");
+        PublishCamera(domain, binding, candidate);
     }
 
     /// <summary>Applies current-domain map focus through the existing camera command owner, preserving height and lens.</summary>

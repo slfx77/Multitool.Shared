@@ -313,7 +313,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
             _adoptedCancellation = cancellationToken;
             _mapCoordinator?.Bind(admitted.MapCoordinates, cancellationToken);
             BindAnimations(admitted, operation, cancellationToken);
-            _inspectionControls?.Bind(_view, _navigateSource, cancellationToken);
+            _inspectionControls?.Bind(_view, _navigateSource, _input, cancellationToken);
             RequireCurrent(operation, cancellationToken);
             _diagnosticControls?.Bind(sceneDocument, cancellationToken);
             RequireCurrent(operation, cancellationToken);

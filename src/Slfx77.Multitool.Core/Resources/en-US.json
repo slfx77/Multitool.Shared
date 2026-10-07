@@ -385,6 +385,8 @@
   "SceneInspection.OpenSource": "Open source",
   "SceneInspection.BackHelp": "Restore the previous selected scene part.",
   "SceneInspection.ClearHelp": "Clear selection and selection history.",
+  "SceneInspection.Frame": "Frame selection",
+  "SceneInspection.FrameHelp": "Fit the camera to the selected object without changing playback or selection.",
   "SceneInspection.OpenSourceHelp": "Open the selected part through its source provider.",
   "SceneInspection.Identity": "Request {0} · generation {1} · scene {2} · node {3} · occurrence {4}",
   "SceneInspection.Source": "{0} · source: {1}",

@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 7: Shared d6afb7d9 clearcoat committed and AWE e49b37b adopts exact pin. 48 consumer cases and Full portable/Windows builds pass. Native offscreen render and Blender readback pass; window interaction passes but GUI capture stays black and visually unaccepted. Exact receipt in WORKING-STATE. Synthetic fixture, no broader game/rendered-Blender parity claim. Claims released; peer dirt/pins and full program preserved. |
+| `foundation` | Shared foundation and AWE migration | October 7: AWE800b570 Recovery adopts shared List/Thumbnail gallery;28193e1 preserves placed idles in fresh native level capture.55 distinct focused/corpus passes; final Full portable/Windows0/0; six actual GUI checks and exact exported pixels pass. Native Negatron render reviewed; black GUI capture leaves visual acceptance open. Pin d6afb7d9 unchanged, claims released, owned jobs terminal; peer dirt and full program preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,9 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Recovery gallery and native capture delivered - October 7:** AWE800b570 adopts shared browsing/cache/lifecycle in independent OMT Recovery;28193e1 uses native Levels composition for fresh captures while retaining web/older copied-state compatibility.55 distinct tests including two explicit Negatron cases pass; final Full portable/Windows0/0. Six actual GUI checks, exact selected-export pixels and normal shutdown pass; first shallow-tree harness failure retained. Native game capture reviewed, GUI screenshot still black and visually unaccepted. WORKING-STATE links small logs and render. Shared pin d6afb7d9 unchanged; claims released, owned jobs terminal, peer dirt/pins and full M1-M6/TB1-TB6 preserved. No backups, copies, WSL or publication.
+
 
 - **Clearcoat delivered - October 7:** Shared d6afb7d9 supplies Core/GLB/native/Blender clearcoat with independent maps and explicit tangent/fidelity admission. AWE e49b37b adopts exact pin; 48 consumer passes and Full builds. Native offscreen render, window interaction, source-retaining framing and normal shutdown pass; GUI capture remains black and visually unaccepted. Saved Blender graph readback passes. WORKING-STATE and consumer awe-clearcoat-20261007.json retain exact source/payload, visual boundaries and repaired harness failures. Earlier seven continuity assertions pass twice with black captures still visually inconclusive. Synthetic fixture only; broader game material, animation, Blender-rendered, quality/platform/release evidence remains open. Claims released, all owned jobs terminal, inherited peer dirt/pins and M1-M6/TB1-TB6 preserved. No backups, copies, WSL or publication.
 

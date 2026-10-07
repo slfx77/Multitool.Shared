@@ -15,6 +15,15 @@ source. It separates existing adoption, adapter work and unfinished prerequisite
 and identifies recorded-pin/working-checkout differences before the next consumer
 pass. This is source planning evidence, not a new build or GUI acceptance result.
 
+**AWE Recovery and native capture — October 7:** AWE `800b570` adopts Shared's
+List/Thumbnail gallery, search, bounded cache and worker retirement for independent
+OMT Recovery; `28193e1` retains placed verified idles in fresh native level captures.
+Shared pin `d6afb7d9` is unchanged. 55 distinct focused/corpus tests and final Full
+portable/Windows builds pass; six actual GUI checks and exact exported pixels pass.
+Native Negatron capture is reviewed; black GUI screenshots leave visual acceptance
+open. [Current source, logs and remaining work](../WORKING-STATE.md) distinguish
+these implemented workflows from the unfinished application and release gates.
+
 **AWE native animated export — October 5:** AWE `cf08630` retains accepted Shared
 `cee50839`: Full portable/Windows builds, nine static checks and both unchanged
 animated export/readback/seek fixtures pass. Real native Models export remains

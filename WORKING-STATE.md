@@ -9,6 +9,42 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**AWE Recovery thumbnails and level capture (October 7).**
+
+AWE **800b570** adopts the existing Shared gallery, List/Thumbnail preference,
+search, bounded workers and window-owned cache in independent OMT Recovery.
+Canvas artwork uses original borrowed ranges, bounded snapshots and content-hashed
+occurrence/recipe identity. Audio shows cached artwork or music-note fallback and
+verified/unknown duration. Selection, table columns, export order and independent
+recovery inputs remain owned by the existing workflow. Workers drain before scan
+disposal; failed temporary cleanup retains its owner and is retried once.
+
+AWE **28193e1** makes fresh native/auto level capture use the native Levels
+composition and placed verified idles. Explicit web and older copied-state node
+identities keep their compatibility paths. No Shared runtime or pin change:
+recorded and working Shared remain **d6afb7d9**.
+
+55 distinct affected tests pass, including both explicit Negatron corpus cases;
+the latter compare all layers, matrices and positions at start, midway and after
+looping. Final Full portable and x64 Windows builds each have 0 warnings/errors.
+Six actual GUI checks pass: scanning, mode/selection/timing, hidden selected export,
+live pseudo-language/navigation retention, sorting and source replacement. Exported
+16x16 pixels match the fixture; normal shutdown exits 0. The first GUI attempt
+queried a shallow UI tree and failed its duration assertion; corrected direct-tile
+query passes. Earlier analyzer warnings and first run remain in the small
+[local execution logs](TestOutput/recovery-level-20261007/).
+Final GUI payload SHA-256: E04516B74DF653DC80231EAC07D337AA7136642FFDCE077F8E8A6E945E171FA0.
+
+The [actual native Negatron level render at 0.5 seconds](TestOutput/recovery-level-20261007/negatron-level-050.png)
+was reviewed. The GUI screenshot remains black, so visual acceptance is open;
+display sleep is plausible but unconfirmed as the sole cause. No new rendered
+animation/export parity claim. All owned jobs/windows are terminal, both application
+changes committed, runtime claims released and inherited Shared dirt preserved.
+Next: continue real-game AWE adoption and obtain usable GUI visual evidence; all
+remaining M1-M6/TB1-TB6, platform, quality and release work stays active. No copies,
+backups, WSL or publication.
+
+
 **Clearcoat adopted in AWE (October 7).**
 
 Canonical Shared **d6afb7d9** carries clearcoat through Core source/dump/composition,

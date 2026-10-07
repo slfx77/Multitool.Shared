@@ -103,7 +103,7 @@ public sealed partial class ImagePalettePreview : UserControl
     /// <summary>Keeps screen-reader and hover descriptions attached to the same current source entry.</summary>
     /// <param name="container">The realized native row.</param>
     /// <param name="entry">Its current source palette entry.</param>
-    private static void PublishContainerMetadata(ListViewItemBase container, ImagePaletteEntryPresentation entry)
+    private static void PublishContainerMetadata(DependencyObject container, ImagePaletteEntryPresentation entry)
     {
         var description = entry.Description;
         AutomationProperties.SetName(container, description);

@@ -9,6 +9,37 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Scripts batch collisions repaired (October 7).**
+
+AWE **d708a22** reserves GUI and CLI script output paths before publication through
+the existing ArchiveExportPaths allocator. Distinct same-stem tables and mixed
+GAM/table JSON no longer overwrite each other; original names, required directories
+and the exact merged TSV destination are reserved together. Unique legacy paths,
+source identities, file order and existing-output replacement behavior remain.
+Only colliding names deliberately change to the existing .entry occurrence grammar.
+An impossible TSV-file/table-directory alias refuses before any output write.
+GUI planning runs off-thread and rechecks its captured source before job admission.
+
+Full portable and global-x64 Windows Release builds pass with **0 warnings/errors**.
+**41 focused tests pass, none skipped.** Actual portable CLI exports three tiny
+authored tables to six exact text/JSON outputs, retains the reserved filename and
+returns zero. The first test command was rejected before execution for an invalid
+filter; the corrected run used the unchanged payload. No new GUI interaction or
+visual confirmation is claimed for this export-path change.
+[Source, output and payload receipt](../AweMultitool/docs/validation/awe-script-export-destinations-20261007.json)
+is AWE **02181d1**. Owned jobs are terminal; local evidence is under 100 KB with no
+payload copies, backup generations or new worktrees.
+
+Six owned paths are committed: ScriptCommand, ScriptsTab.Export,
+ScriptExportRequest, ScriptExportOperation, ScriptExportDestinations and its focused
+test file. Shared runtime/pins are unchanged (accepted **703e34e6**, working
+**9bfc195d**); peer dirt and world-viewer/gallery/exact-rest claims remain intact.
+Bethesda's expanded gallery probe/App.xaml.cs/docs claim has no Foundation overlap.
+All M1-M6/TB1-TB6 requirements remain active. Native timeline source reconstruction,
+combined-playback fidelity and the black-client visual gap are still outstanding;
+do not repeat the timeline metadata-only investigation or count it as adoption.
+
+
 **InstallShield streaming and shared Scripts history delivered (October 7).**
 
 AWE **5577bb7** removes complete HDR buffering from v5/v6/v7 catalog opening,
@@ -43,16 +74,17 @@ focused tests. No Shared runtime or pin change: accepted **703e34e6**, working
 **9bfc195d**. Bethesda's gallery/table, world-viewer and exact-rest claims and all
 peer dirty files remain untouched. All six milestones and TB1-TB6 remain active.
 
-Next concrete animation integration: ModelExportOperation currently refuses native
-exports with AnimationTimeline. Use ModelGlbWriter's authoritative output-index map
-for exact-document-bound timeline metadata, then adapt native import association and
-AweGlbTimelineReader. The existing viewer helper infers indices from transform/morph
-clips and cannot safely map native matrix, pointer-only or metadata-only clips.
-Retain selected order, intervals/end, loop and weight, including empty selections.
-No new timeline code is claimed or edited yet; confirm peer paths before Shared edits.
-Timeline retention alone does not certify simultaneous blended poses: the current
-hierarchy proof checks rest and each source clip separately. Keep this distinction
-and continue other independent AWE adoption rather than repeat unchanged proofs.
+Native timeline prerequisite boundary, checked October 7: keep ModelExportOperation's
+explicit native-timeline refusal. ModelGlbWriter has the authoritative output-index
+map, but its Granny source carriers are explicitly sourceMetadataOnly and current
+importers do not reconstruct them. AweGlbTimelineReader also infers a different
+transform/morph mapping. Merely attaching timeline extras to lowered helper nodes
+cannot preserve original native layered playback. A future GLB-specific typed seam
+must accompany source reconstruction and combined-playback fidelity; avoid a generic
+ModelWriteRequest field that other writers silently ignore. The current proof checks
+rest and each source clip separately. No timeline runtime change or conversion retry
+was made; empty-rest-only support was not pursued as substantive adoption. Continue
+independent AWE work while these full integration prerequisites remain outstanding.
 
 
 **OMCV row decoding and shared Levels controls delivered (October 7).**

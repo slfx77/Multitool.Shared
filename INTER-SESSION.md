@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October7: AWE ecd2215f417812c99315211637dceaea7cf44d65 CLI frame/mip export, Full portable/Windows pass,56 tests pass and actual CLI PNGs equal GUI bytes. GUI0320185/receipt a0f6cfc and Recovery WAVE17488da delivered. Animation remains above .0005; sign-retention avenue stopped. Accepted703e34e6/working4cb4d234, BMT S1 and peer dirt preserved; full program incomplete. |
+| `foundation` | Shared foundation and AWE migration | October 7: AWE dc41b91/02f360e deliver original Gen4 object inspection and bounded Files preview admission. Full portable/Windows builds pass; 108 focused tests pass and actual Gen4 GUI checks/screenshots pass. Owned processes terminal. Accepted 703e34e6/working 4cb4d234 unchanged; animation and full program remain incomplete. BMT S1 and peer dirt preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,9 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Independent Gen4 and Files delivery - October 7:** AWE dc41b91/02f360e add source-identity object lookup through Shared map inspection and same-open bounded preview admission before temporary copying. Final Full builds pass (portable14 existing warnings/0 errors; Windows0/0); 108 tests pass and actual native Gen4 interaction, pseudo-language, replacement and screenshot checks pass. Prior harness/fixture failures retained. [Receipt](../AweMultitool/docs/validation/awe-gen4-objects-preview-admission-20261007.json). Owned runtime closed, no Shared runtime edit/pin adoption or animation acceptance. WORKING-STATE links visual evidence; peer dirt/BMT S1 and full scope preserved.
+
 
 - **CLI texture export checkpoint - October7:** AWE ecd2215f417812c99315211637dceaea7cf44d65 adds canvas --frame/--mip through one borrowed input and the existing PNG operation. Final Full builds and56 focused tests pass; actual GIF/DDS CLI PNGs equal preceding GUI bytes. Initial invalid-argument parser failure retained/fixed. [Receipt](../AweMultitool/docs/validation/awe-texture-subresource-cli-20261007.json). Broader migration, animation and release gates remain incomplete; peer dirt and pins preserved.
 

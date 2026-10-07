@@ -12,6 +12,27 @@ consumer integration and release acceptance remain separate states.
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
 **Active: independent AWE workflows and bounded animation work (October 7).**
 
+**Gen4 object lookup and Files admission delivered (October 7).**
+AWE `dc41b91` adds every parsed object to a searchable, sortable native table,
+including nonspatial objects and duplicate names. Activations use the existing
+shared map inspection/history owner and original source/domain/ordinal identity.
+AWE `02f360e` checks at most 512 same-open input bytes before temporary preview
+materialization, preserving forward-only archives, media fallback and full checks.
+Full final portable build: 14 existing warnings, zero errors; 108 tests pass,
+zero skips. Windows Full: zero warnings/errors. Actual Gen4 GUI checks pass
+keyboard/native activation, original duplicate properties, sorting, history,
+markers, pseudo-language retention and source replacement. Test AWE closed normally.
+Initial harness and fixture-serializer failures remain recorded; no failing test
+was removed. The tiny synthetic grid remains pixel-identical across the screenshots.
+[Receipt](../AweMultitool/docs/validation/awe-gen4-objects-preview-admission-20261007.json),
+[native Objects view](TestOutput/awe-gen4-objects-20261007/objects-english-selected.png),
+[pseudo-localization](TestOutput/awe-gen4-objects-20261007/check3/objects-pseudo-selected.png).
+These are M3 bounded-source and M4/M5 domain-inspection increments. Broader consumer,
+animation, corpus and release gates remain open. No Shared runtime change or pin
+adoption; accepted `703e34e6`, working `4cb4d234`. All owned work is committed and
+test processes are terminal; peer source/locks/licenses and BMT S1 remain preserved.
+
+
 AWE 17488dac1b269a59a5af63ccbca99a3a60e5c2df adds paused native preview for recovered WAVE rows in
 the independent Recovery pane. Original retained scan ranges use the same bounded
 stream preparation as Audio, then Shared NativeMediaSession/NativeMediaPreview,

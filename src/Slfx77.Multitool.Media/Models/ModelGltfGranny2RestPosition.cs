@@ -237,9 +237,15 @@ internal sealed class ModelGltfGranny2RestPosition
             if (!writtenWeights[slot].Equals(0f))
                 contractionWork = checked(contractionWork + _joints[indices[slot]].DestinationPointComparisonWork);
         // The optional common-reference query repeats all four native admission slots, visits four
-        // native contributions and combines their errors. Cache hits still prepay these nine items.
-        var nativeReferenceWork = _sourceRange is null ? 0 : 9;
-        _chargeWork(checked(indices.Length * (retained ? 2 : 3) + 1 + contractionWork + nativeReferenceWork));
+        // native contributions and combines their errors. Changed weights also require four signed
+        // reference contributions and their mapped comparison. Cache hits prepay the same query work.
+        var nativeReferenceWork = _sourceRange is null ? 0 :
+            SceneSkinPositionCertificate.Granny2ReferenceComparisonWork(bytes, writtenWeights);
+        // Source-image preparation borrows the same immutable pose on hits and misses. Charge its
+        // bounded ancestor traversal before entering any optional numerical fallback.
+        var nativeImageWork = _sourceRange is null ? 0 :
+            SceneSkinPositionCertificate.Granny2ReferenceImageWork(Palette, indices, writtenWeights);
+        _chargeWork(checked(indices.Length * (retained ? 2 : 3) + 1 + contractionWork + nativeReferenceWork + nativeImageWork));
         token.ThrowIfCancellationRequested();
         try
         {
@@ -253,7 +259,9 @@ internal sealed class ModelGltfGranny2RestPosition
                     joints[slot] = _joints[indices[slot]];
                     binds[slot] = _binds[indices[slot]];
                 }
-                destination = SceneSkinPositionCertificate.Prepare(joints, binds, _output, token);
+                destination = _sourceRange is null
+                    ? SceneSkinPositionCertificate.Prepare(joints, binds, _output, token)
+                    : SceneSkinPositionCertificate.PrepareGranny2ReferenceDestination(Palette, indices, joints, binds, _output, token);
                 token.ThrowIfCancellationRequested();
                 if (_destinations.Count < MaximumCachedPalettes) _destinations.Add(key, destination);
             }
@@ -271,7 +279,7 @@ internal sealed class ModelGltfGranny2RestPosition
                 if (correlated < candidate)
                 {
                     candidate = correlated;
-                    progress?.NativePositionCommonReference(sourceErrors);
+                    progress?.NativePositionCommonReference(sourceErrors, nativeReferenceWork > 9);
                 }
             }
             token.ThrowIfCancellationRequested();

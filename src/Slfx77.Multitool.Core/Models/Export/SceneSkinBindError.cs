@@ -21,20 +21,34 @@ internal sealed class SceneSkinBindError
     private readonly SceneHierarchyNodeError _joint;
     private readonly double[] _sourceRoundoff;
     private readonly double[] _destinationRoundoff;
+    private readonly SceneSourcePoseEnclosure? _nativeReferencePose;
+    private readonly int _nativeReferenceNode;
 
     /// <summary>Owns completed palette-rounding arrays and borrows immutable bind and hierarchy evidence.</summary>
     /// <param name="inverseBind">Exact stored inverse-bind components.</param>
     /// <param name="joint">Independent source and destination joint-world error domains.</param>
     /// <param name="sourceRoundoff">Sixteen source palette multiplication-only allowances.</param>
     /// <param name="destinationRoundoff">Sixteen destination palette multiplication-only allowances.</param>
+    /// <param name="nativeReferencePose">Optional qualified actual source-world owner.</param>
+    /// <param name="nativeReferenceNode">Its original node corresponding to this exact joint and bind.</param>
     private SceneSkinBindError(SceneAffineMatrixEnvelope inverseBind, SceneHierarchyNodeError joint,
-        double[] sourceRoundoff, double[] destinationRoundoff)
+        double[] sourceRoundoff, double[] destinationRoundoff,
+        SceneSourcePoseEnclosure? nativeReferencePose = null, int nativeReferenceNode = -1)
     {
         _inverseBind = inverseBind;
         _joint = joint;
         _sourceRoundoff = sourceRoundoff;
         _destinationRoundoff = destinationRoundoff;
+        _nativeReferencePose = nativeReferencePose;
+        _nativeReferenceNode = nativeReferenceNode;
     }
+
+    /// <summary>Shares the completed generic proof while retaining a separately qualified native point-image owner.</summary>
+    /// <param name="pose">The immutable source pose already matched by world identity, bind bits and output.</param>
+    /// <param name="node">The corresponding original source node, without hierarchy compaction or remapping.</param>
+    /// <returns>An immutable variant retaining every original generic array and runtime owner.</returns>
+    internal SceneSkinBindError WithNativeReference(SceneSourcePoseEnclosure pose, int node) =>
+        new(_inverseBind, _joint, _sourceRoundoff, _destinationRoundoff, pose, node);
 
     /// <summary>Qualifies an authoritative actual-world reference and its unchanged original stored inverse bind.</summary>
     /// <param name="world">The exact native pose's immutable actual stored world envelope.</param>
@@ -174,8 +188,11 @@ internal sealed class SceneSkinBindError
         Span<int> cutDepths = stackalloc int[3];
         Span<SceneHierarchyPointAxisAttribution> hierarchyAttribution = stackalloc SceneHierarchyPointAxisAttribution[3];
         for (var row = 0; row < original.Length; row++) original[row] = point[row].Value;
-        if (!SceneHierarchyPointComparison.TransformPoint(original, _inverseBind, bindPoint) ||
-            !comparison.TryEnclose(bindPoint, output, candidate, cutDepths, hierarchyAttribution, token)) return;
+        if (!SceneHierarchyPointComparison.TransformPoint(original, _inverseBind, bindPoint)) return;
+        Span<Bound> referenceImage = stackalloc Bound[3];
+        var hasReferenceImage = TryNativeReferenceImage(bindPoint, output, referenceImage, token);
+        if (!comparison.TryEnclose(bindPoint, output, candidate, cutDepths, hierarchyAttribution,
+                hasReferenceImage ? referenceImage : ReadOnlySpan<Bound>.Empty, token)) return;
         candidate.CopyTo(contracted);
         for (var axis = 0; axis < 3; axis++)
         {
@@ -193,6 +210,31 @@ internal sealed class SceneSkinBindError
             HierarchyAttribution = SceneHierarchyPointAttribution.From(hierarchyAttribution)
         };
         for (var axis = 0; axis < 3; axis++) errors[axis] = Math.Min(errors[axis], candidate[axis]);
+    }
+
+    /// <summary>Contracts the same exact-real bind point through its qualified actual native world and ideal output.</summary>
+    /// <param name="bindPoint">Four complete exact-real bind-space point lanes, ending in one.</param>
+    /// <param name="output">The unchanged already matched linear output owner.</param>
+    /// <param name="image">Three private comparison-space lanes, changed together only on success.</param>
+    /// <param name="token">Cancels source ancestors, source basis proof and publication.</param>
+    /// <returns>False when native ownership or a finite complete optional point image is unavailable.</returns>
+    /// <remarks>The caller has completed the original bind point and generic destination admission. Source
+    /// ancestor visits are prepaid through Granny2ReferenceImageWork; no work callback is caught here. This
+    /// image includes native world construction errors, not a newly executed point or palette transform.</remarks>
+    private bool TryNativeReferenceImage(ReadOnlySpan<Bound> bindPoint, SceneHierarchyOutputTransform? output,
+        Span<Bound> image, CancellationToken token)
+    {
+        if (_nativeReferencePose is not { } pose) return false;
+        Span<Bound> document = stackalloc Bound[4];
+        if (!SceneGranny2WorldPointImages.TryEnclose(pose, _nativeReferenceNode, bindPoint[..3], document[..3],
+                null, token)) return false;
+        document[3] = Bound.Exact(1);
+        Span<Bound> mapped = stackalloc Bound[4];
+        if (output is null) document.CopyTo(mapped);
+        else if (!SceneHierarchyPointComparison.TransformPoint(document, output.IdealSourceTransform, mapped)) return false;
+        token.ThrowIfCancellationRequested();
+        mapped[..3].CopyTo(image);
+        return true;
     }
 
     /// <summary>Contracts direct joint-world comparison through the exact bind-space point without canceling palette rounding.</summary>

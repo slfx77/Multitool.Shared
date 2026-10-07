@@ -37,7 +37,7 @@ public sealed class ModelGltfGranny2ReferencePositionTests
         var bound = owner.Enclose(Slots, Bytes, Weights, Point, 0, progress, token);
         Assert.True(bound < original.MaximumEuclideanDisplacement * .25,
             $"Shared bound {bound:R} must remove interval dependence from original {original.MaximumEuclideanDisplacement:R}.");
-        Assert.Equal(23, charged);
+        Assert.Equal(25, charged);
         var data = PositionData(progress);
         Assert.Equal("common-source-world", data["comparisonKind"]);
         Assert.Equal(3, Assert.IsType<double[]>(data["nativeReferenceErrors"]).Length);
@@ -56,35 +56,85 @@ public sealed class ModelGltfGranny2ReferencePositionTests
         }
         Assert.True(largestObserved > .000001);
         Assert.Equal(bound, owner.Enclose(Slots, Bytes, Weights, Point, 0, token));
-        // Both requests pay the nine native reference visits; only four palette preparations are cached.
-        Assert.Equal(42, charged);
+        // Both requests pay native reference and source-image visits; only four palette preparations are cached.
+        Assert.Equal(46, charged);
     }
 
-    /// <summary>Changed written weights on a cache hit retain the independent comparison and clear prior shared-reference attribution.</summary>
+    /// <summary>Changed written weights recompute their reference difference on cache hits and matching requests clear that attribution.</summary>
     [Fact]
-    public void ChangedWeightsCannotReuseTheSharedReferenceProof()
+    public void ChangedWeightsRecalculateTheSharedReferenceProof()
     {
         var token = TestContext.Current.CancellationToken;
         var charged = 0;
         var (owner, range) = Create(SceneGranny2Precision.Pc24, count => charged += count, token);
         var progress = Progress();
         var shared = owner.Enclose(Slots, Bytes, Weights, Point, 0, progress, token);
-        Assert.Equal("common-source-world", PositionData(progress)["comparisonKind"]);
+        var matched = PositionData(progress);
+        Assert.Equal("common-source-world", matched["comparisonKind"]);
+        var matchedErrors = Assert.IsType<double[]>(matched["nativeReferenceErrors"]);
 
-        var fallback = owner.Enclose(Slots, Bytes, HalfWeights, Point, 0, progress, token);
+        var adjusted = owner.Enclose(Slots, Bytes, HalfWeights, Point, 0, progress, token);
         var data = PositionData(progress);
-        Assert.Equal("independent-reference-intervals", data["comparisonKind"]);
-        Assert.Null(data["nativeReferenceErrors"]);
-        Assert.True(fallback > shared);
-        Assert.Equal(42, charged);
+        Assert.Equal("common-source-world-weight-adjusted", data["comparisonKind"]);
+        var adjustedErrors = Assert.IsType<double[]>(data["nativeReferenceErrors"]);
+        Assert.True(adjustedErrors[0] > matchedErrors[0]);
+        Assert.True(adjusted > shared);
+        Assert.Equal(51, charged);
         var (fresh, _) = Create(SceneGranny2Precision.Pc24, _ => { }, token);
-        Assert.Equal(fresh.Enclose(Slots, Bytes, HalfWeights, Point, 0, token), fallback);
+        Assert.Equal(fresh.Enclose(Slots, Bytes, HalfWeights, Point, 0, token), adjusted);
 
         var evaluator = ScenePoseEvaluator.CreateSourceSpace(range.Document, token);
         var pose = evaluator.CreateWorkspace(0, token);
         evaluator.EvaluateClip(pose, 0, .5f, token);
         var source = SceneGranny2SkinMath.TransformPosition(Point, Slots, Bytes, pose.GetSkinMatrices(0).ToArray(), token);
-        Assert.InRange((double)Vector3.Distance(source, Vector3.Transform(Point, Bind) * .5f), 0, fallback);
+        Assert.InRange((double)Vector3.Distance(source, Vector3.Transform(Point, Bind) * .5f), 0, adjusted);
+
+        Assert.Equal(shared, owner.Enclose(Slots, Bytes, Weights, Point, 0, progress, token));
+        var repeated = PositionData(progress);
+        Assert.Equal("common-source-world", repeated["comparisonKind"]);
+        Assert.Equal(matchedErrors, Assert.IsType<double[]>(repeated["nativeReferenceErrors"]));
+        Assert.Equal(72, charged);
+    }
+
+    /// <summary>Actual normalized writer weights preserve the moving-source gain while charging their extra native reference comparison.</summary>
+    /// <param name="precision">The unchanged source evaluation precision.</param>
+    [Theory]
+    [InlineData(SceneGranny2Precision.Pc24)]
+    [InlineData(SceneGranny2Precision.Pc53)]
+    public void NormalizedWeightsRetainNativeContainmentAndTheirOwnDiagnostics(SceneGranny2Precision precision)
+    {
+        var token = TestContext.Current.CancellationToken;
+        (byte[] Bytes, int Charge)[] cases = [([235, 9, 9, 2], 39), ([128, 127, 0, 0], 33)];
+        foreach (var (bytes, expectedCharge) in cases)
+        {
+            var native = bytes.Select(static value =>
+                (float)(value * (double)BitConverter.Int32BitsToSingle(0x3b808081))).ToArray();
+            var sum = native.Sum(static weight => (double)weight);
+            var written = native.Select(weight => ModelGltfSignedLanes.WrittenWeight(weight, false, sum, sum)).ToArray();
+            for (var slot = 0; slot < 4; slot++)
+                Assert.Equal(bytes[slot] == 0 ? 0 : MathF.BitDecrement(native[slot]), written[slot]);
+            var charged = 0;
+            var (owner, range) = Create(precision, count => charged += count, token);
+            var original = SceneSkinPositionCertificate.EncloseGranny2DefinedRanges(owner.Palette, Slots, bytes, written, Point, token);
+            var progress = Progress();
+            var bound = owner.Enclose(Slots, bytes, written, Point, 0, progress, token);
+            Assert.True(bound < original.MaximumEuclideanDisplacement * .25);
+            Assert.Equal(expectedCharge, charged);
+            var data = PositionData(progress);
+            Assert.Equal("common-source-world-weight-adjusted", data["comparisonKind"]);
+            Assert.Equal(3, Assert.IsType<double[]>(data["nativeReferenceErrors"]).Length);
+
+            var destination = Vector3.Zero;
+            foreach (var weight in written) destination += Vector3.Transform(Point, Bind) * weight;
+            var evaluator = ScenePoseEvaluator.CreateSourceSpace(range.Document, token);
+            var pose = evaluator.CreateWorkspace(0, token);
+            foreach (var time in new[] { 0f, .5f, 1f })
+            {
+                evaluator.EvaluateClip(pose, 0, time, token);
+                var source = SceneGranny2SkinMath.TransformPosition(Point, Slots, bytes, pose.GetSkinMatrices(0).ToArray(), token);
+                Assert.InRange((double)Vector3.Distance(source, destination), 0, bound);
+            }
+        }
     }
 
     /// <summary>The additional source-reference charge is persistent on misses and cancellation remains outside numerical fallback.</summary>
@@ -97,22 +147,22 @@ public sealed class ModelGltfGranny2ReferencePositionTests
         var (budget, _) = Create(SceneGranny2Precision.Pc24, count =>
         {
             charged += count;
-            if (charged > 14) throw failure;
+            if (charged > 23) throw failure;
         }, token);
         Assert.Same(failure, Assert.Throws<NotSupportedException>(() => budget.Enclose(Slots, Bytes, Weights, Point, 0, token)));
-        Assert.Equal(23, charged);
+        Assert.Equal(25, charged);
 
         using var canceled = new CancellationTokenSource();
         charged = 0;
         var (owner, _) = Create(SceneGranny2Precision.Pc24, count =>
         {
             charged += count;
-            if (charged > 14) canceled.Cancel();
+            if (charged > 23) canceled.Cancel();
         }, token);
         var cancellation = Assert.Throws<OperationCanceledException>(() =>
             owner.Enclose(Slots, Bytes, Weights, Point, 0, canceled.Token));
         Assert.Equal(canceled.Token, cancellation.CancellationToken);
-        Assert.Equal(23, charged);
+        Assert.Equal(25, charged);
     }
 
     /// <summary>Prepares a retained native rotation range whose large bind translation cancels in the shared exact-real expression.</summary>

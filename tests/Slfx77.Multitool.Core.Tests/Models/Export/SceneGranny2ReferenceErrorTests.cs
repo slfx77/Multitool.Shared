@@ -114,17 +114,13 @@ public sealed class SceneGranny2ReferenceErrorTests
         Assert.Equal(new double[] { 91, 92, 93 }, unchanged);
     }
 
-    /// <summary>All four weights and joint identities must match, and unused nonnative source slots remain ineligible.</summary>
+    /// <summary>All four joint identities must match, and unused nonnative source slots remain ineligible.</summary>
     [Fact]
-    public void ChangedWeightsAndZeroSlotIdentityCannotBorrowTheReference()
+    public void ZeroSlotIdentityCannotBorrowTheReference()
     {
         var token = TestContext.Current.CancellationToken;
         var fixture = Create(SceneGranny2Precision.Pc24, token);
         double[] errors = [91, 92, 93];
-        float[][] weights = [[.5f, 0, 0, 0], [1, 0, 0, float.Epsilon]];
-        foreach (var written in weights)
-            Assert.False(SceneSkinPositionCertificate.TryEncloseGranny2ReferenceErrors(fixture.Source,
-                fixture.Destination, Slots, Slots, UnitBytes, written, Point, errors, token));
         int[] unusedOtherJoint = [0, 0, 0, 1];
         Assert.False(SceneSkinPositionCertificate.TryEncloseGranny2ReferenceErrors(fixture.Source,
             fixture.Destination, Slots, unusedOtherJoint, UnitBytes, UnitWeights, Point, errors, token));

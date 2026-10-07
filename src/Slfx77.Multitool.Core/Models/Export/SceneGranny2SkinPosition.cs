@@ -89,19 +89,20 @@ internal static class SceneGranny2SkinPosition
     /// <param name="destinationPalette">Completed destination witness retaining original bind and hierarchy evidence.</param>
     /// <param name="sourceIndices">Four original ordered palette indices.</param>
     /// <param name="destinationIndices">Their matching ordered witness indices, including duplicate and zero slots.</param>
-    /// <param name="sourceWeights">Original four bytes.</param><param name="writtenWeights">Actual matching stored weights.</param>
+    /// <param name="sourceWeights">Original four bytes.</param><param name="writtenWeights">Actual finite stored destination weights.</param>
     /// <param name="position">The unchanged stored source point.</param>
-    /// <param name="errors">Exactly three output-space native arithmetic errors, changed only on success.</param>
+    /// <param name="errors">Exactly three output-space native arithmetic plus reference-weight errors, changed only on success.</param>
     /// <param name="token">Cancels original admission, qualification, arithmetic and publication.</param>
     /// <returns>Whether every shared-reference premise and optional arithmetic bound completed.</returns>
     /// <remarks>The complete original native point admission precedes optional provenance, weight and dispatch
     /// checks. The caller separately completes the destination witness and charges nine fixed work items:
-    /// four admission slots, four contribution slots and one comparison. No destination execution is repeated.
+    /// four admission slots, four contribution slots and one comparison. Changed stored weights require five
+    /// additional items for four signed reference contributions and their mapped comparison. The signed
+    /// written-minus-native coefficient difference is bounded over the same original bind and actual world,
+    /// then mapped through ideal output before taking magnitudes. No destination execution is repeated.
     /// Work and auxiliary storage are O(1), independent of hierarchy depth or source-domain cardinality.</remarks>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
         "Keeps two exact palette owners, ordered source and witness slots, original weights and atomic errors together.")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
-        "Exact stored-weight equality establishes the common real reference; a tolerance would admit a different expression.")]
     internal static bool TryEncloseReferenceErrors(SceneSkinPositionPalette sourcePalette,
         SceneSkinPositionPalette destinationPalette, ReadOnlySpan<int> sourceIndices,
         ReadOnlySpan<int> destinationIndices, ReadOnlySpan<byte> sourceWeights, ReadOnlySpan<float> writtenWeights,
@@ -125,15 +126,124 @@ internal static class SceneGranny2SkinPosition
         {
             token.ThrowIfCancellationRequested();
             var joint = sourceIndices[slot];
-            if (!SceneGranny2SkinImages.StoredWeight(sourceWeights[slot]).Equals((double)writtenWeights[slot]) ||
-                destinationPalette.Joint(destinationIndices[slot]).BindError is not { } bind ||
+            if (destinationPalette.Joint(destinationIndices[slot]).BindError is not { } bind ||
                 !bind.MatchesNativeReference(pose.WorldMatrices[skin.JointNodeIndices[joint]],
                     skin.InverseBindMatrices[joint])) return false;
         }
         Span<double> documentErrors = stackalloc double[3];
         if (!SceneGranny2SkinImages.TryEncloseReferenceErrors(position, sourceIndices, sourceWeights, pose,
                 skinIndex, documentErrors, token)) return false;
-        return MapReferenceErrors(documentErrors, sourcePalette.Output, errors, token);
+        if (!HasChangedNativeWeights(sourceWeights, writtenWeights))
+            return MapReferenceErrors(documentErrors, sourcePalette.Output, errors, token);
+
+        Span<Bound> difference = stackalloc Bound[3];
+        if (!TryEncloseWeightReferenceDifference(pose, skin, sourceIndices, sourceWeights, writtenWeights,
+                position, difference, token)) return false;
+        return MapChangedReferenceErrors(documentErrors, difference, sourcePalette.Output, errors, token);
+    }
+
+    /// <summary>Adds a complete signed weight-reference difference to the separately mapped native arithmetic allowance.</summary>
+    /// <param name="documentErrors">Three completed native arithmetic bounds before output conversion.</param>
+    /// <param name="difference">Three signed written-minus-native reference intervals before output conversion.</param>
+    /// <param name="output">The already qualified ideal linear output owner, or null.</param>
+    /// <param name="errors">Three caller-owned lanes, changed together only on success.</param>
+    /// <param name="token">Cancels each mapped axis and final publication.</param>
+    /// <returns>False when the optional exact-real mapping or combined allowance is nonfinite.</returns>
+    private static bool MapChangedReferenceErrors(ReadOnlySpan<double> documentErrors, ReadOnlySpan<Bound> difference,
+        SceneHierarchyOutputTransform? output, Span<double> errors, CancellationToken token)
+    {
+        try
+        {
+            // The existing exact-real source mapping introduces no executed source operation or store.
+            var mappedDifference = SourceReference(difference, output);
+            Span<double> completed = stackalloc double[3];
+            if (!MapReferenceErrors(documentErrors, output, completed, token)) return false;
+            for (var axis = 0; axis < completed.Length; axis++)
+            {
+                token.ThrowIfCancellationRequested();
+                completed[axis] = Arithmetic.Sum(completed[axis], mappedDifference[axis].Magnitude());
+                if (!double.IsFinite(completed[axis])) return false;
+            }
+            token.ThrowIfCancellationRequested();
+            completed.CopyTo(errors);
+            return true;
+        }
+        catch (NotSupportedException)
+        {
+            token.ThrowIfCancellationRequested();
+            return false;
+        }
+    }
+
+    /// <summary>Computes the fixed optional work charge without claiming any source or destination admission.</summary>
+    /// <param name="sourceWeights">Exactly four unchanged native bytes.</param>
+    /// <param name="writtenWeights">Exactly four finite actual stored destination weights.</param>
+    /// <returns>Nine items for matching stored weights, or fourteen when any signed reference correction is needed.</returns>
+    /// <exception cref="ArgumentException">Weight cardinality or a written weight is invalid.</exception>
+    internal static int ReferenceComparisonWork(ReadOnlySpan<byte> sourceWeights, ReadOnlySpan<float> writtenWeights)
+    {
+        if (sourceWeights.Length != 4 || writtenWeights.Length != 4)
+            throw new ArgumentException("Granny 2 reference comparison requires exactly four complete weight slots.");
+        foreach (var weight in writtenWeights)
+            if (!float.IsFinite(weight))
+                throw new ArgumentException("Every written weight must be finite.", nameof(writtenWeights));
+        return HasChangedNativeWeights(sourceWeights, writtenWeights) ? 14 : 9;
+    }
+
+    /// <summary>Shares the exact stored-weight branch between admitted queries and their pure work estimator.</summary>
+    /// <param name="sourceWeights">Four validated original bytes.</param><param name="writtenWeights">Four validated stored weights.</param>
+    /// <returns>Whether any numerical stored coefficient changes; equal signed zeros need no correction.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Exact finite stored-weight equality controls a mathematical zero term; a tolerance would erase real conversion error.")]
+    private static bool HasChangedNativeWeights(ReadOnlySpan<byte> sourceWeights, ReadOnlySpan<float> writtenWeights)
+    {
+        for (var slot = 0; slot < sourceWeights.Length; slot++)
+            if (!SceneGranny2SkinImages.StoredWeight(sourceWeights[slot]).Equals((double)writtenWeights[slot])) return true;
+        return false;
+    }
+
+    /// <summary>Encloses the signed written-minus-native reference difference over already qualified original worlds and binds.</summary>
+    /// <param name="pose">The exact admitted source-world owner.</param><param name="skin">Its qualified original inverse-bind skin.</param>
+    /// <param name="indices">Four original ordered slots, including duplicates and native zero weights.</param>
+    /// <param name="sourceWeights">Unchanged source bytes.</param><param name="writtenWeights">Unchanged finite written weights.</param>
+    /// <param name="position">The admitted finite stored point.</param>
+    /// <param name="difference">Three private document-space scratch lanes; discard them on failure.</param>
+    /// <param name="token">Cancels each slot and completion.</param>
+    /// <returns>Whether every exact-real transformed contribution and the complete signed sum are finite.</returns>
+    /// <remarks>Each coefficient multiplies (position * inverseBind) * actualWorld before slot accumulation.
+    /// This is an algebraic reference, so its operations add no native execution rounding. The caller retains
+    /// the complete native palette, point and reduction allowance and maps this signed sum before its magnitude.</remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
+        "Keeps the qualified source owner, original ordered weights and private signed reference result explicit.")]
+    private static bool TryEncloseWeightReferenceDifference(SceneSourcePoseEnclosure pose, SceneSkin skin,
+        ReadOnlySpan<int> indices, ReadOnlySpan<byte> sourceWeights, ReadOnlySpan<float> writtenWeights,
+        Vector3 position, Span<Bound> difference, CancellationToken token)
+    {
+        Span<Bound> point = stackalloc Bound[4];
+        for (var axis = 0; axis < 3; axis++) point[axis] = Bound.Exact(position[axis]);
+        point[3] = Bound.Exact(1);
+        Span<Bound> bindPoint = stackalloc Bound[4];
+        Span<Bound> worldPoint = stackalloc Bound[4];
+        difference.Clear();
+        for (var slot = 0; slot < indices.Length; slot++)
+        {
+            token.ThrowIfCancellationRequested();
+            var weight = Arithmetic.SignedWeightChange((float)SceneGranny2SkinImages.StoredWeight(sourceWeights[slot]),
+                writtenWeights[slot]);
+            if (weight.Magnitude().Equals(0d)) continue;
+            var joint = indices[slot];
+            var inverseBind = SceneAffineMatrixEnvelope.FromMatrix(skin.InverseBindMatrices[joint]);
+            if (!SceneHierarchyPointComparison.TransformPoint(point, inverseBind, bindPoint) ||
+                !SceneHierarchyPointComparison.TransformPoint(bindPoint,
+                    pose.WorldMatrices[skin.JointNodeIndices[joint]], worldPoint)) return false;
+            for (var axis = 0; axis < difference.Length; axis++)
+            {
+                difference[axis] += worldPoint[axis] * weight;
+                if (!double.IsFinite(difference[axis].Low) || !double.IsFinite(difference[axis].High)) return false;
+            }
+        }
+        token.ThrowIfCancellationRequested();
+        return true;
     }
 
     /// <summary>Maps native arithmetic errors through the same ideal linear source output without adding an executed store.</summary>

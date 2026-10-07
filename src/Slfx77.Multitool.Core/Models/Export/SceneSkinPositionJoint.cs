@@ -46,6 +46,24 @@ internal sealed class SceneSkinPositionJoint
         RuntimeComparisonErrors = runtimeComparisonErrors is null ? null : Array.AsReadOnly(runtimeComparisonErrors);
     }
 
+    /// <summary>Shares every completed generic array and runtime owner while replacing only optional bind evidence.</summary>
+    /// <param name="original">The already admitted immutable generic joint.</param>
+    /// <param name="bindError">Qualified additional reference-image evidence for that same joint.</param>
+    private SceneSkinPositionJoint(SceneSkinPositionJoint original, SceneSkinBindError bindError)
+    {
+        Source = original.Source;
+        Destination = original.Destination;
+        SourceRuntime = original.SourceRuntime;
+        DestinationRuntime = original.DestinationRuntime;
+        RuntimeComparisonErrors = original.RuntimeComparisonErrors;
+        BindError = bindError;
+    }
+
+    /// <summary>Retains every original generic owner in an immutable optional-evidence variant.</summary>
+    /// <param name="bindError">Additional qualified bind evidence, with unchanged original arithmetic arrays.</param>
+    /// <returns>A new joint sharing the admitted generic proof.</returns>
+    internal SceneSkinPositionJoint WithBindError(SceneSkinBindError bindError) => new(this, bindError);
+
     /// <summary>Source inverse-bind times document-world palette, including binary32 palette evaluation.</summary>
     internal SceneScalarTaylorNode[] Source { get; }
     /// <summary>Destination inverse-bind times output-world palette, relative to the same ideal source hierarchy.</summary>

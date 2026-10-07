@@ -1,0 +1,158 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "3a97ebfba49263ee7416646131e1808fbb0e1ad7",
+  "scope": "Explicit signed native/written weight correction, raw-amplitude quaternion point correlation, and qualified native reference images inside existing destination hierarchy comparison.",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SsePointImages.cs",
+      "sha256": "46a4a99b2e90ac945cc576ef06c1784280ae8f6bac5e68f063902cb268065a33"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2WorldPointImages.cs",
+      "sha256": "a0422ad1bfd77d61fd35e28e1c9bbd61c88d11684a8f80320c98173aa4d169e8"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+      "sha256": "42bd46b07bd7b2e4e6fe99b1441bbd21ceb5d15ed20636d6433f3bbcff105822"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinPositionJoint.cs",
+      "sha256": "39fca6e70d6d42eff5fedf249b9bca72099bfa87710443d2ac0a9551d5aa8b31"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2ReferenceWeightTests.cs",
+      "sha256": "cda3845345e3c4df4b6858f78bdb67673207d8dd6d342500b26591b5c86afc1d"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2SsePointImagesTests.cs",
+      "sha256": "ac3961a707ba0d20cdc9cec7b9de0dea990cbff600341d97e153c6e9988d004f"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2DestinationReferenceTests.cs",
+      "sha256": "e3152b6544b143fd781818881fe9a20013afa0809c018668ce1b6c48e79074d8"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinImages.cs",
+      "sha256": "a870b26ca20779b05aec695d77df8876e2c7b99b62eed0d6e65f844c80073c1b"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinBindError.cs",
+      "sha256": "a3beca323f27d909678430ccb86fc1c4a92e77ba3851720c8d889cd772b8678c"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinPosition.cs",
+      "sha256": "a1402040c7e250e71512ddd1b62a648daad844b1f55b502bef02004d5f86f1c0"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinPositionCertificate.cs",
+      "sha256": "07deeb2eec3889ff5ec5476762f68f3190db8bd7bee4b44134ba20f90db51a4f"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2RestPosition.cs",
+      "sha256": "eaa119be64f15e3b4d23c3997f16c8947008895987d924620cc909593be80abe"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyProgress.cs",
+      "sha256": "742a71d9e649cd06c92953ed80d5a02f99577a32850895130af580b0b7477b36"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2ReferenceErrorTests.cs",
+      "sha256": "d6c8fabcbfc7d361380b6644ff93773448a5ee1ec90e61722384cf44ab7dbcbe"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2ReferencePositionTests.cs",
+      "sha256": "f38ea63a7bf946581ed263fa373006486ef2d93d05dc53e99671bcc9f6273dfe"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2RestPositionTests.cs",
+      "sha256": "165a7ffdb5214a7d752c73a40e88d4b6a8664dbd0117dc8f70923a64f7fda3b6"
+    }
+  ],
+  "builds": [
+    {
+      "project": "Core.Tests",
+      "profile": "Full Release isolated serial",
+      "log": "TestOutput/near-zero-position-20261006/point-reference-core-build2.log",
+      "summary": [
+        "314 Warning(s)",
+        "0 Error(s)",
+        "Time Elapsed 00:00:50.10"
+      ]
+    },
+    {
+      "project": "Media.Tests",
+      "profile": "Full Release isolated serial",
+      "log": "TestOutput/near-zero-position-20261006/point-reference-media-build1.log",
+      "summary": [
+        "254 Warning(s)",
+        "0 Error(s)",
+        "Time Elapsed 00:01:11.69"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "project": "Core",
+      "run": "TestOutput/near-zero-position-20261006/point-reference-core-tests2",
+      "summary": [
+        "",
+        "Test run summary: Passed! - C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll (net10.0|x64)",
+        "  total: 125",
+        "  failed: 0",
+        "  succeeded: 125",
+        "  skipped: 0",
+        "  duration: 4s 999ms"
+      ],
+      "payload": [
+        {
+          "file": "Slfx77.Multitool.Core.dll",
+          "sha256": "74de37b713071149b0f083f9144ef2dec33fe5cdef60ba5ba1ed1ac8f33e4465"
+        },
+        {
+          "file": "Slfx77.Multitool.Media.dll",
+          "sha256": "676fddeda818a5c673d8d77a31a2c1f7a264413bad68bc045eb08c3d2b64ece3"
+        },
+        {
+          "file": "Slfx77.Multitool.Core.Tests.dll",
+          "sha256": "17f40b4a0440076c56e0b61a40f207c1292343e293cada9d3566a933bb83b2ec"
+        }
+      ]
+    },
+    {
+      "project": "Media",
+      "run": "TestOutput/near-zero-position-20261006/point-reference-media-tests1",
+      "summary": [
+        "",
+        "Test run summary: Passed! - C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.dll (net10.0|x64)",
+        "  total: 40",
+        "  failed: 0",
+        "  succeeded: 40",
+        "  skipped: 0",
+        "  duration: 7s 859ms"
+      ],
+      "payload": [
+        {
+          "file": "Slfx77.Multitool.Core.dll",
+          "sha256": "74de37b713071149b0f083f9144ef2dec33fe5cdef60ba5ba1ed1ac8f33e4465"
+        },
+        {
+          "file": "Slfx77.Multitool.Media.dll",
+          "sha256": "676fddeda818a5c673d8d77a31a2c1f7a264413bad68bc045eb08c3d2b64ece3"
+        },
+        {
+          "file": "Slfx77.Multitool.Media.Tests.dll",
+          "sha256": "3944b1332a42f987a7520046804872fab7702b340e250077e7a4e993495bdd76"
+        }
+      ]
+    }
+  ],
+  "preservedAttempts": [
+    "Initial Full Core build760 warnings/0 errors in126.19s and125/125 tests pass. Two test-only analyzer findings corrected (constant child array and collection assertion); final Core incremental build and all125 cases pass again."
+  ],
+  "coverage": "Pc24/Pc53 actual native containment; normalized, large and zero-slot weight differences; raw quaternion amplitude and signs; gradual underflow; strict point and destination bound improvement; all-four source-world/bind/output ownership; generic fallback; cancellation and atomic publication; ancestor cap; persistent cache-hit/miss work and budget refusal.",
+  "arithmetic": "Weight differences remain signed through the common ideal linear output. The quaternion point polynomial retains raw amplitude and reuses original SSE basis errors after all original world charges. Qualified native point images intersect only initialReference after its original transform succeeds. All generic arrays, runtime owners, source admission, hierarchy cuts, palette/point rounding and finite checks remain.",
+  "complexity": "Fixed four-slot weight correction and constant-size quaternion mean-value proof. Additional native image work is O(min(source depth,256)) per active written slot, with O(1) scratch. Pure work estimation prepays twice visited depth, at most2048 items, covering count and execution on hits/misses outside numerical catches. Fixed nine-item matching or fourteen-item differing-weight reference work remains separately charged.",
+  "review": "Independent numerical and integration reviews found no blockers. Changed callable source hashes are recorded; full-program quality coverage remains unfinished.",
+  "acceptance": "Shared component only. Next actual AWE candidate build and unchanged Reporter diagnostic. No tolerance, cap, source-unit, pin-adoption, full native animation, GUI or release claim. BMT exact-rest S1 ownership and peer dirt remain preserved."
+}

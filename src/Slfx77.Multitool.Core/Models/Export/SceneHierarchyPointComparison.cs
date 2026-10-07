@@ -272,12 +272,31 @@ internal sealed class SceneHierarchyPointComparison
     /// never feed a bound; the original arithmetic order, strict cut improvements and full-traversal tie precedence
     /// are unchanged. Separately qualified local rounding excludes the output-root charge and legacy contributions
     /// whose rounding was not separated. Full traversal diagnostics put the complete selected bound in Prefix.</remarks>
+    internal bool TryEnclose(ReadOnlySpan<Bound> point, SceneHierarchyOutputTransform? output, Span<double> errors,
+        Span<int> cutDepths, Span<SceneHierarchyPointAxisAttribution> diagnostics, CancellationToken token) =>
+        TryEnclose(point, output, errors, cutDepths, diagnostics, [], token);
+
+    /// <summary>Optionally intersects the initial destination-reference point with a separately qualified complete image.</summary>
+    /// <param name="point">Four finite exact-real point lanes with homogeneous one.</param>
+    /// <param name="output">The identical phase output owner.</param>
+    /// <param name="errors">Three output allowances, unchanged unless the complete original traversal succeeds.</param>
+    /// <param name="cutDepths">Empty or three winning-cut diagnostics.</param>
+    /// <param name="diagnostics">Empty or three detailed attribution lanes.</param>
+    /// <param name="sourceReferenceImage">Empty or three complete images of this same point times the exact destination-reference owner.</param>
+    /// <param name="token">Cancels the original traversal and atomic publication.</param>
+    /// <returns>Whether every original finite traversal completed; unavailable optional images retain the old proof.</returns>
+    /// <remarks>The caller establishes image provenance. The original TransformPoint must succeed before all
+    /// three finite intersections can replace only initialReference. Disjoint or nonfinite optional lanes retain
+    /// every original reference lane. No traversal, cut, composition loss or finite-admission gate is removed.</remarks>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
         "Exact homogeneous one is a structural proof premise; approximate equality would omit real coordinate uncertainty.")]
     internal bool TryEnclose(ReadOnlySpan<Bound> point, SceneHierarchyOutputTransform? output, Span<double> errors,
-        Span<int> cutDepths, Span<SceneHierarchyPointAxisAttribution> diagnostics, CancellationToken token)
+        Span<int> cutDepths, Span<SceneHierarchyPointAxisAttribution> diagnostics,
+        ReadOnlySpan<Bound> sourceReferenceImage, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
+        if (sourceReferenceImage.Length is not (0 or 3))
+            throw new ArgumentException("A source reference image requires zero or three lanes.", nameof(sourceReferenceImage));
         if (cutDepths.Length is not (0 or 3))
             throw new ArgumentException("Cut depths require zero or three diagnostic lanes.", nameof(cutDepths));
         if (diagnostics.Length is not (0 or 3))
@@ -307,6 +326,8 @@ internal sealed class SceneHierarchyPointComparison
         bestDiagnostics.Clear();
         point.CopyTo(current);
         var destinationPath = _destinationReference is { } reference && TransformPoint(point, reference, initialReference);
+        if (destinationPath && !sourceReferenceImage.IsEmpty)
+            IntersectInitialReference(initialReference, sourceReferenceImage);
         var cursor = this;
         for (var step = 0; step < MaximumDepth; step++)
         {
@@ -349,6 +370,24 @@ internal sealed class SceneHierarchyPointComparison
             cursor = cursor._parent;
         }
         return false;
+    }
+
+    /// <summary>Intersects only a complete existing point reference, retaining it atomically on any invalid optional lane.</summary>
+    /// <param name="original">Four finite original lanes; homogeneous one remains unchanged.</param>
+    /// <param name="image">Three separately qualified complete spatial intervals.</param>
+    private static void IntersectInitialReference(Span<Bound> original, ReadOnlySpan<Bound> image)
+    {
+        Span<Bound> completed = stackalloc Bound[3];
+        for (var axis = 0; axis < completed.Length; axis++)
+        {
+            var candidate = image[axis];
+            if (!double.IsFinite(candidate.Low) || !double.IsFinite(candidate.High) || candidate.Low > candidate.High) return;
+            var low = candidate.Low > original[axis].Low ? candidate.Low : original[axis].Low;
+            var high = candidate.High < original[axis].High ? candidate.High : original[axis].High;
+            if (low > high) return;
+            completed[axis] = Bound.FromBounds(low, high);
+        }
+        completed.CopyTo(original);
     }
 
     /// <summary>Runs every original row charge and optionally contracts only the signed local reference defect.</summary>

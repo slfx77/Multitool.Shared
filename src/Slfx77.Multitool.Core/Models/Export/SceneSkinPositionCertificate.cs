@@ -78,6 +78,97 @@ public static class SceneSkinPositionCertificate
         return new SceneSkinPositionPalette(result, output);
     }
 
+    /// <summary>Prepares the ordinary destination witness before optionally retaining qualified native source-reference point images.</summary>
+    /// <param name="sourcePalette">Original typed native source palette, whose source pose and skin remain unchanged.</param>
+    /// <param name="sourceIndices">Four original ordered source joint slots, including duplicates and zero-weight slots.</param>
+    /// <param name="joints">The corresponding four ordinary destination hierarchy entries in the same slot order.</param>
+    /// <param name="inverseBinds">Their unchanged actual stored destination inverse binds.</param>
+    /// <param name="output">The identical linear output owner used by both palettes.</param>
+    /// <param name="cancellationToken">Cancels generic preparation, all-slot qualification and publication.</param>
+    /// <returns>The admitted generic palette, or an immutable variant sharing all its original arrays and runtime owners.</returns>
+    /// <exception cref="ArgumentNullException">A required owner or list is null.</exception>
+    /// <exception cref="ArgumentException">The original generic preparation has invalid inputs.</exception>
+    /// <exception cref="NotSupportedException">The original generic preparation cannot establish finite evidence.</exception>
+    /// <exception cref="OperationCanceledException">No incomplete optional palette is published.</exception>
+    /// <remarks>Prepare completes unchanged before optional qualification. Additional evidence requires a typed
+    /// original source owner, identical output ownership and all four exact source-world/bind matches, including
+    /// inactive slots. Missing or mismatched optional evidence returns the completed generic palette. Preparation
+    /// does not traverse source ancestors or change any source palette, generic reference, arithmetic or runtime
+    /// array. Per-point source-image visits must be prepaid using Granny2ReferenceImageWork, including cache hits.</remarks>
+    public static SceneSkinPositionPalette PrepareGranny2ReferenceDestination(SceneSkinPositionPalette sourcePalette,
+        ReadOnlySpan<int> sourceIndices, IReadOnlyList<SceneHierarchyNodeError> joints,
+        IReadOnlyList<Matrix4x4> inverseBinds, SceneHierarchyOutputTransform? output = null,
+        CancellationToken cancellationToken = default)
+    {
+        var prepared = Prepare(joints, inverseBinds, output, cancellationToken);
+        ArgumentNullException.ThrowIfNull(sourcePalette);
+        if (sourceIndices.Length != 4 || prepared.JointCount != 4 ||
+            sourcePalette.SourcePose is not { } pose || sourcePalette.SourceSkin is not { } skinIndex ||
+            !ReferenceEquals(sourcePalette.Output, output)) return prepared;
+        var skin = pose.Document.Skins[skinIndex];
+        if (skin.BindMode != SceneSkinBindMode.InverseBind) return prepared;
+        for (var slot = 0; slot < sourceIndices.Length; slot++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var joint = sourceIndices[slot];
+            if ((uint)joint >= (uint)sourcePalette.JointCount ||
+                prepared.Joint(slot).BindError is not { } bind ||
+                !bind.MatchesNativeReference(pose.WorldMatrices[skin.JointNodeIndices[joint]],
+                    skin.InverseBindMatrices[joint])) return prepared;
+        }
+        var result = new SceneSkinPositionJoint[4];
+        for (var slot = 0; slot < result.Length; slot++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var original = prepared.Joint(slot);
+            var evidence = original.BindError!.WithNativeReference(pose, skin.JointNodeIndices[sourceIndices[slot]]);
+            result[slot] = original.WithBindError(evidence);
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        return new SceneSkinPositionPalette(result, output);
+    }
+
+    /// <summary>Bounds additional native source-image work for a destination witness using written weights on both generic sides.</summary>
+    /// <param name="sourcePalette">The original immutable source palette supplied to PrepareGranny2ReferenceDestination.</param>
+    /// <param name="sourceIndices">Four original ordered source joint slots, including duplicates and inactive slots.</param>
+    /// <param name="writtenWeights">Four finite weights used as both source and destination weights of the ordinary witness.</param>
+    /// <returns>Zero without typed source ownership; otherwise twice the capped source ancestor count per active slot.</returns>
+    /// <exception cref="ArgumentNullException">The source palette is null.</exception>
+    /// <exception cref="ArgumentException">Slot counts, a source index or any written weight are invalid.</exception>
+    /// <remarks>The pure estimator counts the selected source node and at most 255 ancestors per nonzero written
+    /// slot. Its factor of two covers both this bounded count and the actual point-image traversal, even when
+    /// optional qualification or dispatch later fails. Persistent callers precharge before numerical catches on
+    /// cache hits and misses alike. It performs no native admission. Generic queries with different source weights
+    /// must also charge slots active only on that side. No source depth is cached or computed during preparation.</remarks>
+    public static int Granny2ReferenceImageWork(SceneSkinPositionPalette sourcePalette, ReadOnlySpan<int> sourceIndices,
+        ReadOnlySpan<float> writtenWeights)
+    {
+        ArgumentNullException.ThrowIfNull(sourcePalette);
+        if (sourceIndices.Length != 4 || writtenWeights.Length != 4)
+            throw new ArgumentException("Native reference image work requires exactly four complete slots.");
+        for (var slot = 0; slot < sourceIndices.Length; slot++)
+        {
+            if ((uint)sourceIndices[slot] >= (uint)sourcePalette.JointCount)
+                throw new ArgumentException("Every source slot must address the original palette.", nameof(sourceIndices));
+            if (!float.IsFinite(writtenWeights[slot]))
+                throw new ArgumentException("Every written weight must be finite.", nameof(writtenWeights));
+        }
+        if (sourcePalette.SourcePose is not { } pose || sourcePalette.SourceSkin is not { } skinIndex) return 0;
+        var skin = pose.Document.Skins[skinIndex];
+        var visits = 0;
+        for (var slot = 0; slot < sourceIndices.Length; slot++)
+        {
+            if (writtenWeights[slot].Equals(0f)) continue;
+            var node = skin.JointNodeIndices[sourceIndices[slot]];
+            for (var depth = 0; depth < SceneGranny2WorldPointImages.MaximumAncestors && node >= 0; depth++)
+            {
+                visits++;
+                node = pose.GetParentIndex(node);
+            }
+        }
+        return 2 * visits;
+    }
+
     /// <summary>Compares an authoritative stored source palette with ordinary destination inverse-bind products.</summary>
     /// <param name="joints">Destination joint hierarchy evidence in unchanged palette order and output context.</param>
     /// <param name="inverseBinds">The exact finite affine inverse binds that the destination will store.</param>
@@ -311,9 +402,9 @@ public static class SceneSkinPositionCertificate
     /// <param name="sourceIndices">Four original ordered source palette indices, including duplicate and zero slots.</param>
     /// <param name="destinationIndices">Four corresponding ordered indices within the destination witness palette.</param>
     /// <param name="sourceWeights">The original four raw bytes without renormalization or merging.</param>
-    /// <param name="writtenWeights">Actual stored destination weights; each must equal the native stored byte weight.</param>
+    /// <param name="writtenWeights">Actual finite stored destination weights, retained without renormalization.</param>
     /// <param name="position">The unchanged finite stored local point used by the destination witness.</param>
-    /// <param name="errors">Exactly three native-versus-reference absolute errors after ideal output conversion,
+    /// <param name="errors">Exactly three native-versus-written-weight-reference absolute errors after ideal output conversion,
     /// published together only on success. These are not complete source-versus-destination displacement bounds.</param>
     /// <param name="cancellationToken">Cancels all-slot admission, provenance checks, arithmetic and final publication.</param>
     /// <returns>True when the original native point and all shared-reference premises admit finite errors;
@@ -325,12 +416,16 @@ public static class SceneSkinPositionCertificate
     /// <exception cref="OperationCanceledException">No partial errors are published.</exception>
     /// <remarks>Complete TransformPositionDefined admission runs before optional qualification or zero-slot skips.
     /// Success requires identical actual source-world owners, zero additional source-world error, exact original
-    /// inverse binds, identical output ownership and matching stored weights in every slot. Native palette, point
-    /// and paired-reduction arithmetic are bounded against that common exact-real reference; generic source errors
+    /// inverse binds and identical output ownership. Native palette, point and paired-reduction arithmetic are
+    /// bounded against that common exact-real reference. When written weights differ from actual stored native
+    /// weights, their signed coefficient difference is bounded over the same original bind/world points and
+    /// ideal output, then added to native arithmetic errors. Neither set of weights changes; generic source errors
     /// and independent interval-reference subtraction are never used. The caller must separately complete the
     /// destination witness for these same slots, weights and position and add its destination errors per axis.
-    /// The destination proof is not repeated here. Callers with persistent work accounting precharge nine items:
-    /// four original-admission slots, four contribution slots and one comparison. Work and auxiliary storage are
+    /// The destination proof is not repeated here. Callers with persistent work accounting precharge the result
+    /// of Granny2ReferenceComparisonWork: nine items for four original-admission slots, four contribution slots
+    /// and one comparison, plus five items for four signed reference contributions and their mapped comparison
+    /// when any stored weight differs. Matching weights retain the original bound and work. Work and auxiliary storage are
     /// O(1); no hierarchy traversal, source sampling, tuple enumeration or cache is introduced.</remarks>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
         "Preserves both exact palette owners, their ordered slots, original weights and the atomic three-axis result.")]
@@ -340,6 +435,17 @@ public static class SceneSkinPositionCertificate
         Vector3 position, Span<double> errors, CancellationToken cancellationToken = default) =>
         SceneGranny2SkinPosition.TryEncloseReferenceErrors(sourcePalette, destinationPalette, sourceIndices,
             destinationIndices, sourceWeights, writtenWeights, position, errors, cancellationToken);
+
+    /// <summary>Reports the fixed work allowance for one optional native reference comparison without admitting its execution.</summary>
+    /// <param name="sourceWeights">Exactly four unchanged original native bytes.</param>
+    /// <param name="writtenWeights">Exactly four finite actual stored destination weights.</param>
+    /// <returns>Nine items when every stored native weight matches, or fourteen when a signed reference correction is needed.</returns>
+    /// <exception cref="ArgumentException">Either cardinality differs from four or a written weight is nonfinite.</exception>
+    /// <remarks>This pure O(1) query shares the exact stored-weight branch with TryEncloseGranny2ReferenceErrors.
+    /// It performs no native arithmetic admission, provenance qualification or destination proof. Persistent callers
+    /// charge its result before entering optional numerical catches, including when destination preparation is cached.</remarks>
+    public static int Granny2ReferenceComparisonWork(ReadOnlySpan<byte> sourceWeights, ReadOnlySpan<float> writtenWeights) =>
+        SceneGranny2SkinPosition.ReferenceComparisonWork(sourceWeights, writtenWeights);
 
     /// <summary>Optionally retains complete native transform combinations through one original four-slot source point.</summary>
     /// <param name="palette">Typed source-palette preparation retaining the exact pose, skin and output owner.</param>

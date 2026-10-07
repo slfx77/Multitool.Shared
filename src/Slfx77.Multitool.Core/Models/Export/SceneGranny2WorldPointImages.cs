@@ -9,10 +9,12 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// <remarks>The result encloses the exact-real point times the actual stored world, not a newly executed point
 /// transform. Each edge reassociates only the reference and adds its matrix-store error in the unchanged world
 /// coordinate axes. Traversal uses constant scratch, stops after 256 visited ancestors, and borrows the original
-/// pose's validated parent owner. Unsupported composition cuts retain the complete existing world image.</remarks>
+/// pose's validated parent owner. An admitted SSE edge may also contract its point dot through at most two
+/// complete quaternion graphs, constant work within the already charged visit. Unsupported composition cuts
+/// retain the complete existing world image.</remarks>
 internal static class SceneGranny2WorldPointImages
 {
-    private const int MaximumAncestors = 256;
+    internal const int MaximumAncestors = 256;
 
     /// <summary>Intersects complete point images at supported ancestor cuts without modifying original world matrices.</summary>
     /// <param name="pose">The original completed pose, with its validated parent ownership.</param>
@@ -247,6 +249,8 @@ internal static class SceneGranny2WorldPointImages
             next[axis] = transformed;
             nextLosses[axis] = error.High;
         }
+        // Complete every original basis and world-lane charge first; only the exact-real point image contracts.
+        SceneGranny2SsePointImages.TryContract(frame, point, next, token);
     }
 
     /// <summary>Charges one actual native affine lane without changing its three products or reduction ordering.</summary>

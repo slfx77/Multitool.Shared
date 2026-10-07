@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Windows.Foundation;
 using WinRT;
 
 namespace Slfx77.Multitool.WinUI.Playback;
@@ -24,6 +25,7 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     private string _automationId;
     private bool _disposed;
     private bool _dragging;
+    private Rect? _effectiveViewport;
     private Thumb? _thumb;
     private ToolTip? _toolTip;
 
@@ -177,13 +179,13 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
         if (!_disposed) AttachThumb();
     }
 
-    /// <summary>Retires native feedback and obsolete gestures when the retained slider leaves the visual tree.</summary>
+    /// <summary>Retires feedback and obsolete gestures while retaining the SDK's thumb until its next load or disposal.</summary>
     /// <param name="sender">The retained slider.</param>
     /// <param name="args">The native unloaded notification.</param>
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
         CancelDrag();
-        DetachThumb();
+        _effectiveViewport = null;
     }
 
     /// <summary>Dismisses a timestamp anchored to the old viewport without changing playback or the native gesture.</summary>
@@ -191,7 +193,9 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     /// <param name="args">The native viewport notification.</param>
     private void OnEffectiveViewportChanged(FrameworkElement sender, EffectiveViewportChangedEventArgs args)
     {
-        DismissTransientUi();
+        var previous = _effectiveViewport;
+        _effectiveViewport = args.EffectiveViewport;
+        if (previous.HasValue && previous.Value != args.EffectiveViewport) DismissTransientUi();
     }
 
     /// <summary>Opens the existing timestamp tooltip when a pointer rests on a usable native marker.</summary>

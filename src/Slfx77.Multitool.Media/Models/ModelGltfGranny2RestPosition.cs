@@ -11,7 +11,9 @@ namespace Slfx77.Multitool.Media.Models;
 /// native byte arithmetic and every zero slot remain mandatory. The optional four-entry witness preserves slots
 /// and uses only its reference and destination errors; its generic source execution is never a raw-source claim.
 /// At most 128 ordered four-slot destination palettes are reused within this immutable rest or complete window. Weights,
-/// positions and the authoritative raw proof are evaluated for every request.</remarks>
+/// positions and the authoritative raw proof are evaluated for every request. A separately qualified shared
+/// source-world reference can compare native palette/point rounding with destination-only errors without
+/// subtracting independent copies of that reference's interval. It never borrows generic source arithmetic.</remarks>
 internal sealed class ModelGltfGranny2RestPosition
 {
     private const int MaximumCachedPalettes = 128;
@@ -181,7 +183,7 @@ internal sealed class ModelGltfGranny2RestPosition
             return currentError;
         var reference = sourcePoint.ToArray();
         progress?.NativePositionOriginal(reference, currentError);
-        return CompareDestination(reference, indices, writtenWeights, position, currentError, progress, token);
+        return CompareDestination(reference, indices, bytes, writtenWeights, position, currentError, progress, token);
     }
 
     /// <summary>Compares one admitted original or narrowed source palette against this owner's unchanged destination.</summary>
@@ -202,17 +204,20 @@ internal sealed class ModelGltfGranny2RestPosition
         var error = original.MaximumEuclideanDisplacement;
         progress?.NativePositionOriginal(original.ReferencePosition, error);
         if (error <= limit) return error;
-        return CompareDestination(original.ReferencePosition, indices, writtenWeights, position, error, progress, token);
+        return CompareDestination(original.ReferencePosition, indices, bytes, writtenWeights, position, error, progress, token);
     }
 
     /// <summary>Reuses the unchanged destination witness for an admitted source palette or complete native point image.</summary>
     /// <param name="sourceReference">Three complete source ranges after this owner's ideal output mapping.</param>
-    /// <param name="indices">Four original ordered slots.</param><param name="writtenWeights">Actual destination weights.</param>
+    /// <param name="indices">Four original ordered slots.</param><param name="bytes">The unchanged native weight bytes.</param>
+    /// <param name="writtenWeights">Actual destination weights.</param>
     /// <param name="position">Unchanged source point.</param><param name="error">Already completed minimum to retain.</param>
     /// <param name="progress">Optional current-vertex diagnostics.</param><param name="token">Cancels preparation and comparison.</param>
     /// <returns>The minimum completed bound, preserving accounting failures and the bounded per-owner cache.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
+        "Keeps the original point, ordered native bytes, written weights and current diagnostic context together.")]
     private double CompareDestination(IReadOnlyList<Bound> sourceReference, ReadOnlySpan<int> indices,
-        ReadOnlySpan<float> writtenWeights, Vector3 position, double error,
+        ReadOnlySpan<byte> bytes, ReadOnlySpan<float> writtenWeights, Vector3 position, double error,
         ModelGltfHierarchyProgress? progress, CancellationToken token)
     {
         // Reserve the capped destination-palette cache as well as a transient miss, one influence
@@ -231,7 +236,10 @@ internal sealed class ModelGltfGranny2RestPosition
         for (var slot = 0; slot < indices.Length; slot++)
             if (!writtenWeights[slot].Equals(0f))
                 contractionWork = checked(contractionWork + _joints[indices[slot]].DestinationPointComparisonWork);
-        _chargeWork(checked(indices.Length * (retained ? 2 : 3) + 1 + contractionWork));
+        // The optional common-reference query repeats all four native admission slots, visits four
+        // native contributions and combines their errors. Cache hits still prepay these nine items.
+        var nativeReferenceWork = _sourceRange is null ? 0 : 9;
+        _chargeWork(checked(indices.Length * (retained ? 2 : 3) + 1 + contractionWork + nativeReferenceWork));
         token.ThrowIfCancellationRequested();
         try
         {
@@ -252,6 +260,20 @@ internal sealed class ModelGltfGranny2RestPosition
             var witness = SceneSkinPositionCertificate.Enclose(destination!, LocalSlots, writtenWeights,
                 writtenWeights, position, token);
             var candidate = Difference(sourceReference, witness.Position, progress);
+            Span<double> sourceErrors = stackalloc double[3];
+            if (_sourceRange is not null &&
+                SceneSkinPositionCertificate.TryEncloseGranny2ReferenceErrors(Palette, destination!, indices,
+                    LocalSlots, bytes, writtenWeights, position, sourceErrors, token))
+            {
+                // Palette retains the original immutable source owner used by the destination witness.
+                // Its bound remains valid even when an earlier independent point image was narrowed.
+                var correlated = CommonReferenceDifference(sourceErrors, witness.Position);
+                if (correlated < candidate)
+                {
+                    candidate = correlated;
+                    progress?.NativePositionCommonReference(sourceErrors);
+                }
+            }
             token.ThrowIfCancellationRequested();
             var selected = Math.Min(error, candidate);
             progress?.NativePositionCompleted(candidate, selected,
@@ -284,15 +306,34 @@ internal sealed class ModelGltfGranny2RestPosition
         ModelGltfHierarchyProgress? progress)
     {
         Span<double> errors = stackalloc double[3];
-        var maximum = 0d;
         for (var axis = 0; axis < 3; axis++)
         {
             var difference = (source[axis] - destination.ReferencePosition[axis]).Magnitude();
             progress?.NativePositionAxis(axis, destination.ReferencePosition[axis], difference, destination.DestinationErrors[axis]);
             errors[axis] = (Bound.Exact(difference) +
                 Bound.Exact(destination.DestinationErrors[axis])).High;
-            maximum = Math.Max(maximum, errors[axis]);
         }
+        return ErrorMagnitude(errors);
+    }
+
+    /// <summary>Adds independently executed errors only after both sides establish the same real source-world expression.</summary>
+    /// <param name="sourceErrors">Three native palette and point rounding allowances in comparison space.</param>
+    /// <param name="destination">The matching witness; only its destination-side errors participate.</param>
+    /// <returns>An outward Euclidean bound without subtracting correlated reference intervals.</returns>
+    private static double CommonReferenceDifference(ReadOnlySpan<double> sourceErrors, SceneHierarchyPositionError destination)
+    {
+        Span<double> errors = stackalloc double[3];
+        for (var axis = 0; axis < 3; axis++)
+            errors[axis] = (Bound.Exact(sourceErrors[axis]) + Bound.Exact(destination.DestinationErrors[axis])).High;
+        return ErrorMagnitude(errors);
+    }
+
+    /// <summary>Combines three nonnegative coordinate bounds without overflowing their unscaled squares.</summary>
+    /// <param name="errors">Three completed source-plus-destination error magnitudes.</param>
+    /// <returns>The outward Euclidean bound, or infinity when finite comparison is unavailable.</returns>
+    private static double ErrorMagnitude(ReadOnlySpan<double> errors)
+    {
+        var maximum = Math.Max(errors[0], Math.Max(errors[1], errors[2]));
         if (!double.IsFinite(maximum)) return double.PositiveInfinity;
         if (!(maximum > 0)) return 0;
         var squared = Bound.Exact(0);

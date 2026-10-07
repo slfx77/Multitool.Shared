@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Numerics;
 using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 using Scalar = Slfx77.Multitool.Core.Models.Export.SceneScalarTaylorNode;
 using Arithmetic = Slfx77.Multitool.Core.Models.Export.SceneSkinPositionArithmetic;
@@ -33,6 +34,33 @@ internal sealed class SceneSkinBindError
         _joint = joint;
         _sourceRoundoff = sourceRoundoff;
         _destinationRoundoff = destinationRoundoff;
+    }
+
+    /// <summary>Qualifies an authoritative actual-world reference and its unchanged original stored inverse bind.</summary>
+    /// <param name="world">The exact native pose's immutable actual stored world envelope.</param>
+    /// <param name="inverseBind">The original native skin's stored inverse bind for this ordered joint.</param>
+    /// <returns>True only for identical source-world owners, zero additional source error and the exact bind lanes.</returns>
+    /// <remarks>Numerically equal world boxes do not establish common provenance. Both the reference and runtime
+    /// owners must be the supplied object. Bind endpoints must equal the original stored constants bit for bit,
+    /// including signed zero. Output ownership and ordered weight correspondence remain caller checks.
+    /// Work and storage are O(1); no generic source arithmetic is reused as a native execution allowance.</remarks>
+    internal bool MatchesNativeReference(SceneAffineMatrixEnvelope world, Matrix4x4 inverseBind)
+    {
+        if (!ReferenceEquals(_joint.SourceDocumentWorld, world) ||
+            !ReferenceEquals(_joint.SourceDocumentRuntimeWorld, world)) return false;
+        ReadOnlySpan<float> bind = [inverseBind.M11, inverseBind.M12, inverseBind.M13, inverseBind.M14,
+            inverseBind.M21, inverseBind.M22, inverseBind.M23, inverseBind.M24,
+            inverseBind.M31, inverseBind.M32, inverseBind.M33, inverseBind.M34,
+            inverseBind.M41, inverseBind.M42, inverseBind.M43, inverseBind.M44];
+        for (var lane = 0; lane < bind.Length; lane++)
+        {
+            if (!_joint.SourceDocumentArithmeticErrors[lane].Equals(0d)) return false;
+            var expected = BitConverter.DoubleToInt64Bits(bind[lane]);
+            var actual = _inverseBind.Components[lane];
+            if (BitConverter.DoubleToInt64Bits(actual.Low) != expected ||
+                BitConverter.DoubleToInt64Bits(actual.High) != expected) return false;
+        }
+        return true;
     }
 
     /// <summary>Prepares optional bind-correlated error evidence without changing existing palette admission or references.</summary>

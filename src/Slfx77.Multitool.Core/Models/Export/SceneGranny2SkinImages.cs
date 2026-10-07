@@ -57,9 +57,7 @@ internal static class SceneGranny2SkinImages
             Span<Bound> refined = stackalloc Bound[3];
             for (var axis = 0; axis < 3; axis++)
             {
-                var first = Stored(contributions[axis].Add(contributions[3 + axis]));
-                var second = Stored(contributions[6 + axis].Add(contributions[9 + axis]));
-                var result = Stored(second.Add(first));
+                var result = ReduceContributions(contributions, axis);
                 var low = result.LowInclusive > original[axis].Low ? result.LowInclusive : original[axis].Low;
                 var high = result.HighInclusive < original[axis].High ? result.HighInclusive : original[axis].High;
                 if (low > high) return;
@@ -72,6 +70,68 @@ internal static class SceneGranny2SkinImages
         {
             // Optional finite-domain failure cannot revoke the already completed original proof.
         }
+    }
+
+    /// <summary>Bounds native palette and point execution against its exact-real expression over the same actual source worlds.</summary>
+    /// <param name="position">The admitted stored source point.</param><param name="indices">Four original ordered joint slots.</param>
+    /// <param name="weights">Four unchanged source bytes.</param><param name="pose">The exact completed source owner.</param>
+    /// <param name="skinIndex">Its original inverse-bind skin.</param>
+    /// <param name="errors">Three document-space arithmetic errors, published together only after complete success.</param>
+    /// <param name="token">Cancels every slot and final publication.</param>
+    /// <returns>False for unsupported dispatch or optional nonfinite arithmetic, leaving every destination lane unchanged.</returns>
+    /// <remarks>The caller first admits the complete native four-slot point graph. Every slot then retains its
+    /// native dispatch check; admitted zero-byte contributions are exactly numerical zero. Actual source worlds
+    /// seed references without charging their preceding execution again. The existing palette, point, stored
+    /// weight and final pair-reduction graph supplies all remaining error. No interval references are subtracted.
+    /// Work and scratch storage are O(1), with no hierarchy traversal, enumeration or retained point cache.</remarks>
+    internal static bool TryEncloseReferenceErrors(Vector3 position, ReadOnlySpan<int> indices,
+        ReadOnlySpan<byte> weights, SceneSourcePoseEnclosure pose, int skinIndex, Span<double> errors,
+        CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var skin = pose.Document.Skins[skinIndex];
+        if (!Supports(pose, skin, indices, token)) return false;
+        Span<Node> contributions = stackalloc Node[12];
+        Span<Bound> bindPoint = stackalloc Bound[3];
+        try
+        {
+            for (var slot = 0; slot < 4; slot++)
+            {
+                token.ThrowIfCancellationRequested();
+                var contribution = contributions.Slice(slot * 3, 3);
+                if (weights[slot] == 0)
+                    contribution.Fill(Node.Constant(0));
+                else if (!TryFillContribution(position, pose, skin, indices[slot], weights[slot], contribution, bindPoint))
+                    return false;
+            }
+            Span<double> completed = stackalloc double[3];
+            for (var axis = 0; axis < completed.Length; axis++)
+                completed[axis] = ReduceContributions(contributions, axis).Error;
+            token.ThrowIfCancellationRequested();
+            completed.CopyTo(errors);
+            return true;
+        }
+        catch (NotSupportedException)
+        {
+            token.ThrowIfCancellationRequested();
+            return false;
+        }
+        catch (ArithmeticException)
+        {
+            token.ThrowIfCancellationRequested();
+            return false;
+        }
+    }
+
+    /// <summary>Retains both stored pairs and their original second-pair-plus-first-pair final reduction.</summary>
+    /// <param name="contributions">Four complete XYZ contribution graphs in original slot order.</param>
+    /// <param name="axis">The document-space output coordinate.</param>
+    /// <returns>The complete source point graph, with every original final store and inherited error.</returns>
+    private static Node ReduceContributions(ReadOnlySpan<Node> contributions, int axis)
+    {
+        var first = Stored(contributions[axis].Add(contributions[3 + axis]));
+        var second = Stored(contributions[6 + axis].Add(contributions[9 + axis]));
+        return Stored(second.Add(first));
     }
 
     /// <summary>Checks every original slot for the native SSE inverse-bind dispatch, including zero-weight slots.</summary>
@@ -207,7 +267,7 @@ internal static class SceneGranny2SkinImages
     /// <param name="weight">The unchanged source byte.</param>
     /// <returns>The actual finite Float32 result, represented exactly as binary64.</returns>
     /// <remarks>A byte times a Float32 reciprocal is exact in binary64; the cast retains the original explicit store.</remarks>
-    private static double StoredWeight(byte weight) => (float)(weight * (double)BitConverter.Int32BitsToSingle(0x3b808081));
+    internal static double StoredWeight(byte weight) => (float)(weight * (double)BitConverter.Int32BitsToSingle(0x3b808081));
 
     /// <summary>Charges one binary64 operation followed by its separate native Float32 store.</summary>
     /// <param name="value">The exact-real operation and previously carried rounding allowance.</param>

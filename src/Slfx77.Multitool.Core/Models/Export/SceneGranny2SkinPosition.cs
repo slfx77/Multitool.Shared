@@ -84,6 +84,87 @@ internal static class SceneGranny2SkinPosition
         Vector3 position, CancellationToken token) =>
         EncloseRanges(palette, indices, sourceWeights, writtenWeights, position, true, token);
 
+    /// <summary>Bounds native execution against a destination witness's qualified common source-world reference.</summary>
+    /// <param name="sourcePalette">Typed original source-pose and skin owner.</param>
+    /// <param name="destinationPalette">Completed destination witness retaining original bind and hierarchy evidence.</param>
+    /// <param name="sourceIndices">Four original ordered palette indices.</param>
+    /// <param name="destinationIndices">Their matching ordered witness indices, including duplicate and zero slots.</param>
+    /// <param name="sourceWeights">Original four bytes.</param><param name="writtenWeights">Actual matching stored weights.</param>
+    /// <param name="position">The unchanged stored source point.</param>
+    /// <param name="errors">Exactly three output-space native arithmetic errors, changed only on success.</param>
+    /// <param name="token">Cancels original admission, qualification, arithmetic and publication.</param>
+    /// <returns>Whether every shared-reference premise and optional arithmetic bound completed.</returns>
+    /// <remarks>The complete original native point admission precedes optional provenance, weight and dispatch
+    /// checks. The caller separately completes the destination witness and charges nine fixed work items:
+    /// four admission slots, four contribution slots and one comparison. No destination execution is repeated.
+    /// Work and auxiliary storage are O(1), independent of hierarchy depth or source-domain cardinality.</remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
+        "Keeps two exact palette owners, ordered source and witness slots, original weights and atomic errors together.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Exact stored-weight equality establishes the common real reference; a tolerance would admit a different expression.")]
+    internal static bool TryEncloseReferenceErrors(SceneSkinPositionPalette sourcePalette,
+        SceneSkinPositionPalette destinationPalette, ReadOnlySpan<int> sourceIndices,
+        ReadOnlySpan<int> destinationIndices, ReadOnlySpan<byte> sourceWeights, ReadOnlySpan<float> writtenWeights,
+        Vector3 position, Span<double> errors, CancellationToken token)
+    {
+        Validate(sourcePalette, sourceIndices, sourceWeights, writtenWeights, position, token);
+        Validate(destinationPalette, destinationIndices, sourceWeights, writtenWeights, position, token);
+        if (errors.Length != 3)
+            throw new ArgumentException("Native reference error requires exactly three destination lanes.", nameof(errors));
+        var matrices = new SceneAffineMatrixEnvelope[4];
+        for (var slot = 0; slot < matrices.Length; slot++)
+            matrices[slot] = sourcePalette.Joint(sourceIndices[slot]).SourceRuntime;
+        Span<Bound> admitted = stackalloc Bound[3];
+        SceneGranny2SkinBounds.TransformPositionDefined(position, [0, 1, 2, 3], sourceWeights, matrices, admitted, token);
+
+        if (sourcePalette.SourcePose is not { } pose || sourcePalette.SourceSkin is not { } skinIndex ||
+            !ReferenceEquals(sourcePalette.Output, destinationPalette.Output)) return false;
+        var skin = pose.Document.Skins[skinIndex];
+        if (skin.BindMode != SceneSkinBindMode.InverseBind) return false;
+        for (var slot = 0; slot < sourceIndices.Length; slot++)
+        {
+            token.ThrowIfCancellationRequested();
+            var joint = sourceIndices[slot];
+            if (!SceneGranny2SkinImages.StoredWeight(sourceWeights[slot]).Equals((double)writtenWeights[slot]) ||
+                destinationPalette.Joint(destinationIndices[slot]).BindError is not { } bind ||
+                !bind.MatchesNativeReference(pose.WorldMatrices[skin.JointNodeIndices[joint]],
+                    skin.InverseBindMatrices[joint])) return false;
+        }
+        Span<double> documentErrors = stackalloc double[3];
+        if (!SceneGranny2SkinImages.TryEncloseReferenceErrors(position, sourceIndices, sourceWeights, pose,
+                skinIndex, documentErrors, token)) return false;
+        return MapReferenceErrors(documentErrors, sourcePalette.Output, errors, token);
+    }
+
+    /// <summary>Maps native arithmetic errors through the same ideal linear source output without adding an executed store.</summary>
+    /// <param name="documentErrors">Three completed nonnegative native document-space errors.</param>
+    /// <param name="output">The already matched optional ideal output owner.</param>
+    /// <param name="errors">Three output-space bounds, published together only when all are finite.</param>
+    /// <param name="token">Cancels each axis and atomic publication.</param>
+    /// <returns>False if optional amplification is nonfinite; the caller's errors remain unchanged.</returns>
+    private static bool MapReferenceErrors(ReadOnlySpan<double> documentErrors, SceneHierarchyOutputTransform? output,
+        Span<double> errors, CancellationToken token)
+    {
+        Span<double> completed = stackalloc double[3];
+        for (var axis = 0; axis < completed.Length; axis++)
+        {
+            token.ThrowIfCancellationRequested();
+            var error = documentErrors[axis];
+            if (output is not null)
+            {
+                error = 0;
+                for (var lane = 0; lane < documentErrors.Length; lane++)
+                    error = Arithmetic.Sum(error, Arithmetic.Product(documentErrors[lane],
+                        output.IdealSourceTransform.Components[lane * 4 + axis].Magnitude()));
+            }
+            if (!double.IsFinite(error)) return false;
+            completed[axis] = error;
+        }
+        token.ThrowIfCancellationRequested();
+        completed.CopyTo(errors);
+        return true;
+    }
+
     /// <summary>Admits the original source point before optionally retaining native tuple correlation through its final stores.</summary>
     /// <param name="palette">Exact retained source and output owner.</param><param name="indices">Four original ordered slots.</param>
     /// <param name="weights">Four unchanged source bytes.</param><param name="position">Finite original stored point.</param>

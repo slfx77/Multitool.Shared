@@ -305,6 +305,42 @@ public static class SceneSkinPositionCertificate
         SceneGranny2SkinPosition.EncloseDefinedRanges(palette, jointIndices, sourceWeights, destinationWeights,
             position, cancellationToken);
 
+    /// <summary>Bounds native source execution against the exact common reference of a matching destination skin witness.</summary>
+    /// <param name="sourcePalette">Typed source-palette preparation retaining the original native pose and skin.</param>
+    /// <param name="destinationPalette">An ordinary destination witness prepared from the same authoritative source worlds and binds.</param>
+    /// <param name="sourceIndices">Four original ordered source palette indices, including duplicate and zero slots.</param>
+    /// <param name="destinationIndices">Four corresponding ordered indices within the destination witness palette.</param>
+    /// <param name="sourceWeights">The original four raw bytes without renormalization or merging.</param>
+    /// <param name="writtenWeights">Actual stored destination weights; each must equal the native stored byte weight.</param>
+    /// <param name="position">The unchanged finite stored local point used by the destination witness.</param>
+    /// <param name="errors">Exactly three native-versus-reference absolute errors after ideal output conversion,
+    /// published together only on success. These are not complete source-versus-destination displacement bounds.</param>
+    /// <param name="cancellationToken">Cancels all-slot admission, provenance checks, arithmetic and final publication.</param>
+    /// <returns>True when the original native point and all shared-reference premises admit finite errors;
+    /// otherwise false with every output unchanged after any completed original admission.</returns>
+    /// <exception cref="ArgumentNullException">Either palette is null.</exception>
+    /// <exception cref="ArgumentException">A point, slot, weight or output cardinality is invalid.</exception>
+    /// <exception cref="ArithmeticException">Original native arithmetic cannot be proved finite, including zero-weight slots.</exception>
+    /// <exception cref="NotSupportedException">Original native all-slot admission cannot be completed.</exception>
+    /// <exception cref="OperationCanceledException">No partial errors are published.</exception>
+    /// <remarks>Complete TransformPositionDefined admission runs before optional qualification or zero-slot skips.
+    /// Success requires identical actual source-world owners, zero additional source-world error, exact original
+    /// inverse binds, identical output ownership and matching stored weights in every slot. Native palette, point
+    /// and paired-reduction arithmetic are bounded against that common exact-real reference; generic source errors
+    /// and independent interval-reference subtraction are never used. The caller must separately complete the
+    /// destination witness for these same slots, weights and position and add its destination errors per axis.
+    /// The destination proof is not repeated here. Callers with persistent work accounting precharge nine items:
+    /// four original-admission slots, four contribution slots and one comparison. Work and auxiliary storage are
+    /// O(1); no hierarchy traversal, source sampling, tuple enumeration or cache is introduced.</remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
+        "Preserves both exact palette owners, their ordered slots, original weights and the atomic three-axis result.")]
+    public static bool TryEncloseGranny2ReferenceErrors(SceneSkinPositionPalette sourcePalette,
+        SceneSkinPositionPalette destinationPalette, ReadOnlySpan<int> sourceIndices,
+        ReadOnlySpan<int> destinationIndices, ReadOnlySpan<byte> sourceWeights, ReadOnlySpan<float> writtenWeights,
+        Vector3 position, Span<double> errors, CancellationToken cancellationToken = default) =>
+        SceneGranny2SkinPosition.TryEncloseReferenceErrors(sourcePalette, destinationPalette, sourceIndices,
+            destinationIndices, sourceWeights, writtenWeights, position, errors, cancellationToken);
+
     /// <summary>Optionally retains complete native transform combinations through one original four-slot source point.</summary>
     /// <param name="palette">Typed source-palette preparation retaining the exact pose, skin and output owner.</param>
     /// <param name="jointIndices">Four original ordered slots, including duplicates and zero-weight slots.</param>

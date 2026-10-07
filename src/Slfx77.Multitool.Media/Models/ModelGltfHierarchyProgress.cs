@@ -63,6 +63,7 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
     private double? _nativePositionOptional;
     private double? _nativePositionSelected;
     private SceneSkinDestinationAttribution? _nativePositionAttribution;
+    private (double X, double Y, double Z)? _nativePositionReferenceErrors;
 
     /// <summary>Records the next proof domain before its unchanged work admission and execution.</summary>
     /// <param name="clip">Original clip index, or minus one for rest.</param>
@@ -198,6 +199,7 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
     /// <param name="originalBound">Its already computed complete displacement bound.</param>
     internal void NativePositionOriginal(IReadOnlyList<Bound> source, double originalBound)
     {
+        _nativePositionReferenceErrors = null;
         _nativePositionOriginal = originalBound;
         _nativePositionOptional = null;
         _nativePositionSelected = originalBound;
@@ -213,10 +215,17 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
     /// <param name="residual">The witness's already computed destination arithmetic allowance.</param>
     internal void NativePositionAxis(int axis, Bound witness, double difference, double residual)
     {
+        _nativePositionReferenceErrors = null;
         _nativePositionAxes[axis].Witness = witness;
         _nativePositionAxes[axis].Difference = difference;
         _nativePositionAxes[axis].Residual = residual;
     }
+
+    /// <summary>Identifies a winning common-reference comparison without relabeling the independently computed box difference.</summary>
+    /// <param name="sourceErrors">Three completed native palette and point errors against the shared source-world expression.</param>
+    /// <remarks>Copies three scalars only; the preceding interval diagnostics retain their existing meaning.</remarks>
+    internal void NativePositionCommonReference(ReadOnlySpan<double> sourceErrors) =>
+        _nativePositionReferenceErrors = (sourceErrors[0], sourceErrors[1], sourceErrors[2]);
 
     /// <summary>Records the completed optional bound and the unchanged minimum selected for this same point.</summary>
     /// <param name="optionalBound">The existing optional displacement bound; nonfinite attempts are not completed proof.</param>
@@ -238,6 +247,7 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
     /// <summary>Invalidates all point details when their vertex or execution context changes.</summary>
     private void ClearNativePosition()
     {
+        _nativePositionReferenceErrors = null;
         _nativePositionOriginal = null;
         _nativePositionOptional = null;
         _nativePositionSelected = null;
@@ -250,6 +260,9 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
     {
         if (_nativePositionOriginal is not { } original) return null;
         var completed = _nativePositionOptional.HasValue;
+        string? comparisonKind = null;
+        if (completed)
+            comparisonKind = _nativePositionReferenceErrors.HasValue ? "common-source-world" : "independent-reference-intervals";
         return new Dictionary<string, object?>(StringComparer.Ordinal)
         {
             ["originalBound"] = original,
@@ -260,6 +273,9 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
             ["sourceReference"] = _nativePositionAxes.Select(static axis => new[] { axis.Source.Low, axis.Source.High }).ToArray(),
             ["witnessReference"] = completed ? _nativePositionAxes.Select(static axis => new[] { axis.Witness.Low, axis.Witness.High }).ToArray() : null,
             ["referenceDifference"] = completed ? _nativePositionAxes.Select(static axis => axis.Difference).ToArray() : null,
+            ["comparisonKind"] = comparisonKind,
+            ["nativeReferenceErrors"] = completed && _nativePositionReferenceErrors is { } referenceErrors
+                ? new[] { referenceErrors.X, referenceErrors.Y, referenceErrors.Z } : null,
             ["destinationResidual"] = completed ? _nativePositionAxes.Select(static axis => axis.Residual).ToArray() : null,
             ["destinationAttribution"] = completed && _nativePositionAttribution is { } attribution ? AttributionSnapshot(attribution) : null
         };

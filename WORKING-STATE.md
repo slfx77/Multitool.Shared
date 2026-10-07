@@ -12,36 +12,34 @@ consumer integration and release acceptance remain separate states.
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
 **Active: finish real AWE model exports (October 6).**
 
-Canonical Shared `2e894567` retains native quaternion normalization correlation
-through the nine SSE basis lanes, reusing the original complete operation graph.
-All 576 focused Core tests pass, including 12 new cases. Final incremental Full
-Core build has 314 warnings, zero errors and no changed-file diagnostics; earlier
-test-only analyzer corrections and both successful runs remain in the receipt.
-`docs/validation/granny2-normalized-basis-20261006.json` records source/payload hashes.
+Canonical Shared now compares native palette/point execution and destination-only
+errors against one qualified source-world expression. This removes duplicated
+reference uncertainty while preserving original admission, all four native slots,
+bind/weight/output ownership, arithmetic, limits and cancellation. The additional
+work is prepaid on cache hits as well as misses. Diagnostics distinguish the
+common reference from interval subtraction without changing existing field meanings.
+The six runtime files are SceneGranny2SkinImages, SceneGranny2SkinPosition,
+SceneSkinBindError, SceneSkinPositionCertificate, ModelGltfGranny2RestPosition and
+ModelGltfHierarchyProgress. Source hashes and final Full/test results are in
+`docs/validation/granny2-common-reference-20261006.json`.
 
-AWE `7f652c3` records actual Full portable build53 (563 warnings, zero errors,
-204.64 seconds) using clean detached working Shared `2e894567`. The accepted pin
-remains `703e34e6`. The same original Reporter model/clip and all116 requested
-Float32 time bits finish the bounded diagnostic in39.428 seconds, peak109047808B.
-All12 complete-window verdicts still decline. Matched vertex0 improves from
-.0007827953 to .0007184286 at depth0 and .0005502928 to .0005009693 at depth1.
-Deeper first failures advance2 to37,37 to62,37 to88 and101 to122. These are later
-vertices, not same-vertex regressions or whole-window maxima. The initial receipt
-353753d misread the baseline at depths4-10;7f652c3 corrects its assessment while
-preserving numeric evidence. The final vertex122 bound is .0005709839622651747,
-still above .0005. No unchanged full retry, new native animated output or pin adoption.
-Consumer receipt: `AweMultitool/docs/validation/native-normalized-basis-20261006.json`.
+Core95 and Media38 focused cases pass. Four old Media strict-gain expectations
+also fail on the actual previous2e894567 payload: its earlier single-unit primary
+optimization already wins. Six saved old/current probe rows match numerically.
+Tests now distinguish exact primary retention from a separate two-slot strict
+optional win; shifted native-source containment and diagnostic/cache checks remain.
+Prior failures and test-only repairs are retained. No tolerance or cap changed.
+The preceding stored-Float32 lattice restriction is committed93f7c051 with584
+focused Core passes. Both components await the same actual consumer measurement.
 
-**Current edits, unbuilt:** restrict optional completed stored component and SSE
-basis intersections to contained Float32 values in
-`SceneGranny2NormalizedComponentImages` and `SceneGranny2TransformBounds`, with
-`SceneGranny2StoredImageContractionTests`. Actual values already have mandatory
-Float32 stores; continuous endpoints between floats cannot execute. Keep original
-admission, arithmetic, caps, scalar limits, atomic fallback and cancellation.
-This is a bounded refinement, not a promised solution to the remaining floor.
-Existing multi-cell union loses optional SSE evidence, but these captured windows
-are single-cell and unaffected. Endpoint admission alone also cannot overcome
-their existing complete-quaternion enumeration cap; do not increase that cap.
+AWE HEAD7f652c3 records the previous Full portable build53 (563warnings/0errors,
+204.64s), with clean detached working Shared2e894567 and accepted703e34e6.
+All12 previous Reporter windows decline; matched vertex0 improves and deeper
+first failures advance to vertex122. The last .0005709839622651747 still exceeds
+.0005. Do not misread later-vertex bounds as same-vertex regressions or maxima.
+Next: deliberately move the clean working candidate, build54 and run the same
+bounded original Reporter windows. Retry complete export only when that result
+justifies it. Native animated output and accepted pin adoption remain incomplete.
 
 The real static barrel remains successful at
 `AweMultitool/TestOutput/static-barrel-blend-20261006/production2/trashcan.blend`:
@@ -49,13 +47,13 @@ The real static barrel remains successful at
 Cycles render,240vertices/324triangles, retained geometry hashes, rigid association
 and packed texture. The original source has no clips; none were removed.
 The compatibility Reporter GLB remains498580B (486.9KiB), reduced14.0154% solely
-by sharing timestamps, with prior channels/accessors/image retained. These do not
-establish strict native animated conversion, engine pixel parity or full adoption.
+by sharing timestamps with prior channels/accessors/image retained. These are not
+strict native animated conversion, engine pixel parity or full adoption.
 
-Owned heavy checks are terminal. Bethesda's exact-rest S1 claim and peer source,
-pins and dirt remain untouched. Author Shared only in its canonical checkout.
-M1-M6/TB1-TB6, broader corpus, GUI, animation and release acceptance remain open.
-No WSL, new backup, clone/worktree, payload copy, push or release.
+Bethesda's exact-rest S1 claim and peer source, pins and dirt remain untouched.
+Author Shared only in its canonical checkout. Full M1-M6/TB1-TB6, broader corpus,
+GUI, animation and release acceptance stay open. No WSL, backup, clone/worktree,
+payload copy, push or release. Current component checks are terminal.
 
 **Last verified runtime: qualified Granny texture selection (October 5).**
 

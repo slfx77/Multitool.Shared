@@ -1,0 +1,152 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "93f7c05135ea471356046751382b2165a8450785",
+  "scope": "Compare native palette/point arithmetic and destination-only errors against one qualified authoritative source-world expression; do not subtract independent copies of that reference.",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinImages.cs",
+      "sha256": "a870b26ca20779b05aec695d77df8876e2c7b99b62eed0d6e65f844c80073c1b"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinBindError.cs",
+      "sha256": "2f29ab61c6028b33665769e1033997f859a9e13fb3872d902a9b2be404ff970d"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinPosition.cs",
+      "sha256": "f102ec8b72adba30e476072f3fab83c4a948d2660a7ec5a134c0d8d3dda47504"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinPositionCertificate.cs",
+      "sha256": "b6d0f373b29efdca7e0ec1abbd06c0436bfa42da5b6ea14707cf6af9efd91371"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2RestPosition.cs",
+      "sha256": "d25f861625399f00d9a3a3ba216cbc1829ea2cb05d0c0665bfff40060a98e4f8"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyProgress.cs",
+      "sha256": "682631fa64ce92a50fb73c4510b1dea843b3377a09bd69263cc9e3b3b2252e77"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2ReferenceErrorTests.cs",
+      "sha256": "d3b2a8fbe2599d6b7a91264c444ecc52d47106b21a493fba6fafb97484e695fe"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2ReferencePositionTests.cs",
+      "sha256": "87ad53aac4f73db297ae6fb2d6124aa704ca797e43dfc58fde9acb7f3b248231"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2RestPositionTests.cs",
+      "sha256": "e32864ce94e3605ec2cbdd392fe670fa2f89e3ab3e9fdd872c42535237df747a"
+    }
+  ],
+  "builds": [
+    {
+      "project": "Core.Tests",
+      "profile": "Full Release",
+      "warnings": 511,
+      "errors": 0,
+      "seconds": 115.52,
+      "changedFileDiagnostics": 0,
+      "log": "TestOutput/near-zero-position-20261006/common-reference-core-build2.log"
+    },
+    {
+      "project": "Media.Tests",
+      "profile": "Full Release",
+      "summary": [
+        "254 Warning(s)",
+        "0 Error(s)",
+        "Time Elapsed 00:00:52.88"
+      ],
+      "changedFileDiagnostics": 0,
+      "log": "TestOutput/near-zero-position-20261006/common-reference-media-build2.log"
+    }
+  ],
+  "tests": [
+    {
+      "project": "Core",
+      "passed": 95,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 4.136,
+      "run": "TestOutput/near-zero-position-20261006/common-reference-core-tests2",
+      "payload": [
+        {
+          "file": "Slfx77.Multitool.Core.dll",
+          "sha256": "43e6bf2b61f2a8f45af7066ecd96ef24aefeb079358543c5379b3ec00f97b8c6"
+        },
+        {
+          "file": "Slfx77.Multitool.Media.dll",
+          "sha256": "f286f59191b43592f0bbb57d1703d18e98888f20beb34bcf73af48fd9cb18ce3"
+        },
+        {
+          "file": "Slfx77.Multitool.Core.Tests.dll",
+          "sha256": "66c1afb83b1414d78e4861ecb2faf6a6efc93d73c9c421b7ac84c1c0dc39d13e"
+        }
+      ]
+    },
+    {
+      "project": "Media",
+      "summary": [
+        "    - C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261006\\common-reference-media-tests3\\tests.xml",
+        "",
+        "Test run summary: Passed! - C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.dll (net10.0|x64)",
+        "  total: 38",
+        "  failed: 0",
+        "  succeeded: 38",
+        "  skipped: 0",
+        "  duration: 6s 047ms"
+      ],
+      "run": "TestOutput/near-zero-position-20261006/common-reference-media-tests3",
+      "payload": [
+        {
+          "file": "Slfx77.Multitool.Core.dll",
+          "sha256": "43e6bf2b61f2a8f45af7066ecd96ef24aefeb079358543c5379b3ec00f97b8c6"
+        },
+        {
+          "file": "Slfx77.Multitool.Media.dll",
+          "sha256": "f286f59191b43592f0bbb57d1703d18e98888f20beb34bcf73af48fd9cb18ce3"
+        },
+        {
+          "file": "Slfx77.Multitool.Media.Tests.dll",
+          "sha256": "3ecb9b40853918ec41bd01bb56fb12331e87050e1dabd349e7445796065f4e93"
+        }
+      ]
+    }
+  ],
+  "preservedAttempts": [
+    "Core build1 passed760/0; method-scoped exact-weight S1244 and xUnit assertion style corrected. Core tests1 had90pass/5fail: the new two-joint fixture lacked its required common ancestor; corrected only the fixture.",
+    "Media build1 passed254/0. Initial MTP filter was invalid (exit5, zero cases); corrected begin/end wildcard syntax. Media tests2 had33pass/4fail; all four new cases passed.",
+    "Actual prior2e894567 and current binaries produce identical six static-fixture results. Earlier single-unit optimization had already made primary tighter than optional. Old tests now explicitly require primary retention; separate two-slot and matching singleton cases retain strict optional gains, native containment and diagnostic/cache checks."
+  ],
+  "priorComparison": {
+    "baselineRuntime": [
+      {
+        "Location": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "3ac796980659e919d7df8f4af3708a043ae2ed524cd2388e5b98878bb9e584e8"
+      },
+      {
+        "Location": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+        "sha256": "dba54a7360a955ebcefd5d049d8ea09e0e526b4c56b3ac5039a71d2b468f7901"
+      }
+    ],
+    "currentRuntime": [
+      {
+        "Location": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "43e6bf2b61f2a8f45af7066ecd96ef24aefeb079358543c5379b3ec00f97b8c6"
+      },
+      {
+        "Location": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+        "sha256": "f286f59191b43592f0bbb57d1703d18e98888f20beb34bcf73af48fd9cb18ce3"
+      }
+    ],
+    "rowsMatch": true,
+    "baseline": "TestOutput/near-zero-position-20261006/reference-regression-probe/baseline-2e89.json",
+    "candidate": "TestOutput/near-zero-position-20261006/reference-regression-probe/current-reference.json"
+  },
+  "coverage": "Pc24/Pc53 native movement; exact stored byte weights; source-world object and inverse-bind-bit ownership; ideal output identity; zero-slot admission and native dispatch; overflow/cancellation/atomicity; independent destination sampling; nine-item work precharge on misses and cache hits; changed-weight fallback and accurate diagnostic reset.",
+  "review": "Independent numerical and final regression review found no blockers. Original source admission/stores/limits remain; only native palette/point errors are added to destination errors against the shared real expression. Generic source arithmetic is not reused. Existing interval-difference diagnostics retain their meaning; comparisonKind/nativeReferenceErrors identify the optional proof.",
+  "complexity": "Core new query is O(1) for four slots, three axes and fixed sixteen-lane bind evidence, with fixed stack scratch and one four-entry matrix array. Media adds the existing bounded palette witness plus fixed comparison work; nine native visits are prepaid per typed-source request. Every changed callable reviewed at the listed source hashes.",
+  "acceptance": "Shared component evidence only. Actual AWE candidate build/Reporter comparison, full native animated output and accepted pin adoption remain pending. Stored-lattice93f7c051 is included in the forthcoming consumer candidate; its584 focused passes remain separate evidence."
+}

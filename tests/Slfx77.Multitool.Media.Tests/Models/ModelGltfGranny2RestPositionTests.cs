@@ -15,7 +15,10 @@ public sealed class ModelGltfGranny2RestPositionTests
     private static readonly int[] InvalidZeroSlot = [0, 0, 0, 1];
     private static readonly byte[] Bytes = [255, 0, 0, 0];
     private static readonly float[] Weights = [1, 0, 0, 0];
-    private static readonly double[] UnitWrittenWeights = [1, 0, 0, 0];
+    private static readonly byte[] SplitBytes = [128, 127, 0, 0];
+    private static readonly float[] SplitWeights = SplitBytes.Select(static value =>
+        (float)(value * (double)BitConverter.Int32BitsToSingle(0x3b808081))).ToArray();
+    private static readonly double[] SplitWrittenWeights = SplitWeights.Select(static value => (double)value).ToArray();
     private static readonly float[] PointTime = [0];
     private static readonly float[] ZeroTranslation = [0, 0, 0];
     private static readonly int[] RootNode = [0];
@@ -23,12 +26,12 @@ public sealed class ModelGltfGranny2RestPositionTests
     private static readonly int[] PairNodes = [0, 1];
     private static readonly int[] FinalJoint = [7];
 
-    /// <summary>A short bind-space lever survives a deep hierarchy while an independently different raw palette remains authoritative.</summary>
+    /// <summary>The tighter primary single-unit proof remains selected while an independently shifted raw palette stays authoritative.</summary>
     /// <param name="sourceShift">An exact raw palette translation absent from the ordinary bind/world product.</param>
     [Theory]
     [InlineData(0f)]
     [InlineData(.25f)]
-    public void BindCancellationTightensWithoutReplacingTheRawSource(float sourceShift)
+    public void SingleUnitRetainsPrimaryWithoutReplacingTheRawSource(float sourceShift)
     {
         var token = TestContext.Current.CancellationToken;
         var charged = 0;
@@ -43,8 +46,7 @@ public sealed class ModelGltfGranny2RestPositionTests
         var bound = owner.Enclose(Slots, Bytes, Weights, point, .0005, token);
 
         Assert.Equal(21, charged);
-        Assert.True(bound >= 0 && bound < original.MaximumEuclideanDisplacement,
-            $"Refined bound {bound:R} must be nonnegative and below original bound {original.MaximumEuclideanDisplacement:R}.");
+        Assert.Equal(original.MaximumEuclideanDisplacement, bound);
         var sourcePoint = SceneGranny2SkinMath.TransformPosition(point, Slots, Bytes, stored, token);
         Assert.Equal(.5f + sourceShift, sourcePoint.X);
         var actual = Vector3.Transform(point, destination);
@@ -52,7 +54,28 @@ public sealed class ModelGltfGranny2RestPositionTests
         Assert.InRange((double)sourcePoint.X, original.ReferencePosition[0].Low, original.ReferencePosition[0].High);
     }
 
-    /// <summary>A synchronized singleton retains native defined-range evidence while reducing only the destination enclosure slack.</summary>
+    /// <summary>Two active byte slots retain a strict optional gain even when the corresponding unit-weight primary is already tighter.</summary>
+    [Fact]
+    public void TwoActiveSlotsStrictlyImproveTheStoredSourceComparison()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var charged = 0;
+        var (owner, point, stored, destination) = Fixture(0, count => charged += count, token);
+        var original = SceneSkinPositionCertificate.EncloseGranny2Stored(owner.Palette, Slots, SplitBytes, SplitWeights, point, token);
+
+        var bound = owner.Enclose(Slots, SplitBytes, SplitWeights, point, .0005, token);
+
+        Assert.True(bound >= 0 && bound < original.MaximumEuclideanDisplacement,
+            $"Two-slot bound {bound:R} must strictly improve original {original.MaximumEuclideanDisplacement:R}.");
+        Assert.Equal(29, charged);
+        var sourcePoint = SceneGranny2SkinMath.TransformPosition(point, Slots, SplitBytes, stored, token);
+        var actual = Vector3.Zero;
+        foreach (var weight in SplitWeights) actual += Vector3.Transform(point, destination) * weight;
+        Assert.InRange(Vector3.Distance(sourcePoint, actual), 0, bound);
+        Assert.InRange((double)sourcePoint.X, original.ReferencePosition[0].Low, original.ReferencePosition[0].High);
+    }
+
+    /// <summary>A synchronized singleton tightens a matching bind while a shifted native bind retains its authoritative primary bound.</summary>
     /// <param name="sourceShift">Original native palette translation absent from the destination witness reference.</param>
     [Theory]
     [InlineData(0f)]
@@ -72,9 +95,15 @@ public sealed class ModelGltfGranny2RestPositionTests
 
         var bound = owner.Enclose(Slots, Bytes, Weights, point, .0005, token);
 
-        Assert.Equal(21, charged);
-        Assert.True(bound >= 0 && bound < original.MaximumEuclideanDisplacement,
-            $"Refined singleton bound {bound:R} must be nonnegative and below original bound {original.MaximumEuclideanDisplacement:R}.");
+        Assert.Equal(30, charged);
+        if (sourceShift.Equals(0f))
+            Assert.True(bound >= 0 && bound < original.MaximumEuclideanDisplacement,
+                $"Refined singleton bound {bound:R} must be nonnegative and below original bound {original.MaximumEuclideanDisplacement:R}.");
+        else
+        {
+            Assert.Equal(original.MaximumEuclideanDisplacement, bound);
+            Assert.True(bound >= sourceShift);
+        }
         Assert.True(owner.Matches(owner.Palette, range, 0));
         var sourcePoint = SceneGranny2SkinMath.TransformPosition(point, Slots, Bytes, stored, token);
         Assert.Equal(.5f + sourceShift, sourcePoint.X);
@@ -242,15 +271,15 @@ public sealed class ModelGltfGranny2RestPositionTests
     {
         var token = TestContext.Current.CancellationToken;
         var charged = 0;
-        var (owner, point, _, _) = Fixture(.25f, count => charged += count, token);
+        var (owner, point, stored, _) = Fixture(0, count => charged += count, token);
         var progress = new ModelGltfHierarchyProgress(new ModelGltfHierarchyWorkBudget(1, 1, 4, 1));
         progress.Begin(-1, null, 0);
         progress.SetStage("geometry");
         progress.LocateNode(0);
         progress.LocatePrimitive(0);
         progress.VisitVertex(0);
-        var first = owner.Enclose(Slots, Bytes, Weights, point, 0, progress, token);
-        Assert.Equal(21, charged);
+        var first = owner.Enclose(Slots, SplitBytes, SplitWeights, point, 0, progress, token);
+        Assert.Equal(29, charged);
         var firstData = PositionData(progress);
         Assert.Equal(first, firstData["refinedBound"]);
         Assert.True(Assert.IsType<double>(firstData["originalBound"]) > first);
@@ -260,13 +289,15 @@ public sealed class ModelGltfGranny2RestPositionTests
         var witness = Assert.IsType<double[][]>(firstData["witnessReference"]);
         Assert.Equal(3, source.Length);
         Assert.Equal(3, witness.Length);
-        Assert.InRange(.75, source[0][0], source[0][1]);
-        Assert.InRange(.5, witness[0][0], witness[0][1]);
+        var sourcePoint = SceneGranny2SkinMath.TransformPosition(point, Slots, SplitBytes, stored, token);
+        var witnessPoint = .5 * SplitWrittenWeights.Sum();
+        Assert.InRange((double)sourcePoint.X, source[0][0], source[0][1]);
+        Assert.InRange(witnessPoint, witness[0][0], witness[0][1]);
         var differences = Assert.IsType<double[]>(firstData["referenceDifference"]);
         var residuals = Assert.IsType<double[]>(firstData["destinationResidual"]);
         Assert.Equal(3, differences.Length);
         Assert.Equal(3, residuals.Length);
-        Assert.True(differences[0] >= .25);
+        Assert.True(differences[0] >= Math.Abs(sourcePoint.X - witnessPoint));
         Assert.All(residuals, static value => Assert.True(double.IsFinite(value) && value >= 0));
         var attribution = Assert.IsType<Dictionary<string, object?>>(firstData["destinationAttribution"]);
         var refinementRan = Assert.IsType<bool>(attribution["refinementRan"]);
@@ -278,20 +309,21 @@ public sealed class ModelGltfGranny2RestPositionTests
             Assert.Equal(refinementRan && refinedWins[axis] ? witnessRefined[axis] : witnessOriginal[axis], residuals[axis]);
         Assert.All(Assert.IsType<double[]>(attribution["weightConversion"]), static value => Assert.Equal(0d, value));
         Assert.Equal(Slots, Assert.IsType<int[]>(attribution["slotJoints"]));
-        Assert.Equal(UnitWrittenWeights, Assert.IsType<double[]>(attribution["writtenWeights"]));
-        Assert.Equal(1, attribution["activeCount"]);
-        Assert.True(Assert.IsType<bool>(attribution["hasSingleUnitInfluence"]));
+        Assert.Equal(SplitWrittenWeights, Assert.IsType<double[]>(attribution["writtenWeights"]));
+        Assert.Equal(2, attribution["activeCount"]);
+        Assert.False(Assert.IsType<bool>(attribution["hasSingleUnitInfluence"]));
 
         progress.VisitVertex(1);
         var otherPoint = point + Vector3.UnitX;
-        var next = owner.Enclose(Slots, Bytes, Weights, otherPoint, 0, progress, token);
-        Assert.Equal(38, charged);
-        var (fresh, _, _, _) = Fixture(.25f, _ => { }, token);
-        Assert.Equal(fresh.Enclose(Slots, Bytes, Weights, otherPoint, 0, token), next);
+        var next = owner.Enclose(Slots, SplitBytes, SplitWeights, otherPoint, 0, progress, token);
+        Assert.Equal(54, charged);
+        var (fresh, _, _, _) = Fixture(0, _ => { }, token);
+        Assert.Equal(fresh.Enclose(Slots, SplitBytes, SplitWeights, otherPoint, 0, token), next);
         var nextData = PositionData(progress);
         var nextSource = Assert.IsType<double[][]>(nextData["sourceReference"]);
-        Assert.InRange(1.75, nextSource[0][0], nextSource[0][1]);
-        Assert.InRange(.75, source[0][0], source[0][1]);
+        var nextPoint = SceneGranny2SkinMath.TransformPosition(otherPoint, Slots, SplitBytes, stored, token);
+        Assert.InRange((double)nextPoint.X, nextSource[0][0], nextSource[0][1]);
+        Assert.InRange((double)sourcePoint.X, source[0][0], source[0][1]);
         Assert.NotSame(source, nextSource);
     }
 

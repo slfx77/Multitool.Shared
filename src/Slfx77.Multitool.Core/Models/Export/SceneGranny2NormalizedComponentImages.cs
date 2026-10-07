@@ -132,7 +132,7 @@ internal static class SceneGranny2NormalizedComponentImages
             var storedLow = (float)norm.LowInclusive;
             var storedHigh = (float)norm.HighInclusive;
             if (!(storedLow >= .9f && storedHigh <= 1.1f)) return false;
-            var storedNorm = norm.StoreFloat32();
+            var storedNorm = StoreRoundedRegister(norm, precision);
             storedNorm.RequireFinite();
             var factor = SceneGranny2NormalizationImages.NativePolynomialFactor(storedNorm, precision);
             factor = SceneGranny2NormalizationImages.RefinePolynomialFactor(storedNorm, factor, precision, token);
@@ -151,7 +151,7 @@ internal static class SceneGranny2NormalizedComponentImages
                     reference = Bound.Exact(0) - reference;
                     component = Node.Constant(0).Subtract(component);
                 }
-                var execution = Round(factor.Multiply(component), precision).StoreFloat32();
+                var execution = StoreRoundedRegister(Round(factor.Multiply(component), precision), precision);
                 execution.RequireFinite();
                 normalized[lane] = execution;
                 var candidate = reference + Bound.Around(0, execution.Error);

@@ -9,6 +9,49 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Independent native animation timelines now export and reimport (October 7).**
+
+Shared **6771da4c** adds a GLB-specific typed timeline overload, structural
+admission, final animation-index metadata and a shared imported-policy reader.
+Each rendered instance must depend on at most one selected clip in both the
+source and actual lowered graph, including ancestors, skin joints and helpers.
+Positive weights must be exactly one and intervals must stay within the already
+qualified clip window. Existing per-clip position/normal bounds apply unchanged.
+This permits independently timed objects; coupled blends and unsupported
+semantics still refuse before publication. No source carrier is executed and no
+numeric tolerance, key cap or sampling policy was loosened.
+
+AWE **824dfd2** adopts Shared **6771da4c** as its recorded and working submodule
+pin and routes retained native timelines through the shared writer and reader.
+Original imported GLB reexport stays byte-authoritative. Final output indices
+survive omitted clips and duplicate names, with selection, interval and loop
+policy retained. Ordinary glTF viewers expose separate clips; simultaneous
+playback requires a compatible consumer and the fidelity report says so.
+
+**35 distinct Shared and 59 distinct AWE checks pass, none skipped.** Tests write
+and import actual GLBs, compare independently sampled native Pc24/Pc53 poses,
+exercise remapping, loops, helpers, cancellation and prepublication refusals.
+The final Shared 11 and AWE two changed-fixture checks were rerun; the unchanged
+24 and 57 neighboring cases retain their preceding passes. Final portable AWE
+Full Release build is **0 warnings/errors**; global-x64 Windows Full build is
+**758 warnings, 0 errors**, with no changed-path diagnostics. Broader
+Shared warnings remain open. Earlier invalid-runner and fixture failures remain
+recorded; production coordinate/clip validation was not weakened.
+[Source, payload and test receipt](../AweMultitool/docs/validation/awe-independent-native-timeline-20261007.json)
+is AWE **d2933f6**. No fresh GUI, real-game simultaneous timeline visual,
+Linux/macOS or release acceptance is claimed. Owned jobs are terminal, with small
+logs/receipts and no payload copies, backups or new worktrees.
+
+Owned Shared paths are ModelGlbWriter, ModelGltfTimelineAdmission,
+ModelGltfTimelineMetadata, Import/SceneGlbTimelineReader, focused tests and
+docs/glb-playback-timeline.md. AWE paths are ModelExportOperation,
+AweGlbTimelineReader, ModelPreviewPreparation remarks and two test files.
+All are committed. Peer gallery/world/exact-rest claims and dirty files remain
+preserved. Full M1-M6/TB1-TB6, broader animation qualification and visual/release
+work remain active. Next: useful independent AWE adoption while completing
+real-game animation evidence; no unchanged full conversion retries.
+
+
 **Scripts batch collisions repaired (October 7).**
 
 AWE **d708a22** reserves GUI and CLI script output paths before publication through
@@ -74,17 +117,13 @@ focused tests. No Shared runtime or pin change: accepted **703e34e6**, working
 **9bfc195d**. Bethesda's gallery/table, world-viewer and exact-rest claims and all
 peer dirty files remain untouched. All six milestones and TB1-TB6 remain active.
 
-Native timeline prerequisite boundary, checked October 7: keep ModelExportOperation's
-explicit native-timeline refusal. ModelGlbWriter has the authoritative output-index
-map, but its Granny source carriers are explicitly sourceMetadataOnly and current
-importers do not reconstruct them. AweGlbTimelineReader also infers a different
-transform/morph mapping. Merely attaching timeline extras to lowered helper nodes
-cannot preserve original native layered playback. A future GLB-specific typed seam
-must accompany source reconstruction and combined-playback fidelity; avoid a generic
-ModelWriteRequest field that other writers silently ignore. The current proof checks
-rest and each source clip separately. No timeline runtime change or conversion retry
-was made; empty-rest-only support was not pursued as substantive adoption. Continue
-independent AWE work while these full integration prerequisites remain outstanding.
+The earlier native-timeline prerequisite analysis is superseded by Shared
+6771da4c above. Complete source reconstruction remains necessary for arbitrary
+original native playback, but it is not required for structurally separable
+playback of already-qualified ordinary output. The new writer/import integration
+checks that restriction explicitly and preserves authoritative final indices;
+metadata alone still cannot qualify arbitrary combined playback. Native source
+carriers remain nonexecuting and general coupled/partial-weight timelines stay open.
 
 
 **OMCV row decoding and shared Levels controls delivered (October 7).**

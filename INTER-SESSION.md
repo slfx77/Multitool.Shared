@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 7: AWE d708a22 fixes Scripts output collisions; receipt02181d1. 41tests pass, Full portable/x64 Windows0warnings/0errors, actual CLI six exact outputs/exit0. Source/payload correspondence recorded. Owned jobs terminal; Shared runtime/pins unchanged. Peer claims preserved; native timeline and visual gaps remain open. |
+| `foundation` | Shared foundation and AWE migration | October 7: Shared6771da4c and AWE 824dfd2 implement/adopt qualified independent native GLB timeline export/import. 35 Shared and59 AWE cases pass; portable0/0, Windows758/0, receiptd2933f6. Ordinary output playback, no source-carrier execution or numerical relaxation. Coupled/partial blends and real-game/visual/release remain open. Owned jobs terminal; peer claims preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,9 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Independent native timelines delivered — October 7:** Shared6771da4c and AWE 824dfd2 preserve selected independent clips through certified GLB writing, exact final-index metadata, Shared import and actual layered pose evaluation. Source/lowered dependency closures must each have one matching clip owner, positive weight1 and bounded intervals; existing per-clip qualification remains unchanged. 35 Shared/59 AWE distinct passes, final portable0/0 and x64 Windows758/0; receiptd2933f6. AWE recorded/working pin is6771da4c. Source carriers stay nonexecuting; structural separability supersedes the earlier blanket reconstruction prerequisite, not arbitrary blended-playback fidelity. General/coupled timelines, real-game visual and release evidence stay open. Earlier harness/fixture failures preserved; all owned code committed/jobs terminal, no copies/backups/publication. Peer gallery/world/exact-rest claims and dirt preserved; full M1-M6/TB1-TB6 remains active.
+
 
 - **Scripts export repair and gallery probe coordination — October 7:** AWE d708a22 prevents same-stem and overlapping-root script output collisions using the existing archive allocator; receipt02181d1. 41 tests pass, Full portable/x64 Windows0/0, actual CLI six exact outputs/exit0. GUI planning is off-thread and source-current; no new GUI visual claim. Under100KB local evidence, owned jobs terminal, no Shared runtime/pin edits. Bethesda GalleryContextProbeWindow/Tile/Input, ControlGallery App.xaml.cs and checked-gallery-v1.md extension has no Foundation overlap; owned-branch work may proceed, canonical integration separate. Runtime claims released and peer dirt preserved. Timeline metadata alone cannot close native source reconstruction or combined-playback fidelity; refusal retained. Full M1-M6/TB1-TB6 remains active.
 

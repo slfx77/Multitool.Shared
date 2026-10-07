@@ -10,9 +10,12 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// <remarks>The caller retains the existing source lease through planning and execution. Factories inspect no payload.</remarks>
 public sealed class ModelInputItem
 {
+    private static readonly IReadOnlyDictionary<string, string> EmptyReaderOptions = ModelOptionBag.Copy(null);
+
     /// <summary>Stores one validated input mapping. Only factories can create internally consistent mappings.</summary>
     private ModelInputItem(ModelSourceItem source, ModelInputOrigin origin, string physicalInputPath,
-        string relativePath, string? inputDirectory, bool explicitlyNamed)
+        string relativePath, string? inputDirectory, bool explicitlyNamed,
+        IReadOnlyDictionary<string, string>? readerOptions = null, string? outputRelativePath = null)
     {
         Source = source;
         Origin = origin;
@@ -20,6 +23,9 @@ public sealed class ModelInputItem
         RelativePath = relativePath;
         InputDirectory = inputDirectory;
         ExplicitlyNamed = explicitlyNamed;
+        ReaderOptions = readerOptions ?? EmptyReaderOptions;
+        ReaderOptionCharacters = ReaderOptions.Sum(static pair => pair.Key.Length + pair.Value.Length);
+        OutputRelativePath = outputRelativePath;
     }
 
     /// <summary>The exact borrowed occurrence and retained source; this item never disposes them.</summary>
@@ -40,6 +46,34 @@ public sealed class ModelInputItem
     /// <summary>Whether an unsupported/non-model result is an explicitly requested input failure.</summary>
     public bool ExplicitlyNamed { get; }
 
+    /// <summary>Immutable reader choices for this exact input, overriding matching batch application options.</summary>
+    /// <remarks>These options do not change source occurrence identity, output names or writer policy.</remarks>
+    public IReadOnlyDictionary<string, string> ReaderOptions { get; }
+
+    /// <summary>Retained option text charged to the output request's aggregate metadata budget.</summary>
+    internal int ReaderOptionCharacters { get; }
+
+    /// <summary>An optional output-relative filename whose extension is replaced by the selected writer format.</summary>
+    /// <remarks>Adapters may distinguish multiple models in one physical container without changing source identity
+    /// or input collision protection. Null retains the original origin-specific output layout.</remarks>
+    public string? OutputRelativePath { get; }
+
+    /// <summary>Captures input-specific reader choices while preserving the complete borrowed source and path mapping.</summary>
+    /// <param name="readerOptions">A complete replacement option bag for this input; null clears its overrides.</param>
+    /// <returns>A new immutable input mapping with independently copied options and the same borrowed source owner.</returns>
+    /// <exception cref="ArgumentException">An option exceeds the existing bounded model-option contract.</exception>
+    public ModelInputItem WithReaderOptions(IReadOnlyDictionary<string, string>? readerOptions) =>
+        new(Source, Origin, PhysicalInputPath, RelativePath, InputDirectory, ExplicitlyNamed,
+            readerOptions is null ? EmptyReaderOptions : ModelOptionBag.Copy(readerOptions), OutputRelativePath);
+
+    /// <summary>Captures an adapter's output layout independently of the original physical input mapping.</summary>
+    /// <param name="relativeFile">A safe output-relative filename including its source extension, or null for the default layout.</param>
+    /// <returns>A new mapping retaining the same borrowed source, original paths and immutable reader options.</returns>
+    /// <exception cref="ArgumentException">The supplied output-relative filename is empty, unsafe or oversized.</exception>
+    public ModelInputItem WithOutputRelativePath(string? relativeFile) =>
+        new(Source, Origin, PhysicalInputPath, RelativePath, InputDirectory, ExplicitlyNamed, ReaderOptions,
+            relativeFile is null ? null : ModelPathPolicy.RequireSafeRelative(relativeFile));
+
     /// <summary>Maps a directly named loose file to its original basename.</summary>
     /// <param name="source">The exact already-retained input occurrence.</param>
     /// <param name="physicalFile">Its physical filesystem path; display names are never used as this identity.</param>
@@ -59,7 +93,17 @@ public sealed class ModelInputItem
     /// <param name="physicalDirectory">The physical directory input root.</param>
     /// <param name="relativeFile">The actual file path relative to that root, not its display label.</param>
     /// <returns>A borrowed directory-file mapping.</returns>
-    public static ModelInputItem DirectoryFile(ModelSourceItem source, string physicalDirectory, string relativeFile)
+    public static ModelInputItem DirectoryFile(ModelSourceItem source, string physicalDirectory, string relativeFile) =>
+        DirectoryFile(source, physicalDirectory, relativeFile, false);
+
+    /// <summary>Maps a directory-relative file while preserving whether the user explicitly selected it.</summary>
+    /// <param name="source">The exact already-retained input occurrence.</param>
+    /// <param name="physicalDirectory">The physical directory input root.</param>
+    /// <param name="relativeFile">The actual file path relative to that root.</param>
+    /// <param name="explicitlyNamed">True for an explicitly checked file, so unsupported content reports a failure instead of a discovery skip.</param>
+    /// <returns>A borrowed directory-file mapping with the requested unsupported-input policy.</returns>
+    public static ModelInputItem DirectoryFile(ModelSourceItem source, string physicalDirectory, string relativeFile,
+        bool explicitlyNamed)
     {
         ArgumentNullException.ThrowIfNull(source);
         var root = ModelPathPolicy.NormalizeAbsolute(physicalDirectory);
@@ -68,7 +112,7 @@ public sealed class ModelInputItem
             relative.Replace('/', Path.DirectorySeparatorChar)));
         if (!ModelPathPolicy.IsWithin(full, root))
             throw new ArgumentException("The input file escapes its directory.", nameof(relativeFile));
-        return new ModelInputItem(source, ModelInputOrigin.DirectoryFile, full, relative, root, false);
+        return new ModelInputItem(source, ModelInputOrigin.DirectoryFile, full, relative, root, explicitlyNamed);
     }
 
     /// <summary>Maps a selected container occurrence without discarding duplicate-name occurrence identity.</summary>

@@ -247,7 +247,7 @@ public sealed class ModelConvertOperation : IExecutableOperation<ModelConvertReq
             RemoveObservedStages(item, plan.Request.Options.Overwrite, cancellationToken);
             var read = await lifetime.ReadAsync(item.Input.Source, item.Selection!.Reader!,
                     () => request.CreateCache(item.Input), state.TryAcquireCache, request.NativeDetail,
-                    request.AppOptions, request.CompanionResolver, ModelReadPurpose.Conversion, cancellationToken)
+                    request.ReaderOptionsFor(item.Input), request.CompanionResolver, ModelReadPurpose.Conversion, cancellationToken)
                 .ConfigureAwait(false);
             diagnostics = ModelSourceDiagnosticSnapshot.Capture(read.Document.Diagnostics, cancellationToken);
             var writePlan = _writers.Plan(read.Document, plan.Environment!, plan.Request.Options, cancellationToken);

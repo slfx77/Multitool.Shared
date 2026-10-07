@@ -61,6 +61,21 @@ public sealed class ModelConvertRequest
     /// <summary>The immutable application option snapshot.</summary>
     public IReadOnlyDictionary<string, string> AppOptions { get; }
 
+    /// <summary>Combines frozen batch defaults and one input's overrides immediately before its read.</summary>
+    /// <param name="input">The current planned input, including its immutable reader choices.</param>
+    /// <returns>A bounded immutable option bag; absent overrides reuse the existing batch snapshot.</returns>
+    /// <exception cref="ArgumentException">The combined options exceed the original per-read option budget.</exception>
+    /// <remarks>Work and temporary storage are bounded by two model-option bags. A merged-budget failure is
+    /// handled by the executor as this item's failure, without mutating options or discarding other outputs.</remarks>
+    internal IReadOnlyDictionary<string, string> ReaderOptionsFor(ModelInputItem input)
+    {
+        if (input.ReaderOptions.Count == 0) return AppOptions;
+        if (AppOptions.Count == 0) return input.ReaderOptions;
+        var merged = new Dictionary<string, string>(AppOptions, StringComparer.Ordinal);
+        foreach (var pair in input.ReaderOptions) merged[pair.Key] = pair.Value;
+        return ModelOptionBag.Copy(merged);
+    }
+
     /// <summary>The optional borrowed companion resolver.</summary>
     public ModelCompanionResolver? CompanionResolver { get; }
 

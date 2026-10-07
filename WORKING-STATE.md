@@ -12,6 +12,27 @@ consumer integration and release acceptance remain separate states.
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
 **Active: independent AWE workflows and bounded animation work (October 7).**
 
+**Independent dialogue and test-quality delivery (October 7).**
+AWE 947c461/42f01cb shows admitted voice status, raw resolver reasons, exact
+table/row identity and every candidate in the existing Shared native details.
+Missing and ambiguous voices remain unplayable; original fields and selection
+survive language changes, and row/source replacement retires old evidence.
+Both final Full builds pass with zero warnings/errors. 195 focused tests
+pass; 5 existing explicit private-oracle cases remain unrun. Native
+dialogue assertions pass on the final Windows payload. Screenshots are reviewed;
+an English transport hint overlaps the Details header and needs focused follow-up.
+Fourteen previous warnings, scoped trace JSON serialization, fixture metadata and a stale
+thumbnail fixture were repaired without weakening assertions or global policy.
+Initial failures remain recorded. The owned GUI closed normally.
+[Receipt](../AweMultitool/docs/validation/awe-dialogue-evidence-20261007.json),
+[native details](TestOutput/awe-dialogue-evidence-20261007/check3/01-matched-evidence.png),
+[pseudo-localization](TestOutput/awe-dialogue-evidence-20261007/check3/02-pseudo-evidence.png).
+M5 domain presentation and M6 quality advance independently of animation. No
+Shared runtime change or accepted pin adoption; accepted 703e34e6 / working 4cb4d234.
+Full animation, broader consumer/corpus and release gates remain open. BMT S1,
+peer source/locks/licenses and all six milestones/TB1-TB6 remain preserved.
+
+
 **Gen4 object lookup and Files admission delivered (October 7).**
 AWE `dc41b91` adds every parsed object to a searchable, sortable native table,
 including nonspatial objects and duplicate names. Activations use the existing

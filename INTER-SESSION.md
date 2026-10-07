@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 7: AWE dc41b91/02f360e deliver original Gen4 object inspection and bounded Files preview admission. Full portable/Windows builds pass; 108 focused tests pass and actual Gen4 GUI checks/screenshots pass. Owned processes terminal. Accepted 703e34e6/working 4cb4d234 unchanged; animation and full program remain incomplete. BMT S1 and peer dirt preserved. |
+| `foundation` | Shared foundation and AWE migration | October 7: AWE 947c461/42f01cb adds source-bound dialogue evidence and quality repairs. Final Full Windows/portable builds 0 warnings/errors; 195 focused passes, 5 existing explicit cases not run; final native GUI evidence assertions pass; English seek-hint overlap recorded. Owned jobs terminal. Accepted 703e34e6/working 4cb4d234 unchanged; animation/full program incomplete. Peer dirt/BMT S1 preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,9 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Parallel dialogue and quality delivery - October 7:** AWE 947c461/42f01cb exposes original voice-resolution evidence in Shared native details. Final Full builds 0/0; 195 focused passes, 5 existing explicit cases unrun; native evidence assertions pass; an English seek-hint overlay remains recorded. Fourteen prior warnings, trace metadata and failing fixtures repaired with assertions retained. [Receipt](../AweMultitool/docs/validation/awe-dialogue-evidence-20261007.json). Owned processes terminal; no animation acceptance, Shared runtime edit or pin adoption. Full scope, BMT S1 and peer changes preserved.
+
 
 - **Independent Gen4 and Files delivery - October 7:** AWE dc41b91/02f360e add source-identity object lookup through Shared map inspection and same-open bounded preview admission before temporary copying. Final Full builds pass (portable14 existing warnings/0 errors; Windows0/0); 108 tests pass and actual native Gen4 interaction, pseudo-language, replacement and screenshot checks pass. Prior harness/fixture failures retained. [Receipt](../AweMultitool/docs/validation/awe-gen4-objects-preview-admission-20261007.json). Owned runtime closed, no Shared runtime edit/pin adoption or animation acceptance. WORKING-STATE links visual evidence; peer dirt/BMT S1 and full scope preserved.
 

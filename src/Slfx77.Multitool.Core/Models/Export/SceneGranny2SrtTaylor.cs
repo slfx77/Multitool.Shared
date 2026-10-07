@@ -57,7 +57,7 @@ internal static class SceneGranny2SrtTaylor
         {
             var component = rotationSigns == SceneGranny2FrameBounds.NegateRotationSign
                 ? Node.Constant(0).Subtract(lanes[lane]) : lanes[lane];
-            lanes[lane] = Multiply(factor, component, precision).StoreFloat32();
+            lanes[lane] = SceneGranny2ImageRefinement.StoreRoundedRegister(Multiply(factor, component, precision), precision);
         }
         foreach (var lane in lanes) lane.RequireFinite();
         token.ThrowIfCancellationRequested();
@@ -83,7 +83,7 @@ internal static class SceneGranny2SrtTaylor
         var storedHigh = (float)norm.HighInclusive;
         if (storedLow >= .9f && storedHigh <= 1.1f)
         {
-            var stored = norm.StoreFloat32();
+            var stored = SceneGranny2ImageRefinement.StoreRoundedRegister(norm, precision);
             var residual = Round(Node.Constant(3).Subtract(stored), precision);
             var weighted = Multiply(Multiply(residual, residual, precision), stored, precision);
             var remaining = Round(Node.Constant(12).Subtract(weighted), precision);

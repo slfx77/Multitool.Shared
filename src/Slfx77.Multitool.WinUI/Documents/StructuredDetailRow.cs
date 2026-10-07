@@ -6,7 +6,8 @@ namespace Slfx77.Multitool.WinUI.Documents;
 /// <summary>Retains a native row identity with copied presentation values and exact reference authorization.</summary>
 /// <remarks>
 ///     The owning UI thread may replace immutable presentation values for the same admitted row topology.
-///     The native row, ordinal and visual role remain stable; this does not make source documents mutable.
+///     The native row and visual role remain stable. A workflow's ordinal may move as surrounding metadata
+///     changes; this does not make source documents mutable or change reference identities.
 /// </remarks>
 internal sealed class StructuredDetailRow
 {
@@ -40,19 +41,21 @@ internal sealed class StructuredDetailRow
     internal DocumentText? Value { get; private set; }
     internal InspectionTarget? Target { get; private set; }
     internal bool SharedText { get; private set; }
-    internal int Index { get; }
+    internal int Index { get; private set; }
 
     /// <summary>Refreshes copied values and binding authority without replacing the row's native container identity.</summary>
-    /// <param name="replacement">A row with the same owner, ordinal, role and exact optional reference target.</param>
+    /// <param name="replacement">A row with the same owner, role and exact optional reference target; only workflow ordinals may move.</param>
     /// <exception cref="ArgumentException">The replacement changes the retained row's topology.</exception>
     internal void UpdatePresentation(StructuredDetailRow replacement)
     {
         ArgumentNullException.ThrowIfNull(replacement);
-        if (!ReferenceEquals(Owner, replacement.Owner) || Index != replacement.Index || Kind != replacement.Kind ||
+        if (!ReferenceEquals(Owner, replacement.Owner) ||
+            (Index != replacement.Index && Kind != StructuredDetailRowKind.Workflow) || Kind != replacement.Kind ||
             !Equals(Target, replacement.Target))
             throw new ArgumentException("Retained detail rows require unchanged presentation topology.",
                 nameof(replacement));
         Document = replacement.Document;
+        Index = replacement.Index;
         Text = replacement.Text;
         Value = replacement.Value;
         Target = replacement.Target;

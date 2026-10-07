@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
@@ -30,7 +31,7 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     private StructuredDocument? _document;
     private LocalizationController? _localization;
     private Action<InspectionTarget>? _navigate;
-    private List<StructuredDetailRow> _rows = [];
+    private ObservableCollection<StructuredDetailRow> _rows = [];
     private IStringCatalog _shared = SharedStrings.Create();
     private CancellationToken _sourceCancellation;
     private CancellationTokenRegistration _sourceRetired;
@@ -96,8 +97,9 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     /// <summary>Installs a description with optional retention of the same occurrence's native presentation state.</summary>
     /// <param name="document">Copied values and exact source/catalog identity.</param>
     /// <param name="preserveView">
-    ///     Whether to retain rows and native view state for the same exact domain and nonnull target
-    ///     when row kinds and reference-target topology are unchanged.
+    ///     Whether to retain rows and native view state for the same exact domain and nonnull target.
+    ///     A retained workflow stays mounted when surrounding metadata changes; other rows retain
+    ///     their containers only while their ordinal, kind and optional navigation target are unchanged.
     /// </param>
     /// <param name="navigate">The application's existing reference-navigation command.</param>
     /// <param name="sourceCancellation">The existing source lifetime, not a new source owner.</param>
@@ -211,10 +213,66 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
             return;
         }
 
+        if (preserveView && RetainWorkflow(rows))
+        {
+            foreach (var realized in _realized.ToArray()) realized.RefreshText();
+            return;
+        }
+
         _workflowHost?.ReleaseWorkflowContent();
-        _rows = rows;
+        _rows = new ObservableCollection<StructuredDetailRow>(rows);
         Rows.ItemsSource = _rows;
         if (_document is not null && _rows.Count > 0) Rows.ScrollIntoView(_rows[0], ScrollIntoViewAlignment.Leading);
+    }
+
+    /// <summary>Updates metadata around an existing workflow without removing its native list container.</summary>
+    /// <param name="rows">The replacement rows for the already admitted same source, domain and target.</param>
+    /// <returns>Whether both documents have a workflow row whose native identity was retained.</returns>
+    /// <remarks>
+    ///     Collection notifications preserve the workflow item while facts or sections grow and shrink.
+    ///     Resetting ItemsSource would reparent media during asynchronous preparation and lose native
+    ///     load state. Navigation authority is replaced before any collection callback can use old rows.
+    /// </remarks>
+    private bool RetainWorkflow(List<StructuredDetailRow> rows)
+    {
+        var previousIndex = -1;
+        for (var index = 0; index < _rows.Count; index++)
+            if (_rows[index].Kind == StructuredDetailRowKind.Workflow)
+            {
+                previousIndex = index;
+                break;
+            }
+        var nextIndex = rows.FindIndex(row => row.Kind == StructuredDetailRowKind.Workflow);
+        if (previousIndex < 0 || nextIndex < 0) return false;
+
+        var workflow = _rows[previousIndex];
+        workflow.UpdatePresentation(rows[nextIndex]);
+        for (var index = 0; index < Math.Min(previousIndex, nextIndex); index++)
+            UpdateRetainedRow(index, rows[index]);
+        while (previousIndex > nextIndex) _rows.RemoveAt(--previousIndex);
+        while (previousIndex < nextIndex)
+        {
+            _rows.Insert(previousIndex, rows[previousIndex]);
+            previousIndex++;
+        }
+        for (var index = nextIndex + 1; index < rows.Count; index++)
+        {
+            if (index < _rows.Count) UpdateRetainedRow(index, rows[index]);
+            else _rows.Add(rows[index]);
+        }
+        while (_rows.Count > rows.Count) _rows.RemoveAt(_rows.Count - 1);
+        return true;
+    }
+
+    /// <summary>Retains an unchanged row role or replaces just that metadata item's native container.</summary>
+    /// <param name="index">The current collection ordinal, excluding the retained workflow item.</param>
+    /// <param name="replacement">Copied metadata and current reference authorization for that ordinal.</param>
+    private void UpdateRetainedRow(int index, StructuredDetailRow replacement)
+    {
+        var previous = _rows[index];
+        if (previous.Index == replacement.Index && previous.Kind == replacement.Kind &&
+            Equals(previous.Target, replacement.Target)) previous.UpdatePresentation(replacement);
+        else _rows[index] = replacement;
     }
 
     /// <summary>Checks every row before changing any retained presentation or reference authorization.</summary>

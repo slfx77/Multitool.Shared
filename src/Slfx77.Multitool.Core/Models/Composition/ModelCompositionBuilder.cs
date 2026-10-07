@@ -128,7 +128,10 @@ internal sealed class ModelCompositionBuilder(ModelCompositionAdmission admissio
         _maps.Add(map);
     }
 
-    /// <summary>Retains authored components and complete instance fields while changing only document-relative indices.</summary>
+    /// <summary>
+    ///     Retains authored Granny 2, linear-slot or TRS components and complete instance fields while changing only
+    ///     document-relative indices.
+    /// </summary>
     private static SceneNode Node(SceneNode node, ModelCompositionMap map)
     {
         var children = node.Children.Select(index => map.NodeOffset + index);
@@ -140,6 +143,13 @@ internal sealed class ModelCompositionBuilder(ModelCompositionAdmission admissio
         var presentation = Presentation(node.Presentation, map.Placement.Identity);
         if (node.Granny2Transform is { } granny2)
             return new SceneNode(node.Name, granny2, children, mesh, node.ExtrasJson, skin, presentation,
+                node.MorphWeights, camera)
+            {
+                Visible = node.Visible, Role = node.Role, Billboard = node.Billboard,
+                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = node.WorldComposition, RigidSkinBinding = rigid
+            };
+        if (node.LocalLinearTrs is { } linear)
+            return new SceneNode(node.Name, linear, children, mesh, node.ExtrasJson, skin, presentation,
                 node.MorphWeights, camera)
             {
                 Visible = node.Visible, Role = node.Role, Billboard = node.Billboard,

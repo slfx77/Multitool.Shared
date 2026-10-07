@@ -21,8 +21,8 @@ namespace Slfx77.Multitool.Core.Models.Export;
 ///         billboards,
 ///         point domains or layer sets), which a signed or quantized source lane, and most reader documents, are not. So
 ///         it runs
-///         on a pose proxy: the same scenes, node hierarchy, local transforms (TRS where authored), morph defaults, skins
-///         and
+///         on a pose proxy: the same scenes, node hierarchy, local transforms (TRS or linear-slot components where
+///         authored), morph defaults, skins and
 ///         clips, with node roles, billboards and presentation, units, basis, layer sets and (without property tracks)
 ///         materials left out, a joint-local skin given its identity inverse binds explicitly, and every primitive
 ///         replaced by
@@ -456,6 +456,13 @@ public static class SceneSkinLaneDisplacement
             {
                 nodes.Add(new SceneNode(node.Name, granny2, node.Children, node.MeshIndex,
                     skinIndex: node.SkinIndex, morphWeights: node.MorphWeights, cameraIndex: node.CameraIndex)
+                    { Visible = node.Visible, WorldComposition = node.WorldComposition, RigidSkinBinding = node.RigidSkinBinding });
+                continue;
+            }
+            if (node.LocalLinearTrs is { } linear)
+            {
+                nodes.Add(new SceneNode(node.Name, linear, node.Children, node.MeshIndex, skinIndex: node.SkinIndex,
+                        morphWeights: node.MorphWeights, cameraIndex: node.CameraIndex)
                     { Visible = node.Visible, WorldComposition = node.WorldComposition, RigidSkinBinding = node.RigidSkinBinding });
                 continue;
             }

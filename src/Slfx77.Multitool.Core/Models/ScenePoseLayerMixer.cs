@@ -8,6 +8,13 @@ internal static class ScenePoseLayerMixer
     /// <summary>Marks one node's independently sampled components until its current layer is accumulated.</summary>
     private const byte LayerSampleReady = 8;
 
+    /// <summary>Marks a current-layer quaternion or Euler sample, which replaces a stored linear slot.</summary>
+    /// <remarks>
+    ///     Layer validation owns bits 1 (components), 2 (matrix), 4 (transform basis) and 16 (Granny 2 contribution);
+    ///     this mixer uses 8 for a ready sample. Both mixer bits are cleared when the node's layer matrix accumulates.
+    /// </remarks>
+    private const byte LayerRotationSampled = 32;
+
     /// <summary>Accumulates normal property or complete matrix weights, then supplies missing weight from authored rest.</summary>
     /// <param name="document">The validated immutable scene.</param>
     /// <param name="curves">Prepared matrix samplers indexed by original clip and track.</param>
@@ -99,14 +106,14 @@ internal static class ScenePoseLayerMixer
         }
     }
 
-    /// <summary>Starts one node's current layer from authored components, independently of previously mixed layers.</summary>
-    /// <param name="document">Validated authored components.</param>
+    /// <summary>Starts one node's current layer from its component base, independently of previously mixed layers.</summary>
+    /// <param name="document">Validated authored or stored linear-slot components.</param>
     /// <param name="state">The reusable component scratch and per-layer markers.</param>
     /// <param name="node">The exact component-backed node.</param>
     private static void PrepareLayerComponents(ModelDocument document, ScenePoseState state, int node)
     {
         if ((state.LayerTargets[node] & LayerSampleReady) != 0) return;
-        state.LayerComponents[node] = document.Nodes[node].LocalTrs!.Value;
+        state.LayerComponents[node] = SceneComponentBase.Seed(document.Nodes[node]);
         state.LayerTargets[node] |= LayerSampleReady;
     }
 
@@ -124,10 +131,13 @@ internal static class ScenePoseLayerMixer
         PrepareLayerComponents(document, state, node);
         var components = state.LayerComponents[node];
         if (track.Property == SceneTransformProperty.Rotation)
+        {
             components = components with
             {
                 Rotation = ScenePoseChannel.SampleRotation(track, seconds, cancellationToken)
             };
+            state.LayerTargets[node] |= LayerRotationSampled;
+        }
         else
         {
             Span<float> vector = stackalloc float[3];
@@ -142,7 +152,7 @@ internal static class ScenePoseLayerMixer
     }
 
     /// <summary>Composes basis and plain component layers once per node before applying their complete matrix weights.</summary>
-    /// <param name="document">Authored components for basis-only node contributions.</param>
+    /// <param name="document">Authored or stored components for basis-only node contributions.</param>
     /// <param name="state">Independent samples and accumulated full-matrix output.</param>
     /// <param name="clip">The current contributing clip.</param>
     /// <param name="weight">The positive normal weight, counted once per targeted node.</param>
@@ -155,8 +165,8 @@ internal static class ScenePoseLayerMixer
             cancellationToken.ThrowIfCancellationRequested();
             var node = basis.NodeIndex;
             PrepareLayerComponents(document, state, node);
-            AccumulateMatrix(state, node, state.LayerComponents[node].ToMatrix() * basis.PostTransform, weight);
-            state.LayerTargets[node] = (byte)(state.LayerTargets[node] & ~LayerSampleReady);
+            AccumulateMatrix(state, node, LayerMatrix(document, state, node) * basis.PostTransform, weight);
+            state.LayerTargets[node] = (byte)(state.LayerTargets[node] & ~(LayerSampleReady | LayerRotationSampled));
         }
 
         foreach (var track in clip.TransformTracks)
@@ -164,8 +174,8 @@ internal static class ScenePoseLayerMixer
             cancellationToken.ThrowIfCancellationRequested();
             var node = track.NodeIndex;
             if ((state.LayerTargets[node] & LayerSampleReady) == 0) continue;
-            AccumulateMatrix(state, node, state.LayerComponents[node].ToMatrix(), weight);
-            state.LayerTargets[node] = (byte)(state.LayerTargets[node] & ~LayerSampleReady);
+            AccumulateMatrix(state, node, LayerMatrix(document, state, node), weight);
+            state.LayerTargets[node] = (byte)(state.LayerTargets[node] & ~(LayerSampleReady | LayerRotationSampled));
         }
 
         foreach (var track in clip.EulerRotationTracks)
@@ -173,10 +183,19 @@ internal static class ScenePoseLayerMixer
             cancellationToken.ThrowIfCancellationRequested();
             var node = track.NodeIndex;
             if ((state.LayerTargets[node] & LayerSampleReady) == 0) continue;
-            AccumulateMatrix(state, node, state.LayerComponents[node].ToMatrix(), weight);
-            state.LayerTargets[node] = (byte)(state.LayerTargets[node] & ~LayerSampleReady);
+            AccumulateMatrix(state, node, LayerMatrix(document, state, node), weight);
+            state.LayerTargets[node] = (byte)(state.LayerTargets[node] & ~(LayerSampleReady | LayerRotationSampled));
         }
     }
+
+    /// <summary>Composes current-layer components, keeping a stored slot unless this layer sampled the rotation.</summary>
+    /// <param name="document">The node forms: authored TRS components compose exactly as before.</param>
+    /// <param name="state">The current layer's component scratch and per-layer markers.</param>
+    /// <param name="node">A component-backed node prepared for the current layer.</param>
+    /// <returns>The layer's complete local matrix before any transform basis.</returns>
+    private static Matrix4x4 LayerMatrix(ModelDocument document, ScenePoseState state, int node) =>
+        SceneComponentBase.Compose(document.Nodes[node], state.LayerComponents[node],
+            (state.LayerTargets[node] & LayerRotationSampled) != 0);
 
     /// <summary>Accumulates one finite affine sample with a single normal layer weight.</summary>
     /// <param name="state">Unpublished local matrices and accumulated weights.</param>
@@ -257,6 +276,7 @@ internal static class ScenePoseLayerMixer
 
         PrepareLayerComponents(document, state, node);
         state.LayerComponents[node] = state.LayerComponents[node] with { Rotation = rotation };
+        state.LayerTargets[node] |= LayerRotationSampled;
     }
 
     /// <summary>Mixes a sampled quaternion through the existing rotation participation and shortest-path policy.</summary>
@@ -341,7 +361,7 @@ internal static class ScenePoseLayerMixer
     }
 
     /// <summary>Retains untouched authored matrices and blends each underweight property with its own rest value.</summary>
-    /// <param name="document">Source matrices and explicit components.</param>
+    /// <param name="document">Source matrices, explicit components and stored linear slots.</param>
     /// <param name="state">Completed weighted averages awaiting rest contributions.</param>
     /// <param name="cancellationToken">Cancellation checked across nodes and morph targets.</param>
     private static void Complete(ModelDocument document, ScenePoseState state, CancellationToken cancellationToken)
@@ -356,6 +376,9 @@ internal static class ScenePoseLayerMixer
                     state.LocalMatrices[node] = BlendMatrix(document.Nodes[node].LocalTransform,
                         state.LocalMatrices[node], weights.Matrix);
             }
+            else if (document.Nodes[node].LocalLinearTrs is { } linear &&
+                     (weights.Translation > 0 || weights.Rotation > 0 || weights.Scale > 0))
+                CompleteLinear(state, node, linear, weights);
             else if (weights.Translation > 0 || weights.Rotation > 0 || weights.Scale > 0)
             {
                 var original = document.Nodes[node].LocalTrs!.Value;
@@ -392,6 +415,60 @@ internal static class ScenePoseLayerMixer
                     targets[target] = BlendScalar(defaults?[target] ?? 0, targets[target], weight);
             }
         }
+    }
+
+    /// <summary>Completes a linear-slot node per property; its stored slot is the rotation rest below unit weight.</summary>
+    /// <param name="state">The node's mixed components and its unpublished local matrix.</param>
+    /// <param name="node">A linear-slot node with a positive translation, rotation or scale weight.</param>
+    /// <param name="linear">The node's stored translation, rotation slot and scale.</param>
+    /// <param name="weights">The node's summed positive property weights.</param>
+    /// <remarks>
+    ///     Translation and scale blend with their stored values below unit weight. A total rotation weight of at least
+    ///     one composes the mixed quaternion with the TRS arithmetic of an authored node; a smaller positive total
+    ///     blends the stored slot toward that rotation's matrix, which stays continuous with the exact rest as the
+    ///     weight falls to zero; without rotation weight the stored slot is kept. The component bank retains the mixed
+    ///     quaternion, because a partially blended slot is not a rotation.
+    /// </remarks>
+    private static void CompleteLinear(ScenePoseState state, int node, in SceneLinearTrs linear,
+        ScenePoseBlendWeights weights)
+    {
+        var components = state.Components[node];
+        var translation = weights.Translation is > 0 and < 1
+            ? BlendVector(linear.Translation, components.Translation, weights.Translation)
+            : components.Translation;
+        var scale = weights.Scale is > 0 and < 1
+            ? BlendVector(linear.Scale, components.Scale, weights.Scale)
+            : components.Scale;
+        state.Components[node] = components with { Translation = translation, Scale = scale };
+        if (weights.Rotation >= 1)
+            state.LocalMatrices[node] = new SceneTrs(translation, components.Rotation, scale).ToMatrix();
+        else if (weights.Rotation > 0)
+            state.LocalMatrices[node] = SceneLinearTrs.Compose(translation,
+                BlendLinear(linear.RotationSlot, Matrix4x4.CreateFromQuaternion(components.Rotation), weights.Rotation),
+                scale);
+        else
+            state.LocalMatrices[node] = SceneLinearTrs.Compose(translation, linear.RotationSlot, scale);
+    }
+
+    /// <summary>Blends the nine linear elements of a stored slot toward a rotation matrix, keeping a pure linear slot.</summary>
+    /// <param name="slot">The stored rotation slot, which is the rotation rest under partial weight.</param>
+    /// <param name="rotation">The matrix of the mixed rotation.</param>
+    /// <param name="amount">The total rotation weight, inside the open unit interval.</param>
+    /// <returns>
+    ///     Each linear element blended in double precision and rounded once, with a zero translation row and the fourth
+    ///     column (0, 0, 0, 1).
+    /// </returns>
+    /// <exception cref="ArithmeticException">A blended element is not finite.</exception>
+    private static Matrix4x4 BlendLinear(Matrix4x4 slot, Matrix4x4 rotation, double amount)
+    {
+        return new Matrix4x4(
+            BlendScalar(slot.M11, rotation.M11, amount), BlendScalar(slot.M12, rotation.M12, amount),
+            BlendScalar(slot.M13, rotation.M13, amount), 0,
+            BlendScalar(slot.M21, rotation.M21, amount), BlendScalar(slot.M22, rotation.M22, amount),
+            BlendScalar(slot.M23, rotation.M23, amount), 0,
+            BlendScalar(slot.M31, rotation.M31, amount), BlendScalar(slot.M32, rotation.M32, amount),
+            BlendScalar(slot.M33, rotation.M33, amount), 0,
+            0, 0, 0, 1);
     }
 
     /// <summary>Interpolates finite source components in double precision to avoid intermediate float overflow.</summary>

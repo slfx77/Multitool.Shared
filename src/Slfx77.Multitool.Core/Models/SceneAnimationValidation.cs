@@ -58,7 +58,7 @@ internal static class SceneAnimationValidation
                 SceneTransformChannelValidation.Validate(track, animation.Clock is not null || track.Clock is not null,
                     cancellationToken);
                 if (track.State == SceneAnimationChannelState.NotDriven) continue;
-                if (document.Nodes[track.NodeIndex].LocalTrs is null)
+                if (!SceneComponentBase.Has(document.Nodes[track.NodeIndex]))
                     Fail(
                         "Transform channels require explicit authored base components; matrix decomposition is not implicit.");
                 drivenNodes.Add(track.NodeIndex);
@@ -89,7 +89,7 @@ internal static class SceneAnimationValidation
                 cancellationToken.ThrowIfCancellationRequested();
                 RequireIndex(basis.NodeIndex, document.Nodes.Count, "transform basis node");
                 if (!basisNodes.Add(basis.NodeIndex)) Fail("A clip cannot repeat a node's transform basis.");
-                if (document.Nodes[basis.NodeIndex].LocalTrs is null)
+                if (!SceneComponentBase.Has(document.Nodes[basis.NodeIndex]))
                     Fail(
                         "Transform bases require explicit authored base components; matrix decomposition is not implicit.");
                 if (!IsFiniteAffine(basis.PostTransform)) Fail("Transform bases must be finite and affine.");

@@ -183,11 +183,24 @@ internal static class ModelGltfAnimationMetadata
                 "The GLB animation metadata carrier cannot preserve unpaired UTF-16 code units.");
     }
 
-    /// <summary>Rejects declarations without a direct-path carrier, allowing the explicit version-two native matrix clocks.</summary>
+    /// <summary>
+    ///     Rejects declarations without a direct-path carrier, including linear-slot targets, allowing the explicit
+    ///     version-two native matrix clocks.
+    /// </summary>
     /// <param name="source">The original document, or an admitted model writer's already lowered document.</param>
     /// <param name="token">Cancels checks before graph allocation.</param>
+    /// <remarks>
+    ///     A linear-slot node that a component, Euler or basis channel targets (<see cref="SceneLinearRestFidelity.Targets" />)
+    ///     is refused first, before any clip-specific refusal: the hierarchy would write its exact rest as a glTF matrix,
+    ///     and a glTF node cannot hold a matrix beside TRS channels. The model writer's lowered document holds no such
+    ///     node; an undriven linear-slot node keeps the matrix path.
+    /// </remarks>
     internal static void RequireLegacyAdmission(ModelDocument source, CancellationToken token)
     {
+        var linearTargets = SceneLinearRestFidelity.Targets(source, token);
+        if (linearTargets.Count != 0)
+            throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
+                $"Node {linearTargets[0]} keeps an exact linear-slot rest beside component, Euler or basis channels; a glTF node cannot hold that matrix beside TRS channels. The model GLB writer lowers it and reports the approximation."));
         for (var index = 0; index < source.Animations.Count; index++)
         {
             token.ThrowIfCancellationRequested();

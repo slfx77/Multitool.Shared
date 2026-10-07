@@ -11,6 +11,9 @@ namespace Slfx77.Multitool.Core.Models;
 ///     or arbitrary layer mixing. Source coordinate metadata is not a transform; the caller supplies any actual
 ///     output conversion through <c>outputRoot</c>. Matrix curves, post-transform bases, billboard facing,
 ///     Euler curves and unhandled component-curve layouts remain unproved, including their descendants.
+///     A driven rotation on a linear-slot node replaces its stored slot with a proper rotation, so it keeps the rest
+///     sign only when that slot's own sign is reliably positive; scale channels are bounded against the authored TRS
+///     or linear-slot scale.
 /// </remarks>
 public static class SceneTransformOrientation
 {
@@ -56,6 +59,12 @@ public static class SceneTransformOrientation
                 if (track.Property == SceneTransformProperty.Scale &&
                     !PreservesScale(track, document.Nodes[track.NodeIndex], token)) local[track.NodeIndex] = 0;
                 if (track.Property == SceneTransformProperty.Rotation && !PreservesRotation(track))
+                    local[track.NodeIndex] = 0;
+                // A driven rotation replaces a stored linear slot with a proper rotation, so the rest sign holds
+                // across the clip only when the slot itself is reliably proper.
+                if (track.Property == SceneTransformProperty.Rotation &&
+                    track.State != SceneAnimationChannelState.NotDriven &&
+                    document.Nodes[track.NodeIndex].LocalLinearTrs is { } linear && Sign(linear.RotationSlot) != 1)
                     local[track.NodeIndex] = 0;
             }
 
@@ -120,16 +129,16 @@ public static class SceneTransformOrientation
 
     /// <summary>Bounds scale curves by their linear endpoints or cubic Bezier control hull, including rest and every clip.</summary>
     /// <param name="track">One structurally validated scale channel.</param>
-    /// <param name="node">The unchanged target's rest transform.</param>
+    /// <param name="node">The unchanged target, whose authored TRS or linear-slot components supply the rest scale.</param>
     /// <param name="token">Cancels before each key.</param>
     /// <returns>True when all components remain strictly in the same signed half-space as rest.</returns>
     private static bool PreservesScale(SceneTransformTrack track, SceneNode node, CancellationToken token)
     {
         if (track.State == SceneAnimationChannelState.NotDriven) return true;
-        if (node.LocalTrs is not { } rest) return false;
+        if ((node.LocalTrs?.Scale ?? node.LocalLinearTrs?.Scale) is not { } restScale) return false;
         if (track.State == SceneAnimationChannelState.Constant)
-            return track.StaticValue is { Count: 3 } value && SameSide(value[0], rest.Scale.X) &&
-                   SameSide(value[1], rest.Scale.Y) && SameSide(value[2], rest.Scale.Z);
+            return track.StaticValue is { Count: 3 } value && SameSide(value[0], restScale.X) &&
+                   SameSide(value[1], restScale.Y) && SameSide(value[2], restScale.Z);
         var cubic = track.Interpolation == SceneInterpolation.CubicSpline;
         if (!cubic && track.Interpolation is not (SceneInterpolation.Linear or SceneInterpolation.Step)) return false;
         if (track.Times.Count == 0) return false;
@@ -139,7 +148,12 @@ public static class SceneTransformOrientation
             token.ThrowIfCancellationRequested();
             for (var axis = 0; axis < 3; axis++)
             {
-                var expected = axis == 0 ? rest.Scale.X : axis == 1 ? rest.Scale.Y : rest.Scale.Z;
+                var expected = axis switch
+                {
+                    0 => restScale.X,
+                    1 => restScale.Y,
+                    _ => restScale.Z
+                };
                 var value = track.Values[key * stride + (cubic ? 3 : 0) + axis];
                 if (!SameSide(value, expected)) return false;
                 if (!cubic || key + 1 == track.Times.Count) continue;

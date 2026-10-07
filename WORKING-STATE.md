@@ -12,42 +12,52 @@ consumer integration and release acceptance remain separate states.
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
 **Active: parallel AWE workflow and animation implementation (October 6).**
 
-The owner requested that animation stop monopolizing Foundation work. Keep an
-independent, concrete AWE GUI/media/operation implementation moving alongside the
-contained animation component. Source work can proceed in parallel; Foundation
-heavy builds remain serial. This does not replace any M1-M6 or TB1-TB6 requirement
-or start another consumer migration.
+Keep independent AWE GUI/media/operation implementation moving alongside the
+animation work. Heavy builds remain serial. All six milestones and TB1-TB6 remain
+in scope; this does not begin another application migration.
 
-AWE `9fd2fca` fixes stale texture previews on empty source replacement by calling
-the existing Shared `ImagePreviewControl.Clear` at retirement. Actual GUI
-reproduction showed zero current images with the previous green bitmap still
-visible. After the fix, pixels/channel/frame/mip controls clear; reopening retains
-Alpha and 100% zoom, including inspector collapse and Settings navigation. Before
-and after screenshots were inspected. Full Windows initial build: 212 warnings,
-0 errors, 346.23 s; incremental fix build: 0 warnings, 0 errors, 216.74 s. The
-second count does not erase dependency warnings from the initial build.
-Receipt: AWE `docs/validation/awe-texture-source-retirement-20261006.json`.
-Screenshots and the small UI script:
-`TestOutput/archive-waveform-20260914/texture-retirement-20261006/`.
-The owned GUI exited normally; no owned build remains. The accepted AWE Shared pin
-is still `703e34e6`, with clean working candidate `916ea859`; this GUI repair does
-not adopt that candidate or establish full application parity.
+Delivered AWE source in the main checkout:
+- `9fd2fca`: clear stale texture pixels and selectors on source replacement.
+- `5456457`: refresh retained texture source labels immediately on language changes.
+  Actual pseudo/restore interaction retains search, checks, List mode, selected
+  image, Alpha and 100% zoom. Full Windows incremental build passes, 0 warnings/errors.
+- `0568e86`: include GIF/APNG in Textures and canvas CLI image discovery, reusing
+  existing Shared decoding, frame selection and export. Material lookup keeps
+  its prior formats and precedence. Portable Full build56 passes (563 warnings,
+  0 errors, 158.72 s); focused tests pass72 with8 explicit corpus skips, including
+  all7 new cases. Full Windows build passes (212 warnings, 0 errors, 224.63 s).
+  Actual Textures shows7 images and switches both GIF/APNG from Frame1 to Frame2;
+  screenshots show the expected blue pixels. Both owned GUI processes closed normally.
 
-The independent animation component is implemented but UNBUILT and UNTESTED:
-Core Models/Export `SceneGranny2NormalizedRotationImages`,
-`SceneGranny2NormalizedComponentImages`, `SceneGranny2SrtBounds`,
-`SceneGranny2FrameBounds`, `SceneGranny2SsePointImages`, new
-`SceneGranny2NormalizedRotationEvidence`, and new
-`SceneGranny2NormalizedPointImageTests`. The optional evidence preserves a shared
-normalization factor in the whole-point enclosure. Original admission, rounding,
-limits and fallback remain. Estimated x64 additional storage is about 224 bytes
-per qualifying frame (about 14 MiB at the existing 65,536-node ceiling), not a
-measured allocation; there is no existing native-frame byte allowance to claim
-covers it. Next: the prepared focused Core filter, then one actual consumer
-comparison only if the component passes. Keep independent AWE UI work active
-instead of another uninterrupted sequence of animation-only iterations.
+AWE receipts: `docs/validation/awe-texture-source-retirement-20261006.json`,
+`awe-texture-source-localization-20261006.json`, and `awe-gif-apng-discovery-20261006.json`.
+[Actual GIF second-frame screenshot](TestOutput/archive-waveform-20260914/gif-apng-discovery-20261006/check1/gif-second-frame.png).
+The screenshot and pseudo-localization review retain explicit limitations: the
+status footer and longer sidebar labels still need localization/layout work;
+source row container accessibility remains a separate follow-up.
 
-**Last verified export component (October 6).**
+Shared `311a82f7` commits the normalized-point correlation component with172/172
+focused Core passes. Its actual build56 Reporter comparison still declines all12
+whole windows at vertex137. The deepest bound changes from .0005813578282861719 to
+.0005790903328431947, above the unchanged .0005 limit. Original116 time bits remain;
+measurement38.4765732 s, peak105574400 B. This small improvement does not justify
+another unchanged full conversion retry or establish native animated output.
+Receipts: Shared `docs/validation/granny2-normalized-point-20261006.json` and AWE
+`docs/validation/native-normalized-point-consumer-20261006.json` (`5cdb2bc`).
+The component adds about224 bytes per qualifying frame on x64 (estimate only),
+with original work/node limits; no repeated native graph or additional samples.
+
+Current AWE HEAD is `0568e86`. Accepted Shared remains `703e34e6`; the clean detached
+working candidate is `311a82f7`. Only that deliberate candidate pointer remains
+uncommitted in AWE. Canonical Shared peer dirt and Bethesda S1 are preserved.
+No owned build, test, diagnostic or GUI remains running. Runtime claims from this
+batch are released. Next independent AWE slice: remaining texture accessibility
+and live status localization. Further animation implementation requires a
+materially stronger hierarchy approach; do not let incremental bound work consume
+another uninterrupted sequence. Native animation, remaining consumer parity,
+clean recorded-pin builds, broader platforms and release acceptance remain open.
+
+**Previous export component (October 6).**
 
 Canonical Shared `916ea859` combines three improvements: signed native/written
 skin-weight differences, a raw-amplitude quaternion point polynomial, and qualified

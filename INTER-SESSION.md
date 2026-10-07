@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October6: Sharede4a04620 common-reference passes95Core/38Media; lattice93f7c051 passes584. AWE4fbd3de records Full build54 563/0 and12 Reporter declines: first failures advance0to41 and122to137, final .0007019053>.0005. Workinge4a04620, accepted703e34e6; no full retry/new animated output. Next diagnostic-only source-world point contraction against dominant destination hierarchy; no new runtime edits. BMT exact-rest S1, peer dirt/pins and full unfinished program preserved. |
+| `foundation` | Shared foundation and AWE migration | October6: Sharede4a04620 common-reference passes95Core/38Media; lattice93f7c051 passes584. AWE4fbd3de records Full build54 563/0 and12 Reporter declines, final137 at .0007019053>.0005. Additional existing-point-image diagnostic projects .000590691, still above limit; no extra runtime integration/build/full retry. Workinge4a04620, accepted703e34e6. Next explicitly qualified paired hierarchy proof and separate bounded weight difference; no source paths claimed yet. BMT S1, peer dirt/pins and full unfinished program preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,9 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Remaining reference contraction measured - October 6:** Same e4a04620 consumer payload, original inputs/limits and unchanged12 verdicts; the existing native world-point image plus all existing destination path cuts projects final137 from .0007019053 to .000590691, still above .0005. Original winning X/Z cuts replay bit-for-bit. This is diagnostic evidence only, not production integration or accepted output. No subsequent consumer build/full retry. A paired hierarchy proof needs new explicit qualification; one-ULP weight differences need a separate bounded correction. Candidate future files and exact receipt granny2-reference-point-diagnostic-20261006.json are in WORKING-STATE; no runtime claim/edit yet. All owned checks terminal, peer S1/pins/dirt preserved, full program incomplete.
+
 
 - **Common source-world consumer measured - October 6:** Sharede4a04620 passes95Core/38Media; lattice93f7c051 retains584 passes. AWE4fbd3de records Full portable build54 563/0 and actual Reporter diagnostic40.731s/108748800B over unchanged116 requested times. All12 windows decline, but first failing vertices advance0to41 atdepth0 and122to137 atdepth11. Final .0007019053>.0005; destination hierarchy is now dominant. Middle111/127 have one-ULP native/written weight mismatches, requiring a bounded correction rather than relaxing ownership. No full retry/new native animated output/accepted pin adoption. Next diagnostic-only reuse of existing native world-point contraction; runtime edits not yet claimed. Initial nested-probe build failure preserved. WORKING-STATE and native-common-reference-20261006.json contain exact results. Peer S1/dirt/pins and all unfinished scope preserved.
 

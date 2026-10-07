@@ -47,9 +47,19 @@ attempt is preserved. The corrected exclusion leaves consumer binaries unchanged
 **Next implementation target:** the final right-forearm vertex's destination
 hierarchy contraction dominates at [.0003553113,.0002209405,.0003503059], compared
 with native reference errors [3.17634e-5,7.60873e-5,3.55333e-5]. Existing native
-world-point images may narrow that same reference before destination ancestor
-comparison. A diagnostic-only replay is being prepared in ignored TestOutput;
-no next runtime change is claimed or built yet. Middle vertices111/127 also miss
+world-point images were replayed against every existing destination path cut.
+Original winning X/Z bounds match bit-for-bit; the narrowed reference projects
+the total to .00059069102787745, still above .0005. This is diagnostic planning
+evidence, not an integrated outward proof or accepted position/window. No further
+consumer rebuild or full export followed. Receipt:
+`docs/validation/granny2-reference-point-diagnostic-20261006.json`.
+No next runtime paths are claimed or edited. A stronger paired source/destination
+ancestor proof needs explicit arithmetic, ownership and domain qualification;
+the captured marginal ranges do not establish that it will close this gap.
+The proven partial contraction would touch SceneHierarchyPointComparison,
+SceneSkinBindError, SceneSkinPositionRefinement, SceneGranny2SkinPosition,
+SceneSkinPositionCertificate and Media ModelGltfGranny2RestPosition. Batch it with
+a substantive further improvement before repeating consumer compilation. Middle vertices111/127 also miss
 the common-reference guard because native byte weights differ from written weights
 by one Float32 ULP. A future signed-weight correction must explicitly bound that
 difference; removing the guard alone would be incorrect and would not fix137.

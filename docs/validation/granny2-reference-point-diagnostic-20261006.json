@@ -1,0 +1,119 @@
+{
+  "schema": "bounded-diagnostic-v1",
+  "date": "2026-10-06",
+  "sharedRuntime": "e4a046203c357dffa710da339434637065783e89",
+  "consumerBuild": 54,
+  "scope": "Existing native source-world point contraction replayed against unchanged destination path cuts; diagnostic only, no production integration or accepted output.",
+  "input": "Same original Reporter inputs, requested times, source owners and exact AWE payload as native-common-reference-20261006.json.",
+  "probe": {
+    "peakWorkingSetBytes": 104898560,
+    "sha256": "be80f447eb18532242c9a1a246f7c271a65f0179aedb707c1fd27f0b5b7e8aef",
+    "terminal": true,
+    "path": "TestOutput/near-zero-position-20261006/reference-point-diagnostic-e4a0/probe.json",
+    "seconds": 43.1780042
+  },
+  "sourceFiles": [
+    {
+      "path": "TestOutput/near-zero-position-20261006/Program.cs",
+      "sha256": "19b57f9822019944b36b5812125e4beecbe599ddf7cb9be39f3f395c4f04671b"
+    },
+    {
+      "path": "TestOutput/near-zero-position-20261006/core-motion/CoreMotionProbe.cs",
+      "sha256": "151f39eb339b091c2e8cee5cfb5223bd37ab9faa54c2541edbd42ae008843e67"
+    },
+    {
+      "path": "TestOutput/near-zero-position-20261006/probe.csproj",
+      "sha256": "a234c1bc1315a967d2d30c5c5084ab22fbc42caefa2b7f4d90d4e9d895ad4f48"
+    }
+  ],
+  "node": 42,
+  "vertex": 137,
+  "joint": 34,
+  "window": [
+    0,
+    2.0345054E-07
+  ],
+  "extraChargedWork": 38,
+  "originalHierarchy": [
+    0.0003553113201757691,
+    0.00022094048470858475,
+    0.000350305864380337
+  ],
+  "originalCuts": [
+    6,
+    0,
+    6
+  ],
+  "replayedOldPath": [
+    0.0003553113201757691,
+    0.0002209404849793373,
+    0.000350305864380337
+  ],
+  "candidateHierarchy": [
+    0.0002647243418447937,
+    0.00022006349496450642,
+    0.000252066387617097
+  ],
+  "originalReference": [
+    {
+      "Low": -34.87282212266703,
+      "High": -34.87230647869563
+    },
+    {
+      "Low": 160.3903159443731,
+      "High": 160.39055913900293
+    },
+    {
+      "Low": -4.282196478559595,
+      "High": -4.281621239869815
+    },
+    {
+      "Low": 1,
+      "High": 1
+    }
+  ],
+  "contractedReference": [
+    {
+      "Low": -34.8727315356887,
+      "High": -34.87239688085642
+    },
+    {
+      "Low": 160.39031682136311,
+      "High": 160.39055913900287
+    },
+    {
+      "Low": -4.282098403931765,
+      "High": -4.281719479346578
+    },
+    {
+      "Low": 1,
+      "High": 1
+    }
+  ],
+  "nativeReferenceErrors": [
+    3.1763404933502915E-05,
+    7.608725003151167E-05,
+    3.553331302739666E-05
+  ],
+  "unchangedPaletteRoundoff": [
+    2.235933866986496E-05,
+    3.422339002297238E-05,
+    2.845949738192168E-05
+  ],
+  "unchangedPointRounding": [
+    1.2018545930914139E-05,
+    2.8662706199611455E-05,
+    1.6410907448971594E-05
+  ],
+  "projectedAxes": [
+    0.0003308656313790757,
+    0.00035903684121860196,
+    0.00033247010547538696
+  ],
+  "projectedMagnitudeEstimate": 0.0005906910278774522,
+  "originalSelected": 0.000701905272940601,
+  "limit": 0.0005,
+  "interpretation": "Original winning X/Z destination paths replay bit-for-bit. Existing source-world images narrow the same exact-real reference; candidate plus unchanged native, palette and point terms estimates0.000590691, still above0.0005. The estimate is planning evidence, not an outward production proof or acceptance claim. No runtime patch/full conversion retry or consumer rebuild followed this diagnostic.",
+  "constraints": "Original256 ancestor ceiling, existing complete comparison first, same context charging/cancellation; no native sampling, new feature flags, tolerance changes or removed losses. Other windows and existing production verdicts remain unchanged.",
+  "next": "Finish the destination hierarchy contraction design using this measured reference result. Middle weight mismatches require their own signed-weight-difference term; neither change alone is claimed to complete native animated conversion."
+}

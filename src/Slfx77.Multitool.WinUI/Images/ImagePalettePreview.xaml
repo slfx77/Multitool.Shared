@@ -15,12 +15,11 @@
                    Style="{StaticResource CaptionTextBlockStyle}"
                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         <ListView x:Name="Entries" Grid.Row="2" MaxHeight="320" SelectionMode="Single"
+                  ContainerContentChanging="OnContainerContentChanging"
                   AutomationProperties.AutomationId="Image.PaletteEntries">
             <ListView.ItemContainerStyle>
                 <Style TargetType="ListViewItem">
                     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                    <Setter Property="AutomationProperties.Name" Value="{Binding Description}" />
-                    <Setter Property="ToolTipService.ToolTip" Value="{Binding Description}" />
                 </Style>
             </ListView.ItemContainerStyle>
             <ListView.ItemTemplate>

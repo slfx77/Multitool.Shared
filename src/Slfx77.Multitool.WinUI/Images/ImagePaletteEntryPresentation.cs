@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: 0BSD
 
-using System.ComponentModel;
 using System.Globalization;
 using Microsoft.UI.Xaml.Media;
 using Slfx77.Multitool.Core.Localization;
@@ -12,7 +11,7 @@ namespace Slfx77.Multitool.WinUI.Images;
 
 /// <summary>Presents one source-ordered palette entry without changing its color or transparency declaration.</summary>
 [GeneratedWinRTExposedType]
-public sealed partial class ImagePaletteEntryPresentation : INotifyPropertyChanged
+public sealed partial class ImagePaletteEntryPresentation
 {
     private readonly ScenePaletteEntry _entry;
     private readonly bool _transparent;
@@ -47,14 +46,10 @@ public sealed partial class ImagePaletteEntryPresentation : INotifyPropertyChang
     public string Description => _strings.Format("Image.PaletteEntry", Index, _entry.R, _entry.G, _entry.B, _entry.A,
         _strings.GetString(_transparent ? "Image.PaletteTransparent" : "Image.PaletteNotTransparent"));
 
-    /// <summary>Notifies realized rows when display language changes without replacing selection.</summary>
-    public event PropertyChangedEventHandler? PropertyChanged;
-
     /// <summary>Refreshes metadata in place; source values and row identity stay unchanged.</summary>
     /// <param name="strings">The replacement shared display catalog.</param>
     internal void RefreshStrings(IStringCatalog strings)
     {
         _strings = strings;
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Description)));
     }
 }

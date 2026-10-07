@@ -75,6 +75,40 @@ public sealed partial class ImagePalettePreview : UserControl
         ExplanationText.Text = strings.GetString("Image.PaletteHelp");
         AutomationProperties.SetName(Entries, strings.GetString("Image.SourcePalette"));
         foreach (var entry in _entries) entry.RefreshStrings(strings);
+        if (Entries.ItemsPanelRoot is { } panel)
+        {
+            foreach (var child in panel.Children)
+            {
+                if (child is ListViewItem { Content: ImagePaletteEntryPresentation entry } container)
+                    PublishContainerMetadata(container, entry);
+            }
+        }
+    }
+
+    /// <summary>Publishes metadata directly on each recycled native container without reflection-based item bindings.</summary>
+    /// <param name="sender">The virtualized palette list.</param>
+    /// <param name="args">The container's current source item and recycling state.</param>
+    private void OnContainerContentChanging(ListViewBase sender, ContainerContentChangingEventArgs args)
+    {
+        if (args.InRecycleQueue)
+        {
+            args.ItemContainer.ClearValue(AutomationProperties.NameProperty);
+            args.ItemContainer.ClearValue(AutomationProperties.HelpTextProperty);
+            args.ItemContainer.ClearValue(ToolTipService.ToolTipProperty);
+        }
+        else if (args.Item is ImagePaletteEntryPresentation entry)
+            PublishContainerMetadata(args.ItemContainer, entry);
+    }
+
+    /// <summary>Keeps screen-reader and hover descriptions attached to the same current source entry.</summary>
+    /// <param name="container">The realized native row.</param>
+    /// <param name="entry">Its current source palette entry.</param>
+    private static void PublishContainerMetadata(ListViewItemBase container, ImagePaletteEntryPresentation entry)
+    {
+        var description = entry.Description;
+        AutomationProperties.SetName(container, description);
+        AutomationProperties.SetHelpText(container, description);
+        ToolTipService.SetToolTip(container, description);
     }
 
     /// <summary>Subscribes only while mounted, so the window cannot retain a retired flyout.</summary>

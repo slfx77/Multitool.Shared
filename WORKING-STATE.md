@@ -1,6 +1,6 @@
 # Current implementation work
 
-Updated October 6, 2026. The six-milestone completion program, original
+Updated October 7, 2026. The six-milestone completion program, original
 requirement identifiers and TB1-TB6 remain active and incomplete. AWE is the
 active Foundation consumer; migrate AWE, then Neversoft, Bethesda and Oregon Trail.
 The owner authorized Foundation to take pending Shared work on September 27;
@@ -10,55 +10,54 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
-**Active: parallel AWE workflow and animation implementation (October 6).**
-Keep independent AWE GUI/media/operation implementation moving alongside bounded
-animation work. Heavy builds remain serial; all six milestones and TB1-TB6 stay
-in scope, with AWE still the active application.
+**Active: independent AWE workflows and bounded animation work (October 7).**
 
-Latest AWE checkpoint: `9164756` fixes batch scene PNG depth order. The chosen
-order is captured before destination picking; batch keeps every scene's complete
-layers and background, independently of selected-preview visibility. Full Windows
-build passes with zero warnings/errors (179.61s). Actual GUI exercises both depth
-orders, contrasting hidden-layer selected exports, native folder picking and
-batch output equal to retained CLI/selected bytes. Source and preferences were
-retained; screenshots reviewed and owned GUI closed normally.
-Receipt: `AweMultitool/docs/validation/awe-scene-batch-depth-20261006.json`.
-[Actual Scenes screenshot](TestOutput/awe-scene-depth-order-20261006/batch-check3/selected-hidden-smallest.png).
-The tiny fixture has one scene and no authored background. During-picker mutation
-is unverified because Windows disables the owner. Earlier two harness failures
-remain recorded; the final check passes. No new portable scene runtime was needed.
+AWE 83eda297c81cbe3d93e043002c96254d8fb21e85 completes recovered-canvas preview in the independent
+Recovery pane. The registered portable operation borrows the original scan handle
+through ReadOnlyFileRangeStream and the existing OmCv decoder/Files image limits;
+it writes nothing and does not reopen source paths. Shared ImagePreviewControl,
+LatestOnlyJob and PresentationActivity retain channel/zoom/selection, retire stale
+work, and drain source reads before scan replacement or disposal. Structured
+candidate details and selected/all export remain available. Explicit localization
+also repairs the preexisting blank Recovery kind choices.
 
-Concurrent Shared checkpoint: `4cb4d234` implements the native local-defect
-recurrence in Core Models/Export `SceneHierarchyArithmeticCertificate`,
-`SceneHierarchyPointComparison`, `SceneGranny2WorldPointImages`, `SceneSkinBindError`
-and `SceneSkinPositionCertificate`. It retains exact source-world owners and actual
-native coefficients, contracts local differences before parent uncertainty grows,
-and preserves the original complete proof, rounding, thresholds and cancellation.
-Fixed scratch and capped traversal remain; extra work is prepaid on cache hits
-and misses. The new local-defect tests and three accounting-test updates are in
-the same checkpoint. All 100 focused Core and 40 Media tests pass. Full builds
-have zero errors; existing warnings and the four repaired initial diagnostics
-are recorded in `docs/validation/granny2-local-defect-20261006.json` with exact
-source/payload hashes. No new changed-file diagnostic remains.
+Full portable build: 16 unchanged test warnings, zero errors. Focused checks:
+66 passed, zero failed, one existing explicit corpus case not run. The first
+runner attempt used incompatible report flags and executed zero tests; its receipt
+is retained. Final Windows Full build: 0 warnings, zero errors,
+166.82 seconds. Actual native GUI verifies authored 2x2 canvas pixels and
+alpha, 100% zoom, pseudo/English navigation retention, Wave selection clearing,
+canvas restoration and replacement-scan retirement with exclusive old-file reopen.
+Screenshots were reviewed, original language restored and the owned GUI closed
+normally. The initial GUI failure exposed blank kind labels; subsequent harness
+coordinate and retained-popup failures are also preserved. Evidence:
+[Recovery receipt](../AweMultitool/docs/validation/awe-recovery-canvas-preview-20261007.json),
+[actual GUI result](TestOutput/awe-recovery-canvas-20261006/check4/result.json),
+[canvas screenshot](TestOutput/awe-recovery-canvas-20261006/check4/01-canvas-rgba.png).
+Scope is the tiny synthetic fixture, not full corpus, every cancellation race,
+all recovery media previews or release acceptance.
 
-Next animation step: deliberately prepare the candidate AWE consumer and run one
-bounded original Reporter diagnostic. Last actual consumer remains `311a82f7`:
-all twelve windows decline; deepest bound .0005790903328431947 exceeds unchanged
-.0005. Unit success is not a new converted animation or accepted pin. AWE's
-accepted gitlink remains `703e34e6`, clean working submodule `311a82f7`.
+Animation remains unfinished. AWE 2f328eb records Shared 4cb4d234's original
+bounded Reporter comparison: all twelve windows decline at vertex 137; deepest
+bound .000576944457654254 exceeds unchanged .0005 (42.52 seconds, peak 109572096 B).
+[Actual animation receipt](../AweMultitool/docs/validation/native-local-defect-consumer-20261007.json).
+Accepted Shared gitlink remains 703e34e6; working candidate remains 4cb4d234.
+Next animation evidence is signed per-ancestor source/destination defects at this
+measured point. No unchanged full conversion retry or accepted animation claim.
 
-Earlier independent deliveries remain: `05d9ade` streamed Files thumbnails and
-`d0b040e` encoded Audio discovery, shared Windows-first playback, artwork,
-waveform and exact original-byte export. Their 122 passes/2 explicit corpus
-not-run cases and actual GUI checks remain in the prior receipt.
-[Audio gallery and waveform](TestOutput/awe-audio-encoded-20261006/check2/selected-thumbnail-gallery.png).
-Receipt: `AweMultitool/docs/validation/awe-encoded-audio-streaming-thumbnails-20261006.json`.
+Earlier independent deliveries remain: Scenes 9164756 captures batch depth before
+picking and preserves complete scene layers, with actual both-order GUI/CLI pixel
+parity ([receipt](../AweMultitool/docs/validation/awe-scene-batch-depth-20261006.json));
+Audio d0b040e adds encoded discovery, native playback/artwork/waveform and exact
+original export, alongside streamed Files thumbnails 05d9ade
+([receipt](../AweMultitool/docs/validation/awe-encoded-audio-streaming-thumbnails-20261006.json)).
 
-All owned builds/tests/GUI processes are terminal. Component implementation claims
-are released; BMT exact-rest S1, canonical peer dirt and all other pins remain
-untouched. Continue independent AWE implementation alongside bounded animation
-work. Full consumer/corpus/platform/release acceptance remains open. No WSL,
-backups, payload copies, public pushes or releases were performed.
+Continue substantive AWE browsing/media/operation implementation alongside bounded
+animation work. All six milestones and TB1-TB6 remain active and incomplete;
+broader consumer/corpus/platform/release acceptance is open. Keep heavy validation
+serial. BMT S1, peer sections/dirt and all other pins remain preserved. No new
+backup, payload copy, WSL, public push or release is implied by this checkpoint.
+All owned builds, tests and GUI processes are terminal; source claims are released.
 
 **Previous export component (October 6).**
 

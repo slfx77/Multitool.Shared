@@ -249,8 +249,11 @@ public sealed class NativeScenePresenter : IAsyncDisposable
             var camera = retained?.Camera ?? admitted.FrameCamera(bounds, aspect);
             RequireCurrent(operation, cancellationToken);
             if (camera is null) throw new InvalidOperationException("The scene framing policy returned no camera.");
+            // Leave headroom for the directional term so white lit geometry retains visible surface shape.
+            // Explicitly unlit materials bypass this preview illumination in the shader.
             var appearance = new NativeSceneAppearance(camera.Pose, camera.Lens, new Vector3(0.04f),
-                Vector3.UnitY, 1, Vector3.One, _renderControls?.Wireframe == true);
+                new Vector3(-0.4f, 0.8f, -0.6f), 0.75f, new Vector3(0.2f),
+                _renderControls?.Wireframe == true);
 
             if (selectingScene) operation = ++_operation;
             ResetFailureObservation();

@@ -102,12 +102,41 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
     ///     so its exception cannot turn an already published output into a reported failure.
     /// </remarks>
     public Task<ModelWriteResult> WriteAsync(ModelWriteRequest request, CancellationToken cancellationToken = default)
+        => WriteCoreAsync(request, null, cancellationToken);
+
+    /// <summary>Publishes a source-bound simultaneous playback policy with its independently certified GLB clips.</summary>
+    /// <param name="request">This writer's retained plan and exact destination.</param>
+    /// <param name="timeline">Selections over the plan's exact original document, retained until writing completes.</param>
+    /// <param name="cancellationToken">Cancels qualification, preparation and atomic publication.</param>
+    /// <returns>The completed output and fidelity report, or the unchanged existing-output skip.</returns>
+    /// <exception cref="ArgumentException">The timeline belongs to another document or writer.</exception>
+    /// <exception cref="NotSupportedException">Combined playback cannot reduce to qualified independent clip poses.</exception>
+    /// <remarks>Compatible consumers read the explicit policy; ordinary glTF viewers still receive individual clips.
+    /// This overload does not add a timeline option to writers that cannot implement it.</remarks>
+    public Task<ModelWriteResult> WriteAsync(ModelWriteRequest request, SceneAnimationTimeline timeline,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(timeline);
+        return WriteCoreAsync(request, timeline, cancellationToken);
+    }
+
+    /// <summary>Prepares one graph and qualifies optional combined playback before any output is staged.</summary>
+    /// <param name="request">The retained source-bound output request.</param>
+    /// <param name="timeline">Optional explicit playback selection over the identical source.</param>
+    /// <param name="cancellationToken">Cancels preparation and publication.</param>
+    /// <returns>The existing per-file result with completed fidelity rows.</returns>
+    private Task<ModelWriteResult> WriteCoreAsync(ModelWriteRequest request, SceneAnimationTimeline? timeline,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
         if (request.Plan is not ModelGlbPlan plan || plan.Environment is not ModelGlbEnvironment environment ||
             !ReferenceEquals(environment.Owner, this))
             throw new ArgumentException("The request does not contain this GLB writer's plan.", nameof(request));
         cancellationToken.ThrowIfCancellationRequested();
+        if (timeline is not null && !ReferenceEquals(timeline.Document, plan.Document))
+            throw new ArgumentException("The timeline must belong to the plan's exact source document.", nameof(timeline));
+        if (timeline is not null && UnverifiedGranny2Diagnostic)
+            throw new NotSupportedException("Unverified diagnostic output cannot qualify a playback timeline.");
         SceneValidation.RequirePreparedMaterials(plan.Document, cancellationToken);
         if (plan.Granny2StaticDestination is null)
             ModelGltfGranny2Admission.RequireSupported(plan.Document, cancellationToken);
@@ -120,10 +149,15 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
         if (!plan.IsSupported) throw new NotSupportedException(string.Join(" ", plan.Limitations));
         request.Progress?.Report(new ModelWriteProgress("lower", "models", 0, 1));
         var prepared = ModelGltfLowering.Apply(plan, environment.MaximumImageWorkingBytes, cancellationToken);
+        if (timeline is not null)
+            ModelGltfTimelineAdmission.Validate(plan.Document, prepared.Document, timeline,
+                prepared.AnimationMap, cancellationToken);
         var fidelity = UnverifiedGranny2Diagnostic
             ? ModelGltfUnverifiedDiagnostic.Label(prepared.Fidelity, cancellationToken)
             : prepared.Fidelity;
         var unverified = !ReferenceEquals(fidelity, prepared.Fidelity);
+        if (timeline is not null)
+            fidelity = ModelGltfTimelineMetadata.AddFidelity(fidelity, cancellationToken);
         // Composed before publication, so nothing after the commit can fail.
         var reason = unverified ? ModelGltfUnverifiedDiagnostic.Reason(fidelity, cancellationToken) : null;
         var pointers = prepared.PropertyChannels.Count != 0 || prepared.VisibilityChannels.Count != 0;
@@ -144,6 +178,8 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
                 cancellationToken, prepared.AnimationMap);
         if (plan.HierarchyProof is not null)
             ModelGltfHierarchyMetadata.Apply(graph.Model, plan.Document, plan.GrannySrt, cancellationToken);
+        if (timeline is not null)
+            ModelGltfTimelineMetadata.Apply(graph.Model, timeline, prepared.AnimationMap, cancellationToken);
         if (unverified) ModelGltfUnverifiedDiagnostic.Stamp(graph.Model, fidelity, cancellationToken);
         request.Progress?.Report(new ModelWriteProgress("stage", "models", 0, 1));
         var published =

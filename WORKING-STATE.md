@@ -15,69 +15,50 @@ Keep independent AWE GUI/media/operation implementation moving alongside bounded
 animation work. Heavy builds remain serial; all six milestones and TB1-TB6 stay
 in scope, with AWE still the active application.
 
-Latest AWE deliveries: `05d9ade` streams Files image thumbnails through existing
-immutable materialization; `d0b040e` connects loose encoded audio to the Audio
-pane's existing shared Windows-first player, artwork, waveform and export owners.
-No Shared runtime change or new player/codec framework was required.
-- Audio discovers the same eight encoded suffix hints already used by Files,
-  without decoder/process probing during scans. Original Scan overloads, CLI
-  behavior and JSON remain unchanged. WAVE magic retains precedence. Encoded
-  timing is explicitly unknown until admitted; WAVE authored timing stays intact.
-- Playback metadata publishes only for the current selected source/preparation.
-  Failed no-audio cleanup retains Shared's retryable owner. Original encoded
-  bytes and suffix survive preview preparation and selected/checked export.
-- Files thumbnails copy/hash with 64 KiB buffers instead of retaining the whole
-  encoded payload. The tradeoff is at most 16 MiB temporary disk per admitted
-  request, retired before return. Existing cache keys, recipe, source identity,
-  first-frame behavior, image bounds and worker ownership remain unchanged.
-- Runtime changes are in AudioCatalog/FileIndex/Ref/PayloadKind/ExportLayout,
-  AudioCandidateFormats, ArchiveAssetTypeHints, AudioPreviewOperation/Selection,
-  AudioExportOperation/Request, AudioDetailsPresentation, AudioEntryRow,
-  AudioArtworkProducer, AudioTab code-behind/details/thumbnails, shared diagnostic
-  reuse in ArchiveThumbnailProducer, ArchiveImageThumbnailProducer and en-US.json.
-  The complete source/test hashes are in the receipt below.
+Latest AWE checkpoint: `9164756` fixes batch scene PNG depth order. The chosen
+order is captured before destination picking; batch keeps every scene's complete
+layers and background, independently of selected-preview visibility. Full Windows
+build passes with zero warnings/errors (179.61s). Actual GUI exercises both depth
+orders, contrasting hidden-layer selected exports, native folder picking and
+batch output equal to retained CLI/selected bytes. Source and preferences were
+retained; screenshots reviewed and owned GUI closed normally.
+Receipt: `AweMultitool/docs/validation/awe-scene-batch-depth-20261006.json`.
+[Actual Scenes screenshot](TestOutput/awe-scene-depth-order-20261006/batch-check3/selected-hidden-smallest.png).
+The tiny fixture has one scene and no authored background. During-picker mutation
+is unverified because Windows disables the owner. Earlier two harness failures
+remain recorded; the final check passes. No new portable scene runtime was needed.
 
-Final Full portable build:16 unchanged-test warnings/0 errors,63.65s. Focused
-suite:122 passed,2 existing explicit corpus cases not run,124 total,6.257s.
-Final Full Windows build:0 warnings/errors,153.29s. Actual GUI checks pass for
-six-file discovery (three MP3/three WAVE), native mono waveform and duration,
-disabled WAVE loop action for MP3, list/thumbnail preview continuity, independent
-group/leaf checks and selected original MP3 export. Output is exactly8,642 bytes,
-SHA256 `708EF4786CA190A8706350356B6BE656B0F58C6BEF03B89106A04ACF3C679102`.
-Source hashes stayed unchanged and modified GUI preferences were restored.
+Concurrent Shared checkpoint: `4cb4d234` implements the native local-defect
+recurrence in Core Models/Export `SceneHierarchyArithmeticCertificate`,
+`SceneHierarchyPointComparison`, `SceneGranny2WorldPointImages`, `SceneSkinBindError`
+and `SceneSkinPositionCertificate`. It retains exact source-world owners and actual
+native coefficients, contracts local differences before parent uncertainty grows,
+and preserves the original complete proof, rounding, thresholds and cancellation.
+Fixed scratch and capped traversal remain; extra work is prepaid on cache hits
+and misses. The new local-defect tests and three accounting-test updates are in
+the same checkpoint. All 100 focused Core and 40 Media tests pass. Full builds
+have zero errors; existing warnings and the four repaired initial diagnostics
+are recorded in `docs/validation/granny2-local-defect-20261006.json` with exact
+source/payload hashes. No new changed-file diagnostic remains.
 
-Actual visual evidence:
-[Audio list and native waveform](TestOutput/awe-audio-encoded-20261006/check2/selected-native-waveform.png),
-[Audio gallery, artwork and encoded details](TestOutput/awe-audio-encoded-20261006/check2/selected-thumbnail-gallery.png).
-Gallery screenshot reviewed: the fixture's green artwork and music-note
-fallbacks render correctly. Its flat waveform is intentional silent audio.
-No physical audibility, complete codec matrix, live-language playback or new
-in-flight replacement-race acceptance is claimed.
+Next animation step: deliberately prepare the candidate AWE consumer and run one
+bounded original Reporter diagnostic. Last actual consumer remains `311a82f7`:
+all twelve windows decline; deepest bound .0005790903328431947 exceeds unchanged
+.0005. Unit success is not a new converted animation or accepted pin. AWE's
+accepted gitlink remains `703e34e6`, clean working submodule `311a82f7`.
 
-AWE receipt: `docs/validation/awe-encoded-audio-streaming-thumbnails-20261006.json`.
-Initial missing-import/build failures, one existing callback adaptation, generated
-JSON/cancellation test fixes and a GUI harness name-order error remain recorded.
-The final same-payload checks passed. No broader suite or clean recorded-pin
-publish was repeated. The owned GUI closed normally; all jobs are terminal.
+Earlier independent deliveries remain: `05d9ade` streamed Files thumbnails and
+`d0b040e` encoded Audio discovery, shared Windows-first playback, artwork,
+waveform and exact original-byte export. Their 122 passes/2 explicit corpus
+not-run cases and actual GUI checks remain in the prior receipt.
+[Audio gallery and waveform](TestOutput/awe-audio-encoded-20261006/check2/selected-thumbnail-gallery.png).
+Receipt: `AweMultitool/docs/validation/awe-encoded-audio-streaming-thumbnails-20261006.json`.
 
-Prior delivery `d267627` retains recovery-only Audio discovery and dialogue-only
-TSV export with actual GUI evidence in its two existing receipts. Earlier
-`c5a5269`, `9fd2fca`, `5456457` and `0568e86` remain accepted focused components.
-
-Animation remains incomplete: Shared `311a82f7` passes172 focused Core cases;
-the real Reporter still declines .0005790903328431947 above unchanged .0005.
-No animation edit, rerun, new full native animated output or limit change this
-increment. A bounded read-only review suggests a native/destination local-defect
-recurrence to avoid subtracting independent whole hierarchy images; it is not
-implemented or claimed. Any future implementation must preserve native arithmetic,
-exact source ownership and all acceptance limits, and avoid BMT's exact-rest S1.
-
-AWE HEAD `d0b040e`; accepted Shared pin remains `703e34e6`, clean detached working
-candidate `311a82f7`. Only that existing gitlink difference remains dirty in AWE.
-Canonical Shared peer dirt and BMT S1/source/pins are preserved. Next: continue
-independent remaining AWE implementation with bounded animation work. Broader
-consumer, corpus, GUI and release gates stay open; implementation, adoption and
-release readiness remain separate. No WSL, backups, payload copies or publication.
+All owned builds/tests/GUI processes are terminal. Component implementation claims
+are released; BMT exact-rest S1, canonical peer dirt and all other pins remain
+untouched. Continue independent AWE implementation alongside bounded animation
+work. Full consumer/corpus/platform/release acceptance remains open. No WSL,
+backups, payload copies, public pushes or releases were performed.
 
 **Previous export component (October 6).**
 

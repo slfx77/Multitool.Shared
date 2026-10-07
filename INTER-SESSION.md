@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 7: AWE 0320185693230c40cd2a3eda77b219ff5c145af0 displayed texture frame/mip export; portable 35 pass/0 skip, Windows 0/0, four actual GUI cases pass with legacy base export retained. Recovery WAVE 17488da delivered with first-runtime unknown exit recorded. Animation signed-local-2 remains above .0005; sign-retention avenue stopped, no production/full retry. Accepted 703e34e6/working 4cb4d234. BMT S1/peer dirt preserved; full program incomplete. |
+| `foundation` | Shared foundation and AWE migration | October7: AWE ecd2215f417812c99315211637dceaea7cf44d65 CLI frame/mip export, Full portable/Windows pass,56 tests pass and actual CLI PNGs equal GUI bytes. GUI0320185/receipt a0f6cfc and Recovery WAVE17488da delivered. Animation remains above .0005; sign-retention avenue stopped. Accepted703e34e6/working4cb4d234, BMT S1 and peer dirt preserved; full program incomplete. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,9 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **CLI texture export checkpoint - October7:** AWE ecd2215f417812c99315211637dceaea7cf44d65 adds canvas --frame/--mip through one borrowed input and the existing PNG operation. Final Full builds and56 focused tests pass; actual GIF/DDS CLI PNGs equal preceding GUI bytes. Initial invalid-argument parser failure retained/fixed. [Receipt](../AweMultitool/docs/validation/awe-texture-subresource-cli-20261007.json). Broader migration, animation and release gates remain incomplete; peer dirt and pins preserved.
+
 
 - **Displayed texture export checkpoint - October 7:** AWE 0320185693230c40cd2a3eda77b219ff5c145af0; explicit authored frame/mip PNG plus unchanged base export. Portable 35 pass/0 skip, Windows 0/0; four focused GUI cases and reviewed screenshots. [Receipt](../AweMultitool/docs/validation/awe-displayed-texture-export-20261007.json). No broad corpus/race/locale/release acceptance or pin adoption; peer dirt/BMT S1 preserved.
 

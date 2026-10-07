@@ -46,6 +46,17 @@ The first three cases and [focused DEFLATE continuation](TestOutput/awe-displaye
 [Receipt](../AweMultitool/docs/validation/awe-displayed-texture-export-20261007.json), [GUI](TestOutput/awe-displayed-texture-export-20261007/check2/result.json). This is authored RGBA export,
 not a channel-filtered screenshot, broad corpus/race or release acceptance.
 
+AWE ecd2215f417812c99315211637dceaea7cf44d65 adds optional CLI canvas --frame/--mip through the same
+single-handle loose preparation, invariant suffix and shared PNG publisher.
+CanvasCommand.cs, TexturePreviewPreparation.cs, TextureExportOperation.cs,
+CanvasCommandExportTests.cs and README are committed. Final portable and Windows
+Full builds pass; 56 focused tests pass/0 skip. Actual production CLI GIF/DDS
+outputs match the preceding GUI PNGs byte-for-byte; malformed numeric input exits1.
+The initial 55/1 parser failure is fixed with its test unchanged. Windows was rebuilt,
+but GUI interaction evidence stays at 0320185; no redundant GUI rerun or release claim.
+[CLI receipt](../AweMultitool/docs/validation/awe-texture-subresource-cli-20261007.json).
+Owned processes are terminal; no new Shared runtime change or accepted pin adoption.
+
 Animation remains unfinished: AWE 2f328eb / Shared 4cb4d234 declines all twelve
 original Reporter windows; deepest .000576944457654254 remains above .0005.
 The signed-local-2 diagnostic preserves original bitwise correspondence, but

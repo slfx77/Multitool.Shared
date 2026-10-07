@@ -12,7 +12,8 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// mean-value form over the entire raw quaternion box. A separate graph charges the original ordered native
 /// arithmetic and stores. It assumes no curve or time correlation and changes no source values or derivatives.
 /// Factor-error refinement visits at most 256 complete stored norms; total work is O(K) for K at most 256,
-/// with O(1) stack storage, no retained allocation, and no new tolerance or source-work allowance.</remarks>
+/// with O(1) scratch and optional immutable raw-box/basis-error evidence. No new tolerance or source-work
+/// allowance is introduced; retaining that evidence repeats no native operation or enumeration.</remarks>
 internal static class SceneGranny2NormalizedComponentImages
 {
     /// <summary>Atomically intersects four completed rotation images with a correlated polynomial image.</summary>
@@ -32,7 +33,7 @@ internal static class SceneGranny2NormalizedComponentImages
     /// The bounded proof never assumes an exactly unit quaternion.</remarks>
     internal static void TryContract(ReadOnlySpan<Bound> raw, SceneGranny2Precision precision, int rotationSigns,
         Span<Bound> original, CancellationToken token)
-        => TryContractCore(raw, precision, rotationSigns, original, [], token);
+        => TryContractCore(raw, precision, rotationSigns, original, [], false, out _, token);
 
     /// <summary>Contracts admitted components and optionally encloses their complete normalized SSE rotation basis.</summary>
     /// <param name="raw">Four admitted stored curve outputs before contribution and pose finalization.</param>
@@ -54,7 +55,31 @@ internal static class SceneGranny2NormalizedComponentImages
         token.ThrowIfCancellationRequested();
         if (sseRotation.Length != 9)
             throw new ArgumentException("An SSE rotation image requires nine lanes.", nameof(sseRotation));
-        return TryContractCore(raw, precision, rotationSigns, original, sseRotation, token);
+        return TryContractCore(raw, precision, rotationSigns, original, sseRotation, false, out _, token);
+    }
+
+    /// <summary>Also retains the original raw box and completed SSE errors for later normalized point contraction.</summary>
+    /// <param name="raw">Four admitted stored curve outputs before the fixed contribution sign.</param>
+    /// <param name="precision">The unchanged native finalization precision.</param>
+    /// <param name="rotationSigns">One admitted contribution sign over the complete source window.</param>
+    /// <param name="original">Four completed component images, atomically contracted on success.</param>
+    /// <param name="sseRotation">Nine complete row-major SSE images, unchanged when unavailable.</param>
+    /// <param name="evidence">The immutable raw-box and native-error owner, or null when basis proof is unavailable.</param>
+    /// <param name="token">Cancels the shared preparation and publication of complete evidence.</param>
+    /// <returns>Whether both the basis image and its normalized point evidence were completed.</returns>
+    /// <exception cref="ArgumentException">A supplied image has an invalid cardinality.</exception>
+    /// <exception cref="OperationCanceledException">The supplied images retain their original contents.</exception>
+    /// <remarks>The existing stable-sign and full stored-norm polynomial gates remain authoritative. Retaining
+    /// four raw intervals and nine already computed errors adds O(1) work and storage, with no extra native graph,
+    /// norm enumeration or source sample. The consumer must still complete its original SSE and point proof.</remarks>
+    internal static bool TryContractWithSseRotation(ReadOnlySpan<Bound> raw, SceneGranny2Precision precision,
+        int rotationSigns, Span<Bound> original, Span<Bound> sseRotation,
+        out SceneGranny2NormalizedRotationEvidence? evidence, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (sseRotation.Length != 9)
+            throw new ArgumentException("An SSE rotation image requires nine lanes.", nameof(sseRotation));
+        return TryContractCore(raw, precision, rotationSigns, original, sseRotation, true, out evidence, token);
     }
 
     /// <summary>Shares original normalization preparation between component contraction and optional basis evidence.</summary>
@@ -63,11 +88,17 @@ internal static class SceneGranny2NormalizedComponentImages
     /// <param name="rotationSigns">The admitted stable contribution sign.</param>
     /// <param name="original">Four completed component images, atomically contracted on success.</param>
     /// <param name="sseRotation">Nine optional basis output lanes, or an empty span for component-only callers.</param>
+    /// <param name="retainEvidence">Whether completed raw-box and native basis-error evidence is requested.</param>
+    /// <param name="evidence">Optional immutable evidence, assigned only after the entire proof succeeds.</param>
     /// <param name="token">Cancels bounded arithmetic and the combined publication boundary.</param>
     /// <returns>Whether a complete optional SSE basis image was also published.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
+        "Shares one admitted normalization graph across optional component, basis and immutable point evidence without repeating its work.")]
     private static bool TryContractCore(ReadOnlySpan<Bound> raw, SceneGranny2Precision precision, int rotationSigns,
-        Span<Bound> original, Span<Bound> sseRotation, CancellationToken token)
+        Span<Bound> original, Span<Bound> sseRotation, bool retainEvidence,
+        out SceneGranny2NormalizedRotationEvidence? evidence, CancellationToken token)
     {
+        evidence = null;
         token.ThrowIfCancellationRequested();
         if (raw.Length != 4) throw new ArgumentException("A raw rotation requires four lanes.", nameof(raw));
         if (original.Length != 4) throw new ArgumentException("A rotation requires four lanes.", nameof(original));
@@ -80,6 +111,7 @@ internal static class SceneGranny2NormalizedComponentImages
         Span<Bound> deltas = stackalloc Bound[4];
         Span<Bound> image = stackalloc Bound[4];
         Span<Bound> rotationImage = stackalloc Bound[9];
+        Span<double> sseErrors = stackalloc double[9];
         var hasRotation = false;
         for (var lane = 0; lane < raw.Length; lane++)
         {
@@ -133,7 +165,8 @@ internal static class SceneGranny2NormalizedComponentImages
                 image[lane] = Bound.FromBounds(first, last);
             }
             if (!sseRotation.IsEmpty)
-                hasRotation = SceneGranny2NormalizedRotationImages.TryEnclose(raw, normalized, rotationImage, token);
+                hasRotation = SceneGranny2NormalizedRotationImages.TryEnclose(raw, normalized, rotationImage,
+                    retainEvidence ? sseErrors : [], token);
         }
         catch (NotSupportedException)
         {
@@ -145,9 +178,12 @@ internal static class SceneGranny2NormalizedComponentImages
             token.ThrowIfCancellationRequested();
             return false;
         }
+        var completedEvidence = hasRotation && retainEvidence
+            ? new SceneGranny2NormalizedRotationEvidence(raw, sseErrors) : null;
         token.ThrowIfCancellationRequested();
         image.CopyTo(original);
         if (hasRotation) rotationImage.CopyTo(sseRotation);
+        evidence = completedEvidence;
         return hasRotation;
     }
 

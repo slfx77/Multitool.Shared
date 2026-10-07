@@ -27,10 +27,24 @@ internal static class SceneGranny2NormalizedRotationImages
     /// charged through the supplied nodes, followed by every original SSE primitive and Float32 store.
     /// The consumer must admit its original SSE basis before intersecting this independent image.</remarks>
     internal static bool TryEnclose(ReadOnlySpan<Bound> raw, ReadOnlySpan<Node> normalized,
-        Span<Bound> result, CancellationToken token)
+        Span<Bound> result, CancellationToken token) => TryEnclose(raw, normalized, result, [], token);
+
+    /// <summary>Also copies the already computed native errors for later complete point-polynomial contraction.</summary>
+    /// <param name="raw">Four admitted raw source ranges, before the fixed contribution sign.</param>
+    /// <param name="normalized">The four completed native finalization graphs for that same box.</param>
+    /// <param name="result">Nine complete basis images, published only on success.</param>
+    /// <param name="sseErrors">Empty or nine native basis errors; published with the complete basis image.</param>
+    /// <param name="token">Cancels the shared native graph, each reference lane and publication.</param>
+    /// <returns>Whether the entire finite image and requested errors were published.</returns>
+    /// <exception cref="ArgumentException">An input or output span has an invalid cardinality.</exception>
+    /// <exception cref="OperationCanceledException">Neither destination is partially published.</exception>
+    /// <remarks>This constant-work copy reuses the original nine-lane graph. It performs no extra normalization,
+    /// enumeration or native evaluation. Errors include every finalizer and SSE operation relative to c+H(r)P(s)^2.</remarks>
+    internal static bool TryEnclose(ReadOnlySpan<Bound> raw, ReadOnlySpan<Node> normalized,
+        Span<Bound> result, Span<double> sseErrors, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (raw.Length != 4 || normalized.Length != 4 || result.Length != 9)
+        if (raw.Length != 4 || normalized.Length != 4 || result.Length != 9 || sseErrors.Length is not (0 or 9))
             throw new ArgumentException("A normalized SSE basis requires two complete quaternions and nine result lanes.");
         Span<Bound> centers = stackalloc Bound[4];
         Span<Bound> deltas = stackalloc Bound[4];
@@ -82,12 +96,13 @@ internal static class SceneGranny2NormalizedRotationImages
         }
         token.ThrowIfCancellationRequested();
         image.CopyTo(result);
+        for (var lane = 0; lane < sseErrors.Length; lane++) sseErrors[lane] = execution[lane].Error;
         return true;
     }
 
     /// <summary>Encloses the squared norm without treating repeated square operands independently.</summary>
     /// <param name="raw">Four source intervals or exact midpoint constants.</param><returns>The outward norm image.</returns>
-    private static Bound SquaredNorm(ReadOnlySpan<Bound> raw) =>
+    internal static Bound SquaredNorm(ReadOnlySpan<Bound> raw) =>
         raw[2].Square() + raw[1].Square() + raw[0].Square() + raw[3].Square();
 
     /// <summary>Names the two signed products in each original row-vector SSE basis polynomial.</summary>

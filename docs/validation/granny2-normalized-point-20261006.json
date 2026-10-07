@@ -1,0 +1,111 @@
+{
+  "date": "2026-10-06",
+  "scope": "Optional shared normalization-factor correlation for admitted native Granny 2 point bounds",
+  "sourceBase": "329a3c3e464a49943fd76903ab10913b5fafd4e7",
+  "sourceHashes": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2FrameBounds.cs",
+      "sha256": "8b3b29c658d0992fc27a1eee8a24ad47ff924f78c9ccfa1a97feddeeb4b972e0"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2NormalizedComponentImages.cs",
+      "sha256": "da3f57faf777f63147025a16ccdafd85175482c88faa90f394eec238b4e92478"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2NormalizedRotationImages.cs",
+      "sha256": "8d5a590bd850714f8329f7801ec4236b8c91bed1c1523c4e442361004a414df2"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2NormalizedRotationEvidence.cs",
+      "sha256": "68e92056b366786ac16c8fe8710468efdc5e38858accfbf6cef343300de07f06"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SrtBounds.cs",
+      "sha256": "83e663b10640e9b016e72889285772840472293d33c492c05582867e50398949"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SsePointImages.cs",
+      "sha256": "26e8d4093982c3d6efca1fdd7fb4c346e110483ee4175ef40dbd4a8d6d91a094"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2NormalizedPointImageTests.cs",
+      "sha256": "f94f8c547f82d802b8af26803ee090121a6e0165582c48d585c0d9e6aa45e61b"
+    }
+  ],
+  "payload": [
+    {
+      "file": "Slfx77.Multitool.Core.dll",
+      "sha256": "356802ff1841434f061d6914c4eacdd5d637949c4364ae038cb7b8f99d2d9599"
+    },
+    {
+      "file": "Slfx77.Multitool.Media.dll",
+      "sha256": "a504740e748752084cb854d8afc7ba87726b8a6816c56062c9684b12acab5407"
+    },
+    {
+      "file": "Slfx77.Multitool.Core.Tests.dll",
+      "sha256": "83dca703cee1c4fd1d9aa37b008a9168088862cb6dd59f6bcd8a28040d9ae4c6"
+    }
+  ],
+  "implementation": [
+    "Retain immutable raw quaternion box and nine already computed native SSE errors from the admitted stable-sign polynomial finalizer.",
+    "Complete the existing stored-quaternion point proof before an optional atomic whole-point intersection; retain original arithmetic, world charges, branch gates, limits, cancellation and fallback.",
+    "No source samples, native graph reevaluation, curve fitting, point cache, changed source values or destination tolerance."
+  ],
+  "builds": [
+    {
+      "newFinding": "S3241 private unused bool result, corrected to void without math changes.",
+      "errors": 0,
+      "configuration": "Release",
+      "log": "TestOutput/near-zero-position-20261006/normalized-point-core-build1.log",
+      "warnings": 759,
+      "profile": "Full",
+      "seconds": 121.19
+    },
+    {
+      "configuration": "Release",
+      "log": "TestOutput/near-zero-position-20261006/normalized-point-core-build2.log",
+      "incremental": true,
+      "errors": 0,
+      "changedFileDiagnostics": [],
+      "seconds": 73.8,
+      "profile": "Full",
+      "warnings": 511
+    }
+  ],
+  "tests": [
+    {
+      "receipt": "TestOutput/near-zero-position-20261006/normalized-point-tests-1/run.json",
+      "skipped": 0,
+      "failure": "New threshold fixture incorrectly treated authored controls as the later raw pose input; the quaternion sampler first normalizes them.",
+      "failed": 1,
+      "total": 172,
+      "seconds": 2.944,
+      "passed": 171
+    },
+    {
+      "receipt": "TestOutput/near-zero-position-20261006/normalized-point-tests-2/run.json",
+      "skipped": 0,
+      "failed": 0,
+      "total": 172,
+      "seconds": 3.489,
+      "passed": 172
+    }
+  ],
+  "fixtureCorrection": "Use existing post-sampler crossing shapes .8 to .82 and 2 to 2.02, assert the actual sampled stored norms straddle .9 and 1.1, then retain the original evidence-null assertion.",
+  "coverage": [
+    "Strict complete-point contraction against identical prior basis evidence and containment of actual Pc24/Pc53 native samples.",
+    "Global quaternion signs and nonunit amplitude preserved.",
+    "Source-owned evidence versus public copies, singleton times and unsupported branches.",
+    "Threshold crossings, malformed evidence, cancellation and atomic disjoint fallback.",
+    "Existing normalized component/basis, source SRT, transform and world-point regressions."
+  ],
+  "workAndSpace": {
+    "allocationMeasured": false,
+    "estimatedExtraMiBAt65536Frames": 14,
+    "evidence": "O(1): four intervals and nine errors; no repeated native graph or norm enumeration.",
+    "point": "Three additional four-variable mean-value bounds per qualified ancestor; O(1) scratch; existing bounded ancestor traversal and charge retained.",
+    "estimatedX64BytesPerQualifiedFrame": 224,
+    "admission": "Existing node/work ceilings retained. No existing native-frame byte allowance is claimed to reserve this new storage."
+  },
+  "acceptance": "Component build and focused tests only. Actual AWE consumer measurement, native animated conversion acceptance and pin adoption remain outstanding. Independent AWE GUI work continues."
+}

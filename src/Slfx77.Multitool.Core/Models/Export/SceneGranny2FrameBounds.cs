@@ -8,7 +8,8 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// <remarks>These are raw translation, quaternion and scale/shear ranges, not a composite matrix or a hierarchy proof.
 /// The component flags retain channel presence independently of the numerical ranges. Internally produced frames
 /// may additionally retain two complete quaternion alternatives or an independently proved nine-lane SSE basis
-/// image. Public component ranges remain their original hull; independently supplied frames acquire neither premise.</remarks>
+/// image, with its original raw normalization box and execution errors when available. Public component ranges
+/// remain their original hull; independently supplied frames acquire none of these correlation premises.</remarks>
 public sealed class SceneGranny2FrameBounds
 {
     /// <summary>The unchanged unit-weight contribution slot; also the independent public-frame default.</summary>
@@ -42,6 +43,24 @@ public sealed class SceneGranny2FrameBounds
     internal SceneGranny2FrameBounds(IReadOnlyList<Bound> lanes, SceneGranny2TransformComponents components,
         SceneGranny2Precision precision, int rotationSigns, ReadOnlySpan<Bound> rotationAlternatives,
         ReadOnlySpan<Bound> sseRotationImage = default)
+        : this(lanes, components, precision, rotationSigns, rotationAlternatives, sseRotationImage, null)
+    {
+    }
+
+    /// <summary>Also retains immutable normalized point evidence from the same admitted native source frame.</summary>
+    /// <param name="lanes">The unchanged complete stored-component hull.</param>
+    /// <param name="components">Original native dispatch flags.</param><param name="precision">Original precision.</param>
+    /// <param name="rotationSigns">Present contribution signs; normalized evidence requires one stable sign.</param>
+    /// <param name="rotationAlternatives">The original complete alternatives when both signs are possible.</param>
+    /// <param name="sseRotationImage">The original independently completed SSE basis evidence.</param>
+    /// <param name="normalizedRotationEvidence">Optional raw-box and native-error evidence from that same basis proof.</param>
+    /// <exception cref="ArgumentException">An evidence shape, domain or dispatch premise is invalid.</exception>
+    /// <remarks>All original frame validation remains mandatory. Normalized evidence is immutable and costs four
+    /// intervals plus nine errors; it is shared without repeating normalization. Public frames, unsupported
+    /// dispatches and source-cell unions do not acquire it. Construction takes O(1) work and storage.</remarks>
+    internal SceneGranny2FrameBounds(IReadOnlyList<Bound> lanes, SceneGranny2TransformComponents components,
+        SceneGranny2Precision precision, int rotationSigns, ReadOnlySpan<Bound> rotationAlternatives,
+        ReadOnlySpan<Bound> sseRotationImage, SceneGranny2NormalizedRotationEvidence? normalizedRotationEvidence)
     {
         ArgumentNullException.ThrowIfNull(lanes);
         const SceneGranny2TransformComponents known = SceneGranny2TransformComponents.Translation |
@@ -75,8 +94,13 @@ public sealed class SceneGranny2FrameBounds
         foreach (var lane in sseRotationImage)
             if (!double.IsFinite(lane.Low) || !double.IsFinite(lane.High) || lane.High < lane.Low)
                 throw new ArgumentException("SSE rotation images must be finite and ordered.", nameof(sseRotationImage));
+        if (normalizedRotationEvidence is not null && (bothSigns || sseRotationImage.IsEmpty ||
+            (components & SceneGranny2TransformComponents.Rotation) == 0 ||
+            (components & SceneGranny2TransformComponents.ScaleShear) != 0))
+            throw new ArgumentException("Normalized point evidence requires one admitted SSE rotation branch.", nameof(normalizedRotationEvidence));
         _rotationAlternatives = bothSigns ? rotationAlternatives.ToArray() : null;
         SseRotationImage = sseRotationImage.IsEmpty ? null : Array.AsReadOnly(sseRotationImage.ToArray());
+        NormalizedRotationEvidence = normalizedRotationEvidence;
         RotationSigns = rotationSigns;
         Lanes = Array.AsReadOnly(copy);
         Translation = Array.AsReadOnly(copy[..3]);
@@ -111,6 +135,11 @@ public sealed class SceneGranny2FrameBounds
     /// <remarks>Only the original SSE rotation graph may consume this immutable evidence, after its complete
     /// admission and an atomic intersection. X87 local composites and scale/shear composition never use it.</remarks>
     internal IReadOnlyList<Bound>? SseRotationImage { get; }
+
+    /// <summary>Original polynomial normalization inputs and complete native SSE errors, or null without that proof.</summary>
+    /// <remarks>Only a qualified source-produced frame owns this immutable evidence. Point consumers must finish
+    /// their original stored-basis and world-rounding proof before using it for a second atomic intersection.</remarks>
+    internal SceneGranny2NormalizedRotationEvidence? NormalizedRotationEvidence { get; }
 
     /// <summary>Copies one complete quaternion box; absent alternatives never manufacture zero components.</summary>
     /// <param name="sign">One present keep or negate contribution sign.</param>

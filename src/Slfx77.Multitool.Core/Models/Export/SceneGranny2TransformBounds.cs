@@ -274,7 +274,8 @@ public static class SceneGranny2TransformBounds
     /// <param name="original">Nine original stored coefficient ranges after complete SSE admission.</param>
     /// <param name="image">Nine immutable independently proved coefficients from the same admitted source window.</param>
     /// <remarks>No graph operation is skipped. Strict comparisons preserve original endpoint bits on ties;
-    /// any unavailable or disjoint lane retains the entire original basis. Work and scratch storage are O(1).
+    /// coefficients have mandatory Float32 stores, so the intersection retains only contained stored values.
+    /// Any unavailable, disjoint or empty stored lane retains the entire original basis. Work and scratch storage are O(1).
     /// The surrounding operation checks cancellation before publishing any caller-visible result.</remarks>
     private static void ContractSseRotation(Span<Bound> original, IReadOnlyList<Bound> image)
     {
@@ -285,7 +286,9 @@ public static class SceneGranny2TransformBounds
             var low = image[lane].Low > original[lane].Low ? image[lane].Low : original[lane].Low;
             var high = image[lane].High < original[lane].High ? image[lane].High : original[lane].High;
             if (!double.IsFinite(low) || !double.IsFinite(high) || low > high) return;
-            candidate[lane] = Bound.FromBounds(low, high);
+            if (!SceneHierarchyFloatImages.TryStoredRange(Bound.FromBounds(low, high), out var first, out var last))
+                return;
+            candidate[lane] = Bound.FromBounds(first, last);
         }
         candidate.CopyTo(original);
     }

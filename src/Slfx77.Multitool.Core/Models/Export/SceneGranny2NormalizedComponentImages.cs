@@ -27,7 +27,9 @@ internal static class SceneGranny2NormalizedComponentImages
     /// The full rounded norm's Float32 image must lie within the inclusive .9f through 1.1f branch; reciprocal
     /// unions, ambiguous signs, nonfinite arithmetic and inconsistent intersections retain the original images.
     /// Numeric sign reversal preserves the squared norm. Strict intersection comparisons preserve the original
-    /// endpoint bits on ties, including signed zero. The bounded proof never assumes an exactly unit quaternion.</remarks>
+    /// endpoint bits on ties, including signed zero. Final components have a mandatory Float32 store, so only
+    /// contained stored values survive intersection; an empty stored domain retains every original lane.
+    /// The bounded proof never assumes an exactly unit quaternion.</remarks>
     internal static void TryContract(ReadOnlySpan<Bound> raw, SceneGranny2Precision precision, int rotationSigns,
         Span<Bound> original, CancellationToken token)
         => TryContractCore(raw, precision, rotationSigns, original, [], token);
@@ -126,7 +128,9 @@ internal static class SceneGranny2NormalizedComponentImages
                 var low = candidate.Low > prior.Low ? candidate.Low : prior.Low;
                 var high = candidate.High < prior.High ? candidate.High : prior.High;
                 if (low > high) return false;
-                image[lane] = Bound.FromBounds(low, high);
+                if (!SceneHierarchyFloatImages.TryStoredRange(Bound.FromBounds(low, high), out var first, out var last))
+                    return false;
+                image[lane] = Bound.FromBounds(first, last);
             }
             if (!sseRotation.IsEmpty)
                 hasRotation = SceneGranny2NormalizedRotationImages.TryEnclose(raw, normalized, rotationImage, token);

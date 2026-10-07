@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -139,7 +141,9 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
                 && Top(path) + path.ActualHeight <= Top(playback)
                 && playback.AudioWaveform.Visibility == Visibility.Visible && first.DisposeCalls == 0);
 
+            RecordRowPhase("before-departure-remount");
             await CheckDepartureAndRemountAsync(retainedPlayer);
+            RecordRowPhase("after-departure-remount");
 
             retainedPlayer.PlaybackSession.Position = TimeSpan.FromSeconds(2);
             await WaitForAsync(() => Math.Abs((retainedPlayer.PlaybackSession.Position - TimeSpan.FromSeconds(2)).TotalMilliseconds) <= 100,
@@ -305,9 +309,13 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
                 reason = "Probe four observed a late Loaded notification completing the outer flag while the entire visual ancestry, XamlRoot, owners and native presentation remained unchanged."
             });
             Record("metadata-native-mount-before-insertion", SameMount() && NativeChildrenLoaded(), ObserveMount());
-            _details.SetDocument(CreateDocument(_domain, 0, true), true, _navigation.Add, _shutdown.Token);
+            var insertedDocument = CreateDocument(_domain, 0, true);
+            RecordRowPhase("before-insertion", insertedDocument);
+            _details.SetDocument(insertedDocument, true, _navigation.Add, _shutdown.Token);
+            RecordRowPhase("after-insertion-before-layout", insertedDocument);
             _root.UpdateLayout();
             await Task.Delay(100, _shutdown.Token);
+            RecordRowPhase("after-insertion-existing-delay", insertedDocument);
             var insertedMetadata = ObserveCurrentMetadataRows("insertion");
             Check("same-target-evidence-insertion-retains-paused-native-mount", IsRetained()
                 && player.PlaybackSession.PlaybackState == MediaPlaybackState.Paused
@@ -319,9 +327,13 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
                 && player.PlaybackSession.Position > position, "Native playback advances before metadata removal");
             var playingPosition = player.PlaybackSession.Position;
             Record("metadata-native-mount-before-removal", SameMount() && NativeChildrenLoaded(), ObserveMount());
-            _details.SetDocument(CreateDocument(_domain, 0, false), true, _navigation.Add, _shutdown.Token);
+            var removedDocument = CreateDocument(_domain, 0, false);
+            RecordRowPhase("before-removal", removedDocument);
+            _details.SetDocument(removedDocument, true, _navigation.Add, _shutdown.Token);
+            RecordRowPhase("after-removal-before-layout", removedDocument);
             _root.UpdateLayout();
             await Task.Delay(100, _shutdown.Token);
+            RecordRowPhase("after-removal-existing-delay", removedDocument);
             await WaitForAsync(() => player.PlaybackSession.Position > playingPosition,
                 "Native clock continues after metadata removal");
             var removedMetadata = ObserveCurrentMetadataRows("removal");
@@ -442,6 +454,67 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
         }
     }
 
+    /// <summary>Marks exact probe boundaries and observes bounded current row/item ownership without changing layout.</summary>
+    /// <param name="phase">The existing operation boundary; no additional wait or restoration is introduced.</param>
+    /// <param name="document">The exact document proposed or just published at this boundary.</param>
+    /// <remarks>Visits at most 1024 visuals, 16 rows and 32 ancestors per row; diagnostic hashes do not prove equality.</remarks>
+    private void RecordRowPhase(string phase, StructuredDocument? document = null)
+    {
+        List<object> rows = [];
+        var visited = 0;
+        var pending = new Stack<DependencyObject>();
+        pending.Push(_details);
+        while (pending.Count > 0 && visited < 1024 && rows.Count < 16)
+        {
+            var node = pending.Pop();
+            visited++;
+            if (node is StructuredDetailsRowView row)
+            {
+                ListViewItem? container = null;
+                ListView? list = null;
+                DependencyObject? ancestor = row;
+                for (var depth = 0; ancestor is not null && depth < 32; depth++)
+                {
+                    container ??= ancestor as ListViewItem;
+                    if (ancestor is ListView owner) { list = owner; break; }
+                    ancestor = VisualTreeHelper.GetParent(ancestor);
+                }
+                var index = container is null || list is null ? -1 : list.IndexFromContainer(container);
+                var item = container is null || list is null ? null : list.ItemFromContainer(container);
+                rows.Add(new
+                {
+                    rowHash = RuntimeHash(row), row.IsLoaded, automationId = AutomationProperties.GetAutomationId(row),
+                    parentHash = RuntimeHash(VisualTreeHelper.GetParent(row)), contextHash = RuntimeHash(row.DataContext),
+                    containerHash = RuntimeHash(container), itemHash = RuntimeHash(item), index,
+                    currentContainer = list is not null && index >= 0 && index < list.Items.Count
+                        && ReferenceEquals(list.ContainerFromIndex(index), container),
+                    currentItem = list is not null && index >= 0 && index < list.Items.Count
+                        && ReferenceEquals(item, list.Items[index]),
+                    currentRowContext = item is not null && ReferenceEquals(row.DataContext, item)
+                });
+            }
+            for (var index = 0; index < VisualTreeHelper.GetChildrenCount(node); index++)
+                pending.Push(VisualTreeHelper.GetChild(node, index));
+        }
+        var workflow = _details.WorkflowContent;
+        Record("row-lifecycle-phase", true, new
+        {
+            phase, documentHash = RuntimeHash(document), visited, truncated = pending.Count > 0, rows,
+            workflowHash = RuntimeHash(workflow),
+            workflowParentHash = RuntimeHash(workflow is null ? null : VisualTreeHelper.GetParent(workflow)),
+            dialogueParentHash = RuntimeHash(VisualTreeHelper.GetParent(_control)),
+            dialogueLoaded = _control.IsLoaded, playbackLoaded = _control.Playback.IsLoaded
+        });
+        if (Environment.GetEnvironmentVariable("MULTITOOL_STRUCTURED_ROW_TRACE") == "1")
+            Console.Error.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                $"STRUCTURED_ROW_PHASE phase={phase} documentHash={RuntimeHash(document)}"));
+    }
+
+    /// <summary>Correlates borrowed objects with the opt-in row trace without accessing private state.</summary>
+    /// <param name="value">The observed object, or null.</param>
+    /// <returns>Zero for null; otherwise a runtime hash used only as a diagnostic label.</returns>
+    private static int RuntimeHash(object? value) => value is null ? 0 : RuntimeHelpers.GetHashCode(value);
+
     /// <summary>Checks metadata only in the current list's admitted, visibly parented native row containers.</summary>
     /// <param name="stage">The metadata mutation whose complete bounded observation is being recorded.</param>
     /// <returns>Whether each exact authored label is present in the current native presentation.</returns>
@@ -465,6 +538,7 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
             {
                 if (matches.Count == 32) throw new InvalidOperationException("Metadata text matches exceed the probe bound.");
                 ListViewItem? container = null;
+                StructuredDetailsRowView? rowView = null;
                 var visibleAncestry = true;
                 var containsList = false;
                 List<object> ancestry = [];
@@ -472,6 +546,7 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
                 {
                     if (ancestry.Count == 32) throw new InvalidOperationException("Metadata ancestry exceeds the probe bound.");
                     container ??= current as ListViewItem;
+                    rowView ??= current as StructuredDetailsRowView;
                     containsList |= ReferenceEquals(current, list);
                     if (current is UIElement visual)
                         visibleAncestry &= visual.Visibility == Visibility.Visible && visual.Opacity > 0;
@@ -485,11 +560,14 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
                 var index = container is null ? -1 : list.IndexFromContainer(container);
                 var currentContainer = index >= 0 && index < list.Items.Count
                     && ReferenceEquals(list.ContainerFromIndex(index), container);
-                var currentItem = currentContainer && ReferenceEquals(container!.DataContext, list.Items[index]);
+                var containerItem = container is null ? null : list.ItemFromContainer(container);
+                var currentItem = currentContainer && ReferenceEquals(containerItem, list.Items[index]);
+                var currentRowContext = rowView is not null && containerItem is not null
+                    && ReferenceEquals(rowView.DataContext, containerItem);
                 var currentOwner = container is not null
                     && ReferenceEquals(ItemsControl.ItemsControlFromItemContainer(container), list);
                 var sameRoot = text.XamlRoot is not null && ReferenceEquals(text.XamlRoot, list.XamlRoot);
-                var admitted = currentContainer && currentItem && currentOwner && containsList
+                var admitted = currentContainer && currentItem && currentRowContext && currentOwner && containsList
                     && sameRoot && visibleAncestry && text.IsLoaded;
                 if (admitted && text.Text == "Status: Matched") statusPresent = true;
                 if (admitted && text.Text == "Resolved evidence") sectionPresent = true;
@@ -498,7 +576,8 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
                     text = text.Text, automationId = AutomationProperties.GetAutomationId(text), text.IsLoaded,
                     text.ActualWidth, text.ActualHeight, containerIndex = index,
                     containerId = container is null ? null : AutomationProperties.GetAutomationId(container),
-                    currentContainer, currentItem, currentOwner, containsList, sameRoot, visibleAncestry, admitted, ancestry
+                    currentContainer, currentItem, currentRowContext, currentOwner, containsList, sameRoot,
+                    visibleAncestry, admitted, ancestry
                 });
             }
             for (var index = 0; index < VisualTreeHelper.GetChildrenCount(node); index++)
@@ -578,7 +657,7 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
         _root.UpdateLayout();
         await Task.Delay(75, _shutdown.Token);
         Check("cleared-document-retires-native-reference", Link("Source replacement link") is null
-            && FindElement<HyperlinkButton>(_details, _ => true) is null && _navigation.Count == 3);
+            && FindElement<HyperlinkButton>(_details, IsCurrentLink) is null && _navigation.Count == 3);
         _details.SetDocument(CreateDocument(_domain, 0, false), _navigation.Add, _shutdown.Token);
         _control.ShowStatus(Status, FirstPath);
         _root.UpdateLayout();
@@ -591,7 +670,38 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
         // label: the exact label for this document generation.
         // Returns the current native link, or null when that presentation has retired.
         HyperlinkButton? Link(string label) => FindElement<HyperlinkButton>(_details,
-            item => AutomationProperties.GetName(item) == label);
+            item => AutomationProperties.GetName(item) == label && IsCurrentLink(item));
+
+        // Admits the actual visible reference row rather than a pooled template retaining an old label.
+        // button: a native HyperlinkButton found in the bounded probe's details subtree.
+        // Returns true only for the current list item and its exact template data context, within 32 ancestors.
+        bool IsCurrentLink(HyperlinkButton button)
+        {
+            if (button.XamlRoot is null || !ReferenceEquals(button.XamlRoot, _details.XamlRoot)) return false;
+            StructuredDetailsRowView? row = null;
+            ListViewItem? container = null;
+            ListView? list = null;
+            var containsDetails = false;
+            DependencyObject? current = button;
+            for (var depth = 0; current is not null && depth < 32; depth++)
+            {
+                if (current is FrameworkElement { IsLoaded: false } ||
+                    current is UIElement visual && (visual.Visibility != Visibility.Visible || visual.Opacity <= 0))
+                    return false;
+                row ??= current as StructuredDetailsRowView;
+                container ??= current as ListViewItem;
+                list ??= current as ListView;
+                containsDetails |= ReferenceEquals(current, _details);
+                current = VisualTreeHelper.GetParent(current);
+            }
+            if (current is not null || !containsDetails || row is null || container is null || list is null ||
+                !ReferenceEquals(ItemsControl.ItemsControlFromItemContainer(container), list)) return false;
+            var index = list.IndexFromContainer(container);
+            if (index < 0 || index >= list.Items.Count || !ReferenceEquals(list.ContainerFromIndex(index), container))
+                return false;
+            var item = list.ItemFromContainer(container);
+            return item is not null && ReferenceEquals(item, list.Items[index]) && ReferenceEquals(row.DataContext, item);
+        }
 
         // Uses the real native Invoke provider for the currently admitted reference.
         // label: the exact current link label.

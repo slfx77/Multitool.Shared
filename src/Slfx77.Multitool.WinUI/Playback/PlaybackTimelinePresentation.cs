@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -18,6 +19,8 @@ namespace Slfx77.Multitool.WinUI.Playback;
 [GeneratedWinRTExposedType]
 internal sealed partial class PlaybackTimelinePresentation : IValueConverter, IDisposable
 {
+    private static readonly bool TraceEnabled = Environment.GetEnvironmentVariable("MULTITOOL_TIMELINE_TRACE") == "1";
+    private static int _traceCount;
     private readonly Func<bool> _canShow;
     private readonly Func<double, string> _formatPosition;
     private readonly Slider _slider;
@@ -118,7 +121,9 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     /// <summary>Closes hover or drag timestamp presentation without changing the native gesture.</summary>
     internal void DismissTransientUi()
     {
+        TraceState("dismiss-before");
         if (_toolTip is not null) _toolTip.IsOpen = false;
+        TraceState("dismiss-after");
     }
 
     /// <summary>Cancels the actual thumb gesture while identifying its synchronous callbacks as obsolete commands.</summary>
@@ -173,7 +178,9 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     /// <param name="args">The native loaded notification.</param>
     private void OnLoaded(object sender, RoutedEventArgs args)
     {
+        TraceState("loaded-before", sender);
         if (!_disposed) AttachThumb();
+        TraceState("loaded-after", sender);
     }
 
     /// <summary>Releases detached feedback without retiring a newer mount after a delayed notification.</summary>
@@ -181,15 +188,18 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     /// <param name="args">The native unloaded notification.</param>
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
+        TraceState("unloaded-before", sender);
         if (_disposed) return;
         if (_slider.IsLoaded)
         {
             ObserveScrollOwners();
+            TraceState("unloaded-retained", sender);
             return;
         }
 
         CancelDrag();
         DetachThumb();
+        TraceState("unloaded-detached", sender);
     }
 
     /// <summary>Closes feedback anchored to a previous scroll position without changing playback or seeking.</summary>
@@ -197,6 +207,7 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     /// <param name="args">The native scroll or zoom notification.</param>
     private void OnScrollViewChanging(object? sender, ScrollViewerViewChangingEventArgs args)
     {
+        TraceState("scroll-changing", sender);
         DismissTransientUi();
     }
 
@@ -225,9 +236,11 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     /// <param name="args">The native pointer notification.</param>
     private void OnPointerEntered(object sender, PointerRoutedEventArgs args)
     {
+        TraceState("pointer-enter", sender);
         if (_disposed || IsCancelingDrag || !ReferenceEquals(sender, _thumb) || _toolTip is null || !_canShow()) return;
         RefreshFormat();
         _toolTip.IsOpen = true;
+        TraceState("pointer-open", sender);
     }
 
     /// <summary>Closes stationary hover while leaving ordinary drag tooltip lifetime with the native slider.</summary>
@@ -235,6 +248,7 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     /// <param name="args">The native pointer notification.</param>
     private void OnPointerExited(object sender, PointerRoutedEventArgs args)
     {
+        TraceState("pointer-exit", sender);
         if (!IsDragging) DismissTransientUi();
     }
 
@@ -277,17 +291,29 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
         {
             _toolTip.Placement = PlacementMode.Bottom;
             AutomationProperties.SetAutomationId(_toolTip, _automationId);
+            if (TraceEnabled)
+            {
+                _toolTip.Opened += OnToolTipOpened;
+                _toolTip.Closed += OnToolTipClosed;
+            }
         }
 
         RefreshFormat();
         TrackLayoutChanged?.Invoke(this, EventArgs.Empty);
+        TraceState("attached");
     }
 
     /// <summary>Removes only owned observers and leaves the SDK's attached tooltip in place.</summary>
     private void DetachThumb()
     {
+        TraceState("detach-before");
         DismissTransientUi();
         ForgetScrollOwners();
+        if (_toolTip is not null && TraceEnabled)
+        {
+            _toolTip.Opened -= OnToolTipOpened;
+            _toolTip.Closed -= OnToolTipClosed;
+        }
         if (_thumb is not null)
         {
             _thumb.PointerEntered -= OnPointerEntered;
@@ -300,7 +326,60 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
         _dragging = false;
         _thumb = null;
         _toolTip = null;
+        TraceState("detach-after");
     }
+
+    /// <summary>Observes the native popup opening only when bounded diagnostics are explicitly enabled.</summary>
+    /// <param name="sender">The attached native tooltip.</param>
+    /// <param name="args">The native popup notification.</param>
+    private void OnToolTipOpened(object sender, RoutedEventArgs args) => TraceState("tooltip-opened", sender);
+
+    /// <summary>Observes the native popup closing without reopening it or modifying its SDK lifetime.</summary>
+    /// <param name="sender">The attached native tooltip.</param>
+    /// <param name="args">The native popup notification.</param>
+    private void OnToolTipClosed(object sender, RoutedEventArgs args) => TraceState("tooltip-closed", sender);
+
+    /// <summary>Records at most 512 opt-in native attachment observations without changing lifecycle decisions.</summary>
+    /// <param name="action">The event or current operation being observed.</param>
+    /// <param name="sender">The native event sender, when applicable.</param>
+    /// <remarks>All inspected objects belong to this UI thread. Diagnostic failures never change playback.</remarks>
+    private void TraceState(string action, object? sender = null)
+    {
+        if (!TraceEnabled || Volatile.Read(ref _traceCount) >= 512) return;
+        var sequence = Interlocked.Increment(ref _traceCount);
+        if (sequence > 512) return;
+        try
+        {
+            var actualThumb = FindThumb(_slider);
+            var actualTip = actualThumb is null ? null : ToolTipService.GetToolTip(actualThumb) as ToolTip;
+            Console.Error.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                $"TIMELINE_TRACE n={sequence} ms={Environment.TickCount64} event={action} id={_automationId} " +
+                $"slider={Identity(_slider):X8} loaded={_slider.IsLoaded} disposed={_disposed} " +
+                $"thumb={Identity(_thumb):X8} actualThumb={Identity(actualThumb):X8} " +
+                $"tip={Identity(_toolTip):X8} actualTip={Identity(actualTip):X8} sender={Identity(sender):X8} " +
+                $"open={_toolTip?.IsOpen} actualOpen={actualTip?.IsOpen} canShow={!_disposed && _canShow()} " +
+                $"dragging={IsDragging} canceling={IsCancelingDrag} scrollOwners={_scrollOwners.Count} " +
+                $"parent={Identity(VisualTreeHelper.GetParent(_slider)):X8} value={_slider.Value:R}"));
+        }
+        catch (Exception error)
+        {
+            try
+            {
+                Console.Error.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                    $"TIMELINE_TRACE n={sequence} event={action} diagnosticFailure={error.GetType().Name}"));
+            }
+            catch (Exception)
+            {
+                // Retire a failed diagnostic sink without changing the native playback lifetime.
+                Interlocked.Exchange(ref _traceCount, 512);
+            }
+        }
+    }
+
+    /// <summary>Names an observed object for this process without retaining it or inspecting source content.</summary>
+    /// <param name="value">An existing native or managed object; null is represented by zero.</param>
+    /// <returns>A runtime identity hash for correlation within this diagnostic process only.</returns>
+    private static int Identity(object? value) => value is null ? 0 : RuntimeHelpers.GetHashCode(value);
 
     /// <summary>Reports the actual SDK thumb extent after native measure or a theme change.</summary>
     private void OnThumbSizeChanged(object sender, SizeChangedEventArgs args)

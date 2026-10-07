@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Runtime.CompilerServices;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -11,6 +13,10 @@ namespace Slfx77.Multitool.WinUI.Documents;
 [GeneratedWinRTExposedType]
 public sealed partial class StructuredDetailsRowView : UserControl
 {
+    private const int MaximumTraceRecords = 256;
+    private static readonly bool TraceEnabled =
+        Environment.GetEnvironmentVariable("MULTITOOL_STRUCTURED_ROW_TRACE") == "1";
+    private static int _traceRecords;
     private readonly HyperlinkButton _link = new()
         { Padding = new Thickness(0), HorizontalAlignment = HorizontalAlignment.Left };
 
@@ -77,15 +83,20 @@ public sealed partial class StructuredDetailsRowView : UserControl
     /// <summary>Releases the caller's content before a replacement native row attaches it.</summary>
     internal void ReleaseWorkflowContent()
     {
+        var previousContent = TraceEnabled ? _workflow.Content as DependencyObject : null;
+        TraceLifecycle("release-before", previousContent: previousContent);
         _workflow.Content = null;
         _row?.Owner.ReleaseWorkflow(this);
+        TraceLifecycle("release-after", previousContent: previousContent);
     }
 
     /// <summary>Attaches content only after the owning view has released any former template parent.</summary>
     /// <param name="content">The caller's retained native workflow content.</param>
     internal void PresentWorkflowContent(UIElement? content)
     {
+        TraceLifecycle("present-before", previousContent: content);
         if (!ReferenceEquals(_workflow.Content, content)) _workflow.Content = content;
+        TraceLifecycle("present-after", previousContent: content);
     }
 
     /// <summary>Detaches an owned row during disposal without disposing the application's workflow content.</summary>
@@ -96,16 +107,24 @@ public sealed partial class StructuredDetailsRowView : UserControl
         _row = null;
     }
 
-    /// <summary>Switches copied values when the list recycles a container, retiring its former content first.</summary>
+    /// <summary>Retires content for a changed row while preserving a repeated notification for the exact current item.</summary>
     /// <param name="sender">This native row.</param>
     /// <param name="args">The replacement virtualized data item.</param>
     private void ContextChanged(FrameworkElement sender, DataContextChangedEventArgs args)
     {
-        Detach();
-        _row = args.NewValue as StructuredDetailRow;
-        if (_row is null) return;
-        if (IsLoaded) AttachOwner();
-        RefreshText();
+        var wasWorkflow = _row?.Kind == StructuredDetailRowKind.Workflow;
+        TraceLifecycle("context-before", args.NewValue);
+        if (_row is null || !ReferenceEquals(_row, args.NewValue))
+        {
+            Detach();
+            _row = args.NewValue as StructuredDetailRow;
+        }
+        if (_row is not null)
+        {
+            if (IsLoaded) AttachOwner();
+            RefreshText();
+        }
+        TraceLifecycle("context-after", args.NewValue, previousWorkflow: wasWorkflow);
     }
 
     /// <summary>Registers a visible row and resolves the current language after navigation or recycling.</summary>
@@ -113,18 +132,82 @@ public sealed partial class StructuredDetailsRowView : UserControl
     /// <param name="args">Native mount notification.</param>
     private void OnLoaded(object sender, RoutedEventArgs args)
     {
+        TraceLifecycle("loaded-before");
         AttachOwner();
         RefreshText();
+        TraceLifecycle("loaded-after");
     }
 
-    /// <summary>Releases display observers and borrowed slot parenting when a row leaves the viewport.</summary>
+    /// <summary>Releases a genuinely unmounted row without detaching its newer mount after a delayed notification.</summary>
     /// <param name="sender">This native row.</param>
     /// <param name="args">Native unmount notification.</param>
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
+        TraceLifecycle("unloaded-before");
+        if (IsLoaded)
+        {
+            TraceLifecycle("unloaded-retained-current-mount");
+            return;
+        }
         DetachOwner();
         ReleaseWorkflowContent();
+        TraceLifecycle("unloaded-after");
     }
+
+    /// <summary>Records bounded, explicitly enabled row-lifecycle evidence without changing native state or retaining owners.</summary>
+    /// <param name="stage">The exact callback or content-transfer boundary.</param>
+    /// <param name="nextContext">The proposed data context at a context-change boundary.</param>
+    /// <param name="previousContent">The borrowed content whose parent is observed before and after a transfer.</param>
+    /// <param name="previousWorkflow">Whether this context change began on a workflow row, even if the new role differs.</param>
+    /// <remarks>
+    ///     MULTITOOL_STRUCTURED_ROW_TRACE=1 enables at most 256 invariant stderr records per process.
+    ///     Only current/proposed workflow rows or content transfers are traced. Each record walks at most
+    ///     32 ancestors. Runtime hashes correlate observations; reference-equality
+    ///     fields independently establish row/item matches. No native layout, template, or playback command runs.
+    /// </remarks>
+    private void TraceLifecycle(string stage, object? nextContext = null, DependencyObject? previousContent = null,
+        bool previousWorkflow = false)
+    {
+        if (!TraceEnabled || Volatile.Read(ref _traceRecords) >= MaximumTraceRecords) return;
+        if (!previousWorkflow && _row?.Kind != StructuredDetailRowKind.Workflow &&
+            (nextContext as StructuredDetailRow)?.Kind != StructuredDetailRowKind.Workflow && previousContent is null) return;
+        var sequence = Interlocked.Increment(ref _traceRecords);
+        if (sequence > MaximumTraceRecords) return;
+        try
+        {
+            ListViewItem? container = null;
+            ListView? list = null;
+            DependencyObject? ancestor = this;
+            for (var depth = 0; ancestor is not null && depth < 32; depth++)
+            {
+                container ??= ancestor as ListViewItem;
+                if (ancestor is ListView owner) { list = owner; break; }
+                ancestor = VisualTreeHelper.GetParent(ancestor);
+            }
+            var item = container is null || list is null ? null : list.ItemFromContainer(container);
+            var next = nextContext as StructuredDetailRow;
+            var content = _workflow.Content as DependencyObject;
+            Console.Error.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                $"STRUCTURED_ROW n={sequence} stage={stage} selfHash={RuntimeHash(this)} loaded={IsLoaded} parentHash={RuntimeHash(VisualTreeHelper.GetParent(this))} rootHash={RuntimeHash(XamlRoot)} rowHash={RuntimeHash(_row)} contextHash={RuntimeHash(DataContext)} documentHash={RuntimeHash(_row?.Document)} kind={_row?.Kind} index={_row?.Index} ownerHash={RuntimeHash(_owner)} rowOwnerHash={RuntimeHash(_row?.Owner)} nextHash={RuntimeHash(nextContext)} nextDocumentHash={RuntimeHash(next?.Document)} sameNext={ReferenceEquals(_row, nextContext)} containerHash={RuntimeHash(container)} itemHash={RuntimeHash(item)} rowIsItem={item is not null && ReferenceEquals(_row, item)} contextIsRow={_row is not null && ReferenceEquals(DataContext, _row)} workflowHash={RuntimeHash(content)} workflowParentHash={RuntimeHash(content is null ? null : VisualTreeHelper.GetParent(content))} previousHash={RuntimeHash(previousContent)} previousParentHash={RuntimeHash(previousContent is null ? null : VisualTreeHelper.GetParent(previousContent))}"));
+        }
+        catch (Exception error)
+        {
+            try
+            {
+                Console.Error.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                    $"STRUCTURED_ROW n={sequence} stage={stage} diagnosticFailure={error.GetType().Name}"));
+            }
+            catch (Exception)
+            {
+                Interlocked.Exchange(ref _traceRecords, MaximumTraceRecords);
+            }
+        }
+    }
+
+    /// <summary>Returns a diagnostic runtime hash without acquiring a reference owner.</summary>
+    /// <param name="value">An observed borrowed object, or null.</param>
+    /// <returns>Zero for null; otherwise the runtime identity hash, which is not itself an equality proof.</returns>
+    private static int RuntimeHash(object? value) => value is null ? 0 : RuntimeHelpers.GetHashCode(value);
 
     /// <summary>Registers this element once with its current shared document control.</summary>
     private void AttachOwner()

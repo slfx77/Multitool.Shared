@@ -747,7 +747,7 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
             player.Play();
             await WaitForAsync(() => player.PlaybackSession.PlaybackState == MediaPlaybackState.Playing
                 && player.PlaybackSession.Position >= TimeSpan.FromSeconds(2), "Native playback starts before hidden reparenting");
-            // Reparent in one dispatch so real Loaded/Unloaded ordering must retain the prior active history.
+            // Reparent in one dispatch and require stop/reset while hidden, regardless of SDK mount-event ordering.
             _root.Content = null;
             hiddenHost.Children.Add((UIElement)content);
             _root.Content = hiddenHost;
@@ -758,14 +758,17 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
                 ownerIsLoaded = _control.IsLoaded, playback.IsLoaded, playback.IsPresentationActive,
                 player.PlaybackSession.PlaybackState, positionTicks = player.PlaybackSession.Position.Ticks
             });
-            await WaitForAsync(() => _control.IsLoaded && playback.IsLoaded && !playback.IsPresentationActive
+            await WaitForAsync(() => ReferenceEquals(hiddenHost, _root.Content)
+                && hiddenHost.Visibility == Visibility.Collapsed && !playback.IsPresentationActive
+                && ReferenceEquals(player, _control.Player)
                 && player.PlaybackSession.PlaybackState == MediaPlaybackState.Paused
-                && player.PlaybackSession.Position == TimeSpan.Zero, "Loaded hidden remount pauses and resets before restoration");
+                && player.PlaybackSession.Position == TimeSpan.Zero, "Hidden reparenting pauses and resets before restoration");
             Record("playing-departure-hidden-remount-before-restore", true, new
             {
                 ownerIsLoaded = _control.IsLoaded, playback.IsLoaded, playback.IsPresentationActive,
                 player.PlaybackSession.PlaybackState, positionTicks = player.PlaybackSession.Position.Ticks,
-                ancestorVisibility = hiddenHost.Visibility, samePlayer = ReferenceEquals(player, _control.Player)
+                ancestorVisibility = hiddenHost.Visibility, samePlayer = ReferenceEquals(player, _control.Player),
+                loadedRemountBranchQualification = "not-established"
             });
 
             _root.Content = null;

@@ -21,6 +21,7 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     private readonly Func<bool> _canShow;
     private readonly Func<double, string> _formatPosition;
     private readonly Slider _slider;
+    private readonly List<ScrollViewer> _scrollOwners = [];
     private string _automationId;
     private bool _disposed;
     private bool _dragging;
@@ -42,6 +43,7 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
         slider.ThumbToolTipValueConverter = this;
         slider.IsThumbToolTipEnabled = true;
         slider.Loaded += OnLoaded;
+        slider.Unloaded += OnUnloaded;
         ToolTipService.SetToolTip(slider, null);
         if (slider.IsLoaded) AttachThumb();
     }
@@ -73,6 +75,7 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
         _disposed = true;
         DetachThumb();
         _slider.Loaded -= OnLoaded;
+        _slider.Unloaded -= OnUnloaded;
         _slider.ThumbToolTipValueConverter = null;
         _slider.IsThumbToolTipEnabled = false;
         DragStarted = null;
@@ -173,6 +176,50 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
         if (!_disposed) AttachThumb();
     }
 
+    /// <summary>Releases detached feedback without retiring a newer mount after a delayed notification.</summary>
+    /// <param name="sender">The retained slider.</param>
+    /// <param name="args">The native unloaded notification.</param>
+    private void OnUnloaded(object sender, RoutedEventArgs args)
+    {
+        if (_disposed) return;
+        if (_slider.IsLoaded)
+        {
+            ObserveScrollOwners();
+            return;
+        }
+
+        CancelDrag();
+        DetachThumb();
+    }
+
+    /// <summary>Closes feedback anchored to a previous scroll position without changing playback or seeking.</summary>
+    /// <param name="sender">An actual ancestor scrolling container.</param>
+    /// <param name="args">The native scroll or zoom notification.</param>
+    private void OnScrollViewChanging(object? sender, ScrollViewerViewChangingEventArgs args)
+    {
+        DismissTransientUi();
+    }
+
+    /// <summary>Moves scroll observations to the slider's current ancestors without retaining a previous row.</summary>
+    private void ObserveScrollOwners()
+    {
+        ForgetScrollOwners();
+        for (DependencyObject? ancestor = VisualTreeHelper.GetParent(_slider); ancestor is not null;
+             ancestor = VisualTreeHelper.GetParent(ancestor))
+        {
+            if (ancestor is not ScrollViewer scroll) continue;
+            scroll.ViewChanging += OnScrollViewChanging;
+            _scrollOwners.Add(scroll);
+        }
+    }
+
+    /// <summary>Releases only scroll handlers installed by this presentation attachment.</summary>
+    private void ForgetScrollOwners()
+    {
+        foreach (var scroll in _scrollOwners) scroll.ViewChanging -= OnScrollViewChanging;
+        _scrollOwners.Clear();
+    }
+
     /// <summary>Opens the existing timestamp tooltip when a pointer rests on a usable native marker.</summary>
     /// <param name="sender">The current native thumb.</param>
     /// <param name="args">The native pointer notification.</param>
@@ -219,6 +266,7 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
         DetachThumb();
         _thumb = FindThumb(_slider);
         if (_thumb is null) return;
+        ObserveScrollOwners();
         _toolTip = ToolTipService.GetToolTip(_thumb) as ToolTip;
         _thumb.PointerEntered += OnPointerEntered;
         _thumb.PointerExited += OnPointerExited;
@@ -239,6 +287,7 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     private void DetachThumb()
     {
         DismissTransientUi();
+        ForgetScrollOwners();
         if (_thumb is not null)
         {
             _thumb.PointerEntered -= OnPointerEntered;

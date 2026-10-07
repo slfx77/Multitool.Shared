@@ -9,6 +9,42 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Desktop interaction restriction (October 7).** Do not launch or manipulate GUI
+windows, change focus, open menus/dialogs, or send desktop input while the owner is
+playing a game or otherwise using the computer. Wait for explicit desktop
+availability before interactive checks. Use portable tests and proven windowless
+rendering in the meantime. Targeted UI Automation can avoid simulated input for
+some controls, but it is not a guarantee against focus changes. Full interactive
+testing needs an isolated Windows session or VM, separately authorized. All owned
+test windows are closed; no system settings were changed.
+
+**Checked model conversion delivered (October 7).** Shared **f5432ca8** and AWE
+**339ea0f** connect checked model inputs to the existing shared writers. Frozen
+per-input reader choices preserve exact OMT shape ordinals and original source
+identity; independent output mappings retain relative paths. AWE now indexes all
+sibling ASE directories and retains failed input cleanup for an explicit retry.
+Checks stay independent of preview focus and search. Source leases survive
+admitted jobs; stale preview results are suppressed.
+
+**83 Core and 55 AWE focused tests pass.** Final affected Full incremental portable
+and Windows builds report zero warnings/errors; existing Shared diagnostic debt
+remains. Seven actual GUI checks pass on synthetic ASE inputs: two distinct GLBs
+retain their relative folders and requested dimensions, while one malformed input
+fails individually. Checks/search/focus survive language changes, original sources
+are unchanged, settings are restored, and the app exits normally. Two native
+window captures were visually reviewed. These checks do not establish real-game
+rendering, batch Blender, full animation, or release acceptance.
+
+The [committed consumer receipt](../AweMultitool/docs/validation/awe-checked-model-conversion-20261007.json)
+(AWE **fc77957**) records exact source/payload identities, outputs, earlier failures
+and limits. [Local logs](TestOutput/checked-model-conversion-20261007/) and
+[pseudo-localized command capture](TestOutput/checked-model-conversion-20261007/gui6/checked-command-pseudo.png)
+retain about 1.93 MiB of evidence. Runtime claims are released; owned jobs/windows
+are terminal. AWE source and exact recorded/working pin are committed and clean.
+Inherited Shared changes and Bethesda ownership/pins are preserved. The Reporter
+animation still declines at 0.000554290 versus 0.0005; no unchanged full export
+was repeated. All M1-M6/TB1-TB6 and release gates remain incomplete.
+
 **Native curve/pose storage and visible AWE capture (October 7).**
 
 Shared **465bc4e8** and AWE **9349962** apply the proven PC24 rounded-register

@@ -15,6 +15,21 @@ source. It separates existing adoption, adapter work and unfinished prerequisite
 and identifies recorded-pin/working-checkout differences before the next consumer
 pass. This is source planning evidence, not a new build or GUI acceptance result.
 
+**AWE checked model conversion - October 7:** AWE `339ea0f` pins Shared
+`f5432ca8`; receipt `fc77957`. Per-input reader options and output mappings
+preserve exact OMT occurrences, relative paths, partial successes and original
+sources. All sibling ASE folders are indexed; failed cleanup remains retryable.
+83 Core and 55 AWE tests pass; final affected Full incremental portable/Windows
+builds are 0/0 with existing Shared diagnostic debt still outstanding. Seven actual
+synthetic GUI checks and reviewed native captures pass; this is not broader
+rendering, animation, batch Blender or release acceptance.
+[The active work record](../WORKING-STATE.md) links exact evidence and limits.
+
+**Desktop boundary:** The owner reported GUI automation disrupting a game.
+Do not launch or manipulate interactive windows on the active desktop without
+explicit availability. Continue portable checks and proven windowless rendering;
+full GUI interaction requires an isolated session/VM if separately authorized.
+
 **AWE native curve/pose storage and visible palette — October 7:** AWE `9349962`
 pins Shared `465bc4e8`; 87 focused cases and Full portable/Windows builds pass.
 The real Reporter window still declines at 0.000554290 versus 0.0005; whole

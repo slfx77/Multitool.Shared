@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 7: Shared 465bc4e8 / AWE 9349962 retain exact PC24 curve/pose stores; 87 focused passes and Full 749/0, 537/0, 747/0. Reporter remains declined .000554290 vs .0005; no full export repeated. Actual palette screenshot visible with 6 interaction passes on preceding payload; broader visuals open. Exact pins/app clean, owned jobs terminal/claims released; peer dirt/full scope preserved. |
+| `foundation` | Shared foundation and AWE migration | October 7: Shared f5432ca8 / AWE 339ea0f checked model conversion; receipt fc77957. 138 focused passes, final affected builds 0/0; seven synthetic GUI checks and reviewed captures. Exact pin/app committed and clean, owned jobs/windows terminal, runtime claims released. No interactive desktop automation without explicit availability. Reporter/full animation and full program remain open; peer dirt/pins preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,8 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Checked model conversion and desktop restriction - October 7:** Shared f5432ca8 / AWE 339ea0f (receipt fc77957) preserve per-input options, exact OMT ordinals, output mappings and retained cleanup; sibling ASE folders are all indexed. 83 Core and 55 AWE tests pass; final affected Full incremental portable/Windows builds 0/0, existing Shared debt remains. Seven synthetic GUI checks and reviewed native captures pass, including partial failures and scaled geometry; no broader animation/rendering/release claim. WORKING-STATE links exact source/payload evidence and preserved failures. All owned jobs/windows terminal and runtime claims released; AWE committed/clean, exact pin, peer dirt/pins preserved. The owner reported disruptive automation while gaming: no interactive GUI launch, focus, menus/dialogs or input on the active desktop without explicit availability. Use portable checks/proven windowless rendering; isolated full GUI testing requires separately authorized session/VM. Full M1-M6/TB1-TB6 remains active.
 
 - **Curve/pose storage and visible capture - October 7:** Shared 465bc4e8 / AWE 9349962 extend proven PC24 stores into native source-frame bounds, with 87 focused passes and Full builds. Same Reporter window, 116 key bits and work floor still decline .000554290 vs .0005; no full conversion repeated. Actual visible AWE palette capture and 6 interaction passes are from 9b6818c / dd246885, before numerical-only changes. WORKING-STATE links source/payload/logs/image, previous comparison and outstanding gates. Exact recorded/working pins, app clean, claims released/owned jobs terminal. Peer dirt/Bethesda pins and all M1-M6/TB1-TB6 preserved; no backups/copies/WSL/publication.
 

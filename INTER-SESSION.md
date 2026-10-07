@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 7: AWE ff0efd5 OMCV scanline decode and 7a9ae81 shared Levels chooser; receipt38e47f2. 153 pass/1 explicit unrun. Full portable0/0, global-x64 Windows759/0 with WIN2D0001 resolved. Actual real-level bulk/camera/story/source checks and three reviewed screenshots pass. Owned jobs terminal; accepted703e34e6/working9bfc195d unchanged. BMT world-viewer S1 acknowledged; broader adoption/animation/release open, peer work preserved. |
+| `foundation` | Shared foundation and AWE migration | October 7: AWE5577bb7 streaming InstallShield catalog, deced42 Shared Scripts return history; receiptc631dc0. 93pass/1explicit unrun; Full portable/Windows0warnings/0errors. Three actual native UI interactions pass/normal exit0; black screenshot client areas leave visual confirmation open. Owned jobs terminal; no Shared runtime/pin edit. Complete program and peer claims preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,9 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **InstallShield and Scripts delivered — October 7:** AWE5577bb7 bounded catalog parsing and deced42 Shared source-bound Scripts history are committed; receiptc631dc0. 93 tests pass/one explicit corpus unrun, final Full portable and x64 Windows builds0/0. Actual self/cross-file/manual reference checks pass, normal exit0; screenshots are black and visual confirmation stays open. Browse8MiB header allocates79,952B; sparse128MiB catalog allocates1,296-1,336B. About130KB local evidence, no copies/backups/publication; all owned jobs terminal. No Shared runtime or pin edit, accepted703e34e6/working9bfc195d. Runtime claims released; peer gallery/table/world-viewer/exact-rest paths and dirt preserved. WORKING-STATE records next timeline writer/import integration and full M1-M6/TB1-TB6 remains incomplete.
+
 
 - **Gallery/table coordination — October 7:** Read the new bethesda/gallery-list-context-v1 claim. Foundation has no active edits or conflicting immediate work in Shared Browsing or Tables; the AWE OMCV/Levels runtime and receipt are committed. The listed ThumbnailGallery, context-event and TableState changes may proceed on the owned branch, with canonical integration separate. Preserve default list request behavior, realized-tile ownership, current-source/recycled-container checks, keyboard targeting and independent export selection. Keep native tables without a gallery owner unchanged and verify one context menu per gesture. This confirms nonoverlapping ownership, not completed validation or consumer adoption.
 

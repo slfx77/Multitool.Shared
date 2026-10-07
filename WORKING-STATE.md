@@ -9,6 +9,52 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**InstallShield streaming and shared Scripts history delivered (October 7).**
+
+AWE **5577bb7** removes complete HDR buffering from v5/v6/v7 catalog opening,
+using Shared BorrowedBinaryReader and fixed descriptor/string buffers. Browsing
+hashes and parses one held handle; the existing 16 MiB cap, identities, ordering
+and extraction behavior remain. Factory, parsing, planning and publication honor
+cancellation. Sharing protection is explicitly not a portable immutable snapshot
+against noncooperating writers. Measured allocations: **79,952 B** to browse an
+8 MiB padded header; **1,296-1,336 B** to parse synthetic 128 MiB sparse headers.
+
+AWE **deced42** replaces Scripts' unbounded private Back stack with Shared
+InspectionSelection. It retains 256 source-bound returns, independent manual
+selection and repeated explicit returns from the same manually selected origin.
+Self links add no return; source replacement retires history. Back has a localized
+accessible name and stable automation identifier.
+
+**93 focused tests pass; one explicit corpus case remains unrun.** Final Full
+Release portable and global-x64 Windows builds both report **0 warnings/errors**.
+The first build's five new diagnostics were repaired; earlier evidence remains.
+Actual rebuilt AWE passes three self/cross-file/manual reference checks and closes
+normally with exit 0. Both screenshots were inspected but contain black client
+areas, so visual appearance remains unverified; no speculative renderer fix or
+repeated capture loop was performed. [Visual-check status](docs/awe-visual-review-20260930.html#script-navigation).
+[Source, allocation, payload and GUI receipt](../AweMultitool/docs/validation/awe-catalog-script-navigation-20261007.json)
+is AWE **c631dc0**. This task retains about **130 KB** of local evidence, with no
+payload copies/backups/worktrees. Owned jobs and GUI are terminal.
+
+Owned files are committed in canonical AWE: InstallShieldCabinet, Is5CabArchive,
+Is7CabArchive, InstallShieldAssetSource, ArchiveAssetSources, ArchiveExtractionOperation;
+ScriptsTab XAML/navigation/details, ScriptsPresentation and ScriptReferenceNavigation;
+focused tests. No Shared runtime or pin change: accepted **703e34e6**, working
+**9bfc195d**. Bethesda's gallery/table, world-viewer and exact-rest claims and all
+peer dirty files remain untouched. All six milestones and TB1-TB6 remain active.
+
+Next concrete animation integration: ModelExportOperation currently refuses native
+exports with AnimationTimeline. Use ModelGlbWriter's authoritative output-index map
+for exact-document-bound timeline metadata, then adapt native import association and
+AweGlbTimelineReader. The existing viewer helper infers indices from transform/morph
+clips and cannot safely map native matrix, pointer-only or metadata-only clips.
+Retain selected order, intervals/end, loop and weight, including empty selections.
+No new timeline code is claimed or edited yet; confirm peer paths before Shared edits.
+Timeline retention alone does not certify simultaneous blended poses: the current
+hierarchy proof checks rest and each source clip separately. Keep this distinction
+and continue other independent AWE adoption rather than repeat unchanged proofs.
+
+
 **OMCV row decoding and shared Levels controls delivered (October 7).**
 
 AWE **ff0efd5** decodes canvas rows directly into final RGBA. The same 2048 x 1024

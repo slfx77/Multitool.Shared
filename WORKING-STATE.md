@@ -12,7 +12,7 @@ consumer integration and release acceptance remain separate states.
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
 **Active: finish real AWE model exports (October 6).**
 
-Canonical Shared now compares native palette/point execution and destination-only
+Canonical Shared `e4a04620` compares native palette/point execution and destination-only
 errors against one qualified source-world expression. This removes duplicated
 reference uncertainty while preserving original admission, all four native slots,
 bind/weight/output ownership, arithmetic, limits and cancellation. The additional
@@ -30,16 +30,29 @@ Tests now distinguish exact primary retention from a separate two-slot strict
 optional win; shifted native-source containment and diagnostic/cache checks remain.
 Prior failures and test-only repairs are retained. No tolerance or cap changed.
 The preceding stored-Float32 lattice restriction is committed93f7c051 with584
-focused Core passes. Both components await the same actual consumer measurement.
+focused Core passes. Both are included in the measured consumer candidate.
 
-AWE HEAD7f652c3 records the previous Full portable build53 (563warnings/0errors,
-204.64s), with clean detached working Shared2e894567 and accepted703e34e6.
-All12 previous Reporter windows decline; matched vertex0 improves and deeper
-first failures advance to vertex122. The last .0005709839622651747 still exceeds
-.0005. Do not misread later-vertex bounds as same-vertex regressions or maxima.
-Next: deliberately move the clean working candidate, build54 and run the same
-bounded original Reporter windows. Retry complete export only when that result
-justifies it. Native animated output and accepted pin adoption remain incomplete.
+AWE `4fbd3de` records Full portable build54 (563warnings/0errors,220.21s), with
+clean detached working Shared `e4a04620` and accepted `703e34e6`. The same original
+Reporter inputs and116 requested Float32 time bits complete the diagnostic in
+40.7309924s, peak108748800B. All12 whole-window verdicts still decline. First failing
+vertices advance0to41 at depth0,0to111 at1,37to111 at2,62to127 at3,88to127 at4-10,
+and122to137 at11. These are later-vertex bounds, not same-vertex regressions or
+whole-window maxima. The final .000701905272940601 still exceeds .0005.
+No full retry, new native animated output or accepted pin adoption.
+Receipt: `AweMultitool/docs/validation/native-common-reference-20261006.json`.
+The first diagnostic build accidentally included a new nested probe; its failed
+attempt is preserved. The corrected exclusion leaves consumer binaries unchanged.
+
+**Next implementation target:** the final right-forearm vertex's destination
+hierarchy contraction dominates at [.0003553113,.0002209405,.0003503059], compared
+with native reference errors [3.17634e-5,7.60873e-5,3.55333e-5]. Existing native
+world-point images may narrow that same reference before destination ancestor
+comparison. A diagnostic-only replay is being prepared in ignored TestOutput;
+no next runtime change is claimed or built yet. Middle vertices111/127 also miss
+the common-reference guard because native byte weights differ from written weights
+by one Float32 ULP. A future signed-weight correction must explicitly bound that
+difference; removing the guard alone would be incorrect and would not fix137.
 
 The real static barrel remains successful at
 `AweMultitool/TestOutput/static-barrel-blend-20261006/production2/trashcan.blend`:

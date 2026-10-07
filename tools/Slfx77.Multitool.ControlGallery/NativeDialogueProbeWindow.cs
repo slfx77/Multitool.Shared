@@ -139,6 +139,8 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
                 && Top(path) + path.ActualHeight <= Top(playback)
                 && playback.AudioWaveform.Visibility == Visibility.Visible && first.DisposeCalls == 0);
 
+            await CheckDepartureAndRemountAsync(retainedPlayer);
+
             retainedPlayer.PlaybackSession.Position = TimeSpan.FromSeconds(2);
             await WaitForAsync(() => Math.Abs((retainedPlayer.PlaybackSession.Position - TimeSpan.FromSeconds(2)).TotalMilliseconds) <= 100,
                 "Native paused seek");
@@ -686,6 +688,108 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
         throw new InvalidOperationException(ExpectedFailure);
     }
 
+    /// <summary>Checks real playing departures before restoration, preserving the prepared native player.</summary>
+    /// <param name="player">The current prepared player retained across both presentation changes.</param>
+    /// <returns>Completion after detachment, ancestor collapse, and hidden reparenting pause and reset playback.</returns>
+    private async Task CheckDepartureAndRemountAsync(MediaPlayer player)
+    {
+        var playback = _control.Playback;
+        var element = playback.NativeElement;
+        var transport = playback.TransportControls;
+        var content = _root.Content;
+        var visibility = _details.Visibility;
+        var hiddenHost = new Grid { Visibility = Visibility.Collapsed };
+        try
+        {
+            player.PlaybackSession.Position = TimeSpan.FromSeconds(2);
+            player.Play();
+            await WaitForAsync(() => player.PlaybackSession.PlaybackState == MediaPlaybackState.Playing
+                && player.PlaybackSession.Position >= TimeSpan.FromSeconds(2), "Native playback starts before detachment");
+            _root.Content = null;
+            _root.UpdateLayout();
+            await Task.Yield();
+            await WaitForAsync(() => !_control.IsLoaded && !playback.IsLoaded && !playback.IsPresentationActive
+                && player.PlaybackSession.PlaybackState == MediaPlaybackState.Paused
+                && player.PlaybackSession.Position == TimeSpan.Zero, "Detached playback pauses and resets before reattachment");
+            Record("playing-departure-detached-before-restore", true, new
+            {
+                playback.IsLoaded, playback.IsPresentationActive, player.PlaybackSession.PlaybackState,
+                positionTicks = player.PlaybackSession.Position.Ticks, samePlayer = ReferenceEquals(player, _control.Player)
+            });
+
+            _root.Content = content;
+            _root.UpdateLayout();
+            await WaitForAsync(() => _control.IsLoaded && playback.IsLoaded && playback.IsPresentationActive
+                && element.AreTransportControlsEnabled && ReferenceEquals(player, _control.Player)
+                && IsOpenWithWaveform() && player.PlaybackSession.Position == TimeSpan.Zero,
+                "The same paused player remounts with enabled controls");
+
+            player.PlaybackSession.Position = TimeSpan.FromSeconds(2);
+            player.Play();
+            await WaitForAsync(() => player.PlaybackSession.PlaybackState == MediaPlaybackState.Playing
+                && player.PlaybackSession.Position >= TimeSpan.FromSeconds(2), "Native playback starts before ancestor collapse");
+            _details.Visibility = Visibility.Collapsed;
+            _root.UpdateLayout();
+            await WaitForAsync(() => _control.IsLoaded && playback.IsLoaded && !playback.IsPresentationActive
+                && player.PlaybackSession.PlaybackState == MediaPlaybackState.Paused
+                && player.PlaybackSession.Position == TimeSpan.Zero, "Loaded hidden playback pauses and resets before restoration");
+            Record("playing-departure-collapsed-before-restore", true, new
+            {
+                playback.IsLoaded, playback.IsPresentationActive, player.PlaybackSession.PlaybackState,
+                positionTicks = player.PlaybackSession.Position.Ticks, ancestorVisibility = _details.Visibility
+            });
+
+            _details.Visibility = visibility;
+            _root.UpdateLayout();
+            await WaitForAsync(() => playback.IsPresentationActive && element.AreTransportControlsEnabled
+                && IsOpenWithWaveform(), "Collapsed playback restores its enabled controls without autoplay");
+            player.PlaybackSession.Position = TimeSpan.FromSeconds(2);
+            player.Play();
+            await WaitForAsync(() => player.PlaybackSession.PlaybackState == MediaPlaybackState.Playing
+                && player.PlaybackSession.Position >= TimeSpan.FromSeconds(2), "Native playback starts before hidden reparenting");
+            // Reparent in one dispatch so real Loaded/Unloaded ordering must retain the prior active history.
+            _root.Content = null;
+            hiddenHost.Children.Add((UIElement)content);
+            _root.Content = hiddenHost;
+            _root.UpdateLayout();
+            await Task.Yield();
+            Record("hidden-remount-current-tree", true, new
+            {
+                ownerIsLoaded = _control.IsLoaded, playback.IsLoaded, playback.IsPresentationActive,
+                player.PlaybackSession.PlaybackState, positionTicks = player.PlaybackSession.Position.Ticks
+            });
+            await WaitForAsync(() => _control.IsLoaded && playback.IsLoaded && !playback.IsPresentationActive
+                && player.PlaybackSession.PlaybackState == MediaPlaybackState.Paused
+                && player.PlaybackSession.Position == TimeSpan.Zero, "Loaded hidden remount pauses and resets before restoration");
+            Record("playing-departure-hidden-remount-before-restore", true, new
+            {
+                ownerIsLoaded = _control.IsLoaded, playback.IsLoaded, playback.IsPresentationActive,
+                player.PlaybackSession.PlaybackState, positionTicks = player.PlaybackSession.Position.Ticks,
+                ancestorVisibility = hiddenHost.Visibility, samePlayer = ReferenceEquals(player, _control.Player)
+            });
+
+            _root.Content = null;
+            hiddenHost.Children.Clear();
+            _root.Content = content;
+            _root.UpdateLayout();
+            await WaitForAsync(() => _control.IsLoaded && playback.IsLoaded && playback.IsPresentationActive
+                && element.AreTransportControlsEnabled && ReferenceEquals(player, _control.Player)
+                && IsOpenWithWaveform() && player.PlaybackSession.Position == TimeSpan.Zero,
+                "Hidden remount restores the same paused player with enabled controls");
+            Check("playing-departures-reset-before-remount", ReferenceEquals(player, _control.Player)
+                && ReferenceEquals(element, playback.NativeElement) && ReferenceEquals(transport, playback.TransportControls)
+                && playback.IsLoaded && player.PlaybackSession.PlaybackState == MediaPlaybackState.Paused
+                && player.PlaybackSession.Position == TimeSpan.Zero);
+        }
+        finally
+        {
+            hiddenHost.Children.Clear();
+            _root.Content = content;
+            _details.Visibility = visibility;
+            _root.UpdateLayout();
+        }
+    }
+
     /// <summary>Reads real native metadata and the envelope produced by the existing gallery PCM decoder.</summary>
     /// <returns>True only after the current native player and its final immutable waveform snapshot are ready.</returns>
     private bool IsOpenWithWaveform() => _control.Player is { } player && player.PlaybackSession.CanSeek
@@ -818,7 +922,7 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
     private void OnClosed(object sender, WindowEventArgs args)
     {
         Closed -= OnClosed;
-        Record("completed", _completed && _released && _failures.Count == 0 && _checks == 17,
+        Record("completed", _completed && _released && _failures.Count == 0 && _checks == 18,
             new { checks = _checks, completed = _completed, released = _released, windowClosed = true, failures = _failures });
     }
 

@@ -97,11 +97,18 @@ internal sealed class NativeVideoLayout : IDisposable
         if (!EnsureCurrentTemplate()) AwaitTemplateLayout();
     }
 
-    /// <summary>Releases prior template parts while the media element is detached.</summary>
+    /// <summary>Releases detached template parts while retaining any newer mount already present.</summary>
     /// <param name="sender">The retained media element.</param>
     /// <param name="args">The native unloaded notification.</param>
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
+        // Keep arranging the current template when an earlier mount's notification arrives late.
+        if (_element.IsLoaded)
+        {
+            OnLoaded(sender, args);
+            return;
+        }
+
         _element.LayoutUpdated -= OnLayoutUpdated;
         ForgetTemplate();
     }

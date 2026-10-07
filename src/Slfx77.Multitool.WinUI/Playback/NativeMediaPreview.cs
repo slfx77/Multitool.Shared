@@ -438,10 +438,17 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         QueuePresentationChanged();
     }
 
-    /// <summary>Retires transient UI and suspends stock presentation until its next visual mount.</summary>
+    /// <summary>Retires detached UI, or refreshes its current mount when an earlier notification arrives late.</summary>
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
         if (_disposed) return;
+        // Virtualized owners can remount before the previous Unloaded notification arrives.
+        if (IsLoaded)
+        {
+            OnLoaded(sender, args);
+            return;
+        }
+
         if (_observedRoot is not null) _observedRoot.Changed -= OnXamlRootChanged;
         _observedRoot = null;
         DismissTransientUi();

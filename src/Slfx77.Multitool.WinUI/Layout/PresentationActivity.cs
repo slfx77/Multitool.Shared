@@ -9,7 +9,8 @@ namespace Slfx77.Multitool.WinUI.Layout;
 ///     <see cref="UIElement.Visibility" /> values participate; child visibility, clipping, opacity,
 ///     occlusion, and window activation do not. Visibility changes settle in one dispatcher callback
 ///     so synchronously hiding and restoring the same pane does not retire its presentation.
-///     Unloading is an immediate departure. This attachment never owns or disposes media or sources.
+///     Actual unloading is an immediate departure; delayed notifications for an already remounted
+///     owner are reconciled against its current ancestry. This attachment never owns media or sources.
 /// </remarks>
 public sealed class PresentationActivity : IDisposable
 {
@@ -114,22 +115,42 @@ public sealed class PresentationActivity : IDisposable
             return;
         }
 
+        var wasLoaded = _loaded;
         InvalidateEvaluation();
         UnregisterAncestors();
         _loaded = true;
         RegisterAncestors();
+        if (wasLoaded)
+        {
+            // A new mount may be reported before the old Unloaded. Preserve any active-to-hidden transition.
+            EvaluateVisibility(_generation);
+            return;
+        }
+
         _wasActive = IsActive;
         _reportedActive = _wasActive;
         if (_reportedActive) _onActivated?.Invoke();
     }
 
-    /// <summary>Retires an active presentation immediately when its visual-tree lifetime ends.</summary>
+    /// <summary>Retires a detached presentation, or reconciles a delayed notification after it has remounted.</summary>
     /// <param name="sender">The presentation owner.</param>
     /// <param name="args">The unloaded notification.</param>
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
         if (_disposed)
         {
+            return;
+        }
+
+        // A virtualized row can remove and restore its content before Unloaded is delivered.
+        // Retain transition history, but observe the current mount instead of latching it inactive.
+        if (_owner.IsLoaded)
+        {
+            InvalidateEvaluation();
+            UnregisterAncestors();
+            _loaded = true;
+            RegisterAncestors();
+            EvaluateVisibility(_generation);
             return;
         }
 

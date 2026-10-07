@@ -9,6 +9,48 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**OMCV row decoding and shared Levels controls delivered (October 7).**
+
+AWE **ff0efd5** decodes canvas rows directly into final RGBA. The same 2048 x 1024
+input and compiled benchmark produce identical pixels while allocations fall from
+**16,777,440 to 8,397,024 bytes**. Three measured after timings were slower; this is
+a memory reduction, not a speed claim. Original limits and conservative admission
+remain intact. AWE **7a9ae81** replaces four fixed Levels checkboxes with Shared's
+existing localized layer chooser. Preview and export use one captured selection;
+temporarily hidden prop/sky choices remain retained.
+
+**153 tests pass; one existing explicit corpus case was not run.** Full portable
+build: **0 warnings/errors**. Full Windows build with global **Platform=x64**:
+**759 broader warnings, 0 errors**, no changed-file diagnostics or analyzer
+exceptions. This resolves the earlier WIN2D0001 platform warnings without a
+suppression or project-reference change; broader analyzer cleanup is still open.
+
+Actual Jimmy Level1 GUI checks pass: Show all/Hide all each adopts one new scene,
+retaining story 108, source selection, camera pose and field of view. All three
+screenshots were reviewed. Two initial harness failures remain recorded: the
+Layers flyout belongs to the main window, and layout-derived aspect is not retained
+camera navigation state. No application change was needed for those corrections.
+Existing incomplete-preview warnings remain; this is not full renderer parity.
+[Actual screenshots](docs/awe-visual-review-20260930.html#levels-layers).
+[Source, payload, tests and allocation receipt](../AweMultitool/docs/validation/awe-omcv-level-layers-20261007.json)
+is AWE **38e47f2**.
+
+Changed runtime files: AWE **Core/Formats/Canvas/OmCvDecoder.cs** and admission
+remarks; **App/Tabs/LevelsTab.xaml**, **LevelsTab.xaml.cs**, **LevelsTab.Export.cs**
+and **Core/Presentation/Levels/LevelLayerSelection.cs**, with two focused test files.
+All owned code is committed; GUI processes closed normally and owned checks are
+terminal. About **2.6 MiB** of local probe/log/image evidence is retained, with no
+payload copies or new worktrees. Shared runtime/pins remain unchanged (working
+**9bfc195d**, accepted **703e34e6**); peer dirt and claims remain preserved.
+
+Bethesda's new world-viewer S1 claim does not overlap this work. Shared must expose
+a generic, customizable version of the BMT World-tab viewer without fidelity or
+performance loss, preserving AWE/NMT APIs. Existing shared hosts are reused where
+they match that reference; BMT adoption requires visual/frame/load/memory evidence.
+Continue independent AWE workflow adoption alongside unfinished animation export,
+renderer fidelity and release work. All M1-M6/TB1-TB6 requirements remain active.
+
+
 **Gary native idle and Files APNG filtering completed (October 7).**
 
 AWE **72796c5** keeps supported APNG files under the Image filter and removes its

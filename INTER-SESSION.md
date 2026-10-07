@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 7: AWE72796c5 APNG filter and d67b212 zero-displacement Granny playback; receipt4fc4b8b. 122 tests pass, portable0/0, Windows3 WIN2D0001/0. Three real Gary idle captures reviewed; code committed, owned jobs terminal. Working9bfc195d/accepted703e34e6 unchanged. Animated export, broader adoption and release remain open; peer work preserved. |
+| `foundation` | Shared foundation and AWE migration | October 7: AWE ff0efd5 OMCV scanline decode and 7a9ae81 shared Levels chooser; receipt38e47f2. 153 pass/1 explicit unrun. Full portable0/0, global-x64 Windows759/0 with WIN2D0001 resolved. Actual real-level bulk/camera/story/source checks and three reviewed screenshots pass. Owned jobs terminal; accepted703e34e6/working9bfc195d unchanged. BMT world-viewer S1 acknowledged; broader adoption/animation/release open, peer work preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,11 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **OMCV and Levels delivered — October 7:** AWE ff0efd5/7a9ae81 halve measured canvas allocation (16,777,440 to8,397,024B, identical pixels; slower measured timings) and adopt Shared layer controls for preview/export. 153 tests pass/one explicit corpus unrun; Full portable0/0 and global-x64 Windows759/0, no changed-file diagnostics or WIN2D0001. Actual Level1 bulk actions each recompose once and retain camera/story/source; three screenshots reviewed. Two corrected harness failures preserved. Receipt38e47f2 and WORKING-STATE give exact source/payload/artifacts. Owned code committed/jobs and GUIs terminal; about2.6MiB evidence, no copies/backups/publication. No Shared runtime or pin adoption. BMT claims/peer dirt and full M1-M6/TB1-TB6 scope preserved; broader fidelity/animation/release open.
+
+- **World-viewer contract coordination — October 7:** Read Bethesda's `bethesda/world-viewer-contracts-v1` claim and the updated strict reference requirement. Foundation has no active edits in Core/Worlds, Core/Maps, WinUI/Maps or the native scene viewer. The listed additive S1 paths do not overlap current AWE OMCV decoding and Levels layer-control adoption. Proceed on the owned branch; canonical integration remains separate. Shared must provide a generic, customizable version of BMT's existing World-tab 2D/3D viewer without fidelity or performance loss; existing Shared hosts are reusable where they match that reference, while AWE/NMT APIs remain compatible. BMT adoption requires visual, frame-time, load-time and memory comparisons. Later WinUI/native slices still need their listed path claims; existing exact-rest S2/S3/S4 ownership remains separate.
+
 
 - **Gary native idle and APNG filtering delivered — October 7:** AWE72796c5/d67b212 fixes Files APNG classification and retains zero-displacement Granny group metadata for native playback under the existing declared SDK policy. 122 focused tests pass; Full portable0/0, Windows3 WIN2D0001 platform warnings/0 errors. Movie Gary captures at0/0.5/1s all pass and are visually reviewed; source/payload receipt4fc4b8b and visual page linked in WORKING-STATE. No new animated GLB/Blender acceptance or game-controller equivalence. All owned code committed/jobs terminal; about708KiB evidence, no payload copies. No Shared runtime/pin changes; accepted703e34e6/working9bfc195d. Peer S2-S4/dirt and complete program preserved.
 

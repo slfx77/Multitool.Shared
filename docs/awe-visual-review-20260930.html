@@ -58,6 +58,7 @@
     <p class="notice"><strong>Eye posing remains authored.</strong> These captures do not add or demonstrate gaze tracking toward the viewer. The character GUI also retains its visible “Incomplete preview” warning. Earlier screenshots retain their recorded source versions; the current static export increment does not establish completed migration or a clean release.</p>
   </header>
   <nav aria-label="Review sections">
+    <a href="#levels-layers">Shared Levels controls</a>
     <a href="#gary-idle">Gary native idle animation</a>
     <a href="#recovery-layout">Recovery workspace and long translated text</a>
     <a href="#files-displayed-image">Export the displayed image frame or mip</a>
@@ -82,6 +83,16 @@
     <a href="#jimmy">Historical Jimmy portrait</a>
     <a href="#door">Jimmy Neutron model</a>
   </nav>
+
+  <section id="levels-layers" aria-labelledby="levels-layers-title">
+    <h2 id="levels-layers-title">Levels: shared layer controls</h2>
+    <p>October 7: the actual AWE Windows application, using Jimmy Neutron's original first level. The shared checkbox dropdown replaces four fixed toolbar checkboxes. Show all and Hide all each recompose once while preserving the selected level, story setting, camera pose and field of view.</p>
+    <div class="grid">
+      <figure><div class="image"><a href="../TestOutput/omcv-row-layers-20261007/gui3/layers-none.png"><img src="../TestOutput/omcv-row-layers-20261007/gui3/layers-none.png" width="1486" height="933" alt="AWE Levels with the shared Layers dropdown open, four unchecked categories, descriptions and bulk commands"></a></div><figcaption>Shared layer checklist with original category descriptions and bulk actions.</figcaption></figure>
+      <figure><div class="image"><a href="../TestOutput/omcv-row-layers-20261007/gui3/level-top.png"><img src="../TestOutput/omcv-row-layers-20261007/gui3/level-top.png" width="1486" height="933" alt="Jimmy Neutron's first level in AWE's native top view with optional layers hidden and story 108 retained"></a></div><figcaption>Bare level geometry after hiding optional entities, icons, collision and sky.</figcaption></figure>
+    </div>
+    <p class="meta">AWE runtime commits <code>ff0efd5</code> and <code>7a9ae81</code>; 153 focused tests pass, one explicit corpus case not run. Portable Full build has no warnings/errors; Windows x64 Full build has 759 broader warnings, zero errors and no diagnostics in changed files. The existing incomplete-preview warning remains: this is control integration evidence, not full renderer parity. <a href="../../AweMultitool/docs/validation/awe-omcv-level-layers-20261007.json">Source, payload, benchmark and GUI record</a>.</p>
+  </section>
 
   <section id="gary-idle" aria-labelledby="gary-idle-title">
     <h2 id="gary-idle-title">Gary: native idle animation</h2>

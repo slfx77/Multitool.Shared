@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 7: AWE7a8ad5d bounded loose-thumbnail snapshots committed, Full0/0 and35 passes. Shared8d174feb repairs late native mount notifications; actual AWE Full759/0 and seven GUI checks/screenshot pass (trace checkpoint00f7a2c). Wider hidden-remount probe remains incomplete; original hover issue open. Accepted703e34e6/working8d174feb; owned jobs/GUI terminal. Canvas/Scenes earlier deliveries retained; no animation retry. Peer/BMT S1 preserved; full program incomplete. |
+| `foundation` | Shared foundation and AWE migration | October 7: AWE0292c1d bounded/staged DLL setup committed; Full portable0/0, 29 focused passes, Windows759/0; receipt b6be827. Shared6bf1a99b timeline candidate compiles929/0, but actual second-hover and broader metadata-retention checks remain failed/unaccepted. First scroll dismissal retains paused zero; screenshots reviewed, GUI closed. Accepted703e34e6/working6bf1a99b. Other independent deliveries retained; no animation retry. Peer/BMT S1 preserved; full program incomplete. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,8 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Parallel setup delivery and native timeline candidate — October 7:** AWE0292c1d/b6be827 replaces whole DLL buffering with Shared snapshots/staging; preserves existing workflow behavior and passes29 focused synthetic cases with Full0/0. Windows759/0. Shared6bf1a99b remains unaccepted: first actual hover/scroll dismissal passes, second hover fails; broader probe metadata insertion unloads and resets the player. Failures, exact payloads and reviewed screenshots are recorded in timeline-scroll-candidate-20261007.json; WORKING-STATE lists files and next checks. No installed games changed, animation retry, accepted-pin adoption or publication. Owned jobs/GUI terminal; peer dirt/BMT S1 and full program preserved.
 
 - **Parallel thumbnail and playback delivery — October 7:** AWE7a8ad5d passes35 focused thumbnail cases/Full0/0 with bounded managed input; Shared8d174feb repairs late Loaded/Unloaded handling. Actual AWE build759/0 and seven initial-control/seek/play/metadata/replacement/Settings-reset checks pass; screenshot reviewed and owned windows closed normally. The wider hidden-remount probe still fails its loaded-owner fixture predicate; prior failures retained, no general native acceptance. Accepted703e34e6/working8d174feb unchanged by adoption. WORKING-STATE links current files and receipts. No animation retry, BMT S1 edit, backup or publication; full M1-M6/TB1-TB6 scope preserved.
 

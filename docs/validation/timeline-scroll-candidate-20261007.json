@@ -1,0 +1,99 @@
+{
+  "date": "2026-10-07",
+  "status": "partial-native-evidence-not-accepted",
+  "sharedCommit": "6bf1a99b758e61d82d0d166c0fbdbd4e344878a3",
+  "scope": "Observe actual scroll ancestors to dismiss timestamp popups without seeking or stopping playback; reconcile timeline observation lifetime.",
+  "sourceFiles": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Documents/StructuredDetailsView.xaml.cs",
+      "sha256": "253C5A924F78D129F15FDEEE40024F73D60A8B2506D9ECD0BEE75F467B34E3F9"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Documents/StructuredDetailRow.cs",
+      "sha256": "B8BF5186569DB24E5D4F6CCCE966555F52B0CD15A8C1F2EA83E29B603482E6DB"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/NativeDialogueProbeWindow.cs",
+      "sha256": "7D7BA2666C727AA2A1996A5C608D1028D8F4E580368682AF0A165C685CEE0562"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/PresentationActivity.cs",
+      "sha256": "2A23DA4568C3138360399A7FB23E846D1CA9BAF03FCD0E7AB85BFF247EEA00EA"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Playback/NativeMediaPreview.cs",
+      "sha256": "851E5AAFEE3531C2B802E27D1B719B653C839E181E77DD04E404BEE72D7C8924"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Playback/NativeVideoLayout.cs",
+      "sha256": "8E14835D81E4225292BBBE1D5CFF842B897C7D53D066B76BD4269D4840A171A1"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Playback/PlaybackTimelinePresentation.cs",
+      "sha256": "2373062152D20A15CBE912AAA076EF3308DDF37E0A8E0CBA05071862078CE4BB"
+    }
+  ],
+  "evidenceRoot": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-seek-hint-20261007",
+  "build": {
+    "errors": 0,
+    "changedTimelineDiagnostics": 0,
+    "path": "workflow-gallery-build9.log",
+    "analyzers": "Full",
+    "warnings": 929,
+    "sha256": "CA522FE59F608E6EC609AAB2C07EAA354AC27B0792F0BADD62D95FE8D3F61BDA",
+    "seconds": 215.09
+  },
+  "nativeProbe": {
+    "namedChecksAttempted": 5,
+    "passed": [
+      "Initial mounted layout and audio defaults",
+      "Prepared native player paused at zero",
+      "Real detach, loaded ancestor collapse and hidden reparent stop/reset before restoration"
+    ],
+    "failed": "Same-target metadata evidence insertion lost native ancestry, emitted four Unloaded notifications and reset the paused clock from two seconds to zero.",
+    "diagnosis": "Metadata retention fails visibly, but preceding reparent notifications may still be pending. StructuredDetailsRowView unconditionally releases workflow content in Unloaded; row-level current-state observation is needed before selecting a runtime fix. Its metadata probe also uses container.DataContext instead of authoritative ItemFromContainer/row identity.",
+    "windowClosed": true,
+    "released": true,
+    "sha256": "C8CC28163CDBE735E44D1A95C53F2CC5059CBF3035A5F5FC56219832B2FAF112",
+    "qualification": "Hidden reparent loaded-owner qualification is explicitly not established. That phase checks actual hidden stop/reset regardless of SDK mount ordering; earlier detach and already-loaded collapse predicates are unchanged.",
+    "passedNamedChecks": 4,
+    "requiredChecks": 18,
+    "exitCode": 1,
+    "path": "workflow-probe8/run.json"
+  },
+  "actualAwe": {
+    "acceptedSharedGitlink": "703e34e6089a500eb846f3cd637383177f502b30",
+    "manifestSha256": "62B24A06F058C5C0AD4C718B497D976276E47793409D79910E87FB46376ECE12",
+    "failure": "Actual waveform timestamp did not open.",
+    "screenshots": [
+      "timestamp-scroll1/hover-1.png",
+      "timestamp-scroll1/failure.png"
+    ],
+    "resultSha256": "8C1B3608370BF10C0343AF1D857EB93C752089B53D393343BCD8E9AE1451EECC",
+    "result": "timestamp-scroll1/result.json",
+    "workingShared": "6bf1a99b758e61d82d0d166c0fbdbd4e344878a3",
+    "manifest": "runtime8/process.json",
+    "passed": [
+      "Initial native controls and elapsed/total time are present at paused zero",
+      "Waveform hover displays 0:00 and remains visible immediately before scrolling",
+      "Measured scroll 0 to 100 percent dismisses popup and retains paused zero"
+    ],
+    "failurePhase": "Second hover after returning to scroll zero; later seek/play/navigation checks are not reached.",
+    "visualReview": "Actual AWE screenshots show the native player, waveform, matched source metadata and first 0:00 tooltip. The second-hover failure screenshot has no timestamp popup.",
+    "sourceCommit": "0292c1d10c7d55fe466c1f325abde02a2e16f341",
+    "close": {
+      "pid": 484,
+      "startedUtc": "2026-10-07T12:00:07.7827155Z",
+      "normalCloseRequested": true,
+      "closed": true,
+      "exitCode": null,
+      "finishedUtc": "2026-10-07T12:03:41.2731693Z"
+    }
+  },
+  "review": "Independent review found no blocker in scroll subscription signatures, observer release or current-ancestry refresh. Actual interaction exposed the unresolved second-hover issue; code review/build are not acceptance.",
+  "next": [
+    "Diagnose native thumb attachment and hover after scroll without weakening visible-tooltip admission",
+    "Isolate row lifecycle/current-item identity for metadata insertion while preserving zero-unload and clock retention assertions"
+  ],
+  "preserved": "Original failed receipts remain. The accepted application gitlink is unchanged. All owned jobs and the GUI terminated; no BMT source/pin, backup, clone, payload copy or publication."
+}

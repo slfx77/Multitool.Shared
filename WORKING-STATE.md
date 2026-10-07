@@ -12,46 +12,54 @@ consumer integration and release acceptance remain separate states.
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
 **Active: independent AWE workflows and bounded animation work (October 7).**
 
-**Parallel thumbnail delivery and native playback repair (October 7).**
+**Parallel setup delivery and native timeline candidate (October 7).**
 
-AWE **7a8ad5d** replaces the loose-thumbnail encoded byte array with Shared's
-bounded file-backed snapshot. Full portable build 0 warnings/errors; **35 focused
-tests pass**. An 8 MiB input allocates 116,872 managed bytes on a miss and 94,976
-on a hit in this check. Cache identity, pixels, cancellation and disposal pass;
-temporary disk I/O replaces the payload allocation, with no throughput claim.
-[Receipt](../AweMultitool/docs/validation/loose-thumbnail-streaming-20261007.json).
+AWE **0292c1d** implements bounded DLL snapshots and staged publication in
+**Core/Install/LauncherAssets.cs** and passes cancellation from **GameSetupOperation.cs**.
+Both the existing GUI and CLI workflow use that operation. Legacy overloads,
+x86 checks, first matching ZIP entry, force/skip/dry-run behavior, self-replacement
+and missing-directory behavior remain. Validation uses synthetic files only;
+no installed game was changed. Receipt checkpoint **b6be827**.
 
-Shared **8d174feb** repairs native playback lifecycle in **Layout/PresentationActivity.cs,
-Playback/NativeMediaPreview.cs and Playback/NativeVideoLayout.cs**. Actual AWE traced
-late Unloaded notifications after remount disabling its still-loaded controls.
-Current-tree reconciliation preserves active-to-hidden history and real departure
-stop/reset. AWE **00f7a2c** retains bounded opt-in DialoguePlaybackTrace and three ScriptsTab hooks
-record the diagnosis without changing playback when tracing is disabled.
+Final Full portable build: **0 warnings/errors; 29 focused tests pass, none skipped**.
+The Windows build passes **759 warnings/0 errors**, with no changed-runtime
+diagnostics. For 8 MiB inputs, final calling-thread allocation observations are
+73,704 bytes loose and 100,472 bytes ZIP. Temporary disk I/O replaces payload
+buffers; no throughput or total-process allocation claim. The initial test run
+passed 28/29: a directory collision raised Windows access-denied rather than the
+expected I/O exception. The corrected test admits only those platform failure
+types and retains cleanup assertions. Nine introduced test diagnostics are fixed.
+[Setup receipt](../AweMultitool/docs/validation/game-setup-streaming-20261007.json).
 
-The actual AWE build passes **759 warnings/0 errors**, with no diagnostics in the
-changed application files. **Seven native interaction checks pass**: initial
-controls, native seeking/timestamps, playback, metadata retention, row replacement
-and Settings return paused at zero. Screenshot visually reviewed; both owned
-consumer windows closed normally. The earlier runner failure expected an export
-button on a header where the existing workflow hides it; its record is retained.
-[Shared receipt](docs/validation/native-remount-lifecycle-20261007.json),
-[consumer receipt](../AweMultitool/docs/validation/dialogue-native-remount-20261007.json),
-[actual screenshot](TestOutput/awe-seek-hint-20261007/retention3/player-metadata.png).
+Shared **6bf1a99b** adds actual ancestor-scroll observations in
+**Playback/PlaybackTimelinePresentation.cs**; the **NativeDialogueProbeWindow.cs**
+hidden-reparent test now requires stop/reset independently of SDK mount flags.
+Full gallery build passes **929 warnings/0 errors**, with no timeline diagnostics.
+The candidate is **not accepted**: four named probe checks pass, but the fifth
+records metadata insertion unloading the native workflow and resetting its clock.
+Loaded hidden-remount branch qualification remains explicitly unestablished.
 
-The wider native probe is **not accepted**: real detach and loaded ancestor-collapse
-observations stop/reset before restoration, but the extra hidden-reparent fixture
-never establishes its required loaded owner. Both failed probes are retained;
-the remaining original metadata/ownership checks were not reached. No further
-fixture retry occurred. Next close that qualification gap and the original
-timestamp-hover issue, while continuing independent AWE implementation work.
-Accepted gitlink **703e34e6** remains; clean working candidate is **8d174feb**.
+Actual AWE starts with the native controls and elapsed/total time. Its first hover
+shows **0:00**, and measured scrolling from 0% to 100% closes that popup while
+retaining paused position zero. **The second hover does not reopen the tooltip**;
+later seek/play/navigation checks are not reached. Both screenshots were visually
+reviewed and the owned window closed normally. Keep that failure separate from
+the earlier seven passing native-control/metadata/replacement/Settings checks.
+[Current native receipt](docs/validation/timeline-scroll-candidate-20261007.json),
+[actual hover screenshot](TestOutput/awe-seek-hint-20261007/timestamp-scroll1/hover-1.png),
+[earlier lifecycle receipt](docs/validation/native-remount-lifecycle-20261007.json).
 
-Earlier independent deliveries remain: AWE **2e2d85a** shared canvas recovery
-(41 focused passes) and **71c089c** complete localized Scenes metadata (ten actual
-GUI checks and reviewed screenshots). No animation retry or new animation
-acceptance occurred in this slice. All six milestones/TB1-TB6 and broader release
-gates remain incomplete. Peer edits, BMT S1 and other application pins are preserved;
-no new backup, clone, payload copy or publication. All owned jobs and GUIs are terminal.
+Next native work: inspect thumb attachment after scrolling and isolate current
+row ownership during metadata insertion. Preserve the visible-tooltip,
+zero-Unloaded and clock-retention assertions. Continue independent AWE workflow
+implementation alongside this work. No additional animation retry occurred.
+Accepted gitlink **703e34e6** remains; clean working candidate is **6bf1a99b**.
+
+Earlier independent deliveries remain: AWE **7a8ad5d** bounded thumbnails (35 tests),
+**2e2d85a** shared canvas recovery (41 tests), and **71c089c** localized Scenes
+metadata (ten GUI checks). All M1-M6/TB1-TB6 scope and broader platform/release
+gates remain incomplete. Peer edits, BMT S1 and other consumer pins are preserved.
+No backup, clone, payload copy or publication; all owned jobs and GUI are terminal.
 
 **Archive export consolidation delivered; media candidate withdrawn (October 7).**
 AWE 5009761 removes the duplicate per-item export result and recovery handling.

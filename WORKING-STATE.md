@@ -12,6 +12,35 @@ consumer integration and release acceptance remain separate states.
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
 **Active: independent AWE workflows and bounded animation work (October 7).**
 
+**Recovery layout and bounded Textures preview completed (October 7).**
+
+AWE **b8bd91b** moves Recovery output/export controls below the workspace and
+reflows commands. The native preview is 189 pixels high in the recorded English
+window; a Shape-only scroll host retains 160 pixels with long translated text.
+Keyboard access, source/selection retention and byte-exact raw export pass.
+
+AWE **bf8271d** adds same-open preview admission: 64 MiB encoded input, 16 Mi pixels,
+and existing bounded frame/OMT allocation policies. CLI/export defaults remain.
+Fresh-selection failure restores the empty hint and clears displayed export state.
+**92 focused tests and seven actual GUI checks pass; final Full portable and Windows
+builds have zero warnings/errors.** Reviewed screenshots and the initial clipped
+layout, four fixed analyzer warnings and missing-hint failure are recorded in the
+[component receipt](../AweMultitool/docs/validation/awe-recovery-layout-texture-limits-20261007.json).
+[Actual Recovery screenshots](docs/awe-visual-review-20260930.html#recovery-layout).
+
+Changed application files: **RecoveryTab.xaml**, **RecoveryTab.xaml.cs**,
+**RecoveryTab.Models.cs**, **TexturesTab.xaml.cs**, **TexturePreviewPreparation.cs**,
+and **TexturePreviewAdmissionTests.cs**. They are committed; no runtime files remain
+under active edit. Both owned GUIs closed normally; builds/tests are terminal.
+An existing status issue remains: the global bar retains a prior error after valid
+preview recovery. Next independent work: clear stale preview status through its
+current owner, and carry qualified actor/prop identity into portrait fallback.
+Animation, richer native fidelity and wider adoption/release gates remain open.
+Canonical Shared runtime **c72d882d**, working consumer **9bfc195d**, and accepted
+gitlink **703e34e6** remain unchanged. BMT S1 is integrated; peer S2/S3/S4 claims,
+pins, mixed dirty documents/locks/license deletion and the full M1-M6/TB1-TB6 scope
+are preserved. No animation retry, backup, payload copy or publication.
+
 **Files image export and native Recovery inspection (October 7).**
 
 AWE **0461ac0** adds **Export displayed image PNG** to Files through the existing

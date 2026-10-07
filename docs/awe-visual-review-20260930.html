@@ -58,6 +58,7 @@
     <p class="notice"><strong>Eye posing remains authored.</strong> These captures do not add or demonstrate gaze tracking toward the viewer. The character GUI also retains its visible “Incomplete preview” warning. Earlier screenshots retain their recorded source versions; the current static export increment does not establish completed migration or a clean release.</p>
   </header>
   <nav aria-label="Review sections">
+    <a href="#recovery-layout">Recovery workspace and long translated text</a>
     <a href="#files-displayed-image">Export the displayed image frame or mip</a>
     <a href="#recovery-inspection">Recovered geometry inspection</a>
     <a href="#reporter-roundtrip">Fresh character export comparison</a>
@@ -80,6 +81,23 @@
     <a href="#jimmy">Historical Jimmy portrait</a>
     <a href="#door">Jimmy Neutron model</a>
   </nav>
+
+  <section id="recovery-layout" aria-labelledby="recovery-layout-title">
+    <h2 id="recovery-layout-title">Recovery: more room for the preview</h2>
+    <p>The output folder and export commands now sit below the entire workspace. At the recorded window size, the English native viewport grows from 120 to 189 pixels high. Long translated commands can scroll while preserving a 160-pixel scene surface. Source, selection and the independent Recovery input remain intact.</p>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/awe-recovery-shape-20261007/layout-check2/01-layout-english.png"><img src="../TestOutput/awe-recovery-shape-20261007/layout-check2/01-layout-english.png" alt="Actual AWE Recovery window with a larger shaded cube preview and output controls below all three panels" loading="lazy"></a></div>
+        <figcaption>English layout. Keyboard Tab reaches the output picker; the selected recovered payload exports byte for byte.</figcaption>
+      </figure>
+      <figure>
+        <div class="image"><a href="../TestOutput/awe-recovery-shape-20261007/layout-check2/02-layout-pseudo.png"><img src="../TestOutput/awe-recovery-shape-20261007/layout-check2/02-layout-pseudo.png" alt="Actual AWE Recovery window with expanded pseudo-localized text and the scene scroll host positioned to reveal the full viewport" loading="lazy"></a></div>
+        <figcaption>Long-string check after scrolling the native preview section. Controls above and below the scene remain in the scrollable content; the output footer remains separate.</figcaption>
+      </figure>
+    </div>
+    <p class="meta">October 7 · AWE layout commit <code>b8bd91b</code> · working Shared <code>9bfc195d</code>. Synthetic recovered geometry, with unresolved source materials explicitly reported. These screenshots do not establish game-rendering or animation fidelity.</p>
+    <p><a href="../../AweMultitool/docs/validation/awe-recovery-layout-texture-limits-20261007.json">Build and interaction receipt</a>. The parallel Textures change refuses oversized previews before pixel allocation and restores its empty hint: <a href="../TestOutput/awe-recovery-shape-20261007/texture-admission-check2/03-policy-refusal.png">actual refusal</a>, <a href="../TestOutput/awe-recovery-shape-20261007/texture-admission-check2/04-recovered.png">subsequent valid frame</a>. The global status bar still retains the previous error after recovery; that remaining behavior is recorded separately.</p>
+  </section>
 
   <section id="files-displayed-image" aria-labelledby="files-displayed-image-title">
     <h2 id="files-displayed-image-title">Files: export the displayed image frame or mip</h2>

@@ -29,11 +29,18 @@ new SceneGranny2SsePointImages, SceneHierarchyPointComparison, SceneSkinBindErro
 SceneSkinPositionCertificate, SceneSkinPositionJoint; Media Models
 ModelGltfGranny2RestPosition and ModelGltfHierarchyProgress. All are committed.
 
-AWE remains at `4fbd3de`, accepted Shared `703e34e6`. Its clean detached working
-submodule is candidate `916ea859`; Full portable build55 is running. Next is one
-bounded Reporter comparison with the original116 Float32 time bits and original
-.0005 position/.1-degree normal limits. Do not infer adoption or conversion
-success from the component tests. No full export retry before useful evidence.
+AWE `2867ff7` records candidate `916ea859`: Full portable build55 passes with563
+warnings/0errors in297.81s. The actual Reporter diagnostic completes in46.2602539s,
+peak108257280B, retaining all116 original Float32 times and original .0005/.1 limits.
+All12 windows now reach vertex137 rather than stopping at41,111 or127, but every
+whole-window verdict still declines. At the same deepest vertex137 the bound
+improves from .000701905272940601 to .0005813578282861719 (about17.17%).
+Receipt: `AweMultitool/docs/validation/native-point-reference-20261006.json`.
+The dominant hierarchy terms remain [.0002572492,.0002163487,.0002469214].
+Next inspect source/destination ancestor correlation at this measured point;
+no further runtime files are claimed yet. No unchanged full export retry,
+new native animated output or accepted pin adoption. Working916ea859 remains
+clean and detached; accepted703e34e6 remains. All owned checks are terminal.
 
 Previous actual consumer `e4a04620` (build54) declined all12 windows, ending at
 vertex137 with .000701905272940601>.0005. Reusing its existing native point image
@@ -50,7 +57,7 @@ remain in `docs/awe-eight-games-visual-review-20261006.html`.
 Bethesda exact-rest S1 source and all peer pins/dirt remain untouched. Author
 Shared in its canonical checkout. Full M1-M6/TB1-TB6, broader corpus, GUI,
 animation and release acceptance remain open. No new backups, worktrees, payload
-copies, WSL, pushes or releases. Component checks are terminal; AWE build55 active.
+copies, WSL, pushes or releases. All owned checks are terminal; the full program remains active.
 
 **Last verified runtime: qualified Granny texture selection (October 5).**
 

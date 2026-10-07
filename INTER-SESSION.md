@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October6: canonical916ea859 combines signed weight correction, correlated native point images and qualified destination integration; Full builds and125Core/40Media pass, no changed-file diagnostics. AWE4fbd3de accepted703e34e6, clean working916ea859; Full candidate build55 running, then unchanged bounded Reporter comparison. No full export/new animated output/adoption claim. BMT S1, peer dirt/pins and full program preserved. |
+| `foundation` | Shared foundation and AWE migration | October6: Shared916ea859 passes125Core/40Media. AWE2867ff7 records Full build55 563/0 and original Reporter12-window comparison: all now reach137; deepest bound .0005813578 vs previous.0007019053, still above.0005. Working916ea859, accepted703e34e6. Next measured ancestor correlation; no new runtime claim/full retry/native animated output/adoption. All checks terminal; BMT S1 and peer dirt/pins preserved, full program incomplete. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,9 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Native point consumer measured - October 6:** Shared916ea859 retains125Core/40Media passes. AWE2867ff7 records Full build55 563/0 and bounded original Reporter diagnostic46.260s/108257280B. All116 requested time bits retained; all12 windows advance to137, but still decline. The same deepest137 improves .0007019053 to.0005813578 (17.17%), above unchanged.0005. Hierarchy tail remains dominant; next inspect qualified ancestor correlation before more implementation/builds. No full retry/new native animated output/accepted pin adoption. Exact receipt native-point-reference-20261006.json and WORKING-STATE hold evidence. All owned jobs terminal, runtime claim released; BMT S1, peer dirt/pins and full scope preserved.
+
 
 - **Native point and weight integration checked - October 6:** Canonical916ea859 adds explicit signed native/written weight correction, raw-amplitude quaternion point correlation and qualified destination reference-image contraction. All original admission, arithmetic, hierarchy cuts, limits and cancellation remain; work prepaid on hits/misses. Full builds and125Core/40Media pass without changed-file diagnostics. Exact receipt granny2-point-reference-20261006.json. AWE4fbd3de accepted703e34e6, clean working916ea859; candidate build55 running before one original bounded Reporter comparison. No new native animated output/full retry/adoption claim. Current source is committed; BMT S1 paths and peer dirt/pins preserved, entire program incomplete.
 

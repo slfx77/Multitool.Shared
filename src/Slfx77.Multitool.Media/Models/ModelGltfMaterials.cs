@@ -62,7 +62,7 @@ internal static class ModelGltfMaterials
         return PlanCore(source, materialIndex, true, coordinateVertexAlpha, cancellationToken);
     }
 
-    /// <summary>Reports whether the admitted output material samples a normal texture, the only glTF reader of TANGENT.</summary>
+    /// <summary>Reports whether the admitted output material samples a base or clearcoat normal texture consuming TANGENT.</summary>
     /// <param name="source">The original document supplying the material and image domains.</param>
     /// <param name="materialIndex">The consuming primitive's material index, or null for the glTF default material.</param>
     /// <returns>
@@ -73,7 +73,24 @@ internal static class ModelGltfMaterials
     /// <exception cref="ArgumentOutOfRangeException">The material index is outside the document.</exception>
     internal static bool ReadsTangents(ModelDocument source, int? materialIndex)
     {
-        return Material(source, materialIndex) is { NormalTexture: { } normal } && !Unresolved(source, normal);
+        var material = Material(source, materialIndex);
+        return (material?.NormalTexture is { } normal && !Unresolved(source, normal)) ||
+               (material?.ClearcoatNormalTexture is { } coatNormal && !Unresolved(source, coatNormal));
+    }
+
+    /// <summary>Requires an explicit tangent space for an emitted clearcoat normal map without a resolved base normal map.</summary>
+    /// <param name="document">The source document supplying exact material and image identities.</param>
+    /// <param name="primitive">Only the primitive selected for emission, without inspecting unrelated meshes.</param>
+    /// <returns>A blocking explanation when the emitted coat map lacks vertex normals or tangents; otherwise null.</returns>
+    internal static string? ClearcoatBasisLimitation(ModelDocument document, ScenePrimitive primitive)
+    {
+        ArgumentNullException.ThrowIfNull(primitive);
+        var material = Material(document, primitive.MaterialIndex);
+        if (material?.ClearcoatNormalTexture is not { } coatNormal || Unresolved(document, coatNormal) ||
+            (material.NormalTexture is { } baseNormal && !Unresolved(document, baseNormal))) return null;
+        return primitive.NormalMode != SceneNormalMode.Vertex || primitive.Tangents is null
+            ? "Clearcoat normal mapping requires vertex normals and tangents, or a resolved base normal map to define its tangent space."
+            : null;
     }
 
     /// <summary>
@@ -421,7 +438,8 @@ internal static class ModelGltfMaterials
             ("metallic-roughness", material.MetallicRoughnessTexture),
             ("specular", material.SpecularTexture), ("specular-color", material.SpecularColorTexture),
             ("occlusion", material.OcclusionTexture), ("emissive", material.EmissiveTexture),
-            ("transmission", material.TransmissionTexture)
+            ("transmission", material.TransmissionTexture), ("clearcoat", material.ClearcoatTexture),
+            ("clearcoat-roughness", material.ClearcoatRoughnessTexture), ("clearcoat-normal", material.ClearcoatNormalTexture)
         ];
     }
 
@@ -703,16 +721,23 @@ internal static class ModelGltfMaterials
         if (material.LightingModel is not (SceneLightingModel.Lambert or SceneLightingModel.MetallicRoughness))
             Block(rows, limitations, index, "material/lighting-domain", "material.lighting-unlowered",
                 "An ordinary material still names an unlowered lighting model; only source-declared Phong/Blinn-Phong projection is available here.");
+#pragma warning disable S1244 // Only the exact glTF default can be omitted without losing the authored scalar.
+        if (material.ClearcoatNormalTexture is null && !material.ClearcoatNormalScale.Equals(1f))
+            Block(rows, limitations, index, "material/clearcoat-normal-scale", "material.clearcoat-normal-scale-unbound",
+                "glTF cannot retain a nondefault clearcoat normal scale without its normal texture; the value is not discarded.");
+#pragma warning restore S1244
         if (material.Unlit && (material.HasLightingMaps || material.EmissiveFactor != Vector3.Zero ||
                                material.EmissiveStrength != 1 ||
                                material.SpecularColorFactor != Vector3.One || material.IndexOfRefraction != 1.5f ||
-                               material.TransmissionFactor != 0))
+                               material.TransmissionFactor != 0 || material.HasClearcoat))
             Block(rows, limitations, index, "material/unlit-inputs", "material.unlit-folding-unavailable",
                 "The unlit material retains lighting maps, emission, specular color or nondefault IOR. Required folding is unavailable; these inputs cannot be discarded.");
         if (!Unit(material.BaseColor.X) || !Unit(material.BaseColor.Y) || !Unit(material.BaseColor.Z) ||
             !Unit(material.BaseColor.W) ||
             !Unit(material.AlphaCutoff) || !Enum.IsDefined(material.AlphaMode) || !Unit(material.MetallicFactor) ||
             !Unit(material.RoughnessFactor) ||
+            !Unit(material.ClearcoatFactor) || !Unit(material.ClearcoatRoughnessFactor) ||
+            !float.IsFinite(material.ClearcoatNormalScale) ||
             !Unit(material.SpecularFactor) || !Unit(material.TransmissionFactor) || !Unit(material.OcclusionStrength) ||
             !Unit(material.EmissiveFactor.X) ||
             !Unit(material.EmissiveFactor.Y) || !Unit(material.EmissiveFactor.Z) ||
@@ -804,6 +829,12 @@ internal static class ModelGltfMaterials
             IndexOfRefraction = source.IndexOfRefraction,
             TransmissionFactor = source.TransmissionFactor,
             TransmissionTexture = Map(source.TransmissionTexture, remap, cancellationToken, omittedImages),
+            ClearcoatFactor = source.ClearcoatFactor,
+            ClearcoatRoughnessFactor = source.ClearcoatRoughnessFactor,
+            ClearcoatNormalScale = source.ClearcoatNormalScale,
+            ClearcoatTexture = Map(source.ClearcoatTexture, remap, cancellationToken, omittedImages),
+            ClearcoatRoughnessTexture = Map(source.ClearcoatRoughnessTexture, remap, cancellationToken, omittedImages),
+            ClearcoatNormalTexture = Map(source.ClearcoatNormalTexture, remap, cancellationToken, omittedImages),
             SpecularTexture = specular, SpecularFactor = source.SpecularFactor,
             SpecularColorTexture = Map(source.SpecularColorTexture, remap, cancellationToken, omittedImages),
             SpecularColorFactor = source.SpecularColorFactor,

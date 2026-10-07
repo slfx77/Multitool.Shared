@@ -18,8 +18,11 @@ internal readonly struct SceneTextureCoordinateSelection
     private readonly SceneTextureCoordinateChannel _emissive;
     private readonly SceneTextureCoordinateChannel _specularColor;
     private readonly SceneTextureCoordinateChannel _transmission;
+    private readonly SceneTextureCoordinateChannel _clearcoat;
+    private readonly SceneTextureCoordinateChannel _clearcoatRoughness;
+    private readonly SceneTextureCoordinateChannel _clearcoatNormal;
 
-    /// <summary>Borrows the eight map domains from one validated primitive and its exact material.</summary>
+    /// <summary>Borrows the eleven map domains from one validated primitive and its exact material.</summary>
     /// <param name="primitive">The source geometry whose extra UV sets match its complete vertex domain.</param>
     /// <param name="material">The bound material, or null for the native default surface.</param>
     /// <param name="sampledPose">Optional coherent pose supplying transforms for exact original layer occurrences.</param>
@@ -48,6 +51,12 @@ internal readonly struct SceneTextureCoordinateSelection
             SceneTextureLayerRole.SpecularColor, sampledPose, materialIndex);
         _transmission = Channel(primitive, material, material?.TransmissionTexture, SceneTextureLayerRole.Transmission,
             sampledPose, materialIndex);
+        _clearcoat = Channel(primitive, material, material?.ClearcoatTexture, SceneTextureLayerRole.Clearcoat,
+            sampledPose, materialIndex);
+        _clearcoatRoughness = Channel(primitive, material, material?.ClearcoatRoughnessTexture,
+            SceneTextureLayerRole.ClearcoatRoughness, sampledPose, materialIndex);
+        _clearcoatNormal = Channel(primitive, material, material?.ClearcoatNormalTexture,
+            SceneTextureLayerRole.ClearcoatNormal, sampledPose, materialIndex);
     }
 
     /// <summary>Resolves one original layer ordinal before borrowing its sampled transform once for the draw.</summary>
@@ -68,7 +77,7 @@ internal readonly struct SceneTextureCoordinateSelection
             layer >= 0 ? sampledPose!.GetTextureLayerTransform(materialIndex, layer) : null);
     }
 
-    /// <summary>Reads the eight independently selected coordinates for the original vertex identity.</summary>
+    /// <summary>Reads the eleven independently selected coordinates for the original vertex identity.</summary>
     /// <param name="vertexIndex">The original vertex index in each validated parallel domain.</param>
     /// <param name="primary">That vertex's unchanged primary coordinates.</param>
     /// <returns>One fixed-size value retaining authored coordinates, including values outside [0,1].</returns>
@@ -78,6 +87,8 @@ internal readonly struct SceneTextureCoordinateSelection
             _baseColor.Read(vertexIndex, primary), _normal.Read(vertexIndex, primary),
             _occlusion.Read(vertexIndex, primary), _metallicRoughness.Read(vertexIndex, primary),
             _specular.Read(vertexIndex, primary), _emissive.Read(vertexIndex, primary),
-            _specularColor.Read(vertexIndex, primary), _transmission.Read(vertexIndex, primary));
+            _specularColor.Read(vertexIndex, primary), _transmission.Read(vertexIndex, primary),
+            _clearcoat.Read(vertexIndex, primary), _clearcoatRoughness.Read(vertexIndex, primary),
+            _clearcoatNormal.Read(vertexIndex, primary));
     }
 }

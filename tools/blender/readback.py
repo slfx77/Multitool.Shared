@@ -868,7 +868,8 @@ def _source_geometry(bpy, entries, manifest, include_values):
 def _source_material_bindings(value):
     """Collect typed material bindings only; opaque extras/native payload keys never become executable policy."""
     for key in ("texture", "normalTexture", "metallicRoughnessTexture", "specularTexture", "specularColorTexture",
-                "occlusionTexture", "emissiveTexture", "transmissionTexture"):
+                "occlusionTexture", "emissiveTexture", "transmissionTexture", "clearcoatTexture",
+                "clearcoatRoughnessTexture", "clearcoatNormalTexture"):
         if value.get(key) is not None:
             yield value[key]
     for layer in (value.get("source") or {}).get("layers") or []:

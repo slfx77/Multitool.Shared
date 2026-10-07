@@ -36,6 +36,7 @@ internal static class BlenderPackageMaterialMapper
     /// <returns>The complete material row.</returns>
     internal static BlenderPackageMaterialManifest MapMaterial(SceneMaterial material, BlendDisplayRecipe? display)
     {
+        var coat = BlendClearcoat.IsDeclared(material);
         return new BlenderPackageMaterialManifest(
             material.Name, ToArray(material.BaseColor), MapOptionalBinding(material.Texture), Name(material.AlphaMode),
             material.AlphaCutoff, material.DoubleSided, material.Unlit, Name(material.LightingModel),
@@ -49,7 +50,11 @@ internal static class BlenderPackageMaterialMapper
             MapOptionalBinding(material.EmissiveTexture),
             ToArray(material.EmissiveFactor), material.EmissiveStrength, MapSource(material.Source),
             MapRenderState(material.RenderState, display),
-            material.ExtrasJson, material.TransmissionFactor, MapOptionalBinding(material.TransmissionTexture));
+            material.ExtrasJson, material.TransmissionFactor, MapOptionalBinding(material.TransmissionTexture),
+            coat ? material.ClearcoatFactor : null, coat ? material.ClearcoatRoughnessFactor : null,
+            MapOptionalBinding(material.ClearcoatTexture),
+            MapOptionalBinding(material.ClearcoatRoughnessTexture), MapOptionalBinding(material.ClearcoatNormalTexture),
+            coat ? material.ClearcoatNormalScale : null);
     }
 
     /// <summary>Maps an optional binding.</summary>
@@ -93,7 +98,8 @@ internal static class BlenderPackageMaterialMapper
             ToOptionalArray(source.EmissiveColor), source.EmissiveMultiplier, source.IndexOfRefraction,
             source.MetallicFactor,
             source.RoughnessFactor, source.SpecularFactor, source.NormalScale, source.OcclusionStrength, normalGreen,
-            source.TransmissionFactor);
+            source.TransmissionFactor, source.ClearcoatFactor, source.ClearcoatRoughnessFactor,
+            source.ClearcoatNormalScale);
     }
 
     /// <summary>Maps one layer occurrence with its swizzle and both equations.</summary>

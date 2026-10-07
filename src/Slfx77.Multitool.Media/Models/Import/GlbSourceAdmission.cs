@@ -170,6 +170,14 @@ internal static class GlbSourceAdmission
                         continue;
                     }
 
+                    if (extension.Name == GlbMaterialClearcoatReader.ExtensionName)
+                    {
+                        if (location != GlbSourceLocation.Material)
+                            throw new NotSupportedException("KHR_materials_clearcoat is only represented on material objects.");
+                        GlbMaterialClearcoatReader.Validate(member.Value);
+                        continue;
+                    }
+
                     var collection = extension.Name == "MSFT_texture_dds" ? "textures" : "materials";
                     if (!path.StartsWith("$." + collection + "[", StringComparison.Ordinal) ||
                         path.LastIndexOf('.') != 1)
@@ -203,12 +211,14 @@ internal static class GlbSourceAdmission
             (GlbSourceLocation.MaterialExtensions, "KHR_materials_specular") => GlbSourceLocation.Specular,
             (GlbSourceLocation.MaterialExtensions, GlbMaterialTransmissionReader.ExtensionName) => GlbSourceLocation
                 .Transmission,
+            (GlbSourceLocation.MaterialExtensions, GlbMaterialClearcoatReader.ExtensionName) => GlbSourceLocation.Clearcoat,
             (GlbSourceLocation.Material, "normalTexture" or "occlusionTexture" or "emissiveTexture") =>
                 GlbSourceLocation.TextureInfo,
             (GlbSourceLocation.MetallicRoughness, "baseColorTexture" or "metallicRoughnessTexture") => GlbSourceLocation
                 .TextureInfo,
             (GlbSourceLocation.Specular, "specularTexture" or "specularColorTexture") => GlbSourceLocation.TextureInfo,
             (GlbSourceLocation.Transmission, "transmissionTexture") => GlbSourceLocation.TextureInfo,
+            (GlbSourceLocation.Clearcoat, "clearcoatTexture" or "clearcoatRoughnessTexture" or "clearcoatNormalTexture") => GlbSourceLocation.TextureInfo,
             _ => GlbSourceLocation.Other
         };
     }
@@ -218,7 +228,7 @@ internal static class GlbSourceAdmission
     {
         if (name is not ("KHR_materials_unlit" or "KHR_materials_specular" or "KHR_materials_emissive_strength" or
             "MSFT_texture_dds" or GlbTextureTransformReader.ExtensionName or GlbMaterialIorReader.ExtensionName or
-            GlbMaterialTransmissionReader.ExtensionName or "KHR_animation_pointer"
+            GlbMaterialTransmissionReader.ExtensionName or GlbMaterialClearcoatReader.ExtensionName or "KHR_animation_pointer"
             or GlbNodeVisibilityReader.ExtensionName or
             GlbMeshQuantizationAdmission.ExtensionName))
             throw new NotSupportedException($"GLB extension '{name}' at {path} is not represented by this importer.");

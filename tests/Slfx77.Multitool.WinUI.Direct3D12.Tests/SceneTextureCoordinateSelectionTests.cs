@@ -57,7 +57,8 @@ public sealed class SceneTextureCoordinateSelectionTests
         var primary = new Vector2(-3.25f, 9.5f);
         var selected = selection.Read(1, primary);
         Assert.Equal(
-            new SceneGpuTextureCoordinates(primary, primary, primary, primary, primary, primary, primary, primary),
+            new SceneGpuTextureCoordinates(primary, primary, primary, primary, primary, primary, primary, primary,
+                primary, primary, primary),
             selected);
     }
 

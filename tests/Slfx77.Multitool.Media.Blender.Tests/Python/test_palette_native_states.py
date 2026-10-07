@@ -10,7 +10,7 @@ import unittest
 
 
 IMPORTER = Path(__file__).resolve().parents[3] / "src/Slfx77.Multitool.Media.Blender/Python/import_model.py"
-FUNCTIONS = {"PackageError", "RawJson", "_enum", "_optional_int", "_json", "_json_write", "_is_number_list",
+FUNCTIONS = {"_construction_version", "_clearcoat_declared", "_clearcoat_limitation", "_clearcoat_layer_projection", "PackageError", "RawJson", "_enum", "_optional_int", "_json", "_json_write", "_is_number_list",
              "_set_prop", "_native_owners", "_attach_native_states", "_check_manifest", "_evaluation_version",
              "_reflection_rule", "_animation_visibility_rest", "_source_transmission_declared", "_animation_sources_validate",
              "_static_native_hierarchy", "_animation_native_layout", "_animation_hierarchy_bounds", "_animation_normal_manifest"}

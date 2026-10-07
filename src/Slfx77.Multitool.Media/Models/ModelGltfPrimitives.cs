@@ -100,9 +100,15 @@ internal static class ModelGltfPrimitives
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(source);
-        return PlanCore(source, primitiveTarget, outputMetersPerUnit, reverseWinding, signedLanes,
+        var plan = PlanCore(source, primitiveTarget, outputMetersPerUnit, reverseWinding, signedLanes,
             ModelGltfMaterials.ReadsTangents(document, source.MaterialIndex),
             ModelGltfMaterials.WritesUnitVertexAlpha(document, source.MaterialIndex), cancellationToken);
+        var limitation = ModelGltfMaterials.ClearcoatBasisLimitation(document, source);
+        if (limitation is null) return plan;
+        var row = new ModelFidelityRow(primitiveTarget, "material/clearcoat-normal-basis", ModelFidelityOutcome.Degraded,
+            "material.clearcoat-normal-basis-unsupported", limitation);
+        return new ModelGltfPrimitivePlan([.. plan.Fidelity, row],
+            plan.Limitation is null ? limitation : plan.Limitation + " " + limitation);
     }
 
     /// <summary>Consumes selected colors from the original source and composes them into separately lowered geometry.</summary>
@@ -179,6 +185,9 @@ internal static class ModelGltfPrimitives
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(source);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (ModelGltfMaterials.ClearcoatBasisLimitation(document, source) is { } limitation)
+            throw new InvalidDataException(limitation);
         return ApplyCore(source, primitiveTarget, outputMetersPerUnit, reverseWinding, signedLanes,
             ModelGltfMaterials.ReadsTangents(document, source.MaterialIndex),
             ModelGltfMaterials.WritesUnitVertexAlpha(document, source.MaterialIndex), cancellationToken);

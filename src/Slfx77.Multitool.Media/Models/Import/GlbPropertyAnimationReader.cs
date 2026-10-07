@@ -17,7 +17,8 @@ internal static class GlbPropertyAnimationReader
     [
         SceneTextureLayerRole.BaseColor, SceneTextureLayerRole.Normal, SceneTextureLayerRole.Specular,
         SceneTextureLayerRole.SpecularColor, SceneTextureLayerRole.Glow, SceneTextureLayerRole.Occlusion,
-        SceneTextureLayerRole.MetallicRoughness, SceneTextureLayerRole.Transmission
+        SceneTextureLayerRole.MetallicRoughness, SceneTextureLayerRole.Transmission,
+        SceneTextureLayerRole.Clearcoat, SceneTextureLayerRole.ClearcoatRoughness, SceneTextureLayerRole.ClearcoatNormal
     ]);
 
     /// <summary>Returns the exact texture-info pointer relative to a material, without merging equal bindings.</summary>
@@ -36,6 +37,9 @@ internal static class GlbPropertyAnimationReader
             SceneTextureLayerRole.Occlusion => "/occlusionTexture",
             SceneTextureLayerRole.MetallicRoughness => "/pbrMetallicRoughness/metallicRoughnessTexture",
             SceneTextureLayerRole.Transmission => "/extensions/KHR_materials_transmission/transmissionTexture",
+            SceneTextureLayerRole.Clearcoat => "/extensions/KHR_materials_clearcoat/clearcoatTexture",
+            SceneTextureLayerRole.ClearcoatRoughness => "/extensions/KHR_materials_clearcoat/clearcoatRoughnessTexture",
+            SceneTextureLayerRole.ClearcoatNormal => "/extensions/KHR_materials_clearcoat/clearcoatNormalTexture",
             _ => throw new ArgumentOutOfRangeException(nameof(role))
         };
     }

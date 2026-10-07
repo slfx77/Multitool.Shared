@@ -18,7 +18,7 @@ def _load_functions():
     """Load only source definitions used by the recipe and runtime guard, with an explicit mocked Blender surface."""
     path = Path(__file__).resolve().parents[3] / "src/Slfx77.Multitool.Media.Blender/Python/import_model.py"
     parsed = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
-    wanted = {"Package", "PackageError", "_read_bind_projection", "_skin_joint_plan", "_row_major_array",
+    wanted = {"_construction_version", "_clearcoat_declared", "_clearcoat_limitation", "_clearcoat_layer_projection", "Package", "PackageError", "_read_bind_projection", "_skin_joint_plan", "_row_major_array",
               "_to_matrix", "_from_matrix", "_is_rigid", "_rigid_part", "_measure_bind_projection",
               "_verify_bind_projections", "_check_manifest", "_evaluation_version", "_reflection_rule", "_summary", "_animation_visibility_rest",
               "_source_transmission_declared", "_animation_sources_validate",

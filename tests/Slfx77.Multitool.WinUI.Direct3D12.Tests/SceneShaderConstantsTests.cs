@@ -58,21 +58,22 @@ public sealed class SceneShaderConstantsTests
             ref Unsafe.As<Vector4, byte>(ref Unsafe.AsRef(in field)));
     }
 
-    /// <summary>The complete upload fits beside three one-DWORD descriptor tables.</summary>
+    /// <summary>The complete upload fits beside four one-DWORD descriptor tables.</summary>
     [Fact]
     public void TheDwordCountTheByteLengthAndTheActualSizeAllAgree()
     {
         // Three independent statements of one number. The root signature is built from the first,
         // the upload from the second, and the copy from the third.
-        Assert.Equal(208, SceneShaderConstants.ByteLength);
-        Assert.Equal(52u, SceneShaderConstants.DwordCount);
-        Assert.Equal(208, Unsafe.SizeOf<SceneShaderConstants>());
+        Assert.Equal(224, SceneShaderConstants.ByteLength);
+        Assert.Equal(56u, SceneShaderConstants.DwordCount);
+        Assert.Equal(224, Unsafe.SizeOf<SceneShaderConstants>());
         Assert.Equal(SceneShaderConstants.ByteLength, (int)SceneShaderConstants.DwordCount * sizeof(uint));
-        Assert.Equal(55u, SceneShaderConstants.DwordCount + 3);
+        Assert.Equal(60u, SceneShaderConstants.DwordCount + 4);
         Assert.Equal(1, Constants().AmbientColor.W);
         Assert.Equal(Vector2.One, Constants().SpecularColorGB);
         Assert.Equal(0f, Constants().TransmissionFactor);
         Assert.Equal(0f, Constants().Padding);
+        Assert.Equal(Vector4.Zero, Constants().Clearcoat);
     }
 
     /// <summary>Every field matches the HLSL register layout.</summary>
@@ -92,6 +93,7 @@ public sealed class SceneShaderConstantsTests
         Assert.Equal(144, OffsetOf(constants, constants.Pbr));
         Assert.Equal(160, OffsetOf(constants, constants.View));
         Assert.Equal(176, OffsetOf(constants, constants.Emission));
+        Assert.Equal(208, OffsetOf(constants, constants.Clearcoat));
         Assert.Equal(192, (int)Unsafe.ByteOffset(
             ref Unsafe.AsRef(in Unsafe.As<SceneShaderConstants, byte>(ref Unsafe.AsRef(in constants))),
             ref Unsafe.As<Vector2, byte>(ref Unsafe.AsRef(in constants.SpecularColorGB))));
@@ -254,9 +256,9 @@ public sealed class SceneShaderConstantsTests
     [Fact]
     public void TheFieldsTogetherAccountForTheWholePayload()
     {
-        // A matrix, eight four-component vectors, one two-component vector and two scalar lanes occupy 208 bytes. Additional alignment padding
+        // A matrix, nine four-component vectors, one two-component vector and two scalar lanes occupy 224 bytes. Additional alignment padding
         // would have to move both constants with it, and this is what says so.
         Assert.Equal(SceneShaderConstants.ByteLength,
-            Unsafe.SizeOf<Matrix4x4>() + 8 * Unsafe.SizeOf<Vector4>() + Unsafe.SizeOf<Vector2>() + 2 * sizeof(float));
+            Unsafe.SizeOf<Matrix4x4>() + 9 * Unsafe.SizeOf<Vector4>() + Unsafe.SizeOf<Vector2>() + 2 * sizeof(float));
     }
 }

@@ -124,6 +124,15 @@ public sealed record BlenderPackageManifest(
     /// <summary>Requires exact evaluated true-rest pose channels before animation actions are installed.</summary>
     public const int MeasuredRestChannelsPackageVersion = 17;
 
+    /// <summary>Requires independent clearcoat material construction without changing prior hierarchy protocols.</summary>
+    public const int ClearcoatPackageVersion = 18;
+
+    /// <summary>
+    ///     For version eighteen, the original construction protocol from two through seventeen. Its complete admission
+    ///     and evaluation requirements remain mandatory; absent for earlier packages.
+    /// </summary>
+    public int? ConstructionVersion { get; init; }
+
     /// <summary>All original clips in source order, including metadata-only clips without executable numeric actions.</summary>
     public IReadOnlyList<BlenderPackageAnimationSourceManifest>? AnimationSources { get; init; }
 

@@ -709,10 +709,13 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                 (material?.SpecularTexture is not null ? 2 : 0) |
                 (material?.EmissiveTexture is not null ? 4 : 0) |
                 (material?.SpecularColorTexture is not null ? 8 : 0) |
-                (material?.TransmissionTexture is not null ? 16 : 0)),
+                (material?.TransmissionTexture is not null ? 16 : 0) |
+                (material?.ClearcoatTexture is not null ? 32 : 0) |
+                (material?.ClearcoatRoughnessTexture is not null ? 64 : 0)),
             inspection
                 ? new Vector3(0, BitConverter.UInt32BitsToSingle(checked((uint)instanceIndex + 1)), 0)
-                : sampledMaterial.SpecularColor, material?.TransmissionFactor ?? 0);
+                : sampledMaterial.SpecularColor, material?.TransmissionFactor ?? 0,
+            SceneShaderConstants.CreateClearcoatFlags(material, primitive));
         commands.SetPipelineState(inspection
             ? _pipeline!.GetInspectionPipeline(material?.DoubleSided == true, winding, _parameters.Wireframe)
             : _pipeline!.GetPipeline(pipelineAlphaMode, material?.DoubleSided == true, winding, sky, _parameters.Wireframe,

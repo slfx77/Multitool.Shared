@@ -121,6 +121,12 @@ internal static class GlbGeometryReader
 
         if (primitive.Material is { } material)
         {
+            if (material.FindChannel("ClearCoatNormal")?.Texture is not null &&
+                material.FindChannel("Normal")?.Texture is null &&
+                (primitive.GetVertexAccessor("NORMAL") is null ||
+                 primitive.GetVertexAccessor("TANGENT") is null))
+                throw new InvalidDataException(
+                    "A glTF clearcoat normal texture requires NORMAL and TANGENT attributes or a base normal texture.");
             foreach (var channel in material.Channels)
             {
                 context.Check();

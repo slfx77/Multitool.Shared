@@ -26,6 +26,7 @@ internal enum GlbSourceLocation
 
     /// <summary>A material's supported transmission extension object.</summary>
     Transmission,
+    Clearcoat,
 
     /// <summary>One of the supported material texture-info objects.</summary>
     TextureInfo,

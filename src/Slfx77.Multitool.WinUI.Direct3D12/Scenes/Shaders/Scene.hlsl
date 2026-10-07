@@ -33,12 +33,15 @@ cbuffer SceneConstants : register(b0)
     float4 Pbr;
     // XYZ: eye position for perspective (W=1), or direction toward viewer for orthographic (W=0).
     float4 View;
-    // XYZ: linear emission; W: texture bits (1 metallic-roughness, 2 specular strength, 4 emissive, 8 specular color).
+    // XYZ: linear emission; W: map bits (1 MR, 2 specular, 4 emissive, 8 specular color,
+    // 16 transmission, 32 clearcoat strength, 64 clearcoat roughness).
     float4 Emission;
     // Ordinary shading: linear specular green/blue. Inspection: X retains original instance+1 bits.
     float2 SpecularColorGB;
     float TransmissionFactor;
     float ConstantPadding;
+    // X/Y: coat strength/roughness, Z: independent normal XY scale, W: normal basis (0/1/2).
+    float4 Clearcoat;
 };
 
 Texture2D<float4> BaseTexture : register(t0);
@@ -57,10 +60,16 @@ Texture2D<float4> SpecularColorTexture : register(t6);
 SamplerState SpecularColorSampler : register(s6);
 Texture2D<float4> TransmissionTexture : register(t7);
 SamplerState TransmissionSampler : register(s7);
-Texture2D<float4> OpaqueScene : register(t8);
-SamplerState OpaqueSampler : register(s8);
+Texture2D<float4> ClearcoatTexture : register(t8);
+SamplerState ClearcoatSampler : register(s8);
+Texture2D<float4> ClearcoatRoughnessTexture : register(t9);
+SamplerState ClearcoatRoughnessSampler : register(s9);
+Texture2D<float4> ClearcoatNormalTexture : register(t10);
+SamplerState ClearcoatNormalSampler : register(s10);
+Texture2D<float4> OpaqueScene : register(t11);
+SamplerState OpaqueSampler : register(s11);
 #if SCENE_TRANSMISSION_SAMPLES
-Texture2DMS<float4, 4> OpaqueSceneSamples : register(t9);
+Texture2DMS<float4, 4> OpaqueSceneSamples : register(t12);
 #endif
 
 struct FullscreenPixel
@@ -117,6 +126,9 @@ struct VertexInput
     float2 EmissiveTexCoord : TEXCOORD5;
     float2 SpecularColorTexCoord : TEXCOORD6;
     float2 TransmissionTexCoord : TEXCOORD7;
+    float2 ClearcoatTexCoord : TEXCOORD8;
+    float2 ClearcoatRoughnessTexCoord : TEXCOORD9;
+    float2 ClearcoatNormalTexCoord : TEXCOORD10;
 };
 
 struct PixelInput
@@ -134,9 +146,12 @@ struct PixelInput
     float2 EmissiveTexCoord : TEXCOORD5;
     float2 SpecularColorTexCoord : TEXCOORD6;
     float2 TransmissionTexCoord : TEXCOORD7;
-    float3 WorldPosition : TEXCOORD8;
+    float2 ClearcoatTexCoord : TEXCOORD8;
+    float2 ClearcoatRoughnessTexCoord : TEXCOORD9;
+    float2 ClearcoatNormalTexCoord : TEXCOORD10;
+    float3 WorldPosition : TEXCOORD11;
     // Nonnegative witness: zero only where every contributing vertex has exactly opaque alpha.
-    float NonOpaqueVertex : TEXCOORD9;
+    float NonOpaqueVertex : TEXCOORD12;
 };
 
 // Multiplies already-world-space vertices by the supplied row-major view/projection.
@@ -157,6 +172,9 @@ PixelInput VSMain(VertexInput input)
     output.EmissiveTexCoord = input.EmissiveTexCoord;
     output.SpecularColorTexCoord = input.SpecularColorTexCoord;
     output.TransmissionTexCoord = input.TransmissionTexCoord;
+    output.ClearcoatTexCoord = input.ClearcoatTexCoord;
+    output.ClearcoatRoughnessTexCoord = input.ClearcoatRoughnessTexCoord;
+    output.ClearcoatNormalTexCoord = input.ClearcoatNormalTexCoord;
     output.WorldPosition = input.Position;
     return output;
 }
@@ -198,12 +216,12 @@ float3 FlatSurfaceNormal(float3 position)
 // screen normal makes the result independent of viewport Y direction and reflected
 // placements. Singular UVs or undefined projected geometry leave a zero basis.
 // Derivatives must be evaluated before alpha rejection or other varying branches.
-void DerivativeNormalBasis(PixelInput input, out float3 tangent, out float3 bitangent)
+void DerivativeNormalBasis(PixelInput input, float2 normalTexCoord, out float3 tangent, out float3 bitangent)
 {
     float3 dx = ddx(input.WorldPosition);
     float3 dy = ddy(input.WorldPosition);
-    float2 ux = ddx(input.NormalTexCoord);
-    float2 uy = ddy(input.NormalTexCoord);
+    float2 ux = ddx(normalTexCoord);
+    float2 uy = ddy(normalTexCoord);
     float3 normal = UnitNormalOrZero(input.Normal);
     tangent = 0.0f;
     bitangent = 0.0f;
@@ -252,22 +270,23 @@ void DerivativeNormalBasis(PixelInput input, out float3 tangent, out float3 bita
 // Derivative bases already have common normalization; do not erase their UV scale.
 // They retain the UV gradient directions on both faces, matching AWE's derivative
 // viewer convention: only the geometric normal reverses on a back face.
-float3 ApplyNormalMap(float3 tangent, float3 bitangent, float3 normal, bool frontFace, float3 mapped)
+float3 ApplyNormalMap(float3 tangent, float3 bitangent, float3 normal, bool frontFace, float3 mapped,
+    float basisMode, float normalScale)
 {
     float3 result = normal;
     float tLengthSquared = dot(tangent, tangent);
     float bLengthSquared = dot(bitangent, bitangent);
-    float minimumLength = Maps.x == 2.0f ? 0.0f : 1e-6f;
+    float minimumLength = basisMode == 2.0f ? 0.0f : 1e-6f;
     if (tLengthSquared > minimumLength && bLengthSquared > minimumLength &&
         isfinite(tLengthSquared) && isfinite(bLengthSquared))
     {
-        if (Maps.x != 2.0f)
+        if (basisMode != 2.0f)
         {
             tangent *= rsqrt(tLengthSquared);
             bitangent *= rsqrt(bLengthSquared);
         }
-        if (!frontFace && Maps.x != 2.0f) bitangent = -bitangent;
-        mapped.xy *= Maps.y;
+        if (!frontFace && basisMode != 2.0f) bitangent = -bitangent;
+        mapped.xy *= normalScale;
         float3 candidate = UnitNormalOrZero(mul(mapped, float3x3(tangent, bitangent, normal)));
         if (any(candidate != 0.0f)) result = candidate;
     }
@@ -306,6 +325,31 @@ float3 MetallicRoughnessLight(float3 color, float3 normal, float3 view,
             float3 dielectric = (1.0f - transmission) * diffuseWeight * color / pi + dielectricFresnel * microfacet;
             float3 metal = (color + (1.0f - color) * grazing) * microfacet;
             result = lerp(dielectric, metal, metallic) * nDotL * LightDirectionAndIntensity.w;
+        }
+    }
+    return result;
+}
+
+// KHR_materials_clearcoat's achromatic GGX/Smith coat lobe without Fresnel.
+// The IOR-1.5 view-normal Schlick layer weight is applied once to this lobe and the complete base below.
+float ClearcoatLight(float3 normal, float3 view, float roughness)
+{
+    float nDotL = saturate(dot(normal, LightDirectionAndIntensity.xyz));
+    float nDotV = saturate(dot(normal, view));
+    float result = 0.0f;
+    if (nDotL > 0.0f && nDotV > 0.0f)
+    {
+        float3 halfVector = UnitNormalOrZero(view + LightDirectionAndIntensity.xyz);
+        float nDotH = saturate(dot(normal, halfVector));
+        if (nDotH > 0.0f)
+        {
+            float alpha = max(roughness * roughness, 0.0001f);
+            float a2 = alpha * alpha;
+            float denominator = (1.0f - nDotH * nDotH) + nDotH * nDotH * a2;
+            float distribution = a2 / (3.14159265358979323846f * denominator * denominator);
+            float visibilityL = nDotL + sqrt(a2 + (1.0f - a2) * nDotL * nDotL);
+            float visibilityV = nDotV + sqrt(a2 + (1.0f - a2) * nDotV * nDotV);
+            result = distribution / (visibilityL * visibilityV) * nDotL * LightDirectionAndIntensity.w;
         }
     }
     return result;
@@ -448,8 +492,17 @@ float4 ShadeSurface(PixelInput input, bool frontFace, out float coverage, out fl
     uint extraMaps = (uint)Emission.w;
     float3 tangent = input.Tangent;
     float3 bitangent = input.Bitangent;
+    float coat = Clearcoat.x;
+    float coatRoughness = Clearcoat.y;
+    float3 coatMapped = float3(0.0f, 0.0f, 1.0f);
+    float3 coatTangent = input.Tangent;
+    float3 coatBitangent = input.Bitangent;
     // These draw-constant branches skip unused fetches without diverging within a quad.
-    [branch] if (Maps.x == 2.0f) DerivativeNormalBasis(input, tangent, bitangent);
+    [branch] if (Maps.x == 2.0f) DerivativeNormalBasis(input, input.NormalTexCoord, tangent, bitangent);
+    [branch] if (Clearcoat.w == 2.0f)
+        DerivativeNormalBasis(input, input.ClearcoatNormalTexCoord, coatTangent, coatBitangent);
+    [branch] if (Clearcoat.w != 0.0f)
+        coatMapped = ClearcoatNormalTexture.Sample(ClearcoatNormalSampler, input.ClearcoatNormalTexCoord).rgb * 2.0f - 1.0f;
     [branch] if (Maps.x != 0.0f) mapped = NormalTexture.Sample(NormalSampler, input.NormalTexCoord).rgb * 2.0f - 1.0f;
     [branch] if (Maps.z != 0.0f) occlusion = OcclusionTexture.Sample(OcclusionSampler, input.OcclusionTexCoord).r;
     [branch] if ((extraMaps & 1) != 0)
@@ -462,6 +515,8 @@ float4 ShadeSurface(PixelInput input, bool frontFace, out float coverage, out fl
     [branch] if ((extraMaps & 4) != 0) emission *= EmissiveTexture.Sample(EmissiveSampler, input.EmissiveTexCoord).rgb;
     [branch] if ((extraMaps & 8) != 0) specularColor *= SpecularColorTexture.Sample(SpecularColorSampler, input.SpecularColorTexCoord).rgb;
     [branch] if ((extraMaps & 16) != 0) transmission *= TransmissionTexture.Sample(TransmissionSampler, input.TransmissionTexCoord).r;
+    [branch] if ((extraMaps & 32) != 0) coat *= ClearcoatTexture.Sample(ClearcoatSampler, input.ClearcoatTexCoord).r;
+    [branch] if ((extraMaps & 64) != 0) coatRoughness *= ClearcoatRoughnessTexture.Sample(ClearcoatRoughnessSampler, input.ClearcoatRoughnessTexCoord).g;
     maskCoverage = 1.0f;
 #if SCENE_SAMPLE_COUNT > 1
     [branch] if (Flags.x == 1.0f)
@@ -481,6 +536,7 @@ float4 ShadeSurface(PixelInput input, bool frontFace, out float coverage, out fl
 
         float direct = 0.0f;
         float3 normal = 0.0f;
+        float3 coatNormal = 0.0f;
         if (Flags.w != 1.0f)
         {
             normal = UnitNormalOrZero(input.Normal);
@@ -488,7 +544,12 @@ float4 ShadeSurface(PixelInput input, bool frontFace, out float coverage, out fl
             {
                 // Surface derivatives already face the viewer, including reflected placements.
                 if (!frontFace && Flags.w != 2.0f) normal = -normal;
-                if (Maps.x != 0.0f) normal = ApplyNormalMap(tangent, bitangent, normal, frontFace, mapped);
+                // An absent coat map retains the unperturbed surface normal, never the base map result.
+                coatNormal = normal;
+                if (Clearcoat.w != 0.0f)
+                    coatNormal = ApplyNormalMap(coatTangent, coatBitangent, coatNormal, frontFace,
+                        coatMapped, Clearcoat.w, Clearcoat.z);
+                if (Maps.x != 0.0f) normal = ApplyNormalMap(tangent, bitangent, normal, frontFace, mapped, Maps.x, Maps.y);
                 direct = LightDirectionAndIntensity.w * max(dot(normal, LightDirectionAndIntensity.xyz), 0.0f);
             }
         }
@@ -549,6 +610,15 @@ float4 ShadeSurface(PixelInput input, bool frontFace, out float coverage, out fl
             transmitted += DirectTransmissionLight(surface.rgb, normal, view, roughness, metallic,
                 transmission, specularStrength, dielectricF0);
             surface.rgb = directPbr + surface.rgb * AmbientColor.rgb * (ambientScale * diffuseEnergy * (1.0f - transmission)) + transmitted + emission;
+            [branch] if (coat > 0.0f && any(coatNormal != 0.0f))
+            {
+                float coatFresnel = 0.04f + 0.96f * pow(1.0f - saturate(abs(dot(view, coatNormal))), 5.0f);
+                float coatWeight = coat * coatFresnel;
+                surface.rgb = surface.rgb * (1.0f - coatWeight) +
+                    ClearcoatLight(coatNormal, view, coatRoughness) * coatWeight;
+                // Clearcoat reduces transmitted backing energy, without changing authored alpha coverage.
+                surface.a = 1.0f - (1.0f - surface.a) * (1.0f - coatWeight);
+            }
         }
         else surface.rgb = surface.rgb * (AmbientColor.rgb * ambientScale + direct) + emission;
     }

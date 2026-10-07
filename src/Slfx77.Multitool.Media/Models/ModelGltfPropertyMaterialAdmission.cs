@@ -88,8 +88,9 @@ internal static class ModelGltfPropertyMaterialAdmission
         var channels = role switch
         {
             SceneTextureLayerRole.BaseColor => 15,
-            SceneTextureLayerRole.Normal or SceneTextureLayerRole.Glow or SceneTextureLayerRole.SpecularColor => 7,
-            SceneTextureLayerRole.Occlusion or SceneTextureLayerRole.Transmission => 1,
+            SceneTextureLayerRole.Normal or SceneTextureLayerRole.Glow or SceneTextureLayerRole.SpecularColor or SceneTextureLayerRole.ClearcoatNormal => 7,
+            SceneTextureLayerRole.Occlusion or SceneTextureLayerRole.Transmission or SceneTextureLayerRole.Clearcoat => 1,
+            SceneTextureLayerRole.ClearcoatRoughness => 2,
             SceneTextureLayerRole.MetallicRoughness => 6,
             SceneTextureLayerRole.Specular => 8,
             _ => throw new NotSupportedException("The animated source layer has no ordinary material map: " + role)
@@ -188,6 +189,9 @@ internal static class ModelGltfPropertyMaterialAdmission
             SceneTextureLayerRole.SpecularColor => material.SpecularColorTexture,
             SceneTextureLayerRole.Glow => material.EmissiveTexture,
             SceneTextureLayerRole.Transmission => material.TransmissionTexture,
+            SceneTextureLayerRole.Clearcoat => material.ClearcoatTexture,
+            SceneTextureLayerRole.ClearcoatRoughness => material.ClearcoatRoughnessTexture,
+            SceneTextureLayerRole.ClearcoatNormal => material.ClearcoatNormalTexture,
             _ => null
         };
     }

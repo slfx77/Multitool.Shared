@@ -121,6 +121,12 @@ internal static class BlendReasonCodes
     /// <summary>Ordinary transmission requires a closure combination this importer does not implement.</summary>
     public const string OrdinaryTransmissionUnsupported = "ordinary-transmission-unsupported";
 
+    /// <summary>Independent clearcoat factors, linear data maps and normal feed Principled coat inputs.</summary>
+    public const string Clearcoat = "clearcoat-principled";
+
+    /// <summary>The declared clearcoat cannot compose with the material's existing closure.</summary>
+    public const string ClearcoatUnsupported = "clearcoat-unsupported";
+
     /// <summary>Every lit material uses the metallic-roughness model, or no lit material exists.</summary>
     public const string LightingMetallicRoughness = "lighting-metallic-roughness";
 

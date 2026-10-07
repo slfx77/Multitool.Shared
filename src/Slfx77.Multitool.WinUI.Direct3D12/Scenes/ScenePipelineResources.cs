@@ -18,16 +18,16 @@ internal sealed class ScenePipelineResources : IDisposable
     /// <summary>Root parameter for the exact material and camera DWORD values at register b0.</summary>
     internal const uint ConstantsRootParameter = 0;
 
-    /// <summary>Contiguous material texture table at t0 through t7.</summary>
+    /// <summary>Contiguous material texture table at t0 through t10.</summary>
     internal const uint MaterialTexturesRootParameter = 1;
 
-    /// <summary>Contiguous material sampler table at s0 through s7.</summary>
+    /// <summary>Contiguous material sampler table at s0 through s10.</summary>
     internal const uint MaterialSamplersRootParameter = 2;
 
-    /// <summary>One opaque-scene color or mip resource at t8.</summary>
+    /// <summary>One opaque-scene color or mip resource at t11.</summary>
     internal const uint OpaqueTextureRootParameter = 3;
 
-    /// <summary>One retained four-sample opaque-scene texture at t9 for sample-matched transmission.</summary>
+    /// <summary>One retained four-sample opaque-scene texture at t12 for sample-matched transmission.</summary>
     internal const uint OpaqueSamplesRootParameter = 4;
 
     /// <summary>The complete bounded family, including solid and material-bearing wireframe draws.</summary>
@@ -51,7 +51,10 @@ internal sealed class ScenePipelineResources : IDisposable
         new("TEXCOORD", 4, Format.R32G32_Float, 96, 0),
         new("TEXCOORD", 5, Format.R32G32_Float, 104, 0),
         new("TEXCOORD", 6, Format.R32G32_Float, 112, 0),
-        new("TEXCOORD", 7, Format.R32G32_Float, 120, 0)
+        new("TEXCOORD", 7, Format.R32G32_Float, 120, 0),
+        new("TEXCOORD", 8, Format.R32G32_Float, 128, 0),
+        new("TEXCOORD", 9, Format.R32G32_Float, 136, 0),
+        new("TEXCOORD", 10, Format.R32G32_Float, 144, 0)
     ];
 
     /// <summary>The one exact sRGB output view expected from the containing frame-target owner.</summary>
@@ -321,14 +324,14 @@ internal sealed class ScenePipelineResources : IDisposable
         var constants =
             new RootParameter1(new RootConstants(0, 0, SceneShaderConstants.DwordCount), ShaderVisibility.All);
         var textures = new RootParameter1(new RootDescriptorTable1(
-            new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 8, 0)), ShaderVisibility.Pixel);
+            new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 11, 0)), ShaderVisibility.Pixel);
         var samplers = new RootParameter1(new RootDescriptorTable1(
-            new DescriptorRange1(DescriptorRangeType.Sampler, 8, 0)), ShaderVisibility.Pixel);
+            new DescriptorRange1(DescriptorRangeType.Sampler, 11, 0)), ShaderVisibility.Pixel);
         var opaque = new RootParameter1(new RootDescriptorTable1(
-            new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 1, 8)), ShaderVisibility.Pixel);
+            new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 1, 11)), ShaderVisibility.Pixel);
         var opaqueSamples = new RootParameter1(new RootDescriptorTable1(
-            new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 1, 9)), ShaderVisibility.Pixel);
-        var clamp = new StaticSamplerDescription(8, Filter.MinMagMipLinear,
+            new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 1, 12)), ShaderVisibility.Pixel);
+        var clamp = new StaticSamplerDescription(11, Filter.MinMagMipLinear,
             TextureAddressMode.Clamp, TextureAddressMode.Clamp, TextureAddressMode.Clamp,
             0f, 1, ComparisonFunction.Never, StaticBorderColor.OpaqueBlack, 0f, float.MaxValue, ShaderVisibility.Pixel);
         return new RootSignatureDescription1(RootSignatureFlags.AllowInputAssemblerInputLayout,
@@ -402,7 +405,7 @@ internal sealed class ScenePipelineResources : IDisposable
 
     /// <summary>Describes a fullscreen triangle that filters opaque-scene color into one sRGB mip with no depth attachment.</summary>
     /// <param name="vertexShader">The vertex-ID fullscreen entry with no vertex buffer input.</param>
-    /// <param name="pixelShader">The previous-mip filtering entry using t8 and the static s8 sampler.</param>
+    /// <param name="pixelShader">The previous-mip filtering entry using t11 and the static s11 sampler.</param>
     /// <returns>A single-sample color-only triangle pipeline sharing the scene root signature.</returns>
     private GraphicsPipelineStateDescription CreateDownsampleDescription(byte[] vertexShader, byte[] pixelShader)
     {

@@ -42,6 +42,13 @@ internal static class ModelCompositionResources
             IndexOfRefraction = source.IndexOfRefraction,
             TransmissionTexture = Binding(source.TransmissionTexture, imageOffset, samplerOffset, cancellationToken),
             TransmissionFactor = source.TransmissionFactor,
+            ClearcoatFactor = source.ClearcoatFactor,
+            ClearcoatRoughnessFactor = source.ClearcoatRoughnessFactor,
+            ClearcoatTexture = Binding(source.ClearcoatTexture, imageOffset, samplerOffset, cancellationToken),
+            ClearcoatRoughnessTexture =
+                Binding(source.ClearcoatRoughnessTexture, imageOffset, samplerOffset, cancellationToken),
+            ClearcoatNormalTexture = Binding(source.ClearcoatNormalTexture, imageOffset, samplerOffset, cancellationToken),
+            ClearcoatNormalScale = source.ClearcoatNormalScale,
             SpecularTexture = Binding(source.SpecularTexture, imageOffset, samplerOffset, cancellationToken),
             SpecularFactor = source.SpecularFactor,
             SpecularColorTexture = Binding(source.SpecularColorTexture, imageOffset, samplerOffset, cancellationToken),
@@ -113,7 +120,8 @@ internal static class ModelCompositionResources
             source.SpecularColor, source.Glossiness, source.EmissiveColor, source.EmissiveMultiplier,
             source.IndexOfRefraction, source.MetallicFactor, source.RoughnessFactor, source.SpecularFactor,
             source.NormalScale, source.OcclusionStrength, source.NormalGreen, source.RequiredPreparation,
-            source.TransmissionFactor);
+            source.TransmissionFactor, source.ClearcoatFactor, source.ClearcoatRoughnessFactor,
+            source.ClearcoatNormalScale);
     }
 
     /// <summary>Rebases each source layer's binding without changing its combiner or declaration order.</summary>

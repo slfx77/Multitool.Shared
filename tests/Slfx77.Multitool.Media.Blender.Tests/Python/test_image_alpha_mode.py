@@ -17,7 +17,7 @@ import unittest
 
 IMPORTER = Path(__file__).resolve().parents[3] / "src/Slfx77.Multitool.Media.Blender/Python/import_model.py"
 MEANINGS = ("Unknown", "Opaque", "Straight", "Premultiplied", "Coverage", "Auxiliary")
-FUNCTIONS = frozenset({
+FUNCTIONS = frozenset({"_construction_version",
     "PackageError", "_stream_path", "_enum", "_vec", "_optional_int", "_image_color_space", "_image_alpha_mode",
     "_load_images", "_load_image_variant", "_validate_image_buffer", "_image_variant", "_blend_term", "_blend_component", "_compile_blend_state",
     "_sampler_settings", "_sample_binding", "_sample", "_run_chain", "_native_owners"})

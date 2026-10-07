@@ -101,5 +101,8 @@ internal static class ModelGltfResources
         if (material.OcclusionTexture is { } occlusion) yield return occlusion;
         if (material.EmissiveTexture is { } emissive) yield return emissive;
         if (material.TransmissionTexture is { } transmission) yield return transmission;
+        if (material.ClearcoatTexture is { } clearcoat) yield return clearcoat;
+        if (material.ClearcoatRoughnessTexture is { } roughness) yield return roughness;
+        if (material.ClearcoatNormalTexture is { } coatNormal) yield return coatNormal;
     }
 }

@@ -44,7 +44,8 @@ Top level: ``packageVersion`` (2 static; 3 bind projection; 4 native numeric ani
 14 mandatory complete actual stored rest/helper bounds for every skin;
 15 original normal-influence corner transport through saved native skin graphs;
 16 exact measured evaluated output root shared by every guarded skin;
-versions 5–16 have required ``evaluationVersion`` 2/3/4, with 13–16 requiring 4), ``name``, ``sourceFormat``,
+17 measured true-rest channels; 18 independent clearcoat with constructionVersion naming its unchanged 2-17 protocol;
+versions 5Ã¢â‚¬â€œ16 have required ``evaluationVersion`` 2/3/4, with 13Ã¢â‚¬â€œ16 requiring 4), ``name``, ``sourceFormat``,
 ``sourceIdentity``, ``units{metersPerUnit, provenance, evidence,
 declared}``, ``basis{up, forward, right, handedness, normalizedByReader,
 provenance, evidence, declared}``, ``root{matrix[16], scale,
@@ -330,7 +331,7 @@ def _require_blender_version():
 
 def _require_granny_srt_runtime(manifest):
     """Qualify native layout, raw geometry and typed SRT arithmetic before any scene mutation."""
-    native = manifest.get("packageVersion") in (16, 17) or any(isinstance(node, dict) and (node.get("directMatrix") is True
+    native = _construction_version(manifest) in (16, 17) or any(isinstance(node, dict) and (node.get("directMatrix") is True
                  or "granny2Transform" in node
                  or node.get("worldComposition") not in (None, "Standard"))
                  for node in manifest.get("nodes") or [])
@@ -844,7 +845,7 @@ def _make_root(manifest):
             raise PackageError("Evaluated output root component %d exceeds its declared bound (%r > %r)." %
                                (index, error, allowance))
         root_observed = max(root_observed, error)
-    if manifest.get("packageVersion") in (16, 17):
+    if _construction_version(manifest) in (16, 17):
         _verify_armature_evaluated_root(manifest, evaluated_root)
     _set_prop(obj, "mt_name", "mt_root")
     _set_prop(obj, "mt_root_matrix", _matrix_to_row_major(matrix))
@@ -1055,7 +1056,7 @@ def _image_variant(ctx, image_index, alpha_mode):
 
 LAYER_ROLES = ("BaseColor", "Normal", "Specular", "SpecularColor", "Glow", "Parallax",
                "Environment", "EnvironmentMask", "Detail", "Dark", "Decal", "LightMap",
-               "Occlusion", "MetallicRoughness", "Transmission")
+               "Occlusion", "MetallicRoughness", "Transmission", "Clearcoat", "ClearcoatRoughness", "ClearcoatNormal")
 BLEND_INPUTS = ("Zero", "SourceColor", "DestinationColor", "SourceAlpha",
                 "DestinationAlpha", "SourceAlphaSaturate")
 BLEND_OPERATIONS = ("Add", "Subtract", "ReverseSubtract", "Min", "Max")
@@ -1089,6 +1090,7 @@ ROLE_CHAIN = {
     "Glow": "glow", "Normal": "normal", "Specular": "specular",
     "SpecularColor": "specularColor", "MetallicRoughness": "metallicRoughness",
     "Occlusion": "occlusion", "Transmission": "transmission",
+    "Clearcoat": "clearcoat", "ClearcoatRoughness": "clearcoatRoughness", "ClearcoatNormal": "clearcoatNormal",
 }
 BLENDER_EXTENSION = {"Repeat": "REPEAT", "ClampToEdge": "EXTEND", "MirroredRepeat": "MIRROR"}
 
@@ -1911,7 +1913,7 @@ def _culling(entry):
 
 def _reflection_rule(manifest):
     """Retain version-seven reflection construction when palette metadata selects version eight."""
-    version = manifest.get("packageVersion")
+    version = _construction_version(manifest)
     if version not in (7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17):
         return None
     declaration = manifest.get("reflectedFaces")
@@ -2107,7 +2109,8 @@ class _Surface:
     """Per-material shading values (node sockets or constants) in Blender's linear space."""
 
     __slots__ = ("base_rgb", "alpha", "emission", "normal", "roughness", "metallic",
-                 "specular_level", "specular_tint", "ior", "lit", "transmission_weight")
+                 "specular_level", "specular_tint", "ior", "lit", "transmission_weight",
+                 "has_clearcoat", "coat_weight", "coat_roughness", "coat_normal")
 
     def __init__(self):
         self.base_rgb = (1.0, 1.0, 1.0)
@@ -2121,6 +2124,10 @@ class _Surface:
         self.ior = 1.5
         self.lit = True
         self.transmission_weight = 0.0
+        self.has_clearcoat = False
+        self.coat_weight = 0.0
+        self.coat_roughness = 0.0
+        self.coat_normal = None
 
 
 def _srgb_encode_value(x):
@@ -2340,6 +2347,39 @@ def _portable_surface(g, ctx, entry, surface):
         surface.transmission_weight = _mul_f(g, surface.transmission_weight, _component(g, sampled[0], 0))
 
 
+def _clearcoat_surface(g, ctx, entry, surface):
+    """Convert independent linear R/G coat factors and its own normal to Principled inputs; no renderer parity claim."""
+    surface.has_clearcoat = True
+    source = entry.get("source")
+    if source is not None:
+        layers = _material_layers(entry)
+        weight = _optional_float(source.get("clearcoatFactor"), 0.0)
+        roughness = _optional_float(source.get("clearcoatRoughnessFactor"), 0.0)
+        coat, _, _ = _run_chain(g, ctx, layers, "clearcoat", (weight, weight, weight), 1.0)
+        rough, _, _ = _run_chain(g, ctx, layers, "clearcoatRoughness", (roughness, roughness, roughness), 1.0)
+        surface.coat_weight, surface.coat_roughness = _component(g, coat, 0), _component(g, rough, 1)
+        normal, _, occurrences = _run_chain(g, ctx, layers, "clearcoatNormal", (1.0, 1.0, 1.0), 1.0)
+        if occurrences:
+            surface.coat_normal = _normal_map(g, normal, _first_chain_uv_set(layers, "clearcoatNormal"), False,
+                                             _optional_float(source.get("clearcoatNormalScale"), 1.0))
+        return
+    surface.coat_weight = _optional_float(entry.get("clearcoatFactor"), 0.0)
+    surface.coat_roughness = _optional_float(entry.get("clearcoatRoughnessFactor"), 0.0)
+    sampled = _sample(g, ctx, entry["clearcoatTexture"], False) if entry.get("clearcoatTexture") else None
+    if sampled is not None:
+        surface.coat_weight = _mul_f(g, surface.coat_weight, _component(g, sampled[0], 0))
+    sampled = (_sample(g, ctx, entry["clearcoatRoughnessTexture"], False)
+               if entry.get("clearcoatRoughnessTexture") else None)
+    if sampled is not None:
+        surface.coat_roughness = _mul_f(g, surface.coat_roughness, _component(g, sampled[0], 1))
+    binding = entry.get("clearcoatNormalTexture")
+    sampled = _sample(g, ctx, binding, False) if binding else None
+    if sampled is not None:
+        surface.coat_normal = _normal_map(g, sampled[0], _binding_uv_set(binding), False,
+                                         _optional_float(entry.get("clearcoatNormalScale"), 1.0))
+    # Unlinked Coat Normal uses the surface normal, never the base's independently perturbed normal.
+
+
 def _apply_occlusion(g, surface, occlusion, strength):
     """Ambient-occlusion multiply: base *= 1 + strength * (occlusion - 1)."""
     factor = _add_f(g, 1.0 - strength, _mul_f(g, occlusion, strength))
@@ -2456,6 +2496,13 @@ def _principled_closure(g, surface):
     g.plug(surface.metallic, node.inputs["Metallic"])
     g.plug(surface.roughness, node.inputs["Roughness"])
     g.plug(surface.transmission_weight, node.inputs["Transmission Weight"])
+    if surface.has_clearcoat:
+        g.plug(surface.coat_weight, node.inputs["Coat Weight"])
+        g.plug(surface.coat_roughness, node.inputs["Coat Roughness"])
+        node.inputs["Coat IOR"].default_value = 1.5
+        node.inputs["Coat Tint"].default_value = (1.0, 1.0, 1.0, 1.0)
+        if surface.coat_normal is not None:
+            g.link(surface.coat_normal, node.inputs["Coat Normal"])
     # IndexOfRefraction 0 is the glTF effective-infinity convention.
     node.inputs["IOR"].default_value = 1000.0 if surface.ior == 0.0 else max(1.0, surface.ior)
     g.plug(surface.specular_level, node.inputs["Specular IOR Level"])
@@ -2945,6 +2992,8 @@ def _material_surface(g, ctx, entry, key):
         _layered_surface(g, ctx, entry, source, surface)
     else:
         _portable_surface(g, ctx, entry, surface)
+    if _clearcoat_declared(entry):
+        _clearcoat_surface(g, ctx, entry, surface)
     surface.lit = not bool(entry.get("unlit", False))
     model = _apply_lighting_model(source, entry, surface)
     _apply_vertex_color(g, surface, state, key)
@@ -2984,6 +3033,84 @@ def _material_blend(entry):
         return None, None, record
     record["emission"], record["transmission"] = portable
     return portable[0], portable[1], record
+
+
+def _clearcoat_declared(entry):
+    """Mirror the portable material's HasClearcoat predicate, retaining zero-factor texture declarations."""
+    source = entry.get("source")
+    if source is not None and (any(source.get(name) is not None for name in
+                                  ("clearcoatFactor", "clearcoatRoughnessFactor", "clearcoatNormalScale"))
+            or any(layer.get("role") in ("Clearcoat", "ClearcoatRoughness", "ClearcoatNormal")
+                   for layer in source.get("layers") or [])):
+        return True
+    return (entry.get("clearcoatFactor", 0.0) != 0.0 or entry.get("clearcoatRoughnessFactor", 0.0) != 0.0
+            or entry.get("clearcoatNormalScale", 1.0) != 1.0
+            or any(entry.get(slot) is not None for slot in
+                   ("clearcoatTexture", "clearcoatRoughnessTexture", "clearcoatNormalTexture")))
+
+
+def _clearcoat_limitation(entry):
+    """Refuse unimplemented compositions and malformed factors before allocating Blender material data."""
+    source = entry.get("source")
+    values = source if source is not None else entry
+    for name, default, unit_range in (("clearcoatFactor", 0.0, True),
+                                      ("clearcoatRoughnessFactor", 0.0, True),
+                                      ("clearcoatNormalScale", 1.0, False)):
+        value = values.get(name)
+        value = default if value is None and source is not None else values.get(name, default)
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not float("-inf") < value < float("inf"):
+            return "Clearcoat factors must be finite numbers."
+        if unit_range and not 0.0 <= value <= 1.0:
+            return "Clearcoat weight and roughness must be between zero and one."
+    if not _clearcoat_declared(entry):
+        return None
+    if source is not None:
+        if not _clearcoat_declared({"source": source}):
+            return "Clearcoat requires its factors and layers in the authoritative source declaration."
+        for role, channels, factor in (("Clearcoat", (0,), _optional_float(source.get("clearcoatFactor"), 0.0)),
+                ("ClearcoatRoughness", (1,), _optional_float(source.get("clearcoatRoughnessFactor"), 0.0)),
+                ("ClearcoatNormal", (0, 1, 2), 1.0)):
+            layers = [layer for layer in source.get("layers") or [] if layer.get("role") == role]
+            if len(layers) > 1:
+                return "Clearcoat requires at most one layer per role."
+            for layer in layers:
+                for channel in channels:
+                    projection = _clearcoat_layer_projection(layer, channel)
+                    if projection is None:
+                        return "Clearcoat requires independent unclamped identity-channel layers."
+                    uses_source, multiplier = projection
+                    maximum = (factor if uses_source else 1.0) * multiplier
+                    if (not float("-inf") < maximum < float("inf") or not 0.0 <= maximum <= 1.0
+                            or role == "ClearcoatNormal" and multiplier != 1.0):
+                        return "Clearcoat requires bounded factors and an unscaled RGB normal sample."
+    if bool(values.get("unlit", False)) or values.get("lightingModel", "Lambert") != "MetallicRoughness":
+        return "Clearcoat requires a lit metallic-roughness Principled surface."
+    blend = (entry.get("renderState") or {}).get("blend")
+    if (blend is not None and bool(blend.get("enabled", True))) or entry.get("alphaMode") in ("Blend", "Additive"):
+        return "Clearcoat combined with framebuffer blending is not implemented."
+    return None
+
+
+def _clearcoat_layer_projection(layer, channel):
+    """Reuse the existing scalar layer proof after moving exactly the consumed channel into its red slot."""
+    # No authored value is mutated; the same red proof validates each required identity swizzle/equation.
+    swizzle = layer.get("swizzle") or ("Red", "Green", "Blue", "Alpha")
+    if len(swizzle) != 4 or swizzle[channel] != ("Red", "Green", "Blue", "Alpha")[channel]:
+        return None
+    def project(values, default):
+        result = list(_vec(values, 4, default))
+        result[0] = result[channel]
+        return result
+    equation = dict(layer.get("colorOp") or {})
+    for key in ("sourceFactor", "destinationFactor"):
+        term = dict(equation.get(key) or {})
+        term["constant"] = project(term.get("constant"), (0, 0, 0, 0))
+        term["scale"] = project(term.get("scale"), (0, 0, 0, 0))
+        equation[key] = term
+    projected = dict(layer, swizzle=("Red", "Green", "Blue", "Alpha"), colorOp=equation,
+                     constant=project(layer.get("constant"), (1, 1, 1, 1)),
+                     resultScale=project(layer.get("resultScale"), (1, 1, 1, 1)))
+    return _transmission_layer_projection(projected)
 
 
 def _source_transmission_declared(entry):
@@ -3059,7 +3186,7 @@ def _transmission_layer_projection(layer):
 def _build_material(ctx, index, key, culling):
     """Create one material variant: surface values, lighting, blend graph, alpha test and settings."""
     entry = ctx.manifest["materials"][index]
-    limitation = _ordinary_transmission_limitation(entry)
+    limitation = _ordinary_transmission_limitation(entry) or _clearcoat_limitation(entry)
     if limitation is not None:
         raise PackageError("Material %d: %s" % (index, limitation))
     name = str(entry.get("name") or ("material_%04d" % index))
@@ -4375,7 +4502,7 @@ def _create_node_object(ctx, index, entry, world):
             raise PackageError("Node %d names the absent mesh %s." % (index, mesh_index))
         primitives = ctx.manifest["meshes"][int(mesh_index)].get("primitives") or []
     facing = _camera_facing(entry)
-    if ctx.manifest.get("packageVersion") in (13, 14, 15, 16, 17):
+    if _construction_version(ctx.manifest) in (13, 14, 15, 16, 17):
         direct_matrix = index in ctx.direct_matrix_nodes
     else:
         direct_matrix = (_evaluation_version(ctx.manifest) == 4 and not facing
@@ -4388,7 +4515,7 @@ def _create_node_object(ctx, index, entry, world):
     offset = _billboard_offset(entry)
     single = (len(primitives) == 1 and entry.get("skin") is None and _is_identity(residual) and offset is None
               and not ctx.visibility_enabled and not facing
-              and not (ctx.manifest.get("packageVersion") in (7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17) and ctx.manifest.get("reflectedFaces") is not None
+              and not (_construction_version(ctx.manifest) in (7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17) and ctx.manifest.get("reflectedFaces") is not None
                        and _never_drawn(ctx, entry, primitives[0])))
     data = ctx.geometry[(int(mesh_index), 0)].mesh if single else None
     obj = bpy.data.objects.new(name, data)
@@ -4945,7 +5072,7 @@ def _typed_billboard_constraints(ctx, record, billboard):
 
     BlendBillboardConstraints.Typed restates which constraint this builds, for admission and the fidelity rows.
     """
-    if ctx is not None and getattr(ctx, "manifest", {}).get("packageVersion") in (6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17):
+    if ctx is not None and _construction_version(getattr(ctx, "manifest", {})) in (6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17):
         kind = _typed_facing_kind(billboard)
         if kind != "None":
             return _typed_facing_constraints(ctx, record, billboard, kind)
@@ -5148,7 +5275,7 @@ def _native_owners(ctx, target):
     if kind == "Document":
         return [ctx.root]
     if kind == "Palette":
-        if ctx.manifest.get("packageVersion") not in (8, 9, 10, 11, 12, 13, 14, 15, 16, 17):
+        if _construction_version(ctx.manifest) not in (8, 9, 10, 11, 12, 13, 14, 15, 16, 17):
             raise PackageError("Palette native-state targets require package version 8 through 17.")
         if (isinstance(target.get("index"), bool) or not isinstance(target.get("index"), int) or index < 0
                 or primitive is not None or target.get("morphTargetIndex") is not None):
@@ -5202,10 +5329,11 @@ def _attach_native_states(ctx):
 
 
 def _apply_document_metadata(ctx):
-    """Store document metadata and every v12–v15 source clip once on the scene, independently of executable actions."""
+    """Store document metadata and every v12Ã¢â‚¬â€œv15 source clip once on the scene, independently of executable actions."""
     scene = bpy.context.scene
     manifest = ctx.manifest
     _set_prop(scene, "mt_package_version", int(manifest.get("packageVersion")))
+    _set_prop(scene, "mt_construction_version", manifest.get("constructionVersion"))
     _set_prop(scene, "mt_samplers", manifest.get("samplers") or None)
     missing = [{"index": index, "image": entry} for index, entry in enumerate(manifest.get("images") or [])
                if entry.get("missing") is not None]
@@ -5213,7 +5341,7 @@ def _apply_document_metadata(ctx):
     count = _optional_int(manifest.get("animationCount"), 0)
     _set_prop(scene, "mt_animation_count", count)
     _set_prop(ctx.root, "mt_animation_count", count)
-    if manifest.get("packageVersion") in (12, 13, 14, 15, 16, 17):
+    if _construction_version(manifest) in (12, 13, 14, 15, 16, 17):
         _set_prop(scene, "mt_animation_sources", manifest.get("animationSources"))
 
 
@@ -5350,13 +5478,13 @@ def _animation_sources_equal(left, right):
 
 
 def _animation_sources_validate(manifest):
-    """Admit every v12–v15 original identity and its exact playable correspondence before scene mutation."""
-    if manifest.get("packageVersion") not in (12, 13, 14, 15, 16, 17):
+    """Admit every v12Ã¢â‚¬â€œv15 original identity and its exact playable correspondence before scene mutation."""
+    if _construction_version(manifest) not in (12, 13, 14, 15, 16, 17):
         if "animationSources" in manifest:
             raise PackageError("All-original-animation metadata requires package version 12 through 17.")
         return
     _evaluation_version(manifest)
-    if manifest.get("packageVersion") in (13, 14, 15, 16, 17) and manifest.get("animationCount") == 0:
+    if _construction_version(manifest) in (13, 14, 15, 16, 17) and manifest.get("animationCount") == 0:
         if type(manifest.get("animationCount")) is not int or "animationSources" in manifest or manifest.get("animations"):
             raise PackageError("A static version 13 through 17 hierarchy has no animation source carrier or executable clips.")
         return
@@ -5565,10 +5693,10 @@ def _armature_static_bounds(manifest, skin_index, skin):
     """Admit guarded static factors and measured roots without changing historical unguarded skin construction."""
     bounds = skin.get("staticBounds")
     if bounds is None:
-        if manifest.get("packageVersion") in (14, 15, 16, 17):
+        if _construction_version(manifest) in (14, 15, 16, 17):
             raise PackageError("Package versions 14 through 17 require complete static armature bounds for every skin.")
         return None
-    if manifest.get("packageVersion") not in (14, 15, 16, 17):
+    if _construction_version(manifest) not in (14, 15, 16, 17):
         raise PackageError("Static armature bounds require package version 14, 15, 16 or 17.")
     if not isinstance(bounds, dict) or _evaluation_version(manifest) != 4:
         raise PackageError("Static armature bounds require an evaluation-version-four skin.")
@@ -5598,11 +5726,11 @@ def _armature_static_bounds(manifest, skin_index, skin):
         seen.add(joint)
     _armature_static_palette(bounds, "restMinimum", "restMaximum", len(joints))
     _armature_static_palette(bounds, "helperMinimum", "helperMaximum", len(joints))
-    if manifest.get("packageVersion") in (16, 17):
+    if _construction_version(manifest) in (16, 17):
         _armature_static_root(bounds.get("evaluatedRoot"))
     elif "evaluatedRoot" in bounds:
         raise PackageError("An evaluated output root requires package version 16 or 17.")
-    if manifest.get("packageVersion") == 17:
+    if _construction_version(manifest) == 17:
         channels = bounds.get("restChannels")
         if not isinstance(channels, list) or len(channels) != len(joints):
             raise PackageError("Measured rest channels require the complete original-joint palette.")
@@ -5615,7 +5743,7 @@ def _armature_static_bounds(manifest, skin_index, skin):
 
 def _verify_armature_rest_channels(ctx):
     """Check exact evaluated REST channels before actions exist; never substitute a clip's first frame."""
-    if ctx.manifest.get("packageVersion") != 17:
+    if _construction_version(ctx.manifest) != 17:
         return
     skins = ctx.manifest.get("skins") or []
     if len(ctx.armatures) != len(skins):
@@ -5644,7 +5772,7 @@ def _verify_armature_rest_channels(ctx):
 def _armature_static_manifest(manifest):
     """Require a bounded nonempty complete skin declaration, with no optional guard under an older protocol."""
     skins = manifest.get("skins")
-    if manifest.get("packageVersion") in (14, 15, 16, 17):
+    if _construction_version(manifest) in (14, 15, 16, 17):
         if (not isinstance(skins, list) or not 1 <= len(skins) <= 65_536
                 or any(not isinstance(skin, dict) for skin in skins)):
             raise PackageError("Package versions 14 through 17 require one through 65,536 complete guarded skins.")
@@ -5653,7 +5781,7 @@ def _armature_static_manifest(manifest):
     root_bits = None
     for skin_index, skin in enumerate(skins or []):
         bounds = _armature_static_bounds(manifest, skin_index, skin)
-        if manifest.get("packageVersion") in (16, 17):
+        if _construction_version(manifest) in (16, 17):
             bits = np.asarray(bounds["evaluatedRoot"], dtype="<f4").tobytes()
             if root_bits is not None and root_bits != bits:
                 raise PackageError("Every skin must retain the identical exact evaluated output root.")
@@ -5691,7 +5819,7 @@ def _animation_normal_stream(stream, component_type, components, count, what):
 
 def _animation_normal_manifest(manifest):
     """Bind every declared original normal palette to every mesh instance, without inspecting native scene state."""
-    version = manifest.get("packageVersion")
+    version = _construction_version(manifest)
     meshes, nodes, skins = (manifest.get(key) or [] for key in ("meshes", "nodes", "skins"))
     if version not in (15, 16, 17):
         for mesh in meshes:
@@ -6055,7 +6183,7 @@ def _animation_native_geometry(manifest):
     if not any(row.get("featureId") in specifications or row.get("reasonCode") == "native-geometry-raw-weights"
                for row in fidelity):
         return False, frozenset()
-    if manifest.get("packageVersion") not in (13, 14, 15, 16, 17) or not _animation_native_layout(manifest):
+    if _construction_version(manifest) not in (13, 14, 15, 16, 17) or not _animation_native_layout(manifest):
         raise PackageError("Completed native geometry requires its explicit bounded hierarchy layout.")
     count = _animation_integer(manifest.get("animationCount"), "native geometry original clip count")
     if count > ANIMATION_MAXIMUM_KEYS or (count + 1) * len(specifications) > len(fidelity):
@@ -6737,7 +6865,7 @@ def _animation_rigid_skin_binding(manifest, index, node):
 def _animation_native_layout(manifest):
     """Validate explicit original-node matrix selection in versions thirteen through seventeen before scene mutation."""
     nodes = manifest.get("nodes") or []
-    explicit = manifest.get("packageVersion") in (13, 14, 15, 16, 17)
+    explicit = _construction_version(manifest) in (13, 14, 15, 16, 17)
     if not explicit:
         if any("directMatrix" in node or "granny2Transform" in node or "rigidSkinBinding" in node for node in nodes):
             raise PackageError("Explicit node matrix layouts require package version 13 through 17.")
@@ -6797,7 +6925,7 @@ def _animation_native_layout(manifest):
 
 def _animation_native_hierarchy(manifest):
     """Preserve the legacy all-node matrix layout; versions thirteen through seventeen choose each node explicitly."""
-    if manifest.get("packageVersion") in (13, 14, 15, 16, 17):
+    if _construction_version(manifest) in (13, 14, 15, 16, 17):
         _animation_native_layout(manifest)
         return False
     if not _animation_hierarchy_bounds(manifest):
@@ -6811,9 +6939,9 @@ def _animation_native_hierarchy(manifest):
 
 def _static_native_hierarchy(manifest):
     """Admit empty direct-matrix payloads only with explicit source policies and complete bounded node reports."""
-    if manifest.get("packageVersion") in (13, 14, 15, 16, 17):
+    if _construction_version(manifest) in (13, 14, 15, 16, 17):
         return not manifest.get("animations") and bool(_animation_native_layout(manifest))
-    if manifest.get("animations") or (manifest.get("packageVersion") != 12 and manifest.get("animationCount", 0) != 0):
+    if manifest.get("animations") or (_construction_version(manifest) != 12 and manifest.get("animationCount", 0) != 0):
         return False
     nodes = manifest.get("nodes") or []
     if not any(node.get("worldComposition") == "Granny1Pc53" for node in nodes):
@@ -7310,7 +7438,7 @@ def _make_animations(ctx):
     scene.frame_end = max(1, math.ceil(max(clip["duration"] for clip in ctx.animations) * ANIMATION_FPS))
     _set_prop(scene, "mt_animation_fps", ANIMATION_FPS)
     _set_prop(scene, "mt_active_animation_index", first_clip)
-    if ctx.manifest.get("packageVersion") not in (12, 13, 14, 15, 16, 17):
+    if _construction_version(ctx.manifest) not in (12, 13, 14, 15, 16, 17):
         _set_prop(scene, "mt_animation_sources", [
             {"sourceIndex": clip["sourceIndex"], "name": clip["source"].get("name"),
              "durationSeconds": clip["duration"], "metadata": clip["source"].get("metadata"),
@@ -7323,9 +7451,22 @@ def _make_animations(ctx):
 # ---------------------------------------------------------------------------
 
 
+def _construction_version(manifest):
+    """Version 18 adds coat materials while retaining every gate of its explicit prior construction protocol."""
+    version = manifest.get("packageVersion")
+    construction = manifest.get("constructionVersion")
+    if version == 18 and type(version) is int:
+        if type(construction) is not int or not 2 <= construction <= 17:
+            raise PackageError("Clearcoat package version 18 requires constructionVersion 2 through 17.")
+        return construction
+    if construction is not None:
+        raise PackageError("constructionVersion is only valid on package version 18.")
+    return version
+
+
 def _evaluation_version(manifest):
     """Resolve the established evaluation layout without letting an older importer ignore new facing semantics."""
-    version = manifest.get("packageVersion")
+    version = _construction_version(manifest)
     evaluation = manifest.get("evaluationVersion")
     if version in (14, 15, 16, 17):
         if type(evaluation) is not int or evaluation != 4:
@@ -7342,7 +7483,14 @@ def _evaluation_version(manifest):
 
 def _check_manifest(manifest):
     """Gate static/bind-projection/numeric-animation protocols before any scene data is touched."""
-    version = manifest.get("packageVersion")
+    version = _construction_version(manifest)
+    clearcoat = any(_clearcoat_declared(entry) for entry in manifest.get("materials") or [])
+    if clearcoat != (manifest.get("packageVersion") == 18):
+        raise PackageError("Clearcoat requires package version 18, and version 18 requires clearcoat.")
+    for entry in manifest.get("materials") or []:
+        limitation = _clearcoat_limitation(entry)
+        if limitation is not None:
+            raise PackageError(limitation)
     if (isinstance(version, bool) or version in (15, 16, 17) and type(version) is not int
             or version not in (PACKAGE_VERSION, BIND_PROJECTION_PACKAGE_VERSION, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17)):
         raise PackageError("Package version 2 through 17 is required; the package declares %r." % version)
@@ -7377,7 +7525,7 @@ def _check_manifest(manifest):
     _animation_sources_validate(manifest)
     _animation_native_layout(manifest)
     version = _evaluation_version(manifest)
-    if manifest.get("packageVersion") in (14, 15, 16, 17) or any(skin.get("staticBounds") is not None for skin in manifest.get("skins") or []):
+    if _construction_version(manifest) in (14, 15, 16, 17) or any(skin.get("staticBounds") is not None for skin in manifest.get("skins") or []):
         _armature_static_manifest(manifest)
     _animation_normal_manifest(manifest)
     projected = any(skin.get("bindProjection") is not None for skin in manifest.get("skins") or [])
@@ -7387,7 +7535,7 @@ def _check_manifest(manifest):
         raise PackageError("Version 4 requires numeric clips or a complete bounded native static hierarchy; ordinary static packages remain version 2 or 3.")
     count = _optional_int(manifest.get("animationCount"), 0)
     if count and version != 4:
-        if manifest.get("packageVersion") in (12, 13, 14, 15, 16, 17):
+        if _construction_version(manifest) in (12, 13, 14, 15, 16, 17):
             _progress("import_model: retaining %d source animation(s) as metadata without numeric actions" % count)
         else:
             _progress("import_model: %d animation(s) are counted but not packaged (Dropped later-cut(1b)); "
@@ -7399,7 +7547,7 @@ def _check_manifest(manifest):
 
 def _build(ctx):
     """Create the whole scene in document index order (plan section 1.14 item 2)."""
-    if ctx.manifest.get("packageVersion") in (15, 16, 17) and tuple(bpy.app.version) != (5, 1, 1):
+    if _construction_version(ctx.manifest) in (15, 16, 17) and tuple(bpy.app.version) != (5, 1, 1):
         raise PackageError("Package versions 15 through 17 require Blender 5.1.1.")
     ctx.animations = _animation_prepare(ctx.manifest, ctx.package)
     ctx.direct_matrix_nodes = _animation_native_layout(ctx.manifest)
@@ -7432,7 +7580,7 @@ def _build(ctx):
     _make_layer_collections(ctx)
     _attach_native_states(ctx)
     _apply_document_metadata(ctx)
-    if ctx.manifest.get("packageVersion") == 17:
+    if _construction_version(ctx.manifest) == 17:
         _verify_armature_rest_channels(ctx)
     _make_animations(ctx)
     _verify_bind_projections(ctx)

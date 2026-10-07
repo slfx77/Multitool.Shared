@@ -76,6 +76,7 @@ internal static class ModelGltfNormalCompanion
             source.AmbientColor,
             source.SpecularColor, source.Glossiness, source.EmissiveColor, source.EmissiveMultiplier,
             source.IndexOfRefraction, source.MetallicFactor, source.RoughnessFactor, source.SpecularFactor,
-            source.NormalScale, source.OcclusionStrength, source.NormalGreen, source.RequiredPreparation);
+            source.NormalScale, source.OcclusionStrength, source.NormalGreen, source.RequiredPreparation,
+            source.TransmissionFactor, source.ClearcoatFactor, source.ClearcoatRoughnessFactor, source.ClearcoatNormalScale);
     }
 }

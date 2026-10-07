@@ -4,13 +4,13 @@ using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
-/// <summary>Explicit 128-byte native input retaining full Float32 geometry, authored tangent basis and per-map UVs.</summary>
+/// <summary>Explicit 152-byte native input retaining full Float32 geometry, authored tangent basis and per-map UVs.</summary>
 /// <remarks>No source colors, indices, influences or coincident vertices are quantized or merged.</remarks>
 [StructLayout(LayoutKind.Sequential, Pack = 4)]
 internal readonly struct SceneGpuVertex
 {
     /// <summary>The complete input-assembler stride in bytes.</summary>
-    internal const int Stride = 128;
+    internal const int Stride = 152;
 
     /// <summary>Copies a coherent posed position and normal alongside unmodified source attributes.</summary>
     /// <param name="position">Position in the shared pose's world coordinates.</param>
@@ -36,6 +36,9 @@ internal readonly struct SceneGpuVertex
         EmissiveTexCoord = textureCoordinates?.Emissive ?? texCoord;
         SpecularColorTexCoord = textureCoordinates?.SpecularColor ?? texCoord;
         TransmissionTexCoord = textureCoordinates?.Transmission ?? texCoord;
+        ClearcoatTexCoord = textureCoordinates?.Clearcoat ?? texCoord;
+        ClearcoatRoughnessTexCoord = textureCoordinates?.ClearcoatRoughness ?? texCoord;
+        ClearcoatNormalTexCoord = textureCoordinates?.ClearcoatNormal ?? texCoord;
     }
 
     /// <summary>Packs one rigid vertex using the authored local basis and the exact sampled world matrix.</summary>
@@ -98,4 +101,13 @@ internal readonly struct SceneGpuVertex
 
     /// <summary>Transmission coordinates at byte offset one hundred twenty.</summary>
     internal readonly Vector2 TransmissionTexCoord;
+
+    /// <summary>Clearcoat-strength coordinates at byte offset one hundred twenty-eight.</summary>
+    internal readonly Vector2 ClearcoatTexCoord;
+
+    /// <summary>Clearcoat-roughness coordinates at byte offset one hundred thirty-six.</summary>
+    internal readonly Vector2 ClearcoatRoughnessTexCoord;
+
+    /// <summary>Independent clearcoat-normal coordinates at byte offset one hundred forty-four.</summary>
+    internal readonly Vector2 ClearcoatNormalTexCoord;
 }

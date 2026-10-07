@@ -11,6 +11,9 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <param name="Emissive">Coordinates selected by the emissive binding.</param>
 /// <param name="SpecularColor">Coordinates selected by the specular-color binding, independent of strength.</param>
 /// <param name="Transmission">Coordinates selected by the transmission binding, independent of its factor.</param>
+/// <param name="Clearcoat">Coordinates selected by the linear clearcoat-strength binding.</param>
+/// <param name="ClearcoatRoughness">Coordinates selected by the linear clearcoat-roughness binding.</param>
+/// <param name="ClearcoatNormal">Coordinates selected by the independent clearcoat-normal binding.</param>
 internal readonly record struct SceneGpuTextureCoordinates(
     Vector2 BaseColor,
     Vector2 Normal,
@@ -19,4 +22,7 @@ internal readonly record struct SceneGpuTextureCoordinates(
     Vector2 Specular,
     Vector2 Emissive,
     Vector2 SpecularColor,
-    Vector2 Transmission);
+    Vector2 Transmission,
+    Vector2 Clearcoat,
+    Vector2 ClearcoatRoughness,
+    Vector2 ClearcoatNormal);

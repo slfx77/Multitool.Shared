@@ -15,6 +15,14 @@ source. It separates existing adoption, adapter work and unfinished prerequisite
 and identifies recorded-pin/working-checkout differences before the next consumer
 pass. This is source planning evidence, not a new build or GUI acceptance result.
 
+**AWE source palettes — October 7:** AWE `5e900c9` adopts Shared `c97f903f`.
+Textures supplies original OMT color-table bytes and interpretation through existing
+ScenePalette; Shared owns the virtualized native inspector, keyboard metadata,
+live language updates and source retirement. Decoded/exported pixels are unchanged.
+55 focused tests, six final actual GUI checks and Full builds pass; existing analyzer
+debt and black screenshot/layout acceptance remain open. [Current source and local
+evidence](../WORKING-STATE.md) retain failures and the full unfinished program.
+
 **AWE Recovery and native capture — October 7:** AWE `800b570` adopts Shared's
 List/Thumbnail gallery, search, bounded cache and worker retirement for independent
 OMT Recovery; `28193e1` retains placed verified idles in fresh native level captures.

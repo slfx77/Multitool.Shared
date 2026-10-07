@@ -9,6 +9,45 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**AWE source palette inspection (October 7).**
+
+Shared runtime **c97f903f** and AWE **5e900c9** deliver the applicable M3 palette
+inspection control. AWE's recorded/working submodule pin is c97f903f. Shared
+`Images/ImagePalettePreview.xaml(.cs)`, `ImagePaletteEntryPresentation.cs`,
+`ImagePreviewControl.xaml(.cs)` and common image strings own the native flyout;
+AWE `CanvasImage`, `OmCvDecoder` and `TexturesTab` supply original source facts.
+Existing Core ScenePalette is reused. RGB16 bytes, duplicate colors, order,
+transparent-index interpretation and legacy white/black override evidence stay
+separate from decoded pixels. No recoloring, palette editing or invented alternate
+palettes. More than 65,536 source entries retain existing decoding/metadata behavior
+without a truncated inspection table.
+
+55 focused decoder/lifetime/admission tests pass (12 new palette cases). Full
+portable 537/0, final canonical Shared 537/0 and consumer Windows 747/0 builds pass;
+these are warning/error counts, not a clean quality gate. No diagnostic remains in
+the new palette types or changed decoder. Existing analyzer debt remains in M6.
+Six actual final-payload GUI checks pass: original source details/duplicates,
+keyboard selection, channel/zoom retention, unopened pseudo-localized flyout,
+non-palette replacement and departure dismissal. Settings restored; normal exit 0.
+[Local execution evidence](TestOutput/palette-inspection-20261007/) retains the
+first incorrect PopupHost assumption, actual inaccessible row-name failure, the
+incorrect native type build failure, and the later successful fixes. Direct
+container metadata replaces reflection-based row bindings. No decoder test rerun
+after UI-only changes. Final AWE DLL SHA256:
+613AFF2FA6CA60C0F749FC83BF4C030AE59505E8C7F2A1C6BADB1111E3A9F03F;
+Shared WinUI DLL: A64DA4145BBB811361EAE866DA67228A7C926B05BED84EE14491F6EF20787BCA.
+
+Both later GUI screenshots were reviewed and still show a black client, so visual
+layout, resizing/DPI and contrast acceptance remain open. Display sleep is a
+plausible lead, not an established sole cause; UIA success does not prove pixels.
+Do not repeat unchanged screenshot attempts as new acceptance. All owned jobs and
+windows are terminal; application tree is clean, runtime claims released and
+inherited Shared changes preserved. About 3.1 MiB local logs/fixture/captures, no
+payload copies, backups, WSL or publication. Continue remaining AWE fidelity,
+including native animated export, then the ordered consumer migrations. All
+unfinished M1-M6/TB1-TB6, platform, quality and release gates remain active.
+
+
 **AWE Recovery thumbnails and level capture (October 7).**
 
 AWE **800b570** adopts the existing Shared gallery, List/Thumbnail preference,

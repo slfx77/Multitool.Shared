@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 7: AWE800b570 Recovery adopts shared List/Thumbnail gallery;28193e1 preserves placed idles in fresh native level capture.55 distinct focused/corpus passes; final Full portable/Windows0/0; six actual GUI checks and exact exported pixels pass. Native Negatron render reviewed; black GUI capture leaves visual acceptance open. Pin d6afb7d9 unchanged, claims released, owned jobs terminal; peer dirt and full program preserved. |
+| `foundation` | Shared foundation and AWE migration | October 7: Shared c97f903f/AWE 5e900c9 add native source-palette inspection and original OMT palette retention. 55 focused tests and six final GUI checks pass; Full portable 537/0, Shared 537/0, Windows 747/0. Captures remain black and visually unaccepted; failures retained. Recorded/working pin c97f903f; application clean, claims released, owned jobs terminal; peer dirt and full program preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,9 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Source palettes delivered - October 7:** Shared c97f903f/AWE 5e900c9 reuse Core ScenePalette for native image inspection, preserving original OMT bytes/colors/duplicates and separate transparency/legacy interpretation. 55 focused tests and six final GUI checks pass; Full builds pass with existing diagnostic debt. Actual accessible-row binding defect and a type-name compile failure were repaired; earlier failed evidence retained. Fresh screenshots still black; layout acceptance remains open. WORKING-STATE links small logs, source and payload. AWE recorded/working pin c97f903f; runtime claims released, owned jobs/windows terminal, peer dirt/pins and all M1-M6/TB1-TB6 preserved. No copies, backups, WSL or publication.
+
 
 - **Recovery gallery and native capture delivered - October 7:** AWE800b570 adopts shared browsing/cache/lifecycle in independent OMT Recovery;28193e1 uses native Levels composition for fresh captures while retaining web/older copied-state compatibility.55 distinct tests including two explicit Negatron cases pass; final Full portable/Windows0/0. Six actual GUI checks, exact selected-export pixels and normal shutdown pass; first shallow-tree harness failure retained. Native game capture reviewed, GUI screenshot still black and visually unaccepted. WORKING-STATE links small logs and render. Shared pin d6afb7d9 unchanged; claims released, owned jobs terminal, peer dirt/pins and full M1-M6/TB1-TB6 preserved. No backups, copies, WSL or publication.
 

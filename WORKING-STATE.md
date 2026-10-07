@@ -1,6 +1,6 @@
 # Current implementation work
 
-Updated October 5, 2026. The six-milestone completion program, original
+Updated October 6, 2026. The six-milestone completion program, original
 requirement identifiers and TB1-TB6 remain active and incomplete. AWE is the
 active Foundation consumer; migrate AWE, then Neversoft, Bethesda and Oregon Trail.
 The owner authorized Foundation to take pending Shared work on September 27;
@@ -10,7 +10,44 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
-**Active: finish real AWE model exports (October 6).**
+**Active: parallel AWE workflow and animation implementation (October 6).**
+
+The owner requested that animation stop monopolizing Foundation work. Keep an
+independent, concrete AWE GUI/media/operation implementation moving alongside the
+contained animation component. Source work can proceed in parallel; Foundation
+heavy builds remain serial. This does not replace any M1-M6 or TB1-TB6 requirement
+or start another consumer migration.
+
+AWE `9fd2fca` fixes stale texture previews on empty source replacement by calling
+the existing Shared `ImagePreviewControl.Clear` at retirement. Actual GUI
+reproduction showed zero current images with the previous green bitmap still
+visible. After the fix, pixels/channel/frame/mip controls clear; reopening retains
+Alpha and 100% zoom, including inspector collapse and Settings navigation. Before
+and after screenshots were inspected. Full Windows initial build: 212 warnings,
+0 errors, 346.23 s; incremental fix build: 0 warnings, 0 errors, 216.74 s. The
+second count does not erase dependency warnings from the initial build.
+Receipt: AWE `docs/validation/awe-texture-source-retirement-20261006.json`.
+Screenshots and the small UI script:
+`TestOutput/archive-waveform-20260914/texture-retirement-20261006/`.
+The owned GUI exited normally; no owned build remains. The accepted AWE Shared pin
+is still `703e34e6`, with clean working candidate `916ea859`; this GUI repair does
+not adopt that candidate or establish full application parity.
+
+The independent animation component is implemented but UNBUILT and UNTESTED:
+Core Models/Export `SceneGranny2NormalizedRotationImages`,
+`SceneGranny2NormalizedComponentImages`, `SceneGranny2SrtBounds`,
+`SceneGranny2FrameBounds`, `SceneGranny2SsePointImages`, new
+`SceneGranny2NormalizedRotationEvidence`, and new
+`SceneGranny2NormalizedPointImageTests`. The optional evidence preserves a shared
+normalization factor in the whole-point enclosure. Original admission, rounding,
+limits and fallback remain. Estimated x64 additional storage is about 224 bytes
+per qualifying frame (about 14 MiB at the existing 65,536-node ceiling), not a
+measured allocation; there is no existing native-frame byte allowance to claim
+covers it. Next: the prepared focused Core filter, then one actual consumer
+comparison only if the component passes. Keep independent AWE UI work active
+instead of another uninterrupted sequence of animation-only iterations.
+
+**Last verified export component (October 6).**
 
 Canonical Shared `916ea859` combines three improvements: signed native/written
 skin-weight differences, a raw-amplitude quaternion point polynomial, and qualified

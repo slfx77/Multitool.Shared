@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October6: Shared916ea859 passes125Core/40Media. AWE2867ff7 records Full build55 563/0 and original Reporter12-window comparison: all now reach137; deepest bound .0005813578 vs previous.0007019053, still above.0005. Working916ea859, accepted703e34e6. Next measured ancestor correlation; no new runtime claim/full retry/native animated output/adoption. All checks terminal; BMT S1 and peer dirt/pins preserved, full program incomplete. |
+| `foundation` | Shared foundation and AWE migration | October 6: AWE 9fd2fca fixes texture source retirement; actual Windows before/after checks pass, channel/zoom retained. Initial Full GUI build 212/0, fix incremental 0/0. Accepted Shared 703e34e6, working 916ea859. Parallel native UI work continues; six normalized-point runtime files and new tests remain unbuilt in canonical Shared. Prior Reporter still declines at .0005813578 > .0005; no native animated acceptance/pin adoption. All owned checks terminal; BMT S1 and peer dirt preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,9 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Parallel AWE GUI work delivered - October 6:** AWE 9fd2fca clears old texture pixels and cancels channel conversion on source replacement. Actual empty-folder repro and corrected GUI were captured; reopening retains Alpha/100% through inspector collapse and Settings navigation. Full Windows initial build 212/0; incremental fix 0/0. AWE receipt awe-texture-source-retirement-20261006.json; small screenshots/UI record under texture-retirement-20261006. All owned processes terminal. Keep independent AWE UI/media/operation implementation active alongside the contained normalized-point component, which remains unbuilt/untested; local-defect recurrence design is deferred. Existing animation limits, accepted pins, BMT S1 and peer dirt remain unchanged. WORKING-STATE lists exact files and next checks; all six milestones/TB1-TB6 remain incomplete.
+
 
 - **Native point consumer measured - October 6:** Shared916ea859 retains125Core/40Media passes. AWE2867ff7 records Full build55 563/0 and bounded original Reporter diagnostic46.260s/108257280B. All116 requested time bits retained; all12 windows advance to137, but still decline. The same deepest137 improves .0007019053 to.0005813578 (17.17%), above unchanged.0005. Hierarchy tail remains dominant; next inspect qualified ancestor correlation before more implementation/builds. No full retry/new native animated output/accepted pin adoption. Exact receipt native-point-reference-20261006.json and WORKING-STATE hold evidence. All owned jobs terminal, runtime claim released; BMT S1, peer dirt/pins and full scope preserved.
 

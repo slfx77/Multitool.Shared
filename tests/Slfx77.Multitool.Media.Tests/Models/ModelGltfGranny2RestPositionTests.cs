@@ -95,7 +95,7 @@ public sealed class ModelGltfGranny2RestPositionTests
 
         var bound = owner.Enclose(Slots, Bytes, Weights, point, .0005, token);
 
-        Assert.Equal(46, charged);
+        Assert.Equal(54, charged);
         if (sourceShift.Equals(0f))
             Assert.True(bound >= 0 && bound < original.MaximumEuclideanDisplacement,
                 $"Refined singleton bound {bound:R} must be nonnegative and below original bound {original.MaximumEuclideanDisplacement:R}.");

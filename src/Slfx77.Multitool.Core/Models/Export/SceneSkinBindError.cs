@@ -193,6 +193,9 @@ internal sealed class SceneSkinBindError
         var hasReferenceImage = TryNativeReferenceImage(bindPoint, output, referenceImage, token);
         if (!comparison.TryEnclose(bindPoint, output, candidate, cutDepths, hierarchyAttribution,
                 hasReferenceImage ? referenceImage : ReadOnlySpan<Bound>.Empty, token)) return;
+        if (_nativeReferencePose is { } pose)
+            comparison.TryContractNative(pose, _nativeReferenceNode, bindPoint, output, candidate, cutDepths,
+                hierarchyAttribution, token);
         candidate.CopyTo(contracted);
         for (var axis = 0; axis < 3; axis++)
         {

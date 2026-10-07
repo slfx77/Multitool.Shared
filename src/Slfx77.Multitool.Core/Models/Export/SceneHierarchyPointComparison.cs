@@ -40,6 +40,7 @@ internal sealed class SceneHierarchyPointComparison
     private readonly int _depth;
     private readonly SceneAffineMatrixEnvelope? _destinationReference;
     private readonly SceneAffineMatrixEnvelope? _completedDestinationRuntime;
+    private readonly SceneAffineMatrixEnvelope? _sourceDocumentWorld;
     private readonly bool _destinationLocalRoundoff;
 
     /// <summary>Owns a copy of finite local bounds and shares only immutable evidence from this same phase.</summary>
@@ -66,8 +67,9 @@ internal sealed class SceneHierarchyPointComparison
     /// <param name="source">The unchanged local recurrence and completed parent chain for this phase.</param>
     /// <param name="comparison">Sixteen admitted finite nonnegative complete comparison-space matrix errors.</param>
     /// <param name="destinationRuntime">Optional completed actual destination image matched to the retained reference and output owners.</param>
+    /// <param name="sourceDocumentWorld">Optional original authoritative world before ideal output mapping, retained only by its producer.</param>
     private SceneHierarchyPointComparison(SceneHierarchyPointComparison source, ReadOnlySpan<double> comparison,
-        SceneAffineMatrixEnvelope? destinationRuntime = null)
+        SceneAffineMatrixEnvelope? destinationRuntime = null, SceneAffineMatrixEnvelope? sourceDocumentWorld = null)
     {
         _sourceLocal = source._sourceLocal;
         _parent = source._parent;
@@ -77,6 +79,7 @@ internal sealed class SceneHierarchyPointComparison
         _depth = source._depth;
         _destinationReference = source._destinationReference;
         _completedDestinationRuntime = destinationRuntime;
+        _sourceDocumentWorld = sourceDocumentWorld ?? source._sourceDocumentWorld;
         _destinationLocalRoundoff = source._destinationLocalRoundoff;
     }
 
@@ -207,20 +210,22 @@ internal sealed class SceneHierarchyPointComparison
     /// <param name="runtime">The complete actual destination world image from that same node, window and output execution.</param>
     /// <param name="output">The identical output owner used by the recurrence.</param>
     /// <param name="comparison">Sixteen completed destination-versus-reference component bounds, including every ancestor and root loss.</param>
+    /// <param name="sourceDocumentWorld">The producer's exact authoritative source owner before output mapping, or null without native provenance.</param>
     /// <returns>A record with the existing copied bounds and a borrowed runtime owner, or the original record for invalid owners or bounds.</returns>
     /// <remarks>The caller must complete original matrix admission before attachment. A nonfinite or disjoint
     /// image difference disables only the signed candidate; the independently certified unsigned comparison remains.
     /// Validation takes constant work. Storage adds one immutable owner reference to the existing bound snapshot,
     /// and each query uses fixed scratch within its unchanged bounded ancestor traversal.</remarks>
     internal SceneHierarchyPointComparison WithCompletedDestinationComparison(SceneAffineMatrixEnvelope reference,
-        SceneAffineMatrixEnvelope runtime, SceneHierarchyOutputTransform? output, ReadOnlySpan<double> comparison)
+        SceneAffineMatrixEnvelope runtime, SceneHierarchyOutputTransform? output, ReadOnlySpan<double> comparison,
+        SceneAffineMatrixEnvelope? sourceDocumentWorld = null)
     {
         if (_destinationReference is null || runtime is null || !MatchesDestinationReference(reference, output) || !ValidComparison(comparison))
             return this;
         for (var lane = 0; lane < comparison.Length; lane++)
             if (!TrySignedDifference(runtime.Components[lane], reference.Components[lane], comparison[lane], out _))
-                return new SceneHierarchyPointComparison(this, comparison);
-        return new SceneHierarchyPointComparison(this, comparison, runtime);
+                return new SceneHierarchyPointComparison(this, comparison, sourceDocumentWorld: sourceDocumentWorld);
+        return new SceneHierarchyPointComparison(this, comparison, runtime, sourceDocumentWorld);
     }
 
     /// <summary>Requires a complete finite nonnegative component snapshot before retaining any optional cut.</summary>
@@ -371,6 +376,169 @@ internal sealed class SceneHierarchyPointComparison
         }
         return false;
     }
+
+    /// <summary>Optionally compares qualified native and destination edges before their common parent dependence is lost.</summary>
+    /// <param name="pose">The exact source pose whose immutable worlds were retained by the completed destination proof.</param>
+    /// <param name="node">Its original source node; destination compaction is never inferred from array positions.</param>
+    /// <param name="point">Four finite exact-real coefficient intervals with homogeneous one.</param>
+    /// <param name="output">The identical output owner used by every retained destination edge.</param>
+    /// <param name="completedErrors">Three finite original query bounds; only strict complete minima replace them.</param>
+    /// <param name="cutDepths">Empty or three original diagnostic lanes, updated only with a winning error.</param>
+    /// <param name="diagnostics">Empty or three original attribution lanes, published with the same strict minima.</param>
+    /// <param name="token">Cancels every bounded edge and immediately before atomic publication.</param>
+    /// <returns>Whether at least one complete native candidate strictly improves the admitted original proof.</returns>
+    /// <remarks>The caller completes the original traversal first. With actual native coefficients N, destination
+    /// coefficients L and ideal output O, D-S*O = L*(Dp-Sp*O)+(L-N)*Sp*O+ed-es*O. Signed point contraction
+    /// precedes each local magnitude; both independently executed world errors remain charged. Native basis
+    /// uncertainty belongs to N, while native world rounding is mapped only once through O. Unsupported native
+    /// edges stop at an already completed ancestor cut. Wrong provenance discards this entire optional query.
+    /// Fixed scratch and at most MaximumDepth visits require a separately prepaid walk; no point result is cached.</remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
+        "Explicit source provenance and fixed proof/diagnostic spans preserve atomic optional publication.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Exact homogeneous one is a structural premise; a tolerance would discard real coordinate uncertainty.")]
+    internal bool TryContractNative(SceneSourcePoseEnclosure pose, int node, ReadOnlySpan<Bound> point,
+        SceneHierarchyOutputTransform? output, Span<double> completedErrors, Span<int> cutDepths,
+        Span<SceneHierarchyPointAxisAttribution> diagnostics, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(pose);
+        ArgumentOutOfRangeException.ThrowIfNegative(node);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(node, pose.WorldMatrices.Count);
+        if (completedErrors.Length != 3 || cutDepths.Length is not (0 or 3) || diagnostics.Length is not (0 or 3))
+            throw new ArgumentException("A native point comparison requires three errors and zero or three diagnostic lanes.");
+        if (point.Length != 4 || !point[3].Low.Equals(1d) || !point[3].High.Equals(1d)) return false;
+        foreach (var value in point)
+            if (!Finite(value)) return false;
+        foreach (var error in completedErrors)
+            if (!double.IsFinite(error) || error < 0) return false;
+        Span<Bound> current = stackalloc Bound[4];
+        Span<Bound> next = stackalloc Bound[4];
+        Span<Bound> nativeLocal = stackalloc Bound[16];
+        Span<double> nativeRoundoff = stackalloc double[16];
+        Span<double> prefix = stackalloc double[3];
+        Span<double> best = stackalloc double[3];
+        Span<int> bestSteps = stackalloc int[3];
+        Span<SceneHierarchyPointAxisAttribution> prefixDiagnostics = stackalloc SceneHierarchyPointAxisAttribution[3];
+        Span<SceneHierarchyPointAxisAttribution> bestDiagnostics = stackalloc SceneHierarchyPointAxisAttribution[3];
+        prefix.Clear();
+        best.Fill(double.PositiveInfinity);
+        bestSteps.Fill(-1);
+        prefixDiagnostics.Fill(new SceneHierarchyPointAxisAttribution { LargestLocalRoundoffDepth = -1 });
+        bestDiagnostics.Clear();
+        point.CopyTo(current);
+        var cursor = this;
+        for (var step = 0; step < MaximumDepth; step++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (!ReferenceEquals(cursor._output, output) ||
+                !ReferenceEquals(cursor._sourceDocumentWorld, pose.WorldMatrices[node])) return false;
+            cursor.RefineCompletedCut(current, prefix, best, bestSteps, step, prefixDiagnostics, bestDiagnostics);
+            var parent = pose.GetParentIndex(node);
+            if (parent < 0 ? cursor._parent is not null : cursor._parent is null ||
+                !ReferenceEquals(cursor._parent._sourceDocumentWorld, pose.WorldMatrices[parent])) return false;
+            if (!cursor._destinationLocalRoundoff ||
+                !SceneGranny2WorldPointImages.TryPrepareLocal(pose, node, nativeLocal, nativeRoundoff, token)) break;
+            if (!cursor.AccumulateNative(current, nativeLocal, nativeRoundoff, prefix, prefixDiagnostics, step) ||
+                !TransformPoint(current, cursor._sourceLocal, next)) break;
+            if (parent < 0)
+            {
+                for (var axis = 0; axis < 3; axis++)
+                {
+                    var full = prefix[axis];
+                    if (output is not null)
+                        for (var row = 0; row < 4; row++)
+                            full = SceneHierarchyArithmetic.Sum(full, SceneHierarchyArithmetic.Product(
+                                next[row].Magnitude(), output.MaximumRootComponentErrors[row * 4 + axis]));
+                    if (!double.IsFinite(full) || full >= best[axis]) continue;
+                    best[axis] = full;
+                    bestSteps[axis] = -1;
+                    bestDiagnostics[axis] = Describe(prefixDiagnostics[axis],
+                        SceneHierarchyPointBoundKind.SignedLocalTraversal, -1, full, 0);
+                }
+                break;
+            }
+            next.CopyTo(current);
+            cursor = cursor._parent!;
+            node = parent;
+        }
+        token.ThrowIfCancellationRequested();
+        var changed = false;
+        for (var axis = 0; axis < 3; axis++)
+        {
+            if (!double.IsFinite(best[axis]) || best[axis] >= completedErrors[axis]) continue;
+            completedErrors[axis] = best[axis];
+            if (!cutDepths.IsEmpty) cutDepths[axis] = bestSteps[axis];
+            if (!diagnostics.IsEmpty) diagnostics[axis] = bestDiagnostics[axis];
+            changed = true;
+        }
+        return changed;
+    }
+
+    /// <summary>Contracts one signed native local defect and charges both original world executions in comparison axes.</summary>
+    /// <param name="point">Exact-real descendant point coefficients.</param>
+    /// <param name="nativeLocal">Actual stored native basis and translation, with exact affine border.</param>
+    /// <param name="nativeRoundoff">Native world-operation errors over the actual stored source parent.</param>
+    /// <param name="prefix">Private accumulated complete local-defect magnitudes and execution losses.</param>
+    /// <param name="diagnostics">Private running execution-loss attribution.</param>
+    /// <param name="step">The current original ancestor depth.</param>
+    /// <returns>Whether every updated private axis remains finite.</returns>
+    private bool AccumulateNative(ReadOnlySpan<Bound> point, ReadOnlySpan<Bound> nativeLocal,
+        ReadOnlySpan<double> nativeRoundoff, Span<double> prefix,
+        Span<SceneHierarchyPointAxisAttribution> diagnostics, int step)
+    {
+        Span<Bound> localDifference = stackalloc Bound[4];
+        Span<Bound> difference = stackalloc Bound[4];
+        localDifference.Clear();
+        for (var axis = 0; axis < 3; axis++)
+        {
+            var sum = Bound.Exact(0);
+            for (var row = 0; row < 4; row++)
+            {
+                if (point[row].Magnitude().Equals(0d)) continue;
+                var delta = _sourceLocal.Components[row * 4 + axis] - nativeLocal[row * 4 + axis];
+                if (!delta.Magnitude().Equals(0d)) sum += point[row] * delta;
+            }
+            if (!Finite(sum)) return false;
+            localDifference[axis] = sum;
+        }
+        var parentReference = _parent?._destinationReference ?? _output?.IdealSourceTransform;
+        if (parentReference is null) localDifference.CopyTo(difference);
+        else if (!TransformPoint(localDifference, parentReference, difference)) return false;
+        for (var axis = 0; axis < 3; axis++)
+        {
+            var rounding = 0d;
+            for (var row = 0; row < 4; row++)
+            {
+                var source = nativeRoundoff[row * 4 + axis];
+                if (_output is not null)
+                {
+                    source = 0;
+                    for (var lane = 0; lane < 3; lane++)
+                        source = SceneHierarchyArithmetic.Sum(source, SceneHierarchyArithmetic.Product(
+                            nativeRoundoff[row * 4 + lane], _output.IdealSourceTransform.Components[lane * 4 + axis].Magnitude()));
+                }
+                var loss = SceneHierarchyArithmetic.Product(point[row].Magnitude(),
+                    SceneHierarchyArithmetic.Sum(_localContributions[row * 4 + axis], source));
+                rounding = SceneHierarchyArithmetic.Sum(rounding, loss);
+                if (loss > diagnostics[axis].LargestLocalRoundoff)
+                    diagnostics[axis] = diagnostics[axis] with { LargestLocalRoundoff = loss, LargestLocalRoundoffDepth = step };
+            }
+            prefix[axis] = SceneHierarchyArithmetic.Sum(prefix[axis],
+                SceneHierarchyArithmetic.Sum(difference[axis].Magnitude(), rounding));
+            if (!double.IsFinite(prefix[axis])) return false;
+            diagnostics[axis] = diagnostics[axis] with
+            {
+                DescendantRoundoff = SceneHierarchyArithmetic.Sum(diagnostics[axis].DescendantRoundoff, rounding)
+            };
+        }
+        return true;
+    }
+
+    /// <summary>Rejects nonfinite or unordered optional exact-real coefficient images.</summary>
+    /// <param name="value">A candidate interval before optional publication.</param>
+    /// <returns>Whether both ordered endpoints are finite.</returns>
+    private static bool Finite(Bound value) => double.IsFinite(value.Low) && double.IsFinite(value.High) && value.Low <= value.High;
 
     /// <summary>Intersects only a complete existing point reference, retaining it atomically on any invalid optional lane.</summary>
     /// <param name="original">Four finite original lanes; homogeneous one remains unchanged.</param>

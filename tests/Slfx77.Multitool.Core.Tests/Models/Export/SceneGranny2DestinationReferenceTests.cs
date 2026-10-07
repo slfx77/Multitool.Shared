@@ -98,14 +98,14 @@ public sealed class SceneGranny2DestinationReferenceTests
     {
         var token = TestContext.Current.CancellationToken;
         var (root, joints, output) = Create(SceneGranny2Precision.Pc24, token);
-        Assert.Equal(2, SceneSkinPositionCertificate.Granny2ReferenceImageWork(root, SourceSlots, Weights));
-        Assert.Equal(8, SceneSkinPositionCertificate.Granny2ReferenceImageWork(root, SourceSlots, [1, -1, 1, 1]));
+        Assert.Equal(3, SceneSkinPositionCertificate.Granny2ReferenceImageWork(root, SourceSlots, Weights));
+        Assert.Equal(12, SceneSkinPositionCertificate.Granny2ReferenceImageWork(root, SourceSlots, [1, -1, 1, 1]));
         Assert.Equal(0, SceneSkinPositionCertificate.Granny2ReferenceImageWork(root, SourceSlots, [0, 0, 0, 0]));
         var untyped = SceneSkinPositionCertificate.PrepareSourcePalettes([joints[0]], [Bind], root.SourcePose!.SkinMatrices[0], output, token);
         Assert.Equal(0, SceneSkinPositionCertificate.Granny2ReferenceImageWork(untyped, SourceSlots, Weights));
         var deep = DeepSource(257, token);
-        Assert.Equal(512, SceneSkinPositionCertificate.Granny2ReferenceImageWork(deep, SourceSlots, Weights));
-        Assert.Equal(2048, SceneSkinPositionCertificate.Granny2ReferenceImageWork(deep, SourceSlots, [1, 1, 1, 1]));
+        Assert.Equal(768, SceneSkinPositionCertificate.Granny2ReferenceImageWork(deep, SourceSlots, Weights));
+        Assert.Equal(3072, SceneSkinPositionCertificate.Granny2ReferenceImageWork(deep, SourceSlots, [1, 1, 1, 1]));
         Assert.Throws<ArgumentException>(() => SceneSkinPositionCertificate.Granny2ReferenceImageWork(root, [0], Weights));
         Assert.Throws<ArgumentException>(() => SceneSkinPositionCertificate.Granny2ReferenceImageWork(root, [0, 0, 0, 1], Weights));
         Assert.Throws<ArgumentException>(() => SceneSkinPositionCertificate.Granny2ReferenceImageWork(root, SourceSlots, [1, 0, 0, float.NaN]));

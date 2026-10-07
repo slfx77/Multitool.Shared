@@ -37,7 +37,7 @@ public sealed class ModelGltfGranny2ReferencePositionTests
         var bound = owner.Enclose(Slots, Bytes, Weights, Point, 0, progress, token);
         Assert.True(bound < original.MaximumEuclideanDisplacement * .25,
             $"Shared bound {bound:R} must remove interval dependence from original {original.MaximumEuclideanDisplacement:R}.");
-        Assert.Equal(25, charged);
+        Assert.Equal(26, charged);
         var data = PositionData(progress);
         Assert.Equal("common-source-world", data["comparisonKind"]);
         Assert.Equal(3, Assert.IsType<double[]>(data["nativeReferenceErrors"]).Length);
@@ -57,7 +57,7 @@ public sealed class ModelGltfGranny2ReferencePositionTests
         Assert.True(largestObserved > .000001);
         Assert.Equal(bound, owner.Enclose(Slots, Bytes, Weights, Point, 0, token));
         // Both requests pay native reference and source-image visits; only four palette preparations are cached.
-        Assert.Equal(46, charged);
+        Assert.Equal(48, charged);
     }
 
     /// <summary>Changed written weights recompute their reference difference on cache hits and matching requests clear that attribution.</summary>
@@ -79,7 +79,7 @@ public sealed class ModelGltfGranny2ReferencePositionTests
         var adjustedErrors = Assert.IsType<double[]>(data["nativeReferenceErrors"]);
         Assert.True(adjustedErrors[0] > matchedErrors[0]);
         Assert.True(adjusted > shared);
-        Assert.Equal(51, charged);
+        Assert.Equal(53, charged);
         var (fresh, _) = Create(SceneGranny2Precision.Pc24, _ => { }, token);
         Assert.Equal(fresh.Enclose(Slots, Bytes, HalfWeights, Point, 0, token), adjusted);
 
@@ -93,7 +93,7 @@ public sealed class ModelGltfGranny2ReferencePositionTests
         var repeated = PositionData(progress);
         Assert.Equal("common-source-world", repeated["comparisonKind"]);
         Assert.Equal(matchedErrors, Assert.IsType<double[]>(repeated["nativeReferenceErrors"]));
-        Assert.Equal(72, charged);
+        Assert.Equal(75, charged);
     }
 
     /// <summary>Actual normalized writer weights preserve the moving-source gain while charging their extra native reference comparison.</summary>
@@ -104,7 +104,7 @@ public sealed class ModelGltfGranny2ReferencePositionTests
     public void NormalizedWeightsRetainNativeContainmentAndTheirOwnDiagnostics(SceneGranny2Precision precision)
     {
         var token = TestContext.Current.CancellationToken;
-        (byte[] Bytes, int Charge)[] cases = [([235, 9, 9, 2], 39), ([128, 127, 0, 0], 33)];
+        (byte[] Bytes, int Charge)[] cases = [([235, 9, 9, 2], 43), ([128, 127, 0, 0], 35)];
         foreach (var (bytes, expectedCharge) in cases)
         {
             var native = bytes.Select(static value =>
@@ -150,7 +150,7 @@ public sealed class ModelGltfGranny2ReferencePositionTests
             if (charged > 23) throw failure;
         }, token);
         Assert.Same(failure, Assert.Throws<NotSupportedException>(() => budget.Enclose(Slots, Bytes, Weights, Point, 0, token)));
-        Assert.Equal(25, charged);
+        Assert.Equal(26, charged);
 
         using var canceled = new CancellationTokenSource();
         charged = 0;
@@ -162,7 +162,7 @@ public sealed class ModelGltfGranny2ReferencePositionTests
         var cancellation = Assert.Throws<OperationCanceledException>(() =>
             owner.Enclose(Slots, Bytes, Weights, Point, 0, canceled.Token));
         Assert.Equal(canceled.Token, cancellation.CancellationToken);
-        Assert.Equal(25, charged);
+        Assert.Equal(26, charged);
     }
 
     /// <summary>Prepares a retained native rotation range whose large bind translation cancels in the shared exact-real expression.</summary>

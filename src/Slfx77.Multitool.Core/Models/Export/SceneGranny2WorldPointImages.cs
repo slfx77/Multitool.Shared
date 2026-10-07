@@ -175,6 +175,71 @@ internal static class SceneGranny2WorldPointImages
     private static bool Finite(Bound value) =>
         double.IsFinite(value.Low) && double.IsFinite(value.High) && value.Low <= value.High;
 
+    /// <summary>Separates a qualified native edge's actual local coefficients from its original world-composition rounding.</summary>
+    /// <param name="pose">The unchanged admitted source frames, worlds and original parent forest.</param>
+    /// <param name="node">The original node whose actual native dispatch is required.</param>
+    /// <param name="local">Sixteen exact-real coefficients of the actual stored basis and translation, published atomically.</param>
+    /// <param name="worldRoundoff">Sixteen native world-operation losses relative to local times the actual stored parent.</param>
+    /// <param name="token">Cancels before arithmetic, each stored row and publication.</param>
+    /// <returns>False without publishing for rigid replacement, ordinary nodes, scale/shear or nonfinite optional arithmetic.</returns>
+    /// <remarks>Stored basis and finalizer uncertainty belong to the local coefficient image. They are not charged
+    /// again as world rounding. The shared SSE and translation graphs retain their original products, reduction
+    /// order, precision and stores. This proof creates no new runtime point operation or source-local composite.</remarks>
+    internal static bool TryPrepareLocal(SceneSourcePoseEnclosure pose, int node, Span<Bound> local,
+        Span<double> worldRoundoff, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(pose);
+        ArgumentOutOfRangeException.ThrowIfNegative(node);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(node, pose.WorldMatrices.Count);
+        if (local.Length != 16 || worldRoundoff.Length != 16)
+            throw new ArgumentException("A native local proof requires sixteen coefficient and error lanes.");
+        if (pose.Document.Nodes[node].RigidSkinBinding is not null || pose.NativeFrames[node] is not { } frame ||
+            (frame.Components & SceneGranny2TransformComponents.ScaleShear) != 0) return false;
+        Span<Bound> coefficients = stackalloc Bound[16];
+        Span<double> errors = stackalloc double[16];
+        coefficients.Clear();
+        errors.Clear();
+        coefficients[0] = coefficients[5] = coefficients[10] = coefficients[15] = Bound.Exact(1);
+        try
+        {
+            Span<Bound> parent = stackalloc Bound[16];
+            CopyParent(pose, pose.GetParentIndex(node), parent);
+            if (frame.Components == SceneGranny2TransformComponents.Translation)
+            {
+                for (var axis = 0; axis < 3; axis++)
+                {
+                    token.ThrowIfCancellationRequested();
+                    coefficients[12 + axis] = frame.Translation[axis];
+                    errors[12 + axis] = TranslationLane(frame, parent, axis).Error;
+                }
+            }
+            else if (frame.Components != SceneGranny2TransformComponents.None)
+            {
+                Span<Bound> basis = stackalloc Bound[12];
+                SceneGranny2TransformBounds.CopySseRotationBounds(frame, basis[..9], token);
+                for (var axis = 0; axis < 3; axis++) basis[9 + axis] = frame.Translation[axis];
+                for (var row = 0; row < 4; row++)
+                {
+                    token.ThrowIfCancellationRequested();
+                    for (var axis = 0; axis < 3; axis++)
+                    {
+                        coefficients[row * 4 + axis] = basis[row * 3 + axis];
+                        errors[row * 4 + axis] = SseLane(basis, parent, row, axis).Error;
+                    }
+                }
+            }
+            for (var lane = 0; lane < coefficients.Length; lane++)
+                if (!Finite(coefficients[lane]) || !double.IsFinite(errors[lane]) || errors[lane] < 0) return false;
+        }
+        catch (NotSupportedException) { return false; }
+        catch (ArithmeticException) { return false; }
+        token.ThrowIfCancellationRequested();
+        coefficients.CopyTo(local);
+        errors.CopyTo(worldRoundoff);
+        return true;
+    }
+
     /// <summary>Copies the already admitted actual parent image or the source producer's explicit root identity.</summary>
     /// <param name="pose">The complete original worlds.</param>
     /// <param name="parentIndex">The original parent or minus one for a root.</param>
@@ -203,23 +268,34 @@ internal static class SceneGranny2WorldPointImages
     private static void TranslationStep(SceneGranny2FrameBounds frame, ReadOnlySpan<Bound> parent,
         ReadOnlySpan<Bound> point, ReadOnlySpan<double> losses, Span<Bound> next, Span<double> nextLosses)
     {
-        ReadOnlySpan<int> order = [0, 2, 1, 2, 1, 0, 0, 2, 1];
         for (var axis = 0; axis < 3; axis++)
         {
-            var first = order[axis * 3];
-            var second = order[axis * 3 + 1];
-            var third = order[axis * 3 + 2];
-            var a = NativeProduct(frame.Translation[first], parent[first * 4 + axis], frame.Precision);
-            var b = NativeProduct(frame.Translation[second], parent[second * 4 + axis], frame.Precision);
-            var c = NativeProduct(frame.Translation[third], parent[third * 4 + axis], frame.Precision);
-            var sum = SceneGranny2ImageRefinement.Round(a.Add(b), frame.Precision);
-            sum = SceneGranny2ImageRefinement.Round(sum.Add(c), frame.Precision);
-            sum = SceneGranny2ImageRefinement.Round(sum.Add(SceneGranny2ImageRefinement.ExactImage(parent[12 + axis])),
-                frame.Precision).StoreFloat32();
-            sum.RequireFinite();
+            var sum = TranslationLane(frame, parent, axis);
             next[axis] = point[axis] + frame.Translation[axis];
             nextLosses[axis] = (Bound.Exact(losses[axis]) + Bound.Exact(sum.Error)).High;
         }
+    }
+
+    /// <summary>Evaluates the unchanged native translation row using its axis-specific x87 reduction order.</summary>
+    /// <param name="frame">The original stored translation and precision.</param>
+    /// <param name="parent">The actual stored parent matrix.</param>
+    /// <param name="axis">The spatial output column.</param>
+    /// <returns>The exact-real translation product with every native operation and final store allowance.</returns>
+    private static Node TranslationLane(SceneGranny2FrameBounds frame, ReadOnlySpan<Bound> parent, int axis)
+    {
+        ReadOnlySpan<int> order = [0, 2, 1, 2, 1, 0, 0, 2, 1];
+        var first = order[axis * 3];
+        var second = order[axis * 3 + 1];
+        var third = order[axis * 3 + 2];
+        var a = NativeProduct(frame.Translation[first], parent[first * 4 + axis], frame.Precision);
+        var b = NativeProduct(frame.Translation[second], parent[second * 4 + axis], frame.Precision);
+        var c = NativeProduct(frame.Translation[third], parent[third * 4 + axis], frame.Precision);
+        var sum = SceneGranny2ImageRefinement.Round(a.Add(b), frame.Precision);
+        sum = SceneGranny2ImageRefinement.Round(sum.Add(c), frame.Precision);
+        sum = SceneGranny2ImageRefinement.Round(sum.Add(SceneGranny2ImageRefinement.ExactImage(parent[12 + axis])),
+            frame.Precision).StoreFloat32();
+        sum.RequireFinite();
+        return sum;
     }
 
     /// <summary>Reassociates the actual SSE rotation basis and translation while charging each original world lane's stores.</summary>

@@ -208,7 +208,7 @@ public static class SceneHierarchyArithmeticCertificate
         return new SceneHierarchyNodeError(reference, sourceErrors, errors, sourceWorld, sourceErrors,
             sourceWorld, runtime!)
         {
-            DestinationPointComparison = point?.WithCompletedDestinationComparison(reference, runtime!, output, errors)
+            DestinationPointComparison = point?.WithCompletedDestinationComparison(reference, runtime!, output, errors, sourceWorld)
         };
     }
 

@@ -128,15 +128,16 @@ public static class SceneSkinPositionCertificate
         return new SceneSkinPositionPalette(result, output);
     }
 
-    /// <summary>Bounds additional native source-image work for a destination witness using written weights on both generic sides.</summary>
+    /// <summary>Bounds additional native image and local-defect work for a witness using written weights on both generic sides.</summary>
     /// <param name="sourcePalette">The original immutable source palette supplied to PrepareGranny2ReferenceDestination.</param>
     /// <param name="sourceIndices">Four original ordered source joint slots, including duplicates and inactive slots.</param>
     /// <param name="writtenWeights">Four finite weights used as both source and destination weights of the ordinary witness.</param>
-    /// <returns>Zero without typed source ownership; otherwise twice the capped source ancestor count per active slot.</returns>
+    /// <returns>Zero without typed source ownership; otherwise three times the capped source ancestor count per active slot.</returns>
     /// <exception cref="ArgumentNullException">The source palette is null.</exception>
     /// <exception cref="ArgumentException">Slot counts, a source index or any written weight are invalid.</exception>
     /// <remarks>The pure estimator counts the selected source node and at most 255 ancestors per nonzero written
-    /// slot. Its factor of two covers both this bounded count and the actual point-image traversal, even when
+    /// slot. Its factor of three covers this bounded count, the point-image traversal and the paired native
+    /// local-defect traversal, even when
     /// optional qualification or dispatch later fails. Persistent callers precharge before numerical catches on
     /// cache hits and misses alike. It performs no native admission. Generic queries with different source weights
     /// must also charge slots active only on that side. No source depth is cached or computed during preparation.</remarks>
@@ -166,7 +167,7 @@ public static class SceneSkinPositionCertificate
                 node = pose.GetParentIndex(node);
             }
         }
-        return 2 * visits;
+        return 3 * visits;
     }
 
     /// <summary>Compares an authoritative stored source palette with ordinary destination inverse-bind products.</summary>

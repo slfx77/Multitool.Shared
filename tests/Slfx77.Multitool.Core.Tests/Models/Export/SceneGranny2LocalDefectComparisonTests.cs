@@ -1,0 +1,293 @@
+// SPDX-License-Identifier: 0BSD
+
+using System.Numerics;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
+using Xunit;
+using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
+
+namespace Slfx77.Multitool.Core.Tests.Models.Export;
+
+/// <summary>Checks paired native local defects against the existing qualified complete-point comparison.</summary>
+public sealed class SceneGranny2LocalDefectComparisonTests
+{
+    private static readonly Matrix4x4 IdealOutput = Matrix4x4.CreateScale(2, -.5f, 1.5f);
+    private static readonly int[] Slots = [0, 0, 0, 0];
+
+    /// <summary>Shared point uncertainty cancels locally while actual nonunit native samples remain enclosed.</summary>
+    /// <param name="precision">The unchanged source arithmetic policy.</param>
+    [Theory]
+    [InlineData(SceneGranny2Precision.Pc24)]
+    [InlineData(SceneGranny2Precision.Pc53)]
+    public void PairedLocalsImproveTheAlreadyQualifiedPointImage(SceneGranny2Precision precision)
+    {
+        var fixture = Create(precision);
+        var point = PointBox();
+        var comparison = Assert.IsType<SceneHierarchyPointComparison>(fixture.Hierarchy[^1].DestinationPointComparison);
+        var original = Baseline(fixture, comparison, point);
+        var errors = original.ToArray();
+        var cuts = new int[3];
+        var diagnostics = new SceneHierarchyPointAxisAttribution[3];
+
+        Assert.True(comparison.TryContractNative(fixture.Pose, 2, point, fixture.Output,
+            errors, cuts, diagnostics, TestContext.Current.CancellationToken));
+
+        for (var axis = 0; axis < 3; axis++)
+            Assert.True(errors[axis] < .1 * original[axis],
+                $"Axis {axis}: paired {errors[axis]:R}, qualified baseline {original[axis]:R}.");
+        AssertSamples(fixture, point, errors);
+        Assert.Equal(original, Baseline(fixture, comparison, point));
+    }
+
+    /// <summary>A real destination-root translation survives the cancellation of matching native local factors.</summary>
+    /// <param name="precision">The unchanged source arithmetic policy.</param>
+    [Theory]
+    [InlineData(SceneGranny2Precision.Pc24)]
+    [InlineData(SceneGranny2Precision.Pc53)]
+    public void RealDestinationMismatchIsNotCanceled(SceneGranny2Precision precision)
+    {
+        var fixture = Create(precision, shiftedOutput: true);
+        var point = PointBox();
+        var comparison = Assert.IsType<SceneHierarchyPointComparison>(fixture.Hierarchy[^1].DestinationPointComparison);
+        var errors = Baseline(fixture, comparison, point);
+        Assert.True(comparison.TryContractNative(fixture.Pose, 2, point, fixture.Output,
+            errors, [], [], TestContext.Current.CancellationToken));
+
+        var centerWorld = SampleWorld(fixture, .5f, -.5f);
+        var actualSource = Map(Apply(new Vector3(.5f, -.25f, 1), centerWorld), IdealOutput);
+        var actualDestination = Apply(new Vector3(.5f, -.25f, 1), fixture.DestinationWorld);
+        var mismatch = Math.Abs(actualDestination[0] - actualSource[0]);
+        Assert.InRange(mismatch, .124999, .125001);
+        Assert.True(errors[0] >= mismatch);
+        AssertSamples(fixture, point, errors);
+    }
+
+    /// <summary>Every source owner and parent edge must match, including intermediate nodes and the output owner.</summary>
+    /// <param name="failure">The independently invalid optional provenance or dispatch premise.</param>
+    [Theory]
+    [InlineData("intermediate-owner")]
+    [InlineData("starting-owner")]
+    [InlineData("parent")]
+    [InlineData("output")]
+    [InlineData("scale-shear")]
+    public void UnsupportedEvidencePreservesEveryCompletedLane(string failure)
+    {
+        var fixture = Create(SceneGranny2Precision.Pc53, scaleShear: failure == "scale-shear");
+        var worlds = fixture.Pose.WorldMatrices.ToArray();
+        var nodes = fixture.DestinationNodes.ToArray();
+        if (failure == "intermediate-owner") worlds[1] = new SceneAffineMatrixEnvelope(worlds[1].Components);
+        if (failure == "starting-owner") worlds[2] = new SceneAffineMatrixEnvelope(worlds[2].Components);
+        if (failure == "parent") nodes[2] = new SceneHierarchyDestinationNode(0, nodes[2].DestinationFactors);
+        var hierarchy = SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(worlds, nodes, fixture.Output,
+            TestContext.Current.CancellationToken);
+        var comparison = Assert.IsType<SceneHierarchyPointComparison>(hierarchy[^1].DestinationPointComparison);
+        var errors = new double[3];
+        var cuts = new int[3];
+        var diagnostics = new SceneHierarchyPointAxisAttribution[3];
+        Assert.True(comparison.TryEnclose(PointBox(), fixture.Output, errors, cuts, diagnostics,
+            TestContext.Current.CancellationToken));
+        var before = errors.ToArray();
+        var previousCuts = cuts.ToArray();
+        var previousDiagnostics = diagnostics.ToArray();
+        var output = failure == "output" ? CreateOutput(false) : fixture.Output;
+
+        Assert.False(comparison.TryContractNative(fixture.Pose, 2, PointBox(), output,
+            errors, cuts, diagnostics, TestContext.Current.CancellationToken));
+
+        Assert.Equal(before, errors);
+        Assert.Equal(previousCuts, cuts);
+        Assert.Equal(previousDiagnostics, diagnostics);
+    }
+
+    /// <summary>Cancellation preserves the original completed bound and both diagnostic buffers with the exact token.</summary>
+    [Fact]
+    public void CancellationCannotPublishPartialRefinement()
+    {
+        var fixture = Create(SceneGranny2Precision.Pc24);
+        var comparison = Assert.IsType<SceneHierarchyPointComparison>(fixture.Hierarchy[^1].DestinationPointComparison);
+        var errors = Baseline(fixture, comparison, PointBox());
+        var before = errors.ToArray();
+        int[] cuts = [11, 12, 13];
+        var previousCuts = cuts.ToArray();
+        SceneHierarchyPointAxisAttribution[] diagnostics =
+        [new() { Prefix = 17 }, new() { Prefix = 18 }, new() { Prefix = 19 }];
+        var previousDiagnostics = diagnostics.ToArray();
+        var canceled = new CancellationToken(true);
+
+        var failure = Assert.Throws<OperationCanceledException>(() => comparison.TryContractNative(
+            fixture.Pose, 2, PointBox(), fixture.Output, errors, cuts, diagnostics, canceled));
+
+        Assert.Equal(canceled, failure.CancellationToken);
+        Assert.Equal(before, errors);
+        Assert.Equal(previousCuts, cuts);
+        Assert.Equal(previousDiagnostics, diagnostics);
+    }
+
+    /// <summary>Three prepaid traversals count each active slot independently and keep the existing 256-ancestor ceiling.</summary>
+    [Fact]
+    public void AccountingRetainsTheExistingTraversalCap()
+    {
+        var token = TestContext.Current.CancellationToken;
+        foreach (var depth in new[] { 1, 256, 257 })
+        {
+            var frame = new SceneGranny2Frame(SceneGrannySrt.Identity,
+                SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24);
+            var nodes = Enumerable.Range(0, depth).Select(index => new SceneNode("copy", frame,
+                index + 1 < depth ? new[] { index + 1 } : [])).ToArray();
+            var document = new ModelDocument("granny2", "paired depth accounting",
+                [new SceneDefinition("scene", [0])], nodes, [],
+                skins: [new SceneSkin("skin", [depth - 1], [Matrix4x4.Identity], 0)]);
+            var pose = SceneSourcePoseBounds.Enclose(ScenePoseEvaluator.CreateSourceSpace(document, token),
+                null, 0, 1, cancellationToken: token);
+            var identity = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+            var destination = Enumerable.Range(0, depth).Select(index =>
+                new SceneHierarchyDestinationNode(index == 0 ? null : index - 1, [identity])).ToArray();
+            var hierarchy = SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(pose.WorldMatrices, destination, null, token);
+            var source = SceneSkinPositionCertificate.PrepareSourcePalettes([hierarchy[^1]],
+                [Matrix4x4.Identity], pose, 0, null, token);
+
+            Assert.Equal(3 * Math.Min(depth, 256), SceneSkinPositionCertificate.Granny2ReferenceImageWork(source, Slots, [1, 0, 0, 0]));
+            Assert.Equal(6 * Math.Min(depth, 256), SceneSkinPositionCertificate.Granny2ReferenceImageWork(source, Slots, [1, -1, 0, 0]));
+            Assert.Equal(0, SceneSkinPositionCertificate.Granny2ReferenceImageWork(source, Slots, [0, 0, 0, 0]));
+            if (depth == 257) Assert.Null(hierarchy[^1].DestinationPointComparison);
+            else Assert.NotNull(hierarchy[^1].DestinationPointComparison);
+        }
+    }
+
+    /// <summary>Builds native nonunit frames and deliberately widens valid world bounds to isolate shared-point correlation.</summary>
+    /// <remarks>The small root quaternion box is sampled independently. Widening changes neither source execution
+    /// nor destination factors; the baseline receives the same existing native point-image contraction.</remarks>
+    private static Fixture Create(SceneGranny2Precision precision, bool shiftedOutput = false, bool scaleShear = false)
+    {
+        var token = TestContext.Current.CancellationToken;
+        SceneGranny2Frame[] frames =
+        [
+            Frame(new Vector3(.25f, -.5f, .75f), new Quaternion(0, 0, .5f, -.5f), precision),
+            new(new SceneGrannySrt(new Vector3(1, -2, .5f), Quaternion.Identity, Matrix4x4.Identity),
+                SceneGranny2TransformComponents.Translation, precision),
+            Frame(new Vector3(-.75f, .25f, 1), new Quaternion(0, .5f, 0, -.5f), precision, scaleShear)
+        ];
+        var bounds = frames.Select(frame => SceneGranny2FrameBounds.FromFrame(frame, token)).ToArray();
+        var rootLanes = bounds[0].Lanes.ToArray();
+        rootLanes[5] = Around(.5f);
+        rootLanes[6] = Around(-.5f);
+        bounds[0] = new SceneGranny2FrameBounds(rootLanes, frames[0].Components, precision);
+        var locals = new SceneAffineMatrixEnvelope[3];
+        var worlds = new SceneAffineMatrixEnvelope[3];
+        var parent = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+        for (var index = 0; index < 3; index++)
+        {
+            locals[index] = SceneGranny2TransformBounds.BuildLocalComposite(bounds[index], token);
+            worlds[index] = SceneGranny2TransformBounds.ComposeWorld(bounds[index], parent, token);
+            parent = worlds[index];
+        }
+        for (var index = 0; index < 3; index++)
+        {
+            var lanes = worlds[index].Components.ToArray();
+            for (var lane = 0; lane < lanes.Length; lane++)
+                if ((lane & 3) != 3) lanes[lane] = Bound.FromBounds(lanes[lane].Low - 1, lanes[lane].High + 1);
+            worlds[index] = new SceneAffineMatrixEnvelope(lanes);
+        }
+        var document = new ModelDocument("granny2", "paired native local defects", [new SceneDefinition("scene", [0])],
+            [new SceneNode("root", frames[0], [1]), new SceneNode("middle", frames[1], [2]), new SceneNode("leaf", frames[2])], []);
+        var pose = new SceneSourcePoseEnclosure(document, null, 0, 1, locals, worlds, [], bounds, new[] { -1, 0, 1 });
+        var output = CreateOutput(shiftedOutput);
+        var destinationWorld = shiftedOutput ? IdealOutput with { M41 = .125f } : IdealOutput;
+        var destinationNodes = new SceneHierarchyDestinationNode[3];
+        for (var index = 0; index < 3; index++)
+        {
+            var local = frames[index].ComposeWorld(Matrix4x4.Identity, token);
+            destinationNodes[index] = new SceneHierarchyDestinationNode(index == 0 ? null : index - 1,
+                [SceneAffineMatrixEnvelope.FromMatrix(local)]);
+            destinationWorld = local * destinationWorld;
+        }
+        var hierarchy = SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(worlds, destinationNodes, output, token);
+        return new Fixture(pose, frames, destinationNodes, hierarchy, output, destinationWorld);
+    }
+
+    /// <summary>Runs the unchanged complete comparison with the same already available native reference image.</summary>
+    private static double[] Baseline(Fixture fixture, SceneHierarchyPointComparison comparison, Bound[] point)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var native = new Bound[4];
+        Assert.True(SceneGranny2WorldPointImages.TryEnclose(fixture.Pose, 2, point.AsSpan(0, 3), native, null, token));
+        native[3] = Bound.Exact(1);
+        var mapped = new Bound[4];
+        Assert.True(SceneHierarchyPointComparison.TransformPoint(native, fixture.Output.IdealSourceTransform, mapped));
+        var result = new double[3];
+        Assert.True(comparison.TryEnclose(point, fixture.Output, result, [], [], mapped.AsSpan(0, 3), token));
+        return result;
+    }
+
+    /// <summary>Checks independently executed source worlds at quaternion endpoints/center and every point-box corner/center combination.</summary>
+    private static void AssertSamples(Fixture fixture, Bound[] point, double[] errors)
+    {
+        foreach (var z in Samples(Around(.5f)))
+            foreach (var w in Samples(Around(-.5f)))
+            {
+                var sourceWorld = SampleWorld(fixture, z, w);
+                foreach (var x in Samples(point[0]))
+                    foreach (var y in Samples(point[1]))
+                        foreach (var pz in Samples(point[2]))
+                        {
+                            var sample = new Vector3(x, y, pz);
+                            var source = Map(Apply(sample, sourceWorld), IdealOutput);
+                            var destination = Apply(sample, fixture.DestinationWorld);
+                            for (var axis = 0; axis < 3; axis++)
+                                Assert.InRange(Math.Abs(destination[axis] - source[axis]), 0, errors[axis]);
+                        }
+            }
+    }
+
+    /// <summary>Evaluates the original native composition order without using any interval helper.</summary>
+    private static Matrix4x4 SampleWorld(Fixture fixture, float z, float w)
+    {
+        var root = Frame(new Vector3(.25f, -.5f, .75f), new Quaternion(0, 0, z, w), fixture.Frames[0].Precision);
+        var world = root.ComposeWorld(Matrix4x4.Identity, TestContext.Current.CancellationToken);
+        for (var index = 1; index < fixture.Frames.Length; index++)
+            world = fixture.Frames[index].ComposeWorld(world, TestContext.Current.CancellationToken);
+        return world;
+    }
+
+    /// <summary>Retains a nonunit quaternion and optional excluded scale/shear dispatch exactly as authored.</summary>
+    private static SceneGranny2Frame Frame(Vector3 translation, Quaternion rotation, SceneGranny2Precision precision,
+        bool scaleShear = false) => new(new SceneGrannySrt(translation, rotation, Matrix4x4.Identity),
+        SceneGranny2TransformComponents.Translation | SceneGranny2TransformComponents.Rotation |
+        (scaleShear ? SceneGranny2TransformComponents.ScaleShear : SceneGranny2TransformComponents.None), precision);
+
+    /// <summary>Creates distinct ideal and executed output evidence, with an optional real X translation defect.</summary>
+    private static SceneHierarchyOutputTransform CreateOutput(bool shifted)
+    {
+        var errors = new double[16];
+        errors[12] = shifted ? .125 : 0;
+        return new SceneHierarchyOutputTransform(SceneAffineMatrixEnvelope.FromMatrix(IdealOutput),
+            SceneAffineMatrixEnvelope.FromMatrix(shifted ? IdealOutput with { M41 = .125f } : IdealOutput), errors);
+    }
+
+    /// <summary>Supplies shared exact-real point uncertainty rather than independently resampling source and destination points.</summary>
+    private static Bound[] PointBox() =>
+        [Bound.FromBounds(.25, 1.5), Bound.FromBounds(-.75, .5), Bound.FromBounds(.5, 2), Bound.Exact(1)];
+
+    /// <summary>Uses two adjacent stored values on either side of an exactly represented native component.</summary>
+    private static Bound Around(float value) => Bound.FromBounds(MathF.BitDecrement(MathF.BitDecrement(value)),
+        MathF.BitIncrement(MathF.BitIncrement(value)));
+
+    /// <summary>Returns finite stored endpoints and the midpoint for independent native execution checks.</summary>
+    private static float[] Samples(Bound value) => [(float)value.Low, (float)((value.Low + value.High) * .5), (float)value.High];
+
+    /// <summary>Applies a stored world without adding a point-store operation absent from the comparison contract.</summary>
+    private static double[] Apply(Vector3 point, Matrix4x4 matrix) => Map([point.X, point.Y, point.Z], matrix);
+
+    /// <summary>Uses binary64 exact-real reference dots over the small dyadic test domain.</summary>
+    private static double[] Map(double[] point, Matrix4x4 matrix) =>
+    [
+        point[0] * matrix.M11 + point[1] * matrix.M21 + point[2] * matrix.M31 + matrix.M41,
+        point[0] * matrix.M12 + point[1] * matrix.M22 + point[2] * matrix.M32 + matrix.M42,
+        point[0] * matrix.M13 + point[1] * matrix.M23 + point[2] * matrix.M33 + matrix.M43
+    ];
+
+    /// <summary>Owns only immutable test inputs and independently evaluated destination samples.</summary>
+    private sealed record Fixture(SceneSourcePoseEnclosure Pose, SceneGranny2Frame[] Frames,
+        SceneHierarchyDestinationNode[] DestinationNodes, IReadOnlyList<SceneHierarchyNodeError> Hierarchy,
+        SceneHierarchyOutputTransform Output, Matrix4x4 DestinationWorld);
+}

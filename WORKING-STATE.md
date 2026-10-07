@@ -11,51 +11,59 @@ consumer integration and release acceptance remain separate states.
 
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
 **Active: parallel AWE workflow and animation implementation (October 6).**
+Keep independent AWE GUI/media/operation implementation moving alongside bounded
+animation work. Heavy builds remain serial; all six milestones and TB1-TB6 stay
+in scope, with AWE still the active application.
 
-Keep independent AWE GUI/media/operation implementation moving alongside the
-animation work. Heavy builds remain serial. All six milestones and TB1-TB6 remain
-in scope; this does not begin another application migration.
+Latest committed AWE change: `c5a5269` exposes scene depth order and fixes live
+texture metadata. Current files are `ScenesTab.xaml`, `ScenesTab.xaml.cs`,
+`ScenesTab.Layers.cs`, `TexturesTab.xaml`, `TexturesTab.xaml.cs` and `en-US.json`.
+All six committed source hashes match the final Windows payload manifest.
+- Textures binds accessible names/counts to the native source row, clears recycled
+  bindings, and updates its status through the existing keyed localization owner.
+  Actual English/pseudo/restore checks preserve checks and selected green preview,
+  channel and zoom; contextual filter/export identifiers are accessible.
+- Scenes exposes the existing compositor depth option through a native selector.
+  Shared BindChoice owns detached captions. The original first-open pseudo check
+  passes; both depth choices render correctly and selected PNGs match existing CLI
+  output pixel-for-pixel and byte-for-byte. Layer/background changes retain depth,
+  and source refresh resets depth/background to defaults.
+- Full incremental Windows builds pass: texture fix 0 warnings/errors,178.40 s;
+  final selector localization 0 warnings/errors,157.65 s. This does not replace
+  clean recorded-pin build/publish or broader corpus/platform acceptance.
+- Actual screenshots reviewed:
+  [Textures with long localized text](TestOutput/archive-waveform-20260914/texture-accessibility-20261006/check4/pseudo.png),
+  [larger depth in front](TestOutput/awe-scene-depth-order-20261006/check3/largest-front.png),
+  [smaller depth in front](TestOutput/awe-scene-depth-order-20261006/check3/smallest-front.png).
+  The scene is a tiny synthetic red/blue fixture, not new retail rendering evidence.
+  Existing long sidebar clipping remains open.
 
-Delivered AWE source in the main checkout:
-- `9fd2fca`: clear stale texture pixels and selectors on source replacement.
-- `5456457`: refresh retained texture source labels immediately on language changes.
-  Actual pseudo/restore interaction retains search, checks, List mode, selected
-  image, Alpha and 100% zoom. Full Windows incremental build passes, 0 warnings/errors.
-- `0568e86`: include GIF/APNG in Textures and canvas CLI image discovery, reusing
-  existing Shared decoding, frame selection and export. Material lookup keeps
-  its prior formats and precedence. Portable Full build56 passes (563 warnings,
-  0 errors, 158.72 s); focused tests pass72 with8 explicit corpus skips, including
-  all7 new cases. Full Windows build passes (212 warnings, 0 errors, 224.63 s).
-  Actual Textures shows7 images and switches both GIF/APNG from Frame1 to Frame2;
-  screenshots show the expected blue pixels. Both owned GUI processes closed normally.
+AWE receipts: `docs/validation/awe-texture-accessibility-status-20261006.json`
+and `awe-scene-depth-order-20261006.json`. Earlier real style-binding failure and
+harness-only flyout/startup/relative-path mistakes remain recorded; the corrected
+same-payload interactions passed. No unchanged broad suite or animation run repeated.
 
-AWE receipts: `docs/validation/awe-texture-source-retirement-20261006.json`,
-`awe-texture-source-localization-20261006.json`, and `awe-gif-apng-discovery-20261006.json`.
-[Actual GIF second-frame screenshot](TestOutput/archive-waveform-20260914/gif-apng-discovery-20261006/check1/gif-second-frame.png).
-The screenshot and pseudo-localization review retain explicit limitations: the
-status footer and longer sidebar labels still need localization/layout work;
-source row container accessibility remains a separate follow-up.
+Prior independent delivery remains: `9fd2fca` stale texture retirement;
+`5456457` retained source-label localization; `0568e86` GIF/APNG browser/CLI discovery.
+The latter passes72 focused cases with8 explicit corpus skips, Full portable563/0
+and Windows212/0, and actual seven-image/frame-selector checks.
 
-Shared `311a82f7` commits the normalized-point correlation component with172/172
-focused Core passes. Its actual build56 Reporter comparison still declines all12
-whole windows at vertex137. The deepest bound changes from .0005813578282861719 to
-.0005790903328431947, above the unchanged .0005 limit. Original116 time bits remain;
-measurement38.4765732 s, peak105574400 B. This small improvement does not justify
-another unchanged full conversion retry or establish native animated output.
-Receipts: Shared `docs/validation/granny2-normalized-point-20261006.json` and AWE
-`docs/validation/native-normalized-point-consumer-20261006.json` (`5cdb2bc`).
-The component adds about224 bytes per qualifying frame on x64 (estimate only),
-with original work/node limits; no repeated native graph or additional samples.
+Animation remains incomplete: Shared `311a82f7` passes172 focused Core cases, but
+the real Reporter comparison still declines all12 windows at vertex137. The
+deepest bound is .0005790903328431947 above unchanged .0005; original116 time bits
+remain. Measurement38.4765732 s/105574400 B is not a benchmark speedup. No new full
+native animated export or full retry occurred. Further work needs materially
+stronger hierarchy progress, not another uninterrupted sequence of tiny bound edits.
+Receipts remain Shared `granny2-normalized-point-20261006.json` and AWE
+`native-normalized-point-consumer-20261006.json` (`5cdb2bc`).
 
-Current AWE HEAD is `0568e86`. Accepted Shared remains `703e34e6`; the clean detached
-working candidate is `311a82f7`. Only that deliberate candidate pointer remains
-uncommitted in AWE. Canonical Shared peer dirt and Bethesda S1 are preserved.
-No owned build, test, diagnostic or GUI remains running. Runtime claims from this
-batch are released. Next independent AWE slice: remaining texture accessibility
-and live status localization. Further animation implementation requires a
-materially stronger hierarchy approach; do not let incremental bound work consume
-another uninterrupted sequence. Native animation, remaining consumer parity,
-clean recorded-pin builds, broader platforms and release acceptance remain open.
+Current AWE HEAD is `c5a5269`; accepted Shared pin stays `703e34e6`, with clean
+detached working candidate `311a82f7`. Only that candidate pointer remains dirty
+in AWE. Canonical Shared peer changes and BMT exact-rest S1 stay untouched.
+All owned builds/checks/GUIs are terminal; GUI processes closed normally.
+Next: continue independent remaining AWE browser/media/operation adoption while
+keeping animation scoped. No other application migration, backup generation,
+WSL launch, public publication or broad verification restart was introduced.
 
 **Previous export component (October 6).**
 

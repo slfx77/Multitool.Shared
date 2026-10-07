@@ -91,7 +91,15 @@
   "limitations": [
     "Existing multi-cell source-frame aggregation conservatively drops optional basis evidence; propagation across those unions remains incomplete.",
     "Singleton time, ambiguous contribution signs, non-polynomial branches, public frames and x87 keep their previous paths.",
-    "Current bounded Reporter window is an unclocked stable-selector single-cell path; full consumer conversion still requires measurement."
+    "Current bounded Reporter windows are unclocked stable-selector single-cell paths; they retain the optional SSE evidence. Full consumer conversion remains incomplete."
   ],
-  "acceptance": "Shared focused implementation checks only. Actual AWE build/comparison, full native animated output, GUI and release gates remain pending."
+  "consumer": {
+    "receiptCommit": "7f652c3",
+    "receipt": "AweMultitool/docs/validation/native-normalized-basis-20261006.json",
+    "build": "Full portable build53:563 warnings,0 errors,204.64 seconds",
+    "comparison": "Same116 requested Float32 time bits;12 complete-window declines. Vertex0 improves at depths0/1. First failing vertices advance2 to37,37 to62,37 to88 and101 to122 at the deeper windows. Later-vertex bounds are not matched-vertex regressions. Diagnostic39.428s, peak109047808 bytes. No speedup claim.",
+    "correction": "The original consumer receipt353753d misidentified the baseline vertices at depths4-10. Commit7f652c3 corrects the assessment without changing numeric evidence.",
+    "acceptedSharedPin": "703e34e6089a500eb846f3cd637383177f502b30"
+  },
+  "acceptance": "Shared focused checks and actual AWE portable build/comparison pass as bounded diagnostics. All twelve accuracy gates still decline; no full conversion retry, new native animated output, accepted pin adoption, GUI or release acceptance."
 }

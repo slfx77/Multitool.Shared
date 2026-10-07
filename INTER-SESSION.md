@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 6: Shared750f5dfc paired normalization/unit skin motion passes440 focused cases; Full Core incremental314-0. AWEb10d061 records Full build52 563-0 and12 actual Reporter declines: tracked .0006226040 to .0005502928, final failure advances vertex88 to101 at .0005135089>.0005. No full retry/new animated output; accepted pin703e34e6, working750f5dfc. Static455.0KiB Blender remains successful. All owned checks terminal; BMT exact-rest S1 claim and full unfinished program preserved. |
+| `foundation` | Shared foundation and AWE migration | October6: Shared2e894567 normalized SSE basis passes576 focused cases; Full Core314/0. AWE7f652c3 records Full build53 563/0 and12 Reporter declines: matched vertex0 improves, deeper failures advance through vertex122. Corrected earlier baseline-vertex misreading; no full retry/new animated output. Working2e894567, accepted703e34e6. Next stored-lattice contraction in two export helpers plus tests is unbuilt. BMT exact-rest S1 claim and full unfinished program preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,9 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Normalized SSE basis measured - October6:** Shared2e894567 passes576 focused Core cases; AWE7f652c3 records Full portable build53 563/0 and12 complete-window declines. Matched vertex0 improves; deeper first failures advance2 to37,37 to62,37 to88 and101 to122. Receipt353753d misread the prior vertices at depths4-10;7f652c3 corrects that assessment with numeric evidence unchanged. No full retry, new native animated output or accepted pin adoption. Current unbuilt claim: SceneGranny2NormalizedComponentImages.cs and SceneGranny2TransformBounds.cs plus SceneGranny2StoredImageContractionTests.cs for contained-Float32 restriction of already stored images, with all original gates/arithmetic/limits retained. BMT exact-rest S1 paths, peer dirt and other pins untouched; full program incomplete.
+
 
 - **Paired native motion measured - October 6:** Shared750f5dfc retains paired native factor residuals over at most256 stored norms and removes redundant exact-unit destination blend rounding after original admission. All440 focused tests pass; the prior two strict-gain assertion failures and reverted fixture experiment are retained in granny2-paired-motion-20261006.json. AWEb10d061 records Full build52 563/0 and the same12-window Reporter diagnostic: all complete verdicts still decline, tracked prefix .0006226040 to .0005502928; final first failure advances vertex88 to101 at .0005135089>.0005. Diagnostic43.070s/108,003,328B, no speedup or full-clip claim. No unchanged full retry/new animated output/accepted pin adoption; working750f5dfc, accepted703e34e6. Next remaining source-frame/written-hierarchy widths. WORKING-STATE and consumer receipt hold exact results. BMT exact-rest S1 paths and all peer dirt/pins remain untouched; all owned checks terminal and full program incomplete.
 

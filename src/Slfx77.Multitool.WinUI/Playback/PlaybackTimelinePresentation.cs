@@ -42,6 +42,8 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
         slider.ThumbToolTipValueConverter = this;
         slider.IsThumbToolTipEnabled = true;
         slider.Loaded += OnLoaded;
+        slider.Unloaded += OnUnloaded;
+        slider.EffectiveViewportChanged += OnEffectiveViewportChanged;
         ToolTipService.SetToolTip(slider, null);
         if (slider.IsLoaded) AttachThumb();
     }
@@ -73,6 +75,8 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
         _disposed = true;
         DetachThumb();
         _slider.Loaded -= OnLoaded;
+        _slider.Unloaded -= OnUnloaded;
+        _slider.EffectiveViewportChanged -= OnEffectiveViewportChanged;
         _slider.ThumbToolTipValueConverter = null;
         _slider.IsThumbToolTipEnabled = false;
         DragStarted = null;
@@ -171,6 +175,23 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     private void OnLoaded(object sender, RoutedEventArgs args)
     {
         if (!_disposed) AttachThumb();
+    }
+
+    /// <summary>Retires native feedback and obsolete gestures when the retained slider leaves the visual tree.</summary>
+    /// <param name="sender">The retained slider.</param>
+    /// <param name="args">The native unloaded notification.</param>
+    private void OnUnloaded(object sender, RoutedEventArgs args)
+    {
+        CancelDrag();
+        DetachThumb();
+    }
+
+    /// <summary>Dismisses a timestamp anchored to the old viewport without changing playback or the native gesture.</summary>
+    /// <param name="sender">The retained slider whose scrolling viewport changed.</param>
+    /// <param name="args">The native viewport notification.</param>
+    private void OnEffectiveViewportChanged(FrameworkElement sender, EffectiveViewportChangedEventArgs args)
+    {
+        DismissTransientUi();
     }
 
     /// <summary>Opens the existing timestamp tooltip when a pointer rests on a usable native marker.</summary>

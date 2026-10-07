@@ -15,55 +15,61 @@ Keep independent AWE GUI/media/operation implementation moving alongside bounded
 animation work. Heavy builds remain serial; all six milestones and TB1-TB6 stay
 in scope, with AWE still the active application.
 
-Latest committed AWE change: `c5a5269` exposes scene depth order and fixes live
-texture metadata. Current files are `ScenesTab.xaml`, `ScenesTab.xaml.cs`,
-`ScenesTab.Layers.cs`, `TexturesTab.xaml`, `TexturesTab.xaml.cs` and `en-US.json`.
-All six committed source hashes match the final Windows payload manifest.
-- Textures binds accessible names/counts to the native source row, clears recycled
-  bindings, and updates its status through the existing keyed localization owner.
-  Actual English/pseudo/restore checks preserve checks and selected green preview,
-  channel and zoom; contextual filter/export identifiers are accessible.
-- Scenes exposes the existing compositor depth option through a native selector.
-  Shared BindChoice owns detached captions. The original first-open pseudo check
-  passes; both depth choices render correctly and selected PNGs match existing CLI
-  output pixel-for-pixel and byte-for-byte. Layer/background changes retain depth,
-  and source refresh resets depth/background to defaults.
-- Full incremental Windows builds pass: texture fix 0 warnings/errors,178.40 s;
-  final selector localization 0 warnings/errors,157.65 s. This does not replace
-  clean recorded-pin build/publish or broader corpus/platform acceptance.
+Latest committed AWE delivery: `d267627` adds recovery-only audio-bank discovery
+and dialogue-only TSV export. Changed runtime files: `AudioCatalog.cs`,
+`AudioContainerRow.cs`, `AudioTab.xaml`, `AudioTab.xaml.cs`, `AudioTab.Export.cs`,
+`ScriptsTab.xaml`, `ScriptsTab.Export.cs` and `en-US.json`; five portable cases
+are in `AudioCatalogRecoveryTests.cs`. All eight runtime hashes match the final
+Windows payload manifest. No Shared runtime change was required.
+- Audio initial discovery retains valid banks without indexed sounds as explicit
+  unscanned candidates. Recovered controls visibility; expansion uses the existing
+  recovery owner. Actual GUI checks pass for discovery, off/on visibility, native
+  waveform/preview, independent group/leaf checks, source refresh and re-expansion.
+  Selected output matches the original 8,044-byte WAVE; indexed-container export
+  is disabled for banks with no indexed sounds.
+- Scripts adds dialogue-only TSV through the existing retained-source operation.
+  Original source-path ordering matches the CLI. Actual native save writes two
+  dialogue tables/six authored rows, byte-identical to the CLI and independent
+  365-byte expectation. Picker cancel preserves output; replacing the source with
+  gameplay-only tables disables dialogue export while retaining all-table export.
+- Final Full portable build:16 warnings in unchanged test files,0 errors,107.11s.
+  Focused suite:38 passed,2 existing explicit corpus cases not run,40 total.
+  Final Full incremental Windows build:0 warnings/errors,172.60s.
+  Initial new analyzer findings were fixed; their logs remain. No broader suite,
+  clean recorded-pin publish, general codec or in-flight GUI cancellation claim.
 - Actual screenshots reviewed:
-  [Textures with long localized text](TestOutput/archive-waveform-20260914/texture-accessibility-20261006/check4/pseudo.png),
-  [larger depth in front](TestOutput/awe-scene-depth-order-20261006/check3/largest-front.png),
-  [smaller depth in front](TestOutput/awe-scene-depth-order-20261006/check3/smallest-front.png).
-  The scene is a tiny synthetic red/blue fixture, not new retail rendering evidence.
-  Existing long sidebar clipping remains open.
+  [Recovered audio with native waveform and metadata](TestOutput/awe-audio-recovery-discovery-20261006/check2/selected-recovered.png),
+  [Dialogue-only TSV export](TestOutput/awe-dialogue-tsv-20261006/check7/01-dialogue-export.png),
+  [Gameplay-only source](TestOutput/awe-dialogue-tsv-20261006/check7/02-gameplay-only.png).
+  Tiny synthetic fixtures demonstrate these workflows, not new retail rendering.
 
-AWE receipts: `docs/validation/awe-texture-accessibility-status-20261006.json`
-and `awe-scene-depth-order-20261006.json`. Earlier real style-binding failure and
-harness-only flyout/startup/relative-path mistakes remain recorded; the corrected
-same-payload interactions passed. No unchanged broad suite or animation run repeated.
+AWE receipts: `docs/validation/awe-audio-recovery-discovery-20261006.json` and
+`awe-dialogue-tsv-20261006.json`. Earlier harness-only group-order, navigation and
+native Save-dialog selector failures remain recorded. The final same-payload
+checks passed. Win32 dialog controls require winapp's native provider; the managed
+UIA helper reported their buttons as Pane/no patterns. When Save has a numeric
+selector, focus the observed filename field and use Enter; do not guess an index.
 
-Prior independent delivery remains: `9fd2fca` stale texture retirement;
-`5456457` retained source-label localization; `0568e86` GIF/APNG browser/CLI discovery.
-The latter passes72 focused cases with8 explicit corpus skips, Full portable563/0
-and Windows212/0, and actual seven-image/frame-selector checks.
+Prior independent delivery remains: `c5a5269` scene depth/texture accessibility;
+`9fd2fca` stale texture retirement; `5456457` source-label localization;
+`0568e86` GIF/APNG browser/CLI discovery. Their scoped evidence remains valid.
 
 Animation remains incomplete: Shared `311a82f7` passes172 focused Core cases, but
 the real Reporter comparison still declines all12 windows at vertex137. The
 deepest bound is .0005790903328431947 above unchanged .0005; original116 time bits
-remain. Measurement38.4765732 s/105574400 B is not a benchmark speedup. No new full
-native animated export or full retry occurred. Further work needs materially
-stronger hierarchy progress, not another uninterrupted sequence of tiny bound edits.
-Receipts remain Shared `granny2-normalized-point-20261006.json` and AWE
+remain. No animation rerun, new full native animated export or limit change this
+increment. Further work needs materially stronger hierarchy progress rather than
+another uninterrupted sequence of tiny bound edits. Existing receipts remain
+Shared `granny2-normalized-point-20261006.json` and AWE
 `native-normalized-point-consumer-20261006.json` (`5cdb2bc`).
 
-Current AWE HEAD is `c5a5269`; accepted Shared pin stays `703e34e6`, with clean
+Current AWE HEAD is `d267627`; accepted Shared pin stays `703e34e6`, with clean
 detached working candidate `311a82f7`. Only that candidate pointer remains dirty
 in AWE. Canonical Shared peer changes and BMT exact-rest S1 stay untouched.
 All owned builds/checks/GUIs are terminal; GUI processes closed normally.
 Next: continue independent remaining AWE browser/media/operation adoption while
 keeping animation scoped. No other application migration, backup generation,
-WSL launch, public publication or broad verification restart was introduced.
+payload copy, WSL invocation, public push or release occurred.
 
 **Previous export component (October 6).**
 

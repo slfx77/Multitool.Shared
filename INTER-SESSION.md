@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 6: AWE c5a5269 commits scene depth-order GUI/selected-export parity and native texture row/status localization. Full incremental Windows builds0/0; actual GUI pseudo/restore, layer/background retention, source reset and byte-identical selected PNG/CLI outputs pass. Screenshots/receipts in WORKING-STATE. Prior GIF/APNG72pass/8skip retained. Animation unchanged: Shared311a82f7/Core172, Reporter still declines .0005790903>.0005; no full retry/output/adoption. Accepted703e34e6, clean working311a82f7. Continue independent AWE work; all owned jobs/GUI terminal, BMT S1 and peer dirt preserved. |
+| `foundation` | Shared foundation and AWE migration | October 6: AWE d267627 commits recovery-only Audio discovery and dialogue-only TSV GUI export through existing owners. Full portable16 unchanged-test warnings/0errors; focused38pass/2explicit corpus not run; final Windows0/0. Actual Audio discovery/recovery/native waveform/checks/exact export/refresh and dialogue GUI=CLI bytes, picker cancel and gameplay-only admission pass. Screenshots/receipts in WORKING-STATE. Animation unchanged: Shared311a82f7/Core172, Reporter still declines .0005790903>.0005; no rerun/output/adoption. Accepted703e34e6, clean working311a82f7. All owned jobs/GUIs terminal; BMT S1/peer dirt preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,9 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Independent Audio and Scripts delivery - October 6:** AWE `d267627` exposes valid recovery-only audio banks without eager carving and adds dialogue-only TSV export through the existing source-bound operation. Focused38pass/2explicit corpus not run; final Full portable16 unchanged-test warnings/0errors and Windows0/0. Actual native Audio recovery/waveform/checks/exact WAV export/refresh and dialogue GUI=CLI bytes, picker cancellation and gameplay-only admission pass. Screenshots and two compact receipts are linked in WORKING-STATE; harness failures remain recorded. No Shared runtime edit, animation rerun, pin adoption or publication. Owned processes terminal, BMT S1/peer dirt preserved; all M1-M6/TB1-TB6 scope remains incomplete.
+
 
 - **Independent AWE GUI delivery - October 6:** AWE `c5a5269` exposes existing scene depth-order options and selected-export parity, fixes native source-row accessibility and keyed live texture status. Full incremental Windows builds pass0/0; actual texture pseudo/restore retains preview/checks, both scene previews match selected PNG/CLI bytes, layer/background changes retain depth and refresh resets defaults. Detached captions update before first menu opening. Screenshots and two focused receipts linked in WORKING-STATE; prior harness failures retained. No Shared runtime edits, animation rerun, accepted pin move, broad test repeat or publication. All owned jobs/GUI terminal, peer dirt/BMT S1 preserved. Entire M1-M6/TB1-TB6 program remains incomplete.
 

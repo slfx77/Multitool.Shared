@@ -12,54 +12,60 @@ consumer integration and release acceptance remain separate states.
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
 **Active: independent AWE workflows and bounded animation work (October 7).**
 
-**Parallel setup delivery and native timeline candidate (October 7).**
+**Parallel audio, OMT thumbnails and native playback delivery (October 7).**
 
-AWE **0292c1d** implements bounded DLL snapshots and staged publication in
-**Core/Install/LauncherAssets.cs** and passes cancellation from **GameSetupOperation.cs**.
-Both the existing GUI and CLI workflow use that operation. Legacy overloads,
-x86 checks, first matching ZIP entry, force/skip/dry-run behavior, self-replacement
-and missing-directory behavior remain. Validation uses synthetic files only;
-no installed game was changed. Receipt checkpoint **b6be827**.
+AWE **c07393d** adds explicit `audio --include-encoded`, sharing the native Audio
+pane's candidate policy and existing export operation. Original bytes, suffixes,
+relative paths and WAVE/OMT defaults remain; unknown codec/duration/loops stay
+explicit. Full portable build: **0 warnings/errors; 37 focused tests pass**.
+The first 36/37 run found a test-only slash normalization mismatch, corrected
+without changing its exact output assertion.
+[Audio CLI receipt](../AweMultitool/docs/validation/audio-encoded-cli-20261007.json).
 
-Final Full portable build: **0 warnings/errors; 29 focused tests pass, none skipped**.
-The Windows build passes **759 warnings/0 errors**, with no changed-runtime
-diagnostics. For 8 MiB inputs, final calling-thread allocation observations are
-73,704 bytes loose and 100,472 bytes ZIP. Temporary disk I/O replaces payload
-buffers; no throughput or total-process allocation claim. The initial test run
-passed 28/29: a directory collision raised Windows access-denied rather than the
-expected I/O exception. The corrected test admits only those platform failure
-types and retains cleanup assertions. Nine introduced test diagnostics are fixed.
-[Setup receipt](../AweMultitool/docs/validation/game-setup-streaming-20261007.json).
+AWE **00e5b9e** replaces the whole encoded-leaf allocation in
+**Core/Formats/Canvas/OmtThumbnailProducer.cs** with Shared's immutable snapshot;
+**OmtTextureSource.cs** supplies a retained exact-range cursor. Hashing and streamed
+decoding share that snapshot, with the same recipe, binary key and limits.
+Full portable build: **0 warnings/errors; 76 focused tests pass**. An eligible
+8 MiB leaf allocated 107,736 caller-thread bytes on miss and 119,968 on hit;
+old cache entries and exact pixels are preserved. Temporary disk copying replaces
+the managed payload buffer; no throughput or whole-process allocation claim.
+Public `ReadPayload` and uncached behavior remain. Receipt checkpoint **63fc13a**.
+[OMT receipt](../AweMultitool/docs/validation/omt-thumbnail-streaming-20261007.json).
 
-Shared **6bf1a99b** adds actual ancestor-scroll observations in
-**Playback/PlaybackTimelinePresentation.cs**; the **NativeDialogueProbeWindow.cs**
-hidden-reparent test now requires stop/reset independently of SDK mount flags.
-Full gallery build passes **929 warnings/0 errors**, with no timeline diagnostics.
-The candidate is **not accepted**: four named probe checks pass, but the fifth
-records metadata insertion unloading the native workflow and resetting its clock.
-Loaded hidden-remount branch qualification remains explicitly unestablished.
+Shared **527e3533** preserves the current **StructuredDetailsRowView.cs** mount
+across a delayed `Unloaded` notification and repeated identical row context.
+Explicit clearing, real departure and changed sources still retire content.
+The native dialogue gallery passes **18 checks**, including metadata insertion
+and removal, localization, reference navigation, cancellation and ownership.
+The probe's link selector now excludes pooled inactive templates using actual
+container/item/row identity; its target and retirement assertions remain.
+**PlaybackTimelinePresentation.cs** contains bounded opt-in lifecycle diagnostics.
 
-Actual AWE starts with the native controls and elapsed/total time. Its first hover
-shows **0:00**, and measured scrolling from 0% to 100% closes that popup while
-retaining paused position zero. **The second hover does not reopen the tooltip**;
-later seek/play/navigation checks are not reached. Both screenshots were visually
-reviewed and the owned window closed normally. Keep that failure separate from
-the earlier seven passing native-control/metadata/replacement/Settings checks.
-[Current native receipt](docs/validation/timeline-scroll-candidate-20261007.json),
-[actual hover screenshot](TestOutput/awe-seek-hint-20261007/timestamp-scroll1/hover-1.png),
-[earlier lifecycle receipt](docs/validation/native-remount-lifecycle-20261007.json).
+The combined actual AWE Windows build passes **759 warnings/0 errors**. Runtime11
+passes **seven actual interaction checks**: readiness, two hover/scroll cycles,
+keyboard seek, native thumb drag, playing while scrolling, and pane departure
+stop/reset plus hover after return. At 0:07, waveform, thumb tooltip and native
+elapsed/total time agree. Screenshot reviewed; owned windows closed normally.
+[Native receipt](docs/validation/native-details-retention-20261007.json),
+[actual AWE screenshot](TestOutput/awe-seek-hint-20261007/timestamp-scroll4/after-native-drag.png).
 
-Next native work: inspect thumb attachment after scrolling and isolate current
-row ownership during metadata insertion. Preserve the visible-tooltip,
-zero-Unloaded and clock-retention assertions. Continue independent AWE workflow
-implementation alongside this work. No additional animation retry occurred.
-Accepted gitlink **703e34e6** remains; clean working candidate is **6bf1a99b**.
+Correction to earlier hover reports: `SetCursorPos` moved the cursor but those
+runs recorded no native pointer-enter/exit notifications; a first visible tooltip
+could have come from keyboard focus. The same app payload passes with `SendInput`
+and the measured native Thumb center (11 enter/open/exit sequences). No speculative
+reattachment or handled-events runtime change was made. Prior failed receipts remain.
+This is focused native acceptance, not completed AWE migration or release readiness.
 
-Earlier independent deliveries remain: AWE **7a8ad5d** bounded thumbnails (35 tests),
-**2e2d85a** shared canvas recovery (41 tests), and **71c089c** localized Scenes
-metadata (ten GUI checks). All M1-M6/TB1-TB6 scope and broader platform/release
-gates remain incomplete. Peer edits, BMT S1 and other consumer pins are preserved.
-No backup, clone, payload copy or publication; all owned jobs and GUI are terminal.
+All owned runtime edits are committed and checks are terminal. Accepted gitlink
+**703e34e6** remains; clean working candidate is **527e3533**. No animation retry.
+Continue the remaining AWE workflow/adoption checklist without repeating these
+checks absent a relevant change. Bethesda's S1 offer **09183f66** is read and remains
+separate/unintegrated; its branch, other pins and peer dirt are preserved.
+Earlier setup **0292c1d/b6be827**, bounded thumbnails **7a8ad5d**, canvas recovery
+**2e2d85a** and Scenes metadata **71c089c** remain delivered. All six milestones,
+TB1-TB6 and broad platform/publish/quality gates stay active and incomplete.
+No backups, extra checkout/payload copies or publication.
 
 **Archive export consolidation delivered; media candidate withdrawn (October 7).**
 AWE 5009761 removes the duplicate per-item export result and recovery handling.

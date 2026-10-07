@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 7: AWE0292c1d bounded/staged DLL setup committed; Full portable0/0, 29 focused passes, Windows759/0; receipt b6be827. Shared6bf1a99b timeline candidate compiles929/0, but actual second-hover and broader metadata-retention checks remain failed/unaccepted. First scroll dismissal retains paused zero; screenshots reviewed, GUI closed. Accepted703e34e6/working6bf1a99b. Other independent deliveries retained; no animation retry. Peer/BMT S1 preserved; full program incomplete. |
+| `foundation` | Shared foundation and AWE migration | October 7: AWE c07393d encoded Audio CLI (37 passes), 00e5b9e bounded OMT thumbnails (76 passes), receipt63fc13a; Full portable0/0 and Windows759/0. Shared527e3533 native row retention passes18 gallery and7 actual AWE checks; corrected pointer automation, screenshot reviewed, all owned jobs/GUI terminal. Accepted703e34e6/working527e3533. No animation retry; S1 offer09183f66 read/separate; peer dirt and full program preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,8 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Parallel Audio, OMT and native playback delivery — October 7:** AWE c07393d/00e5b9e/63fc13a commits explicit encoded Audio CLI and bounded cached OMT capture;37/76 focused passes, Full portable0/0, Windows759/0. Shared527e3533 fixes current-row lifecycle and passes18 native gallery checks. Same payload actual AWE passes7 hover/scroll/seek/drag/play/departure checks after replacing invalid pointer automation with SendInput plus measured Thumb targeting; previous failures preserved, no speculative pointer runtime change. Screenshot reviewed; all owned jobs/GUI terminal and runtime claims released. WORKING-STATE links exact files/receipts. Accepted703e34e6/working527e3533; no animation retry/adoption/publication. BMT S1 offer09183f66 remains separate; peer dirt and entire M1-M6/TB1-TB6 program preserved.
 
 - **Parallel setup delivery and native timeline candidate — October 7:** AWE0292c1d/b6be827 replaces whole DLL buffering with Shared snapshots/staging; preserves existing workflow behavior and passes29 focused synthetic cases with Full0/0. Windows759/0. Shared6bf1a99b remains unaccepted: first actual hover/scroll dismissal passes, second hover fails; broader probe metadata insertion unloads and resets the player. Failures, exact payloads and reviewed screenshots are recorded in timeline-scroll-candidate-20261007.json; WORKING-STATE lists files and next checks. No installed games changed, animation retry, accepted-pin adoption or publication. Owned jobs/GUI terminal; peer dirt/BMT S1 and full program preserved.
 

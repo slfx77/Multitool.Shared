@@ -33,13 +33,18 @@ combined evidence, not a passing uninterrupted run or broad lifecycle acceptance
 [WAVE receipt](../AweMultitool/docs/validation/awe-recovery-wave-preview-20261007.json), [prior partial run](TestOutput/awe-recovery-wave-20261007/check3/result.json),
 [fresh transition](TestOutput/awe-recovery-wave-20261007/transition1/result.json).
 
-Active implementation: an explicit export of the currently displayed texture
-frame/mip, preserving existing base-frame selected/checked export defaults. Reuse
-the existing prepared pixels and PNG operation; verify authored DDS mip and GIF/
-APNG frame pixels and dimensions. Claimed AWE files: TexturesTab.xaml,
-TexturesTab.xaml.cs, TexturesTab.Export.cs, TextureExportRequest.cs,
-TextureExportOperation.cs and TextureExportOperationTests.cs. This new slice is
-unbuilt and unaccepted; en-US.json and AweOperations.cs are not part of that claim.
+AWE 0320185693230c40cd2a3eda77b219ff5c145af0 completes explicit current texture frame/mip PNG export
+through the existing prepared-pixel operation; legacy selected/checked base-image
+defaults remain. Seven authored files: TexturesTab.xaml/.xaml.cs/.Export.cs,
+TextureExportRequest.cs, TextureExportOperation.cs, en-US.json and operation tests.
+Portable Full 0 warnings/0 errors; 35
+focused tests pass with no skips. Windows Full 0/0.
+Actual GUI passes four retained cases: GIF/APNG later blue versus base red, DDS
+mip1 versus base dimensions/preview-center pixels, and reserved-DEFLATE frame2 retaining
+the valid red frame1 capture. Screenshot review and normal owned closure recorded.
+The first three cases and [focused DEFLATE continuation](TestOutput/awe-displayed-texture-export-20261007/check3/result.json) are combined; the original failed check and incorrect red-fixture assumption remain retained.
+[Receipt](../AweMultitool/docs/validation/awe-displayed-texture-export-20261007.json), [GUI](TestOutput/awe-displayed-texture-export-20261007/check2/result.json). This is authored RGBA export,
+not a channel-filtered screenshot, broad corpus/race or release acceptance.
 
 Animation remains unfinished: AWE 2f328eb / Shared 4cb4d234 declines all twelve
 original Reporter windows; deepest .000576944457654254 remains above .0005.

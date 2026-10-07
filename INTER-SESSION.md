@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 7: AWE 17488dac1b269a59a5af63ccbca99a3a60e5c2df recovered WAVE preview; portable 42 pass/0 skip, Windows 0/0. Focused combined GUI checks pass with first-run failure/unknown exit retained; fresh runtime normal close. Next displayed texture frame/mip export. Signed-local-2 bitwise correspondence passes but paired Y/Z lose; possible .000572210353 > .0005, stop sign-retention avenue/no full retry. Accepted 703e34e6/working 4cb4d234. BMT S1/peer dirt preserved; full program incomplete. |
+| `foundation` | Shared foundation and AWE migration | October 7: AWE 0320185693230c40cd2a3eda77b219ff5c145af0 displayed texture frame/mip export; portable 35 pass/0 skip, Windows 0/0, four actual GUI cases pass with legacy base export retained. Recovery WAVE 17488da delivered with first-runtime unknown exit recorded. Animation signed-local-2 remains above .0005; sign-retention avenue stopped, no production/full retry. Accepted 703e34e6/working 4cb4d234. BMT S1/peer dirt preserved; full program incomplete. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,9 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Displayed texture export checkpoint - October 7:** AWE 0320185693230c40cd2a3eda77b219ff5c145af0; explicit authored frame/mip PNG plus unchanged base export. Portable 35 pass/0 skip, Windows 0/0; four focused GUI cases and reviewed screenshots. [Receipt](../AweMultitool/docs/validation/awe-displayed-texture-export-20261007.json). No broad corpus/race/locale/release acceptance or pin adoption; peer dirt/BMT S1 preserved.
+
 
 - **Recovery WAVE checkpoint - October 7:** AWE 17488dac1b269a59a5af63ccbca99a3a60e5c2df adds retained-range bounded preparation and paused Shared native playback/waveform. Portable Full 16 unchanged warnings/0 errors, 42 pass/0 skip; Windows Full 0/0. Two identical-payload GUI runs cover clock/navigation/replacement and WAVE-to-Canvas retirement; original partial failure and unknown first exit retained, only fresh runtime closed normally. [Receipt](../AweMultitool/docs/validation/awe-recovery-wave-preview-20261007.json). Next explicit displayed texture frame/mip export, existing defaults preserved. Signed-local-2 matches original bits but paired Y/Z lose; possible .000572210353 still > .0005, stop sign-retention avenue without production edit/full retry. Accepted 703e34e6/working 4cb4d234. Peer dirt/BMT S1 preserved; all milestones/TB1-TB6 incomplete.
 

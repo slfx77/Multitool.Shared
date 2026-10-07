@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October6: Sharede4a04620 common-reference passes95Core/38Media; lattice93f7c051 passes584. AWE4fbd3de records Full build54 563/0 and12 Reporter declines, final137 at .0007019053>.0005. Additional existing-point-image diagnostic projects .000590691, still above limit; no extra runtime integration/build/full retry. Workinge4a04620, accepted703e34e6. Next explicitly qualified paired hierarchy proof and separate bounded weight difference; no source paths claimed yet. BMT S1, peer dirt/pins and full unfinished program preserved. |
+| `foundation` | Shared foundation and AWE migration | October6: canonical916ea859 combines signed weight correction, correlated native point images and qualified destination integration; Full builds and125Core/40Media pass, no changed-file diagnostics. AWE4fbd3de accepted703e34e6, clean working916ea859; Full candidate build55 running, then unchanged bounded Reporter comparison. No full export/new animated output/adoption claim. BMT S1, peer dirt/pins and full program preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,9 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Native point and weight integration checked - October 6:** Canonical916ea859 adds explicit signed native/written weight correction, raw-amplitude quaternion point correlation and qualified destination reference-image contraction. All original admission, arithmetic, hierarchy cuts, limits and cancellation remain; work prepaid on hits/misses. Full builds and125Core/40Media pass without changed-file diagnostics. Exact receipt granny2-point-reference-20261006.json. AWE4fbd3de accepted703e34e6, clean working916ea859; candidate build55 running before one original bounded Reporter comparison. No new native animated output/full retry/adoption claim. Current source is committed; BMT S1 paths and peer dirt/pins preserved, entire program incomplete.
+
 
 - **Remaining reference contraction measured - October 6:** Same e4a04620 consumer payload, original inputs/limits and unchanged12 verdicts; the existing native world-point image plus all existing destination path cuts projects final137 from .0007019053 to .000590691, still above .0005. Original winning X/Z cuts replay bit-for-bit. This is diagnostic evidence only, not production integration or accepted output. No subsequent consumer build/full retry. A paired hierarchy proof needs new explicit qualification; one-ULP weight differences need a separate bounded correction. Candidate future files and exact receipt granny2-reference-point-diagnostic-20261006.json are in WORKING-STATE; no runtime claim/edit yet. All owned checks terminal, peer S1/pins/dirt preserved, full program incomplete.
 

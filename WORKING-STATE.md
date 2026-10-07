@@ -12,71 +12,45 @@ consumer integration and release acceptance remain separate states.
 **Visual review requested October 6:** [One source mesh from each of the eight supported AWE games](docs/awe-eight-games-visual-review-20261006.html) now has fresh native captures from the accepted Windows payload (AWE544faa3 / Sharedcee50839). BFBB and Movie idle clips were refused for unqualified root-motion flags 1 and 3; their meshes render in rest pose. BFBB is the individual base body without separate outfit assembly. Camera selection for these source axes is manual for this review. This is source-render evidence, not conversion or full-animation acceptance. No rebuild or application pin change was needed; current adoption and the next implementation are recorded below.
 **Active: finish real AWE model exports (October 6).**
 
-Canonical Shared `e4a04620` compares native palette/point execution and destination-only
-errors against one qualified source-world expression. This removes duplicated
-reference uncertainty while preserving original admission, all four native slots,
-bind/weight/output ownership, arithmetic, limits and cancellation. The additional
-work is prepaid on cache hits as well as misses. Diagnostics distinguish the
-common reference from interval subtraction without changing existing field meanings.
-The six runtime files are SceneGranny2SkinImages, SceneGranny2SkinPosition,
-SceneSkinBindError, SceneSkinPositionCertificate, ModelGltfGranny2RestPosition and
-ModelGltfHierarchyProgress. Source hashes and final Full/test results are in
-`docs/validation/granny2-common-reference-20261006.json`.
+Canonical Shared `916ea859` combines three improvements: signed native/written
+skin-weight differences, a raw-amplitude quaternion point polynomial, and qualified
+native source point images inside the existing destination hierarchy comparison.
+Original source arithmetic, all four slots, owner/bind/output checks, finite
+admission, hierarchy cuts, rounding and limits remain. Extra ancestor work is
+prepaid on cache hits and misses outside numerical fallback.
 
-Core95 and Media38 focused cases pass. Four old Media strict-gain expectations
-also fail on the actual previous2e894567 payload: its earlier single-unit primary
-optimization already wins. Six saved old/current probe rows match numerically.
-Tests now distinguish exact primary retention from a separate two-slot strict
-optional win; shifted native-source containment and diagnostic/cache checks remain.
-Prior failures and test-only repairs are retained. No tolerance or cap changed.
-The preceding stored-Float32 lattice restriction is committed93f7c051 with584
-focused Core passes. Both are included in the measured consumer candidate.
+Full Core and Media builds pass. Final focused tests pass125/125 and40/40;
+no diagnostics occur in changed files. The initial125-case run also passed;
+two test-style findings were then corrected and the final run repeated.
+Source hashes, payloads, coverage, review and work bounds:
+`docs/validation/granny2-point-reference-20261006.json`.
+Runtime files: Core Models/Export SceneGranny2SkinPosition, SceneGranny2WorldPointImages,
+new SceneGranny2SsePointImages, SceneHierarchyPointComparison, SceneSkinBindError,
+SceneSkinPositionCertificate, SceneSkinPositionJoint; Media Models
+ModelGltfGranny2RestPosition and ModelGltfHierarchyProgress. All are committed.
 
-AWE `4fbd3de` records Full portable build54 (563warnings/0errors,220.21s), with
-clean detached working Shared `e4a04620` and accepted `703e34e6`. The same original
-Reporter inputs and116 requested Float32 time bits complete the diagnostic in
-40.7309924s, peak108748800B. All12 whole-window verdicts still decline. First failing
-vertices advance0to41 at depth0,0to111 at1,37to111 at2,62to127 at3,88to127 at4-10,
-and122to137 at11. These are later-vertex bounds, not same-vertex regressions or
-whole-window maxima. The final .000701905272940601 still exceeds .0005.
-No full retry, new native animated output or accepted pin adoption.
-Receipt: `AweMultitool/docs/validation/native-common-reference-20261006.json`.
-The first diagnostic build accidentally included a new nested probe; its failed
-attempt is preserved. The corrected exclusion leaves consumer binaries unchanged.
+AWE remains at `4fbd3de`, accepted Shared `703e34e6`. Its clean detached working
+submodule is candidate `916ea859`; Full portable build55 is running. Next is one
+bounded Reporter comparison with the original116 Float32 time bits and original
+.0005 position/.1-degree normal limits. Do not infer adoption or conversion
+success from the component tests. No full export retry before useful evidence.
 
-**Next implementation target:** the final right-forearm vertex's destination
-hierarchy contraction dominates at [.0003553113,.0002209405,.0003503059], compared
-with native reference errors [3.17634e-5,7.60873e-5,3.55333e-5]. Existing native
-world-point images were replayed against every existing destination path cut.
-Original winning X/Z bounds match bit-for-bit; the narrowed reference projects
-the total to .00059069102787745, still above .0005. This is diagnostic planning
-evidence, not an integrated outward proof or accepted position/window. No further
-consumer rebuild or full export followed. Receipt:
-`docs/validation/granny2-reference-point-diagnostic-20261006.json`.
-No next runtime paths are claimed or edited. A stronger paired source/destination
-ancestor proof needs explicit arithmetic, ownership and domain qualification;
-the captured marginal ranges do not establish that it will close this gap.
-The proven partial contraction would touch SceneHierarchyPointComparison,
-SceneSkinBindError, SceneSkinPositionRefinement, SceneGranny2SkinPosition,
-SceneSkinPositionCertificate and Media ModelGltfGranny2RestPosition. Batch it with
-a substantive further improvement before repeating consumer compilation. Middle vertices111/127 also miss
-the common-reference guard because native byte weights differ from written weights
-by one Float32 ULP. A future signed-weight correction must explicitly bound that
-difference; removing the guard alone would be incorrect and would not fix137.
+Previous actual consumer `e4a04620` (build54) declined all12 windows, ending at
+vertex137 with .000701905272940601>.0005. Reusing its existing native point image
+alone projected .000590691, still above the limit; that motivated this combined
+batch. Historical receipts preserve these results and earlier attempts.
 
-The real static barrel remains successful at
-`AweMultitool/TestOutput/static-barrel-blend-20261006/production2/trashcan.blend`:
-465932B (455.0KiB), zero pending fidelity rows, fresh Blender5.1.1 reopen and solid
-Cycles render,240vertices/324triangles, retained geometry hashes, rigid association
-and packed texture. The original source has no clips; none were removed.
-The compatibility Reporter GLB remains498580B (486.9KiB), reduced14.0154% solely
-by sharing timestamps with prior channels/accessors/image retained. These are not
-strict native animated conversion, engine pixel parity or full adoption.
+The real production static barrel remains
+`AweMultitool/TestOutput/static-barrel-blend-20261006/production2/trashcan.blend`,
+465932 bytes, with fresh Blender reopening and a solid render. The original has
+no clips. The compatibility Reporter GLB remains498580 bytes; neither result
+establishes strict native animated conversion. Actual eight-game source captures
+remain in `docs/awe-eight-games-visual-review-20261006.html`.
 
-Bethesda's exact-rest S1 claim and peer source, pins and dirt remain untouched.
-Author Shared only in its canonical checkout. Full M1-M6/TB1-TB6, broader corpus,
-GUI, animation and release acceptance stay open. No WSL, backup, clone/worktree,
-payload copy, push or release. Current component checks are terminal.
+Bethesda exact-rest S1 source and all peer pins/dirt remain untouched. Author
+Shared in its canonical checkout. Full M1-M6/TB1-TB6, broader corpus, GUI,
+animation and release acceptance remain open. No new backups, worktrees, payload
+copies, WSL, pushes or releases. Component checks are terminal; AWE build55 active.
 
 **Last verified runtime: qualified Granny texture selection (October 5).**
 

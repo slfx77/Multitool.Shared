@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 7: AWE 80334f1/eb56af4 status, portrait role and archive identities; 0d1cfc7 recovery collision repair. 94 portrait/archive tests plus37 recovery tests pass (three explicit corpus cases unrun), five GUI checks; final relevant Full builds0/0. Code committed and owned jobs terminal. Actual unbound-character artwork remains a gap. Working Shared9bfc195d/accepted703e34e6 unchanged; peer work preserved. |
+| `foundation` | Shared foundation and AWE migration | October 7: AWE72796c5 APNG filter and d67b212 zero-displacement Granny playback; receipt4fc4b8b. 122 tests pass, portable0/0, Windows3 WIN2D0001/0. Three real Gary idle captures reviewed; code committed, owned jobs terminal. Working9bfc195d/accepted703e34e6 unchanged. Animated export, broader adoption and release remain open; peer work preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,9 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Gary native idle and APNG filtering delivered — October 7:** AWE72796c5/d67b212 fixes Files APNG classification and retains zero-displacement Granny group metadata for native playback under the existing declared SDK policy. 122 focused tests pass; Full portable0/0, Windows3 WIN2D0001 platform warnings/0 errors. Movie Gary captures at0/0.5/1s all pass and are visually reviewed; source/payload receipt4fc4b8b and visual page linked in WORKING-STATE. No new animated GLB/Blender acceptance or game-controller equivalence. All owned code committed/jobs terminal; about708KiB evidence, no payload copies. No Shared runtime/pin changes; accepted703e34e6/working9bfc195d. Peer S2-S4/dirt and complete program preserved.
+
 
 - **Portrait, status and recovery checkpoint — October 7:** AWE80334f1/eb56af4 fixes localized source-owned image-ready status, qualified character-facing fallback/cache identity and generated archive identities. 94 tests pass/three explicit corpus cases unrun; five actual GUI checks and final Full portable/Windows0/0. AWE0d1cfc7 prevents cross-container CLI recovery overwrite using existing reservation logic;37 focused tests pass and Full portable0/0, with prior CA1859 repaired. Windows/GUI evidence predates only the separate collision slice. Receipts and genuine screenshots in WORKING-STATE. Real unbound-character artwork, native/export animation and broader adoption remain open. All owned code committed and jobs/GUI terminal; no Shared runtime edit, accepted-pin move, animation retry, backup or publication. Peer source/pins/S2-S4 and full program preserved.
 

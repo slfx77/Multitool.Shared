@@ -52,12 +52,13 @@
   <header>
     <h1>AWE native rendering: visual review</h1>
     <p class="notice"><a href="awe-eight-games-visual-review-20261006.html"><strong>October 6: one native mesh preview from each of the eight supported AWE games</strong></a> — characters and props, with full-size images and explicit animation limits.</p>
-    <p class="muted">Files and Recovery GUI: October 7, 2026 · Native animation and model captures: October 5 · Historical comparisons: September 25–30</p>
-    <p class="intro">The latest comparison shows the Reporter's original Granny 2 animation beside a fresh export from the existing Granny CLI, rendered by AWE's native Direct3D 12 backend. The new Models export path now passes both retained animation fixtures; its real-character check remains separate. Click any image to open the original.</p>
+    <p class="muted">Gary native idle, Files and Recovery GUI: October 7, 2026 · Export comparison: October 5 · Historical comparisons: September 25–30</p>
+    <p class="intro">The latest captures show Gary's original Granny 2 idle animation running in AWE's native Direct3D 12 backend. The Reporter export comparison remains below with its own source and validation limits. Click any image to open the original.</p>
     <p class="muted">Later processing update: shared encoded-input reads now allocate about 80% fewer bytes for seekable input and 60% fewer for forward-only input in the recorded 4 MiB comparison. This changes buffering, not the layouts shown below. <a href="shared-bounded-input.md">Measured results and pending build checks</a>.</p>
     <p class="notice"><strong>Eye posing remains authored.</strong> These captures do not add or demonstrate gaze tracking toward the viewer. The character GUI also retains its visible “Incomplete preview” warning. Earlier screenshots retain their recorded source versions; the current static export increment does not establish completed migration or a clean release.</p>
   </header>
   <nav aria-label="Review sections">
+    <a href="#gary-idle">Gary native idle animation</a>
     <a href="#recovery-layout">Recovery workspace and long translated text</a>
     <a href="#files-displayed-image">Export the displayed image frame or mip</a>
     <a href="#recovery-inspection">Recovered geometry inspection</a>
@@ -81,6 +82,19 @@
     <a href="#jimmy">Historical Jimmy portrait</a>
     <a href="#door">Jimmy Neutron model</a>
   </nav>
+
+  <section id="gary-idle" aria-labelledby="gary-idle-title">
+    <h2 id="gary-idle-title">Gary: native idle animation</h2>
+    <p>October 7: <em>The SpongeBob SquarePants Movie</em>, PC final. AWE now retains the source group's loop-motion metadata and admits this known zero-displacement clip under its declared Granny sampling policy. The earlier eight-game review could show this model only in its rest pose.</p>
+    <div class="grid">
+      <figure><div class="image"><a href="../TestOutput/gr2-root-motion-20261007/gary-idle-0.png"><img src="../TestOutput/gr2-root-motion-20261007/gary-idle-0.png" width="800" height="600" alt="Gary's original idle pose at zero seconds, facing the camera with extended eye stalks"></a></div><figcaption>0 seconds</figcaption></figure>
+      <figure><div class="image"><a href="../TestOutput/gr2-root-motion-20261007/gary-idle-0.5.png"><img src="../TestOutput/gr2-root-motion-20261007/gary-idle-0.5.png" width="800" height="600" alt="Gary at half a second of the original idle clip; the eye stalks and body have shifted"></a></div><figcaption>0.5 seconds</figcaption></figure>
+      <figure><div class="image"><a href="../TestOutput/gr2-root-motion-20261007/gary-idle-1.png"><img src="../TestOutput/gr2-root-motion-20261007/gary-idle-1.png" width="800" height="600" alt="Gary at one second with a different authored eye-stalk and body pose"></a></div><figcaption>1 second</figcaption></figure>
+    </div>
+    <p class="meta">AWE <code>d67b212</code> · working Shared <code>9bfc195d</code> · fixed camera · 1,576 triangles · three fresh native captures · 122 focused tests passed.</p>
+    <p class="notice">These are original-source native animation samples. They do not establish GLB or Blender animation-export fidelity, full game-controller behavior, or completed AWE migration. Nonzero and periodic root movement remain unsupported.</p>
+    <p><a href="../../AweMultitool/docs/validation/awe-zero-root-motion-apng-20261007.json">Source, payload and validation record</a></p>
+  </section>
 
   <section id="recovery-layout" aria-labelledby="recovery-layout-title">
     <h2 id="recovery-layout-title">Recovery: more room for the preview</h2>

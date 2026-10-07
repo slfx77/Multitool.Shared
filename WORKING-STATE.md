@@ -9,6 +9,40 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Gary native idle and Files APNG filtering completed (October 7).**
+
+AWE **72796c5** keeps supported APNG files under the Image filter and removes its
+duplicate thumbnail suffix list. AWE **d67b212** retains original Granny 2 motion
+metadata and admits known zero-displacement mode-one groups under the existing
+explicit SDK sampling policy. Nonzero/periodic movement, unknown metadata and
+other controller modes retain their refusals; the appearance cache advances to v8.
+
+**122 focused tests pass, none skipped.** Full portable build: **0 warnings/errors**.
+Full Windows build: **3 WIN2D0001 platform warnings, 0 errors**; these warnings on
+the pinned Shared WinUI/Direct3D12 projects remain open. Source hashes still match
+the tested files. Child build output was captured by the tool console; the saved
+coordinator logs are partial, and no build was repeated solely for logging.
+
+Three fresh native captures of Movie Gary's original idle at **0, 0.5 and 1 second**
+all exited successfully; eye-stalk/body motion is visible and every image was
+reviewed. [Actual images](docs/awe-visual-review-20260930.html#gary-idle).
+[Exact source, payload and test record](../AweMultitool/docs/validation/awe-zero-root-motion-apng-20261007.json)
+is committed as AWE **4fc4b8b**. This establishes source playback, not new animated
+GLB/Blender output, game-controller equivalence or complete migration. The APNG
+filter/pixel checks were portable tests; no fresh Files GUI interaction is claimed.
+
+Runtime paths: **Core/Formats/Granny/Gr2AnimationReader.cs**, **Gr2AnimationTrackGroup.cs**,
+**Gr2RootMotionMetadata.cs**, **Gr2RetainedGroup.cs**, **Gr2ModelBuilder.cs**,
+**Gr2NativeSrtRig.cs**, **Core/Formats/Mesh/Sources/Gr2ModelAppearanceBuilder.cs**,
+and **Core/Browsing/ArchiveAssetTypeHints.cs / ArchiveImageThumbnailProducer.cs**.
+All owned code is committed; owned builds/tests/captures are terminal and no AWE
+process remains. This component retains about **708 KiB** of local evidence, with
+no payload copies or new worktrees. Shared runtime and consumer pins stay unchanged
+(working **9bfc195d**, accepted **703e34e6**). Peer changes and S2/S3/S4 claims remain
+preserved. Continue independent AWE workflows alongside the remaining export and
+renderer fidelity work; all M1-M6/TB1-TB6 adoption and release gates remain active.
+
+
 **Portrait role, texture status and recovery collisions completed (October 7).**
 
 AWE **80334f1** replaces stale texture failures with source-owned, localized ready

@@ -20,38 +20,46 @@ Claim A map markers/legend proceeds on the peer-owned branch using a full-identi
 bridge to existing inspection targets. NMT/AWE pins remain **00d66df3**; no desktop
 automation or peer branch/pin changes. Integration jobs are terminal and claims released.
 
-**Active: Neversoft workflow migration (October 8).** VID1 runtime
-**f1144d1ec63a3acd235bd3682d3830939f5c84ba**, receipt **df4f083a**, retains recorded/working Shared
-**00d66df3435dcf09575db0dabeffde7986f3942e**. Audio/Textures **dc8bcc11** and STR
-**e228a5c8** remain preserved checkpoints. All eleven VID1 source/test files are
-committed; owned build/test jobs are terminal. Original staged deletions and
-unrelated source, research and README changes remain untouched.
+**Active: Neversoft workflow migration (October 8).** Bitmap runtime
+**a25baa255941e6b93edc88d91ddac95bd003a8c5**, receipt **03da686a**, retains recorded/working Shared
+**00d66df3435dcf09575db0dabeffde7986f3942e**. Prior Audio/Textures **dc8bcc11**,
+STR **e228a5c8** and VID1 **f1144d1e** remain preserved checkpoints. All 23 bitmap
+source/test files are committed; owned build/test jobs are terminal. Original
+staged deletions and unrelated source, research and README changes remain untouched.
 
-**Delivered:** VID1 now uses the same Windows-first codec chain and Shared native
-session as STR. The adapter preserves filename variants, presentation ordering,
-seek anchors and PCM alignment. Its normal 24-frame queue/32 slots and six-frame
-or 500 ms preroll are retained, with a 128 MiB output-pool/recovery-image bound.
-Shared owns the player, seek commands, native sample delivery and retirement;
-the duplicate private GUI player/coordinator was removed. Original references,
-stages and leases remain retained. The standalone legacy VID1 source remains for
-comparison until native interaction passes.
+**Delivered:** Bitmap browsing now instantiates Shared search/List/Thumbnail,
+independent checks, cache controls, bounded artwork/preview workers and sequential
+conversion. Exact original archive occurrences and nested owners survive admitted
+exports; source changes cancel and drain obsolete presentation. Width changes
+invalidate only affected artwork. GUI and CLI use the same conversion helper,
+including alpha and TIFF mip output. Checked exports reserve names against all
+inputs, protecting unchecked source PNGs during in-place output. Native status
+and metadata update with language changes; the window drains shutdown.
 
-**Verified:** All **56 focused tests pass, zero skipped**, including a real
-`atvi.vid` opened through the registered provider, frame/seek comparison, existing
-seek regressions, queue timing/reuse, cancellation and source/sample ownership.
-Full portable build **928 warnings/0 errors**, final test-only build **617/0**,
-Windows **323/0**. New diagnostics from the initial build were fixed; existing
-debt remains. Source/payload correspondence and compact logs are recorded in
-`TestOutput/nmt-reconciliation-20261007/vid-source-manifest.json` and the
-[application receipt](../NeversoftMultitool/docs/foundation-reconciliation-20261007.md).
+**Verified:** All **69 focused tests pass, zero skipped**, including nested
+same-name occurrences after source replacement, width/content cache invalidation,
+alpha, cancellation, partial failures, output collision rules and an existing real
+TIFF CLI fixture. Full portable initial **932/0**, final application **311/0** and
+final tests **617/0**; Full Windows initial **327/0**, final **320/0**. Four new
+test and seven GUI findings were repaired; no final diagnostics occur in owned
+files, while existing debt remains. The current manifest records 23 source hashes
+and three built payloads: `TestOutput/nmt-reconciliation-20261007/bitmap-source-manifest.json`.
+The [application receipt](../NeversoftMultitool/docs/foundation-reconciliation-20261007.md)
+records current logs, source boundaries and outstanding acceptance.
 
-**Next:** Remaining bitmap/browser source lifetime and presentation adoption,
-then shared operations and native scene integration. VID1 compressed input and
-first-track PCM still materialize; its existing audio helper drains synchronously.
-Additional audio tracks are described as unsupported, not absent. Whole-XA
-streaming, actual GUI first-frame/seek/replacement/deactivation/shutdown, broader
-fidelity, diagnostics and platform/release qualification remain open. No active
-runtime claims, desktop interaction, WSL, backups, payload copies or publication.
+**Next:** Script export execution and asynchronous retirement through existing
+Shared operations. Preserve QB/TRG CLI planners, source text/JSON, defaults and
+exits. Its archive catalog also supports DDX/BON/ZIP/CUT, so source adoption must
+preserve those families beyond the bitmap adapter's legacy borrowing API. Native
+scene adoption and advanced AWE animation retain their separate fidelity gates.
+
+**Open:** Bitmap GUI modes/search/checks/width/localization/keyboard/retirement;
+legacy whole-image allocation and synchronous decoder cancellation latency;
+common adapter-wiring consolidation. Gallery budgets and one preview worker do
+not establish fully bounded image decoding. STR/VID1 whole-input/PCM, additional
+tracks, interactive playback, broader fidelity, diagnostics and platform/release
+qualification remain open. No active runtime claims, desktop interaction, WSL,
+backups, payload copies or publication.
 
 AWE remains clean at **0a7873b9c1f13c3617ccf12bd6011e608b0d4e5c**, pin
 **00d66df3**, with its [committed handoff](docs/awe-common-implementation-handoff-20261007.md).

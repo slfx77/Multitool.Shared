@@ -10,11 +10,10 @@ namespace Slfx77.Multitool.WinUI.Localization;
 /// <remarks>Construct, bind, change language, and dispose on the window's UI thread.</remarks>
 public sealed class LocalizationController : IDisposable
 {
+    private static readonly DependencyProperty BindingsProperty = DependencyProperty.RegisterAttached(
+        "DisplayBindings", typeof(object), typeof(Localization), new PropertyMetadata(null));
     private readonly List<WeakReference<DisplayBinding>> _bindings = [];
     private readonly string[] _resourcePropertyKeys;
-
-    private readonly ConditionalWeakTable<DependencyObject, Dictionary<DependencyProperty, DisplayBinding>> _targets =
-        new();
 
     private bool _disposed;
 
@@ -66,7 +65,7 @@ public sealed class LocalizationController : IDisposable
         ArgumentNullException.ThrowIfNull(render);
         Localization.ClearPending(target, property);
         Localization.AssignContext(target, this);
-        var properties = _targets.GetOrCreateValue(target);
+        var properties = GetTargetBindings(target, true)!;
         if (!properties.TryGetValue(property, out var binding))
         {
             binding = new DisplayBinding(target, property);
@@ -117,7 +116,7 @@ public sealed class LocalizationController : IDisposable
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(property);
         Localization.ClearPending(target, property);
-        if (_targets.TryGetValue(target, out var properties) && properties.TryGetValue(property, out var binding))
+        if (GetTargetBindings(target, false) is { } properties && properties.TryGetValue(property, out var binding))
             binding.Clear();
         target.SetValue(property, value);
     }
@@ -131,9 +130,30 @@ public sealed class LocalizationController : IDisposable
     public string Resolve(DependencyObject target, DependencyProperty property, string fallback,
         IStringCatalog? catalog = null)
     {
-        return _targets.TryGetValue(target, out var properties) && properties.TryGetValue(property, out var binding)
+        return GetTargetBindings(target, false) is { } properties && properties.TryGetValue(property, out var binding)
             ? binding.Resolve(catalog ?? Language.Catalog, fallback)
             : fallback;
+    }
+
+    /// <summary>Keeps caption lookup with the native target rather than a collectible managed wrapper.</summary>
+    /// <param name="target">The existing native display target.</param>
+    /// <param name="create">Whether a new registration may allocate target-local state.</param>
+    /// <returns>This controller's property bindings, or null when lookup finds no registration.</returns>
+    /// <remarks>The controller retains bindings weakly; the registry contains no strong reference to its target.</remarks>
+    private Dictionary<DependencyProperty, DisplayBinding>? GetTargetBindings(DependencyObject target, bool create)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        var owners = target.GetValue(BindingsProperty)
+            as ConditionalWeakTable<LocalizationController, Dictionary<DependencyProperty, DisplayBinding>>;
+        if (owners is null)
+        {
+            if (!create) return null;
+            owners = new ConditionalWeakTable<LocalizationController, Dictionary<DependencyProperty, DisplayBinding>>();
+            target.SetValue(BindingsProperty, owners);
+        }
+
+        if (create) return owners.GetOrCreateValue(this);
+        return owners.TryGetValue(this, out var properties) ? properties : null;
     }
 
     /// <summary>Registers semicolon-separated Property=Resource declarations from authored XAML.</summary>

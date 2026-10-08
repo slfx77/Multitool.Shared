@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml.Controls;
+using Slfx77.Multitool.WinUI.Localization;
 
 namespace Slfx77.Multitool.WinUI.Tables;
 
@@ -6,4 +7,6 @@ namespace Slfx77.Multitool.WinUI.Tables;
 /// <param name="Button">The existing native sortable header button.</param>
 /// <param name="Label">The undecorated English caption used by legacy display-property inference.</param>
 /// <param name="Property">The invariant public-property path used for sorting.</param>
-internal sealed record HeaderRegistration(Button Button, string Label, string Property);
+/// <param name="Localization">The caption's existing controller, or the table owner's fallback.</param>
+internal sealed record HeaderRegistration(Button Button, string Label, string Property,
+    LocalizationController? Localization);

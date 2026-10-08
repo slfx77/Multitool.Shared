@@ -105,7 +105,7 @@ internal sealed class DeferredLocalizationProbeWindow : Window, IAsyncDisposable
         await _lifetime.CloseAsync();
     }
 
-    /// <summary>Waits for real ancestor adoption, then exercises ten isolated native property scenarios.</summary>
+    /// <summary>Waits for real ancestor adoption, then exercises eleven isolated native property scenarios.</summary>
     /// <returns>Completion after all attempted cases and a bounded report, including failures.</returns>
     private async Task RunAsync()
     {
@@ -121,6 +121,7 @@ internal sealed class DeferredLocalizationProbeWindow : Window, IAsyncDisposable
             RunCase("direct-controller-overrides", CheckDirectControllerOverrides);
             RunCase("reentrant-later-property", CheckReentrantProperties);
             RunCase("independent-controllers", CheckIndependentControllers);
+            await RunTableCaseAsync();
             RunCase("disposed-controller", CheckDisposedController);
             _completed = true;
             _state.Text = _errors.Count == 0 ? "Deferred localization probe passed." : "Deferred localization probe failed.";
@@ -149,6 +150,27 @@ internal sealed class DeferredLocalizationProbeWindow : Window, IAsyncDisposable
         catch (Exception exception)
         {
             _cases.Add(new { name, passed = false, assertions = _assertions - start, error = exception.ToString() });
+            ReportFailure(new InvalidOperationException($"Deferred localization case failed: {name}.", exception));
+        }
+    }
+
+    /// <summary>Checks mounted table captions while retaining both successful and failed native lookup observations.</summary>
+    /// <returns>Completion after the two table fixtures release their behavior and native parents.</returns>
+    private async Task RunTableCaseAsync()
+    {
+        const string name = "mounted-table-headers";
+        var start = _assertions;
+        var observations = new List<object>();
+        try
+        {
+            Require(DispatcherQueue.HasThreadAccess && !_closing, "The table case must run on its live owning UI thread.");
+            _first.Language.SetLanguage("en-US");
+            await TableLocalizationProbe.RunAsync((Panel)_root.Content, _first, observations, Require);
+            _cases.Add(new { name, passed = true, assertions = _assertions - start, observations });
+        }
+        catch (Exception exception)
+        {
+            _cases.Add(new { name, passed = false, assertions = _assertions - start, observations, error = exception.ToString() });
             ReportFailure(new InvalidOperationException($"Deferred localization case failed: {name}.", exception));
         }
     }
@@ -383,7 +405,7 @@ internal sealed class DeferredLocalizationProbeWindow : Window, IAsyncDisposable
                 galleryAssembly = typeof(DeferredLocalizationProbeWindow).Assembly.FullName,
                 sharedAssembly = typeof(LocalizationController).Assembly.FullName,
                 completed = _completed, released = _released, closed = _closed,
-                passed = _completed && _released && _closed && _errors.Count == 0 && _cases.Count == 10,
+                passed = _completed && _released && _closed && _errors.Count == 0 && _cases.Count == 11,
                 assertions = _assertions, cases = _cases, errors = _errors
             };
             File.WriteAllText(_reportPath, JsonSerializer.Serialize(report, ReportOptions));

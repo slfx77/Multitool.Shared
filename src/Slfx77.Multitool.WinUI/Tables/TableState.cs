@@ -27,6 +27,7 @@ internal sealed class TableState : IDisposable
     private readonly List<(ColumnDefinition Column, long Token)> _columnCallbacks = [];
     private readonly Func<ContextRequestedEventArgs, MenuFlyoutItemBase?> _galleryCopyItem;
     private readonly List<HeaderRegistration> _headers = [];
+    private readonly HashSet<LocalizationController> _languageOwners = [];
 
     private readonly Grid _host;
     private readonly List<GridSplitter> _splitters = [];
@@ -167,9 +168,11 @@ internal sealed class TableState : IDisposable
 
         _started = true;
         _localization = Localization.Localization.GetContext(_host);
-        RefreshStringCatalog();
         RegisterHeaders();
-        if (_localization is not null) _localization.Language.Changed += DisplayLanguage_Changed;
+        _localization ??= _headers.Select(header => header.Localization).FirstOrDefault(owner => owner is not null);
+        RefreshStringCatalog();
+        if (_localization is not null) _languageOwners.Add(_localization);
+        foreach (var owner in _languageOwners) owner.Language.Changed += DisplayLanguage_Changed;
         UpdateHeaderIndicators();
 
         if (_sourceItems is not null || _rowFilter is not null) EnsureSortedView();
@@ -205,7 +208,8 @@ internal sealed class TableState : IDisposable
         }
 
         _started = false;
-        if (_localization is not null) _localization.Language.Changed -= DisplayLanguage_Changed;
+        foreach (var owner in _languageOwners) owner.Language.Changed -= DisplayLanguage_Changed;
+        _languageOwners.Clear();
         _localization = null;
 
         if (_header != null)
@@ -253,13 +257,15 @@ internal sealed class TableState : IDisposable
                 continue;
             }
 
-            var label = (_localization?.Resolve(button, ContentControl.ContentProperty,
+            var owner = Localization.Localization.GetContext(button) ?? _localization;
+            var label = (owner?.Resolve(button, ContentControl.ContentProperty,
                     button.Content?.ToString() ?? property,
                     GetEnglishCatalog(_host)) ?? button.Content?.ToString() ?? property)
                 .TrimEnd()
                 .TrimEnd('▲', '▼')
                 .TrimEnd();
-            _headers.Add(new HeaderRegistration(button, label, property));
+            _headers.Add(new HeaderRegistration(button, label, property, owner));
+            if (owner is not null) _languageOwners.Add(owner);
             button.Click += Header_Click;
         }
     }
@@ -800,14 +806,17 @@ internal sealed class TableState : IDisposable
             var active = string.Equals(registration.Property, _sortProperty, StringComparison.Ordinal);
             var glyph = _ascending ? "▲" : "▼";
             var label =
-                _localization?.Resolve(registration.Button, ContentControl.ContentProperty, registration.Label) ??
+                registration.Localization?.Resolve(registration.Button, ContentControl.ContentProperty, registration.Label) ??
                 registration.Label;
+            var strings = registration.Localization is { } owner
+                ? SharedStrings.Create(owner.Language.Culture, owner.Language.IsPseudoLocalized)
+                : _strings;
             registration.Button.Content = active ? $"{label} {glyph}" : label;
-            ToolTipService.SetToolTip(registration.Button, _strings.Format("Table.SortBy", label));
+            ToolTipService.SetToolTip(registration.Button, strings.Format("Table.SortBy", label));
             var sortedDescriptionKey = _ascending ? "Table.SortedAscending" : "Table.SortedDescending";
             AutomationProperties.SetHelpText(registration.Button, active
-                ? _strings.GetString(sortedDescriptionKey)
-                : _strings.Format("Table.SortBy", label));
+                ? strings.GetString(sortedDescriptionKey)
+                : strings.Format("Table.SortBy", label));
         }
     }
 

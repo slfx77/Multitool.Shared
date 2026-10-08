@@ -25,15 +25,16 @@ acceptance is queued. Neither advancement nor a scoped passing test declares AWE
 fully migrated. Preserve all original requirement IDs, M1-M6 and TB1-TB6; keep
 each unresolved fidelity, integration and release gate explicitly open.
 
-The immediate work is the existing nested OMT preview candidate, followed by
-the current per-destination AWE disposition table in
-[application workflows](application-migration-workflows.md#application-checklists).
-Use that table to close actual common implementation gaps, not to repeat the
-historical pilot or completed map/control work. Produce one committed AWE
-implementation handoff before starting Neversoft adoption. NMT's existing main,
-staging and migration checkpoints need reconciliation; OTV's recorded and working
-Shared pins also need reconciliation before its application pass. Preserve all
-unrelated changes and existing behavior.
+The nested OMT candidate and bounded ASE follow-up are now committed; see the
+[AWE common implementation handoff](awe-common-implementation-handoff-20261007.md).
+NMT reconciliation and adoption now proceed while the
+[current AWE route matrix](application-migration-workflows.md#awe-route-dispositions)
+keeps remaining acceptance and fidelity visible. Do not repeat the historical
+pilot or completed map/control work. NMT's historical source slice has been
+recovered; complete source checkpoints, existing staging and exact-pin adoption
+still need reconciliation. OTV's recorded and working Shared pins also need
+reconciliation before its application pass. Preserve unrelated changes and
+existing behavior.
 
 The retained original sources are now
 `C:/dev/Multitool/Feedback/BMT-NMT-AMT_Notes.txt` and

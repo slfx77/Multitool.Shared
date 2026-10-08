@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 7: AWE 7c7da86 / Shared defb726a nested OMT preview committed; 105 AWE and 7 Shared passes, portable/Windows Full builds pass with existing debt. Strict UTF8/ASE memory optimization active. Three tracks preserved; NMT background follows common implementation, independent of advanced fidelity and deferred GUI. No desktop automation without explicit availability; peer dirt/pins preserved. |
+| `foundation` | Shared foundation and Neversoft migration; deferred AWE acceptance | October 7: AWE0a7873b/Shared00d66df3 common handoff committed;73Shared/92AWE passes and portable/Windows Full builds pass with existing debt. NMT144-file migration slice recovered into main83b7ec3d; six staged entries preserved, complete source/pin checkpoint next. Advanced fidelity and AWE GUI/release remain open; no desktop automation without explicit availability. Peer dirt/pins preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,8 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **AWE common handoff / NMT recovery - October 7:** AWE 0a7873b is clean with exact Shared pin00d66df3. Strict streaming ASE passes73 Shared/92 AWE tests and Full portable/Windows builds (537/747 existing warnings,0errors). Nested OMT7c7da86 is also committed. docs/awe-common-implementation-handoff-20261007.md and the three-state route matrix preserve deferred GUI/fidelity/release gates; all M1-M6/TB1-TB6 remain. Foundation now owns NMT source reconciliation: verified144-file c19f0923 slice restored to canonical main83b7ec3d, all six original staged entries retained. Next complete source prerequisites/pin adoption, then Textures snapshot lifetime. Shared IO/ASE runtime claims released; no peer rendering/exact-rest overlap. All jobs terminal; no GUI/WSL/backups/publication.
 
 - **Nested OMT preview delivered / ASE text active - October 7:** AWE 7c7da86 adopts Shared defb726a; exact nested shape choice, original appearance, fingerprints and thumbnail identity are committed. 105 AWE passes/3 explicit fixtures unrun; 7 Shared passes; Full portable 0/0, x64 Windows 747 existing dependency warnings/0 errors and no changed-file diagnostics. Desktop acceptance remains open. WORKING-STATE links compact logs. Foundation now owns only the strict UTF8 helper/result/tests and AWE ASE appearance/reader/donor adoption; no peer rendering/exact-rest overlap. No GUI, WSL, backups or publication.
 

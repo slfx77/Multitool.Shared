@@ -2,12 +2,43 @@
 
 Updated October 7, 2026. The six-milestone completion program, original
 requirement identifiers and TB1-TB6 remain active and incomplete. AWE is the
-active Foundation consumer; migrate AWE, then Neversoft, Bethesda and Oregon Trail.
+common implementation checkpoint is handed off; Neversoft is the active Foundation consumer, followed by Bethesda and Oregon Trail.
 The owner authorized Foundation to take pending Shared work on September 27;
 Bethesda's resumed application work is recorded in the canonical mailbox. Shared implementation,
 consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
+
+**Active: Neversoft source reconciliation (October 7).** AWE's common-workflow
+[handoff](docs/awe-common-implementation-handoff-20261007.md) is committed with
+runtime **0a7873b9c1f13c3617ccf12bd6011e608b0d4e5c** and recorded/working Shared
+pin **00d66df3435dcf09575db0dabeffde7986f3942e**. Application source is clean.
+Strict streaming ASE integration passes **73 Shared and 92 AWE focused tests**;
+Full portable and x64 Windows builds pass (537/747 existing warnings, zero errors).
+The new reader removes encoded copies while retaining exact Full native bytes,
+source hashes, BOM/encoding rules, budgets and donor policy. Compact logs are in
+[ase-streamed-text-20261007](TestOutput/ase-streamed-text-20261007/).
+
+The current [route matrix](docs/application-migration-workflows.md#awe-route-dispositions)
+separates implementation, consumer integration and acceptance. AWE GUI checks,
+advanced rendering/animated export, quality and release readiness remain open.
+Reporter retains its existing bound/tolerance failure; no unchanged conversion
+was rerun and no fidelity threshold changed. All M1-M6 and TB1-TB6 scope remains.
+
+NMT main remains **83b7ec3d** with six original staged entries preserved. The exact
+**c19f0923** post-capture migration slice is now restored to the canonical checkout:
+63 runtime files, 42 tests and 39 historical records. Existing affected files were
+hash-checked before replacement; no divergent source was overwritten. Active work
+is complete source checkpointing plus deliberate Shared/dependency adoption.
+The small manifests in `TestOutput/nmt-reconciliation-20261007/` distinguish
+earlier foundation paths from existing GBC, CHK and test-alias prerequisites.
+Next runtime slice: Textures snapshot ownership and worker/export retirement,
+reusing the existing recovered Video pattern and Shared lifecycle services.
+
+All owned build/test jobs are terminal. No desktop launch/input, WSL, backup,
+payload copy or publication. Canonical Shared inherited edits and Bethesda
+source/pins/claimed rendering paths remain untouched. Desktop acceptance waits
+for explicit availability; it does not block unrelated NMT implementation.
 
 **Nested OMT preview delivered (October 7).** AWE **7c7da86** adopts Shared
 **defb726a8d27473236622f6545d27afd1a52cbd9** and connects embedded OMT containers
@@ -23,13 +54,6 @@ diagnostics. [Local logs](TestOutput/archive-nested-model-preview-20261007/) ret
 the first two test-oracle failures and their successful corrections. GUI selector,
 keyboard, language, replacement and real-game visual acceptance remain open.
 No GUI launch/input, WSL, backup, payload copy or publication occurred.
-
-**Active: bounded ASE text reading.** Canonical Shared Media IO SourceFileRead,
-SourceTextReadStream, SourceTextReadResult and focused tests provide strict UTF-8
-with original-byte SHA256 and bounded reads. AWE ASE appearance, metadata reader
-and donor resolver adopt it while Full native retention keeps original bytes.
-The shared Full build is running; focused tests and consumer adoption follow.
-This optimization does not block unrelated fidelity or deferred desktop acceptance.
 
 **Desktop interaction restriction (October 7).** Do not launch or manipulate GUI
 windows, change focus, open menus/dialogs, or send desktop input while the owner is

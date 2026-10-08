@@ -59,3 +59,27 @@ vertically centered; both remain visible layout work. Marker keyboard support,
 broader input/lifecycle/theme checks, real-game fidelity, consumer adoption and
 release qualification remain open. All owned processes are terminal. Peer
 application source/pins and unrelated canonical changes were preserved.
+
+## Layout follow-up
+
+Runtime `d9dab6075bcb2ead30f4c79349f29f59c35c09b6` closes the two visible layout
+issues above. Grid labels render only when their measured logical and ink bounds
+fit inside their cell; the existing grid, zoom gates, cache and 1,024-candidate
+limit remain. The fixed inspection card now aligns with the top of its slot.
+
+The affected Full Windows build passed with 920 warnings and no errors. The
+existing URI warning in `MapInspectionPanel` remains; no finding was introduced
+on changed lines. The same native probe passed 43 checks, with three explicit
+automation skips, and closed with exit 0, empty stderr and zero graphics leases.
+Unchanged portable tests were not repeated for this presentation-only change.
+
+External interaction confirmed that four-character labels fit at 20% while
+longer labels are omitted, full coordinates reappear at 100%, and Fit preserves
+the selected marker and top-aligned properties. These are actual captures:
+
+- [20% grid and top-aligned inspection](../../TestOutput/world-viewer-20261008/world-layout-20-percent.png)
+- [100% grid with complete labels](../../TestOutput/world-viewer-20261008/world-layout-100-percent.png)
+- [Fit with selection retained](../../TestOutput/world-viewer-20261008/world-layout-fit.png)
+
+The manifest separates this payload from the coordinate-repair evidence above.
+Consumer adoption, game fidelity, broader GUI and release gates remain open.

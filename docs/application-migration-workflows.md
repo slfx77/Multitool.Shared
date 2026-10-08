@@ -3756,10 +3756,14 @@ commit the remaining test redesign or claim a clean checkout.
 | Models/Levels conversion results | Shared sequential execution and occurrence-indexed result retention | NMTe0527d8b preserves captured rows, service/leases, partial outputs and cancellation policies; reconciles results before retiring queued updates | Full portable/test933/0, Windows346/0, all12 focused cases pass. Forced dispatcher/source replacement, destination-picker interaction and richer fidelity remain open; no new mesh GUI claim |
 | STR conversion/probe buffering | Existing retained sector reader and synchronous encoder backpressure | NMTfe196a9b replaces whole-input/all-frame buffering while retaining output/channel policy | Full portable/test932/0, Windows345/0 and43 focused passes; [receipt](validation/nmt-str-streaming-20261008.md). XA/PCM buffering, live encoder-retirement races and broader game/GUI acceptance remain |
 
+| Other browser, operation and native viewer paths | Existing shared controls and application adapters retained | Continue remaining adoption without replacing qualified game-specific behavior | Broader codec, material/animation, native inspection, GUI, quality and release checks remain open |
+
 Shared `04edf8e0` separately repairs native world source-coordinate admission and view-scoped status.
 Its173 focused cases and43 native probe checks pass, with actual 3D picking and2D identity continuity;
 see the [world receipt](validation/world-source-coordinates-20261008.md). This does not adopt the world host in NMT or move Bethesda's pin.
-| Other browser, operation and native viewer paths | Existing shared controls and application adapters retained | Continue remaining adoption without replacing qualified game-specific behavior | Broader codec, material/animation, native inspection, GUI, quality and release checks remain open |
+Shared `d9dab607` then keeps measured grid labels inside cells and anchors inspection at the top.
+The affected Full Windows build passes (920 warnings/0 errors), with 43 native checks and actual
+20%/100%/Fit interaction. The same receipt records its separate payload and remaining acceptance.
 
 The [application receipt](../../NeversoftMultitool/docs/foundation-reconciliation-20261007.md)
 ties results to the source and preserves earlier failures. Compact local manifests

@@ -14,7 +14,8 @@ namespace Slfx77.Multitool.WinUI.Maps;
 /// <remarks>
 ///     The look is the World tab's (Bethesda Multitool <c>WorldMapOverviewRenderer.DrawCellGrid</c>): every line of the
 ///     visible range plus one cell of padding in a single geometry, white at alpha 40, one DIP wide; labels in Consolas
-///     10 at alpha 100, inset from each cell's top-left corner, only strictly above the grid's label scale. The World
+///     10 at alpha 100, inset from each cell's top-left corner, only strictly above the grid's label scale and when
+///     their measured text fits inside the projected cell. The World
 ///     tab clamps the cell range to -200..200; this view instead keeps at most 401 lines per axis around the view
 ///     center, which is the same range for every World tab world and stays bounded for any grid. The line geometry is
 ///     built in coordinates local to the first visible line and reused while the visible range is unchanged; panning
@@ -31,7 +32,7 @@ internal sealed class MapGridRenderer : IDisposable
     /// <summary>The smallest cell edge in DIPs that still gets a label, so dense grids never flood the view with text.</summary>
     private const double MinimumLabeledCellSize = 24;
 
-    /// <summary>The most labels drawn in one frame.</summary>
+    /// <summary>The most cell labels measured or drawn in one frame.</summary>
     private const int MaximumLabels = 1024;
 
     /// <summary>The most cached label layouts before the cache is cleared.</summary>
@@ -148,7 +149,7 @@ internal sealed class MapGridRenderer : IDisposable
         return CanvasGeometry.CreatePath(builder);
     }
 
-    /// <summary>Draws "column,row" labels inset from the top-left corner of every visible cell.</summary>
+    /// <summary>Draws "column,row" labels only when their measured bounds fit inside the cell's projected inset.</summary>
     /// <param name="device">The device.</param>
     /// <param name="drawing">The drawing session.</param>
     /// <param name="grid">The grid.</param>
@@ -158,20 +159,34 @@ internal sealed class MapGridRenderer : IDisposable
         (long FirstColumn, long LastColumn, long FirstLine, long LastLine) range)
     {
         var inset = Math.Min(grid.CellWidth, grid.CellHeight) * LabelInsetFraction;
-        var drawn = 0;
+        var availableWidth = (grid.CellWidth - inset * 2) * view.Scale;
+        var availableHeight = (grid.CellHeight - inset * 2) * view.Scale;
+        var examined = 0;
         for (var line = range.FirstLine; line < range.LastLine; line++)
         {
-            for (var column = range.FirstColumn; column < range.LastColumn && drawn < MaximumLabels; column++)
+            for (var column = range.FirstColumn; column < range.LastColumn && examined < MaximumLabels; column++)
             {
                 var row = grid.InvertRows ? -line - 1 : line;
                 var number = grid.InvertColumns ? -column - 1 : column;
                 var cell = new MapGridCell((int)number, (int)row);
+                var layout = GetLayout(device, cell);
+                var bounds = layout.LayoutBounds;
+                var ink = layout.DrawBounds;
+                var left = Math.Min(bounds.Left, ink.Left);
+                var top = Math.Min(bounds.Top, ink.Top);
+                var width = Math.Max(bounds.Right, ink.Right) - left;
+                var height = Math.Max(bounds.Bottom, ink.Bottom) - top;
+                examined++;
+                if (width > availableWidth || height > availableHeight)
+                {
+                    continue;
+                }
+
                 var x = (grid.Origin.X + column * grid.CellWidth + inset - view.Center.X) * view.Scale +
                         view.ViewportWidth * .5;
                 var y = (grid.Origin.Y + line * grid.CellHeight + inset - view.Center.Y) * view.Scale +
                         view.ViewportHeight * .5;
-                drawing.DrawTextLayout(GetLayout(device, cell), new Vector2((float)x, (float)y), LabelColor);
-                drawn++;
+                drawing.DrawTextLayout(layout, new Vector2((float)(x - left), (float)(y - top)), LabelColor);
             }
         }
     }

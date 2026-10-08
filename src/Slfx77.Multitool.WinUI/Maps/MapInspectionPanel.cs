@@ -51,6 +51,7 @@ internal sealed partial class MapInspectionPanel : UserControl, IDisposable
     {
         _goBack = back;
         _clearSelection = clear;
+        VerticalAlignment = VerticalAlignment.Top;
         Resources.MergedDictionaries.Add(new ResourceDictionary
             { Source = new Uri("ms-appx:///Slfx77.Multitool.WinUI/Styles/AwtTheme.xaml") });
         var commands = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };

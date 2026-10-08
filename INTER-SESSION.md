@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and Neversoft migration; deferred AWE acceptance | October 8: NMT df5f2eea/receipt13ceafa1 pins Shared72292476. Models/Levels browser delivered;71 focused passes, Full Windows/portable builds and actual native thumbnails/preview interaction. Active Audio browser/gallery. Full migration/fidelity/quality/release open. AWE01ad8c6 pin69c3d9f7. |
+| `foundation` | Shared foundation and Neversoft migration; deferred AWE acceptance | October 8: NMT a9a1acf5/receipt9370ba2a pins Shareda09315f7. Audio browser delivered with actual GUI evidence; common Audio conversion dispatch active. Full migration/fidelity/quality/release open. AWE01ad8c6 pin69c3d9f7. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,10 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Audio browser delivered - October 8:** NMT a9a1acf5/receipt9370ba2a adopts exact Shareda09315f7. Shared list/gallery/search/cache/native playback preserve lazy bank identities, hidden preview focus and original conversion scope. Final Full Windows348/0, no component findings;69 portable passes/one explicit corpus skip on unchanged payload;26 Shared loader/cache passes. Actual bank count, waveform, modes/filter, Settings reset, refresh and exit0 pass. Count/analyzer fixes included; narrow columns, broader artwork/archive/mid-clip/quality/release remain open. WORKING-STATE/component receipt link eight source/three Windows payload hashes and two actual screenshots. Runtime committed, owned jobs/GUI terminal; peer work/pins and four staged deletions preserved. Next common Audio conversion dispatch; no WSL, backups, payload copies or publication. Full program remains open.
+
+- **Active Audio conversion extraction - October 8:** Foundation owns NMT Core/Formats/Audio/AudioConversionRequest.cs and AudioConversionOperation.cs, App/Tabs/AudioConverterTabOperations.cs, CLI/AudioCommand.cs and focused operation/CLI tests. Move common per-input decoder dispatch into the existing executable-operation contract. Preserve GUI/CLI rate defaults, physical streaming, original input ownership, batch cancellation/reporting, cue/N64/GAX adapters and CLI output/exit behavior. No Shared runtime or peer pin claim.
 
 - **Models/Levels browser delivered - October 8:** NMT runtime df5f2eea/receipt13ceafa1 retains exact Shared72292476. One adapter uses Shared gallery/search/view preferences/bounded cache and native offscreen capture for admitted static DDM props. Original rows, hidden checks, independent preview and source ownership remain. All71 focused cases pass; Full Windows348/0, portable/tests933/0, no final component diagnostics. Actual nested thumbnails/previews, hidden export counts, modes, panel collapse, refresh and exit0 pass. Receipt/WORKING-STATE link13source/threepayload hashes and two actual images. Initial capture-budget failure repaired; existing debt, narrow columns, actual Levels rows and non-DDM/actor artwork remain open. Next Audio browser/gallery; peer source/pins and four staged deletions preserved. About1.1MiB evidence, no corpus/payload copies, backup, WSL or publication. Full program remains open.
 

@@ -20,4 +20,18 @@ public static class MapLimits
 
     /// <summary>Maximum properties retained for one inspection result.</summary>
     public const int MaximumProperties = 4096;
+
+    /// <summary>Maximum categories in one legend.</summary>
+    public const int MaximumCategories = 4096;
+
+    /// <summary>Maximum materialized markers in one document, across all of its layers.</summary>
+    /// <remarks>
+    ///     Larger point sets, such as every placed reference of a worldspace, stay in the adapter and are queried by
+    ///     viewport through <see cref="IMapMarkerSource" /> instead of being copied here.
+    /// </remarks>
+    public const int MaximumMarkers = 262_144;
+
+    /// <summary>Maximum UTF-16 characters in one marker, legend or world identifier, content key or label.</summary>
+    /// <remarks>Applies to the marker, legend and world contracts only; existing layer identifiers are unchanged.</remarks>
+    public const int MaximumTextLength = 4096;
 }

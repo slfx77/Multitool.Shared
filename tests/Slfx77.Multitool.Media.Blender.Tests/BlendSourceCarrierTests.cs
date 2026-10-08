@@ -4,6 +4,7 @@ using System.Buffers.Binary;
 using System.Numerics;
 using System.Text.Json;
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
 using Slfx77.Multitool.Core.Models.Inspection.Dump;
 using Slfx77.Multitool.Media.Blender.Package;
 using Xunit;
@@ -66,6 +67,25 @@ public sealed class BlendSourceCarrierTests
         Assert.Equal(original.ToArray(), snapshot);
         using var json = JsonDocument.Parse(snapshot);
         AssertSourceLiterals(json.RootElement.GetProperty("document"));
+    }
+
+    /// <summary>
+    ///     The snapshot retains the typed palette, so the plan reports it as carrier Metadata at its exact index and never
+    ///     as the interchange omission a writer without a source carrier reports.
+    /// </summary>
+    [Fact]
+    public async Task RetainedPaletteIsCarrierMetadataNotDropped()
+    {
+        using var tree = new BlendTestTree();
+        var plan = await BlendTestWriter.PlanAsync(tree, Document());
+        var row = Assert.Single(plan.Fidelity.Rows, candidate => candidate.Target.Kind == SceneElementKind.Palette);
+        Assert.Equal(new SceneElementRef(SceneElementKind.Palette, 0), row.Target);
+        Assert.Equal("source/palette", row.FeatureId);
+        Assert.Equal(ModelFidelityOutcome.Metadata, row.Outcome);
+        Assert.Equal(BlendReasonCodes.PaletteSourceCarrier, row.ReasonCode);
+        Assert.DoesNotContain(plan.Fidelity.Rows, candidate => candidate.ReasonCode == "source.palette-provenance-omitted");
+        Assert.DoesNotContain(plan.Fidelity.Rows, candidate => candidate.Outcome == ModelFidelityOutcome.Dropped &&
+                                                               candidate.Target.Kind == SceneElementKind.Palette);
     }
 
     /// <summary>Original slots remain independent of native emitted-lane selection and repeated zero-weight slots.</summary>

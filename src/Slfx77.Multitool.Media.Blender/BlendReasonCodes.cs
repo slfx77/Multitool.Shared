@@ -18,6 +18,9 @@ internal static class BlendReasonCodes
     /// <summary>Every material identity and mapping is retained, including resources unused by geometry.</summary>
     public const string MaterialSourceCarrier = "material-source-carrier-v1";
 
+    /// <summary>Every typed palette declaration, its original bytes and auxiliary tables remain retained source metadata.</summary>
+    public const string PaletteSourceCarrier = "palette-source-carrier-v1";
+
     /// <summary>Qualified local Granny SRT expressions become bounded full matrix channels.</summary>
     public const string AnimationGrannySrtComponents = "animation-granny-srt-components";
     /// <summary>Qualified source arithmetic is bounded against its continuous reference.</summary>

@@ -1,5 +1,14 @@
 # Shared GUI and processing foundation
 
+**Current execution policy:** the approved
+[October 7 completion plan](serial-application-migration.md#october-7-progress-reconciled-completion-plan)
+separates common application migration, shared fidelity and acceptance/release.
+The [current route checklist](application-migration-workflows.md#application-checklists)
+and [active work](../WORKING-STATE.md) identify remaining work. Component entries
+below retain evidence for their recorded source; old pilot limitations and old
+"pending" statements do not override later adoption receipts. All M1-M6 and
+TB1-TB6 obligations remain.
+
 **Stream normalization — Shared `069452b`, AWE runtime `69c114a` / main
 `a4f6a9d`:** implementation owns borrowed stream conversion and bounded exact
 copying; the loose model-texture adapter removes its redundant encoded-input

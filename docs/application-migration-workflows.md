@@ -2279,9 +2279,11 @@ through one shared decoded-media bridge.
 
 The all-consumer architecture survey, shared layout/interface map and ordered
 workflow checklists are complete within their recorded static scope.
-Consumer migration has one active application, AWE. Bounded Shared implementation,
-fixture preparation and review tasks support that application; other consumers
-retain their pinned checkpoints and receive compatibility review as needed.
+Finish AWE common implementation with applicable builds and focused portable
+checks, then begin Neversoft background migration. Advanced fidelity and unavailable
+desktop acceptance remain explicit parallel tracks and do not block unrelated
+Neversoft work. Other consumers retain their coordinated pinned checkpoints; no
+application is declared fully migrated or release-ready merely by advancing work.
 The primary agent owns integration and application handoffs. Each tool's workflow
 and evidence remain with its repository when a worker changes tasks. Completing a
 shared component or mounting a shell alone does not complete an application pass.
@@ -3657,45 +3659,88 @@ filtered runs plus one `RUN_BUCKET_B=1` pass over the affected classes.
 
 ## Application checklists
 
-The September 14 source survey distinguishes actual shared implementation from
-retained application responsibilities at the checkpoints in the
-[architecture map](serial-application-migration.md#current-consumer-survey).
-This inventory is separate from runtime acceptance; retained domain adapters are
-not automatically duplication to remove.
+The six milestones, original requirement identifiers and TB1-TB6 remain active.
+Current implementation, consumer integration and acceptance are separate states;
+[WORKING-STATE.md](../WORKING-STATE.md) identifies their exact source checkpoints.
+Game readers, interpretation and recipes remain application adapters where appropriate.
+
+**Approved sequencing:** finish AWE's remaining common implementation, applicable
+builds and focused portable checks, then begin Neversoft's background migration.
+Advanced fidelity, unavailable desktop interaction and release/quality acceptance
+continue as explicit parallel tracks. They do not block unrelated Neversoft work,
+and beginning that work does not declare AWE migrated or release-ready. Keep
+Bethesda and Oregon Trail's accepted checkpoints and coordinated ownership intact.
+Desktop checks wait for explicit availability; no application windows are launched
+or manipulated while the owner uses the desktop. Preserve compatibility fallbacks
+until their corresponding replacements pass parity.
+
+### AWE route dispositions
+
+| Route | Shared implementation and consumer integration | Remaining implementation or acceptance |
+| --- | --- | --- |
+| Files / Explore Data and Assets | Shared browser/checks/gallery/cache, image and native media controls, bounded Contents, structured details, native model/inspection and artwork. Original extraction, PNG export and checked normalized model conversion use shared jobs/writers; `mesh convert --archive` uses the same discovery/execution pipeline. | Embedded OMT exact shape discovery/selection, fingerprint validation and appearance preparation are the current source candidate; root build/test integration is pending. Recent archive-conversion desktop interaction, keyboard/language/layout and replacement checks remain open. Retain original outer occurrence plus inner ordinal. |
+| Models | Shared native presentation, camera/animation/inspection, details, cached model/verified actor artwork and source operations. Checked GUI, recursive-folder CLI and exact OMT occurrence conversion use Shared planning, writers and per-item results; source inspect, dump and package routes are integrated. | Close the common input-memory item below. Complete advanced source/controller/rendering and animated raw Granny 2 GLB/Blender fidelity on the separate track; expand verified portrait appearances. Preserve compatibility viewers and capture paths until their own parity passes. Recent checked conversion has scoped native evidence, not complete rendered/export acceptance. |
+| Levels | Shared native scene and 2D plan-map controls, retained inspector, coordinated focus/selection and original-source export. GUI and CLI share `LevelExportOperation`; composed export preserves actor clips and existing layer/story options. Native capture is integrated. | Plan-map/focus and retained inspector have scoped acceptance; do not repeat them as absent implementation. Broader game rendering, composed export/capture parity, pending-picker/replacement/shutdown and desktop coverage remain open. |
+| Scenes / Gen4 | Shared native map/layer presentation, catalog table/filter behavior, structured summaries/inspection and export jobs. Source coordinate, chapter, collision and layer interpretation remain adapters. | Retain scoped table, map and export evidence. Finish remaining keyboard/copy/resize, large-catalog/lifecycle, DPI and game-specific visual acceptance; no new parallel table or map implementation is required. |
+| Textures | Shared gallery/checks/search, image zoom/channel/mip/frame/palette controls, structured details, latest-result scheduling, cache and worker retirement. GUI and CLI use `TextureExportOperation` with shared PNG publication. | Common presentation and export are integrated. Rapid source/recovery replacement, failed adoption, pending decode/shutdown, broader texture fixtures and complete theme/DPI acceptance remain separate checks. |
+| Audio | Shared grouped gallery/checks/artwork, native player/waveform, details, bounded source preparation and shared PCM loop processing. GUI and CLI use `AudioExportOperation`; GUI jobs retain their initiating source lease. | Preserve the documented catalog-reload cancellation policy, source retention until jobs drain and reachable cancellation/status controls; ownership retention alone does not imply that replacement must keep a job running. Broader artwork/loop/waveform, long-source and native backend acceptance remain open. |
+| Scripts | Shared tables/filtering, details, bounded original Contents and native dialogue audio/waveform. Text/JSON, streamed merged TSV and exact matched-voice export are implemented through shared jobs/writers and the same portable operations used by CLI. | Preserve explicit missing/ambiguous dialogue bindings. Contents navigation, source replacement/pending picker, shutdown and independent voice-export desktop acceptance remain open; additional verified dialogue bindings are domain work. |
+| Recovery / OMT carving | Independent inputs and results use shared layouts, table/gallery/search/checks, details, native previews and export jobs. The portable scan/filter and publication paths are shared with `carve`; Explore changes do not retarget recovery. | Current gallery, recovered-media/model preview, cancellation and shutdown need their remaining desktop/fixture acceptance. Recovery implementation is not an empty destination and must not be reimplemented. |
+| Game setup | Independent native pane and CLI `fix` execute `GameSetupOperation`, using shared workflow ownership, structured results, progress and cancellation. Ordered partial outcomes, dry-run/apply/restore and existing patch/launcher choices are preserved. | Remaining picker, action, cancellation, source independence and shutdown interaction checks are acceptance work. Keep setup independent of Explore and preserve existing file-action semantics. |
+
+### Bounded common implementation follow-up
+
+**ASE input-memory optimization (M3/M6):**
+`AseModelSourceAppearance.PrepareAsync` and `AseModelSourceReader.Read` both retain
+a complete encoded byte array before allocating decoded UTF-16 text. The reader
+does this even for metadata-only native retention. Reuse/extend Shared bounded
+source-text reading for strict UTF-8 and same-read hashing, retaining original
+bytes when explicitly required by full native retention. Preserve BOM and invalid
+encoding behavior, source hashes, cancellation and the existing 64 MiB limit.
+This removes a redundant encoded copy in an already bounded implementation; it
+is not a missing decoder, a parser rewrite or an advanced-animation prerequisite.
+
+The targeted Audio and Textures source check confirms that both GUI and CLI
+already use their portable export operations and shared publication. Do not
+relabel those routes as missing extraction. In particular, Audio's deliberate
+catalog-reload cancellation is a workflow policy, not proof of a source-ownership
+defect; changing it would require preserving visible job status and cancellation.
+
+### Other consumer checkpoint descriptions
+
+These retained descriptions guide each consumer's migration; they are not a fresh
+source survey or claims that a Shared change has reached an unmodified pin.
 
 | Application | Actual shared instances | Application adapters and remaining extractions |
 | --- | --- | --- |
-| AWE | `BrowserRowView` in seven templates across six panes at `4dffcf0` / `ad21933`; `ImagePreviewControl` in Textures and Archive; shared native `MapPreviewControl` in Scenes/Gen4 and the new optional OMT/GAM Levels plan map; shared browser/filter/gallery/check and media ownership; native scene presenter/camera/inspection for admitted Models/Levels; `StructuredDetailsView` in Scripts, Models, Audio, Textures, Scenes/Gen4 summaries and map inspection; verified native-ID character labels and live-localized tiles; common shell/settings/source controls | Game readers, scene/map coordinate interpretation and source recipes remain adapters. Levels map build, focus and selection transfer pass. The retained map inspector at AWE `7cd6d83` / Shared `99ec7ec` has 26 focused portable checks passing at `0372418`; its final Windows build and scoped Levels interaction pass. AWE `0ad2ed3` / Shared `90fbeca` additionally passes the selector-caption Release build and actual closed-caption/popup/lifecycle checks. Models details at AWE `d2282be` / Shared `339bfeb` pass focused checks and the exact-commit Windows Release build; actual details/pseudo-localization interaction passes. Richer renderer fallbacks, broader portraits, remaining list/detail/operation adoption and bounded materialization remain open. Exact checkpoints are in WORKING-STATE.md |
 | Neversoft | `NativeMediaPreview` in Audio/Video; `ImagePreviewControl` in Texture/Bitmap/Levels; Video `BrowserFilterToolbar`, `ThumbnailGallery` and shared thumbnail worker/cache; common shell/settings/source controls; the local `FileTableBehavior` facade forwards sorting/sizing/copying to Shared | Remaining browser composition, options/progress and player/preparation/retirement ownership; `ModelViewerControl` and animation controls; game decoders and source interpretation remain adapters. Only Video currently has snapshot-aware Explore callbacks |
 | Bethesda | Common shell/settings/source controls, presentation lifecycle and shared style aliases; asset/dialogue audio use `NativeMediaPreview` and `NativeMediaSession`; `AssetTreeSelection` uses `AssetCheckSelection<AssetNode>`; native asset previews use `NativeViewport` | Asset gallery/tree/cache/loading, image/frame-video controls; native game rendering/maps and domain tables/toolbars; dialogue identity and LIP inspection remain adapters |
 | Oregon Trail | Common shell/settings/source controls and `WindowLifetime`; `AssetCheckSelection<ScanNode>` and `CheckBoxState.Value`; `ImagePreviewControl` with continuous zoom; `NativeMediaPreview` for WAVE; `ExternalPlaybackTransport` for MCI | Tree/filter/table presentation, text inspection and conversion actions; image decoding and MCI source ownership remain adapters |
 
-| Area | AWT | Neversoft | Bethesda | Oregon Trail |
-| --- | --- | --- | --- | --- |
-| Shell and styles | Preserve donor cards, splitters and actual domain destinations | Adopt donor cards, compact source commands, rounded paths and preview layout | Preserve title icon, aligned history/help actions, Data/Maps/Assets and independent Recovery | Apply cards and settings to implemented views; no placeholder destinations |
-| Browsing and images | Shared thumbnails, image presentation and Archive check controller accepted; retain folder/cabinet sources and texture controls while extracting remaining presentation/operations | Adopt shared browser/image behavior while retaining archives, companions and format options | Fixed-tree checks accepted; extract remaining gallery/tree/image presentation while preserving source leases and archive discovery | Fixed-tree checks accepted; extract remaining tree/table/filter presentation while preserving resource-language identities and embedded images |
-| Added thumbnail modes and search | Extend the accepted image gallery with shared List/Thumbnail modes, full metadata tooltips and persistent caching; adopt artwork/posters and actor adapters where supported | Adopt the same modes, search and cache for supported image/audio/video and actor browsers | Adopt shared modes and resolved idle portraits, retaining actor equipment, label and dump-offset identity | Adopt supported image/audio modes and visibility-only search; preserve category export-check semantics |
-| Audio and video | Audio/Archive/Scripts shared ownership accepted; bounded dialogue and shared waveform checks pass at `59d7bfa` / `9376195`. Selected Audio and loop preparation at `058e209` / `30720e6` pass focused checks and actual UIA/file-lifetime acceptance, retaining original bytes through loop toggles. Remaining callers, visual coverage and backend semantics stay open | WAV/VID native transport accepted; retain bounded source ownership, exact-size/pan behavior and separate STR/conversion-fallback evidence | Asset/dialogue audio accepted; migrate frame-based video and bounded extraction; retain independent recovery jobs | Reuse native WAV controls and source lifetime; keep explicit MCI adapter and portable MIDI requirements |
-| Added audio waveform | Archive passes native rendering/clock/retirement checks at `8e0aadc8`; Scripts passes scoped rendering, seeking and retirement at `59d7bfa` / `9376195`. Complete the other paths and remaining TB5 acceptance through the existing session | Reuse the same waveform and session clock without delaying audio readiness | Reuse the same waveform for supported audio paths and retain source-bound dialogue ownership | Reuse supported waveform paths; include explicit sound-bank inputs in MIDI cache identity and report unavailable cases |
-| Models, maps and inspection | Shared native Models/Levels and raster maps have scoped accepted increments; finish actual OMT/GAM plan-map/focus acceptance, remaining fidelity and portraits before retiring affected browser paths | Adopt the same native viewport and source-bound inspection; preserve Neversoft animation, materials and rendering extensions before retiring the browser renderer | Extract reusable native scene/map machinery; preserve visibility, occlusion, hit cycling and 2D/3D focus | Not applicable to unsupported 3D/map capabilities |
-| Domain presentation | Scripts, Models and map inspection adopt native shared details through portable adapters; map-inspector and scoped Scripts waveform GUI acceptance pass. Finish remaining tables, characters and dialogue controls | Share applicable scripts, tables and character presentation | Preserve Records, Dialogue, Actors, Reports, saves, load order and reference navigation; finish synchronized dialogue/character integration | Share applicable text, hex, resource/property tables and diagnostics |
-| Operations and cleanup | AWE `7cc86d0` removes its remaining prepared GLB graph writer; rigid/skinned GUI/CLI output uses Shared with explicit compatibility adapters (scoped evidence above). GUI/CLI dialogue preparation/export use the same registered operation and shared verified writer. AWE `29ce23c` / Shared `43d0789` adds independent native OMT Recovery using Shared layouts/jobs/writers and the same per-container scan/filter logic as CLI; portable/Windows Release and 50 checks pass, one explicit corpus case was not run and actual GUI interaction remains open. Finish remaining executable-operation adoption and remove migrated copies | Preserve existing CLI contracts while sharing conversion/export orchestration | Preserve donor ordering, reconstruction and provenance in independent recovery adapters | Preserve portable CLI and resource identity; replace platform-dependent common processing where applicable |
+| Area | Neversoft | Bethesda | Oregon Trail |
+| --- | --- | --- | --- |
+| Shell and styles | Adopt donor cards, compact source commands, rounded paths and preview layout | Preserve title icon, aligned history/help actions, Data/Maps/Assets and independent Recovery | Apply cards and settings to implemented views; no placeholder destinations |
+| Browsing and images | Adopt shared browser/image behavior while retaining archives, companions and format options | Fixed-tree checks accepted; extract remaining gallery/tree/image presentation while preserving source leases and archive discovery | Fixed-tree checks accepted; extract remaining tree/table/filter presentation while preserving resource-language identities and embedded images |
+| Added thumbnail modes and search | Adopt the same modes, search and cache for supported image/audio/video and actor browsers | Adopt shared modes and resolved idle portraits, retaining actor equipment, label and dump-offset identity | Adopt supported image/audio modes and visibility-only search; preserve category export-check semantics |
+| Audio and video | WAV/VID native transport accepted; retain bounded source ownership, exact-size/pan behavior and separate STR/conversion-fallback evidence | Asset/dialogue audio accepted; migrate frame-based video and bounded extraction; retain independent recovery jobs | Reuse native WAV controls and source lifetime; keep explicit MCI adapter and portable MIDI requirements |
+| Added audio waveform | Reuse the same waveform and session clock without delaying audio readiness | Reuse the same waveform for supported audio paths and retain source-bound dialogue ownership | Reuse supported waveform paths; include explicit sound-bank inputs in MIDI cache identity and report unavailable cases |
+| Models, maps and inspection | Adopt the same native viewport and source-bound inspection; preserve Neversoft animation, materials and rendering extensions before retiring the browser renderer | Extract reusable native scene/map machinery; preserve visibility, occlusion, hit cycling and 2D/3D focus | Not applicable to unsupported 3D/map capabilities |
+| Domain presentation | Share applicable scripts, tables and character presentation | Preserve Records, Dialogue, Actors, Reports, saves, load order and reference navigation; finish synchronized dialogue/character integration | Share applicable text, hex, resource/property tables and diagnostics |
+| Operations and cleanup | Preserve existing CLI contracts while sharing conversion/export orchestration | Preserve donor ordering, reconstruction and provenance in independent recovery adapters | Preserve portable CLI and resource identity; replace platform-dependent common processing where applicable |
 
 For every media caller, leaving its pane stops playback, resets position and
-dismisses transient controls. Returning retains the selected source and volume,
-without automatic replay. Language-only changes in the active pane retain the
-player and position. Hover and scrubbing timestamps are checked against the native
-slider range and source duration, including an uncommitted seek target; completed
-seeks are checked against the source clock. Bounded decoding is a separate obligation from native-control
-adoption.
+dismisses transient controls. Returning retains the source and volume without
+automatic replay. Language-only changes retain the active player and position.
+Hover/scrubbing feedback uses the native slider target and completed seeks use
+the native clock. Bounded decoding remains distinct from control adoption.
 
 For every viewer migration, preserve hierarchy, animation, material behavior and
-game-specific extensions before removing the old backend. Inspection must identify
-source generation and placement/node identity, reject stale results and distinguish
-exact geometry from bounds fallbacks. These broader viewer migrations remain open.
-An actual desktop interaction check of a WebView-hosted scene proves that tested
-application path, not native rendering. Renderer acceptance identifies the graphics
-backend separately from the native window and input used to exercise it.
+game extensions before removing the old backend. Inspection carries source
+generation and placement/node identity, rejects stale results and distinguishes
+exact geometry from bounds fallbacks. Browser-hosted interaction does not prove
+native renderer acceptance. Full callable/analyzer/graph/license, cross-platform,
+locked publish and release checks remain M6 obligations; focused component checks
+do not silently complete them or all TB6 acceptance.
 
 ## Accepted Archive check selection
 

@@ -1,0 +1,161 @@
+{
+  "date": "2026-10-08",
+  "runtime": "7cbd1fa13f64b17839f96eb845f6dbd1bc018f16",
+  "sharedPin": "1129b70e4d9da79c0a468e4a4625141642508093",
+  "sourceFiles": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1PreparedAudio.cs",
+      "bytes": 17341,
+      "sha256": "c6bbfe651302a51385c96671d5a3be5e44ea4a7122525215a86a35ee99c5c582"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1AudioExtractor.cs",
+      "bytes": 58379,
+      "sha256": "76e2f9aae2cd2fbadbc800a754780ab0f9de3463742c4d89bafff0c8c3c0be3e"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1MediaDecoderProvider.cs",
+      "bytes": 7706,
+      "sha256": "1c6b2360a7725c0fb9a3584b86f71ba3ffc10c37d78e0cbf86e092c5f3c20f47"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1DecodedMediaDecoder.cs",
+      "bytes": 20158,
+      "sha256": "00c95acf36d2ce73f1394b11986ec0d04348640753b4bc816e9d6721db35eca3"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Vid1/Vid1PreparedAudioTests.cs",
+      "bytes": 21244,
+      "sha256": "448968e65ae385b92423803d856b0885175d3dfaffd687cb3f029f96f346a2f4"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Vid1/Vid1DecodedMediaStreamingAudioTests.cs",
+      "bytes": 14814,
+      "sha256": "ecae6178dd8a7f74c8076849a59711b9414a3761ac3e195a7f57e447aa7d858b"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Vid1/Vid1UnknownExtentPlaybackTests.cs",
+      "bytes": 14796,
+      "sha256": "7c67727ce3ed5702bec77d285dd97a24240d353309293111269104c8f4d21711"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Vid1/Vid1PlaybackTestStream.cs",
+      "bytes": 4311,
+      "sha256": "01cc8b315e6562f89b46e640f9c915cb8497ce8184b159a8b2d41da2f3a3306e"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Vid1/Vid1PlaybackTestOwner.cs",
+      "bytes": 1591,
+      "sha256": "2deb1487c7d8b3af685d4c2876ca317a39fdd2762dc7736663318e1523e8ab22"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Vid1/Vid1PreparedPlaybackParityTests.cs",
+      "bytes": 6415,
+      "sha256": "3f673ec2c0b4abb95d9b9cd861c4d1b397cea4b89005d52f2731c799346d33b6"
+    }
+  ],
+  "sharedSourceFiles": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Audio/PcmStreamAudioSource.cs",
+      "bytes": 17408,
+      "sha256": "05df810e2ed6ce752ba161c24391678fc92241bccbb5ed6cc12f745c8a6b4bea"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Audio/PcmStreamAudioSourceStreamingTests.cs",
+      "bytes": 22685,
+      "sha256": "b8f5c771d41c807b84797d990fb35723d5be3a1ea723c4ef8129e875005713eb"
+    }
+  ],
+  "payloads": [
+    {
+      "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+      "bytes": 31931392,
+      "sha256": "2131fa7f6c799d1f1861fd1d2df38ec80eaf89867998822f00c7c286851a1b5a"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+      "bytes": 9183232,
+      "sha256": "4968e05eb72603238274852e36959dc6b5af3191a7da4d07bad4db682d483bf9"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "bytes": 33148928,
+      "sha256": "e7ffa1b77f520d820c03565c308899828c7948538ebe0fc17cf63b3c5cfd3c14"
+    }
+  ],
+  "fixture": {
+    "path": "Sample/Builds/Tony Hawk's American Wasteland (2005-8-22, GC - Final)/movies/vid/atvi.vid",
+    "bytes": 1821888,
+    "sha256": "027abbd4487de5f8c724b421639ad048f654f38b5f2dc704245211a916a69776"
+  },
+  "builds": {
+    "sharedMediaFinal": {
+      "profile": "Full",
+      "warnings": 254,
+      "errors": 0,
+      "note": "Final affected test rebuild; prior runtime/test Full build456/0 and fixed Core.Tests753/0; existing debt remains."
+    },
+    "nmtPortable": {
+      "profile": "Full",
+      "warnings": 931,
+      "errors": 0,
+      "seconds": 204.21
+    },
+    "nmtWindows": {
+      "profile": "Full",
+      "warnings": 988,
+      "errors": 0,
+      "seconds": 250.09
+    }
+  },
+  "tests": {
+    "sharedStreaming": {
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 1.608
+    },
+    "sharedFixedAndSeek": {
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 1.704
+    },
+    "nmtFocused": {
+      "passed": 46,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 12.268
+    },
+    "unchangedRealParity": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 7.037,
+      "scope": "Every first-track PCM16 sample through verified EOF, byte-derived timestamps, backward seek from EOF and original file unchanged/exclusive access after release."
+    }
+  },
+  "complexity": {
+    "pcm": "Reads O(returned samples plus stream fragments) using a 64 KiB encoded buffer; no whole-track storage.",
+    "ready": "One complete PCM frame is retained for readiness; header/index scans and external codec probing retain their existing costs.",
+    "seek": "O(decoded frames up to target) replay time with a 64 KiB float discard buffer; prior process drains before input reuse.",
+    "input": "Existing bounded Ogg packet remux, Shared OS-pipe backpressure and bounded diagnostics; one retained input lease per process."
+  },
+  "remaining": [
+    "No actual loaded GUI first-frame, A/V synchronization, source replacement or shutdown acceptance in this increment.",
+    "No measured wall-clock startup improvement or every-game/revision claim.",
+    "Existing first-track-only Vorbis playback requires FFmpeg; outer Windows-first codec admission is unchanged.",
+    "Legacy compatibility decoder remains for comparison; conversion outputs and CLI contracts are unchanged.",
+    "Native Levels host/adapters, wider fidelity, diagnostic debt, platform checks and release readiness remain."
+  ],
+  "logs": [
+    "pcm-streaming-shared-final2.msbuild.txt",
+    "pcm-streaming-shared-tests-final2.txt",
+    "pcm-fixed-core.msbuild.txt",
+    "pcm-fixed-core-tests.txt",
+    "vid1-streaming-playback-portable-final.msbuild.txt",
+    "vid1-streaming-playback-windows.msbuild.txt",
+    "vid1-streaming-playback-tests-final.txt",
+    "vid1-streaming-playback-real-final.txt"
+  ]
+}

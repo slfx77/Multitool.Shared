@@ -17,45 +17,43 @@ builds pass with existing diagnostic debt. The [integration receipt](docs/valida
 records the source and validation boundary. This is portable contract integration;
 viewer adoption, visual/performance parity and release readiness remain open.
 Bethesda has since integrated claim A map markers/legend as 43c51374 and gallery
-hooks as 401535d8; their detailed evidence and subsequent claims are in the mailbox. NMT/AWE pins remain **00d66df3**; no desktop
+hooks as 401535d8; their detailed evidence and subsequent claims are in the mailbox. NMT now adopts **dda61723**; AWE remains **00d66df3**; no desktop
 automation or peer branch/pin changes. Integration jobs are terminal and claims released.
 
-**Active: Neversoft workflow migration (October 8).** Script source-session runtime
-**febe241bcdd8af2b4c2de7d49899398a33527f2c**, receipt **be55e8e8**, retains recorded/working Shared
-**00d66df3435dcf09575db0dabeffde7986f3942e**. Eighteen owned source/test files are
-committed. Previous export, bitmap and media checkpoints remain preserved;
-original staging and unrelated source/research/README changes are untouched.
+**Active: Neversoft workflow migration (October 8).** Root cleanup runtime
+**6eaa0a3cbec0b74a24ed298c4a150ef6c0812b3e**, receipt **a1e93e8a**, adopts recorded/working Shared
+**dda6172340450a5c3567286904547b7ebc09a0a3**. Seven Shared and five NMT source/test
+files are committed. Earlier script, bitmap and media work remains preserved,
+as do the four original staged deletions and unrelated source/research/README edits.
 
-**Delivered:** Scripts borrow Explore's original complete archive filesystem,
-including DDX/BON/ZIP/CUT, and retain original entry ordinals through nested scans,
-preview and independent exports. Shared latest-only scheduling replaces the detail
-task list. Source replacement drains browsing; accepted exports keep their inputs.
-Seekable TRG inputs parse directly without an encoded copy. Single-file opening
-clears sibling rows before parsing and survives a failed recursive folder scan.
-Unreadable archive candidates now remain visible with individual errors.
+**Delivered:** Browser sessions retain failed retired sources; final leases release
+their ownership count once and keep failed cleanup retryable. Cancellation callbacks
+drain before cleanup. Observed leases preserve retries and emit release tracing once.
+NMT's actual archive source/base share concurrent attempts, keep read admission closed,
+and retry failures. Synchronous reentry is rejected before self-wait, with a documented
+one-line S3877 exception rather than false cleanup success or deadlock.
 
-**Verified:** All **80 focused tests pass, zero skipped**, including sixteen new
-scanner/stream cases. Final Full portable **928 warnings/0 errors** (application
-311, tests 617); Windows **318/0**. No final owned-file diagnostics. Initial logs
-retain two portable findings, two Windows findings and the corrected single-file
-review issue. The eighteen-source/three-payload manifest is
-`TestOutput/nmt-reconciliation-20261007/script-session-source-manifest.json`.
-The [application receipt](../NeversoftMultitool/docs/foundation-reconciliation-20261007.md)
-records behavior, checks and remaining acceptance.
+**Verified:** Locked restore passes. Shared **73 focused passes/zero skips**;
+final incremental Full build **320 warnings/0 errors**. NMT **114 focused passes**,
+zero failures and **four explicit corpus cases unrun**, including eleven new retirement
+cases and the unchanged worldzone regression. Final Full portable **928/0**
+(application 311, tests 617); Windows **421/0** (Shared WinUI 103, application 318).
+No final owned-file findings. Existing diagnostic debt remains. The first xUnit
+ValueTask compile error and analyzer findings remain in their original logs.
+`TestOutput/nmt-reconciliation-20261007/root-retirement-{shared,nmt}-manifest.json`
+records source/payload hashes. The [application receipt](../NeversoftMultitool/docs/foundation-reconciliation-20261007.md)
+records the exact scope, checks and remaining acceptance.
 
-**Next:** Repair the existing root-cleanup retry gap in canonical Shared
-BrowserLease/BrowserSnapshot/BrowserSession and NMT ExploreArchiveSource/
-ArchiveFileSystemBase, then deliberately adopt the tested pin. These paths do not
-overlap Bethesda's world host, presenter or camera-input claims. Continue structured
-script presentation, remaining common operations and native scenes independently
-of advanced AWE animation and unavailable desktop access.
+**Next:** Continue structured script presentation, common operations and native scenes.
+Separately repair Shared BrowserSourceLoad's lost failed-lease handle and AWE's binding,
+seven pane and window/workspace retry route; an interface-only change cannot complete
+that caller fix. These paths do not overlap Bethesda's world host/presenter/camera claims.
 
-**Open:** Actual script browsing/export/cancel/replacement/localization/shutdown
-interaction; QB byte buffering, nonseekable TRG fallback, retained parsed graphs
-and synchronous parser latency. Nested cleanup retries work; existing root cleanup
-flags can falsely finalize a failed disposal, so end-to-end retry is not accepted.
-Prior media/browser GUI, native fidelity, quality and platform/release gates remain
-open. Owned jobs are terminal; no desktop, WSL, backups, payload copies or publication.
+**Open:** Actual GUI interaction; AWE catalog cleanup retries; existing QB/nonseekable
+buffering, parsed graphs and parser latency; broader media/native fidelity, quality and
+platform/release gates. This validates NMT's retained raw-lease chain, not every consumer's
+shutdown. All owned runtime is committed, jobs are terminal and claims released.
+No desktop, WSL, backups, payload copies or publication.
 
 AWE remains clean at **0a7873b9c1f13c3617ccf12bd6011e608b0d4e5c**, pin
 **00d66df3**, with its [committed handoff](docs/awe-common-implementation-handoff-20261007.md).

@@ -1,6 +1,6 @@
 # Current implementation work
 
-Updated October 7, 2026. The six-milestone completion program, original
+Updated October 8, 2026. The six-milestone completion program, original
 requirement identifiers and TB1-TB6 remain active and incomplete. AWE's common
 implementation checkpoint is handed off. Neversoft is the active Foundation
 consumer, followed by Bethesda and Oregon Trail.
@@ -20,41 +20,38 @@ Claim A map markers/legend proceeds on the peer-owned branch using a full-identi
 bridge to existing inspection targets. NMT/AWE pins remain **00d66df3**; no desktop
 automation or peer branch/pin changes. Integration jobs are terminal and claims released.
 
-**Active: Neversoft workflow migration (October 7).** Canonical runtime
-**e228a5c8d0690a3628634f4f1e2f4b0364f53ba6**, receipt **2b1c1538**, retains
-recorded/working Shared pin **00d66df3435dcf09575db0dabeffde7986f3942e**.
-Audio/Textures **dc8bcc11**, source lifetime **e0d33bda**, and Textures **30490934**
-remain preserved checkpoints. Four original staged deletions and unrelated
-source/research/README changes remain. No blanket staging or peer pin changes.
+**Active: Neversoft workflow migration (October 8).** VID1 runtime
+**f1144d1ec63a3acd235bd3682d3830939f5c84ba**, receipt **df4f083a**, retains recorded/working Shared
+**00d66df3435dcf09575db0dabeffde7986f3942e**. Audio/Textures **dc8bcc11** and STR
+**e228a5c8** remain preserved checkpoints. All eleven VID1 source/test files are
+committed; owned build/test jobs are terminal. Original staged deletions and
+unrelated source, research and README changes remain untouched.
 
-**Delivered:** Audio uses Shared NativeMediaSession, Windows-first encoded inputs,
-fallback providers and progressive waveforms. Textures uses Shared search,
-List/Thumbnail presentation, independent container checks, bounded workers and
-the 512 MiB application cache. STR now registers an application codec after optional
-FFmpeg and uses Windows-first admission plus Shared playback and sample ownership.
-Converted MP4 previews use Shared too. STR video retains one compressed frame;
-existing XA preparation still buffers the soundtrack. Original timing, black-frame
-recovery and coordinated PCM/video seek alignment are preserved. Source references,
-stages, cursors and leases remain until native requests and samples drain.
+**Delivered:** VID1 now uses the same Windows-first codec chain and Shared native
+session as STR. The adapter preserves filename variants, presentation ordering,
+seek anchors and PCM alignment. Its normal 24-frame queue/32 slots and six-frame
+or 500 ms preroll are retained, with a 128 MiB output-pool/recovery-image bound.
+Shared owns the player, seek commands, native sample delivery and retirement;
+the duplicate private GUI player/coordinator was removed. Original references,
+stages and leases remain retained. The standalone legacy VID1 source remains for
+comparison until native interaction passes.
 
-**Verified:** Audio/Textures checkpoint:169 focused passes,2 explicit cases unrun.
-Latest STR slice:78 focused passes,3 explicit VID1 corpus cases unrun. Full builds
-pass: corrected portable930 warnings/0 errors; final test-only617/0 after test
-findings repaired; Windows323/0 with no introduced diagnostics. Existing debt
-remains. Current source/payload hashes and logs are in
-`TestOutput/nmt-reconciliation-20261007/str-source-manifest.json`.
-The [application receipt](../NeversoftMultitool/docs/foundation-reconciliation-20261007.md)
-separates checkpoints and preserves earlier failed builds.
+**Verified:** All **56 focused tests pass, zero skipped**, including a real
+`atvi.vid` opened through the registered provider, frame/seek comparison, existing
+seek regressions, queue timing/reuse, cancellation and source/sample ownership.
+Full portable build **928 warnings/0 errors**, final test-only build **617/0**,
+Windows **323/0**. New diagnostics from the initial build were fixed; existing
+debt remains. Source/payload correspondence and compact logs are recorded in
+`TestOutput/nmt-reconciliation-20261007/vid-source-manifest.json` and the
+[application receipt](../NeversoftMultitool/docs/foundation-reconciliation-20261007.md).
 
-**Next:** VID1 codec/session adoption with equivalent queue, preroll and seek
-behavior, then remaining browser/operation/native-scene adoption. All owned files
-are committed and build/test jobs terminal; no active runtime file claim. Current
-files include the new StrDecodedMediaDecoder/provider/tests, video preview
-controller, archive stage retirement and window registration. Old STR native and
-VID1 paths remain until their corresponding parity gates pass. XA streaming,
-interactive playback/replacement/shutdown, broader fidelity and quality/platform/
-publish gates remain open. Desktop checks require explicit availability. No GUI,
-WSL, backups, payload copies or publication.
+**Next:** Remaining bitmap/browser source lifetime and presentation adoption,
+then shared operations and native scene integration. VID1 compressed input and
+first-track PCM still materialize; its existing audio helper drains synchronously.
+Additional audio tracks are described as unsupported, not absent. Whole-XA
+streaming, actual GUI first-frame/seek/replacement/deactivation/shutdown, broader
+fidelity, diagnostics and platform/release qualification remain open. No active
+runtime claims, desktop interaction, WSL, backups, payload copies or publication.
 
 AWE remains clean at **0a7873b9c1f13c3617ccf12bd6011e608b0d4e5c**, pin
 **00d66df3**, with its [committed handoff](docs/awe-common-implementation-handoff-20261007.md).

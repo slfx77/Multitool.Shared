@@ -69,6 +69,7 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     private MediaPlayer? _player;
     private bool _presentationPending;
     private ApplicationShell? _shell;
+    private Action? _stopAndReset;
     private IStringCatalog _strings = SharedStrings.Create();
     private double _volume = 1;
 
@@ -260,7 +261,7 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         GC.SuppressFinalize(this);
     }
 
-    /// <summary>Lets application adapters cancel pending source preparation when the media pane is left.</summary>
+    /// <summary>Lets source owners cancel pending intent before departure stops and resets the attached player.</summary>
     public event EventHandler? PresentationDeactivated;
 
     /// <summary>Lets the current source owner retire pending intent after an explicit stock Stop activation.</summary>
@@ -349,7 +350,15 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     ///     ownership.
     /// </summary>
     /// <param name="player">The selected source's player, or null to detach before disposing it.</param>
-    public void SetPlayer(MediaPlayer? player)
+    public void SetPlayer(MediaPlayer? player) => SetPlayer(player, null);
+
+    /// <summary>Attaches a borrowed player with its owner's coordinated departure reset.</summary>
+    /// <param name="player">The selected source's player, or null to detach before disposing it.</param>
+    /// <param name="stopAndReset">
+    ///     Stops and resets this exact player on the preview dispatcher without releasing its source.
+    ///     Null preserves ordinary native pause and position assignment. Detachment retires the callback.
+    /// </param>
+    internal void SetPlayer(MediaPlayer? player, Action? stopAndReset)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (ReferenceEquals(_player, player)) return;
@@ -368,6 +377,7 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
 
         if (_playbackSession is not null) _playbackSession.PlaybackStateChanged -= OnPlaybackStateChanged;
         _player = player;
+        _stopAndReset = player is not null ? stopAndReset : null;
         _playbackSession = player?.PlaybackSession;
         AudioWaveform.SetSession(_playbackSession);
         NativeElement.SetMediaPlayer(player);
@@ -522,11 +532,11 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         PresentationVersion++;
         try
         {
-            StopForDeparture();
+            PresentationDeactivated?.Invoke(this, EventArgs.Empty);
         }
         finally
         {
-            PresentationDeactivated?.Invoke(this, EventArgs.Empty);
+            StopForDeparture();
         }
     }
 
@@ -537,6 +547,12 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         DismissTransientUi();
         if (_player is null)
         {
+            return;
+        }
+
+        if (_stopAndReset is { } stopAndReset)
+        {
+            stopAndReset();
             return;
         }
 

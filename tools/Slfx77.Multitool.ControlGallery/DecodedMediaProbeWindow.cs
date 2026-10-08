@@ -146,16 +146,8 @@ internal sealed class DecodedMediaProbeWindow : Window, IAsyncDisposable
                 replayPosition < TimeSpan.FromSeconds(1), "Native replay after end of stream");
             Check("replay-after-end", true, player.PlaybackSession.Position);
 
-            _media.Seek(TimeSpan.FromSeconds(2), resumePlayback: true);
-            _preview.Visibility = Visibility.Collapsed;
-            await WaitForAsync(() => !_preview.IsPresentationActive &&
-                player.PlaybackSession.PlaybackState == MediaPlaybackState.Paused &&
-                player.PlaybackSession.Position == TimeSpan.Zero, "Pane departure stops and resets native playback");
-            _preview.Visibility = Visibility.Visible;
-            await WaitForAsync(() => _preview.IsPresentationActive, "Retained preview presentation restored");
-            await Task.Delay(150, _shutdown.Token);
-            Check("departure-cancels-pending-resume", player.PlaybackSession.PlaybackState == MediaPlaybackState.Paused &&
-                player.PlaybackSession.Position == TimeSpan.Zero, player.PlaybackSession.Position);
+            await VerifyDepartureReplayAsync(player, false);
+            await VerifyDepartureReplayAsync(player, true);
 
             StopObservingPlayback();
             await OpenAsync(_second);
@@ -175,6 +167,37 @@ internal sealed class DecodedMediaProbeWindow : Window, IAsyncDisposable
             _state.Text = "Decoded native media probe passed; closing.";
         }
         catch (Exception error) { ReportFailure(error); }
+    }
+
+    /// <summary>Requires stopped hidden playback and explicit replay of the same source after its pane returns.</summary>
+    /// <param name="player">The retained player whose source must remain owned throughout both transitions.</param>
+    /// <param name="duringSeek">Whether departure immediately supersedes a seek with pending resume intent.</param>
+    /// <returns>Completion of the bounded native departure, return and replay checks.</returns>
+    private async Task VerifyDepartureReplayAsync(MediaPlayer player, bool duringSeek)
+    {
+        var prefix = duringSeek ? "pending-seek-departure" : "departure";
+        if (duringSeek) _media.Seek(TimeSpan.FromSeconds(2), resumePlayback: true);
+        _preview.Visibility = Visibility.Collapsed;
+        await WaitForAsync(() => !_preview.IsPresentationActive &&
+            player.PlaybackSession.PlaybackState == MediaPlaybackState.Paused &&
+            player.PlaybackSession.Position == TimeSpan.Zero, "Pane departure stops and resets native playback");
+        _media.Play();
+        await Task.Delay(150, _shutdown.Token);
+        Check(prefix + "-rejects-hidden-play", player.PlaybackSession.PlaybackState == MediaPlaybackState.Paused &&
+            player.PlaybackSession.Position == TimeSpan.Zero, player.PlaybackSession.Position);
+
+        _preview.Visibility = Visibility.Visible;
+        await WaitForAsync(() => _preview.IsPresentationActive, "Retained preview presentation restored");
+        await Task.Delay(150, _shutdown.Token);
+        Check(duringSeek ? "departure-cancels-pending-resume" : "departure-return-stays-stopped",
+            player.PlaybackSession.PlaybackState == MediaPlaybackState.Paused &&
+            player.PlaybackSession.Position == TimeSpan.Zero, player.PlaybackSession.Position);
+        _media.Play();
+        await WaitForAsync(() => player.PlaybackSession.PlaybackState == MediaPlaybackState.Playing &&
+            player.PlaybackSession.Position >= TimeSpan.FromMilliseconds(100) &&
+            player.PlaybackSession.Position < TimeSpan.FromSeconds(1), "Explicit replay after retained pane returns");
+        Check(prefix + "-retained-source-replay", ReferenceEquals(player, _media.Player) && _first.DisposeCalls == 0,
+            player.PlaybackSession.Position);
     }
 
     /// <summary>Transfers a bounded decoded session through the production prepared-input factory and native playback owner.</summary>

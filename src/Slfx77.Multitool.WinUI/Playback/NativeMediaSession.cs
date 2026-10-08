@@ -682,7 +682,19 @@ public sealed class NativeMediaSession : IAsyncDisposable
             }
             else player.Source = input.Source;
 
-            _preview.SetPlayer(player);
+            _preview.SetPlayer(player, _seekCommands is { } commands ? () =>
+            {
+                if (!ReferenceEquals(player, Player) || !ReferenceEquals(commands, _seekCommands))
+                {
+                    // The retired player can remain attached while its native requests drain.
+                    // Pause that clock without asking its retired coordinator or decoder to seek.
+                    player.Pause();
+                    return;
+                }
+
+                commands.Pause();
+                if (player.PlaybackSession.CanSeek) commands.Seek(TimeSpan.Zero, false);
+            } : null);
             _preview.ApplyVideoPresentation(presentation?.Plan);
             if (presentation is { Format: not null }) ObservePresentation();
             if (autoPlay) Play();

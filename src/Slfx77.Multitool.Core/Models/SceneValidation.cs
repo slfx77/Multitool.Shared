@@ -74,6 +74,25 @@ public static class SceneValidation
     /// <param name="cancellationToken">Cancels all existing pose validation stages.</param>
     internal static void ValidatePose(ModelDocument document, bool sourceSpaceEvaluation, CancellationToken cancellationToken)
     {
+        ValidatePoseCore(document, sourceSpaceEvaluation, sourceSpaceEvaluation, cancellationToken);
+    }
+
+    /// <summary>Defers only coordinate interpretation while retaining ordinary pose material and skin admission.</summary>
+    /// <param name="document">The exact source, with unchanged unit and basis declarations.</param>
+    /// <param name="cancellationToken">Cancels all existing validation stages.</param>
+    internal static void ValidatePoseInSourceCoordinates(ModelDocument document, CancellationToken cancellationToken)
+    {
+        ValidatePoseCore(document, false, true, cancellationToken);
+    }
+
+    /// <summary>Shares pose validation without coupling coordinate retention to broader numerical source admission.</summary>
+    /// <param name="document">The exact immutable source document.</param>
+    /// <param name="sourceSpaceEvaluation">Whether numerical source materials and joint-local identity binds are admitted.</param>
+    /// <param name="retainSourceCoordinates">Whether units and basis remain uninterpreted.</param>
+    /// <param name="cancellationToken">Cancels all existing validation stages.</param>
+    private static void ValidatePoseCore(ModelDocument document, bool sourceSpaceEvaluation,
+        bool retainSourceCoordinates, CancellationToken cancellationToken)
+    {
         ArgumentNullException.ThrowIfNull(document);
         var properties = false;
         foreach (var clip in document.Animations)
@@ -83,7 +102,7 @@ public static class SceneValidation
         }
 
         ValidateCore(document, true, cancellationToken, properties || sourceSpaceEvaluation,
-            true, sourceSpaceEvaluation, sourceSpaceEvaluation);
+            true, retainSourceCoordinates, sourceSpaceEvaluation);
     }
 
     /// <summary>Shares structural checks while preserving stricter interpretation admission for existing consumers.</summary>

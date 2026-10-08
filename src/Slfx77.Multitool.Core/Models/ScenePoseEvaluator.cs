@@ -46,7 +46,7 @@ public sealed class ScenePoseEvaluator
     /// </exception>
     /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
     public ScenePoseEvaluator(ModelDocument document, CancellationToken cancellationToken = default)
-        : this(document, false, cancellationToken)
+        : this(document, false, false, cancellationToken)
     {
     }
 
@@ -68,15 +68,47 @@ public sealed class ScenePoseEvaluator
     /// identical to the ordinary constructor. This factory does not establish renderer or interchange-format support.
     /// </remarks>
     public static ScenePoseEvaluator CreateSourceSpace(ModelDocument source, CancellationToken cancellationToken = default) =>
-        new(source, true, cancellationToken);
+        new(source, true, true, cancellationToken);
+
+    /// <summary>Prepares ordinary pose evaluation using the document's exact source coordinate numbers.</summary>
+    /// <param name="source">The immutable source retained by identity, including its units and basis metadata.</param>
+    /// <param name="cancellationToken">Cancels validation and traversal preparation.</param>
+    /// <returns>An evaluator that defers only unit and basis interpretation.</returns>
+    /// <exception cref="ArgumentNullException">The source is null.</exception>
+    /// <exception cref="InvalidDataException">A domain other than unit or basis interpretation fails ordinary pose admission.</exception>
+    /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
+    /// <remarks>
+    ///     No coordinates or declarations are changed. The caller supplies camera and query values in the same
+    ///     source coordinates. Unlike <see cref="CreateSourceSpace" />, ordinary material and skin admission remain
+    ///     intact, including rejection of joint-local identity binds. Renderer capability checks remain separate.
+    /// </remarks>
+    public static ScenePoseEvaluator CreateInSourceCoordinates(ModelDocument source,
+        CancellationToken cancellationToken = default)
+    {
+        return new ScenePoseEvaluator(source, false, true, cancellationToken);
+    }
+
+    /// <summary>Whether explicit evaluation retains source coordinates for subsequent pose-based presentation.</summary>
+    internal bool UsesSourceCoordinates { get; }
 
     /// <summary>Shares pose validation and traversal while selecting explicit source coordinate and bind interpretation.</summary>
     /// <param name="document">The exact immutable source retained by this evaluator.</param>
     /// <param name="sourceSpaceEvaluation">Whether units/basis remain uninterpreted and declared joint-local identity binds are admitted.</param>
+    /// <param name="retainSourceCoordinates">Whether coordinate interpretation alone is deferred.</param>
     /// <param name="cancellationToken">Cancels validation and preparation before publication.</param>
-    private ScenePoseEvaluator(ModelDocument document, bool sourceSpaceEvaluation, CancellationToken cancellationToken)
+    private ScenePoseEvaluator(ModelDocument document, bool sourceSpaceEvaluation, bool retainSourceCoordinates,
+        CancellationToken cancellationToken)
     {
-        SceneValidation.ValidatePose(document, sourceSpaceEvaluation, cancellationToken);
+        if (retainSourceCoordinates && !sourceSpaceEvaluation)
+        {
+            SceneValidation.ValidatePoseInSourceCoordinates(document, cancellationToken);
+        }
+        else
+        {
+            SceneValidation.ValidatePose(document, sourceSpaceEvaluation, cancellationToken);
+        }
+
+        UsesSourceCoordinates = retainSourceCoordinates;
         Document = document;
         _parents = new int[document.Nodes.Count];
         Array.Fill(_parents, -1);

@@ -207,7 +207,7 @@ public sealed class NativeSceneCapture : IAsyncDisposable
         if (request.FrameCamera is not { } frameCamera) return request.Appearance.CreateFrame(aspect);
         var bounds = request.MeasureBounds is { } measureBounds
             ? measureBounds(prepared.Samples.Pose, cancellationToken)
-            : new ScenePresentationWorkspace(prepared.Document, prepared.SceneIndex, cancellationToken)
+            : ScenePresentationWorkspace.CreateForPose(prepared.Samples.Pose, cancellationToken)
                 .MeasurePreviewBounds(prepared.Samples.Pose, cancellationToken);
         var framed = frameCamera(bounds, aspect) ??
                      throw new InvalidOperationException("The capture camera policy returned no frame.");

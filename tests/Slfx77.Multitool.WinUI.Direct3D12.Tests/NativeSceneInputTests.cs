@@ -1,5 +1,6 @@
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Media.Models;
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 using Xunit;
 
@@ -23,6 +24,82 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 /// </remarks>
 public sealed class NativeSceneInputTests
 {
+    /// <summary>Only the explicit source route carries unchanged unit and basis declarations through sample preparation.</summary>
+    [Fact]
+    public async Task SourceCoordinatesRequireExplicitInputAndPreserveOwnedIdentity()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = SourceDocument();
+        await using var ordinary = new NativeSceneInput(source, 0);
+        Assert.False(ordinary.UsesSourceCoordinates);
+        Assert.Throws<InvalidDataException>(() => ordinary.CreateSampleEvaluator(
+            SceneNormalEvaluator.DefaultMinimumReciprocalCondition, token));
+        var owner = new RecordingOwner();
+        var input = NativeSceneInput.CreateInSourceCoordinates(source, 0, owner);
+        input.Claim();
+        var evaluator = input.CreateSampleEvaluator(SceneNormalEvaluator.DefaultMinimumReciprocalCondition, token);
+        var sample = evaluator.CreateWorkspace(input.SceneIndex, token);
+        evaluator.EvaluateRest(sample, token);
+        var presentation = ScenePresentationWorkspace.CreateForPose(sample.Pose, token);
+
+        Assert.True(input.UsesSourceCoordinates);
+        Assert.Same(source, input.Document);
+        Assert.Same(source, evaluator.Document);
+        Assert.Same(source, sample.Normals.Document);
+        Assert.Same(source.Units, presentation.Document.Units);
+        Assert.Same(source.SourceBasis, presentation.Document.SourceBasis);
+        Assert.Equal(new Vector3(11, 20, 30), sample.Pose.GetWorldPositions(0).Span[1]);
+        Assert.Equal(Vector3.UnitY, sample.Normals.GetWorldNormals(0).Span[1]);
+        await input.DisposeAsync();
+        Assert.Equal(0, owner.Releases);
+        await input.ReleaseAsync();
+        Assert.Equal(1, owner.Releases);
+    }
+
+    /// <summary>Opting into coordinates does not opt into the broader numerical-only joint-local skin policy.</summary>
+    [Fact]
+    public async Task SourceCoordinateInputRetainsSkinAndMaterialAdmission()
+    {
+        var token = TestContext.Current.CancellationToken;
+        await using var skinInput = NativeSceneInput.CreateInSourceCoordinates(SourceDocument(jointLocal: true), 0);
+        Assert.Throws<InvalidDataException>(() => skinInput.CreateSampleEvaluator(
+            SceneNormalEvaluator.DefaultMinimumReciprocalCondition, token));
+        var material = SceneMaterial.FromSource("source", new SceneMaterialSource(Vector4.One, true,
+            SceneLightingModel.Lambert));
+        await using var materialInput = NativeSceneInput.CreateInSourceCoordinates(SourceDocument(material: material), 0);
+        Assert.Throws<InvalidDataException>(() => materialInput.CreateSampleEvaluator(
+            SceneNormalEvaluator.DefaultMinimumReciprocalCondition, token));
+    }
+
+    /// <summary>Failed source-coordinate input admission leaves the exact owner with its caller.</summary>
+    [Fact]
+    public async Task SourceCoordinateInputValidationDoesNotTakeOwnership()
+    {
+        var owner = new RecordingOwner();
+        Assert.Throws<ArgumentNullException>(() => NativeSceneInput.CreateInSourceCoordinates(null!, 0, owner));
+        Assert.Throws<ArgumentOutOfRangeException>(() => NativeSceneInput.CreateInSourceCoordinates(Document(), 1, owner));
+        Assert.Equal(0, owner.Releases);
+        await owner.DisposeAsync();
+        Assert.Equal(1, owner.Releases);
+    }
+
+    /// <summary>Creates a translated triangle retaining deliberately nonlegacy coordinates and optional unsupported input.</summary>
+    /// <param name="jointLocal">Whether to include a broader numerical-only skin declaration.</param>
+    /// <param name="material">An optional exact material replacing the ordinary material.</param>
+    /// <returns>The immutable source document.</returns>
+    private static ModelDocument SourceDocument(bool jointLocal = false, SceneMaterial? material = null)
+    {
+        var template = Document();
+        return new ModelDocument(template.SourceFormat, template.Name, template.Scenes,
+            [new SceneNode("root", Matrix4x4.CreateTranslation(10, 20, 30), meshIndex: 0)], template.Meshes,
+            [material ?? new SceneMaterial("lit", Vector4.One, unlit: false)],
+            skins: jointLocal
+                ? [new SceneSkin("joint local", [0], [], 0) { BindMode = SceneSkinBindMode.JointLocalIdentity }]
+                : null,
+            units: new SceneUnits(.01, SceneValueProvenance.Authored),
+            sourceBasis: new SceneSourceBasis(Vector3.UnitZ, Vector3.UnitY, SceneHandedness.LeftHanded));
+    }
+
     /// <summary>A one-scene document, the smallest thing the constructor will accept.</summary>
     private static ModelDocument Document(int scenes = 1)
     {

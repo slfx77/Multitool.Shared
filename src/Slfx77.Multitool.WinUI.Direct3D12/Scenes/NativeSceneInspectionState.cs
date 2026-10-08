@@ -83,7 +83,7 @@ internal sealed class NativeSceneInspectionState
             cancellationToken);
         ScenePresentationWorkspace? presentation = null;
         if (ScenePresentationWorkspace.HasEffects(pose.Document))
-            presentation = new ScenePresentationWorkspace(pose.Document, pose.SceneIndex, cancellationToken);
+            presentation = ScenePresentationWorkspace.CreateForPose(pose, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         _selection.Bind(provider.Domain);
         _provider = provider;

@@ -235,8 +235,9 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
                 new Vector3(.2f));
             _cameraControls.ClearBinding();
             var composed = map.Document;
+            // World cameras, placements and collision already share these exact source-coordinate numbers.
             var replaced = await _view.ReplaceAsync(
-                _ => Task.FromResult(new NativeSceneInput(composed, composed.DefaultSceneIndex)), Preparation,
+                _ => Task.FromResult(NativeSceneInput.CreateInSourceCoordinates(composed, composed.DefaultSceneIndex)), Preparation,
                 appearance, Limits, cancellationToken);
             RequireCurrent(operation, cancellationToken);
             if (!replaced)

@@ -1,8 +1,9 @@
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Media.Models;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
-/// <summary>An owned normalized scene and optional source retention created for one preparation request.</summary>
+/// <summary>An owned scene with explicit coordinate interpretation and optional source retention for one preparation request.</summary>
 /// <remarks>
 ///     Create this input inside the invoked preparation factory, after acquiring its exact source lease.
 ///     A canceled request can skip its factory entirely. Do not capture an already acquired lease in an untracked
@@ -26,11 +27,40 @@ public sealed class NativeSceneInput : IAsyncDisposable
     /// <exception cref="ArgumentNullException">The document is null; source ownership remains with the caller.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The scene index is invalid; source ownership remains with the caller.</exception>
     public NativeSceneInput(ModelDocument document, int sceneIndex, IAsyncDisposable? sourceOwner = null)
+        : this(document, sceneIndex, sourceOwner, false)
+    {
+    }
+
+    /// <summary>Retains exact source coordinates for a native scene whose cameras and queries use the same domain.</summary>
+    /// <param name="document">The original immutable source; units, basis and geometry are never rewritten.</param>
+    /// <param name="sceneIndex">The exact source scene to prepare.</param>
+    /// <param name="sourceOwner">Optional source retention transferred only after input validation succeeds.</param>
+    /// <returns>A fresh input preserving ordinary material, animation and skin admission during preparation.</returns>
+    /// <exception cref="ArgumentNullException">The document is null; ownership remains with the caller.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The scene index is invalid; ownership remains with the caller.</exception>
+    /// <remarks>
+    ///     This defers only unit and basis interpretation. It does not normalize coordinates, admit additional source
+    ///     skin modes or establish renderer support. Supply all camera, picking and collision values in this domain.
+    /// </remarks>
+    public static NativeSceneInput CreateInSourceCoordinates(ModelDocument document, int sceneIndex,
+        IAsyncDisposable? sourceOwner = null)
+    {
+        return new NativeSceneInput(document, sceneIndex, sourceOwner, true);
+    }
+
+    /// <summary>Shares exact source ownership while recording an explicit coordinate policy.</summary>
+    /// <param name="document">The immutable source retained by identity.</param>
+    /// <param name="sceneIndex">The selected source scene.</param>
+    /// <param name="sourceOwner">The optional source lease adopted after validation.</param>
+    /// <param name="useSourceCoordinates">Whether preparation preserves source unit and basis interpretation.</param>
+    private NativeSceneInput(ModelDocument document, int sceneIndex, IAsyncDisposable? sourceOwner,
+        bool useSourceCoordinates)
     {
         ArgumentNullException.ThrowIfNull(document);
         if ((uint)sceneIndex >= (uint)document.Scenes.Count) throw new ArgumentOutOfRangeException(nameof(sceneIndex));
         Document = document;
         SceneIndex = sceneIndex;
+        UsesSourceCoordinates = useSourceCoordinates;
         _sourceOwner = sourceOwner;
     }
 
@@ -39,6 +69,21 @@ public sealed class NativeSceneInput : IAsyncDisposable
 
     /// <summary>Gets the exact original scene index, independently of names or display labels.</summary>
     public int SceneIndex { get; }
+
+    /// <summary>Whether the owner explicitly supplies native camera and query values in unchanged source coordinates.</summary>
+    public bool UsesSourceCoordinates { get; }
+
+    /// <summary>Creates the coherent evaluator selected by this input without changing native capability admission.</summary>
+    /// <param name="minimumReciprocalCondition">The preparation's explicit normal condition policy.</param>
+    /// <param name="cancellationToken">Cancels ordinary pose validation and sample preparation.</param>
+    /// <returns>An evaluator retaining the exact document and coordinate policy of this input.</returns>
+    internal SceneSampleEvaluator CreateSampleEvaluator(double minimumReciprocalCondition,
+        CancellationToken cancellationToken)
+    {
+        return UsesSourceCoordinates
+            ? SceneSampleEvaluator.CreateInSourceCoordinates(Document, minimumReciprocalCondition, cancellationToken)
+            : new SceneSampleEvaluator(Document, minimumReciprocalCondition, cancellationToken);
+    }
 
     /// <summary>Gets the still-retained source owner for internal failure registration, never for duplicate release.</summary>
     internal IAsyncDisposable? RetainedSourceOwner

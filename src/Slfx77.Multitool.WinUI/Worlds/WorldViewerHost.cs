@@ -92,6 +92,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         { Width = new GridLength(1, GridUnitType.Star), MinWidth = ViewerMinimumWidth };
 
     private readonly ComboBox _viewMode = new() { MinWidth = 120, Visibility = Visibility.Collapsed };
+    private readonly Dictionary<WorldCapabilities, (string Key, object?[] Arguments)> _viewStatuses = [];
     private bool _active = true;
     private Task? _disposal;
     private bool _disposed;
@@ -531,6 +532,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         var previous = _session.Entry;
         RetireEntry();
         var request = _session.BeginEntry(entry, requested);
+        SetStatus(null);
         var cancellation = CancellationTokenSource.CreateLinkedTokenSource(sourceCancellation.Token, callerToken);
         _entryCancellation = cancellation;
         var token = cancellation.Token;
@@ -544,15 +546,15 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         {
             if (entry.HasMap2D)
             {
-                SetStatus("World.Loading", label);
+                SetViewStatus(WorldCapabilities.Map2D, "World.Loading", label);
                 SetLoading(true);
                 var presentation = await Task.Run(() => source.LoadMapAsync(entry, token).AsTask(), token);
                 if (!IsEntryCurrent(request, token)) return false;
-                if (presentation is null) SetStatus("World.NoMap", label);
+                if (presentation is null) SetViewStatus(WorldCapabilities.Map2D, "World.NoMap", label);
                 else
                 {
                     InstallMap(entry, presentation, token);
-                    SetStatus(null);
+                    SetViewStatus(WorldCapabilities.Map2D, null);
                 }
             }
 
@@ -568,7 +570,13 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         {
             if (!IsEntryCurrent(request, CancellationToken.None)) return false;
             SetLoading(false);
-            SetStatus("World.LoadFailed", label, failure.Message);
+            SetViewStatus(WorldCapabilities.Map2D, "World.LoadFailed", label, failure.Message);
+            if (_session.View == WorldCapabilities.Scene3D && !_sceneRequested)
+            {
+                // Direct 3D opening also depends on this map load; keep its failure visible in the requested view.
+                SetViewStatus(WorldCapabilities.Scene3D, "World.LoadFailed", label, failure.Message);
+            }
+
             return false;
         }
     }
@@ -604,7 +612,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         var label = WorldCatalogFilter.FormatEntryLabel(entry, _strings);
         try
         {
-            SetStatus("World.SceneLoading", label);
+            SetViewStatus(WorldCapabilities.Scene3D, "World.SceneLoading", label);
             SetLoading(true);
             var presentation = await Task.Run(() => source.LoadSceneAsync(entry, token).AsTask(), token);
             if (!IsEntryCurrent(request, token)) return false;
@@ -612,7 +620,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
             {
                 _sceneRequested = false;
                 SetLoading(false);
-                SetStatus("World.NoScene", label);
+                SetViewStatus(WorldCapabilities.Scene3D, "World.NoScene", label);
                 return false;
             }
 
@@ -624,7 +632,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
             {
                 _sceneRequested = false;
                 SetLoading(false);
-                SetStatus("World.NoScenePresenter", label);
+                SetViewStatus(WorldCapabilities.Scene3D, "World.NoScenePresenter", label);
                 return false;
             }
 
@@ -634,11 +642,11 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
             if (!shown)
             {
                 _sceneRequested = false;
-                SetStatus("World.SceneUnavailable", label, presenter.Failure?.Message ?? "");
+                SetViewStatus(WorldCapabilities.Scene3D, "World.SceneUnavailable", label, presenter.Failure?.Message ?? "");
                 return false;
             }
 
-            SetStatus(null);
+            SetViewStatus(WorldCapabilities.Scene3D, null);
             ApplySceneFocus();
             return true;
         }
@@ -651,7 +659,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
             if (!IsEntryCurrent(request, CancellationToken.None)) return false;
             _sceneRequested = false;
             SetLoading(false);
-            SetStatus("World.SceneUnavailable", label, failure.Message);
+            SetViewStatus(WorldCapabilities.Scene3D, "World.SceneUnavailable", label, failure.Message);
             return false;
         }
     }
@@ -806,7 +814,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         catch (Exception failure)
         {
             _inspectionContent = null;
-            SetStatus("World.LoadFailed", selection.Entry.Label, failure.Message);
+            SetViewStatus(ToView(selection.Mode), "World.LoadFailed", selection.Entry.Label, failure.Message);
         }
 
         UpdatePanels();
@@ -825,7 +833,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         }
         catch (Exception failure) when (failure is not OutOfMemoryException)
         {
-            SetStatus("World.LoadFailed", _session.Entry?.Label ?? "", failure.Message);
+            SetViewStatus(_session.View, "World.LoadFailed", _session.Entry?.Label ?? "", failure.Message);
             return null;
         }
     }
@@ -901,6 +909,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         }
 
         UpdatePanels();
+        RenderStatus();
     }
 
     /// <summary>Fills the side panel for the selected tab and the current view.</summary>
@@ -934,14 +943,14 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         catch (Exception failure)
         {
             panel = null;
-            SetStatus("World.LoadFailed", _session.Entry.Label, failure.Message);
+            SetViewStatus(ToView(mode), "World.LoadFailed", _session.Entry.Label, failure.Message);
         }
 
         _panels[(slot, mode)] = panel;
         return panel;
     }
 
-    /// <summary>Shows a status message, or none.</summary>
+    /// <summary>Sets a source or catalog status that takes precedence over the current view's message.</summary>
     /// <param name="key">The resource key, or null to clear.</param>
     /// <param name="arguments">The format arguments.</param>
     private void SetStatus(string? key, params object?[] arguments)
@@ -951,12 +960,48 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         RenderStatus();
     }
 
-    /// <summary>Renders the status message in the current language.</summary>
+    /// <summary>Retains a current entry's view-specific message without replacing the other view's status.</summary>
+    /// <param name="view">The map or scene that owns the message.</param>
+    /// <param name="key">The resource key, or null to clear only this view's status.</param>
+    /// <param name="arguments">The format arguments, retained for live localization.</param>
+    private void SetViewStatus(WorldCapabilities view, string? key, params object?[] arguments)
+    {
+        if (key is null)
+        {
+            _viewStatuses.Remove(view);
+        }
+        else
+        {
+            _viewStatuses[view] = (key, arguments);
+        }
+
+        RenderStatus();
+    }
+
+    /// <summary>Renders the source status or the currently visible view's status in the current language.</summary>
     private void RenderStatus()
     {
-        if (_statusKey is null) _status.Text = "";
-        else if (_statusArguments.Length == 0) _status.Text = _strings.GetString(_statusKey);
-        else _status.Text = _strings.Format(_statusKey, _statusArguments);
+        var key = _statusKey;
+        var arguments = _statusArguments;
+        if (key is null && _viewStatuses.TryGetValue(_session.View, out var viewStatus))
+        {
+            key = viewStatus.Key;
+            arguments = viewStatus.Arguments;
+        }
+
+        if (key is null)
+        {
+            _status.Text = "";
+        }
+        else if (arguments.Length == 0)
+        {
+            _status.Text = _strings.GetString(key);
+        }
+        else
+        {
+            _status.Text = _strings.Format(key, arguments);
+        }
+
         ToolTipService.SetToolTip(_status, _status.Text.Length == 0 ? null : _status.Text);
     }
 
@@ -1071,6 +1116,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
             _mapPresentation = null;
             _scenePresentation = null;
             _sceneRequested = false;
+            _viewStatuses.Clear();
             _markers = null;
             _inspectionContent = null;
             _panels.Clear();

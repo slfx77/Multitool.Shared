@@ -102,7 +102,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             clip.PropertyTracks.Any(static track => track.Target.Kind == ScenePropertyKind.NodeVisibility));
         if (ScenePresentationWorkspace.HasEffects(pose.Document))
         {
-            var presentation = new ScenePresentationWorkspace(pose.Document, pose.SceneIndex);
+            var presentation = ScenePresentationWorkspace.CreateForPose(pose);
             if (animatedVisibility || presentation.HasCameraAffectedSkins || pose.Instances.Any(instance =>
                     presentation.IsSky(instance.NodeIndex) ||
                     presentation.IsBillboard(instance.NodeIndex) || presentation.IsFlipbook(instance.NodeIndex)))

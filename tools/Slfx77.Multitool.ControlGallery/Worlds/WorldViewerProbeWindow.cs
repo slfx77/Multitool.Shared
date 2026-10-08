@@ -33,7 +33,7 @@ namespace Slfx77.Multitool.ControlGallery.Worlds;
 /// </summary>
 /// <remarks>
 ///     Route: <c>--world-viewer-probe &lt;receipt.jsonl&gt; [--run-and-close]</c>. Every gesture goes through an automation
-///     peer or a public member of the host; no physical pointer or key input is used, so the window may stay in the
+///     peer or a public control/host member; no physical pointer or key input is used, so the window may stay in the
 ///     background. Pixels are read back from the map canvas with <see cref="RenderTargetBitmap" />. The 3D view opens a
 ///     Direct3D 12 device (hardware or WARP) through the window's own graphics owner. With <c>--run-and-close</c> the
 ///     window closes itself after the checks and the process exit code is 0 only when every check passed, the host and
@@ -132,6 +132,7 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
             await CheckSearchAsync();
             await CheckMapAsync();
             await CheckEntriesAsync();
+            await CheckViewStatusAsync();
             await CheckSwitchAsync();
             CheckAutomation();
             stages = true;
@@ -139,6 +140,12 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
         catch (Exception failure)
         {
             _trace.Fail("run", failure);
+        }
+
+        if (!_runAndClose)
+        {
+            _completed = stages;
+            return;
         }
 
         try
@@ -168,12 +175,14 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
             Require<ComboBox>("World.ViewMode").Visibility == Visibility.Visible);
     }
 
-    /// <summary>Searches the catalog through the search box's automation peer.</summary>
+    /// <summary>Searches the catalog through its text input and waits for the production debounce.</summary>
     /// <returns>The stage.</returns>
     private async Task CheckSearchAsync()
     {
         var tree = Require<TreeView>("World.Catalog.Tree");
         var search = Require<TextBox>("World.Catalog.Search");
+        _trace.Skip("search-native-value-pattern",
+            "TextBox implements its value pattern natively, without the managed IValueProvider surface; external UI automation is checked separately.");
         SetText(search, "level");
         var narrowed = await WaitUntilAsync(() => tree.RootNodes.Count == 1);
         var keep = narrowed && tree.RootNodes[0].Children.Count == 1 ? tree.RootNodes[0].Children[0] : null;
@@ -283,6 +292,51 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
         _trace.Check("town-reopens", await _host.SelectEntryAsync("town") && _host.Map.Document is not null);
     }
 
+    /// <summary>Checks failed scene status follows its view, retries, and cannot replace a new entry's map failure.</summary>
+    /// <returns>The status regression stage using the real host and existing synthetic catalog.</returns>
+    private async Task CheckViewStatusAsync()
+    {
+        const string sceneFailure = "Synthetic scene presenter failure.";
+        var status = Require<TextBlock>("World.Status");
+        var map = _host.MapPresentation;
+        var sceneLoads = _source.SceneLoads;
+        _host.SetScenePresenterFactory(_ => throw new InvalidDataException(sceneFailure));
+        try
+        {
+            var first = _host.TrySetMode(WorldViewerMode.Scene3D);
+            var firstFailed = await WaitUntilAsync(() => status.Text.Contains(sceneFailure, StringComparison.Ordinal));
+            _trace.Check("scene-failure-is-reported", first && firstFailed,
+                Format($"mode={_host.Mode}; status={status.Text}"));
+
+            var back = _host.TrySetMode(WorldViewerMode.Map2D);
+            _trace.Check("scene-failure-does-not-cover-valid-map",
+                back && _host.Mode == WorldViewerMode.Map2D && status.Text.Length == 0 &&
+                map is not null && ReferenceEquals(map, _host.MapPresentation),
+                Format($"mode={_host.Mode}; status={status.Text}"));
+
+            var retried = _host.TrySetMode(WorldViewerMode.Scene3D);
+            var retryFailed = await WaitUntilAsync(() =>
+                _source.SceneLoads == sceneLoads + 2 && status.Text.Contains(sceneFailure, StringComparison.Ordinal));
+            _trace.Check("scene-retry-restores-current-failure", retried && retryFailed,
+                Format($"loads={_source.SceneLoads - sceneLoads}; status={status.Text}"));
+
+            var replacement = await _host.SelectEntryAsync("fails");
+            _trace.Check("replacement-map-failure-replaces-scene-status",
+                !replacement && _host.CurrentEntry?.Id == "fails" && _host.Mode == WorldViewerMode.Map2D &&
+                status.Text.Contains("Synthetic load failure.", StringComparison.Ordinal) &&
+                !status.Text.Contains(sceneFailure, StringComparison.Ordinal), Format($"status={status.Text}"));
+
+            var restored = await _host.SelectEntryAsync("town");
+            _trace.Check("successful-entry-clears-prior-view-status",
+                restored && _host.MapPresentation is not null && status.Text.Length == 0,
+                Format($"entry={_host.CurrentEntry?.Id}; status={status.Text}"));
+        }
+        finally
+        {
+            _host.SetScenePresenterFactory(_ => _host.Scene ?? new NativeWorldScenePresenter(_graphics));
+        }
+    }
+
     /// <summary>Switches to 3D and back, checking focus, selection, composition and walking.</summary>
     /// <returns>The stage.</returns>
     private async Task CheckSwitchAsync()
@@ -294,6 +348,8 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
         var mapCenter = new MapPoint(3000, 5000);
         map.TrySetView(mapCenter, .2);
         var viewMode = Require<ComboBox>("World.ViewMode");
+        _trace.Skip("view-mode-native-selection-pattern",
+            "Mode changes use SelectedItem and its production handler; the ComboBoxItem framework peer does not expose SelectionItem. External selection is checked separately.");
         var switched = await SelectComboItemAsync(viewMode, Require<ComboBoxItem>("World.ViewMode.Scene3D", viewMode));
         var ready = await WaitUntilAsync(() => _host.Scene is { IsReady: true } scene &&
                                                scene.CaptureCamera() is { } eye &&
@@ -303,6 +359,9 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
             switched && ready && camera is not null && Math.Abs(camera.Pose.Position.X - mapCenter.X) <= 1e-3 &&
             Math.Abs(-camera.Pose.Position.Y - mapCenter.Y) <= 1e-3 && Math.Abs(camera.Pose.Position.Z - 600) <= 1e-3,
             Format($"switched={switched}; ready={ready}; eye={camera?.Pose.Position}; status={Require<TextBlock>("World.Status").Text}"));
+        _trace.Check("successful-scene-load-has-no-prior-failure",
+            ready && Require<TextBlock>("World.Status").Text.Length == 0,
+            Format($"status={Require<TextBlock>("World.Status").Text}"));
         if (_host.Scene is not NativeWorldScenePresenter presenter)
             throw new InvalidOperationException("The default presenter was not adopted.");
         _trace.Check("scene-composes-nine-shared-boxes",
@@ -350,11 +409,16 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
             .ToHashSet(StringComparer.Ordinal);
         var missing = RequiredIds.Where(id => !ids.Contains(id)).ToArray();
         _trace.Check("automation-ids-present", missing.Length == 0, "missing=" + string.Join(',', missing));
-        var unnamed = elements.Where(static element => element is Control &&
+        var unnamed = elements.Where(static element => element is Control { IsTabStop: true } &&
                                                        string.IsNullOrWhiteSpace(FrameworkElementAutomationPeer
                                                            .CreatePeerForElement(element)?.GetName()))
             .Select(static element => AutomationProperties.GetAutomationId(element)).ToArray();
         _trace.Check("interactive-controls-named", unnamed.Length == 0, "unnamed=" + string.Join(',', unnamed));
+        var unnamedSlots = elements.Where(static element => element.GetType() == typeof(ContentControl) &&
+                                                            string.IsNullOrWhiteSpace(AutomationProperties.GetName(element)))
+            .Select(static element => AutomationProperties.GetAutomationId(element)).ToArray();
+        _trace.Check("content-slots-have-attached-names", unnamedSlots.Length == 0,
+            "unnamed=" + string.Join(',', unnamedSlots));
     }
 
     /// <summary>Disposes the host and checks that it detached and released its native resources.</summary>
@@ -474,24 +538,14 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
         return text.ToString(CultureInfo.InvariantCulture);
     }
 
-    /// <summary>Selects a combo box item through the combo box's and the item's automation peers.</summary>
+    /// <summary>Selects a combo box item through its public property and normal SelectionChanged handler.</summary>
     /// <param name="combo">The combo box.</param>
     /// <param name="item">The item.</param>
     /// <returns>Whether the item became selected.</returns>
     private static async Task<bool> SelectComboItemAsync(ComboBox combo, ComboBoxItem item)
     {
-        var comboPeer = FrameworkElementAutomationPeer.CreatePeerForElement(combo);
-        if (comboPeer?.GetPattern(PatternInterface.ExpandCollapse) is IExpandCollapseProvider expander)
-        {
-            expander.Expand();
-            await WaitUntilAsync(() => item.IsLoaded);
-        }
-
-        if (FrameworkElementAutomationPeer.CreatePeerForElement(item)?.GetPattern(PatternInterface.SelectionItem) is
-            not ISelectionItemProvider selection) return false;
-        selection.Select();
-        if (comboPeer?.GetPattern(PatternInterface.ExpandCollapse) is IExpandCollapseProvider collapser &&
-            collapser.ExpandCollapseState == ExpandCollapseState.Expanded) collapser.Collapse();
+        // The item framework peer has no selection patterns; those belong to the parent's native data peer.
+        combo.SelectedItem = item;
         return await WaitUntilAsync(() => ReferenceEquals(combo.SelectedItem, item));
     }
 
@@ -513,14 +567,13 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
         provider.Toggle();
     }
 
-    /// <summary>Sets a text box's text through its automation peer.</summary>
+    /// <summary>Sets the text input through its public property, exercising the normal TextChanged path.</summary>
     /// <param name="box">The text box.</param>
     /// <param name="text">The text.</param>
     private static void SetText(TextBox box, string text)
     {
-        if (new TextBoxAutomationPeer(box).GetPattern(PatternInterface.Value) is not IValueProvider value)
-            throw new InvalidOperationException("The text box has no value pattern.");
-        value.SetValue(text);
+        // TextBox exposes ValuePattern to native UIA clients, not as a managed IValueProvider.
+        box.Text = text;
     }
 
     /// <summary>Polls a condition on the UI thread until it holds or the deadline passes.</summary>
@@ -600,8 +653,7 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
         if (_run is not null) await _run;
         if (!_hostReleased)
         {
-            await _host.DisposeAsync();
-            _hostReleased = true;
+            await CheckDisposalAsync();
         }
 
         if (!_graphicsReleased)

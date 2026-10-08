@@ -4,7 +4,7 @@ using Slfx77.Multitool.Media.Models;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
-/// <summary>Owns one normalized input, a coherent initial rest sample and exact prepared image bindings.</summary>
+/// <summary>Owns one explicitly interpreted input, a coherent initial rest sample and exact prepared image bindings.</summary>
 /// <remarks>
 ///     No GPU owner is created here. The adopting controller must retain this result until every
 ///     GPU dependent has retired, including failed-retirement retries, and only then call DisposeAsync.
@@ -194,19 +194,19 @@ internal sealed class PreparedScene : IAsyncDisposable
             if (measurePreviewBounds) SceneValidation.RequirePreparedMaterials(input.Document, cancellationToken);
             NativeSceneMaterialAdmission.Validate(input.Document, input.SceneIndex, cancellationToken);
             NativeSceneAnimationAdmission.Validate(input.Document, cancellationToken);
-            var evaluator = new SceneSampleEvaluator(input.Document, options.MinimumReciprocalCondition, cancellationToken);
+            var evaluator = input.CreateSampleEvaluator(options.MinimumReciprocalCondition, cancellationToken);
             var samples = evaluator.CreateWorkspace(input.SceneIndex, options.MaximumSampleBytes, cancellationToken);
             evaluator.EvaluateRest(samples, cancellationToken);
             Bounds3? previewBounds = null;
             if (measurePreviewBounds)
             {
                 NativeSceneMaterialAdmission.Validate(samples.Pose, cancellationToken);
-                previewBounds = new ScenePresentationWorkspace(input.Document, input.SceneIndex, cancellationToken)
+                previewBounds = ScenePresentationWorkspace.CreateForPose(samples.Pose, cancellationToken)
                     .MeasurePreviewBounds(samples.Pose, cancellationToken);
             }
             // Typed declarations retain their existing pre-decoder check for explicit-camera capture and replacement.
             else if (input.Document.Nodes.Any(static node => node.Billboard is not null))
-                _ = new ScenePresentationWorkspace(input.Document, input.SceneIndex, cancellationToken);
+                _ = ScenePresentationWorkspace.CreateForPose(samples.Pose, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             return (evaluator, samples, previewBounds);
         }

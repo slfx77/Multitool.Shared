@@ -3712,7 +3712,7 @@ defect; changing it would require preserving visible job status and cancellation
 ### Neversoft current migration (October 8)
 
 Canonical `NeversoftMultitool` on `migration/foundation-pin` has runtime
-`a25baa255941e6b93edc88d91ddac95bd003a8c5` and receipt `03da686a`. Recorded and
+`264b1bdb35f8fedbfdc7cc2046c13b8493ff2feb` and receipt `ecbdf1bf`. Recorded and
 working Shared pins both equal `00d66df3435dcf09575db0dabeffde7986f3942e`.
 Recovered common source is committed as `d938af3e`; aliases, GBC, CHK and the
 existing VID frame-mode fix have separate preservation commits. The verified
@@ -3732,6 +3732,7 @@ commit the remaining test redesign or claim a clean checkout.
 | STR video and converted MP4 playback | STR application decoder after optional FFmpeg; Windows-first admission and Shared native playback/sample ownership | Retained source/stage/cursors and exact references; individual compressed frames; preserved XA/timing/seek; original standalone sources retained for comparison | 78 focused passes/3 explicit VID1 cases unrun; Full portable930/0 then final test617/0, Windows323/0; no introduced final diagnostics. GUI first-frame/seek/replacement, whole-XA buffering and wider codec parity remain open |
 | VID1 custom codec and native playback | Portable adapter retains original ordering, variant rules, anchored seeks, PCM alignment and bounded startup queue | Windows-first chain and Shared native session replace the private GUI player/coordinator; original source/stage ownership retained | 56 focused passes, zero skips, including real provider/seek checks; Full portable928/0, test617/0, Windows323/0. GUI, whole-input/PCM streaming and additional audio-track decoding remain open |
 | Bitmap source, browser and conversion | Shared List/Thumbnail/search/checks/cache, bounded workers and ordered operation execution | Original source/nested occurrence lifetime, independent captured export leases, width-aware artwork, protected all-source output naming and common GUI/CLI helper | 69 focused passes, zero skips; Full portable311/0 plus tests617/0, Windows320/0. GUI, legacy full-image allocations, decoder latency, common wiring consolidation and wider qualification remain open |
+| Script export execution and retirement | Common portable QB/TRG adapter with Shared sequential/exclusive execution; original planners retained | Captured rows/parses, source/job publication guards, per-item errors, retained navigation and asynchronous window drain | 45 focused passes/zero skips; Full application311/0, tests617/0, Windows318/0. Actual GUI, shared source-session adoption, DDX/BON/ZIP/CUT borrowing, whole-script buffering and synchronous parser latency remain open |
 | Other browser, operation and native viewer paths | Existing shared controls and application adapters retained | Continue remaining adoption without replacing qualified game-specific behavior | Broader codec, material/animation, native inspection, GUI, quality and release checks remain open |
 
 The [application receipt](../../NeversoftMultitool/docs/foundation-reconciliation-20261007.md)

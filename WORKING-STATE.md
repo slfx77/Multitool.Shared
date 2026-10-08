@@ -20,46 +20,44 @@ Claim A map markers/legend proceeds on the peer-owned branch using a full-identi
 bridge to existing inspection targets. NMT/AWE pins remain **00d66df3**; no desktop
 automation or peer branch/pin changes. Integration jobs are terminal and claims released.
 
-**Active: Neversoft workflow migration (October 8).** Bitmap runtime
-**a25baa255941e6b93edc88d91ddac95bd003a8c5**, receipt **03da686a**, retains recorded/working Shared
-**00d66df3435dcf09575db0dabeffde7986f3942e**. Prior Audio/Textures **dc8bcc11**,
-STR **e228a5c8** and VID1 **f1144d1e** remain preserved checkpoints. All 23 bitmap
-source/test files are committed; owned build/test jobs are terminal. Original
-staged deletions and unrelated source, research and README changes remain untouched.
+**Active: Neversoft workflow migration (October 8).** Script export runtime
+**264b1bdb35f8fedbfdc7cc2046c13b8493ff2feb**, receipt **ecbdf1bf**, retains recorded/working Shared
+**00d66df3435dcf09575db0dabeffde7986f3942e**. The preceding bitmap **a25baa25**,
+Audio/Textures **dc8bcc11**, STR **e228a5c8** and VID1 **f1144d1e** remain preserved.
+All fourteen script source/test files are committed; owned jobs are terminal.
+Original staged deletions and unrelated source/research/README changes remain.
 
-**Delivered:** Bitmap browsing now instantiates Shared search/List/Thumbnail,
-independent checks, cache controls, bounded artwork/preview workers and sequential
-conversion. Exact original archive occurrences and nested owners survive admitted
-exports; source changes cancel and drain obsolete presentation. Width changes
-invalidate only affected artwork. GUI and CLI use the same conversion helper,
-including alpha and TIFF mip output. Checked exports reserve names against all
-inputs, protecting unchecked source PNGs during in-place output. Native status
-and metadata update with language changes; the window drains shutdown.
+**Delivered:** GUI and CLI execute the same QB/TRG export adapter through existing
+Shared executable contracts. Shared sequential execution and exclusive admission
+replace the GUI's private loop/gate. Captured rows, cached parses and output plans
+survive navigation. Source/job generations reject stale UI updates; per-item errors
+appear in tooltips/accessibility help; canceled rows settle. The window drains
+exports, scans and detail workers; navigation retains the pane and selection.
+Existing catalog formats and CLI discovery, naming, defaults, statistics and exits
+remain; CLI empty-QB rejection stays distinct from the existing GUI policy.
 
-**Verified:** All **69 focused tests pass, zero skipped**, including nested
-same-name occurrences after source replacement, width/content cache invalidation,
-alpha, cancellation, partial failures, output collision rules and an existing real
-TIFF CLI fixture. Full portable initial **932/0**, final application **311/0** and
-final tests **617/0**; Full Windows initial **327/0**, final **320/0**. Four new
-test and seven GUI findings were repaired; no final diagnostics occur in owned
-files, while existing debt remains. The current manifest records 23 source hashes
-and three built payloads: `TestOutput/nmt-reconciliation-20261007/bitmap-source-manifest.json`.
+**Verified:** All **45 focused tests pass, zero skipped**, including eleven new
+operation cases, exact legacy output comparisons, cached parses, partial failures,
+cancellation and buffered ZIP input after archive disposal/deletion. Full portable
+initial **949 warnings/1 error**, final test build **617/0** with application
+**311/0**. Windows initial missing namespace caused C#/XAML cascades, then **324/0**,
+finally **318/0** after six introduced findings were repaired. No final diagnostics
+in owned files; repository-wide debt remains. The fourteen-source/three-payload
+manifest is `TestOutput/nmt-reconciliation-20261007/script-source-manifest.json`.
 The [application receipt](../NeversoftMultitool/docs/foundation-reconciliation-20261007.md)
-records current logs, source boundaries and outstanding acceptance.
+links final logs and preserves initial failures.
 
-**Next:** Script export execution and asynchronous retirement through existing
-Shared operations. Preserve QB/TRG CLI planners, source text/JSON, defaults and
-exits. Its archive catalog also supports DDX/BON/ZIP/CUT, so source adoption must
-preserve those families beyond the bitmap adapter's legacy borrowing API. Native
-scene adoption and advanced AWE animation retain their separate fidelity gates.
+**Next:** Script source-session and structured presentation adoption must preserve
+the existing DDX/BON/ZIP/CUT coverage. Continue remaining common operations and
+native scenes without blocking on advanced AWE animation or unavailable desktop
+access. No Shared runtime or peer map/gallery/exact-rest overlap in this slice.
 
-**Open:** Bitmap GUI modes/search/checks/width/localization/keyboard/retirement;
-legacy whole-image allocation and synchronous decoder cancellation latency;
-common adapter-wiring consolidation. Gallery budgets and one preview worker do
-not establish fully bounded image decoding. STR/VID1 whole-input/PCM, additional
-tracks, interactive playback, broader fidelity, diagnostics and platform/release
-qualification remain open. No active runtime claims, desktop interaction, WSL,
-backups, payload copies or publication.
+**Open:** Actual script export/cancel/replacement/error/language/navigation/shutdown
+interaction; archive session borrowing and whole-script buffering; synchronous
+parser cancellation latency. Prior bitmap/media GUI, allocations, additional codec
+tracks, source/presentation consolidation, native fidelity, quality and platform/
+release acceptance remain open. No active runtime claims, desktop interaction,
+WSL, backups, payload copies or publication.
 
 AWE remains clean at **0a7873b9c1f13c3617ccf12bd6011e608b0d4e5c**, pin
 **00d66df3**, with its [committed handoff](docs/awe-common-implementation-handoff-20261007.md).

@@ -40,20 +40,30 @@ and cancellation tests exercise those converters. The three diagnostics remain
 visible rather than disabling this warning across the project or changing the
 zero-copy access API merely to satisfy an unused serializer path.
 
-Both writers report typed palette omission as `Dropped`, reason
+The GLB writer reports typed palette omission as `Dropped`, reason
 `source.palette-provenance-omitted`, feature `source/palette`, at the original
 palette index. Image appearance has separate rows. A source-only gate allowance
 needs reader evidence that expanded pixels preserve the intended appearance;
 there is no inferred cycling support or visual error bound. Independent native
 metadata does not reconstruct the typed palette declaration.
 
+The Blender writer reports the same feature as `Metadata`, reason
+`palette-source-carrier-v1`, at the original palette index. Every package
+carries the immutable source snapshot (`source/model-document.json`) with the
+palette's original bytes, entries, rules and auxiliary tables, and the importer
+keeps every package member in the saved file's version 1 source carrier
+(`docs/blender-source-carriers.md`). Until 2026-10-08 the Blender writer still
+emitted the GLB omission row although that snapshot retained the declaration.
+There is still no Blender palette datablock.
+
 Blender packages containing palette-targeted native rows use revision **8** with
 required `evaluationVersion` 2, 3 or 4. Existing static, projected-bind, animation,
 typed-facing and reflected-face evaluation remains independent of that metadata.
 The importer attaches the complete original native rows to scene metadata;
 there is no palette datablock reconstruction. Documents without palette native
-targets retain their previous package revisions, even when they declare palettes
-and therefore report typed palette losses. Older importers reject revision 8.
+targets retain their previous package revisions, even when they declare palettes;
+their typed palettes are retained by the source snapshot and reported as
+carrier Metadata. Older importers reject revision 8.
 
 Implementation is committed in canonical Shared, runtime `870778f`, with test
 cleanup at `d6b0d3d` and the final verified checkpoint `04ba005`. Locked Release

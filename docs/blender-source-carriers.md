@@ -98,7 +98,9 @@ without expansion into Python objects. Native material group traversal is capped
 ## Fidelity and independent acceptance
 
 Document `sourceCarrier` is Metadata / `source-carrier-v1`; primitive `topology/source` is Metadata /
-`geometry-source-carrier-v1`; material `sourceCarrier` is Metadata / `material-source-carrier-v1`.
+`geometry-source-carrier-v1`; material `sourceCarrier` is Metadata / `material-source-carrier-v1`; each typed
+palette's `source/palette` is Metadata / `palette-source-carrier-v1` (until 2026-10-08 it kept the GLB writer's
+Dropped / `source.palette-provenance-omitted` row although the snapshot retained the palette).
 A repeated-vertex face is separately Degraded / `faces-repeat-vertex`: Blender still omits that native face, while
 original ordered corners and attributes survive in source values. Exact metadata never certifies native geometry,
 shading or renderer parity. Existing strict native/rendering gates remain independent.

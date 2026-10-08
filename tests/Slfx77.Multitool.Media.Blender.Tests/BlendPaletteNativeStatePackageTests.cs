@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Numerics;
+using System.Text.Json;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Blender.Package;
 using Xunit;
@@ -74,13 +75,18 @@ public sealed class BlendPaletteNativeStatePackageTests
         Assert.Equal(3, native[0].GetProperty("rawByteLength").GetInt32());
         Assert.False(native[0].TryGetProperty("rawContent", out _));
         Assert.False(package.Root.TryGetProperty("palettes", out _));
-        var omissions = package.Root.GetProperty("fidelity").EnumerateArray()
+        // The source snapshot retains each typed palette, so the rows are carrier Metadata, never Dropped.
+        var retained = package.Root.GetProperty("fidelity").EnumerateArray()
             .Where(row => row.GetProperty("featureId").GetString() == "source/palette").ToArray();
-        Assert.Equal(2, omissions.Length);
-        Assert.All(omissions, row => Assert.Equal("Dropped", row.GetProperty("outcome").GetString()));
+        Assert.Equal(2, retained.Length);
+        Assert.All(retained, row => Assert.Equal("Metadata", row.GetProperty("outcome").GetString()));
+        Assert.All(retained, row => Assert.Equal(BlendReasonCodes.PaletteSourceCarrier, row.GetProperty("reasonCode").GetString()));
         int[] expectedIndices = [0, 1];
         Assert.Equal(expectedIndices,
-            omissions.Select(row => row.GetProperty("target").GetProperty("index").GetInt32()));
+            retained.Select(row => row.GetProperty("target").GetProperty("index").GetInt32()));
+        Assert.Equal(1, package.Root.GetProperty("sourceSnapshotSchemaVersion").GetInt32());
+        using var snapshot = JsonDocument.Parse(package.Read(package.Root.GetProperty("sourceSnapshotPath").GetString()!));
+        Assert.Equal(2, snapshot.RootElement.GetProperty("document").GetProperty("palettes").GetArrayLength());
     }
 
     /// <summary>Creates each established package route with typed palettes and optionally ordered palette native rows.</summary>

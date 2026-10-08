@@ -79,7 +79,7 @@ internal static class BlendAdmission
         rows.AddRange(SceneBillboardSourceScaleFidelity.CreateRows(document, cancellationToken));
         AddAnimationRows(document, rows, preparation, nativeLayout, cancellationToken);
         if (nativeLayout is not null) BlendNativeFidelity.AddPhases(document, rows, cancellationToken);
-        rows.AddRange(ScenePaletteFidelity.CreateOmissionRows(document, cancellationToken));
+        AddPaletteRows(document, rows, cancellationToken);
 
         if (rows.Count > ModelFidelityReport.MaximumRows)
             throw new InvalidDataException(FormattableString.Invariant(
@@ -295,6 +295,24 @@ internal static class BlendAdmission
             rows.Add(Row(DocumentTarget, feature, ModelFidelityOutcome.Exact, BlendReasonCodes.LayerSetCollection,
                 F(
                     $"Collection mt_layer:{Clip(layer.Id)} with {layer.Members.Count} members, default {(layer.DefaultOn ? "on" : "off")}{(layer.ExclusiveGroup is null ? "" : ", exclusive group '" + Clip(layer.ExclusiveGroup) + "'")}; visibility follows the {options.Layers.Mode} layer selection.")));
+        }
+    }
+
+    /// <summary>Reports every typed palette as source metadata that the version 1 source carrier retains.</summary>
+    /// <remarks>
+    ///     Every package writes the immutable source snapshot, and the importer keeps every package member in
+    ///     persistent texts, so the declaration is retained rather than omitted. The interchange omission row of
+    ///     <see cref="ScenePaletteFidelity" /> stays with writers that have no source carrier.
+    /// </remarks>
+    private static void AddPaletteRows(ModelDocument document, List<ModelFidelityRow> rows,
+        CancellationToken cancellationToken)
+    {
+        for (var index = 0; index < document.Palettes.Count; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            rows.Add(Row(new SceneElementRef(SceneElementKind.Palette, index), "source/palette",
+                ModelFidelityOutcome.Metadata, BlendReasonCodes.PaletteSourceCarrier,
+                "The typed palette declaration (original bytes, expanded entries, interpretation and transparency rules, and auxiliary tables) remains at its original index in the immutable source snapshot that the version 1 source carrier retains. Blender has no native palette datablock and none is reconstructed. Image appearance has separate rows; no palette-cycling behavior or visual error bound is inferred."));
         }
     }
 

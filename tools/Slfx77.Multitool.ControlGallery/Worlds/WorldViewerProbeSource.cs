@@ -1,0 +1,266 @@
+// SPDX-License-Identifier: 0BSD
+
+using System.Globalization;
+using System.Numerics;
+using Slfx77.Multitool.Core.Inspection;
+using Slfx77.Multitool.Core.Maps;
+using Slfx77.Multitool.Core.Media;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Presentation;
+using Slfx77.Multitool.Core.Worlds;
+
+namespace Slfx77.Multitool.ControlGallery.Worlds;
+
+/// <summary>A synthetic world source for the world viewer probe: four groups, seven entries, maps and scenes.</summary>
+/// <remarks>
+///     Groups: worlds (a town offering both views, a plain offering only a map), dungeons (a keep offering both views,
+///     with two map-only levels), broken (an entry whose map load fails) and unlinked (a listing without views). Every
+///     map is a 64 x 64 voxel world of 128 units per voxel (8,192 units square) drawn as a 512-pixel raster, 8 pixels
+///     per voxel, with a one-voxel cell grid, a legend of four categories and 40 markers: one with a rotated footprint,
+///     one disabled, and an overlapping pair 4 units apart. Every scene places nine boxes on nine of those markers with
+///     the same element identities, a flat ground for walking and a start pose over the map center. Map coordinates are
+///     north-up: world X is map X and world Y is minus map Y. Identities are above 32 bits. Safe for concurrent loads.
+/// </remarks>
+internal sealed class WorldViewerProbeSource : IWorldDocumentSource
+{
+    /// <summary>The width and height of every world in units.</summary>
+    internal const double WorldSize = 8192;
+
+    /// <summary>The voxel and grid cell size in units.</summary>
+    internal const double CellSize = 128;
+
+    /// <summary>The number of markers on every map.</summary>
+    internal const int MarkerCount = 40;
+
+    /// <summary>The marker with a rotated footprint.</summary>
+    internal const int FootprintMarker = 0;
+
+    /// <summary>The disabled marker.</summary>
+    internal const int DisabledMarker = 1;
+
+    /// <summary>The first marker of the overlapping pair; the second is 4 units to its east.</summary>
+    internal const int PairFirst = 38;
+
+    /// <summary>The second marker of the overlapping pair.</summary>
+    internal const int PairSecond = 39;
+
+    /// <summary>A door marker away from the pair, used for pixel checks.</summary>
+    internal const int PixelMarker = 12;
+
+    /// <summary>The voxel color of every map raster.</summary>
+    internal static readonly byte[] GroundColor = [40, 40, 40];
+
+    /// <summary>The category identities, in legend order.</summary>
+    internal static readonly string[] CategoryIds = ["doors", "npcs", "items", "statics"];
+
+    /// <summary>The category colors as 8-bit RGB, in legend order.</summary>
+    internal static readonly byte[][] CategoryColors = [[230, 60, 60], [60, 200, 90], [70, 120, 240], [230, 210, 60]];
+
+    /// <summary>The markers that also stand in the scenes as boxes.</summary>
+    internal static readonly int[] BoxMarkers = [2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+    /// <summary>The shared north-up frame of every map and scene.</summary>
+    internal static readonly MapCoordinateSpace Frame =
+        new("world-viewer-probe", null, "units", Vector3.Zero, Vector3.UnitX, -Vector3.UnitY);
+
+    private const long Generation = 1;
+    private const ulong IdentityBase = 0x1_0000_0000;
+    private static readonly MapLegend Legend = new(CategoryIds.Select((id, index) => new MapCategory(id,
+        CultureInfo.InvariantCulture.TextInfo.ToTitleCase(id), Color(index))).ToArray());
+
+    private static readonly MapMarkerStyle MarkerStyle = new()
+    {
+        Diameter = 16, HitRadius = 20, MinimumHitRadius = 12, FootprintMinimumScale = .07, LabelMinimumScale = .05,
+        MaximumLabels = 250, HitPriority = 2
+    };
+
+    private readonly WorldViewerProbeGround _ground = new();
+    private int _mapLoads;
+    private int _sceneLoads;
+
+    /// <summary>Gets the content provider shared by every scene.</summary>
+    internal WorldViewerProbeContent Content { get; } = new();
+
+    /// <summary>Gets the number of map loads.</summary>
+    internal int MapLoads => Volatile.Read(ref _mapLoads);
+
+    /// <summary>Gets the number of scene loads.</summary>
+    internal int SceneLoads => Volatile.Read(ref _sceneLoads);
+
+    /// <summary>Gets the fixed generation.</summary>
+    public long CurrentGeneration => Generation;
+
+    /// <summary>Gets the element identity of a marker; above 32 bits.</summary>
+    /// <param name="index">The marker index.</param>
+    /// <returns>The identity.</returns>
+    internal static ulong MarkerId(int index)
+    {
+        return IdentityBase + (ulong)index + 1;
+    }
+
+    /// <summary>Gets a marker's map position: the center of a voxel, never on a grid line.</summary>
+    /// <param name="index">The marker index.</param>
+    /// <returns>The position.</returns>
+    internal static MapPoint MarkerPosition(int index)
+    {
+        return index switch
+        {
+            PairFirst => new MapPoint(4032, 4032),
+            PairSecond => new MapPoint(4036, 4032),
+            _ => new MapPoint(576 + index % 8 * 1024, 576 + index / 8 * 1536)
+        };
+    }
+
+    /// <summary>Creates one marker.</summary>
+    /// <param name="index">The marker index.</param>
+    /// <returns>The marker.</returns>
+    internal static MapMarker Marker(int index)
+    {
+        var category = index is PairFirst or PairSecond ? 0 : index % 4;
+        var label = string.Create(CultureInfo.InvariantCulture, $"Marker {index + 1:00}");
+        return index switch
+        {
+            FootprintMarker => new MapMarker(MarkerId(index), MarkerPosition(index), label, category, Math.PI / 6,
+                new MapMarkerFootprint(-200, -100, 200, 100)),
+            DisabledMarker => new MapMarker(MarkerId(index), MarkerPosition(index), label, category,
+                flags: MapMarkerStates.Disabled),
+            _ => new MapMarker(MarkerId(index), MarkerPosition(index), label, category)
+        };
+    }
+
+    /// <summary>Lists the four groups and seven entries.</summary>
+    /// <param name="cancellationToken">Checked before building.</param>
+    /// <returns>The catalog.</returns>
+    public ValueTask<WorldCatalog> LoadCatalogAsync(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        const WorldCapabilities both = WorldCapabilities.Map2D | WorldCapabilities.Scene3D;
+        var frame = new MapRectangle(0, 0, WorldSize, WorldSize);
+        return ValueTask.FromResult(new WorldCatalog(Generation,
+        [
+            new WorldCatalogGroup("worlds", "Worlds"), new WorldCatalogGroup("dungeons", "Dungeons"),
+            new WorldCatalogGroup("broken", "Broken"), new WorldCatalogGroup("unlinked", "Unlinked")
+        ],
+        [
+            new WorldEntry("town", "Probe Town", WorldEntryKind.Exterior, "worlds", both, Generation)
+                { Detail = "TOWN", ContentCount = MarkerCount, Coordinates = Frame, DefaultFrame = frame },
+            new WorldEntry("plain", "Open Plain", WorldEntryKind.Wilderness, "worlds", WorldCapabilities.Map2D,
+                Generation),
+            new WorldEntry("keep", "Probe Keep", WorldEntryKind.Interior, "dungeons", both, Generation)
+                { Detail = "KEEP_01" },
+            new WorldEntry("keep-l1", "Level 1", WorldEntryKind.Level, "dungeons", WorldCapabilities.Map2D,
+                Generation) { ParentId = "keep" },
+            new WorldEntry("keep-l2", "Level 2", WorldEntryKind.Level, "dungeons", WorldCapabilities.Map2D,
+                Generation) { ParentId = "keep" },
+            new WorldEntry("fails", "Broken Map", WorldEntryKind.Other, "broken", WorldCapabilities.Map2D,
+                Generation),
+            new WorldEntry("nowhere", "Unlinked Place", WorldEntryKind.Other, "unlinked", WorldCapabilities.None,
+                Generation)
+        ]));
+    }
+
+    /// <summary>Builds an entry's map, or fails for the broken entry.</summary>
+    /// <param name="entry">The entry.</param>
+    /// <param name="cancellationToken">Checked before building.</param>
+    /// <returns>The map, or null for an entry without one.</returns>
+    /// <exception cref="InvalidDataException">The entry is the broken one.</exception>
+    public ValueTask<WorldMapPresentation?> LoadMapAsync(WorldEntry entry,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        cancellationToken.ThrowIfCancellationRequested();
+        Interlocked.Increment(ref _mapLoads);
+        if (string.Equals(entry.Id, "fails", StringComparison.Ordinal))
+            throw new InvalidDataException("Synthetic load failure.");
+        if (!entry.HasMap2D) return ValueTask.FromResult<WorldMapPresentation?>(null);
+        var pixels = new byte[512 * 512 * 4];
+        for (var offset = 0; offset < pixels.Length; offset += 4)
+        {
+            pixels[offset] = GroundColor[0];
+            pixels[offset + 1] = GroundColor[1];
+            pixels[offset + 2] = GroundColor[2];
+            pixels[offset + 3] = 255;
+        }
+
+        MapLayer[] layers =
+        [
+            new MapLayer("ground", "Ground",
+                [new MapRaster(new DecodedImage(512, 512, pixels), new MapRectangle(0, 0, WorldSize, WorldSize))], []),
+            new MapLayer("markers", "Markers", [], [])
+            {
+                Markers = Enumerable.Range(0, MarkerCount).Select(Marker).ToArray(), MarkerStyle = MarkerStyle
+            }
+        ];
+        var domain = new InspectionDomain(this, Generation, new object(), new object(), new object(),
+            MaterializedMarkerTargets.Count(layers));
+        var document = new MapDocument(domain, Frame, new MapRectangle(0, 0, WorldSize, WorldSize), layers, Legend,
+            new MapGrid(new MapPoint(0, 0), CellSize, CellSize, false, .05));
+        var elements = new MaterializedMarkerTargets(domain, document.Layers);
+        return ValueTask.FromResult<WorldMapPresentation?>(new WorldMapPresentation(entry, document)
+        {
+            Elements = elements, ViewOptions = MapViewOptions.WorldMap,
+            Describe = target => Describe(elements, target),
+            DescribeHover = target => elements.TryGetElementId(target, out var id)
+                ? string.Create(CultureInfo.InvariantCulture, $"Probe element {id:X}")
+                : null
+        });
+    }
+
+    /// <summary>Builds an entry's scene: nine boxes on the box markers, a flat ground and a start pose.</summary>
+    /// <param name="entry">The entry.</param>
+    /// <param name="cancellationToken">Checked before building.</param>
+    /// <returns>The scene, or null for an entry without one.</returns>
+    public ValueTask<WorldScenePresentation?> LoadSceneAsync(WorldEntry entry,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        cancellationToken.ThrowIfCancellationRequested();
+        Interlocked.Increment(ref _sceneLoads);
+        if (!entry.HasScene3D) return ValueTask.FromResult<WorldScenePresentation?>(null);
+        var instances = BoxMarkers.Select(index =>
+        {
+            var position = MarkerPosition(index);
+            var transform = Matrix4x4.CreateScale(64) *
+                            Matrix4x4.CreateTranslation((float)position.X, -(float)position.Y, 64);
+            return new WorldSceneInstance(MarkerId(index), WorldViewerProbeContent.BoxKey, transform,
+                new Bounds3(-Vector3.One, Vector3.One), index % 4);
+        }).ToArray();
+        var scene = new WorldSceneDocument(Frame, Vector3.UnitZ,
+            new SceneUnits(1.8288 / 128, SceneValueProvenance.ReverseEngineered, "128 units per 6 feet"),
+            new Bounds3(new Vector3(0, -(float)WorldSize, 0), new Vector3((float)WorldSize, 0, 1024)), Legend)
+        {
+            Instances = instances, Collision = _ground, Content = Content,
+            StartPose = new CameraPose(new Vector3(4096, -4096, 600), new Vector3(0, 1, -.3f), Vector3.UnitZ)
+        };
+        return ValueTask.FromResult<WorldScenePresentation?>(new WorldScenePresentation(entry, scene)
+        {
+            DescribeElement = id => new MapInspectionDetails(
+                string.Create(CultureInfo.InvariantCulture, $"Box {id:X}"),
+                [new KeyValuePair<string, string>("Element", id.ToString("X", CultureInfo.InvariantCulture))])
+        });
+    }
+
+    /// <summary>Describes a marker occurrence for the inspection card.</summary>
+    /// <param name="elements">The map's element bridge.</param>
+    /// <param name="target">The occurrence.</param>
+    /// <returns>The marker's label and category.</returns>
+    private static MapInspectionDetails Describe(MaterializedMarkerTargets elements, InspectionTarget target)
+    {
+        if (!elements.TryGetElementId(target, out var id)) return new MapInspectionDetails("Cell", []);
+        var marker = Marker((int)(id - IdentityBase - 1));
+        return new MapInspectionDetails(marker.Label,
+        [
+            new KeyValuePair<string, string>("Category", CategoryIds[marker.CategoryIndex]),
+            new KeyValuePair<string, string>("Element", id.ToString("X", CultureInfo.InvariantCulture))
+        ]);
+    }
+
+    /// <summary>Converts a category's 8-bit color to straight-alpha components.</summary>
+    /// <param name="index">The category index.</param>
+    /// <returns>The color.</returns>
+    private static Vector4 Color(int index)
+    {
+        var color = CategoryColors[index];
+        return new Vector4(color[0] / 255f, color[1] / 255f, color[2] / 255f, 1);
+    }
+}

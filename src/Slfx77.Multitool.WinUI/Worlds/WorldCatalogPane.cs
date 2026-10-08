@@ -1,0 +1,349 @@
+// SPDX-License-Identifier: 0BSD
+
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Text;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Controls;
+using Slfx77.Multitool.Core.Localization;
+using Slfx77.Multitool.Core.Worlds;
+using WinRT;
+
+namespace Slfx77.Multitool.WinUI.Worlds;
+
+/// <summary>The catalog pane of a world viewer: a searchable tree of groups, entries and child entries.</summary>
+/// <remarks>
+///     Nodes are created lazily as groups expand, so a catalog of a quarter of a million entries costs only its root
+///     groups until the user opens one. Searching (debounced by 200 milliseconds, as the World tab's browsers are) keeps
+///     each match with its group path and parent entries through <see cref="WorldCatalogFilter" />, and expands the
+///     result when it has at most 500 matches. Activating an entry (click or Enter) asks the host to open it; arrow keys
+///     only move the focus, so browsing never loads a world. Labels are "Label (Detail), N"; entries that offer no view
+///     are marked as having no map. Use on the UI thread.
+/// </remarks>
+[GeneratedWinRTExposedType]
+internal sealed partial class WorldCatalogPane : UserControl, IDisposable
+{
+    private const int AutoExpandLimit = 500;
+    private readonly TextBlock _count = new() { FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis };
+    private readonly DispatcherQueueTimer _debounce;
+    private readonly TextBlock _empty = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4) };
+    private readonly Dictionary<string, TreeViewNode> _entryNodes = new(StringComparer.Ordinal);
+    private readonly TextBlock _heading = new() { FontWeight = FontWeights.SemiBold };
+    private readonly Dictionary<TreeViewNode, object> _items = new(ReferenceEqualityComparer.Instance);
+    private readonly Action<WorldEntry> _requestEntry;
+    private readonly TextBox _search = new();
+    private readonly TreeView _tree = new() { SelectionMode = TreeViewSelectionMode.Single };
+    private WorldCatalog? _catalog;
+    private bool _disposed;
+    private WorldCatalogFilter? _filter;
+    private string? _selectedEntryId;
+    private IStringCatalog _strings = SharedStrings.Create();
+
+    /// <summary>Creates an empty pane.</summary>
+    /// <param name="requestEntry">Called when the user activates an entry.</param>
+    internal WorldCatalogPane(Action<WorldEntry> requestEntry)
+    {
+        _requestEntry = requestEntry;
+        var layout = new Grid { RowSpacing = 6 };
+        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        Grid.SetRow(_search, 1);
+        Grid.SetRow(_count, 2);
+        Grid.SetRow(_tree, 3);
+        Grid.SetRow(_empty, 3);
+        layout.Children.Add(_heading);
+        layout.Children.Add(_search);
+        layout.Children.Add(_count);
+        layout.Children.Add(_tree);
+        layout.Children.Add(_empty);
+        Content = layout;
+        _debounce = DispatcherQueue.CreateTimer();
+        _debounce.Interval = TimeSpan.FromMilliseconds(200);
+        _debounce.IsRepeating = false;
+        _debounce.Tick += OnDebounceTick;
+        _search.TextChanged += OnSearchChanged;
+        _tree.Expanding += OnExpanding;
+        _tree.ItemInvoked += OnItemInvoked;
+        AutomationProperties.SetAutomationId(this, "World.Catalog");
+        AutomationProperties.SetHeadingLevel(_heading, AutomationHeadingLevel.Level2);
+        AutomationProperties.SetAutomationId(_search, "World.Catalog.Search");
+        AutomationProperties.SetAutomationId(_count, "World.Catalog.Count");
+        AutomationProperties.SetLiveSetting(_count, AutomationLiveSetting.Polite);
+        AutomationProperties.SetAutomationId(_tree, "World.Catalog.Tree");
+        AutomationProperties.SetAutomationId(_empty, "World.Catalog.Empty");
+        RefreshText();
+        UpdateSummary();
+    }
+
+    /// <summary>Gets the search box, for hosts and probes that drive it through its automation peer.</summary>
+    internal TextBox SearchBox => _search;
+
+    /// <summary>Gets the tree, whose root nodes are the shown root groups.</summary>
+    internal TreeView Tree => _tree;
+
+    /// <summary>Gets the current filter, or null without a catalog.</summary>
+    internal WorldCatalogFilter? Filter => _filter;
+
+    /// <summary>Stops the search timer and detaches every handler; the tree is emptied.</summary>
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        _debounce.Stop();
+        _debounce.Tick -= OnDebounceTick;
+        _search.TextChanged -= OnSearchChanged;
+        _tree.Expanding -= OnExpanding;
+        _tree.ItemInvoked -= OnItemInvoked;
+        ClearNodes();
+        _catalog = null;
+        _filter = null;
+    }
+
+    /// <summary>Shows a catalog, or nothing, keeping the search text.</summary>
+    /// <param name="catalog">The catalog, or null.</param>
+    internal void SetCatalog(WorldCatalog? catalog)
+    {
+        if (_disposed) return;
+        _catalog = catalog;
+        _selectedEntryId = null;
+        Rebuild();
+    }
+
+    /// <summary>Applies a display catalog to every label and accessible name.</summary>
+    /// <param name="strings">The display catalog.</param>
+    internal void SetStrings(IStringCatalog strings)
+    {
+        _strings = strings;
+        RefreshText();
+        foreach (var (node, item) in _items) node.Content = Label(item);
+        UpdateSummary();
+    }
+
+    /// <summary>Reveals and selects an entry's node without asking the host to open it.</summary>
+    /// <param name="entryId">The entry identity, or null to clear the selection.</param>
+    /// <returns>False when the entry is not in the catalog or is hidden by the search.</returns>
+    internal bool SelectEntry(string? entryId)
+    {
+        if (_disposed) return false;
+        _selectedEntryId = entryId;
+        if (entryId is null || _catalog is null || _filter is null ||
+            !_catalog.TryGetEntry(entryId, out var entry) || !_filter.IsVisible(entry))
+        {
+            _tree.SelectedNode = null;
+            return false;
+        }
+
+        IList<TreeViewNode> level = _tree.RootNodes;
+        foreach (var group in _catalog.GetGroupPath(entryId))
+        {
+            if (Find(level, group) is not { } groupNode) return false;
+            Expand(groupNode);
+            level = groupNode.Children;
+        }
+
+        var chain = new Stack<WorldEntry>();
+        for (WorldEntry? current = entry; current is not null;)
+        {
+            chain.Push(current);
+            current = current.ParentId is { } parentId && _catalog.TryGetEntry(parentId, out var parent)
+                ? parent
+                : null;
+        }
+
+        while (chain.TryPop(out var current))
+        {
+            if (Find(level, current) is not { } node) return false;
+            if (chain.Count == 0)
+            {
+                _tree.SelectedNode = node;
+                return true;
+            }
+
+            Expand(node);
+            level = node.Children;
+        }
+
+        return false;
+    }
+
+    /// <summary>Rebuilds the root nodes for the current catalog and search text.</summary>
+    private void Rebuild()
+    {
+        _debounce.Stop();
+        ClearNodes();
+        _filter = _catalog is null ? null : new WorldCatalogFilter(_catalog, _search.Text);
+        if (_filter is not null)
+        {
+            foreach (var group in _filter.GetVisibleSubgroups(null)) _tree.RootNodes.Add(GroupNode(group));
+            if (_filter.IsActive && _filter.MatchCount <= AutoExpandLimit)
+                foreach (var node in _tree.RootNodes)
+                    ExpandAll(node);
+            if (_selectedEntryId is { } selected && _entryNodes.TryGetValue(selected, out var selectedNode))
+                _tree.SelectedNode = selectedNode;
+        }
+
+        UpdateSummary();
+    }
+
+    /// <summary>Removes every node and forgets their items.</summary>
+    private void ClearNodes()
+    {
+        _tree.RootNodes.Clear();
+        _items.Clear();
+        _entryNodes.Clear();
+    }
+
+    /// <summary>Creates a group node whose children are created when it first expands.</summary>
+    /// <param name="group">The group.</param>
+    /// <returns>The node.</returns>
+    private TreeViewNode GroupNode(WorldCatalogGroup group)
+    {
+        var node = new TreeViewNode
+        {
+            Content = Label(group),
+            HasUnrealizedChildren = _filter!.GetVisibleSubgroups(group.Id).Count > 0 ||
+                                    _filter.GetVisibleEntries(group.Id).Count > 0
+        };
+        _items[node] = group;
+        return node;
+    }
+
+    /// <summary>Creates an entry node whose child entries are created when it first expands.</summary>
+    /// <param name="entry">The entry.</param>
+    /// <returns>The node.</returns>
+    private TreeViewNode EntryNode(WorldEntry entry)
+    {
+        var node = new TreeViewNode
+        {
+            Content = Label(entry), HasUnrealizedChildren = _filter!.GetVisibleChildren(entry.Id).Count > 0
+        };
+        _items[node] = entry;
+        _entryNodes[entry.Id] = node;
+        return node;
+    }
+
+    /// <summary>Creates a node's children once.</summary>
+    /// <param name="node">A group or entry node.</param>
+    private void Populate(TreeViewNode node)
+    {
+        if (!node.HasUnrealizedChildren || _filter is not { } filter) return;
+        node.HasUnrealizedChildren = false;
+        switch (_items.GetValueOrDefault(node))
+        {
+            case WorldCatalogGroup group:
+                foreach (var subgroup in filter.GetVisibleSubgroups(group.Id)) node.Children.Add(GroupNode(subgroup));
+                foreach (var entry in filter.GetVisibleEntries(group.Id)) node.Children.Add(EntryNode(entry));
+                break;
+            case WorldEntry parent:
+                foreach (var child in filter.GetVisibleChildren(parent.Id)) node.Children.Add(EntryNode(child));
+                break;
+        }
+    }
+
+    /// <summary>Creates a node's children if needed and expands it.</summary>
+    /// <param name="node">The node.</param>
+    private void Expand(TreeViewNode node)
+    {
+        Populate(node);
+        node.IsExpanded = true;
+    }
+
+    /// <summary>Expands a node and every node below it.</summary>
+    /// <param name="node">The node.</param>
+    private void ExpandAll(TreeViewNode node)
+    {
+        Expand(node);
+        foreach (var child in node.Children) ExpandAll(child);
+    }
+
+    /// <summary>Finds the node of a group or entry among siblings.</summary>
+    /// <param name="level">The sibling nodes.</param>
+    /// <param name="item">The group or entry.</param>
+    /// <returns>The node, or null.</returns>
+    private TreeViewNode? Find(IList<TreeViewNode> level, object item)
+    {
+        return level.FirstOrDefault(node => _items.TryGetValue(node, out var value) && ReferenceEquals(value, item));
+    }
+
+    /// <summary>Formats a group or entry label.</summary>
+    /// <param name="item">The group or entry.</param>
+    /// <returns>The label.</returns>
+    private string Label(object item)
+    {
+        return item is WorldCatalogGroup group
+            ? WorldCatalogFilter.FormatGroupLabel(group, _strings)
+            : WorldCatalogFilter.FormatEntryLabel((WorldEntry)item, _strings);
+    }
+
+    /// <summary>Creates a group's or entry's children as the user expands it.</summary>
+    /// <param name="sender">The tree.</param>
+    /// <param name="args">The expanding node.</param>
+    private void OnExpanding(TreeView sender, TreeViewExpandingEventArgs args)
+    {
+        if (!_disposed && args.Node is { } node) Populate(node);
+    }
+
+    /// <summary>Asks the host to open an activated entry.</summary>
+    /// <param name="sender">The tree.</param>
+    /// <param name="args">The activated node.</param>
+    private void OnItemInvoked(TreeView sender, TreeViewItemInvokedEventArgs args)
+    {
+        if (_disposed || args.InvokedItem is not TreeViewNode node ||
+            !_items.TryGetValue(node, out var item) || item is not WorldEntry entry) return;
+        _selectedEntryId = entry.Id;
+        _requestEntry(entry);
+    }
+
+    /// <summary>Restarts the search delay after each keystroke.</summary>
+    /// <param name="sender">The search box.</param>
+    /// <param name="args">The change.</param>
+    private void OnSearchChanged(object sender, TextChangedEventArgs args)
+    {
+        if (_disposed) return;
+        _debounce.Stop();
+        _debounce.Start();
+    }
+
+    /// <summary>Applies the search text after the delay.</summary>
+    /// <param name="sender">The timer.</param>
+    /// <param name="args">Unused.</param>
+    private void OnDebounceTick(DispatcherQueueTimer sender, object args)
+    {
+        if (!_disposed) Rebuild();
+    }
+
+    /// <summary>Refreshes the heading, search captions and accessible names.</summary>
+    private void RefreshText()
+    {
+        _heading.Text = _strings.GetString("World.Catalog");
+        AutomationProperties.SetName(this, _heading.Text);
+        AutomationProperties.SetName(_tree, _heading.Text);
+        AutomationProperties.SetName(_search, _strings.GetString("World.Catalog.Search"));
+        _search.PlaceholderText = _strings.GetString("World.Catalog.SearchPlaceholder");
+    }
+
+    /// <summary>Shows the entry or match count and the empty-state text.</summary>
+    private void UpdateSummary()
+    {
+        if (_catalog is null || _filter is null)
+        {
+            _count.Text = "";
+            _empty.Text = "";
+            _empty.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        var total = _catalog.Entries.Count;
+        _count.Text = _filter.IsActive
+            ? _strings.Format("World.Catalog.Matches", _filter.MatchCount, total)
+            : _strings.Format("World.Catalog.Count", total);
+        string? emptyKey = null;
+        if (total == 0) emptyKey = "World.Catalog.Empty";
+        else if (_filter.MatchCount == 0) emptyKey = "World.Catalog.NoMatches";
+        _empty.Text = emptyKey is null ? "" : _strings.GetString(emptyKey);
+        _empty.Visibility = emptyKey is null ? Visibility.Collapsed : Visibility.Visible;
+    }
+}

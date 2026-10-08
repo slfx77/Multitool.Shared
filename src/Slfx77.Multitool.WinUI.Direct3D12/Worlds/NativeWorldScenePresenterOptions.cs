@@ -1,0 +1,94 @@
+// SPDX-License-Identifier: 0BSD
+
+using System.Numerics;
+using Slfx77.Multitool.Core.Presentation;
+using Slfx77.Multitool.Core.Worlds;
+
+namespace Slfx77.Multitool.WinUI.Direct3D12.Worlds;
+
+/// <summary>Settings of the shared default 3D world presenter; the defaults reproduce the World tab's camera.</summary>
+public sealed class NativeWorldScenePresenterOptions
+{
+    private readonly Vector3 _background = new(.04f);
+    private readonly double _dragThresholdDip = 4;
+    private readonly CameraMotionMode _initialMode = CameraMotionMode.Fly;
+    private readonly int _maximumPlacements = WorldSceneCompositionPlan.DefaultMaximumPlacements;
+    private readonly double _orbitRadiansPerHeight = 2 * Math.PI;
+    private readonly double _wheelFactorPerDetent = .8;
+
+    /// <summary>
+    ///     Gets the mode a scene opens in; default Fly, the World tab's. Walk falls back to Fly when the scene offers no
+    ///     ground queries.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">The mode is undefined.</exception>
+    public CameraMotionMode InitialMode
+    {
+        get => _initialMode;
+        init => _initialMode = Enum.IsDefined(value) ? value : throw new ArgumentOutOfRangeException(nameof(InitialMode));
+    }
+
+    /// <summary>Gets the most placements composed into one scene; default and largest 4,096.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value is below 1 or above 4,096.</exception>
+    public int MaximumPlacements
+    {
+        get => _maximumPlacements;
+        init => _maximumPlacements = value is >= 1 and <= WorldSceneCompositionPlan.DefaultMaximumPlacements
+            ? value
+            : throw new ArgumentOutOfRangeException(nameof(MaximumPlacements));
+    }
+
+    /// <summary>Gets whether initially disabled objects are drawn; false by default, as in the World tab.</summary>
+    public bool IncludeDisabled { get; init; }
+
+    /// <summary>Gets whether editor helper geometry such as marker meshes is drawn; false by default.</summary>
+    public bool IncludeHelpers { get; init; }
+
+    /// <summary>Gets whether level-of-detail stand-ins are drawn beside the content they duplicate; false by default.</summary>
+    public bool IncludeLodStandIns { get; init; }
+
+    /// <summary>Gets the distance in DIPs that turns a click into a drag; default 4, the World tab's.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value is not positive and finite.</exception>
+    public double DragThresholdDip
+    {
+        get => _dragThresholdDip;
+        init => _dragThresholdDip = double.IsFinite(value) && value > 0
+            ? value
+            : throw new ArgumentOutOfRangeException(nameof(DragThresholdDip));
+    }
+
+    /// <summary>Gets the orbit and look rate in radians per viewport height; default two pi.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value is not positive and finite.</exception>
+    public double OrbitRadiansPerHeight
+    {
+        get => _orbitRadiansPerHeight;
+        init => _orbitRadiansPerHeight = double.IsFinite(value) && value > 0
+            ? value
+            : throw new ArgumentOutOfRangeException(nameof(OrbitRadiansPerHeight));
+    }
+
+    /// <summary>Gets the orbit distance factor per wheel detent, between 0 and 1; default 0.8.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value is not strictly between 0 and 1.</exception>
+    public double WheelFactorPerDetent
+    {
+        get => _wheelFactorPerDetent;
+        init => _wheelFactorPerDetent = double.IsFinite(value) && value is > 0 and < 1
+            ? value
+            : throw new ArgumentOutOfRangeException(nameof(WheelFactorPerDetent));
+    }
+
+    /// <summary>Gets the linear RGB clear color, each component in [0, 1]; default 0.04 gray.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">A component is outside [0, 1] or not finite.</exception>
+    public Vector3 Background
+    {
+        get => _background;
+        init => _background = value.X is >= 0 and <= 1 && value.Y is >= 0 and <= 1 && value.Z is >= 0 and <= 1
+            ? value
+            : throw new ArgumentOutOfRangeException(nameof(Background));
+    }
+
+    /// <summary>Gets the element states left out of the composition.</summary>
+    internal WorldElementStates ExcludedStates =>
+        (IncludeDisabled ? WorldElementStates.None : WorldElementStates.Disabled) |
+        (IncludeHelpers ? WorldElementStates.None : WorldElementStates.Helper) |
+        (IncludeLodStandIns ? WorldElementStates.None : WorldElementStates.LodStandIn);
+}

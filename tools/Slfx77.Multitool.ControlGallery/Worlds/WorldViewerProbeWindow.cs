@@ -1,0 +1,628 @@
+// SPDX-License-Identifier: 0BSD
+
+using System.Diagnostics;
+using System.Globalization;
+using System.Numerics;
+using System.Runtime.InteropServices.WindowsRuntime;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Automation.Provider;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Imaging;
+using Slfx77.Multitool.Core.Localization;
+using Slfx77.Multitool.Core.Maps;
+using Slfx77.Multitool.Core.Presentation;
+using Slfx77.Multitool.Core.Worlds;
+using Slfx77.Multitool.WinUI.Direct3D12;
+using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
+using Slfx77.Multitool.WinUI.Direct3D12.Worlds;
+using Slfx77.Multitool.WinUI.Localization;
+using Slfx77.Multitool.WinUI.Maps;
+using Slfx77.Multitool.WinUI.Shell;
+using Slfx77.Multitool.WinUI.Worlds;
+using Windows.Graphics;
+
+namespace Slfx77.Multitool.ControlGallery.Worlds;
+
+/// <summary>
+///     Exercises the shared world viewer host with the shared default 3D presenter on a synthetic source, and records
+///     every observation in a new JSON-lines receipt.
+/// </summary>
+/// <remarks>
+///     Route: <c>--world-viewer-probe &lt;receipt.jsonl&gt; [--run-and-close]</c>. Every gesture goes through an automation
+///     peer or a public member of the host; no physical pointer or key input is used, so the window may stay in the
+///     background. Pixels are read back from the map canvas with <see cref="RenderTargetBitmap" />. The 3D view opens a
+///     Direct3D 12 device (hardware or WARP) through the window's own graphics owner. With <c>--run-and-close</c> the
+///     window closes itself after the checks and the process exit code is 0 only when every check passed, the host and
+///     the graphics retired, and the receipt was written completely; without it the window stays open for inspection.
+///     Impose an external process timeout: probes are real windows.
+/// </remarks>
+internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
+{
+    private static readonly TimeSpan Deadline = TimeSpan.FromSeconds(30);
+
+    private static readonly string[] RequiredIds =
+    [
+        "World.Host", "World.Catalog", "World.Catalog.Search", "World.Catalog.Tree", "World.CatalogSplitter",
+        "World.PanelSplitter", "World.ViewMode", "World.Status", "World.Map", "World.Panels", "World.Scene",
+        "WorldScene.Viewport"
+    ];
+
+    private readonly Direct3D12Graphics _graphics = new();
+    private readonly WorldViewerHost _host = new();
+    private readonly WindowLifetime _lifetime;
+    private readonly LocalizationController _localization;
+
+    private readonly ContentControl _root = new()
+    {
+        Padding = new Thickness(12), HorizontalContentAlignment = HorizontalAlignment.Stretch,
+        VerticalContentAlignment = VerticalAlignment.Stretch
+    };
+
+    private readonly bool _runAndClose;
+    private readonly WorldViewerProbeSource _source = new();
+    private readonly WorldViewerProbeTrace _trace;
+    private bool _completed;
+    private int _entryChanges;
+    private bool _graphicsReleased;
+    private bool _hostReleased;
+    private WorldViewerSelectionEventArgs? _lastSelection;
+    private Task? _run;
+
+    /// <summary>Reserves the receipt and mounts the host with the default presenter factory.</summary>
+    /// <param name="receiptPath">A new JSON-lines file in an existing directory.</param>
+    /// <param name="runAndClose">Whether to close after the checks and report through the exit code.</param>
+    internal WorldViewerProbeWindow(string receiptPath, bool runAndClose)
+    {
+        _runAndClose = runAndClose;
+        if (runAndClose) Environment.ExitCode = 1;
+        _trace = new WorldViewerProbeTrace(receiptPath);
+        _localization = new LocalizationController(new DisplayLanguage(
+            static (culture, pseudo) => SharedStrings.Create(culture, pseudo), language: "en-US"));
+        Slfx77.Multitool.WinUI.Localization.Localization.SetContext(_root, _localization);
+        _host.SetScenePresenterFactory(_ => _host.Scene ?? new NativeWorldScenePresenter(_graphics));
+        _host.EntryChanged += OnEntryChanged;
+        _host.SelectionChanged += OnSelectionChanged;
+        _root.Content = _host;
+        Content = _root;
+        Title = "World viewer probe";
+        AppWindow.Resize(new SizeInt32(1600, 960));
+        _lifetime = new WindowLifetime(this, _root, ReleaseOwnersAsync, failure => _trace.Fail("lifetime", failure));
+        _root.Loaded += OnLoaded;
+        Closed += OnClosed;
+    }
+
+    /// <summary>Uses the window lifetime for explicit retirement.</summary>
+    /// <returns>The retirement.</returns>
+    public ValueTask DisposeAsync()
+    {
+        return _lifetime.DisposeAsync();
+    }
+
+    /// <summary>Runs the checks once mounted, then closes when asked to.</summary>
+    /// <param name="sender">The root.</param>
+    /// <param name="args">The load notification.</param>
+    private async void OnLoaded(object sender, RoutedEventArgs args)
+    {
+        _root.Loaded -= OnLoaded;
+        _run = RunAsync();
+        await _run;
+        if (!_runAndClose) return;
+        try
+        {
+            await _lifetime.CloseAsync();
+        }
+        catch (Exception failure)
+        {
+            _trace.Fail("close", failure);
+        }
+    }
+
+    /// <summary>Runs every stage in order; a stage that throws ends the run, and disposal is always checked.</summary>
+    /// <returns>The run.</returns>
+    private async Task RunAsync()
+    {
+        var stages = false;
+        try
+        {
+            await CheckCatalogAsync();
+            await CheckSearchAsync();
+            await CheckMapAsync();
+            await CheckEntriesAsync();
+            await CheckSwitchAsync();
+            CheckAutomation();
+            stages = true;
+        }
+        catch (Exception failure)
+        {
+            _trace.Fail("run", failure);
+        }
+
+        try
+        {
+            await CheckDisposalAsync();
+            _completed = stages;
+        }
+        catch (Exception failure)
+        {
+            _trace.Fail("disposal", failure);
+        }
+    }
+
+    /// <summary>Loads the source and checks the catalog tree, the first entry and the 2D/3D choice.</summary>
+    /// <returns>The stage.</returns>
+    private async Task CheckCatalogAsync()
+    {
+        var shown = await _host.SetSourceAsync(_source);
+        _trace.Check("source-opens-first-entry",
+            shown && _host.Catalog?.Entries.Count == 7 && _host.CurrentEntry?.Id == "town" &&
+            _host.Mode == WorldViewerMode.Map2D && _host.Map.Document is not null && _entryChanges == 1,
+            Format($"shown={shown}; entry={_host.CurrentEntry?.Id}; mode={_host.Mode}; changes={_entryChanges}"));
+        var tree = Require<TreeView>("World.Catalog.Tree");
+        _trace.Check("catalog-shows-four-groups", tree.RootNodes.Count == 4,
+            Format($"roots={tree.RootNodes.Count}"));
+        _trace.Check("view-mode-offered-for-two-views",
+            Require<ComboBox>("World.ViewMode").Visibility == Visibility.Visible);
+    }
+
+    /// <summary>Searches the catalog through the search box's automation peer.</summary>
+    /// <returns>The stage.</returns>
+    private async Task CheckSearchAsync()
+    {
+        var tree = Require<TreeView>("World.Catalog.Tree");
+        var search = Require<TextBox>("World.Catalog.Search");
+        SetText(search, "level");
+        var narrowed = await WaitUntilAsync(() => tree.RootNodes.Count == 1);
+        var keep = narrowed && tree.RootNodes[0].Children.Count == 1 ? tree.RootNodes[0].Children[0] : null;
+        _trace.Check("search-keeps-matches-and-ancestors",
+            narrowed && keep is { IsExpanded: true, Children.Count: 2 } &&
+            Equals(keep.Content, "Probe Keep (KEEP_01)"),
+            Format($"roots={tree.RootNodes.Count}; keep={keep?.Content}; levels={keep?.Children.Count}"));
+        SetText(search, "");
+        _trace.Check("clearing-search-restores-catalog", await WaitUntilAsync(() => tree.RootNodes.Count == 4),
+            Format($"roots={tree.RootNodes.Count}"));
+    }
+
+    /// <summary>Checks the map: label gates, marker pixels, ranked hits, selection, legend and disabled toggles.</summary>
+    /// <returns>The stage.</returns>
+    private async Task CheckMapAsync()
+    {
+        var map = _host.Map;
+        var presentation = _host.MapPresentation ?? throw new InvalidOperationException("The map did not load.");
+        var document = presentation.Document;
+        _trace.Check("map-laid-out", await WaitUntilAsync(() => map.ViewState is not null));
+        var center = new MapPoint(4096, 4096);
+        map.TrySetView(center, .05);
+        var atGate = CountLabels(map, document);
+        map.TrySetView(center, .0501);
+        var aboveGate = CountLabels(map, document);
+        _trace.Check("labels-hidden-at-exactly-0.05", atGate == 0, Format($"labels={atGate}"));
+        _trace.Check("labels-shown-above-0.05-within-cap", aboveGate is > 0 and <= 250, Format($"labels={aboveGate}"));
+
+        var pixelMarker = WorldViewerProbeSource.Marker(WorldViewerProbeSource.PixelMarker);
+        map.TrySetView(pixelMarker.Position, .2);
+        var dot = await ReadMapPixelAsync(pixelMarker.Position);
+        var expected = Blend(WorldViewerProbeSource.CategoryColors[0], 200, WorldViewerProbeSource.GroundColor);
+        _trace.Check("marker-pixel-has-category-color", Near(dot, expected),
+            Format($"pixel={Describe(dot)}; expected={Describe(expected)}"));
+
+        var pairFirst = WorldViewerProbeSource.MarkerId(WorldViewerProbeSource.PairFirst);
+        var pairSecond = WorldViewerProbeSource.MarkerId(WorldViewerProbeSource.PairSecond);
+        var pairPoint = new MapPoint(4033, 4032);
+        map.TrySetView(pairPoint, .2);
+        var ranked = RankedIds(presentation, pairPoint);
+        var reference = MapMarkerHitTest.Query(document, Context(pairPoint)).Select(static hit => hit.Marker.Id)
+            .ToArray();
+        _trace.Check("clicks-rank-like-the-hit-test",
+            ranked.SequenceEqual(reference) && ranked.Length >= 2 && ranked[0] == pairFirst && ranked[1] == pairSecond,
+            Format($"ranked={string.Join(',', ranked)}; reference={string.Join(',', reference)}"));
+        _trace.Skip("click-cycling-and-inspection-tab",
+            "Repeated clicks and the pick-to-Inspection switch need pointer input; marker automation peers arrive in S3.14.");
+
+        var selected = _host.SelectElement(pairFirst);
+        _trace.Check("selection-publishes-element-and-details",
+            selected && _lastSelection is { Mode: WorldViewerMode.Map2D } selection && selection.ElementId == pairFirst &&
+            selection.Details?.DisplayName == "Marker 39" && _host.SelectedElementId == pairFirst,
+            Format($"selected={selected}; element={_lastSelection?.ElementId}; details={_lastSelection?.Details?.DisplayName}"));
+        Select(Require<SelectorBarItem>("World.Panel.Inspection"));
+        var inspected = await WaitUntilAsync(() =>
+            Find<TextBlock>(_host, "MapInspection.Selection")?.Text == "Marker 39");
+        _trace.Check("inspection-tab-shows-details", inspected,
+            Format($"text={Find<TextBlock>(_host, "MapInspection.Selection")?.Text}"));
+        Select(Require<SelectorBarItem>("World.Panel.Settings"));
+        _trace.Check("settings-tab-shows-map-settings",
+            await WaitUntilAsync(() => Find<CheckBox>(_host, "Map.Settings.ShowDisabled") is not null));
+
+        var legendDoors = Require<ToggleButton>("Map.Legend.Category.doors");
+        Toggle(legendDoors);
+        map.TrySetView(pixelMarker.Position, .2);
+        var hidden = await ReadMapPixelAsync(pixelMarker.Position);
+        var hiddenRanked = RankedIds(presentation, pairPoint);
+        _trace.Check("legend-toggle-hides-category",
+            !map.VisibleCategories.Contains("doors") && hiddenRanked.Length == 0 &&
+            Near(hidden, WorldViewerProbeSource.GroundColor),
+            Format($"pixel={Describe(hidden)}; hits={hiddenRanked.Length}"));
+        Toggle(legendDoors);
+        _trace.Check("legend-toggle-restores-category", map.VisibleCategories.Contains("doors"));
+
+        var disabledMarker = WorldViewerProbeSource.Marker(WorldViewerProbeSource.DisabledMarker);
+        var disabledId = WorldViewerProbeSource.MarkerId(WorldViewerProbeSource.DisabledMarker);
+        map.TrySetView(disabledMarker.Position, .2);
+        var showDisabled = Require<CheckBox>("Map.Settings.ShowDisabled");
+        var hiddenBefore = !RankedIds(presentation, disabledMarker.Position).Contains(disabledId);
+        Toggle(showDisabled);
+        var shownAfter = map.IncludeDisabled && RankedIds(presentation, disabledMarker.Position).Contains(disabledId);
+        Toggle(showDisabled);
+        _trace.Check("initially-disabled-toggle", hiddenBefore && shownAfter && !map.IncludeDisabled,
+            Format($"hiddenBefore={hiddenBefore}; shownAfter={shownAfter}; include={map.IncludeDisabled}"));
+    }
+
+    /// <summary>Opens a map-only entry, a failing entry, a listing and a child level.</summary>
+    /// <returns>The stage.</returns>
+    private async Task CheckEntriesAsync()
+    {
+        var viewMode = Require<ComboBox>("World.ViewMode");
+        var plain = await _host.SelectEntryAsync("plain");
+        _trace.Check("map-only-entry-hides-view-choice",
+            plain && _host.CurrentEntry?.Id == "plain" && viewMode.Visibility == Visibility.Collapsed);
+        var failed = await _host.SelectEntryAsync("fails");
+        var status = Require<TextBlock>("World.Status");
+        _trace.Check("failed-load-is-reported",
+            !failed && _host.CurrentEntry?.Id == "fails" &&
+            status.Text.Contains("Synthetic load failure.", StringComparison.Ordinal),
+            Format($"status={status.Text}"));
+        var listing = await _host.SelectEntryAsync("nowhere");
+        _trace.Check("listing-entry-is-refused",
+            !listing && _host.CurrentEntry?.Id == "fails" &&
+            status.Text.Contains("has no map or scene", StringComparison.Ordinal), Format($"status={status.Text}"));
+        var level = await _host.SelectEntryAsync("keep-l1");
+        _trace.Check("child-level-opens", level && _host.CurrentEntry?.Id == "keep-l1");
+        _trace.Check("town-reopens", await _host.SelectEntryAsync("town") && _host.Map.Document is not null);
+    }
+
+    /// <summary>Switches to 3D and back, checking focus, selection, composition and walking.</summary>
+    /// <returns>The stage.</returns>
+    private async Task CheckSwitchAsync()
+    {
+        var map = _host.Map;
+        _trace.Check("town-map-laid-out", await WaitUntilAsync(() => map.ViewState is not null));
+        var boxElement = WorldViewerProbeSource.MarkerId(4);
+        _trace.Check("box-element-selected-in-2d", _host.SelectElement(boxElement));
+        var mapCenter = new MapPoint(3000, 5000);
+        map.TrySetView(mapCenter, .2);
+        var viewMode = Require<ComboBox>("World.ViewMode");
+        var switched = await SelectComboItemAsync(viewMode, Require<ComboBoxItem>("World.ViewMode.Scene3D", viewMode));
+        var ready = await WaitUntilAsync(() => _host.Scene is { IsReady: true } scene &&
+                                               scene.CaptureCamera() is { } eye &&
+                                               Math.Abs(eye.Pose.Position.X - mapCenter.X) <= 1e-3);
+        var camera = _host.Scene?.CaptureCamera();
+        _trace.Check("switch-to-3d-puts-eye-over-map-center",
+            switched && ready && camera is not null && Math.Abs(camera.Pose.Position.X - mapCenter.X) <= 1e-3 &&
+            Math.Abs(-camera.Pose.Position.Y - mapCenter.Y) <= 1e-3 && Math.Abs(camera.Pose.Position.Z - 600) <= 1e-3,
+            Format($"switched={switched}; ready={ready}; eye={camera?.Pose.Position}; status={Require<TextBlock>("World.Status").Text}"));
+        if (_host.Scene is not NativeWorldScenePresenter presenter)
+            throw new InvalidOperationException("The default presenter was not adopted.");
+        _trace.Check("scene-composes-nine-shared-boxes",
+            presenter.PlacementCount == 9 && presenter.MissingModelCount == 0 &&
+            presenter.CompositionStates == WorldSceneCompositionStates.None && _source.Content.ModelLoads == 1,
+            Format($"placements={presenter.PlacementCount}; loads={_source.Content.ModelLoads}; states={presenter.CompositionStates}"));
+        _trace.Check("walk-is-available", presenter.CanWalk);
+        _trace.Check("selection-follows-into-3d",
+            presenter.SelectedElementId == boxElement && _host.SelectedElementId == boxElement &&
+            presenter.SelectedTarget is not null,
+            Format($"presenter={presenter.SelectedElementId}; host={_host.SelectedElementId}"));
+        _trace.Check("native-scene-presents",
+            await WaitUntilAsync(() => presenter.SceneView.Snapshot.State == NativeSceneViewState.Presented),
+            Format($"state={presenter.SceneView.Snapshot.State}; failure={presenter.SceneView.Snapshot.Failure?.Message}"));
+
+        var current = presenter.CaptureCamera() ?? throw new InvalidOperationException("The 3D camera is unbound.");
+        var moved = new CameraNavigationState(new Vector3(6000, -2500, 400), new Vector3(6000, -2400, 380),
+            Vector3.UnitZ, current.Lens, current.Limits);
+        var applied = presenter.TryApplyCamera(moved);
+        _trace.Check("camera-moves-in-3d", applied && presenter.CaptureCamera()?.Pose.Position == moved.Pose.Position,
+            Format($"applied={applied}; eye={presenter.CaptureCamera()?.Pose.Position}"));
+        var otherElement = WorldViewerProbeSource.MarkerId(7);
+        _trace.Check("element-selected-in-3d",
+            _host.SelectElement(otherElement) && presenter.SelectedElementId == otherElement);
+        _trace.Check("unknown-element-rejected-in-3d", !_host.SelectElement(WorldViewerProbeSource.MarkerId(30)));
+
+        var back = await SelectComboItemAsync(viewMode, Require<ComboBoxItem>("World.ViewMode.Map2D", viewMode));
+        var mapView = map.ViewState;
+        _trace.Check("switch-to-2d-centers-map-on-eye",
+            back && _host.Mode == WorldViewerMode.Map2D && mapView is not null &&
+            Math.Abs(mapView.Center.X - 6000) <= 1e-2 && Math.Abs(mapView.Center.Y - 2500) <= 1e-2 &&
+            Math.Abs(mapView.Scale - .2) <= 1e-9,
+            Format($"back={back}; center={mapView?.Center}; scale={mapView?.Scale}"));
+        var mapped = _host.MapPresentation?.ResolveElements() is { } elements &&
+                     elements.TryGetElementId(map.SelectedTarget, out var mapElement) && mapElement == otherElement;
+        _trace.Check("selection-follows-into-2d", mapped && _host.SelectedElementId == otherElement);
+    }
+
+    /// <summary>Checks that every new automation identity is present and every interactive one is named.</summary>
+    private void CheckAutomation()
+    {
+        var elements = new List<FrameworkElement>();
+        Collect(_host, elements);
+        var ids = elements.Select(static element => AutomationProperties.GetAutomationId(element))
+            .ToHashSet(StringComparer.Ordinal);
+        var missing = RequiredIds.Where(id => !ids.Contains(id)).ToArray();
+        _trace.Check("automation-ids-present", missing.Length == 0, "missing=" + string.Join(',', missing));
+        var unnamed = elements.Where(static element => element is Control &&
+                                                       string.IsNullOrWhiteSpace(FrameworkElementAutomationPeer
+                                                           .CreatePeerForElement(element)?.GetName()))
+            .Select(static element => AutomationProperties.GetAutomationId(element)).ToArray();
+        _trace.Check("interactive-controls-named", unnamed.Length == 0, "unnamed=" + string.Join(',', unnamed));
+    }
+
+    /// <summary>Disposes the host and checks that it detached and released its native resources.</summary>
+    /// <returns>The stage.</returns>
+    private async Task CheckDisposalAsync()
+    {
+        var changes = _entryChanges;
+        await _host.DisposeAsync();
+        _hostReleased = true;
+        var refused = false;
+        try
+        {
+            await _host.SelectEntryAsync("town");
+        }
+        catch (ObjectDisposedException)
+        {
+            refused = true;
+        }
+
+        _trace.Check("dispose-detaches",
+            refused && _host.Scene is null && _host.Map.Document is null && _entryChanges == changes &&
+            _graphics.LeaseCount == 0, Format($"refused={refused}; leases={_graphics.LeaseCount}"));
+        _graphics.Dispose();
+        _graphicsReleased = true;
+    }
+
+    /// <summary>Counts the labels the map draws at its current view.</summary>
+    /// <param name="map">The map.</param>
+    /// <param name="document">Its document.</param>
+    /// <returns>The label count.</returns>
+    private static int CountLabels(MapPreviewControl map, MapDocument document)
+    {
+        var items = new List<MapMarkerDrawItem>();
+        MapMarkerDrawPlan.Build(document, map.ViewState!, map.VisibleLayers, map.VisibleCategories,
+            map.IncludeDisabled, items);
+        return items.Count(static item => item.DrawsLabel);
+    }
+
+    /// <summary>Queries the map's provider at a point the way a click does and maps the hits to element identities.</summary>
+    /// <param name="presentation">The map presentation.</param>
+    /// <param name="point">The map point.</param>
+    /// <returns>The ranked identities.</returns>
+    private ulong[] RankedIds(WorldMapPresentation presentation, MapPoint point)
+    {
+        var provider = presentation.ResolveInspection() ?? throw new InvalidOperationException("No map provider.");
+        var elements = presentation.ResolveElements() ?? throw new InvalidOperationException("No element bridge.");
+        return provider.Query(Context(point)).Select(result => elements.TryGetElementId(result.Target, out var id)
+            ? id
+            : 0UL).ToArray();
+    }
+
+    /// <summary>Builds the inspection context a click at a map point would use.</summary>
+    /// <param name="point">The map point.</param>
+    /// <returns>The context.</returns>
+    private MapInspectionContext Context(MapPoint point)
+    {
+        var map = _host.Map;
+        var view = map.ViewState ?? throw new InvalidOperationException("The map has no view.");
+        return new MapInspectionContext(point, map.ViewOptions.HitTolerance / view.Scale, map.VisibleLayers)
+        {
+            Scale = view.Scale, VisibleCategories = map.VisibleCategories, IncludeDisabled = map.IncludeDisabled
+        };
+    }
+
+    /// <summary>Reads the map canvas pixel under a map point after the next frames.</summary>
+    /// <param name="point">The map point.</param>
+    /// <returns>The RGB pixel, or null when the canvas cannot be captured.</returns>
+    private async Task<byte[]?> ReadMapPixelAsync(MapPoint point)
+    {
+        await Task.Delay(250);
+        var canvas = Find<FrameworkElement>(_host.Map, "Map.Viewport");
+        if (canvas is null || _host.Map.ViewState is not { } view || canvas.ActualWidth <= 0) return null;
+        var screen = view.ToScreen(point);
+        var bitmap = new RenderTargetBitmap();
+        await bitmap.RenderAsync(canvas);
+        var pixels = (await bitmap.GetPixelsAsync()).ToArray();
+        var x = (int)Math.Round(screen.X * bitmap.PixelWidth / canvas.ActualWidth);
+        var y = (int)Math.Round(screen.Y * bitmap.PixelHeight / canvas.ActualHeight);
+        if (x < 0 || y < 0 || x >= bitmap.PixelWidth || y >= bitmap.PixelHeight) return null;
+        var offset = (y * bitmap.PixelWidth + x) * 4;
+        return [pixels[offset + 2], pixels[offset + 1], pixels[offset]];
+    }
+
+    /// <summary>Blends an 8-bit color at an alpha over an opaque background.</summary>
+    /// <param name="color">The RGB color.</param>
+    /// <param name="alpha">The alpha, 0 to 255.</param>
+    /// <param name="background">The RGB background.</param>
+    /// <returns>The blended RGB color.</returns>
+    private static byte[] Blend(byte[] color, int alpha, byte[] background)
+    {
+        return color.Select((channel, index) =>
+            (byte)Math.Round((channel * alpha + background[index] * (255 - alpha)) / 255d)).ToArray();
+    }
+
+    /// <summary>Compares two colors within 12 levels per channel.</summary>
+    /// <param name="actual">The observed color, or null.</param>
+    /// <param name="expected">The expected color.</param>
+    /// <returns>True when every channel is within tolerance.</returns>
+    private static bool Near(byte[]? actual, byte[] expected)
+    {
+        return actual is not null && actual.Zip(expected).All(static pair => Math.Abs(pair.First - pair.Second) <= 12);
+    }
+
+    /// <summary>Formats a color for a receipt line.</summary>
+    /// <param name="color">The color, or null.</param>
+    /// <returns>The text.</returns>
+    private static string Describe(byte[]? color)
+    {
+        return color is null ? "unavailable" : string.Join(',', color);
+    }
+
+    /// <summary>Formats receipt detail invariantly.</summary>
+    /// <param name="text">The interpolated detail.</param>
+    /// <returns>The text.</returns>
+    private static string Format(FormattableString text)
+    {
+        return text.ToString(CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>Selects a combo box item through the combo box's and the item's automation peers.</summary>
+    /// <param name="combo">The combo box.</param>
+    /// <param name="item">The item.</param>
+    /// <returns>Whether the item became selected.</returns>
+    private static async Task<bool> SelectComboItemAsync(ComboBox combo, ComboBoxItem item)
+    {
+        var comboPeer = FrameworkElementAutomationPeer.CreatePeerForElement(combo);
+        if (comboPeer?.GetPattern(PatternInterface.ExpandCollapse) is IExpandCollapseProvider expander)
+        {
+            expander.Expand();
+            await WaitUntilAsync(() => item.IsLoaded);
+        }
+
+        if (FrameworkElementAutomationPeer.CreatePeerForElement(item)?.GetPattern(PatternInterface.SelectionItem) is
+            not ISelectionItemProvider selection) return false;
+        selection.Select();
+        if (comboPeer?.GetPattern(PatternInterface.ExpandCollapse) is IExpandCollapseProvider collapser &&
+            collapser.ExpandCollapseState == ExpandCollapseState.Expanded) collapser.Collapse();
+        return await WaitUntilAsync(() => ReferenceEquals(combo.SelectedItem, item));
+    }
+
+    /// <summary>Selects an item through its selection-item automation peer.</summary>
+    /// <param name="item">The item.</param>
+    private static void Select(UIElement item)
+    {
+        if (FrameworkElementAutomationPeer.CreatePeerForElement(item)?.GetPattern(PatternInterface.SelectionItem) is
+            not ISelectionItemProvider selection) throw new InvalidOperationException("The item cannot be selected.");
+        selection.Select();
+    }
+
+    /// <summary>Toggles a toggle button or check box through its automation peer.</summary>
+    /// <param name="toggle">The control.</param>
+    private static void Toggle(ToggleButton toggle)
+    {
+        if (FrameworkElementAutomationPeer.CreatePeerForElement(toggle)?.GetPattern(PatternInterface.Toggle) is
+            not IToggleProvider provider) throw new InvalidOperationException("The control cannot be toggled.");
+        provider.Toggle();
+    }
+
+    /// <summary>Sets a text box's text through its automation peer.</summary>
+    /// <param name="box">The text box.</param>
+    /// <param name="text">The text.</param>
+    private static void SetText(TextBox box, string text)
+    {
+        if (new TextBoxAutomationPeer(box).GetPattern(PatternInterface.Value) is not IValueProvider value)
+            throw new InvalidOperationException("The text box has no value pattern.");
+        value.SetValue(text);
+    }
+
+    /// <summary>Polls a condition on the UI thread until it holds or the deadline passes.</summary>
+    /// <param name="condition">The condition.</param>
+    /// <returns>Whether it held in time.</returns>
+    private static async Task<bool> WaitUntilAsync(Func<bool> condition)
+    {
+        var elapsed = Stopwatch.StartNew();
+        while (elapsed.Elapsed < Deadline)
+        {
+            if (condition()) return true;
+            await Task.Delay(30);
+        }
+
+        return condition();
+    }
+
+    /// <summary>Finds an element by automation identity, or fails the stage.</summary>
+    /// <typeparam name="T">The element type.</typeparam>
+    /// <param name="automationId">The identity.</param>
+    /// <param name="root">The subtree, by default the host.</param>
+    /// <returns>The element.</returns>
+    private T Require<T>(string automationId, DependencyObject? root = null) where T : DependencyObject
+    {
+        return Find<T>(root ?? _host, automationId) ??
+               (root is ComboBox combo ? combo.Items.OfType<T>().FirstOrDefault(item =>
+                   AutomationProperties.GetAutomationId(item) == automationId) : null) ??
+               throw new InvalidOperationException("Missing automation identity " + automationId + ".");
+    }
+
+    /// <summary>Finds an element by automation identity in a visual subtree.</summary>
+    /// <typeparam name="T">The element type.</typeparam>
+    /// <param name="root">The subtree.</param>
+    /// <param name="automationId">The identity.</param>
+    /// <returns>The element, or null.</returns>
+    private static T? Find<T>(DependencyObject root, string automationId) where T : DependencyObject
+    {
+        if (root is T match && AutomationProperties.GetAutomationId(root) == automationId) return match;
+        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++)
+            if (Find<T>(VisualTreeHelper.GetChild(root, index), automationId) is { } found)
+                return found;
+        return null;
+    }
+
+    /// <summary>Collects every element with a world viewer automation identity.</summary>
+    /// <param name="root">The subtree.</param>
+    /// <param name="elements">The collected elements.</param>
+    private static void Collect(DependencyObject root, List<FrameworkElement> elements)
+    {
+        if (root is FrameworkElement element &&
+            AutomationProperties.GetAutomationId(element).StartsWith("World", StringComparison.Ordinal))
+            elements.Add(element);
+        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++)
+            Collect(VisualTreeHelper.GetChild(root, index), elements);
+    }
+
+    /// <summary>Counts entry changes.</summary>
+    /// <param name="sender">The host.</param>
+    /// <param name="args">The change.</param>
+    private void OnEntryChanged(object? sender, WorldEntryChangedEventArgs args)
+    {
+        _entryChanges++;
+    }
+
+    /// <summary>Keeps the last selection.</summary>
+    /// <param name="sender">The host.</param>
+    /// <param name="args">The selection.</param>
+    private void OnSelectionChanged(object? sender, WorldViewerSelectionEventArgs args)
+    {
+        _lastSelection = args;
+    }
+
+    /// <summary>Retires the host and the graphics if the run did not, then the localization owner.</summary>
+    /// <returns>The retirement.</returns>
+    private async Task ReleaseOwnersAsync()
+    {
+        if (_run is not null) await _run;
+        if (!_hostReleased)
+        {
+            await _host.DisposeAsync();
+            _hostReleased = true;
+        }
+
+        if (!_graphicsReleased)
+        {
+            _graphics.Dispose();
+            _graphicsReleased = true;
+        }
+
+        _localization.Dispose();
+    }
+
+    /// <summary>Writes the summary line, closes the receipt and sets the exit code.</summary>
+    /// <param name="sender">The window.</param>
+    /// <param name="args">The close notification.</param>
+    private void OnClosed(object sender, WindowEventArgs args)
+    {
+        Closed -= OnClosed;
+        var released = _hostReleased && _graphicsReleased;
+        _trace.Complete(_completed, released);
+        var passed = _completed && released && _trace.Failures == 0 && _trace.WriteFailures == 0;
+        _trace.Dispose();
+        if (_runAndClose) Environment.ExitCode = passed ? 0 : 1;
+    }
+}

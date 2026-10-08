@@ -206,7 +206,7 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
         {
             _gallery.RequestsThumbnailsInList = false;
             _gallery.ViewMode = BrowserViewMode.List;
-            _tableHost.Width = 340;
+            _tableHost.Width = 276;
             _header.ColumnDefinitions[0].Width = new GridLength(460);
             _header.ColumnDefinitions[1].Width = new GridLength(1, GridUnitType.Star);
             _header.ColumnDefinitions[1].MinWidth = 180;
@@ -215,7 +215,7 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
             await SettleAsync();
             var scroll = TableScrollViewer();
             if (!Check("table-list-has-horizontal-overflow",
-                    await WaitUntilAsync(() => scroll.ScrollableWidth > 100), DescribeLayout(scroll)))
+                    await WaitUntilAsync(() => scroll.ScrollableWidth > scroll.ViewportWidth), DescribeLayout(scroll)))
             {
                 return;
             }
@@ -228,6 +228,7 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
                 await WaitUntilAsync(() => scroll.HorizontalOffset > 1 &&
                     FitsHorizontally(ElementBounds(finalSplitter), ElementBounds(_gallery))),
                 DescribeLayout(scroll));
+            CheckHeaderHitTest("final-splitter", finalSplitter);
             await SetTableOffsetsAsync(0, 0);
             var state = State();
             await SetTableOffsetsAsync(0, Math.Min(900, scroll.ScrollableHeight / 3), followHorizontalEnd: true);
@@ -298,7 +299,7 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
                 DescribeLayout(scroll));
             await SetTableOffsetsAsync(0, listY, followHorizontalEnd: true);
             await CheckTableAlignmentAsync("resized");
-            _tableHost.Width = 340;
+            _tableHost.Width = 276;
             await SettleAsync();
 
             // Replace while a List restoration is still queued, so an obsolete request cannot restore either axis.
@@ -402,6 +403,25 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
             aligned &= Math.Abs(headerX - rowX) <= 1;
         }
         Check("table-column-alignment-" + stage, aligned, DescribeTableGeometry(row));
+        if (stage != "origin")
+        {
+            CheckHeaderHitTest("final-header-" + stage, _kindHeader);
+        }
+    }
+
+    /// <summary>Checks native visible hit geometry, which transformed bounds alone cannot prove through layout clips.</summary>
+    /// <param name="stage">The stable transition and header-part name for the receipt.</param>
+    /// <param name="target">The trailing header button or splitter expected inside the viewport.</param>
+    private void CheckHeaderHitTest(string stage, FrameworkElement target)
+    {
+        var bounds = ElementBounds(target);
+        var point = new Point(bounds.X + bounds.Width / 2, bounds.Y + bounds.Height / 2);
+        var hits = VisualTreeHelper.FindElementsInHostCoordinates(point, _root).ToArray();
+        Check("table-visible-hit-" + stage,
+            FitsHorizontally(bounds, ElementBounds(_gallery)) &&
+            hits.Any(hit => ReferenceEquals(hit, target) || HasVisualAncestor(hit, target)),
+            string.Create(CultureInfo.InvariantCulture,
+                $"target={bounds}; point={point}; hits=[{string.Join(",", hits.Select(hit => hit.GetType().Name))}]"));
     }
 
     /// <summary>Finds a current native visible-index row without treating cached rows' stale transforms as visibility.</summary>
@@ -1238,6 +1258,11 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
     /// <summary>Creates the two sortable header columns whose widths the table copies into each row.</summary>
     private void BuildHeader()
     {
+        // Match consumer header chrome so the probe also exercises nonzero padding and rounded background clipping.
+        _header.Padding = new Thickness(8, 4, 8, 4);
+        _header.Margin = new Thickness(0, 0, 0, 4);
+        _header.CornerRadius = new CornerRadius(4);
+        _header.Background = (Brush)Application.Current.Resources["SystemControlBackgroundListLowBrush"];
         _header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(220) });
         _header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         foreach (var button in new[] { _nameHeader, _kindHeader })

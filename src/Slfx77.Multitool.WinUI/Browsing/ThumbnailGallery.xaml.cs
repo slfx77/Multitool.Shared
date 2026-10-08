@@ -375,6 +375,9 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     private void UpdateTableViewport()
     {
         var table = HasTableLayout;
+        // Arrange the translated header at its full schema width. A viewport-sized star slot would
+        // layout-clip the host before its transform, hiding reachable columns as that clip scrolls left.
+        ListHeaderColumn.Width = table ? GridLength.Auto : new GridLength(1, GridUnitType.Star);
         ScrollViewer.SetHorizontalScrollMode(Tiles, table ? ScrollMode.Enabled : ScrollMode.Disabled);
         ScrollViewer.SetHorizontalScrollBarVisibility(Tiles,
             table ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled);

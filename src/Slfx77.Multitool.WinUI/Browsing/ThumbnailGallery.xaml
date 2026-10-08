@@ -146,6 +146,9 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <Grid x:Name="ListHeaderViewport" SizeChanged="OnHeaderViewportSizeChanged">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="ListHeaderColumn" Width="*" />
+            </Grid.ColumnDefinitions>
             <ContentControl x:Name="ListHeaderHost" Visibility="Collapsed"
                             HorizontalContentAlignment="Stretch">
                 <ContentControl.RenderTransform>

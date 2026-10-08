@@ -3712,7 +3712,7 @@ defect; changing it would require preserving visible job status and cancellation
 ### Neversoft current migration (October 8)
 
 Canonical `NeversoftMultitool` on `migration/foundation-pin` has runtime
-`264b1bdb35f8fedbfdc7cc2046c13b8493ff2feb` and receipt `ecbdf1bf`. Recorded and
+`febe241bcdd8af2b4c2de7d49899398a33527f2c` and receipt `be55e8e8`. Recorded and
 working Shared pins both equal `00d66df3435dcf09575db0dabeffde7986f3942e`.
 Recovered common source is committed as `d938af3e`; aliases, GBC, CHK and the
 existing VID frame-mode fix have separate preservation commits. The verified
@@ -3732,13 +3732,14 @@ commit the remaining test redesign or claim a clean checkout.
 | STR video and converted MP4 playback | STR application decoder after optional FFmpeg; Windows-first admission and Shared native playback/sample ownership | Retained source/stage/cursors and exact references; individual compressed frames; preserved XA/timing/seek; original standalone sources retained for comparison | 78 focused passes/3 explicit VID1 cases unrun; Full portable930/0 then final test617/0, Windows323/0; no introduced final diagnostics. GUI first-frame/seek/replacement, whole-XA buffering and wider codec parity remain open |
 | VID1 custom codec and native playback | Portable adapter retains original ordering, variant rules, anchored seeks, PCM alignment and bounded startup queue | Windows-first chain and Shared native session replace the private GUI player/coordinator; original source/stage ownership retained | 56 focused passes, zero skips, including real provider/seek checks; Full portable928/0, test617/0, Windows323/0. GUI, whole-input/PCM streaming and additional audio-track decoding remain open |
 | Bitmap source, browser and conversion | Shared List/Thumbnail/search/checks/cache, bounded workers and ordered operation execution | Original source/nested occurrence lifetime, independent captured export leases, width-aware artwork, protected all-source output naming and common GUI/CLI helper | 69 focused passes, zero skips; Full portable311/0 plus tests617/0, Windows320/0. GUI, legacy full-image allocations, decoder latency, common wiring consolidation and wider qualification remain open |
-| Script export execution and retirement | Common portable QB/TRG adapter with Shared sequential/exclusive execution; original planners retained | Captured rows/parses, source/job publication guards, per-item errors, retained navigation and asynchronous window drain | 45 focused passes/zero skips; Full application311/0, tests617/0, Windows318/0. Actual GUI, shared source-session adoption, DDX/BON/ZIP/CUT borrowing, whole-script buffering and synchronous parser latency remain open |
+| Script source, details and export ownership | Common QB/TRG adapter, Shared sequential/exclusive jobs and latest-only details; original full-family source borrowing | Exact root/nested occurrences, independent export leases, source-aware window callbacks/drain, direct seekable TRG parsing and selected-file scope | 80 focused passes/zero skips; Full portable928/0 (application311, tests617), Windows318/0. GUI, root cleanup retry, QB/nonseekable buffering, parsed graphs and parser latency remain open |
 | Other browser, operation and native viewer paths | Existing shared controls and application adapters retained | Continue remaining adoption without replacing qualified game-specific behavior | Broader codec, material/animation, native inspection, GUI, quality and release checks remain open |
 
 The [application receipt](../../NeversoftMultitool/docs/foundation-reconciliation-20261007.md)
 ties results to the source and preserves earlier failures. Compact local manifests
 and logs remain in `TestOutput/nmt-reconciliation-20261007/`. No desktop automation
-was performed for this checkpoint.
+was performed for this checkpoint. Earlier cleanup-retry descriptions cover nested
+owners; the root BrowserSnapshot/lease/archive chain still needs the recorded repair.
 
 ### Other consumer checkpoint descriptions
 
@@ -3747,7 +3748,7 @@ source survey or claims that a Shared change has reached an unmodified pin.
 
 | Application | Actual shared instances | Application adapters and remaining extractions |
 | --- | --- | --- |
-| Neversoft | `NativeMediaPreview` in Audio/Video; `ImagePreviewControl` in Texture/Bitmap/Levels; Video/Textures/Bitmaps `BrowserFilterToolbar`, `ThumbnailGallery` and shared thumbnail worker/cache; Audio/STR/VID1/converted-MP4 `NativeMediaSession`, with progressive Audio waveform; common shell/settings/source controls; the local `FileTableBehavior` facade forwards sorting/sizing/copying to Shared | Remaining browser composition, options/progress and player/preparation/retirement ownership; `ModelViewerControl` and animation controls; game decoders and source interpretation remain adapters. Video, Textures, Audio and Bitmaps have snapshot-aware Explore callbacks; VID1 uses Shared with equivalent queue/preroll. Bitmap jobs/preview use Shared scheduling. Script export ownership is next; preserve its broader DDX/BON/ZIP/CUT archive catalog |
+| Neversoft | `NativeMediaPreview` in Audio/Video; `ImagePreviewControl` in Texture/Bitmap/Levels; Video/Textures/Bitmaps `BrowserFilterToolbar`, `ThumbnailGallery` and shared thumbnail worker/cache; Audio/STR/VID1/converted-MP4 `NativeMediaSession`, with progressive Audio waveform; common shell/settings/source controls; the local `FileTableBehavior` facade forwards sorting/sizing/copying to Shared | Remaining browser composition, options/progress and player/preparation/retirement ownership; `ModelViewerControl` and animation controls; game decoders and source interpretation remain adapters. Video, Textures, Audio and Bitmaps have snapshot-aware Explore callbacks; VID1 uses Shared with equivalent queue/preroll. Bitmap jobs/preview use Shared scheduling. Scripts now borrows the full DDX/BON/ZIP/CUT filesystem with independent export leases and shared detail scheduling; structured presentation and root cleanup retry remain |
 | Bethesda | Common shell/settings/source controls, presentation lifecycle and shared style aliases; asset/dialogue audio use `NativeMediaPreview` and `NativeMediaSession`; `AssetTreeSelection` uses `AssetCheckSelection<AssetNode>`; native asset previews use `NativeViewport` | Asset gallery/tree/cache/loading, image/frame-video controls; native game rendering/maps and domain tables/toolbars; dialogue identity and LIP inspection remain adapters |
 | Oregon Trail | Common shell/settings/source controls and `WindowLifetime`; `AssetCheckSelection<ScanNode>` and `CheckBoxState.Value`; `ImagePreviewControl` with continuous zoom; `NativeMediaPreview` for WAVE; `ExternalPlaybackTransport` for MCI | Tree/filter/table presentation, text inspection and conversion actions; image decoding and MCI source ownership remain adapters |
 

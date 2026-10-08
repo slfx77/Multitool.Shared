@@ -16,48 +16,46 @@ and both raster byte-admission overflows. All **78 Maps/Worlds tests pass**; Ful
 builds pass with existing diagnostic debt. The [integration receipt](docs/validation/world-viewer-s1-integration-20261007.md)
 records the source and validation boundary. This is portable contract integration;
 viewer adoption, visual/performance parity and release readiness remain open.
-Claim A map markers/legend proceeds on the peer-owned branch using a full-identity
-bridge to existing inspection targets. NMT/AWE pins remain **00d66df3**; no desktop
+Bethesda has since integrated claim A map markers/legend as 43c51374 and gallery
+hooks as 401535d8; their detailed evidence and subsequent claims are in the mailbox. NMT/AWE pins remain **00d66df3**; no desktop
 automation or peer branch/pin changes. Integration jobs are terminal and claims released.
 
-**Active: Neversoft workflow migration (October 8).** Script export runtime
-**264b1bdb35f8fedbfdc7cc2046c13b8493ff2feb**, receipt **ecbdf1bf**, retains recorded/working Shared
-**00d66df3435dcf09575db0dabeffde7986f3942e**. The preceding bitmap **a25baa25**,
-Audio/Textures **dc8bcc11**, STR **e228a5c8** and VID1 **f1144d1e** remain preserved.
-All fourteen script source/test files are committed; owned jobs are terminal.
-Original staged deletions and unrelated source/research/README changes remain.
+**Active: Neversoft workflow migration (October 8).** Script source-session runtime
+**febe241bcdd8af2b4c2de7d49899398a33527f2c**, receipt **be55e8e8**, retains recorded/working Shared
+**00d66df3435dcf09575db0dabeffde7986f3942e**. Eighteen owned source/test files are
+committed. Previous export, bitmap and media checkpoints remain preserved;
+original staging and unrelated source/research/README changes are untouched.
 
-**Delivered:** GUI and CLI execute the same QB/TRG export adapter through existing
-Shared executable contracts. Shared sequential execution and exclusive admission
-replace the GUI's private loop/gate. Captured rows, cached parses and output plans
-survive navigation. Source/job generations reject stale UI updates; per-item errors
-appear in tooltips/accessibility help; canceled rows settle. The window drains
-exports, scans and detail workers; navigation retains the pane and selection.
-Existing catalog formats and CLI discovery, naming, defaults, statistics and exits
-remain; CLI empty-QB rejection stays distinct from the existing GUI policy.
+**Delivered:** Scripts borrow Explore's original complete archive filesystem,
+including DDX/BON/ZIP/CUT, and retain original entry ordinals through nested scans,
+preview and independent exports. Shared latest-only scheduling replaces the detail
+task list. Source replacement drains browsing; accepted exports keep their inputs.
+Seekable TRG inputs parse directly without an encoded copy. Single-file opening
+clears sibling rows before parsing and survives a failed recursive folder scan.
+Unreadable archive candidates now remain visible with individual errors.
 
-**Verified:** All **45 focused tests pass, zero skipped**, including eleven new
-operation cases, exact legacy output comparisons, cached parses, partial failures,
-cancellation and buffered ZIP input after archive disposal/deletion. Full portable
-initial **949 warnings/1 error**, final test build **617/0** with application
-**311/0**. Windows initial missing namespace caused C#/XAML cascades, then **324/0**,
-finally **318/0** after six introduced findings were repaired. No final diagnostics
-in owned files; repository-wide debt remains. The fourteen-source/three-payload
-manifest is `TestOutput/nmt-reconciliation-20261007/script-source-manifest.json`.
+**Verified:** All **80 focused tests pass, zero skipped**, including sixteen new
+scanner/stream cases. Final Full portable **928 warnings/0 errors** (application
+311, tests 617); Windows **318/0**. No final owned-file diagnostics. Initial logs
+retain two portable findings, two Windows findings and the corrected single-file
+review issue. The eighteen-source/three-payload manifest is
+`TestOutput/nmt-reconciliation-20261007/script-session-source-manifest.json`.
 The [application receipt](../NeversoftMultitool/docs/foundation-reconciliation-20261007.md)
-links final logs and preserves initial failures.
+records behavior, checks and remaining acceptance.
 
-**Next:** Script source-session and structured presentation adoption must preserve
-the existing DDX/BON/ZIP/CUT coverage. Continue remaining common operations and
-native scenes without blocking on advanced AWE animation or unavailable desktop
-access. No Shared runtime or peer map/gallery/exact-rest overlap in this slice.
+**Next:** Repair the existing root-cleanup retry gap in canonical Shared
+BrowserLease/BrowserSnapshot/BrowserSession and NMT ExploreArchiveSource/
+ArchiveFileSystemBase, then deliberately adopt the tested pin. These paths do not
+overlap Bethesda's world host, presenter or camera-input claims. Continue structured
+script presentation, remaining common operations and native scenes independently
+of advanced AWE animation and unavailable desktop access.
 
-**Open:** Actual script export/cancel/replacement/error/language/navigation/shutdown
-interaction; archive session borrowing and whole-script buffering; synchronous
-parser cancellation latency. Prior bitmap/media GUI, allocations, additional codec
-tracks, source/presentation consolidation, native fidelity, quality and platform/
-release acceptance remain open. No active runtime claims, desktop interaction,
-WSL, backups, payload copies or publication.
+**Open:** Actual script browsing/export/cancel/replacement/localization/shutdown
+interaction; QB byte buffering, nonseekable TRG fallback, retained parsed graphs
+and synchronous parser latency. Nested cleanup retries work; existing root cleanup
+flags can falsely finalize a failed disposal, so end-to-end retry is not accepted.
+Prior media/browser GUI, native fidelity, quality and platform/release gates remain
+open. Owned jobs are terminal; no desktop, WSL, backups, payload copies or publication.
 
 AWE remains clean at **0a7873b9c1f13c3617ccf12bd6011e608b0d4e5c**, pin
 **00d66df3**, with its [committed handoff](docs/awe-common-implementation-handoff-20261007.md).

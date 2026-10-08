@@ -3712,8 +3712,8 @@ defect; changing it would require preserving visible job status and cancellation
 ### Neversoft current migration (October 8)
 
 Canonical `NeversoftMultitool` on `migration/foundation-pin` has adoption
-`30a67701` (Texture operation), `cb5fb467` (Video spacing) and receipt `562977cf`. Recorded and
-working Shared pins both equal `a09315f72354c95d6c9f3e9d39be98eada9c8fe7`.
+`c9fd68f5` (table adoption), `f988e3e8` (DS output) and receipt `95f92c1c`. Recorded and
+working Shared pins both equal `52c3ca3765dbeb5a43dfae170124606eb5c7a185`.
 Component rows retain the source and results of their own recorded checks; the
 latest Texture/layout checks do not revalidate every earlier workflow.
 Recovered common source is committed as `d938af3e`; aliases, GBC, CHK and the
@@ -3749,13 +3749,14 @@ commit the remaining test redesign or claim a clean checkout.
 | Audio column spacing | Native margins and trimming | NMTe21e4bee separates Duration, Size and Status | Actual successful conversion screenshot; wider narrow/localized layout remains open |
 | Audio batches | Shared SequentialOperation and OwnedSequentialJob | NMT c0526c91/63bdc9e4 preserve CLI reporting boundaries and GUI completed-output accounting | 40 focused passes; Windows346/0; actual conversion/row retention/clock reset/closure pass. Large-batch GUI cancellation remains open |
 | Video batches | Shared SequentialOperation and OwnedSequentialJob | NMT8b14330b/523e6e6b preserve CLI boundaries, confirmed outputs and retained source cleanup | 34 focused passes; Windows346/0; identical synthetic GUI/CLI MP4, retained row and exit0. Real-game fidelity and loaded cancellation remain open |
-| Texture export dispatch | Existing Shared executable contract; one portable application operation | NMT30a67701 preserves GUI/PSX CLI source policies, format helpers and four-worker batch | 36 focused passes/33 explicit cases unrun; actual GUI/CLI PNG/DDS bytes, retained row/options and exit0 pass. Other CLI routes, buffering and batch ownership remain |
+| Texture export dispatch | Existing Shared executable contract; one portable application operation and DS writer | NMT30a67701/a23f27bd share PSX/NGC dispatch; c15d102f retains four-worker terminal results; f988e3e8 shares DS output | Earlier36/28 focused passes and actual GUI/CLI PNG/DDS retention remain source-specific. DS34 passes/six explicit cases unrun; distinct caller failure policies retained. Forced retirement races, corpus/buffering and wider gates remain |
 | Video default spacing | Native pane allocation, gutters, trimming and tooltips | NMTcb5fb467 | Actual default columns readable; narrow/localized horizontal reachability remains Shared work |
+| Native table reachability | Shared e3cf496c/52c3ca37 native scroller, complete column widths and retained view offsets | NMTc9fd68f5 and balanced Texture columns | First actual consumer exposed layout clipping; repaired59 native checks and actual narrow/mode/navigation/check retention pass. Other consumers and wider DPI/theme checks remain |
 | Other browser, operation and native viewer paths | Existing shared controls and application adapters retained | Continue remaining adoption without replacing qualified game-specific behavior | Broader codec, material/animation, native inspection, GUI, quality and release checks remain open |
 
 The [application receipt](../../NeversoftMultitool/docs/foundation-reconciliation-20261007.md)
 ties results to the source and preserves earlier failures. Compact local manifests
-and logs remain in `TestOutput/nmt-reconciliation-20261007/`. The structured-script increment has eleven actual GUI checks and three reviewed screenshots; earlier component interaction gaps remain. Root BrowserSnapshot/lease/archive retries are integrated in NMT. Shared7115012f/69c3d9f7 and AWE01ad8c6 subsequently integrate source-load and binding/pane/window retirement; their own receipt records the validation boundary. Shared table horizontal reachability is active; NMT retains its verified pin. Texture batch terminal-result reconciliation is the next scoped operation step, preserving four-worker scheduling. Retaining an object behind a permanently faulted shutdown task is not a retry route.
+and logs remain in `TestOutput/nmt-reconciliation-20261007/`. The structured-script increment has eleven actual GUI checks and three reviewed screenshots; earlier component interaction gaps remain. Root BrowserSnapshot/lease/archive retries are integrated in NMT. Shared7115012f/69c3d9f7 and AWE01ad8c6 subsequently integrate source-load and binding/pane/window retirement; their own receipt records the validation boundary. Shared table reachability and Texture terminal results are adopted with the component evidence above. Models/Levels conversion-result reconciliation is active, preserving existing processing and source ownership; advanced rendering remains a separate fidelity track. Retaining an object behind a permanently faulted shutdown task is not a retry route.
 
 ### Other consumer checkpoint descriptions
 

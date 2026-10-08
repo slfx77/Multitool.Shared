@@ -168,6 +168,9 @@ public sealed partial class App : Application, IAsyncDisposable
                 : arguments.Length is 3 or 4 && arguments[1] == "--gallery-context-probe" &&
                     (arguments.Length == 3 || arguments[3] == "--physical-input")
                 ? new GalleryContextProbeWindow(arguments[2], arguments.Length == 4)
+                : arguments.Length is 3 or 4 && arguments[1] == "--world-viewer-probe" &&
+                    (arguments.Length == 3 || arguments[3] == "--run-and-close")
+                ? new Worlds.WorldViewerProbeWindow(arguments[2], arguments.Length == 4)
                 : new GalleryWindow();
             _window.Activate();
         }

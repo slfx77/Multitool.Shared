@@ -426,3 +426,116 @@ checkboxes such as "Map markers", "Initially disabled") bind to one map and foll
 - Glyph and icon art (S3.9), right and middle click inspection with `PanButtons.Any`,
   unnormalized diagonal keyboard panning and the R-key text-entry guard (S3.6), tile
   streaming (S3.7) and view rasters (S3.11) are later slices.
+
+## S3 host and S4.1 presenter (slices S3.4, S4.1 and S3.5)
+
+October 8, 2026, under Bethesda's claim B on canonical `401535d8` (S1 and claim A
+integrated). Built and tested that day: Full-analyzer builds of Core.Tests, WinUI.Tests and the
+ControlGallery with zero errors (ten introduced warnings fixed; the theme URI and the probe
+route keep the warnings their existing siblings carry); Core 5,709 passed, 2 skipped and the
+base's 14 Granny and scene-certificate failures, the 40 new Worlds tests included; WinUI.Tests
+199 of 199. Not yet run: the `--world-viewer-probe` desktop probe, so every statement about
+on-screen behavior below is the designed behavior until it runs. The slices add the
+host that shows a world catalog with its 2D map and 3D scene, the shared default 3D
+presenter, the Core logic both rely on, and a ControlGallery probe.
+
+### Host (`WinUI/Worlds/WorldViewerHost`)
+
+- Three columns: the catalog (300 DIPs, at least 200, hidden by `ShowCatalogPane`), the
+  viewer (at least 400) and the side panel (520, at least 380), with the shared column
+  splitters and `PanelWidthClamp` between them. The side panel is a `SelectorBar` with
+  Settings, Inspection and Export; each tab keeps its content instances, so switching the
+  view swaps content without rebuilding it.
+- `SetSourceAsync` loads the catalog of an `IWorldDocumentSource` and opens its first entry
+  that offers a view. `SelectEntryAsync` cancels the previous entry's loads, loads the map
+  first and the scene only when the 3D view is first shown, and keeps both while the entry
+  stays open. Adapters are called on the thread pool. Every result is checked against the
+  request and the source's current generation (`Core/Worlds/WorldViewerSession`); when the
+  source's generation changes under an open entry, the catalog reloads once.
+- The catalog pane (`WorldCatalogPane`) is a lazily populated `TreeView` of groups, entries
+  and child entries in catalog order, labeled "Label (Detail), N", with entries that offer
+  no view marked "no map linked" and refused when activated. Search is debounced by 200 ms
+  and runs through `Core/Worlds/WorldCatalogFilter`: every term must occur, ignoring case
+  (ordinal, invariant), in the label or the detail; matches keep their group path and parent
+  entries; up to 500 matches are expanded. Activation (click or Enter) opens an entry; arrow
+  keys only move the focus.
+- The 2D/3D choice (`World.ViewMode`) appears only for entries offering both views.
+  `TrySetMode` captures the place from the view still on screen (`WorldFocusTransfer`): from
+  the map, the view center clamped into the entry's `DefaultFrame` (else the map bounds)
+  moves the 3D eye there, keeping height, view direction and lens; from the scene, the eye's
+  map position (unclamped) centers the map at its current zoom. A focus for a 3D view that
+  is still preparing waits until the presenter reports ready, as `NativeSceneMapCoordinator`
+  defers its focus.
+- Selection is by element identity in both views. A 2D selection maps through the map
+  presentation's `IWorldElementTargets`; a 3D pick reports the element of the picked
+  placement. `SelectElement` and `NavigateToElement` act on the view shown (the map frames
+  a materialized marker the way the World tab frames a reference: four radii of half a cell,
+  or the larger of three footprint extents and a quarter cell); the selection travels with a
+  switch. `SelectionChanged` carries the element, the view's own `InspectionTarget`, the
+  consumer's `MapInspectionDetails` and the origin; a click brings the Inspection tab
+  forward.
+- Panels: Settings shows `MapLayerSettingsPanel` in 2D or the presenter's camera settings in
+  3D, then the consumer's content from `IWorldViewerPanelProvider`; Inspection shows the
+  consumer's content for the selection, else the map's inspection card (2D) or a shared card
+  fed by `WorldScenePresentation.DescribeElement` (3D); Export shows consumer content, else a
+  placeholder.
+- The host is `IAsyncDisposable`: it owns the presenters its factory returns and awaits
+  their native retirement.
+
+### Default 3D presenter (`WinUI.Direct3D12/Worlds/NativeWorldScenePresenter`)
+
+- `Core/Worlds/WorldSceneCompositionPlan` keeps the placed instances that are not disabled,
+  helpers or level-of-detail stand-ins (each optional), in document order, and lists each
+  model key once. Scenes over 4,096 placements, scenes that only stream cells and scenes
+  with nothing to show are refused with a visible message; billboards, lights, water and
+  streamed cells beside placed instances are noted, not drawn.
+- Each key loads once through the scene's `IWorldSceneContentProvider`; `ModelSceneComposer`
+  composes the placements into one `ModelDocument` sharing every model's geometry (D2). The
+  composed scene opens in `NativeSceneView` through its public members, with
+  `NativeSceneCameraInput` and `NativeSceneCameraControls` (no Scenes file is changed).
+- `Core/Worlds/WorldSceneCameraPlan`: units with provenance scale the World tab's camera
+  constants to their physical size (exactly the Bethesda values for Bethesda units, a 1.6 m
+  eye for meters); unknown units scale with the scene. The start camera is the document's
+  `StartPose` (kept 0.005 rad off the poles), else a view of the whole scene from 35 degrees
+  above its south side. The lens is 60 degrees with a near plane of 16 scaled units. The
+  scene opens in Fly; walking uses the document's `Collision`, else the shown geometry.
+- Selection uses the presenter's own element domain (one occurrence per selectable placement,
+  `MaterializedMarkerTargets.FromElements`, full 64-bit identities, scoped to the scene
+  document, the entry's source generation and the composed document). A pick maps the picked
+  node to its placement (`Core/Worlds/WorldSceneCompositionMap`); a selection by identity is
+  also shown as the native outline once the native picker's domain exists and matches the
+  map's numbering of its occurrences.
+
+### Probe
+
+`--world-viewer-probe <receipt.jsonl> [--run-and-close]` in the ControlGallery drives the host
+and the default presenter on a synthetic source through automation peers and public members
+only, and records each check as one JSON line; see the ControlGallery README.
+
+### Differences from the World tab
+
+- The catalog is a searchable tree pane instead of the toolbar combo and overlay browsers;
+  the toolbar layout with per-group browsers is S3.12.
+- The default presenter is the shared scene renderer, not the World tab's 3D renderer: no
+  sky, terrain, water, lights, cell streaming, HUD, projections or draw distance. The World
+  tab's renderer plugs in later as a consumer presenter (S4.3).
+- The 3D view also offers Orbit (an allowed extra) and uses the shared camera input's mouse
+  mapping until S4.2; the World tab's absolute look rate, right-click Back and key commands
+  are not reproduced yet.
+- 3D focus capture uses the eye (the World tab's rule); the 2D center is clamped to the
+  entry's `DefaultFrame` before it moves the eye, as the World tab clamps to the occupied
+  cells.
+
+### Remaining gaps
+
+- Navigation history (S3.6), the toolbar catalog layout and child-entry browser (S3.12), 2D
+  export (S3.13) and 3D export (S4.7).
+- 3D: chunk streaming, billboards, lights and water in the default renderer (S4.6); the
+  generic consumer viewport, HUD and settings (S4.3); projection presets (S4.4); picking
+  orchestration with cycling and history (S4.5). A selection by identity shows the native
+  outline only after the native picker has prepared its domain, which today happens on the
+  first pick; the presenter keeps the selection either way.
+- `NavigateToElement` in 2D frames materialized markers only; markers known only to an
+  `IMapMarkerSource` are selected but not framed until marker sources gain a lookup.
+- Repeated-click cycling and the pick-to-Inspection switch are not exercised by the probe
+  (they need pointer input or the marker automation peers of S3.14).

@@ -32,5 +32,9 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeVideoProfilePolicy.cs" Link="Playback/NativeVideoProfilePolicy.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeMediaUnsupportedException.cs" Link="Playback/NativeMediaUnsupportedException.cs" />
     <Compile Include="..\..\src\Slfx77.Multitool.WinUI.Direct3D12\Scenes\NativeSceneCameraCleanupAction.cs" Link="NativeSceneCameraCleanupAction.cs" />
+    <!-- Pin the viewport camera key table, gestures and gains against the World tab without XAML or a dispatcher. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/ViewportCameraInputPolicy.cs" Link="Rendering/ViewportCameraInputPolicy.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/ViewportPointerBinding.cs" Link="Rendering/ViewportPointerBinding.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/ViewportKeyCommand.cs" Link="Rendering/ViewportKeyCommand.cs" />
   </ItemGroup>
 </Project>

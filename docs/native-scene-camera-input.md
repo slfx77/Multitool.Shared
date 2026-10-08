@@ -25,8 +25,10 @@ Left mouse orbits; middle and right mouse pan. Ctrl/Shift optionally swaps the a
 at press time. The action remains fixed until release. One mouse pointer with exactly
 one initiating button is admitted. Additional buttons, loss of that button, native
 capture loss/cancellation, or a lifecycle departure cancel the gesture. Touch, pen,
-keyboard navigation, inertia, fly/walk/jump, collision, cursor-centered zoom, named
-views and projection changes are not supplied.
+inertia and cursor-centered zoom are not supplied. Fly, walk, jump and collision
+(keyboard movement), named views, projection changes and framing are; see "Fly, walk
+and keyboard movement" and the public commands below. In fly and walk modes the left
+drag looks around the eye instead of orbiting the pivot.
 
 Left-button movement must cross the explicit DIP threshold before a camera update.
 Middle/right gestures apply movement immediately and can never emit a click. Crossing is
@@ -43,7 +45,9 @@ actual panel/surface ratio and passes those dimensions to `CameraNavigation.Pan`
 No extra DPI multiplier is applied.
 
 Vertical wheel input, outside a held drag, uses
-`Pow(wheelFactorPerDetent, rawWheelDelta / 120d)`. Positive detents move inward.
+`Pow(wheelFactorPerDetent, rawWheelDelta / 120d)` in orbit mode; in fly and walk
+modes each event instead changes that mode's speed by `rawWheelDelta / 120` steps at
+once. Positive detents move inward.
 Perspective changes eye distance; orthographic changes full view height. Pivot,
 clipping distances and perspective field of view remain subject to the existing Core
 contract. Horizontal wheel input is ignored. No wheel event is synthesized and no
@@ -72,6 +76,57 @@ admission of a published result, not exact-real-number angular representation.
 `WithCamera` preserves the stored background and lighting components exactly. Each
 successful input appearance invalidates old presentation proof, but that intentional
 gap does not cancel the continuing source/gesture.
+
+## Fly, walk and keyboard movement
+
+`Bind(state, motionOptions, collision, sourceCancellation)` supplies movement units,
+speeds, physics and world up as `CameraMotionOptions`, plus an optional borrowed
+`ICameraCollisionProvider`. The compatibility `Bind(state)` uses the classic-unit
+defaults. `SetMode` selects orbit (every new binding starts there), fly, or walk; walk
+requires a provider that samples ground (`CanWalk`). A mode change keeps both speeds
+and clears walk physics; a walking camera is seated on the ground by its next movement
+tick, not by `SetMode` itself. Movement is `CameraMotion.Advance` (see
+`camera-navigation.md`).
+
+Keys move the camera only while the viewport has keyboard focus and its window is in
+the foreground, and never in orbit mode: W/S forward and back, D/A right and left, E/Q
+up and down along world up (walking ignores that axis), Shift faster, Ctrl slower,
+and Space jumps (admitted only while walking). A 16 ms dispatcher timer runs while a
+movement key is held or the camera walks and passes the raw elapsed time, bounded by
+the motion's `MaximumDeltaSeconds`, without further filtering. Each tick drops held
+keys whose physical key is up, so a release outside the viewport cannot leave
+movement running. Home and R frame the scene; Escape cancels the gesture and held
+keys. In fly and walk modes the left drag looks with
+`OrbitRadiansPerHeight * delta / panelHeight` radians, a zero-time motion sample.
+
+## Shared input policy and the frame-driven layer
+
+The rules above that are pure arithmetic (the movement keys and their axes, the drag
+and stationary-click distances, the look gain, wheel steps and dolly factor, the
+button mask, the in-panel test and the Ctrl/Shift swap) are evaluated through
+`Slfx77.Multitool.WinUI.Rendering.ViewportCameraInputPolicy`, the same policy the
+decoupled `ViewportCameraInput` uses. This owner calls its own variants
+(`ReachesDragThreshold`, `IsWithinClickDistance`, `LookPerHeight`) with the same
+expressions as before, so its public API and every observable result are unchanged;
+`--scene-camera-gallery` is the regression route for that claim.
+
+`ViewportCameraInput` (slice S4.2 of the world viewer) is camera input bound to any
+viewport control rather than to a `NativeSceneView`. With
+`ViewportCameraInputOptions.WorldTab` it reproduces Bethesda Multitool's World tab:
+the renderer calls `AdvanceFrame` once per frame after its frame-slot wait, the
+interval passes through `FrameDeltaFilter` (median of three, then the ceiling), mouse
+look is 0.003 radians per DIP from the first movement, a press is a click unless it
+moves strictly more than 4 DIPs, a right click steps back through the selection, the
+wheel speed accumulates per frame, and the World tab's key table (F, R/Home, Escape,
+E and Q while walking, Page Up and Page Down, host digits) is reported through
+`KeyCommand`. Its key table, gestures, gains and timestep are pinned headlessly by
+`ViewportCameraInputPolicyTests` and `FrameDeltaFilterTests`.
+
+Verified October 8, 2026 from canonical `401535d8`: Full-analyzer builds of Core.Tests,
+WinUI.Tests and the ControlGallery with zero errors and no warning on a changed line;
+Core 5,687 passed, 2 skipped and the base's 14 Granny/scene-certificate failures;
+WinUI.Tests 256 of 256, including both new classes. Not yet run: the
+`--scene-camera-gallery` desktop regression and any desktop use of `ViewportCameraInput`.
 
 ## Source and camera authority
 

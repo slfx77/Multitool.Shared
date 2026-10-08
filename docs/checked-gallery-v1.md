@@ -119,5 +119,10 @@ press real keys in the probe's foreground window: the table's own Copy without
 a subscriber, the merged menu with the Name and Kind cell values, pointer and
 container placement, Thumbnail-mode right-click, Shift+F10, the Menu key and
 the table menu after disposal. Run that variant only in an announced session
-nobody is using. Every check is **UNRUN**: this change was authored without a
-build, test run or native launch.
+nobody is using.
+
+Verified October 8, 2026 on canonical `ee3376bb` merged in: Full-analyzer builds
+of WinUI.Tests and the ControlGallery with zero errors (the new probe route adds
+one S3358, as every route of the existing nested-conditional dispatch does) and
+WinUI.Tests 199 of 199. The probe's 41 checks are still **UNRUN**: they launch a
+window and wait for an announced owner desktop slot.

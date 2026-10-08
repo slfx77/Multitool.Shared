@@ -12,6 +12,7 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Presentation;
+using Slfx77.Multitool.WinUI.Browsing;
 using Slfx77.Multitool.WinUI.Localization;
 using static Slfx77.Multitool.WinUI.Tables.FileTableBehavior;
 
@@ -24,6 +25,7 @@ internal sealed class TableState : IDisposable
     private const double CellFitPadding = 8;
     private const double SortGlyphAllowance = 18;
     private readonly List<(ColumnDefinition Column, long Token)> _columnCallbacks = [];
+    private readonly Func<ContextRequestedEventArgs, MenuFlyoutItemBase?> _galleryCopyItem;
     private readonly List<HeaderRegistration> _headers = [];
 
     private readonly Grid _host;
@@ -31,6 +33,7 @@ internal sealed class TableState : IDisposable
     private bool _ascending = true;
     private bool _changingSource;
     private bool _enabled;
+    private ThumbnailGallery? _gallery;
     private Grid? _header;
     private ListViewBase? _listView;
     private LocalizationController? _localization;
@@ -47,6 +50,7 @@ internal sealed class TableState : IDisposable
     public TableState(Grid host)
     {
         _host = host;
+        _galleryCopyItem = CreateGalleryCopyItem;
     }
 
     /// <summary>Identifies source replacement and synchronous or deferred projection notifications.</summary>
@@ -176,7 +180,20 @@ internal sealed class TableState : IDisposable
         _header.SizeChanged += Header_SizeChanged;
         _listView.ContainerContentChanging += ListView_ContainerContentChanging;
         _listView.RightTapped += ListView_RightTapped;
+        AttachGallery();
         QueueColumnSync();
+    }
+
+    /// <summary>Offers the cell Copy to a shared gallery whose native item view is this table's, if one owns it.</summary>
+    /// <remarks>Tables over an application's own list view find no gallery and keep their own Copy menu.</remarks>
+    private void AttachGallery()
+    {
+        var view = _listView;
+        _gallery = view == null
+            ? null
+            : FindAncestor(view, element =>
+                element is ThumbnailGallery gallery && ReferenceEquals(gallery.ItemsView, view)) as ThumbnailGallery;
+        _gallery?.AttachTableCopy(_galleryCopyItem);
     }
 
     /// <summary>Detaches mounted localization, header, item-view and width callbacks without mutating source rows.</summary>
@@ -201,6 +218,9 @@ internal sealed class TableState : IDisposable
             _listView.ContainerContentChanging -= ListView_ContainerContentChanging;
             _listView.RightTapped -= ListView_RightTapped;
         }
+
+        _gallery?.DetachTableCopy(_galleryCopyItem);
+        _gallery = null;
 
         foreach (var registration in _headers)
         {
@@ -794,9 +814,14 @@ internal sealed class TableState : IDisposable
     /// <summary>Opens a localized Copy action for the actual cell under the pointer without changing its text payload.</summary>
     /// <param name="sender">The existing object raising the notification.</param>
     /// <param name="e">The current native or collection notification.</param>
+    /// <remarks>
+    ///     A gallery whose application adds item commands composes the one menu for its tiles and asks for this Copy
+    ///     through <see cref="CreateGalleryCopyItem" />, so the table opens nothing there.
+    /// </remarks>
     private void ListView_RightTapped(object sender, RightTappedRoutedEventArgs e)
     {
-        if (_listView == null || e.OriginalSource is not DependencyObject source)
+        if (_listView == null || e.OriginalSource is not DependencyObject source ||
+            _gallery?.HandlesItemContext(source) == true)
         {
             return;
         }
@@ -817,20 +842,62 @@ internal sealed class TableState : IDisposable
             return;
         }
 
-        var copyItem = new MenuFlyoutItem { Text = _strings.GetString("Table.Copy") };
-        if (_localization is { } localization)
-            localization.Bind(copyItem, MenuFlyoutItem.TextProperty, catalog =>
-                SharedStrings.Create(catalog.Culture, localization.Language.IsPseudoLocalized).GetString("Table.Copy"));
-        copyItem.Click += (_, _) => CopyText(value);
-
         var flyout = new MenuFlyout();
-        flyout.Items.Add(copyItem);
+        flyout.Items.Add(CreateCopyItem(value));
         flyout.ShowAt(anchor, new FlyoutShowOptions
         {
             Position = e.GetPosition(anchor),
             ShowMode = FlyoutShowMode.Transient
         });
         e.Handled = true;
+    }
+
+    /// <summary>Creates the table's localized Copy item for the cell under a gallery-composed pointer gesture.</summary>
+    /// <param name="args">The gallery's validated gesture on one of its current tiles.</param>
+    /// <returns>
+    ///     The Copy item, whose help text is the exact value it copies, or null for a keyboard gesture, which names no
+    ///     cell, or when no text lies under the pointer.
+    /// </returns>
+    private MenuFlyoutItem? CreateGalleryCopyItem(ContextRequestedEventArgs args)
+    {
+        if (!_started || _listView == null || args.OriginalSource is not DependencyObject source ||
+            !args.TryGetPosition(_listView, out _))
+        {
+            return null;
+        }
+
+        string? value = null;
+        if (FindAncestor(source, element => element is Grid grid && GetIsRow(grid)) is not Grid row)
+        {
+            value = GetDisplayedString(FindAncestor(source, IsTextualElement));
+        }
+        else if (args.TryGetPosition(row, out var point))
+        {
+            value = GetCellValue(row, point);
+        }
+
+        if (string.IsNullOrEmpty(value))
+        {
+            return null;
+        }
+
+        // Beside the application's own copy commands, the help text tells which value this Copy takes.
+        var copyItem = CreateCopyItem(value);
+        AutomationProperties.SetHelpText(copyItem, value);
+        return copyItem;
+    }
+
+    /// <summary>Creates the localized Copy item that follows the display language and copies one exact value.</summary>
+    /// <param name="value">The displayed cell text captured when the gesture occurred.</param>
+    /// <returns>A new, unparented menu item.</returns>
+    private MenuFlyoutItem CreateCopyItem(string value)
+    {
+        var copyItem = new MenuFlyoutItem { Text = _strings.GetString("Table.Copy") };
+        if (_localization is { } localization)
+            localization.Bind(copyItem, MenuFlyoutItem.TextProperty, catalog =>
+                SharedStrings.Create(catalog.Culture, localization.Language.IsPseudoLocalized).GetString("Table.Copy"));
+        copyItem.Click += (_, _) => CopyText(value);
+        return copyItem;
     }
 
     /// <summary>Finds the pointer column and returns the first available displayed text from a cell spanning that column.</summary>

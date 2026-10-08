@@ -1,9 +1,12 @@
 using System.Collections;
 using System.Collections.Specialized;
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Data;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Slfx77.Multitool.Core.Browsing;
 using Slfx77.Multitool.WinUI.Controls;
@@ -40,9 +43,11 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     private INotifyCollectionChanged? _observedGroups;
     private INotifyCollectionChanged? _observedSource;
     private double? _pendingOffset;
+    private bool _requestsThumbnailsInList;
+    private Func<ContextRequestedEventArgs, MenuFlyoutItemBase?>? _tableCopyItem;
     private BrowserViewMode _viewMode = BrowserViewMode.Thumbnails;
 
-    /// <summary>Creates the retained native gallery, tile template and recycling subscriptions.</summary>
+    /// <summary>Creates the retained native gallery, tile template, recycling and context-gesture subscriptions.</summary>
     public ThumbnailGallery()
     {
         InitializeComponent();
@@ -53,6 +58,8 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         };
         _itemsSourceToken =
             Tiles.RegisterPropertyChangedCallback(ItemsControl.ItemsSourceProperty, OnItemsSourceChanged);
+        // Subscribed before any consumer handler, so a composed menu marks the gesture handled first.
+        Tiles.ContextRequested += OnTilesContextRequested;
     }
 
     /// <summary>The native view used for source binding, preview focus, keyboard navigation and scrolling.</summary>
@@ -120,7 +127,32 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         }
     }
 
-    /// <summary>Detaches recycling callbacks and releases every realized tile's native bitmap.</summary>
+    /// <summary>Whether List mode realizes tiles and raises <see cref="ThumbnailRequested" /> as Thumbnail mode does.</summary>
+    /// <remarks>
+    ///     False by default: rows request no artwork and hold no bitmap. Enable it when a list template shows loader
+    ///     results, such as artwork or inspected media metadata. Changing it in List mode applies to the rows already
+    ///     realized: true realizes each one and requests it once, false releases every realized bitmap. Recycling,
+    ///     source replacement and mode changes release realized tiles exactly as in Thumbnail mode, which this value does
+    ///     not affect.
+    /// </remarks>
+    public bool RequestsThumbnailsInList
+    {
+        get => _requestsThumbnailsInList;
+        set
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            if (_requestsThumbnailsInList == value) return;
+            _requestsThumbnailsInList = value;
+            if (_viewMode != BrowserViewMode.List) return;
+            if (value) RequestRealizedContainers();
+            else ReleaseRealizedTiles();
+        }
+    }
+
+    /// <summary>Whether the current presentation realizes tiles and requests their thumbnails.</summary>
+    private bool RequestsThumbnails => _viewMode == BrowserViewMode.Thumbnails || _requestsThumbnailsInList;
+
+    /// <summary>Detaches recycling and context callbacks and releases every realized tile's native bitmap.</summary>
     /// <remarks>The caller retires its source loader before disposing this view. Repeated disposal is harmless.</remarks>
     public void Dispose()
     {
@@ -128,6 +160,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         _disposed = true;
         CancelScrollRestore();
         Tiles.ContainerContentChanging -= OnContainerContentChanging;
+        Tiles.ContextRequested -= OnTilesContextRequested;
         Tiles.UnregisterPropertyChangedCallback(ItemsControl.ItemsSourceProperty, _itemsSourceToken);
         if (_observedSource is not null) _observedSource.CollectionChanged -= OnItemsChanged;
         _observedSource = null;
@@ -135,6 +168,8 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         ThumbnailRequested = null;
         ViewModeChanged = null;
         GroupExpansionRequested = null;
+        ItemContextRequested = null;
+        _tableCopyItem = null;
         ReleaseRealizedTiles();
         ListHeaderHost.Content = null;
         _listHeader = null;
@@ -159,6 +194,18 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
 
     /// <summary>Requests an application-owned expansion change without selecting or previewing a leaf.</summary>
     public event EventHandler<ThumbnailGroup>? GroupExpansionRequested;
+
+    /// <summary>Collects application commands for a context gesture on one current tile, in either presentation.</summary>
+    /// <remarks>
+    ///     Raised on the UI thread for a right-click, press and hold, Shift+F10 or the Menu key, after the gesture's tile
+    ///     passes the same current-membership and recycled-container checks as <see cref="ApplyExportCheck" />; a stale
+    ///     visual or replaced source raises nothing. The gallery shows one menu of the added items, at the pointer or
+    ///     beside the focused tile, and marks the gesture handled. When a shared table owns this gallery's item view, a
+    ///     pointer gesture in List mode appends that table's localized Copy after a separator, and the table opens no
+    ///     menu of its own for tiles. Nothing is shown when no entry exists. Selection, preview and export checks are
+    ///     never changed.
+    /// </remarks>
+    public event EventHandler<ThumbnailContextRequestedEventArgs>? ItemContextRequested;
 
     /// <summary>Presents existing group and leaf objects through the native grouped view.</summary>
     /// <param name="groups">
@@ -251,7 +298,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         ArgumentNullException.ThrowIfNull(checkBox);
         try
         {
-            if (_disposed || !IsCurrentCheckContainer(checkBox, out var container)) return;
+            if (_disposed || !IsCurrentVisual(checkBox, out var container)) return;
             switch (checkBox.DataContext)
             {
                 case ThumbnailTile tile when tile.CanCheck && container is not null &&
@@ -275,21 +322,113 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         }
     }
 
-    /// <summary>Admits only checks still inside this native view, independently of thumbnail decoding.</summary>
-    /// <param name="checkBox">The activating checkbox, possibly retained after recycling.</param>
+    /// <summary>Admits only checks and gestures still inside this native view, independently of thumbnail decoding.</summary>
+    /// <param name="element">The activating checkbox or gesture source, possibly retained after recycling.</param>
     /// <param name="container">Its nearest tile container, or null for a group header.</param>
-    /// <returns>True when the loaded checkbox's visual ancestry reaches the current gallery view.</returns>
-    private bool IsCurrentCheckContainer(CheckBox checkBox, out GridViewItem? container)
+    /// <returns>True when the loaded element's visual ancestry reaches the current gallery view.</returns>
+    private bool IsCurrentVisual(FrameworkElement element, out GridViewItem? container)
     {
         container = null;
-        if (!checkBox.IsLoaded) return false;
-        for (DependencyObject? current = checkBox; current is not null; current = VisualTreeHelper.GetParent(current))
+        if (!element.IsLoaded) return false;
+        for (DependencyObject? current = element; current is not null; current = VisualTreeHelper.GetParent(current))
         {
             if (ReferenceEquals(current, Tiles)) return true;
             if (container is null && current is GridViewItem itemContainer) container = itemContainer;
         }
 
         return false;
+    }
+
+    /// <summary>Raises <see cref="ItemContextRequested" /> for a current tile and shows the one composed menu.</summary>
+    /// <param name="sender">The retained native item view.</param>
+    /// <param name="args">The pointer, touch or keyboard gesture; only pointer and touch input carry a position.</param>
+    private void OnTilesContextRequested(UIElement sender, ContextRequestedEventArgs args)
+    {
+        if (_disposed || args.Handled || ItemContextRequested is null ||
+            !TryFindCurrentTile(args.OriginalSource as FrameworkElement, out var tile, out var container)) return;
+        var request = new ThumbnailContextRequestedEventArgs(tile, _viewMode);
+        ItemContextRequested?.Invoke(this, request);
+        // A handler may dispose the gallery; a retired view opens nothing.
+        if (_disposed) return;
+        var cellCopy = _viewMode == BrowserViewMode.List ? _tableCopyItem?.Invoke(args) : null;
+        var entries = ComposeContextMenu(request.Items, cellCopy);
+        if (entries.Count == 0) return;
+        var flyout = new MenuFlyout();
+        foreach (var entry in entries) flyout.Items.Add(entry);
+        var options = new FlyoutShowOptions();
+        if (args.TryGetPosition(container, out var position)) options.Position = position;
+        flyout.ShowAt(container, options);
+        args.Handled = true;
+    }
+
+    /// <summary>Resolves a gesture to its tile with the export check's membership and recycled-container rules.</summary>
+    /// <param name="source">The gesture's original source: a template element, or the focused container itself.</param>
+    /// <param name="tile">The exact current tile, or null for a group header, empty space, stale visual or replaced source.</param>
+    /// <param name="container">The current native container holding the tile, or null when none qualifies.</param>
+    /// <returns>Whether the gesture targets a current tile.</returns>
+    private bool TryFindCurrentTile(FrameworkElement? source, [NotNullWhen(true)] out ThumbnailTile? tile,
+        [NotNullWhen(true)] out GridViewItem? container)
+    {
+        tile = null;
+        container = null;
+        if (source is null || !IsCurrentVisual(source, out var found) || found is null ||
+            Tiles.ItemFromContainer(found) is not ThumbnailTile current) return false;
+        // A template element still bound to another tile belongs to a rebound or recycled container.
+        if (source.DataContext is ThumbnailTile bound && !ReferenceEquals(bound, current)) return false;
+        if (!ContainsCurrentTile(current)) return false;
+        tile = current;
+        container = found;
+        return true;
+    }
+
+    /// <summary>Orders one gesture's menu: application commands, then a separator and the table's cell Copy.</summary>
+    /// <param name="commands">The handlers' entries, in the order they were added.</param>
+    /// <param name="cellCopy">The owning table's Copy for the cell under the pointer, or null.</param>
+    /// <returns>The entries to show; empty when neither the application nor the table offers one.</returns>
+    /// <exception cref="InvalidOperationException">A handler added a null entry.</exception>
+    /// <remarks>A table Copy alone keeps the table's own one-item menu when the application adds nothing.</remarks>
+    private static List<MenuFlyoutItemBase> ComposeContextMenu(IList<MenuFlyoutItemBase> commands,
+        MenuFlyoutItemBase? cellCopy)
+    {
+        var entries = new List<MenuFlyoutItemBase>(commands.Count + 2);
+        foreach (var command in commands)
+        {
+            if (command is null)
+                throw new InvalidOperationException("ItemContextRequested handlers must add non-null items.");
+            entries.Add(command);
+        }
+
+        if (cellCopy is null) return entries;
+        if (entries.Count > 0) entries.Add(new MenuFlyoutSeparator());
+        entries.Add(cellCopy);
+        return entries;
+    }
+
+    /// <summary>Accepts the cell Copy factory of a mounted shared table whose item view is this gallery's.</summary>
+    /// <param name="factory">Creates the table's localized Copy item for a pointer gesture, or returns null.</param>
+    /// <remarks>Only List-mode gestures that this gallery composes call the factory.</remarks>
+    internal void AttachTableCopy(Func<ContextRequestedEventArgs, MenuFlyoutItemBase?> factory)
+    {
+        if (!_disposed) _tableCopyItem = factory;
+    }
+
+    /// <summary>Releases a table's Copy factory when that table stops; a later attachment is retained.</summary>
+    /// <param name="factory">The exact factory the stopping table attached.</param>
+    internal void DetachTableCopy(Func<ContextRequestedEventArgs, MenuFlyoutItemBase?> factory)
+    {
+        if (ReferenceEquals(_tableCopyItem, factory)) _tableCopyItem = null;
+    }
+
+    /// <summary>Tells an owning table that this gallery composes the menu for a gesture inside one of its tiles.</summary>
+    /// <param name="source">The original source of the table's pointer gesture.</param>
+    /// <returns>
+    ///     True while handlers are attached and the source lies inside a tile container of this view, including a stale
+    ///     one that the gallery deliberately leaves without a menu; group headers stay with the table.
+    /// </returns>
+    internal bool HandlesItemContext(DependencyObject? source)
+    {
+        return !_disposed && ItemContextRequested is not null && source is FrameworkElement element &&
+               IsCurrentVisual(element, out var container) && container is not null;
     }
 
     /// <summary>Checks committed source membership even if native recycling has not caught up with a replacement.</summary>
@@ -420,16 +559,45 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
                 nameof(ThumbnailTile.PresentationMetadata));
             BindMetadata(args.ItemContainer, item, ToolTipService.ToolTipProperty,
                 nameof(ThumbnailTile.PresentationMetadata));
-            if (_viewMode != BrowserViewMode.Thumbnails) return;
+            if (!RequestsThumbnails) return;
             args.RegisterUpdateCallback(1, OnContainerContentChanging);
             return;
         }
 
-        if (_viewMode != BrowserViewMode.Thumbnails) return;
-        if (!ReferenceEquals(Tiles.ItemFromContainer(args.ItemContainer), item)) return;
+        if (!RequestsThumbnails) return;
+        RealizeAndRequest(args.ItemContainer, item);
+    }
+
+    /// <summary>Realizes a container still bound to a current tile and requests its thumbnail.</summary>
+    /// <param name="container">The native container after its normal template-binding phase.</param>
+    /// <param name="item">The exact tile the container was bound to.</param>
+    private void RealizeAndRequest(FrameworkElement container, ThumbnailTile item)
+    {
+        if (!ReferenceEquals(Tiles.ItemFromContainer(container), item)) return;
         if (_groupView is not null && !_groupMembers.Values.Any(members => members.Contains(item))) return;
-        RealizeContainer(args.ItemContainer, item);
+        RealizeContainer(container, item);
         if (item.CanRequestThumbnail) ThumbnailRequested?.Invoke(this, item);
+    }
+
+    /// <summary>Realizes and requests the List panel's current containers once List-mode requests are switched on.</summary>
+    /// <remarks>
+    ///     Reads the native panel's realized cache range, so rows bound while requests were off are requested once;
+    ///     unrealized rows wait for their ordinary container phases. No template, panel or scroll offset is replaced.
+    ///     A wrap grid here is the previous Thumbnail panel awaiting regeneration; its replacement containers arrive
+    ///     through ordinary phases instead.
+    /// </remarks>
+    private void RequestRealizedContainers()
+    {
+        if (Tiles.ItemsPanelRoot is not ItemsStackPanel { FirstCacheIndex: >= 0 } panel) return;
+        var last = panel.LastCacheIndex;
+        for (var index = panel.FirstCacheIndex; index <= last; index++)
+        {
+            if (Tiles.ContainerFromIndex(index) is not FrameworkElement container ||
+                Tiles.ItemFromContainer(container) is not ThumbnailTile item) continue;
+            if (_realizedContainers.TryGetValue(container, out var realized) && ReferenceEquals(realized, item))
+                continue;
+            RealizeAndRequest(container, item);
+        }
     }
 
     /// <summary>Tracks one native presentation while sharing a tile's visual until its last container retires.</summary>

@@ -20,39 +20,38 @@ Claim A map markers/legend proceeds on the peer-owned branch using a full-identi
 bridge to existing inspection targets. NMT/AWE pins remain **00d66df3**; no desktop
 automation or peer branch/pin changes. Integration jobs are terminal and claims released.
 
-**Active: Neversoft workflow migration (October 7).** Canonical application
-runtime **e0d33bdac949a792235d68a4106f216a11c740ec**, receipt **4908a7d5**, retains recorded/working
-Shared pin **00d66df3435dcf09575db0dabeffde7986f3942e**. Source recovery
-**d938af3e** and Textures checkpoint **30490934** remain preserved. Four original
-staged SampleGenerator deletions and unrelated test/research/license/README edits
-remain. The untracked contract inventory only received the matching renamed N64
-test ID; it is not included in the source commit.
+**Active: Neversoft workflow migration (October 7).** Canonical runtime
+**dc8bcc11ce1cdf00f30a50152441166b88788bff**, receipt **5e3c78f4**, retains
+recorded/working Shared pin **00d66df3435dcf09575db0dabeffde7986f3942e**.
+The Audio source-lifetime checkpoint **e0d33bda** and Textures **30490934** remain
+preserved. Four original staged deletions and unrelated source/research/README
+changes remain. No blanket staging or peer pin changes.
 
-**Delivered:** Audio borrows the window snapshot and original archive table,
-retains nested archives and N64 sessions, and drains scans, metadata, child
-publication, previews and conversion before retirement. Textures and Audio now
-share the existing adapter as `ExploreSourceLifetime`. Audio retains its conversion
-cancellation policy; texture exports retain independent leases. Failed cleanup is
-retryable, completed conversion faults do not poison future resets, and UI event
-failures are observed. Each Audio pane owns its temporary previews independently.
-Full-ROM context, WAD languages, cues, exact child identities and outputs remain.
+**Delivered:** Audio uses Shared NativeMediaSession, Windows-first encoded inputs,
+optional fallback providers and progressive waveforms. Bounded original-input
+staging, complete playback retirement and retryable cleanup preserve source
+ownership. Existing game-specific decoders remain adapters. Textures now uses
+Shared search/List/Thumbnail presentation, container checks, bounded workers and
+the existing 512 MiB application cache; preview focus stays independent of exports.
+Exact content keys protect eligible thumbnails; nested/companion-dependent routes
+remain uncached until complete invalidation is available. Tooltips retain list metadata.
 
-**Verified:** 145 distinct focused checks pass, including both explicit corpus
-cases (N64 catalog reuse and two same-name WAV outputs), 12 lifetime cases and the
-unchanged worldzone failure regression. Full builds pass: portable initial
-928 warnings/0 errors, updated test project 617/0; final Windows 323/0 with no
-changed-Audio-file diagnostics. Six introduced Windows findings were repaired.
-These counts retain existing analyzer debt and are not a clean-release claim.
+**Verified:** 169 focused portable checks pass, zero fail; two explicit corpus
+cases were not rerun. Their prior 145-check checkpoint remains historical evidence.
+Full builds pass: portable initial 928 warnings/0 errors, final test project617/0,
+Windows323/0, no changed-file diagnostics. Ten introduced findings were repaired.
+Existing debt remains. All 18 source hashes and built DLL hashes are recorded in
+`TestOutput/nmt-reconciliation-20261007/media-browser-source-manifest.json`.
 The [application receipt](../NeversoftMultitool/docs/foundation-reconciliation-20261007.md)
-and compact logs in `TestOutput/nmt-reconciliation-20261007/` record the boundary.
+links bounded logs, earlier failures and pending acceptance.
 
-Owned application paths: AudioConverterTab, its N64 partial/controller/operations,
-MainWindow, ExploreSourceLifetime/ExploreArchiveOwner, Textures adapter references,
-the language catalog and affected tests. All are committed; owned jobs are terminal.
-Next: NMT shared browser/image composition, Audio native session/waveform and
-operation adoption. Whole-payload decoding, complete BYOC, interactive replacement,
-playback and export retirement, game fidelity and release acceptance stay open.
-No desktop launch/input, WSL, backup, payload copy or public publication.
+**Next active files:** new portable StrDecodedMediaDecoder/provider and tests,
+followed by VideoConverterTabPreviewController adoption. Shared retains playback
+and sample ownership; preserve existing STR timing and VID1 preroll behavior.
+The Audio/Textures source is committed and its builds/tests are terminal.
+Native GUI interaction, complete custom codecs/streaming, broader operations,
+scene fidelity, quality/platform/publish gates remain open. Desktop checks wait
+for explicit availability. No GUI, WSL, backups, payload copies or publication.
 
 AWE remains clean at **0a7873b9c1f13c3617ccf12bd6011e608b0d4e5c**, pin
 **00d66df3**, with its [committed handoff](docs/awe-common-implementation-handoff-20261007.md).

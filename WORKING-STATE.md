@@ -17,54 +17,51 @@ builds pass with existing diagnostic debt. The [integration receipt](docs/valida
 records the source and validation boundary. This is portable contract integration;
 viewer adoption, visual/performance parity and release readiness remain open.
 Bethesda has since integrated claim A map markers/legend as 43c51374 and gallery
-hooks as 401535d8; their detailed evidence and subsequent claims are in the mailbox. NMT now adopts **dda61723**; AWE remains **00d66df3**; no desktop
-automation or peer branch/pin changes. Integration jobs are terminal and claims released.
+hooks as 401535d8; their detailed evidence and subsequent claims are in the mailbox. NMT now adopts **45212bfe**; AWE remains **00d66df3**. Bethesda camera/world-host
+integrations are included; its pins remain separately owned. Current table GUI evidence
+is below; other viewer gates remain open. Integration jobs are terminal.
 
-**Active: Neversoft workflow migration (October 8).** Structured script details
-runtime **0da56cbb929ad8b6698d67098318154be029c598**, receipt **de11aab1**, retains
-recorded/working Shared **dda6172340450a5c3567286904547b7ebc09a0a3**. Eight owned
-paths are committed, including removal of the two superseded private detail classes.
-The four original staged deletions and unrelated source/research/README edits remain.
+**Active: Neversoft workflow migration (October 8).** Shared runtime
+**45212bfe2612d4ca8b911a76a5ae2486381b9ff8** is adopted by NMT **bf2ddec4**,
+receipt **430f821f**. Recorded and working pins match. Shared's five runtime/probe
+paths and the application adoption/receipt are committed; four original staged
+deletions and unrelated NMT source/research/README changes remain preserved.
 
-**Delivered:** Scripts uses Shared StructuredDocument/StructuredDetailsView for
-TRG/QB properties, code, hex and exact references. NMT supplies portable formatting
-and source interpretation. Original occurrence mapping survives sorting; missing or
-ambiguous declared links stay explicit. Declared header counts are preserved separately
-from parsed counts. Latest-only background preparation rejects obsolete publication;
-parsed rows remain inspectable after full-file decompilation failure. Live localization
-updates labels while retaining source text, selected occurrences and documents.
+**Delivered:** Sortable headers refresh their retained captions through their own
+window controller, retaining arrows, source rows, selection and widths. Native
+target-local binding lookup survives managed collection without strongly retaining
+historical controllers. NMT uses the Shared implementation directly. Structured
+script details remain integrated at 0da56cbb; all previous component scope remains.
 
-**Verified:** All **92 focused portable tests pass**, zero failures/skips, including
-12 new adapter cases. Full portable **928 warnings/0 errors** (application311,
-tests617); Full Windows **318/0**, with no final owned-file findings. Existing
-diagnostic debt remains. **Eleven actual GUI checks pass** on small generated
-QB/TRG fixtures: fields/counts, links after sorting, keyboard selection, invariant
-code, retained pseudo-localization, visible malformed input and source refresh.
-The owner authorized desktop use while asleep. Original language was restored and
-the test application exited. The Windows picker could not be targeted through the
-desktop helper; the existing startup-source argument loaded fixtures instead.
+**Verified:** Existing native localization probe passes **11 cases / 58 assertions**
+and releases/closes normally. Five actual NMT GUI checks pass: English sorting, all
+six translated resource-backed headers and accessibility help, original file/node/raw
+values, translated reverse sorting and restored System default. Screenshots reviewed.
+The owned application exited normally, original language restored, theme unchanged.
+Full coherent Shared build **921 warnings/0 errors**, final affected build **374/0**;
+Full NMT Windows **857/0**. Existing warning debt remains, including unchanged
+controller S3267; deliberate native lifetime GC has a narrow probe-only S1215 exception.
+No portable rerun for this Windows presentation repair; prior 92 passes are historical.
 
-Evidence: `TestOutput/nmt-reconciliation-20261007/script-details-manifest.json`
-records six current source hashes, two deleted paths and three built payloads.
+Evidence: `TestOutput/header-localization-20261008/manifest.json`,
+`final-native.json`, `nmt-gui-results.json`, and the
+[English](TestOutput/header-localization-20261008/nmt-english.png) /
+[pseudo-localized](TestOutput/header-localization-20261008/nmt-pseudo.png) captures.
 The [application receipt](../NeversoftMultitool/docs/foundation-reconciliation-20261007.md)
-links build/test logs, GUI results and screenshots:
-[TRG fields/links](TestOutput/nmt-reconciliation-20261007/script-details-gui/trg-node.png),
-[pseudo-localized retained details](TestOutput/nmt-reconciliation-20261007/script-details-gui/trg-pseudo.png),
-[QB source](TestOutput/nmt-reconciliation-20261007/script-details-gui/qb-source.png).
+records the failed baseline, probe setup corrections and build overlapped by peer
+claim B integration. Approximately 1.03 MiB of new evidence; no payload copies.
 
-**Next:** Repair the observed common-table live-localization gap: sortable headers
-stay English while the new detail labels update. Continue remaining common operations
-and native scenes. Separately repair Shared BrowserSourceLoad's lost failed-lease
-handle and AWE's binding, seven-pane and window/workspace retry route. An interface-only
-change cannot complete that caller fix. These paths do not overlap Bethesda claims B,
-C or D (world host, camera and additive Arena map contracts).
+**Next:** Continue NMT common operations/native viewer adoption and its remaining
+GUI checks. Expanded pseudo-localized Format/Items captions clip in the default narrow
+file columns; accessible names/tooltips are complete, but layout acceptance stays open.
+Separately repair Shared BrowserSourceLoad's failed-lease retention and AWE's binding,
+seven-pane and reachable window/workspace cleanup retries. No peer world/map work is claimed.
 
-**Open:** Broader GUI themes/DPI, large/archived inputs, pending-decoder replacement,
-picker interaction; AWE catalog cleanup retries; synchronous parser/decompiler latency
-and whole-payload/parsed-graph costs; Shared's explicit 65,536-row document admission;
-broader fidelity, quality and platform/release gates. All owned source is committed,
-jobs are terminal and runtime claims released. No WSL, backups, payload copies or
-publication. This component does not complete NMT or M1-M6/TB1-TB6.
+**Open:** Remaining component GUI, themes/DPI, large/archived inputs, picker and
+pending-decoder replacement; original parser/buffering limits; wider fidelity,
+quality, locked/platform/publish and release gates. All owned runtime is committed,
+jobs/windows terminal and claims released. No WSL, backups or publication. Full
+M1-M6/TB1-TB6 remains active and incomplete.
 
 AWE remains clean at **0a7873b9c1f13c3617ccf12bd6011e608b0d4e5c**, pin
 **00d66df3**, with its [committed handoff](docs/awe-common-implementation-handoff-20261007.md).

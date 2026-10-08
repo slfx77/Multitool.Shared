@@ -17,7 +17,13 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 ///     elements 12–14). An explicit rigid binding uses its selected inverse bind; the original identity-local
 ///     declaration and binding remain in the source snapshot.
 /// </param>
-/// <param name="Trs">The authored translation, rotation and scale, or null for a matrix-only node.</param>
+/// <param name="Trs">
+///     The authored translation, rotation and scale, or null for a matrix-only node. For a linear-slot node that a
+///     component, Euler or basis channel targets, these are the writer's reported components
+///     (<c>SceneLinearRestFidelity.WrittenComponents</c>: the stored translation and scale with the slot's polar
+///     rotation), while <c>LocalMatrix</c> keeps the exact stored composite and the source snapshot keeps
+///     the exact slot.
+/// </param>
 /// <param name="Mesh">The reusable mesh index, or null for a node without geometry.</param>
 /// <param name="Skin">The skin palette index bound to this instance, or null.</param>
 /// <param name="Role">The <c>SceneNodeRole</c> member name, or null for an ordinary node.</param>

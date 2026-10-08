@@ -999,3 +999,21 @@ warnings), **227/227** selected model/CLI/Granny cases, and Windows GUI Release
 (zero warnings/errors). The GUI was compiled, not launched. No application-side
 package-version assumption needed repair. All handles are terminal. Native renderer,
 Blender rendered, clean-publish and platform acceptance remain separate.
+
+## Linear-slot nodes (exact-rest Stage 1)
+
+A linear-slot node (`SceneNode.LocalLinearTrs`) keeps its stored slot exactly in the document. When a component,
+Euler or basis channel targets it (`SceneLinearRestFidelity.Targets`), the package writes the node's `trs` as
+`SceneLinearRestFidelity.WrittenComponents`: the stored translation and scale bits with the slot's proper polar
+rotation. `localMatrix` stays the exact stored composite and no `directMatrix` is declared, so the importer builds the
+object on its ordinary TRS path, keys the clip's channels there and fills undriven components from the written values;
+neither the package version nor `import_model.py` changes. Admission reports the shared `transform/linear-rest` and
+`transform/linear-rest-positions` rows, the same rows the model GLB writer reports, in place of the node's `transform`
+row; an untargeted linear-slot node keeps its matrix row. A clip that replaces the slot is exact for the node, and
+every other pose uses the polar rotation within the reported bounds. A reflected slot's written scale carries the
+reflection, so a clip that replaces such a slot without driving scale, or drives its scale without replacing the slot,
+would be point-mirrored; admission treats that clip as unsupported with its own reason (dropped, or the export
+refused where the clip's track kinds forbid dropping) until the package can key the stored scale or negate scale
+keys. No measured retail target is reflected. The exact slot remains in `source/model-document.json`. An exact layout
+(identity basis with the stored composite as the parent inverse) is a Stage 2 follow-up that needs a package version
+and an owner-run Blender check.

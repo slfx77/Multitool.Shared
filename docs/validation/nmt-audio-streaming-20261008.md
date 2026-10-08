@@ -38,5 +38,32 @@ hardlinks were removed after comparison. Original sources remain untouched.
 
 Native playback's whole PCM, compressed VID1 video, the main RGB encoder pipe,
 loaded GUI cancellation/source replacement, wider game A/V fidelity and release
-checks remain open. No new GUI or platform-publish acceptance is claimed. The
-subsequent STR playback cursor is a separate candidate, outside this payload.
+checks remain open. No new GUI or platform-publish acceptance is claimed.
+Subsequent STR playback changes are recorded separately below.
+
+## STR playback follow-up
+
+Runtime `0ac4a9dbbbbbdea3b7f1aaa42db89792eee2f918` retains the same Shared pin.
+The production STR decoded-media adapter now uses `StrPcmCursor`: one 2,336-byte
+sector, 4,032 pending PCM shorts and predictor history. Admission reads headers;
+samples decode only when requested. The first audio sector's format and original
+continuous history across all XA channel bytes remain unchanged. This supersedes
+the STR whole-PCM limitation above; VID1 playback PCM remains materialized.
+
+The existing Shared session still serializes audio/video, coordinates seeks and
+owns source retirement. Floor-aligned video and ceiling-aligned audio now use
+long frame positions instead of array offsets. Interrupted reads or replay require
+a successful seek; replay reconstructs predictor history from the source origin.
+No replay checkpoints or new playback framework are introduced.
+
+Full portable/test build **932 warnings/0 errors**, Windows **345/0**; all
+**39 focused tests pass**, no skips or introduced changed-line findings. Tests
+cover partial reads, exact legacy PCM, nonzero cross-sector history, raw/CDXA,
+malformed later headers, cancellation/I/O recovery, long alignment and source
+retirement. The existing seek tests remain unchanged. The structured receipt's
+`playbackFollowup` separates five source hashes and three payload hashes from
+the earlier conversion evidence. Logs use the `str-playback-*` prefix.
+
+Actual loaded GUI A/V timing and source replacement remain open and will be
+batched with the next media update. No new GUI, real-game playback or release
+acceptance is claimed by these portable checks.

@@ -161,10 +161,90 @@
   "logs": "../../TestOutput/world-viewer-20261008",
   "gui": "No new GUI check for this processing increment",
   "limits": [
-    "Native STR and VID1 playback still retain complete PCM in this checkpoint; next STR cursor is separate unbuilt work.",
+    "At 87d829dc, native STR and VID1 playback retained complete PCM. The separately recorded playbackFollowup removes STR whole-PCM allocation.",
     "VID1 compressed video and compatibility byte-array APIs remain materialized.",
     "Malformed duplicate XA subheaders preserve legacy whole-buffer fallback.",
     "VID1 main RGB encoder pipe and loaded GUI source-replacement/retirement races remain outside this process-adapter check.",
     "Broader real-game A/V, platform, analyzer debt and release acceptance remain open."
-  ]
+  ],
+  "playbackFollowup": {
+    "runtime": "0ac4a9dbbbbbdea3b7f1aaa42db89792eee2f918",
+    "sharedPin": "52c3ca3765dbeb5a43dfae170124606eb5c7a185",
+    "sourceFiles": [
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Video/StrDecodedMediaDecoder.cs",
+        "bytes": 11261,
+        "sha256": "6699bd4640a9879f2cd026171dfff59bbccc1b984e8c5e098692b47197519f1a"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Video/StrMediaSourceSeekAlignment.cs",
+        "bytes": 4231,
+        "sha256": "fdc3fb781b2be9098260c0700d4990a5a6e972599f8e54bbdfbd8de10cd11fc6"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Video/StrPcmCursor.cs",
+        "bytes": 7455,
+        "sha256": "462d76db078819fb32f901d89f6f84f079e79910ce568cbdbd461b2d26262b8f"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrDecodedMediaDecoderTests.cs",
+        "bytes": 15469,
+        "sha256": "e0f8de637972067218773c62ae31ee18b3b293038712b8e03118cc5b31b72ec5"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrPcmCursorTests.cs",
+        "bytes": 16072,
+        "sha256": "5a44e74f8211d5a4b06bf7819b7c9f7fba7baa090e619d51d98a6cc7dbb5436b"
+      }
+    ],
+    "payloads": [
+      {
+        "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+        "bytes": 31892480,
+        "sha256": "db62d4c1bd94b0906a3bab88daee59de477f49255a7789a3712226c77ed146c5"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+        "bytes": 9033216,
+        "sha256": "ab280908aa6be5942dc5c42dc333f04bfb811255c6dd4f638e9eee6b9fd42710"
+      },
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+        "bytes": 33109504,
+        "sha256": "bb4b89bf92d1c256aa063fc6a5f84fd759d5f301e7c6ed421705bee6cc068d96"
+      }
+    ],
+    "checks": {
+      "portableFull": {
+        "warnings": 932,
+        "errors": 0
+      },
+      "windowsFull": {
+        "warnings": 345,
+        "errors": 0
+      },
+      "focusedTests": {
+        "passed": 39,
+        "failed": 0,
+        "skipped": 0
+      },
+      "introducedWarningsOnChangedLines": []
+    },
+    "retainedAudioStorage": {
+      "sectorBytes": 2336,
+      "pcmShorts": 4032,
+      "additional": "First-format predictor history and cursor metadata; caller-owned output memory is separate."
+    },
+    "scope": "STR native playback only. Supersedes the prior STR whole-PCM limit; VID1 PCM remains materialized.",
+    "limits": [
+      "Replay seeks rebuild XA predictor history from origin; no replay checkpoints in this increment.",
+      "Actual loaded GUI A/V timing and source-replacement checks remain open.",
+      "Broader formats, platforms, warning debt and release acceptance remain open."
+    ],
+    "logs": [
+      "str-playback-portable.msbuild.txt",
+      "str-playback-windows.msbuild.txt",
+      "str-playback-tests.txt"
+    ]
+  }
 }

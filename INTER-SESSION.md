@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and Neversoft migration; deferred AWE acceptance | October8: NMT0ac4a9db/handoff0573d648 pin52c3ca37; bounded conversion audio and STR playback. Shared04edf8e0/d9dab607 world repair/layout. Next VID1 PCM and loaded playback; full program open. AWE01ad8c6 pin69c3d9f7. |
+| `foundation` | Shared foundation and Neversoft migration; deferred AWE acceptance | October8: NMT5c851feb/handoff5d4eb8b0 pin52c3ca37; bounded conversion, STR playback and VID1 PCM. Shared04edf8e0/d9dab607 world repair/layout. Loaded GUI acceptance and full program remain open; desktop helper timed out. AWE01ad8c6 pin69c3d9f7. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,8 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **VID1 playback PCM delivered - October 8:** NMT5c851feb/handoff5d4eb8b0 retains Shared52c3ca37. Production metadata/packet streaming and Shared PCM/process/input ownership replace packet-list and whole-PCM RAM copies. Original first-track policy, exact samples, decoded extent and seek rounding remain. Final Full portable932/0, Windows345/0;42 focused cases plus one actual atvi full-sample/seek parity case pass, no new findings. Nine introduced warnings and one test-finally cleanup failure corrected; initial zero-case parity invocation retained. Receipt/WORKING-STATE link ten source/three payload hashes. Desktop discovery timed out twice and after reset; no GUI launched, loaded STR/VID1 A/V acceptance stays open. Compressed video, preparation latency, wider fidelity/quality/release remain open. Runtime committed/claims released, owned jobs terminal, peer source/pins and four staged deletions preserved. No backups, WSL, payload/corpus copies or publication; full program remains active.
 
 - **Bounded conversion audio delivered - October 8:** NMT87d829dc/receipt18a1012c retains exact Shared52c3ca37. STR/XA sector decoding and VID1 packet streaming preserve channel/language/output policy; Shared process runner and caller tokens provide bounded diagnostics and cancellation. Final Full portable932/0 and Windows345/0,97 focused passes/11 explicit corpus cases unrun; six real WAVs match the preceding payload byte-for-byte. Eight introduced analyzer findings were repaired; existing debt remains. Receipt/WORKING-STATE link11 source/three payload hashes. Twelve temporary WAVs (15,294,892 bytes) and two hardlinks removed; originals untouched. No new GUI acceptance. Native PCM, compressed VID1 video, malformed-XA compatibility buffering and wider retirement/fidelity/release remain open. Build/test jobs terminal, runtime committed, staged deletions and peer source/pins preserved; full program remains active.
 

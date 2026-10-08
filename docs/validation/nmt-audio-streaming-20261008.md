@@ -67,3 +67,38 @@ the earlier conversion evidence. Logs use the `str-playback-*` prefix.
 Actual loaded GUI A/V timing and source replacement remain open and will be
 batched with the next media update. No new GUI, real-game playback or release
 acceptance is claimed by these portable checks.
+
+## VID1 playback follow-up
+
+Runtime `5c851febc1997fbb0b17ea3980b631573b45bfe2` retains Shared `52c3ca37`.
+Production first-track preparation scans metadata and streams Ogg packets, then
+retains one PCM scratch file through Shared `PcmStreamAudioSource`. Reads use its
+64 KiB encoded buffer. The native decoder accepts the existing seekable-audio
+contract and retains original PCM16 samples, actual decoded extent, byte-derived
+timestamps and floor-aligned seeks. The compatibility byte-array API remains.
+
+The decoder owns preparation before any scratch file/process is created. Shared
+process execution drains cancellation; retirement drains video, preparation and
+PCM access before releasing storage and the input. Failed cleanup remains
+retryable through the existing partial-decoder contract. No Shared runtime or
+submodule change is needed.
+
+Final Full portable/test build **932 warnings/0 errors**, Windows **345/0**;
+**42 focused cases plus one actual `atvi.vid` parity case pass**, no skips or
+introduced changed-line diagnostics. Every decoded audio sample, EOF timestamp
+and backward seek matches the independent legacy packet-list path. The test
+checks original input SHA-256 and exclusive read access after disposal. This is
+sample parity against existing behavior, not new engine A/V synchronization evidence.
+
+The initial build had nine introduced findings, corrected before final builds.
+One initial test failed only in test cleanup after successful directory removal;
+all original runtime assertions remain. An initial parity invocation ran zero
+cases because that new source was absent from the first build's item snapshot;
+the final rebuilt run executes and passes it. The structured `vid1PlaybackFollowup`
+records ten source hashes, three payload hashes, the fixture hash and all logs.
+
+Desktop discovery timed out twice and again after its documented reset. No GUI
+was launched; loaded STR/VID1 A/V, first-frame, seeking and replacement acceptance
+remains open. Compressed video stays materialized, audio still decodes before
+playback, and the original first-language policy remains. Temporary audio outputs
+retire with their owners; no corpus/payload copies or new backups were created.

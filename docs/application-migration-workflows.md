@@ -3712,7 +3712,7 @@ defect; changing it would require preserving visible job status and cancellation
 ### Neversoft current migration (October 8)
 
 Canonical `NeversoftMultitool` on `migration/foundation-pin` has adoption
-runtime `e0527d8b` (mesh batch results) and handoff `0a478d39`, following
+runtime `fe196a9b` (STR streaming) and receipt `f22c1aef`, following `e0527d8b` (mesh batch results),
 `c9fd68f5` (table adoption) and `f988e3e8` (DS output). Recorded and
 working Shared pins both equal `52c3ca3765dbeb5a43dfae170124606eb5c7a185`.
 Component rows retain the source and results of their own recorded checks; the
@@ -3754,6 +3754,11 @@ commit the remaining test redesign or claim a clean checkout.
 | Video default spacing | Native pane allocation, gutters, trimming and tooltips | NMTcb5fb467 | Actual default columns readable; narrow/localized horizontal reachability remains Shared work |
 | Native table reachability | Shared e3cf496c/52c3ca37 native scroller, complete column widths and retained view offsets | NMTc9fd68f5 and balanced Texture columns | First actual consumer exposed layout clipping; repaired59 native checks and actual narrow/mode/navigation/check retention pass. Other consumers and wider DPI/theme checks remain |
 | Models/Levels conversion results | Shared sequential execution and occurrence-indexed result retention | NMTe0527d8b preserves captured rows, service/leases, partial outputs and cancellation policies; reconciles results before retiring queued updates | Full portable/test933/0, Windows346/0, all12 focused cases pass. Forced dispatcher/source replacement, destination-picker interaction and richer fidelity remain open; no new mesh GUI claim |
+| STR conversion/probe buffering | Existing retained sector reader and synchronous encoder backpressure | NMTfe196a9b replaces whole-input/all-frame buffering while retaining output/channel policy | Full portable/test932/0, Windows345/0 and43 focused passes; [receipt](validation/nmt-str-streaming-20261008.md). XA/PCM buffering, live encoder-retirement races and broader game/GUI acceptance remain |
+
+Shared `04edf8e0` separately repairs native world source-coordinate admission and view-scoped status.
+Its173 focused cases and43 native probe checks pass, with actual 3D picking and2D identity continuity;
+see the [world receipt](validation/world-source-coordinates-20261008.md). This does not adopt the world host in NMT or move Bethesda's pin.
 | Other browser, operation and native viewer paths | Existing shared controls and application adapters retained | Continue remaining adoption without replacing qualified game-specific behavior | Broader codec, material/animation, native inspection, GUI, quality and release checks remain open |
 
 The [application receipt](../../NeversoftMultitool/docs/foundation-reconciliation-20261007.md)

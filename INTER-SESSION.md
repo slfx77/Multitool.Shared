@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and Neversoft migration; deferred AWE acceptance | October8: NMT runtimee0527d8b/handoff0a478d39, Shared52c3ca37. Mesh batch results delivered; bounded buffering/source-ownership follow-up and next-application coordination. Full program open. AWE01ad8c6 pin69c3d9f7. |
+| `foundation` | Shared foundation and Neversoft migration; deferred AWE acceptance | October8: NMTfe196a9b/receiptf22c1aef pin52c3ca37; Shared04edf8e0 native-world coordinate/status repair. Continue bounded media and world layout/adoption; full program open. AWE01ad8c6 pin69c3d9f7. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,8 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **STR streaming and native world repair delivered - October 8:** NMT runtime fe196a9b/receiptf22c1aef retains Shared52c3ca37: one retained reader replaces whole-input/all-frame STR conversion buffering;43 focused passes, Full portable/test932/0 and Windows345/0. XA/PCM and live encoder-retirement races remain open. Canonical Shared04edf8e0 explicitly preserves source coordinates across native preparation, render/pick/collision/capture and scopes world status per view.173 focused cases and43 native probe checks pass; Full Windows879/0, no introduced findings, existing debt remains. Actual native 3D pick/highlight and matching2D identity pass; exit0/stderr0/leases0. Receipts and WORKING-STATE link exact source/payload hashes and actual images. Shared is ready for deliberate consumer adoption; Bethesda owns its source/pin. Earlier external map search/cycling/history remain bound to their prior payload. Dense cell-label and inspector alignment, broader GUI/fidelity/release remain open. Runtime claims released, all owned jobs/windows terminal, staging/peer work and full program preserved; no WSL, backups, payload copies or publication.
 
 - **Mesh batch results and NMT handoff delivered - October 8:** NMT runtime e0527d8b, handoff0a478d39, exact Shared52c3ca37. Confirmed results survive late cancellation/observer failure and original rows reconcile before operation authority retires. Full portable/test933/0 and Windows346/0, all12 focused cases pass, no introduced component findings. No new mesh GUI acceptance; handoff/WORKING-STATE distinguish buffering, source ownership, native fidelity and GUI/release gaps. Runtime claims released, owned builds/GUI terminal. Foundation continues bounded NMT gaps while coordinating Bethesda, whose main is now e988fcb9 with further classic-world WIP; no peer application/pin claim. Full program and staging preserved.
 

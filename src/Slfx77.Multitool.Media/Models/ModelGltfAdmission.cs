@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Globalization;
+using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 
@@ -8,6 +10,15 @@ namespace Slfx77.Multitool.Media.Models;
 /// <summary>Composes metadata-only GLB recipes under the shared fidelity report's count and text limits.</summary>
 internal static class ModelGltfAdmission
 {
+    /// <summary>
+    ///     The limitation when a hierarchy certificate would have to cover linear-slot targets, whose written components
+    ///     stand in for the exact stored slot.
+    /// </summary>
+    private const string LinearRestHierarchyLimitation = "The GLB hierarchy proof does not certify linear-slot nodes.";
+
+    /// <summary>The per-clip feature prefix of a reflected linear-slot target's derived scale channel.</summary>
+    private const string LinearRestScaleFeature = "animation/linear-rest-scale/";
+
     /// <summary>Validates source structure and admits each drawn feature before any pixel work or output creation.</summary>
     /// <param name="source">The original owned source document.</param>
     /// <param name="environment">The issuing writer's preparation policy.</param>
@@ -15,6 +26,13 @@ internal static class ModelGltfAdmission
     /// <param name="cancellationToken">Cancels all source scans and bounded report construction.</param>
     /// <returns>A source-bound plan with explicit unsupported and pending features.</returns>
     /// <exception cref="NotSupportedException">A source material still requires reader preparation.</exception>
+    /// <remarks>
+    ///     A linear-slot node that a component, Euler or basis channel targets is written as its stored translation and
+    ///     scale with the slot's polar rotation (<see cref="SceneLinearRestFidelity.WrittenComponents" />). It never
+    ///     receives a static two-TRS helper, which would keep applying during clips, and reports the shared linear-rest
+    ///     rows instead of a matrix row; those rows are written as reports, never as limitations. The hierarchy proof and
+    ///     the Granny 2 conversion do not certify such a node, so either one beside a target is a limitation.
+    /// </remarks>
     internal static ModelGlbPlan Plan(ModelDocument source, ModelGlbEnvironment environment,
         ModelConvertOptions options, CancellationToken cancellationToken)
     {
@@ -40,8 +58,12 @@ internal static class ModelGltfAdmission
                     new Dictionary<int, ModelGltfAffineNode>(), granny2Rows, limitations, cancellationToken);
         }
         var representation = granny2Static ?? source;
-        var staticAffine = ModelGltfAffineLowering.Plan(representation, limitations, cancellationToken,
-            ModelGltfGrannySrtAnimation.Targets(source, cancellationToken));
+        var linearTargets = SceneLinearRestFidelity.Targets(source, cancellationToken);
+        var linearTargetSet = new HashSet<int>(linearTargets);
+        // An animated slot never receives the static two-TRS helper, which would keep applying during its clips.
+        var animatedNodes = ModelGltfGrannySrtAnimation.Targets(source, cancellationToken);
+        animatedNodes.UnionWith(linearTargets);
+        var staticAffine = ModelGltfAffineLowering.Plan(representation, limitations, cancellationToken, animatedNodes);
         var preparationBudget = new ModelGltfHierarchyWorkBudget(0, 0, 0, 0);
         var grannySrt = ModelGltfGrannySrtAnimation.Plan(representation, staticAffine, limitations, cancellationToken,
             granny2Static is null ? null : preparationBudget.ChargeSourceWork);
@@ -51,13 +73,29 @@ internal static class ModelGltfAdmission
         if (granny2Static is null && (grannySrt.Targets.Count != 0 ||
             source.Nodes.Any(static node => node.WorldComposition != SceneWorldComposition.Standard)))
         {
-            try { hierarchy = ModelGltfHierarchyProof.Analyze(source, coordinates, layers, draw, grannySrt, options, cancellationToken); }
-            catch (NotSupportedException error) { hierarchyFailure = error.Message; limitations.Add(error.Message); }
+            if (linearTargets.Count != 0)
+            {
+                hierarchyFailure = LinearRestHierarchyLimitation;
+                limitations.Add(LinearRestHierarchyLimitation);
+            }
+            else
+            {
+                try { hierarchy = ModelGltfHierarchyProof.Analyze(source, coordinates, layers, draw, grannySrt, options, cancellationToken); }
+                catch (NotSupportedException error) { hierarchyFailure = error.Message; limitations.Add(error.Message); }
+            }
         }
+        else if (granny2Static is not null && linearTargets.Count != 0)
+            limitations.Add(LinearRestHierarchyLimitation);
+        var storedScales = new Dictionary<(int Clip, int Node), Vector3>();
+        var negatedScales = new HashSet<(int Clip, int Node)>();
+        ReflectedScaleKeys(source, linearTargets, storedScales, negatedScales, cancellationToken);
+        var linearRest = SceneLinearRestFidelity.CreateRows(SceneLinearRestFidelity.Measure(source, cancellationToken),
+                source.Units is null ? null : coordinates.RoundedFactor, cancellationToken)
+            .Concat(ReflectedScaleRows(storedScales, negatedScales, cancellationToken));
         var signedLanes = ModelGltfSignedLanes.Measure(source, draw, cancellationToken);
         var featureRows = Rows(source, coordinates, layers, draw, materials, images,
             affineNodes, signedLanes, grannySrt, hierarchy, hierarchyFailure, options, limitations, representation,
-            cancellationToken);
+            linearTargetSet, linearRest, cancellationToken);
         if (granny2Static is not null)
             featureRows = featureRows.Concat(ModelGltfGranny2StaticLowering.Rows(source, cancellationToken));
         var rows = new ModelFidelityReport(featureRows, cancellationToken);
@@ -65,7 +103,92 @@ internal static class ModelGltfAdmission
             rows,
             limitations, cancellationToken) { SignedLanes = signedLanes, GrannySrt = grannySrt, HierarchyProof = hierarchy,
                 Granny2StaticDestination = granny2Static,
-                Granny2PreparationWork = SceneSourcePoseBounds.MaximumWorkItems - preparationBudget.RemainingSourceWork };
+                Granny2PreparationWork = SceneSourcePoseBounds.MaximumWorkItems - preparationBudget.RemainingSourceWork,
+                LinearRestTargets = linearTargets, LinearRestStoredScales = storedScales,
+                LinearRestNegatedScales = negatedScales };
+    }
+
+    /// <summary>
+    ///     Finds the clips in which a reflected linear-slot target needs derived scale keys. Only a reflected slot's written
+    ///     scale differs from its stored scale, and that written scale carries the reflection: a clip that replaces the slot
+    ///     (a driven rotation or any Euler channel) without driving scale must key the stored scale, and a clip that drives
+    ///     scale without replacing the slot must negate the sampled scale, or those poses are point-mirrored.
+    /// </summary>
+    /// <param name="source">The validated original document.</param>
+    /// <param name="targets">The ascending linear-slot targets.</param>
+    /// <param name="storedScales">Receives the stored scale to key, per original clip and node.</param>
+    /// <param name="negatedScales">Receives the original clip and node pairs whose scale keys are negated.</param>
+    /// <param name="token">Cancels per target, clip and channel.</param>
+    private static void ReflectedScaleKeys(ModelDocument source, IReadOnlyList<int> targets,
+        Dictionary<(int Clip, int Node), Vector3> storedScales, HashSet<(int Clip, int Node)> negatedScales,
+        CancellationToken token)
+    {
+        var reflected = new SortedDictionary<int, Vector3>();
+        foreach (var target in targets)
+        {
+            token.ThrowIfCancellationRequested();
+            if (source.Nodes[target].LocalLinearTrs is { } linear &&
+                SceneLinearRestFidelity.WrittenComponents(linear).Scale != linear.Scale)
+                reflected.Add(target, linear.Scale);
+        }
+
+        if (reflected.Count == 0) return;
+        var replaced = new HashSet<int>();
+        var scaled = new HashSet<int>();
+        for (var clip = 0; clip < source.Animations.Count; clip++)
+        {
+            token.ThrowIfCancellationRequested();
+            var animation = source.Animations[clip];
+            replaced.Clear();
+            scaled.Clear();
+            foreach (var track in animation.TransformTracks)
+            {
+                token.ThrowIfCancellationRequested();
+                if (track.State == SceneAnimationChannelState.NotDriven || !reflected.ContainsKey(track.NodeIndex))
+                    continue;
+                if (track.Property == SceneTransformProperty.Rotation) replaced.Add(track.NodeIndex);
+                else if (track.Property == SceneTransformProperty.Scale) scaled.Add(track.NodeIndex);
+            }
+
+            foreach (var nodeIndex in animation.EulerRotationTracks.Select(static track => track.NodeIndex))
+            {
+                token.ThrowIfCancellationRequested();
+                if (reflected.ContainsKey(nodeIndex)) replaced.Add(nodeIndex);
+            }
+
+            foreach (var (node, scale) in reflected)
+            {
+                if (replaced.Contains(node) && !scaled.Contains(node)) storedScales.Add((clip, node), scale);
+                else if (scaled.Contains(node) && !replaced.Contains(node)) negatedScales.Add((clip, node));
+            }
+        }
+    }
+
+    /// <summary>Reports each derived reflected-slot scale channel, ascending by original clip and node.</summary>
+    /// <param name="storedScales">The stored scales keyed in clips that replace the slot without driving scale.</param>
+    /// <param name="negatedScales">The clip and node pairs whose scale keys are negated.</param>
+    /// <param name="token">Cancels between rows.</param>
+    /// <returns>One Converted row per derived channel, targeting the clip.</returns>
+    private static IEnumerable<ModelFidelityRow> ReflectedScaleRows(
+        Dictionary<(int Clip, int Node), Vector3> storedScales, HashSet<(int Clip, int Node)> negatedScales,
+        CancellationToken token)
+    {
+        foreach (var key in storedScales.Keys.Concat(negatedScales).Order())
+        {
+            token.ThrowIfCancellationRequested();
+            var target = new SceneElementRef(SceneElementKind.Animation, key.Clip);
+            var feature = LinearRestScaleFeature + key.Node.ToString(CultureInfo.InvariantCulture);
+            if (storedScales.TryGetValue(key, out var scale))
+                yield return new ModelFidelityRow(target, feature, ModelFidelityOutcome.Converted,
+                    "animation.linear-rest-stored-scale",
+                    string.Create(CultureInfo.InvariantCulture,
+                        $"Linear-slot node {key.Node} has a reflected slot, so its written scale carries the reflection. This clip replaces the slot without driving scale, so one derived STEP key at time zero holds the stored scale ({scale.X:R}, {scale.Y:R}, {scale.Z:R}) and each rotation sample composes with the source's own scale. No source key changes."));
+            else
+                yield return new ModelFidelityRow(target, feature, ModelFidelityOutcome.Converted,
+                    "animation.linear-rest-negated-scale",
+                    string.Create(CultureInfo.InvariantCulture,
+                        $"Linear-slot node {key.Node} has a reflected slot, so its written rotation stands in for the negated slot. This clip drives scale without replacing the slot, so every scale key, tangents included, is negated to compose with that rotation; the node's linear-rest row bounds these poses."));
+        }
     }
 
     /// <summary>Streams feature rows so the report stops oversized sources before an unbounded intermediate row list exists.</summary>
@@ -84,13 +207,16 @@ internal static class ModelGltfAdmission
     /// <param name="limitations">Receives unsupported source behaviors.</param>
     /// <param name="token">Cancels feature traversal.</param>
     /// <param name="representation">Same-index destination candidate for explicitly converted native rest/skin representations.</param>
+    /// <param name="linearTargets">Linear-slot targets, written as components and reported by the linear-rest rows.</param>
+    /// <param name="linearRest">The shared linear-rest rows and any derived reflected-slot scale rows.</param>
     /// <returns>Original-indexed fixed feature keys, with pixel work explicitly pending.</returns>
     private static IEnumerable<ModelFidelityRow> Rows(ModelDocument source, ModelGltfCoordinateResult coordinates,
         ModelGltfLayerPlan layers, ModelGltfDrawPlan draw, Dictionary<int, ModelGltfMaterialPlan> materials,
         Dictionary<int, ModelGltfImagePlan> images, IReadOnlyDictionary<int, ModelGltfAffineNode> affineNodes,
         IReadOnlyDictionary<(int Mesh, int Primitive), SceneSkinLaneEvidence> signedLanes,
         ModelGltfGrannySrtPlan grannySrt, ModelGltfHierarchyProof? hierarchy, string? hierarchyFailure,
-        ModelConvertOptions options, List<string> limitations, ModelDocument representation, CancellationToken token)
+        ModelConvertOptions options, List<string> limitations, ModelDocument representation,
+        HashSet<int> linearTargets, IEnumerable<ModelFidelityRow> linearRest, CancellationToken token)
     {
         foreach (var row in coordinates.Fidelity) yield return row;
         foreach (var row in layers.Fidelity) yield return row;
@@ -102,6 +228,7 @@ internal static class ModelGltfAdmission
         foreach (var row in ModelGltfCameras.Plan(source, coordinates.RoundedFactor, limitations, token))
             yield return row;
         foreach (var row in SceneBillboardSourceScaleFidelity.CreateRows(source, token)) yield return row;
+        foreach (var row in linearRest) yield return row;
         foreach (var row in ModelGltfReflectedFaces.Plan(source, draw, token)) yield return row;
         foreach (var meshIndex in draw.UsedMeshIndices)
         {
@@ -197,7 +324,8 @@ internal static class ModelGltfAdmission
                     ModelFidelityOutcome.Converted,
                     "node.visibility-extension",
                     "KHR_node_visibility retains the authored hidden rest state and hides descendants without deleting geometry, transforms or animation targets. The extension is declared used; a viewer without it displays this subtree.");
-            if (ModelGltfAffineLowering.RequiresLowering(node))
+            // A linear-slot target is written as components and reported by its linear-rest row, never as a matrix.
+            if (!linearTargets.Contains(index) && ModelGltfAffineLowering.RequiresLowering(node))
             {
                 affineNodes.TryGetValue(index, out var recipe);
                 yield return ModelGltfAffineLowering.NodeRow(index, recipe,

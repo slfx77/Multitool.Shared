@@ -38,11 +38,10 @@ internal static class ModelGltfLowering
             Array.Fill(skinMap, -1);
             var skins = Skins(plan, skinMap, token);
             var nodes = Nodes(layered, plan.Granny2StaticDestination ?? layered, plan.Draw, skinMap,
-                plan.HierarchyProof is not null, token);
+                plan.HierarchyProof is not null, plan.LinearRestTargets, token);
             var resources = ModelGltfResources.Compact(materials, images.OutputImages, source.Samplers, token);
             ResolveImageRetention(plan, images, resources.Images, fidelity, token);
-            var animations = Animations(source, plan.Layers, plan.GrannySrt,
-                plan.Coordinates.RoundedFactor!.Value, token, out var preparedSources);
+            var animations = Animations(plan, token, out var preparedSources);
             var derived = new ModelDocument(source.SourceFormat, source.Name, Scenes(layered, token), nodes, meshes,
                 resources.Materials, resources.Images, resources.Samplers,
                 animations,
@@ -259,15 +258,19 @@ internal static class ModelGltfLowering
     /// <param name="draw">The compact output mesh bindings.</param>
     /// <param name="skins">The compact output skin bindings.</param>
     /// <param name="standardHierarchy">Whether completed hierarchy evidence permits the ordinary destination policy.</param>
+    /// <param name="linearTargets">Linear-slot nodes written as their reported components.</param>
     /// <param name="token">Cancels copying between nodes.</param>
     /// <returns>
     ///     Nodes without already-accounted source roles or presentation extensions; camera placement metadata remains
-    ///     intact.
+    ///     intact. A linear-slot target becomes its stored translation and scale bits with the slot's polar rotation
+    ///     (<see cref="SceneLinearRestFidelity.WrittenComponents" />), which its linear-rest rows report; any other
+    ///     linear-slot node keeps its exact matrix.
     /// </returns>
     private static IEnumerable<SceneNode> Nodes(ModelDocument layered, ModelDocument representation,
-        ModelGltfDrawPlan draw, int[] skins, bool standardHierarchy,
+        ModelGltfDrawPlan draw, int[] skins, bool standardHierarchy, IReadOnlyList<int> linearTargets,
         CancellationToken token)
     {
+        var targets = new HashSet<int>(linearTargets);
         for (var index = 0; index < layered.Nodes.Count; index++)
         {
             token.ThrowIfCancellationRequested();
@@ -289,6 +292,13 @@ internal static class ModelGltfLowering
                 continue;
             }
             var composition = standardHierarchy ? SceneWorldComposition.Standard : node.WorldComposition;
+            if (targets.Contains(index) && node.LocalLinearTrs is { } linear)
+            {
+                yield return new SceneNode(node.Name, SceneLinearRestFidelity.WrittenComponents(linear), children, mesh,
+                        extras, skin, morphWeights: weights, cameraIndex: node.CameraIndex)
+                    { Visible = node.Visible, WorldComposition = composition, RigidSkinBinding = rigid };
+                continue;
+            }
             yield return node.LocalTrs is { } trs
                 ? new SceneNode(node.Name, trs, children, mesh, extras, skin,
                     morphWeights: weights, cameraIndex: node.CameraIndex) { Visible = node.Visible, WorldComposition = composition, RigidSkinBinding = rigid }
@@ -311,17 +321,18 @@ internal static class ModelGltfLowering
     }
 
     /// <summary>Retains admitted standard channels and authored durations without clip extras.</summary>
-    /// <param name="source">The original animation domain whose unsupported extensions were rejected in planning.</param>
-    /// <param name="layers">The reported static exclusive-layer morph omissions.</param>
-    /// <param name="grannySrt">Completed helper channels retaining exact original clip identities.</param>
-    /// <param name="outputFactor">The same rounded translation-unit factor used during admission.</param>
+    /// <param name="plan">
+    ///     The original animation domain whose unsupported extensions were rejected in planning, its reported static
+    ///     exclusive-layer morph omissions, completed helper channels retaining exact original clip identities, the same
+    ///     rounded translation-unit factor used during admission and the planned reflected linear-slot scale keys.
+    /// </param>
     /// <param name="token">Cancels clip copying.</param>
     /// <param name="preparedSources">Original source indices in the returned standard-object order.</param>
     /// <returns>Clips sharing immutable channel payloads with unchanged node targets.</returns>
-    private static ReadOnlyCollection<SceneAnimation> Animations(ModelDocument source, ModelGltfLayerPlan layers,
-        ModelGltfGrannySrtPlan grannySrt,
-        double outputFactor, CancellationToken token, out IReadOnlyList<int> preparedSources)
+    private static ReadOnlyCollection<SceneAnimation> Animations(ModelGlbPlan plan, CancellationToken token,
+        out IReadOnlyList<int> preparedSources)
     {
+        var source = plan.Document;
         var result = new List<SceneAnimation>();
         var sources = new List<int>();
         for (var index = 0; index < source.Animations.Count; index++)
@@ -329,9 +340,9 @@ internal static class ModelGltfLowering
             token.ThrowIfCancellationRequested();
             var animation = source.Animations[index];
             // Source-only declarations remain root metadata; an empty standard animation is not a carrier.
-            var selected = ModelGltfExclusiveMorphs.Filter(animation, layers, token);
+            var selected = ModelGltfExclusiveMorphs.Filter(animation, plan.Layers, token);
             if (!ModelGltfTransformChannels.HasStandardPlayback(selected, token)) continue;
-            var prepared = Animation(source, index, layers, grannySrt, outputFactor, token);
+            var prepared = Animation(plan, index, plan.GrannySrt, token);
             if (prepared.MorphTracks.Count == 0 && prepared.TransformTracks.Count == 0)
                 throw new InvalidDataException("An admitted standard clip produced no prepared playback channels.");
             result.Add(prepared);
@@ -343,16 +354,52 @@ internal static class ModelGltfLowering
     }
 
     /// <summary>Emits one original clip through the existing shared channel lowerers using its final factor owner.</summary>
-    private static SceneAnimation Animation(ModelDocument source, int index, ModelGltfLayerPlan layers,
-        ModelGltfGrannySrtPlan factors, double outputFactor, CancellationToken token)
+    private static SceneAnimation Animation(ModelGlbPlan plan, int index, ModelGltfGrannySrtPlan factors,
+        CancellationToken token)
     {
+        var source = plan.Document;
         var animation = source.Animations[index];
-        return new SceneAnimation(animation.Name, ModelGltfMorphChannels.Lower(animation, layers, token)
-                .Concat(ModelGltfMorphTargetChannels.Lower(source, animation, layers, token)),
+        var ordinary = ModelGltfTransformChannels.Lower(animation, token, plan.Coordinates.RoundedFactor!.Value)
+            .Concat(ModelGltfEulerChannels.Lower(animation, token));
+        return new SceneAnimation(animation.Name, ModelGltfMorphChannels.Lower(animation, plan.Layers, token)
+                .Concat(ModelGltfMorphTargetChannels.Lower(source, animation, plan.Layers, token)),
             transformTracks: ModelGltfGrannySrtAnimation.Channels(source, index, factors,
-                ModelGltfTransformChannels.Lower(animation, token, outputFactor)
-                    .Concat(ModelGltfEulerChannels.Lower(animation, token)).ToArray(), token),
+                LinearRestScales(plan, index, ordinary, token).ToArray(), token),
             durationSeconds: animation.DurationSeconds);
+    }
+
+    /// <summary>
+    ///     Applies the planned reflected linear-slot scale keys to one clip's lowered channels. A reflected target's written
+    ///     scale carries the reflection, so a clip that replaces its slot without driving scale gains one STEP key at time
+    ///     zero holding the stored scale, and a clip that drives its scale without replacing the slot has every scale value
+    ///     and tangent negated. Every other channel is returned unchanged and in order.
+    /// </summary>
+    /// <param name="plan">The admitted plan holding the reflected keys by original clip and node.</param>
+    /// <param name="clip">The original clip index.</param>
+    /// <param name="ordinary">The clip's lowered transform and Euler channels.</param>
+    /// <param name="token">Cancels per channel.</param>
+    /// <returns>The lowered channels, negated where planned, followed by the derived stored-scale channels by node.</returns>
+    private static IEnumerable<SceneTransformTrack> LinearRestScales(ModelGlbPlan plan, int clip,
+        IEnumerable<SceneTransformTrack> ordinary, CancellationToken token)
+    {
+        foreach (var track in ordinary)
+        {
+            token.ThrowIfCancellationRequested();
+            yield return track.Property == SceneTransformProperty.Scale &&
+                         plan.LinearRestNegatedScales.Contains((clip, track.NodeIndex))
+                ? SceneTransformTrack.CreateKeyedWithSharedTimes(track, track.NodeIndex, track.Property,
+                    track.Values.Select(static value => -value), track.Interpolation)
+                : track;
+        }
+
+        foreach (var entry in plan.LinearRestStoredScales.Where(pair => pair.Key.Clip == clip)
+                     .OrderBy(static pair => pair.Key.Node))
+        {
+            token.ThrowIfCancellationRequested();
+            var scale = entry.Value;
+            yield return new SceneTransformTrack(entry.Key.Node, SceneTransformProperty.Scale, [0f],
+                [scale.X, scale.Y, scale.Z], SceneInterpolation.Step);
+        }
     }
 
     /// <summary>Replaces only a refined clip, reusing prepared geometry, images and the already written helper hierarchy.</summary>
@@ -367,7 +414,7 @@ internal static class ModelGltfLowering
         map.RequireCounts(plan.Document.Animations.Count, derived.Animations.Count);
         var index = map.PreparedIndex(clip) ?? throw new NotSupportedException("A refined native clip has no prepared identity.");
         var animations = derived.Animations.ToArray();
-        animations[index] = Animation(plan.Document, clip, plan.Layers, factors, plan.Coordinates.RoundedFactor!.Value, token);
+        animations[index] = Animation(plan, clip, factors, token);
         token.ThrowIfCancellationRequested();
         return new ModelDocument(derived.SourceFormat, derived.Name, derived.Scenes, derived.Nodes, derived.Meshes,
             derived.Materials, derived.Images, derived.Samplers, animations, derived.DefaultSceneIndex,

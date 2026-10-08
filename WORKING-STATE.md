@@ -21,37 +21,40 @@ bridge to existing inspection targets. NMT/AWE pins remain **00d66df3**; no desk
 automation or peer branch/pin changes. Integration jobs are terminal and claims released.
 
 **Active: Neversoft workflow migration (October 7).** Canonical runtime
-**dc8bcc11ce1cdf00f30a50152441166b88788bff**, receipt **5e3c78f4**, retains
+**e228a5c8d0690a3628634f4f1e2f4b0364f53ba6**, receipt **2b1c1538**, retains
 recorded/working Shared pin **00d66df3435dcf09575db0dabeffde7986f3942e**.
-The Audio source-lifetime checkpoint **e0d33bda** and Textures **30490934** remain
-preserved. Four original staged deletions and unrelated source/research/README
-changes remain. No blanket staging or peer pin changes.
+Audio/Textures **dc8bcc11**, source lifetime **e0d33bda**, and Textures **30490934**
+remain preserved checkpoints. Four original staged deletions and unrelated
+source/research/README changes remain. No blanket staging or peer pin changes.
 
 **Delivered:** Audio uses Shared NativeMediaSession, Windows-first encoded inputs,
-optional fallback providers and progressive waveforms. Bounded original-input
-staging, complete playback retirement and retryable cleanup preserve source
-ownership. Existing game-specific decoders remain adapters. Textures now uses
-Shared search/List/Thumbnail presentation, container checks, bounded workers and
-the existing 512 MiB application cache; preview focus stays independent of exports.
-Exact content keys protect eligible thumbnails; nested/companion-dependent routes
-remain uncached until complete invalidation is available. Tooltips retain list metadata.
+fallback providers and progressive waveforms. Textures uses Shared search,
+List/Thumbnail presentation, independent container checks, bounded workers and
+the 512 MiB application cache. STR now registers an application codec after optional
+FFmpeg and uses Windows-first admission plus Shared playback and sample ownership.
+Converted MP4 previews use Shared too. STR video retains one compressed frame;
+existing XA preparation still buffers the soundtrack. Original timing, black-frame
+recovery and coordinated PCM/video seek alignment are preserved. Source references,
+stages, cursors and leases remain until native requests and samples drain.
 
-**Verified:** 169 focused portable checks pass, zero fail; two explicit corpus
-cases were not rerun. Their prior 145-check checkpoint remains historical evidence.
-Full builds pass: portable initial 928 warnings/0 errors, final test project617/0,
-Windows323/0, no changed-file diagnostics. Ten introduced findings were repaired.
-Existing debt remains. All 18 source hashes and built DLL hashes are recorded in
-`TestOutput/nmt-reconciliation-20261007/media-browser-source-manifest.json`.
+**Verified:** Audio/Textures checkpoint:169 focused passes,2 explicit cases unrun.
+Latest STR slice:78 focused passes,3 explicit VID1 corpus cases unrun. Full builds
+pass: corrected portable930 warnings/0 errors; final test-only617/0 after test
+findings repaired; Windows323/0 with no introduced diagnostics. Existing debt
+remains. Current source/payload hashes and logs are in
+`TestOutput/nmt-reconciliation-20261007/str-source-manifest.json`.
 The [application receipt](../NeversoftMultitool/docs/foundation-reconciliation-20261007.md)
-links bounded logs, earlier failures and pending acceptance.
+separates checkpoints and preserves earlier failed builds.
 
-**Next active files:** new portable StrDecodedMediaDecoder/provider and tests,
-followed by VideoConverterTabPreviewController adoption. Shared retains playback
-and sample ownership; preserve existing STR timing and VID1 preroll behavior.
-The Audio/Textures source is committed and its builds/tests are terminal.
-Native GUI interaction, complete custom codecs/streaming, broader operations,
-scene fidelity, quality/platform/publish gates remain open. Desktop checks wait
-for explicit availability. No GUI, WSL, backups, payload copies or publication.
+**Next:** VID1 codec/session adoption with equivalent queue, preroll and seek
+behavior, then remaining browser/operation/native-scene adoption. All owned files
+are committed and build/test jobs terminal; no active runtime file claim. Current
+files include the new StrDecodedMediaDecoder/provider/tests, video preview
+controller, archive stage retirement and window registration. Old STR native and
+VID1 paths remain until their corresponding parity gates pass. XA streaming,
+interactive playback/replacement/shutdown, broader fidelity and quality/platform/
+publish gates remain open. Desktop checks require explicit availability. No GUI,
+WSL, backups, payload copies or publication.
 
 AWE remains clean at **0a7873b9c1f13c3617ccf12bd6011e608b0d4e5c**, pin
 **00d66df3**, with its [committed handoff](docs/awe-common-implementation-handoff-20261007.md).

@@ -104,6 +104,36 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
         }
     }
 
+    /// <summary>Cancels publication and drains all requests admitted before this call's cancellation callbacks.</summary>
+    /// <returns>Completion after the captured requests release their tokens and slots, including superseded preparation.</returns>
+    /// <remarks>
+    ///     Admission remains open and worker slots remain reusable. Requests admitted by cancellation callbacks or after
+    ///     this call are neither canceled nor included in its drain. Cancellation-callback failures are reported only
+    ///     after the captured work retires; preparation failures remain with their returned request tasks.
+    /// </remarks>
+    public Task CancelAndDrainAsync()
+    {
+        lock (_gate)
+        {
+            var current = _current;
+            _current = null;
+            Task[] pending = [.. _pending];
+            Exception? failure = null;
+            try
+            {
+                current?.Cancel();
+            }
+            catch (Exception exception)
+            {
+                failure = exception;
+            }
+
+            var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            _ = DrainAsync(pending, failure, completion, false);
+            return completion.Task;
+        }
+    }
+
     /// <summary>Tracks request ownership before cancellation can reenter shutdown, then prepares and conditionally publishes.</summary>
     /// <typeparam name="T">The borrowed result type.</typeparam>
     /// <param name="prepare">Preparation executed after cancellation of its predecessor and optional slot admission.</param>
@@ -198,20 +228,21 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
                 failure = exception;
             }
 
-            _ = DrainAsync([.. _pending], failure, completion);
+            _ = DrainAsync([.. _pending], failure, completion, true);
             return _shutdown;
         }
     }
 
-    /// <summary>Releases the optional concurrency gate only after every admitted request has released its slot and token.</summary>
-    /// <param name="pending">Cleanup signals captured after preventing new work.</param>
-    /// <param name="failure">A failure from shutdown cancellation, reported after drainage.</param>
-    /// <param name="completion">The published shutdown completion.</param>
-    /// <returns>Completion after releasing the gate and publishing any cancellation failure.</returns>
-    private async Task DrainAsync(Task[] pending, Exception? failure, TaskCompletionSource completion)
+    /// <summary>Completes a captured drain only after every included request has released its slot and token.</summary>
+    /// <param name="pending">Cleanup signals captured under the admission lock.</param>
+    /// <param name="failure">A cancellation-callback failure reported after drainage.</param>
+    /// <param name="completion">The published drain or shutdown completion.</param>
+    /// <param name="disposeSlots">Whether shutdown has closed admission and owns final concurrency-gate cleanup.</param>
+    /// <returns>Completion after optional gate cleanup and publication of any cancellation failure.</returns>
+    private async Task DrainAsync(Task[] pending, Exception? failure, TaskCompletionSource completion, bool disposeSlots)
     {
         await Task.WhenAll(pending).ConfigureAwait(false);
-        _slots?.Dispose();
+        if (disposeSlots) _slots?.Dispose();
         if (failure is null) completion.SetResult();
         else completion.SetException(failure);
     }

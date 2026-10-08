@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and Neversoft migration; deferred AWE acceptance | October 7: AWE0a7873b/Shared00d66df3 common handoff committed;73Shared/92AWE passes and portable/Windows Full builds pass with existing debt. NMT144-file migration slice recovered into main83b7ec3d; six staged entries preserved, complete source/pin checkpoint next. Advanced fidelity and AWE GUI/release remain open; no desktop automation without explicit availability. Peer dirt/pins preserved. |
+| `foundation` | Shared foundation and Neversoft migration; deferred AWE acceptance | October 7: NMT 30490934c8dcd4e0d45832da039221ab17b08932 at Shared00d66df3; recovered source d938af3e committed, texture snapshot/export retirement integrated. 101 focused passes/1 explicit unrun; Full portable928/0, Windows327/0; locked restore passes. GUI/fidelity/quality/release remain open. AWE0a7873b handoff retained. Four original staged deletions and unrelated dirt preserved; no GUI/WSL/backups/publication. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,9 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Neversoft source adoption and texture retirement - October 7:** NMT 30490934c8dcd4e0d45832da039221ab17b08932 records Shared00d66df3 after d938af3e recovery and separate existing-domain checkpoints. Textures borrow the window source, own nested archives through independent exports, drain presentation on replacement and cancel scan dialogs on shutdown. Failed cleanup retains retry handles; export clicks cannot migrate to a replacement source. 101 focused passes/1 explicit DDM case unrun; Full portable928 warnings/0errors, Windows327/0; locked restore passes. WORKING-STATE and the application receipt separate implementation from pending GUI/fidelity/release. Four staged SampleGenerator deletions and unrelated corpus/research/README edits preserved. Runtime claims released, all owned jobs terminal, no peer rendering/pin changes, desktop input, WSL, backups or publication. Full M1-M6/TB1-TB6 remains active.
+
 
 - **AWE common handoff / NMT recovery - October 7:** AWE 0a7873b is clean with exact Shared pin00d66df3. Strict streaming ASE passes73 Shared/92 AWE tests and Full portable/Windows builds (537/747 existing warnings,0errors). Nested OMT7c7da86 is also committed. docs/awe-common-implementation-handoff-20261007.md and the three-state route matrix preserve deferred GUI/fidelity/release gates; all M1-M6/TB1-TB6 remain. Foundation now owns NMT source reconciliation: verified144-file c19f0923 slice restored to canonical main83b7ec3d, all six original staged entries retained. Next complete source prerequisites/pin adoption, then Textures snapshot lifetime. Shared IO/ASE runtime claims released; no peer rendering/exact-rest overlap. All jobs terminal; no GUI/WSL/backups/publication.
 

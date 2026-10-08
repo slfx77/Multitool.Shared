@@ -3709,28 +3709,31 @@ relabel those routes as missing extraction. In particular, Audio's deliberate
 catalog-reload cancellation is a workflow policy, not proof of a source-ownership
 defect; changing it would require preserving visible job status and cancellation.
 
-### Neversoft recovery boundary (October 7)
+### Neversoft current migration (October 7)
 
-Canonical `NeversoftMultitool` remains on `migration/foundation-pin` at
-`83b7ec3d3d9d8930c951b745a3400cdd411ed296`. Its earlier migration is partly
-modified/untracked source, so its HEAD alone is not a complete consumer checkpoint.
-The clean existing `migration/video-batch-v1` checkpoint at
-`c19f092306ba0df29f63f4cca182c3a81a8863ab` holds later shared video/browser and
-archive ownership work that was absent from main before this recovery.
+Canonical `NeversoftMultitool` on `migration/foundation-pin` has runtime
+`30490934c8dcd4e0d45832da039221ab17b08932` and receipt `d2e6223b`. Recorded and
+working Shared pins both equal `00d66df3435dcf09575db0dabeffde7986f3942e`.
+Recovered common source is committed as `d938af3e`; aliases, GBC, CHK and the
+existing VID frame-mode fix have separate preservation commits. The verified
+144-path recovery from `c19f0923` did not overwrite newer game readers.
 
-The bounded recovery set is the change from preserved capture `b3424109` to
-`c19f0923`: 63 runtime files, 42 tests and 39 historical records. Every affected
-existing main file matched that capture, and additions were absent. That exact set
-has been recovered after rechecking identities. Preserve main's newer domain work, all six
-staged entries, the intentional SampleGenerator removals and the existing project
-friend-assembly removal. Do not restore the entire historical project or branch.
+Four original staged SampleGenerator deletions and unrelated corpus-test,
+research, license and README edits remain. The two previously staged submodule
+entries were deliberately reconciled into the committed adoption. Do not blanket
+commit the remaining test redesign or claim a clean checkout.
 
-The old checkpoint's Shared pin is `b0895162`; main's working pin is `2d498be3`
-and staged pin is `cd274212`. Reconcile adoption deliberately with current Shared
-and committed dependency locks. Historical passing tests do not validate the
-recovered main source. Current source/build integration, codec retirement, native
-viewer adoption, desktop checks and release acceptance remain open. The compact
-local recovery manifest is in `TestOutput/nmt-reconciliation-20261007/`.
+| Component | Implementation | Consumer integration | Acceptance |
+| --- | --- | --- | --- |
+| Recovered shell/browser/video foundation | Preserved and committed | Current exact Shared pin, renamed DDM model contract and Full analyzer policy integrated | Full locked restore, portable build 928 warnings/0 errors and Windows build 327 warnings/0 errors pass; existing debt and clean-checkout/platform/release qualification remain open |
+| Texture source and job ownership | Uses Shared snapshot/input leases; nested children retire before parents | Window callbacks, scan/count/preview/expansion retirement, retained export inputs and asynchronous shutdown integrated | 101 focused passes including seven lifetime cases; one explicit DDM case unrun. Actual pane switching, dialog cancellation and export retirement interaction queued |
+| Audio source and playback ownership | Shared native player already instantiated; background source retirement incomplete | Next: retained root/nested archives and N64 sessions, drain scan/metadata/preview/conversion | Preserve current conversion cancellation, WAD language identity, output planning and partial success; targeted lifetime checks and subsequent desktop batch required |
+| Other browser, operation and native viewer paths | Existing shared controls and application adapters retained | Continue remaining adoption without replacing qualified game-specific behavior | Broader codec, material/animation, native inspection, GUI, quality and release checks remain open |
+
+The [application receipt](../../NeversoftMultitool/docs/foundation-reconciliation-20261007.md)
+ties results to the source and preserves earlier failures. Compact local manifests
+and logs remain in `TestOutput/nmt-reconciliation-20261007/`. No desktop automation
+was performed for this checkpoint.
 
 ### Other consumer checkpoint descriptions
 
@@ -3739,7 +3742,7 @@ source survey or claims that a Shared change has reached an unmodified pin.
 
 | Application | Actual shared instances | Application adapters and remaining extractions |
 | --- | --- | --- |
-| Neversoft | `NativeMediaPreview` in Audio/Video; `ImagePreviewControl` in Texture/Bitmap/Levels; Video `BrowserFilterToolbar`, `ThumbnailGallery` and shared thumbnail worker/cache; common shell/settings/source controls; the local `FileTableBehavior` facade forwards sorting/sizing/copying to Shared | Remaining browser composition, options/progress and player/preparation/retirement ownership; `ModelViewerControl` and animation controls; game decoders and source interpretation remain adapters. Only Video currently has snapshot-aware Explore callbacks |
+| Neversoft | `NativeMediaPreview` in Audio/Video; `ImagePreviewControl` in Texture/Bitmap/Levels; Video `BrowserFilterToolbar`, `ThumbnailGallery` and shared thumbnail worker/cache; common shell/settings/source controls; the local `FileTableBehavior` facade forwards sorting/sizing/copying to Shared | Remaining browser composition, options/progress and player/preparation/retirement ownership; `ModelViewerControl` and animation controls; game decoders and source interpretation remain adapters. Video and Textures have snapshot-aware Explore callbacks; Audio is next |
 | Bethesda | Common shell/settings/source controls, presentation lifecycle and shared style aliases; asset/dialogue audio use `NativeMediaPreview` and `NativeMediaSession`; `AssetTreeSelection` uses `AssetCheckSelection<AssetNode>`; native asset previews use `NativeViewport` | Asset gallery/tree/cache/loading, image/frame-video controls; native game rendering/maps and domain tables/toolbars; dialogue identity and LIP inspection remain adapters |
 | Oregon Trail | Common shell/settings/source controls and `WindowLifetime`; `AssetCheckSelection<ScanNode>` and `CheckBoxState.Value`; `ImagePreviewControl` with continuous zoom; `NativeMediaPreview` for WAVE; `ExternalPlaybackTransport` for MCI | Tree/filter/table presentation, text inspection and conversion actions; image decoding and MCI source ownership remain adapters |
 

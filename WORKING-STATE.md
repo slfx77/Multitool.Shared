@@ -10,36 +10,43 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: Neversoft source reconciliation (October 7).** AWE's common-workflow
-[handoff](docs/awe-common-implementation-handoff-20261007.md) is committed with
-runtime **0a7873b9c1f13c3617ccf12bd6011e608b0d4e5c** and recorded/working Shared
-pin **00d66df3435dcf09575db0dabeffde7986f3942e**. Application source is clean.
-Strict streaming ASE integration passes **73 Shared and 92 AWE focused tests**;
-Full portable and x64 Windows builds pass (537/747 existing warnings, zero errors).
-The new reader removes encoded copies while retaining exact Full native bytes,
-source hashes, BOM/encoding rules, budgets and donor policy. Compact logs are in
-[ase-streamed-text-20261007](TestOutput/ase-streamed-text-20261007/).
+**Active: Neversoft workflow migration (October 7).** The canonical application
+runtime is **30490934c8dcd4e0d45832da039221ab17b08932**, with recorded/working Shared pin
+**00d66df3435dcf09575db0dabeffde7986f3942e**. Recovered migration source and build
+adoption are committed in **d938af3e**; GBC, CHK, corpus aliases and the existing
+VID frame-mode fix have separate preservation checkpoints. Four original staged
+SampleGenerator deletions and unrelated corpus-test/research/README changes remain.
 
-The current [route matrix](docs/application-migration-workflows.md#awe-route-dispositions)
-separates implementation, consumer integration and acceptance. AWE GUI checks,
-advanced rendering/animated export, quality and release readiness remain open.
-Reporter retains its existing bound/tolerance failure; no unchanged conversion
-was rerun and no fidelity threshold changed. All M1-M6 and TB1-TB6 scope remains.
+**Delivered:** Textures borrow the window snapshot and original archive table,
+retain nested archives for accepted exports, and drain scan/count/preview/expansion
+before source retirement. Exports retain captured inputs/options and independent
+cancellation. Failed cleanup handles remain retryable; replacement cannot redirect
+an export click. Window shutdown awaits texture retirement and cancels scan dialogs.
+Current Shared model naming and Full trim-analysis admission are also repaired.
 
-NMT main remains **83b7ec3d** with six original staged entries preserved. The exact
-**c19f0923** post-capture migration slice is now restored to the canonical checkout:
-63 runtime files, 42 tests and 39 historical records. Existing affected files were
-hash-checked before replacement; no divergent source was overwritten. Active work
-is complete source checkpointing plus deliberate Shared/dependency adoption.
-The small manifests in `TestOutput/nmt-reconciliation-20261007/` distinguish
-earlier foundation paths from existing GBC, CHK and test-alias prerequisites.
-Next runtime slice: Textures snapshot ownership and worker/export retirement,
-reusing the existing recovered Video pattern and Shared lifecycle services.
+Validation: full-graph locked restore passes; final Full portable build **928
+warnings/0 errors**, x64 Windows **327 warnings/0 errors**. The **101
+focused tests pass**, including seven new lifetime cases and the unchanged worldzone
+regression; one explicit DDM corpus case is unrun. These builds expose existing
+diagnostic debt; they do not establish repository-wide analyzer completion.
+The application receipt is [here](../NeversoftMultitool/docs/foundation-reconciliation-20261007.md).
+Small logs/manifests are in [nmt-reconciliation-20261007](TestOutput/nmt-reconciliation-20261007/).
 
-All owned build/test jobs are terminal. No desktop launch/input, WSL, backup,
-payload copy or publication. Canonical Shared inherited edits and Bethesda
-source/pins/claimed rendering paths remain untouched. Desktop acceptance waits
-for explicit availability; it does not block unrelated NMT implementation.
+Changed application areas: TextureTab, TextureTabFileScanner, MainWindow,
+ScanSummaryDialog, TextureSourceLifetime/TextureArchiveOwner, focused tests,
+DDM compatibility and the existing language catalog. All owned heavy jobs are
+terminal. No desktop launch/input, WSL, backup, payload copy or publication.
+Next: extend source-aware lifecycle and shared browser/image composition to the
+remaining NMT workflows; retain game codecs and native fidelity as explicit adapters.
+GUI source switching, dialog-close and export retirement acceptance remain queued.
+
+AWE common runtime remains **0a7873b9c1f13c3617ccf12bd6011e608b0d4e5c**, pin
+**00d66df3**, clean, with its [committed handoff](docs/awe-common-implementation-handoff-20261007.md).
+Its existing 73 Shared/92 AWE focused passes and portable/Windows evidence remain
+tied to that source. AWE GUI, Reporter/advanced animated export, broader fidelity,
+quality and release gates stay open. All M1-M6 and TB1-TB6 requirements remain.
+Canonical Shared inherited edits and Bethesda source/pins/claimed work are preserved.
+Desktop acceptance awaits explicit availability and does not block background work.
 
 **Nested OMT preview delivered (October 7).** AWE **7c7da86** adopts Shared
 **defb726a8d27473236622f6545d27afd1a52cbd9** and connects embedded OMT containers

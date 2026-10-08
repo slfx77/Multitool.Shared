@@ -1,0 +1,530 @@
+{
+  "date": "2026-10-08",
+  "runtime": "6e880b7909a609c0a780eecc1b9f21b0e00f5ade",
+  "sharedPin": "ed3ff8b11f285059d4d10a1e6bcfb2077a7a1f19",
+  "sourceFiles": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1VideoConverter.cs",
+      "bytes": 38775,
+      "sha256": "c7d51fe6df40960295d50000be9186f21dfc2a29759f6b4f7809a767af90be58"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1PresentationFrameProvider.cs",
+      "bytes": 8453,
+      "sha256": "0c0a83dbf4657f29487cd67dec8d64f9456fd53a721f71fab82c06ff0bd1fc1f"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1Decoder.cs",
+      "bytes": 32584,
+      "sha256": "1112ab35f08e3b0dc75032518a0153cf6329a10e3b6194823cadc7ecb5b3dd07"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1VideoStream.cs",
+      "bytes": 13896,
+      "sha256": "63cae15179e206a0d169a60edc6bb7cdeecc6fd9a7dfbe203cb468920c680e5b"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Vid1/Vid1IndexedConversionTests.cs",
+      "bytes": 7203,
+      "sha256": "e5c350b2d4b243c6501c3f64b59735945b52c3669e455df544c33ee253bc1332"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Vid1/Vid1IndexedConversionLifetimeTests.cs",
+      "bytes": 15296,
+      "sha256": "1f0768bab8cde773b6740515db5a9fdc30d296b8321dbdb70b47d940bd6beca2"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/Vid1VideoConverterTests.cs",
+      "bytes": 16459,
+      "sha256": "6db53ea68ff3266bb13ae7930f464ea04fd19bf7751ab5bac94d1d8f594be46c"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/Vid1DecoderTests.cs",
+      "bytes": 16870,
+      "sha256": "30900ea3439975ae3f597e399e82183b6ca05d1f03f9b3073c97204c19292b9a"
+    }
+  ],
+  "sharedSourceFiles": [
+    {
+      "path": "src/Slfx77.Multitool.Media.Processing/Processes/StreamingMediaProcess.cs",
+      "bytes": 25893,
+      "sha256": "bbc97487ae4820e58ba8250932484e967009366f13977c18ce0196c034caf6e5"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Processing/Processes/StreamingMediaProcessOptions.cs",
+      "bytes": 2182,
+      "sha256": "3b3b01159852f0fcc2d2808584fa3662bb4e866561e8272a2d1584eb570f51fc"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/StreamingMediaProcessInputTests.cs",
+      "bytes": 19603,
+      "sha256": "48de402fa882fec7dac2bb8821afc029a5461b4cca45de8461ec811209f42c98"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/NonPumpingMediaProcessTestContext.cs",
+      "bytes": 1279,
+      "sha256": "8aee3e08afd89cb7a6517c98fa1a8f6421934915cb33934abee33e4b5cc837b3"
+    }
+  ],
+  "payloads": [
+    {
+      "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+      "bytes": 31920640,
+      "sha256": "9a501404f1a0c2f56e0d54818378cd879d0f91e8ce3dc4740d8eca5a63a8c696"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+      "bytes": 9137152,
+      "sha256": "21572fae5370dd0818b5aa603d4e4fa8f52937d0f29dfeeb649c5d606cb7fac7"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "bytes": 33137664,
+      "sha256": "1c0e95f66448105e72e21d2ab3850a48d95772813ed3d7bec44b3bc641dddb3b"
+    }
+  ],
+  "builds": {
+    "sharedMediaTests": {
+      "profile": "Full",
+      "warnings": 458,
+      "errors": 0
+    },
+    "nmtPortable": {
+      "profile": "Full",
+      "warnings": 931,
+      "errors": 0
+    },
+    "nmtWindows": {
+      "profile": "Full",
+      "warnings": 988,
+      "errors": 0
+    }
+  },
+  "tests": {
+    "sharedProcess": {
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 39.946
+    },
+    "nmtFocused": {
+      "passed": 114,
+      "failed": 0,
+      "skipped": 30,
+      "seconds": 11.513,
+      "filters": [
+        "*Vid1IndexedConversion*",
+        "*Vid1VideoConverterTests",
+        "*Vid1VideoStream*",
+        "*Vid1DecoderTests",
+        "*VidCommandTests",
+        "*VideoConversionOperation*",
+        "*WorldZone*"
+      ]
+    }
+  },
+  "realComparison": {
+    "sourceSha256": "027ABBD4487DE5F8C724B421639AD048F654F38B5F2DC704245211A916A69776",
+    "beforeBinarySha256": "BF453104E04AC1FB8C17E92B5C92807225CA58F92FD9C428381D7B95DF58F93F",
+    "afterBinarySha256": "9A501404F1A0C2F56E0D54818378CD879D0F91E8CE3DC4740D8ECA5A63A8C696",
+    "frameLimit": 60,
+    "mp4Exit": 0,
+    "pngExit": 0,
+    "outputs": [
+      {
+        "name": "atvi.mp4",
+        "bytes": 95031,
+        "sha256": "C9CD675E678C96B5FA463AC0A5A34CF3EDE0155120FDA7F5AC73DE35B7CA7E1A",
+        "matches": true
+      },
+      {
+        "name": "atvi_0001.png",
+        "bytes": 1450,
+        "sha256": "82A0F6B65EEA1D7C7EC492715687142E746601F9B467D16F06304C82BB6A2519",
+        "matches": true
+      },
+      {
+        "name": "atvi_0002.png",
+        "bytes": 1450,
+        "sha256": "82A0F6B65EEA1D7C7EC492715687142E746601F9B467D16F06304C82BB6A2519",
+        "matches": true
+      },
+      {
+        "name": "atvi_0003.png",
+        "bytes": 1450,
+        "sha256": "82A0F6B65EEA1D7C7EC492715687142E746601F9B467D16F06304C82BB6A2519",
+        "matches": true
+      },
+      {
+        "name": "atvi_0004.png",
+        "bytes": 1450,
+        "sha256": "82A0F6B65EEA1D7C7EC492715687142E746601F9B467D16F06304C82BB6A2519",
+        "matches": true
+      },
+      {
+        "name": "atvi_0005.png",
+        "bytes": 1450,
+        "sha256": "82A0F6B65EEA1D7C7EC492715687142E746601F9B467D16F06304C82BB6A2519",
+        "matches": true
+      },
+      {
+        "name": "atvi_0006.png",
+        "bytes": 1450,
+        "sha256": "82A0F6B65EEA1D7C7EC492715687142E746601F9B467D16F06304C82BB6A2519",
+        "matches": true
+      },
+      {
+        "name": "atvi_0007.png",
+        "bytes": 1450,
+        "sha256": "82A0F6B65EEA1D7C7EC492715687142E746601F9B467D16F06304C82BB6A2519",
+        "matches": true
+      },
+      {
+        "name": "atvi_0008.png",
+        "bytes": 1450,
+        "sha256": "82A0F6B65EEA1D7C7EC492715687142E746601F9B467D16F06304C82BB6A2519",
+        "matches": true
+      },
+      {
+        "name": "atvi_0009.png",
+        "bytes": 1450,
+        "sha256": "82A0F6B65EEA1D7C7EC492715687142E746601F9B467D16F06304C82BB6A2519",
+        "matches": true
+      },
+      {
+        "name": "atvi_0010.png",
+        "bytes": 1450,
+        "sha256": "82A0F6B65EEA1D7C7EC492715687142E746601F9B467D16F06304C82BB6A2519",
+        "matches": true
+      },
+      {
+        "name": "atvi_0011.png",
+        "bytes": 1450,
+        "sha256": "82A0F6B65EEA1D7C7EC492715687142E746601F9B467D16F06304C82BB6A2519",
+        "matches": true
+      },
+      {
+        "name": "atvi_0012.png",
+        "bytes": 1450,
+        "sha256": "82A0F6B65EEA1D7C7EC492715687142E746601F9B467D16F06304C82BB6A2519",
+        "matches": true
+      },
+      {
+        "name": "atvi_0013.png",
+        "bytes": 1450,
+        "sha256": "82A0F6B65EEA1D7C7EC492715687142E746601F9B467D16F06304C82BB6A2519",
+        "matches": true
+      },
+      {
+        "name": "atvi_0014.png",
+        "bytes": 1876,
+        "sha256": "4C3379105509B836023EF0FFFBE40B056CEE7A35C455FE9EFDE48594AC276EEB",
+        "matches": true
+      },
+      {
+        "name": "atvi_0015.png",
+        "bytes": 2158,
+        "sha256": "CB8FBD0A02BB686EB4C7172EB7B4324B17C9B4B5C06EEF1457A1FAC82D910CA4",
+        "matches": true
+      },
+      {
+        "name": "atvi_0016.png",
+        "bytes": 4037,
+        "sha256": "80541FCE17D50905A9B70503E4F8B8818A3CF3BE58E0F14BF1A73A664EF6056C",
+        "matches": true
+      },
+      {
+        "name": "atvi_0017.png",
+        "bytes": 5622,
+        "sha256": "8202DA7CF04C7F35D850DA8A940F8637B3923CBDB75415810A41E29D5D88E8B0",
+        "matches": true
+      },
+      {
+        "name": "atvi_0018.png",
+        "bytes": 9607,
+        "sha256": "D5A398B8638C4D145AE5764B4BDED2C2CA0614A7F16B0A84E423289945EC81C3",
+        "matches": true
+      },
+      {
+        "name": "atvi_0019.png",
+        "bytes": 14824,
+        "sha256": "752B3AAA62D2D317F542DFACC8BAD582373DACE95AFFCDA03E7AC65BDF4ABEB0",
+        "matches": true
+      },
+      {
+        "name": "atvi_0020.png",
+        "bytes": 24846,
+        "sha256": "8C73A078DAE11B6FCA42EF6D6D4B32DD26B625019CD5AC2A4C5885F8AF3E4CDF",
+        "matches": true
+      },
+      {
+        "name": "atvi_0021.png",
+        "bytes": 27699,
+        "sha256": "F148172E6DDE96C006834AAC487D210F1FF0F4FFE77B5E1613C5B7B7570D4E0C",
+        "matches": true
+      },
+      {
+        "name": "atvi_0022.png",
+        "bytes": 32024,
+        "sha256": "C231841271F7C27BE25530CFE964609519228127D567A4CA7374DB1C0A1A0130",
+        "matches": true
+      },
+      {
+        "name": "atvi_0023.png",
+        "bytes": 30386,
+        "sha256": "D840168625A9A19D4C6FA1EC471E4AAB15261F6C995EE9D22B4971140BDE4F36",
+        "matches": true
+      },
+      {
+        "name": "atvi_0024.png",
+        "bytes": 32834,
+        "sha256": "4FB7C7F252E8F7765FA381205C98F47E1ADB8F02F37293844CDB4B9F38F6DAE4",
+        "matches": true
+      },
+      {
+        "name": "atvi_0025.png",
+        "bytes": 31387,
+        "sha256": "CB1DFFB6F44AD5B682B2EFF5C85423D71C622587763C227D6236D888D231B46F",
+        "matches": true
+      },
+      {
+        "name": "atvi_0026.png",
+        "bytes": 31726,
+        "sha256": "E8657B2A01EF2C8F3F6953D98EB2630763FA2E2DB60600919C007C497F6918EF",
+        "matches": true
+      },
+      {
+        "name": "atvi_0027.png",
+        "bytes": 27880,
+        "sha256": "13E7899CFBBF495867D5C79DE31B562CCCD52E845DD07C88708B87F3004C2919",
+        "matches": true
+      },
+      {
+        "name": "atvi_0028.png",
+        "bytes": 26238,
+        "sha256": "FB4A13F639F8DCE2D996142D450FEEE0904E719A7C9F340788677D506764F509",
+        "matches": true
+      },
+      {
+        "name": "atvi_0029.png",
+        "bytes": 22763,
+        "sha256": "EDC669086CC912418CE7A20563BBF33E7BDAA5F663C856ABADCF356B35EE9AF4",
+        "matches": true
+      },
+      {
+        "name": "atvi_0030.png",
+        "bytes": 24199,
+        "sha256": "1489D340CD0D9CA56B1F8F9AF8BB334793485FFF149094092A4AEB4FE1F8A375",
+        "matches": true
+      },
+      {
+        "name": "atvi_0031.png",
+        "bytes": 21954,
+        "sha256": "3E26048FF07E6C20B2F5DB67CB26B53D94F74762B44F1AD9C91DF12664018A69",
+        "matches": true
+      },
+      {
+        "name": "atvi_0032.png",
+        "bytes": 23573,
+        "sha256": "4CDA853F522EF3B9465EF91EF535DB9DD03DBB9EE5C1D770A5B1EAB557FEF2FF",
+        "matches": true
+      },
+      {
+        "name": "atvi_0033.png",
+        "bytes": 24809,
+        "sha256": "7323ED27BDB5A8D12178DE4BB30DB345C23E886FAF0165FFA30F0AB7A5DF590C",
+        "matches": true
+      },
+      {
+        "name": "atvi_0034.png",
+        "bytes": 28006,
+        "sha256": "6CA65B9CB1AB37845C2C8418258E1D89AF271052D268B2B9D7127EF7BFA1F21D",
+        "matches": true
+      },
+      {
+        "name": "atvi_0035.png",
+        "bytes": 31521,
+        "sha256": "50A1AABA6033AC01DA48F6817DED0B82B234F719714997BE72861B78B0552432",
+        "matches": true
+      },
+      {
+        "name": "atvi_0036.png",
+        "bytes": 36975,
+        "sha256": "D62DD14BE125BEEC8C2023A47140B781DF6DF91CCA04B0952A13996F97B80651",
+        "matches": true
+      },
+      {
+        "name": "atvi_0037.png",
+        "bytes": 38340,
+        "sha256": "17C0FD1D66E1E21468D5AB555AAC6B22F86CD6C4E8A461530C879FCBFA763549",
+        "matches": true
+      },
+      {
+        "name": "atvi_0038.png",
+        "bytes": 42530,
+        "sha256": "3C0BF899ED86CA515F5C71D421A5ACDAB080201B34BDF64B1C1D3B2A769F022B",
+        "matches": true
+      },
+      {
+        "name": "atvi_0039.png",
+        "bytes": 39300,
+        "sha256": "5D36081000F4BB15CDA307923FD362599795A63DBA8DB4F75EFB213905AE6560",
+        "matches": true
+      },
+      {
+        "name": "atvi_0040.png",
+        "bytes": 36155,
+        "sha256": "9722AB61675064FF97B28C22E4F738E396AEB2770A2711549397FE96545E570D",
+        "matches": true
+      },
+      {
+        "name": "atvi_0041.png",
+        "bytes": 31696,
+        "sha256": "D40E68FF3D97644DCDABEFD2FE97BA346C132B2D0133C87DE0042970F30C83A0",
+        "matches": true
+      },
+      {
+        "name": "atvi_0042.png",
+        "bytes": 32772,
+        "sha256": "61A6F2F614B22D88AC2B70A33ADE14C36EA0BB075D8B33B7D02FD76A3F45374A",
+        "matches": true
+      },
+      {
+        "name": "atvi_0043.png",
+        "bytes": 30771,
+        "sha256": "03357E13FB3ED1E9D0D50DC0EBC9CBF57780FDE5E1E3D6B44C9D28C045AC089A",
+        "matches": true
+      },
+      {
+        "name": "atvi_0044.png",
+        "bytes": 32228,
+        "sha256": "4A7CE1E0DBAD3455C187E4CF2B9B803C2166A0A3A122F8B0B46B94EE11456E3D",
+        "matches": true
+      },
+      {
+        "name": "atvi_0045.png",
+        "bytes": 31318,
+        "sha256": "90424C5AB430C0566ED447F3522450608242DD4D213ED22C9B664566AE681306",
+        "matches": true
+      },
+      {
+        "name": "atvi_0046.png",
+        "bytes": 36887,
+        "sha256": "6E1C1FD36342FED4F2DEAD245E216E44E595CFE8683813DAD5F917842BED439E",
+        "matches": true
+      },
+      {
+        "name": "atvi_0047.png",
+        "bytes": 38292,
+        "sha256": "FF48F5A7E6E825E9691BE59DF72435F1710B98F3FB7963A2A9DFFDDBDDF67A01",
+        "matches": true
+      },
+      {
+        "name": "atvi_0048.png",
+        "bytes": 47425,
+        "sha256": "EB72F950934083ED85D1427FFD6A7C9382CACAA24A5C864AD7A3C7795592C59B",
+        "matches": true
+      },
+      {
+        "name": "atvi_0049.png",
+        "bytes": 49750,
+        "sha256": "D1653D07E845187922CDBBEC6F6C956DCD4AF3978A0B6E22D0E082094BCBBEA3",
+        "matches": true
+      },
+      {
+        "name": "atvi_0050.png",
+        "bytes": 60140,
+        "sha256": "542B2508A241EADBD7CDA98EA871899EB7DD46982F590E5F84B54CE6C6E66E2D",
+        "matches": true
+      },
+      {
+        "name": "atvi_0051.png",
+        "bytes": 62211,
+        "sha256": "075CCBC92B3F351B66193989BE47A200D94B5C7365E753D0FB43F19C4C18BA62",
+        "matches": true
+      },
+      {
+        "name": "atvi_0052.png",
+        "bytes": 65422,
+        "sha256": "ACC56C0DDA1999B96629597231FC131AFD650C9AC35E27C17A04D83BDBB141F5",
+        "matches": true
+      },
+      {
+        "name": "atvi_0053.png",
+        "bytes": 65999,
+        "sha256": "F8C7BA5D589AE05B444099F8362C67784F1EAA4F4DBBDCCFEEC0348C531ACEDD",
+        "matches": true
+      },
+      {
+        "name": "atvi_0054.png",
+        "bytes": 68467,
+        "sha256": "6E6D4855DF11120AFE742D987DBAB9B570A39F5FCDD8BDFC4235AA6F2DC6A383",
+        "matches": true
+      },
+      {
+        "name": "atvi_0055.png",
+        "bytes": 66537,
+        "sha256": "20B48CDABFD7156700AE77E802F3A185B3529432FBC426BFFCEC752C5FF47815",
+        "matches": true
+      },
+      {
+        "name": "atvi_0056.png",
+        "bytes": 69128,
+        "sha256": "4F243B2E714C8902EB2548949D64D9EE1BB0FE481C20A429413ADBC52BAD238F",
+        "matches": true
+      },
+      {
+        "name": "atvi_0057.png",
+        "bytes": 63794,
+        "sha256": "60FBF4D16A01E3C3B1CE15A4E2C8CE1444B209254A50AB0B44D283648E7A1E51",
+        "matches": true
+      },
+      {
+        "name": "atvi_0058.png",
+        "bytes": 59259,
+        "sha256": "0725F8EC476F62D2E44DAD3B7C6E6510CADE45B9EF2C62A9C696057F9BF05A47",
+        "matches": true
+      },
+      {
+        "name": "atvi_0059.png",
+        "bytes": 52370,
+        "sha256": "68AEC9050113C6563508D35406EDE5C9C030C464D6060B968755D5F5425DB45F",
+        "matches": true
+      },
+      {
+        "name": "atvi_0060.png",
+        "bytes": 50455,
+        "sha256": "B8AE06E5B9A464F5B3927A4B72903B25353D47566BA4C448202E4F0B45312E13",
+        "matches": true
+      }
+    ],
+    "passed": true
+  },
+  "cleanup": {
+    "generatedBytesRemoved": 3553687,
+    "filesRemoved": 122,
+    "temporaryInputHardlinksRemoved": 1,
+    "retainedFrame": 50455,
+    "originalSourcesRemoved": 0
+  },
+  "limits": [
+    "Only first 60 frames of one real atvi.vid compared; not all games/revisions.",
+    "No new GUI playback or A/V synchronization acceptance.",
+    "Legacy MPEG4 diagnostic rebuild remains eager.",
+    "Audio playback still prepares complete PCM before publication at this checkpoint.",
+    "Existing warnings and broader quality/platform/release gates remain."
+  ],
+  "complexity": {
+    "index": "O(chunk count) scan time and O(frame count) index space; requested compressed packet is O(packet bytes).",
+    "conversion": "Existing codec/frame complexity plus sequential encoder delivery; fixed stderr/stdout drain buffers and OS pipe backpressure, no whole-file or all-frame payload retention.",
+    "retirement": "Waits for process, producer, readers and cancellation callbacks within configured grace; failed drain retains input for retry."
+  },
+  "logs": [
+    "vid1-conversion-shared-final.msbuild.txt",
+    "vid1-conversion-shared-tests-retry.txt",
+    "vid1-conversion-shared-tests-exit.json",
+    "vid1-conversion-nmt-final.msbuild.txt",
+    "vid1-conversion-nmt-tests-final.txt",
+    "vid1-conversion-windows.msbuild.txt"
+  ]
+}

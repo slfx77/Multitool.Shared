@@ -39,9 +39,66 @@ intentionally omitting that placement companion. This certifies standalone model
 presentation, not placed-world fidelity. No corpus payload is copied or modified.
 The bounded evidence folder retains fixture paths/hashes, logs and exit receipts.
 
+## Source navigation follow-up
+
+NMT `5dd6a4a7` retains the original source path as display metadata and routes
+Shared's Open source command to the exact retained model row. Request, source
+generation, document and selected target are checked before navigation and again
+before deferred focus. Revealing a collapsed file list retains the camera,
+highlight and export checks; refresh invalidates the old action.
+
+All **41 affected tests pass**, including real-corpus normal comparison. Full
+portable and Windows builds pass **933/0** and **352/0**, respectively, without
+owned-file diagnostics. Actual NMT picking, source navigation, row keyboard focus,
+refresh and normal exit pass. UI Automation's reported focus stayed stale; the
+visible Tab transition to the row's checkbox supplied the keyboard evidence.
+[Source/payload receipt](../../TestOutput/nmt-native-ddm-20261008/inspection-candidate.json)
+and [revealed source row](../../TestOutput/nmt-native-ddm-20261008/source-row-keyboard.png).
+
+The narrow viewport exposed hidden inspection text. Shared `e79116d6` separates
+scrollable details from the command row at the existing fixed card height. Its
+Full Direct3D12 build passes **646/0**; unchanged diagnostics remain in the file.
+The settled-pin NMT Full Windows build passes **998/0**, retaining existing debt.
+Actual narrow/wide details, pseudo-localization and Open source pass. The original
+System default language is restored and the application exits **0**.
+[Narrow details](../../TestOutput/nmt-native-ddm-20261008/inspection-narrow-fixed.png),
+[expanded captions](../../TestOutput/nmt-native-ddm-20261008/inspection-pseudo-fixed.png)
+and [exact payload receipt](../../TestOutput/nmt-native-ddm-20261008/inspection-layout-candidate.json).
+
+## Decoded media return and replay
+
+An independent VID1 check found a return/replay failure after Settings navigation.
+Initial playback, backward seek and explicit resume passed, but Play after returning
+stayed at zero. Shared `72292476` registers departure resets through the existing
+decoded seek coordinator. Previous intent is canceled first; retired, still-attached
+players cannot call a disposed coordinator or reset a draining decoder.
+
+All **16 native probe checks pass**, including ordinary and pending-seek departure,
+hidden-play rejection, retained-source replay, replacement and resource release.
+Full gallery and NMT builds pass **921/0** and **998/0**; existing debt remains and
+no introduced diagnostic appears on the changed lines. Actual `atvi.vid` returns
+stopped at zero and stock Play resumes decoded frames and time. The native trace
+shows a received Play at zero followed by Playing; the reviewed screenshot shows
+the later frame at seven seconds. The clip had reached its end before the final
+navigation reset, so the real-file run does not establish mid-clip departure timing;
+the synthetic native probe covers that case. All owned windows exit **0**.
+
+[Actual replay](../../TestOutput/nmt-native-ddm-20261008/vid1-replay-fixed.png),
+[native probe](../../TestOutput/nmt-native-ddm-20261008/decoded-return-probe.json),
+and [source/payload receipt](../../TestOutput/nmt-native-ddm-20261008/decoded-return-candidate.json).
+The original failed screenshot/exit and probe traces remain beside these files.
+Precise first-frame cadence, A/V synchronization, other tracks and broader media
+acceptance remain open. Both temporary model hardlinks are removed; original
+source hashes are unchanged (`fixture-cleanup.json`). No corpus payload was copied.
+
+The peer-reported stale Blender layer test is repaired by `c3e794fe`: explicit
+expectations now cover all 18 texture roles, including the three clearcoat roles.
+All **18 cases pass**; Full test build **407/0** retains existing warnings. The
+initial unsupported runner option and corrected invocation remain in the logs.
+
 ## Open work
 
-Source labels/navigation, native CLI camera reproduction, rendering-option parity,
+Native CLI camera reproduction, rendering-option parity,
 other formats/archives/worlds and animation admission remain open. Failed native
 cleanup stays retained but cannot yet be retried. In-flight replacement, wider
 fidelity, platform/publish, quality and release acceptance remain outstanding.

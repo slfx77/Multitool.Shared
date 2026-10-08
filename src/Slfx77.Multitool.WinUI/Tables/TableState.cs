@@ -8,6 +8,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Slfx77.Multitool.Core.Localization;
@@ -24,7 +25,9 @@ internal sealed class TableState : IDisposable
     private const double SplitterWidth = 8;
     private const double CellFitPadding = 8;
     private const double SortGlyphAllowance = 18;
-    private readonly List<(ColumnDefinition Column, long Token)> _columnCallbacks = [];
+    private readonly List<(ColumnDefinition Column, DependencyProperty Property, long Token)> _columnCallbacks = [];
+    private readonly Dictionary<Grid, (object Value, Binding? Binding)> _galleryRowWidths =
+        new(ReferenceEqualityComparer.Instance);
     private readonly Func<ContextRequestedEventArgs, MenuFlyoutItemBase?> _galleryCopyItem;
     private readonly List<HeaderRegistration> _headers = [];
     private readonly HashSet<LocalizationController> _languageOwners = [];
@@ -197,6 +200,16 @@ internal sealed class TableState : IDisposable
             : FindAncestor(view, element =>
                 element is ThumbnailGallery gallery && ReferenceEquals(gallery.ItemsView, view)) as ThumbnailGallery;
         _gallery?.AttachTableCopy(_galleryCopyItem);
+        if (_gallery is not null)
+        {
+            _gallery.ViewModeChanged += Gallery_ViewModeChanged;
+        }
+    }
+
+    /// <summary>Reapplies finite row geometry only after the gallery has changed its native presentation.</summary>
+    private void Gallery_ViewModeChanged(object? sender, EventArgs args)
+    {
+        QueueColumnSync();
     }
 
     /// <summary>Detaches mounted localization, header, item-view and width callbacks without mutating source rows.</summary>
@@ -224,7 +237,16 @@ internal sealed class TableState : IDisposable
         }
 
         _gallery?.DetachTableCopy(_galleryCopyItem);
+        if (_gallery is not null)
+        {
+            _gallery.ViewModeChanged -= Gallery_ViewModeChanged;
+            if (_header is not null)
+            {
+                _gallery.DetachTableLayout(_header);
+            }
+        }
         _gallery = null;
+        RestoreGalleryRowWidths();
 
         foreach (var registration in _headers)
         {
@@ -233,9 +255,9 @@ internal sealed class TableState : IDisposable
 
         _headers.Clear();
 
-        foreach (var (column, token) in _columnCallbacks)
+        foreach (var (column, property, token) in _columnCallbacks)
         {
-            column.UnregisterPropertyChangedCallback(ColumnDefinition.WidthProperty, token);
+            column.UnregisterPropertyChangedCallback(property, token);
         }
 
         _columnCallbacks.Clear();
@@ -386,10 +408,9 @@ internal sealed class TableState : IDisposable
         // both sides of the clicked separator into pixels, keeps the table
         // responsive when its window is resized.
         var minimum = Math.Max(0, column.MinWidth);
-        var fittedWidth = Math.Clamp(
-            Math.Ceiling(desiredWidth + CellFitPadding),
-            minimum,
-            Math.Max(minimum, availableWidth));
+        var fittedWidth = _gallery is not null && ReferenceEquals(_gallery.ListHeader, _header)
+            ? Math.Max(minimum, Math.Ceiling(desiredWidth + CellFitPadding))
+            : Math.Clamp(Math.Ceiling(desiredWidth + CellFitPadding), minimum, Math.Max(minimum, availableWidth));
 
         column.Width = new GridLength(fittedWidth, GridUnitType.Pixel);
         if (!fluidColumn.Width.IsStar)
@@ -527,10 +548,15 @@ internal sealed class TableState : IDisposable
 
         foreach (var column in _header.ColumnDefinitions)
         {
-            var token = column.RegisterPropertyChangedCallback(
-                ColumnDefinition.WidthProperty,
-                ColumnWidthChanged);
-            _columnCallbacks.Add((column, token));
+            foreach (var property in new[]
+                     {
+                         ColumnDefinition.WidthProperty, ColumnDefinition.MinWidthProperty,
+                         ColumnDefinition.MaxWidthProperty
+                     })
+            {
+                var token = column.RegisterPropertyChangedCallback(property, ColumnWidthChanged);
+                _columnCallbacks.Add((column, property, token));
+            }
         }
     }
 
@@ -580,39 +606,180 @@ internal sealed class TableState : IDisposable
         }
     }
 
-    /// <summary>Copies positive header widths into matching realized row schemas while retaining a fluid final cell.</summary>
+    /// <summary>Copies header geometry into realized rows; gallery tables keep every cell in their native scroll extent.</summary>
     private void SynchronizeRealizedRows()
     {
-        if (_header == null || _listView == null)
+        if (!_started || _header == null || _listView == null)
         {
             return;
         }
 
+        var rows = DescendantsAndSelf(_listView).OfType<Grid>()
+            .Where(row => GetIsRow(row) && row.ColumnDefinitions.Count == _header.ColumnDefinitions.Count).ToArray();
+        var galleryTable = UpdateGalleryLayout(rows);
+        var currentRows = new HashSet<Grid>(rows, ReferenceEqualityComparer.Instance);
+        foreach (var oldRow in _galleryRowWidths.Keys.Where(row => !galleryTable || !currentRows.Contains(row)).ToArray())
+        {
+            RestoreGalleryRowWidth(oldRow);
+        }
         var widths = _header.ColumnDefinitions.Select(column => column.ActualWidth).ToArray();
         if (widths.Length < 2 || widths.Any(width => width <= 0))
         {
             return;
         }
 
-        foreach (var columns in DescendantsAndSelf(_listView)
-                     .OfType<Grid>()
-                     .Where(GetIsRow)
-                     .Select(row => row.ColumnDefinitions))
+        var cellWidth = widths.Sum();
+        var gapCount = widths.Length - 1;
+        foreach (var row in rows)
         {
-            if (columns.Count != widths.Length)
-            {
-                continue;
-            }
-
-            // Pixel widths keep every boundary aligned with the header. The
-            // last column stays fluid so a visible scrollbar cannot force
-            // the row wider than the ListView viewport.
-            for (var index = 0; index < widths.Length - 1; index++)
+            var columns = row.ColumnDefinitions;
+            for (var index = 0; index < widths.Length - (galleryTable ? 0 : 1); index++)
             {
                 columns[index].Width = new GridLength(widths[index], GridUnitType.Pixel);
             }
 
-            columns[^1].Width = new GridLength(1, GridUnitType.Star);
+            if (galleryTable)
+            {
+                // The native GridView remains viewport-sized. Only its row content receives a finite width,
+                // including the final cell, so horizontal scrolling never expands the vertical viewport.
+                if (!_galleryRowWidths.ContainsKey(row))
+                {
+                    _galleryRowWidths.Add(row, (row.ReadLocalValue(FrameworkElement.WidthProperty),
+                        row.GetBindingExpression(FrameworkElement.WidthProperty)?.ParentBinding));
+                    row.Loaded += GalleryRow_Loaded;
+                    row.SizeChanged += GalleryRow_SizeChanged;
+                }
+                row.Width = cellWidth + row.Padding.Left + row.Padding.Right + row.ColumnSpacing * gapCount;
+            }
+            else
+            {
+                // Standalone ListViews retain their existing fluid final cell and viewport policy.
+                columns[^1].Width = new GridLength(1, GridUnitType.Star);
+            }
+        }
+    }
+
+    /// <summary>Derives scrollable schema space from retained GridLengths rather than overwriting user widths.</summary>
+    /// <param name="rows">Only the currently realized matching schema rows.</param>
+    /// <returns>Whether the gallery is currently displaying this table.</returns>
+    private bool UpdateGalleryLayout(Grid[] rows)
+    {
+        if (_gallery is null || _header is null || _listView is null ||
+            !ReferenceEquals(_gallery.ListHeader, _header))
+        {
+            return false;
+        }
+
+        var minimum = _header.ColumnDefinitions.Sum(MinimumColumnWidth);
+        minimum += _header.ColumnSpacing * (_header.ColumnDefinitions.Count - 1);
+        double? leading = null;
+        double? trailing = null;
+        if (_host.IsLoaded && _gallery.IsLoaded && _listView.IsLoaded && _listView.XamlRoot is { } root &&
+            _listView.ItemsPanelRoot is ItemsStackPanel { IsLoaded: true, FirstVisibleIndex: >= 0 } panel &&
+            FindAncestor(panel, element => ReferenceEquals(element, _listView)) is not null &&
+            FindAncestor(_listView, element => ReferenceEquals(element, _gallery)) is not null)
+        {
+            foreach (var row in rows)
+            {
+                // A retained template root can report IsLoaded=false after native remount despite valid layout.
+                // Require its loaded current container, connected ancestry and visible geometry instead.
+                if (row.ActualWidth <= 0 || row.ActualHeight <= 0 || row.Visibility != Visibility.Visible ||
+                    !ReferenceEquals(row.XamlRoot, root) || row.ColumnDefinitions.Any(column => column.ActualWidth <= 0) ||
+                    FindAncestor(row, element => element is GridViewItem) is not GridViewItem { IsLoaded: true } container ||
+                    !ReferenceEquals(container.XamlRoot, root) ||
+                    FindAncestor(container, element => ReferenceEquals(element, panel)) is null)
+                {
+                    continue;
+                }
+                var index = _listView.IndexFromContainer(container);
+                if (index < panel.FirstVisibleIndex || index > panel.LastVisibleIndex || index >= _listView.Items.Count ||
+                    !ReferenceEquals(_listView.ContainerFromIndex(index), container) ||
+                    !ReferenceEquals(_listView.ItemFromContainer(container), _listView.Items[index]))
+                {
+                    continue;
+                }
+                var bounds = row.TransformToVisual(_listView)
+                    .TransformBounds(new Rect(0, 0, row.ActualWidth, row.ActualHeight));
+                if (bounds.Right <= 0 || bounds.Left >= _listView.ActualWidth ||
+                    bounds.Bottom <= 0 || bounds.Top >= _listView.ActualHeight)
+                {
+                    continue;
+                }
+                leading = Math.Max(0, row.TransformToVisual(_listView)
+                    .TransformPoint(new Point(row.Padding.Left, 0)).X + _gallery.TableHorizontalOffset);
+                trailing = _listView.Padding.Right + container.Margin.Right + container.Padding.Right +
+                           container.BorderThickness.Right + row.Margin.Right + row.Padding.Right;
+                break;
+            }
+        }
+        return _gallery.UpdateTableLayout(_header, minimum, leading, trailing);
+    }
+
+    /// <summary>Reserves fixed or automatic column content while keeping star columns at their authored minimum.</summary>
+    /// <param name="column">A retained caller-owned header column whose GridLength must not be changed.</param>
+    /// <returns>The minimum finite content allocation after the column's native bounds apply.</returns>
+    private static double MinimumColumnWidth(ColumnDefinition column)
+    {
+        var width = column.MinWidth;
+        if (column.Width.IsAbsolute)
+        {
+            width = column.Width.Value;
+        }
+        else if (column.Width.IsAuto)
+        {
+            width = column.ActualWidth;
+        }
+        return Math.Max(column.MinWidth, Math.Min(column.MaxWidth, width));
+    }
+
+    /// <summary>Reconciles native cell insets after a newly realized row reaches the visual tree.</summary>
+    private void GalleryRow_Loaded(object sender, RoutedEventArgs args)
+    {
+        if (_started && sender is Grid row && _galleryRowWidths.ContainsKey(row))
+        {
+            QueueColumnSync();
+        }
+    }
+
+    /// <summary>Reconciles actual row geometry after phase-zero column changes have reached native arrangement.</summary>
+    private void GalleryRow_SizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        if (_started && sender is Grid row && _galleryRowWidths.ContainsKey(row))
+        {
+            QueueColumnSync();
+        }
+    }
+
+    /// <summary>Restores borrowed row roots when the table stops owning their finite gallery widths.</summary>
+    private void RestoreGalleryRowWidths()
+    {
+        foreach (var row in _galleryRowWidths.Keys.ToArray())
+        {
+            RestoreGalleryRowWidth(row);
+        }
+    }
+
+    /// <summary>Restores an authored width or binding before forgetting a recycled or detached row.</summary>
+    /// <param name="row">A row previously sized by this table.</param>
+    private void RestoreGalleryRowWidth(Grid row)
+    {
+        if (!_galleryRowWidths.Remove(row, out var original))
+        {
+            return;
+        }
+        row.Loaded -= GalleryRow_Loaded;
+        row.SizeChanged -= GalleryRow_SizeChanged;
+        if (original.Binding is { } binding)
+        {
+            row.SetBinding(FrameworkElement.WidthProperty, binding);
+        }
+        else if (ReferenceEquals(original.Value, DependencyProperty.UnsetValue))
+        {
+            row.ClearValue(FrameworkElement.WidthProperty);
+        }
+        else
+        {
+            row.SetValue(FrameworkElement.WidthProperty, original.Value);
         }
     }
 

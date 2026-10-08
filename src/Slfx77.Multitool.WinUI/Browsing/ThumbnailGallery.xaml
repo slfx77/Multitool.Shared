@@ -145,8 +145,14 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <ContentControl x:Name="ListHeaderHost" Visibility="Collapsed"
-                        HorizontalContentAlignment="Stretch" />
+        <Grid x:Name="ListHeaderViewport" SizeChanged="OnHeaderViewportSizeChanged">
+            <ContentControl x:Name="ListHeaderHost" Visibility="Collapsed"
+                            HorizontalContentAlignment="Stretch">
+                <ContentControl.RenderTransform>
+                    <TranslateTransform x:Name="ListHeaderTranslation" />
+                </ContentControl.RenderTransform>
+            </ContentControl>
+        </Grid>
         <GridView x:Name="Tiles" Grid.Row="1" AutomationProperties.AutomationId="Gallery"
                   ItemsPanel="{StaticResource ThumbnailPanel}"
                   ItemTemplate="{StaticResource ThumbnailTemplate}"

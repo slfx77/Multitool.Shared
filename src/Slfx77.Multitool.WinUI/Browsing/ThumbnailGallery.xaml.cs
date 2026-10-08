@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Specialized;
 using System.Diagnostics.CodeAnalysis;
+using Windows.Foundation;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -33,6 +34,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         new(ReferenceEqualityComparer.Instance);
 
     private readonly double[] _verticalOffsets = new double[2];
+    private readonly RectangleGeometry _headerClip = new();
     private bool _disposed;
     private bool? _flatCurrentItemSynchronization;
     private Dictionary<ThumbnailGroup, HashSet<ThumbnailTile>> _groupMembers = new(ReferenceEqualityComparer.Instance);
@@ -43,6 +45,15 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     private INotifyCollectionChanged? _observedGroups;
     private INotifyCollectionChanged? _observedSource;
     private double? _pendingOffset;
+    private double? _pendingHorizontalOffset;
+    private double _listHorizontalOffset;
+    private Grid? _tableHeader;
+    private double _tableMinimumWidth;
+    private double _tableLeadingInset;
+    private double _tableTrailingInset;
+    private double _tableExtentWidth;
+    private bool _restoreTableOffsets;
+    private ScrollViewer? _scrollViewer;
     private bool _requestsThumbnailsInList;
     private Func<ContextRequestedEventArgs, MenuFlyoutItemBase?>? _tableCopyItem;
     private BrowserViewMode _viewMode = BrowserViewMode.Thumbnails;
@@ -51,6 +62,8 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     public ThumbnailGallery()
     {
         InitializeComponent();
+        _tableLeadingInset = Tiles.Padding.Left;
+        _tableTrailingInset = Tiles.Padding.Right;
         _groupStyle = new GroupStyle
         {
             HeaderTemplate = (DataTemplate)Resources["GroupHeaderTemplate"],
@@ -60,6 +73,8 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
             Tiles.RegisterPropertyChangedCallback(ItemsControl.ItemsSourceProperty, OnItemsSourceChanged);
         // Subscribed before any consumer handler, so a composed menu marks the gesture handled first.
         Tiles.ContextRequested += OnTilesContextRequested;
+        Tiles.Loaded += OnTilesLoaded;
+        Tiles.Unloaded += OnTilesUnloaded;
     }
 
     /// <summary>The native view used for source binding, preview focus, keyboard navigation and scrolling.</summary>
@@ -95,6 +110,10 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
             if (ReferenceEquals(_listHeader, value)) return;
+            if (_tableHeader is { } previous)
+            {
+                DetachTableLayout(previous);
+            }
             ListHeaderHost.Content = value;
             _listHeader = value;
             UpdateListHeaderVisibility();
@@ -112,7 +131,15 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
             if (value is not (BrowserViewMode.List or BrowserViewMode.Thumbnails))
                 throw new ArgumentOutOfRangeException(nameof(value));
             if (_viewMode == value) return;
-            _verticalOffsets[(int)_viewMode] = _pendingOffset ?? FindScrollViewer(Tiles)?.VerticalOffset ?? 0;
+            var scroll = FindScrollViewer(Tiles);
+            _verticalOffsets[(int)_viewMode] = _pendingOffset ??
+                (_restoreTableOffsets && _viewMode == BrowserViewMode.List
+                    ? _verticalOffsets[(int)_viewMode] : scroll?.VerticalOffset ?? 0);
+            if (_viewMode == BrowserViewMode.List)
+            {
+                _listHorizontalOffset = _pendingHorizontalOffset ??
+                    (_restoreTableOffsets ? _listHorizontalOffset : scroll?.HorizontalOffset ?? 0);
+            }
             CancelScrollRestore();
             ReleaseRealizedTiles();
             _viewMode = value;
@@ -122,7 +149,9 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
                 ? _listItemTemplate ?? (DataTemplate)Resources["ListTemplate"]
                 : (DataTemplate)Resources["ThumbnailTemplate"];
             UpdateListHeaderVisibility();
-            RestoreScrollAfterLayout(_verticalOffsets[(int)value]);
+            UpdateTableViewport();
+            RestoreScrollAfterLayout(_verticalOffsets[(int)value],
+                value == BrowserViewMode.List ? _listHorizontalOffset : 0);
             ViewModeChanged?.Invoke(this, EventArgs.Empty);
         }
     }
@@ -161,6 +190,14 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         CancelScrollRestore();
         Tiles.ContainerContentChanging -= OnContainerContentChanging;
         Tiles.ContextRequested -= OnTilesContextRequested;
+        Tiles.Loaded -= OnTilesLoaded;
+        Tiles.Unloaded -= OnTilesUnloaded;
+        DetachScrollViewer();
+        if (_tableHeader is { } header)
+        {
+            header.BringIntoViewRequested -= OnHeaderBringIntoViewRequested;
+            _tableHeader = null;
+        }
         Tiles.UnregisterPropertyChangedCallback(ItemsControl.ItemsSourceProperty, _itemsSourceToken);
         if (_observedSource is not null) _observedSource.CollectionChanged -= OnItemsChanged;
         _observedSource = null;
@@ -186,6 +223,215 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     {
         ListHeaderHost.Visibility =
             _viewMode == BrowserViewMode.List && _listHeader is not null ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>The native horizontal displacement used to compare a realized row with its fixed header.</summary>
+    internal double TableHorizontalOffset => _scrollViewer?.HorizontalOffset ?? 0;
+
+    /// <summary>Whether the retained header currently supplies a horizontally reachable native table.</summary>
+    private bool HasTableLayout => _viewMode == BrowserViewMode.List &&
+        _tableHeader is not null && ReferenceEquals(_tableHeader, _listHeader);
+
+    /// <summary>Supplies finite column geometry without changing the caller's authored or resized column definitions.</summary>
+    /// <param name="header">The exact schema header already owned by this gallery.</param>
+    /// <param name="minimumWidth">The sum of fixed widths and minimum fluid widths, including column gaps.</param>
+    /// <param name="leadingInset">A measured row's cell origin, or null to retain it while rows are unrealized.</param>
+    /// <param name="trailingInset">Measured padding beyond the last cell, or null to retain the preceding geometry.</param>
+    /// <returns>Whether the current mode uses this table geometry.</returns>
+    internal bool UpdateTableLayout(Grid header, double minimumWidth, double? leadingInset, double? trailingInset)
+    {
+        if (_disposed || !ReferenceEquals(header, _listHeader))
+        {
+            return false;
+        }
+
+        if (!ReferenceEquals(_tableHeader, header))
+        {
+            if (_tableHeader is { } previous)
+            {
+                previous.BringIntoViewRequested -= OnHeaderBringIntoViewRequested;
+            }
+            _tableHeader = header;
+            header.BringIntoViewRequested += OnHeaderBringIntoViewRequested;
+        }
+
+        _tableMinimumWidth = minimumWidth;
+        if (leadingInset is { } leading)
+        {
+            _tableLeadingInset = leading;
+        }
+        if (trailingInset is { } trailing)
+        {
+            _tableTrailingInset = trailing;
+        }
+        UpdateTableViewport();
+        if (_restoreTableOffsets)
+        {
+            _restoreTableOffsets = false;
+            if (HasTableLayout)
+            {
+                RestoreScrollAfterLayout(_verticalOffsets[(int)BrowserViewMode.List], _listHorizontalOffset);
+            }
+        }
+        return HasTableLayout;
+    }
+
+    /// <summary>Releases only the geometry supplied by the table that is being unmounted.</summary>
+    /// <param name="header">The retiring table's borrowed header.</param>
+    internal void DetachTableLayout(Grid header)
+    {
+        if (!ReferenceEquals(_tableHeader, header))
+        {
+            return;
+        }
+
+        if (HasTableLayout)
+        {
+            var scroll = _scrollViewer ?? FindScrollViewer(Tiles);
+            _verticalOffsets[(int)BrowserViewMode.List] = _pendingOffset ?? scroll?.VerticalOffset ?? 0;
+            _listHorizontalOffset = _pendingHorizontalOffset ?? scroll?.HorizontalOffset ?? 0;
+            _restoreTableOffsets = true;
+            CancelScrollRestore();
+        }
+        header.BringIntoViewRequested -= OnHeaderBringIntoViewRequested;
+        _tableHeader = null;
+        UpdateTableViewport();
+    }
+
+    /// <summary>Observes the native item scroller after template creation without adding a second scroll owner.</summary>
+    private void OnTilesLoaded(object sender, RoutedEventArgs args)
+    {
+        if (_disposed)
+        {
+            return;
+        }
+        ObserveScrollViewer();
+        UpdateTableViewport();
+    }
+
+    /// <summary>Detaches template events while the retained gallery is unmounted.</summary>
+    private void OnTilesUnloaded(object sender, RoutedEventArgs args)
+    {
+        DetachScrollViewer();
+    }
+
+    /// <summary>Subscribes once to the current native template's viewport and offset notifications.</summary>
+    private void ObserveScrollViewer()
+    {
+        var scroll = FindScrollViewer(Tiles);
+        if (ReferenceEquals(scroll, _scrollViewer))
+        {
+            return;
+        }
+        DetachScrollViewer();
+        _scrollViewer = scroll;
+        if (scroll is not null)
+        {
+            scroll.ViewChanged += OnNativeViewChanged;
+            scroll.SizeChanged += OnNativeViewportSizeChanged;
+        }
+    }
+
+    /// <summary>Releases borrowed template subscriptions without changing either native scroll offset.</summary>
+    private void DetachScrollViewer()
+    {
+        if (_scrollViewer is not { } scroll)
+        {
+            return;
+        }
+        scroll.ViewChanged -= OnNativeViewChanged;
+        scroll.SizeChanged -= OnNativeViewportSizeChanged;
+        _scrollViewer = null;
+    }
+
+    /// <summary>Keeps the clipped header on the same horizontal coordinate as the native rows.</summary>
+    private void OnNativeViewChanged(object? sender, ScrollViewerViewChangedEventArgs args)
+    {
+        if (!_disposed && ReferenceEquals(sender, _scrollViewer))
+        {
+            UpdateHeaderTranslation();
+        }
+    }
+
+    /// <summary>Recalculates the finite table extent when the native viewport changes size.</summary>
+    private void OnNativeViewportSizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        if (!_disposed && ReferenceEquals(sender, _scrollViewer))
+        {
+            UpdateTableViewport();
+        }
+    }
+
+    /// <summary>Clips the fixed header to its viewport, including after a header-height change.</summary>
+    private void OnHeaderViewportSizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        if (!_disposed)
+        {
+            UpdateTableViewport();
+        }
+    }
+
+    /// <summary>Bounds horizontal table measurement while the existing GridView retains its finite vertical viewport.</summary>
+    private void UpdateTableViewport()
+    {
+        var table = HasTableLayout;
+        ScrollViewer.SetHorizontalScrollMode(Tiles, table ? ScrollMode.Enabled : ScrollMode.Disabled);
+        ScrollViewer.SetHorizontalScrollBarVisibility(Tiles,
+            table ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled);
+        if (!table || _tableHeader is not { } header)
+        {
+            ListHeaderHost.Width = double.NaN;
+            ListHeaderHost.HorizontalAlignment = HorizontalAlignment.Stretch;
+            ListHeaderViewport.Clip = null;
+            ListHeaderTranslation.X = 0;
+            _tableExtentWidth = 0;
+            if (Tiles.ItemsPanelRoot is ItemsStackPanel oldPanel)
+            {
+                oldPanel.MinWidth = 0;
+            }
+            return;
+        }
+
+        var viewport = _scrollViewer is { ViewportWidth: > 0 } scroll ? scroll.ViewportWidth : Tiles.ActualWidth;
+        var cells = Math.Max(_tableMinimumWidth, viewport - _tableLeadingInset - _tableTrailingInset);
+        _tableExtentWidth = cells + _tableLeadingInset + _tableTrailingInset;
+        ListHeaderHost.HorizontalAlignment = HorizontalAlignment.Left;
+        ListHeaderHost.Width = cells + header.Padding.Left + header.Padding.Right +
+                               header.Margin.Left + header.Margin.Right;
+        _headerClip.Rect = new Rect(0, 0, Math.Max(0, Math.Min(ListHeaderViewport.ActualWidth, viewport)),
+            Math.Max(0, ListHeaderViewport.ActualHeight));
+        ListHeaderViewport.Clip = _headerClip;
+        if (Tiles.ItemsPanelRoot is ItemsStackPanel panel)
+        {
+            panel.MinWidth = Math.Max(0, _tableExtentWidth - Tiles.Padding.Left - Tiles.Padding.Right);
+        }
+        UpdateHeaderTranslation();
+    }
+
+    /// <summary>Aligns the first schema cell despite caller header and row padding differences.</summary>
+    private void UpdateHeaderTranslation()
+    {
+        if (HasTableLayout && _tableHeader is { } header)
+        {
+            ListHeaderTranslation.X = _tableLeadingInset - header.Padding.Left - header.Margin.Left -
+                                      TableHorizontalOffset;
+        }
+    }
+
+    /// <summary>Forwards keyboard focus on an offscreen header or splitter to the native horizontal scroll owner.</summary>
+    private void OnHeaderBringIntoViewRequested(UIElement sender, BringIntoViewRequestedEventArgs args)
+    {
+        if (!HasTableLayout || _scrollViewer is not { } scroll)
+        {
+            return;
+        }
+        var target = args.TargetElement.TransformToVisual(ListHeaderViewport).TransformBounds(args.TargetRect);
+        var delta = target.Left < 0 ? target.Left : Math.Max(0, target.Right - scroll.ViewportWidth);
+        if (delta != 0)
+        {
+            scroll.ChangeView(Math.Clamp(scroll.HorizontalOffset + delta, 0, scroll.ScrollableWidth), null, null, true);
+            args.Handled = true;
+        }
     }
 
     /// <summary>Requests thumbnail work after a current tile's normal template-binding phase.</summary>
@@ -694,14 +940,18 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         Array.Clear(_verticalOffsets);
-        RestoreScrollAfterLayout(0);
+        _listHorizontalOffset = 0;
+        RestoreScrollAfterLayout(0, 0);
     }
 
     /// <summary>Waits for native layout before restoring an offset; no forced layout or render tick is used.</summary>
-    private void RestoreScrollAfterLayout(double offset)
+    /// <param name="offset">The vertical position retained independently for the current presentation.</param>
+    /// <param name="horizontalOffset">The List table's horizontal position, or zero for Thumbnails.</param>
+    private void RestoreScrollAfterLayout(double offset, double horizontalOffset)
     {
         CancelScrollRestore();
         _pendingOffset = offset;
+        _pendingHorizontalOffset = horizontalOffset;
         Tiles.LayoutUpdated += OnLayoutUpdated;
     }
 
@@ -717,8 +967,15 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         if ((_viewMode == BrowserViewMode.List && Tiles.ItemsPanelRoot is not ItemsStackPanel) ||
             (_viewMode == BrowserViewMode.Thumbnails && Tiles.ItemsPanelRoot is not ItemsWrapGrid)) return;
         if (!Tiles.IsLoaded || Tiles.ActualHeight <= 0 || FindScrollViewer(Tiles) is not { } scroll) return;
+        ObserveScrollViewer();
+        UpdateTableViewport();
+        if (HasTableLayout && scroll.ExtentWidth + 1 < _tableExtentWidth)
+        {
+            return;
+        }
+        var horizontal = _viewMode == BrowserViewMode.List ? _pendingHorizontalOffset ?? 0 : 0;
         CancelScrollRestore();
-        scroll.ChangeView(null, Math.Min(offset, scroll.ScrollableHeight), null, true);
+        scroll.ChangeView(Math.Min(horizontal, scroll.ScrollableWidth), Math.Min(offset, scroll.ScrollableHeight), null, true);
     }
 
     /// <summary>Invalidates pending work on source replacement, another mode change or disposal.</summary>
@@ -726,6 +983,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     {
         Tiles.LayoutUpdated -= OnLayoutUpdated;
         _pendingOffset = null;
+        _pendingHorizontalOffset = null;
     }
 
     /// <summary>Finds only the native item view's scroll host without descending into realized item templates.</summary>

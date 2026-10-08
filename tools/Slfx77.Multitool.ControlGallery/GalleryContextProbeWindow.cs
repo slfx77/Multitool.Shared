@@ -8,7 +8,6 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Markup;
 using Microsoft.UI.Xaml.Media;
 using Slfx77.Multitool.ControlGallery.Rendering;
 using Slfx77.Multitool.Core.Browsing;
@@ -73,7 +72,6 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
         _gallery.ListHeader = _header;
         _gallery.ListItemTemplate = CreateRowTemplate();
         _gallery.ThumbnailRequested += OnThumbnailRequested;
-        _gallery.ItemsView.ContainerContentChanging += OnRowContentChanging;
         // Observes after the gallery's own handler, including gestures that it marked handled.
         _gallery.ItemsView.AddHandler(UIElement.ContextRequestedEvent, _observer, true);
         _tableHost.Children.Add(_gallery);
@@ -98,6 +96,7 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
         try
         {
             await RunListRequestCasesAsync();
+            await RunTableLayoutCasesAsync();
             await RunAutomationContextCasesAsync();
             if (_physicalInput) await RunPhysicalContextCasesAsync();
             await RunDisposalCasesAsync();
@@ -126,7 +125,6 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
         _root.Loaded -= OnLoaded;
         _gallery.ThumbnailRequested -= OnThumbnailRequested;
         _gallery.ItemContextRequested -= OnItemContextRequested;
-        _gallery.ItemsView.ContainerContentChanging -= OnRowContentChanging;
         _gallery.ItemsView.RemoveHandler(UIElement.ContextRequestedEvent, _observer);
         FileTableBehavior.SetIsEnabled(_tableHost, false);
         _gallery.Dispose();
@@ -152,13 +150,16 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
 
         await ScrollToAsync(true);
         var after = PanelTiles();
-        var pinned = PinnedTiles();
+        var nativeRetained = before.Except<ThumbnailTile>(after, ReferenceEqualityComparer.Instance)
+            .Where(IsCurrentNativeContainerRetained).ToList();
         var departed = before.Except<ThumbnailTile>(after, ReferenceEqualityComparer.Instance)
-            .Where(tile => !pinned.Contains(tile)).ToList();
+            .Where(tile => !nativeRetained.Contains(tile, ReferenceEqualityComparer.Instance)).ToList();
         var arrived = after.Except<ThumbnailTile>(before, ReferenceEqualityComparer.Instance).ToList();
         Check("list-recycle-releases-departed-rows",
-            departed.Count > 0 && departed.TrueForAll(tile => !tile.IsRealized),
-            string.Create(CultureInfo.InvariantCulture, $"departed={departed.Count}; {Describe()}"));
+            departed.Count > 0 && departed.TrueForAll(tile => !tile.IsRealized) &&
+            nativeRetained.TrueForAll(tile => tile.IsRealized) && RealizedCount() < TileCount / 2,
+            string.Create(CultureInfo.InvariantCulture,
+                $"departed={departed.Count}; nativeRetained={nativeRetained.Count}; {Describe()}; retainedOutsidePanel={JsonSerializer.Serialize(_current.Where(tile => tile.IsRealized && !after.Contains(tile)).Select(NativeTileObservation))}"));
         Check("list-scroll-requests-arrivals-once", arrived.Count > 0 &&
                                                     arrived.TrueForAll(tile => tile.IsRealized && Requests(tile) == 1),
             string.Create(CultureInfo.InvariantCulture, $"arrived={arrived.Count}; {Describe()}"));
@@ -191,6 +192,430 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
         _gallery.RequestsThumbnailsInList = false;
     }
 
+    /// <summary>Checks real horizontal table reachability and retained mode state before restoring the context fixture.</summary>
+    /// <returns>Completion after the native layout checks and restoration of the original schema and source.</returns>
+    private async Task RunTableLayoutCasesAsync()
+    {
+        var originalWidths = HeaderWidths();
+        var originalMinimums = _header.ColumnDefinitions.Select(column => column.MinWidth).ToArray();
+        var originalHostWidth = _tableHost.Width;
+        var originalSource = _current;
+        var originalSelection = _gallery.ItemsView.SelectedItem;
+        var originalRequests = _gallery.RequestsThumbnailsInList;
+        try
+        {
+            _gallery.RequestsThumbnailsInList = false;
+            _gallery.ViewMode = BrowserViewMode.List;
+            _tableHost.Width = 340;
+            _header.ColumnDefinitions[0].Width = new GridLength(460);
+            _header.ColumnDefinitions[1].Width = new GridLength(1, GridUnitType.Star);
+            _header.ColumnDefinitions[1].MinWidth = 180;
+            var userWidths = HeaderWidths();
+            _gallery.ResetScrollPositions();
+            await SettleAsync();
+            var scroll = TableScrollViewer();
+            if (!Check("table-list-has-horizontal-overflow",
+                    await WaitUntilAsync(() => scroll.ScrollableWidth > 100), DescribeLayout(scroll)))
+            {
+                return;
+            }
+
+            await SetTableOffsetsAsync(0, 0);
+            await CheckTableAlignmentAsync("origin");
+            var finalSplitter = _header.Children.OfType<CommunityToolkit.WinUI.Controls.GridSplitter>().Last();
+            finalSplitter.StartBringIntoView();
+            Check("table-final-splitter-bring-into-view",
+                await WaitUntilAsync(() => scroll.HorizontalOffset > 1 &&
+                    FitsHorizontally(ElementBounds(finalSplitter), ElementBounds(_gallery))),
+                DescribeLayout(scroll));
+            await SetTableOffsetsAsync(0, 0);
+            var state = State();
+            await SetTableOffsetsAsync(0, Math.Min(900, scroll.ScrollableHeight / 3), followHorizontalEnd: true);
+            var listX = scroll.HorizontalOffset;
+            var listY = scroll.VerticalOffset;
+            Check("table-list-scrolls-both-axes", listX > 0 && listY > 0, DescribeLayout(scroll));
+            await CheckTableAlignmentAsync("scrolled");
+            var row = await WaitForTableRowLayoutAsync();
+            var viewport = ElementBounds(_gallery);
+            var headerCell = ElementBounds(_kindHeader);
+            var rowCell = ElementBounds((FrameworkElement)row.Children[1]);
+            Check("table-final-header-and-cell-reachable",
+                FitsHorizontally(headerCell, viewport) && FitsHorizontally(rowCell, viewport),
+                string.Create(CultureInfo.InvariantCulture,
+                    $"header={headerCell}; cell={rowCell}; viewport={viewport}; {DescribeLayout(scroll)}"));
+            Check("table-scroll-preserves-selection-and-checks", State() == state);
+            Check("table-list-retains-finite-vertical-viewport",
+                _gallery.ItemsView.ItemsPanelRoot is ItemsStackPanel &&
+                double.IsFinite(scroll.ViewportHeight) && scroll.ViewportHeight > 0 &&
+                scroll.ViewportHeight < scroll.ExtentHeight && scroll.ActualHeight <= _root.ActualHeight + 1,
+                DescribeLayout(scroll));
+            var before = PanelTiles();
+            await ScrollToAsync(true);
+            var after = PanelTiles();
+            Check("table-overflow-retains-bounded-vertical-realization",
+                before.Count > 0 && before.Count < TileCount / 2 && after.Count > 0 && after.Count < TileCount / 2 &&
+                before.Except<ThumbnailTile>(after, ReferenceEqualityComparer.Instance).Any(),
+                string.Create(CultureInfo.InvariantCulture, $"before={before.Count}; after={after.Count}; {Describe()}"));
+            await SetTableOffsetsAsync(listX, listY);
+
+            _gallery.ViewMode = BrowserViewMode.Thumbnails;
+            await SettleAsync();
+            scroll = TableScrollViewer();
+            Check("table-thumbnail-mode-disables-horizontal-scrolling",
+                _gallery.ItemsView.ItemsPanelRoot is ItemsWrapGrid &&
+                scroll.HorizontalScrollMode == ScrollMode.Disabled &&
+                scroll.HorizontalScrollBarVisibility == ScrollBarVisibility.Disabled &&
+                scroll.ScrollableWidth <= 1 && Math.Abs(scroll.HorizontalOffset) <= 1,
+                DescribeLayout(scroll));
+            await SetTableOffsetsAsync(0, Math.Min(300, scroll.ScrollableHeight / 2));
+            var thumbnailY = scroll.VerticalOffset;
+            Check("table-modes-have-distinct-vertical-positions", thumbnailY > 0 && Math.Abs(thumbnailY - listY) > 1,
+                string.Create(CultureInfo.InvariantCulture, $"listY={listY}; thumbnailY={thumbnailY}"));
+            _gallery.ViewMode = BrowserViewMode.List;
+            await CheckRestoredOffsetsAsync("table-list-restores-both-axes", listX, listY);
+            _gallery.ViewMode = BrowserViewMode.Thumbnails;
+            await CheckRestoredOffsetsAsync("table-thumbnails-restore-independent-vertical-offset", 0, thumbnailY);
+            _gallery.ViewMode = BrowserViewMode.List;
+            _gallery.ViewMode = BrowserViewMode.Thumbnails;
+            _gallery.ViewMode = BrowserViewMode.List;
+            await CheckRestoredOffsetsAsync("table-rapid-mode-switch-retains-pending-list-offsets", listX, listY);
+            Check("table-mode-switches-retain-user-widths-and-units", HeaderWidths().SequenceEqual(userWidths));
+            await CheckTableAlignmentAsync("restored");
+
+            _root.Children.Remove(_tableHost);
+            await SettleAsync();
+            _root.Children.Add(_tableHost);
+            await CheckRestoredOffsetsAsync("table-remount-restores-both-axes", listX, listY);
+            Check("table-remount-retains-user-widths-and-units", HeaderWidths().SequenceEqual(userWidths));
+            await CheckTableAlignmentAsync("remounted");
+
+            _tableHost.Width = 420;
+            await SettleAsync();
+            scroll = TableScrollViewer();
+            Check("table-resize-retains-user-widths-and-units", HeaderWidths().SequenceEqual(userWidths));
+            Check("table-resize-clamps-horizontal-offset",
+                scroll.HorizontalOffset >= 0 && scroll.HorizontalOffset <= scroll.ScrollableWidth + 1,
+                DescribeLayout(scroll));
+            await SetTableOffsetsAsync(0, listY, followHorizontalEnd: true);
+            await CheckTableAlignmentAsync("resized");
+            _tableHost.Width = 340;
+            await SettleAsync();
+
+            // Replace while a List restoration is still queued, so an obsolete request cannot restore either axis.
+            _gallery.ViewMode = BrowserViewMode.Thumbnails;
+            _gallery.ViewMode = BrowserViewMode.List;
+            _current = CreateTiles("Layout replacement");
+            FileTableBehavior.SetSource(_tableHost, _current);
+            await CheckRestoredOffsetsAsync("table-source-replacement-clears-pending-list-offsets", 0, 0);
+            _gallery.ViewMode = BrowserViewMode.Thumbnails;
+            await CheckRestoredOffsetsAsync("table-source-replacement-clears-thumbnail-offset", 0, 0);
+            Check("table-source-replacement-retains-user-widths-and-units", HeaderWidths().SequenceEqual(userWidths));
+        }
+        catch (Exception error)
+        {
+            Check("table-layout-cases-completed", false, error.ToString());
+        }
+        finally
+        {
+            _gallery.RequestsThumbnailsInList = originalRequests;
+            _gallery.ViewMode = BrowserViewMode.List;
+            for (var index = 0; index < originalWidths.Length; index++)
+            {
+                _header.ColumnDefinitions[index].Width = originalWidths[index];
+                _header.ColumnDefinitions[index].MinWidth = originalMinimums[index];
+            }
+            _tableHost.Width = originalHostWidth;
+            _current = originalSource;
+            FileTableBehavior.SetSource(_tableHost, _current);
+            _gallery.ItemsView.SelectedItem = originalSelection;
+            _gallery.ResetScrollPositions();
+            _nameHeader.Focus(FocusState.Programmatic);
+            await SettleAsync();
+        }
+    }
+
+    /// <summary>Captures retained authored widths, including star units, independently of measured layout.</summary>
+    /// <returns>The current header column values.</returns>
+    private GridLength[] HeaderWidths() => _header.ColumnDefinitions.Select(column => column.Width).ToArray();
+
+    /// <summary>Finds the existing native item scroller without traversing item templates.</summary>
+    /// <returns>The gallery's native scroll host.</returns>
+    /// <exception cref="InvalidOperationException">The gallery has not mounted its scroll host.</exception>
+    private ScrollViewer TableScrollViewer() => FindScrollViewer(_gallery.ItemsView) ??
+        throw new InvalidOperationException("The gallery has no table scroll host.");
+
+    /// <summary>Moves both native scroll axes and waits for their requested, extent-clamped positions.</summary>
+    /// <param name="horizontal">The desired horizontal offset in DIPs.</param>
+    /// <param name="vertical">The desired vertical offset in DIPs.</param>
+    /// <param name="followHorizontalEnd">Recomputes the trailing edge after native realization changes the extent.</param>
+    /// <returns>Completion after realization and offset movement settle.</returns>
+    /// <exception cref="TimeoutException">The native scroll host did not reach the requested position.</exception>
+    private async Task SetTableOffsetsAsync(double horizontal, double vertical, bool followHorizontalEnd = false)
+    {
+        var scroll = TableScrollViewer();
+        var elapsed = Stopwatch.StartNew();
+        while (elapsed.Elapsed < Deadline)
+        {
+            scroll.ChangeView(followHorizontalEnd ? scroll.ScrollableWidth : Math.Min(horizontal, scroll.ScrollableWidth),
+                Math.Min(vertical, scroll.ScrollableHeight), null, true);
+            await SettleAsync();
+            var targetX = followHorizontalEnd ? scroll.ScrollableWidth : Math.Min(horizontal, scroll.ScrollableWidth);
+            if (Math.Abs(scroll.HorizontalOffset - targetX) <= 1 &&
+                Math.Abs(scroll.VerticalOffset - Math.Min(vertical, scroll.ScrollableHeight)) <= 1)
+            {
+                return;
+            }
+        }
+        throw new TimeoutException("The table did not reach its requested offsets: " + DescribeLayout(scroll));
+    }
+
+    /// <summary>Observes restored offsets without issuing a scroll request that could mask a restoration defect.</summary>
+    /// <param name="name">The stable receipt check name.</param>
+    /// <param name="horizontal">The expected horizontal offset.</param>
+    /// <param name="vertical">The expected independent mode offset.</param>
+    /// <returns>Completion after the pending native restoration settles or times out.</returns>
+    private async Task CheckRestoredOffsetsAsync(string name, double horizontal, double vertical)
+    {
+        await SettleAsync();
+        var scroll = TableScrollViewer();
+        var restored = await WaitUntilAsync(() => Math.Abs(scroll.HorizontalOffset - horizontal) <= 1 &&
+                                                  Math.Abs(scroll.VerticalOffset - vertical) <= 1);
+        Check(name, restored, DescribeLayout(scroll));
+    }
+
+    /// <summary>Compares actual cell edges after all header, container and row insets and horizontal offsets apply.</summary>
+    /// <param name="stage">The scroll, mode, mount or resize transition being observed.</param>
+    /// <returns>Completion after the current native visible row has stable positive layout.</returns>
+    private async Task CheckTableAlignmentAsync(string stage)
+    {
+        var row = await WaitForTableRowLayoutAsync(stage);
+        var headerX = _header.TransformToVisual(_root).TransformPoint(new Point(_header.Padding.Left, 0)).X;
+        var rowX = row.TransformToVisual(_root).TransformPoint(new Point(row.Padding.Left, 0)).X;
+        var aligned = Math.Abs(headerX - rowX) <= 1;
+        for (var index = 0; index < _header.ColumnDefinitions.Count; index++)
+        {
+            var headerWidth = _header.ColumnDefinitions[index].ActualWidth;
+            var rowWidth = row.ColumnDefinitions[index].ActualWidth;
+            aligned &= headerWidth > 0 && rowWidth > 0 && Math.Abs(headerWidth - rowWidth) <= 1;
+            headerX += headerWidth;
+            rowX += rowWidth;
+            aligned &= Math.Abs(headerX - rowX) <= 1;
+        }
+        Check("table-column-alignment-" + stage, aligned, DescribeTableGeometry(row));
+    }
+
+    /// <summary>Finds a current native visible-index row without treating cached rows' stale transforms as visibility.</summary>
+    /// <param name="row">The first connected schema row in the native panel's visible range, or null.</param>
+    /// <returns>True when a loaded current container owns connected, positive and visible row geometry.</returns>
+    private bool TryGetVisibleTableRow(out Grid? row)
+    {
+        row = null;
+        var view = _gallery.ItemsView;
+        if (!_root.IsLoaded || !_tableHost.IsLoaded || !_gallery.IsLoaded || !view.IsLoaded ||
+            _root.XamlRoot is not { } root ||
+            view.ItemsPanelRoot is not ItemsStackPanel { IsLoaded: true, FirstVisibleIndex: >= 0 } panel ||
+            !HasVisualAncestor(panel, view) || !HasVisualAncestor(view, _gallery) ||
+            !HasVisualAncestor(_gallery, _tableHost) || !HasVisualAncestor(_tableHost, _root))
+        {
+            return false;
+        }
+        for (var index = panel.FirstVisibleIndex; index <= panel.LastVisibleIndex && index < view.Items.Count; index++)
+        {
+            // The remount receipt shows template IsLoaded can stay false while its native owner is loaded.
+            // Validate the current owner, full visual ancestry and actual visible bounds, not that stale flag.
+            if (view.ContainerFromIndex(index) is not GridViewItem
+                { IsLoaded: true, ContentTemplateRoot: Grid candidate } container ||
+                view.IndexFromContainer(container) != index ||
+                !ReferenceEquals(view.ItemFromContainer(container), view.Items[index]) ||
+                !ReferenceEquals(container.XamlRoot, root) || !ReferenceEquals(candidate.XamlRoot, root) ||
+                !HasVisualAncestor(candidate, container) || !HasVisualAncestor(container, panel) ||
+                candidate.ActualWidth <= 0 || candidate.ActualHeight <= 0 || candidate.Visibility != Visibility.Visible)
+            {
+                continue;
+            }
+            var bounds = candidate.TransformToVisual(view)
+                .TransformBounds(new Rect(0, 0, candidate.ActualWidth, candidate.ActualHeight));
+            if (bounds.Right <= 0 || bounds.Left >= view.ActualWidth ||
+                bounds.Bottom <= 0 || bounds.Top >= view.ActualHeight)
+            {
+                continue;
+            }
+            row = candidate;
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>Requires actual visual ownership rather than a retained XamlRoot or stale layout size alone.</summary>
+    /// <param name="element">The template or native owner whose parent chain is examined.</param>
+    /// <param name="ancestor">The exact expected owner in that chain.</param>
+    /// <returns>True only when the current visual ancestry reaches the expected owner.</returns>
+    private static bool HasVisualAncestor(DependencyObject element, DependencyObject ancestor)
+    {
+        for (var parent = VisualTreeHelper.GetParent(element); parent is not null; parent = VisualTreeHelper.GetParent(parent))
+        {
+            if (ReferenceEquals(parent, ancestor))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>Waits for stable positive layout of the selected native visible row without requiring correct alignment.</summary>
+    /// <param name="stage">The transition whose row lookup and layout are being observed.</param>
+    /// <returns>The same visible row observed with unchanged geometry over four native settling samples.</returns>
+    /// <exception cref="TimeoutException">The visible row or its cells never receive stable positive layout.</exception>
+    private async Task<Grid> WaitForTableRowLayoutAsync(string stage = "cell-reachability")
+    {
+        Grid? previousRow = null;
+        var previous = string.Empty;
+        var stable = 0;
+        var elapsed = Stopwatch.StartNew();
+        while (elapsed.Elapsed < Deadline)
+        {
+            await Task.Delay(40);
+            if (!TryGetVisibleTableRow(out var row) || row is null)
+            {
+                stable = 0;
+                continue;
+            }
+            var current = DescribeTableGeometry(row);
+            var ready = FileTableBehavior.GetIsRow(row) && row.ActualWidth > 0 && row.ActualHeight > 0 &&
+                        row.ColumnDefinitions.Count == _header.ColumnDefinitions.Count &&
+                        row.ColumnDefinitions.All(column => column.ActualWidth > 0) &&
+                        row.Children.Count == 2 && row.Children.OfType<FrameworkElement>()
+                            .All(cell => cell.ActualWidth > 0 && cell.ActualHeight > 0);
+            stable = ready && ReferenceEquals(previousRow, row) && current == previous ? stable + 1 : 0;
+            previousRow = row;
+            previous = current;
+            if (stable >= 4)
+            {
+                return row;
+            }
+        }
+        throw new TimeoutException($"The native visible table row did not receive stable positive cell layout ({stage}): " +
+                                   previous + "; lookup=" + DescribeTableRowLookup());
+    }
+
+    /// <summary>Captures the exact native lookup predicates and mounted geometry when no visible row becomes ready.</summary>
+    /// <returns>Bounded visible/cache ranges, bidirectional container identities and connected visual bounds.</returns>
+    private string DescribeTableRowLookup()
+    {
+        var view = _gallery.ItemsView;
+        var panel = view.ItemsPanelRoot as ItemsStackPanel;
+        var first = panel?.FirstVisibleIndex ?? -1;
+        var last = panel?.LastVisibleIndex ?? -1;
+        var visibleIndices = Enumerable.Range(Math.Max(0, first),
+            Math.Min(8, Math.Max(0, Math.Min(last + 1, view.Items.Count) - Math.Max(0, first))));
+        return JsonSerializer.Serialize(new
+        {
+            mode = _gallery.ViewMode.ToString(),
+            items = view.Items.Count,
+            firstVisible = first,
+            lastVisible = last,
+            firstCache = panel?.FirstCacheIndex,
+            lastCache = panel?.LastCacheIndex,
+            panelChildren = panel?.Children.Count,
+            root = DescribeTableElement(_root),
+            host = DescribeTableElement(_tableHost),
+            gallery = DescribeTableElement(_gallery),
+            itemView = DescribeTableElement(view),
+            scroll = DescribeTableElement(FindScrollViewer(view)),
+            itemsPanel = DescribeTableElement(view.ItemsPanelRoot),
+            visible = visibleIndices.Select(index => DescribeTableContainer(index,
+                view.ContainerFromIndex(index) as GridViewItem)).ToArray(),
+            nativeChildren = panel?.Children.OfType<GridViewItem>().Take(8)
+                .Select(container => DescribeTableContainer(view.IndexFromContainer(container), container)).ToArray()
+        });
+    }
+
+    /// <summary>Records every container and template predicate used by the visible-row lookup.</summary>
+    /// <param name="index">The reported native item index, which may be invalid for a stale container.</param>
+    /// <param name="container">The native indexed or panel-owned container, if one exists.</param>
+    /// <returns>Item identities, row schema and actual connected container/template geometry.</returns>
+    private object DescribeTableContainer(int index, GridViewItem? container)
+    {
+        var view = _gallery.ItemsView;
+        var expected = index >= 0 && index < view.Items.Count ? view.Items[index] : null;
+        var item = container is null ? null : view.ItemFromContainer(container);
+        var row = container?.ContentTemplateRoot as Grid;
+        return new
+        {
+            index,
+            expected = (expected as ThumbnailTile)?.DisplayName,
+            item = (item as ThumbnailTile)?.DisplayName,
+            sameItem = expected is not null && ReferenceEquals(expected, item),
+            reverseIndex = container is null ? -1 : view.IndexFromContainer(container),
+            sameIndexedContainer = index >= 0 && index < view.Items.Count &&
+                                   ReferenceEquals(container, view.ContainerFromIndex(index)),
+            container = DescribeTableElement(container),
+            templateRoot = DescribeTableElement(container?.ContentTemplateRoot as FrameworkElement),
+            isRow = row is not null && FileTableBehavior.GetIsRow(row),
+            columns = row?.ColumnDefinitions.Select(column => column.ActualWidth).ToArray(),
+            cellText = row?.Children.OfType<TextBlock>().Select(cell => cell.Text).ToArray()
+        };
+    }
+
+    /// <summary>Separates loaded flags and cached sizes from actual ancestry in the mounted window.</summary>
+    /// <param name="element">A fixture or native template element, or null when lookup failed.</param>
+    /// <returns>Type, mounted ancestry, root identity, sizes and bounds only when the element is connected.</returns>
+    private object? DescribeTableElement(FrameworkElement? element)
+    {
+        if (element is null)
+        {
+            return null;
+        }
+        var ancestry = new List<string>();
+        var connected = false;
+        for (DependencyObject? node = element; node is not null; node = VisualTreeHelper.GetParent(node))
+        {
+            ancestry.Add(node.GetType().Name);
+            connected |= ReferenceEquals(node, _root);
+        }
+        return new
+        {
+            type = element.GetType().Name,
+            element.IsLoaded,
+            connected,
+            sameXamlRoot = ReferenceEquals(element.XamlRoot, _root.XamlRoot),
+            element.ActualWidth,
+            element.ActualHeight,
+            visibility = element.Visibility.ToString(),
+            bounds = connected ? ElementBounds(element).ToString(CultureInfo.InvariantCulture) : null,
+            ancestry
+        };
+    }
+
+    /// <summary>Records individual native column and cell geometry without equating matching total widths with alignment.</summary>
+    /// <param name="row">The current native visible schema row.</param>
+    /// <returns>Invariant starting edges, column widths, cell bounds and native scroll geometry.</returns>
+    private string DescribeTableGeometry(Grid row)
+    {
+        var headerStart = _header.TransformToVisual(_root).TransformPoint(new Point(_header.Padding.Left, 0)).X;
+        var rowStart = row.TransformToVisual(_root).TransformPoint(new Point(row.Padding.Left, 0)).X;
+        var headerWidths = string.Join(",", _header.ColumnDefinitions.Select(column =>
+            column.ActualWidth.ToString(CultureInfo.InvariantCulture)));
+        var rowWidths = string.Join(",", row.ColumnDefinitions.Select(column =>
+            column.ActualWidth.ToString(CultureInfo.InvariantCulture)));
+        var cells = string.Join(";", row.Children.OfType<FrameworkElement>().Select(ElementBounds));
+        return string.Create(CultureInfo.InvariantCulture,
+            $"headerStart={headerStart}; rowStart={rowStart}; headerWidths=[{headerWidths}]; rowWidths=[{rowWidths}]; cells=[{cells}]; {DescribeLayout(TableScrollViewer())}");
+    }
+
+    /// <summary>Requires a nonempty cell's horizontal bounds to lie within the visible gallery.</summary>
+    /// <param name="cell">The transformed header or row cell bounds.</param>
+    /// <param name="viewport">The gallery's visible bounds.</param>
+    /// <returns>True when both horizontal edges are reachable within one DIP of layout rounding.</returns>
+    private static bool FitsHorizontally(Rect cell, Rect viewport) => cell.Width > 0 &&
+        cell.X >= viewport.X - 1 && cell.X + cell.Width <= viewport.X + viewport.Width + 1;
+
+    /// <summary>Captures native scroll geometry for a bounded layout receipt.</summary>
+    /// <param name="scroll">The gallery's current native scroll host.</param>
+    /// <returns>Invariant offsets, extents and viewport dimensions.</returns>
+    private static string DescribeLayout(ScrollViewer scroll) => string.Create(CultureInfo.InvariantCulture,
+        $"x={scroll.HorizontalOffset}; y={scroll.VerticalOffset}; scrollableWidth={scroll.ScrollableWidth}; scrollableHeight={scroll.ScrollableHeight}; viewport={scroll.ViewportWidth}x{scroll.ViewportHeight}; extent={scroll.ExtentWidth}x{scroll.ExtentHeight}");
+
     /// <summary>Checks the composed menu, its admission rules and unchanged state through automation-peer gestures.</summary>
     /// <returns>Completion after eighteen checks, or one when the platform raises no automation gesture.</returns>
     private async Task RunAutomationContextCasesAsync()
@@ -198,10 +623,20 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
         await ScrollToAsync(false);
         _gallery.ItemsView.SelectedItem = _current[0];
         var target = await ContainerAsync(_current[2]);
-        var gesture = await GestureAsync(() => ShowContextMenuAsync(target), false);
+        var gesture = await GestureAsync(() => ShowContextMenuAsync(target), true);
         if (!Check("automation-gesture-reaches-item-view", gesture.Reached,
                 "AutomationPeer.ShowContextMenu raised no ContextRequested; the automation cases cannot run.")) return;
-        Check("automation-no-subscriber-opens-nothing", gesture.Menus == 0 && !gesture.Handled);
+        Check("automation-no-subscriber-retains-table-copy",
+            gesture.MenusBefore == 0 && gesture.Raised == 0 && !gesture.Handled &&
+            gesture.Menus == 1 && gesture.Items.Count == 1 && IsTableCopy(gesture.Items[0], string.Empty),
+            JsonSerializer.Serialize(new
+            {
+                gesture.MenusBefore, gesture.Menus, gesture.Handled, gesture.Raised, gesture.Reached,
+                items = gesture.Items.Select(item => new
+                {
+                    type = item.GetType().Name, text = (item as MenuFlyoutItem)?.Text, help = AutomationText(item)
+                })
+            }));
 
         _gallery.ItemContextRequested += OnItemContextRequested;
         await CheckAutomationMenuAsync("list", BrowserViewMode.List, true);
@@ -364,9 +799,10 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
     /// <param name="gesture">Raises the gesture; physical input is delivered asynchronously.</param>
     /// <param name="expectMenu">Whether to wait for a menu before the common settling interval.</param>
     /// <returns>The observation; every menu it found has been closed.</returns>
-    private async Task<(int Raised, int Menus, List<MenuFlyoutItemBase> Items, Rect Bounds, bool Reached, bool Handled)>
+    private async Task<(int Raised, int Menus, List<MenuFlyoutItemBase> Items, Rect Bounds, bool Reached, bool Handled, int MenusBefore)>
         GestureAsync(Func<Task> gesture, bool expectMenu)
     {
+        var menusBefore = OpenMenus().Count;
         var raised = _raised.Count;
         var observed = _observed.Count;
         await gesture();
@@ -385,7 +821,7 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
         var reached = _observed.Count > observed;
         var handled = _observed.Skip(observed).Any(value => value);
         await CloseMenusAsync();
-        return (_raised.Count - raised, menus.Count, items, bounds, reached, handled);
+        return (_raised.Count - raised, menus.Count, items, bounds, reached, handled, menusBefore);
     }
 
     /// <summary>Raises a keyboard-equivalent context gesture through the element's own automation peer.</summary>
@@ -548,6 +984,56 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
     private (object? Selected, int Writes) State() =>
         (_gallery.ItemsView.SelectedItem, _current.Sum(tile => tile.CheckWrites));
 
+    /// <summary>Reports whether an unexpected realized tile still has an actual current native container.</summary>
+    /// <param name="tile">A tile marked realized outside the panel's current cache range.</param>
+    /// <returns>Receipt data separating native retention from a gallery release failure.</returns>
+    private object NativeTileObservation(ThumbnailTile tile)
+    {
+        var container = _gallery.ItemsView.ContainerFromItem(tile) as FrameworkElement;
+        var nativeItem = container is null ? null : _gallery.ItemsView.ItemFromContainer(container) as ThumbnailTile;
+        return new
+        {
+            name = tile.DisplayName, tile.IsRealized,
+            containerPresent = container is not null, loaded = container?.IsLoaded,
+            nativeItem = nativeItem?.DisplayName, sameNativeItem = ReferenceEquals(nativeItem, tile),
+            currentNativeAssociation = IsCurrentNativeContainerRetained(tile),
+            selected = ReferenceEquals(_gallery.ItemsView.SelectedItem, tile),
+            focusOrSelectionPinned = PinnedTiles().Contains(tile)
+        };
+    }
+
+    /// <summary>Recognizes framework-retained rows only through their loaded native identity, index and gallery ancestry.</summary>
+    /// <param name="tile">A tile outside the panel's current cache range.</param>
+    /// <returns>True when the exact current item still owns a loaded native container in this gallery.</returns>
+    private bool IsCurrentNativeContainerRetained(ThumbnailTile tile)
+    {
+        if (_gallery.ItemsView.ContainerFromItem(tile) is not GridViewItem { IsLoaded: true } container ||
+            !ReferenceEquals(_gallery.ItemsView.ItemFromContainer(container), tile))
+        {
+            return false;
+        }
+        var index = _gallery.ItemsView.IndexFromContainer(container);
+        if (index < 0 || index >= _gallery.ItemsView.Items.Count ||
+            !ReferenceEquals(_gallery.ItemsView.Items[index], tile) ||
+            !ReferenceEquals(_gallery.ItemsView.ContainerFromIndex(index), container))
+        {
+            return false;
+        }
+        var belongsToView = false;
+        for (DependencyObject? node = container; node is not null; node = VisualTreeHelper.GetParent(node))
+        {
+            if (ReferenceEquals(node, _gallery.ItemsView))
+            {
+                belongsToView = true;
+            }
+            if (ReferenceEquals(node, _gallery))
+            {
+                return belongsToView;
+            }
+        }
+        return false;
+    }
+
     /// <summary>Reports whether every realized tile was requested exactly once and nothing else was requested.</summary>
     /// <param name="realized">The panel's current tiles.</param>
     /// <returns>True for one request per realized tile.</returns>
@@ -622,8 +1108,9 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
         return null;
     }
 
-    /// <summary>Waits until the realized range, request total and realized count stop changing.</summary>
+    /// <summary>Waits until native realization, scroll extents and current visible schema geometry stop changing.</summary>
     /// <returns>Completion after four stable observations or the deadline.</returns>
+    /// <exception cref="TimeoutException">The native state remains unsettled throughout the bounded observation.</exception>
     private async Task SettleAsync()
     {
         var previous = string.Empty;
@@ -633,10 +1120,21 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
         {
             await Task.Delay(40);
             var tiles = PanelTiles();
+            var layout = _gallery.ItemsView.IsLoaded && FindScrollViewer(_gallery.ItemsView) is { } scroll
+                ? DescribeLayout(scroll)
+                : "unmounted";
+            if (_header.IsLoaded && TryGetVisibleTableRow(out var row) && row is not null)
+            {
+                layout += "; " + DescribeTableGeometry(row);
+            }
             var current = string.Create(CultureInfo.InvariantCulture,
-                $"{tiles.Count}:{(tiles.Count > 0 ? tiles[0].DisplayName : "")}:{TotalRequests()}:{RealizedCount()}");
+                $"{tiles.Count}:{(tiles.Count > 0 ? tiles[0].DisplayName : "")}:{TotalRequests()}:{RealizedCount()}:{layout}");
             stable = current == previous ? stable + 1 : 0;
             previous = current;
+        }
+        if (stable < 4)
+        {
+            throw new TimeoutException("The native gallery layout did not settle: " + previous);
         }
     }
 
@@ -737,20 +1235,6 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
     private void OnObservedContextRequested(UIElement sender, ContextRequestedEventArgs args) =>
         _observed.Add(args.Handled);
 
-    /// <summary>Fills a List row's two cells and marks it as a table row, as an application template would bind them.</summary>
-    /// <param name="sender">The item view.</param>
-    /// <param name="args">The container's binding notification.</param>
-    /// <remarks>Registers no phase callback, so the gallery's own phased thumbnail requests are untouched.</remarks>
-    private void OnRowContentChanging(ListViewBase sender, ContainerContentChangingEventArgs args)
-    {
-        if (args.InRecycleQueue || args.Phase != 0 || args.Item is not GalleryContextProbeTile tile ||
-            args.ItemContainer.ContentTemplateRoot is not Grid { Children.Count: 2 } row ||
-            row.Children[0] is not TextBlock name || row.Children[1] is not TextBlock kind) return;
-        FileTableBehavior.SetIsRow(row, true);
-        name.Text = tile.DisplayName;
-        kind.Text = tile.Kind;
-    }
-
     /// <summary>Creates the two sortable header columns whose widths the table copies into each row.</summary>
     private void BuildHeader()
     {
@@ -768,21 +1252,11 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
         FileTableBehavior.SetSortProperty(_kindHeader, nameof(GalleryContextProbeTile.Kind));
     }
 
-    /// <summary>Creates a two-cell row template; the cells are filled when each container binds.</summary>
-    /// <returns>The row template.</returns>
-    private static DataTemplate CreateRowTemplate() => (DataTemplate)XamlReader.Load(
-        """
-        <DataTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
-            <Grid Padding="8,6" MinHeight="36">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="220" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                <TextBlock Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-            </Grid>
-        </DataTemplate>
-        """);
+    /// <summary>Uses the compiled row resource so native template creation initializes bindings and the table schema marker.</summary>
+    /// <returns>The same compiled two-cell template used across native realization and view-mode changes.</returns>
+    /// <remarks>No probe phase callback competes with the production gallery's thumbnail callbacks.</remarks>
+    private static DataTemplate CreateRowTemplate() =>
+        (DataTemplate)Application.Current.Resources["GalleryContextProbeRowTemplate"];
 
     /// <summary>Creates distinct tiles whose kind text never equals a display name.</summary>
     /// <param name="prefix">Distinguishes a replacement source from the original.</param>

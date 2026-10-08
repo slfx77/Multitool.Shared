@@ -11,6 +11,7 @@ using Slfx77.Multitool.Core.Lifetime;
 using Slfx77.Multitool.Core.Maps;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Presentation;
+using Slfx77.Multitool.WinUI.Rendering;
 using DispatcherQueueTimer = Microsoft.UI.Dispatching.DispatcherQueueTimer;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
@@ -25,6 +26,10 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///     camera without sampling. External appearance changes revoke the binding and require explicit rebinding.
 ///     Movement ticks run only while the native viewport has input focus. Walk borrows an explicit collision
 ///     provider; camera motion never changes animation selection, sampling position or playback state.
+///     The pure input rules (movement keys and axes, drag and click distances, look gain, wheel steps, the
+///     button mask and the modifier swap) are evaluated by <see cref="ViewportCameraInputPolicy" />, shared
+///     with the frame-driven <see cref="ViewportCameraInput" />, using this owner's own rule variants, so
+///     every result is unchanged.
 /// </remarks>
 public sealed class NativeSceneCameraInput : IDisposable
 {
@@ -879,8 +884,10 @@ public sealed class NativeSceneCameraInput : IDisposable
 
             if (!Inside(point.Position, domain.Panel.ActualWidth, domain.Panel.ActualHeight)) return;
             var pan = button != 1;
-            if (!authored && Mode == CameraMotionMode.Orbit && _options.SwapPanWithControlOrShift &&
-                (args.KeyModifiers & (VirtualKeyModifiers.Control | VirtualKeyModifiers.Shift)) != 0) pan = !pan;
+            if (ViewportCameraInputPolicy.SwapsLookAndPan(_options.SwapPanWithControlOrShift,
+                    !authored && Mode == CameraMotionMode.Orbit,
+                    (args.KeyModifiers & (VirtualKeyModifiers.Control | VirtualKeyModifiers.Shift)) != 0))
+                pan = !pan;
             var gesture = new NativeSceneCameraGesture(domain, _binding, args.Pointer.PointerId, button, pan,
                 point.Position, _controller.CameraCommand);
             _gesture = gesture;
@@ -944,7 +951,8 @@ public sealed class NativeSceneCameraInput : IDisposable
                 throw new ArithmeticException("Pointer coordinates are not finite.");
             var fromX = x - gesture.Press.X;
             var fromY = y - gesture.Press.Y;
-            if (!gesture.Dragged && Math.Sqrt(fromX * fromX + fromY * fromY) >= _options.DragThresholdDip)
+            if (!gesture.Dragged &&
+                ViewportCameraInputPolicy.ReachesDragThreshold(fromX, fromY, _options.DragThresholdDip))
                 gesture.Dragged = true;
             if (!gesture.Dragged || AuthoredCameraNodeIndex.HasValue) return;
             var dx = x - gesture.Last.X;
@@ -953,8 +961,8 @@ public sealed class NativeSceneCameraInput : IDisposable
             if (_motion!.Mode != CameraMotionMode.Orbit && !gesture.Pan)
             {
                 AdvanceMotion(gesture.Domain, gesture.Binding, new CameraMotionInput(Vector3.Zero,
-                    new Vector2((float)(_options.OrbitRadiansPerHeight * dx / gesture.Height),
-                        (float)(-_options.OrbitRadiansPerHeight * dy / gesture.Height))), 0);
+                    ViewportCameraInputPolicy.LookPerHeight(dx, dy, _options.OrbitRadiansPerHeight,
+                        gesture.Height)), 0);
                 if (GestureCurrent(gesture)) gesture.Last = point.Position;
                 return;
             }
@@ -1130,7 +1138,8 @@ public sealed class NativeSceneCameraInput : IDisposable
                 return;
             }
 
-            if (_motion!.Mode == CameraMotionMode.Orbit || !IsMovementKey(args.Key)) return;
+            if (_motion!.Mode == CameraMotionMode.Orbit ||
+                !ViewportCameraInputPolicy.IsMovementKey((int)args.Key)) return;
             if (args.Key == VirtualKey.Space && _motion.Mode != CameraMotionMode.Walk) return;
             args.Handled = true;
             _heldKeys.Add(args.Key);
@@ -1186,11 +1195,7 @@ public sealed class NativeSceneCameraInput : IDisposable
             var now = Stopwatch.GetTimestamp();
             var elapsed = (float)Stopwatch.GetElapsedTime(_motionTimestamp, now).TotalSeconds;
             _motionTimestamp = now;
-            var movement = new Vector3(KeyAxis(VirtualKey.D, VirtualKey.A),
-                KeyAxis(VirtualKey.E, VirtualKey.Q), KeyAxis(VirtualKey.W, VirtualKey.S));
-            AdvanceMotion(domain, binding, new CameraMotionInput(movement, Vector2.Zero,
-                boost: _heldKeys.Contains(VirtualKey.Shift), slow: _heldKeys.Contains(VirtualKey.Control),
-                jump: _heldKeys.Contains(VirtualKey.Space)), elapsed);
+            AdvanceMotion(domain, binding, HeldMotionInput(), elapsed);
         }
         catch (Exception failure)
         {
@@ -1219,22 +1224,25 @@ public sealed class NativeSceneCameraInput : IDisposable
             _motion = result.Motion;
     }
 
-    /// <summary>Computes one signed axis from admitted keys; diagonal normalization belongs to portable motion.</summary>
-    /// <param name="positive">Key that adds one unit.</param>
-    /// <param name="negative">Key that subtracts one unit.</param>
-    /// <returns>Minus one, zero or one.</returns>
-    private int KeyAxis(VirtualKey positive, VirtualKey negative)
+    /// <summary>Sums the admitted keys' signed axes and modifiers; diagonal normalization belongs to portable motion.</summary>
+    /// <returns>One movement sample: D/A right, E/Q world up, W/S forward, Shift boost, Ctrl slow, Space jump.</returns>
+    /// <remarks>Each axis is minus one, zero or one, exactly the former per-axis key difference.</remarks>
+    private CameraMotionInput HeldMotionInput()
     {
-        return (_heldKeys.Contains(positive) ? 1 : 0) - (_heldKeys.Contains(negative) ? 1 : 0);
-    }
+        var movement = Vector3.Zero;
+        var boost = false;
+        var slow = false;
+        var jump = false;
+        foreach (var key in _heldKeys)
+        {
+            var code = (int)key;
+            movement += ViewportCameraInputPolicy.MovementAxis(code);
+            boost |= ViewportCameraInputPolicy.IsBoostKey(code);
+            slow |= ViewportCameraInputPolicy.IsSlowKey(code);
+            jump |= ViewportCameraInputPolicy.IsJumpKey(code);
+        }
 
-    /// <summary>Lists the existing Bethesda movement and modifier keys without capturing arbitrary text input.</summary>
-    /// <param name="key">Actual native virtual key.</param>
-    /// <returns>Whether it participates in shared movement.</returns>
-    private static bool IsMovementKey(VirtualKey key)
-    {
-        return key is VirtualKey.W or VirtualKey.A or VirtualKey.S or VirtualKey.D or
-            VirtualKey.Q or VirtualKey.E or VirtualKey.Shift or VirtualKey.Control or VirtualKey.Space;
+        return new CameraMotionInput(movement, Vector2.Zero, boost: boost, slow: slow, jump: jump);
     }
 
     /// <summary>Retains an admitted camera or selects only an immediate Float32 eye neighbor satisfying all exact bounds.</summary>
@@ -1340,11 +1348,12 @@ public sealed class NativeSceneCameraInput : IDisposable
             if (_motion!.Mode != CameraMotionMode.Orbit)
             {
                 AdvanceMotion(domain, binding, new CameraMotionInput(Vector3.Zero, Vector2.Zero,
-                    point.Properties.MouseWheelDelta / 120f), 0);
+                    ViewportCameraInputPolicy.WheelSteps(point.Properties.MouseWheelDelta)), 0);
                 return;
             }
 
-            var factor = Math.Pow(_options.WheelFactorPerDetent, point.Properties.MouseWheelDelta / 120d);
+            var factor = ViewportCameraInputPolicy.DollyFactor(_options.WheelFactorPerDetent,
+                point.Properties.MouseWheelDelta);
             var candidate = CameraNavigation.Dolly(_state!, factor);
             if (IsPole(_state!)) PublishCamera(domain, binding, candidate);
             else CommitCamera(domain, binding, candidate);
@@ -1370,7 +1379,8 @@ public sealed class NativeSceneCameraInput : IDisposable
             var dy = point.Position.Y - gesture.Press.Y;
             var click = ReferenceEquals(sender, gesture.Domain.Panel) && GestureCurrent(gesture) &&
                         gesture.Button == 1 &&
-                        !gesture.Pan && !gesture.Dragged && Math.Sqrt(dx * dx + dy * dy) < _options.DragThresholdDip &&
+                        !gesture.Pan && !gesture.Dragged &&
+                        ViewportCameraInputPolicy.IsWithinClickDistance(dx, dy, _options.DragThresholdDip) &&
                         Buttons(point.Properties) == 0 && Inside(point.Position, gesture.Width, gesture.Height);
             if (ReferenceEquals(_gesture, gesture)) CancelGesture();
             DrainCleanup();
@@ -1528,9 +1538,8 @@ public sealed class NativeSceneCameraInput : IDisposable
     /// <returns>Left/right/middle mask, with extra buttons represented by a rejecting fourth bit.</returns>
     private static int Buttons(PointerPointProperties properties)
     {
-        return (properties.IsLeftButtonPressed ? 1 : 0) |
-               (properties.IsRightButtonPressed ? 2 : 0) | (properties.IsMiddleButtonPressed ? 4 : 0) |
-               (properties.IsXButton1Pressed || properties.IsXButton2Pressed ? 8 : 0);
+        return ViewportCameraInputPolicy.ButtonMask(properties.IsLeftButtonPressed, properties.IsRightButtonPressed,
+            properties.IsMiddleButtonPressed, properties.IsXButton1Pressed || properties.IsXButton2Pressed);
     }
 
     /// <summary>Rejects invalid layout and outside releases without inventing a clamped inspection coordinate.</summary>
@@ -1540,9 +1549,7 @@ public sealed class NativeSceneCameraInput : IDisposable
     /// <returns>Whether the point lies in the finite closed panel rectangle.</returns>
     private static bool Inside(Point point, double width, double height)
     {
-        return double.IsFinite(width) && width > 0 &&
-               double.IsFinite(height) && height > 0 && double.IsFinite(point.X) && double.IsFinite(point.Y) &&
-               point.X >= 0 && point.X <= width && point.Y >= 0 && point.Y <= height;
+        return ViewportCameraInputPolicy.IsInside(point.X, point.Y, width, height);
     }
 
     /// <summary>Compares all stored pose/lens components rather than unrelated wrapper identities.</summary>

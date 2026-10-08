@@ -244,7 +244,6 @@ public sealed class NativeScenePresenter : IAsyncDisposable
             if (candidate is null) return false;
             var bounds = admitted.Bounds ?? candidate.MeasurePreviewBounds(cancellationToken) ??
                 throw new NativeSceneCapabilityException("The selected scene has no finite native framing bounds.");
-            _view.Visibility = Visibility.Visible;
             var aspect = await WaitForAspectAsync(operation, cancellationToken);
             var camera = retained?.Camera ?? admitted.FrameCamera(bounds, aspect);
             RequireCurrent(operation, cancellationToken);
@@ -596,14 +595,30 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     {
         var completion = new TaskCompletionSource<float>(TaskCreationOptions.RunContinuationsAsynchronously);
         _layoutCompletion = completion;
-        RoutedEventHandler loaded = (_, _) => ObserveAspect(completion, operation, token);
-        SizeChangedEventHandler resized = (_, _) => ObserveAspect(completion, operation, token);
+        // Collapsed controls can retain their previous positive ActualWidth/Height. Only an already
+        // mounted visible view may reuse those values without observing layout after this reveal.
+        var layoutReady = _view.IsLoaded && _view.Visibility == Visibility.Visible;
+        void Observe()
+        {
+            if (layoutReady) ObserveAspect(completion, operation, token);
+        }
+        RoutedEventHandler loaded = (_, _) => Observe();
+        SizeChangedEventHandler resized = (_, _) => Observe();
+        EventHandler<object> layoutUpdated = (_, _) =>
+        {
+            if (!_view.IsLoaded || _view.Visibility != Visibility.Visible) return;
+            layoutReady = true;
+            Observe();
+        };
         _view.Loaded += loaded;
         _view.SizeChanged += resized;
+        _view.LayoutUpdated += layoutUpdated;
         using var registration = token.Register(() => completion.TrySetCanceled(token));
         try
         {
-            ObserveAspect(completion, operation, token);
+            RequireCurrent(operation, token);
+            _view.Visibility = Visibility.Visible;
+            Observe();
             var aspect = await completion.Task;
             token.ThrowIfCancellationRequested();
             RequireCurrent(operation, token);
@@ -613,6 +628,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         {
             _view.Loaded -= loaded;
             _view.SizeChanged -= resized;
+            _view.LayoutUpdated -= layoutUpdated;
             if (ReferenceEquals(_layoutCompletion, completion)) _layoutCompletion = null;
         }
     }

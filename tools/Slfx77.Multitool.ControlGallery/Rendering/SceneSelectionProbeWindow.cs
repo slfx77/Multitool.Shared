@@ -52,6 +52,7 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
     private bool _holdNext;
     private int _preparations;
     private int _completedHolds;
+    private (float Aspect, double Width, double Height) _framedViewport;
     private bool _completed;
     private bool _released;
     private bool _graphicsReleased;
@@ -97,6 +98,7 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
             var firstSource = _browser.Current!;
             await ShowAsync(original);
             await WaitForPresentedAsync(original, 1);
+            await CheckRevealFramingAsync(original);
             var initial = _preview.View.Snapshot;
             var initialCamera = _presenter.CaptureCameraState()!.Camera;
             Check("nonzero-default-and-capture-identity", _preview.SceneSelector.SelectedIndex == 1 &&
@@ -157,6 +159,47 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
         if (!await _presenter.TryShowAsync(_ => Task.FromResult<NativeScenePresentation?>(Prepare(document, document.DefaultSceneIndex)),
                 _browser.Current, cancellationToken: _shutdown.Token))
             throw new InvalidOperationException("The real native presenter rejected the fixture source.");
+    }
+
+    /// <summary>Resizes a cleared composition through normal layout before revealing the retained native viewport.</summary>
+    /// <param name="document">The same owned fixture to present after both a reveal and a visible replacement.</param>
+    /// <returns>Completion after both requests frame the measured viewport and present an acknowledged frame.</returns>
+    private async Task CheckRevealFramingAsync(ModelDocument document)
+    {
+        var wideWidth = _preview.View.ActualWidth;
+        var narrowWidth = wideWidth / 2;
+        await _presenter.ClearAsync();
+        var resized = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        EventHandler<object> layoutUpdated = (_, _) =>
+        {
+            if (_preview.IsLoaded && Math.Abs(_preview.ActualWidth - narrowWidth) < 1 &&
+                _preview.View.Visibility == Visibility.Collapsed)
+            {
+                resized.TrySetResult();
+            }
+        };
+        _preview.LayoutUpdated += layoutUpdated;
+        try
+        {
+            _preview.Width = narrowWidth;
+            await resized.Task.WaitAsync(_shutdown.Token);
+        }
+        finally
+        {
+            _preview.LayoutUpdated -= layoutUpdated;
+        }
+
+        await ShowAsync(document);
+        await WaitForPresentedAsync(document, 1);
+        Check("reveal-after-collapsed-parent-resize-frames-current-layout", narrowWidth > 0 &&
+            Math.Abs(_framedViewport.Width - narrowWidth) < 1 && _framedViewport.Height > 0 &&
+            Math.Abs(_framedViewport.Aspect - _framedViewport.Width / _framedViewport.Height) < 0.0001);
+
+        var revealedRequest = _preview.View.Snapshot.RequestIdentity;
+        await ShowAsync(document);
+        await WaitForPresentedAsync(document, 1);
+        Check("already-visible-same-size-replacement-completes", _preview.View.Snapshot.RequestIdentity != revealedRequest &&
+            Math.Abs(_framedViewport.Width - narrowWidth) < 1 && _framedViewport.Height > 0);
     }
 
     /// <summary>Defers admission and framing to the actual renderer sample without replacing the source document.</summary>
@@ -265,8 +308,9 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
     /// <param name="bounds">Only the selected scene's measured geometry.</param>
     /// <param name="aspect">The real native viewport aspect.</param>
     /// <returns>An orbit camera whose pivot proves the selected roots were framed.</returns>
-    private static CameraNavigationState Frame(Bounds3 bounds, float aspect)
+    private CameraNavigationState Frame(Bounds3 bounds, float aspect)
     {
+        _framedViewport = (aspect, _preview.View.ActualWidth, _preview.View.ActualHeight);
         var camera = CameraFraming.Perspective(bounds, Vector3.UnitZ, Vector3.UnitY, MathF.PI / 3, aspect, minimumRadius: 0.01);
         return new CameraNavigationState(camera.Pose.Position, bounds.Center, Vector3.UnitY, camera.Lens,
             new CameraNavigationLimits(0.01, 1000, 0.01f, 1000));
@@ -288,7 +332,8 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
     {
         var state = _preview.View.Snapshot;
         _checks.Add(new JsonObject { ["name"] = name, ["passed"] = passed, ["requestIdentity"] = state.RequestIdentity,
-            ["sceneIndex"] = state.SceneIndex, ["state"] = state.State.ToString() });
+            ["sceneIndex"] = state.SceneIndex, ["state"] = state.State.ToString(), ["framingAspect"] = _framedViewport.Aspect,
+            ["framingWidth"] = _framedViewport.Width, ["framingHeight"] = _framedViewport.Height });
         if (!passed) throw new InvalidOperationException("Native scene-selection probe failed: " + name);
     }
 

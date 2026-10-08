@@ -6,9 +6,11 @@ namespace Slfx77.Multitool.Core.Browsing;
 public sealed class BrowserSession : IAsyncDisposable
 {
     private readonly object _gate = new();
+    private readonly HashSet<BrowserSnapshot> _pendingRetirements = [];
     private BrowserSnapshot? _current;
     private bool _disposed;
     private long _generation;
+    private Task? _disposal;
 
     /// <summary>The currently published snapshot, or null before opening a source.</summary>
     public BrowserSnapshot? Current
@@ -23,20 +25,34 @@ public sealed class BrowserSession : IAsyncDisposable
     }
 
     /// <summary>Retires the window's source while allowing outstanding leases to finish.</summary>
-    /// <returns>Completion of cancellation and immediately available cleanup.</returns>
-    public async ValueTask DisposeAsync()
+    /// <returns>The shared cancellation and cleanup attempt; failed cleanup can be retried by disposing again.</returns>
+    public ValueTask DisposeAsync()
     {
-        BrowserSnapshot? previous;
+        TaskCompletionSource? start = null;
+        Task attempt;
         lock (_gate)
         {
-            if (_disposed) return;
-
-            _disposed = true;
-            previous = _current;
-            _current = null;
+            if (!_disposed)
+            {
+                _disposed = true;
+                if (_current is not null)
+                {
+                    _pendingRetirements.Add(_current);
+                    _current = null;
+                }
+            }
+            if (_disposal is null || _disposal.IsFaulted || _disposal.IsCanceled)
+            {
+                start = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                _disposal = start.Task;
+            }
+            attempt = _disposal;
         }
-
-        if (previous is not null) await previous.RetireAsync().ConfigureAwait(false);
+        if (start is not null)
+        {
+            _ = CompleteDisposalAsync(start);
+        }
+        return new ValueTask(attempt);
     }
 
     /// <summary>Publishes an already opened source and retires the previous source.</summary>
@@ -46,19 +62,80 @@ public sealed class BrowserSession : IAsyncDisposable
     public async ValueTask ReplaceAsync(IAssetSource source, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(source);
-        BrowserSnapshot? previous;
         lock (_gate)
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
             cancellationToken.ThrowIfCancellationRequested();
-            if (ReferenceEquals(_current?.Source, source))
+            if (ReferenceEquals(_current?.Source, source)
+                || _pendingRetirements.Any(snapshot => ReferenceEquals(snapshot.Source, source)))
+            {
                 throw new ArgumentException("A published source cannot be transferred twice.", nameof(source));
-
-            previous = _current;
+            }
+            var previous = _current;
             _current = new BrowserSnapshot(checked(++_generation), source);
+            if (previous is not null)
+            {
+                _pendingRetirements.Add(previous);
+            }
         }
+        await RetirePendingAsync().ConfigureAwait(false);
+    }
 
-        if (previous is not null) await previous.RetireAsync().ConfigureAwait(false);
+    /// <summary>Completes the already published session-disposal attempt after visiting every retained source.</summary>
+    /// <param name="completion">The marker joined by overlapping disposal calls.</param>
+    /// <returns>Completion after reporting success or a retryable failure to all callers.</returns>
+    private async Task CompleteDisposalAsync(TaskCompletionSource completion)
+    {
+        try
+        {
+            await RetirePendingAsync().ConfigureAwait(false);
+            completion.TrySetResult();
+        }
+        catch (Exception error)
+        {
+            completion.TrySetException(error);
+        }
+    }
+
+    /// <summary>Starts cancellation for every pending generation before awaiting any source's cleanup.</summary>
+    /// <returns>Completion after all captured attempts settle; failed snapshots remain owned for the next retry.</returns>
+    private async Task RetirePendingAsync()
+    {
+        BrowserSnapshot[] pending;
+        lock (_gate)
+        {
+            pending = [.. _pendingRetirements];
+        }
+        var failures = await Task.WhenAll(pending.Select(RetireOneAsync)).ConfigureAwait(false);
+        var errors = failures.OfType<Exception>().ToArray();
+        if (errors.Length == 1)
+        {
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(errors[0]);
+        }
+        if (errors.Length > 1)
+        {
+            throw new AggregateException("Browser session retirement failed.", errors);
+        }
+    }
+
+    /// <summary>Retires one original generation without losing its cleanup handle when a callback or source fails.</summary>
+    /// <param name="snapshot">A previously published source owned by the pending-retirement set.</param>
+    /// <returns>Null after successful retirement, or the original error while retaining ownership.</returns>
+    private async Task<Exception?> RetireOneAsync(BrowserSnapshot snapshot)
+    {
+        try
+        {
+            await snapshot.RetireAsync().ConfigureAwait(false);
+            lock (_gate)
+            {
+                _pendingRetirements.Remove(snapshot);
+            }
+            return null;
+        }
+        catch (Exception error)
+        {
+            return error;
+        }
     }
 
     /// <summary>Atomically retains the current source.</summary>

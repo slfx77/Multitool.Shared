@@ -6,6 +6,62 @@ namespace Slfx77.Multitool.Media.IO;
 public static class SourceFileRead
 {
     private const int ReadChunkBytes = 64 * 1024;
+    private static readonly UTF8Encoding StrictUtf8 = new(false, true);
+
+    /// <summary>Decodes bounded UTF-8 text and hashes its original bytes without retaining a complete encoded copy.</summary>
+    /// <param name="input">Readable borrowed input, consumed from its current position through EOF and left open on every outcome.</param>
+    /// <param name="maximumBytes">Maximum encoded byte count, including a UTF-8 BOM; zero permits only empty remaining input.</param>
+    /// <param name="cancellationToken">Cancels around bounded reads, extent verification and result publication.</param>
+    /// <returns>Owned text, the consumed encoded byte count and the lowercase SHA-256 of those exact bytes.</returns>
+    /// <exception cref="ArgumentNullException">The input is null.</exception>
+    /// <exception cref="ArgumentException">The input is not readable.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The byte budget is negative or exceeds the managed array limit.</exception>
+    /// <exception cref="NotSupportedException">The remaining encoded input exceeds the byte budget.</exception>
+    /// <exception cref="DecoderFallbackException">The input contains invalid UTF-8; no other encoding is inferred.</exception>
+    /// <exception cref="IOException">Reading fails, or a seekable input changes its declared extent.</exception>
+    /// <exception cref="OperationCanceledException">The operation is canceled.</exception>
+    /// <remarks>
+    ///     A leading UTF-8 BOM remains U+FEFF in the text, matching strict UTF-8 byte decoding, and participates
+    ///     in the digest. Read requests are at most 64 KiB. Seekable inputs are checked before decoding and again
+    ///     at EOF; forward-only overflow consumes at most one excess byte. The complete decoded string and decoder
+    ///     buffers remain necessary. The caller serializes access; this does not freeze same-length mutations.
+    /// </remarks>
+    public static SourceTextReadResult ReadToEndUtf8(Stream input, int maximumBytes,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        ArgumentOutOfRangeException.ThrowIfNegative(maximumBytes);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(maximumBytes, Array.MaxLength);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!input.CanRead) throw new ArgumentException("The source must be readable.", nameof(input));
+        long? end = null;
+        long? length = null;
+        if (input.CanSeek)
+        {
+            end = input.Length;
+            var start = input.Position;
+            if (start < 0 || end.Value < start) throw new IOException("The source cursor is outside its declared extent.");
+            length = end.Value - start;
+            if (length > maximumBytes) throw new NotSupportedException("The encoded source exceeds the input byte budget.");
+        }
+
+        using var stream = new SourceTextReadStream(input, null, length, maximumBytes, cancellationToken);
+        using var reader = new StreamReader(stream, StrictUtf8, false, ReadChunkBytes);
+        var text = reader.ReadToEnd();
+        cancellationToken.ThrowIfCancellationRequested();
+        if (end is { } capturedEnd)
+        {
+            var extra = input.ReadByte();
+            cancellationToken.ThrowIfCancellationRequested();
+            if (extra != -1 || input.Length != capturedEnd)
+                throw new IOException("The encoded source changed length while reading.");
+        }
+        Span<byte> digest = stackalloc byte[32];
+        stream.CompleteHash(digest);
+        var result = new SourceTextReadResult(text, checked((int)stream.BytesRead), Convert.ToHexStringLower(digest));
+        cancellationToken.ThrowIfCancellationRequested();
+        return result;
+    }
 
     /// <summary>Reads a borrowed input to EOF within a retained-byte budget, including forward-only archive entries.</summary>
     /// <param name="input">Readable input consumed from its current position and left open on every outcome.</param>

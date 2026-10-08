@@ -10,6 +10,16 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Shared world-viewer contracts integrated (October 7).** Canonical **bb441a462ec9dc81bcdf451ab575c238940095a7**
+merges Bethesda S1 **f8bd81f4** and repairs streamed rotated-footprint query reach
+and both raster byte-admission overflows. All **78 Maps/Worlds tests pass**; Full
+builds pass with existing diagnostic debt. The [integration receipt](docs/validation/world-viewer-s1-integration-20261007.md)
+records the source and validation boundary. This is portable contract integration;
+viewer adoption, visual/performance parity and release readiness remain open.
+Claim A map markers/legend proceeds on the peer-owned branch using a full-identity
+bridge to existing inspection targets. NMT/AWE pins remain **00d66df3**; no desktop
+automation or peer branch/pin changes. Integration jobs are terminal and claims released.
+
 **Active: Neversoft workflow migration (October 7).** The canonical application
 runtime is **30490934c8dcd4e0d45832da039221ab17b08932**, with recorded/working Shared pin
 **00d66df3435dcf09575db0dabeffde7986f3942e**. Recovered migration source and build

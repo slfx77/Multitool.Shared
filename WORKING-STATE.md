@@ -1,8 +1,9 @@
 # Current implementation work
 
 Updated October 7, 2026. The six-milestone completion program, original
-requirement identifiers and TB1-TB6 remain active and incomplete. AWE is the
-common implementation checkpoint is handed off; Neversoft is the active Foundation consumer, followed by Bethesda and Oregon Trail.
+requirement identifiers and TB1-TB6 remain active and incomplete. AWE's common
+implementation checkpoint is handed off. Neversoft is the active Foundation
+consumer, followed by Bethesda and Oregon Trail.
 The owner authorized Foundation to take pending Shared work on September 27;
 Bethesda's resumed application work is recorded in the canonical mailbox. Shared implementation,
 consumer integration and release acceptance remain separate states.

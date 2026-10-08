@@ -10,6 +10,12 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Current (October 8):** NMT runtime **175a01f4**, receipt **7c60dd16**, adopts exact Shared **7115012f** for bounded Models/Levels preparation and drain-before-renderer shutdown. Final Full Windows **318 warnings/0 errors**; actual Spider-Man animation, map, panel, camera and normal-close checks pass. Shared **69c3d9f7** adds retained catalog cleanup and reachable window retries; final Core **755/0**, **56/56** affected tests, Gallery **486/0**, and **23** real-window assertions pass. AWE **01ad8c6** adopts exact **69c3d9f7** with seven folder owners and workspace retry integration: locked portable **553/0**, **8/8** tests, final Windows **40/0** (existing ImageSharp advisories), actual seven-pane navigation, native/image preview, refresh and normal exit **0**. [Component receipt](docs/validation/preview-retirement-20261008.md) links reviewed screenshots and exact source/payload evidence. All owned runtime is committed and jobs/windows are terminal. Peer claims B/C/D are integrated and released; Bethesda source/pins remain separately owned.
+
+**Next:** NMT native model admission and direct normalized-scene presentation, then remaining scanner/export ownership. Existing compatibility viewers remain until their paths qualify. Application-wide GUI, in-flight replacement, fidelity, quality, platform/publish and release acceptance remain open; full M1-M6/TB1-TB6 is incomplete. No routine backup, payload copy, WSL startup or publication.
+
+The entries below are earlier component checkpoints; the current source and next action above supersede their pins and next-step descriptions.
+
 **Shared world-viewer contracts integrated (October 7).** Canonical **bb441a462ec9dc81bcdf451ab575c238940095a7**
 merges Bethesda S1 **f8bd81f4** and repairs streamed rotated-footprint query reach
 and both raster byte-admission overflows. All **78 Maps/Worlds tests pass**; Full

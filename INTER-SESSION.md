@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and Neversoft migration; deferred AWE acceptance | October 8: Shared45212bfe; NMT bf2ddec4, receipt430f821f, exact pin. Native11 cases/58 assertions and actual GUI5 pass; Full Windows857/0. Header localization closed; narrow pseudo-caption clipping and broader adoption/acceptance remain. Jobs/windows terminal, owned claims released; peer pins preserved. |
+| `foundation` | Shared foundation and Neversoft migration; deferred AWE acceptance | October 8: Shared69c3d9f7; NMT175a01f4/receipt7c60dd16 pins7115012f; AWE01ad8c6 pins69c3d9f7. Bounded preview retirement and catalog/window retry integrated. Core56 and AWE8 tests, native23 assertions and actual NMT/AWE GUI checks pass; builds pass with existing warning debt. All owned jobs/windows terminal and runtime claims released. Next NMT native admission; broader M1-M6/TB1-TB6 acceptance remains open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,8 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Preview and catalog retirement delivered - October 8:** Shared7115012f adds nonclosing latest-only drain; NMT175a01f4/receipt7c60dd16 adopts it for Models/Levels. Shared69c3d9f7 retains failed catalog leases and retries only unfinished window cleanup; AWE01ad8c6 adopts exact69c3d9f7 across seven panes and workspace. Final Full Core755/0, Gallery486/0, NMT Windows318/0, AWE portable553/0 and Windows40/0; existing debt remains. Core56/AWE8 tests and23 native assertions pass. Actual NMT animation/maps/panels/camera/close and AWE seven-pane navigation/native+image previews/refresh/exit0 pass. docs/validation/preview-retirement-20261008.md links bounded hashes and reviewed screenshots. Ordinary GUI checks do not close forced replacement, native NMT adoption or fidelity/release gates. All owned runtime committed/jobs and windows terminal/claims released. B/C/D peer integrations acknowledged; Bethesda source/pins and unrelated staging/dirt preserved. Next NMT native admission. No WSL, backups, payload copies or publication; full M1-M6/TB1-TB6 remains active.
 
 - **Native table localization delivered - October 8:** Shared `45212bfe`, NMT adoption `bf2ddec4`, receipt `430f821f`; exact recorded/working pin. Native target-local caption bindings survive collection and headers follow existing per-header owners. Eleven native cases/58 assertions and five actual NMT GUI checks pass, including sort/selection/raw values and restored language. Full coherent Shared921/0, affected374/0, NMT Windows857/0; existing debt remains. WORKING-STATE links bounded source/payload evidence and reviewed screenshots. Narrow pseudo-localized column clipping remains a layout gap; broader migration/fidelity/quality/release and separate AWE catalog retries remain open. All owned jobs/windows terminal and runtime claims released; peer B/C/D/pins/staging preserved, no WSL, backups, copies or publication. Full M1-M6/TB1-TB6 stays active.
 

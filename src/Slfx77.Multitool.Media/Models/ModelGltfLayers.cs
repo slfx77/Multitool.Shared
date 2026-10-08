@@ -405,10 +405,17 @@ internal static class ModelGltfLayers
         return true;
     }
 
-    /// <summary>Copies only a changed node, preserving authored TRS, transform, roles, billboard state, and source indices.</summary>
+    /// <summary>
+    ///     Copies only a changed node, preserving authored TRS, linear-slot components, transform, roles, billboard state,
+    ///     and source indices.
+    /// </summary>
     /// <param name="source">The original immutable node.</param>
     /// <param name="decision">The retained children and own-mesh decision.</param>
     /// <returns>The derived node at the same array index.</returns>
+    /// <remarks>
+    ///     Linear-slot components keep their own constructor, so a selected node's exact stored slot reaches transform
+    ///     lowering; rebuilding it from its matrix would refuse its component channels.
+    /// </remarks>
     private static SceneNode CopyNode(SceneNode source, ModelGltfLayerNode decision)
     {
         if (source.RigidSkinBinding is not null && !decision.KeepMesh)
@@ -416,6 +423,10 @@ internal static class ModelGltfLayers
         var mesh = decision.KeepMesh ? source.MeshIndex : null;
         var skin = decision.KeepMesh ? source.SkinIndex : null;
         var weights = decision.KeepMesh ? source.MorphWeights : null;
+        if (source.LocalLinearTrs is { } linear)
+            return new SceneNode(source.Name, linear, decision.Children, mesh, source.ExtrasJson, skin,
+                    source.Presentation, weights, source.CameraIndex)
+                { Visible = source.Visible, Role = source.Role, Billboard = source.Billboard, RestPoseProvenance = source.RestPoseProvenance, WorldComposition = source.WorldComposition, RigidSkinBinding = source.RigidSkinBinding };
         return source.Granny2Transform is { } granny2
             ? new SceneNode(source.Name, granny2, decision.Children, mesh, source.ExtrasJson, skin, source.Presentation,
                     weights, source.CameraIndex)

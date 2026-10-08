@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Collections.ObjectModel;
+using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 
@@ -84,4 +85,26 @@ internal sealed class ModelGlbPlan : ModelWritePlan
 
     /// <summary>Original native preparation visits already charged before synchronized geometry refinement.</summary>
     internal int Granny2PreparationWork { get; init; }
+
+    /// <summary>
+    ///     Linear-slot nodes that a component, Euler or basis channel targets, ascending
+    ///     (<see cref="SceneLinearRestFidelity.Targets" />). Each is written as
+    ///     <see cref="SceneLinearRestFidelity.WrittenComponents" />; every other linear-slot node keeps its exact matrix.
+    /// </summary>
+    internal IReadOnlyList<int> LinearRestTargets { get; init; } = [];
+
+    /// <summary>
+    ///     The stored scale of each reflected target, keyed by original clip and node, for a clip that replaces the slot
+    ///     and leaves scale undriven. The written scale carries the reflection, so that clip keys the stored scale once at
+    ///     time zero and each rotation sample composes with the source's own scale.
+    /// </summary>
+    internal IReadOnlyDictionary<(int Clip, int Node), Vector3> LinearRestStoredScales { get; init; } =
+        new Dictionary<(int Clip, int Node), Vector3>();
+
+    /// <summary>
+    ///     Original clip and node pairs whose scale keys are negated: a reflected target whose scale a clip drives while
+    ///     keeping the slot, so each sampled scale composes with the written rotation that stands in for the negated slot.
+    /// </summary>
+    internal IReadOnlySet<(int Clip, int Node)> LinearRestNegatedScales { get; init; } =
+        new HashSet<(int Clip, int Node)>();
 }

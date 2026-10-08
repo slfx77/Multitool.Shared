@@ -16,12 +16,13 @@ public sealed class WindowLifetime : IAsyncDisposable
 {
     private readonly Func<bool>? _canCloseAfterShutdown;
     private readonly Func<Task> _releaseOwners;
+    private readonly Func<Task>? _retryCleanup;
     private readonly Action<Exception> _reportFailure;
     private readonly Control _root;
     private readonly Window _window;
     private bool _closed;
     private Task? _closeTask;
-    private bool _shutdownFailureReported;
+    private Task? _reportedShutdownFailure;
     private Task? _shutdownTask;
 
     /// <summary>Registers one shutdown owner without replacing the window content or application cleanup policy.</summary>
@@ -36,10 +37,14 @@ public sealed class WindowLifetime : IAsyncDisposable
     ///     Optional UI-thread ownership check after cleanup, including failure.
     ///     Return false while resources still require the mounted native window. A throwing check also defers closure.
     /// </param>
+    /// <param name="retryCleanup">
+    ///     Optional cleanup-only retry after failed shutdown or a deferred close. The initial ordered cleanup
+    ///     still runs exactly once; retries must retain unfinished owners and must not replay application work.
+    /// </param>
     /// <exception cref="ArgumentNullException">An argument is null.</exception>
     /// <exception cref="InvalidOperationException">Construction occurs outside the window's UI thread.</exception>
     public WindowLifetime(Window window, Control root, Func<Task> releaseOwners, Action<Exception> reportFailure,
-        Func<bool>? canCloseAfterShutdown = null)
+        Func<bool>? canCloseAfterShutdown = null, Func<Task>? retryCleanup = null)
     {
         ArgumentNullException.ThrowIfNull(window);
         ArgumentNullException.ThrowIfNull(root);
@@ -50,6 +55,7 @@ public sealed class WindowLifetime : IAsyncDisposable
         _releaseOwners = releaseOwners;
         _reportFailure = reportFailure;
         _canCloseAfterShutdown = canCloseAfterShutdown;
+        _retryCleanup = retryCleanup;
         VerifyThread();
         window.AppWindow.Closing += OnClosing;
         window.Closed += OnClosed;
@@ -62,13 +68,13 @@ public sealed class WindowLifetime : IAsyncDisposable
     public bool IsCloseDeferred { get; private set; }
 
     /// <summary>Disables interaction and awaits the retained owner cleanup without destroying the window.</summary>
-    /// <returns>Completion of the single cleanup operation, propagating any cleanup failures to this caller.</returns>
+    /// <returns>The shared initial cleanup or explicit cleanup-only retry, propagating its failures to this caller.</returns>
     /// <remarks>Close subscriptions remain until native closure so a subsequent system close still uses coordinated shutdown.</remarks>
     /// <exception cref="InvalidOperationException">The call occurs outside the window's UI thread.</exception>
     public ValueTask DisposeAsync()
     {
         VerifyThread();
-        return new ValueTask(BeginShutdown());
+        return new ValueTask(BeginShutdown(IsCloseDeferred));
     }
 
     /// <summary>Disables interaction, drains owners once, and then closes the native window.</summary>
@@ -77,18 +83,19 @@ public sealed class WindowLifetime : IAsyncDisposable
     ///     Inspect IsCloseDeferred when an ownership check was supplied.
     /// </returns>
     /// <remarks>
-    ///     A request after a completed deferral rechecks ownership without rerunning owner cleanup.
-    ///     It cannot override a false check or retry a resource's failed retirement.
+    ///     A request after completed deferral retries unfinished cleanup when a callback was supplied, then
+    ///     rechecks ownership. It never reruns initial owner teardown or overrides a false ownership check.
     /// </remarks>
     /// <exception cref="InvalidOperationException">The call occurs outside the window's UI thread.</exception>
     public Task CloseAsync()
     {
         VerifyThread();
         if (_closeTask is not null && (!IsCloseDeferred || !_closeTask.IsCompleted)) return _closeTask;
+        var retryDeferred = IsCloseDeferred;
         IsCloseDeferred = false;
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _closeTask = completion.Task;
-        _ = CompleteCloseAsync(BeginShutdown(), completion);
+        _ = CompleteCloseAsync(BeginShutdown(retryDeferred), completion);
         return _closeTask;
     }
 
@@ -109,24 +116,28 @@ public sealed class WindowLifetime : IAsyncDisposable
         _closed = true;
         _window.Closed -= OnClosed;
         _window.AppWindow.Closing -= OnClosing;
-        await ObserveShutdownAsync(BeginShutdown());
+        await ObserveShutdownAsync(_shutdownTask ?? BeginShutdown());
     }
 
     /// <summary>Publishes shutdown state before invoking any application or native callback that can reenter.</summary>
-    /// <returns>The same cleanup task for all requests, including synchronous reentrant requests.</returns>
-    private Task BeginShutdown()
+    /// <param name="retryDeferred">Whether the previous close retained unresolved owners despite a completed shutdown.</param>
+    /// <returns>The shared active attempt, or a cleanup-only retry after the first teardown has settled.</returns>
+    private Task BeginShutdown(bool retryDeferred = false)
     {
-        if (_shutdownTask is not null) return _shutdownTask;
+        var retry = _shutdownTask is not null;
+        if (_shutdownTask is not null && (!_shutdownTask.IsCompleted || _retryCleanup is null ||
+            (!_shutdownTask.IsFaulted && !_shutdownTask.IsCanceled && !retryDeferred))) return _shutdownTask;
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _shutdownTask = completion.Task;
         IsClosing = true;
-        _ = ReleaseOwnersAsync(completion);
+        _ = ReleaseOwnersAsync(completion, retry);
         return _shutdownTask;
     }
 
     /// <summary>Attempts interaction suppression and application cleanup, retaining failures for explicit disposal callers.</summary>
     /// <param name="completion">The already-published completion marker for this one shutdown operation.</param>
-    private async Task ReleaseOwnersAsync(TaskCompletionSource completion)
+    /// <param name="retry">Whether only unfinished cleanup should be attempted after initial ordered teardown.</param>
+    private async Task ReleaseOwnersAsync(TaskCompletionSource completion, bool retry)
     {
         List<Exception> failures = [];
         if (!_closed)
@@ -143,7 +154,8 @@ public sealed class WindowLifetime : IAsyncDisposable
 
         try
         {
-            await _releaseOwners();
+            if (retry) await _retryCleanup!();
+            else await _releaseOwners();
         }
         catch (Exception exception)
         {
@@ -214,8 +226,8 @@ public sealed class WindowLifetime : IAsyncDisposable
         }
         catch (Exception exception)
         {
-            if (_shutdownFailureReported) return;
-            _shutdownFailureReported = true;
+            if (ReferenceEquals(_reportedShutdownFailure, shutdown)) return;
+            _reportedShutdownFailure = shutdown;
             ReportFailure(exception);
         }
     }

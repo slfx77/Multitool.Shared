@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and Neversoft migration; deferred AWE acceptance | October 8: NMT59ee2504/receiptd4fcd473 pins Shared72292476. Animation catalog cleanup delivered;28 focused passes, Full Windows/portable builds. Next Models/Levels browser adoption. Full migration/fidelity/quality/release open. AWE01ad8c6 pin69c3d9f7. |
+| `foundation` | Shared foundation and Neversoft migration; deferred AWE acceptance | October 8: NMT df5f2eea/receipt13ceafa1 pins Shared72292476. Models/Levels browser delivered;71 focused passes, Full Windows/portable builds and actual native thumbnails/preview interaction. Active Audio browser/gallery. Full migration/fidelity/quality/release open. AWE01ad8c6 pin69c3d9f7. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,8 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Models/Levels browser delivered - October 8:** NMT runtime df5f2eea/receipt13ceafa1 retains exact Shared72292476. One adapter uses Shared gallery/search/view preferences/bounded cache and native offscreen capture for admitted static DDM props. Original rows, hidden checks, independent preview and source ownership remain. All71 focused cases pass; Full Windows348/0, portable/tests933/0, no final component diagnostics. Actual nested thumbnails/previews, hidden export counts, modes, panel collapse, refresh and exit0 pass. Receipt/WORKING-STATE link13source/threepayload hashes and two actual images. Initial capture-budget failure repaired; existing debt, narrow columns, actual Levels rows and non-DDM/actor artwork remain open. Next Audio browser/gallery; peer source/pins and four staged deletions preserved. About1.1MiB evidence, no corpus/payload copies, backup, WSL or publication. Full program remains open.
 
 - **Animation archive cleanup delivered - October 8:** NMT runtime59ee2504/receiptd4fcd473 keeps exact Shared72292476. External catalogs use Shared asynchronous input ownership; failed/canceled discovery stays owned, children retire before parents, failed root/final leases retry, and panel shutdown drains caller-side preview release. All28 focused cases pass; one explicit corpus sweep unrun. Full Windows348/0; portable940/0 then corrected test622/0, no final component findings, existing debt retained. WORKING-STATE/component receipt link nine source/three payload hashes. No new GUI acceptance. All owned jobs terminal/runtime committed/claims released; next Models/Levels shared browser and thumbnail adoption. Peer source/pins and four staged deletions preserved; no WSL, backups, payload copies or publication. Full program remains open.
 

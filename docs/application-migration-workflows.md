@@ -3712,8 +3712,10 @@ defect; changing it would require preserving visible job status and cancellation
 ### Neversoft current migration (October 8)
 
 Canonical `NeversoftMultitool` on `migration/foundation-pin` has adoption
-`bf2ddec4379bae2bfd9a9027d8d9b97de4012da2` and receipt `430f821f`. Recorded and
-working Shared pins both equal `45212bfe2612d4ca8b911a76a5ae2486381b9ff8`.
+`df5f2eea8cfd873d241cbdc0f22e4e2f8159882f` and receipt `13ceafa1`. Recorded and
+working Shared pins both equal `7229247640ab3084da9874f08333255969938b30`.
+Component rows retain the source and results of their own recorded checks; the
+latest Models/Levels checks do not revalidate every earlier workflow.
 Recovered common source is committed as `d938af3e`; aliases, GBC, CHK and the
 existing VID frame-mode fix have separate preservation commits. The verified
 144-path recovery from `c19f0923` did not overwrite newer game readers.
@@ -3736,13 +3738,14 @@ commit the remaining test redesign or claim a clean checkout.
 | Structured script details | Existing Shared StructuredDocument/StructuredDetailsView; NMT portable TRG/QB projection and raw formatting | Two private presenters removed; background preparation, exact links after sorting, visible malformed input and live detail labels integrated at 0da56cbb | 92 portable passes and11 actual GUI checks; Full portable928/0, Windows318/0. Shared45212bfe repairs sortable-header localization; five current GUI checks and Full Windows857/0 pass. Narrow pseudo-caption clipping and broader themes/DPI/large/archive/picker acceptance remain open |
 | Native table localization | Target-local binding lookup and existing per-header language owners | NMT bf2ddec4 adopts exact Shared45212bfe; sort, source, selection and widths retained | 11 native cases/58 assertions, five actual GUI checks and reviewed English/pseudo captures; Full Windows857/0, original language restored. Existing diagnostics and narrow long-caption clipping remain |
 | Root and archive retirement | Shared session/snapshot/lease retain failed cleanup; callbacks drain before cleanup | NMT real archive source/base share attempts, close reads permanently and retain retry handles; exact Shared dda61723 | Shared73 passes; NMT114 passes/four explicit corpus cases unrun; locked restore, Full portable928/0 and Windows421/0. Narrow synchronous-reentry exception documented. GUI and separate AWE catalog caller retries remain open |
+| Models/Levels scans, archive inputs and native DDM previews | Shared source-load/latest-only ownership, native admission and inspection; NMT game/source adapters | Window-owned scanner, exact nested occurrences, independent preview/export leases and retained cleanup retries integrated at 59791abd/ce7e4e67/a7e8043a | Prior component receipts record 43 Shared/29 NMT, 64 and 66 focused passes plus actual previews, inspection, source navigation and refresh; GUI export confirmation, wider fidelity and forced GUI cleanup faults remain open |
+| External animation catalog retirement | Shared asynchronous input ownership and retained retry handles | NMT59ee2504 drains scans and complete caller-side preview release, children before parents | 28 focused passes; one explicit corpus sweep unrun. Full Windows348/0, portable940/0 then affected test622/0; no new GUI coverage |
+| Models/Levels browser and thumbnails | Shared gallery/search/preferences/cache/native capture, one NMT presentation adapter | NMTdf5f2eea preserves original rows, checks, hidden exports and independent preview; exact primary/companion/occurrence keys; static DDM artwork | 71 focused passes, Full Windows348/0 and portable933/0. Actual nested artwork/previews, hidden checks, modes, panel collapse, refresh and exit0 pass. Actual Levels rows, other-format/actor artwork, narrow list layout and legacy whole-array reads remain open |
 | Other browser, operation and native viewer paths | Existing shared controls and application adapters retained | Continue remaining adoption without replacing qualified game-specific behavior | Broader codec, material/animation, native inspection, GUI, quality and release checks remain open |
 
 The [application receipt](../../NeversoftMultitool/docs/foundation-reconciliation-20261007.md)
 ties results to the source and preserves earlier failures. Compact local manifests
-and logs remain in `TestOutput/nmt-reconciliation-20261007/`. The structured-script increment has eleven actual GUI checks and three reviewed screenshots; earlier component interaction gaps remain. Root BrowserSnapshot/lease/archive retries are now integrated in NMT. A separate
-Shared BrowserSourceLoad and AWE binding/pane/window cleanup retry route remains open;
-retaining an object behind a permanently faulted shutdown task is not a retry route.
+and logs remain in `TestOutput/nmt-reconciliation-20261007/`. The structured-script increment has eleven actual GUI checks and three reviewed screenshots; earlier component interaction gaps remain. Root BrowserSnapshot/lease/archive retries are integrated in NMT. Shared7115012f/69c3d9f7 and AWE01ad8c6 subsequently integrate source-load and binding/pane/window retirement; their own receipt records the validation boundary. Audio browser/gallery is the next component. Retaining an object behind a permanently faulted shutdown task is not a retry route.
 
 ### Other consumer checkpoint descriptions
 

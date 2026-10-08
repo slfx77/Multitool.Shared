@@ -206,7 +206,7 @@ public sealed class ThumbnailLoaderOwnershipTests
         Assert.Equal(0, input.Calls);
     }
 
-    /// <summary>Decoder cleanup failure remains observable once and never releases the input it may still reference.</summary>
+    /// <summary>Failed decoder release keeps input owned; retries remain observable and never release dependent input early.</summary>
     [Fact]
     public async Task FailedDecoderRetirementRetainsInputAndOriginalFailure()
     {
@@ -221,13 +221,80 @@ public sealed class ThumbnailLoaderOwnershipTests
             await Assert.ThrowsAsync<InvalidOperationException>(() =>
                 disposal.WaitAsync(WaitLimit, TestContext.Current.CancellationToken)));
         Assert.Same(loader, expected.Data["Slfx77.Multitool.Thumbnail.RetirementOwner"]);
-        Assert.Same(disposal, loader.DisposeAsync().AsTask());
+        var retry = loader.DisposeAsync().AsTask();
+        Assert.NotSame(disposal, retry);
         Assert.Same(expected,
-            await Assert.ThrowsAsync<InvalidOperationException>(() => loader.DisposeAsync().AsTask()));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => retry));
         Assert.Same(expected, Assert.Throws<InvalidOperationException>(() => loader.Dispose()));
-        Assert.Equal(1, decoder.Calls);
+        Assert.Equal(3, decoder.Calls);
         Assert.Equal(0, input.Calls);
     }
+
+    /// <summary>A recovered release resumes in dependency order without replaying already successful cleanup.</summary>
+    /// <param name="failDecoder">Whether the first failure occurs at the decoder or the final input lease.</param>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task OwnerReleaseCanRetryWithoutReopeningAdmission(bool failDecoder)
+    {
+        using var dispatcher = new DispatcherQueue();
+        var releases = new List<string>();
+        var failed = false;
+        var retryEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var releaseRetry = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        ThumbnailLoader<int>? loader = null;
+        Task? reentry = null;
+
+        // Fail the selected dependency once, then hold its retry so overlapping calls can be observed.
+        async ValueTask ReleaseAsync(string name, bool fail)
+        {
+            releases.Add(name);
+            if (!fail) return;
+            if (!failed)
+            {
+                failed = true;
+                throw new IOException("Transient release failure.");
+            }
+
+            reentry = RequestDisposal(loader!);
+            retryEntered.TrySetResult();
+            await releaseRetry.Task.ConfigureAwait(false);
+        }
+
+        var decoder = new ThumbnailOwnershipTestResource(() => ReleaseAsync("decoder", failDecoder));
+        var input = new ThumbnailOwnershipTestResource(() => ReleaseAsync("input", !failDecoder));
+        loader = new ThumbnailLoader<int>(dispatcher, 64, 1, decoderOwner: decoder, inputOwner: input);
+        loader.BeginSession((_, _, _) => null, TestContext.Current.CancellationToken);
+        var original = RequestDisposal(loader);
+        await Assert.ThrowsAsync<IOException>(() => original.WaitAsync(WaitLimit, TestContext.Current.CancellationToken));
+        Assert.Equal(failDecoder ? ["decoder"] : ["decoder", "input"], releases);
+        Assert.Throws<ObjectDisposedException>(() => loader.BeginSession((_, _, _) => null, CancellationToken.None));
+
+        var retry = RequestDisposal(loader);
+        try
+        {
+            await retryEntered.Task.WaitAsync(WaitLimit, TestContext.Current.CancellationToken);
+            Assert.NotSame(original, retry);
+            Assert.Same(retry, reentry);
+            Assert.Same(retry, RequestDisposal(loader));
+            Assert.False(retry.IsCompleted);
+        }
+        finally
+        {
+            releaseRetry.TrySetResult();
+            await retry.WaitAsync(WaitLimit, CancellationToken.None);
+        }
+
+        Assert.Same(retry, RequestDisposal(loader));
+        Assert.Equal(failDecoder ? ["decoder", "decoder", "input"] : ["decoder", "input", "input"], releases);
+        Assert.Equal(failDecoder ? 2 : 1, decoder.Calls);
+        Assert.Equal(failDecoder ? 1 : 2, input.Calls);
+    }
+
+    /// <summary>Consumes one newly returned value task while preserving the underlying attempt identity for assertions.</summary>
+    /// <param name="loader">The owner being asked to start, join or retry retirement.</param>
+    /// <returns>The shared task for this particular retirement attempt.</returns>
+    private static Task RequestDisposal(ThumbnailLoader<int> loader) => loader.DisposeAsync().AsTask();
 
     /// <summary>Creates one realized request without adding an unrelated image decoder to the lifecycle tests.</summary>
     /// <returns>A tile whose negative result still traverses the production worker and dispatcher.</returns>

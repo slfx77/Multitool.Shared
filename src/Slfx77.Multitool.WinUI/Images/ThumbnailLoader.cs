@@ -88,15 +88,17 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
     public CacheStatistics CacheStatistics => _sessions.Statistics;
 
     /// <summary>Stops accepting sessions and asynchronously drains every detached decoder before source release.</summary>
-    /// <returns>The same complete worker, decoder and input retirement on repeated calls.</returns>
+    /// <returns>The current or successful retirement; a later call retries unfinished owner release after failure.</returns>
     /// <remarks>
     ///     Publishes completion before invoking cancellation or disposal callbacks. Failure retains the
-    ///     failed owner and every unreleased prerequisite through the exception's retirement-owner entry; repeated
-    ///     calls observe that failure without retrying releases. Callbacks must not synchronously wait on this task.
+    ///     failed owner and every unreleased prerequisite through the exception's retirement-owner entry. Once
+    ///     workers have drained successfully, a later call retries only unfinished decoder/input releases.
+    ///     A failed worker drain stays fail-closed. Callbacks must not synchronously wait on this task.
     /// </remarks>
     public ValueTask DisposeAsync()
     {
-        if (_disposal is not null) return new ValueTask(_disposal);
+        if (_disposal is not null && (!_disposal.IsFaulted || !_retirement.IsCompletedSuccessfully))
+            return new ValueTask(_disposal);
         _disposed = true;
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _disposal = completion.Task;

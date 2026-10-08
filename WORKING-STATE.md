@@ -18,6 +18,33 @@ some controls, but it is not a guarantee against focus changes. Full interactive
 testing needs an isolated Windows session or VM, separately authorized. All owned
 test windows are closed; no system settings were changed.
 
+**Archive model conversion delivered (October 7).** AWE **88f9b28** adds
+Files checked model conversion and explicit `mesh convert --archive`; receipt
+**b7a1ea0**. Shared runtime and recorded/working AWE pin remain **f5432ca8**.
+The common discovery adapter preserves original archive record occurrences,
+inner OMT ordinals, companion identities and collision-safe output paths. Existing
+Shared writers and jobs execute both routes. Sequential OMT staging retires per
+record. Failed reader cleanup retains its original source and explicit retry owner.
+
+All **96 focused tests pass**, including 15 new cases and independently read GLB
+geometry/artwork from compressed duplicate CAB records. Final Full portable and
+x64 Windows incremental builds report **zero warnings/errors**. An actual portable
+CLI invocation exports two distinct 13,016-byte GLBs from the existing duplicate
+OMT fixture with exit code 0 and unchanged source bytes. The initial seven analyzer
+warnings and initial passing run remain recorded; actionable findings were repaired.
+
+[Committed receipt](../AweMultitool/docs/validation/awe-archive-model-conversion-20261007.json)
+identifies source/payload hashes, scope, reviews and
+[small local evidence](TestOutput/archive-model-conversion-20261007/) (about 127 KiB).
+No GUI was launched or controlled. New Files flyout interaction, keyboard, language,
+layout and source-replacement acceptance remain open until explicit desktop
+availability. The same Reporter animation bound remains above 0.0005; static
+review found no proven safe shortcut, and no unchanged full export was repeated.
+Archive Blender/runtime, real-game visual, full animation, platform, release and
+all remaining M1-M6/TB1-TB6 gates remain open. Application source is committed and
+clean; owned jobs are terminal and runtime claims released. Peer source/pins and
+inherited Shared changes remain preserved. No backup, payload copy, WSL or publication.
+
 **Folder conversion and export retirement delivered (October 7).** AWE
 **68193a8** adds recursive model conversion; **3458208** retains package/JSON
 sources after repeated cleanup failures. Shared runtime and the exact recorded/

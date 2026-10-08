@@ -15,6 +15,16 @@ source. It separates existing adoption, adapter work and unfinished prerequisite
 and identifies recorded-pin/working-checkout differences before the next consumer
 pass. This is source planning evidence, not a new build or GUI acceptance result.
 
+**AWE archive conversion - October 7:** AWE `88f9b28` retains Shared
+`f5432ca8`; receipt `b7a1ea0`. Files checked models and explicit CLI `--archive`
+use the same Shared conversion implementation. Exact outer/inner identities,
+companions, bounded staging, partial success and source retirement are preserved.
+96 focused cases, final Full portable/Windows builds and an actual CLI duplicate-
+shape smoke pass. No GUI launch or interaction; new flyout/source-replacement
+acceptance remains open until desktop availability. [Current evidence](../WORKING-STATE.md)
+separates this implementation from unfinished animation, real-game visuals,
+Blender/runtime, platform and release gates.
+
 **AWE folder conversion and source retirement - October 7:** AWE `68193a8`
 and `3458208` retain Shared `f5432ca8`; receipt `cb67a3f`.
 Recursive `mesh convert` now executes the existing Shared operation, preserving

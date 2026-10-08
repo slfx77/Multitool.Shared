@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 7: AWE 68193a8/3458208, receipt cb67a3f, unchanged Shared runtime/pin f5432ca8. Folder conversion and package/JSON source retirement; 86 passes, final affected Full builds 0/0, actual CLI partial-success smoke. Application committed/clean; jobs terminal/claims released. No interactive desktop automation without explicit availability. Reporter/full animation and program remain open; peer dirt/pins preserved. |
+| `foundation` | Shared foundation and AWE migration | October 7: AWE 88f9b28, receipt b7a1ea0; unchanged Shared runtime/pin f5432ca8. Checked archive model conversion and explicit CLI archive mode; 96 passes, final affected Full builds 0/0, actual CLI distinct-shape smoke. Application committed/clean; jobs terminal/claims released. No interactive desktop automation without explicit availability. Files interaction, Reporter/full animation and full program remain open; peer dirt/pins preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,8 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Archive model conversion delivered - October 7:** AWE 88f9b28 (receipt b7a1ea0) connects Files checked models and explicit CLI --archive to existing Shared conversion/writers/jobs. Common folder/archive discovery preserves outer occurrences, inner OMT ordinals, companions, safe outputs, bounded staging and retained cleanup ownership. 96 focused passes (15 new); final Full portable/x64 Windows builds 0/0; actual CLI two distinct 13,016-byte GLBs, exit0, source unchanged. About127KiB evidence; no GUI launch/input, WSL, copies/backups or publication. Files interaction and broader Blender/native/animation/platform/release acceptance remain open. No unchanged animation rerun or tolerance change. WORKING-STATE links exact evidence. Shared runtime/pin f5432ca8 unchanged; source committed/clean, jobs terminal/claims released; peer dirt/pins and full M1-M6/TB1-TB6 preserved.
 
 - **Folder conversion and source retirement delivered - October 7:** AWE 68193a8/3458208 (receipt cb67a3f) adds recursive content-based conversion through Shared and retains package/JSON inputs after repeated cleanup failure. Exact OMT ordinals, relative outputs, Granny-only options, partial success and JSON publication rules are preserved. 86 focused tests pass; final affected Full portable/x64 Windows builds 0/0. Actual portable CLI creates two distinct 12,404-byte GLBs, reports one malformed source/exit1, and leaves sources unchanged. No GUI launch/input, WSL, backups or publication. WORKING-STATE links exact source/payload evidence. Shared runtime/pin remains f5432ca8; application committed/clean, owned jobs terminal/claims released, peer dirt/pins and full M1-M6/TB1-TB6 preserved.
 

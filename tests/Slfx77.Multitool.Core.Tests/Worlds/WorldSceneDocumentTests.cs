@@ -142,6 +142,29 @@ public sealed class WorldSceneDocumentTests
         }.CanWalk);
     }
 
+    /// <summary>
+    ///     A document may carry motion options in its own units (Arena's 60-unit eye height, read from the executable);
+    ///     they must use the document's world up, and the view takes them as given instead of the derived defaults.
+    /// </summary>
+    /// <remarks>Control: options built for another world up are refused.</remarks>
+    [Fact]
+    public void MotionOptionsUseTheDocumentsWorldUp()
+    {
+        var options = new CameraMotionOptions(Vector3.UnitZ, eyeHeight: 60);
+        var scene = new WorldSceneDocument(Frame(), new Vector3(0, 0, 3), SceneUnits.Unknown, Bounds())
+        {
+            MotionOptions = options
+        };
+        Assert.Same(options, scene.MotionOptions);
+        Assert.Same(options, WorldSceneCameraPlan.CreateMotionOptions(scene, scene.WorldUp));
+        Assert.Equal(60f, WorldSceneCameraPlan.CreateMotionOptions(scene, scene.WorldUp).EyeHeight);
+        Assert.Null(new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown, Bounds()).MotionOptions);
+        Assert.Throws<ArgumentException>(() => new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown, Bounds())
+        {
+            MotionOptions = new CameraMotionOptions(Vector3.UnitY)
+        });
+    }
+
     /// <summary>Creates the north-up frame of a Z-up world.</summary>
     /// <returns>A mapped coordinate space.</returns>
     private static MapCoordinateSpace Frame()

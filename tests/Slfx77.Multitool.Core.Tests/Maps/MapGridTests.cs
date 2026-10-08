@@ -31,6 +31,33 @@ public sealed class MapGridTests
         Assert.Equal(new MapGridCell(0, -2), uprightCell);
     }
 
+    /// <summary>
+    ///     Inverted columns number cells toward map -X, as Arena's MIF columns run east to west on a north-up, east-right
+    ///     map: with the origin on the east edge of a four-voxel level (x = 512), map x 400 lies in game column 0 and
+    ///     x 10 in column 3.
+    /// </summary>
+    /// <remarks>Control: upright columns put map x 400 in column -1.</remarks>
+    [Fact]
+    public void InvertedColumnsNumberTowardNegativeX()
+    {
+        var grid = new MapGrid(new MapPoint(512, 0), 128, 128, invertColumns: true);
+        Assert.True(grid.InvertColumns);
+        Assert.False(grid.InvertRows);
+        Assert.True(grid.TryGetCell(new MapPoint(400, 10), out var east));
+        Assert.Equal(new MapGridCell(0, 0), east);
+        Assert.Equal(new MapRectangle(384, 0, 128, 128), grid.GetCellBounds(east));
+        Assert.True(grid.TryGetCell(new MapPoint(10, 300), out var west));
+        Assert.Equal(new MapGridCell(3, 2), west);
+        Assert.Equal(new MapRectangle(0, 256, 128, 128), grid.GetCellBounds(west));
+        // A shared edge belongs to the higher-numbered column, as for rows.
+        Assert.True(grid.TryGetCell(new MapPoint(384, 0), out var edge));
+        Assert.Equal(new MapGridCell(1, 0), edge);
+        var upright = new MapGrid(new MapPoint(512, 0), 128, 128);
+        Assert.False(upright.InvertColumns);
+        Assert.True(upright.TryGetCell(new MapPoint(400, 10), out var uprightCell));
+        Assert.Equal(new MapGridCell(-1, 0), uprightCell);
+    }
+
     /// <summary>Upright grids use the origin and cell size directly; unrepresentable cells and invalid sizes are refused.</summary>
     [Fact]
     public void UprightRowsAndInvalidInputs()

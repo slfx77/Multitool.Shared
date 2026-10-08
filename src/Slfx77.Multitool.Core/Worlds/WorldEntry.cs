@@ -16,6 +16,7 @@ public sealed class WorldEntry
     private readonly long? _contentCount;
     private readonly MapRectangle? _defaultFrame;
     private readonly string? _detail;
+    private readonly string? _unavailableReason;
     private readonly string? _parentId;
 
     /// <summary>Validates and retains the required fields of an entry.</summary>
@@ -94,6 +95,22 @@ public sealed class WorldEntry
         {
             if (value is not null) MapValidation.Label(value, nameof(Detail));
             _detail = value;
+        }
+    }
+
+    /// <summary>
+    ///     Gets optional text saying why the entry opens nothing, such as "random dungeons are not generated" or a
+    ///     decoder's refusal; catalogs show it with an entry whose <see cref="Capabilities" /> are none, in place of the
+    ///     generic "no map linked".
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">The text exceeds the text limit.</exception>
+    public string? UnavailableReason
+    {
+        get => _unavailableReason;
+        init
+        {
+            if (value is not null) MapValidation.Label(value, nameof(UnavailableReason));
+            _unavailableReason = value;
         }
     }
 

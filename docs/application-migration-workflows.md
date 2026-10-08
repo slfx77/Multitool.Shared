@@ -3712,7 +3712,7 @@ defect; changing it would require preserving visible job status and cancellation
 ### Neversoft current migration (October 7)
 
 Canonical `NeversoftMultitool` on `migration/foundation-pin` has runtime
-`30490934c8dcd4e0d45832da039221ab17b08932` and receipt `d2e6223b`. Recorded and
+`e0d33bdac949a792235d68a4106f216a11c740ec` and receipt `4908a7d5`. Recorded and
 working Shared pins both equal `00d66df3435dcf09575db0dabeffde7986f3942e`.
 Recovered common source is committed as `d938af3e`; aliases, GBC, CHK and the
 existing VID frame-mode fix have separate preservation commits. The verified
@@ -3727,7 +3727,7 @@ commit the remaining test redesign or claim a clean checkout.
 | --- | --- | --- | --- |
 | Recovered shell/browser/video foundation | Preserved and committed | Current exact Shared pin, renamed DDM model contract and Full analyzer policy integrated | Full locked restore, portable build 928 warnings/0 errors and Windows build 327 warnings/0 errors pass; existing debt and clean-checkout/platform/release qualification remain open |
 | Texture source and job ownership | Uses Shared snapshot/input leases; nested children retire before parents | Window callbacks, scan/count/preview/expansion retirement, retained export inputs and asynchronous shutdown integrated | 101 focused passes including seven lifetime cases; one explicit DDM case unrun. Actual pane switching, dialog cancellation and export retirement interaction queued |
-| Audio source and playback ownership | Shared native player already instantiated; background source retirement incomplete | Next: retained root/nested archives and N64 sessions, drain scan/metadata/preview/conversion | Preserve current conversion cancellation, WAD language identity, output planning and partial success; targeted lifetime checks and subsequent desktop batch required |
+| Audio source and playback ownership | Existing Shared lease/input ownership and native player; source adapter reused with Textures | Snapshot-aware callbacks, retained nested archives/N64 sessions, tracked scan/metadata/child/preview/conversion retirement and private preview directories integrated | 145 distinct passes including two real-corpus cases and unchanged worldzone behavior; Full portable928/0 (test rebuild617/0), Windows323/0. Native interaction, shared session/waveform/BYOC and remaining buffering still open |
 | Other browser, operation and native viewer paths | Existing shared controls and application adapters retained | Continue remaining adoption without replacing qualified game-specific behavior | Broader codec, material/animation, native inspection, GUI, quality and release checks remain open |
 
 The [application receipt](../../NeversoftMultitool/docs/foundation-reconciliation-20261007.md)
@@ -3742,7 +3742,7 @@ source survey or claims that a Shared change has reached an unmodified pin.
 
 | Application | Actual shared instances | Application adapters and remaining extractions |
 | --- | --- | --- |
-| Neversoft | `NativeMediaPreview` in Audio/Video; `ImagePreviewControl` in Texture/Bitmap/Levels; Video `BrowserFilterToolbar`, `ThumbnailGallery` and shared thumbnail worker/cache; common shell/settings/source controls; the local `FileTableBehavior` facade forwards sorting/sizing/copying to Shared | Remaining browser composition, options/progress and player/preparation/retirement ownership; `ModelViewerControl` and animation controls; game decoders and source interpretation remain adapters. Video and Textures have snapshot-aware Explore callbacks; Audio is next |
+| Neversoft | `NativeMediaPreview` in Audio/Video; `ImagePreviewControl` in Texture/Bitmap/Levels; Video `BrowserFilterToolbar`, `ThumbnailGallery` and shared thumbnail worker/cache; common shell/settings/source controls; the local `FileTableBehavior` facade forwards sorting/sizing/copying to Shared | Remaining browser composition, options/progress and player/preparation/retirement ownership; `ModelViewerControl` and animation controls; game decoders and source interpretation remain adapters. Video, Textures and Audio have snapshot-aware Explore callbacks; remaining browser/media presentation is next |
 | Bethesda | Common shell/settings/source controls, presentation lifecycle and shared style aliases; asset/dialogue audio use `NativeMediaPreview` and `NativeMediaSession`; `AssetTreeSelection` uses `AssetCheckSelection<AssetNode>`; native asset previews use `NativeViewport` | Asset gallery/tree/cache/loading, image/frame-video controls; native game rendering/maps and domain tables/toolbars; dialogue identity and LIP inspection remain adapters |
 | Oregon Trail | Common shell/settings/source controls and `WindowLifetime`; `AssetCheckSelection<ScanNode>` and `CheckBoxState.Value`; `ImagePreviewControl` with continuous zoom; `NativeMediaPreview` for WAVE; `ExternalPlaybackTransport` for MCI | Tree/filter/table presentation, text inspection and conversion actions; image decoding and MCI source ownership remain adapters |
 

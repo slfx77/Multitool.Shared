@@ -20,43 +20,45 @@ Claim A map markers/legend proceeds on the peer-owned branch using a full-identi
 bridge to existing inspection targets. NMT/AWE pins remain **00d66df3**; no desktop
 automation or peer branch/pin changes. Integration jobs are terminal and claims released.
 
-**Active: Neversoft workflow migration (October 7).** The canonical application
-runtime is **30490934c8dcd4e0d45832da039221ab17b08932**, with recorded/working Shared pin
-**00d66df3435dcf09575db0dabeffde7986f3942e**. Recovered migration source and build
-adoption are committed in **d938af3e**; GBC, CHK, corpus aliases and the existing
-VID frame-mode fix have separate preservation checkpoints. Four original staged
-SampleGenerator deletions and unrelated corpus-test/research/README changes remain.
+**Active: Neversoft workflow migration (October 7).** Canonical application
+runtime **e0d33bdac949a792235d68a4106f216a11c740ec**, receipt **4908a7d5**, retains recorded/working
+Shared pin **00d66df3435dcf09575db0dabeffde7986f3942e**. Source recovery
+**d938af3e** and Textures checkpoint **30490934** remain preserved. Four original
+staged SampleGenerator deletions and unrelated test/research/license/README edits
+remain. The untracked contract inventory only received the matching renamed N64
+test ID; it is not included in the source commit.
 
-**Delivered:** Textures borrow the window snapshot and original archive table,
-retain nested archives for accepted exports, and drain scan/count/preview/expansion
-before source retirement. Exports retain captured inputs/options and independent
-cancellation. Failed cleanup handles remain retryable; replacement cannot redirect
-an export click. Window shutdown awaits texture retirement and cancels scan dialogs.
-Current Shared model naming and Full trim-analysis admission are also repaired.
+**Delivered:** Audio borrows the window snapshot and original archive table,
+retains nested archives and N64 sessions, and drains scans, metadata, child
+publication, previews and conversion before retirement. Textures and Audio now
+share the existing adapter as `ExploreSourceLifetime`. Audio retains its conversion
+cancellation policy; texture exports retain independent leases. Failed cleanup is
+retryable, completed conversion faults do not poison future resets, and UI event
+failures are observed. Each Audio pane owns its temporary previews independently.
+Full-ROM context, WAD languages, cues, exact child identities and outputs remain.
 
-Validation: full-graph locked restore passes; final Full portable build **928
-warnings/0 errors**, x64 Windows **327 warnings/0 errors**. The **101
-focused tests pass**, including seven new lifetime cases and the unchanged worldzone
-regression; one explicit DDM corpus case is unrun. These builds expose existing
-diagnostic debt; they do not establish repository-wide analyzer completion.
-The application receipt is [here](../NeversoftMultitool/docs/foundation-reconciliation-20261007.md).
-Small logs/manifests are in [nmt-reconciliation-20261007](TestOutput/nmt-reconciliation-20261007/).
+**Verified:** 145 distinct focused checks pass, including both explicit corpus
+cases (N64 catalog reuse and two same-name WAV outputs), 12 lifetime cases and the
+unchanged worldzone failure regression. Full builds pass: portable initial
+928 warnings/0 errors, updated test project 617/0; final Windows 323/0 with no
+changed-Audio-file diagnostics. Six introduced Windows findings were repaired.
+These counts retain existing analyzer debt and are not a clean-release claim.
+The [application receipt](../NeversoftMultitool/docs/foundation-reconciliation-20261007.md)
+and compact logs in `TestOutput/nmt-reconciliation-20261007/` record the boundary.
 
-Changed application areas: TextureTab, TextureTabFileScanner, MainWindow,
-ScanSummaryDialog, TextureSourceLifetime/TextureArchiveOwner, focused tests,
-DDM compatibility and the existing language catalog. All owned heavy jobs are
-terminal. No desktop launch/input, WSL, backup, payload copy or publication.
-Next: extend source-aware lifecycle and shared browser/image composition to the
-remaining NMT workflows; retain game codecs and native fidelity as explicit adapters.
-GUI source switching, dialog-close and export retirement acceptance remain queued.
+Owned application paths: AudioConverterTab, its N64 partial/controller/operations,
+MainWindow, ExploreSourceLifetime/ExploreArchiveOwner, Textures adapter references,
+the language catalog and affected tests. All are committed; owned jobs are terminal.
+Next: NMT shared browser/image composition, Audio native session/waveform and
+operation adoption. Whole-payload decoding, complete BYOC, interactive replacement,
+playback and export retirement, game fidelity and release acceptance stay open.
+No desktop launch/input, WSL, backup, payload copy or public publication.
 
-AWE common runtime remains **0a7873b9c1f13c3617ccf12bd6011e608b0d4e5c**, pin
-**00d66df3**, clean, with its [committed handoff](docs/awe-common-implementation-handoff-20261007.md).
-Its existing 73 Shared/92 AWE focused passes and portable/Windows evidence remain
-tied to that source. AWE GUI, Reporter/advanced animated export, broader fidelity,
-quality and release gates stay open. All M1-M6 and TB1-TB6 requirements remain.
-Canonical Shared inherited edits and Bethesda source/pins/claimed work are preserved.
-Desktop acceptance awaits explicit availability and does not block background work.
+AWE remains clean at **0a7873b9c1f13c3617ccf12bd6011e608b0d4e5c**, pin
+**00d66df3**, with its [committed handoff](docs/awe-common-implementation-handoff-20261007.md).
+Advanced animated export, broader rendering, quality and release work remain
+independent tracks. Shared inherited edits and Bethesda claims/source/pins are
+preserved. All M1-M6/TB1-TB6 remain active; GUI acceptance awaits explicit availability.
 
 **Nested OMT preview delivered (October 7).** AWE **7c7da86** adopts Shared
 **defb726a8d27473236622f6545d27afd1a52cbd9** and connects embedded OMT containers

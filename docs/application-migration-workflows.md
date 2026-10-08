@@ -3712,10 +3712,10 @@ defect; changing it would require preserving visible job status and cancellation
 ### Neversoft current migration (October 8)
 
 Canonical `NeversoftMultitool` on `migration/foundation-pin` has adoption
-`c0526c91` (Audio CLI), `63bdc9e4` (Audio GUI) and receipt `20ee9190`. Recorded and
+`8b14330b` (Video CLI), `523e6e6b` (Video GUI) and receipt `f702edc4`. Recorded and
 working Shared pins both equal `a09315f72354c95d6c9f3e9d39be98eada9c8fe7`.
 Component rows retain the source and results of their own recorded checks; the
-latest Audio checks do not revalidate every earlier workflow.
+latest Video checks do not revalidate every earlier workflow.
 Recovered common source is committed as `d938af3e`; aliases, GBC, CHK and the
 existing VID frame-mode fix have separate preservation commits. The verified
 144-path recovery from `c19f0923` did not overwrite newer game readers.
@@ -3748,11 +3748,12 @@ commit the remaining test redesign or claim a clean checkout.
 | Shell action retirement | Shared complete-action owner around startup, source/dependency pickers, refresh and navigation | NMT597adb26 closes admission before pane retirement, rejects late adoption and drains before resources close | Actual source startup, canceled picker with source/rows retained and exit0 pass; forced late result during close remains open |
 | Audio column spacing | Native margins and trimming | NMTe21e4bee separates Duration, Size and Status | Actual successful conversion screenshot; wider narrow/localized layout remains open |
 | Audio batches | Shared SequentialOperation and OwnedSequentialJob | NMT c0526c91/63bdc9e4 preserve CLI reporting boundaries and GUI completed-output accounting | 40 focused passes; Windows346/0; actual conversion/row retention/clock reset/closure pass. Large-batch GUI cancellation remains open |
+| Video batches | Shared SequentialOperation and OwnedSequentialJob | NMT8b14330b/523e6e6b preserve CLI boundaries, confirmed outputs and retained source cleanup | 34 focused passes; Windows346/0; identical synthetic GUI/CLI MP4, retained row and exit0. Real-game fidelity and loaded cancellation remain open |
 | Other browser, operation and native viewer paths | Existing shared controls and application adapters retained | Continue remaining adoption without replacing qualified game-specific behavior | Broader codec, material/animation, native inspection, GUI, quality and release checks remain open |
 
 The [application receipt](../../NeversoftMultitool/docs/foundation-reconciliation-20261007.md)
 ties results to the source and preserves earlier failures. Compact local manifests
-and logs remain in `TestOutput/nmt-reconciliation-20261007/`. The structured-script increment has eleven actual GUI checks and three reviewed screenshots; earlier component interaction gaps remain. Root BrowserSnapshot/lease/archive retries are integrated in NMT. Shared7115012f/69c3d9f7 and AWE01ad8c6 subsequently integrate source-load and binding/pane/window retirement; their own receipt records the validation boundary. STR/VID CLI batch adoption and Video GUI source-retirement ownership are next. Retaining an object behind a permanently faulted shutdown task is not a retry route.
+and logs remain in `TestOutput/nmt-reconciliation-20261007/`. The structured-script increment has eleven actual GUI checks and three reviewed screenshots; earlier component interaction gaps remain. Root BrowserSnapshot/lease/archive retries are integrated in NMT. Shared7115012f/69c3d9f7 and AWE01ad8c6 subsequently integrate source-load and binding/pane/window retirement; their own receipt records the validation boundary. Texture export dispatch and observed Video column spacing are active; existing four-worker texture scheduling remains. Retaining an object behind a permanently faulted shutdown task is not a retry route.
 
 ### Other consumer checkpoint descriptions
 

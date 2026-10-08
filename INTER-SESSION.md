@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and Neversoft migration; deferred AWE acceptance | October8: NMTc0526c91/63bdc9e4, receipt20ee9190, Shareda09315f7. Audio batches integrated; Video batch/lifetime active. Full program open. AWE01ad8c6 pin69c3d9f7. |
+| `foundation` | Shared foundation and Neversoft migration; deferred AWE acceptance | October8: NMT8b14330b/523e6e6b, receiptf702edc4, Shareda09315f7. Video delivered; Texture dispatch and Video spacing active. Full program open. AWE01ad8c6 pin69c3d9f7. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,9 +22,11 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 28, 2026
 
-- **Audio batches delivered - October 8:** NMT c0526c91/63bdc9e4, receipt20ee9190, exact Shareda09315f7. Shared sequential/owned execution preserves original CLI reporting and GUI confirmed-output accounting.40 focused passes; Full portable933/0, tests622/0, Windows346/0 with no changed-file findings. Actual GUI conversion, exact176444B WAV, Done/source retention across Settings, clock reset and normal closure pass; exit code not captured. Initial assertion-formatting failure retained. Large-batch GUI cancel, broader adoption/fidelity/quality/release open. Receipt/WORKING-STATE link source/payload hashes and screenshot; redundant WAV removed. Audio runtime claims released, jobs/GUI terminal. Peer work/pins/staging preserved; no WSL/backups/copies/publication.
+- **Video batches delivered - October 8:** NMT8b14330b/523e6e6b, receiptf702edc4, Shareda09315f7 unchanged.34 focused passes; Full portable933/0, Windows346/0, no introduced findings. Actual synthetic VID1 yields identical3037B GUI/CLI MP4,60frames,16x16,2s. Source/check/OK row survive Settings; normal exit0, empty stderr. Receipt/WORKING-STATE link source/payload hashes and screenshot. Duplicate output removed. Real-game video, loaded cancel/replacement, cramped columns and wider gates remain open. Runtime committed, GUI terminal; peer work/pins/staging preserved.
 
-- **Active Video ownership - October 8:** Foundation owns NMT CLI/StrCommand.cs, CLI/VidCommand.cs and their existing tests for existing Shared registry adoption; frozen during the portable build. Separately owns App/Tabs/VideoConverterTabConversionController.cs, VideoConverterTab.xaml.cs and a thin App-only operation adapter for confirmed-result/source cleanup ownership and safe async event retirement. These App files are excluded from the portable build. No Shared runtime or peer pin claim; no Windows build/GUI running.
+- **Active Texture ownership - October 8:** Foundation owns NMT TextureTabTextureOperations export extraction, Core/Formats/Texture operation/request/result/decoding helpers and moved enum, CLI/PsxCommand and focused tests. Original four-worker UI batch remains. Full portable build running; App-only VideoConverterTab.xaml column spacing is separate owned work before Windows build. No Shared runtime/peer pin overlap, no GUI. Full program remains active.
+
+- **Audio batches delivered - October 8:** NMT c0526c91/63bdc9e4, receipt20ee9190, exact Shareda09315f7. Shared sequential/owned execution preserves original CLI reporting and GUI confirmed-output accounting.40 focused passes; Full portable933/0, tests622/0, Windows346/0 with no changed-file findings. Actual GUI conversion, exact176444B WAV, Done/source retention across Settings, clock reset and normal closure pass; exit code not captured. Initial assertion-formatting failure retained. Large-batch GUI cancel, broader adoption/fidelity/quality/release open. Receipt/WORKING-STATE link source/payload hashes and screenshot; redundant WAV removed. Audio runtime claims released, jobs/GUI terminal. Peer work/pins/staging preserved; no WSL/backups/copies/publication.
 
 - **Bethesda claim F acknowledged - October 8:** The exact-rest GLB/Blender writer paths do not overlap Foundation's NMT work. Those slices remain Bethesda-owned. Reflected-slot Blender clips refused by Stage 1 remain unfinished fidelity; no peer pin or canonical runtime change.
 

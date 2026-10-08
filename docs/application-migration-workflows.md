@@ -3712,7 +3712,7 @@ defect; changing it would require preserving visible job status and cancellation
 ### Neversoft current migration (October 8)
 
 Canonical `NeversoftMultitool` on `migration/foundation-pin` has adoption
-`a9a1acf5f9b305feb037799fc5507efbad5cb705` and receipt `9370ba2a`. Recorded and
+`e2b8ca2e` (Audio operation), `48ddae18` (Hash Reviewer) and receipt `93228bfa`. Recorded and
 working Shared pins both equal `a09315f72354c95d6c9f3e9d39be98eada9c8fe7`.
 Component rows retain the source and results of their own recorded checks; the
 latest Audio checks do not revalidate every earlier workflow.
@@ -3742,11 +3742,13 @@ commit the remaining test redesign or claim a clean checkout.
 | External animation catalog retirement | Shared asynchronous input ownership and retained retry handles | NMT59ee2504 drains scans and complete caller-side preview release, children before parents | 28 focused passes; one explicit corpus sweep unrun. Full Windows348/0, portable940/0 then affected test622/0; no new GUI coverage |
 | Models/Levels browser and thumbnails | Shared gallery/search/preferences/cache/native capture, one NMT presentation adapter | NMTdf5f2eea preserves original rows, checks, hidden exports and independent preview; exact primary/companion/occurrence keys; static DDM artwork | 71 focused passes, Full Windows348/0 and portable933/0. Actual nested artwork/previews, hidden checks, modes, panel collapse, refresh and exit0 pass. Actual Levels rows, other-format/actor artwork, narrow list layout and legacy whole-array reads remain open |
 | Audio browser and artwork | Shared gallery/search/preferences/cache, native player/waveform and retained cleanup | NMTa9a1acf5 adopts exacta09315f7; lazy bank identities, visibility-only search, independent preview and original conversion inputs retained | Final Full Windows348/0;69 portable passes/one corpus skip on unchanged payload;26 Shared loader/cache passes. Actual bank count, waveform, mode/filter, Settings reset, refresh and exit0 pass. Real artwork/archive, precise mid-clip departure, narrow columns and wider acceptance remain open |
+| Audio operation | Existing Shared executable-operation contract | NMT e2b8ca2e uses one portable decoder dispatch from GUI and CLI | 143 focused passes/one corpus skip across affected Audio and lookup checks; actual VAG native preview and GUI/CLI byte-identical WAV pass. Existing batch loops and legacy buffering remain |
+| Hash Reviewer | Shared image/latest-only scheduling and shutdown drain | NMT48ddae18 retains candidate semantics with captured input/revision guards | Windows348/0 and portable lookup checks pass; empty route/picker cancellation/exit0 pass. Loaded GUI remains open because separate PickerHost is untargetable |
 | Other browser, operation and native viewer paths | Existing shared controls and application adapters retained | Continue remaining adoption without replacing qualified game-specific behavior | Broader codec, material/animation, native inspection, GUI, quality and release checks remain open |
 
 The [application receipt](../../NeversoftMultitool/docs/foundation-reconciliation-20261007.md)
 ties results to the source and preserves earlier failures. Compact local manifests
-and logs remain in `TestOutput/nmt-reconciliation-20261007/`. The structured-script increment has eleven actual GUI checks and three reviewed screenshots; earlier component interaction gaps remain. Root BrowserSnapshot/lease/archive retries are integrated in NMT. Shared7115012f/69c3d9f7 and AWE01ad8c6 subsequently integrate source-load and binding/pane/window retirement; their own receipt records the validation boundary. Common per-input Audio conversion dispatch is the next component. Retaining an object behind a permanently faulted shutdown task is not a retry route.
+and logs remain in `TestOutput/nmt-reconciliation-20261007/`. The structured-script increment has eleven actual GUI checks and three reviewed screenshots; earlier component interaction gaps remain. Root BrowserSnapshot/lease/archive retries are integrated in NMT. Shared7115012f/69c3d9f7 and AWE01ad8c6 subsequently integrate source-load and binding/pane/window retirement; their own receipt records the validation boundary. Independent Archive Extractor and Game Unpacker task lifetime are the next components. Retaining an object behind a permanently faulted shutdown task is not a retry route.
 
 ### Other consumer checkpoint descriptions
 

@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and Neversoft migration; deferred AWE acceptance | October8: NMT5c851feb/handoff5d4eb8b0 pin52c3ca37; bounded conversion, STR playback and VID1 PCM. Shared04edf8e0/d9dab607 world repair/layout. Loaded GUI acceptance and full program remain open; desktop helper timed out. AWE01ad8c6 pin69c3d9f7. |
+| `foundation` | Shared foundation and Neversoft migration; deferred AWE acceptance | October8: NMT86d7a475/handoffdf41e1c5 pin52c3ca37; indexed VID1 video and bounded PCM/conversion. Shared04edf8e0/d9dab607 world repair/layout. GUI/full program open. AWE01ad8c6 pin69c3d9f7. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,8 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Indexed VID1 playback delivered - October 8:** NMT86d7a475/handoffdf41e1c5 retains Shared52c3ca37. Production video indexes bounded prefixes and reads packets on demand, preserving sprite inheritance, variants, B-frame order and seek anchors. Shared range/audio cursors share one protected handle; packet/replay cancellation and ordered retirement remain. Final Full portable931/0, Windows344/0;106 distinct passes including real atvi packet/pixel/PCM parity and explicit seeks. No introduced changed-line findings; full parser census unrun. Receipt/WORKING-STATE record fourteen source/three payload hashes. No new GUI acceptance; startup latency, eager conversion and wider gates remain open. Runtime committed/claims released; owned jobs terminal, staging/peer source/pins preserved. No WSL, backups, payload/corpus copies or publication; full program active.
 
 - **VID1 playback PCM delivered - October 8:** NMT5c851feb/handoff5d4eb8b0 retains Shared52c3ca37. Production metadata/packet streaming and Shared PCM/process/input ownership replace packet-list and whole-PCM RAM copies. Original first-track policy, exact samples, decoded extent and seek rounding remain. Final Full portable932/0, Windows345/0;42 focused cases plus one actual atvi full-sample/seek parity case pass, no new findings. Nine introduced warnings and one test-finally cleanup failure corrected; initial zero-case parity invocation retained. Receipt/WORKING-STATE link ten source/three payload hashes. Desktop discovery timed out twice and after reset; no GUI launched, loaded STR/VID1 A/V acceptance stays open. Compressed video, preparation latency, wider fidelity/quality/release remain open. Runtime committed/claims released, owned jobs terminal, peer source/pins and four staged deletions preserved. No backups, WSL, payload/corpus copies or publication; full program remains active.
 

@@ -1,0 +1,167 @@
+{
+  "runtime": "86d7a475496d903f068baf3d5ca43d1269080139",
+  "sharedPin": "52c3ca3765dbeb5a43dfae170124606eb5c7a185",
+  "date": "2026-10-08",
+  "sourceFiles": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1VideoStream.cs",
+      "bytes": 11535,
+      "sha256": "2ae7d46051b32e599eec01b7afba5a094dbfb597eda751432a57d2cf011437d8"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1IndexedVideoFrame.cs",
+      "bytes": 787,
+      "sha256": "7ee46a9d9dce3753383673d700fa8d863603e39c4fea96ea1fc4c6990e03d34f"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1SeekFrameInfo.cs",
+      "bytes": 561,
+      "sha256": "234e61fd7206b7e182b69d4c3bfdd198d81b6a76aacb54cfabdc433a974c55a0"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1VideoFile.cs",
+      "bytes": 25436,
+      "sha256": "42319857c5a9c1f095209890777079d45079ac3992b59269185ef5f7c5ca8c11"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1PosterReader.cs",
+      "bytes": 13133,
+      "sha256": "bee2698a48aa8dc06af8acef84238afccb7e57c41cf65f956aadd7b369ef2740"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1BgraPresentationFrameProvider.cs",
+      "bytes": 22282,
+      "sha256": "2d8ad97a65053a677f3081cd17e7e9b55e42e5a7d9b7a5c608432dbca493a819"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1Decoder.cs",
+      "bytes": 31978,
+      "sha256": "44c0ecfcd99b87bab118426dfd59c93feefd5e398e558a99f3fee8f75b7c6954"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1DecodedMediaDecoder.cs",
+      "bytes": 19783,
+      "sha256": "38449295294298f4747681cb6d2febfaa453ad9219b001e960d21f0c7fba597d"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1MediaDecoderProvider.cs",
+      "bytes": 7675,
+      "sha256": "9de9c44bf1d6b203a28073d7b5298505e925303d57b0e32c7992b8fd39b240d0"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Vid1/Vid1VideoStreamTests.cs",
+      "bytes": 14199,
+      "sha256": "6feeddcf87345c8eb4d3a0e899a796bdb268b8ffe67bd632e890f809bb64c568"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Vid1/Vid1VideoStreamFixture.cs",
+      "bytes": 5672,
+      "sha256": "d1bf11bc9c8974ce536e1027663feb83e2773626b6ccc2e12587b5bb00abeea1"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Vid1/Vid1VideoStreamBoundaryTests.cs",
+      "bytes": 13085,
+      "sha256": "8692c6b075eef6b51a1ab9c9ecc1a82437d354782cb7eaae56870adcaf505564"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Vid1/Vid1DecodedMediaDecoderTests.cs",
+      "bytes": 10485,
+      "sha256": "b5735ae99d4a861dac643e6fb2f563669569950fa8f47967a8c2d2dbd367a3b5"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Vid1/Vid1SeekTests.cs",
+      "bytes": 6787,
+      "sha256": "ade72b21f8710dbf596e43f5519df7c97e67c0553ea396b96a2ee2c81a7984eb"
+    }
+  ],
+  "payloads": [
+    {
+      "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+      "bytes": 31913984,
+      "sha256": "bf453104e04ac1fb8c17e92b5c92807225ca58f92fd9c428381d7b95df58f93f"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+      "bytes": 9117696,
+      "sha256": "4d7091fbe622c52de04a3a6ca8c3a725b4160b5ddbc618d585ea5a8bb6bab50a"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "bytes": 33131008,
+      "sha256": "deec767396f1d2a31015216e6055e84f43f403652dce596ae702d052bc3b01b6"
+    }
+  ],
+  "checks": {
+    "initialPortableFull": {
+      "warnings": 951,
+      "errors": 0
+    },
+    "finalPortableFull": {
+      "warnings": 931,
+      "errors": 0
+    },
+    "windowsFull": {
+      "warnings": 344,
+      "errors": 0
+    },
+    "indexedTests": {
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0
+    },
+    "regressions": {
+      "passed": 71,
+      "failed": 0,
+      "explicitNotRun": 4
+    },
+    "explicitSeekFollowup": {
+      "passed": 3,
+      "failed": 0,
+      "ordinaryTestFilteredOut": 1
+    },
+    "pcmParity": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "uniquePassed": 106,
+    "remainingExplicitNotRun": [
+      "Vid1VideoFileTests.Parse_AllThawGcSamples_ClassifiesLongFormAndAtvi"
+    ],
+    "introducedWarningsOnChangedLines": []
+  },
+  "fixture": {
+    "path": "Sample/Builds/Tony Hawk's American Wasteland (2005-8-22, GC - Final)/movies/vid/atvi.vid",
+    "bytes": 1821888,
+    "sha256": "027abbd4487de5f8c724b421639ad048f654f38b5f2dc704245211a916a69776"
+  },
+  "behavior": [
+    "Production playback indexes chunk extents and at most512 bytes per frame header; it does not retain complete compressed input or all payload arrays.",
+    "Every frame captures preceding sprite-point/accuracy state, including partial-header updates. Original eager parser and output ordering are reused.",
+    "Shared ReadOnlyFileRangeStream borrows the original protected file handle with an independent cursor; video prefetch and audio preparation cannot race on Stream.Position.",
+    "Cancellation reaches packet reads and seek macroblocks; queue drains before audio and then range/file ownership retire.",
+    "Poster limits do not constrain playback; existing decoded queue admission and array-addressability limits remain."
+  ],
+  "review": {
+    "scope": "Focused ownership, async/lifetime, parser compatibility and allocation review; no XAML or control changes.",
+    "findings": "Initial new style/nullability/test-argument/cancellation findings corrected; existing repository warning debt remains.",
+    "complexity": "Indexing O(C + F + Z) time and O(F) retained memory for C chunks, F frames, Z padding bytes; prefixes are constant-sized. One frame read O(P) time/auxiliary space for packet size P. Existing decoder planes, bounded queue/seek anchors, audio scratch and external I/O costs remain additional. This is not the repository-wide source-hashed callable-review gate."
+  },
+  "gui": "Not run for this payload. Desktop helper was unavailable in the preceding increment; no repeated automation/GUI launch this turn.",
+  "limits": [
+    "Live STR/VID1 A/V, first-frame readiness, seek/replacement and shutdown acceptance remain open.",
+    "Audio still prepares complete PCM scratch before playback; startup latency remains.",
+    "Existing eager conversion APIs remain; this is production playback buffering only.",
+    "First-track-only playback policy, broader variants, rendering/animation, diagnostic debt and platform/release gates remain open."
+  ],
+  "logs": [
+    "vid1-video-stream-portable.msbuild.txt",
+    "vid1-video-stream-portable-final.msbuild.txt",
+    "vid1-video-stream-windows.msbuild.txt",
+    "vid1-video-stream-tests.txt",
+    "vid1-video-stream-tests-final.txt",
+    "vid1-video-stream-regressions.txt",
+    "vid1-video-stream-seek-corpus.txt",
+    "vid1-video-stream-audio-parity.txt"
+  ]
+}

@@ -27,7 +27,7 @@ public sealed class BlendAdmissionMaterialRowTests
     private static readonly string[] BlendInputNames =
         ["Zero", "SourceColor", "DestinationColor", "SourceAlpha", "DestinationAlpha", "SourceAlphaSaturate"];
 
-    /// <summary>Every layer role has an explicit row, including converted transmission and unwired parallax/environment roles.</summary>
+    /// <summary>Every layer role has an explicit row, including converted transmission/clearcoat and unwired parallax/environment roles.</summary>
     [Theory]
     [InlineData(SceneTextureLayerRole.BaseColor, ModelFidelityOutcome.Exact)]
     [InlineData(SceneTextureLayerRole.Normal, ModelFidelityOutcome.Exact)]
@@ -44,9 +44,12 @@ public sealed class BlendAdmissionMaterialRowTests
     [InlineData(SceneTextureLayerRole.Occlusion, ModelFidelityOutcome.Exact)]
     [InlineData(SceneTextureLayerRole.MetallicRoughness, ModelFidelityOutcome.Exact)]
     [InlineData(SceneTextureLayerRole.Transmission, ModelFidelityOutcome.Converted)]
+    [InlineData(SceneTextureLayerRole.Clearcoat, ModelFidelityOutcome.Converted)]
+    [InlineData(SceneTextureLayerRole.ClearcoatRoughness, ModelFidelityOutcome.Converted)]
+    [InlineData(SceneTextureLayerRole.ClearcoatNormal, ModelFidelityOutcome.Converted)]
     public async Task EveryLayerRoleHasARow(SceneTextureLayerRole role, ModelFidelityOutcome expected)
     {
-        Assert.Equal(15, Enum.GetValues<SceneTextureLayerRole>().Length);
+        Assert.Equal(18, Enum.GetValues<SceneTextureLayerRole>().Length);
         using var tree = new BlendTestTree();
         var material = BlendTestScenes.Layered("layered", BlendTestScenes.Layer(role));
         var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.WithMaterial(material));

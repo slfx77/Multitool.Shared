@@ -22,5 +22,8 @@ public enum InspectionHitKind
     RasterizedTriangle,
 
     /// <summary>A source image pixel with nonzero alpha under an explicitly declared raster placement and occlusion policy.</summary>
-    RasterPixel
+    RasterPixel,
+
+    /// <summary>The map grid cell under the point, chosen by a map provider when no marker or object is hit.</summary>
+    MapCell
 }

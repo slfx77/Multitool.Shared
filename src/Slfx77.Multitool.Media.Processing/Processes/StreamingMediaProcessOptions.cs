@@ -5,7 +5,7 @@ public sealed class StreamingMediaProcessOptions
 {
     /// <summary>Creates immutable process completion and active-read policies.</summary>
     /// <param name="completionGrace">
-    ///     Grace after consumer-observed stdout EOF, or after parent exit during an active read;
+    ///     Grace after consumer-observed stdout EOF, or after parent exit or producer EOF during an active read;
     ///     null selects thirty seconds.
     /// </param>
     /// <param name="readTimeout">
@@ -27,7 +27,7 @@ public sealed class StreamingMediaProcessOptions
         DiagnosticName = validated.DiagnosticName;
     }
 
-    /// <summary>The completion deadline after EOF or parent exit observed during a pending read.</summary>
+    /// <summary>The completion deadline after output EOF, or after parent exit or input EOF during a pending read.</summary>
     public TimeSpan CompletionGrace { get; }
 
     /// <summary>The optional active-read deadline; deliberate pauses and stdout backpressure have no idle timeout.</summary>

@@ -28,11 +28,13 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
     private readonly StreamingMediaProcessOutput _output;
     private readonly TaskCompletionSource _pipeFailure = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly Process _process;
+    private Task? _cancellationCallbacks;
     private Task<MediaProcessResult>? _completion;
     private Task? _disposal;
     private bool _eof;
     private StreamReader? _errorReader;
     private ExceptionDispatchInfo? _failure;
+    private Stream? _inputPipe;
     private bool _inputRetired;
     private Stream? _outputPipe;
     private Task<int>? _pendingRead;
@@ -54,7 +56,8 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
         _options = options;
         _inputOwner = inputOwner;
         _callerCancellation = cancellationToken;
-        _ioCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        // Only disposal starts cancellation, so its tracked task includes every internal callback.
+        _ioCancellation = new CancellationTokenSource();
         _ioToken = _ioCancellation.Token;
         _output = new StreamingMediaProcessOutput(this);
     }
@@ -68,6 +71,10 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
     /// <summary>Observes actual stderr EOF/parser completion or failure without consuming stdout or owning its lifetime.</summary>
     /// <remarks>Metadata consumers may use faults to unblock header/packet waits; success does not imply process success.</remarks>
     public Task StandardErrorCompletion { get; private set; } = Task.CompletedTask;
+
+    /// <summary>Observes producer completion and stdin closure, or a producer failure; completed when no producer exists.</summary>
+    /// <remarks>Success does not establish process success. The owner still retains the input until disposal.</remarks>
+    public Task StandardInputCompletion { get; private set; } = Task.CompletedTask;
 
     /// <summary>Shares one cleanup operation across explicit disposal, cancellation and parser failure.</summary>
     /// <returns>Completion after the live owned tree, readers and transferred input retire.</returns>
@@ -84,10 +91,28 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
         }
     }
 
-    /// <summary>Starts a hidden owned process with streamed stdout and continuously drained bounded stderr.</summary>
+    /// <summary>Starts a hidden owned process without redirected stdin, preserving the original calling contract.</summary>
+    /// <param name="startInfo">Literal arguments and redirected stdout/stderr, with no shell, window or stdin.</param>
+    /// <param name="options">Demand-driven completion policies, or defaults.</param>
+    /// <param name="inputOwner">Input lifetime transferred after validation and the initial cancellation check.</param>
+    /// <param name="consumeStandardError">Optional sequential consumer of borrowed diagnostic chunks.</param>
+    /// <param name="completeStandardError">Optional callback after actual diagnostic EOF.</param>
+    /// <param name="cancellationToken">Original caller cancellation, also initiating ordered retirement.</param>
+    /// <returns>The exclusive process owner, which the caller must dispose.</returns>
+    public static Task<StreamingMediaProcess> StartAsync(ProcessStartInfo startInfo,
+        StreamingMediaProcessOptions? options = null, IAsyncDisposable? inputOwner = null,
+        Func<ReadOnlyMemory<char>, CancellationToken, ValueTask>? consumeStandardError = null,
+        Func<CancellationToken, ValueTask>? completeStandardError = null,
+        CancellationToken cancellationToken = default)
+    {
+        return StartAsync(startInfo, null, options, inputOwner, consumeStandardError, completeStandardError,
+            cancellationToken);
+    }
+
+    /// <summary>Starts a hidden owned process with optional streamed stdin, streamed stdout and bounded diagnostics.</summary>
     /// <param name="startInfo">
     ///     Immutable-for-launch configuration using ArgumentList, redirected stdout/stderr, no shell and
-    ///     no stdin.
+    ///     stdin redirected exactly when a producer is supplied.
     /// </param>
     /// <param name="options">Completion and active-read policy, or defaults without an idle deadline.</param>
     /// <param name="inputOwner">
@@ -100,6 +125,11 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
     /// </param>
     /// <param name="completeStandardError">Optional parser completion callback at actual stderr EOF; faults abort the process.</param>
     /// <param name="cancellationToken">Lifetime cancellation; cleanup runs even when no stdout read is active.</param>
+    /// <param name="produceStandardInput">
+    ///     Optional producer of binary input through a borrowed pipe, with operating-system backpressure.
+    ///     The owner closes the pipe when this task completes. Honor cancellation and do not retain the pipe
+    ///     or input buffers after completion. Producer failure aborts the process.
+    /// </param>
     /// <returns>The exclusive process owner. Dispose it after consuming output or abandoning decoding.</returns>
     /// <exception cref="ArgumentException">The launch configuration violates pipe, argument or window ownership.</exception>
     /// <exception cref="OperationCanceledException">The original caller token was canceled.</exception>
@@ -109,6 +139,7 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
     ///     Callers must not mutate startInfo during launch or release the transferred input separately.
     /// </remarks>
     public static async Task<StreamingMediaProcess> StartAsync(ProcessStartInfo startInfo,
+        Func<Stream, CancellationToken, Task>? produceStandardInput,
         StreamingMediaProcessOptions? options = null, IAsyncDisposable? inputOwner = null,
         Func<ReadOnlyMemory<char>, CancellationToken, ValueTask>? consumeStandardError = null,
         Func<CancellationToken, ValueTask>? completeStandardError = null,
@@ -118,11 +149,12 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
         ArgumentNullException.ThrowIfNull(startInfo);
         options ??= new StreamingMediaProcessOptions();
         if (startInfo.UseShellExecute || !startInfo.CreateNoWindow || !startInfo.RedirectStandardOutput ||
-            !startInfo.RedirectStandardError || startInfo.RedirectStandardInput ||
+            !startInfo.RedirectStandardError || startInfo.RedirectStandardInput != (produceStandardInput != null) ||
             !string.IsNullOrEmpty(startInfo.Arguments))
             throw new ArgumentException(
                 $"{options.DiagnosticName} streaming processes require ArgumentList, UseShellExecute=false, " +
-                "CreateNoWindow=true, redirected stdout/stderr, and no redirected stdin.", nameof(startInfo));
+                "CreateNoWindow=true, redirected stdout/stderr, and stdin redirected exactly when a producer is supplied.",
+                nameof(startInfo));
 
         var owner = new StreamingMediaProcess(startInfo, options, inputOwner, cancellationToken);
         try
@@ -135,12 +167,18 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
             owner._outputPipe = owner._process.StandardOutput.BaseStream;
             owner._errorReader = owner._process.StandardError;
             owner.StandardErrorCompletion = owner.DrainErrorAsync(consumeStandardError, completeStandardError);
-            ObserveInBackground(owner.MonitorErrorAsync());
+            if (produceStandardInput != null)
+            {
+                owner._inputPipe = owner._process.StandardInput.BaseStream;
+                owner.StandardInputCompletion = owner.ProduceInputAsync(produceStandardInput);
+            }
             owner._registration = cancellationToken.UnsafeRegister(static state =>
             {
                 var process = (StreamingMediaProcess)state!;
                 ObserveInBackground(process.DisposeAsync().AsTask());
             }, owner);
+            ObserveInBackground(owner.MonitorPipeAsync(owner.StandardErrorCompletion));
+            ObserveInBackground(owner.MonitorPipeAsync(owner.StandardInputCompletion));
             cancellationToken.ThrowIfCancellationRequested();
             return owner;
         }
@@ -232,24 +270,30 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
         }
     }
 
-    /// <summary>Watches active pipe demand for parser faults and inherited handles after parent exit.</summary>
+    /// <summary>Watches active demand for callback faults and bounds stalled output after parent exit or input EOF.</summary>
     /// <param name="read">The actual OS pipe read retained through cleanup.</param>
     /// <param name="token">Combined read/lifetime cancellation.</param>
     /// <returns>The completed direct read without copying its payload.</returns>
     private async Task<int> AwaitReadAsync(Task<int> read, CancellationToken token)
     {
-        var first = await Task.WhenAny(read, _pipeFailure.Task, _exit.Task).WaitAsync(token).ConfigureAwait(false);
+        var first = await (_inputPipe is null
+                ? Task.WhenAny(read, _pipeFailure.Task, _exit.Task)
+                : Task.WhenAny(read, _pipeFailure.Task, _exit.Task, StandardInputCompletion))
+            .WaitAsync(token).ConfigureAwait(false);
         if (first == _pipeFailure.Task) await _pipeFailure.Task.ConfigureAwait(false);
-        return first == _exit.Task
-            ? await read.WaitAsync(_options.CompletionGrace, token).ConfigureAwait(false)
-            : await read.ConfigureAwait(false);
+        if (first == read) return await read.ConfigureAwait(false);
+        if (first == StandardInputCompletion) await StandardInputCompletion.ConfigureAwait(false);
+        var remaining = await Task.WhenAny(read, _pipeFailure.Task)
+            .WaitAsync(_options.CompletionGrace, token).ConfigureAwait(false);
+        await remaining.ConfigureAwait(false);
+        return await read.ConfigureAwait(false);
     }
 
     /// <summary>Completes stderr and exit only after stdout EOF, preserving parser failures independently of a live process.</summary>
     /// <returns>A successful status after all output has completed.</returns>
     private async Task<MediaProcessResult> CompleteCoreAsync()
     {
-        var all = Task.WhenAll(_exit.Task, StandardErrorCompletion);
+        var all = Task.WhenAll(_exit.Task, StandardErrorCompletion, StandardInputCompletion);
         ObserveInBackground(all);
         var completed = await Task.WhenAny(all, _pipeFailure.Task)
             .WaitAsync(_options.CompletionGrace, _ioToken).ConfigureAwait(false);
@@ -283,12 +327,30 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
         }
     }
 
-    /// <summary>Aborts a decoder whose diagnostic parser fails even while no stdout read is active.</summary>
-    private async Task MonitorErrorAsync()
+    /// <summary>Feeds caller-produced bytes without buffering and closes stdin to signal actual input EOF.</summary>
+    /// <param name="produce">The cancellable sequential producer of borrowed input.</param>
+    private async Task ProduceInputAsync(Func<Stream, CancellationToken, Task> produce)
+    {
+        // Publish the task before a synchronous producer can fail and trigger retirement.
+        await Task.CompletedTask.ConfigureAwait(ConfigureAwaitOptions.ForceYielding);
+        try
+        {
+            _ioToken.ThrowIfCancellationRequested();
+            await produce(_inputPipe!, _ioToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            CloseReader(_inputPipe);
+        }
+    }
+
+    /// <summary>Aborts a process whose input producer or diagnostic parser fails, including while stdout is idle.</summary>
+    /// <param name="operation">The published pipe callback task, which cleanup also drains.</param>
+    private async Task MonitorPipeAsync(Task operation)
     {
         try
         {
-            await StandardErrorCompletion.ConfigureAwait(false);
+            await operation.ConfigureAwait(false);
         }
         catch (Exception failure)
         {
@@ -303,11 +365,11 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
         }
     }
 
-    /// <summary>Cancels callbacks, terminates the live owned tree, closes pipes and releases input only after readers retire.</summary>
+    /// <summary>Cancels callbacks, terminates the live tree and releases input only after readers and producer retire.</summary>
     private async Task DisposeCoreAsync()
     {
         // Always yield so the shared disposal task is published before callbacks observe cancellation.
-        await Task.Yield();
+        await Task.CompletedTask.ConfigureAwait(ConfigureAwaitOptions.ForceYielding);
         if (_processRetired)
         {
             if (!_inputRetired && _inputOwner != null) await _inputOwner.DisposeAsync().ConfigureAwait(false);
@@ -316,7 +378,7 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
         }
 
         _registration.Unregister();
-        await _ioCancellation.CancelAsync().ConfigureAwait(false);
+        _cancellationCallbacks ??= _ioCancellation.CancelAsync();
         Exception? cleanupFailure = null;
         if (_started)
         {
@@ -335,11 +397,12 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
 
         CloseReader(_outputPipe);
         CloseReader(_errorReader);
+        CloseReader(_inputPipe);
         Task<int>? pending;
         lock (_gate) pending = _pendingRead;
         foreach (var operation in pending is null
-                     ? new[] { StandardErrorCompletion }
-                     : new[] { StandardErrorCompletion, pending })
+                     ? new[] { StandardErrorCompletion, StandardInputCompletion, _cancellationCallbacks }
+                     : new[] { StandardErrorCompletion, StandardInputCompletion, _cancellationCallbacks, pending })
         {
             try
             {
@@ -352,7 +415,7 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
             }
             catch
             {
-                /* A completed canceled or failed read no longer holds the borrowed input. */
+                /* A completed canceled or failed callback no longer holds the borrowed input. */
             }
         }
 
@@ -413,7 +476,7 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
         _exit.TrySetResult();
     }
 
-    /// <summary>Closes an owned reader without replacing the operation's original pipe failure.</summary>
+    /// <summary>Closes an owned pipe without replacing the operation's original failure.</summary>
     /// <param name="reader">The owned pipe, if startup reached it.</param>
     private static void CloseReader(IDisposable? reader)
     {
@@ -423,6 +486,7 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
         }
         catch (Exception failure) when (failure is IOException or ObjectDisposedException)
         {
+            // A concurrent abort may already have closed the same pipe; preserve the primary failure.
         }
     }
 

@@ -55,33 +55,35 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         {
             Source = new Uri("ms-appx:///Slfx77.Multitool.WinUI/Styles/AwtTheme.xaml")
         });
-        var header = new Grid { ColumnSpacing = 8 };
-        header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var commands = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
         commands.Children.Add(_back);
         commands.Children.Add(_clear);
         commands.Children.Add(_frame);
         commands.Children.Add(_source);
-        header.Children.Add(SummaryText);
-        Grid.SetColumn(commands, 1);
-        header.Children.Add(commands);
         var details = new StackPanel { Spacing = 4 };
+        details.Children.Add(SummaryText);
         details.Children.Add(_identity);
         details.Children.Add(_evidence);
         details.Children.Add(_provenance);
         details.Children.Add(_error);
         var content = new Grid { RowSpacing = 4 };
-        content.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         content.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        content.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         var scroll = new ScrollViewer
         {
             Content = details, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
         };
-        Grid.SetRow(scroll, 1);
-        content.Children.Add(header);
+        // Long command captions must not consume the width or measured height of the inspection text.
+        var commandScroll = new ScrollViewer
+        {
+            Content = commands, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            HorizontalScrollMode = ScrollMode.Enabled, VerticalScrollMode = ScrollMode.Disabled
+        };
+        Grid.SetRow(commandScroll, 1);
         content.Children.Add(scroll);
+        content.Children.Add(commandScroll);
         // Evidence must not resize the viewport that authorized it; long localized details remain scrollable.
         Content = new Border
         {
@@ -89,6 +91,8 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
             Padding = new Thickness(8), Child = content
         };
         AutomationProperties.SetAutomationId(SummaryText, "SceneInspection.Selection");
+        AutomationProperties.SetAutomationId(scroll, "SceneInspection.Details");
+        AutomationProperties.SetAutomationId(commandScroll, "SceneInspection.Commands");
         AutomationProperties.SetAutomationId(_back, "SceneInspection.Back");
         AutomationProperties.SetAutomationId(_clear, "SceneInspection.Clear");
         AutomationProperties.SetAutomationId(_frame, "SceneInspection.Frame");

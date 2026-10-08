@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 7: AWE 88f9b28, receipt b7a1ea0; unchanged Shared runtime/pin f5432ca8. Checked archive model conversion and explicit CLI archive mode; 96 passes, final affected Full builds 0/0, actual CLI distinct-shape smoke. Application committed/clean; jobs terminal/claims released. No interactive desktop automation without explicit availability. Files interaction, Reporter/full animation and full program remain open; peer dirt/pins preserved. |
+| `foundation` | Shared foundation and AWE migration | October 7: AWE 7c7da86 / Shared defb726a nested OMT preview committed; 105 AWE and 7 Shared passes, portable/Windows Full builds pass with existing debt. Strict UTF8/ASE memory optimization active. Three tracks preserved; NMT background follows common implementation, independent of advanced fidelity and deferred GUI. No desktop automation without explicit availability; peer dirt/pins preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,8 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Nested OMT preview delivered / ASE text active - October 7:** AWE 7c7da86 adopts Shared defb726a; exact nested shape choice, original appearance, fingerprints and thumbnail identity are committed. 105 AWE passes/3 explicit fixtures unrun; 7 Shared passes; Full portable 0/0, x64 Windows 747 existing dependency warnings/0 errors and no changed-file diagnostics. Desktop acceptance remains open. WORKING-STATE links compact logs. Foundation now owns only the strict UTF8 helper/result/tests and AWE ASE appearance/reader/donor adoption; no peer rendering/exact-rest overlap. No GUI, WSL, backups or publication.
 
 - **Archive model conversion delivered - October 7:** AWE 88f9b28 (receipt b7a1ea0) connects Files checked models and explicit CLI --archive to existing Shared conversion/writers/jobs. Common folder/archive discovery preserves outer occurrences, inner OMT ordinals, companions, safe outputs, bounded staging and retained cleanup ownership. 96 focused passes (15 new); final Full portable/x64 Windows builds 0/0; actual CLI two distinct 13,016-byte GLBs, exit0, source unchanged. About127KiB evidence; no GUI launch/input, WSL, copies/backups or publication. Files interaction and broader Blender/native/animation/platform/release acceptance remain open. No unchanged animation rerun or tolerance change. WORKING-STATE links exact evidence. Shared runtime/pin f5432ca8 unchanged; source committed/clean, jobs terminal/claims released; peer dirt/pins and full M1-M6/TB1-TB6 preserved.
 

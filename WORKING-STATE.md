@@ -9,6 +9,28 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Nested OMT preview delivered (October 7).** AWE **7c7da86** adopts Shared
+**defb726a8d27473236622f6545d27afd1a52cbd9** and connects embedded OMT containers
+to the original Models appearance builder. Native shape selection preserves the
+outer occurrence, exact directory ordinal and byte fingerprint. Preview, artwork,
+source retirement and export checks remain separate; ambiguous automatic choices
+report unsupported rather than leaving thumbnail workers failed.
+
+All **105 focused AWE tests pass**, with three explicit fixtures unrun; **seven
+Shared range-stream tests pass**. Final Full portable build: zero warnings/errors;
+Full x64 Windows build: 747 existing dependency warnings, zero errors, no changed-file
+diagnostics. [Local logs](TestOutput/archive-nested-model-preview-20261007/) retain
+the first two test-oracle failures and their successful corrections. GUI selector,
+keyboard, language, replacement and real-game visual acceptance remain open.
+No GUI launch/input, WSL, backup, payload copy or publication occurred.
+
+**Active: bounded ASE text reading.** Canonical Shared Media IO SourceFileRead,
+SourceTextReadStream, SourceTextReadResult and focused tests provide strict UTF-8
+with original-byte SHA256 and bounded reads. AWE ASE appearance, metadata reader
+and donor resolver adopt it while Full native retention keeps original bytes.
+The shared Full build is running; focused tests and consumer adoption follow.
+This optimization does not block unrelated fidelity or deferred desktop acceptance.
+
 **Desktop interaction restriction (October 7).** Do not launch or manipulate GUI
 windows, change focus, open menus/dialogs, or send desktop input while the owner is
 playing a game or otherwise using the computer. Wait for explicit desktop

@@ -208,10 +208,17 @@ internal static class BlenderPackageManifestBuilder
     /// <param name="cancellationToken">Cancellation checked per node.</param>
     /// <returns>Node manifests in index order.</returns>
     /// <exception cref="InvalidDataException">A child index is out of range or a node is claimed by two parents.</exception>
+    /// <remarks>
+    ///     A linear-slot node that a component, Euler or basis channel targets (<see cref="SceneLinearRestFidelity.Targets" />)
+    ///     carries <see cref="SceneLinearRestFidelity.WrittenComponents" /> as its TRS, so the importer builds it on its
+    ///     ordinary TRS path and keys its channels there; its local matrix stays the exact stored composite and no direct
+    ///     matrix is declared. The shared linear-rest rows report the difference; the source snapshot keeps the exact slot.
+    /// </remarks>
     private static ReadOnlyCollection<BlenderPackageNodeManifest> MapNodes(ModelDocument document,
         BlendNativeHierarchyLayout? layout,
         CancellationToken cancellationToken)
     {
+        var targets = new HashSet<int>(SceneLinearRestFidelity.Targets(document, cancellationToken));
         var parents = new int?[document.Nodes.Count];
         for (var index = 0; index < document.Nodes.Count; index++)
         {
@@ -231,7 +238,10 @@ internal static class BlenderPackageManifestBuilder
         {
             cancellationToken.ThrowIfCancellationRequested();
             var node = document.Nodes[index];
-            var trs = node.LocalTrs is { } components
+            var authored = node.LocalTrs;
+            if (authored is null && targets.Contains(index) && node.LocalLinearTrs is { } linear)
+                authored = SceneLinearRestFidelity.WrittenComponents(linear);
+            var trs = authored is { } components
                 ? new BlenderPackageTrsManifest(ToArray(components.Translation), ToArray(components.Rotation),
                     ToArray(components.Scale))
                 : null;

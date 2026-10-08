@@ -73,10 +73,14 @@ internal static class BlendAdmission
             ? AddSkinRows(document, options, rootScale, nativeAnimation, lanes, rows, cancellationToken)
             : BlendNativeFidelity.AddSkins(document, rows, cancellationToken);
         if (nativeLayout is null) AddAnimatedWeightRows(document, nativeAnimation, rows, cancellationToken);
-        AddNodeRows(document, nativeAnimation, options.Scale, rows, nativeLayout, cancellationToken);
+        var linearTargets = SceneLinearRestFidelity.Targets(document, cancellationToken);
+        AddNodeRows(document, nativeAnimation, options.Scale, rows, nativeLayout, linearTargets, cancellationToken);
         BlendCameraProjection.AddRows(document, rootScale, rows, cancellationToken);
         BlendReflectedFaceAdmission.AddRows(document, rows, rootMatrix, cancellationToken);
         rows.AddRange(SceneBillboardSourceScaleFidelity.CreateRows(document, cancellationToken));
+        // The same shared rows the GLB writer reports: each target's object TRS is its written components.
+        rows.AddRange(SceneLinearRestFidelity.CreateRows(SceneLinearRestFidelity.Measure(document, cancellationToken),
+            document.Units is null ? null : rootScale, cancellationToken));
         AddAnimationRows(document, rows, preparation, nativeLayout, cancellationToken);
         if (nativeLayout is not null) BlendNativeFidelity.AddPhases(document, rows, cancellationToken);
         AddPaletteRows(document, rows, cancellationToken);
@@ -1292,12 +1296,17 @@ internal static class BlendAdmission
     /// <param name="optionScale">The selected scale used by the actual conversion root.</param>
     /// <param name="rows">The source-indexed report receiving complete bounds or explicit limitations.</param>
     /// <param name="nativeLayout">The proposed native layout, whose transform evidence remains pending until write-time preparation.</param>
+    /// <param name="linearTargets">
+    ///     Linear-slot targets, whose object TRS is their written components and whose shared linear-rest rows replace the
+    ///     transform row; untargeted linear-slot nodes keep the matrix rows.
+    /// </param>
     /// <param name="cancellationToken">Cancels local and hierarchy certification and node reporting.</param>
     private static void AddNodeRows(ModelDocument document, bool nativeAnimation, double optionScale, List<ModelFidelityRow> rows,
-        BlendNativeHierarchyLayout? nativeLayout, CancellationToken cancellationToken)
+        BlendNativeHierarchyLayout? nativeLayout, IReadOnlyList<int> linearTargets, CancellationToken cancellationToken)
     {
         var worlds = nativeLayout is null ? WorldMatrices(document) : Array.Empty<Matrix4x4>();
         var world = nativeLayout is null ? BlendWorldComposition.Analyze(document, optionScale, cancellationToken) : null;
+        var targets = new HashSet<int>(linearTargets);
         for (var index = 0; index < document.Nodes.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -1314,7 +1323,9 @@ internal static class BlendAdmission
             else
             {
                 var ordinaryWorld = world ?? throw new InvalidOperationException("Ordinary hierarchy admission is missing.");
-                rows.Add(TransformRow(target, node, nativeAnimation || ordinaryWorld.Proof is not null, ordinaryWorld.Proof is not null));
+                // A target's matrix branch would describe a direct or shear-residual layout the importer does not build.
+                if (!targets.Contains(index))
+                    rows.Add(TransformRow(target, node, nativeAnimation || ordinaryWorld.Proof is not null, ordinaryWorld.Proof is not null));
                 if (ordinaryWorld.Limitations.TryGetValue(index, out var worldLimitation))
                     rows.Add(Row(target, "transform/world-composition", ModelFidelityOutcome.Degraded,
                         BlendReasonCodes.NodeWorldCompositionUnsupported, worldLimitation));

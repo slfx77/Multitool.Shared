@@ -77,8 +77,10 @@ internal static class BlendAnimationAdmission
             }
             else
             {
+                // Linear-slot components are a TRS basis here: the package writes their reported components as the
+                // object's TRS (SceneLinearRestFidelity.WrittenComponents), so channels key the object as for TRS.
                 if (curve.Property is not ("MorphWeights" or "LocalMatrix") &&
-                    document.Nodes[curve.Node].LocalTrs is null)
+                    document.Nodes[curve.Node].LocalTrs is null && document.Nodes[curve.Node].LocalLinearTrs is null)
                     return "Animated native components require an authored local TRS basis.";
             }
 
@@ -93,7 +95,58 @@ internal static class BlendAnimationAdmission
                 return squadReason;
         }
 
+        if (driven && ReflectedLinearSlotReason(document, clip, token) is { } reflectedReason) return reflectedReason;
         return driven || !requireDrivenChannel ? null : "The clip has no implemented driven numeric channels.";
+    }
+
+    /// <summary>
+    ///     Refuses a clip that a reflected linear-slot node's written components cannot serve. A reflected slot's written
+    ///     scale carries the reflection (<see cref="SceneLinearRestFidelity.WrittenComponents" />), so a clip that replaces
+    ///     the slot without driving scale needs the stored scale keyed, and a clip that drives scale without replacing the
+    ///     slot needs its scale keys negated; otherwise those poses are point-mirrored. The package writes neither yet.
+    /// </summary>
+    /// <param name="document">The validated scene supplying the nodes.</param>
+    /// <param name="clip">The clip to classify.</param>
+    /// <param name="token">Cancels per channel.</param>
+    /// <returns>The reason for the lowest such node, or null when every linear-slot node the clip drives is served.</returns>
+    private static string? ReflectedLinearSlotReason(ModelDocument document, SceneAnimation clip,
+        CancellationToken token)
+    {
+        SortedSet<int>? nodes = null;
+        HashSet<int>? replaced = null;
+        HashSet<int>? scaled = null;
+        foreach (var track in clip.TransformTracks)
+        {
+            token.ThrowIfCancellationRequested();
+            if (track.State == SceneAnimationChannelState.NotDriven ||
+                document.Nodes[track.NodeIndex].LocalLinearTrs is null) continue;
+            (nodes ??= []).Add(track.NodeIndex);
+            if (track.Property == SceneTransformProperty.Rotation) (replaced ??= []).Add(track.NodeIndex);
+            else if (track.Property == SceneTransformProperty.Scale) (scaled ??= []).Add(track.NodeIndex);
+        }
+
+        foreach (var nodeIndex in clip.EulerRotationTracks.Select(static track => track.NodeIndex))
+        {
+            token.ThrowIfCancellationRequested();
+            if (document.Nodes[nodeIndex].LocalLinearTrs is null) continue;
+            (nodes ??= []).Add(nodeIndex);
+            (replaced ??= []).Add(nodeIndex);
+        }
+
+        if (nodes is null) return null;
+        foreach (var node in nodes)
+        {
+            token.ThrowIfCancellationRequested();
+            var replaces = replaced?.Contains(node) == true;
+            if (replaces == (scaled?.Contains(node) == true)) continue;
+            var linear = document.Nodes[node].LocalLinearTrs!.Value;
+            if (SceneLinearRestFidelity.WrittenComponents(linear).Scale == linear.Scale) continue;
+            return replaces
+                ? $"Linear-slot node {node} has a reflected slot whose written scale carries the reflection; this clip replaces the slot without driving scale, and the Blender package cannot yet key the stored scale beside the rotation."
+                : $"Linear-slot node {node} has a reflected slot whose written rotation stands in for the negated slot; this clip drives scale without replacing the slot, and the Blender package cannot yet negate its scale keys.";
+        }
+
+        return null;
     }
 
     /// <summary>Classifies a complete original clip for the explicit native geometry path, including metadata-only phases.</summary>

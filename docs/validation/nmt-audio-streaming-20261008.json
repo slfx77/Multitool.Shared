@@ -1,0 +1,170 @@
+{
+  "runtime": "87d829dcf8cac52e9ce54840dabba0acdef0ffc4",
+  "sharedPin": "52c3ca3765dbeb5a43dfae170124606eb5c7a185",
+  "sourceFiles": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs",
+      "bytes": 10265,
+      "sha256": "3c9a6adeb5397abce83c04cd19fda93ec728b9164e3b39079b88f46d38b47c3b"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/XaDecoder.cs",
+      "bytes": 15704,
+      "sha256": "fb30d46602d0ee06e17b63e00ad60e3e7b4bfd4dc0dfdc13dfbc8bfafb673a42"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1AudioExtractor.cs",
+      "bytes": 53134,
+      "sha256": "751a09c1b59317dde2fe8848a12827450a48c9180b8e00bb322a1e17ab14efbe"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1VideoConverter.cs",
+      "bytes": 25287,
+      "sha256": "da62e72e675425ebdc8fb34e286d802396142dc250e7c7ec46204f7534261cbe"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Video/StrConverter.cs",
+      "bytes": 25648,
+      "sha256": "354d758b29d1f4afb73dd2ee33f75f9ebd02aa016491aa8e7b86d2c89c66f826"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Video/StrStreamReader.cs",
+      "bytes": 11467,
+      "sha256": "ad4d88fe44636853795735cc8569fe084dfb1235c4af67971d3e3b9ca4a66bce"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Vid1AudioExtractorStreamingTests.cs",
+      "bytes": 10343,
+      "sha256": "e6acb54ed81c1e2f2e32a777faec30c85516dfe6b3c617458e5c045a3efa51df"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Vid1AudioStreamingInput.cs",
+      "bytes": 2298,
+      "sha256": "0e465b012ed33cc24a29bd6666395d62e39ebbcf103d5aba969f58284e74b4e5"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Vid1AudioStreamingOutput.cs",
+      "bytes": 898,
+      "sha256": "24871b817e132ace00629fff64a000a73af0e4888f1f5485bc65fa8329fb6d1b"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrXaStreamingTests.cs",
+      "bytes": 15754,
+      "sha256": "fa6df7301712ab68a832eb1af918029762f29ea3d19a5cbeed92bd290b7c6ed4"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/Vid1VideoProcessTests.cs",
+      "bytes": 7622,
+      "sha256": "94c64e983e80e7da70a82954a36f1a9d4eec7641e03951ca21d89f3e92061a3c"
+    }
+  ],
+  "payloads": [
+    {
+      "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+      "bytes": 31890944,
+      "sha256": "f34258ccf7d8aa1bf70ffca01a83368e5e580f0c7cf9746b2a2484f2e2a5d230"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+      "bytes": 9016320,
+      "sha256": "f6f98bac6c4fed7ad3667073346481f1e82340183a70f18b194003e749dc7894"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "bytes": 33107456,
+      "sha256": "30c8d18775769d5326a180da4bbeb0400532c62cae08cbf50e5c21074da1002a"
+    }
+  ],
+  "checks": {
+    "initialPortableFull": {
+      "warnings": 940,
+      "errors": 0
+    },
+    "finalPortableFull": {
+      "warnings": 932,
+      "errors": 0
+    },
+    "windowsFull": {
+      "warnings": 345,
+      "errors": 0
+    },
+    "introducedWarningsOnChangedLines": [],
+    "focusedTests": {
+      "passed": 97,
+      "failed": 0,
+      "explicitCorpusNotRun": 11
+    },
+    "realVid1WavParity": {
+      "beforeBinarySha256": "08B1AB6F328FD72022D1356D2642DF304FE8C251C7AE58345ABE8ADDDFFC85D0",
+      "afterBinarySha256": "F34258CCF7D8AA1BF70FFCA01A83368E5E580F0C7CF9746B2A2484F2E2A5D230",
+      "singleExit": 0,
+      "multiExit": 0,
+      "actualCount": 6,
+      "outputs": [
+        {
+          "name": "atvi.wav",
+          "bytes": 1878274,
+          "sha256": "931326DABA3988C771C80614B749D3BC8F4D3B3A06C17B2842FC7C54AD436065",
+          "matches": true
+        },
+        {
+          "name": "JX_Interview01_track1.wav",
+          "bytes": 1134624,
+          "sha256": "349288C25950922CC9E2A95FCE24641CE25CFB7E6978ED2415F2B56F354240AD",
+          "matches": true
+        },
+        {
+          "name": "JX_Interview01_track2.wav",
+          "bytes": 1159674,
+          "sha256": "35A6C3642DF2D733DCA4897D2711D4894C43E38AACA1424414CE96C3C0AE5E11",
+          "matches": true
+        },
+        {
+          "name": "JX_Interview01_track3.wav",
+          "bytes": 1160568,
+          "sha256": "2D174C2B7E2EB8040C3A5538383741F5E301F7D188CA1FDD6AC6FC0B1D5143B3",
+          "matches": true
+        },
+        {
+          "name": "JX_Interview01_track4.wav",
+          "bytes": 1160096,
+          "sha256": "17BB3DFA8709733E9EC22D5068C7D95496D92FD73F0873322E1C1268317B7BAD",
+          "matches": true
+        },
+        {
+          "name": "JX_Interview01.wav",
+          "bytes": 1154210,
+          "sha256": "7D57DEC9EBE2CF950327BD4F3D3ADD0AB0B2E3446B2D7BF4ACD564B0E5A12386",
+          "matches": true
+        }
+      ],
+      "sources": [
+        {
+          "name": "atvi.vid",
+          "sha256": "027ABBD4487DE5F8C724B421639AD048F654F38B5F2DC704245211A916A69776",
+          "expected": "027ABBD4487DE5F8C724B421639AD048F654F38B5F2DC704245211A916A69776"
+        },
+        {
+          "name": "JX_Interview01.vid",
+          "sha256": "26B31E650B8396393454EB1B612E9DB7347D5DF266B9AD547E8696925F0FA0CD",
+          "expected": "26B31E650B8396393454EB1B612E9DB7347D5DF266B9AD547E8696925F0FA0CD"
+        }
+      ],
+      "passed": true
+    }
+  },
+  "cleanup": {
+    "generatedWavBytesRemoved": 15294892,
+    "temporaryInputHardlinksRemoved": 2,
+    "originalSourcesRemoved": 0
+  },
+  "logs": "../../TestOutput/world-viewer-20261008",
+  "gui": "No new GUI check for this processing increment",
+  "limits": [
+    "Native STR and VID1 playback still retain complete PCM in this checkpoint; next STR cursor is separate unbuilt work.",
+    "VID1 compressed video and compatibility byte-array APIs remain materialized.",
+    "Malformed duplicate XA subheaders preserve legacy whole-buffer fallback.",
+    "VID1 main RGB encoder pipe and loaded GUI source-replacement/retirement races remain outside this process-adapter check.",
+    "Broader real-game A/V, platform, analyzer debt and release acceptance remain open."
+  ]
+}

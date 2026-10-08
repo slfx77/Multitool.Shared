@@ -15,6 +15,16 @@ source. It separates existing adoption, adapter work and unfinished prerequisite
 and identifies recorded-pin/working-checkout differences before the next consumer
 pass. This is source planning evidence, not a new build or GUI acceptance result.
 
+**AWE folder conversion and source retirement - October 7:** AWE `68193a8`
+and `3458208` retain Shared `f5432ca8`; receipt `cb67a3f`.
+Recursive `mesh convert` now executes the existing Shared operation, preserving
+exact OMT ordinals, relative paths, source-root companions and partial failures.
+Package/JSON jobs retain their source through repeated cleanup failure and explicit
+retry. 86 focused cases, final affected Full portable/Windows builds and an actual
+portable CLI partial-success smoke pass. No GUI was launched or controlled.
+[Current evidence](../WORKING-STATE.md) distinguishes this adoption from remaining
+archive, folder Blender, animation, platform and release acceptance.
+
 **AWE checked model conversion - October 7:** AWE `339ea0f` pins Shared
 `f5432ca8`; receipt `fc77957`. Per-input reader options and output mappings
 preserve exact OMT occurrences, relative paths, partial successes and original

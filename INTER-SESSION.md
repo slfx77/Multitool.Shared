@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | October 7: Shared f5432ca8 / AWE 339ea0f checked model conversion; receipt fc77957. 138 focused passes, final affected builds 0/0; seven synthetic GUI checks and reviewed captures. Exact pin/app committed and clean, owned jobs/windows terminal, runtime claims released. No interactive desktop automation without explicit availability. Reporter/full animation and full program remain open; peer dirt/pins preserved. |
+| `foundation` | Shared foundation and AWE migration | October 7: AWE 68193a8/3458208, receipt cb67a3f, unchanged Shared runtime/pin f5432ca8. Folder conversion and package/JSON source retirement; 86 passes, final affected Full builds 0/0, actual CLI partial-success smoke. Application committed/clean; jobs terminal/claims released. No interactive desktop automation without explicit availability. Reporter/full animation and program remain open; peer dirt/pins preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,8 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Folder conversion and source retirement delivered - October 7:** AWE 68193a8/3458208 (receipt cb67a3f) adds recursive content-based conversion through Shared and retains package/JSON inputs after repeated cleanup failure. Exact OMT ordinals, relative outputs, Granny-only options, partial success and JSON publication rules are preserved. 86 focused tests pass; final affected Full portable/x64 Windows builds 0/0. Actual portable CLI creates two distinct 12,404-byte GLBs, reports one malformed source/exit1, and leaves sources unchanged. No GUI launch/input, WSL, backups or publication. WORKING-STATE links exact source/payload evidence. Shared runtime/pin remains f5432ca8; application committed/clean, owned jobs terminal/claims released, peer dirt/pins and full M1-M6/TB1-TB6 preserved.
 
 - **Checked model conversion and desktop restriction - October 7:** Shared f5432ca8 / AWE 339ea0f (receipt fc77957) preserve per-input options, exact OMT ordinals, output mappings and retained cleanup; sibling ASE folders are all indexed. 83 Core and 55 AWE tests pass; final affected Full incremental portable/Windows builds 0/0, existing Shared debt remains. Seven synthetic GUI checks and reviewed native captures pass, including partial failures and scaled geometry; no broader animation/rendering/release claim. WORKING-STATE links exact source/payload evidence and preserved failures. All owned jobs/windows terminal and runtime claims released; AWE committed/clean, exact pin, peer dirt/pins preserved. The owner reported disruptive automation while gaming: no interactive GUI launch, focus, menus/dialogs or input on the active desktop without explicit availability. Use portable checks/proven windowless rendering; isolated full GUI testing requires separately authorized session/VM. Full M1-M6/TB1-TB6 remains active.
 

@@ -18,6 +18,40 @@ some controls, but it is not a guarantee against focus changes. Full interactive
 testing needs an isolated Windows session or VM, separately authorized. All owned
 test windows are closed; no system settings were changed.
 
+**Folder conversion and export retirement delivered (October 7).** AWE
+**68193a8** adds recursive model conversion; **3458208** retains package/JSON
+sources after repeated cleanup failures. Shared runtime and the exact recorded/
+working AWE pin remain **f5432ca8**. No canonical Shared runtime, peer source or
+other consumer pin changed.
+
+Folder discovery uses the existing content probes, bounded metadata and strict
+OMT directory reader. Every original shape ordinal stays distinct, including
+extensionless containers and duplicate names/IDs. Companion-root identities are
+independent of output-relative paths; frozen Granny options apply to Granny
+inputs. Non-model companions remain available without reserving output names.
+The existing Shared planner, writers and per-item reporting execute the batch.
+Package/JSON export now uses the same retained-input owner as conversion.
+Repeated cleanup failure retains the source for an explicit retry; successful
+releases are not repeated. JSON still refuses publication after an original
+dump or cleanup failure, while a published package retains its byte accounting.
+
+Final Full-profile incremental portable and x64 Windows builds have **zero
+warnings/errors**. All **86 focused tests pass**, including 13 new cases for
+discovery, actual output geometry, partial failures, source protection, cancellation
+and repeated retirement. An actual portable CLI invocation produces two distinct
+12,404-byte GLBs and reports one malformed source with exit code 1. Original
+source hashes are unchanged. No GUI was launched or controlled; the Windows
+event wiring is compiled and reviewed, with interaction acceptance still open.
+
+[Committed receipt](../AweMultitool/docs/validation/awe-directory-conversion-retirement-20261007.json)
+(AWE **cb67a3f**) records exact source/payload hashes and
+[local logs/output](TestOutput/model-directory-retirement-20261007/). The initial
+analyzer warning and passing test run remain preserved; the warning was repaired
+before final builds. Application source is committed and clean, runtime claims
+are released, and all owned jobs are terminal. No backup, payload copy, WSL or
+publication. Folder Blender/runtime, archive expansion, broader animation/rendering,
+Linux/macOS, release and all remaining M1-M6/TB1-TB6 gates remain open.
+
 **Checked model conversion delivered (October 7).** Shared **f5432ca8** and AWE
 **339ea0f** connect checked model inputs to the existing shared writers. Frozen
 per-input reader choices preserve exact OMT shape ordinals and original source

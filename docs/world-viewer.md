@@ -295,3 +295,134 @@ WinUI `MapPreviewControl` ignores the new members until S3 draws them.
 - S4: generic 3D input on `CameraMotion`, projection presets, door-warp actions, the
   default renderer's chunk streaming.
 - S7: the ESM adapter over `WorldViewData` and the Bethesda renderer plug-in.
+
+## S3 map (slices S3.1 to S3.3)
+
+October 7, 2026, under Bethesda's claim A; built and tested October 8 from canonical
+`a314d799`: Full-analyzer builds of Core.Tests, WinUI.Tests and the ControlGallery with
+zero errors and no warning on a changed line; Core suite 5,669 passed, 2 skipped and
+the 14 pre-existing Granny and scene-certificate failures of the base; WinUI.Tests 199
+of 199. No desktop probe of the map has run yet (S3.5). These slices
+make `MapPreviewControl` draw and select what the S1 contracts carry, and add the
+per-entry loading contracts the S3.4 host builds on. Every public change to existing
+types is additive; `MapViewOptions.Default` keeps the control exactly as AWE and
+`NativeScenePreview` use it today.
+
+### Loading and identity (`Core/Worlds`)
+
+- `IWorldDocumentSource` extends `IWorldCatalogSource` with `LoadMapAsync` and
+  `LoadSceneAsync` per `WorldEntry`; null means the entry has no such view.
+- `WorldMapPresentation` pairs an entry (which must offer Map2D) with its
+  `MapDocument`, plus optional `Inspection`, `Describe`, `DescribeHover` (the World
+  tab's status-line text), `Elements` and `ViewOptions`. Providers and bridges must use
+  the document's exact domain. `ResolveElements()` and `ResolveInspection()` supply the
+  defaults once: a `MaterializedMarkerTargets` when the domain was sized for it, then a
+  `MapMarkerInspectionProvider` over it.
+- `WorldScenePresentation` pairs an entry (which must offer Scene3D) with its
+  `WorldSceneDocument`, an optional `Elements` bridge of the 3D picker's domain and
+  `DescribeElement` by element identity.
+- `IWorldElementTargets` bridges 64-bit element identities (`MapMarker.Id`,
+  `WorldSceneInstance.Id`) and dense `InspectionTarget` occurrences in both directions,
+  with three members only; `InspectionTarget` is unchanged (foundation ruling, October 7,
+  2026). The full `ulong` is kept both ways and an occurrence is never derived by
+  narrowing or hashing it, so identities above `int.MaxValue` or sharing their low 32
+  bits (one record placed twice, fold index packed above it) stay distinct. The mapping
+  is scoped to its domain, which carries the source generation and document identity,
+  and never reassigns an occurrence that selection history may retain; foreign or stale
+  domains and unknown elements are rejected. Streaming adapters answer each lookup from
+  their own index (an element's position in an existing reference array), so a click or
+  a selection never materializes a world. `MaterializedMarkerTargets` numbers the
+  materialized markers of every layer in drawing order (or, through `FromElements`, any
+  element list such as a scene's instances), then an optional list of selectable cells
+  (the cells that exist in the source, as the World tab inspects only those); size the
+  domain with `MaterializedMarkerTargets.Count` before building the document. Map and
+  scene presentations require their domain's source generation to equal the entry's.
+
+### View options (`Core/Maps/MapViewOptions`)
+
+| Member | `Default` (today's control) | `WorldMap` (World tab) |
+|---|---|---|
+| `MinimumScale`, `MaximumScale` | 1e-6, 1e6 | 0.001, 50 |
+| `FitMargin` | 0.9 | 0.9 |
+| `WheelMode`, `WheelFactor` | `PerDetent`, 1.2 | `PerEvent`, 1.15 |
+| `ButtonZoomFactor` | 1.2 | 1.2 |
+| `PanButtons` | Left, Middle | Any |
+| `DragThreshold` | 3 DIPs | 3 DIPs |
+| `KeyboardPanSpeed`, `KeyboardPanInterval` | 360 DIP/s, 16 ms | 22 / 0.033 DIP/s, 33 ms |
+| `Background`, `BackgroundColor` | `Checkerboard` | `Solid`, (20, 20, 25) |
+| `SelectionColor`, `SelectionStroke` | (255, 203, 77), 2 | (0, 200, 255), 4 |
+| `SelectionUnderlayColor`, `SelectionUnderlayStroke` | black, 4 | black, 0 |
+| `SelectionFallbackRadius`, `HoverFallbackRadius` | 14, 12 | 14, 12 |
+| `HoverColor`, `HoverStroke` | yellow, 3 | yellow, 3 |
+| `MarkerLabelColor` | white | white (the World tab tints it to its height-map scheme) |
+| `QueryOnHover`, `ShowLegendOverlay` | false, false | true, true |
+| `HitTolerance` | 6 DIPs | 6 DIPs |
+
+`ResolveWheelFactor` and `ClampScale` are the shared conversions. The World tab's
+canvas clear color is (20, 20, 25); its (8, 8, 10) is a fill of existing cells when no
+background layer is drawn, which an adapter supplies as a shape or raster layer.
+
+### Inspection
+
+`MapMarkerInspectionProvider` returns `MapMarkerHitTest`'s ranked hits mapped through the
+element bridge (one result per occurrence, at most 64), then, only when no marker
+result remains, the grid cell under the point as an `InspectionHitKind.MapCell` result
+(appended; existing values are unchanged). The control's click and hover contexts carry
+`Scale`, `VisibleCategories` and `IncludeDisabled`, so legend toggles and the disabled
+filter apply to hits exactly as to drawing; AWE providers ignore them.
+
+### Drawing
+
+`MapMarkerDrawPlan.Build` applies the hit test's own rules: layer visible, not
+superseded, scale strictly above `MinimumScale`; category visible; disabled only when
+shown. Footprints replace dots strictly above `FootprintMinimumScale`, exactly when the
+hit test switches to footprints. Markers are culled outside the viewport widened by
+`max(hitRadius, iconHeight * 2) / scale` (and the footprint radius when drawn), edges
+included; labels need a non-empty label, a scale strictly above `LabelMinimumScale` and
+at most `MaximumLabels` per layer and frame. `MapMarkerDrawItem` carries the resolved
+metrics, so drawing and hit testing never diverge.
+
+`NativeMapRenderer` draws, per layer, placed rasters, shapes, then markers with their
+labels; superseded layers are skipped for all content. The cell grid follows the last
+layer of an exclusive group (the background), or the leading layers without markers;
+selection then hover outlines come last. Markers without art are dots of the category
+color at alpha 200 with a white outline; drawn footprints are one-DIP rotated outlines
+(reddish when `ApproximateFootprint`) with a six-DIP center dot; labels are Segoe UI 10
+in dark pills. Outlines follow the footprint, else a circle on footprint layers, else the
+hit square. The grid is one cached path, white at alpha 40, labels "column,row" in
+Consolas 10 above the grid's label scale. Text layouts and grid geometry are cached
+with the renderer, which retires with the document, device or canvas.
+
+### Control members (all additive)
+
+`ViewOptions`, `Document`, `DocumentChanged`, `VisibleLayers`, `SetLayerVisibility`
+(an exclusive group behaves as a radio group), `VisibleCategories`,
+`SetCategoryVisibility`, `IncludeDisabled`, `ShowGrid`, `VisibilityChanged`,
+`SelectedTarget`, `SelectionChanged` (target, click evidence, `MapSelectionOrigin`),
+`Select` (rejected from inside a `SelectionChanged` handler), `HoverChanged`,
+`SetHoverDescriber`, `FrameArea`, `TrySetView`, `ViewChanged` and `ResetView`. With
+`QueryOnHover`, pointer movement runs the click query without changing the selection,
+redraws only when the hovered occurrence changes, shows the hand cursor over anything a
+click would select, and prefixes the status line with the hover text. The Layers flyout
+offers exclusive layers as radio buttons above the existing checklist.
+
+`MapLegendPanel` (bottom-left overlay when `ShowLegendOverlay`, or hosted anywhere) and
+`MapLayerSettingsPanel` (layers, background group, cell grid, optional category
+checkboxes such as "Map markers", "Initially disabled") bind to one map and follow its
+`VisibilityChanged`, so legend, settings and canvas stay in sync.
+
+### Differences and remaining gaps
+
+- Kept from S1: exclusive thresholds, inclusive radii, up to 64 ranked hits.
+- Grid labels are drawn for every visible cell (the World tab labels only existing
+  cells), only on cells at least 24 DIPs wide, at most 1,024 per frame, inset by
+  50/4,096 of the cell. Lines are capped at 401 per axis around the view center where
+  the World tab clamps cells to -200..200.
+- Until S3.8, every materialized marker uses the map-marker dot look; the World tab's
+  object dots (opaque, no outline), small-footprint and missing-footprint circles, and
+  actor dots arrive with marker sources. S1's mapping table lists "Diameter 4" for
+  placed objects and "Diameter 5" for actors; those are the World tab's radii, so S3.8
+  should use `Diameter` 8 and 10 (hit radii are unaffected).
+- Glyph and icon art (S3.9), right and middle click inspection with `PanButtons.Any`,
+  unnormalized diagonal keyboard panning and the R-key text-entry guard (S3.6), tile
+  streaming (S3.7) and view rasters (S3.11) are later slices.

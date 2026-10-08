@@ -16,6 +16,7 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
 {
     private readonly Button _back = new() { MinWidth = 0 };
     private readonly Button _clear = new() { MinWidth = 0 };
+    private readonly Button _frame = new() { MinWidth = 0, Content = new SymbolIcon(Symbol.ZoomIn) };
     private readonly TextBlock _error = new() { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
 
     private readonly TextBlock _evidence = new()
@@ -29,10 +30,13 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
 
     private readonly Button _source = new() { MinWidth = 0, Visibility = Visibility.Collapsed };
     private bool _disposed;
+    private NativeSceneCameraInput? _cameraInput;
+    private long _cameraBinding;
     private ModelDocument? _document;
     private string? _failure;
     private bool _forceRefresh;
     private long _generation;
+    private bool _lastCanFrameSelection;
     private bool _lastFollowsAuthoredCamera;
     private NativeSceneInspectionSnapshot? _lastInspection;
     private LocalizationController? _localization;
@@ -57,6 +61,7 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         var commands = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
         commands.Children.Add(_back);
         commands.Children.Add(_clear);
+        commands.Children.Add(_frame);
         commands.Children.Add(_source);
         header.Children.Add(SummaryText);
         Grid.SetColumn(commands, 1);
@@ -86,6 +91,7 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         AutomationProperties.SetAutomationId(SummaryText, "SceneInspection.Selection");
         AutomationProperties.SetAutomationId(_back, "SceneInspection.Back");
         AutomationProperties.SetAutomationId(_clear, "SceneInspection.Clear");
+        AutomationProperties.SetAutomationId(_frame, "SceneInspection.Frame");
         AutomationProperties.SetAutomationId(_source, "SceneInspection.OpenSource");
         AutomationProperties.SetAutomationId(_identity, "SceneInspection.Identity");
         AutomationProperties.SetAutomationId(_provenance, "SceneInspection.Source");
@@ -93,6 +99,7 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         AutomationProperties.SetAutomationId(_error, "SceneInspection.Error");
         _back.Click += OnBack;
         _clear.Click += OnClear;
+        _frame.Click += OnFrame;
         _source.Click += OnOpenSource;
         Loaded += OnLoaded;
         RefreshCaptions();
@@ -120,6 +127,7 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
             Loaded -= OnLoaded;
             _back.Click -= OnBack;
             _clear.Click -= OnClear;
+            _frame.Click -= OnFrame;
             _source.Click -= OnOpenSource;
             if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
             _localization = null;
@@ -134,18 +142,46 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
     public void Bind(NativeSceneView view, Action<NativeSceneInspectionSnapshot>? navigateSource = null,
         CancellationToken sourceCancellation = default)
     {
+        BindCore(view, navigateSource, null, sourceCancellation);
+    }
+
+    /// <summary>Observes inspection and enables framing through this view's existing camera owner.</summary>
+    /// <param name="view">The already adopted native view.</param>
+    /// <param name="navigateSource">Optional real source navigation; null hides that command.</param>
+    /// <param name="cameraInput">The camera input already bound to the same view.</param>
+    /// <param name="sourceCancellation">The source lifetime checked before every command.</param>
+    /// <exception cref="InvalidOperationException">The view or its camera has no matching current binding.</exception>
+    public void Bind(NativeSceneView view, Action<NativeSceneInspectionSnapshot>? navigateSource,
+        NativeSceneCameraInput cameraInput, CancellationToken sourceCancellation)
+    {
+        ArgumentNullException.ThrowIfNull(cameraInput);
+        BindCore(view, navigateSource, cameraInput, sourceCancellation);
+    }
+
+    /// <summary>Attaches borrowed source and optional camera observers after checking their exact identities.</summary>
+    /// <param name="view">The adopted source owner.</param>
+    /// <param name="navigateSource">Optional adapter navigation.</param>
+    /// <param name="cameraInput">Optional matching camera input; no new camera is created.</param>
+    /// <param name="sourceCancellation">The admitted source lifetime.</param>
+    private void BindCore(NativeSceneView view, Action<NativeSceneInspectionSnapshot>? navigateSource,
+        NativeSceneCameraInput? cameraInput, CancellationToken sourceCancellation)
+    {
         VerifyAlive();
         ArgumentNullException.ThrowIfNull(view);
         sourceCancellation.ThrowIfCancellationRequested();
         var state = view.Snapshot;
         if (!state.IsSourceCurrent || state.Document is null)
             throw new InvalidOperationException("Adopt the native scene before attaching inspection controls.");
+        if (cameraInput is not null && !cameraInput.IsBoundToView(view))
+            throw new InvalidOperationException("Inspection framing requires this view's bound camera input.");
+        var cameraBinding = cameraInput?.BindingIdentity ?? 0;
         var generation = ClearBindingCore();
         VerifyAlive();
         sourceCancellation.ThrowIfCancellationRequested();
         var current = view.Snapshot;
         if (generation != _generation || !current.IsSourceCurrent || current.RequestIdentity != state.RequestIdentity ||
-            !ReferenceEquals(current.Document, state.Document))
+            !ReferenceEquals(current.Document, state.Document) ||
+            (cameraInput is not null && (!cameraInput.IsBoundToView(view) || cameraInput.BindingIdentity != cameraBinding)))
             throw new OperationCanceledException("The inspection source changed while its controls were binding.",
                 sourceCancellation);
         _view = view;
@@ -153,6 +189,9 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         _request = state.RequestIdentity;
         _sourceCancellation = sourceCancellation;
         _navigateSource = navigateSource;
+        _cameraInput = cameraInput;
+        _cameraBinding = cameraBinding;
+        if (_cameraInput is not null) _cameraInput.StateChanged += OnCameraChanged;
         view.StateChanged += OnViewChanged;
         RefreshState(true);
     }
@@ -170,12 +209,16 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
     {
         var generation = checked(++_generation);
         if (_view is not null) _view.StateChanged -= OnViewChanged;
+        if (_cameraInput is not null) _cameraInput.StateChanged -= OnCameraChanged;
+        _cameraInput = null;
+        _cameraBinding = 0;
         _view = null;
         _document = null;
         _request = 0;
         _navigateSource = null;
         _sourceCancellation = default;
         _lastInspection = null;
+        _lastCanFrameSelection = false;
         _lastFollowsAuthoredCamera = false;
         _failure = null;
         RefreshState(true);
@@ -238,9 +281,12 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         // This getter expires stale geometry after camera/sample changes; saved snapshots never authorize evidence.
         var inspection = current ? _view!.Inspection : null;
         var followsAuthoredCamera = current && _view!.Snapshot.AuthoredCameraNodeIndex.HasValue;
-        if (!force && Equals(inspection, _lastInspection) && followsAuthoredCamera == _lastFollowsAuthoredCamera) return;
+        var canFrameSelection = current && !followsAuthoredCamera && IsCameraCurrent();
+        if (!force && Equals(inspection, _lastInspection) && followsAuthoredCamera == _lastFollowsAuthoredCamera &&
+            canFrameSelection == _lastCanFrameSelection) return;
         _lastInspection = inspection;
         _lastFollowsAuthoredCamera = followsAuthoredCamera;
+        _lastCanFrameSelection = canFrameSelection;
         var document = _document;
         var sceneIndex = current ? _view!.Snapshot.SceneIndex : null;
         var request = _request;
@@ -256,6 +302,8 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         _back.Visibility = _clear.Visibility = _clear.IsEnabled ? Visibility.Visible : Visibility.Collapsed;
         _source.Visibility = canNavigate && selected ? Visibility.Visible : Visibility.Collapsed;
         _source.IsEnabled = current && selected && canNavigate;
+        _frame.Visibility = selected && _cameraInput is not null ? Visibility.Visible : Visibility.Collapsed;
+        _frame.IsEnabled = selected && canFrameSelection;
         if (selected)
         {
             var index = inspection!.SelectedNodeIndex!.Value;
@@ -336,6 +384,33 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         RunCommand(static view => view.ClearInspection());
     }
 
+    /// <summary>Frames the current selected placement without replacing selection, history or playback.</summary>
+    /// <param name="sender">The retained framing button.</param>
+    /// <param name="args">The native invocation.</param>
+    private void OnFrame(object sender, RoutedEventArgs args)
+    {
+        RunCommand(_ =>
+        {
+            if (IsCameraCurrent()) _cameraInput!.FrameSelection();
+        });
+    }
+
+    /// <summary>Rejects an input rebound to another request even before its queued notification arrives.</summary>
+    /// <returns>Whether the original camera binding still belongs to the observed view.</returns>
+    private bool IsCameraCurrent()
+    {
+        return _view is not null && _cameraInput is { } input && input.IsBoundToView(_view) &&
+               input.BindingIdentity == _cameraBinding;
+    }
+
+    /// <summary>Refreshes framing availability when the borrowed camera binding or mode changes.</summary>
+    /// <param name="sender">The observed camera input.</param>
+    /// <param name="args">Its state notification.</param>
+    private void OnCameraChanged(object? sender, EventArgs args)
+    {
+        if (!_disposed && ReferenceEquals(sender, _cameraInput)) RefreshState();
+    }
+
     /// <summary>Invokes only an explicit producer callback with a freshly revalidated source-domain selection.</summary>
     /// <param name="sender">The optional source navigation button.</param>
     /// <param name="args">The native invocation.</param>
@@ -372,9 +447,11 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         _source.Content = _strings.GetString("SceneInspection.OpenSource");
         AutomationProperties.SetName(_back, (string)_back.Content);
         AutomationProperties.SetName(_clear, (string)_clear.Content);
+        AutomationProperties.SetName(_frame, _strings.GetString("SceneInspection.Frame"));
         AutomationProperties.SetName(_source, (string)_source.Content);
         ToolTipService.SetToolTip(_back, _strings.GetString("SceneInspection.BackHelp"));
         ToolTipService.SetToolTip(_clear, _strings.GetString("SceneInspection.ClearHelp"));
+        ToolTipService.SetToolTip(_frame, _strings.GetString("SceneInspection.FrameHelp"));
         ToolTipService.SetToolTip(_source, _strings.GetString("SceneInspection.OpenSourceHelp"));
     }
 

@@ -55,6 +55,32 @@ internal static class SceneGranny2ImageRefinement
         }
     }
 
+    /// <summary>Retains an exact Float32 store of an explicitly precision-rounded native register when its full range proves representability.</summary>
+    /// <param name="value">The completed result of Round at the supplied precision, never an unrounded node inferred from its endpoints.</param>
+    /// <param name="precision">The original operation precision that produced this register.</param>
+    /// <returns>The original admitted store, optionally with the unchanged incoming runtime error as a second bound.</returns>
+    /// <remarks>
+    /// Original store admission always runs first. A PC24 register has at most 24 significand bits; every such
+    /// value within either normal Float32 half-line, or exactly zero, is already representable by Float32.
+    /// Its store therefore adds no error. The full widened runtime range must establish that premise, including
+    /// incoming error; ideal endpoints alone are insufficient. PC53, subnormal, zero-crossing and overflowing
+    /// domains retain the complete original store proof. This constant-time refinement changes no reference,
+    /// derivatives, native operation, store, rounding mode or domain admission, and allocates no retained state.
+    /// </remarks>
+    internal static Node StoreRoundedRegister(Node value, SceneGranny2Precision precision)
+    {
+        var original = value.StoreFloat32();
+        if (precision != SceneGranny2Precision.Pc24 || !original.IsFinite || !value.IsFinite) return original;
+        const double minimumNormal = 1.1754943508222875E-38;
+        var zero = value.Error.Equals(0d) && value.Value.Low.Equals(0d) && value.Value.High.Equals(0d);
+        var low = value.LowInclusive;
+        var high = value.HighInclusive;
+        var normal = low >= minimumNormal && high <= float.MaxValue ||
+                     low >= -float.MaxValue && high <= -minimumNormal;
+        if (!zero && !normal) return original;
+        return new Node(value.Value, value.First, value.Second, Math.Min(original.Error, value.Error));
+    }
+
     /// <summary>Intersects independently proved images without changing the original discrete source grid or tied endpoint bits.</summary>
     /// <param name="original">The original admitted operation image.</param>
     /// <param name="reference">An equivalent exact-real expression enclosing the same source inputs.</param>

@@ -114,6 +114,33 @@ public sealed class SceneMaterial
     /// </summary>
     public SceneTextureBinding? TransmissionTexture { get; init; }
 
+    /// <summary>The intensity of the independent clearcoat layer, in [0,1]; zero disables its contribution.</summary>
+    public float ClearcoatFactor { get; init; }
+
+    /// <summary>The clearcoat roughness multiplier, in [0,1], independent of the base material's roughness.</summary>
+    public float ClearcoatRoughnessFactor { get; init; }
+
+    /// <summary>The linear clearcoat intensity multiplier in the red channel; an absent texture supplies one.</summary>
+    public SceneTextureBinding? ClearcoatTexture { get; init; }
+
+    /// <summary>The linear clearcoat roughness multiplier in the green channel; an absent texture supplies one.</summary>
+    public SceneTextureBinding? ClearcoatRoughnessTexture { get; init; }
+
+    /// <summary>The clearcoat's independent linear tangent-space normal map, if any.</summary>
+    /// <remarks>An absent map uses the surface normal without inheriting the base material's normal texture.</remarks>
+    public SceneTextureBinding? ClearcoatNormalTexture { get; init; }
+
+    /// <summary>The finite multiplier applied to the clearcoat normal map's tangent-plane components.</summary>
+    public float ClearcoatNormalScale { get; init; } = 1f;
+
+    /// <summary>Whether any portable clearcoat value differs from an absent layer's defaults.</summary>
+    /// <remarks>Map declarations remain present even when their factor is zero; source extension presence is separate.</remarks>
+#pragma warning disable S1244 // Authored defaults are exact sentinels; a tolerance would erase a declared material value.
+    public bool HasClearcoat => ClearcoatFactor != 0f || ClearcoatRoughnessFactor != 0f ||
+                               !ClearcoatNormalScale.Equals(1f) || ClearcoatTexture is not null ||
+                               ClearcoatRoughnessTexture is not null || ClearcoatNormalTexture is not null;
+#pragma warning restore S1244
+
     /// <summary>The specular strength binding, if any, read from the alpha channel as `KHR_materials_specular` defines.</summary>
     public SceneTextureBinding? SpecularTexture { get; init; }
 
@@ -157,11 +184,14 @@ public sealed class SceneMaterial
     /// <remarks>
     ///     An unlit surface has no lighting channels in the supported export path.
     ///     <see cref="SceneValidation.Validate" /> rejects these maps, active specular color, emission, nondefault emission
-    ///     strength
-    ///     nonzero transmission and nondefault index of refraction on an unlit material to prevent silently discarding them.
+    ///     strength, nonzero transmission, clearcoat and nondefault index of refraction on an unlit material to prevent silently
+    ///     discarding them.
     /// </remarks>
     public bool HasLightingMaps => NormalTexture is not null || MetallicRoughnessTexture is not null
                                                              || TransmissionTexture is not null
+                                                             || ClearcoatTexture is not null
+                                                             || ClearcoatRoughnessTexture is not null
+                                                             || ClearcoatNormalTexture is not null
                                                              || SpecularTexture is not null
                                                              || SpecularColorTexture is not null
                                                              || OcclusionTexture is not null

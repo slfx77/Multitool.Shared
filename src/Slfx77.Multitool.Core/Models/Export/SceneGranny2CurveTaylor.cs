@@ -79,7 +79,7 @@ internal static class SceneGranny2CurveTaylor
             else GatherNumeric(curve, selected, controls);
             Span<Node> blended = stackalloc Node[4];
             Blend(curve, selected, Node.Parameter(Bound.FromBounds(start, stop), 0), controls, blended, precision);
-            for (var lane = 0; lane < curve.ComponentCount; lane++) result[lane] = Store(blended[lane]);
+            for (var lane = 0; lane < curve.ComponentCount; lane++) result[lane] = Store(blended[lane], precision);
             if (quaternion) Normalize(blended, result, precision);
         }
         for (var lane = 0; lane < curve.ComponentCount; lane++) result[lane].RequireFinite();
@@ -134,11 +134,11 @@ internal static class SceneGranny2CurveTaylor
 
         var earlier = curve.Times[Math.Max(0, selected - 2)];
         var next = curve.Times[Math.Min(curve.ControlPointCount - 1, selected + 1)];
-        delta = Store(delta);
-        var u = Store(Divide(delta, divisor, precision));
+        delta = Store(delta, precision);
+        var u = Store(Divide(delta, divisor, precision), precision);
         var v = Divide(Round(time.Subtract(Node.Constant(earlier)), precision),
             arithmetic.Subtract(current, earlier), precision);
-        var mix = Store(Round(Round(u.Add(v), precision).Subtract(Round(v.Multiply(u), precision)), precision));
+        var mix = Store(Round(Round(u.Add(v), precision).Subtract(Round(v.Multiply(u), precision)), precision), precision);
         var final = Round(Divide(delta, arithmetic.Subtract(next, previous), precision).Multiply(u), precision);
         var firstWeight = Round(Node.Constant(1).Subtract(mix), precision);
         var secondWeight = Round(mix.Subtract(final), precision);
@@ -200,7 +200,7 @@ internal static class SceneGranny2CurveTaylor
         norm = Round(norm.Add(Round(blended[3].Multiply(blended[3]), precision)), precision);
         var factor = Round(Round(Node.Constant(3).Subtract(norm), precision).Multiply(Node.Constant(.5)), precision);
         for (var lane = 0; lane < 4; lane++)
-            stored[lane] = Store(Round(factor.Multiply(stored[lane]), precision));
+            stored[lane] = Store(Round(factor.Multiply(stored[lane]), precision), precision);
     }
 
     /// <summary>Divides the reference and derivatives by one actual positive native constant before charging division.</summary>
@@ -219,13 +219,14 @@ internal static class SceneGranny2CurveTaylor
             (Bound.Exact(value.Error) / denominator).High), precision);
     }
 
-    /// <summary>Charges only an explicit Float32 store and rejects an unavailable finite additional proof.</summary>
-    /// <param name="value">The pre-store reference, derivatives and complete register error.</param>
+    /// <summary>Admits an explicit Float32 store and retains proved representability of its rounded native register.</summary>
+    /// <param name="value">The original rounded register; blend correlation changes only its ideal reference enclosures.</param>
+    /// <param name="precision">The explicit Round precision retained by every caller, including after blend correlation.</param>
     /// <returns>The unchanged reference derivatives with the store's additional rounding allowance.</returns>
     /// <exception cref="NotSupportedException">The widened register value has no finite stored certificate.</exception>
-    private static Node Store(Node value)
+    private static Node Store(Node value, SceneGranny2Precision precision)
     {
-        var result = value.StoreFloat32();
+        var result = StoreRoundedRegister(value, precision);
         result.RequireFinite();
         return result;
     }

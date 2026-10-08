@@ -1,18 +1,66 @@
 # Architecture planning and one-application-at-a-time migration
 
-This September 14 sequencing refinement, updated September 20, belongs to the
+This September 14 sequencing refinement, updated October 7, belongs to the
 existing Shared Multitool Foundation program. It preserves all six milestones, the original requirement
 identifiers, TB1–TB6, accepted implementation, independent application releases,
 and every unfinished feature and acceptance obligation. It changes how the work
 is planned and completed, without starting a replacement program.
+
+## October 7 progress-reconciled completion plan
+
+The owner approved three coordinated work tracks:
+
+1. **Application migration:** finish AWE's common workflows, then migrate
+   Neversoft, Bethesda and Oregon Trail.
+2. **Shared rendering and conversion fidelity:** continue advanced animation,
+   materials, programmable native rendering and independent GLB/Blender export
+   qualification alongside application migration.
+3. **Acceptance and release readiness:** finish deferred GUI checks, platform
+   validation, quality remediation and ownership/distribution licensing.
+
+Advanced animation fidelity does not block unrelated Neversoft migration. When
+AWE's common implementation, relevant builds and focused portable checks pass,
+background Neversoft implementation may begin even if desktop-dependent AWE
+acceptance is queued. Neither advancement nor a scoped passing test declares AWE
+fully migrated. Preserve all original requirement IDs, M1-M6 and TB1-TB6; keep
+each unresolved fidelity, integration and release gate explicitly open.
+
+The nested OMT candidate and bounded ASE follow-up are now committed; see the
+[AWE common implementation handoff](awe-common-implementation-handoff-20261007.md).
+NMT reconciliation and adoption now proceed while the
+[current AWE route matrix](application-migration-workflows.md#awe-route-dispositions)
+keeps remaining acceptance and fidelity visible. Do not repeat the historical
+pilot or completed map/control work. NMT's recovered source and exact Shared
+`00d66df3` adoption are committed; runtime `30490934` integrates texture snapshot
+and export retirement with focused checks and Full builds. Audio source lifetime
+is next. Four original staged deletions and unrelated corpus-test/research changes
+remain preserved; these are not accepted by the migration checkpoint.
+OTV's recorded and working Shared pins still need
+reconciliation before its application pass. Preserve unrelated changes and
+existing behavior.
+
+The retained original sources are now
+`C:/dev/Multitool/Feedback/BMT-NMT-AMT_Notes.txt` and
+`C:/dev/Multitool/Feedback/npc_thumbs.txt`, relocated from the owner's original
+`BMT-NMT-AMT/_Notes.txt` and `MultitoolFeedback/npc/_thumbs.txt` paths. Later
+accepted corrections control: native WinUI, AWE styling, Windows-first codecs,
+Bethesda-derived programmable rendering, actors facing right with supported gaze
+toward the viewer, and props facing bottom-left in isometric portraits.
+
+No desktop interaction is permitted while the owner is using the computer.
+Queue interactive checks until explicit availability; proven windowless renders
+may supply scoped visual evidence. Do not provision an isolated GUI environment
+without a separate setup decision. Keep ordinary changes to affected checks,
+bounded evidence and Git checkpoints. No routine backups, clones, payload copies,
+implicit WSL startup or publication. Full quality and platform obligations remain.
 
 ## Execution order
 
 The all-application architecture review and layout map are complete within their
 recorded static scope. Continue the existing consumer checklists in this order:
 
-1. **AWE:** finish the reference application, using its existing visual design and
-   retained implementation as the starting point.
+1. **AWE:** finish the reference application's common implementation, using its
+   existing visual design and retained implementation as the starting point.
 2. **Neversoft:** adopt the established components and extend them for its verified
    audio/video, archive, scene and animation requirements.
 3. **Bethesda:** integrate its richer records, maps, actors, dialogue and recovery
@@ -20,9 +68,10 @@ recorded static scope. Continue the existing consumer checklists in this order:
 4. **Oregon Trail:** adopt applicable browsing, resource, image, audio, inspection
    and operation presentation. Expose only capabilities it implements.
 
-One application owns the active consumer migration at a time. Shared development,
-fixture preparation, independent review and bounded research can support that
-application concurrently. Read-only compatibility checks may inspect all consumers.
+One application owns active common-consumer implementation at a time. Shared
+fidelity, fixture preparation, independent review and bounded research may proceed
+concurrently; deferred acceptance may still concern an earlier consumer. Read-only
+compatibility checks may inspect all consumers.
 The other application checkpoints remain usable and pinned; they do not receive
 routine partial UI migrations while awaiting their turn. An urgent regression can
 receive a narrowly recorded repair without changing the migration order.
@@ -191,12 +240,21 @@ their existing supported workflows. Corpus coverage alone is insufficient, and
 relabeling formerly supported behavior as unsupported does not close migration.
 Prioritize renderer features required by the active application; richer Bethesda
 lighting and world features remain in scope without becoming unrelated AWE gates.
+The October 7 sequence also separates advanced AWE export fidelity from unrelated
+Neversoft adoption; it does not waive affected reader, renderer or writer refusal
+rules, losses, tolerances or acceptance requirements.
 
 Use exact submodule pins and direct project references during migration. After
 AWE's applicable integration gates, validate Core/Media package readiness,
 including symbols, source links, dependency identity and notices. Validate WinUI
 and Direct3D12 packaging when their XAML and shader assets are ready. Later NuGet
 adoption is optional; hosting, pushes and public publication remain separate.
+
+An implementation handoff permits the next application's background work after
+common workflow implementation, relevant builds and focused portable checks pass.
+It records the exact source/pin, any retained compatibility backends, deferred GUI
+acceptance, shared fidelity dependencies and release obligations. It is not a
+completed integration or release claim.
 
 An application integration handoff requires a complete committed source checkpoint
 with an exact submodule pin; current build and normal startup; end-to-end source,

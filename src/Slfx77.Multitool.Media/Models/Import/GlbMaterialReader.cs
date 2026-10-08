@@ -48,6 +48,9 @@ internal static class GlbMaterialReader
                     ? transmitted
                     : EmptyObject;
             var alpha = material.TryGetProperty("alphaMode", out var mode) ? mode.GetString() : "OPAQUE";
+            GlbMaterialClearcoatReader.Validate(extensions);
+            var clearcoat = extensions.TryGetProperty(GlbMaterialClearcoatReader.ExtensionName, out var coating)
+                ? coating : EmptyObject;
             var value = new SceneMaterial(GlbJson.Name(material, ""),
                 GlbJson.Vector4(pbr, "baseColorFactor", Vector4.One),
                 Binding(pbr, "baseColorTexture", context, defaultSampler), alpha switch
@@ -61,6 +64,12 @@ internal static class GlbMaterialReader
                 IndexOfRefraction = GlbMaterialIorReader.Read(extensions),
                 TransmissionFactor = GlbMaterialTransmissionReader.Read(extensions),
                 TransmissionTexture = Binding(transmission, "transmissionTexture", context, defaultSampler),
+                ClearcoatFactor = GlbJson.Float(clearcoat, "clearcoatFactor", 0),
+                ClearcoatRoughnessFactor = GlbJson.Float(clearcoat, "clearcoatRoughnessFactor", 0),
+                ClearcoatTexture = Binding(clearcoat, "clearcoatTexture", context, defaultSampler),
+                ClearcoatRoughnessTexture = Binding(clearcoat, "clearcoatRoughnessTexture", context, defaultSampler),
+                ClearcoatNormalTexture = Binding(clearcoat, "clearcoatNormalTexture", context, defaultSampler),
+                ClearcoatNormalScale = TextureFactor(clearcoat, "clearcoatNormalTexture", "scale", 1),
                 MetallicFactor = GlbJson.Float(pbr, "metallicFactor", 1),
                 RoughnessFactor = GlbJson.Float(pbr, "roughnessFactor", 1),
                 MetallicRoughnessTexture = Binding(pbr, "metallicRoughnessTexture", context, defaultSampler),

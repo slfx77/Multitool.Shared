@@ -8,9 +8,12 @@ namespace Slfx77.Multitool.Media.IO;
 /// Reads are serialized, bounded to 64 KiB and coalesced across short fragments so BOM detection sees the
 /// same initial bytes as the previous in-memory input. No payload-sized storage or source seeks are required.</remarks>
 /// <param name="source">Readable borrowed input, serialized by the caller.</param>
-/// <param name="fingerprint">Borrowed cancellation owner; publication occurs outside this wrapper.</param>
-/// <param name="length">Optional positive captured file extent; null means consume through actual EOF.</param>
-internal sealed class SourceTextReadStream(Stream source, SourceReadFingerprint fingerprint, long? length) : Stream
+/// <param name="fingerprint">Optional borrowed cancellation owner; publication occurs outside this wrapper.</param>
+/// <param name="length">Optional captured remaining extent; null means consume through actual EOF.</param>
+/// <param name="maximumBytes">Optional encoded byte budget; an unknown extent requires an EOF probe at this limit.</param>
+/// <param name="cancellationToken">Optional operation cancellation in addition to the transcript lifetime.</param>
+internal sealed class SourceTextReadStream(Stream source, SourceReadFingerprint? fingerprint, long? length,
+    int? maximumBytes = null, CancellationToken cancellationToken = default) : Stream
 {
     private const int MaximumReadBytes = 64 * 1024;
     private readonly IncrementalHash _hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
@@ -62,19 +65,31 @@ internal sealed class SourceTextReadStream(Stream source, SourceReadFingerprint 
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (_completed) throw new InvalidOperationException("The text input hash has already been completed.");
-        fingerprint.ThrowIfCancellationRequested();
+        CheckCancellation();
         var count = Math.Min(buffer.Length, MaximumReadBytes);
         if (count > 0 && length is { } extent)
         {
             count = (int)Math.Min(count, extent - BytesRead);
             if (count == 0) _atEnd = true;
         }
+        if (count > 0 && maximumBytes is { } limit)
+        {
+            count = (int)Math.Min(count, limit - BytesRead);
+            if (count == 0 && !_atEnd)
+            {
+                Span<byte> extra = stackalloc byte[1];
+                var read = source.Read(extra);
+                CheckCancellation();
+                if (read != 0) throw new NotSupportedException("The encoded source exceeds the input byte budget.");
+                _atEnd = true;
+            }
+        }
         var total = 0;
         while (total < count && !_atEnd)
         {
-            fingerprint.ThrowIfCancellationRequested();
+            CheckCancellation();
             var read = source.Read(buffer.Slice(total, count - total));
-            fingerprint.ThrowIfCancellationRequested();
+            CheckCancellation();
             if (read == 0)
             {
                 if (length is not null) throw new EndOfStreamException("The encoded text file was truncated while reading.");
@@ -94,10 +109,17 @@ internal sealed class SourceTextReadStream(Stream source, SourceReadFingerprint 
     internal void CompleteHash(Span<byte> destination)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        fingerprint.ThrowIfCancellationRequested();
+        CheckCancellation();
         if (!_atEnd || _completed) throw new InvalidOperationException("The text input has not completed one full read.");
         _hash.GetHashAndReset(destination);
         _completed = true;
+    }
+
+    /// <summary>Checks the independent operation and borrowed transcript lifetimes without linking their owners.</summary>
+    private void CheckCancellation()
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        fingerprint?.ThrowIfCancellationRequested();
     }
 
     /// <summary>Performs no work because this read-only stream buffers no writes.</summary>

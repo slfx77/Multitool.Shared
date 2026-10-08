@@ -460,9 +460,29 @@ internal static class BlendAdmission
             }
 
             if (material.Source is { } source)
+            {
                 rows.Add(Row(target, "source", ModelFidelityOutcome.Metadata, BlendReasonCodes.MaterialSource,
                     F(
                         $"Source values and {source.Layers.Count} layers of '{Clip(material.Name)}' carried verbatim as mt_material_source.")));
+            }
+            if (BlendClearcoat.IsDeclared(material))
+            {
+                var limitation = BlendClearcoat.Limitation(material);
+                rows.Add(Row(target, "clearcoat",
+                    limitation is null ? ModelFidelityOutcome.Converted : ModelFidelityOutcome.Degraded,
+                    limitation is null ? BlendReasonCodes.Clearcoat : BlendReasonCodes.ClearcoatUnsupported,
+                    limitation ?? "Independent linear-red coat weight, linear-green roughness and tangent-space normal feed Principled Coat with IOR 1.5 and white tint. An absent coat map uses the surface normal, independently of the base normal map. This is a material conversion; complete rendered parity remains unverified."));
+                if (limitation is null && material.Source is null)
+                {
+                    var coatRoute = BlendPremultipliedTexels.Route(material);
+                    AddSlotRow(target, "textures/clearcoat", material.ClearcoatTexture,
+                        "Coat Weight (linear red times factor)", document, packing, coatRoute, rows);
+                    AddSlotRow(target, "textures/clearcoatRoughness", material.ClearcoatRoughnessTexture,
+                        "Coat Roughness (linear green times factor)", document, packing, coatRoute, rows);
+                    AddSlotRow(target, "textures/clearcoatNormal", material.ClearcoatNormalTexture,
+                        "Coat Normal (independent tangent space)", document, packing, coatRoute, rows);
+                }
+            }
             if (material.Unlit)
                 rows.Add(Row(target, "shading", ModelFidelityOutcome.Exact, BlendReasonCodes.ShadingUnlit,
                     "Unlit surface: emission-only graph with no lighting response."));
@@ -758,6 +778,9 @@ internal static class BlendAdmission
                 BlendReasonCodes.LayerMetallicRoughness, "Principled inputs through the declared swizzle."),
             SceneTextureLayerRole.Transmission => (ModelFidelityOutcome.Converted, BlendReasonCodes.LayerTransmission,
                 "linear-red transmission through its source equations into Principled Transmission Weight; full rendered parity remains unverified."),
+            SceneTextureLayerRole.Clearcoat or SceneTextureLayerRole.ClearcoatRoughness or
+                SceneTextureLayerRole.ClearcoatNormal => (ModelFidelityOutcome.Converted, BlendReasonCodes.Clearcoat,
+                    "independent coat input through the admitted source occurrence; see the material clearcoat row for combined-closure admission and unverified rendered parity."),
             SceneTextureLayerRole.Parallax => (ModelFidelityOutcome.Degraded, BlendReasonCodes.LayerParallaxUnwired,
                 "image packed but not wired."),
             _ => (ModelFidelityOutcome.Degraded, BlendReasonCodes.LayerEnvironmentUnwired,

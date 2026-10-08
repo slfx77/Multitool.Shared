@@ -42,12 +42,17 @@ internal static class SceneAnimatedMaterialSource
         if (summary.Issues.Count != 0)
             throw Unsupported(materialIndex,
                 $"source material lowering for {summary.Issues[0].Feature}: {summary.Issues[0].Description}");
+#pragma warning disable S1244 // Animation reuses these scalars only when the original and lowered declarations agree exactly.
         if (source.BaseColor != material.BaseColor ||
             (source.SpecularColor ?? material.SpecularColorFactor) != material.SpecularColorFactor ||
             (source.EmissiveColor ?? material.EmissiveFactor) != material.EmissiveFactor ||
-            (source.EmissiveMultiplier ?? material.EmissiveStrength) != material.EmissiveStrength)
+            (source.EmissiveMultiplier ?? material.EmissiveStrength) != material.EmissiveStrength ||
+            (source.ClearcoatFactor ?? 0) != material.ClearcoatFactor ||
+            (source.ClearcoatRoughnessFactor ?? 0) != material.ClearcoatRoughnessFactor ||
+            (source.ClearcoatNormalScale ?? 1) != material.ClearcoatNormalScale)
             throw Unsupported(materialIndex,
                 "source factors differ from their portable defaults and require animated factor lowering");
+#pragma warning restore S1244
         for (var index = 0; index < source.Layers.Count; index++)
         {
             var layer = source.Layers[index];
@@ -84,7 +89,7 @@ internal static class SceneAnimatedMaterialSource
         return found;
     }
 
-    /// <summary>Selects the eight shader maps without assigning unsupported source roles a fallback.</summary>
+    /// <summary>Selects the eleven shader maps without assigning unsupported source roles a fallback.</summary>
     /// <param name="material">The source-retaining portable material summary.</param>
     /// <param name="role">The exact declared source purpose.</param>
     /// <returns>The corresponding native map, or null when absent or unsupported.</returns>
@@ -100,6 +105,9 @@ internal static class SceneAnimatedMaterialSource
             SceneTextureLayerRole.Glow => material.EmissiveTexture,
             SceneTextureLayerRole.SpecularColor => material.SpecularColorTexture,
             SceneTextureLayerRole.Transmission => material.TransmissionTexture,
+            SceneTextureLayerRole.Clearcoat => material.ClearcoatTexture,
+            SceneTextureLayerRole.ClearcoatRoughness => material.ClearcoatRoughnessTexture,
+            SceneTextureLayerRole.ClearcoatNormal => material.ClearcoatNormalTexture,
             _ => null
         };
     }
@@ -112,7 +120,8 @@ internal static class SceneAnimatedMaterialSource
         var mask = layer.Role switch
         {
             SceneTextureLayerRole.BaseColor => 15,
-            SceneTextureLayerRole.Occlusion or SceneTextureLayerRole.Transmission => 1,
+            SceneTextureLayerRole.Occlusion or SceneTextureLayerRole.Transmission or SceneTextureLayerRole.Clearcoat => 1,
+            SceneTextureLayerRole.ClearcoatRoughness => 2,
             SceneTextureLayerRole.MetallicRoughness => 6,
             SceneTextureLayerRole.Specular => 8,
             _ => 7

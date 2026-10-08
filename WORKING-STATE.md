@@ -1,13 +1,637 @@
 # Current implementation work
 
-Updated October 7, 2026. The six-milestone completion program, original
-requirement identifiers and TB1-TB6 remain active and incomplete. AWE is the
-active Foundation consumer; migrate AWE, then Neversoft, Bethesda and Oregon Trail.
+Updated October 8, 2026. The six-milestone completion program, original
+requirement identifiers and TB1-TB6 remain active and incomplete. AWE's common
+implementation checkpoint is handed off. Neversoft is the active Foundation
+consumer, followed by Bethesda and Oregon Trail.
 The owner authorized Foundation to take pending Shared work on September 27;
 Bethesda's resumed application work is recorded in the canonical mailbox. Shared implementation,
 consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
+
+**Shared world-viewer contracts integrated (October 7).** Canonical **bb441a462ec9dc81bcdf451ab575c238940095a7**
+merges Bethesda S1 **f8bd81f4** and repairs streamed rotated-footprint query reach
+and both raster byte-admission overflows. All **78 Maps/Worlds tests pass**; Full
+builds pass with existing diagnostic debt. The [integration receipt](docs/validation/world-viewer-s1-integration-20261007.md)
+records the source and validation boundary. This is portable contract integration;
+viewer adoption, visual/performance parity and release readiness remain open.
+Claim A map markers/legend proceeds on the peer-owned branch using a full-identity
+bridge to existing inspection targets. NMT/AWE pins remain **00d66df3**; no desktop
+automation or peer branch/pin changes. Integration jobs are terminal and claims released.
+
+**Active: Neversoft workflow migration (October 8).** Script export runtime
+**264b1bdb35f8fedbfdc7cc2046c13b8493ff2feb**, receipt **ecbdf1bf**, retains recorded/working Shared
+**00d66df3435dcf09575db0dabeffde7986f3942e**. The preceding bitmap **a25baa25**,
+Audio/Textures **dc8bcc11**, STR **e228a5c8** and VID1 **f1144d1e** remain preserved.
+All fourteen script source/test files are committed; owned jobs are terminal.
+Original staged deletions and unrelated source/research/README changes remain.
+
+**Delivered:** GUI and CLI execute the same QB/TRG export adapter through existing
+Shared executable contracts. Shared sequential execution and exclusive admission
+replace the GUI's private loop/gate. Captured rows, cached parses and output plans
+survive navigation. Source/job generations reject stale UI updates; per-item errors
+appear in tooltips/accessibility help; canceled rows settle. The window drains
+exports, scans and detail workers; navigation retains the pane and selection.
+Existing catalog formats and CLI discovery, naming, defaults, statistics and exits
+remain; CLI empty-QB rejection stays distinct from the existing GUI policy.
+
+**Verified:** All **45 focused tests pass, zero skipped**, including eleven new
+operation cases, exact legacy output comparisons, cached parses, partial failures,
+cancellation and buffered ZIP input after archive disposal/deletion. Full portable
+initial **949 warnings/1 error**, final test build **617/0** with application
+**311/0**. Windows initial missing namespace caused C#/XAML cascades, then **324/0**,
+finally **318/0** after six introduced findings were repaired. No final diagnostics
+in owned files; repository-wide debt remains. The fourteen-source/three-payload
+manifest is `TestOutput/nmt-reconciliation-20261007/script-source-manifest.json`.
+The [application receipt](../NeversoftMultitool/docs/foundation-reconciliation-20261007.md)
+links final logs and preserves initial failures.
+
+**Next:** Script source-session and structured presentation adoption must preserve
+the existing DDX/BON/ZIP/CUT coverage. Continue remaining common operations and
+native scenes without blocking on advanced AWE animation or unavailable desktop
+access. No Shared runtime or peer map/gallery/exact-rest overlap in this slice.
+
+**Open:** Actual script export/cancel/replacement/error/language/navigation/shutdown
+interaction; archive session borrowing and whole-script buffering; synchronous
+parser cancellation latency. Prior bitmap/media GUI, allocations, additional codec
+tracks, source/presentation consolidation, native fidelity, quality and platform/
+release acceptance remain open. No active runtime claims, desktop interaction,
+WSL, backups, payload copies or publication.
+
+AWE remains clean at **0a7873b9c1f13c3617ccf12bd6011e608b0d4e5c**, pin
+**00d66df3**, with its [committed handoff](docs/awe-common-implementation-handoff-20261007.md).
+Advanced animated export, broader rendering, quality and release work remain
+independent tracks. Shared inherited edits and Bethesda claims/source/pins are
+preserved. All M1-M6/TB1-TB6 remain active; GUI acceptance awaits explicit availability.
+
+**Nested OMT preview delivered (October 7).** AWE **7c7da86** adopts Shared
+**defb726a8d27473236622f6545d27afd1a52cbd9** and connects embedded OMT containers
+to the original Models appearance builder. Native shape selection preserves the
+outer occurrence, exact directory ordinal and byte fingerprint. Preview, artwork,
+source retirement and export checks remain separate; ambiguous automatic choices
+report unsupported rather than leaving thumbnail workers failed.
+
+All **105 focused AWE tests pass**, with three explicit fixtures unrun; **seven
+Shared range-stream tests pass**. Final Full portable build: zero warnings/errors;
+Full x64 Windows build: 747 existing dependency warnings, zero errors, no changed-file
+diagnostics. [Local logs](TestOutput/archive-nested-model-preview-20261007/) retain
+the first two test-oracle failures and their successful corrections. GUI selector,
+keyboard, language, replacement and real-game visual acceptance remain open.
+No GUI launch/input, WSL, backup, payload copy or publication occurred.
+
+**Desktop interaction restriction (October 7).** Do not launch or manipulate GUI
+windows, change focus, open menus/dialogs, or send desktop input while the owner is
+playing a game or otherwise using the computer. Wait for explicit desktop
+availability before interactive checks. Use portable tests and proven windowless
+rendering in the meantime. Targeted UI Automation can avoid simulated input for
+some controls, but it is not a guarantee against focus changes. Full interactive
+testing needs an isolated Windows session or VM, separately authorized. All owned
+test windows are closed; no system settings were changed.
+
+**Archive model conversion delivered (October 7).** AWE **88f9b28** adds
+Files checked model conversion and explicit `mesh convert --archive`; receipt
+**b7a1ea0**. Shared runtime and recorded/working AWE pin remain **f5432ca8**.
+The common discovery adapter preserves original archive record occurrences,
+inner OMT ordinals, companion identities and collision-safe output paths. Existing
+Shared writers and jobs execute both routes. Sequential OMT staging retires per
+record. Failed reader cleanup retains its original source and explicit retry owner.
+
+All **96 focused tests pass**, including 15 new cases and independently read GLB
+geometry/artwork from compressed duplicate CAB records. Final Full portable and
+x64 Windows incremental builds report **zero warnings/errors**. An actual portable
+CLI invocation exports two distinct 13,016-byte GLBs from the existing duplicate
+OMT fixture with exit code 0 and unchanged source bytes. The initial seven analyzer
+warnings and initial passing run remain recorded; actionable findings were repaired.
+
+[Committed receipt](../AweMultitool/docs/validation/awe-archive-model-conversion-20261007.json)
+identifies source/payload hashes, scope, reviews and
+[small local evidence](TestOutput/archive-model-conversion-20261007/) (about 127 KiB).
+No GUI was launched or controlled. New Files flyout interaction, keyboard, language,
+layout and source-replacement acceptance remain open until explicit desktop
+availability. The same Reporter animation bound remains above 0.0005; static
+review found no proven safe shortcut, and no unchanged full export was repeated.
+Archive Blender/runtime, real-game visual, full animation, platform, release and
+all remaining M1-M6/TB1-TB6 gates remain open. Application source is committed and
+clean; owned jobs are terminal and runtime claims released. Peer source/pins and
+inherited Shared changes remain preserved. No backup, payload copy, WSL or publication.
+
+**Folder conversion and export retirement delivered (October 7).** AWE
+**68193a8** adds recursive model conversion; **3458208** retains package/JSON
+sources after repeated cleanup failures. Shared runtime and the exact recorded/
+working AWE pin remain **f5432ca8**. No canonical Shared runtime, peer source or
+other consumer pin changed.
+
+Folder discovery uses the existing content probes, bounded metadata and strict
+OMT directory reader. Every original shape ordinal stays distinct, including
+extensionless containers and duplicate names/IDs. Companion-root identities are
+independent of output-relative paths; frozen Granny options apply to Granny
+inputs. Non-model companions remain available without reserving output names.
+The existing Shared planner, writers and per-item reporting execute the batch.
+Package/JSON export now uses the same retained-input owner as conversion.
+Repeated cleanup failure retains the source for an explicit retry; successful
+releases are not repeated. JSON still refuses publication after an original
+dump or cleanup failure, while a published package retains its byte accounting.
+
+Final Full-profile incremental portable and x64 Windows builds have **zero
+warnings/errors**. All **86 focused tests pass**, including 13 new cases for
+discovery, actual output geometry, partial failures, source protection, cancellation
+and repeated retirement. An actual portable CLI invocation produces two distinct
+12,404-byte GLBs and reports one malformed source with exit code 1. Original
+source hashes are unchanged. No GUI was launched or controlled; the Windows
+event wiring is compiled and reviewed, with interaction acceptance still open.
+
+[Committed receipt](../AweMultitool/docs/validation/awe-directory-conversion-retirement-20261007.json)
+(AWE **cb67a3f**) records exact source/payload hashes and
+[local logs/output](TestOutput/model-directory-retirement-20261007/). The initial
+analyzer warning and passing test run remain preserved; the warning was repaired
+before final builds. Application source is committed and clean, runtime claims
+are released, and all owned jobs are terminal. No backup, payload copy, WSL or
+publication. Folder Blender/runtime, archive expansion, broader animation/rendering,
+Linux/macOS, release and all remaining M1-M6/TB1-TB6 gates remain open.
+
+**Checked model conversion delivered (October 7).** Shared **f5432ca8** and AWE
+**339ea0f** connect checked model inputs to the existing shared writers. Frozen
+per-input reader choices preserve exact OMT shape ordinals and original source
+identity; independent output mappings retain relative paths. AWE now indexes all
+sibling ASE directories and retains failed input cleanup for an explicit retry.
+Checks stay independent of preview focus and search. Source leases survive
+admitted jobs; stale preview results are suppressed.
+
+**83 Core and 55 AWE focused tests pass.** Final affected Full incremental portable
+and Windows builds report zero warnings/errors; existing Shared diagnostic debt
+remains. Seven actual GUI checks pass on synthetic ASE inputs: two distinct GLBs
+retain their relative folders and requested dimensions, while one malformed input
+fails individually. Checks/search/focus survive language changes, original sources
+are unchanged, settings are restored, and the app exits normally. Two native
+window captures were visually reviewed. These checks do not establish real-game
+rendering, batch Blender, full animation, or release acceptance.
+
+The [committed consumer receipt](../AweMultitool/docs/validation/awe-checked-model-conversion-20261007.json)
+(AWE **fc77957**) records exact source/payload identities, outputs, earlier failures
+and limits. [Local logs](TestOutput/checked-model-conversion-20261007/) and
+[pseudo-localized command capture](TestOutput/checked-model-conversion-20261007/gui6/checked-command-pseudo.png)
+retain about 1.93 MiB of evidence. Runtime claims are released; owned jobs/windows
+are terminal. AWE source and exact recorded/working pin are committed and clean.
+Inherited Shared changes and Bethesda ownership/pins are preserved. The Reporter
+animation still declines at 0.000554290 versus 0.0005; no unchanged full export
+was repeated. All M1-M6/TB1-TB6 and release gates remain incomplete.
+
+**Native curve/pose storage and visible AWE capture (October 7).**
+
+Shared **465bc4e8** and AWE **9349962** apply the proven PC24 rounded-register
+store rule to `SceneGranny2CurveTaylor.cs` and `SceneGranny2SrtTaylor.cs`.
+These curve/pose bounds feed the original native source-frame path; source
+arithmetic, derivatives, admission, PC53/underflow behavior and work limits remain
+unchanged. Six new curve/SRT cases join the existing focused coverage: **87 pass**.
+Full builds pass with existing warning debt: Shared Core tests **749/0**, AWE
+portable **537/0**, x64 Windows **747/0** (warnings/errors). No diagnostic names
+the changed runtime or new test file. AWE recorded/working pins both equal
+465bc4e8; the application source and pin are committed and clean.
+
+The original Reporter window [00000000,345A740F] with all 116 repair-key bits
+and the historical source-work floor still declines at vertex 137. Its position
+bound is **0.000554290153025817**, versus the preceding current-payload
+0.000554823488360669 and unchanged **0.0005** limit. The probe completes in
+4.85 seconds. This small improvement does not qualify the whole animation;
+no full conversion was repeated. [Exact payload/window result](TestOutput/near-zero-position-20261007/pc24-curve-store-1/probe.json)
+and [build/test logs](TestOutput/pc24-curve-store-20261007/) retain current source,
+built assembly identities, prior comparison and unchanged limits.
+
+The actual AWE palette window now has a **visible screenshot**, reviewed at
+1500 x 940: native shell, rounded panels, image controls and the eight-entry
+palette flyout with keyboard focus. All six interaction checks pass; settings
+were restored and the window exited normally. [Screenshot](TestOutput/palette-inspection-20261007/awake-display-1/source-palette.png)
+and [result](TestOutput/palette-inspection-20261007/awake-display-1/result.json)
+identify AWE 9b6818c / Shared dd246885, before this numerical-only change.
+Display sleep is a plausible capture dependency, not a proven sole cause.
+Broader DPI, themes and resizing remain open; this is not animation/export
+visual acceptance. No operating-system or capture-service settings changed.
+
+Runtime claims are released and all owned jobs/windows are terminal. Inherited
+Shared changes and Bethesda ownership/pins are preserved. Next: remaining
+hierarchy-bound error, without relaxing accuracy/work limits or repeating an
+unchanged full export. All M1-M6/TB1-TB6 and release gates remain incomplete.
+No payload copy, routine backup, WSL or publication.
+
+**Native animation store refinement (October 7).**
+
+Shared **dd246885** and AWE **9b6818c** retain original Float32 store admission
+while removing duplicate storage error only for explicitly rounded PC24 registers
+whose complete runtime range proves exact representability. PC53, subnormal,
+zero-crossing, uncertain and overflowing domains keep their original behavior.
+The two runtime files are `SceneGranny2ImageRefinement.cs` and
+`SceneGranny2NormalizedComponentImages.cs`; 12 new boundary cases join existing
+component, rotation, point, normalization and pose coverage. All 75 focused cases
+pass. Full builds pass with existing warning debt: Shared Core tests 749/0,
+AWE portable 537/0 and x64 Windows 747/0 (warnings/errors). No changed-file
+diagnostic remains. Recorded and working AWE Shared pins are both dd246885.
+
+The original Reporter window [00000000,345A740F], 116 repair-key bits and historical
+source-work floor were replayed against the current built consumer. Vertex 137
+still declines: position bound **0.000554823488360669**, above unchanged **0.0005**;
+normal bound 0.0017031809850144555 degrees is within unchanged 0.1 degrees.
+The older position bound was 0.000576944457654254. Eleven intervening AWE producer
+changes are recorded, so this is not an isolated before/after attribution. The
+probe took 4.59 seconds and charged 436,094 source work items; no full conversion
+or new animated-export acceptance is claimed.
+
+[Build/test logs](TestOutput/pc24-store-20261007/) and the
+[current window result](TestOutput/near-zero-position-20261007/pc24-store-2/probe.json)
+retain exact sources/payloads and the initial runner-option and stale-manifest
+failures. Runtime claims are released and all owned jobs are terminal. Application
+source/pin are committed and clean; inherited Shared changes are preserved. No
+new GUI/visual claim, payload copy, backup, WSL or publication. Next: remaining
+hierarchy error within the same limits; all M1-M6/TB1-TB6 and release gates remain.
+
+**AWE source palette inspection (October 7).**
+
+Shared runtime **c97f903f** and AWE **5e900c9** deliver the applicable M3 palette
+inspection control. AWE's recorded/working submodule pin is c97f903f. Shared
+`Images/ImagePalettePreview.xaml(.cs)`, `ImagePaletteEntryPresentation.cs`,
+`ImagePreviewControl.xaml(.cs)` and common image strings own the native flyout;
+AWE `CanvasImage`, `OmCvDecoder` and `TexturesTab` supply original source facts.
+Existing Core ScenePalette is reused. RGB16 bytes, duplicate colors, order,
+transparent-index interpretation and legacy white/black override evidence stay
+separate from decoded pixels. No recoloring, palette editing or invented alternate
+palettes. More than 65,536 source entries retain existing decoding/metadata behavior
+without a truncated inspection table.
+
+55 focused decoder/lifetime/admission tests pass (12 new palette cases). Full
+portable 537/0, final canonical Shared 537/0 and consumer Windows 747/0 builds pass;
+these are warning/error counts, not a clean quality gate. No diagnostic remains in
+the new palette types or changed decoder. Existing analyzer debt remains in M6.
+Six actual final-payload GUI checks pass: original source details/duplicates,
+keyboard selection, channel/zoom retention, unopened pseudo-localized flyout,
+non-palette replacement and departure dismissal. Settings restored; normal exit 0.
+[Local execution evidence](TestOutput/palette-inspection-20261007/) retains the
+first incorrect PopupHost assumption, actual inaccessible row-name failure, the
+incorrect native type build failure, and the later successful fixes. Direct
+container metadata replaces reflection-based row bindings. No decoder test rerun
+after UI-only changes. Final AWE DLL SHA256:
+613AFF2FA6CA60C0F749FC83BF4C030AE59505E8C7F2A1C6BADB1111E3A9F03F;
+Shared WinUI DLL: A64DA4145BBB811361EAE866DA67228A7C926B05BED84EE14491F6EF20787BCA.
+
+Both later GUI screenshots were reviewed and still show a black client, so visual
+layout, resizing/DPI and contrast acceptance remain open. Display sleep is a
+plausible lead, not an established sole cause; UIA success does not prove pixels.
+Do not repeat unchanged screenshot attempts as new acceptance. All owned jobs and
+windows are terminal; application tree is clean, runtime claims released and
+inherited Shared changes preserved. About 3.1 MiB local logs/fixture/captures, no
+payload copies, backups, WSL or publication. Continue remaining AWE fidelity,
+including native animated export, then the ordered consumer migrations. All
+unfinished M1-M6/TB1-TB6, platform, quality and release gates remain active.
+
+
+**AWE Recovery thumbnails and level capture (October 7).**
+
+AWE **800b570** adopts the existing Shared gallery, List/Thumbnail preference,
+search, bounded workers and window-owned cache in independent OMT Recovery.
+Canvas artwork uses original borrowed ranges, bounded snapshots and content-hashed
+occurrence/recipe identity. Audio shows cached artwork or music-note fallback and
+verified/unknown duration. Selection, table columns, export order and independent
+recovery inputs remain owned by the existing workflow. Workers drain before scan
+disposal; failed temporary cleanup retains its owner and is retried once.
+
+AWE **28193e1** makes fresh native/auto level capture use the native Levels
+composition and placed verified idles. Explicit web and older copied-state node
+identities keep their compatibility paths. No Shared runtime or pin change:
+recorded and working Shared remain **d6afb7d9**.
+
+55 distinct affected tests pass, including both explicit Negatron corpus cases;
+the latter compare all layers, matrices and positions at start, midway and after
+looping. Final Full portable and x64 Windows builds each have 0 warnings/errors.
+Six actual GUI checks pass: scanning, mode/selection/timing, hidden selected export,
+live pseudo-language/navigation retention, sorting and source replacement. Exported
+16x16 pixels match the fixture; normal shutdown exits 0. The first GUI attempt
+queried a shallow UI tree and failed its duration assertion; corrected direct-tile
+query passes. Earlier analyzer warnings and first run remain in the small
+[local execution logs](TestOutput/recovery-level-20261007/).
+Final GUI payload SHA-256: E04516B74DF653DC80231EAC07D337AA7136642FFDCE077F8E8A6E945E171FA0.
+
+The [actual native Negatron level render at 0.5 seconds](TestOutput/recovery-level-20261007/negatron-level-050.png)
+was reviewed. The GUI screenshot remains black, so visual acceptance is open;
+display sleep is plausible but unconfirmed as the sole cause. No new rendered
+animation/export parity claim. All owned jobs/windows are terminal, both application
+changes committed, runtime claims released and inherited Shared dirt preserved.
+Next: continue real-game AWE adoption and obtain usable GUI visual evidence; all
+remaining M1-M6/TB1-TB6, platform, quality and release work stays active. No copies,
+backups, WSL or publication.
+
+
+**Clearcoat adopted in AWE (October 7).**
+
+Canonical Shared **d6afb7d9** carries clearcoat through Core source/dump/composition,
+GLB reading/writing, native material sampling and Blender. Independent R/G/normal
+maps, UV transforms, source values and explicit limitations are retained. The
+coat-only normal path requires its geometry basis; unsupported input is reported.
+Blender uses a version 18 envelope with the existing constructionVersion retained.
+This closes the supported direct-GLB clearcoat browser fallback without an AWE
+runtime duplicate. AWE **e49b37b** records the exact Shared pin and four
+new adapter/export cases. Its existing unknown-extension fixture now explicitly
+creates JSON strings under disabled reflection; all assertions are unchanged.
+
+237 Core, 93 distinct Media, 60 native, 26 Blender portable and one actual Blender
+save/reopen case pass. Media totals retain 47 unchanged earlier property cases;
+the final guard ran 46 cases. Python has 234 distinct passes/one explicit skip
+across its full and repaired focused runs. One unrelated explicit Blender
+integration remains not run. AWE's final 48 cases pass; incremental portable
+Full build is 0/0, Windows Full 747 warnings/0 errors. Initial
+harness/fixture failures are preserved in the
+[exact source/payload receipt](../AweMultitool/docs/validation/awe-clearcoat-20261007.json).
+
+The actual AWE native capture and window both present the synthetic clearcoat
+fixture; framing retains the source and shutdown drains normally. Visual status:
+Native offscreen PNGs reviewed: plain sphere left and clearcoat sphere right in native-front.png, with the independent coat highlight visible. Actual AWE UIA/presentation/framing and shutdown checks pass; the desktop screenshot remains black, so GUI visual acceptance is still open. No game-corpus or Blender rendered-equivalence claim.
+The [native comparison render](TestOutput/clearcoat-20261007/awe-visual1/native-front.png)
+shows the plain sphere on the left and the coated sphere on the right.
+The [GLB](TestOutput/clearcoat-20261007/visual-fixture.glb) is 35,316 bytes;
+the independently tested [Blender file](TestOutput/clearcoat-20261007/blender2/artifacts/clearcoat.blend)
+is 120,587 bytes. No private-game clearcoat or Blender rendered-equivalence claim.
+The GPU vertex stride increases from 128 to 152 bytes and root usage from 56 to 60
+DWORDs including four tables; checked resource budgets remain enforced. Broader
+performance parity is not established.
+
+Earlier same-payload continuity checks at AWE d45d6c6/Shared948bfcf5 pass all seven
+camera, collapse, selection and language-retention assertions twice. Their black
+screenshots remain visually inconclusive; these results do not replace visual
+acceptance or establish display sleep as the sole cause.
+
+All owned code is committed, jobs/windows terminal and claims released. Inherited
+mailbox/docs/lock/license changes and other consumer pins remain preserved. No
+new backup, checkout, payload copy, WSL, setting change or publication. Next:
+continue AWE's remaining real-game Models/Levels adoption; full animation,
+material fidelity, platform, quality and release gates remain open. All original
+M1-M6/TB1-TB6 scope remains active.
+
+
+**Selected-placement framing and dialogue allocation delivered (October 7).**
+
+Shared **948bfcf5** adds the localized, accessible `SceneInspection.Frame`
+command through the existing camera owner. It frames the exact selected node's
+current geometry, using the retained inspection presentation and coherent pose;
+source, surface and binding guards reject stale publication. Ordinary whole-scene
+Frame is unchanged. Five existing native scene files, new SceneSelectionFraming,
+the common catalog and focused test wiring comprise this committed slice.
+
+AWE **80dd3e3** reads only dialogue table header columns during voice resolution,
+preserving original decoded rows, identities, parsing rules and cancellation.
+Its two runtime files and new focused test file are committed. The synthetic
+1,024-row case retains 8,232,960 decoded text bytes while allocating 395,456 bytes
+for resolution; this is an allocation regression, not a timing benchmark.
+
+**72 Shared and 32 AWE focused checks pass, none skipped.** Final Full builds
+pass: AWE portable 0 warnings/errors; Shared Windows 104 existing warnings/0
+errors (incremental); actual AWE Windows 757 existing warnings/0 errors. All
+three introduced diagnostics were fixed. Original invalid reporter invocation
+and billboard test-oracle failure remain recorded; the oracle now applies the
+documented rigid mesh correction with unchanged tolerances.
+
+AWE **d45d6c6** adopts recorded/working Shared **948bfcf5** with the
+[consumer receipt](../AweMultitool/docs/validation/awe-selection-framing-dialogue-20261007.json).
+All nine consumer Git blobs match the committed canonical source; the catalog's
+raw newline bytes differ and both hashes are retained. The actual built AWE
+passes picking, selected framing and whole-scene framing on Jimmy Level1/story
+108, preserving source/selection/playback. The accepted hit is GROUND node 158,
+occurrence 130. Initial center-click automation produced no inspection and is
+retained; foreground plus stationary SendInput at a reviewed point passed.
+
+[Before](TestOutput/awe-selection-dialogue-20261007/selection-gui2/before.png)
+and [after selected framing](TestOutput/awe-selection-dialogue-20261007/selection-gui2/after-selection-frame.png)
+were visually reviewed. The existing 25 preview warnings remain. Ordinary
+[startup](TestOutput/awe-selection-dialogue-20261007/awake-startup.png) and scene
+captures are normal after the owner reported sleeping displays, without an app
+repair or service restart. Display/capture state is the likely explanation for
+earlier black images, not a proven controlled sleep/wake diagnosis. The broader
+camera-continuity/navigation/localization suite remains unaccepted.
+
+All owned jobs and windows are terminal, with normal exit and zero retained
+native cleanup failures. Owned runtime claims are released; peer changes and
+all other pins are preserved. No new backup, checkout, payload copy, WSL,
+system-setting change or publication. Next: continue unfinished AWE scene/map
+adoption using actual visual evidence. M1-M6/TB1-TB6, broader animation/material,
+platform, quality and release acceptance remain open.
+
+
+**Loose-texture export collisions repaired (October 7).**
+
+AWE **67795b9** reserves every loose-image fallback before decoding. Authored
+names matching an earlier fallback no longer overwrite successful PNGs; later
+collisions get deterministic ordinal suffixes. GUI and CLI use the same existing
+TextureExportOperation. Original two-file names, failed-decode reservations,
+container behavior, relative folders and cancellation boundaries are preserved.
+
+**46 focused tests pass, none skipped.** The actual old CLI reported four successes
+but retained three files; the repaired CLI retains four files with all original
+pixels. Full portable and Windows x64 builds both pass with **0 warnings/errors**.
+The in-process wrapper did not finalize Tee logs; terminal results are recorded
+as observations, not reconstructed logs. No repeated build for logging.
+[Source, payload and before/after receipt](../AweMultitool/docs/validation/awe-loose-texture-collisions-20261007.json)
+is AWE **b6646c4**. Three changed code/test files are committed; Shared pin stays
+**6771da4c**. Existing build directories were reused; local regression evidence
+is under 25 KiB before this progress script, with no payload copies or backups.
+
+The separate black-client investigation reproduces on ordinary no-source startup,
+so a loaded scene is unnecessary. Desktop Duplication failed before a frame;
+Windows reports repeated capture-service timeouts and the service was StopPending.
+This is an unproven diagnostic lead, not an application fix or visual acceptance.
+The owned diagnostic app closed normally; all owned jobs are terminal. Peer
+claims/dirt remain preserved. Next: continue unfinished AWE implementation and
+resolve the desktop/capture boundary before more GUI acceptance. Full M1-M6 and
+TB1-TB6 remain active; broader animation, platform, quality and release gates stay open.
+
+
+**Camera-continuity GUI attempt remains incomplete (October 7).**
+
+AWE **d2933f6**, recorded/working Shared **6771da4c**, matches the preceding
+Windows payload. Three bounded attempts launched Jimmy Level1/story 108 and
+closed normally with zero retained native cleanup failures, but all stopped
+in automation setup before camera assertions. Duplicate UIA projections were
+resolved by runtime identity; the final driver targeted Levels under its
+collapsed Maps parent. Its existing `Explore.maps.Levels` ID is correct; the
+driver must first expand Maps or invoke its remembered parent route. No
+application navigation change is justified by that failure.
+
+Both window and screen capture show a black client, including the initial
+shell. Those images were inspected; the cause is not yet isolated between
+composition and capture. There is no fresh visual, camera, panel-retention or
+localization-retention acceptance. Original en-US was confirmed in the final
+attempt. [Exact incomplete receipt](../AweMultitool/docs/validation/awe-camera-continuity-attempt-20261007.json)
+is AWE **dd2e410**; prior failures are retained and the test loop is stopped.
+
+Shared **441f6950** documents the existing drained cancellation ownership on
+ThumbnailCacheControl with a field-scoped S2930 exception. Full Release x64
+WinUI build passes with 546 broader warnings and zero errors; runtime is
+unchanged and no extra test was added. Native-player shutdown also correctly
+remains noncancelable after bridge drainage, so no speculative change was made.
+Existing AWE collision integration already enables visual wall resolution;
+Phong material admission still needs verified source interpretation.
+
+All owned jobs/windows are terminal. Application source/pins and peer claims
+remain untouched; small logs/screenshots only, no backups or payload copies.
+Next: diagnose the black-client/capture boundary and correct parent navigation
+before a fresh focused GUI check; continue independent implementation without
+repeating unchanged animation conversions. All M1-M6/TB1-TB6 remain active.
+
+
+**Independent native animation timelines now export and reimport (October 7).**
+
+Shared **6771da4c** adds a GLB-specific typed timeline overload, structural
+admission, final animation-index metadata and a shared imported-policy reader.
+Each rendered instance must depend on at most one selected clip in both the
+source and actual lowered graph, including ancestors, skin joints and helpers.
+Positive weights must be exactly one and intervals must stay within the already
+qualified clip window. Existing per-clip position/normal bounds apply unchanged.
+This permits independently timed objects; coupled blends and unsupported
+semantics still refuse before publication. No source carrier is executed and no
+numeric tolerance, key cap or sampling policy was loosened.
+
+AWE **824dfd2** adopts Shared **6771da4c** as its recorded and working submodule
+pin and routes retained native timelines through the shared writer and reader.
+Original imported GLB reexport stays byte-authoritative. Final output indices
+survive omitted clips and duplicate names, with selection, interval and loop
+policy retained. Ordinary glTF viewers expose separate clips; simultaneous
+playback requires a compatible consumer and the fidelity report says so.
+
+**35 distinct Shared and 59 distinct AWE checks pass, none skipped.** Tests write
+and import actual GLBs, compare independently sampled native Pc24/Pc53 poses,
+exercise remapping, loops, helpers, cancellation and prepublication refusals.
+The final Shared 11 and AWE two changed-fixture checks were rerun; the unchanged
+24 and 57 neighboring cases retain their preceding passes. Final portable AWE
+Full Release build is **0 warnings/errors**; global-x64 Windows Full build is
+**758 warnings, 0 errors**, with no changed-path diagnostics. Broader
+Shared warnings remain open. Earlier invalid-runner and fixture failures remain
+recorded; production coordinate/clip validation was not weakened.
+[Source, payload and test receipt](../AweMultitool/docs/validation/awe-independent-native-timeline-20261007.json)
+is AWE **d2933f6**. No fresh GUI, real-game simultaneous timeline visual,
+Linux/macOS or release acceptance is claimed. Owned jobs are terminal, with small
+logs/receipts and no payload copies, backups or new worktrees.
+
+Owned Shared paths are ModelGlbWriter, ModelGltfTimelineAdmission,
+ModelGltfTimelineMetadata, Import/SceneGlbTimelineReader, focused tests and
+docs/glb-playback-timeline.md. AWE paths are ModelExportOperation,
+AweGlbTimelineReader, ModelPreviewPreparation remarks and two test files.
+All are committed. Peer gallery/world/exact-rest claims and dirty files remain
+preserved. Full M1-M6/TB1-TB6, broader animation qualification and visual/release
+work remain active. Next: useful independent AWE adoption while completing
+real-game animation evidence; no unchanged full conversion retries.
+
+
+**Scripts batch collisions repaired (October 7).**
+
+AWE **d708a22** reserves GUI and CLI script output paths before publication through
+the existing ArchiveExportPaths allocator. Distinct same-stem tables and mixed
+GAM/table JSON no longer overwrite each other; original names, required directories
+and the exact merged TSV destination are reserved together. Unique legacy paths,
+source identities, file order and existing-output replacement behavior remain.
+Only colliding names deliberately change to the existing .entry occurrence grammar.
+An impossible TSV-file/table-directory alias refuses before any output write.
+GUI planning runs off-thread and rechecks its captured source before job admission.
+
+Full portable and global-x64 Windows Release builds pass with **0 warnings/errors**.
+**41 focused tests pass, none skipped.** Actual portable CLI exports three tiny
+authored tables to six exact text/JSON outputs, retains the reserved filename and
+returns zero. The first test command was rejected before execution for an invalid
+filter; the corrected run used the unchanged payload. No new GUI interaction or
+visual confirmation is claimed for this export-path change.
+[Source, output and payload receipt](../AweMultitool/docs/validation/awe-script-export-destinations-20261007.json)
+is AWE **02181d1**. Owned jobs are terminal; local evidence is under 100 KB with no
+payload copies, backup generations or new worktrees.
+
+Six owned paths are committed: ScriptCommand, ScriptsTab.Export,
+ScriptExportRequest, ScriptExportOperation, ScriptExportDestinations and its focused
+test file. Shared runtime/pins are unchanged (accepted **703e34e6**, working
+**9bfc195d**); peer dirt and world-viewer/gallery/exact-rest claims remain intact.
+Bethesda's expanded gallery probe/App.xaml.cs/docs claim has no Foundation overlap.
+All M1-M6/TB1-TB6 requirements remain active. Native timeline source reconstruction,
+combined-playback fidelity and the black-client visual gap are still outstanding;
+do not repeat the timeline metadata-only investigation or count it as adoption.
+
+
+**InstallShield streaming and shared Scripts history delivered (October 7).**
+
+AWE **5577bb7** removes complete HDR buffering from v5/v6/v7 catalog opening,
+using Shared BorrowedBinaryReader and fixed descriptor/string buffers. Browsing
+hashes and parses one held handle; the existing 16 MiB cap, identities, ordering
+and extraction behavior remain. Factory, parsing, planning and publication honor
+cancellation. Sharing protection is explicitly not a portable immutable snapshot
+against noncooperating writers. Measured allocations: **79,952 B** to browse an
+8 MiB padded header; **1,296-1,336 B** to parse synthetic 128 MiB sparse headers.
+
+AWE **deced42** replaces Scripts' unbounded private Back stack with Shared
+InspectionSelection. It retains 256 source-bound returns, independent manual
+selection and repeated explicit returns from the same manually selected origin.
+Self links add no return; source replacement retires history. Back has a localized
+accessible name and stable automation identifier.
+
+**93 focused tests pass; one explicit corpus case remains unrun.** Final Full
+Release portable and global-x64 Windows builds both report **0 warnings/errors**.
+The first build's five new diagnostics were repaired; earlier evidence remains.
+Actual rebuilt AWE passes three self/cross-file/manual reference checks and closes
+normally with exit 0. Both screenshots were inspected but contain black client
+areas, so visual appearance remains unverified; no speculative renderer fix or
+repeated capture loop was performed. [Visual-check status](docs/awe-visual-review-20260930.html#script-navigation).
+[Source, allocation, payload and GUI receipt](../AweMultitool/docs/validation/awe-catalog-script-navigation-20261007.json)
+is AWE **c631dc0**. This task retains about **130 KB** of local evidence, with no
+payload copies/backups/worktrees. Owned jobs and GUI are terminal.
+
+Owned files are committed in canonical AWE: InstallShieldCabinet, Is5CabArchive,
+Is7CabArchive, InstallShieldAssetSource, ArchiveAssetSources, ArchiveExtractionOperation;
+ScriptsTab XAML/navigation/details, ScriptsPresentation and ScriptReferenceNavigation;
+focused tests. No Shared runtime or pin change: accepted **703e34e6**, working
+**9bfc195d**. Bethesda's gallery/table, world-viewer and exact-rest claims and all
+peer dirty files remain untouched. All six milestones and TB1-TB6 remain active.
+
+The earlier native-timeline prerequisite analysis is superseded by Shared
+6771da4c above. Complete source reconstruction remains necessary for arbitrary
+original native playback, but it is not required for structurally separable
+playback of already-qualified ordinary output. The new writer/import integration
+checks that restriction explicitly and preserves authoritative final indices;
+metadata alone still cannot qualify arbitrary combined playback. Native source
+carriers remain nonexecuting and general coupled/partial-weight timelines stay open.
+
+
+**OMCV row decoding and shared Levels controls delivered (October 7).**
+
+AWE **ff0efd5** decodes canvas rows directly into final RGBA. The same 2048 x 1024
+input and compiled benchmark produce identical pixels while allocations fall from
+**16,777,440 to 8,397,024 bytes**. Three measured after timings were slower; this is
+a memory reduction, not a speed claim. Original limits and conservative admission
+remain intact. AWE **7a9ae81** replaces four fixed Levels checkboxes with Shared's
+existing localized layer chooser. Preview and export use one captured selection;
+temporarily hidden prop/sky choices remain retained.
+
+**153 tests pass; one existing explicit corpus case was not run.** Full portable
+build: **0 warnings/errors**. Full Windows build with global **Platform=x64**:
+**759 broader warnings, 0 errors**, no changed-file diagnostics or analyzer
+exceptions. This resolves the earlier WIN2D0001 platform warnings without a
+suppression or project-reference change; broader analyzer cleanup is still open.
+
+Actual Jimmy Level1 GUI checks pass: Show all/Hide all each adopts one new scene,
+retaining story 108, source selection, camera pose and field of view. All three
+screenshots were reviewed. Two initial harness failures remain recorded: the
+Layers flyout belongs to the main window, and layout-derived aspect is not retained
+camera navigation state. No application change was needed for those corrections.
+Existing incomplete-preview warnings remain; this is not full renderer parity.
+[Actual screenshots](docs/awe-visual-review-20260930.html#levels-layers).
+[Source, payload, tests and allocation receipt](../AweMultitool/docs/validation/awe-omcv-level-layers-20261007.json)
+is AWE **38e47f2**.
+
+Changed runtime files: AWE **Core/Formats/Canvas/OmCvDecoder.cs** and admission
+remarks; **App/Tabs/LevelsTab.xaml**, **LevelsTab.xaml.cs**, **LevelsTab.Export.cs**
+and **Core/Presentation/Levels/LevelLayerSelection.cs**, with two focused test files.
+All owned code is committed; GUI processes closed normally and owned checks are
+terminal. About **2.6 MiB** of local probe/log/image evidence is retained, with no
+payload copies or new worktrees. Shared runtime/pins remain unchanged (working
+**9bfc195d**, accepted **703e34e6**); peer dirt and claims remain preserved.
+
+Bethesda's new world-viewer S1 claim does not overlap this work. Shared must expose
+a generic, customizable version of the BMT World-tab viewer without fidelity or
+performance loss, preserving AWE/NMT APIs. Existing shared hosts are reused where
+they match that reference; BMT adoption requires visual/frame/load/memory evidence.
+Continue independent AWE workflow adoption alongside unfinished animation export,
+renderer fidelity and release work. All M1-M6/TB1-TB6 requirements remain active.
+
 
 **Gary native idle and Files APNG filtering completed (October 7).**
 

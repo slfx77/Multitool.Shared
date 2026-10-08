@@ -54,7 +54,10 @@ public static class NativeSceneMaterialAdmission
                     cancellationToken.ThrowIfCancellationRequested();
                     ValidateReflectionCulling(document, node.SkinIndex is not null, primitive, nodeIndex);
                     if (primitive.MaterialIndex is { } materialIndex)
+                    {
                         ValidateMaterial(document.Materials[materialIndex], materialIndex);
+                        ValidateClearcoatNormal(document.Materials[materialIndex], primitive, materialIndex);
+                    }
                 }
 
             foreach (var child in node.Children) pending.Push(child);
@@ -90,6 +93,7 @@ public static class NativeSceneMaterialAdmission
             ValidateReflectionCulling(document, instance.SkinIndex is not null, primitive, instance.NodeIndex);
             if (primitive.MaterialIndex is not { } materialIndex) continue;
             ValidateMaterial(document.Materials[materialIndex], materialIndex);
+            ValidateClearcoatNormal(document.Materials[materialIndex], primitive, materialIndex);
         }
 
         cancellationToken.ThrowIfCancellationRequested();
@@ -166,10 +170,12 @@ public static class NativeSceneMaterialAdmission
             return "source lighting-model lowering";
         if (material.Unlit && (material.HasLightingMaps || material.EmissiveFactor != Vector3.Zero ||
                                material.EmissiveStrength != 1f || material.SpecularColorFactor != Vector3.One ||
-                               material.IndexOfRefraction != 1.5f || material.TransmissionFactor != 0))
+                               material.IndexOfRefraction != 1.5f || material.TransmissionFactor != 0 ||
+                               material.HasClearcoat))
             return "lighting inputs that the unlit shader cannot consume";
         if (material.LightingModel == SceneLightingModel.Lambert)
         {
+            if (material.HasClearcoat) return "clearcoat in the Lambert profile";
             if (material.TransmissionFactor != 0 || material.TransmissionTexture is not null)
                 return "surface transmission in the Lambert profile";
             if (material.MetallicRoughnessTexture is not null)
@@ -191,5 +197,19 @@ public static class NativeSceneMaterialAdmission
         }
 
         return null;
+    }
+
+    /// <summary>Requires a coat normal's declared tangent space instead of inheriting the perturbed base normal.</summary>
+    /// <param name="material">The exact selected material, including inactive authored maps.</param>
+    /// <param name="primitive">The source tangent domain or base map permitting a derivative basis.</param>
+    /// <param name="materialIndex">Original material identity for the capability failure.</param>
+    /// <exception cref="NotSupportedException">No authored or base-map-qualified tangent space exists.</exception>
+    private static void ValidateClearcoatNormal(SceneMaterial material, ScenePrimitive primitive, int materialIndex)
+    {
+        if (material.ClearcoatNormalTexture is not null && material.NormalTexture is null &&
+            (primitive.Tangents is null || primitive.NormalMode != SceneNormalMode.Vertex))
+            throw new NotSupportedException(
+                $"Native scene material {materialIndex} ('{material.Name}') requires authored normals and tangents " +
+                "or a base normal map to define the clearcoat normal's tangent space.");
     }
 }

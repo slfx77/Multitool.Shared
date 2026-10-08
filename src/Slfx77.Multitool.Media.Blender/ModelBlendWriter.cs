@@ -171,6 +171,7 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
         BlendGrannyRuntimeAdmission.RequireCandidate(plan.Document, environment.ExecutableVersion,
             plan.NativeLayout ?? plan.Recipe.NativeHierarchyLayout, cancellationToken);
         BlendTransmission.RequireSupported(plan.Document, cancellationToken);
+        BlendClearcoat.RequireSupported(plan.Document, cancellationToken);
         // A measured inverse schedule applies only while its exact executable stays pinned for both native processes.
         using var lease = await AcquireInverseLeaseAsync(plan, executable, cancellationToken).ConfigureAwait(false);
         BlendRecipe recipe;

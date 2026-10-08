@@ -115,6 +115,9 @@ internal sealed class SceneTexturePixels
             AddImage(pose.Document, selected, material.EmissiveTexture, SceneTextureMipUsage.Color);
             AddImage(pose.Document, selected, material.SpecularColorTexture, SceneTextureMipUsage.Color);
             AddImage(pose.Document, selected, material.TransmissionTexture, SceneTextureMipUsage.Data);
+            AddImage(pose.Document, selected, material.ClearcoatTexture, SceneTextureMipUsage.Data);
+            AddImage(pose.Document, selected, material.ClearcoatRoughnessTexture, SceneTextureMipUsage.Data);
+            AddImage(pose.Document, selected, material.ClearcoatNormalTexture, SceneTextureMipUsage.Data);
         }
 
         var images = new Dictionary<int, SceneTextureLevel>();

@@ -12,6 +12,7 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Media;
+using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Images;
 using Slfx77.Multitool.WinUI.Localization;
 using WinRT;
@@ -205,6 +206,7 @@ public sealed partial class ImagePreviewControl : UserControl
     public void SetSource(WriteableBitmap bitmap)
     {
         ArgumentNullException.ThrowIfNull(bitmap);
+        SetPalette(null);
         SetMipLevels([]);
         SetFrames([]);
         RetireChannelSource();
@@ -241,6 +243,7 @@ public sealed partial class ImagePreviewControl : UserControl
     {
         ArgumentNullException.ThrowIfNull(image);
         var owned = new DecodedImage(image.Width, image.Height, image.Pixels.ToArray());
+        SetPalette(null);
         if (!preserveViewport)
         {
             SetMipLevels([]);
@@ -440,6 +443,7 @@ public sealed partial class ImagePreviewControl : UserControl
     /// <summary>Clears owned pixels and obsolete work while retaining the selected channel and zoom preference.</summary>
     public void Clear()
     {
+        SetPalette(null);
         SetMipLevels([]);
         SetFrames([]);
         RetireChannelSource();
@@ -609,6 +613,8 @@ public sealed partial class ImagePreviewControl : UserControl
         if (_mipOptions.Length > 1) nextRow++;
         Grid.SetRow(FrameCombo, nextRow);
         if (_frameOptions.Length > 1) nextRow++;
+        Grid.SetRow(PaletteButton, nextRow);
+        if (PaletteButton.Visibility == Visibility.Visible) nextRow++;
         var rowCount = Math.Max(2, nextRow);
         while (Toolbar.RowDefinitions.Count < rowCount)
             Toolbar.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -624,6 +630,22 @@ public sealed partial class ImagePreviewControl : UserControl
         Grid.SetColumn(DimensionsText, wide ? 3 : 1);
         Grid.SetColumnSpan(MipCombo, wide ? 4 : 2);
         Grid.SetColumnSpan(FrameCombo, wide ? 4 : 2);
+        Grid.SetColumnSpan(PaletteButton, wide ? 4 : 2);
+    }
+
+    /// <summary>Exposes source palette facts separately from decoded pixels and channel inspection.</summary>
+    /// <param name="palette">An immutable reader-supplied palette, or null when the current image has none.</param>
+    /// <remarks>
+    /// Call after SetSource on the UI thread, after rejecting stale source results. Every SetSource and Clear
+    /// retires the previous palette, even when viewport state is preserved for another mip or frame.
+    /// Reader-expanded colors and transparent indices are inspectable; no source-specific rule is executed here.
+    /// </remarks>
+    public void SetPalette(ScenePalette? palette)
+    {
+        PaletteFlyout.Hide();
+        PalettePreview.SetPalette(palette);
+        PaletteButton.Visibility = palette is { Entries.Count: > 0 } ? Visibility.Visible : Visibility.Collapsed;
+        UpdateToolbarLayout();
     }
 
     /// <summary>Shows or hides the existing progress indicator without changing the selected bitmap.</summary>
@@ -661,6 +683,13 @@ public sealed partial class ImagePreviewControl : UserControl
     {
         ArgumentNullException.ThrowIfNull(controller);
         _localization = controller;
+        PalettePreview.SetLocalization(controller);
+        controller.Bind(PaletteButton, ContentControl.ContentProperty,
+            catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized)
+                .GetString("Image.SourcePalette"));
+        controller.Bind(PaletteButton, ToolTipService.ToolTipProperty,
+            catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized)
+                .GetString("Image.PaletteHelp"));
         controller.Bind(FitModeItem, ImageZoomOption.LabelProperty,
             catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized)
                 .GetString("Image.ZoomToFit"));
@@ -771,6 +800,7 @@ public sealed partial class ImagePreviewControl : UserControl
     /// </summary>
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
+        PaletteFlyout.Hide();
         if (_observedRoot is not null) _observedRoot.Changed -= OnXamlRootChanged;
         _observedRoot = null;
         _channelSuspended = true;

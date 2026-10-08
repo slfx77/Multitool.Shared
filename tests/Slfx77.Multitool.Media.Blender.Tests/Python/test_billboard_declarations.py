@@ -41,7 +41,7 @@ class BillboardDeclarationTests(unittest.TestCase):
     def setUpClass(cls):
         """Load the real builder; Blender access would fail because no Blender namespace is supplied."""
         parsed = ast.parse(IMPORTER.read_text(encoding="utf-8-sig"), filename=str(IMPORTER))
-        names = {"_typed_billboard_constraints", "_typed_facing_kind", "_axis",
+        names = {"_construction_version", "_clearcoat_declared", "_clearcoat_limitation", "_clearcoat_layer_projection", "_typed_billboard_constraints", "_typed_facing_kind", "_axis",
                  "_evaluation_version", "_check_manifest", "_reflection_rule", "_optional_int", "PackageError", "_animation_visibility_rest",
                  "_source_transmission_declared", "_animation_sources_validate", "_enum",
                  "_animation_native_layout", "_animation_hierarchy_bounds", "_animation_normal_manifest"}

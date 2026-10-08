@@ -171,7 +171,9 @@ internal static class BlenderPackageManifestBuilder
         else if (typedFacing) version = BlenderPackageManifest.TypedFacingPackageVersion;
         else if (extendedFacing) version = BlenderPackageManifest.FacingDeclarationPackageVersion;
         else version = evaluationVersion;
-        var manifest = new BlenderPackageManifest(version, document.Name, document.SourceFormat,
+        var clearcoat = document.Materials.Any(BlendClearcoat.IsDeclared);
+        var manifest = new BlenderPackageManifest(clearcoat ? BlenderPackageManifest.ClearcoatPackageVersion : version,
+            document.Name, document.SourceFormat,
             document.SourceIdentity, units, basis, root, layerSelection, document.DefaultSceneIndex,
             scenes.AsReadOnly(), nodes,
             meshes, materials, imageRows, samplers.AsReadOnly(), skins.AsReadOnly(), layerSets.AsReadOnly(),
@@ -179,6 +181,7 @@ internal static class BlenderPackageManifestBuilder
             document.Animations.Count, fidelity.AsReadOnly(), document.ExtrasJson,
             animations.Count == 0 ? null : animations)
         {
+            ConstructionVersion = clearcoat ? version : null,
             SourceSnapshotSchemaVersion = 1,
             SourceSnapshotPath = BlenderPackageSourceSnapshot.EntryName,
             AnimationSources = animationSources.Count == 0 ? null : animationSources,

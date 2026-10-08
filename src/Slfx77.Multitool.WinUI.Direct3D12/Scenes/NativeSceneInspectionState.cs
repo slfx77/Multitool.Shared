@@ -107,6 +107,29 @@ internal sealed class NativeSceneInspectionState
         return ScenePlanMapPresentation.Create(_provider!, pose, coordinates, _presentation, cancellationToken);
     }
 
+    /// <summary>Fits the current selected occurrence using the inspection owner's retained presentation workspace.</summary>
+    /// <param name="request">The exact current native source.</param>
+    /// <param name="pose">Its coherent borrowed pose.</param>
+    /// <param name="selected">The exact selection captured before measuring.</param>
+    /// <param name="camera">The current free navigation camera.</param>
+    /// <param name="frame">The same camera at the actual surface aspect.</param>
+    /// <param name="cancellationToken">Combined request and input cancellation.</param>
+    /// <returns>An immutable camera candidate without changing selection, history or pose.</returns>
+    internal CameraNavigationState CreateSelectionFrame(NativeSceneRequest request, ScenePoseWorkspace pose,
+        NativeSceneInspectionSnapshot selected, CameraNavigationState camera, CameraFrame frame,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!ReferenceEquals(_request, request) || !ReferenceEquals(_selection.Domain, selected.Domain) ||
+            !ReferenceEquals(_selection.SelectedTarget, selected.SelectedTarget))
+            throw new OperationCanceledException("The inspection source or selection changed.", cancellationToken);
+        if (_provider is null || selected.SelectedTarget is null || selected.SelectedNodeIndex is not { } node ||
+            _provider.GetNodeIndex(selected.SelectedTarget) != node)
+            throw new InvalidOperationException("Framing requires a selected placement in the current source.");
+        _presentation?.Update(pose, frame, cancellationToken);
+        return SceneSelectionFraming.Frame(pose, node, _presentation, camera, frame.AspectRatio, cancellationToken);
+    }
+
     /// <summary>Restores an exact current-domain target without inventing geometric hit evidence.</summary>
     /// <param name="request">The current native source owner.</param>
     /// <param name="domain">The exact mapping retained by the source's map.</param>

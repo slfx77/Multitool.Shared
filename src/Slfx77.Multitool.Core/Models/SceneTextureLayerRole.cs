@@ -47,5 +47,14 @@ public enum SceneTextureLayerRole
     MetallicRoughness,
 
     /// <summary>A surface transmission input, projected through its red channel when the declared equation permits modulation.</summary>
-    Transmission
+    Transmission,
+
+    /// <summary>A clearcoat intensity input, projected through its linear red channel when its equation permits modulation.</summary>
+    Clearcoat,
+
+    /// <summary>A clearcoat roughness input, projected through its linear green channel when its equation permits modulation.</summary>
+    ClearcoatRoughness,
+
+    /// <summary>An independent clearcoat normal-vector input; the base-material normal is not substituted.</summary>
+    ClearcoatNormal
 }

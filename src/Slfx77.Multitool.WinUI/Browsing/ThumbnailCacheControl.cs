@@ -20,6 +20,8 @@ namespace Slfx77.Multitool.WinUI.Browsing;
 public sealed partial class ThumbnailCacheControl : UserControl, IAsyncDisposable
 {
     private readonly Button _clear = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S2930", Justification =
+        "DisposeCoreAsync cancels this source, awaits the accepted clear task, then disposes it through AttemptCleanup; reentrant disposal shares that retirement task.")]
     private readonly CancellationTokenSource _lifetime = new();
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
     private string? _automationId;

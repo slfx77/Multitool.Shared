@@ -11,7 +11,7 @@ def _load(version=(5, 1, 1), build=b"b70da489d7f4"):
     """Load the real gate and import ordering, replacing only Blender's runtime identity and I/O boundaries."""
     path = Path(__file__).resolve().parents[3] / "src/Slfx77.Multitool.Media.Blender/Python/import_model.py"
     parsed = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
-    names = {"PackageError", "_require_granny_srt_runtime", "_import"}
+    names = {"_construction_version", "PackageError", "_require_granny_srt_runtime", "_import"}
     selected = [node for node in parsed.body if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in names]
     if {node.name for node in selected} != names:
         raise AssertionError("The importer runtime admission or execution seam is missing.")

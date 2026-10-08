@@ -312,6 +312,11 @@ public static class SceneGltfBuilder
         foreach (var source in document.Materials)
         {
             cancellationToken.ThrowIfCancellationRequested();
+#pragma warning disable S1244 // Only the exact glTF default can be omitted without losing the authored scalar.
+            if (source.ClearcoatNormalTexture is null && !source.ClearcoatNormalScale.Equals(1f))
+                throw new NotSupportedException(
+                    "glTF cannot retain a nondefault clearcoat normal scale without its normal texture.");
+#pragma warning restore S1244
             var material = model.CreateMaterial(source.Name);
             if (source.Unlit) material.InitializeUnlit();
             else
@@ -322,10 +327,11 @@ public static class SceneGltfBuilder
                                   (source.LightingModel == SceneLightingModel.MetallicRoughness &&
                                    source.SpecularFactor != 1);
                 var hasTransmission = source.TransmissionFactor != 0 || source.TransmissionTexture is not null;
-                if (hasSpecular && hasTransmission) material.InitializePBRMetallicRoughness("Specular", "Transmission");
-                else if (hasSpecular) material.InitializePBRMetallicRoughness("Specular");
-                else if (hasTransmission) material.InitializePBRMetallicRoughness("Transmission");
-                else material.InitializePBRMetallicRoughness();
+                var features = new List<string>(3);
+                if (hasSpecular) features.Add("Specular");
+                if (hasTransmission) features.Add("Transmission");
+                if (source.HasClearcoat) features.Add("ClearCoat");
+                material.InitializePBRMetallicRoughness(features.ToArray());
                 if (source.IndexOfRefraction != 1.5f) material.IndexOfRefraction = source.IndexOfRefraction;
                 var lighting = material.FindChannel("MetallicRoughness")!.Value;
                 lighting.SetFactor("MetallicFactor", source.MetallicFactor);
@@ -345,6 +351,23 @@ public static class SceneGltfBuilder
                     var normal = material.FindChannel("Normal")!.Value;
                     normal.SetFactor("NormalScale", source.NormalScale);
                     Bind(model, authoredImages, normal, normalBinding);
+                }
+
+                if (source.HasClearcoat)
+                {
+                    var coat = material.FindChannel("ClearCoat")!.Value;
+                    coat.SetFactor("ClearCoatFactor", source.ClearcoatFactor);
+                    if (source.ClearcoatTexture is { } coatBinding) Bind(model, authoredImages, coat, coatBinding);
+                    var coatRoughness = material.FindChannel("ClearCoatRoughness")!.Value;
+                    coatRoughness.SetFactor("RoughnessFactor", source.ClearcoatRoughnessFactor);
+                    if (source.ClearcoatRoughnessTexture is { } roughnessBinding)
+                        Bind(model, authoredImages, coatRoughness, roughnessBinding);
+                    if (source.ClearcoatNormalTexture is { } coatNormalBinding)
+                    {
+                        var coatNormal = material.FindChannel("ClearCoatNormal")!.Value;
+                        coatNormal.SetFactor("NormalScale", source.ClearcoatNormalScale);
+                        Bind(model, authoredImages, coatNormal, coatNormalBinding);
+                    }
                 }
 
                 if (source.OcclusionTexture is { } occlusionBinding)
@@ -455,7 +478,8 @@ public static class SceneGltfBuilder
                EmitsTransform(material.OcclusionTexture) ||
                EmitsTransform(material.MetallicRoughnessTexture) || EmitsTransform(material.SpecularTexture) ||
                EmitsTransform(material.SpecularColorTexture) || EmitsTransform(material.EmissiveTexture) ||
-               EmitsTransform(material.TransmissionTexture);
+               EmitsTransform(material.TransmissionTexture) || EmitsTransform(material.ClearcoatTexture) ||
+               EmitsTransform(material.ClearcoatRoughnessTexture) || EmitsTransform(material.ClearcoatNormalTexture);
     }
 
     /// <summary>Matches the pinned writer's identity normalization while preserving an explicit coordinate override.</summary>
@@ -483,6 +507,8 @@ public static class SceneGltfBuilder
             foreach (var primitive in source.Primitives)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                if (ModelGltfMaterials.ClearcoatBasisLimitation(document, primitive) is { } limitation)
+                    throw new NotSupportedException(limitation);
                 var output = mesh.CreatePrimitive();
                 output.DrawPrimitiveType = PrimitiveType.TRIANGLES;
                 if (primitive.MaterialIndex is { } material) output.Material = model.LogicalMaterials[material];

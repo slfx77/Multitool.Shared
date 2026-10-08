@@ -179,6 +179,9 @@ internal static class BlenderPackageImageMapper
             Bind(dataBound, material.SpecularTexture);
             Bind(dataBound, material.OcclusionTexture);
             Bind(dataBound, material.TransmissionTexture);
+            Bind(dataBound, material.ClearcoatTexture);
+            Bind(dataBound, material.ClearcoatRoughnessTexture);
+            Bind(dataBound, material.ClearcoatNormalTexture);
             if (material.Source is not { } source) continue;
             foreach (var layer in source.Layers)
                 (IsColorRole(layer.Role) ? colorBound : dataBound).Add(layer.Binding.ImageIndex);
@@ -206,7 +209,9 @@ internal static class BlenderPackageImageMapper
                 SceneTextureLayerRole.SpecularColor or SceneTextureLayerRole.Environment => true,
             SceneTextureLayerRole.Normal or SceneTextureLayerRole.Specular or SceneTextureLayerRole.Parallax or
                 SceneTextureLayerRole.EnvironmentMask or SceneTextureLayerRole.Occlusion or
-                SceneTextureLayerRole.MetallicRoughness or SceneTextureLayerRole.Transmission => false,
+                SceneTextureLayerRole.MetallicRoughness or SceneTextureLayerRole.Transmission or
+                SceneTextureLayerRole.Clearcoat or SceneTextureLayerRole.ClearcoatRoughness or
+                SceneTextureLayerRole.ClearcoatNormal => false,
             _ => throw new InvalidDataException(
                 "The texture layer role " + role + " has no color-space classification.")
         };

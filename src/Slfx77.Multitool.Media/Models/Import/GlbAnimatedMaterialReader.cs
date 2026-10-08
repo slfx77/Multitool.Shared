@@ -70,7 +70,10 @@ internal static class GlbAnimatedMaterialReader
             occlusionStrength: material.OcclusionStrength,
             transmissionFactor: material.TransmissionFactor != 0 || material.TransmissionTexture is not null
                 ? material.TransmissionFactor
-                : null);
+                : null,
+            clearcoatFactor: material.HasClearcoat ? material.ClearcoatFactor : null,
+            clearcoatRoughnessFactor: material.HasClearcoat ? material.ClearcoatRoughnessFactor : null,
+            clearcoatNormalScale: material.HasClearcoat ? material.ClearcoatNormalScale : null);
         return SceneMaterial.FromSource(material.Name, source, RenderState(material), material.ExtrasJson);
     }
 
@@ -87,6 +90,9 @@ internal static class GlbAnimatedMaterialReader
             SceneTextureLayerRole.Occlusion => material.OcclusionTexture,
             SceneTextureLayerRole.MetallicRoughness => material.MetallicRoughnessTexture,
             SceneTextureLayerRole.Transmission => material.TransmissionTexture,
+            SceneTextureLayerRole.Clearcoat => material.ClearcoatTexture,
+            SceneTextureLayerRole.ClearcoatRoughness => material.ClearcoatRoughnessTexture,
+            SceneTextureLayerRole.ClearcoatNormal => material.ClearcoatNormalTexture,
             _ => throw new ArgumentOutOfRangeException(nameof(role))
         };
     }

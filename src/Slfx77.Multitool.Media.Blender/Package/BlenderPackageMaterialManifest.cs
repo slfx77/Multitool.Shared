@@ -36,6 +36,12 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 ///     Optional linear-red multiplier for ordinary transmission, with its own sampling
 ///     identity.
 /// </param>
+/// <param name="ClearcoatFactor">The independent coat weight, multiplied by the optional linear-red texture; null for an absent coat.</param>
+/// <param name="ClearcoatRoughnessFactor">The coat roughness, multiplied by the optional linear-green texture; null for an absent coat.</param>
+/// <param name="ClearcoatTexture">The independent linear-red coat binding, or null.</param>
+/// <param name="ClearcoatRoughnessTexture">The independent linear-green coat roughness binding, or null.</param>
+/// <param name="ClearcoatNormalTexture">The independent tangent-space coat normal binding, or null.</param>
+/// <param name="ClearcoatNormalScale">The coat normal's tangent-plane perturbation scale; null for an absent coat.</param>
 public sealed record BlenderPackageMaterialManifest(
     string Name,
     IReadOnlyList<float> BaseColor,
@@ -65,4 +71,10 @@ public sealed record BlenderPackageMaterialManifest(
     [property: JsonConverter(typeof(BlenderPackageRawJsonConverter))]
     string? Extras,
     float TransmissionFactor = 0,
-    BlenderPackageTextureBindingManifest? TransmissionTexture = null);
+    BlenderPackageTextureBindingManifest? TransmissionTexture = null,
+    float? ClearcoatFactor = null,
+    float? ClearcoatRoughnessFactor = null,
+    BlenderPackageTextureBindingManifest? ClearcoatTexture = null,
+    BlenderPackageTextureBindingManifest? ClearcoatRoughnessTexture = null,
+    BlenderPackageTextureBindingManifest? ClearcoatNormalTexture = null,
+    float? ClearcoatNormalScale = null);

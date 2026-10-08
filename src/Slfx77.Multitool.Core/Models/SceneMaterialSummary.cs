@@ -86,6 +86,13 @@ public sealed class SceneMaterialSummary
         var (transmissionMap, transmission) = SceneMaterialSummaryLayers.Project(source,
             SceneTextureLayerRole.Transmission,
             new Vector4(source.TransmissionFactor ?? 0), 1, true, issues);
+        var (clearcoatMap, clearcoat) = SceneMaterialSummaryLayers.Project(source, SceneTextureLayerRole.Clearcoat,
+            new Vector4(source.ClearcoatFactor ?? 0), 1, true, issues);
+        var (clearcoatRoughnessMap, clearcoatRoughness) = SceneMaterialSummaryLayers.Project(source,
+            SceneTextureLayerRole.ClearcoatRoughness,
+            new Vector4(source.ClearcoatRoughnessFactor ?? 0), 2, true, issues);
+        var (clearcoatNormalMap, _) = SceneMaterialSummaryLayers.Project(source, SceneTextureLayerRole.ClearcoatNormal,
+            Vector4.One, 7, false, issues);
         var (emissiveMap, emissive) = SceneMaterialSummaryLayers.Project(source, SceneTextureLayerRole.Glow,
             new Vector4(source.EmissiveColor ?? Vector3.Zero, 1), 7, true, issues);
         if (emissiveMap is not null && source.EmissiveColor is null)
@@ -137,6 +144,12 @@ public sealed class SceneMaterialSummary
             RoughnessFactor = Unit(metallic.Y, "roughness-factor", issues),
             TransmissionTexture = transmissionMap,
             TransmissionFactor = Unit(transmission.X, "transmission-factor", issues),
+            ClearcoatTexture = clearcoatMap,
+            ClearcoatFactor = Unit(clearcoat.X, "clearcoat-factor", issues),
+            ClearcoatRoughnessTexture = clearcoatRoughnessMap,
+            ClearcoatRoughnessFactor = Unit(clearcoatRoughness.Y, "clearcoat-roughness-factor", issues),
+            ClearcoatNormalTexture = clearcoatNormalMap,
+            ClearcoatNormalScale = source.ClearcoatNormalScale ?? 1,
             OcclusionTexture = occlusionMap,
             OcclusionStrength = Unit(source.OcclusionStrength ?? 1, "occlusion-strength", issues),
             EmissiveTexture = emissiveMap,
@@ -153,6 +166,7 @@ public sealed class SceneMaterialSummary
     /// <returns>Whether every ordinary appearance field agrees without a numeric tolerance or ignored map.</returns>
     internal static bool Matches(SceneMaterial actual, SceneMaterial expected)
     {
+#pragma warning disable S1244 // This is exact source/summary agreement, not numerical convergence or visual similarity.
         return actual.BaseColor == expected.BaseColor && actual.Texture == expected.Texture &&
                actual.AlphaMode == expected.AlphaMode && actual.AlphaCutoff == expected.AlphaCutoff &&
                actual.DoubleSided == expected.DoubleSided && actual.Unlit == expected.Unlit &&
@@ -164,6 +178,12 @@ public sealed class SceneMaterialSummary
                actual.SpecularTexture == expected.SpecularTexture &&
                actual.TransmissionFactor == expected.TransmissionFactor &&
                actual.TransmissionTexture == expected.TransmissionTexture &&
+               actual.ClearcoatFactor == expected.ClearcoatFactor &&
+               actual.ClearcoatRoughnessFactor == expected.ClearcoatRoughnessFactor &&
+               actual.ClearcoatTexture == expected.ClearcoatTexture &&
+               actual.ClearcoatRoughnessTexture == expected.ClearcoatRoughnessTexture &&
+               actual.ClearcoatNormalTexture == expected.ClearcoatNormalTexture &&
+               actual.ClearcoatNormalScale == expected.ClearcoatNormalScale &&
                actual.SpecularFactor == expected.SpecularFactor &&
                actual.SpecularColorTexture == expected.SpecularColorTexture &&
                actual.SpecularColorFactor == expected.SpecularColorFactor &&
@@ -171,6 +191,7 @@ public sealed class SceneMaterialSummary
                actual.OcclusionStrength == expected.OcclusionStrength &&
                actual.EmissiveTexture == expected.EmissiveTexture &&
                actual.EmissiveFactor == expected.EmissiveFactor && actual.EmissiveStrength == expected.EmissiveStrength;
+#pragma warning restore S1244
     }
 
     /// <summary>Clips only the derived ordinary base factor and records the loss; exact source channels are unchanged.</summary>

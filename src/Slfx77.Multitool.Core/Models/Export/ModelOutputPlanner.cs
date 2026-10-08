@@ -129,10 +129,9 @@ public sealed class ModelOutputPlanner
 
             try
             {
-                var relative = input.Origin == ModelInputOrigin.ContainerEntry
-                    ? Path.GetFileNameWithoutExtension(input.PhysicalInputPath) + "/" + input.RelativePath + "." +
-                      request.Options.Format
-                    : Path.ChangeExtension(input.RelativePath, request.Options.Format);
+                var relative = input.OutputRelativePath is { } outputRelative
+                    ? Path.ChangeExtension(outputRelative, request.Options.Format)
+                    : DefaultRelativePath(input, request.Options.Format);
                 var destination = asDirectory
                     ? ModelPathPolicy.NormalizeAbsolute(Path.Combine(request.OutputPath,
                         ModelPathPolicy.RequireSafeRelative(relative).Replace('/', Path.DirectorySeparatorChar)))
@@ -179,6 +178,15 @@ public sealed class ModelOutputPlanner
         ValidateDestinationParents(destinations, inputs, errors, cancellationToken);
         return items;
     }
+
+    /// <summary>Preserves the original loose-file or container layout when no adapter output mapping was supplied.</summary>
+    /// <param name="input">The unchanged physical and logical source mapping.</param>
+    /// <param name="format">The admitted writer's output extension.</param>
+    /// <returns>The original relative output filename, before path validation and collision checks.</returns>
+    private static string DefaultRelativePath(ModelInputItem input, string format) =>
+        input.Origin == ModelInputOrigin.ContainerEntry
+            ? Path.GetFileNameWithoutExtension(input.PhysicalInputPath) + "/" + input.RelativePath + "." + format
+            : Path.ChangeExtension(input.RelativePath, format);
 
     /// <summary>Rejects file/directory conflicts with sorted prefix searches and no retained ancestor-path copies.</summary>
     /// <param name="destinations">All destination files indexed with the platform path policy.</param>

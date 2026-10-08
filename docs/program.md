@@ -22,6 +22,13 @@ against all four applications, then complete consumer passes one application at 
 time. This preserves the requirements and separate implementation, integration and
 acceptance states below.
 
+The approved [October 7 progress-reconciled completion plan](serial-application-migration.md#october-7-progress-reconciled-completion-plan)
+separates common application migration, shared rendering/conversion fidelity and
+acceptance/release work. After AWE's common implementation, builds and focused
+portable checks pass, unrelated NMT background migration may proceed while AWE
+desktop checks and advanced fidelity remain explicitly open. This changes
+sequencing, not the scope or completion state of any requirement below.
+
 The [active-work record](../WORKING-STATE.md) identifies current Git commits,
 checkouts and changed files. The [video archive continuation](completion-program-2026-09-12.md#video-archive-ownership-and-preview-retirement)
 separates implementation, consumer integration and acceptance. Historical build,

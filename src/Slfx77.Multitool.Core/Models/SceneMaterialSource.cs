@@ -39,6 +39,9 @@ public sealed class SceneMaterialSource
     ///     Optional exact surface transmission factor, independent of base-color alpha and
     ///     refraction.
     /// </param>
+    /// <param name="clearcoatFactor">Optional exact clearcoat intensity, independent of the base material.</param>
+    /// <param name="clearcoatRoughnessFactor">Optional exact clearcoat roughness, independent of base roughness.</param>
+    /// <param name="clearcoatNormalScale">Optional exact clearcoat normal perturbation scale.</param>
     /// <exception cref="ArgumentOutOfRangeException">
     ///     A numeric component is nonfinite, the lighting model
     ///     is undefined, or the layer count exceeds MaximumLayers.
@@ -50,7 +53,8 @@ public sealed class SceneMaterialSource
         float? emissiveMultiplier = null, float? indexOfRefraction = null, float? metallicFactor = null,
         float? roughnessFactor = null, float? specularFactor = null, float? normalScale = null,
         float? occlusionStrength = null, SceneNormalGreenConvention? normalGreen = null,
-        SceneMaterialPreparationRequirement? requiredPreparation = null, float? transmissionFactor = null)
+        SceneMaterialPreparationRequirement? requiredPreparation = null, float? transmissionFactor = null,
+        float? clearcoatFactor = null, float? clearcoatRoughnessFactor = null, float? clearcoatNormalScale = null)
     {
         SceneBlendTerm.ValidateColor(baseColor, nameof(baseColor));
         if (!Enum.IsDefined(lightingModel)) throw new ArgumentOutOfRangeException(nameof(lightingModel));
@@ -66,6 +70,9 @@ public sealed class SceneMaterialSource
         ValidateScalar(normalScale, nameof(normalScale));
         ValidateScalar(occlusionStrength, nameof(occlusionStrength));
         ValidateScalar(transmissionFactor, nameof(transmissionFactor));
+        ValidateScalar(clearcoatFactor, nameof(clearcoatFactor));
+        ValidateScalar(clearcoatRoughnessFactor, nameof(clearcoatRoughnessFactor));
+        ValidateScalar(clearcoatNormalScale, nameof(clearcoatNormalScale));
         BaseColor = baseColor;
         Unlit = unlit;
         LightingModel = lightingModel;
@@ -84,6 +91,9 @@ public sealed class SceneMaterialSource
         NormalGreen = normalGreen;
         RequiredPreparation = requiredPreparation;
         TransmissionFactor = transmissionFactor;
+        ClearcoatFactor = clearcoatFactor;
+        ClearcoatRoughnessFactor = clearcoatRoughnessFactor;
+        ClearcoatNormalScale = clearcoatNormalScale;
     }
 
     /// <summary>The exact source RGBA factor.</summary>
@@ -150,6 +160,15 @@ public sealed class SceneMaterialSource
     ///     refraction.
     /// </summary>
     public float? TransmissionFactor { get; }
+
+    /// <summary>The exact clearcoat intensity, or null when undeclared; independent of base-material factors.</summary>
+    public float? ClearcoatFactor { get; }
+
+    /// <summary>The exact clearcoat roughness, or null when undeclared; independent of base roughness.</summary>
+    public float? ClearcoatRoughnessFactor { get; }
+
+    /// <summary>The exact clearcoat normal perturbation scale, or null when undeclared.</summary>
+    public float? ClearcoatNormalScale { get; }
 
     /// <summary>Rejects nonfinite declared RGB components without changing their magnitude or sign.</summary>
     /// <param name="value">The optional source RGB factor.</param>

@@ -9,6 +9,9 @@ public sealed class ModelOutputRequest
     /// <summary>The maximum retained path text across the input snapshot, in UTF-16 characters.</summary>
     public const int MaximumPathCharacters = 64 * 1024 * 1024;
 
+    /// <summary>The maximum retained per-input reader-option text in one batch, in UTF-16 characters.</summary>
+    public const int MaximumReaderOptionCharacters = 64 * 1024 * 1024;
+
     /// <summary>Copies one bounded input snapshot and normalizes caller output/report paths once.</summary>
     /// <param name="inputs">Adapter-expanded metadata; existing source leases remain owned by the caller.</param>
     /// <param name="outputPath">Single-file target or output directory, interpreted by the shared planner.</param>
@@ -29,6 +32,7 @@ public sealed class ModelOutputRequest
         Options = options ?? new ModelConvertOptions();
         var copy = new List<ModelInputItem>();
         long pathCharacters = 0;
+        long readerOptionCharacters = 0;
         foreach (var input in inputs)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -36,9 +40,12 @@ public sealed class ModelOutputRequest
                 throw new ArgumentException("The model input snapshot is null or exceeds its item budget.",
                     nameof(inputs));
             pathCharacters += input.PhysicalInputPath.Length + input.RelativePath.Length +
-                              (input.InputDirectory?.Length ?? 0);
+                              (input.InputDirectory?.Length ?? 0) + (input.OutputRelativePath?.Length ?? 0);
             if (pathCharacters > MaximumPathCharacters)
                 throw new ArgumentException("The model input snapshot exceeds its path-text budget.", nameof(inputs));
+            readerOptionCharacters += input.ReaderOptionCharacters;
+            if (readerOptionCharacters > MaximumReaderOptionCharacters)
+                throw new ArgumentException("The model input snapshot exceeds its reader-option text budget.", nameof(inputs));
             copy.Add(input);
         }
 

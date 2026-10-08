@@ -91,6 +91,9 @@ internal sealed record ModelGltfPropertyBinding(
                 "SpecularColor"),
             SceneTextureLayerRole.Transmission => ("/extensions/KHR_materials_transmission/transmissionTexture",
                 "Transmission"),
+            SceneTextureLayerRole.Clearcoat => ("/extensions/KHR_materials_clearcoat/clearcoatTexture", "ClearCoat"),
+            SceneTextureLayerRole.ClearcoatRoughness => ("/extensions/KHR_materials_clearcoat/clearcoatRoughnessTexture", "ClearCoatRoughness"),
+            SceneTextureLayerRole.ClearcoatNormal => ("/extensions/KHR_materials_clearcoat/clearcoatNormalTexture", "ClearCoatNormal"),
             _ => throw new NotSupportedException("The animated layer role has no portable texture occurrence.")
         };
         var transform = binding.Transform ?? SceneTextureTransform.Identity;

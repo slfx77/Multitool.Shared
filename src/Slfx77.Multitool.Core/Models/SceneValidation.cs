@@ -290,9 +290,9 @@ public static class SceneValidation
             if (requireLegacyInterpretation && material.Unlit &&
                 (material.HasLightingMaps || material.EmissiveFactor != Vector3.Zero ||
                  material.EmissiveStrength != 1f || material.SpecularColorFactor != Vector3.One ||
-                 material.IndexOfRefraction != 1.5f || material.TransmissionFactor != 0))
+                 material.IndexOfRefraction != 1.5f || material.TransmissionFactor != 0 || material.HasClearcoat))
                 Fail(
-                    "An unlit material cannot carry lighting maps, active specular color, emission, nondefault emission strength, transmission or index of refraction.");
+                    "An unlit material cannot carry lighting maps, active specular color, emission, nondefault emission strength, transmission, clearcoat or index of refraction.");
             if (!IsUnitFactor(material.MetallicFactor) || !IsUnitFactor(material.RoughnessFactor)
                                                        || !IsUnitFactor(material.SpecularFactor)
                                                        || !IsUnitFactor(material.OcclusionStrength)
@@ -313,12 +313,19 @@ public static class SceneValidation
                 Fail("Index of refraction must be finite and either zero or at least one.");
             if (!IsUnitFactor(material.TransmissionFactor))
                 Fail("Transmission factor must be finite and within [0,1].");
+            if (!IsUnitFactor(material.ClearcoatFactor) || !IsUnitFactor(material.ClearcoatRoughnessFactor))
+                Fail("Clearcoat factors must be finite and within [0,1].");
+            if (!float.IsFinite(material.ClearcoatNormalScale))
+                Fail("Clearcoat normal scale must be finite.");
             RequireBinding(document, material.Texture, "material");
             RequireBinding(document, material.NormalTexture, "material normal");
             RequireBinding(document, material.MetallicRoughnessTexture, "material metallic-roughness");
             RequireBinding(document, material.SpecularTexture, "material specular");
             RequireBinding(document, material.SpecularColorTexture, "material specular color");
             RequireBinding(document, material.TransmissionTexture, "material transmission");
+            RequireBinding(document, material.ClearcoatTexture, "material clearcoat");
+            RequireBinding(document, material.ClearcoatRoughnessTexture, "material clearcoat roughness");
+            RequireBinding(document, material.ClearcoatNormalTexture, "material clearcoat normal");
             RequireBinding(document, material.OcclusionTexture, "material occlusion");
             RequireBinding(document, material.EmissiveTexture, "material emissive");
         }
@@ -363,6 +370,9 @@ public static class SceneValidation
             RequireTextureCoordinates(primitive, source.SpecularTexture);
             RequireTextureCoordinates(primitive, source.SpecularColorTexture);
             RequireTextureCoordinates(primitive, source.TransmissionTexture);
+            RequireTextureCoordinates(primitive, source.ClearcoatTexture);
+            RequireTextureCoordinates(primitive, source.ClearcoatRoughnessTexture);
+            RequireTextureCoordinates(primitive, source.ClearcoatNormalTexture);
             RequireTextureCoordinates(primitive, source.OcclusionTexture);
             RequireTextureCoordinates(primitive, source.EmissiveTexture);
             foreach (var layer in source.Layers)

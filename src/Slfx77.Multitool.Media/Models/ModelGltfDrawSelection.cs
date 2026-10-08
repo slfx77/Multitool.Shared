@@ -91,6 +91,9 @@ internal static class ModelGltfDrawSelection
             Include(document, source.OcclusionTexture, usedImages);
             Include(document, source.EmissiveTexture, usedImages);
             Include(document, source.TransmissionTexture, usedImages);
+            Include(document, source.ClearcoatTexture, usedImages);
+            Include(document, source.ClearcoatRoughnessTexture, usedImages);
+            Include(document, source.ClearcoatNormalTexture, usedImages);
             var companion = ModelGltfNormalCompanion.Derive(source, out var packedLayer, out _, cancellationToken);
             if (packedLayer is not null) Include(document, companion!.Material.SpecularTexture, usedImages);
         }

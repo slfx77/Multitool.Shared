@@ -417,6 +417,95 @@ internal sealed class NativeSceneController : IAsyncDisposable
         }
     }
 
+    /// <summary>Fits a selected placement under the same serialized source, sample and surface guards as inspection.</summary>
+    /// <param name="input">The registered camera command owner.</param>
+    /// <param name="domain">Its exact adopted source and native owners.</param>
+    /// <param name="binding">The captured input generation.</param>
+    /// <param name="selected">The current exact selection, independent of expired hit evidence.</param>
+    /// <param name="camera">The input owner's unchanged free camera.</param>
+    /// <param name="cancellationToken">Additional input lifetime checked with the request token.</param>
+    /// <returns>A fully measured candidate, without publishing a camera or changing history/playback.</returns>
+    /// <exception cref="InvalidOperationException">The source, active surface, coherent sample or visible selection is unavailable.</exception>
+    /// <exception cref="OperationCanceledException">A captured owner or selection changes before the candidate is returned.</exception>
+    internal CameraNavigationState CreateSelectionFrame(NativeSceneCameraInput input,
+        NativeSceneCameraInputDomain domain, long binding, NativeSceneInspectionSnapshot selected,
+        CameraNavigationState camera, CancellationToken cancellationToken)
+    {
+        var inspection = RequireInspection();
+        cancellationToken.ThrowIfCancellationRequested();
+        var request = domain.Request;
+        if (_capturing || !input.IsBindingCurrent(domain, binding) || !CanNavigate(input, domain) ||
+            !IsInspectionSourceCurrent(request) || request.Playback!.AuthoredCameraNodeIndex.HasValue ||
+            !ReferenceEquals(input.State, camera) || domain.Session.Surface is not { } surface ||
+            surface.PixelWidth == 0 || surface.PixelHeight == 0)
+            throw new InvalidOperationException("Selection framing requires a current free camera and active native surface.");
+        RefreshInspection();
+        var previous = inspection.Snapshot();
+        if (selected.Domain is not { } selectionDomain || selected.SelectedTarget is null ||
+            selected.SelectedNodeIndex is null || !ReferenceEquals(previous.Domain, selectionDomain) ||
+            !ReferenceEquals(previous.SelectedTarget, selected.SelectedTarget) ||
+            previous.SelectedNodeIndex != selected.SelectedNodeIndex ||
+            !ReferenceEquals(selected.SelectedTarget.Domain, selectionDomain) ||
+            !ReferenceEquals(selectionDomain.CatalogIdentity, domain.Document) ||
+            selectionDomain.SourceGeneration != request.Identity)
+            throw new InvalidOperationException("Selection framing requires an exact current source placement.");
+        _inspecting = true;
+        try
+        {
+            var prepared = request.Prepared!;
+            var playback = request.Playback;
+            var viewport = request.Viewport!;
+            var session = viewport.Session!;
+            var appearance = playback.Appearance;
+            var width = surface.PixelWidth;
+            var height = surface.PixelHeight;
+            using var linked = cancellationToken.CanBeCanceled
+                ? CancellationTokenSource.CreateLinkedTokenSource(request.Token, cancellationToken)
+                : null;
+            var token = linked?.Token ?? request.Token;
+            token.ThrowIfCancellationRequested();
+            // No callback, await or message pump occurs while the current complete pair is borrowed.
+            var samples = prepared.Samples;
+            var revision = samples.Revision;
+            var pose = samples.Pose;
+            var normals = samples.Normals;
+            var poseVersion = pose.Version;
+            var normalVersion = normals.Version;
+            if (!samples.HasSample || revision <= 0 || !pose.HasPose || !normals.HasNormals ||
+                poseVersion <= 0 || normalVersion <= 0 || normals.PoseVersion != poseVersion ||
+                !ReferenceEquals(samples.Document, prepared.Document) || samples.SceneIndex != prepared.SceneIndex ||
+                !ReferenceEquals(pose.Document, prepared.Document) || pose.SceneIndex != prepared.SceneIndex ||
+                !ReferenceEquals(normals.Document, prepared.Document) || normals.SceneIndex != prepared.SceneIndex ||
+                !ReferenceEquals(normals.Instances, pose.Instances))
+                throw new InvalidOperationException("Selection framing requires one complete coherent native pose.");
+            var candidate = inspection.CreateSelectionFrame(request, pose, selected, camera,
+                appearance.CreateFrame(width / (float)height), token);
+            token.ThrowIfCancellationRequested();
+            var current = inspection.Snapshot();
+            if (!input.IsBindingCurrent(domain, binding) || !CanNavigate(input, domain) ||
+                !IsInspectionSourceCurrent(request) || !ReferenceEquals(input.State, camera) ||
+                !ReferenceEquals(request.Prepared, prepared) || !ReferenceEquals(request.Playback, playback) ||
+                !ReferenceEquals(request.Viewport, viewport) || !ReferenceEquals(viewport.Session, session) ||
+                !ReferenceEquals(session.Surface, surface) || surface.PixelWidth != width ||
+                surface.PixelHeight != height || !ReferenceEquals(playback.Appearance, appearance) ||
+                !ReferenceEquals(prepared.Samples, samples) || samples.Revision != revision ||
+                !ReferenceEquals(samples.Pose, pose) || !ReferenceEquals(samples.Normals, normals) ||
+                pose.Version != poseVersion || normals.Version != normalVersion || normals.PoseVersion != poseVersion ||
+                !ReferenceEquals(current.Domain, selected.Domain) ||
+                !ReferenceEquals(current.SelectedTarget, selected.SelectedTarget) ||
+                current.SelectedNodeIndex != selected.SelectedNodeIndex)
+                throw new OperationCanceledException("The selection, source, pose or camera changed before framing.", token);
+            token.ThrowIfCancellationRequested();
+            return candidate;
+        }
+        finally
+        {
+            _inspecting = false;
+            RefreshInspection();
+            if (inspection.DiffersFrom(previous)) QueueInspectionState();
+        }
+    }
+
     /// <summary>Restores a map's exact native selection without reading pose data or replacing the inspection owner.</summary>
     /// <param name="domain">The domain returned by this source's native map preparation.</param>
     /// <param name="target">An exact domain occurrence, or null to retain history while selecting nothing.</param>

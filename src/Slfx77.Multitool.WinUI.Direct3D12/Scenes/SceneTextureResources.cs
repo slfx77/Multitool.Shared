@@ -40,7 +40,7 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
     /// <summary>Full-chain, fifteen individual mip views and one sample-preserving opaque view.</summary>
     internal const int OpaqueDescriptorCount = 17;
 
-    private const int MaterialRoleCount = 8;
+    private const int MaterialRoleCount = 11;
     private readonly Dictionary<int, ShaderDescriptorRange> _imageDescriptors = [];
 
     private readonly Dictionary<int, (ID3D12Resource Color, ID3D12Resource Data, int ColorMips, int DataMips)>
@@ -149,7 +149,7 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         var textureCount = checked(pixels.Images.Count + 1);
         var materials = ReferencedMaterials(cancellationToken);
         var materialTextureStart = checked(textureCount * 2);
-        var samplerTables = new HashSet<(int, int, int, int, int, int, int, int)>();
+        var samplerTables = new HashSet<(int, int, int, int, int, int, int, int, int, int, int)>();
         foreach (var materialIndex in materials)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -307,7 +307,7 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
     }
 
     /// <summary>
-    ///     Gets contiguous eight-role texture and sampler tables for one selected original material or the
+    ///     Gets contiguous eleven-role texture and sampler tables for one selected original material or the
     ///     absent-material fallback.
     /// </summary>
     /// <param name="materialIndex">The exact source material index, or null for unmaterialed geometry.</param>
@@ -372,12 +372,12 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
     /// <param name="materials">The preflighted material domain in its original sorted order.</param>
     /// <param name="cancellationToken">Cancellation checked per material before native descriptor creation.</param>
     /// <remarks>
-    ///     Equal eight-index sampler layouts share a table. Distinct source sampler indices remain distinct even when
+    ///     Equal eleven-index sampler layouts share a table. Distinct source sampler indices remain distinct even when
     ///     their values agree.
     /// </remarks>
     private void InitializeMaterialTables(IEnumerable<int> materials, CancellationToken cancellationToken)
     {
-        var samplerTables = new Dictionary<(int, int, int, int, int, int, int, int), ShaderDescriptorRange>();
+        var samplerTables = new Dictionary<(int, int, int, int, int, int, int, int, int, int, int), ShaderDescriptorRange>();
         foreach (var materialIndex in materials)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -396,7 +396,7 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
             {
                 var binding = MaterialTexture(material, role);
                 var views = _imageViews[binding?.ImageIndex ?? -1];
-                var linear = role is 1 or 2 or 3 or 4 or 7;
+                var linear = role is 1 or 2 or 3 or 4 or 7 or 8 or 9 or 10;
                 CreateTextureView(linear ? views.Data : views.Color, textureSlots.Cpu(role),
                     linear ? views.DataMips : views.ColorMips, linear);
                 if (!createSamplers) continue;
@@ -424,20 +424,22 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
             }, _opaqueDescriptors.Cpu(slot));
     }
 
-    /// <summary>Forms a table identity from all eight original sampler indices, with minus one for an absent texture.</summary>
+    /// <summary>Forms a table identity from all eleven original sampler indices, with minus one for an absent texture.</summary>
     /// <param name="material">The selected material, or null for the private fallback table.</param>
     /// <returns>An exact index tuple independent of presentation labels or equal-valued sampler settings.</returns>
-    private static (int, int, int, int, int, int, int, int) MaterialSamplerKey(SceneMaterial? material)
+    private static (int, int, int, int, int, int, int, int, int, int, int) MaterialSamplerKey(SceneMaterial? material)
     {
         return (material?.Texture?.SamplerIndex ?? -1, material?.NormalTexture?.SamplerIndex ?? -1,
             material?.OcclusionTexture?.SamplerIndex ?? -1, material?.MetallicRoughnessTexture?.SamplerIndex ?? -1,
             material?.SpecularTexture?.SamplerIndex ?? -1, material?.EmissiveTexture?.SamplerIndex ?? -1,
-            material?.SpecularColorTexture?.SamplerIndex ?? -1, material?.TransmissionTexture?.SamplerIndex ?? -1);
+            material?.SpecularColorTexture?.SamplerIndex ?? -1, material?.TransmissionTexture?.SamplerIndex ?? -1,
+            material?.ClearcoatTexture?.SamplerIndex ?? -1, material?.ClearcoatRoughnessTexture?.SamplerIndex ?? -1,
+            material?.ClearcoatNormalTexture?.SamplerIndex ?? -1);
     }
 
-    /// <summary>Selects the exact source binding in the shader's fixed eight-role order.</summary>
+    /// <summary>Selects the exact source binding in the shader's fixed eleven-role order.</summary>
     /// <param name="material">The material, or null when every role uses its neutral fallback.</param>
-    /// <param name="role">Base, normal, occlusion, metallic-roughness, specular, emissive, specular-color or transmission.</param>
+    /// <param name="role">Original eight roles followed by clearcoat strength, roughness and normal.</param>
     /// <returns>The optional original binding.</returns>
     private static SceneTextureBinding? MaterialTexture(SceneMaterial? material, int role)
     {
@@ -446,6 +448,7 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
             0 => material?.Texture, 1 => material?.NormalTexture, 2 => material?.OcclusionTexture,
             3 => material?.MetallicRoughnessTexture, 4 => material?.SpecularTexture,
             5 => material?.EmissiveTexture, 6 => material?.SpecularColorTexture, 7 => material?.TransmissionTexture,
+            8 => material?.ClearcoatTexture, 9 => material?.ClearcoatRoughnessTexture, 10 => material?.ClearcoatNormalTexture,
             _ => throw new ArgumentOutOfRangeException(nameof(role))
         };
     }
@@ -473,6 +476,9 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
             AddSampler(material.EmissiveTexture, result);
             AddSampler(material.SpecularColorTexture, result);
             AddSampler(material.TransmissionTexture, result);
+            AddSampler(material.ClearcoatTexture, result);
+            AddSampler(material.ClearcoatRoughnessTexture, result);
+            AddSampler(material.ClearcoatNormalTexture, result);
         }
 
         return result;

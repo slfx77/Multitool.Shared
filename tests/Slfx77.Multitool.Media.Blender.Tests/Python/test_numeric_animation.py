@@ -152,7 +152,7 @@ def load_module():
     """Load production definitions without importing bpy or running the importer's command-line entry point."""
     path = Path(__file__).resolve().parents[3] / "src/Slfx77.Multitool.Media.Blender/Python/import_model.py"
     parsed = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
-    names = {"PackageError", "_make_animations", "_check_manifest", "_static_native_hierarchy", "_evaluation_version", "_reflection_rule", "_never_drawn", "_build", "_skin_joint_plan", "_rigid_part", "_source_transmission_declared", "_ordinary_transmission_limitation",
+    names = {"_construction_version", "_clearcoat_declared", "_clearcoat_limitation", "_clearcoat_layer_projection", "PackageError", "_make_animations", "_check_manifest", "_static_native_hierarchy", "_evaluation_version", "_reflection_rule", "_never_drawn", "_build", "_skin_joint_plan", "_rigid_part", "_source_transmission_declared", "_ordinary_transmission_limitation",
              "_NodeRecord", "_create_node_object", "_make_objects", "_is_identity", "_bind_skin",
              "_PrimitiveGeometry", "_weld", "_enum", "_vec", "_row_major_array", "_camera_facing",
              "_billboard_offset", "_matrix_keys_location", "_create_presentation_objects", "_create_primitive_objects",

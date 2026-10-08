@@ -104,6 +104,15 @@
                     </Style>
                 </ComboBox.ItemContainerStyle>
             </ComboBox>
+            <DropDownButton x:Name="PaletteButton" Grid.Row="2" Grid.ColumnSpan="2"
+                            HorizontalAlignment="Left" Visibility="Collapsed" Content="Source palette"
+                            AutomationProperties.AutomationId="Image.Palette">
+                <DropDownButton.Flyout>
+                    <Flyout x:Name="PaletteFlyout">
+                        <images:ImagePalettePreview x:Name="PalettePreview" />
+                    </Flyout>
+                </DropDownButton.Flyout>
+            </DropDownButton>
             <TextBlock x:Name="DimensionsText" Grid.Row="1" Grid.Column="1"
                        TextTrimming="CharacterEllipsis"
                        HorizontalAlignment="Right"

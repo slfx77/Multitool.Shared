@@ -5,7 +5,7 @@ using Slfx77.Multitool.Media.Models;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
-/// <summary>Exact 52-DWORD root-constant payload for native Lambert and metallic-roughness surfaces.</summary>
+/// <summary>Exact 56-DWORD root-constant payload for native Lambert and metallic-roughness surfaces.</summary>
 /// <remarks>
 ///     The renderer supplies finite, coherent values. The matrix uses System.Numerics row-vector
 ///     order; light direction is already normalized by the renderer. No intensity, color conversion,
@@ -15,10 +15,10 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 internal readonly struct SceneShaderConstants
 {
     /// <summary>The exact root-constant count, independent of descriptor-table parameters.</summary>
-    internal const uint DwordCount = 52;
+    internal const uint DwordCount = 56;
 
     /// <summary>The exact native constant payload size.</summary>
-    internal const int ByteLength = 208;
+    internal const int ByteLength = 224;
 
     /// <summary>Copies one coherent draw's matrix, material, explicit light and normal-admission flags.</summary>
     /// <param name="viewProjection">World-to-clip row-vector matrix, copied without transposition.</param>
@@ -37,14 +37,15 @@ internal readonly struct SceneShaderConstants
     /// <param name="view">Eye position with W=1 for perspective, or direction toward the viewer with W=0 for orthographic.</param>
     /// <param name="emission">
     ///     Linear emissive RGB and map bits: metallic-roughness 1, specular strength 2, emissive 4,
-    ///     specular color 8.
+    ///     specular color 8, transmission 16, clearcoat 32 and clearcoat roughness 64.
     /// </param>
     /// <param name="specularColor">Linear dielectric specular color, defaulting to white; red occupies ambient W.</param>
     /// <param name="transmissionFactor">Fraction of dielectric diffuse energy transmitted through the thin surface.</param>
+    /// <param name="clearcoat">Coat factor, roughness, independent normal XY scale and normal basis mode.</param>
     internal SceneShaderConstants(Matrix4x4 viewProjection, Vector4 baseColor,
         Vector4 lightDirectionAndIntensity, Vector4 ambientColor, Vector4 flags, Vector4 maps = default,
         Vector4 pbr = default, Vector4 view = default, Vector4 emission = default, Vector3? specularColor = null,
-        float transmissionFactor = 0)
+        float transmissionFactor = 0, Vector4 clearcoat = default)
     {
         ViewProjection = viewProjection;
         BaseColor = baseColor;
@@ -59,6 +60,7 @@ internal readonly struct SceneShaderConstants
         SpecularColorGB = new Vector2(color.Y, color.Z);
         TransmissionFactor = transmissionFactor;
         Padding = 0;
+        Clearcoat = clearcoat;
     }
 
     /// <summary>Selects the normal basis for this primitive and retains the material's map strengths.</summary>
@@ -76,6 +78,20 @@ internal readonly struct SceneShaderConstants
             primitive.NormalMode == SceneNormalMode.Flat || primitive.Tangents is null ? 2 : 1,
             material?.NormalScale ?? 1, material?.OcclusionTexture is null ? 0 : 1,
             material?.OcclusionStrength ?? 1);
+    }
+
+    /// <summary>Packs the independent coat factors and normal basis without inheriting base-normal perturbation.</summary>
+    /// <param name="material">The selected material whose source-layer interpretation has passed admission.</param>
+    /// <param name="primitive">Validated geometry and the available authored tangent basis.</param>
+    /// <returns>Coat factor, roughness, normal XY scale and disabled/authored/derivative normal mode.</returns>
+    /// <remarks>Derivative mode uses the coat map's own transformed UV domain. Time and space are constant.</remarks>
+    internal static Vector4 CreateClearcoatFlags(SceneMaterial? material, ScenePrimitive primitive)
+    {
+        var normalMode = 0;
+        if (material?.ClearcoatNormalTexture is not null)
+            normalMode = primitive.NormalMode == SceneNormalMode.Flat || primitive.Tangents is null ? 2 : 1;
+        return new Vector4(material?.ClearcoatFactor ?? 0, material?.ClearcoatRoughnessFactor ?? 0,
+            material?.ClearcoatNormalScale ?? 1, normalMode);
     }
 
     /// <summary>Packs the selected material's lighting profile and factors without increasing the root payload.</summary>
@@ -145,4 +161,7 @@ internal readonly struct SceneShaderConstants
 
     /// <summary>Zero alignment lane completing the final HLSL constant vector.</summary>
     internal readonly float Padding;
+
+    /// <summary>Coat factor, roughness, normal scale and basis mode at byte offset 208.</summary>
+    internal readonly Vector4 Clearcoat;
 }

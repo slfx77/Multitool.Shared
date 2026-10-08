@@ -31,6 +31,7 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneInspectionLocation.cs" Link="Scenes/SceneInspectionLocation.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneInspectionCandidate.cs" Link="Scenes/SceneInspectionCandidate.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneInspectionCandidates.cs" Link="Scenes/SceneInspectionCandidates.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneSelectionFraming.cs" Link="Scenes/SceneSelectionFraming.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneInspectionPixel.cs" Link="Scenes/SceneInspectionPixel.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRasterInspectionResults.cs" Link="Scenes/SceneRasterInspectionResults.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneAuthoredMipAdmission.cs" Link="Scenes/SceneAuthoredMipAdmission.cs" />

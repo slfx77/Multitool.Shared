@@ -23,6 +23,9 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 /// <param name="OcclusionStrength">The exact occlusion strength, or null.</param>
 /// <param name="NormalGreen">The declared normal green convention, or null.</param>
 /// <param name="TransmissionFactor">The exact ordinary transmission weight, or null when undeclared.</param>
+/// <param name="ClearcoatFactor">The exact coat weight, or null when undeclared.</param>
+/// <param name="ClearcoatRoughnessFactor">The exact coat roughness, or null when undeclared.</param>
+/// <param name="ClearcoatNormalScale">The independent coat normal scale, or null when undeclared.</param>
 public sealed record BlenderPackageMaterialSourceManifest(
     IReadOnlyList<float> BaseColor,
     bool Unlit,
@@ -40,4 +43,7 @@ public sealed record BlenderPackageMaterialSourceManifest(
     float? NormalScale,
     float? OcclusionStrength,
     BlenderPackageNormalGreenManifest? NormalGreen,
-    float? TransmissionFactor = null);
+    float? TransmissionFactor = null,
+    float? ClearcoatFactor = null,
+    float? ClearcoatRoughnessFactor = null,
+    float? ClearcoatNormalScale = null);

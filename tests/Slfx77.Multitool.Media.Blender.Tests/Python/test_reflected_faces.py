@@ -14,7 +14,7 @@ import unittest
 
 
 IMPORTER = Path(__file__).resolve().parents[3] / "src/Slfx77.Multitool.Media.Blender/Python/import_model.py"
-FUNCTIONS = {"PackageError", "_enum", "_culling", "_reflection_rule", "_never_drawn", "_apply_reflected_faces"}
+FUNCTIONS = {"_construction_version", "PackageError", "_enum", "_culling", "_reflection_rule", "_never_drawn", "_apply_reflected_faces"}
 CONSTANTS = {"CULL_MODES", "FACE_WINDINGS", "STENCIL_DRAW_MODES"}
 
 

@@ -144,6 +144,13 @@ public sealed class WorldCatalogFilterTests
             WorldCatalogFilter.FormatEntryLabel(Entry(catalog, "keep"), strings));
         Assert.Equal("Unlinked place: no map linked",
             WorldCatalogFilter.FormatEntryLabel(Entry(catalog, "nowhere"), strings));
+        var refused = new WorldEntry("refused", "Random dungeon", WorldEntryKind.Other, "g", WorldCapabilities.None, 0)
+            { UnavailableReason = "random dungeons are not generated" };
+        Assert.Equal("Random dungeon: random dungeons are not generated",
+            WorldCatalogFilter.FormatEntryLabel(refused, strings));
+        var viewable = new WorldEntry("viewable", "Viewable", WorldEntryKind.Other, "g", WorldCapabilities.Map2D, 0)
+            { UnavailableReason = "no 3D scene yet" };
+        Assert.Equal("Viewable", WorldCatalogFilter.FormatEntryLabel(viewable, strings));
         var repeated = new WorldEntry("same", "Same", WorldEntryKind.Other, "g", WorldCapabilities.Map2D, 0)
             { Detail = "Same", ContentCount = 12 };
         Assert.Equal("Same, 12", WorldCatalogFilter.FormatEntryLabel(repeated, strings));

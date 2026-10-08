@@ -7,7 +7,9 @@ namespace Slfx77.Multitool.Core.Maps;
 ///     Column <c>c</c> spans <c>[Origin.X + c * CellWidth, Origin.X + (c + 1) * CellWidth]</c>. Rows increase with map Y
 ///     unless <see cref="InvertRows" /> is set, in which case row <c>r</c> spans
 ///     <c>[Origin.Y - (r + 1) * CellHeight, Origin.Y - r * CellHeight]</c>, so a north-up map of a +Y-north world keeps the
-///     source's own row numbers. The grid is descriptive: views draw lines, labels and cursor cells from it, and scene
+///     source's own row numbers. Likewise <see cref="InvertColumns" /> numbers column <c>c</c> over
+///     <c>[Origin.X - (c + 1) * CellWidth, Origin.X - c * CellWidth]</c>, for a source whose columns run toward map -X
+///     (Arena's MIF columns run east to west on a north-up, east-right map). The grid is descriptive: views draw lines, labels and cursor cells from it, and scene
 ///     chunk sources use it as their chunk layout.
 /// </remarks>
 public sealed class MapGrid
@@ -21,9 +23,10 @@ public sealed class MapGrid
     ///     Views label cells only above this scale in device-independent pixels per map unit; positive infinity
     ///     disables labels.
     /// </param>
+    /// <param name="invertColumns">Whether column numbers increase toward negative map X.</param>
     /// <exception cref="ArgumentOutOfRangeException">A value is non-finite, nonpositive or negative.</exception>
     public MapGrid(MapPoint origin, double cellWidth, double cellHeight, bool invertRows = false,
-        double labelMinimumScale = 0)
+        double labelMinimumScale = 0, bool invertColumns = false)
     {
         MapValidation.Point(origin, nameof(origin));
         if (!double.IsFinite(cellWidth) || cellWidth <= 0) throw new ArgumentOutOfRangeException(nameof(cellWidth));
@@ -35,6 +38,7 @@ public sealed class MapGrid
         CellWidth = cellWidth;
         CellHeight = cellHeight;
         InvertRows = invertRows;
+        InvertColumns = invertColumns;
         LabelMinimumScale = labelMinimumScale;
     }
 
@@ -50,6 +54,9 @@ public sealed class MapGrid
     /// <summary>Gets whether row numbers increase toward negative map Y.</summary>
     public bool InvertRows { get; }
 
+    /// <summary>Gets whether column numbers increase toward negative map X.</summary>
+    public bool InvertColumns { get; }
+
     /// <summary>Gets the exclusive scale threshold above which views label cells.</summary>
     public double LabelMinimumScale { get; }
 
@@ -60,7 +67,9 @@ public sealed class MapGrid
     public bool TryGetCell(MapPoint point, out MapGridCell cell)
     {
         cell = default;
-        var column = Math.Floor((point.X - Origin.X) / CellWidth);
+        var column = InvertColumns
+            ? Math.Floor((Origin.X - point.X) / CellWidth)
+            : Math.Floor((point.X - Origin.X) / CellWidth);
         var row = InvertRows
             ? Math.Floor((Origin.Y - point.Y) / CellHeight)
             : Math.Floor((point.Y - Origin.Y) / CellHeight);
@@ -76,7 +85,9 @@ public sealed class MapGrid
     /// <exception cref="ArgumentOutOfRangeException">The cell's edges are not representable.</exception>
     public MapRectangle GetCellBounds(MapGridCell cell)
     {
-        var left = Origin.X + (double)cell.Column * CellWidth;
+        var left = InvertColumns
+            ? Origin.X - ((double)cell.Column + 1) * CellWidth
+            : Origin.X + (double)cell.Column * CellWidth;
         var top = InvertRows
             ? Origin.Y - ((double)cell.Row + 1) * CellHeight
             : Origin.Y + (double)cell.Row * CellHeight;

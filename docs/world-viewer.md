@@ -539,3 +539,22 @@ only, and records each check as one JSON line; see the ControlGallery README.
   `IMapMarkerSource` are selected but not framed until marker sources gain a lookup.
 - Repeated-click cycling and the pick-to-Inspection switch are not exercised by the probe
   (they need pointer input or the marker automation peers of S3.14).
+
+## Contract additions for classic adapters (claim D)
+
+October 8, 2026, under Bethesda's claim D, from the first consumer adapter (BMT's Arena world source). All three are
+additive and optional; an existing caller sees no change.
+
+- `MapGrid` takes an optional `invertColumns` (last constructor parameter) and exposes `InvertColumns`: column `c`
+  spans `[Origin.X - (c + 1) * CellWidth, Origin.X - c * CellWidth]`, the column counterpart of `InvertRows`, so a source
+  whose columns run toward map -X keeps its own column numbers. Arena's MIF columns run east to west (read from the
+  executable), and its north-up, east-right map lays its grid with the origin on the east edge and `invertColumns`.
+  `MapGridRenderer` labels such a grid with the source's numbers; cursor readouts and inspection already go through
+  `TryGetCell`.
+- `WorldEntry.UnavailableReason` (init-only, validated like `Detail`) says why an entry opens nothing, and
+  `WorldCatalogFilter.FormatEntryLabel` shows it ("Label: reason", key `World.Catalog.EntryUnavailableReason`) in
+  place of "no map linked" for an entry whose capabilities are none.
+- `WorldSceneDocument.MotionOptions` (init-only) carries `CameraMotionOptions` in the document's own units, which
+  `WorldSceneCameraPlan.CreateMotionOptions` returns as given instead of the defaults it derives from the units; they
+  must use the document's world up. Arena sets a 60-unit eye height, read from the executable, where the derived
+  default (the World tab's 112 Bethesda units scaled by meters) would stand the eye above Arena's 100-unit walls.

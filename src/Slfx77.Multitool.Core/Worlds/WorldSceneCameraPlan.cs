@@ -47,7 +47,10 @@ public static class WorldSceneCameraPlan
         return (float)Math.Clamp(scale, 1e-6, 1e6);
     }
 
-    /// <summary>Creates the motion options of a document: the default constants at the document's unit scale.</summary>
+    /// <summary>
+    ///     Creates the motion options of a document: its own <see cref="WorldSceneDocument.MotionOptions" /> when it
+    ///     states them, else the default constants at the document's unit scale.
+    /// </summary>
     /// <param name="document">The scene document.</param>
     /// <param name="worldUp">The normalized world up shared with camera input.</param>
     /// <returns>The options.</returns>
@@ -55,7 +58,8 @@ public static class WorldSceneCameraPlan
     /// <exception cref="ArgumentOutOfRangeException">World up is zero or not finite.</exception>
     public static CameraMotionOptions CreateMotionOptions(WorldSceneDocument document, Vector3 worldUp)
     {
-        return new CameraMotionOptions(worldUp, ResolveUnitScale(document));
+        ArgumentNullException.ThrowIfNull(document);
+        return document.MotionOptions ?? new CameraMotionOptions(worldUp, ResolveUnitScale(document));
     }
 
     /// <summary>Creates navigation limits generous enough for flying across the whole scene.</summary>

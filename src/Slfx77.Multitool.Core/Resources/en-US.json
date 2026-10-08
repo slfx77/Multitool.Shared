@@ -498,6 +498,7 @@
   "World.Catalog.EntryCount": "{0}, {1:N0}",
   "World.Catalog.EntryDetailCount": "{0} ({1}), {2:N0}",
   "World.Catalog.EntryUnavailable": "{0}: no map linked",
+  "World.Catalog.EntryUnavailableReason": "{0}: {1}",
   "World.CatalogSplitter": "Resize the world list",
   "World.PanelSplitter": "Resize the side panel",
   "World.ViewMode": "View",

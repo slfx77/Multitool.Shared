@@ -24,6 +24,7 @@ public sealed class WorldSceneDocument
     private readonly IReadOnlyList<WorldSceneInstance> _instances = Array.Empty<WorldSceneInstance>();
     private readonly IReadOnlyList<WorldSceneLight> _lights = Array.Empty<WorldSceneLight>();
     private readonly IReadOnlyList<WorldSceneWaterPlane> _waterPlanes = Array.Empty<WorldSceneWaterPlane>();
+    private readonly CameraMotionOptions? _motionOptions;
 
     /// <summary>Validates and retains the scene's frame.</summary>
     /// <param name="coordinates">The coordinate space shared with the world's map document.</param>
@@ -153,6 +154,24 @@ public sealed class WorldSceneDocument
 
     /// <summary>Gets the optional provider resolving model and sprite keys for the shared default renderer.</summary>
     public IWorldSceneContentProvider? Content { get; init; }
+
+    /// <summary>
+    ///     Gets optional motion options in this document's own units, which views use instead of the defaults they derive
+    ///     from <see cref="Units" />: set them when the game's own walk metrics are known (Arena stands its eye 60 native
+    ///     units above the floor, read from the executable, where the derived default would stand it above the 100-unit
+    ///     walls).
+    /// </summary>
+    /// <exception cref="ArgumentException">The options' world up is not this document's.</exception>
+    public CameraMotionOptions? MotionOptions
+    {
+        get => _motionOptions;
+        init
+        {
+            if (value is not null && Vector3.Distance(value.WorldUp, WorldUp) > 1e-6f)
+                throw new ArgumentException("Motion options must use the document's world up.", nameof(MotionOptions));
+            _motionOptions = value;
+        }
+    }
 
     /// <summary>Gets whether walk mode is available, which requires collision with ground sampling.</summary>
     public bool CanWalk => CameraMotion.CanUseMode(CameraMotionMode.Walk, Collision);

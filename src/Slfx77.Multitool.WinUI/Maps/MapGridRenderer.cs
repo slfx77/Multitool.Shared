@@ -164,7 +164,8 @@ internal sealed class MapGridRenderer : IDisposable
             for (var column = range.FirstColumn; column < range.LastColumn && drawn < MaximumLabels; column++)
             {
                 var row = grid.InvertRows ? -line - 1 : line;
-                var cell = new MapGridCell((int)column, (int)row);
+                var number = grid.InvertColumns ? -column - 1 : column;
+                var cell = new MapGridCell((int)number, (int)row);
                 var x = (grid.Origin.X + column * grid.CellWidth + inset - view.Center.X) * view.Scale +
                         view.ViewportWidth * .5;
                 var y = (grid.Origin.Y + line * grid.CellHeight + inset - view.Center.Y) * view.Scale +

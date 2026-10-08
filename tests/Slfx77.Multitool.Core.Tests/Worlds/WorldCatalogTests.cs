@@ -137,6 +137,15 @@ public sealed class WorldCatalogTests
         Assert.Equal("GoodspringsExterior", entry.Detail);
         Assert.Equal(new MapGridCell(-19, 2), entry.GridCell);
         Assert.Equal(37, entry.ContentCount);
+        Assert.Null(entry.UnavailableReason);
+        Assert.Equal("no map linked",
+            new WorldEntry("e", "E", WorldEntryKind.Zone, "g", WorldCapabilities.None, 0)
+                { UnavailableReason = "no map linked" }.UnavailableReason);
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new WorldEntry("e", "E", WorldEntryKind.Zone, "g", WorldCapabilities.None, 0)
+            {
+                UnavailableReason = new string('x', MapLimits.MaximumTextLength + 1)
+            });
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             new WorldEntry("e", "E", WorldEntryKind.Zone, "g", WorldCapabilities.None, 0) { ContentCount = -1 });
         Assert.Throws<ArgumentOutOfRangeException>(() =>

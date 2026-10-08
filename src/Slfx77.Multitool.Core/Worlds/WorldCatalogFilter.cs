@@ -97,7 +97,8 @@ public sealed class WorldCatalogFilter
     /// <param name="strings">The display catalog, whose culture formats the count.</param>
     /// <returns>
     ///     "Label (Detail), N" with the parts the entry has; the detail is omitted when it repeats the label. A blank label
-    ///     falls back to the detail, then to the identity. An entry that offers no view is marked as having no map.
+    ///     falls back to the detail, then to the identity. An entry that offers no view is marked with its
+    ///     <see cref="WorldEntry.UnavailableReason" />, or as having no map when it states none.
     /// </returns>
     /// <exception cref="ArgumentNullException">An argument is null.</exception>
     public static string FormatEntryLabel(WorldEntry entry, IStringCatalog strings)
@@ -114,9 +115,10 @@ public sealed class WorldCatalogFilter
             (null, { } count) => strings.Format("World.Catalog.EntryCount", name, count),
             ({ } text, { } count) => strings.Format("World.Catalog.EntryDetailCount", name, text, count)
         };
-        return entry.Capabilities == WorldCapabilities.None
+        if (entry.Capabilities != WorldCapabilities.None) return label;
+        return string.IsNullOrWhiteSpace(entry.UnavailableReason)
             ? strings.Format("World.Catalog.EntryUnavailable", label)
-            : label;
+            : strings.Format("World.Catalog.EntryUnavailableReason", label, entry.UnavailableReason);
     }
 
     /// <summary>Formats a group for a catalog list.</summary>

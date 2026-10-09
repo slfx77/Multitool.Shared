@@ -3711,6 +3711,26 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current migration (October 8)
 
+**Current VID audio source checkpoint (October 9):** NMT **c1a7280e** is committed;
+exact clean recorded/working Shared **56ebdd27** remains unchanged. Archived and
+renamed VID export/audition use the original scanner and one track loop through
+owned source cursors. Seekable inputs remain direct; forward inputs use Shared's
+existing 64 KiB/delete-on-close seekable snapshot. Prepared payloads, same-stem
+physical routing, language naming/order and earlier successful outputs remain.
+Source/seek-restoration failures retain original identity and secondary diagnostics.
+Final Full portable **931/0** and Windows **338/0** pass;
+**100 focused tests and one original GameCube conversion pass**. Seven scoped
+sources/29 locks remained fixed, with committed-source/payload hashes recorded.
+All 15 introduced initial findings were repaired; one test-only array-overload
+assertion has a documented CA1835 exception. Existing diagnostic debt remains.
+Real input hash is unchanged; WAV is PCM16, 44.1 kHz stereo with nonempty aligned
+samples. This does not qualify broad codec/audio fidelity or GUI interaction.
+Completed logs/draft were verified and retired, freeing **2,481,198 bytes**.
+Next: archived FSB3 source routing for export, child listing and selected audition,
+reusing its existing stream parser/converters. No next-component claim or edit yet.
+Full M1-M6/TB1-TB6, deferred native/GUI checks and release readiness remain open.
+[Receipt](validation/nmt-vid-audio-source-20261009.md).
+
 **Current ASF/WMA metadata checkpoint (October 9):** Shared **eb59dad4** and NMT **dc7e6252** are committed; exact recorded/working Shared **eb59dad4**, clean child checkout. One Shared bounded reader replaces NMT's duplicated ASF parser and whole-payload admission/duration reads. Loose WAV/WMA discovery carries completed unknown duration; archives retain extension admission with deferred source-cursor inspection. Legacy object bounds, audio gates, identity/count and preroll timing stay intact. Full Shared **687/0**, portable **1364/0**, Windows **983/0**, no affected-file findings; **66 Shared +110 NMT focused cases pass**. **27 sources/28 locks** identify this scope. A sparse data object above int.MaxValue reads **279 bytes** with requests at most104 bytes and restores its borrowed cursor; synthetic evidence, not a corpus benchmark. Oversized extent overflow was repaired before build. GUI-only dispatch cleanup is excluded from the earlier portable build and covered by Windows. No new GUI/export run or player/transcoder/game-codec change. Completed logs compress with byte verification, freeing **2,059,021 bytes**. Inherited debt, OpenRead fallbacks, WMA conversion buffering and full program/release acceptance remain open. [Receipt](validation/nmt-asf-metadata-20261009.md).
 
 **Previous WAV metadata checkpoint (October 9):** Shared **42deed0d**, NMT runtime **3b84947b/66421ddd** and test repair **dd2a3fcb** are committed; exact recorded/working Shared pin **42deed0d**. One Shared parser serves original-WAV export and bounded metadata inspection. Seekable inspection verifies actual endpoint/EOF and restores its borrowed cursor; forward streams drain with a fixed buffer. Loose discovery carries completed metadata, including unknown duration, avoiding a second read; archive admission remains extension-based with deferred inspection. **68 Shared +98 NMT focused cases pass**, with original exporter/CLI/scan anchors retained. The 512 MiB sparse-data test reads **45 source bytes**, requests at most16 bytes and restores position0; this is synthetic evidence. Full Shared **687/0**, all-reference portable **932/0**, all-reference Windows **984/0** followed by final Windows **339/0** and test-only **622/0**; final scoped files have no diagnostics, inherited debt remains. **22 sources/28 locks** identify the final scope. Earlier missing-import, brace-warning and stale source-contract failures are preserved. The test repair checks the existing shared job/cancellation/result guards; no controller runtime change. No new GUI or export run for this metadata-only slice; the prior WAV GUI receipt belongs to its historical payload. Logs were verified and compressed, freeing **3,755,615 bytes**. Canonical dirty-checkout builds are not clean publish/release acceptance. All waveform/fidelity/platform/quality and M1-M6/TB1-TB6 obligations remain open. [Receipt](validation/nmt-wav-metadata-20261009.md).

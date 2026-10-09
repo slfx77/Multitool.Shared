@@ -276,6 +276,7 @@ internal static class ModelGltfCarriers
             {
                 // All numeric fields, enum names and JSON structure fit this fixed reservation; evidence is separate.
                 Reserve(ref reserved, 8192);
+                if (state.ViewDepthOffset is not null) Reserve(ref reserved, 256);
                 ReserveText(ref reserved, state.ViewAngleOpacity?.Evidence);
             }
         }
@@ -689,6 +690,14 @@ internal static class ModelGltfCarriers
                 {
                     ["test"] = depth.Test, ["write"] = depth.Write, ["compare"] = depth.Compare.ToString(),
                     ["constantBias"] = depth.ConstantBias, ["slopeBias"] = depth.SlopeBias
+                }
+                : null,
+            ["viewDepthOffset"] = state.ViewDepthOffset is { } viewDepth
+                ? new JsonObject
+                {
+                    ["perspectiveScale"] = viewDepth.PerspectiveScale,
+                    ["perspectiveOffset"] = viewDepth.PerspectiveOffset,
+                    ["orthographicOffset"] = viewDepth.OrthographicOffset
                 }
                 : null,
             ["stencil"] = state.Stencil is { } stencil

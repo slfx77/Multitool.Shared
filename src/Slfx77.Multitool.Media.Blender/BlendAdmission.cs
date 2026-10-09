@@ -529,6 +529,10 @@ internal static class BlendAdmission
                         "The declared alpha test is disabled; its parameters stay in mt_render_state."));
 
             if (state?.Depth is { } depth) rows.Add(DepthRow(target, depth, options.Scale));
+            if (state?.ViewDepthOffset is not null)
+                rows.Add(Row(target, "renderState/viewDepthOffset", ModelFidelityOutcome.Degraded,
+                    BlendReasonCodes.ViewDepthOffsetUnrepresented,
+                    "The affine perspective-distance and normalized orthographic test-depth adjustments have no Blender rendering equivalent. Their exact values remain in mt_render_state; no geometry offset substitutes for them."));
             if (state?.DrawOrder is { } order)
                 rows.Add(Row(target, "renderState/drawOrder", ModelFidelityOutcome.Metadata, BlendReasonCodes.DrawOrder,
                     F($"Priority {order.Priority}, sort {order.Sort} kept as mt_draw_order.")));

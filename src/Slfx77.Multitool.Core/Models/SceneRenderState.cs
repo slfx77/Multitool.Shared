@@ -17,11 +17,13 @@ public sealed class SceneRenderState
     /// <param name="drawOrder">Optional authored priority and sorting.</param>
     /// <param name="vertexColorUse">Optional RGB routing, neutral scale and independent alpha interpretation.</param>
     /// <param name="viewAngleOpacity">Optional view-angle ramp and its interpretation evidence.</param>
+    /// <param name="viewDepthOffset">Optional explicit view-depth adjustment, independent of raw depth-test and bias declarations.</param>
     /// <exception cref="ArgumentException">An enum is undefined or orientation-specific culling lacks winding.</exception>
     public SceneRenderState(SceneBlendState? blend = null, SceneAlphaTest? alphaTest = null,
         SceneDepthState? depth = null, SceneStencilState? stencil = null, SceneCullMode? cull = null,
         SceneFaceWinding? frontFace = null, SceneDrawOrder? drawOrder = null,
-        SceneVertexColorUse? vertexColorUse = null, SceneViewAngleOpacity? viewAngleOpacity = null)
+        SceneVertexColorUse? vertexColorUse = null, SceneViewAngleOpacity? viewAngleOpacity = null,
+        SceneViewDepthOffset? viewDepthOffset = null)
     {
         if (cull is { } mode && !Enum.IsDefined(mode)) throw new ArgumentOutOfRangeException(nameof(cull));
         if (frontFace is { } winding && !Enum.IsDefined(winding))
@@ -38,6 +40,7 @@ public sealed class SceneRenderState
         DrawOrder = drawOrder;
         VertexColorUse = vertexColorUse;
         ViewAngleOpacity = viewAngleOpacity;
+        ViewDepthOffset = viewDepthOffset;
     }
 
     /// <summary>Separate source RGB/alpha equations, or no declaration.</summary>
@@ -66,4 +69,7 @@ public sealed class SceneRenderState
 
     /// <summary>Source view-angle opacity interpretation, or no declaration.</summary>
     public SceneViewAngleOpacity? ViewAngleOpacity { get; }
+
+    /// <summary>Explicit camera-dependent test-depth adjustment, or no declaration; backend admission remains separate.</summary>
+    public SceneViewDepthOffset? ViewDepthOffset { get; }
 }

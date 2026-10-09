@@ -212,6 +212,21 @@ public sealed class BlendAdmissionMaterialRowTests
             ModelFidelityOutcome.Exact);
     }
 
+    /// <summary>View-depth adjustment is explicitly degraded independently of raw raster bias or output scale.</summary>
+    [Fact]
+    public async Task ViewDepthOffsetReportsUnrepresentedRendering()
+    {
+        using var tree = new BlendTestTree();
+        var state = new SceneRenderState(viewDepthOffset: new SceneViewDepthOffset(.9984, -.0016, -.00008));
+        var plan = await BlendTestWriter.PlanAsync(tree,
+            BlendTestScenes.WithMaterial(BlendTestScenes.WithState("view-depth", state)),
+            BlendTestWriter.Options(3));
+        var row = BlendFidelityRows.Single(plan, BlendFidelityRows.Material(), "viewDepthOffset");
+        BlendFidelityRows.Expect(row, ModelFidelityOutcome.Degraded, BlendReasonCodes.ViewDepthOffsetUnrepresented);
+        Assert.DoesNotContain(plan.Fidelity.Rows, item => item.FeatureId == "renderState/depth");
+        Assert.Null(state.Depth);
+    }
+
     /// <summary>Depth bias with draw order is approximated by a normal offset of exactly 0.0005 meters times the output scale.</summary>
     [Theory]
     [InlineData(1d)]

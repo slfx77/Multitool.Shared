@@ -15,6 +15,7 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 /// <param name="DrawOrder">Authored draw ordering, or null.</param>
 /// <param name="VertexColorUse">Source vertex-color interpretation, or null.</param>
 /// <param name="ViewAngleOpacity">Source view-angle opacity ramp, or null.</param>
+/// <param name="ViewDepthOffset">Source view-depth adjustment retained as metadata without Blender execution, or null.</param>
 /// <remarks>Null members are undeclared source state, not inferred engine defaults.</remarks>
 public sealed record BlenderPackageRenderStateManifest(
     BlenderPackageBlendStateManifest? Blend,
@@ -25,4 +26,5 @@ public sealed record BlenderPackageRenderStateManifest(
     string? FrontFace,
     BlenderPackageDrawOrderManifest? DrawOrder,
     BlenderPackageVertexColorUseManifest? VertexColorUse,
-    BlenderPackageViewAngleOpacityManifest? ViewAngleOpacity);
+    BlenderPackageViewAngleOpacityManifest? ViewAngleOpacity,
+    BlenderPackageViewDepthOffsetManifest? ViewDepthOffset = null);

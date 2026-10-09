@@ -21,6 +21,86 @@ public sealed class SceneRenderStateTests
         Assert.Null(state.DrawOrder);
         Assert.Null(state.VertexColorUse);
         Assert.Null(state.ViewAngleOpacity);
+        Assert.Null(state.ViewDepthOffset);
+    }
+
+    /// <summary>Explicit view-depth terms retain independent units and leave raw raster bias and geometry untouched.</summary>
+    [Fact]
+    public void ViewDepthOffsetRetainsExactTermsWithoutChangingRawDepthState()
+    {
+        var offset = new SceneViewDepthOffset(.9984, -.0016, -.00008);
+        var depth = new SceneDepthState(false, true, SceneCompareFunction.GreaterEqual, -2.75, .125);
+        var state = new SceneRenderState(depth: depth, viewDepthOffset: offset);
+        var material = new SceneMaterial("view-depth", Vector4.One) { RenderState = state };
+        var document = Document([material]);
+        var token = TestContext.Current.CancellationToken;
+        SceneValidation.ValidateStructure(document, token);
+        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(document, token));
+        Assert.Throws<InvalidDataException>(() => new ScenePoseEvaluator(document, token));
+        var evaluator = ScenePoseEvaluator.CreateRetainingSourceMaterials(document, token);
+        var pose = evaluator.CreateWorkspace(0, token);
+        evaluator.EvaluateRest(pose, token);
+        Assert.Same(offset, state.ViewDepthOffset);
+        Assert.Same(depth, state.Depth);
+        Assert.Equal(.9984, offset.PerspectiveScale);
+        Assert.Equal(-.0016, offset.PerspectiveOffset);
+        Assert.Equal(-.00008, offset.OrthographicOffset);
+        Assert.Equal(-2.75, depth.ConstantBias);
+        Assert.Equal(.125, depth.SlopeBias);
+        Assert.False(depth.Test);
+        Assert.True(depth.Write);
+        Assert.Equal(document.Meshes[0].Primitives[0].Vertices.Select(static vertex => vertex.Position),
+            pose.GetWorldPositions(0).ToArray());
+        Assert.Same(state, evaluator.Document.Materials[0].RenderState);
+    }
+
+    /// <summary>Finite positive scales and the closed orthographic interval are retained without backend clamping.</summary>
+    /// <param name="orthographicOffset">An exact boundary or neutral normalized offset.</param>
+    [Theory]
+    [InlineData(-1d)]
+    [InlineData(0d)]
+    [InlineData(1d)]
+    public void ViewDepthOffsetAdmitsClosedOrthographicRange(double orthographicOffset)
+    {
+        var offset = new SceneViewDepthOffset(double.Epsilon, -double.MaxValue, orthographicOffset);
+        Assert.Equal(double.Epsilon, offset.PerspectiveScale);
+        Assert.Equal(-double.MaxValue, offset.PerspectiveOffset);
+        Assert.Equal(orthographicOffset, offset.OrthographicOffset);
+    }
+
+    /// <summary>Perspective scale cannot reverse distance, collapse it or carry nonfinite data.</summary>
+    /// <param name="scale">The invalid perspective multiplier.</param>
+    [Theory]
+    [InlineData(0d)]
+    [InlineData(-1d)]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    [InlineData(double.NegativeInfinity)]
+    public void ViewDepthOffsetRejectsInvalidScale(double scale)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>("perspectiveScale", () => new SceneViewDepthOffset(scale, 0, 0));
+    }
+
+    /// <summary>Both additive domains reject nonfinite values independently.</summary>
+    /// <param name="offset">A nonfinite value in either additive domain.</param>
+    [Theory]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    [InlineData(double.NegativeInfinity)]
+    public void ViewDepthOffsetRejectsNonfiniteOffsets(double offset)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>("perspectiveOffset", () => new SceneViewDepthOffset(1, offset, 0));
+        Assert.Throws<ArgumentOutOfRangeException>("orthographicOffset", () => new SceneViewDepthOffset(1, 0, offset));
+    }
+
+    /// <summary>Orthographic offsets outside the normalized contract are rejected rather than clamped.</summary>
+    /// <param name="offset">A finite value just beyond a valid endpoint.</param>
+    [Theory]
+    [InlineData(-1.0000000000000002)]
+    [InlineData(1.0000000000000002)]
+    public void ViewDepthOffsetRejectsOutOfRangeOrthographicOffset(double offset)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>("orthographicOffset", () => new SceneViewDepthOffset(1, 0, offset));
     }
 
     /// <summary>Disabled states survive composition with their authored parameters and remain distinct from absent fields.</summary>

@@ -627,6 +627,10 @@ internal static class ModelGltfMaterials
         if (state.Depth is not null)
             Add(rows, index, "render-state/depth", ModelFidelityOutcome.Degraded, "material.depth-unrepresented",
                 "glTF has no per-material source depth comparison, write or bias controls. Output uses viewer depth behavior without a geometric decal offset.");
+        if (state.ViewDepthOffset is not null)
+            Add(rows, index, "render-state/view-depth-offset", ModelFidelityOutcome.Degraded,
+                "material.view-depth-offset-unrepresented",
+                "glTF does not execute the declared affine perspective-distance or normalized orthographic test-depth adjustment. The exact declaration is retained as source metadata; output geometry and viewer depth remain unchanged.");
         if (state.Stencil?.Test is not null)
             Add(rows, index, "render-state/stencil-test", ModelFidelityOutcome.Degraded,
                 "material.stencil-unrepresented",

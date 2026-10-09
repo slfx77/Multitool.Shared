@@ -218,7 +218,8 @@ public sealed class ModelGltfMaterialTests
             new SceneStencilState(SceneStencilDrawMode.Both,
                 new SceneStencilTest(SceneCompareFunction.Never, 7, 255, 255)),
             drawOrder: new SceneDrawOrder(7, SceneDrawSort.BackToFront),
-            viewAngleOpacity: new SceneViewAngleOpacity(0, 1, 0, 1));
+            viewAngleOpacity: new SceneViewAngleOpacity(0, 1, 0, 1),
+            viewDepthOffset: new SceneViewDepthOffset(.9984, -.0016, -.00008));
         var source = new SceneMaterial("raster", Vector4.One) { RenderState = state };
         var plan = ModelGltfMaterials.Plan(Document(source), 0, TestContext.Current.CancellationToken);
 
@@ -226,7 +227,7 @@ public sealed class ModelGltfMaterialTests
         foreach (var feature in new[]
                  {
                      "render-state/depth", "render-state/stencil-test", "render-state/draw-order",
-                     "render-state/view-angle-opacity"
+                     "render-state/view-angle-opacity", "render-state/view-depth-offset"
                  })
             Assert.Equal(ModelFidelityOutcome.Degraded,
                 Assert.Single(plan.Fidelity, row => row.FeatureId == feature).Outcome);

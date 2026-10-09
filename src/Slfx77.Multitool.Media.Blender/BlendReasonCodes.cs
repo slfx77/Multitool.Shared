@@ -259,6 +259,9 @@ internal static class BlendReasonCodes
     /// <summary>Ordinary depth testing and writing.</summary>
     public const string DepthState = "depth-state";
 
+    /// <summary>Camera-dependent test-depth adjustment is retained as metadata without a Blender rendering equivalent.</summary>
+    public const string ViewDepthOffsetUnrepresented = "view-depth-offset-unrepresented";
+
     /// <summary>Authored draw priority and sorting are retained as a custom property.</summary>
     public const string DrawOrder = "draw-order";
 

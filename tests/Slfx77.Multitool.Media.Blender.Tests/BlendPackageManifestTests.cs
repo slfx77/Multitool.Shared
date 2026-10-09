@@ -16,6 +16,36 @@ public sealed class BlendPackageManifestTests
 {
     private static readonly float[] MorphDelta = [0f, 0f, 0.25f];
 
+    /// <summary>The typed view-depth contract survives package serialization without becoming raw depth bias or geometry.</summary>
+    [Fact]
+    public async Task ViewDepthOffsetRoundTripsAsExactSourceMetadata()
+    {
+        using var tree = new BlendTestTree();
+        var state = new SceneRenderState(viewDepthOffset: new SceneViewDepthOffset(.9984, -.0016, -.00008));
+        var source = BlendTestScenes.WithMaterial(BlendTestScenes.WithState("view-depth", state));
+        using var package = await BlendTestPackage.WriteAsync(tree, source);
+        var renderState = package.Root.GetProperty("materials")[0].GetProperty("renderState");
+        var offset = renderState.GetProperty("viewDepthOffset");
+        Assert.Equal(.9984, offset.GetProperty("perspectiveScale").GetDouble());
+        Assert.Equal(-.0016, offset.GetProperty("perspectiveOffset").GetDouble());
+        Assert.Equal(-.00008, offset.GetProperty("orthographicOffset").GetDouble());
+        Assert.False(renderState.TryGetProperty("depth", out _));
+        var bytes = package.Read("manifest.json");
+        var manifest = JsonSerializer.Deserialize(bytes, BlenderPackageJsonContext.Default.BlenderPackageManifest);
+        Assert.NotNull(manifest);
+        var typed = Assert.IsType<BlenderPackageViewDepthOffsetManifest>(manifest.Materials[0].RenderState?.ViewDepthOffset);
+        Assert.Equal(.9984, typed.PerspectiveScale);
+        Assert.Equal(-.0016, typed.PerspectiveOffset);
+        Assert.Equal(-.00008, typed.OrthographicOffset);
+        Assert.Equal(bytes, JsonSerializer.SerializeToUtf8Bytes(manifest, BlenderPackageJsonContext.Default.BlenderPackageManifest));
+        using var snapshot = JsonDocument.Parse(package.Read("source/model-document.json"));
+        var sourceOffset = snapshot.RootElement.GetProperty("document").GetProperty("materials")[0]
+            .GetProperty("renderState").GetProperty("viewDepthOffset");
+        Assert.Equal(.9984, sourceOffset.GetProperty("perspectiveScale").GetDouble());
+        Assert.Equal(-.0016, sourceOffset.GetProperty("perspectiveOffset").GetDouble());
+        Assert.Equal(-.00008, sourceOffset.GetProperty("orthographicOffset").GetDouble());
+    }
+
     /// <summary>The manifest deserializes through the source-generated context and serializes back to the same bytes.</summary>
     [Fact]
     public async Task ManifestRoundTripsThroughTheSourceGeneratedContext()

@@ -178,8 +178,12 @@ internal static class BlenderPackageMaterialMapper
                 ramp.AbsoluteDot, ramp.Enabled, ramp.DegenerateSpanTolerance, ramp.DegenerateWeight,
                 Name(ramp.Provenance), ramp.Evidence)
             : null;
+        var viewDepth = state.ViewDepthOffset is { } offset
+            ? new BlenderPackageViewDepthOffsetManifest(offset.PerspectiveScale, offset.PerspectiveOffset,
+                offset.OrthographicOffset)
+            : null;
         return new BlenderPackageRenderStateManifest(blend, alphaTest, depth, stencil, OptionalName(state.Cull),
-            OptionalName(state.FrontFace), drawOrder, vertexColor, viewAngle);
+            OptionalName(state.FrontFace), drawOrder, vertexColor, viewAngle, viewDepth);
     }
 
     /// <summary>

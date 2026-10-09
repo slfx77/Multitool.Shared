@@ -59,6 +59,9 @@ public sealed class ModelGltfCarrierTests
         Assert.Equal(.25, retained["state"]!["alphaTest"]!["reference"]!.GetValue<double>());
         Assert.Equal(17UL, retained["state"]!["alphaTest"]!["rawReference"]!.GetValue<ulong>());
         Assert.Equal(uint.MaxValue, retained["state"]!["stencil"]!["test"]!["writeMask"]!.GetValue<uint>());
+        Assert.Equal(.9984, retained["state"]!["viewDepthOffset"]!["perspectiveScale"]!.GetValue<double>());
+        Assert.Equal(-.0016, retained["state"]!["viewDepthOffset"]!["perspectiveOffset"]!.GetValue<double>());
+        Assert.Equal(-.00008, retained["state"]!["viewDepthOffset"]!["orthographicOffset"]!.GetValue<double>());
         var json = graph.GetJsonPreview();
         Assert.Contains("KHR_materials_unlit", json);
         Assert.DoesNotContain("native-payload-marker", json);
@@ -232,7 +235,8 @@ public sealed class ModelGltfCarrierTests
         var state = new SceneRenderState(new SceneBlendState(equation, equation),
             new SceneAlphaTest(SceneCompareFunction.Greater, .25, 17),
             stencil: new SceneStencilState(SceneStencilDrawMode.Both,
-                new SceneStencilTest(SceneCompareFunction.Always, 37, 0xF0000000, uint.MaxValue)));
+                new SceneStencilTest(SceneCompareFunction.Always, 37, 0xF0000000, uint.MaxValue)),
+            viewDepthOffset: new SceneViewDepthOffset(.9984, -.0016, -.00008));
         SceneMaterial[] materials =
         [
             new("same label", Vector4.One, extrasJson: "{\"native\":\"native-payload-marker\"}")

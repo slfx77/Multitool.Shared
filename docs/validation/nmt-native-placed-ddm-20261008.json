@@ -137,7 +137,7 @@
   ],
   "fixtureReceipts": [
     "ddm-world-real-admission.earth.json",
-    "ddm-world-real-admission.xbcontrl.json",
+    "ddm-world-real-admission.json",
     "ddm-world-real-admission.bboombox.json",
     "ddm-world-real-admission.mboombox.json",
     "ddm-world-real-admission.sboombox.json"

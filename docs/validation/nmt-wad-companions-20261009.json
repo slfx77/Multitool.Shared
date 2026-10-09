@@ -1,0 +1,1286 @@
+{
+  "schemaVersion": 1,
+  "createdUtc": "2026-10-09T09:38:29.137707+00:00",
+  "scope": "NMT WAD/HED retained caller ownership and bounded staged extraction; Archive remains independent of Explore",
+  "runtimeCommit": "4d307c79fe88d0eb057ae260e87f4c86a77eaccc",
+  "parentCommit": "835ddf25476e0503f2edf5ea5f7ff08b434d0d11",
+  "recordedAndWorkingSharedPin": "09f6610ca10afb936c926e3ad578a0fbe92de201",
+  "sourceFiles": [
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/ArchiveExtractorTab.xaml.cs",
+      "bytes": 26123,
+      "sha256": "635fdae8731225970838c4752107210f328cdd31a3000e68265750fb4d65355c",
+      "committedBlobSha256": "45d445bac0a79f6c3cd4f9d8bb130b0ad4686a3a8480cff29fd0ac0b873a708f",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "src/NeversoftMultitool/CLI/ArchiveCommand.cs",
+      "bytes": 24725,
+      "sha256": "6a57f4179cbe290a544cdebf72c7c572fa51ee81a6149d09195ff694c7703cde",
+      "committedBlobSha256": "6a57f4179cbe290a544cdebf72c7c572fa51ee81a6149d09195ff694c7703cde",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Archives/RetainedArchiveCompanion.cs",
+      "bytes": 2964,
+      "sha256": "27a85d893f353970a3442c94b6a92b8e8fdc4c018888994657b8214cf909f15a",
+      "committedBlobSha256": "27a85d893f353970a3442c94b6a92b8e8fdc4c018888994657b8214cf909f15a",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Archives/RetainedArchiveInput.cs",
+      "bytes": 13420,
+      "sha256": "0817eb1513e4cdf7de1d25ca10af851ef17c39df95d99f80dbf59b8cff04039d",
+      "committedBlobSha256": "0817eb1513e4cdf7de1d25ca10af851ef17c39df95d99f80dbf59b8cff04039d",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Archives/WadArchive.cs",
+      "bytes": 22781,
+      "sha256": "1e2af066a049f392e5d2c8d1124c70df0b1a5bdddbcf590299b79ac41badfc1d",
+      "committedBlobSha256": "a449633fa4e1d85d7e33063e69f67c9e902bcd2d116604fba657cf3439ec3457",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Archives/WadArchiveLanguageIndexes.cs",
+      "bytes": 14277,
+      "sha256": "5f5753ab9437015af10c872b5b230b80eed0180c73dfffde5662bd8ea9af8692",
+      "committedBlobSha256": "834a4eee44e1237ff0e1e39a1418e39ba8ad5b0281fee2d5241e2236e712fef6",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/RetainedWadCommandTests.cs",
+      "bytes": 12168,
+      "sha256": "e75763d587c989865b8651dc03dfa2cffd503b2a751db09cdc6e68a4bcdf60c4",
+      "committedBlobSha256": "e75763d587c989865b8651dc03dfa2cffd503b2a751db09cdc6e68a4bcdf60c4",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/RetainedWadCommandWriter.cs",
+      "bytes": 2197,
+      "sha256": "b54062546bb2b7517dffccc85b12d54ff430891089609334b233e3bb1122552d",
+      "committedBlobSha256": "b54062546bb2b7517dffccc85b12d54ff430891089609334b233e3bb1122552d",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/WadLanguageIndexRoutingTests.cs",
+      "bytes": 11538,
+      "sha256": "0c4f53a0a483c46c32323f75a917bdb7df4edeee80092ebd71d4588c6574acd3",
+      "committedBlobSha256": "9c073e64a57432b2982aac27cae1c5af36a683921007198217fcc0f1bb946027",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/WadRetainedArchiveFixture.cs",
+      "bytes": 5138,
+      "sha256": "fb70a6b97528fdf89e572d00b0e78000d92c88ce8977647d9c392d4662d659a6",
+      "committedBlobSha256": "fb70a6b97528fdf89e572d00b0e78000d92c88ce8977647d9c392d4662d659a6",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/WadRetainedStreamingTests.cs",
+      "bytes": 23520,
+      "sha256": "b6cc0324877907e1ae8d5504881a479c7be4d45309d81ed406794e7d75038259",
+      "committedBlobSha256": "b6cc0324877907e1ae8d5504881a479c7be4d45309d81ed406794e7d75038259",
+      "matchesCommitIgnoringLineEndings": true
+    }
+  ],
+  "supportingTestSources": [
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/WadArchiveTests.cs",
+      "bytes": 8587,
+      "sha256": "851205a2e1f0fde60e92bdca043114323fa5c90440d34b81276cabdb597f14e6",
+      "committedBlobSha256": "472e67724e9c64638f693e1d050a55810c0f9050f9d45fa5c9b8999541ddaee7",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/WadLanguageIndexTests.cs",
+      "bytes": 32878,
+      "sha256": "34a454ccb7af294a8b291187af31933646464cd4354adc96856d66bab0347bb4",
+      "committedBlobSha256": "34a454ccb7af294a8b291187af31933646464cd4354adc96856d66bab0347bb4",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/ArchiveExtractionOperationTests.cs",
+      "bytes": 9405,
+      "sha256": "32f537f6c8864370b46dc3b0c2bc1894b96edf8a799329ff04d61430a95a231e",
+      "committedBlobSha256": "32f537f6c8864370b46dc3b0c2bc1894b96edf8a799329ff04d61430a95a231e",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/SingleInputArchiveStreamingTests.cs",
+      "bytes": 19307,
+      "sha256": "418387b76eb95467d8142c75b8a60128a6b82931c1721f800ff5204f708ec7fa",
+      "committedBlobSha256": "418387b76eb95467d8142c75b8a60128a6b82931c1721f800ff5204f708ec7fa",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/RetainedZipInputTests.cs",
+      "bytes": 15263,
+      "sha256": "5aca188881cd6d5f91553ad6237e425c088e40a773f8f92d23d40d679846dfc5",
+      "committedBlobSha256": "7b603731f4b821c42746f7b7073147a67ff315b9550b478088ba2423718d91d1",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/SingleInputArchiveReadProbe.cs",
+      "bytes": 3347,
+      "sha256": "2b32c54fcd8c1e3946a6d15d5b5bf23900400858305c013c10edfce761ac4c5e",
+      "committedBlobSha256": "2b32c54fcd8c1e3946a6d15d5b5bf23900400858305c013c10edfce761ac4c5e",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/RetainedZipRetirementStream.cs",
+      "bytes": 1294,
+      "sha256": "61088f12f78e8ab0a6bf0c0188525deba8bc5ccd9b3e58dd872dda6d0e11e9f1",
+      "committedBlobSha256": "46bc86cf2a9cb4a3699f10d2c52bb406d8a1a108e6bda2575141cadd75af2b08",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/ArchiveCommandTests.cs",
+      "bytes": 3623,
+      "sha256": "cebd42b115fe885d6d978ebff829fedf3db76a96477c910eeb7835a8a3a70f4f",
+      "committedBlobSha256": "6240890946aea2951dadd14ff6c2e5015341fccc6350d3457a5a008f9073d866",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/RetainedZipCommandTests.cs",
+      "bytes": 3796,
+      "sha256": "280607a642013a6c0159eb2512f592ca2d7ba095e13c8b64175a005625697821",
+      "committedBlobSha256": "280607a642013a6c0159eb2512f592ca2d7ba095e13c8b64175a005625697821",
+      "matchesCommitIgnoringLineEndings": true
+    }
+  ],
+  "payloads": [
+    {
+      "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+      "bytes": 31970304,
+      "sha256": "0428e2fc1ebe15fad47ff18b95603831f8f451f9df14ca0bdc41169776c07c63"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+      "bytes": 9376768,
+      "sha256": "a87c23dc84f6e6ae3250db0b4482d0626dc9ad372650828f4e599b3a8007f4af"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.exe",
+      "bytes": 492032,
+      "sha256": "a173c4c9e2f89f4aaaa4442634583297f80a6fd25a4e9ef5e10fd259486db3c0"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "bytes": 33209856,
+      "sha256": "949c490a5af2a1f6ee84c5aede1ab499dd4897702b53e9487d195a7306edf143"
+    }
+  ],
+  "builds": [
+    {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 204.915,
+      "mode": "windows",
+      "attempt": "1",
+      "warnings": 344,
+      "errors": 0,
+      "analyzerProfile": "Full",
+      "maxNodes": 1,
+      "minPhysicalGiB": 1,
+      "minCommitHeadroomGiB": 4,
+      "restore": "--no-restore"
+    },
+    {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Framework",
+        "net10.0",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 207.604,
+      "mode": "portable",
+      "attempt": "1",
+      "warnings": 931,
+      "errors": 0,
+      "analyzerProfile": "Full",
+      "maxNodes": 1,
+      "minPhysicalGiB": 1,
+      "minCommitHeadroomGiB": 4,
+      "restore": "--no-restore"
+    },
+    {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Framework",
+        "net10.0",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 40.215,
+      "mode": "portable",
+      "attempt": "2",
+      "warnings": 622,
+      "errors": 0,
+      "analyzerProfile": "Full",
+      "maxNodes": 1,
+      "minPhysicalGiB": 1,
+      "minCommitHeadroomGiB": 4,
+      "restore": "--no-restore"
+    }
+  ],
+  "focusedTests": {
+    "command": [
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Archives.WadRetainedStreamingTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Archives.WadArchiveTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Archives.WadLanguageIndexTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Archives.WadLanguageIndexRoutingTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Archives.ArchiveExtractionOperationTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Archives.SingleInputArchiveStreamingTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Archives.RetainedZipInputTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.CLI.ArchiveCommandTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.CLI.RetainedZipCommandTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.CLI.RetainedWadCommandTests"
+    ],
+    "exitCode": 0,
+    "seconds": 3.787,
+    "passed": 136,
+    "failed": 0,
+    "skipped": 3,
+    "newLifetimeCases": 20,
+    "newCliCases": 6
+  },
+  "realIndexCorpus": {
+    "command": [
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+      "--explicit",
+      "only",
+      "--filter-method",
+      "NeversoftMultitool.Tests.Core.Formats.Archives.WadLanguageIndexTests.ProvingGround_AllFiveExactIndexesMergeTo4706IndependentlyMatchedNamesAndRanges"
+    ],
+    "exitCode": 0,
+    "seconds": 1.897,
+    "passed": 1,
+    "failed": 0,
+    "physicalIndexes": 5,
+    "authoredRows": 6791,
+    "unionEntries": 4706,
+    "payloadBytesRepresented": 146342208,
+    "fullPayloadExtraction": false
+  },
+  "corpusSources": [
+    {
+      "path": "Sample/Builds/Tony Hawk's Proving Ground (2007-10-16, Wii - Final)/streams/streamsn.wad",
+      "bytes": 151207936,
+      "sha256": "c28c083eb9e7e8a4137cc359b6746405970e700b6f1b0cb7f346795b4167aa00"
+    },
+    {
+      "path": "Sample/Builds/Tony Hawk's Proving Ground (2007-10-16, Wii - Final)/streams/streamsne.hed",
+      "bytes": 100928,
+      "sha256": "d15723f254dd7637ee0e89e805890f395a240632f67eebf9ac7c31f6df6e4472"
+    },
+    {
+      "path": "Sample/Builds/Tony Hawk's Proving Ground (2007-10-16, Wii - Final)/streams/streamsnf.hed",
+      "bytes": 98772,
+      "sha256": "89c50b71efe202c1c6c1b621c49cf17f0c49ccc27698001d7395ad5890a398bc"
+    },
+    {
+      "path": "Sample/Builds/Tony Hawk's Proving Ground (2007-10-16, Wii - Final)/streams/streamsng.hed",
+      "bytes": 98772,
+      "sha256": "e12a6519289fcf3680de65771753b7ff717853682f87aed2de58b22e0073f4b4"
+    },
+    {
+      "path": "Sample/Builds/Tony Hawk's Proving Ground (2007-10-16, Wii - Final)/streams/streamsni.hed",
+      "bytes": 100928,
+      "sha256": "d15723f254dd7637ee0e89e805890f395a240632f67eebf9ac7c31f6df6e4472"
+    },
+    {
+      "path": "Sample/Builds/Tony Hawk's Proving Ground (2007-10-16, Wii - Final)/streams/streamsns.hed",
+      "bytes": 100188,
+      "sha256": "aa5a347102ded6d4217c10b7e7300451cf6b3ebcc1ed044a5574d03226a0e27c"
+    }
+  ],
+  "gui": {
+    "checks": [
+      {
+        "name": "Bounded independent fixtures and fresh TestOutput destinations",
+        "status": "PASS"
+      },
+      {
+        "name": "Navigate to independent Archive Extractor",
+        "status": "PASS"
+      },
+      {
+        "name": "original-wad retained listing, type and count",
+        "status": "PASS"
+      },
+      {
+        "name": "original-wad explicit TestOutput destination and replaced-source retirement",
+        "status": "PASS"
+      },
+      {
+        "name": "original-wad complete exact output against independent oracle",
+        "status": "PASS"
+      },
+      {
+        "name": "localized-wad retained listing, type and count",
+        "status": "PASS"
+      },
+      {
+        "name": "localized-wad explicit TestOutput destination and replaced-source retirement",
+        "status": "PASS"
+      },
+      {
+        "name": "localized-wad complete exact output against independent oracle",
+        "status": "PASS"
+      },
+      {
+        "name": "Original and authored WADs and all HED companions remain byte-identical",
+        "status": "PASS"
+      },
+      {
+        "name": "One final WAD capture",
+        "status": "PASS"
+      }
+    ],
+    "exit": {
+      "exited": "2026-10-09T04:33:18.0485008-05:00",
+      "stderrBytes": 0,
+      "pid": 55804,
+      "exitCode": 0
+    },
+    "finalRetirement": [
+      {
+        "exclusiveRead": true,
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 3 (2001-10-25, PS2 - Final)\\STREAMS\\RIO\\STREAMS.WAD",
+        "unchanged": true
+      },
+      {
+        "exclusiveRead": true,
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 3 (2001-10-25, PS2 - Final)\\STREAMS\\RIO\\STREAMS.HED",
+        "unchanged": true
+      },
+      {
+        "exclusiveRead": true,
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\source-localized\\streamsn.wad",
+        "unchanged": true
+      },
+      {
+        "exclusiveRead": true,
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\source-localized\\streamsne.hed",
+        "unchanged": true
+      },
+      {
+        "exclusiveRead": true,
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\source-localized\\streamsnf.hed",
+        "unchanged": true
+      },
+      {
+        "exclusiveRead": true,
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\source-localized\\streamsng.hed",
+        "unchanged": true
+      },
+      {
+        "exclusiveRead": true,
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\source-localized\\streamsni.hed",
+        "unchanged": true
+      },
+      {
+        "exclusiveRead": true,
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\source-localized\\streamsns.hed",
+        "unchanged": true
+      }
+    ],
+    "fixtures": {
+      "fixtures": [
+        {
+          "path": "Sample/Builds/Tony Hawk's Pro Skater 3 (2001-10-25, PS2 - Final)/STREAMS/RIO/STREAMS.WAD",
+          "bytes": 1234944,
+          "sha256": "02df1b9e0cf2ec144c99bba06eaed0c13c8c83bbe5f9819d500afcd01d035a20",
+          "label": "original-wad",
+          "archiveType": "WAD",
+          "entryCount": 36,
+          "entries": [
+            {
+              "name": "streams/rio/crowdA01",
+              "relativePath": "STREAMS/streams/rio/crowdA01",
+              "offset": 0,
+              "bytes": 35840,
+              "sha256": "50c479dfa2c9a0f4c9553b3304ed202040b547790e74f9a0afb2752226fa1a3d"
+            },
+            {
+              "name": "streams/rio/crowdA02",
+              "relativePath": "STREAMS/streams/rio/crowdA02",
+              "offset": 36864,
+              "bytes": 30864,
+              "sha256": "cd7e7f05f4d19461db81cb26004e7e92b1b135b57b877697340fe47097d17cb6"
+            },
+            {
+              "name": "streams/rio/crowdA03",
+              "relativePath": "STREAMS/streams/rio/crowdA03",
+              "offset": 69632,
+              "bytes": 41376,
+              "sha256": "98b38cb38caeab8836d763609812416f3364836ae2e8f48e32dd5e1a6b883e07"
+            },
+            {
+              "name": "streams/rio/crowdA04",
+              "relativePath": "STREAMS/streams/rio/crowdA04",
+              "offset": 112640,
+              "bytes": 35632,
+              "sha256": "1d5817c92c5e98b25d09065f13ed45f731aadd414d18aaef8280a687ca0134e8"
+            },
+            {
+              "name": "streams/rio/crowdB01",
+              "relativePath": "STREAMS/streams/rio/crowdB01",
+              "offset": 149504,
+              "bytes": 43536,
+              "sha256": "6ae17d6e8589281d63d8b54227d0668b4ae0e4b5f8231a75fb7644d3893c31a4"
+            },
+            {
+              "name": "streams/rio/crowdB02",
+              "relativePath": "STREAMS/streams/rio/crowdB02",
+              "offset": 194560,
+              "bytes": 31648,
+              "sha256": "e78b3bcd81787c3da3e9bebd817c40aa72ac1c7de120d8bda135eda2a34af031"
+            },
+            {
+              "name": "streams/rio/crowdB03",
+              "relativePath": "STREAMS/streams/rio/crowdB03",
+              "offset": 227328,
+              "bytes": 32848,
+              "sha256": "2353bf8a86fb966648f87f025a4afaf72aeaf46ab2ba0f2c2ffdb668e6a02fc9"
+            },
+            {
+              "name": "streams/rio/crowdB04",
+              "relativePath": "STREAMS/streams/rio/crowdB04",
+              "offset": 262144,
+              "bytes": 42672,
+              "sha256": "5fb21ee21de8353dc79562d8443d227ffab6ca59287b3e533cb35b77ba1dc57a"
+            },
+            {
+              "name": "streams/rio/crowdE01",
+              "relativePath": "STREAMS/streams/rio/crowdE01",
+              "offset": 305152,
+              "bytes": 33136,
+              "sha256": "54846cc535dac282cfc6aad48ae80f6ba1829535e589ca9fafd590b5afdc8458"
+            },
+            {
+              "name": "streams/rio/crowdE02",
+              "relativePath": "STREAMS/streams/rio/crowdE02",
+              "offset": 339968,
+              "bytes": 37120,
+              "sha256": "bc72550e0e18b4d973e942f1165c5848d30c07563b150ece1ab6fdfb21028b02"
+            },
+            {
+              "name": "streams/rio/crowdE03",
+              "relativePath": "STREAMS/streams/rio/crowdE03",
+              "offset": 378880,
+              "bytes": 39232,
+              "sha256": "e2c08e6cce87c15d4a0088043044cb1772ba2780504a30eeeffed2e76326772a"
+            },
+            {
+              "name": "streams/rio/crowdE04",
+              "relativePath": "STREAMS/streams/rio/crowdE04",
+              "offset": 419840,
+              "bytes": 43472,
+              "sha256": "7fba2bc0a3232a90e9939bfc53dc53f9120100e42999d0de8f774add2cbadd5f"
+            },
+            {
+              "name": "streams/rio/crowdF01",
+              "relativePath": "STREAMS/streams/rio/crowdF01",
+              "offset": 464896,
+              "bytes": 28720,
+              "sha256": "fc8937348b9a570ead9772431b69d2d213a1e3641d53ef9b4aeaa092efeea593"
+            },
+            {
+              "name": "streams/rio/crowdF02",
+              "relativePath": "STREAMS/streams/rio/crowdF02",
+              "offset": 495616,
+              "bytes": 15936,
+              "sha256": "1211365864a3514b4f1d4e907ecab9b80d6bb767192325477bd1413a7872b62d"
+            },
+            {
+              "name": "streams/rio/crowdF03",
+              "relativePath": "STREAMS/streams/rio/crowdF03",
+              "offset": 512000,
+              "bytes": 27136,
+              "sha256": "c572126d3bde595b00fd15d6878aed75b83139bb5ff86baf80b6c5055882653b"
+            },
+            {
+              "name": "streams/rio/crowdF04",
+              "relativePath": "STREAMS/streams/rio/crowdF04",
+              "offset": 540672,
+              "bytes": 26752,
+              "sha256": "cb04e5bfd48ff03f61250941e3368fcfd8682cbbe1eb36c2c8713ea37b716273"
+            },
+            {
+              "name": "streams/rio/crowdG01",
+              "relativePath": "STREAMS/streams/rio/crowdG01",
+              "offset": 569344,
+              "bytes": 35600,
+              "sha256": "a160f5f0be7115ab0360bd51cefd24f3705587edf5c08d98d35ac4a7705d39f8"
+            },
+            {
+              "name": "streams/rio/crowdG02",
+              "relativePath": "STREAMS/streams/rio/crowdG02",
+              "offset": 606208,
+              "bytes": 42016,
+              "sha256": "935b7f66100e57eb1d7017dac2d670b4fa6a7ae306d23af2992783fb551b59cf"
+            },
+            {
+              "name": "streams/rio/crowdG03",
+              "relativePath": "STREAMS/streams/rio/crowdG03",
+              "offset": 649216,
+              "bytes": 28752,
+              "sha256": "041bcd8e2df5b3a69e233e3cae6ee77c2d6d86016a047373551f0a1a6564b372"
+            },
+            {
+              "name": "streams/rio/crowdG04",
+              "relativePath": "STREAMS/streams/rio/crowdG04",
+              "offset": 679936,
+              "bytes": 16480,
+              "sha256": "614095c38ed06f02342333562d131af58b4cb36bd42abea6d3028995f9172285"
+            },
+            {
+              "name": "streams/rio/crowdI01",
+              "relativePath": "STREAMS/streams/rio/crowdI01",
+              "offset": 698368,
+              "bytes": 36592,
+              "sha256": "f0c8f34dbae4d24ad7ffe2daf3ff594d267fde7662c488584e8fd11a39ef003b"
+            },
+            {
+              "name": "streams/rio/crowdI02",
+              "relativePath": "STREAMS/streams/rio/crowdI02",
+              "offset": 735232,
+              "bytes": 35760,
+              "sha256": "d82452739fdbb2641a3bdeeac61d9990b923e22e458dc3fcc43c7d5c829a058a"
+            },
+            {
+              "name": "streams/rio/crowdI03",
+              "relativePath": "STREAMS/streams/rio/crowdI03",
+              "offset": 772096,
+              "bytes": 27824,
+              "sha256": "58f761faff0bb67c212b732e047cf1542253ab69dbef1335cbbef0cf923874d7"
+            },
+            {
+              "name": "streams/rio/crowdI04",
+              "relativePath": "STREAMS/streams/rio/crowdI04",
+              "offset": 800768,
+              "bytes": 24880,
+              "sha256": "08f606c827038e6b919eee1e863e1dc3e0a43b654bdba45ffca2485bbf972d48"
+            },
+            {
+              "name": "streams/rio/crowdK01",
+              "relativePath": "STREAMS/streams/rio/crowdK01",
+              "offset": 827392,
+              "bytes": 43840,
+              "sha256": "4bd10f9d2e8055f96b10922316508b114880cc4c45c07335cc6ab8a446d1d5f5"
+            },
+            {
+              "name": "streams/rio/crowdK02",
+              "relativePath": "STREAMS/streams/rio/crowdK02",
+              "offset": 872448,
+              "bytes": 39728,
+              "sha256": "88b2bb8caf02d2f6b3817b9fb60673ffac0ae5d7d5fbc1ae3c7dab4794857508"
+            },
+            {
+              "name": "streams/rio/crowdK03",
+              "relativePath": "STREAMS/streams/rio/crowdK03",
+              "offset": 913408,
+              "bytes": 38976,
+              "sha256": "a146e655ce14ce62cfe3bf517f37e7a729f960b2af47ae49306aad250f75205b"
+            },
+            {
+              "name": "streams/rio/crowdK04",
+              "relativePath": "STREAMS/streams/rio/crowdK04",
+              "offset": 954368,
+              "bytes": 35200,
+              "sha256": "7a0837a69a3d4eae188563a93b205db1916b3686e9d59d84409d5d118db61738"
+            },
+            {
+              "name": "streams/rio/crowdL01",
+              "relativePath": "STREAMS/streams/rio/crowdL01",
+              "offset": 991232,
+              "bytes": 38528,
+              "sha256": "2c349647c5c17f3df65d278839af6d983a360cdd57bb32d2b158a506ca00bda2"
+            },
+            {
+              "name": "streams/rio/crowdL02",
+              "relativePath": "STREAMS/streams/rio/crowdL02",
+              "offset": 1030144,
+              "bytes": 25952,
+              "sha256": "0988f5889ebf39a297900b2b0278ca4bc97df261408c87873d11f4b6fd1e649d"
+            },
+            {
+              "name": "streams/rio/crowdL03",
+              "relativePath": "STREAMS/streams/rio/crowdL03",
+              "offset": 1056768,
+              "bytes": 22704,
+              "sha256": "29111327ffc81862c47ef52ce70b83184742a675b7d9bf2be60f64ed46f83095"
+            },
+            {
+              "name": "streams/rio/crowdL04",
+              "relativePath": "STREAMS/streams/rio/crowdL04",
+              "offset": 1081344,
+              "bytes": 27856,
+              "sha256": "bb485867937a608ee8579d3e72bb2d686e94bb597070d249da66c3955fbcc2d0"
+            },
+            {
+              "name": "streams/rio/crowdM01",
+              "relativePath": "STREAMS/streams/rio/crowdM01",
+              "offset": 1110016,
+              "bytes": 37552,
+              "sha256": "577364168499cbdf2c0f2ef5e8081e0b9398c013af9c64efd22222e3b8d3bcc2"
+            },
+            {
+              "name": "streams/rio/crowdM02",
+              "relativePath": "STREAMS/streams/rio/crowdM02",
+              "offset": 1148928,
+              "bytes": 30672,
+              "sha256": "b3d018b29558a1ce8e0fd3cfaca8e7542ef49b0b8d3f18a863e55e66a9e645e8"
+            },
+            {
+              "name": "streams/rio/crowdM03",
+              "relativePath": "STREAMS/streams/rio/crowdM03",
+              "offset": 1179648,
+              "bytes": 25040,
+              "sha256": "7b3bceebf705cd365eb0eb55c55d1016ea9a458b24d4a08aebe7cc9620a8497e"
+            },
+            {
+              "name": "streams/rio/crowdM04",
+              "relativePath": "STREAMS/streams/rio/crowdM04",
+              "offset": 1206272,
+              "bytes": 27552,
+              "sha256": "5e9891e012ea602e6d043d791525612a417ac067fe6fa81df65c74dbecbd6be7"
+            }
+          ],
+          "companions": [
+            {
+              "path": "Sample/Builds/Tony Hawk's Pro Skater 3 (2001-10-25, PS2 - Final)/STREAMS/RIO/STREAMS.HED",
+              "bytes": 1156,
+              "sha256": "22c4c5706f4ee1818009bfeb45bab1389034ab255c5937b449a154764d07883a"
+            }
+          ],
+          "sourceLabel": "Original THPS3 PS2 RIO input; never copied"
+        },
+        {
+          "path": "TestOutput/wad-companion-20261009/source-localized/streamsn.wad",
+          "bytes": 8214,
+          "sha256": "431f0a24a403a2f385b4bce7bc5a471fb0b620bea58b73c1dec2acddcdf7eaa0",
+          "label": "localized-wad",
+          "archiveType": "WAD",
+          "entryCount": 5,
+          "entries": [
+            {
+              "name": "streams/fx/common",
+              "relativePath": "streamsn/streams/fx/common",
+              "offset": 0,
+              "bytes": 29,
+              "sha256": "b8832c4c6f2f3421fc105ab3fe97f85dc3548228d0d196223f23c138daaf0fc7"
+            },
+            {
+              "name": "streams/vo/en/hello",
+              "relativePath": "streamsn/streams/vo/en/hello",
+              "offset": 2048,
+              "bytes": 22,
+              "sha256": "9aca941eedca0be02c3594f84d0bf857e0985b8053dbddffce1bbd2c72bf6d82"
+            },
+            {
+              "name": "streams/vo/fr/hello",
+              "relativePath": "streamsn/streams/vo/fr/hello",
+              "offset": 4096,
+              "bytes": 21,
+              "sha256": "99fa875a308757cbd98b58c48366431ea8eb79a98489e0bf6b650e50c55161ca"
+            },
+            {
+              "name": "streams/vo/de/hello",
+              "relativePath": "streamsn/streams/vo/de/hello",
+              "offset": 6144,
+              "bytes": 21,
+              "sha256": "b5b9bf5433e59e25d9b63b69ed3b9c0795fd9787b661c423ed7899985fbbf82c"
+            },
+            {
+              "name": "streams/vo/es/hello",
+              "relativePath": "streamsn/streams/vo/es/hello",
+              "offset": 8192,
+              "bytes": 22,
+              "sha256": "0c523cc9ecac0aa2acefe57536cb4419e2994251b6e2061e73b0b18bcc995068"
+            }
+          ],
+          "companions": [
+            {
+              "path": "TestOutput/wad-companion-20261009/source-localized/streamsne.hed",
+              "bytes": 64,
+              "sha256": "432047a695a0b69712aa0552c184cbb136bbea35b84cbe517a7263f722304834"
+            },
+            {
+              "path": "TestOutput/wad-companion-20261009/source-localized/streamsnf.hed",
+              "bytes": 64,
+              "sha256": "e54dc4dae46a15cbeabe1410455539a1fd5e7675c1627ef6d75295da145f245d"
+            },
+            {
+              "path": "TestOutput/wad-companion-20261009/source-localized/streamsng.hed",
+              "bytes": 64,
+              "sha256": "ede1476b755650ea3181a04c7101062f1d74c15640756a0c2cb852d2969db7f1"
+            },
+            {
+              "path": "TestOutput/wad-companion-20261009/source-localized/streamsni.hed",
+              "bytes": 64,
+              "sha256": "432047a695a0b69712aa0552c184cbb136bbea35b84cbe517a7263f722304834"
+            },
+            {
+              "path": "TestOutput/wad-companion-20261009/source-localized/streamsns.hed",
+              "bytes": 64,
+              "sha256": "bb0b38abc7bd177783b90ae8a46e0c6731e255f712e01d53f762c7434580e819"
+            }
+          ],
+          "sourceLabel": "Independent synthetic e/f/g/i/s index union; not game fidelity"
+        }
+      ],
+      "outputBytes": 1187539,
+      "captureCount": 1
+    },
+    "outputs": [
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdA01",
+        "sha256": "50C479DFA2C9A0F4C9553B3304ED202040B547790E74F9A0AFB2752226FA1A3D",
+        "bytes": 35840
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdA02",
+        "sha256": "CD7E7F05F4D19461DB81CB26004E7E92B1B135B57B877697340FE47097D17CB6",
+        "bytes": 30864
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdA03",
+        "sha256": "98B38CB38CAEAB8836D763609812416F3364836AE2E8F48E32DD5E1A6B883E07",
+        "bytes": 41376
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdA04",
+        "sha256": "1D5817C92C5E98B25D09065F13ED45F731AADD414D18AAEF8280A687CA0134E8",
+        "bytes": 35632
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdB01",
+        "sha256": "6AE17D6E8589281D63D8B54227D0668B4AE0E4B5F8231A75FB7644D3893C31A4",
+        "bytes": 43536
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdB02",
+        "sha256": "E78B3BCD81787C3DA3E9BEBD817C40AA72AC1C7DE120D8BDA135EDA2A34AF031",
+        "bytes": 31648
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdB03",
+        "sha256": "2353BF8A86FB966648F87F025A4AFAF72AEAF46AB2BA0F2C2FFDB668E6A02FC9",
+        "bytes": 32848
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdB04",
+        "sha256": "5FB21EE21DE8353DC79562D8443D227FFAB6CA59287B3E533CB35B77BA1DC57A",
+        "bytes": 42672
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdE01",
+        "sha256": "54846CC535DAC282CFC6AAD48AE80F6BA1829535E589CA9FAFD590B5AFDC8458",
+        "bytes": 33136
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdE02",
+        "sha256": "BC72550E0E18B4D973E942F1165C5848D30C07563B150ECE1AB6FDFB21028B02",
+        "bytes": 37120
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdE03",
+        "sha256": "E2C08E6CCE87C15D4A0088043044CB1772BA2780504A30EEEFFED2E76326772A",
+        "bytes": 39232
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdE04",
+        "sha256": "7FBA2BC0A3232A90E9939BFC53DC53F9120100E42999D0DE8F774ADD2CBADD5F",
+        "bytes": 43472
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdF01",
+        "sha256": "FC8937348B9A570EAD9772431B69D2D213A1E3641D53EF9B4AEAA092EFEEA593",
+        "bytes": 28720
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdF02",
+        "sha256": "1211365864A3514B4F1D4E907ECAB9B80D6BB767192325477BD1413A7872B62D",
+        "bytes": 15936
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdF03",
+        "sha256": "C572126D3BDE595B00FD15D6878AED75B83139BB5FF86BAF80B6C5055882653B",
+        "bytes": 27136
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdF04",
+        "sha256": "CB04E5BFD48FF03F61250941E3368FCFD8682CBBE1EB36C2C8713EA37B716273",
+        "bytes": 26752
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdG01",
+        "sha256": "A160F5F0BE7115AB0360BD51CEFD24F3705587EDF5C08D98D35AC4A7705D39F8",
+        "bytes": 35600
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdG02",
+        "sha256": "935B7F66100E57EB1D7017DAC2D670B4FA6A7AE306D23AF2992783FB551B59CF",
+        "bytes": 42016
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdG03",
+        "sha256": "041BCD8E2DF5B3A69E233E3CAE6EE77C2D6D86016A047373551F0A1A6564B372",
+        "bytes": 28752
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdG04",
+        "sha256": "614095C38ED06F02342333562D131AF58B4CB36BD42ABEA6D3028995F9172285",
+        "bytes": 16480
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdI01",
+        "sha256": "F0C8F34DBAE4D24AD7FFE2DAF3FF594D267FDE7662C488584E8FD11A39EF003B",
+        "bytes": 36592
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdI02",
+        "sha256": "D82452739FDBB2641A3BDEEAC61D9990B923E22E458DC3FCC43C7D5C829A058A",
+        "bytes": 35760
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdI03",
+        "sha256": "58F761FAFF0BB67C212B732E047CF1542253AB69DBEF1335CBBEF0CF923874D7",
+        "bytes": 27824
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdI04",
+        "sha256": "08F606C827038E6B919EEE1E863E1DC3E0A43B654BDBA45FFCA2485BBF972D48",
+        "bytes": 24880
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdK01",
+        "sha256": "4BD10F9D2E8055F96B10922316508B114880CC4C45C07335CC6AB8A446D1D5F5",
+        "bytes": 43840
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdK02",
+        "sha256": "88B2BB8CAF02D2F6B3817B9FB60673FFAC0AE5D7D5FBC1AE3C7DAB4794857508",
+        "bytes": 39728
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdK03",
+        "sha256": "A146E655CE14CE62CFE3BF517F37E7A729F960B2AF47AE49306AAD250F75205B",
+        "bytes": 38976
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdK04",
+        "sha256": "7A0837A69A3D4EAE188563A93B205DB1916B3686E9D59D84409D5D118DB61738",
+        "bytes": 35200
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdL01",
+        "sha256": "2C349647C5C17F3DF65D278839AF6D983A360CDD57BB32D2B158A506CA00BDA2",
+        "bytes": 38528
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdL02",
+        "sha256": "0988F5889EBF39A297900B2B0278CA4BC97DF261408C87873D11F4B6FD1E649D",
+        "bytes": 25952
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdL03",
+        "sha256": "29111327FFC81862C47EF52CE70B83184742A675B7D9BF2BE60F64ED46F83095",
+        "bytes": 22704
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdL04",
+        "sha256": "BB485867937A608EE8579D3E72BB2D686E94BB597070D249DA66C3955FBCC2D0",
+        "bytes": 27856
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdM01",
+        "sha256": "577364168499CBDF2C0F2EF5E8081E0B9398C013AF9C64EFD22222E3B8D3BCC2",
+        "bytes": 37552
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdM02",
+        "sha256": "B3D018B29558A1CE8E0FD3CFACA8E7542EF49B0B8D3F18A863E55E66A9E645E8",
+        "bytes": 30672
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdM03",
+        "sha256": "7B3BCEEBF705CD365EB0EB55C55D1016EA9A458B24D4A08AEBE7CC9620A8497E",
+        "bytes": 25040
+      },
+      {
+        "fixture": "original-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\original-wad\\STREAMS\\streams\\rio\\crowdM04",
+        "sha256": "5E9891E012EA602E6D043D791525612A417AC067FE6FA81DF65C74DBECBD6BE7",
+        "bytes": 27552
+      },
+      {
+        "fixture": "localized-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\localized-wad\\streamsn\\streams\\fx\\common",
+        "sha256": "B8832C4C6F2F3421FC105AB3FE97F85DC3548228D0D196223F23C138DAAF0FC7",
+        "bytes": 29
+      },
+      {
+        "fixture": "localized-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\localized-wad\\streamsn\\streams\\vo\\en\\hello",
+        "sha256": "9ACA941EEDCA0BE02C3594F84D0BF857E0985B8053DBDDFFCE1BBD2C72BF6D82",
+        "bytes": 22
+      },
+      {
+        "fixture": "localized-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\localized-wad\\streamsn\\streams\\vo\\fr\\hello",
+        "sha256": "99FA875A308757CBD98B58C48366431EA8EB79A98489E0BF6B650E50C55161CA",
+        "bytes": 21
+      },
+      {
+        "fixture": "localized-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\localized-wad\\streamsn\\streams\\vo\\de\\hello",
+        "sha256": "B5B9BF5433E59E25D9B63B69ED3B9C0795FD9787B661C423ED7899985FBBF82C",
+        "bytes": 21
+      },
+      {
+        "fixture": "localized-wad",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\wad-companion-20261009\\gui-output\\localized-wad\\streamsn\\streams\\vo\\es\\hello",
+        "sha256": "0C523CC9ECAC0AA2ACEFE57536CB4419E2994251B6E2061E73B0B18BCC995068",
+        "bytes": 22
+      }
+    ],
+    "capture": {
+      "path": "TestOutput/wad-companion-20261009/archive-wad-extracted.png",
+      "bytes": 141670,
+      "sha256": "c24d2550008dcfc261d3612a0191fc9e6c2cc9a7cc8f50ef6f05e95f27eaeff5"
+    },
+    "review": "Actual native Archive capture reviewed; source-language paths preserved; not model-rendering evidence"
+  },
+  "review": {
+    "introducedFileDiagnostics": [],
+    "winui": "Post-build scoped review found no actionable new issue; preparation stays on worker, roots/children stay reachable through drain/retry",
+    "ownership": "Captured ordered HED set, serialized cursor/callback access, prequeue children; failed ordered disposal resumes the same input",
+    "complexity": "Ordinary listing O(index bytes); union O(index bytes + E log E) with O(E + names + provenance) metadata. Discovery O(directory entries); retained companions O(C). Raw extraction O(index bytes + E + copied bytes), 64 KiB payload buffer; synchronous I/O external, staging disk proportional to current output.",
+    "completeCallableQualityCoverage": false
+  },
+  "earlierFailures": {
+    "testRun": {
+      "command": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.WadRetainedStreamingTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.WadArchiveTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.WadLanguageIndexTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.WadLanguageIndexRoutingTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.ArchiveExtractionOperationTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.SingleInputArchiveStreamingTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.RetainedZipInputTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.CLI.ArchiveCommandTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.CLI.RetainedZipCommandTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.CLI.RetainedWadCommandTests"
+      ],
+      "exitCode": 2,
+      "seconds": 6.089
+    },
+    "failed": 3,
+    "explanation": "One obsolete inline-dispatch source assertion and two outer-token identity assertions repaired. Runtime behavior checks retained; final test-only build passes."
+  },
+  "cleanup": {
+    "recursiveDeletion": false,
+    "emptyDirectoriesRetained": true,
+    "removedFiles": 41,
+    "remainingFiles": 0,
+    "removedBytes": 1187539
+  },
+  "evidence": [
+    {
+      "path": "TestOutput/wad-companion-20261009/archive-wad-extracted.png",
+      "bytes": 141670,
+      "sha256": "c24d2550008dcfc261d3612a0191fc9e6c2cc9a7cc8f50ef6f05e95f27eaeff5"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/cleanup-generated.ps1",
+      "bytes": 1661,
+      "sha256": "d65e6e86f7d504c8f9f7f139baffed30275769dbfc69c746563c517522ff6646"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/cleanup.json",
+      "bytes": 148,
+      "sha256": "c4ec6545926732d7de7b0d272cf57b376b99c66537e68fab2088b5eef8675769"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/corpus-1-result.json",
+      "bytes": 410,
+      "sha256": "8b99d6d2929f5cb79ddfa3cc86787ed36402abb465495f35c29206f6dd416d78"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/corpus-1.log",
+      "bytes": 238,
+      "sha256": "2ba5d3a7b6db2a5924faabae94d160fba5d7ae3340a30e1e80b094a951d4889a"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/finish-gui.ps1",
+      "bytes": 2001,
+      "sha256": "f76ede0304a11b9d865cd1226c71ef95f60dc9dbc5f892aa0fc3126b5939bb03"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/gui-checks.ps1",
+      "bytes": 12470,
+      "sha256": "e6fcbdd5c7d4ead59b10600c7345102b774b789c29877815a6226ac1a2f17c4e"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/gui-exit.json",
+      "bytes": 111,
+      "sha256": "5e0e7f1d9a3c104d13a18a1de937d17977745f15dea83c8f75338aa1e6c0f699"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/gui-final-retirement.json",
+      "bytes": 1544,
+      "sha256": "f1ad4cb0d592674f6d045d58e7533a7ef15dbb27e72a61e2fb08f579d963bcab"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/gui-fixtures.json",
+      "bytes": 13310,
+      "sha256": "a636980349539dd887b3ab816dfbdc8851850e7bbde1017f2dc1eecf4911cae7"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/gui-output-manifest.json",
+      "bytes": 12138,
+      "sha256": "59ad04a99252eca496ffa61b4074352e51ca681f11be7c57eb162588293de61c"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/gui-process.json",
+      "bytes": 238,
+      "sha256": "74e251175e2afca47de5a44e98c6e41b6e39e06c56b0879d9963c9804ebff472"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/gui-results.json",
+      "bytes": 1065,
+      "sha256": "14da33016ffc4309f9a0bab4df45bb50bc1698d0ecfdccc805955866580f1657"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/gui-stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/gui-stdout.log",
+      "bytes": 265,
+      "sha256": "212b2cbf2eb8a71e2b5bf4191acc81f6ee120e0e93e4ec2b913be6413113ebd5"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/launch-and-wait.ps1",
+      "bytes": 1107,
+      "sha256": "ae7704539dde3c03cbd3c5174277cf5e01e2745249786df08153157ade22280a"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/portable-1-result.json",
+      "bytes": 413,
+      "sha256": "5761a949943ad3789c47715da59bbb9df3384da0c1d23e3dbea97b7b0131e68e"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/portable-1.log",
+      "bytes": 743035,
+      "sha256": "f08a367c9dadf06455eb33afd42ce38daec314bbf7eabca7cf43ebee966403ab"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/portable-2-result.json",
+      "bytes": 412,
+      "sha256": "348ddd018dcde1eb893bfaba929b7c736c5fc051eae3bcebcb3059b96177065f"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/portable-2.log",
+      "bytes": 500035,
+      "sha256": "a4384e38c4b3df4e117b55aecf222f10f667137d2c74dc3feeda67c426217fd8"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/prepare-gui-fixtures.py",
+      "bytes": 4022,
+      "sha256": "8121ba90509be64406b0f900557305faaf85fbf4fd8ff93cf670581ace900f83"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/record-receipt.py",
+      "bytes": 7488,
+      "sha256": "69c0bd662baa7b9ed9ac27e0a42dbcd1dc2eb20e032f42d370b5c93c11130a5d"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/run-validation.py",
+      "bytes": 2508,
+      "sha256": "9b436c5a7e6f1768afdc34170aef34e3b224b9325af98bd2566574ecb61ed9be"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/source-localized/streamsn.wad",
+      "bytes": 8214,
+      "sha256": "431f0a24a403a2f385b4bce7bc5a471fb0b620bea58b73c1dec2acddcdf7eaa0"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/source-localized/streamsne.hed",
+      "bytes": 64,
+      "sha256": "432047a695a0b69712aa0552c184cbb136bbea35b84cbe517a7263f722304834"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/source-localized/streamsnf.hed",
+      "bytes": 64,
+      "sha256": "e54dc4dae46a15cbeabe1410455539a1fd5e7675c1627ef6d75295da145f245d"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/source-localized/streamsng.hed",
+      "bytes": 64,
+      "sha256": "ede1476b755650ea3181a04c7101062f1d74c15640756a0c2cb852d2969db7f1"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/source-localized/streamsni.hed",
+      "bytes": 64,
+      "sha256": "432047a695a0b69712aa0552c184cbb136bbea35b84cbe517a7263f722304834"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/source-localized/streamsns.hed",
+      "bytes": 64,
+      "sha256": "bb0b38abc7bd177783b90ae8a46e0c6731e255f712e01d53f762c7434580e819"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/tests-1-result.json",
+      "bytes": 1172,
+      "sha256": "7910a104ae9a7661c65e80ab9b3103489bbf7b11278561fe9b761f903bf8eb9c"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/tests-1.log",
+      "bytes": 3433,
+      "sha256": "a06a8d03b2fe165c820e5bdf143860d4a1883a4b87f05667722897e80d382262"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/tests-2-result.json",
+      "bytes": 1172,
+      "sha256": "460303ee5bdbd155b1c507a4fff10de87a36969dc95538228e5046e7b8653647"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/tests-2.log",
+      "bytes": 1462,
+      "sha256": "c2c1857bb33cda7c69eca5cfc3de86e90a0d7ec9fc503bad32c14d11423fb278"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/windows-1-result.json",
+      "bytes": 458,
+      "sha256": "6124978036d5b3193064b41aa8b4fd6a29ae7b1375b6353bb08ad9883d2ce279"
+    },
+    {
+      "path": "TestOutput/wad-companion-20261009/windows-1.log",
+      "bytes": 252591,
+      "sha256": "fbc5ec88ea523d3dfa1575399dff8c5bb8dd0a09a73487860b5f3bcb6dd00736"
+    }
+  ],
+  "evidenceBytes": 1715111,
+  "preserved": {
+    "stagedSampleGeneratorDeletions": 4,
+    "inheritedChanges": true,
+    "peerSourcePinsProcesses": true,
+    "canonicalSharedRuntimeChanged": false,
+    "namedOwnedCompilerServerAbsent": true
+  },
+  "gaps": [
+    "Two case-ambiguity tests skipped on this case-insensitive Windows directory; validate on an applicable filesystem",
+    "Loaded GUI interruption and injected companion-open/disposal failures; portable disposal failures are covered",
+    "PAK/PAB retained companions; compressed PRE/BON1 and other legacy buffering",
+    "Clean recursive locked restores/publishes, Linux/macOS, wider media/rendering/quality/licensing and releases"
+  ],
+  "next": "PAK/PAB retained companion ownership and bounded processing using existing Shared input/operation contracts",
+  "noWslBackupsCorpusOrPayloadCopiesPublication": true
+}

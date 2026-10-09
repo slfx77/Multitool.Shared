@@ -36,11 +36,13 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     private long _adoptedOperation;
     private long _adoptedRequest;
     private BrowserSnapshot? _adoptedSource;
+    private ScopedWindowWorkflowServices? _adoptedStatus;
     private Task? _disposal;
     private bool _disposed;
     private ModelDocument? _expectedDocument;
     private bool _failureReported;
     private TaskCompletionSource<float>? _layoutCompletion;
+    private Task? _latestSceneAttempt;
     private bool _legacyFollowsAuthoredCamera;
     private NativeSceneInspectionSnapshot? _legacyInspection;
     private long _operation;
@@ -49,6 +51,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     private float? _sceneEyeHeight;
     private BrowserSnapshot? _sceneSource;
     private CancellationToken _sceneSourceCancellation;
+    private ScopedWindowWorkflowServices? _sceneStatus;
     private CancellationTokenSource? _selectedSceneLifetime;
 
     /// <summary>Binds window-owned graphics to a persistent native preview without opening a device yet.</summary>
@@ -196,13 +199,58 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         BrowserSnapshot? snapshot, bool preserveCamera, float? eyeHeight, NativeSceneCameraState? retainedCamera,
         CancellationToken cancellationToken)
     {
+        return TryShowSourceAsync(prepare, snapshot, preserveCamera, eyeHeight, retainedCamera,
+            (cancellationToken, null));
+    }
+
+    /// <summary>Adopts an exact scene while retaining its admitted workflow status authority for deferred diagnostics.</summary>
+    /// <param name="prepare">Adapter admission and normalization under the existing request owner.</param>
+    /// <param name="snapshot">The exact borrowed browser snapshot, or null for an independent prepared input.</param>
+    /// <param name="preserveCamera">Whether to restore a captured or currently valid camera for the same source.</param>
+    /// <param name="eyeHeight">Optional positive walk eye height in the replacement scene's world units.</param>
+    /// <param name="retainedCamera">Optional earlier camera and mode; ignored when preservation is false.</param>
+    /// <param name="requestServices">Immutable source/request status captured by the adapter before preparation starts.</param>
+    /// <param name="cancellationToken">The replacement source and selection lifetime.</param>
+    /// <returns>Whether native preparation and binding succeeded.</returns>
+    /// <exception cref="ArgumentNullException">Preparation or the captured workflow services are null.</exception>
+    /// <remarks>
+    ///     Constructor services continue to own localization and pickers. Scene-choice and inspection failures use
+    ///     the captured status scope; expired requests still report diagnostics without replacing the active status.
+    /// </remarks>
+    public Task<bool> TryShowAsync(Func<CancellationToken, Task<NativeScenePresentation?>> prepare,
+        BrowserSnapshot? snapshot, bool preserveCamera, float? eyeHeight, NativeSceneCameraState? retainedCamera,
+        ScopedWindowWorkflowServices requestServices, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(requestServices);
+        return TryShowSourceAsync(prepare, snapshot, preserveCamera, eyeHeight, retainedCamera,
+            (cancellationToken, requestServices));
+    }
+
+    /// <summary>Captures one source admission before adapter callbacks can replace or retire it.</summary>
+    /// <param name="prepare">Preparation under the presenter's existing native request authority.</param>
+    /// <param name="snapshot">The exact borrowed browser source, if any.</param>
+    /// <param name="preserveCamera">Whether to retain a same-source camera.</param>
+    /// <param name="eyeHeight">Optional world-space walk height.</param>
+    /// <param name="retainedCamera">Optional camera captured before replacement.</param>
+    /// <param name="request">The source lifetime and optional immutable status; null status preserves legacy reporting.</param>
+    /// <returns>The existing preparation and adoption task.</returns>
+    private Task<bool> TryShowSourceAsync(Func<CancellationToken, Task<NativeScenePresentation?>> prepare,
+        BrowserSnapshot? snapshot, bool preserveCamera, float? eyeHeight, NativeSceneCameraState? retainedCamera,
+        (CancellationToken Token, ScopedWindowWorkflowServices? Status) request)
+    {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentNullException.ThrowIfNull(prepare);
         ResetSceneSelection();
         _sceneSource = snapshot;
-        _sceneSourceCancellation = cancellationToken;
+        _sceneSourceCancellation = request.Token;
         _sceneEyeHeight = eyeHeight;
-        return TryShowCoreAsync(prepare, snapshot, preserveCamera, eyeHeight, retainedCamera, false, cancellationToken);
+        ScopedWindowWorkflowServices? sourceStatus = null;
+        sourceStatus = request.Status?.WithStatusAuthority(() => !_disposed &&
+            ReferenceEquals(_sceneStatus, sourceStatus) && !request.Token.IsCancellationRequested &&
+            snapshot?.CancellationToken.IsCancellationRequested != true, CancellationToken.None);
+        _sceneStatus = sourceStatus;
+        return TryShowCoreAsync(prepare, snapshot, preserveCamera, eyeHeight, retainedCamera, false,
+            (request.Token, sourceStatus));
     }
 
     /// <summary>Adopts either a new source or admitted alternate roots through the same native owner.</summary>
@@ -212,13 +260,15 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     /// <param name="eyeHeight">Optional world-space walk height.</param>
     /// <param name="retainedCamera">Optional camera captured before replacement.</param>
     /// <param name="selectingScene">Keeps source-scene choices available if native adoption fails.</param>
-    /// <param name="cancellationToken">The complete source or selected-scene lifetime.</param>
+    /// <param name="request">The native lifetime and captured source status for this preparation.</param>
     /// <param name="committing">Promotes a selected-scene lifetime only after CPU admission and framing succeed.</param>
     /// <returns>True after the exact scene index and controls are adopted.</returns>
     private async Task<bool> TryShowCoreAsync(Func<CancellationToken, Task<NativeScenePresentation?>> prepare,
         BrowserSnapshot? snapshot, bool preserveCamera, float? eyeHeight, NativeSceneCameraState? retainedCamera,
-        bool selectingScene, CancellationToken cancellationToken, Action? committing = null)
+        bool selectingScene, (CancellationToken Token, ScopedWindowWorkflowServices? Status) request,
+        Action? committing = null)
     {
+        var cancellationToken = request.Token;
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentNullException.ThrowIfNull(prepare);
         if (eyeHeight is { } supplied && (!float.IsFinite(supplied) || supplied <= 0 || supplied / 112f <= 0))
@@ -305,11 +355,15 @@ public sealed class NativeScenePresenter : IAsyncDisposable
             RequireCurrent(operation, cancellationToken);
             _renderControls?.Bind(_view, admitted.CreateCaptureCommand, cancellationToken);
             RequireCurrent(operation, cancellationToken);
-            _adoptedIdentity = admitted.Identity;
+            var adoptedIdentity = admitted.Identity;
+            var adoptedRequest = _view.Snapshot.RequestIdentity;
+            _adoptedIdentity = adoptedIdentity;
             _adoptedSource = snapshot;
-            _adoptedRequest = _view.Snapshot.RequestIdentity;
+            _adoptedRequest = adoptedRequest;
             _adoptedOperation = operation;
             _adoptedCancellation = cancellationToken;
+            _adoptedStatus = request.Status?.WithStatusAuthority(
+                () => IsCurrent(adoptedIdentity, snapshot, adoptedRequest), CancellationToken.None);
             _mapCoordinator?.Bind(admitted.MapCoordinates, cancellationToken);
             BindAnimations(admitted, operation, cancellationToken);
             _inspectionControls?.Bind(_view, _navigateSource, _input, cancellationToken);
@@ -369,9 +423,10 @@ public sealed class NativeScenePresenter : IAsyncDisposable
             _sceneSource?.CancellationToken ?? CancellationToken.None);
         _pendingScene = cancellation;
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _latestSceneAttempt = completion.Task;
         _sceneTasks.Add(completion.Task);
         _ = SelectSceneObservedAsync(presentation, sceneIndex, _operation, _sceneSource, _sceneEyeHeight,
-            cancellation, completion, cancellation.Token);
+            cancellation, completion, (cancellation.Token, _sceneStatus));
     }
 
     /// <summary>Admits alternate roots before replacing the old view, rejecting stale or unrelated adapter results.</summary>
@@ -382,13 +437,17 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     /// <param name="eyeHeight">The original walk-height policy.</param>
     /// <param name="cancellation">The preparation owner, promoted to the selected scene's lifetime on adoption.</param>
     /// <param name="completion">The tracked completion drained before window services retire.</param>
-    /// <param name="token">The token captured before callbacks can dispose its source.</param>
+    /// <param name="request">The token and source status captured before callbacks can replace or dispose the source.</param>
     /// <returns>Observed admission and adoption, including diagnostics and selector restoration.</returns>
     private async Task SelectSceneObservedAsync(NativeScenePresentation previous, int sceneIndex, long operation,
         BrowserSnapshot? snapshot, float? eyeHeight, CancellationTokenSource cancellation,
         TaskCompletionSource completion,
-        CancellationToken token)
+        (CancellationToken Token, ScopedWindowWorkflowServices? Status) request)
     {
+        var token = request.Token;
+        // Terminal failures remain attributable after pending-scene cleanup and the native operation advances.
+        var status = request.Status?.WithStatusAuthority(
+            () => !_disposed && ReferenceEquals(_latestSceneAttempt, completion.Task), CancellationToken.None);
         var promoted = false;
         Exception? reportingFailure = null;
         try
@@ -402,7 +461,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
                 throw new InvalidOperationException(
                     "Scene selection must retain the source document and requested scene identity.");
             var shown = await TryShowCoreAsync(_ => Task.FromResult<NativeScenePresentation?>(admitted), snapshot,
-                false, eyeHeight, null, true, token, () =>
+                false, eyeHeight, null, true, request, () =>
                 {
                     var priorLifetime = _selectedSceneLifetime;
                     _selectedSceneLifetime = cancellation;
@@ -423,17 +482,26 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         }
         catch (Exception failure)
         {
-            if (!_disposed && ReferenceEquals(_pendingScene, cancellation))
+            try
             {
-                try
+                var current = !_disposed && ReferenceEquals(_pendingScene, cancellation);
+                if (current)
                 {
                     _sceneControls!.SetFailure(failure.Message);
+                }
+
+                if (status is not null)
+                {
+                    status.ReportFailure(nameof(NativeScenePresenter), failure);
+                }
+                else if (current)
+                {
                     _window.ReportFailure(nameof(NativeScenePresenter), failure);
                 }
-                catch (Exception diagnosticFailure)
-                {
-                    reportingFailure = new AggregateException(failure, diagnosticFailure);
-                }
+            }
+            catch (Exception diagnosticFailure)
+            {
+                reportingFailure = new AggregateException(failure, diagnosticFailure);
             }
         }
         finally
@@ -476,8 +544,10 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         var pending = _pendingScene;
         var selected = _selectedSceneLifetime;
         _pendingScene = null;
+        _latestSceneAttempt = null;
         _selectedSceneLifetime = null;
         _presentation = null;
+        _sceneStatus = null;
         _sceneSource = null;
         _sceneSourceCancellation = default;
         _sceneEyeHeight = null;
@@ -733,6 +803,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     /// <param name="click">The stationary click and its captured native camera/source authority.</param>
     private void OnClick(object? sender, NativeSceneCameraClickEventArgs click)
     {
+        IWindowWorkflowServices status = _adoptedStatus is { } adoptedStatus ? adoptedStatus : _window;
         try
         {
             var accepted =
@@ -760,12 +831,12 @@ public sealed class NativeScenePresenter : IAsyncDisposable
             }
             catch (Exception traceFailure)
             {
-                _window.ReportFailure(nameof(NativeScenePresenter),
+                status.ReportFailure(nameof(NativeScenePresenter),
                     new AggregateException("Inspection failure reporting failed.", exception, traceFailure));
                 return;
             }
 
-            _window.ReportFailure(nameof(NativeScenePresenter), exception);
+            status.ReportFailure(nameof(NativeScenePresenter), exception);
         }
     }
 
@@ -830,6 +901,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     {
         _adoptedIdentity = null;
         _adoptedSource = null;
+        _adoptedStatus = null;
         _adoptedRequest = 0;
         _adoptedOperation = 0;
         _adoptedCancellation = default;

@@ -1,0 +1,557 @@
+{
+  "schema": 1,
+  "component": "NMT loose DDX companion file-range reads",
+  "state": "Scoped committed component; root-reviewed evidence; wider acceptance remains open",
+  "runtimeRevision": "42f688d13324943296c8801f7dca03fad28e6db3",
+  "applicationBase": "040de17f1da32ce5d914acd0415cb3a5caf182fa",
+  "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644",
+  "candidateEvidence": {
+    "path": "TestOutput/ddx-loose-companion-20261009/candidate-source.json",
+    "bytes": 1499,
+    "sha256": "71d2e96c1f7f29cefb7c9d9afe7518da238b099d978ef7c9828e431942796b0a"
+  },
+  "guardedInputs": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshCompanionResolver.cs",
+      "bytes": 63759,
+      "sha256": "bad0330349ae04b09a9a29cb0e5eb3f7b86eea3c407c2aad7fcc4f5cd85ea2f0",
+      "claimed": true,
+      "committedBlobSha256": "1133353ee413aa4a43f7f8c75b2b769164a3cfbc8efcb4d3ee70b6f29cccc72c",
+      "matchesCommittedContent": true,
+      "previousCommittedBlobSha256": "b275b719d4515973e07888418b85161a0e21624adf2031610bd4d4c71c8261a0"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/DdxLooseCompanionTests.cs",
+      "bytes": 9477,
+      "sha256": "51a824e288ed3fb59a9103f60230d147782d0d2d59274b8fd36cee6f85defbbe",
+      "claimed": true,
+      "committedBlobSha256": "5abf29a681a8aa3ebbcae7b9156b93464da76d2abccf0fd687a9ea53d0622fb3",
+      "matchesCommittedContent": true,
+      "previousCommittedBlobSha256": null
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/DdxCompanionLookupProbe.cs",
+      "bytes": 3862,
+      "sha256": "ec13b2e34f4c32acfe28c58828555853bda191051368e5e3dcc5e2767cb91b97",
+      "claimed": true,
+      "committedBlobSha256": "c6a7c76415a83445db8e3e15892de5524081e7d35d5a31a55078491c37ef4562",
+      "matchesCommittedContent": true,
+      "previousCommittedBlobSha256": null
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Archives/DdxArchive.cs",
+      "bytes": 9398,
+      "sha256": "e3f053cea7df41b23a308f7f775528a2e44e848d71c8327a0d18417c97847d9c",
+      "claimed": false
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/FileSystemAssetSource.cs",
+      "bytes": 5538,
+      "sha256": "60838f798456b8d3d37b354439d55e7ce7c9341a5379456256bbba563a76eb60",
+      "claimed": false
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailIdentitySource.cs",
+      "bytes": 9387,
+      "sha256": "7e56c1409613df887aec82e24202d7ed8f8c8da13051a7a7af060ae2a68dd70b",
+      "claimed": false
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/DdxRetainedFixture.cs",
+      "bytes": 1979,
+      "sha256": "c9265fb53345d38306d4e42dbf9911f5ad0dbc8b57cb0dd319370d8351097c09",
+      "claimed": false
+    }
+  ],
+  "payloads": [
+    {
+      "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+      "bytes": 31981056,
+      "sha256": "6c07bb70dd013c28216e776c5202ffdd0081186ed1a9a4536f86dec4954d4b75"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+      "bytes": 9605120,
+      "sha256": "80596ec8a58fdfad1db9ef0dec9648a1dfbe55d11eb7016e3906b4fa9d8e9e94"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "bytes": 33224192,
+      "sha256": "3c580b067c23bb76bec9f223c93c4db385e8dc402509c620435b69799cbc0b0b"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.exe",
+      "bytes": 492032,
+      "sha256": "0e072411bb8fe90ff461eada5b68a5b353b193e672dff0ec284281ea75117fae"
+    }
+  ],
+  "finalGates": {
+    "portable": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Framework",
+        "net10.0",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 266.511,
+      "startedAtUtc": "2026-10-09T15:25:01.649730+00:00",
+      "finishedAtUtc": "2026-10-09T15:29:28.166318+00:00",
+      "candidateSourceSha256": "71d2e96c1f7f29cefb7c9d9afe7518da238b099d978ef7c9828e431942796b0a",
+      "applicationBase": "040de17f1da32ce5d914acd0415cb3a5caf182fa",
+      "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644",
+      "sources": [
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshCompanionResolver.cs",
+          "sha256": "bad0330349ae04b09a9a29cb0e5eb3f7b86eea3c407c2aad7fcc4f5cd85ea2f0"
+        },
+        {
+          "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/DdxLooseCompanionTests.cs",
+          "sha256": "51a824e288ed3fb59a9103f60230d147782d0d2d59274b8fd36cee6f85defbbe"
+        },
+        {
+          "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/DdxCompanionLookupProbe.cs",
+          "sha256": "ec13b2e34f4c32acfe28c58828555853bda191051368e5e3dcc5e2767cb91b97"
+        },
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Archives/DdxArchive.cs",
+          "sha256": "e3f053cea7df41b23a308f7f775528a2e44e848d71c8327a0d18417c97847d9c"
+        },
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/FileSystemAssetSource.cs",
+          "sha256": "60838f798456b8d3d37b354439d55e7ce7c9341a5379456256bbba563a76eb60"
+        },
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailIdentitySource.cs",
+          "sha256": "7e56c1409613df887aec82e24202d7ed8f8c8da13051a7a7af060ae2a68dd70b"
+        },
+        {
+          "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/DdxRetainedFixture.cs",
+          "sha256": "c9265fb53345d38306d4e42dbf9911f5ad0dbc8b57cb0dd319370d8351097c09"
+        }
+      ],
+      "testSummary": null,
+      "runnerError": null,
+      "validationError": null,
+      "selectedGate": "portable-1",
+      "resultEvidence": {
+        "path": "TestOutput/ddx-loose-companion-20261009/portable-1-result.json",
+        "bytes": 2213,
+        "sha256": "7bf6dbd8b6cadc7fa2377202c868f3fa9a637ee69fd294faca3be034a4d6f4a3"
+      },
+      "logEvidence": {
+        "log": {
+          "path": "TestOutput/ddx-loose-companion-20261009/portable-1.log.gz",
+          "bytes": 24449,
+          "sha256": "92a2bc1aedd60348410e2344fb32db6824ec3c05e590e92a9113dff7d078bdca"
+        },
+        "warnings": 931,
+        "errors": 0,
+        "scopedFindings": [
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Mesh\\Conversion\\MeshCompanionResolver.cs(843,28): warning S6444: Pass a timeout to limit the execution time. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]"
+        ],
+        "testSummary": {},
+        "gzip": {
+          "path": "TestOutput/ddx-loose-companion-20261009/portable-1.log.gz",
+          "bytes": 24449,
+          "sha256": "92a2bc1aedd60348410e2344fb32db6824ec3c05e590e92a9113dff7d078bdca"
+        },
+        "losslessVerified": true,
+        "originalRetained": false,
+        "originalLog": {
+          "path": "TestOutput/ddx-loose-companion-20261009/portable-1.log",
+          "bytes": 743035,
+          "sha256": "24278e9be994f28609fd9ccbcffc597d41754c8082a69107edddaf314e8d3d8e"
+        }
+      },
+      "newScopedFindings": []
+    },
+    "windows": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 273.246,
+      "startedAtUtc": "2026-10-09T15:34:45.599813+00:00",
+      "finishedAtUtc": "2026-10-09T15:39:18.850761+00:00",
+      "candidateSourceSha256": "71d2e96c1f7f29cefb7c9d9afe7518da238b099d978ef7c9828e431942796b0a",
+      "applicationBase": "040de17f1da32ce5d914acd0415cb3a5caf182fa",
+      "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644",
+      "sources": [
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshCompanionResolver.cs",
+          "sha256": "bad0330349ae04b09a9a29cb0e5eb3f7b86eea3c407c2aad7fcc4f5cd85ea2f0"
+        },
+        {
+          "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/DdxLooseCompanionTests.cs",
+          "sha256": "51a824e288ed3fb59a9103f60230d147782d0d2d59274b8fd36cee6f85defbbe"
+        },
+        {
+          "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/DdxCompanionLookupProbe.cs",
+          "sha256": "ec13b2e34f4c32acfe28c58828555853bda191051368e5e3dcc5e2767cb91b97"
+        },
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Archives/DdxArchive.cs",
+          "sha256": "e3f053cea7df41b23a308f7f775528a2e44e848d71c8327a0d18417c97847d9c"
+        },
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/FileSystemAssetSource.cs",
+          "sha256": "60838f798456b8d3d37b354439d55e7ce7c9341a5379456256bbba563a76eb60"
+        },
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailIdentitySource.cs",
+          "sha256": "7e56c1409613df887aec82e24202d7ed8f8c8da13051a7a7af060ae2a68dd70b"
+        },
+        {
+          "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/DdxRetainedFixture.cs",
+          "sha256": "c9265fb53345d38306d4e42dbf9911f5ad0dbc8b57cb0dd319370d8351097c09"
+        }
+      ],
+      "testSummary": null,
+      "runnerError": null,
+      "validationError": null,
+      "selectedGate": "windows-1",
+      "resultEvidence": {
+        "path": "TestOutput/ddx-loose-companion-20261009/windows-1-result.json",
+        "bytes": 2258,
+        "sha256": "5cd313cb80d6513d3c96d183cca5ad6aab811bc123e54b4abaedd50777470c97"
+      },
+      "logEvidence": {
+        "log": {
+          "path": "TestOutput/ddx-loose-companion-20261009/windows-1.log.gz",
+          "bytes": 10005,
+          "sha256": "d986ea103575a7c05646208b4eab99d930e6f4ebd81571bb0c378180c3fa2953"
+        },
+        "warnings": 344,
+        "errors": 0,
+        "scopedFindings": [
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Mesh\\Conversion\\MeshCompanionResolver.cs(843,28): warning S6444: Pass a timeout to limit the execution time. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]"
+        ],
+        "testSummary": {},
+        "gzip": {
+          "path": "TestOutput/ddx-loose-companion-20261009/windows-1.log.gz",
+          "bytes": 10005,
+          "sha256": "d986ea103575a7c05646208b4eab99d930e6f4ebd81571bb0c378180c3fa2953"
+        },
+        "losslessVerified": true,
+        "originalRetained": false,
+        "originalLog": {
+          "path": "TestOutput/ddx-loose-companion-20261009/windows-1.log",
+          "bytes": 252591,
+          "sha256": "96b99595aa1cccd70fd8d71071b17ea975f9ea4d9ebfb5b786d20e82ca35136b"
+        }
+      },
+      "newScopedFindings": []
+    },
+    "tests": {
+      "command": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdxLooseCompanionTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.MeshThumbnailIdentitySourceTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdmGeometryWriterTextureVariantTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.FileSystemAssetSourceContainmentTests"
+      ],
+      "exitCode": 0,
+      "seconds": 5.892,
+      "startedAtUtc": "2026-10-09T15:34:45.601061+00:00",
+      "finishedAtUtc": "2026-10-09T15:34:51.493315+00:00",
+      "candidateSourceSha256": "71d2e96c1f7f29cefb7c9d9afe7518da238b099d978ef7c9828e431942796b0a",
+      "applicationBase": "040de17f1da32ce5d914acd0415cb3a5caf182fa",
+      "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644",
+      "sources": [
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshCompanionResolver.cs",
+          "sha256": "bad0330349ae04b09a9a29cb0e5eb3f7b86eea3c407c2aad7fcc4f5cd85ea2f0"
+        },
+        {
+          "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/DdxLooseCompanionTests.cs",
+          "sha256": "51a824e288ed3fb59a9103f60230d147782d0d2d59274b8fd36cee6f85defbbe"
+        },
+        {
+          "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/DdxCompanionLookupProbe.cs",
+          "sha256": "ec13b2e34f4c32acfe28c58828555853bda191051368e5e3dcc5e2767cb91b97"
+        },
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Archives/DdxArchive.cs",
+          "sha256": "e3f053cea7df41b23a308f7f775528a2e44e848d71c8327a0d18417c97847d9c"
+        },
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/FileSystemAssetSource.cs",
+          "sha256": "60838f798456b8d3d37b354439d55e7ce7c9341a5379456256bbba563a76eb60"
+        },
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailIdentitySource.cs",
+          "sha256": "7e56c1409613df887aec82e24202d7ed8f8c8da13051a7a7af060ae2a68dd70b"
+        },
+        {
+          "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/DdxRetainedFixture.cs",
+          "sha256": "c9265fb53345d38306d4e42dbf9911f5ad0dbc8b57cb0dd319370d8351097c09"
+        }
+      ],
+      "testSummary": {
+        "total": 20,
+        "failed": 0,
+        "succeeded": 20,
+        "skipped": 0
+      },
+      "runnerError": null,
+      "validationError": null,
+      "selectedGate": "tests-1",
+      "resultEvidence": {
+        "path": "TestOutput/ddx-loose-companion-20261009/tests-1-result.json",
+        "bytes": 2508,
+        "sha256": "571df824db83748306798a102d293040bd0511e1a7164d4ebb43c0576b4b9982"
+      },
+      "logEvidence": {
+        "log": {
+          "path": "TestOutput/ddx-loose-companion-20261009/tests-1.log.gz",
+          "bytes": 171,
+          "sha256": "e5ea412ef54d1446c2395bb5d0a065849e3419cef162cedf3e9ba29ea7593d16"
+        },
+        "warnings": null,
+        "errors": null,
+        "scopedFindings": [],
+        "testSummary": {
+          "total": 20,
+          "failed": 0,
+          "succeeded": 20,
+          "skipped": 0
+        },
+        "gzip": {
+          "path": "TestOutput/ddx-loose-companion-20261009/tests-1.log.gz",
+          "bytes": 171,
+          "sha256": "e5ea412ef54d1446c2395bb5d0a065849e3419cef162cedf3e9ba29ea7593d16"
+        },
+        "losslessVerified": true,
+        "originalRetained": false,
+        "originalLog": {
+          "path": "TestOutput/ddx-loose-companion-20261009/tests-1.log",
+          "bytes": 240,
+          "sha256": "d181cfd362c48568cfeb068b95ecbf8e1b7218ccf9b1c74981672b64e8efe0a8"
+        }
+      },
+      "newScopedFindings": []
+    },
+    "parser": {
+      "command": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+        "--filter-method",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.DdxArchiveTests.ReadAllEntries_ValidSyntheticArchiveReturnsDeclaredPayloads",
+        "--filter-method",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdmObservedSourceParserTests.VirtualSourceRetainsLayoutsAndRecordsPresentAndAbsentCompanions",
+        "--filter-method",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdmObservedSourceParserTests.PhysicalSourceDescriptorsDoNotBypassObservedReads",
+        "--filter-method",
+        "NeversoftMultitool.Tests.CLI.DdmCommandTests.ExecuteAll_ForwardsExplicitDdxDirectoryToEachLevel"
+      ],
+      "exitCode": 0,
+      "seconds": 3.166,
+      "startedAtUtc": "2026-10-09T15:35:00.344690+00:00",
+      "finishedAtUtc": "2026-10-09T15:35:03.510606+00:00",
+      "candidateSourceSha256": "71d2e96c1f7f29cefb7c9d9afe7518da238b099d978ef7c9828e431942796b0a",
+      "applicationBase": "040de17f1da32ce5d914acd0415cb3a5caf182fa",
+      "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644",
+      "sources": [
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshCompanionResolver.cs",
+          "sha256": "bad0330349ae04b09a9a29cb0e5eb3f7b86eea3c407c2aad7fcc4f5cd85ea2f0"
+        },
+        {
+          "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/DdxLooseCompanionTests.cs",
+          "sha256": "51a824e288ed3fb59a9103f60230d147782d0d2d59274b8fd36cee6f85defbbe"
+        },
+        {
+          "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/DdxCompanionLookupProbe.cs",
+          "sha256": "ec13b2e34f4c32acfe28c58828555853bda191051368e5e3dcc5e2767cb91b97"
+        },
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Archives/DdxArchive.cs",
+          "sha256": "e3f053cea7df41b23a308f7f775528a2e44e848d71c8327a0d18417c97847d9c"
+        },
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/FileSystemAssetSource.cs",
+          "sha256": "60838f798456b8d3d37b354439d55e7ce7c9341a5379456256bbba563a76eb60"
+        },
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailIdentitySource.cs",
+          "sha256": "7e56c1409613df887aec82e24202d7ed8f8c8da13051a7a7af060ae2a68dd70b"
+        },
+        {
+          "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/DdxRetainedFixture.cs",
+          "sha256": "c9265fb53345d38306d4e42dbf9911f5ad0dbc8b57cb0dd319370d8351097c09"
+        }
+      ],
+      "testSummary": {
+        "total": 4,
+        "failed": 0,
+        "succeeded": 4,
+        "skipped": 0
+      },
+      "runnerError": null,
+      "validationError": null,
+      "selectedGate": "parser-1",
+      "resultEvidence": {
+        "path": "TestOutput/ddx-loose-companion-20261009/parser-1-result.json",
+        "bytes": 2678,
+        "sha256": "0a70ab950ef170ba2e88c405e2bf1755357bdd662c9549f3de554dd5f623e6a9"
+      },
+      "logEvidence": {
+        "log": {
+          "path": "TestOutput/ddx-loose-companion-20261009/parser-1.log.gz",
+          "bytes": 339,
+          "sha256": "fced009606a267672787beb666b725563f3eef10146ca1b51517b8cd0e5ecce0"
+        },
+        "warnings": null,
+        "errors": null,
+        "scopedFindings": [],
+        "testSummary": {
+          "total": 4,
+          "failed": 0,
+          "succeeded": 4,
+          "skipped": 0
+        },
+        "gzip": {
+          "path": "TestOutput/ddx-loose-companion-20261009/parser-1.log.gz",
+          "bytes": 339,
+          "sha256": "fced009606a267672787beb666b725563f3eef10146ca1b51517b8cd0e5ecce0"
+        },
+        "losslessVerified": true,
+        "originalRetained": false,
+        "originalLog": {
+          "path": "TestOutput/ddx-loose-companion-20261009/parser-1.log",
+          "bytes": 642,
+          "sha256": "4a483e5cc82fbf231714dba495711bf4c3946708c9e411095680914d7c23ce21"
+        }
+      },
+      "newScopedFindings": []
+    }
+  },
+  "distinctPasses": 24,
+  "newCases": 6,
+  "countBoundary": "20 focused and four parser/CLI cases are separate successful selections; no optional whole-level corpus run selected",
+  "inheritedDiagnostic": {
+    "id": "S6444",
+    "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshCompanionResolver.cs",
+    "oldLine": 830,
+    "currentLine": 843,
+    "unchangedExpressionVerified": true,
+    "evidence": {
+      "path": "TestOutput/ddx-loose-companion-20261009/portable-1-diagnostics.json",
+      "bytes": 1101,
+      "sha256": "e13c7fc6117339a231bfa5e1b556fb7ef594ee3ae951a4afa8aa8183dd960c2a"
+    }
+  },
+  "behavior": "The existing resolved companion path is reopened through DdxArchive.ReadAllEntries(path); its local handle closes before independently owned arrays return. The eager raw texture dictionary and archive/thumbnail byte fallbacks remain.",
+  "limits": "Eager dictionary retains O(sum raw texture payload bytes); this removes the extra loose-source whole-container copy, not decoded textures or caller-owned arrays. No general streaming/fidelity/performance claim.",
+  "acceptance": {
+    "newGuiRuns": 0,
+    "newPayloadGuiAccepted": false,
+    "optionalWholeLevelCorpusRun": false,
+    "privateCorpusCopies": false,
+    "publishedExports": 0,
+    "cleanReleaseQualified": false,
+    "boundary": "Scoped source and actual inherited-dirty consumer payload validation; no Shared runtime/R6/whole-program completion claim",
+    "originalGameAcceptance": false,
+    "remaining": "Original-game and GUI acceptance, wider fidelity, clean recursive builds and release qualification remain open. Optional whole-level corpus validation was not run."
+  },
+  "storage": {
+    "component": "NMT loose DDX companion",
+    "runtimeRevision": "42f688d13324943296c8801f7dca03fad28e6db3",
+    "terminalLogs": [
+      {
+        "path": "TestOutput/ddx-loose-companion-20261009/portable-1.log",
+        "bytes": 743035,
+        "gzipBytes": 24449,
+        "sha256": "24278e9be994f28609fd9ccbcffc597d41754c8082a69107edddaf314e8d3d8e",
+        "gzipSha256": "92a2bc1aedd60348410e2344fb32db6824ec3c05e590e92a9113dff7d078bdca",
+        "losslessVerified": true
+      },
+      {
+        "path": "TestOutput/ddx-loose-companion-20261009/windows-1.log",
+        "bytes": 252591,
+        "gzipBytes": 10005,
+        "sha256": "96b99595aa1cccd70fd8d71071b17ea975f9ea4d9ebfb5b786d20e82ca35136b",
+        "gzipSha256": "d986ea103575a7c05646208b4eab99d930e6f4ebd81571bb0c378180c3fa2953",
+        "losslessVerified": true
+      },
+      {
+        "path": "TestOutput/ddx-loose-companion-20261009/tests-1.log",
+        "bytes": 240,
+        "gzipBytes": 171,
+        "sha256": "d181cfd362c48568cfeb068b95ecbf8e1b7218ccf9b1c74981672b64e8efe0a8",
+        "gzipSha256": "e5ea412ef54d1446c2395bb5d0a065849e3419cef162cedf3e9ba29ea7593d16",
+        "losslessVerified": true
+      },
+      {
+        "path": "TestOutput/ddx-loose-companion-20261009/parser-1.log",
+        "bytes": 642,
+        "gzipBytes": 339,
+        "sha256": "4a483e5cc82fbf231714dba495711bf4c3946708c9e411095680914d7c23ce21",
+        "gzipSha256": "fced009606a267672787beb666b725563f3eef10146ca1b51517b8cd0e5ecce0",
+        "losslessVerified": true
+      }
+    ],
+    "originalBytes": 996508,
+    "gzipBytes": 34964,
+    "ownedCommands": "All four gate commands are terminal exit0",
+    "knownCompilerPipes": {
+      "multitool-v1-e2f06f93bbfac16e60234f78c83ffbe0": false,
+      "multitool-v1-d3a7b3c4556ac06a35b9fa6444d04cf4": false
+    },
+    "newGuiRuns": 0,
+    "exportsCreated": 0,
+    "corpusOrPayloadCopies": 0,
+    "retainedEvidenceBytesBeforeStorageRecord": 125044
+  },
+  "helperEvidence": {
+    "path": "TestOutput/ddx-loose-companion-20261009/record-final-draft.py",
+    "bytes": 12686,
+    "sha256": "285e3c5f88a32c3efb78bdf45569c076adc2a0975466b1c722ebb9411b88e054"
+  },
+  "pathBase": "NeversoftMultitool repository root; consumer evidence paths are not relative to canonical Shared",
+  "rootReviewedReceiptEvidence": {
+    "path": "TestOutput/ddx-loose-companion-20261009/receipt-final.json",
+    "bytes": 22930,
+    "sha256": "03dce4b2d4c840265800ec4fbdf7c0bd5e07e1a5464901524e1f00f5a185839d"
+  },
+  "storageEvidence": {
+    "path": "TestOutput/ddx-loose-companion-20261009/storage-hygiene.json",
+    "bytes": 1904,
+    "sha256": "9feafb65f36885deea897669a7cb9c668803de4621dff17d330b1c3f6ede847c"
+  }
+}

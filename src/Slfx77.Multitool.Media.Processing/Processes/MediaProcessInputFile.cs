@@ -52,18 +52,19 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
         }
     }
 
-    /// <summary>Copies a borrowed seekable source from its current position without buffering the entire payload.</summary>
-    /// <param name="borrowedInput">Readable, seekable, already protected input; remains open and is advanced by copying.</param>
+    /// <summary>Copies a borrowed readable source from its current position without buffering the entire payload.</summary>
+    /// <param name="borrowedInput">Readable, already protected input; may be forward-only and remains open after copying.</param>
     /// <param name="maximumBytes">Inclusive nonnegative temporary-file byte limit; zero admits only an empty remainder.</param>
     /// <param name="cancellationToken">Cancels copying and prevents publication after observed cancellation.</param>
     /// <returns>An owner whose flushed input can be reopened for reading and seeking by an owned child process.</returns>
-    /// <exception cref="ArgumentException">The borrowed stream cannot be read and sought, or an argument is invalid.</exception>
+    /// <exception cref="ArgumentException">The borrowed stream cannot be read, or an argument is invalid.</exception>
     /// <exception cref="InvalidDataException">The remaining input exceeds the requested byte limit.</exception>
     /// <exception cref="IOException">Temporary storage, copying, flushing or publication fails.</exception>
     /// <exception cref="OperationCanceledException">Cancellation is observed, using the caller's token.</exception>
     /// <remarks>
     ///     Uses one 64 KiB copy buffer plus fixed stream buffers. Reads at most maximumBytes + 1 bytes to distinguish
-    ///     an exact boundary from overflow, and never writes the extra byte. Input position is not restored on failure.
+    ///     an exact boundary from overflow, and never writes the extra byte. Copying advances the borrowed source;
+    ///     it never queries Length or Position, seeks, or restores consumed bytes after failure. Unknown lengths are valid.
     ///     Filesystem calls and stream implementations retain their own cancellation and blocking behavior.
     ///     Failed creation attempts exact-file and empty-directory cleanup; an additional cleanup error is attached
     ///     to the original exception's Data under MediaProcessInputFile.CleanupFailure.
@@ -75,7 +76,7 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
     }
 
     /// <summary>Allows portable tests to identify exact failed-copy leftovers inside their own temporary parent.</summary>
-    /// <param name="borrowedInput">Borrowed protected source.</param>
+    /// <param name="borrowedInput">Borrowed readable, protected source; seeking and a known length are not required.</param>
     /// <param name="maximumBytes">Inclusive nonnegative copied-byte ceiling.</param>
     /// <param name="temporaryParent">
     ///     Existing caller-owned directory on the system temporary filesystem, or null for
@@ -90,8 +91,10 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(borrowedInput);
         ArgumentOutOfRangeException.ThrowIfNegative(maximumBytes);
-        if (!borrowedInput.CanRead || !borrowedInput.CanSeek)
-            throw new ArgumentException("A process input must be readable and seekable.", nameof(borrowedInput));
+        if (!borrowedInput.CanRead)
+        {
+            throw new ArgumentException("A process input must be readable.", nameof(borrowedInput));
+        }
 
         string? directory = null;
         string? path = null;
@@ -154,7 +157,7 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
     }
 
     /// <summary>Copies to the inclusive disk cap and consumes one extra byte only when needed to reject overflow.</summary>
-    /// <param name="input">Borrowed source at its current position.</param>
+    /// <param name="input">Borrowed readable source; only sequential reads advance its current position.</param>
     /// <param name="output">Exclusively owned empty destination.</param>
     /// <param name="maximumBytes">Inclusive byte ceiling, including zero and long.MaxValue.</param>
     /// <param name="cancellationToken">The request lifetime.</param>

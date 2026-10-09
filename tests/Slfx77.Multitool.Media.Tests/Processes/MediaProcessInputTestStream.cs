@@ -1,6 +1,6 @@
 namespace Slfx77.Multitool.Media.Tests.Processes;
 
-/// <summary>Records bounded reads and injects copy failures while retaining ordinary seekable stream behavior.</summary>
+/// <summary>Records bounded reads and copy failures, optionally rejecting all seek and length operations.</summary>
 internal sealed class MediaProcessInputTestStream : Stream
 {
     private readonly bool _canRead;
@@ -12,7 +12,7 @@ internal sealed class MediaProcessInputTestStream : Stream
     /// <param name="bytes">Fixture payload, borrowed by the memory stream.</param>
     /// <param name="maximumRead">Largest actual read returned, independent of the requested size.</param>
     /// <param name="canRead">Declared input readability.</param>
-    /// <param name="canSeek">Declared input seekability.</param>
+    /// <param name="canSeek">Whether seeking, Length and Position are available; false represents an unknown-length stream.</param>
     public MediaProcessInputTestStream(byte[] bytes, int maximumRead = int.MaxValue,
         bool canRead = true, bool canSeek = true)
     {
@@ -43,16 +43,26 @@ internal sealed class MediaProcessInputTestStream : Stream
     /// <summary>Gets false because copying must not write into the borrowed source.</summary>
     public override bool CanWrite => false;
 
-    /// <summary>Gets the fixture's complete byte length.</summary>
-    public override long Length => _input.Length;
+    /// <summary>Gets the fixture's complete byte length only when seeking is supported.</summary>
+    /// <exception cref="NotSupportedException">This fixture represents an unknown-length forward-only source.</exception>
+    public override long Length => _canSeek ? _input.Length : throw new NotSupportedException();
 
-    /// <summary>Gets or sets the underlying fixture position.</summary>
+    /// <summary>Gets or sets the underlying fixture position only when seeking is supported.</summary>
+    /// <exception cref="NotSupportedException">This fixture represents a forward-only source.</exception>
     public override long Position
     {
-        /// <summary>Gets the position advanced by reads.</summary>
-        get => _input.Position;
-        /// <summary>Sets an explicit starting or verification position.</summary>
-        set => _input.Position = value;
+        /// <summary>Gets the position advanced by reads, rejecting forward-only fixtures.</summary>
+        get => _canSeek ? _input.Position : throw new NotSupportedException();
+        /// <summary>Sets an explicit starting or verification position, rejecting forward-only fixtures.</summary>
+        set
+        {
+            if (!_canSeek)
+            {
+                throw new NotSupportedException();
+            }
+
+            _input.Position = value;
+        }
     }
 
     /// <summary>Records a request and returns at most the fixture's configured short-read size.</summary>
@@ -83,8 +93,14 @@ internal sealed class MediaProcessInputTestStream : Stream
     /// <param name="offset">Position delta or absolute position.</param>
     /// <param name="origin">Seek reference.</param>
     /// <returns>The resulting position.</returns>
+    /// <exception cref="NotSupportedException">This fixture represents a forward-only source.</exception>
     public override long Seek(long offset, SeekOrigin origin)
     {
+        if (!_canSeek)
+        {
+            throw new NotSupportedException();
+        }
+
         return _input.Seek(offset, origin);
     }
 

@@ -41,16 +41,58 @@ public sealed class MediaProcessInputFileTests
         Assert.Equal(bytes[0], input.ReadByte());
     }
 
+    /// <summary>Copies an unknown-length remainder without seeking, and retains ownership of only the temporary file.</summary>
+    [Fact]
+    public async Task ForwardOnlyShortReadsPreserveExactRemainderAndBorrowedOwnership()
+    {
+        var bytes = Enumerable.Range(0, 2 * 65536 + 31).Select(value => (byte)(value * 73)).ToArray();
+        using var input = new MediaProcessInputTestStream(bytes, 1001, canSeek: false);
+        var prefix = new byte[13];
+        Assert.Equal(prefix.Length, await input.ReadAsync(prefix, TestContext.Current.CancellationToken));
+        var owner = await MediaProcessInputFile.CreateAsync(input, bytes.Length - prefix.Length,
+            TestContext.Current.CancellationToken);
+        var path = owner.Path;
+        var directory = Path.GetDirectoryName(path)!;
+        try
+        {
+            Assert.False(input.CanSeek);
+            Assert.Equal(bytes.Length - prefix.Length, owner.Length);
+            Assert.Equal(bytes.Length, input.BytesRead);
+            Assert.Equal(65536, input.MaximumRequested);
+            Assert.False(input.WasDisposed);
+            Assert.Equal(bytes.AsSpan(prefix.Length).ToArray(),
+                await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken));
+            using var reader = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            Assert.Equal(owner.Length - 1, reader.Seek(-1, SeekOrigin.End));
+            Assert.Equal(bytes[^1], reader.ReadByte());
+        }
+        finally
+        {
+            await owner.DisposeAsync();
+        }
+
+        Assert.False(File.Exists(path));
+        Assert.False(Directory.Exists(directory));
+        Assert.False(input.WasDisposed);
+        Assert.Equal(0, await input.ReadAsync(prefix, TestContext.Current.CancellationToken));
+    }
+
     /// <summary>Empty and exact-size inputs succeed, including a zero cap and overflow-safe long.MaxValue policy.</summary>
     /// <param name="length">The complete fixture size.</param>
     /// <param name="limit">The inclusive copy cap.</param>
+    /// <param name="seekable">Whether the source supports seeking and length queries.</param>
     [Theory]
-    [InlineData(0, 0L)]
-    [InlineData(65536, 65536L)]
-    [InlineData(17, long.MaxValue)]
-    public async Task InclusiveBoundsAdmitEmptyExactAndLargePolicies(int length, long limit)
+    [InlineData(0, 0L, true)]
+    [InlineData(0, 0L, false)]
+    [InlineData(1, 1L, true)]
+    [InlineData(1, 1L, false)]
+    [InlineData(65536, 65536L, true)]
+    [InlineData(65536, 65536L, false)]
+    [InlineData(17, long.MaxValue, true)]
+    [InlineData(17, long.MaxValue, false)]
+    public async Task InclusiveBoundsAdmitEmptyExactAndLargePolicies(int length, long limit, bool seekable)
     {
-        using var input = new MediaProcessInputTestStream(new byte[length]);
+        using var input = new MediaProcessInputTestStream(new byte[length], canSeek: seekable);
         await using var owner =
             await MediaProcessInputFile.CreateAsync(input, limit, TestContext.Current.CancellationToken);
         Assert.Equal(length, owner.Length);
@@ -61,16 +103,21 @@ public sealed class MediaProcessInputFileTests
 
     /// <summary>Overflow consumes only the allowed bytes and one probe byte, then removes its exact owned paths.</summary>
     /// <param name="limit">A boundary that must reject a longer source.</param>
+    /// <param name="seekable">Whether the source supports seeking and length queries.</param>
     [Theory]
-    [InlineData(0)]
-    [InlineData(7)]
-    [InlineData(65536)]
-    public async Task OverflowIsBoundedAndCleansOnlyItsOwnedChild(int limit)
+    [InlineData(0, true)]
+    [InlineData(0, false)]
+    [InlineData(1, false)]
+    [InlineData(7, true)]
+    [InlineData(7, false)]
+    [InlineData(65536, true)]
+    [InlineData(65536, false)]
+    public async Task OverflowIsBoundedAndCleansOnlyItsOwnedChild(int limit, bool seekable)
     {
         var parent = Directory.CreateTempSubdirectory("multitool-input-test-").FullName;
         var marker = Path.Combine(parent, "keep.txt");
         await File.WriteAllTextAsync(marker, "caller-owned", TestContext.Current.CancellationToken);
-        using var input = new MediaProcessInputTestStream(new byte[limit + 97]);
+        using var input = new MediaProcessInputTestStream(new byte[limit + 97], canSeek: seekable);
         try
         {
             await Assert.ThrowsAsync<InvalidDataException>(() => MediaProcessInputFile.CreateAsync(input, limit,
@@ -93,17 +140,25 @@ public sealed class MediaProcessInputFileTests
     ///     exception.
     /// </summary>
     /// <param name="throwForeignToken">Whether the source also throws a cancellation exception carrying another token.</param>
+    /// <param name="seekable">Whether the source supports seeking and length queries.</param>
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task MidCopyCancellationCleansOwnedPathsAndPreservesToken(bool throwForeignToken)
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    public async Task MidCopyCancellationCleansOwnedPathsAndPreservesToken(bool throwForeignToken, bool seekable)
     {
         var parent = Directory.CreateTempSubdirectory("multitool-input-test-").FullName;
         using var cancellation = new CancellationTokenSource();
-        using var input = new MediaProcessInputTestStream(new byte[17], 3);
+        using var input = new MediaProcessInputTestStream(new byte[17], 3, canSeek: seekable);
         input.AfterRead = () =>
         {
             Assert.Single(Directory.GetDirectories(parent));
+            if (input.BytesRead < 6)
+            {
+                return;
+            }
+
             cancellation.Cancel();
             if (throwForeignToken) throw new OperationCanceledException(CancellationToken.None);
         };
@@ -112,6 +167,7 @@ public sealed class MediaProcessInputFileTests
             var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
                 MediaProcessInputFile.CreateAsync(input, 17, parent, cancellation.Token).AsTask());
             Assert.Equal(cancellation.Token, error.CancellationToken);
+            Assert.Equal(6, input.BytesRead);
             Assert.Empty(Directory.GetFileSystemEntries(parent));
             Assert.False(input.WasDisposed);
         }
@@ -122,18 +178,28 @@ public sealed class MediaProcessInputFileTests
     }
 
     /// <summary>A source failure retains its original exception and cleans its unpublished temporary child.</summary>
-    [Fact]
-    public async Task ReadFailureIsNotReplacedAndBorrowedSourceRemainsOpen()
+    /// <param name="seekable">Whether the source supports seeking and length queries.</param>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ReadFailureIsNotReplacedAndBorrowedSourceRemainsOpen(bool seekable)
     {
         var parent = Directory.CreateTempSubdirectory("multitool-input-test-").FullName;
-        using var input = new MediaProcessInputTestStream(new byte[17], 3);
+        using var input = new MediaProcessInputTestStream(new byte[17], 3, canSeek: seekable);
         var expected = new IOException("Synthetic source failure.");
-        input.AfterRead = () => throw expected;
+        input.AfterRead = () =>
+        {
+            if (input.BytesRead >= 6)
+            {
+                throw expected;
+            }
+        };
         try
         {
             var actual = await Assert.ThrowsAsync<IOException>(() => MediaProcessInputFile.CreateAsync(input, 17,
                 parent, TestContext.Current.CancellationToken).AsTask());
             Assert.Same(expected, actual);
+            Assert.Equal(6, input.BytesRead);
             Assert.Empty(Directory.GetFileSystemEntries(parent));
             Assert.False(input.WasDisposed);
         }
@@ -219,8 +285,9 @@ public sealed class MediaProcessInputFileTests
     /// <param name="limit">Requested byte cap.</param>
     [Theory]
     [InlineData(false, true, 1L)]
-    [InlineData(true, false, 1L)]
+    [InlineData(false, false, 1L)]
     [InlineData(true, true, -1L)]
+    [InlineData(true, false, -1L)]
     public async Task InvalidInputFailsBeforeTemporaryAllocation(bool readable, bool seekable, long limit)
     {
         var parent = Directory.CreateTempSubdirectory("multitool-input-test-").FullName;

@@ -533,6 +533,7 @@
   "WorldScene.MissingModels": "{0:N0} of {1:N0} placed models could not be loaded.",
   "WorldScene.Skipped": "Billboards, lights, water and streamed cells are not drawn by the default 3D view yet.",
   "WorldScene.Duplicates": "Some objects share an identity; only the first of each can be selected.",
+  "WorldScene.LayersLowered": "{0:N0} source layer sets were lowered for the world view: {1:N0} drawn in full, {2:N0} non-default alternatives hidden.",
   "SceneMap.Scene": "3D",
   "SceneMap.Map": "2D geometry",
   "SceneMap.ViewMode": "Level view",

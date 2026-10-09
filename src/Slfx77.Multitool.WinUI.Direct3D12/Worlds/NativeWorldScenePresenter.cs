@@ -25,7 +25,11 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Worlds;
 ///     Owner ruling D2: classic 3D goes through <c>ModelDocument</c> and the shared default renderer. Each distinct
 ///     model key loads once through the scene's <see cref="IWorldSceneContentProvider" />; the placed instances (minus
 ///     disabled objects, helpers and level-of-detail stand-ins, by default) compose into one document through
-///     <c>ModelSceneComposer</c>, which shares every model's geometry among its placements. The composed scene opens in
+///     <c>ModelSceneComposer</c>, which shares every model's geometry among its placements. A loaded model's source
+///     layer sets are lowered once with the world view's policy before it is composed (every set drawn, an exclusive
+///     group at its default-on alternative; <see cref="WorldSceneLayerLowering" />), because the native scene stack
+///     draws no layer set and refuses a document that declares one; the lowering is recorded in
+///     <see cref="LayerLowerings" /> and noted on the scene. The composed scene opens in
 ///     <see cref="NativeSceneView" /> with <see cref="NativeSceneCameraInput" /> scaled to the document's units (World tab
 ///     constants for Bethesda units), the document's own collision for walking (else the shown geometry), and the
 ///     document's start pose (else a view of the whole scene). <see cref="NativeSceneCameraControls" /> are the settings
@@ -148,6 +152,14 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     /// <summary>Gets what the composition plan of the last presentation found.</summary>
     public WorldSceneCompositionStates CompositionStates { get; private set; }
 
+    /// <summary>
+    ///     Gets the lowering of every model of the shown scene that declared source layer sets, with the world view's
+    ///     policy (<see cref="WorldSceneLayerLowering" />): the set identities, member counts, default states and
+    ///     exclusive groups a host can show beside "N layer sets lowered". Empty when no model declared a set and while
+    ///     nothing is shown.
+    /// </summary>
+    public IReadOnlyList<WorldSceneLayerLowering> LayerLowerings { get; private set; } = [];
+
     /// <inheritdoc />
     public FrameworkElement View => _root;
 
@@ -221,6 +233,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
                 cancellationToken);
             RequireCurrent(operation, cancellationToken);
             _composition = composition;
+            LayerLowerings = composition.Layers;
             if (composition.Map is not { } map)
                 return await RefuseAsync(operation,
                     Message("WorldScene.MissingModels", composition.MissingCount, plan.PlacementCount));
@@ -262,6 +275,11 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
             _elements = MaterializedMarkerTargets.FromElements(domain, map.SelectableElementIds);
             if (composition.MissingCount > 0)
                 _notes.Add(Message("WorldScene.MissingModels", composition.MissingCount, plan.PlacementCount));
+            if (composition.Layers.Count > 0)
+                _notes.Add(Message("WorldScene.LayersLowered",
+                    composition.Layers.Sum(static lowering => lowering.SetCount),
+                    composition.Layers.Sum(static lowering => lowering.DrawnSetCount),
+                    composition.Layers.Sum(static lowering => lowering.HiddenSetCount)));
             if ((plan.States & (WorldSceneCompositionStates.StreamedContentSkipped |
                                 WorldSceneCompositionStates.BillboardsSkipped |
                                 WorldSceneCompositionStates.LightsSkipped |
@@ -627,6 +645,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         _appearance = null;
         _token = CancellationToken.None;
         CompositionStates = WorldSceneCompositionStates.None;
+        LayerLowerings = [];
         Publish();
     }
 

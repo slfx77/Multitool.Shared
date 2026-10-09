@@ -14,6 +14,7 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Maps;
+using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.Core.Worlds;
 using Slfx77.Multitool.WinUI.Direct3D12;
@@ -43,6 +44,12 @@ namespace Slfx77.Multitool.ControlGallery.Worlds;
 internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
 {
     private static readonly TimeSpan Deadline = TimeSpan.FromSeconds(30);
+
+    private static readonly string[] ExpectedLayerDecisions =
+    [
+        WorldViewerProbeContent.TerrainSetId + ":drawn", WorldViewerProbeContent.VariantASetId + ":drawn",
+        WorldViewerProbeContent.VariantBSetId + ":hidden"
+    ];
 
     private static readonly string[] RequiredIds =
     [
@@ -134,6 +141,7 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
             await CheckEntriesAsync();
             await CheckViewStatusAsync();
             await CheckSwitchAsync();
+            await CheckLayerSetsAsync();
             CheckAutomation();
             stages = true;
         }
@@ -400,6 +408,69 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
         _trace.Check("selection-follows-into-2d", mapped && _host.SelectedElementId == otherElement);
     }
 
+    /// <summary>
+    ///     Opens the keep's scene, whose layered model declares a default-off terrain set and an exclusive group, and
+    ///     checks that the world view lowers the sets (every set drawn, the group at its default-on alternative),
+    ///     records and notes the lowering, and draws the terrain and the default alternative but not the other
+    ///     alternative, by reading pixels back from the native frame; then returns to the map.
+    /// </summary>
+    /// <returns>The stage.</returns>
+    private async Task CheckLayerSetsAsync()
+    {
+        var opened = await _host.SelectEntryAsync(WorldViewerProbeSource.LayeredEntryId);
+        var viewMode = Require<ComboBox>("World.ViewMode");
+        var switched = await SelectComboItemAsync(viewMode, Require<ComboBoxItem>("World.ViewMode.Scene3D", viewMode));
+        var ready = await WaitUntilAsync(() => _host.Scene is { IsReady: true });
+        if (_host.Scene is not NativeWorldScenePresenter presenter)
+            throw new InvalidOperationException("The default presenter was not adopted for the keep.");
+        var presented = await WaitUntilAsync(() =>
+            presenter.SceneView.Snapshot.State == NativeSceneViewState.Presented);
+        var status = Require<TextBlock>("World.Status");
+        _trace.Check("layered-scene-presents",
+            opened && switched && ready && presented && presenter.PlacementCount == 10 &&
+            presenter.MissingModelCount == 0 && status.Text.Length == 0,
+            Format(
+                $"opened={opened}; switched={switched}; ready={ready}; state={presenter.SceneView.Snapshot.State}; placements={presenter.PlacementCount}; missing={presenter.MissingModelCount}; status={status.Text}; failure={presenter.SceneView.Snapshot.Failure?.Message}"));
+
+        var lowering = presenter.LayerLowerings.Count == 1 ? presenter.LayerLowerings[0] : null;
+        var decisions = lowering?.Sets.Select(static set => set.Id + (set.IsDrawn ? ":drawn" : ":hidden")).ToArray() ??
+                        [];
+        _trace.Check("layer-sets-lowered-with-world-policy",
+            lowering is { IsLowered: true, SetCount: 3, DrawnSetCount: 2, HiddenSetCount: 1, HiddenNodeCount: 1 } &&
+            lowering.ModelKey == WorldViewerProbeContent.LayeredKey && lowering.Document.LayerSets.Count == 0 &&
+            lowering.MultipleDefaultGroups.Count == 0 && lowering.UndecidedGroups.Count == 0 &&
+            decisions.SequenceEqual(ExpectedLayerDecisions, StringComparer.Ordinal),
+            Format($"lowerings={presenter.LayerLowerings.Count}; decisions={string.Join(',', decisions)}"));
+        var nodes = lowering?.Document.Nodes;
+        _trace.Check("terrain-and-default-alternative-visible-other-alternative-hidden",
+            nodes is not null && nodes[WorldViewerProbeContent.LayeredGroundNode].Visible &&
+            nodes[WorldViewerProbeContent.LayeredVariantANode].Visible &&
+            !nodes[WorldViewerProbeContent.LayeredVariantBNode].Visible &&
+            nodes[WorldViewerProbeContent.LayeredVariantBNode].MeshIndex is null &&
+            nodes[WorldViewerProbeContent.LayeredBodyNode].Visible);
+        var note = Find<TextBlock>(_host, "WorldScene.Note");
+        _trace.Check("layer-lowering-noted-on-scene",
+            note is { Visibility: Visibility.Visible } &&
+            note.Text.Contains("3 source layer sets were lowered", StringComparison.Ordinal) &&
+            note.Text.Contains("2 drawn in full, 1 non-default alternatives hidden", StringComparison.Ordinal),
+            Format($"note={note?.Text}"));
+
+        var terrain = await ReadScenePixelAsync(presenter,
+            WorldViewerProbeSource.LayeredScenePoint(new Vector3(0, WorldViewerProbeContent.GroundExtent - 2, -1)));
+        _trace.Check("terrain-layer-is-drawn", Dominant(terrain, 1), Format($"pixel={Describe(terrain)}"));
+        var shown = await ReadScenePixelAsync(presenter,
+            WorldViewerProbeSource.LayeredScenePoint(new Vector3(WorldViewerProbeContent.VariantOffset, 0, 0)));
+        _trace.Check("default-alternative-is-drawn", Dominant(shown, 0), Format($"pixel={Describe(shown)}"));
+        var hidden = await ReadScenePixelAsync(presenter,
+            WorldViewerProbeSource.LayeredScenePoint(new Vector3(-WorldViewerProbeContent.VariantOffset, 0, 0)));
+        _trace.Check("hidden-alternative-is-not-drawn", Dominant(hidden, 1) && !Dominant(hidden, 2),
+            Format($"pixel={Describe(hidden)}"));
+
+        var back = await SelectComboItemAsync(viewMode, Require<ComboBoxItem>("World.ViewMode.Map2D", viewMode));
+        _trace.Check("layered-scene-returns-to-map", back && _host.Mode == WorldViewerMode.Map2D,
+            Format($"back={back}; mode={_host.Mode}"));
+    }
+
     /// <summary>Checks that every new automation identity is present and every interactive one is named.</summary>
     private void CheckAutomation()
     {
@@ -500,6 +571,57 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
         if (x < 0 || y < 0 || x >= bitmap.PixelWidth || y >= bitmap.PixelHeight) return null;
         var offset = (y * bitmap.PixelWidth + x) * 4;
         return [pixels[offset + 2], pixels[offset + 1], pixels[offset]];
+    }
+
+    /// <summary>
+    ///     Points the 3D camera at a scene point from 200 units south and 300 above it, waits for the frame presented
+    ///     from there, and reads the frame's center pixel, which shows the nearest surface on the ray through the point.
+    /// </summary>
+    /// <param name="presenter">The presenter, which must be ready.</param>
+    /// <param name="target">The scene point.</param>
+    /// <returns>The RGB pixel, or null when the camera, the frame or the capture was refused in time.</returns>
+    private static async Task<byte[]?> ReadScenePixelAsync(NativeWorldScenePresenter presenter, Vector3 target)
+    {
+        var current = presenter.CaptureCamera() ?? throw new InvalidOperationException("The 3D camera is unbound.");
+        var eye = target + new Vector3(0, -200, 300);
+        if (!presenter.TryApplyCamera(new CameraNavigationState(eye, target, Vector3.UnitZ, current.Lens,
+                current.Limits))) return null;
+        var view = presenter.SceneView;
+        var presented = await WaitUntilAsync(() =>
+            view.Snapshot is { CanCapture: true, PresentedCamera: { } camera } &&
+            Vector3.Distance(camera.Pose.Position, eye) <= 1e-2f);
+        if (!presented) return null;
+        DecodedImage? frame = null;
+        var captured = await WaitUntilAsync(() =>
+        {
+            try
+            {
+                frame = view.CaptureFrame();
+                return true;
+            }
+            catch (InvalidOperationException)
+            {
+                // Busy or not yet acknowledged; the next poll retries.
+                return false;
+            }
+        });
+        if (!captured || frame is null) return null;
+        var pixels = frame.Pixels;
+        var offset = (frame.Height / 2 * frame.Width + frame.Width / 2) * 4;
+        return [pixels.Span[offset], pixels.Span[offset + 1], pixels.Span[offset + 2]];
+    }
+
+    /// <summary>Tests whether one channel of a pixel exceeds both others by at least 32 levels.</summary>
+    /// <param name="pixel">The RGB pixel, or null.</param>
+    /// <param name="channel">The channel: 0 red, 1 green, 2 blue.</param>
+    /// <returns>True when the channel dominates.</returns>
+    private static bool Dominant(byte[]? pixel, int channel)
+    {
+        if (pixel is null) return false;
+        for (var other = 0; other < 3; other++)
+            if (other != channel && pixel[channel] < pixel[other] + 32)
+                return false;
+        return true;
     }
 
     /// <summary>Blends an 8-bit color at an alpha over an opaque background.</summary>

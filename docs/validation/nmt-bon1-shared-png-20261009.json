@@ -1,0 +1,326 @@
+{
+  "schema": 1,
+  "date": "2026-10-09",
+  "component": "NMT BON1 shared PNG publication",
+  "applicationCheckpoint": "42858ecab0e1570cb78f4f22daa2bf27f27531c0",
+  "sharedPin": "087390b95dcffdf6a6749e1780a4e48d6db4c88c",
+  "committedSources": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Archives\\BonArchive.cs",
+      "bytes": 11865,
+      "sha256": "b62f4e611bf7c2cea6d25a072f456a250c908c5d3ffeb940183a338eba2bc3d7"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Archives\\BonSharedPngTests.cs",
+      "bytes": 10464,
+      "sha256": "a1d9fd975e892206d3d2eae0712498dc8b6978b4181e9529bd6c9aeffd71129d"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Archives\\BonSharedPngFixture.cs",
+      "bytes": 2653,
+      "sha256": "64413bda0df5287a73f8a4abc6322975e1ac24b61e8502519a9f45d5c46a7971"
+    }
+  ],
+  "supportingSourceHashes": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Texture\\Pvr\\PvrFileDecoder.cs",
+      "bytes": 4993,
+      "sha256": "d9795a050685ca158f6755fbb1582fe65d47128da848efeb41914c443632961d"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Images\\Png\\PngExporter.cs",
+      "bytes": 25907,
+      "sha256": "a48b86fc4ddaefe749de6a81201e00bb437c285f4169b9177778c3769321a258"
+    }
+  ],
+  "payloads": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+      "bytes": 31980032,
+      "sha256": "f1f3f86a52e0178356dba0b20fe4ae0714840d21c82c3a4a426737ffab7950a6"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+      "bytes": 1495552,
+      "sha256": "7cfce9fc69d6c18d88200f5146e553364b8b7d3b52d066dd85e7b074e366514f"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+      "bytes": 33223680,
+      "sha256": "2400dd34e076fbbf2d66a442c345ec9e4c202ab8df1753e6929ee28f791d0cfd"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+      "bytes": 1494528,
+      "sha256": "b96575eb8008373a9e8d2398058c6b7fab847c9f82efa3822468801d76a14d26"
+    }
+  ],
+  "builds": {
+    "portable": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Framework",
+        "net10.0",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 264.169
+    },
+    "windows": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 294.358
+    }
+  },
+  "diagnostics": {
+    "portable": {
+      "summary": {
+        "warning": 931,
+        "error": 0
+      },
+      "distinctScopedFindings": []
+    },
+    "windows": {
+      "summary": {
+        "warning": 344,
+        "error": 0
+      },
+      "distinctScopedFindings": []
+    }
+  },
+  "focusedTests": {
+    "passed": 30,
+    "failed": 0,
+    "skipped": 0,
+    "newCases": 4,
+    "command": [
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Archives.BonSharedPngTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Archives.BonArchiveTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Archives.SingleInputArchiveStreamingTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Texture.Pvr.PvrFileDecoderTests"
+    ],
+    "exitCode": 0,
+    "seconds": 5.916
+  },
+  "cli": {
+    "command": [
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.exe",
+      "archive",
+      "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\bon1-shared-png-20261009\\fixture.bon",
+      "-o",
+      "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\bon1-shared-png-20261009\\cli-output",
+      "-v"
+    ],
+    "exitCode": 0,
+    "seconds": 2.684,
+    "source": {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\bon1-shared-png-20261009\\fixture.bon",
+      "bytes": 157,
+      "sha256": "d76eed00ccd5b4f2ed7499aeea2b1defaea9f786ad4f45ecf67585b8d36d4ea0"
+    },
+    "outputs": [
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\bon1-shared-png-20261009\\cli-output\\fixture\\first.png",
+        "bytes": 101,
+        "sha256": "02d4d1ed38f9696ed57ccd195731e4b058a88b1727b40012928e344240a14488",
+        "rgbaHex": "ff0000ff00ff00ff0000ffffffffffff"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\bon1-shared-png-20261009\\cli-output\\fixture\\second.png",
+        "bytes": 103,
+        "sha256": "649d0ff5cbf0a8f49fe0039d1e168f90761ee1ae6a71790e078b43669ea526f6",
+        "rgbaHex": "000000ff00ffffffff00ffff214121ff"
+      }
+    ],
+    "independentPngPixels": true,
+    "originalCliLabels": true,
+    "scope": "Synthetic BON1 CLI and shared PNG publication; no corpus/alpha/encoded-byte parity claim"
+  },
+  "gui": {
+    "checks": [
+      {
+        "name": "Exact owned GUI and fresh bounded output",
+        "status": "PASS"
+      },
+      {
+        "name": "Original BON1 listing and explicit destination",
+        "status": "PASS"
+      },
+      {
+        "name": "One extraction completes two PNGs with unchanged source and exact CLI encoding parity",
+        "status": "PASS"
+      },
+      {
+        "name": "Both original PVR rows render completed status",
+        "status": "PASS"
+      },
+      {
+        "name": "Terminal numeric extraction progress is explicit",
+        "status": "PASS"
+      }
+    ],
+    "outputs": [
+      {
+        "sha256": "02D4D1ED38F9696ED57CCD195731E4B058A88B1727B40012928E344240A14488",
+        "pixelOracle": "Independent RGB565 colors are asserted by BonSharedPngTests; GUI equality alone is not new pixel fidelity evidence",
+        "bytes": 101,
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\bon1-shared-png-20261009\\gui-output\\fixture\\first.png",
+        "matchesCli": true
+      },
+      {
+        "sha256": "649D0FF5CBF0A8F49FE0039D1E168F90761EE1AE6A71790E078B43669EA526F6",
+        "pixelOracle": "Independent RGB565 colors are asserted by BonSharedPngTests; GUI equality alone is not new pixel fidelity evidence",
+        "bytes": 103,
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\bon1-shared-png-20261009\\gui-output\\fixture\\second.png",
+        "matchesCli": true
+      }
+    ],
+    "exit": {
+      "stderrBytes": 0,
+      "pid": 25296,
+      "exitCode": 0,
+      "exited": "2026-10-09T08:14:13.4854315-05:00"
+    },
+    "retirement": {
+      "normalClose": true,
+      "sourceReleased": true,
+      "preferencesChanged": false,
+      "sourceUnchanged": true,
+      "checksPassed": true
+    },
+    "reviewedCapture": {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\bon1-shared-png-20261009\\archive-bon1-extracted.png",
+      "bytes": 128877,
+      "sha256": "35c53a48a32c514a2a0ecab985974dfc5652db668d090b06c5844d601b643dd2"
+    }
+  },
+  "storage": {
+    "retiredExports": [
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\bon1-shared-png-20261009\\cli-output\\fixture\\first.png",
+        "bytes": 101,
+        "sha256": "02d4d1ed38f9696ed57ccd195731e4b058a88b1727b40012928e344240a14488"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\bon1-shared-png-20261009\\cli-output\\fixture\\second.png",
+        "bytes": 103,
+        "sha256": "649d0ff5cbf0a8f49fe0039d1e168f90761ee1ae6a71790e078b43669ea526f6"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\bon1-shared-png-20261009\\gui-output\\fixture\\first.png",
+        "bytes": 101,
+        "sha256": "02d4d1ed38f9696ed57ccd195731e4b058a88b1727b40012928e344240a14488"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\bon1-shared-png-20261009\\gui-output\\fixture\\second.png",
+        "bytes": 103,
+        "sha256": "649d0ff5cbf0a8f49fe0039d1e168f90761ee1ae6a71790e078b43669ea526f6"
+      }
+    ],
+    "losslessLogs": [
+      {
+        "original": {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\bon1-shared-png-20261009\\portable.log",
+          "bytes": 743035,
+          "sha256": "8cd3440895f56e173df343cc601aea40f10514727d7556e76f358abb155920c0"
+        },
+        "compressed": {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\bon1-shared-png-20261009\\portable.log.gz",
+          "bytes": 23909,
+          "sha256": "e3697a7ba250e43e7bc25ed21aeb6ce0355fe521a7853e6a435540fc6ca2403f"
+        },
+        "losslessVerified": true
+      },
+      {
+        "original": {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\bon1-shared-png-20261009\\windows.log",
+          "bytes": 252591,
+          "sha256": "0555ef2d6b2fae89b42c6b418d701f53d5bb3187fcafb4352dff8c422a71383f"
+        },
+        "compressed": {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\bon1-shared-png-20261009\\windows.log.gz",
+          "bytes": 9397,
+          "sha256": "1f22c58d3191af17434e5fb6181d7ed4268e5d991ad2a031820da7a39644153f"
+        },
+        "losslessVerified": true
+      },
+      {
+        "original": {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\bon1-shared-png-20261009\\tests.log",
+          "bytes": 240,
+          "sha256": "5407e57ad6d4d977b2c333952cd553e7edccf2174408af8892e0105f0c2a798b"
+        },
+        "compressed": {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\bon1-shared-png-20261009\\tests.log.gz",
+          "bytes": 171,
+          "sha256": "eb3d3d890497ee39623ac9099da4368bba01f4eee16ce05248d36b79b6ae1083"
+        },
+        "losslessVerified": true
+      }
+    ],
+    "sourceOrPayloadCopies": false,
+    "retainedEvidenceBytes": 227014
+  },
+  "complexityReview": {
+    "sourceHashInvalidatesReview": true,
+    "ExtractFiles(Stream,string,string,Action,CancellationToken)": {
+      "inputVariables": "E texture entries; L combined paths; P largest decoded pixel count; D decoder and PNG encoder work",
+      "time": "O(E + L + sum(D)); filesystem and observer costs external",
+      "auxiliarySpace": "O(E + L + P + PNG compressed workspace); versions3/4 use one64KiB copy buffer",
+      "assumptions": "Existing grammar and supported decoder layouts; source exclusively borrowed; one texture at a time",
+      "status": "Reviewed changed callable; unchanged parser callables and repository-wide coverage remain open"
+    },
+    "newTestAndFixtureCallables": {
+      "inputVariables": "B fixture bytes; F generated files; P output pixels; d checkout depth",
+      "time": "Constructor O(d); fixture authoring O(B); cases O(B + codec work + F log F); Output path length; AssertPixels O(P); AssertOnlyFiles O(F log F); Dispose O(files + directories)",
+      "auxiliarySpace": "O(B + P + F + path lengths); four-pixel fixtures bounded",
+      "externalCosts": "Independent ImageSharp PNG decoding; filesystem creation/enumeration/deletion; xUnit assertions",
+      "status": "Reviewed11 authored constructor/methods, including inline callback work in owning cases"
+    }
+  },
+  "remaining": [
+    "Decoded surfaces and compressed encoder workspace remain",
+    "No corpus/alpha/encoded-byte parity qualification",
+    "Directory-conflict failure does not qualify locked regular-file behavior",
+    "Inherited dirty checkout, not clean recursive release acceptance",
+    "Other ImageWriter/PVR callers, archive wrappers, broader GUI/fidelity/quality/platform/release remain open"
+  ]
+}

@@ -1,4 +1,10 @@
 {
+  "Scan.Summary.Title": "Scan Summary",
+  "Scan.Summary.Continue": "Continue",
+  "Scan.Summary.Cancel": "Cancel",
+  "Scan.Summary.Supported": "Ready to process: {0} files",
+  "Scan.Summary.Unsupported": "Unsupported files ({0}):",
+  "Scan.Summary.ListName": "Unsupported files and scan reasons",
   "AssetContent.View": "View",
   "AssetContent.Hex": "Hex",
   "AssetContent.Text": "Text",

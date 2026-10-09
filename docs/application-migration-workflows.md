@@ -3712,15 +3712,20 @@ defect; changing it would require preserving visible job status and cancellation
 ### Neversoft current migration (October 8)
 
 Updated October 9. Canonical `NeversoftMultitool` on `migration/foundation-pin`
-has runtime **d3ac1fbd** (placed meshes in Models/native thumbnails), following
-**0a81e6d7**, **17030f26** and the earlier streaming media/common-workflow checkpoints.
+has runtime **cbae6716** (bounded QZip extraction), following **d3ac1fbd**
+(placed meshes in Models/native thumbnails), **0a81e6d7**, **17030f26** and the
+earlier streaming media/common-workflow checkpoints.
 Recorded and working Shared pins both equal **09f6610ca10afb936c926e3ad578a0fbe92de201**.
 Placed DDMs now enter Models as well as existing Maps, retaining original rows,
 checks and transforms; Models defaults to Orbit and Maps to Fly. Final Full
 portable931/0, Windows344/0,95 focused passes and six actual GUI checks pass.
 The [receipt and native previews](validation/nmt-placed-models-20261009.md) record
 source/payload/fixture hashes, thumbnail preparation, normal exit0 and remaining gates.
-QZip streaming has a reviewed, unapplied patch; it is not completed implementation.
+QZip now retains one internal listing/extraction handle and uses Shared bounded
+range/staged-output helpers. Full portable931/0, Windows344/0 and32 focused passes
+include two original THAW fixtures; one explicit corpus sweep is unrun.
+[QZip receipt](validation/nmt-qzip-streaming-20261009.md). Catalog-to-extraction
+ownership in its GUI/CLI callers remains open; no new GUI acceptance is claimed.
 Component rows retain the source and results of their own recorded checks; the
 latest Texture/layout checks do not revalidate every earlier workflow.
 Recovered common source is committed as `d938af3e`; aliases, GBC, CHK and the

@@ -1,0 +1,344 @@
+// SPDX-License-Identifier: 0BSD
+
+using System.Numerics;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Composition;
+using Slfx77.Multitool.Core.Worlds;
+using Xunit;
+
+namespace Slfx77.Multitool.Core.Tests.Worlds;
+
+/// <summary>
+///     Checks the world view's source-form lowering: the native stack's pose admission refuses the source and admits the
+///     lowered document, nothing a world view draws changes, a model that is itself a composition fits the composer's
+///     metadata budget once lowered, and the forms it cannot lower exactly are refused by name.
+/// </summary>
+public sealed class WorldSceneSourceLoweringTests
+{
+    private const string SourceRefusal =
+        "Source geometry requires explicit lowering before legacy scene validation or pose evaluation.";
+
+    private const string NormalRefusal = "Vertex normals must be unit length within 0.0001 squared-length tolerance.";
+
+    private const string BudgetRefusal = "Original composition metadata exceeds one Mi UTF-16 characters.";
+
+    private const string Extras = "{\"multitoolComposition\":{\"version\":2,\"sources\":[],\"placements\":[]}}";
+
+    private static readonly int[] QuadIndices = [0, 1, 2, 0, 2, 3];
+
+    // XnGine-like quantized plane normals: squared lengths 1.0050, 0.9910 and exactly one.
+    private static readonly Vector3[] QuadNormals =
+        [new(0, 0, 1.0025f), new(0, 0, 0.9955f), new(0, 0, 1), new(0, 0.6f, 0.8f * 1.003f)];
+
+    /// <summary>
+    ///     Per primitive: normal provenance, face list, point indices and attribute streams are dropped, non-unit vertex
+    ///     normals are rescaled in place of their source (direction kept), and everything else is copied unchanged; a
+    ///     primitive and a mesh with nothing to lower are shared; the document drops its extras and keeps the rest.
+    /// </summary>
+    [Fact]
+    public void LowersSourceFormsAndRenormalizesNormalsWithoutChangingTheDrawnGeometry()
+    {
+        var source = Fixture();
+        var lowering = WorldSceneSourceLowering.Lower(source, "block", TestContext.Current.CancellationToken);
+
+        Assert.True(lowering.IsLowered);
+        Assert.Same(source, lowering.Source);
+        Assert.Equal("block", lowering.ModelKey);
+        Assert.Equal(2, lowering.LoweredPrimitiveCount);
+        Assert.Equal(2, lowering.NormalProvenanceCount);
+        Assert.Equal(1, lowering.FaceListCount);
+        Assert.Equal(1, lowering.PointIndexCount);
+        Assert.Equal(2, lowering.AttributeStreamCount);
+        // Three of the quad's four normals are outside the tolerance; the flat triangle's normals are never read.
+        Assert.Equal(3, lowering.RenormalizedNormalCount);
+        Assert.Equal(QuadNormals[1].LengthSquared(), lowering.MinimumRenormalizedLengthSquared);
+        Assert.Equal(QuadNormals[0].LengthSquared(), lowering.MaximumRenormalizedLengthSquared);
+        Assert.Equal(Extras.Length, lowering.ExtrasCharacterCount);
+
+        var document = lowering.Document;
+        Assert.Null(document.ExtrasJson);
+        Assert.Equal(source.Name, document.Name);
+        Assert.Equal(source.SourceFormat, document.SourceFormat);
+        Assert.Equal(source.SourceIdentity, document.SourceIdentity);
+        Assert.Same(source.Units, document.Units);
+        Assert.Same(source.Nodes[0], document.Nodes[0]);
+        Assert.Same(source.Materials[0], document.Materials[0]);
+        Assert.Same(source.Meshes[1], document.Meshes[1]);
+        var mesh = document.Meshes[0];
+        Assert.Equal(source.Meshes[0].Name, mesh.Name);
+        Assert.Equal(source.Meshes[0].ExtrasJson, mesh.ExtrasJson);
+        Assert.Same(source.Meshes[0].Primitives[2], mesh.Primitives[2]);
+
+        var quad = mesh.Primitives[0];
+        var sourceQuad = source.Meshes[0].Primitives[0];
+        Assert.Null(quad.Faces);
+        Assert.Null(quad.PointIndices);
+        Assert.Empty(quad.Attributes);
+        Assert.Null(quad.NormalProvenance);
+        Assert.Equal(SceneNormalMode.Vertex, quad.NormalMode);
+        Assert.Equal(ScenePrimitivePurpose.Render, quad.Purpose);
+        Assert.Equal(sourceQuad.Name, quad.Name);
+        Assert.Equal(sourceQuad.Indices, quad.Indices);
+        Assert.Equal(sourceQuad.MaterialIndex, quad.MaterialIndex);
+        Assert.Equal(sourceQuad.ExtrasJson, quad.ExtrasJson);
+        for (var index = 0; index < quad.Vertices.Count; index++)
+        {
+            var before = sourceQuad.Vertices[index];
+            var after = quad.Vertices[index];
+            Assert.Equal(before.Position, after.Position);
+            Assert.Equal(before.Color, after.Color);
+            Assert.Equal(before.TexCoord, after.TexCoord);
+            Assert.Equal(Vector3.Normalize(before.Normal), after.Normal);
+            Assert.InRange(after.Normal.LengthSquared(), 1 - 1e-6f, 1 + 1e-6f);
+        }
+
+        // The vertex already inside the tolerance keeps its exact stored normal.
+        Assert.Equal(QuadNormals[2], quad.Vertices[2].Normal);
+        var flat = mesh.Primitives[1];
+        Assert.Null(flat.NormalProvenance);
+        Assert.Equal(SceneNormalMode.Flat, flat.NormalMode);
+        Assert.Equal(source.Meshes[0].Primitives[1].Vertices, flat.Vertices);
+    }
+
+    /// <summary>
+    ///     The native world path's admission (source coordinates kept) refuses the source for its source forms and
+    ///     admits the lowered document. Controls: dropping the forms alone still fails on the quantized normals, and
+    ///     unit normals alone still fail on the forms, so both halves of the lowering are needed.
+    /// </summary>
+    [Fact]
+    public void LoweredDocumentPassesThePoseAdmissionTheSourceFails()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = Fixture();
+        var refusal = Assert.Throws<InvalidDataException>(() =>
+            ScenePoseEvaluator.CreateInSourceCoordinates(source, true, token));
+        Assert.Equal(SourceRefusal, refusal.Message);
+
+        var lowered = WorldSceneSourceLowering.Lower(source, cancellationToken: token).Document;
+        Assert.NotNull(ScenePoseEvaluator.CreateInSourceCoordinates(lowered, true, token));
+
+        var formsOnly = Single(Quad(QuadNormals, sourceForms: false));
+        Assert.Equal(NormalRefusal, Assert.Throws<InvalidDataException>(() =>
+            ScenePoseEvaluator.CreateInSourceCoordinates(formsOnly, true, token)).Message);
+        var unitOnly = Single(Quad(QuadNormals.Select(Vector3.Normalize).ToArray(), sourceForms: true));
+        Assert.Equal(SourceRefusal, Assert.Throws<InvalidDataException>(() =>
+            ScenePoseEvaluator.CreateInSourceCoordinates(unitOnly, true, token)).Message);
+        Assert.NotNull(ScenePoseEvaluator.CreateInSourceCoordinates(
+            WorldSceneSourceLowering.Lower(formsOnly, cancellationToken: token).Document, true, token));
+        Assert.NotNull(ScenePoseEvaluator.CreateInSourceCoordinates(
+            WorldSceneSourceLowering.Lower(unitOnly, cancellationToken: token).Document, true, token));
+    }
+
+    /// <summary>
+    ///     A model that is itself a composition carries its whole composition metadata as extras; placed in a world,
+    ///     the composer refuses it over its source-character budget, and admits the lowered model.
+    /// </summary>
+    [Fact]
+    public void LoweredCompositionsFitTheComposersMetadataBudget()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var large = "{\"multitoolComposition\":\"" + new string('x', 1024 * 1024) + "\"}";
+        var source = Single(Quad(QuadNormals.Select(Vector3.Normalize).ToArray(), sourceForms: false), large);
+        var failure = Assert.Throws<NotSupportedException>(() => ModelSceneComposer.Compose("world",
+            [new ModelScenePlacement("a", source, Matrix4x4.Identity)], SceneUnits.Unknown, cancellationToken: token));
+        Assert.Equal(BudgetRefusal, failure.Message);
+
+        var lowering = WorldSceneSourceLowering.Lower(source, cancellationToken: token);
+        Assert.True(lowering.IsLowered);
+        Assert.Equal(0, lowering.LoweredPrimitiveCount);
+        Assert.Equal(large.Length, lowering.ExtrasCharacterCount);
+        Assert.Same(source.Meshes[0], lowering.Document.Meshes[0]);
+        var composition = ModelSceneComposer.Compose("world",
+            [
+                new ModelScenePlacement("a", lowering.Document, Matrix4x4.Identity),
+                new ModelScenePlacement("b", lowering.Document, Matrix4x4.CreateTranslation(4, 0, 0))
+            ], SceneUnits.Unknown, cancellationToken: token);
+        Assert.NotNull(ScenePoseEvaluator.CreateInSourceCoordinates(composition.Document, true, token));
+    }
+
+    /// <summary>
+    ///     What cannot be lowered exactly is refused, naming the model, mesh and primitive: a primary color stream, a
+    ///     non-render purpose, a zero vertex normal, and a rescale with morph targets or tangents. Controls: a zero
+    ///     normal on a flat primitive, and morph targets or tangents beside normals that need no rescale, are lowered.
+    /// </summary>
+    [Fact]
+    public void RefusesWhatItCannotLowerExactly()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var unit = QuadNormals.Select(Vector3.Normalize).ToArray();
+        var color = new SceneAttributeStream("color", "color", SceneAttributeDomain.Vertex,
+            SceneAttributeComponentType.Float32, 4, 4, new byte[64]);
+        var primary = Quad(unit, sourceForms: false);
+        AssertRefused(Single(new ScenePrimitive("quad", primary.Vertices, primary.Indices)
+            { Attributes = [color], PrimaryColorAttributeIndex = 0 }), "primary color", token);
+        AssertRefused(Single(new ScenePrimitive("quad", primary.Vertices, primary.Indices)
+            { Purpose = ScenePrimitivePurpose.Collision }), "the purpose Collision", token);
+
+        var zero = (Vector3[])unit.Clone();
+        zero[1] = Vector3.Zero;
+        var zeroFailure = AssertRefused(Single(Quad(zero, sourceForms: false)), "zero vertex normal (vertex 1)", token);
+        Assert.Contains("World model 'key' mesh 0 primitive 0 ('quad')", zeroFailure.Message, StringComparison.Ordinal);
+
+        var morph = new SceneMorphTarget("shape", [Vector3.Zero, Vector3.Zero, Vector3.Zero, Vector3.Zero]);
+        var tangents = new SceneTangents(Enumerable.Repeat(new Vector4(1, 0, 0, 1), 4));
+        var quantized = Quad(QuadNormals, sourceForms: false);
+        AssertRefused(Single(new ScenePrimitive("quad", quantized.Vertices, quantized.Indices, morphTargets: [morph])),
+            "morph targets or tangents", token);
+        AssertRefused(Single(new ScenePrimitive("quad", quantized.Vertices, quantized.Indices, tangents: tangents)),
+            "morph targets or tangents", token);
+
+        // Controls: flat shading never reads a stored normal, and unit normals need no rescale.
+        var flat = WorldSceneSourceLowering.Lower(Single(new ScenePrimitive("quad",
+            Quad(zero, sourceForms: false).Vertices, QuadIndices, normalMode: SceneNormalMode.Flat)),
+            cancellationToken: token);
+        Assert.False(flat.IsLowered);
+        var unitMorphs = WorldSceneSourceLowering.Lower(Single(new ScenePrimitive("quad", primary.Vertices,
+            QuadIndices, morphTargets: [morph], tangents: tangents)), cancellationToken: token);
+        Assert.False(unitMorphs.IsLowered);
+    }
+
+    /// <summary>A retained Granny 2 four-weight skin keeps its normals' amplitude, as the admission does.</summary>
+    [Fact]
+    public void RetainedGrannySkinsKeepTheirNormals()
+    {
+        var quantized = Quad(QuadNormals, sourceForms: false);
+        var skin = SceneSkinInfluences.FromGranny2FourWeightSse(Enumerable.Repeat(0, 16),
+            Enumerable.Range(0, 16).Select(static index => (byte)(index % 4 == 0 ? 255 : 0)));
+        var source = Single(new ScenePrimitive("quad", quantized.Vertices, QuadIndices, skinInfluences: skin));
+        var lowering = WorldSceneSourceLowering.Lower(source, cancellationToken: TestContext.Current.CancellationToken);
+        Assert.False(lowering.IsLowered);
+        Assert.Equal(0, lowering.RenormalizedNormalCount);
+        Assert.Null(lowering.MinimumRenormalizedLengthSquared);
+        Assert.Null(lowering.MaximumRenormalizedLengthSquared);
+    }
+
+    /// <summary>A model with nothing to lower is returned as the same instance, with nothing recorded but the key.</summary>
+    [Fact]
+    public void ModelsWithoutSourceFormsAreReturnedUnchanged()
+    {
+        var source = Single(Quad(QuadNormals.Select(Vector3.Normalize).ToArray(), sourceForms: false));
+        var lowering = WorldSceneSourceLowering.Lower(source, "plain", TestContext.Current.CancellationToken);
+        Assert.False(lowering.IsLowered);
+        Assert.Same(source, lowering.Document);
+        Assert.Same(source, lowering.Source);
+        Assert.Equal("plain", lowering.ModelKey);
+        Assert.Equal(0, lowering.LoweredPrimitiveCount);
+        Assert.Equal(0, lowering.NormalProvenanceCount);
+        Assert.Equal(0, lowering.FaceListCount);
+        Assert.Equal(0, lowering.PointIndexCount);
+        Assert.Equal(0, lowering.AttributeStreamCount);
+        Assert.Equal(0, lowering.RenormalizedNormalCount);
+        Assert.Equal(0, lowering.ExtrasCharacterCount);
+        Assert.Null(WorldSceneSourceLowering.Lower(source, cancellationToken: TestContext.Current.CancellationToken)
+            .ModelKey);
+    }
+
+    /// <summary>A null document and cancellation are rejected.</summary>
+    [Fact]
+    public void ArgumentsAndCancellationAreChecked()
+    {
+        var token = TestContext.Current.CancellationToken;
+        Assert.Throws<ArgumentNullException>(() => WorldSceneSourceLowering.Lower(null!, cancellationToken: token));
+        Assert.Throws<OperationCanceledException>(() =>
+            WorldSceneSourceLowering.Lower(Fixture(), cancellationToken: new CancellationToken(true)));
+    }
+
+    /// <summary>Lowers a document expecting a refusal that names the model key and contains a phrase.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="phrase">A phrase of the refusal.</param>
+    /// <param name="token">The test's cancellation.</param>
+    /// <returns>The refusal.</returns>
+    private static NotSupportedException AssertRefused(ModelDocument document, string phrase, CancellationToken token)
+    {
+        var failure = Assert.Throws<NotSupportedException>(() => WorldSceneSourceLowering.Lower(document, "key", token));
+        Assert.Contains(phrase, failure.Message, StringComparison.Ordinal);
+        Assert.StartsWith("World model 'key' mesh 0 primitive 0", failure.Message, StringComparison.Ordinal);
+        return failure;
+    }
+
+    /// <summary>
+    ///     A root over two mesh nodes: the first mesh holds an XnGine-like quad with source forms and quantized normals, a
+    ///     flat triangle with flat provenance and zero stored normals, and a plain triangle; the second holds a plain
+    ///     triangle. The document carries composition-shaped extras.
+    /// </summary>
+    /// <returns>The document.</returns>
+    private static ModelDocument Fixture()
+    {
+        SceneVertex[] triangle =
+        [
+            new(new Vector3(0, 0, 0), Vector3.Zero, Vector4.One, Vector2.Zero),
+            new(new Vector3(1, 0, 0), Vector3.Zero, Vector4.One, Vector2.UnitX),
+            new(new Vector3(0, 1, 0), Vector3.Zero, Vector4.One, Vector2.UnitY)
+        ];
+        var flat = new ScenePrimitive("flat", triangle, [0, 1, 2], 0, normalMode: SceneNormalMode.Flat)
+            { NormalProvenance = new SceneNormalProvenance(SceneNormalProvenanceKind.Flat) };
+        return new ModelDocument("fixture", "block", [new SceneDefinition("main", [0])],
+            [
+                new SceneNode("root", Matrix4x4.Identity, [1, 2]),
+                new SceneNode("planes", Matrix4x4.Identity, meshIndex: 0),
+                new SceneNode("plain", Matrix4x4.CreateTranslation(3, 0, 0), meshIndex: 1)
+            ],
+            [
+                new SceneMesh("planes", [Quad(QuadNormals, sourceForms: true), flat, Plain()], "{\"mesh\":true}"),
+                new SceneMesh("plain", [Plain()])
+            ], [new SceneMaterial("flat", Vector4.One)], sourceIdentity: "fixture:block", extrasJson: Extras,
+            units: SceneUnits.Unknown);
+    }
+
+    /// <summary>A one-node, one-mesh document over a primitive.</summary>
+    /// <param name="primitive">The primitive.</param>
+    /// <param name="extras">The document extras, or null.</param>
+    /// <returns>The document.</returns>
+    private static ModelDocument Single(ScenePrimitive primitive, string? extras = null)
+    {
+        return new ModelDocument("fixture", "single", [new SceneDefinition("main", [0])],
+            [new SceneNode("only", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("mesh", [primitive])],
+            [new SceneMaterial("flat", Vector4.One)], extrasJson: extras);
+    }
+
+    /// <summary>
+    ///     A planar quad as an XnGine reader keeps it: two triangles over four vertices, and, with source forms, one
+    ///     four-corner face, point identities, a face-corner texel stream, a face plane stream and authored provenance.
+    /// </summary>
+    /// <param name="normals">The four stored vertex normals.</param>
+    /// <param name="sourceForms">Whether to declare the source forms.</param>
+    /// <returns>The primitive.</returns>
+    private static ScenePrimitive Quad(Vector3[] normals, bool sourceForms)
+    {
+        SceneVertex[] vertices =
+        [
+            new(new Vector3(-1, -1, -2), normals[0], new Vector4(1, .5f, .25f, 1), new Vector2(0, 0)),
+            new(new Vector3(1, -1, -2), normals[1], new Vector4(1, .5f, .25f, 1), new Vector2(1, 0)),
+            new(new Vector3(1, 1, -2), normals[2], new Vector4(1, .5f, .25f, 1), new Vector2(1, 1)),
+            new(new Vector3(-1, 1, -2), normals[3], new Vector4(1, .5f, .25f, 1), new Vector2(0, 1))
+        ];
+        var quad = new ScenePrimitive("quad", vertices, QuadIndices, 0, extrasJson: "{\"plane\":7}");
+        if (!sourceForms) return quad;
+        byte[] texels = [0, 0, 0, 0, 64, 0, 0, 0, 64, 0, 64, 0, 0, 0, 64, 0];
+        byte[] plane = [7, 0, 0, 0];
+        return new ScenePrimitive("quad", vertices, QuadIndices, 0, extrasJson: "{\"plane\":7}")
+        {
+            Faces = new SceneFaceList([4], [0, 1, 2, 3]),
+            PointIndices = new ScenePointIndices(4, [0, 1, 2, 3]),
+            Attributes =
+            [
+                new SceneAttributeStream("xngine.uv16", "xngine.texel16", SceneAttributeDomain.FaceCorner,
+                    SceneAttributeComponentType.Int16, 2, 4, texels),
+                new SceneAttributeStream("xngine.plane", "xngine.plane-ordinal", SceneAttributeDomain.Face,
+                    SceneAttributeComponentType.Int32, 1, 1, plane)
+            ],
+            NormalProvenance = new SceneNormalProvenance(SceneNormalProvenanceKind.Authored)
+        };
+    }
+
+    /// <summary>A plain triangle with unit normals and no source form.</summary>
+    /// <returns>The primitive.</returns>
+    private static ScenePrimitive Plain()
+    {
+        return new ScenePrimitive("plain", [
+            SceneTriangleInspectionTestScenes.Vertex(new Vector3(-1, -1, -3)),
+            SceneTriangleInspectionTestScenes.Vertex(new Vector3(1, -1, -3)),
+            SceneTriangleInspectionTestScenes.Vertex(new Vector3(0, 1, -3))
+        ], [0, 1, 2]);
+    }
+}

@@ -15,7 +15,10 @@ namespace Slfx77.Multitool.ControlGallery.Worlds;
 ///     The same documents are returned every time, so a composition must share them among their placements. The
 ///     layered model is what a classic world reader produces: a default-off <c>scene.terrain</c> set that holds the
 ///     ground, and an exclusive group whose first alternative is default-on, so the world view must lower it (every
-///     set drawn, the group at its default) before the native scene stack admits it.
+///     set drawn, the group at its default) before the native scene stack admits it. Its ground slab also keeps its
+///     source as an XnGine reader does (one four-corner face, point identities, a plane-ordinal face stream, authored
+///     normal provenance and quantized normals of squared length 1.006) and the model carries composition-shaped
+///     extras, so the world view must also lower its source forms (<see cref="WorldSceneSourceLowering" />).
 /// </remarks>
 internal sealed class WorldViewerProbeContent : IWorldSceneContentProvider
 {
@@ -51,6 +54,12 @@ internal sealed class WorldViewerProbeContent : IWorldSceneContentProvider
 
     /// <summary>The local x offset of each alternative cube, positive for the first.</summary>
     internal const float VariantOffset = 3;
+
+    /// <summary>The ground slab's stored normal length, as an XnGine reader keeps a quantized plane normal.</summary>
+    internal const float QuantizedNormalLength = 1.003f;
+
+    /// <summary>The layered model's extras, shaped like a composed model's metadata.</summary>
+    internal const string LayeredExtras = "{\"multitoolComposition\":{\"version\":2,\"sources\":[],\"placements\":[]}}";
 
     private static readonly Vector4 BoxColor = new(.85f, .62f, .32f, 1);
     private static readonly Vector4 GroundColor = new(.2f, .8f, .2f, 1);
@@ -117,7 +126,7 @@ internal sealed class WorldViewerProbeContent : IWorldSceneContentProvider
             ],
             [
                 new SceneMesh("body", [Cube("body", BoxColor, 0)]),
-                new SceneMesh("ground", [Slab("ground", GroundColor, 1, GroundExtent, -1)]),
+                new SceneMesh("ground", [Quantized(Slab("ground", GroundColor, 1, GroundExtent, -1))]),
                 new SceneMesh("variant-a", [Cube("variant-a", VariantAColor, 2)]),
                 new SceneMesh("variant-b", [Cube("variant-b", VariantBColor, 3)])
             ],
@@ -127,7 +136,7 @@ internal sealed class WorldViewerProbeContent : IWorldSceneContentProvider
                 new SceneMaterial("variant-a", VariantAColor, doubleSided: true, unlit: false),
                 new SceneMaterial("variant-b", VariantBColor, doubleSided: true, unlit: false)
             ],
-            sourceIdentity: "world-viewer-probe:layered",
+            sourceIdentity: "world-viewer-probe:layered", extrasJson: LayeredExtras,
             layerSets:
             [
                 new SceneLayerSet(TerrainSetId, "terrain", [LayeredGroundNode], false, "world-viewer-probe.scene"),
@@ -164,6 +173,29 @@ internal sealed class WorldViewerProbeContent : IWorldSceneContentProvider
         }
 
         return new ScenePrimitive(name, vertices, indices, materialIndex);
+    }
+
+    /// <summary>
+    ///     Keeps a slab as an XnGine reader keeps a plane: one four-corner face over its vertices, point identities, a
+    ///     plane-ordinal face stream, authored normal provenance and its normals at the quantized length.
+    /// </summary>
+    /// <param name="slab">The slab.</param>
+    /// <returns>The primitive with its source forms.</returns>
+    private static ScenePrimitive Quantized(ScenePrimitive slab)
+    {
+        var vertices =
+            slab.Vertices.Select(static vertex => vertex with { Normal = vertex.Normal * QuantizedNormalLength });
+        return new ScenePrimitive(slab.Name, vertices, slab.Indices, slab.MaterialIndex)
+        {
+            Faces = new SceneFaceList([4], [0, 1, 2, 3]),
+            PointIndices = new ScenePointIndices(4, [0, 1, 2, 3]),
+            Attributes =
+            [
+                new SceneAttributeStream("xngine.plane", "xngine.plane-ordinal", SceneAttributeDomain.Face,
+                    SceneAttributeComponentType.Int32, 1, 1, new byte[4])
+            ],
+            NormalProvenance = new SceneNormalProvenance(SceneNormalProvenanceKind.Authored)
+        };
     }
 
     /// <summary>Builds a horizontal square: two counterclockwise triangles facing up.</summary>

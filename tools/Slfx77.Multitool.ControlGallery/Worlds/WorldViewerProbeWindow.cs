@@ -409,10 +409,11 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
     }
 
     /// <summary>
-    ///     Opens the keep's scene, whose layered model declares a default-off terrain set and an exclusive group, and
-    ///     checks that the world view lowers the sets (every set drawn, the group at its default-on alternative),
-    ///     records and notes the lowering, and draws the terrain and the default alternative but not the other
-    ///     alternative, by reading pixels back from the native frame; then returns to the map.
+    ///     Opens the keep's scene, whose layered model declares a default-off terrain set and an exclusive group and
+    ///     keeps its ground slab's source forms, and checks that the world view lowers the sets (every set drawn, the
+    ///     group at its default-on alternative) and the source forms, records and notes both lowerings, and draws the
+    ///     terrain and the default alternative but not the other alternative, by reading pixels back from the native
+    ///     frame; then returns to the map.
     /// </summary>
     /// <returns>The stage.</returns>
     private async Task CheckLayerSetsAsync()
@@ -453,6 +454,23 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
             note is { Visibility: Visibility.Visible } &&
             note.Text.Contains("3 source layer sets were lowered", StringComparison.Ordinal) &&
             note.Text.Contains("2 drawn in full, 1 non-default alternatives hidden", StringComparison.Ordinal),
+            Format($"note={note?.Text}"));
+
+        var source = presenter.SourceLowerings.Count == 1 ? presenter.SourceLowerings[0] : null;
+        _trace.Check("source-forms-lowered",
+            source is
+            {
+                IsLowered: true, LoweredPrimitiveCount: 1, FaceListCount: 1, PointIndexCount: 1, AttributeStreamCount: 1,
+                NormalProvenanceCount: 1, RenormalizedNormalCount: 4
+            } && source.ModelKey == WorldViewerProbeContent.LayeredKey &&
+            source.ExtrasCharacterCount == WorldViewerProbeContent.LayeredExtras.Length &&
+            source.Document.ExtrasJson is null,
+            Format(
+                $"lowerings={presenter.SourceLowerings.Count}; primitives={source?.LoweredPrimitiveCount}; normals={source?.RenormalizedNormalCount}; extras={source?.ExtrasCharacterCount}"));
+        _trace.Check("source-lowering-noted-on-scene",
+            note is { Visibility: Visibility.Visible } &&
+            note.Text.Contains("1 source primitives were lowered to their drawn form", StringComparison.Ordinal) &&
+            note.Text.Contains("4 vertex normals rescaled to unit length", StringComparison.Ordinal),
             Format($"note={note?.Text}"));
 
         var terrain = await ReadScenePixelAsync(presenter,

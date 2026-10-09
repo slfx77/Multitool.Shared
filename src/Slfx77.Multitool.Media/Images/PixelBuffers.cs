@@ -1,6 +1,6 @@
 namespace Slfx77.Multitool.Media.Images;
 
-/// <summary>Converts decoded source pixels to the premultiplied BGRA used by WinUI surfaces.</summary>
+/// <summary>Converts decoded pixels to normalized RGBA or the premultiplied BGRA used by WinUI surfaces.</summary>
 /// <remarks>Owned AWT/NMT adaptation under the repository's 0BSD license; source provenance is recorded in NOTICE.md.</remarks>
 public static class PixelBuffers
 {
@@ -55,17 +55,54 @@ public static class PixelBuffers
     /// <exception cref="OverflowException">The expanded pixel count cannot fit in a managed buffer.</exception>
     public static byte[] OpaqueRgb(ReadOnlySpan<byte> rgb)
     {
-        if (rgb.Length % 3 != 0) throw new ArgumentException("RGB data must contain complete pixels.", nameof(rgb));
-        var bgra = new byte[checked(rgb.Length / 3 * 4)];
+        return ConvertOpaqueRgb(rgb, blueFirst: true, CancellationToken.None);
+    }
+
+    /// <summary>Expands borrowed RGB24 pixels to a separate straight-alpha RGBA8 buffer with full alpha.</summary>
+    /// <param name="rgb">Complete three-byte pixels in red, green, blue order, retained unchanged.</param>
+    /// <param name="cancellationToken">Checked before allocation, every 1024 pixels, and before returning the completed buffer.</param>
+    /// <returns>One new four-byte RGBA pixel per source pixel; empty input returns an empty buffer.</returns>
+    /// <exception cref="ArgumentException">The input ends with an incomplete pixel, checked before cancellation.</exception>
+    /// <exception cref="OverflowException">The expanded pixel count cannot fit in a managed buffer.</exception>
+    /// <exception cref="OperationCanceledException">Conversion is canceled before completion.</exception>
+    /// <remarks>Time and output storage are linear in the pixel count; auxiliary storage is constant.</remarks>
+    public static byte[] OpaqueRgba(ReadOnlySpan<byte> rgb, CancellationToken cancellationToken)
+    {
+        return ConvertOpaqueRgb(rgb, blueFirst: false, cancellationToken);
+    }
+
+    /// <summary>Expands opaque RGB once, choosing only the red/blue destination order.</summary>
+    /// <param name="rgb">Complete RGB pixels, borrowed without modification.</param>
+    /// <param name="blueFirst">Whether the destination is BGRA rather than RGBA.</param>
+    /// <param name="cancellationToken">Cancellation observed before allocation, periodically, and before return.</param>
+    /// <returns>A newly owned four-byte-per-pixel buffer with opaque alpha.</returns>
+    /// <exception cref="ArgumentException">The input contains an incomplete RGB pixel.</exception>
+    /// <exception cref="OverflowException">The expanded pixels cannot fit in a managed buffer.</exception>
+    /// <exception cref="OperationCanceledException">Conversion is canceled before completion.</exception>
+    private static byte[] ConvertOpaqueRgb(ReadOnlySpan<byte> rgb, bool blueFirst, CancellationToken cancellationToken)
+    {
+        if (rgb.Length % 3 != 0)
+        {
+            throw new ArgumentException("RGB data must contain complete pixels.", nameof(rgb));
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        var pixels = new byte[checked(rgb.Length / 3 * 4)];
+        var firstChannel = blueFirst ? 2 : 0;
+        var thirdChannel = 2 - firstChannel;
         for (var source = 0; source < rgb.Length; source += 3)
         {
             var target = source / 3 * 4;
-            bgra[target] = rgb[source + 2];
-            bgra[target + 1] = rgb[source + 1];
-            bgra[target + 2] = rgb[source];
-            bgra[target + 3] = byte.MaxValue;
+            if ((target & 4095) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+            pixels[target] = rgb[source + firstChannel];
+            pixels[target + 1] = rgb[source + 1];
+            pixels[target + 2] = rgb[source + thirdChannel];
+            pixels[target + 3] = byte.MaxValue;
         }
 
-        return bgra;
+        cancellationToken.ThrowIfCancellationRequested();
+        return pixels;
     }
 }

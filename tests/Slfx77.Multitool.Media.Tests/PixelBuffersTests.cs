@@ -71,6 +71,56 @@ public sealed class PixelBuffersTests
         Assert.Equal<byte>([7, 31, 199, 240, 180, 90], rgb);
     }
 
+    /// <summary>Normalized pixels retain source order and distinct colors with opaque alpha and independent storage.</summary>
+    [Fact]
+    public void OpaqueRgbaRetainsColorOrderAndInput()
+    {
+        byte[] rgb = [7, 31, 199, 240, 180, 90, 0, 255, 17];
+        var rgba = PixelBuffers.OpaqueRgba(rgb, TestContext.Current.CancellationToken);
+        Assert.Equal<byte>([7, 31, 199, 255, 240, 180, 90, 255, 0, 255, 17, 255], rgba);
+        Assert.Equal<byte>([7, 31, 199, 240, 180, 90, 0, 255, 17], rgb);
+        Assert.NotSame(rgb, rgba);
+    }
+
+    /// <summary>Callers can select a complete pixel prefix without reading or modifying a trailing decoder suffix.</summary>
+    [Fact]
+    public void OpaqueRgbaConvertsOnlyTheSuppliedPrefix()
+    {
+        byte[] rgb = [7, 31, 199, 240, 180, 90, 99];
+        Assert.Equal<byte>([7, 31, 199, 255, 240, 180, 90, 255],
+            PixelBuffers.OpaqueRgba(rgb.AsSpan(0, 6), TestContext.Current.CancellationToken));
+        Assert.Equal<byte>([7, 31, 199, 240, 180, 90, 99], rgb);
+    }
+
+    /// <summary>Malformed RGB keeps the existing argument failure precedence even when cancellation is already requested.</summary>
+    /// <param name="length">A byte count that cannot describe complete RGB pixels.</param>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(4)]
+    public void OpaqueRgbaRejectsIncompletePixelsBeforeCancellation(int length)
+    {
+        var rgb = new byte[length];
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        var error = Assert.Throws<ArgumentException>(() => PixelBuffers.OpaqueRgba(rgb, cancellation.Token));
+        Assert.Equal("rgb", error.ParamName);
+        Assert.Equal(new byte[length], rgb);
+    }
+
+    /// <summary>Retired work cannot return either a populated or empty normalized image or mutate borrowed input.</summary>
+    [Fact]
+    public void CanceledOpaqueRgbaDoesNotPublishOrChangeSource()
+    {
+        byte[] rgb = [7, 31, 199];
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        var error = Assert.Throws<OperationCanceledException>(() => PixelBuffers.OpaqueRgba(rgb, cancellation.Token));
+        Assert.Equal(cancellation.Token, error.CancellationToken);
+        Assert.Throws<OperationCanceledException>(() => PixelBuffers.OpaqueRgba([], cancellation.Token));
+        Assert.Equal<byte>([7, 31, 199], rgb);
+    }
+
     /// <summary>Incomplete pixels fail explicitly instead of reading beyond the provided buffer.</summary>
     [Fact]
     public void IncompletePixelTailsAreRejected()
@@ -79,5 +129,6 @@ public sealed class PixelBuffersTests
         Assert.Throws<ArgumentException>(() => PixelBuffers.OpaqueRgb([1, 2]));
         Assert.Empty(PixelBuffers.PremultiplyRgba([]));
         Assert.Empty(PixelBuffers.OpaqueRgb([]));
+        Assert.Empty(PixelBuffers.OpaqueRgba([], TestContext.Current.CancellationToken));
     }
 }

@@ -74,7 +74,18 @@ public static class SceneValidation
     /// <param name="cancellationToken">Cancels all existing pose validation stages.</param>
     internal static void ValidatePose(ModelDocument document, bool sourceSpaceEvaluation, CancellationToken cancellationToken)
     {
-        ValidatePoseCore(document, sourceSpaceEvaluation, sourceSpaceEvaluation, cancellationToken);
+        ValidatePose(document, sourceSpaceEvaluation, false, cancellationToken);
+    }
+
+    /// <summary>Separates explicit material retention from coordinate and joint-local identity admission.</summary>
+    /// <param name="document">The unchanged source document.</param>
+    /// <param name="sourceSpaceEvaluation">Whether broader numerical source evaluation is explicitly selected.</param>
+    /// <param name="retainSourceMaterials">Whether only material interpretation is deferred to a separate consumer.</param>
+    /// <param name="cancellationToken">Cancels all existing validation stages.</param>
+    internal static void ValidatePose(ModelDocument document, bool sourceSpaceEvaluation,
+        bool retainSourceMaterials, CancellationToken cancellationToken)
+    {
+        ValidatePoseCore(document, sourceSpaceEvaluation, sourceSpaceEvaluation, retainSourceMaterials, cancellationToken);
     }
 
     /// <summary>Defers only coordinate interpretation while retaining ordinary pose material and skin admission.</summary>
@@ -82,16 +93,27 @@ public static class SceneValidation
     /// <param name="cancellationToken">Cancels all existing validation stages.</param>
     internal static void ValidatePoseInSourceCoordinates(ModelDocument document, CancellationToken cancellationToken)
     {
-        ValidatePoseCore(document, false, true, cancellationToken);
+        ValidatePoseInSourceCoordinates(document, false, cancellationToken);
+    }
+
+    /// <summary>Defers coordinates and optionally material interpretation while keeping ordinary geometry guards.</summary>
+    /// <param name="document">The unchanged source document.</param>
+    /// <param name="retainSourceMaterials">Whether structurally valid source materials remain uninterpreted.</param>
+    /// <param name="cancellationToken">Cancels all existing validation stages.</param>
+    internal static void ValidatePoseInSourceCoordinates(ModelDocument document, bool retainSourceMaterials,
+        CancellationToken cancellationToken)
+    {
+        ValidatePoseCore(document, false, true, retainSourceMaterials, cancellationToken);
     }
 
     /// <summary>Shares pose validation without coupling coordinate retention to broader numerical source admission.</summary>
     /// <param name="document">The exact immutable source document.</param>
     /// <param name="sourceSpaceEvaluation">Whether numerical source materials and joint-local identity binds are admitted.</param>
     /// <param name="retainSourceCoordinates">Whether units and basis remain uninterpreted.</param>
+    /// <param name="retainSourceMaterials">Whether materials require structural validation without consumer interpretation.</param>
     /// <param name="cancellationToken">Cancels all existing validation stages.</param>
     private static void ValidatePoseCore(ModelDocument document, bool sourceSpaceEvaluation,
-        bool retainSourceCoordinates, CancellationToken cancellationToken)
+        bool retainSourceCoordinates, bool retainSourceMaterials, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(document);
         var properties = false;
@@ -101,7 +123,7 @@ public static class SceneValidation
             properties |= clip.PropertyTracks.Count != 0;
         }
 
-        ValidateCore(document, true, cancellationToken, properties || sourceSpaceEvaluation,
+        ValidateCore(document, true, cancellationToken, properties || sourceSpaceEvaluation || retainSourceMaterials,
             true, retainSourceCoordinates, sourceSpaceEvaluation);
     }
 

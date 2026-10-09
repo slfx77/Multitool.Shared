@@ -6,7 +6,9 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <summary>Orders original draw instances without changing their source indices or merging placements.</summary>
 /// <remarks>
 ///     Hidden frame subtrees are omitted using the published pose clock. Sky draws come first
-///     in source order with a separate depth policy. World opaque and masked draws retain source order. Transmissive
+///     in source order with a separate depth policy. World opaque and masked draws retain source order unless
+///     explicitly ranked; their priorities precede the uniform sort rule at each priority. Undeclared draws use
+///     priority zero and authored order. Native admission rejects conflicting sort rules at the same priority. Transmissive
 ///     surfaces follow, then blended draws in decreasing
 ///     camera depth of their referenced world-space bounds centers. Additive effects follow ordinary
 ///     transparency in a separate depth-sorted pass, with source instance order as a
@@ -16,10 +18,13 @@ internal sealed class SceneDrawOrder : IComparer<int>
 {
     private readonly double[] _depths;
     private readonly int[] _indices;
+    private readonly int[]? _inspectionIndices;
     private readonly Vector3[] _maximum;
     private readonly Vector3[] _minimum;
     private readonly byte[] _passes;
+    private readonly int[]? _priorities;
     private readonly bool[] _sky;
+    private readonly byte[]? _sorts;
     private long _boundsVersion = -1;
     private int _count;
     private ScenePoseWorkspace _pose;
@@ -29,14 +34,22 @@ internal sealed class SceneDrawOrder : IComparer<int>
     /// <param name="presentation">Optional matching view layout supplying inherited background identity.</param>
     /// <param name="maximumBytes">Nonnegative numeric storage allowance, excluding array/object headers.</param>
     /// <exception cref="InvalidOperationException">The exact placement domain exceeds the storage allowance.</exception>
-    /// <remarks>Retained array payload is thirty-eight bytes per instance, excluding array/object headers.</remarks>
+    /// <remarks>
+    ///     Retained array payload is thirty-eight bytes per instance, plus nine bytes when any world opaque/masked
+    ///     draw declares ordering, including reusable inspection storage but excluding array/object headers.
+    ///     Native admission must establish uniform sort rules.
+    /// </remarks>
     internal SceneDrawOrder(ScenePoseWorkspace pose, ScenePresentationWorkspace? presentation = null,
         long maximumBytes = 64L * 1024 * 1024)
     {
         ArgumentNullException.ThrowIfNull(pose);
         ArgumentOutOfRangeException.ThrowIfNegative(maximumBytes);
-        if (checked(38L * pose.Instances.Count) > maximumBytes)
+        var hasAuthoredOrder = HasAuthoredOrder(pose, presentation);
+        var bytesPerInstance = hasAuthoredOrder ? 47L : 38L;
+        if (checked(bytesPerInstance * pose.Instances.Count) > maximumBytes)
+        {
             throw new InvalidOperationException("Scene draw ordering storage budget exceeded.");
+        }
         _pose = pose;
         _indices = new int[pose.Instances.Count];
         _depths = new double[_indices.Length];
@@ -44,26 +57,74 @@ internal sealed class SceneDrawOrder : IComparer<int>
         _sky = new bool[_indices.Length];
         _minimum = new Vector3[_indices.Length];
         _maximum = new Vector3[_indices.Length];
+        if (hasAuthoredOrder)
+        {
+            _priorities = new int[_indices.Length];
+            _sorts = new byte[_indices.Length];
+            _inspectionIndices = new int[_indices.Length];
+        }
         for (var index = 0; index < _indices.Length; index++)
         {
             var instance = pose.Instances[index];
             var primitive = pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
-            _passes[index] = primitive.MaterialIndex is { } material
-                ? pose.Document.Materials[material].AlphaMode switch
+            var material = primitive.MaterialIndex is { } materialIndex
+                ? pose.Document.Materials[materialIndex]
+                : null;
+            _passes[index] = material is not null
+                ? material.AlphaMode switch
                 {
                     SceneAlphaMode.Blend => (byte)2,
                     SceneAlphaMode.Additive => (byte)3,
-                    _ => pose.Document.Materials[material].TransmissionFactor > 0 ? (byte)1 : (byte)0
+                    _ => material.TransmissionFactor > 0 ? (byte)1 : (byte)0
                 }
                 : (byte)0;
             _sky[index] = presentation?.IsSky(instance.NodeIndex) == true;
+            if (_priorities is not null && !_sky[index] && _passes[index] == 0 &&
+                material?.RenderState?.DrawOrder is { } order)
+            {
+                _priorities[index] = order.Priority;
+                _sorts![index] = (byte)order.Sort;
+            }
         }
     }
 
     /// <summary>Gets visible source draw indices for the current complete sample, valid until the next Update.</summary>
     internal ReadOnlySpan<int> Indices => _indices.AsSpan(0, _count);
 
-    /// <summary>Compares one opaque-first ordering with descending transparent depth and stable identity ties.</summary>
+    /// <summary>Whether this exact placement domain needs explicit world ordering and candidate inspection storage.</summary>
+    internal bool HasAuthoredOrdering => _inspectionIndices is not null;
+
+    /// <summary>Orders one original contiguous candidate range using the most recently completed camera update.</summary>
+    /// <param name="first">The candidate's first original draw-instance index.</param>
+    /// <param name="count">Its nonnegative number of contiguous original draw instances.</param>
+    /// <returns>A borrowed sorted span valid until the next call, retaining every candidate instance exactly once.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The range lies outside the exact original instance domain.</exception>
+    /// <exception cref="InvalidOperationException">The scene has no authored ordering or inspection storage.</exception>
+    /// <remarks>
+    ///     Call only after a successful Update for the inspected camera and pose. The range is not intersected with
+    ///     the visible draw list; inspection keeps its existing per-node presentation and raster visibility checks.
+    ///     Explicitly depth-sorted world draws retain current camera depths even when omitted from that visible list.
+    ///     Sorting costs O(C log C) for C candidate draws, reuses bounded owner storage and does not alter Indices.
+    /// </remarks>
+    internal ReadOnlySpan<int> GetInspectionIndices(int first, int count)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(first);
+        ArgumentOutOfRangeException.ThrowIfNegative(count);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(first, _indices.Length);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(count, _indices.Length - first);
+        if (_inspectionIndices is null)
+        {
+            throw new InvalidOperationException("Candidate ordering requires authored draw-order storage.");
+        }
+        for (var index = 0; index < count; index++)
+        {
+            _inspectionIndices[index] = first + index;
+        }
+        Array.Sort(_inspectionIndices, 0, count, this);
+        return _inspectionIndices.AsSpan(0, count);
+    }
+
+    /// <summary>Compares opaque priorities and their admitted sort rules before the existing transparent passes.</summary>
     /// <param name="left">Exact source instance index on the left.</param>
     /// <param name="right">Exact source instance index on the right.</param>
     /// <returns>Negative, zero or positive according to the documented draw order.</returns>
@@ -74,7 +135,26 @@ internal sealed class SceneDrawOrder : IComparer<int>
         if (_sky[left]) return left.CompareTo(right);
         var kind = _passes[left].CompareTo(_passes[right]);
         if (kind != 0) return kind;
-        if (_passes[left] != 0)
+        if (_passes[left] == 0 && _priorities is not null)
+        {
+            var priority = _priorities[left].CompareTo(_priorities[right]);
+            if (priority != 0)
+            {
+                return priority;
+            }
+            var sort = (SceneDrawSort)_sorts![left];
+            var depth = sort switch
+            {
+                SceneDrawSort.FrontToBack => _depths[left].CompareTo(_depths[right]),
+                SceneDrawSort.BackToFront => _depths[right].CompareTo(_depths[left]),
+                _ => 0
+            };
+            if (depth != 0)
+            {
+                return depth;
+            }
+        }
+        else if (_passes[left] != 0)
         {
             var depth = _depths[right].CompareTo(_depths[left]);
             if (depth != 0) return depth;
@@ -118,7 +198,9 @@ internal sealed class SceneDrawOrder : IComparer<int>
     /// <exception cref="OperationCanceledException">The containing frame was canceled.</exception>
     /// <remarks>
     ///     A changed pose costs O(I) for all index references. Camera-only changes reuse these bounds.
-    ///     Sorting costs O(D log D) for draw instances D, plus referenced vertices of blended camera-dependent
+    ///     Explicitly depth-sorted world draws refresh camera depths even when hidden or culled so raw inspection
+    ///     ranges use the same current ordering. Undeclared draws retain the ordinary visibility-first fast path.
+    ///     Sorting costs O(D log D) for draw instances D, plus referenced vertices of depth-sorted camera-dependent
     ///     draws. Sky, billboards and facing skins remain conservatively admitted. No per-update owned arrays.
     /// </remarks>
     internal void Update(SceneRenderParameters parameters, ScenePresentationWorkspace? presentation = null,
@@ -133,14 +215,30 @@ internal sealed class SceneDrawOrder : IComparer<int>
         {
             cancellationToken.ThrowIfCancellationRequested();
             var instance = _pose.Instances[index];
-            if (presentation is not null && !presentation.IsVisible(instance.NodeIndex)) continue;
+            var needsInspectionDepth = _sorts is not null &&
+                (SceneDrawSort)_sorts[index] != SceneDrawSort.Authored;
+            var visible = presentation is null || presentation.IsVisible(instance.NodeIndex);
+            if (!visible && !needsInspectionDepth)
+            {
+                continue;
+            }
             var cameraDependent = _sky[index] || presentation?.IsBillboard(instance.NodeIndex) == true ||
                                   presentation?.IsCameraAffectedSkin(instance.NodeIndex) == true;
             var minimum = _minimum[index];
             var maximum = _maximum[index];
-            if (!cameraDependent && !clip.MayIntersect(minimum, maximum)) continue;
-            _indices[_count++] = index;
-            if (_passes[index] == 0 || _sky[index]) continue;
+            if (visible && (cameraDependent || clip.MayIntersect(minimum, maximum)))
+            {
+                _indices[_count++] = index;
+            }
+            else if (!needsInspectionDepth)
+            {
+                continue;
+            }
+            if (_sky[index] || (_passes[index] == 0 &&
+                (_sorts is null || (SceneDrawSort)_sorts[index] == SceneDrawSort.Authored)))
+            {
+                continue;
+            }
             if (cameraDependent)
             {
                 var primitive = _pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
@@ -167,6 +265,30 @@ internal sealed class SceneDrawOrder : IComparer<int>
 
         cancellationToken.ThrowIfCancellationRequested();
         Array.Sort(_indices, 0, _count, this);
+    }
+
+    /// <summary>Determines whether admitted world draws need optional priority and sorting storage.</summary>
+    /// <param name="pose">The exact immutable placement and material domain.</param>
+    /// <param name="presentation">Optional inherited sky membership, excluded from world ordering.</param>
+    /// <returns>True when a nontransmissive opaque or masked world draw explicitly declares ordering.</returns>
+    private static bool HasAuthoredOrder(ScenePoseWorkspace pose, ScenePresentationWorkspace? presentation)
+    {
+        foreach (var instance in pose.Instances)
+        {
+            var primitive = pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
+            if (primitive.MaterialIndex is not { } materialIndex)
+            {
+                continue;
+            }
+            var material = pose.Document.Materials[materialIndex];
+            if (material.AlphaMode is SceneAlphaMode.Opaque or SceneAlphaMode.Mask &&
+                material.TransmissionFactor <= 0 && material.RenderState?.DrawOrder is not null &&
+                presentation?.IsSky(instance.NodeIndex) != true)
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     /// <summary>Caches indexed bounds from one published pose, independently of camera and visibility.</summary>

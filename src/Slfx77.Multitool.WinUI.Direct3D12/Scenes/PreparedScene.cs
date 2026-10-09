@@ -194,7 +194,7 @@ internal sealed class PreparedScene : IAsyncDisposable
             if (measurePreviewBounds) SceneValidation.RequirePreparedMaterials(input.Document, cancellationToken);
             NativeSceneMaterialAdmission.Validate(input.Document, input.SceneIndex, cancellationToken);
             NativeSceneAnimationAdmission.Validate(input.Document, cancellationToken);
-            var evaluator = input.CreateSampleEvaluator(options.MinimumReciprocalCondition, cancellationToken);
+            var evaluator = input.CreateSampleEvaluator(options.MinimumReciprocalCondition, true, cancellationToken);
             var samples = evaluator.CreateWorkspace(input.SceneIndex, options.MaximumSampleBytes, cancellationToken);
             evaluator.EvaluateRest(samples, cancellationToken);
             Bounds3? previewBounds = null;

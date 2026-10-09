@@ -42,7 +42,6 @@ public sealed class NativeSceneMaterialAdmissionTests
     [InlineData("clockwise none")]
     [InlineData("depth")]
     [InlineData("stencil")]
-    [InlineData("ordering")]
     public void AnimatedSourceStillRejectsNonportableRaster(string difference)
     {
         var material = difference switch
@@ -57,6 +56,18 @@ public sealed class NativeSceneMaterialAdmissionTests
         Assert.Contains("raster declarations", failure.Message, StringComparison.Ordinal);
         Assert.NotNull(material.Source);
         Assert.NotNull(material.RenderState);
+    }
+
+    /// <summary>Exact source modulation keeps its admitted authored priority without replacing source state.</summary>
+    [Fact]
+    public void SourceOrderingRetainsExactMaterialIdentity()
+    {
+        var material = AnimatedSourceRaster(SceneCullMode.Back, SceneFaceWinding.CounterClockwise, "ordering");
+        var document = Document(material);
+        NativeSceneMaterialAdmission.Validate(document, 0, TestContext.Current.CancellationToken);
+        Assert.Same(material, document.Materials[0]);
+        Assert.Equal(1, material.RenderState!.DrawOrder!.Priority);
+        Assert.Equal(SceneDrawSort.Authored, material.RenderState.DrawOrder.Sort);
     }
 
     /// <summary>

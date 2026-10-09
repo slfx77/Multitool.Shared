@@ -12,6 +12,56 @@ public sealed class SceneRasterInspectionResultsTests
 {
     private static readonly int[] NearOrder = [0, 1, 2];
     private static readonly int[] ExternalOrder = [1, 2, 0];
+    private static readonly int[] RankedOrder = [2, 1, 0];
+    private static readonly int[] RankedPriorities = [10, -2, 1, 3, 5, 0];
+    private static readonly int[] SeparatedDepthOrder = [0, 2];
+
+    /// <summary>Exact coplanar hits use the sampled primitive's actual draw priority across original node identities.</summary>
+    [Fact]
+    public void AuthoredOrderingSelectsLastDrawnExactDepthHitFirst()
+    {
+        var (pose, provider) = Fixture(RankedPriorities);
+        var order = AcknowledgedOrder(pose);
+        SceneInspectionCandidate[] candidates = [Candidate(1), Candidate(0), Candidate(2)];
+        SceneInspectionPixel[] pixels = [new(3, 1, 0.3f), new(2, 1, 0.3f), new(5, 1, 0.3f)];
+
+        var results = Resolve(provider, pose, candidates, pixels, authoredDrawOrder: order);
+
+        Assert.Equal(RankedOrder, results.Select(result => result.Target.OccurrenceIndex));
+        Assert.Equal(1, results[2].PrimitiveIndex);
+        Assert.Equal(3, results.Select(result => result.Target).Distinct().Count());
+        Assert.All(results, result => Assert.Same(provider.Domain, result.Target.Domain));
+        Assert.Equal(NearOrder, Resolve(provider, pose, candidates, pixels)
+            .Select(result => result.Target.OccurrenceIndex));
+    }
+
+    /// <summary>Authoring priorities never replace external-hit preference or the actual nearest-depth ordering.</summary>
+    [Fact]
+    public void ExternalAndDistancePreferencesPrecedeAuthoredOrdering()
+    {
+        var (pose, provider) = Fixture(RankedPriorities);
+        SceneInspectionCandidate[] candidates =
+            [Candidate(2) with { EnclosesOrigin = true }, Candidate(1), Candidate(0)];
+        SceneInspectionPixel[] pixels = [new(5, 1, 0.1f), new(3, 1, 0.5f), new(2, 1, 0.3f)];
+
+        var results = Resolve(provider, pose, candidates, pixels, authoredDrawOrder: AcknowledgedOrder(pose));
+
+        Assert.Equal(NearOrder, results.Select(result => result.Target.OccurrenceIndex));
+        Assert.True(results[2].Distance < results[0].Distance);
+    }
+
+    /// <summary>Even adjacent representable depth samples do not qualify for an authored-order tie.</summary>
+    [Fact]
+    public void AdjacentDepthValuesDoNotUseAnApproximateTie()
+    {
+        var (pose, provider) = Fixture(RankedPriorities);
+        SceneInspectionCandidate[] candidates = [Candidate(2), Candidate(0)];
+        SceneInspectionPixel[] pixels = [new(5, 1, MathF.BitIncrement(0.3f)), new(2, 1, 0.3f)];
+
+        var results = Resolve(provider, pose, candidates, pixels, authoredDrawOrder: AcknowledgedOrder(pose));
+
+        Assert.Equal(SeparatedDepthOrder, results.Select(result => result.Target.OccurrenceIndex));
+    }
 
     /// <summary>Opaque placements with identical labels remain distinct selectable targets behind the nearest hit.</summary>
     [Fact]
@@ -204,15 +254,28 @@ public sealed class SceneRasterInspectionResultsTests
     /// <param name="candidates">Copied original candidate ranges.</param>
     /// <param name="pixels">Copied paired raster records.</param>
     /// <param name="maximumResults">Nonnegative retained hit limit.</param>
+    /// <param name="authoredDrawOrder">Optional current renderer ordering used only for exact depth ties.</param>
     /// <returns>The owned resolved result collection.</returns>
     private static IReadOnlyList<InspectionResult> Resolve(SceneTriangleInspectionProvider provider,
         ScenePoseWorkspace pose,
         IReadOnlyList<SceneInspectionCandidate> candidates, IReadOnlyList<SceneInspectionPixel> pixels,
-        int maximumResults = 3)
+        int maximumResults = 3, IComparer<int>? authoredDrawOrder = null)
     {
         return SceneRasterInspectionResults.Resolve(provider, pose, candidates, pixels, Camera(),
-            new SceneInspectionLocation(new Vector2(0.5f), 1, 1), maximumResults,
+            new SceneInspectionLocation(new Vector2(0.5f), 1, 1), maximumResults, authoredDrawOrder,
             TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>Updates the same production comparer used by native rendering for the fixture's acknowledged camera.</summary>
+    /// <param name="pose">The complete source-retaining placement sample.</param>
+    /// <returns>The existing renderer ordering algorithm with current depths and original instance identities.</returns>
+    private static Slfx77.Multitool.WinUI.Direct3D12.Scenes.SceneDrawOrder AcknowledgedOrder(ScenePoseWorkspace pose)
+    {
+        var order = new Slfx77.Multitool.WinUI.Direct3D12.Scenes.SceneDrawOrder(pose);
+        order.Update(new SceneRenderParameters(Camera(), Vector3.Zero, -Vector3.UnitZ, 1, Vector3.Zero),
+            cancellationToken: TestContext.Current.CancellationToken);
+        Assert.True(order.HasAuthoredOrdering);
+        return order;
     }
 
     /// <summary>Creates the known near/far mapping where depth 0.1, 0.3 and 0.5 correspond to forward distances 2, 4 and 6.</summary>
@@ -232,8 +295,9 @@ public sealed class SceneRasterInspectionResultsTests
     }
 
     /// <summary>Prepares three same-name placements of a reused mesh with different original primitive triangle counts.</summary>
+    /// <param name="priorities">Optional per-instance authored priorities; each placement then keeps separately bound material indices.</param>
     /// <returns>A complete rest pose and its exact bounded source provider.</returns>
-    private static (ScenePoseWorkspace Pose, SceneTriangleInspectionProvider Provider) Fixture()
+    private static (ScenePoseWorkspace Pose, SceneTriangleInspectionProvider Provider) Fixture(int[]? priorities = null)
     {
         SceneVertex[] vertices =
         [
@@ -246,12 +310,23 @@ public sealed class SceneRasterInspectionResultsTests
             new ScenePrimitive("quad", vertices, [0, 1, 2, 0, 2, 3]),
             new ScenePrimitive("triangle", vertices, [0, 1, 2])
         ]);
+        SceneMesh[] meshes = priorities is null ? [mesh] : Enumerable.Range(0, 3)
+            .Select(index => new SceneMesh($"ranked mesh {index}", [
+                new ScenePrimitive("quad", vertices, [0, 1, 2, 0, 2, 3], 2 * index),
+                new ScenePrimitive("triangle", vertices, [0, 1, 2], 2 * index + 1)
+            ])).ToArray();
+        var materials = priorities?.Select(priority => new SceneMaterial("ranked", Vector4.One)
+        {
+            RenderState = new SceneRenderState(drawOrder: new Slfx77.Multitool.Core.Models.SceneDrawOrder(priority))
+        }).ToArray();
         var nodes = Enumerable.Range(0, 3).Select(index => new SceneNode("same name",
-            Matrix4x4.CreateTranslation(0, 0, -2 - 2 * index), meshIndex: 0));
+            Matrix4x4.CreateTranslation(0, 0, priorities is null ? -2 - 2 * index : -4),
+            meshIndex: priorities is null ? 0 : index));
         var document = new ModelDocument("fixture", "raster mapping",
-            [new SceneDefinition("all", [0, 1, 2]), new SceneDefinition("last", [2])], nodes, [mesh]);
+            [new SceneDefinition("all", [0, 1, 2]), new SceneDefinition("last", [2])], nodes, meshes, materials);
         var token = TestContext.Current.CancellationToken;
-        var evaluator = new ScenePoseEvaluator(document, token);
+        var evaluator = priorities is null ? new ScenePoseEvaluator(document, token)
+            : ScenePoseEvaluator.CreateRetainingSourceMaterials(document, token);
         var pose = evaluator.CreateWorkspace(0, token);
         evaluator.EvaluateRest(pose, token);
         var provider = new SceneTriangleInspectionProvider(new object(), 7, pose,

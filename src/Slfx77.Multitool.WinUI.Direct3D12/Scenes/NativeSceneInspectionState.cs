@@ -167,9 +167,10 @@ internal sealed class NativeSceneInspectionState
         var location = new SceneInspectionLocation(position, width, height);
         var candidates =
             SceneInspectionCandidates.Create(provider, pose, _presentation, camera, location, cancellationToken);
-        var pixels = request.Playback!.Inspect(candidates, location, faces, cancellationToken);
+        var playback = request.Playback!;
+        var pixels = playback.Inspect(candidates, location, faces, cancellationToken);
         var results = SceneRasterInspectionResults.Resolve(provider, pose, candidates, pixels, camera,
-            location, _limits.MaximumResults, cancellationToken);
+            location, _limits.MaximumResults, playback.GetInspectionDrawOrder(), cancellationToken);
         if (pose.Version != poseVersion) throw new OperationCanceledException("The inspection sample changed.");
         return results;
     }

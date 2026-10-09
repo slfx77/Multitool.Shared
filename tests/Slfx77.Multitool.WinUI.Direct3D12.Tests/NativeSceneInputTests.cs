@@ -24,6 +24,39 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 /// </remarks>
 public sealed class NativeSceneInputTests
 {
+    /// <summary>Separately admitted ordering reaches coherent samples and presentation without rewriting source data.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AdmittedOrderingSurvivesSampleAndPresentationPreparation(bool sourceCoordinates)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var material = new SceneMaterial("ordered", Vector4.One, unlit: true)
+        {
+            RenderState = new SceneRenderState(drawOrder: new Core.Models.SceneDrawOrder(3, SceneDrawSort.Authored))
+        };
+        var template = sourceCoordinates ? SourceDocument(material: material) : Document();
+        var document = new ModelDocument(template.SourceFormat, template.Name, template.Scenes,
+            template.Nodes, template.Meshes, [material], units: template.Units, sourceBasis: template.SourceBasis);
+        await using var input = sourceCoordinates
+            ? NativeSceneInput.CreateInSourceCoordinates(document, 0)
+            : new NativeSceneInput(document, 0);
+        Assert.Throws<InvalidDataException>(() => input.CreateSampleEvaluator(
+            SceneNormalEvaluator.DefaultMinimumReciprocalCondition, token));
+        NativeSceneMaterialAdmission.Validate(document, 0, token);
+        var evaluator = input.CreateSampleEvaluator(SceneNormalEvaluator.DefaultMinimumReciprocalCondition, true, token);
+        var sample = evaluator.CreateWorkspace(0, token);
+        evaluator.EvaluateRest(sample, token);
+        NativeSceneMaterialAdmission.Validate(sample.Pose, token);
+        var presentation = ScenePresentationWorkspace.CreateForPose(sample.Pose, token);
+
+        Assert.Same(document, sample.Pose.Document);
+        Assert.Same(material, presentation.Document.Materials[0]);
+        Assert.Equal(sourceCoordinates ? new Vector3(11, 20, 30) : Vector3.UnitX,
+            sample.Pose.GetWorldPositions(0).Span[1]);
+        Assert.NotNull(presentation.MeasurePreviewBounds(sample.Pose, token));
+    }
+
     /// <summary>Only the explicit source route carries unchanged unit and basis declarations through sample preparation.</summary>
     [Fact]
     public async Task SourceCoordinatesRequireExplicitInputAndPreserveOwnedIdentity()

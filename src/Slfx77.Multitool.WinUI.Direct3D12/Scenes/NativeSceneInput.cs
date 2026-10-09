@@ -80,8 +80,25 @@ public sealed class NativeSceneInput : IAsyncDisposable
     internal SceneSampleEvaluator CreateSampleEvaluator(double minimumReciprocalCondition,
         CancellationToken cancellationToken)
     {
-        return UsesSourceCoordinates
-            ? SceneSampleEvaluator.CreateInSourceCoordinates(Document, minimumReciprocalCondition, cancellationToken)
+        return CreateSampleEvaluator(minimumReciprocalCondition, false, cancellationToken);
+    }
+
+    /// <summary>Creates an evaluator after native admission has checked the selected source materials.</summary>
+    /// <param name="minimumReciprocalCondition">The preparation's explicit normal condition policy.</param>
+    /// <param name="retainSourceMaterials">Whether to retain structurally valid, separately admitted material declarations.</param>
+    /// <param name="cancellationToken">Cancels validation and preparation.</param>
+    /// <returns>An evaluator preserving this input's exact document, coordinate and ordinary skin policies.</returns>
+    /// <remarks>Material retention does not establish renderer support; the caller must perform native capability admission.</remarks>
+    internal SceneSampleEvaluator CreateSampleEvaluator(double minimumReciprocalCondition,
+        bool retainSourceMaterials, CancellationToken cancellationToken)
+    {
+        if (UsesSourceCoordinates)
+        {
+            return SceneSampleEvaluator.CreateInSourceCoordinates(Document, retainSourceMaterials,
+                minimumReciprocalCondition, cancellationToken);
+        }
+        return retainSourceMaterials
+            ? SceneSampleEvaluator.CreateRetainingSourceMaterials(Document, minimumReciprocalCondition, cancellationToken)
             : new SceneSampleEvaluator(Document, minimumReciprocalCondition, cancellationToken);
     }
 

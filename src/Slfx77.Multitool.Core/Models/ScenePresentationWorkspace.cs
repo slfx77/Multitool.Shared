@@ -30,6 +30,7 @@ public sealed class ScenePresentationWorkspace
     private readonly bool[] _flipbook;
     private readonly int[] _order;
     private readonly int[] _parents;
+    private readonly bool _retainSourceMaterials;
     private readonly bool[] _selected;
     private readonly ScenePresentationSkinBuffers? _skins;
     private readonly bool[] _sky;
@@ -68,7 +69,7 @@ public sealed class ScenePresentationWorkspace
     /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
     public ScenePresentationWorkspace(ModelDocument document, int sceneIndex, long maximumBytes,
         CancellationToken cancellationToken = default)
-        : this(document, sceneIndex, maximumBytes, false, cancellationToken)
+        : this(document, sceneIndex, maximumBytes, false, false, cancellationToken)
     {
     }
 
@@ -77,8 +78,9 @@ public sealed class ScenePresentationWorkspace
     /// <param name="cancellationToken">Cancels validation, traversal and allocation.</param>
     /// <returns>A presentation retaining the exact pose document and selected scene.</returns>
     /// <remarks>
-    ///     Source coordinates stay unchanged, including their metadata. This carries only the coordinate policy;
-    ///     ordinary presentation material, skin and effect admission still applies to broader numerical source poses.
+    ///     Source coordinates stay unchanged, including their metadata. Explicit material retention carries forward
+    ///     without establishing rendering support. Ordinary skin and effect admission still applies, and broader
+    ///     numerical source evaluation alone does not grant material retention for presentation.
     /// </remarks>
     public static ScenePresentationWorkspace CreateForPose(ScenePoseWorkspace pose,
         CancellationToken cancellationToken = default)
@@ -90,7 +92,7 @@ public sealed class ScenePresentationWorkspace
     /// <param name="pose">The exact validated source layout, retained without copying or transforming its document.</param>
     /// <param name="maximumBytes">The unchanged conservative presentation storage budget.</param>
     /// <param name="cancellationToken">Cancels validation, traversal and allocation.</param>
-    /// <returns>A presentation with the same source, scene and coordinate policy as the pose.</returns>
+    /// <returns>A presentation with the same source, scene and explicit coordinate/material policies as the pose.</returns>
     /// <exception cref="ArgumentNullException">The pose is null.</exception>
     /// <exception cref="InvalidDataException">The source fails ordinary non-coordinate presentation admission.</exception>
     /// <exception cref="NotSupportedException">A selected effect is unsupported.</exception>
@@ -99,7 +101,7 @@ public sealed class ScenePresentationWorkspace
     {
         ArgumentNullException.ThrowIfNull(pose);
         return new ScenePresentationWorkspace(pose.Document, pose.SceneIndex, maximumBytes,
-            pose.Owner.UsesSourceCoordinates, cancellationToken);
+            pose.Owner.UsesSourceCoordinates, pose.Owner.RetainsSourceMaterials, cancellationToken);
     }
 
     /// <summary>Shares presentation preparation while retaining the exact evaluator's coordinate contract.</summary>
@@ -107,9 +109,10 @@ public sealed class ScenePresentationWorkspace
     /// <param name="sceneIndex">The selected source scene.</param>
     /// <param name="maximumBytes">The conservative storage budget.</param>
     /// <param name="useSourceCoordinates">Whether only unit and basis interpretation is deferred.</param>
+    /// <param name="retainSourceMaterials">Whether the pose explicitly defers material interpretation to a separate consumer.</param>
     /// <param name="cancellationToken">Cancels validation, traversal and allocation.</param>
     private ScenePresentationWorkspace(ModelDocument document, int sceneIndex, long maximumBytes,
-        bool useSourceCoordinates, CancellationToken cancellationToken)
+        bool useSourceCoordinates, bool retainSourceMaterials, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentOutOfRangeException.ThrowIfNegative(maximumBytes);
@@ -122,16 +125,17 @@ public sealed class ScenePresentationWorkspace
             throw new InvalidOperationException("Scene presentation storage budget exceeded.");
         if (useSourceCoordinates)
         {
-            SceneValidation.ValidatePoseInSourceCoordinates(document, cancellationToken);
+            SceneValidation.ValidatePoseInSourceCoordinates(document, retainSourceMaterials, cancellationToken);
         }
         else
         {
-            SceneValidation.ValidatePose(document, cancellationToken);
+            SceneValidation.ValidatePose(document, false, retainSourceMaterials, cancellationToken);
         }
 
         Document = document;
         SceneIndex = sceneIndex;
         _useSourceCoordinates = useSourceCoordinates;
+        _retainSourceMaterials = retainSourceMaterials;
         var count = document.Nodes.Count;
         _parents = new int[count];
         Array.Fill(_parents, -1);
@@ -414,7 +418,7 @@ public sealed class ScenePresentationWorkspace
     /// <exception cref="OperationCanceledException">Preparation or measurement was canceled; no partial result escapes.</exception>
     /// <remarks>
     ///     Uses an independent pose workspace without changing this presentation's published pose, camera or version.
-    ///     The new evaluator retains this presentation's explicit coordinate interpretation.
+    ///     The new evaluator retains this presentation's explicit coordinate and material interpretation policies.
     ///     Ordinary geometry, camera-affected skins, billboards and flipbooks follow <see cref="MeasurePreviewBounds" />.
     ///     The result frames the authored rest state, not the full animation envelope, and does not establish renderer support.
     /// </remarks>
@@ -422,9 +426,13 @@ public sealed class ScenePresentationWorkspace
     {
         ArgumentOutOfRangeException.ThrowIfNegative(maximumPoseBytes);
         cancellationToken.ThrowIfCancellationRequested();
-        var evaluator = _useSourceCoordinates
-            ? ScenePoseEvaluator.CreateInSourceCoordinates(Document, cancellationToken)
-            : new ScenePoseEvaluator(Document, cancellationToken);
+        ScenePoseEvaluator evaluator;
+        if (_useSourceCoordinates)
+            evaluator = ScenePoseEvaluator.CreateInSourceCoordinates(Document, _retainSourceMaterials, cancellationToken);
+        else if (_retainSourceMaterials)
+            evaluator = ScenePoseEvaluator.CreateRetainingSourceMaterials(Document, cancellationToken);
+        else
+            evaluator = new ScenePoseEvaluator(Document, cancellationToken);
         var pose = evaluator.CreateWorkspace(SceneIndex, maximumPoseBytes, cancellationToken);
         evaluator.EvaluateRest(pose, cancellationToken);
         return MeasurePreviewBounds(pose, cancellationToken);

@@ -30,7 +30,7 @@ public static class NativeSceneMaterialAdmission
     ///     This is material admission only. Success does not establish source lowering, pose compatibility,
     ///     image decodability or GPU readiness. Unreferenced materials do not enter the selected capability check.
     ///     After structural validation, traversal takes linear time in reachable nodes, edges and primitives;
-    ///     auxiliary space is linear in document nodes. No pixels, poses or native resources are allocated.
+    ///     auxiliary space is linear in document nodes and selected draw priorities. No pixels, poses or native resources are allocated.
     /// </remarks>
     public static void Validate(ModelDocument document, int sceneIndex, CancellationToken cancellationToken = default)
     {
@@ -40,6 +40,7 @@ public static class NativeSceneMaterialAdmission
             throw new ArgumentOutOfRangeException(nameof(sceneIndex));
         SceneValidation.ValidateStructure(document, cancellationToken);
         ValidateSkyTransmission(document, sceneIndex, cancellationToken);
+        NativeSceneDrawOrderAdmission.Validate(document, sceneIndex, cancellationToken);
         var visited = new bool[document.Nodes.Count];
         var pending = new Stack<int>(document.Scenes[sceneIndex].RootNodeIndices);
         while (pending.TryPop(out var nodeIndex))
@@ -78,7 +79,8 @@ public static class NativeSceneMaterialAdmission
     /// <remarks>
     ///     Only selected materials are inspected. Unreferenced materials and materials used solely
     ///     by another scene do not prevent preparation. Time is linear in selected draws; auxiliary space
-    ///     is constant on success. The failure message allocates space proportional to its material label.
+    ///     also includes selected hierarchy traversal for declared ordering, using space linear in reachable nodes
+    ///     and distinct selected priorities. The failure message allocates space proportional to its material label.
     /// </remarks>
     public static void Validate(ScenePoseWorkspace pose, CancellationToken cancellationToken = default)
     {
@@ -86,6 +88,7 @@ public static class NativeSceneMaterialAdmission
         cancellationToken.ThrowIfCancellationRequested();
         var document = pose.Document;
         ValidateSkyTransmission(document, pose.SceneIndex, cancellationToken);
+        NativeSceneDrawOrderAdmission.Validate(document, pose.SceneIndex, cancellationToken);
         foreach (var instance in pose.Instances)
         {
             cancellationToken.ThrowIfCancellationRequested();

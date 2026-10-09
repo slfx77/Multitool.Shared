@@ -294,6 +294,16 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
         }
     }
 
+    /// <summary>Borrows the current renderer's authored ordering after synchronous raster inspection.</summary>
+    /// <returns>The existing original-instance comparer, or null for ordinary ordering.</returns>
+    /// <remarks>The containing controller keeps sampling, rendering and source retirement serialized until resolution ends.</remarks>
+    internal IComparer<int>? GetInspectionDrawOrder()
+    {
+        VerifyIdle();
+        _sourceCancellation.ThrowIfCancellationRequested();
+        return _renderer.GetInspectionDrawOrder();
+    }
+
     /// <summary>Samples rest and stops playback while preserving the old complete pair on failure.</summary>
     /// <param name="cancellationToken">Additional cancellation for this synchronous UI-thread sample.</param>
     /// <returns>True only after both position and normal preparation publish successfully.</returns>

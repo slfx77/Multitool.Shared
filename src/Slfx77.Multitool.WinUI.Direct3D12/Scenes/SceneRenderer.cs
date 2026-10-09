@@ -324,6 +324,21 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         RenderTarget(target, default, readback, cancellationToken);
     }
 
+    /// <summary>Borrows the acknowledged authored draw order for synchronous inspection result resolution.</summary>
+    /// <returns>The existing original-instance comparer, or null when the scene keeps ordinary ordering.</returns>
+    /// <exception cref="InvalidOperationException">The renderer has no unchanged staged frame.</exception>
+    /// <remarks>Call after successful inspection and serialize rendering or retirement until resolution completes.</remarks>
+    internal IComparer<int>? GetInspectionDrawOrder()
+    {
+        VerifyIdle();
+        if (!_initialized || _orderDirty)
+        {
+            throw new InvalidOperationException("Inspection ordering requires an unchanged staged native frame.");
+        }
+        VerifySamples();
+        return _order.HasAuthoredOrdering ? _order : null;
+    }
+
     /// <summary>Queries the already staged frame with one integer/depth result per original candidate node.</summary>
     /// <param name="candidates">Conservative original node/primitive ranges, with no semantic identity aliases.</param>
     /// <param name="location">Device pixel and derivative quad within the original physical viewport.</param>
@@ -334,6 +349,8 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     ///     The same geometry, transforms, textures and samplers draw into a two-by-two target using
     ///     the original viewport scale. Each node receives fresh depth so opaque references do not prevent
     ///     repeated-click selection behind them. There is one recording, submission and fence for the batch.
+    ///     Authored ordering sorts each candidate's original range with reusable storage in O(C log C) time
+    ///     for C candidate draws; undeclared scenes retain their original linear submission path.
     ///     No pose evaluation, camera change, visible presentation, selection overlay or playback tick occurs.
     /// </remarks>
     internal SceneInspectionPixel[] Inspect(IReadOnlyList<SceneInspectionCandidate> candidates,
@@ -395,11 +412,13 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                 var candidate = candidates[slot];
                 commands.ClearRenderTargetView(target, new Color4(0, 0, 0, 0));
                 commands.ClearDepthStencilView(_inspectionTargets.DepthTarget, ClearFlags.Depth, 1, 0);
-                for (var index = candidate.FirstInstance;
-                     index < candidate.FirstInstance + candidate.InstanceCount;
-                     index++)
+                var ordered = _order.HasAuthoredOrdering
+                    ? _order.GetInspectionIndices(candidate.FirstInstance, candidate.InstanceCount)
+                    : default;
+                for (var ordinal = 0; ordinal < candidate.InstanceCount; ordinal++)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
+                    var index = _order.HasAuthoredOrdering ? ordered[ordinal] : candidate.FirstInstance + ordinal;
                     var node = _pose.Instances[index].NodeIndex;
                     if (_presentation is not null &&
                         (_presentation.IsSky(node) || !_presentation.IsVisible(node))) continue;

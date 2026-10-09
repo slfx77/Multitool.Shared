@@ -2,6 +2,7 @@
 
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Presentation;
 using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests;
@@ -9,6 +10,121 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks explicit source coordinate and bind evaluation without weakening legacy or unrelated pose admission.</summary>
 public sealed class ScenePoseSourceSpaceTests
 {
+    /// <summary>Explicit material retention reaches presentation and rest bounds without property tracks or source changes.</summary>
+    /// <param name="sourceCoordinates">Whether units and basis are explicitly retained in addition to materials.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void OrdinaryGeometryRetainsSourceMaterialsByIdentity(bool sourceCoordinates)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var order = new SceneDrawOrder(-7, SceneDrawSort.BackToFront);
+        var state = new SceneRenderState(drawOrder: order);
+        var material = new SceneMaterial("ordered", Vector4.One) { RenderState = state };
+        var source = MaterialFixture(material, sourceCoordinates);
+        Assert.Empty(source.Animations);
+        Assert.Throws<InvalidDataException>(() => new ScenePoseEvaluator(source, token));
+        Assert.Throws<InvalidDataException>(() => ScenePoseEvaluator.CreateInSourceCoordinates(source, token));
+        Assert.Throws<InvalidDataException>(() => ScenePoseEvaluator.CreateInSourceCoordinates(source, false, token));
+        Assert.Throws<InvalidDataException>(() => SceneValidation.ValidatePose(source, token));
+        Assert.Throws<InvalidDataException>(() => new ScenePresentationWorkspace(source, 0, token));
+        var broader = ScenePoseEvaluator.CreateSourceSpace(source, token);
+        Assert.Throws<InvalidDataException>(() => ScenePresentationWorkspace.CreateForPose(broader.CreateWorkspace(0, token), token));
+        if (sourceCoordinates)
+            Assert.Throws<InvalidDataException>(() => ScenePoseEvaluator.CreateRetainingSourceMaterials(source, token));
+
+        var evaluator = sourceCoordinates
+            ? ScenePoseEvaluator.CreateInSourceCoordinates(source, true, token)
+            : ScenePoseEvaluator.CreateRetainingSourceMaterials(source, token);
+        var pose = evaluator.CreateWorkspace(0, token);
+        evaluator.EvaluateRest(pose, token);
+        Assert.Same(source, evaluator.Document);
+        Assert.Same(source, pose.Document);
+        Assert.Same(material, evaluator.Document.Materials[0]);
+        var retainedState = Assert.IsType<SceneRenderState>(evaluator.Document.Materials[0].RenderState);
+        Assert.Same(state, retainedState);
+        Assert.Same(order, retainedState.DrawOrder);
+        Assert.Same(source.Units, evaluator.Document.Units);
+        Assert.Same(source.SourceBasis, evaluator.Document.SourceBasis);
+        Assert.False(evaluator.HasPropertyTracks);
+        Assert.Equal(new Vector3(10, 20, 30), pose.GetWorldPositions(0).Span[0]);
+        Assert.Equal(new Vector3(11, 20, 30), pose.GetWorldPositions(0).Span[1]);
+        Assert.Equal(new Vector3(10, 21, 30), pose.GetWorldPositions(0).Span[2]);
+        var presentation = ScenePresentationWorkspace.CreateForPose(pose, token);
+        presentation.Update(pose, null, token);
+        Assert.Same(source, presentation.Document);
+        Assert.Same(material, presentation.Document.Materials[0]);
+        var bounds = Assert.IsType<Bounds3>(presentation.MeasurePreviewBounds(pose, token));
+        var restBounds = Assert.IsType<Bounds3>(presentation.MeasureRestPreviewBounds(pose.BufferByteCount, token));
+        Assert.Equal(new Vector3(10, 20, 30), bounds.Minimum);
+        Assert.Equal(new Vector3(11, 21, 30), bounds.Maximum);
+        Assert.Equal(bounds.Minimum, restBounds.Minimum);
+        Assert.Equal(bounds.Maximum, restBounds.Maximum);
+        Assert.Same(pose, presentation.Pose);
+        Assert.Equal(1, presentation.Version);
+        Assert.Null(presentation.Camera);
+        Assert.Throws<InvalidOperationException>(() =>
+            presentation.MeasureRestPreviewBounds(pose.BufferByteCount - 1, token));
+    }
+
+    /// <summary>Material retention leaves malformed indices, absolute morphs, ordinary raw normals and stale metadata rejected.</summary>
+    /// <param name="invalid">The independent malformed pose domain.</param>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void MaterialRetentionPreservesOtherPoseGuards(int invalid)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var material = new SceneMaterial("ordered", Vector4.One)
+        {
+            RenderState = new SceneRenderState(drawOrder: new SceneDrawOrder(1))
+        };
+        Assert.Throws<InvalidDataException>(() => ScenePoseEvaluator.CreateRetainingSourceMaterials(
+            Fixture(false, false, invalid, material), token));
+        Assert.Throws<InvalidDataException>(() => ScenePoseEvaluator.CreateInSourceCoordinates(
+            Fixture(true, true, invalid, material), true, token));
+    }
+
+    /// <summary>Material retention does not grant the broader source-space identity-bind interpretation.</summary>
+    /// <param name="authoredIdentity">Whether identity binds are stored explicitly.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void MaterialRetentionRejectsJointLocalIdentity(bool authoredIdentity)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = JointLocalFixture(false, authoredIdentity);
+        Assert.Throws<InvalidDataException>(() => ScenePoseEvaluator.CreateRetainingSourceMaterials(source, token));
+        Assert.Throws<InvalidDataException>(() => ScenePoseEvaluator.CreateInSourceCoordinates(source, true, token));
+        var broader = ScenePoseEvaluator.CreateSourceSpace(source, token);
+        Assert.Throws<InvalidDataException>(() => ScenePresentationWorkspace.CreateForPose(broader.CreateWorkspace(0, token), token));
+    }
+
+    /// <summary>Structural material validation, preparation ownership, null checks and cancellation remain separate and explicit.</summary>
+    [Fact]
+    public void MaterialRetentionPreservesStructuralAndPreparationGuards()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var invalid = MaterialFixture(new SceneMaterial("invalid", new Vector4(float.NaN, 1, 1, 1)), false);
+        Assert.Throws<InvalidDataException>(() => ScenePoseEvaluator.CreateRetainingSourceMaterials(invalid, token));
+        Assert.Throws<InvalidDataException>(() => ScenePoseEvaluator.CreateInSourceCoordinates(invalid, true, token));
+        var requirement = new SceneMaterialPreparationRequirement("fixture.texture", "Decode the original texture.");
+        var material = SceneMaterial.FromSource("pending", new SceneMaterialSource(Vector4.One, true,
+            SceneLightingModel.Lambert, requiredPreparation: requirement));
+        var source = MaterialFixture(material, false);
+        Assert.Same(source, ScenePoseEvaluator.CreateRetainingSourceMaterials(source, token).Document);
+        Assert.Same(source, ScenePoseEvaluator.CreateInSourceCoordinates(source, true, token).Document);
+        Assert.Throws<NotSupportedException>(() => SceneValidation.RequirePreparedMaterials(source, token));
+        Assert.Throws<ArgumentNullException>(() => ScenePoseEvaluator.CreateRetainingSourceMaterials(null!, token));
+        Assert.Throws<ArgumentNullException>(() => ScenePoseEvaluator.CreateInSourceCoordinates(null!, true, token));
+        using var canceled = new CancellationTokenSource();
+        canceled.Cancel();
+        Assert.Throws<OperationCanceledException>(() => ScenePoseEvaluator.CreateRetainingSourceMaterials(source, canceled.Token));
+        Assert.Throws<OperationCanceledException>(() => ScenePoseEvaluator.CreateInSourceCoordinates(source, true, canceled.Token));
+    }
+
     /// <summary>Unresolved static materials remain owned and unrenderable while source-space geometry can still be evaluated.</summary>
     [Fact]
     public void SourceMaterialPreparationDoesNotBlockNumericalPose()
@@ -143,6 +259,24 @@ public sealed class ScenePoseSourceSpaceTests
             Assert.Throws<InvalidDataException>(() => ScenePoseEvaluator.CreateSourceSpace(source, TestContext.Current.CancellationToken));
         }
     }
+
+    /// <summary>Creates one ordinary translated triangle carrying the exact material owner and optional source coordinates.</summary>
+    /// <param name="material">The original material retained on the triangle.</param>
+    /// <param name="sourceCoordinates">Whether to attach nonlegacy units and basis without changing numbers.</param>
+    /// <returns>An immutable ordinary-geometry document without property-animation tracks.</returns>
+    private static ModelDocument MaterialFixture(SceneMaterial material, bool sourceCoordinates) =>
+        new("fixture", "material-retention", [new SceneDefinition("scene", [0])],
+            [new SceneNode("mesh", Matrix4x4.CreateTranslation(10, 20, 30), meshIndex: 0)],
+            [new SceneMesh("mesh", [new ScenePrimitive("triangle",
+            [
+                new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+            ], [0, 1, 2], materialIndex: 0)])], materials: [material],
+            units: sourceCoordinates ? new SceneUnits(.01, SceneValueProvenance.Authored) : null,
+            sourceBasis: sourceCoordinates
+                ? new SceneSourceBasis(Vector3.UnitZ, Vector3.UnitY, SceneHandedness.LeftHanded)
+                : null);
 
     /// <summary>Creates a singular joint-local source with exact signed-zero storage and independent malformed-domain choices.</summary>
     /// <param name="raw">Whether to use native frames and four ordered raw byte slots.</param>

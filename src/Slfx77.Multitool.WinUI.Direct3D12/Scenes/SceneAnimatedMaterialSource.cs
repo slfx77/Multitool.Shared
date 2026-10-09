@@ -8,7 +8,8 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <summary>Admits the exact source-material subset whose animated factors and layer identities match native maps.</summary>
 /// <remarks>
 ///     Only exact alpha state, ordinary counterclockwise back-face or disabled culling, and unique,
-///     untinted modulation maps are supported. Other source raster state, material approximation and ordered
+///     untinted modulation maps are supported. Opaque/masked draw ordering is admitted separately for the selected scene.
+///     Other source raster state, material approximation and ordered
 ///     layer programs still require explicit lowering.
 /// </remarks>
 internal static class SceneAnimatedMaterialSource
@@ -23,8 +24,10 @@ internal static class SceneAnimatedMaterialSource
         var source = material.Source;
         if (source is null)
         {
-            if (material.RenderState is not null)
+            if (material.RenderState is { } raster && !IsOrderOnly(raster))
+            {
                 throw Unsupported(materialIndex, "source render state requires explicit native interpretation");
+            }
             return;
         }
 
@@ -34,10 +37,10 @@ internal static class SceneAnimatedMaterialSource
         if (state is null || state.Depth is not null || state.Stencil is not null ||
             state.Cull is not (null or SceneCullMode.None or SceneCullMode.Back) ||
             state.FrontFace is not (null or SceneFaceWinding.CounterClockwise) ||
-            state.DrawOrder is not null || state.VertexColorUse is not null ||
+            state.VertexColorUse is not null ||
             state.ViewAngleOpacity is not null || !SceneMaterialAlphaSummary.Derive(state).IsExact)
             throw Unsupported(materialIndex,
-                "source render state requires exact alpha state and ordinary counterclockwise back-face or disabled culling without other raster declarations");
+                "source render state requires exact alpha state and ordinary counterclockwise back-face or disabled culling without other raster declarations except admitted draw ordering");
         var summary = SceneMaterialSummary.Derive(material.Name, source, state, material.ExtrasJson);
         if (summary.Issues.Count != 0)
             throw Unsupported(materialIndex,
@@ -63,6 +66,16 @@ internal static class SceneAnimatedMaterialSource
                 layer.ResultScale != Vector4.One || layer.ClampResult || !Modulates(layer))
                 throw Unsupported(materialIndex, $"source layer {index} requires texture-program lowering");
         }
+    }
+
+    /// <summary>Allows an already portable surface to declare only separately validated draw ordering.</summary>
+    /// <param name="state">The exact source state; none of its other declarations can be inferred from portable fields.</param>
+    /// <returns>True only for an explicit order with no additional raster or color interpretation.</returns>
+    private static bool IsOrderOnly(SceneRenderState state)
+    {
+        return state.DrawOrder is not null && state.Blend is null && state.AlphaTest is null &&
+               state.Depth is null && state.Stencil is null && state.Cull is null && state.FrontFace is null &&
+               state.VertexColorUse is null && state.ViewAngleOpacity is null;
     }
 
     /// <summary>Maps a native map to its unique source-role occurrence, retaining ordinal identity across equal bindings.</summary>

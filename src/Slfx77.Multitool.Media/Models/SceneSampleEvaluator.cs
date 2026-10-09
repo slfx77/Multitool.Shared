@@ -28,9 +28,27 @@ public sealed class SceneSampleEvaluator
     public SceneSampleEvaluator(ModelDocument document,
         double minimumReciprocalCondition = SceneNormalEvaluator.DefaultMinimumReciprocalCondition,
         CancellationToken cancellationToken = default)
-        : this(document, minimumReciprocalCondition, false, cancellationToken)
+        : this(document, minimumReciprocalCondition, false, false, cancellationToken)
     {
     }
+
+    /// <summary>Prepares ordinary positions and normals while retaining structurally valid source materials.</summary>
+    /// <param name="document">The immutable source retained by identity, including its material declarations.</param>
+    /// <param name="minimumReciprocalCondition">Normal evaluator admission threshold, finite in [0,1).</param>
+    /// <param name="cancellationToken">Cancels validation and preparation.</param>
+    /// <returns>An evaluator whose material interpretation remains with a separate rendering or export consumer.</returns>
+    /// <exception cref="ArgumentNullException">The document is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The normal condition threshold is invalid.</exception>
+    /// <exception cref="InvalidDataException">Material structure or an ordinary pose domain is invalid.</exception>
+    /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
+    /// <remarks>
+    ///     The caller must separately admit material preparation and renderer support. No property-animation track
+    ///     is required; ordinary coordinates, skin and morph guards, normal policy and paired publication are unchanged.
+    /// </remarks>
+    public static SceneSampleEvaluator CreateRetainingSourceMaterials(ModelDocument document,
+        double minimumReciprocalCondition = SceneNormalEvaluator.DefaultMinimumReciprocalCondition,
+        CancellationToken cancellationToken = default) =>
+        new(document, minimumReciprocalCondition, false, true, cancellationToken);
 
     /// <summary>Prepares coherent positions and normals in the exact document's uninterpreted source coordinates.</summary>
     /// <param name="source">The original immutable document retained by identity, including units and basis metadata.</param>
@@ -42,7 +60,8 @@ public sealed class SceneSampleEvaluator
     /// <exception cref="InvalidDataException">A non-coordinate pose domain is invalid or unsupported.</exception>
     /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
     /// <remarks>
-    ///     This uses <see cref="ScenePoseEvaluator.CreateInSourceCoordinates" /> without cloning or normalizing the source.
+    ///     This uses <see cref="ScenePoseEvaluator.CreateInSourceCoordinates(ModelDocument, CancellationToken)" />
+    ///     without cloning or normalizing the source.
     ///     Ordinary material and skin admission remain intact; rendering and export retain their separate capability
     ///     checks. The caller supplies camera and query values in the same source coordinates.
     ///     Normal policy, paired publication, workspace authority and budgets are unchanged.
@@ -51,21 +70,47 @@ public sealed class SceneSampleEvaluator
         double minimumReciprocalCondition = SceneNormalEvaluator.DefaultMinimumReciprocalCondition,
         CancellationToken cancellationToken = default)
     {
-        return new SceneSampleEvaluator(source, minimumReciprocalCondition, true, cancellationToken);
+        return CreateInSourceCoordinates(source, false, minimumReciprocalCondition, cancellationToken);
+    }
+
+    /// <summary>Prepares source-coordinate positions and normals with explicit source-material retention.</summary>
+    /// <param name="source">The immutable source retained by identity without coordinate conversion.</param>
+    /// <param name="retainSourceMaterials">Whether material interpretation is deferred after structural validation.</param>
+    /// <param name="minimumReciprocalCondition">Normal evaluator admission threshold, finite in [0,1).</param>
+    /// <param name="cancellationToken">Cancels validation and preparation.</param>
+    /// <returns>An evaluator preserving the same pose and normal policies with explicit material admission.</returns>
+    /// <exception cref="ArgumentNullException">The source is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The normal condition threshold is invalid.</exception>
+    /// <exception cref="InvalidDataException">Material structure or another ordinary pose domain is invalid.</exception>
+    /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
+    /// <remarks>
+    ///     Retention requires no property-animation track and does not establish rendering support. The caller must
+    ///     separately admit materials and use matching source coordinates. Ordinary skin and relative-morph guards,
+    ///     normal policy, workspace budgets and paired publication remain unchanged.
+    /// </remarks>
+    public static SceneSampleEvaluator CreateInSourceCoordinates(ModelDocument source, bool retainSourceMaterials,
+        double minimumReciprocalCondition = SceneNormalEvaluator.DefaultMinimumReciprocalCondition,
+        CancellationToken cancellationToken = default)
+    {
+        return new SceneSampleEvaluator(source, minimumReciprocalCondition, true, retainSourceMaterials, cancellationToken);
     }
 
     /// <summary>Shares normal preparation while selecting the explicit numerical pose interpretation.</summary>
     /// <param name="document">The exact retained source document.</param>
     /// <param name="minimumReciprocalCondition">The unchanged normal condition policy.</param>
     /// <param name="useSourceCoordinates">Whether only source units and basis remain uninterpreted.</param>
+    /// <param name="retainSourceMaterials">Whether material interpretation alone remains with a separate consumer.</param>
     /// <param name="cancellationToken">Cancels validation and preparation.</param>
     private SceneSampleEvaluator(ModelDocument document, double minimumReciprocalCondition,
-        bool useSourceCoordinates, CancellationToken cancellationToken)
+        bool useSourceCoordinates, bool retainSourceMaterials, CancellationToken cancellationToken)
     {
         _normals = new SceneNormalEvaluator(document, minimumReciprocalCondition, cancellationToken);
-        _poses = useSourceCoordinates
-            ? ScenePoseEvaluator.CreateInSourceCoordinates(document, cancellationToken)
-            : new ScenePoseEvaluator(document, cancellationToken);
+        if (useSourceCoordinates)
+            _poses = ScenePoseEvaluator.CreateInSourceCoordinates(document, retainSourceMaterials, cancellationToken);
+        else if (retainSourceMaterials)
+            _poses = ScenePoseEvaluator.CreateRetainingSourceMaterials(document, cancellationToken);
+        else
+            _poses = new ScenePoseEvaluator(document, cancellationToken);
     }
 
     /// <summary>Gets the exact retained immutable source document.</summary>

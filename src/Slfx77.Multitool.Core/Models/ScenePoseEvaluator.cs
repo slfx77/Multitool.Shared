@@ -46,9 +46,23 @@ public sealed class ScenePoseEvaluator
     /// </exception>
     /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
     public ScenePoseEvaluator(ModelDocument document, CancellationToken cancellationToken = default)
-        : this(document, false, false, cancellationToken)
+        : this(document, false, false, false, cancellationToken)
     {
     }
+
+    /// <summary>Prepares ordinary geometry while retaining structurally valid source materials by identity.</summary>
+    /// <param name="document">The immutable source, including material values and render-state declarations.</param>
+    /// <param name="cancellationToken">Cancels validation and traversal preparation.</param>
+    /// <returns>An ordinary pose evaluator that defers material interpretation to a separate consumer.</returns>
+    /// <exception cref="ArgumentNullException">The document is null.</exception>
+    /// <exception cref="InvalidDataException">Material structure or an ordinary pose domain is invalid.</exception>
+    /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
+    /// <remarks>
+    ///     No property-animation track is required. This factory does not establish material preparation or renderer
+    ///     support; the caller must admit both separately. Unit, basis, skin and relative-morph guards remain unchanged.
+    /// </remarks>
+    public static ScenePoseEvaluator CreateRetainingSourceMaterials(ModelDocument document,
+        CancellationToken cancellationToken = default) => new(document, false, false, true, cancellationToken);
 
     /// <summary>Prepares numerical pose evaluation in the exact document's uninterpreted source coordinate domain.</summary>
     /// <param name="source">The original immutable document, retained by identity without cloning or coordinate changes.</param>
@@ -68,7 +82,7 @@ public sealed class ScenePoseEvaluator
     /// identical to the ordinary constructor. This factory does not establish renderer or interchange-format support.
     /// </remarks>
     public static ScenePoseEvaluator CreateSourceSpace(ModelDocument source, CancellationToken cancellationToken = default) =>
-        new(source, true, true, cancellationToken);
+        new(source, true, true, false, cancellationToken);
 
     /// <summary>Prepares ordinary pose evaluation using the document's exact source coordinate numbers.</summary>
     /// <param name="source">The immutable source retained by identity, including its units and basis metadata.</param>
@@ -85,30 +99,54 @@ public sealed class ScenePoseEvaluator
     public static ScenePoseEvaluator CreateInSourceCoordinates(ModelDocument source,
         CancellationToken cancellationToken = default)
     {
-        return new ScenePoseEvaluator(source, false, true, cancellationToken);
+        return CreateInSourceCoordinates(source, false, cancellationToken);
+    }
+
+    /// <summary>Prepares ordinary source-coordinate geometry with explicit source-material retention.</summary>
+    /// <param name="source">The immutable source retained by identity without coordinate conversion.</param>
+    /// <param name="retainSourceMaterials">Whether materials require structural validation while interpretation remains caller-owned.</param>
+    /// <param name="cancellationToken">Cancels validation and traversal preparation.</param>
+    /// <returns>An evaluator deferring coordinate interpretation and, when requested, material interpretation.</returns>
+    /// <exception cref="ArgumentNullException">The source is null.</exception>
+    /// <exception cref="InvalidDataException">Material structure or another ordinary pose domain is invalid.</exception>
+    /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
+    /// <remarks>
+    ///     Retention does not require property-animation tracks or establish material preparation or rendering support.
+    ///     The caller must admit rendering separately. Ordinary skin and relative-morph guards remain unchanged,
+    ///     including rejection of joint-local identity binds.
+    /// </remarks>
+    public static ScenePoseEvaluator CreateInSourceCoordinates(ModelDocument source, bool retainSourceMaterials,
+        CancellationToken cancellationToken = default)
+    {
+        return new ScenePoseEvaluator(source, false, true, retainSourceMaterials, cancellationToken);
     }
 
     /// <summary>Whether explicit evaluation retains source coordinates for subsequent pose-based presentation.</summary>
     internal bool UsesSourceCoordinates { get; }
 
+    /// <summary>Whether material retention was explicitly selected for subsequent ordinary pose-based presentation.</summary>
+    internal bool RetainsSourceMaterials { get; }
+
     /// <summary>Shares pose validation and traversal while selecting explicit source coordinate and bind interpretation.</summary>
     /// <param name="document">The exact immutable source retained by this evaluator.</param>
     /// <param name="sourceSpaceEvaluation">Whether units/basis remain uninterpreted and declared joint-local identity binds are admitted.</param>
     /// <param name="retainSourceCoordinates">Whether coordinate interpretation alone is deferred.</param>
+    /// <param name="retainSourceMaterials">Whether material interpretation alone is deferred to a separate consumer.</param>
     /// <param name="cancellationToken">Cancels validation and preparation before publication.</param>
     private ScenePoseEvaluator(ModelDocument document, bool sourceSpaceEvaluation, bool retainSourceCoordinates,
-        CancellationToken cancellationToken)
+        bool retainSourceMaterials, CancellationToken cancellationToken)
     {
         if (retainSourceCoordinates && !sourceSpaceEvaluation)
         {
-            SceneValidation.ValidatePoseInSourceCoordinates(document, cancellationToken);
+            SceneValidation.ValidatePoseInSourceCoordinates(document, retainSourceMaterials, cancellationToken);
         }
         else
         {
-            SceneValidation.ValidatePose(document, sourceSpaceEvaluation, cancellationToken);
+            SceneValidation.ValidatePose(document, sourceSpaceEvaluation, retainSourceMaterials, cancellationToken);
         }
 
         UsesSourceCoordinates = retainSourceCoordinates;
+        RetainsSourceMaterials = retainSourceMaterials;
         Document = document;
         _parents = new int[document.Nodes.Count];
         Array.Fill(_parents, -1);

@@ -9,6 +9,7 @@ using Slfx77.Multitool.Core.Lifetime;
 using Slfx77.Multitool.Core.Maps;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Presentation;
+using Slfx77.Multitool.Media.Images;
 using Slfx77.Multitool.Media.Models;
 using Slfx77.Multitool.WinUI.Direct3D12;
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
@@ -29,7 +30,9 @@ internal sealed class SceneRasterInspectionProbe : IAsyncDisposable
     private readonly JsonArray _queries = [];
     private readonly JsonArray _lighting = [];
     private readonly JsonArray _frustum = [];
+    private readonly JsonArray _drawOrder = [];
     private readonly List<SceneRasterInspectionSource> _sources = [];
+    private readonly List<PreparedScene> _preparedSources = [];
     private NativeSceneView? _view;
     private Task? _run;
     private Task? _disposal;
@@ -53,6 +56,7 @@ internal sealed class SceneRasterInspectionProbe : IAsyncDisposable
         ["cases"] = _cases, ["frames"] = _frames, ["queries"] = _queries.Count,
         ["lightingCaptures"] = _lighting.Count,
         ["frustumCaptures"] = _frustum.Count,
+        ["drawOrderCaptures"] = _drawOrder.Count,
         ["assertions"] = _checks.Count, ["checks"] = _checks.DeepClone(), ["disposed"] = _disposed,
         ["leases"] = _graphics.LeaseCount, ["device"] = _graphics.Device?.Identity ?? 0,
         ["fenceTarget"] = _graphics.Device?.LastSignaledFence ?? 0,
@@ -89,18 +93,120 @@ internal sealed class SceneRasterInspectionProbe : IAsyncDisposable
             _cleanup.Add(surface, "raster probe surface", 1);
             var cases = SceneRasterInspectionInputs.Create();
             foreach (var fixture in cases) await RunCaseAsync(fixture, lease, surface, _cancellation.Token);
+            var orderedCases = SceneDrawOrderProbeInputs.Create();
+            foreach (var fixture in orderedCases) await RunDrawOrderAsync(fixture, lease, surface, _cancellation.Token);
             await RunFrustumAsync(lease, surface, _cancellation.Token);
             await RunMountedAsync(view, cases[0].Document, cases[6].Document, _cancellation.Token);
-            Require(_cases == cases.Length + 2, "all GPU cases, frustum comparison and mounted ownership completed");
+            Require(_cases == cases.Length + orderedCases.Length + 2,
+                "all GPU cases, authored ordering, frustum comparison and mounted ownership completed");
             WriteJson("raster-inspection.json", new JsonObject
             {
                 ["state"] = State, ["queries"] = _queries.DeepClone(), ["lighting"] = _lighting.DeepClone(),
-                ["frustum"] = _frustum.DeepClone()
+                ["frustum"] = _frustum.DeepClone(), ["drawOrder"] = _drawOrder.DeepClone()
             });
             _trace.Write("suite-passed", State);
             completion.SetResult();
         }
         catch (Exception error) { completion.SetException(error); }
+    }
+
+    /// <summary>Checks literal coplanar ordering through production preparation, color readback and original-node picking.</summary>
+    /// <param name="fixture">Fixed source priorities, colors and original winning instance.</param>
+    /// <param name="lease">Retained native device lease.</param><param name="surface">Bounded real swap-chain target.</param>
+    /// <param name="token">Probe lifetime cancellation.</param><returns>Completion after actual raster and inspection evidence.</returns>
+    private async Task RunDrawOrderAsync(
+        (string Id, ModelDocument Document, byte Red, byte Green, uint InstancePlusOne) fixture,
+        Direct3D12GraphicsLease lease, Direct3D12Surface surface, CancellationToken token)
+    {
+        var source = new SceneRasterInspectionSource(fixture.Document);
+        _sources.Add(source);
+        var prepared = await PreparedScene.CreateAsync(source.AcquireAsync,
+            new NativeScenePreparationOptions(Megabyte, Megabyte, Megabyte), true, token);
+        _preparedSources.Add(prepared);
+        var samples = prepared.Samples;
+        Require(ReferenceEquals(prepared.Document, fixture.Document) &&
+            ReferenceEquals(samples.Pose.Document.Materials[0], fixture.Document.Materials[0]) &&
+            ReferenceEquals(samples.Pose.Document.Materials[1], fixture.Document.Materials[1]) &&
+            fixture.Document.Animations.Count == 0 && source.Acquisitions == 1 && source.Releases == 0,
+            fixture.Id + ": native preparation retains static source material identities and source lease");
+        var bounds = prepared.GetPreviewBounds();
+        Require(bounds is not null && bounds.Minimum == new Vector3(-.9f, -.9f, 0) &&
+            bounds.Maximum == new Vector3(.9f, .9f, 0), fixture.Id + ": staged presentation retains exact geometry bounds");
+        var appearance = SceneRasterInspectionInputs.Appearance();
+        var camera = appearance.CreateFrame(257f / 129);
+        var renderer = new SceneRenderer(samples, prepared.Pixels,
+            new SceneRenderBudget(Megabyte, Megabyte, Megabyte, Megabyte), appearance.CreateParameters(camera));
+        _cleanup.Add(renderer, fixture.Id + " renderer");
+        renderer.Initialize(lease);
+        var frame = new NativeViewportFrame(31, Stopwatch.GetTimestamp(), 0);
+        Require(renderer.Render(surface, in frame), fixture.Id + ": coplanar source frame presented");
+        _frames++;
+        Require(renderer.LastDrawCount == 2 && samples.Pose.Instances.Count == 2,
+            fixture.Id + ": both original primitives submitted");
+        var pixels = surface.CapturePresentedFrame(Megabyte, token);
+        Require(pixels.Length == 257 * 129 * 4, fixture.Id + ": complete bounded BGRA readback");
+        var location = new SceneInspectionLocation(new Vector2(.5f, .53f), 257, 129);
+        RecordDrawOrderPixels(fixture.Id, pixels, location, fixture.Red, fixture.Green);
+        var mapping = new SceneTriangleInspectionProvider(new object(), 1, samples.Pose,
+            new SceneTriangleInspectionLimits(4, 4, 4, 4), token);
+        var candidates = SceneInspectionCandidates.Create(mapping, samples.Pose, null, camera, location, token);
+        if (fixture.Document.Nodes.Count == 2)
+        {
+            Require(candidates.Count == 2, fixture.Id + ": both original node candidates retained");
+            for (var index = 0; index < candidates.Count; index++)
+            {
+                Require(candidates[index].NodeIndex == index && candidates[index].FirstInstance == index &&
+                    candidates[index].InstanceCount == 1, fixture.Id + ": unchanged original node/primitive identity " + index);
+            }
+            var results = RunQuery(fixture.Id,
+                new SceneRasterInspectionQuery("coplanar-cross-node", location.Center, [1, 2], [1, 1], [0, 0]),
+                renderer, mapping, samples.Pose, candidates, camera, location, token);
+            Require(results.Count == 2 && results[0].Target.OccurrenceIndex == fixture.InstancePlusOne - 1 &&
+                results[1].Target.OccurrenceIndex == 2 - fixture.InstancePlusOne,
+                fixture.Id + ": visible authored-order winner is first while both original node hits remain");
+        }
+        else
+        {
+            Require(candidates.Count == 1 && candidates[0].NodeIndex == 0 && candidates[0].FirstInstance == 0 &&
+                candidates[0].InstanceCount == 2, fixture.Id + ": same-node candidate retains both original primitive identities");
+            var results = RunQuery(fixture.Id,
+                new SceneRasterInspectionQuery("coplanar-winner", location.Center, [fixture.InstancePlusOne], [1], [0]),
+                renderer, mapping, samples.Pose, candidates, camera, location, token);
+            Require(results.Count == 1 && results[0].Target.OccurrenceIndex == 0,
+                fixture.Id + ": actual raster winner resolves to the original node");
+        }
+        _cases++;
+        _trace.Write("case-passed", new JsonObject { ["id"] = fixture.Id, ["cases"] = _cases });
+    }
+
+    /// <summary>Saves a bounded actual GPU PNG and checks literal red/green winner and black background pixels.</summary>
+    /// <param name="id">Fresh fixture filename stem.</param><param name="pixels">Exactly 257-by-129 tight BGRA pixels.</param>
+    /// <param name="location">Interior physical pixel shared with candidate picking.</param>
+    /// <param name="red">Independent expected red byte.</param><param name="green">Independent expected green byte.</param>
+    private void RecordDrawOrderPixels(string id, byte[] pixels, SceneInspectionLocation location, byte red, byte green)
+    {
+        var rgba = (byte[])pixels.Clone();
+        for (var offset = 0; offset < rgba.Length; offset += 4)
+            (rgba[offset], rgba[offset + 2]) = (rgba[offset + 2], rgba[offset]);
+        var png = PngExporter.WritePngToMemory(257, 129, rgba);
+        using (var stream = new FileStream(Path.Combine(_output, id + ".png"), FileMode.CreateNew, FileAccess.Write))
+            stream.Write(png);
+        var pixel = (location.PixelY * 257 + location.PixelX) * 4;
+        var evidence = new JsonObject
+        {
+            ["case"] = id, ["png"] = id + ".png", ["width"] = 257, ["height"] = 129,
+            ["expectedBgra"] = new JsonArray(0, green, red, 255),
+            ["actualBgra"] = new JsonArray(pixels[pixel], pixels[pixel + 1], pixels[pixel + 2], pixels[pixel + 3]),
+            ["bgraSha256"] = Convert.ToHexStringLower(SHA256.HashData(pixels)),
+            ["pngSha256"] = Convert.ToHexStringLower(SHA256.HashData(png)),
+            ["fenceTarget"] = _graphics.Device?.LastSignaledFence ?? 0,
+            ["fenceCompleted"] = _graphics.Device?.LastCompletedFence ?? 0
+        };
+        _drawOrder.Add(evidence);
+        _trace.Write("draw-order-capture", (JsonObject)evidence.DeepClone());
+        Require(pixels[pixel] == 0 && pixels[pixel + 1] == green && pixels[pixel + 2] == red && pixels[pixel + 3] == 255,
+            id + ": independently expected coplanar winner color");
+        CheckFrustumPixel(id, pixels, new Vector2(.05f, .05f), 0);
     }
 
     /// <summary>Compares complete raster output against a separately authored visible-only scene while counting submitted draws.</summary>
@@ -400,12 +506,16 @@ internal sealed class SceneRasterInspectionProbe : IAsyncDisposable
                 ["instancePlusOne"] = pixel.InstancePlusOne, ["trianglePlusOne"] = pixel.TrianglePlusOne,
                 ["depth"] = pixel.Depth });
         }
-        var results = SceneRasterInspectionResults.Resolve(mapping, pose, candidates, pixels, camera, location, 16, token);
+        var results = SceneRasterInspectionResults.Resolve(mapping, pose, candidates, pixels, camera, location, 16,
+            renderer.GetInspectionDrawOrder(), token);
         Require(results.Count == query.Instances.Count(value => value != 0) &&
             results.All(result => result.Kind == InspectionHitKind.RasterizedTriangle &&
                 ReferenceEquals(result.Target.Domain, mapping.Domain)), id + ": exact raster result provenance");
+        var orderedOccurrences = new JsonArray();
+        foreach (var result in results) orderedOccurrences.Add(result.Target.OccurrenceIndex);
         _queries.Add(new JsonObject { ["case"] = id, ["query"] = query.Id, ["x"] = location.PixelX,
             ["y"] = location.PixelY, ["faces"] = query.Faces.ToString(), ["pixels"] = observed,
+            ["orderedOccurrences"] = orderedOccurrences,
             ["fenceBefore"] = fenceBefore, ["fenceSubmitted"] = device.LastSignaledFence,
             ["fenceCompleted"] = device.LastCompletedFence, ["rasterInspectionPassed"] = true });
         return results;
@@ -530,6 +640,7 @@ internal sealed class SceneRasterInspectionProbe : IAsyncDisposable
             if (_graphics.Device is { } device && device.EstablishRetirement(out var failure) == NativeViewportRetirement.Uncertain)
                 throw new InvalidOperationException("Raster probe native users are not proven retired; owners remain retained.", failure);
             _cleanup.Dispose();
+            foreach (var prepared in _preparedSources) await prepared.DisposeAsync();
             _cancellation.Dispose();
             Require(_graphics.LeaseCount == 0 && _graphics.Device is null &&
                 _sources.All(source => source.Acquisitions == source.Releases), "final device, leases and sources released");

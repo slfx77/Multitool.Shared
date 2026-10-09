@@ -35,6 +35,31 @@ internal static class SceneRasterInspectionResults
         IReadOnlyList<SceneInspectionCandidate> candidates, IReadOnlyList<SceneInspectionPixel> pixels,
         CameraFrame camera, SceneInspectionLocation location, int maximumResults, CancellationToken cancellationToken)
     {
+        return Resolve(provider, pose, candidates, pixels, camera, location, maximumResults, null, cancellationToken);
+    }
+
+    /// <summary>Resolves raster evidence with the acknowledged authored draw order for exact depth ties.</summary>
+    /// <param name="provider">The exact source and original-node occurrence mapping.</param>
+    /// <param name="pose">The complete borrowed pose used for the raster samples.</param>
+    /// <param name="candidates">Complete original primitive ranges in readback order.</param>
+    /// <param name="pixels">Owned raster samples corresponding to the candidates.</param>
+    /// <param name="camera">The acknowledged camera used for every sample.</param>
+    /// <param name="location">The original viewport and sampled pixel center.</param>
+    /// <param name="maximumResults">The unchanged bounded result limit.</param>
+    /// <param name="authoredDrawOrder">Borrowed original-instance ordering from the same staged renderer, or null for ordinary ordering.</param>
+    /// <param name="cancellationToken">Cancellation during validation, resolution and ordering.</param>
+    /// <returns>Owned evidence retaining external and nearest preferences, with the last drawn exact-depth tie first.</returns>
+    /// <remarks>
+    ///     The caller serializes the comparer with rendering and retirement until this call completes. It is never
+    ///     retained by returned results. Only identical sampled depths can use it; no depth tolerance is introduced.
+    ///     Existing hit storage carries the comparison context without allocating another comparer or ordering array.
+    /// </remarks>
+    internal static IReadOnlyList<InspectionResult> Resolve(SceneTriangleInspectionProvider provider,
+        ScenePoseWorkspace pose,
+        IReadOnlyList<SceneInspectionCandidate> candidates, IReadOnlyList<SceneInspectionPixel> pixels,
+        CameraFrame camera, SceneInspectionLocation location, int maximumResults,
+        IComparer<int>? authoredDrawOrder, CancellationToken cancellationToken)
+    {
         ArgumentNullException.ThrowIfNull(provider);
         ArgumentNullException.ThrowIfNull(pose);
         ArgumentNullException.ThrowIfNull(candidates);
@@ -55,7 +80,8 @@ internal static class SceneRasterInspectionResults
         if (location.Width == 0 || location.Height == 0)
             throw new ArgumentOutOfRangeException(nameof(location));
         var ray = camera.CreateRay(location.Center);
-        var results = new List<(InspectionResult Result, bool EnclosesOrigin)>();
+        var results = new List<(InspectionResult Result, bool EnclosesOrigin, int InstanceIndex,
+            float Depth, IComparer<int>? DrawOrder)>();
         var targets = new HashSet<int>();
         for (var index = 0; index < candidates.Count; index++)
         {
@@ -89,7 +115,7 @@ internal static class SceneRasterInspectionResults
                 results.Capacity = (int)Math.Min(maximumResults, Math.Max(4L, 2L * results.Capacity));
             results.Add((new InspectionResult(new InspectionTarget(provider.Domain, candidate.TargetIndex),
                     InspectionHitKind.RasterizedTriangle, distance, point, instance.PrimitiveIndex, (int)triangleIndex),
-                candidate.EnclosesOrigin));
+                candidate.EnclosesOrigin, (int)instanceIndex, pixel.Depth, authoredDrawOrder));
         }
 
         cancellationToken.ThrowIfCancellationRequested();
@@ -171,18 +197,33 @@ internal static class SceneRasterInspectionResults
                 nameof(candidate));
     }
 
-    /// <summary>Preserves external-hit preference and stable source ordering without excluding farther opaque placements.</summary>
-    /// <param name="left">First owned result and its candidate's origin containment.</param>
-    /// <param name="right">Second owned result and its candidate's origin containment.</param>
-    /// <returns>External placements first, then nearest distance, then original occurrence ordinal.</returns>
-    private static int CompareResults((InspectionResult Result, bool EnclosesOrigin) left,
-        (InspectionResult Result, bool EnclosesOrigin) right)
+    /// <summary>Preserves external and distance preference while matching exact-depth authored draw winners.</summary>
+    /// <param name="left">First owned hit, original instance and borrowed acknowledged comparison context.</param>
+    /// <param name="right">Second owned hit from the same query and comparison context.</param>
+    /// <returns>External placements first, then nearest distance, last authored draw at identical depth, then source ordinal.</returns>
+    private static int CompareResults((InspectionResult Result, bool EnclosesOrigin, int InstanceIndex,
+            float Depth, IComparer<int>? DrawOrder) left,
+        (InspectionResult Result, bool EnclosesOrigin, int InstanceIndex,
+            float Depth, IComparer<int>? DrawOrder) right)
     {
         var enclosing = left.EnclosesOrigin.CompareTo(right.EnclosesOrigin);
-        if (enclosing != 0) return enclosing;
+        if (enclosing != 0)
+        {
+            return enclosing;
+        }
         var distance = left.Result.Distance!.Value.CompareTo(right.Result.Distance!.Value);
-        return distance != 0
-            ? distance
-            : left.Result.Target.OccurrenceIndex.CompareTo(right.Result.Target.OccurrenceIndex);
+        if (distance != 0)
+        {
+            return distance;
+        }
+        if (left.DrawOrder is { } order && left.Depth.CompareTo(right.Depth) == 0)
+        {
+            var drawnLast = order.Compare(right.InstanceIndex, left.InstanceIndex);
+            if (drawnLast != 0)
+            {
+                return drawnLast;
+            }
+        }
+        return left.Result.Target.OccurrenceIndex.CompareTo(right.Result.Target.OccurrenceIndex);
     }
 }

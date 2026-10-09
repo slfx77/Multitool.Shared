@@ -3712,7 +3712,7 @@ defect; changing it would require preserving visible job status and cancellation
 ### Neversoft current migration (October 8)
 
 Updated October 9. Canonical `NeversoftMultitool` on `migration/foundation-pin`
-has runtime **cbae6716** (bounded QZip extraction), following **d3ac1fbd**
+has runtime **16c72969** (retained ZIP caller inputs), following **cbae6716** and **d3ac1fbd**
 (placed meshes in Models/native thumbnails), **0a81e6d7**, **17030f26** and the
 earlier streaming media/common-workflow checkpoints.
 Recorded and working Shared pins both equal **09f6610ca10afb936c926e3ad578a0fbe92de201**.
@@ -3724,8 +3724,14 @@ source/payload/fixture hashes, thumbnail preparation, normal exit0 and remaining
 QZip now retains one internal listing/extraction handle and uses Shared bounded
 range/staged-output helpers. Full portable931/0, Windows344/0 and32 focused passes
 include two original THAW fixtures; one explicit corpus sweep is unrun.
-[QZip receipt](validation/nmt-qzip-streaming-20261009.md). Catalog-to-extraction
-ownership in its GUI/CLI callers remains open; no new GUI acceptance is claimed.
+[QZip receipt](validation/nmt-qzip-streaming-20261009.md). The caller interval is
+now retained at16c72969 using Shared child leases, exclusive cursor access and
+reachable retryable retirement. Final Full portable622/0 (incremental after
+test-only repairs), Windows344/0,44 focused passes and nine actual GUI checks
+pass. Both original THAW archives extract exact bytes, replacement releases the
+previous source, and normal close exits0 with empty stderr and both inputs released.
+[Retained-input receipt and actual screenshots](validation/nmt-zip-input-retention-20261009.md).
+Other legacy archive readers and broader loaded cancellation/format checks remain open.
 Component rows retain the source and results of their own recorded checks; the
 latest Texture/layout checks do not revalidate every earlier workflow.
 Recovered common source is committed as `d938af3e`; aliases, GBC, CHK and the
@@ -3756,7 +3762,7 @@ commit the remaining test redesign or claim a clean checkout.
 | Audio browser and artwork | Shared gallery/search/preferences/cache, native player/waveform and retained cleanup | NMTa9a1acf5 adopts exacta09315f7; lazy bank identities, visibility-only search, independent preview and original conversion inputs retained | Final Full Windows348/0;69 portable passes/one corpus skip on unchanged payload;26 Shared loader/cache passes. Actual bank count, waveform, mode/filter, Settings reset, refresh and exit0 pass. Real artwork/archive, precise mid-clip departure, narrow columns and wider acceptance remain open |
 | Audio operation | Existing Shared executable-operation contract | NMT e2b8ca2e uses one portable decoder dispatch from GUI and CLI | 143 focused passes/one corpus skip across affected Audio and lookup checks; actual VAG native preview and GUI/CLI byte-identical WAV pass. Audio batch adoption is recorded below; legacy buffering remains |
 | Hash Reviewer | Shared image/latest-only scheduling and shutdown drain | NMT48ddae18 retains candidate semantics with captured input/revision guards | Windows348/0 and portable lookup checks pass; empty route/picker cancellation/exit0 pass. Loaded GUI remains open because separate PickerHost is untargetable |
-| Independent Archive/Unpacker | Shared latest-only and complete-action ownership; common app-owned Archive executable dispatcher | NMT597adb26 preserves independent paths, specialized extraction, original rows and progress through cancellation/shutdown | 29 focused passes, exact CLI ZIP bytes; Windows346/0. Empty routes/navigation pass; loaded cancellation, immutable source snapshots and wider formats remain open |
+| Independent Archive/Unpacker | Shared latest-only/action ownership, retained ZIP input leases and common app-owned Archive executable dispatcher | NMT16c72969 retains ZIP listing/extraction inputs, serialized callbacks and retryable retirement; independent paths, other formats and original progress remain | 44 focused passes and nine actual Archive GUI checks, both original THAW inputs/exact exports, normal exit0 and final source release. Windows344/0. Other path-based formats, loaded cancellation/picker shutdown races and wider acceptance remain open |
 | Shell action retirement | Shared complete-action owner around startup, source/dependency pickers, refresh and navigation | NMT597adb26 closes admission before pane retirement, rejects late adoption and drains before resources close | Actual source startup, canceled picker with source/rows retained and exit0 pass; forced late result during close remains open |
 | Audio column spacing | Native margins and trimming | NMTe21e4bee separates Duration, Size and Status | Actual successful conversion screenshot; wider narrow/localized layout remains open |
 | Audio batches | Shared SequentialOperation and OwnedSequentialJob | NMT c0526c91/63bdc9e4 preserve CLI reporting boundaries and GUI completed-output accounting | 40 focused passes; Windows346/0; actual conversion/row retention/clock reset/closure pass. Large-batch GUI cancellation remains open |

@@ -3712,10 +3712,11 @@ defect; changing it would require preserving visible job status and cancellation
 ### Neversoft current migration (October 8)
 
 Updated October 9. Canonical `NeversoftMultitool` on `migration/foundation-pin`
-has runtime **d72a462b** (archive terminal progress), following **1a564a47** (retained compressed PRE and bounded exact-size LZSS), **dc909ca5** (PAK/PAB), **4d307c79**, **2649a009**, **16c72969**, **cbae6716** and **d3ac1fbd**
+has runtime **c0793ecf** (retained DDX and bounded staged extraction), following **d72a462b** (archive terminal progress), **1a564a47** (retained compressed PRE and bounded exact-size LZSS), **dc909ca5** (PAK/PAB), **4d307c79**, **2649a009**, **16c72969**, **cbae6716** and **d3ac1fbd**
 (placed meshes in Models/native thumbnails), **0a81e6d7**, **17030f26** and the
 earlier streaming media/common-workflow checkpoints.
 Recorded and working Shared pins both equal **09f6610ca10afb936c926e3ad578a0fbe92de201**.
+DDX extraction now retains original GUI/CLI input and uses Shared bounded ranges/staged publication. Full portable931/0, Windows344/0;69 focused passes and nine actual GUI checks verify four exact outputs/56bytes, replacement and normal release. [Current DDX receipt and screen](validation/nmt-ddx-retention-20261009.md). Original-corpus parity and ReadAllEntries buffering remain open.
 Archive terminal rows now reconcile the captured processed prefix after failure or
 cancellation, before resource retirement; late callbacks cannot regress that result.
 Full portable931/0, Windows344/0;55 focused passes include seven new cases, with
@@ -3753,7 +3754,7 @@ Shared ranges and staged output. Full portable931/0, Windows344/0;83 focused
 passes/three explicit unrun and13 actual GUI checks pass. Two original PRE/BON
 inputs and one synthetic stored/zlib PKR produce exact bytes; replacement and
 normal exit0/stderr0 release all inputs. [Current archive receipt and actual screenshot](validation/nmt-single-input-archives-20261009.md).
-BON1 decoding, whole-archive PAK wrappers, DDX buffering and broader loaded
+BON1 decoding, whole-archive PAK wrappers, buffered DDX ReadAllEntries and broader loaded
 cancellation/partial-failure, dynamic-localization and fidelity/release checks remain open.
 Component rows retain the source and results of their own recorded checks; the
 latest Texture/layout checks do not revalidate every earlier workflow.
@@ -3785,7 +3786,7 @@ commit the remaining test redesign or claim a clean checkout.
 | Audio browser and artwork | Shared gallery/search/preferences/cache, native player/waveform and retained cleanup | NMTa9a1acf5 adopts exacta09315f7; lazy bank identities, visibility-only search, independent preview and original conversion inputs retained | Final Full Windows348/0;69 portable passes/one corpus skip on unchanged payload;26 Shared loader/cache passes. Actual bank count, waveform, mode/filter, Settings reset, refresh and exit0 pass. Real artwork/archive, precise mid-clip departure, narrow columns and wider acceptance remain open |
 | Audio operation | Existing Shared executable-operation contract | NMT e2b8ca2e uses one portable decoder dispatch from GUI and CLI | 143 focused passes/one corpus skip across affected Audio and lookup checks; actual VAG native preview and GUI/CLI byte-identical WAV pass. Audio batch adoption is recorded below; legacy buffering remains |
 | Hash Reviewer | Shared image/latest-only scheduling and shutdown drain | NMT48ddae18 retains candidate semantics with captured input/revision guards | Windows348/0 and portable lookup checks pass; empty route/picker cancellation/exit0 pass. Loaded GUI remains open because separate PickerHost is untargetable |
-| Independent Archive/Unpacker | Shared latest-only/action ownership, retained input leases, bounded ranges/staged output and common app-owned Archive executable dispatcher | NMTd72a462b reconciles terminal processed-prefix rows before retirement and suppresses late callbacks; prior retained ZIP/PRE/PKR/BON/WAD/PAK and bounded compressed-PRE/LZSS behavior remain | Full portable931/0, Windows344/0;55 focused passes including seven new cases/nine explicit unrun. Nine actual GUI checks verify failure OK/Pending at50%, success both OK at100%, three exact outputs/15bytes, exit0/stderr0 and both sources released; [current receipt](validation/nmt-archive-progress-20261009.md), [prior compressed PRE evidence](validation/nmt-compressed-pre-20261009.md). Whole-archive wrappers, BON1/DDX buffering, actual GUI cancellation/picker/cleanup-failure races, dynamic localization, global callable review and wider fidelity/quality/release gates remain open |
+| Independent Archive/Unpacker | Shared input leases, bounded ranges/staged output and app-owned executable dispatcher | NMTc0793ecf adds retained DDX and bounded extraction; terminal progress and prior ZIP/PRE/PKR/BON/WAD/PAK remain | Full portable931/0, Windows344/0;69 focused passes (17 new) and nine actual GUI checks, four exact outputs/56bytes, 100%, replacement and exit0/stderr0 release. [Current receipt](validation/nmt-ddx-retention-20261009.md). Original DDX corpus, ReadAllEntries/BON1/wrapper buffering, loaded races, dynamic localization and wider quality/fidelity/release remain open |
 | Shell action retirement | Shared complete-action owner around startup, source/dependency pickers, refresh and navigation | NMT597adb26 closes admission before pane retirement, rejects late adoption and drains before resources close | Actual source startup, canceled picker with source/rows retained and exit0 pass; forced late result during close remains open |
 | Audio column spacing | Native margins and trimming | NMTe21e4bee separates Duration, Size and Status | Actual successful conversion screenshot; wider narrow/localized layout remains open |
 | Audio batches | Shared SequentialOperation and OwnedSequentialJob | NMT c0526c91/63bdc9e4 preserve CLI reporting boundaries and GUI completed-output accounting | 40 focused passes; Windows346/0; actual conversion/row retention/clock reset/closure pass. Large-batch GUI cancellation remains open |

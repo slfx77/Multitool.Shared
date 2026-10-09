@@ -3712,12 +3712,15 @@ defect; changing it would require preserving visible job status and cancellation
 ### Neversoft current migration (October 8)
 
 Updated October 9. Canonical `NeversoftMultitool` on `migration/foundation-pin`
-has runtime **0a81e6d7** (ranked placed-DDM native presentation), following
-**17030f26** and the earlier streaming media/common-workflow checkpoints.
+has runtime **d3ac1fbd** (placed meshes in Models/native thumbnails), following
+**0a81e6d7**, **17030f26** and the earlier streaming media/common-workflow checkpoints.
 Recorded and working Shared pins both equal **09f6610ca10afb936c926e3ad578a0fbe92de201**.
-The owner identified the old DDM/PSX-companion map classification as too broad;
-separating placement parsing from browser role is the next active correction.
-QZip streaming has a prepared, unapplied patch; it is not completed implementation.
+Placed DDMs now enter Models as well as existing Maps, retaining original rows,
+checks and transforms; Models defaults to Orbit and Maps to Fly. Final Full
+portable931/0, Windows344/0,95 focused passes and six actual GUI checks pass.
+The [receipt and native previews](validation/nmt-placed-models-20261009.md) record
+source/payload/fixture hashes, thumbnail preparation, normal exit0 and remaining gates.
+QZip streaming has a reviewed, unapplied patch; it is not completed implementation.
 Component rows retain the source and results of their own recorded checks; the
 latest Texture/layout checks do not revalidate every earlier workflow.
 Recovered common source is committed as `d938af3e`; aliases, GBC, CHK and the
@@ -3764,14 +3767,14 @@ commit the remaining test redesign or claim a clean checkout.
 | VID1 indexed native conversion | Shared ed3ff8b1 bounded process stdin, output/error drain and retryable input retirement | NMT6e880b79 uses indexed packets for MP4/PNG/probe while preserving tracks, ordering, output staging and cancellation | Full portable931/0, Windows988/0;31 Shared and114 NMT passes,30 explicit cases unrun;61 real MP4/PNG outputs byte-identical. [Receipt](validation/nmt-vid1-indexed-conversion-20261008.md). GUI A/V, startup latency, eager diagnostic rebuild and broader fidelity/release remain open |
 | STR native playback PCM | Existing Shared decoded-media session, coordinated timeline and input owner | NMT0ac4a9db replaces whole-soundtrack arrays with a bounded sector cursor; original all-sector history, format and seek rounding retained | Full portable932/0, Windows345/0 and39 focused passes; [separate playback evidence](validation/nmt-audio-streaming-20261008.md#str-playback-follow-up). Actual loaded GUI A/V and replacement checks remain open; seeks replay history from origin |
 | VID1 streaming playback startup | Shared1129b70e unknown-length PCM with bounded process delivery/input retirement | NMT7cbd1fa1 replaces complete scratch preparation with one-frame readiness, replay seeking and verified actual EOF; video duration/sample policy retained | Full portable931/0, Windows988/0;46 focused plus unchanged real sample/seek case pass; Shared22 streaming/24 fixed tests pass. [Receipt](validation/nmt-vid1-streaming-playback-20261008.md). GUI first-frame/A/V and measured latency, other tracks/revisions and wider qualification remain open |
-| Native placed-DDM Levels | Shared09f6610c world presenter, source-coordinate composition, camera, ordering/view-depth and original-coordinate inspection | NMT0a81e6d7 adopts exact09f6610c: ranked opaque placement adapter, retained source ownership, unchanged hierarchy/CLI/export and guarded compatibility fallback | Full portable314/0, Windows988/0;74 focused passes/one explicit corpus case unrun; six actual GUI checks and named views. [Receipt and renders](validation/nmt-native-ranked-ddm-20261009.md). Actual pointer/source reveal and broad fidelity/release remain open. Correct old map-vs-mesh classification next. |
+| Native placed-DDM Levels | Shared09f6610c world presenter, source-coordinate composition, camera, ordering/view-depth and original-coordinate inspection | NMT0a81e6d7 adopts exact09f6610c: ranked opaque placement adapter, retained source ownership, unchanged hierarchy/CLI/export and guarded compatibility fallback | Historical Full portable314/0, Windows988/0;74 focused passes/one explicit corpus case unrun; six actual GUI checks and named views. [Receipt and renders](validation/nmt-native-ranked-ddm-20261009.md). Model routing is addressed below; pointer/source reveal and broader fidelity/release remain open. |
 | Authored opaque/masked draw order and explicit view depth | Shared0070deaf/09f6610c retains material rules, authored priorities and original/tested depth pairs; exporter limitations explicit | NMT0a81e6d7 adopts09f6610c for ranked opaque DDMs; wider consumers and masks remain independently qualified | All382 focused Shared checks and actual GPU37cases/891checks pass,18sourceleases released,exit0. [Mechanism evidence](validation/native-view-depth-offset-20261009.md); [NMT integration](validation/nmt-native-ranked-ddm-20261009.md). Wider fidelity/GUI/quality/release open. |
-| Native Levels follow-up | Existing Shared WorldViewerHost/NativeWorldScenePresenter available | Not yet wired: Levels uses compatibility and placed DDM lacks native admission | Next bounded adapter/host slice: duplicate-placement identity, original transforms, stale source rejection, retirement and unsupported-material fallback; no acceptance claimed |
+| Placed meshes in Models and native thumbnails | Existing Shared native world composition, source-coordinate capture, bounded gallery/cache and retained input owner | NMTd3ac1fbd exposes placed DDMs as mesh assets without reclassifying source facts; Models Orbit/Maps Fly share original rows/checks. Exact observed PSX/object/DDX/trigger reads preserve loose/archive placement and cache identity | Full portable931/0, Windows344/0;95 focused passes and six actual GUI checks, reviewed native controller/thumbnail captures, exit0/stderr0. [Receipt](validation/nmt-placed-models-20261009.md). Claimed missing/invalid PSX now fails explicitly; actual pointer picking, wider fidelity/quality/platform/release remain open |
 | Other browser, operation and native viewer paths | Existing shared controls and application adapters retained | Continue remaining adoption without replacing qualified game-specific behavior | Broader codec, material/animation, native inspection, GUI, quality and release checks remain open |
 
 Shared `04edf8e0` separately repairs native world source-coordinate admission and view-scoped status.
 Its173 focused cases and43 native probe checks pass, with actual 3D picking and2D identity continuity;
-see the [world receipt](validation/world-source-coordinates-20261008.md). This does not adopt the world host in NMT or move Bethesda's pin.
+see the [world receipt](validation/world-source-coordinates-20261008.md). At that checkpoint NMT had not adopted the world host; its subsequent adoption is recorded above. Bethesda's pin remains separately owned.
 Shared `d9dab607` then keeps measured grid labels inside cells and anchors inspection at the top.
 The affected Full Windows build passes (920 warnings/0 errors), with 43 native checks and actual
 20%/100%/Fit interaction. The same receipt records its separate payload and remaining acceptance.

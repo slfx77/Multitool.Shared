@@ -1,0 +1,1057 @@
+{
+  "schema": 1,
+  "date": "2026-10-09",
+  "component": "Shared PNG implementation and NMT table filename minimum",
+  "applicationCheckpoint": "b94fa3de",
+  "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644",
+  "committedSources": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\BinaryIO\\ImageWriter.cs",
+      "bytes": 4571,
+      "sha256": "c14502b907bedf0bf3f4316bb8a0bdcdce58ba34ff8bd4a5ecf58674de3253ae",
+      "revision": "b94fa3de",
+      "matchesCommittedContent": true
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\MeshConverterTab.xaml",
+      "bytes": 43434,
+      "sha256": "47f85ebbbf5e4f0ff55d244c626e430b13de4eb9120023378a6860cd7246f281",
+      "revision": "b94fa3de",
+      "matchesCommittedContent": true
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\BinaryIO\\SharedImageWriterTests.cs",
+      "bytes": 3392,
+      "sha256": "1ecdf078302bc242572df4ec024b89e7816f8944ff68294e7c18d88386f34c9b",
+      "revision": "b94fa3de",
+      "matchesCommittedContent": true
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\BinaryIO\\SharedImageFileWriterTests.cs",
+      "bytes": 8182,
+      "sha256": "befaeef63ed6a03c900d28a67e3585861c3362a5ebeb490ec0ba2c7be2818e14",
+      "revision": "b94fa3de",
+      "matchesCommittedContent": true
+    }
+  ],
+  "sharedCommittedSources": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Images\\Png\\PngExporter.cs",
+      "bytes": 28403,
+      "sha256": "1c09c56c4524dfdf7875e55e8dcee1579c3a2976dc2b0e96252ebe853cbe0e81",
+      "revision": "a99845df58ab584a684d77e8f060c25d82e81644",
+      "matchesCommittedContent": true
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\PngBorrowedRgbExporterTests.cs",
+      "bytes": 8117,
+      "sha256": "9b7231a7d9bac9073a45cdc4ab29a00a56a63ec60f35482f7ce2f6a69053680e",
+      "revision": "a99845df58ab584a684d77e8f060c25d82e81644",
+      "matchesCommittedContent": true
+    }
+  ],
+  "payloads": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+      "bytes": 31980032,
+      "sha256": "8b799ed2dc40d1c8f10c84718ea17383b8f768a783f2907affcbe37e322e117b"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+      "bytes": 1497088,
+      "sha256": "4413b678b37dbc6cb74bac338f932df78cc3fc6bb7f816890f03fbaf56934b16"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+      "bytes": 33223680,
+      "sha256": "16178cbed3a9a3f707cea858350a6dbda5214ab74b8497190852bd986fb6def0"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+      "bytes": 1496064,
+      "sha256": "0ff3d6eae6d0152cb23daf8b84852039e7d22343e9956cb1e05d94a04d81be32"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "bytes": 596480,
+      "sha256": "9d86b7c560e796eeae1545590af34e11e7dedc1cfce810544fe95bf96706e223"
+    }
+  ],
+  "builds": {
+    "sharedCoherent": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "tests/Slfx77.Multitool.Media.Tests/Slfx77.Multitool.Media.Tests.csproj",
+        "-Framework",
+        "net10.0",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 88.519
+    },
+    "sharedFinalTestOnly": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "tests/Slfx77.Multitool.Media.Tests/Slfx77.Multitool.Media.Tests.csproj",
+        "-Framework",
+        "net10.0",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 47.287
+    },
+    "portable": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Framework",
+        "net10.0",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 283.033
+    },
+    "windows": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 274.448
+    }
+  },
+  "diagnostics": {
+    "sharedCoherent": {
+      "warnings": 688,
+      "errors": 0,
+      "scopedFindings": [
+        "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Images\\Png\\PngExporter.cs(427,27): warning S6966: Await LoadAsync instead. [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Slfx77.Multitool.Media.csproj]",
+        "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\PngBorrowedRgbExporterTests.cs(156,13): warning S3877: Remove this 'throw' statement. [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Slfx77.Multitool.Media.Tests.csproj]"
+      ]
+    },
+    "sharedFinalTestOnly": {
+      "warnings": 254,
+      "errors": 0,
+      "scopedFindings": []
+    },
+    "portable": {
+      "warnings": 1364,
+      "errors": 0,
+      "scopedFindings": []
+    },
+    "windows": {
+      "warnings": 988,
+      "errors": 0,
+      "scopedFindings": []
+    }
+  },
+  "tests": {
+    "shared": {
+      "passed": 27,
+      "newCases": 9,
+      "command": [
+        "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.exe",
+        "--filter-class",
+        "Slfx77.Multitool.Media.Tests.PngBorrowedRgbExporterTests",
+        "--filter-class",
+        "Slfx77.Multitool.Media.Tests.PngExporterTests",
+        "--filter-class",
+        "Slfx77.Multitool.Media.Tests.PngNormalizationTests",
+        "--filter-class",
+        "Slfx77.Multitool.Media.Tests.PngStreamNormalizationTests"
+      ],
+      "exitCode": 0,
+      "seconds": 5.471
+    },
+    "consumerPngOperations": {
+      "passed": 22,
+      "newCases": 14,
+      "command": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.BinaryIO.SharedImageWriterTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.BinaryIO.ImageWriterTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.CLI.ZodiacSceneCommandTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.BinaryIO.SharedImageFileWriterTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Texture.Pvr.PvrFileDecoderTests"
+      ],
+      "exitCode": 0,
+      "seconds": 8.077
+    },
+    "consumerNativeModels": {
+      "passed": 95,
+      "command": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.MeshScanSlicingTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdmThumbnailCompositionTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdmPlacedNativePreviewTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdmRankedWorldAdapterTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdmWorldDocumentSourceTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdmNativePreviewAdapterTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.MeshLevelPolicyTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdmObservedSourceParserTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.MeshThumbnailIdentitySourceTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Psx.PsxLayoutFileTests"
+      ],
+      "exitCode": 0,
+      "seconds": 6.272
+    },
+    "failed": 0,
+    "skipped": 0
+  },
+  "historicalIntermediate": {
+    "sharedPin": "087390b95dcffdf6a6749e1780a4e48d6db4c88c",
+    "scope": "Memory-only candidate before final RGB/RGBA file delegation and pin adoption; not final payload acceptance",
+    "build": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Framework",
+        "net10.0",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 241.78
+    },
+    "initialEmptySelection": {
+      "command": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.BinaryIO.SharedImageWriterTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.BinaryIO.ImageWriterTests",
+        "--filter-method",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Psp.PspGeMeshTextureTests.EmbeddedIndexedPixels_UseBlobRelativeAddressesFixedTilesAndRawRgba",
+        "--filter-method",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Psp.PspGeMeshTextureTests.AuthoredMipPixels_AreRetainedRatherThanGeneratedFromBase",
+        "--filter-class",
+        "NeversoftMultitool.Tests.CLI.ZodiacSceneCommandTests"
+      ],
+      "exitCode": 8,
+      "seconds": 5.442
+    },
+    "correctedMemoryPassed": 13,
+    "syntheticPspPassed": 5
+  },
+  "gui": {
+    "process": {
+      "pid": 32548,
+      "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644",
+      "executable": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.exe",
+      "started": "2026-10-09T08:51:40.8054169-05:00",
+      "expectedSharedPin": "a99845df58ab584a684d77e8f060c25d82e81644",
+      "source": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend"
+    },
+    "firstAttempt": [
+      {
+        "status": "PASS",
+        "name": "One exact final-pin launch and unchanged original references"
+      },
+      {
+        "status": "PASS",
+        "name": "One original controller uses native Models preview"
+      },
+      {
+        "status": "FAIL",
+        "detail": "Exception calling \"FindText\" with \"3\" argument(s): \"Specified method is not supported.\"",
+        "name": "Complete filename text fits and native scrolling retains aligned columns and original row state"
+      },
+      {
+        "status": "PASS",
+        "name": "One bounded failure-state capture for review"
+      },
+      {
+        "status": "PASS",
+        "name": "Restore original Models preferences and horizontal position"
+      }
+    ],
+    "secondAttempt": [
+      {
+        "status": "PASS",
+        "name": "Same exact-pin owned process, preserved attempt 1 evidence and unchanged originals"
+      },
+      {
+        "status": "PASS",
+        "name": "Original controller selection and native preview remain available"
+      },
+      {
+        "detail": "Format header and row element centers are not aligned in physical screen coordinates.",
+        "status": "FAIL",
+        "name": "Filename element bounds fit and native scrolling retains aligned columns, selection and preview"
+      },
+      {
+        "status": "PASS",
+        "name": "Restore original Models preferences and horizontal position"
+      }
+    ],
+    "finalAttempt": [
+      {
+        "name": "Same exact-pin owned process, preserved attempt 1 evidence and unchanged originals",
+        "status": "PASS"
+      },
+      {
+        "name": "Original controller selection and native preview remain available",
+        "status": "PASS"
+      },
+      {
+        "status": "FAIL",
+        "name": "Final strict layout measurements and native scroll continuity; values retained even on failure",
+        "detail": "filename-initial-zero: Filename stretched column edge deltas left=-6, right=0 exceed 2 physical pixels.; format-initial-zero: Button/row center delta is -8 physical pixels; tolerance 2.; format-initial-zero: Nested label/row center delta is -8 physical pixels; tolerance 2.; format-interior-40: Button/row center delta is -8 physical pixels; tolerance 2.; format-interior-40: Nested label/row center delta is -8 physical pixels; tolerance 2.; format-interior-60: Button/row center delta is -8 physical pixels; tolerance 2.; format-interior-60: Nested label/row center delta is -8 physical pixels; tolerance 2.; filename-return-zero: Filename stretched column edge deltas left=-6, right=0 exceed 2 physical pixels."
+      },
+      {
+        "name": "Restore original Models preferences and horizontal position",
+        "status": "PASS"
+      }
+    ],
+    "layout": {
+      "filenameMinimumDip": 220,
+      "samples": [
+        {
+          "headerButton": {
+            "height": 24.0,
+            "width": 218.0,
+            "measurement": "UIA element BoundingRectangle, not glyph range",
+            "type": "ControlType.Button",
+            "name": "File Name",
+            "right": 751.0,
+            "top": 221.0,
+            "left": 533.0,
+            "bottom": 245.0,
+            "automationId": "Models.SortRelativePath",
+            "fullyWithinViewport": true
+          },
+          "horizontalPercent": 0.0,
+          "rightEdgeDelta": 0.0,
+          "leftEdgeDelta": -6.0,
+          "errors": [
+            "Filename stretched column edge deltas left=-6, right=0 exceed 2 physical pixels."
+          ],
+          "label": "filename-initial-zero",
+          "viewport": {
+            "height": 664.0,
+            "width": 451.0,
+            "measurement": "UIA element BoundingRectangle, not glyph range",
+            "type": "ControlType.List",
+            "name": "",
+            "right": 940.0,
+            "top": 257.0,
+            "left": 489.0,
+            "bottom": 921.0,
+            "automationId": "Gallery"
+          },
+          "rowText": {
+            "height": 19.0,
+            "width": 212.0,
+            "measurement": "UIA element BoundingRectangle, not glyph range",
+            "type": "ControlType.Text",
+            "name": "xbcontrl.DDM",
+            "right": 751.0,
+            "top": 276.0,
+            "left": 539.0,
+            "bottom": 295.0,
+            "automationId": "",
+            "fullyWithinViewport": true
+          }
+        },
+        {
+          "rowCenter": 794.0,
+          "headerTextCenter": 786.0,
+          "labelMinusRowCenter": -8.0,
+          "headerText": {
+            "height": 19.0,
+            "width": 46.0,
+            "measurement": "UIA element BoundingRectangle, not glyph range",
+            "type": "ControlType.Text",
+            "name": "Format",
+            "right": 809.0,
+            "top": 224.0,
+            "left": 763.0,
+            "bottom": 243.0,
+            "automationId": "",
+            "fullyWithinViewport": true
+          },
+          "buttonMinusLabelCenter": 0.0,
+          "label": "format-initial-zero",
+          "rowText": {
+            "height": 19.0,
+            "width": 86.0,
+            "measurement": "UIA element BoundingRectangle, not glyph range",
+            "type": "ControlType.Text",
+            "name": "DDM (placed)",
+            "right": 837.0,
+            "top": 276.0,
+            "left": 751.0,
+            "bottom": 295.0,
+            "automationId": "",
+            "fullyWithinViewport": true
+          },
+          "buttonMinusRowCenter": -8.0,
+          "horizontalPercent": 0.0,
+          "headerButton": {
+            "height": 24.0,
+            "width": 70.0,
+            "measurement": "UIA element BoundingRectangle, not glyph range",
+            "type": "ControlType.Button",
+            "name": "Format",
+            "right": 821.0,
+            "top": 221.0,
+            "left": 751.0,
+            "bottom": 245.0,
+            "automationId": "Models.SortFormat",
+            "fullyWithinViewport": true
+          },
+          "viewport": {
+            "height": 664.0,
+            "width": 451.0,
+            "measurement": "UIA element BoundingRectangle, not glyph range",
+            "type": "ControlType.List",
+            "name": "",
+            "right": 940.0,
+            "top": 257.0,
+            "left": 489.0,
+            "bottom": 921.0,
+            "automationId": "Gallery"
+          },
+          "errors": [
+            "Button/row center delta is -8 physical pixels; tolerance 2.",
+            "Nested label/row center delta is -8 physical pixels; tolerance 2."
+          ],
+          "headerCenter": 786.0
+        },
+        {
+          "label": "initial-state",
+          "row": {
+            "selected": true,
+            "name": "xbcontrl.DDM",
+            "check": "On"
+          },
+          "horizontalViewPercent": 68.12688821752266
+        },
+        {
+          "rowCenter": 709.0,
+          "headerTextCenter": 701.0,
+          "labelMinusRowCenter": -8.0,
+          "headerText": {
+            "height": 19.0,
+            "width": 46.0,
+            "measurement": "UIA element BoundingRectangle, not glyph range",
+            "type": "ControlType.Text",
+            "name": "Format",
+            "right": 724.0,
+            "top": 224.0,
+            "left": 678.0,
+            "bottom": 243.0,
+            "automationId": "",
+            "fullyWithinViewport": true
+          },
+          "buttonMinusLabelCenter": 0.0,
+          "label": "format-interior-40",
+          "rowText": {
+            "height": 19.0,
+            "width": 86.0,
+            "measurement": "UIA element BoundingRectangle, not glyph range",
+            "type": "ControlType.Text",
+            "name": "DDM (placed)",
+            "right": 752.0,
+            "top": 276.0,
+            "left": 666.0,
+            "bottom": 295.0,
+            "automationId": "",
+            "fullyWithinViewport": true
+          },
+          "buttonMinusRowCenter": -8.0,
+          "horizontalPercent": 40.0,
+          "headerButton": {
+            "height": 24.0,
+            "width": 70.0,
+            "measurement": "UIA element BoundingRectangle, not glyph range",
+            "type": "ControlType.Button",
+            "name": "Format",
+            "right": 736.0,
+            "top": 221.0,
+            "left": 666.0,
+            "bottom": 245.0,
+            "automationId": "Models.SortFormat",
+            "fullyWithinViewport": true
+          },
+          "viewport": {
+            "height": 664.0,
+            "width": 451.0,
+            "measurement": "UIA element BoundingRectangle, not glyph range",
+            "type": "ControlType.List",
+            "name": "",
+            "right": 940.0,
+            "top": 257.0,
+            "left": 489.0,
+            "bottom": 921.0,
+            "automationId": "Gallery"
+          },
+          "errors": [
+            "Button/row center delta is -8 physical pixels; tolerance 2.",
+            "Nested label/row center delta is -8 physical pixels; tolerance 2."
+          ],
+          "headerCenter": 701.0
+        },
+        {
+          "rowCenter": 667.0,
+          "headerTextCenter": 659.0,
+          "labelMinusRowCenter": -8.0,
+          "headerText": {
+            "height": 19.0,
+            "width": 46.0,
+            "measurement": "UIA element BoundingRectangle, not glyph range",
+            "type": "ControlType.Text",
+            "name": "Format",
+            "right": 682.0,
+            "top": 224.0,
+            "left": 636.0,
+            "bottom": 243.0,
+            "automationId": "",
+            "fullyWithinViewport": true
+          },
+          "buttonMinusLabelCenter": 0.0,
+          "label": "format-interior-60",
+          "rowText": {
+            "height": 19.0,
+            "width": 86.0,
+            "measurement": "UIA element BoundingRectangle, not glyph range",
+            "type": "ControlType.Text",
+            "name": "DDM (placed)",
+            "right": 710.0,
+            "top": 276.0,
+            "left": 624.0,
+            "bottom": 295.0,
+            "automationId": "",
+            "fullyWithinViewport": true
+          },
+          "buttonMinusRowCenter": -8.0,
+          "horizontalPercent": 60.0,
+          "headerButton": {
+            "height": 24.0,
+            "width": 70.0,
+            "measurement": "UIA element BoundingRectangle, not glyph range",
+            "type": "ControlType.Button",
+            "name": "Format",
+            "right": 694.0,
+            "top": 221.0,
+            "left": 624.0,
+            "bottom": 245.0,
+            "automationId": "Models.SortFormat",
+            "fullyWithinViewport": true
+          },
+          "viewport": {
+            "height": 664.0,
+            "width": 451.0,
+            "measurement": "UIA element BoundingRectangle, not glyph range",
+            "type": "ControlType.List",
+            "name": "",
+            "right": 940.0,
+            "top": 257.0,
+            "left": 489.0,
+            "bottom": 921.0,
+            "automationId": "Gallery"
+          },
+          "errors": [
+            "Button/row center delta is -8 physical pixels; tolerance 2.",
+            "Nested label/row center delta is -8 physical pixels; tolerance 2."
+          ],
+          "headerCenter": 659.0
+        },
+        {
+          "rowShift": 42.0,
+          "labelShift": 42.0,
+          "label": "interior-scroll-displacement",
+          "buttonShift": 42.0
+        },
+        {
+          "viewport": {
+            "height": 664.0,
+            "width": 451.0,
+            "measurement": "UIA element BoundingRectangle, not glyph range",
+            "type": "ControlType.List",
+            "name": "",
+            "right": 940.0,
+            "top": 257.0,
+            "left": 489.0,
+            "bottom": 921.0,
+            "automationId": "Gallery"
+          },
+          "header": {
+            "height": 24.0,
+            "width": 106.0,
+            "measurement": "UIA element BoundingRectangle, not glyph range",
+            "type": "ControlType.Button",
+            "name": "Status",
+            "right": 930.0,
+            "top": 221.0,
+            "left": 824.0,
+            "bottom": 245.0,
+            "automationId": "Models.SortStatus"
+          },
+          "label": "rightmost-header",
+          "horizontalPercent": 100.0
+        },
+        {
+          "headerButton": {
+            "height": 24.0,
+            "width": 218.0,
+            "measurement": "UIA element BoundingRectangle, not glyph range",
+            "type": "ControlType.Button",
+            "name": "File Name",
+            "right": 751.0,
+            "top": 221.0,
+            "left": 533.0,
+            "bottom": 245.0,
+            "automationId": "Models.SortRelativePath",
+            "fullyWithinViewport": true
+          },
+          "horizontalPercent": 0.0,
+          "rightEdgeDelta": 0.0,
+          "leftEdgeDelta": -6.0,
+          "errors": [
+            "Filename stretched column edge deltas left=-6, right=0 exceed 2 physical pixels."
+          ],
+          "label": "filename-return-zero",
+          "viewport": {
+            "height": 664.0,
+            "width": 451.0,
+            "measurement": "UIA element BoundingRectangle, not glyph range",
+            "type": "ControlType.List",
+            "name": "",
+            "right": 940.0,
+            "top": 257.0,
+            "left": 489.0,
+            "bottom": 921.0,
+            "automationId": "Gallery"
+          },
+          "rowText": {
+            "height": 19.0,
+            "width": 212.0,
+            "measurement": "UIA element BoundingRectangle, not glyph range",
+            "type": "ControlType.Text",
+            "name": "xbcontrl.DDM",
+            "right": 751.0,
+            "top": 276.0,
+            "left": 539.0,
+            "bottom": 295.0,
+            "automationId": "",
+            "fullyWithinViewport": true
+          }
+        },
+        {
+          "label": "returned-state",
+          "row": {
+            "selected": true,
+            "name": "xbcontrl.DDM",
+            "check": "On"
+          },
+          "horizontalPercent": 0.0
+        }
+      ],
+      "policy": "Strict button/row center comparison retained; nested header-label/row centers checked separately. Measurements survive failure. No glyph-range, all-column or fidelity claim.",
+      "failures": [
+        "filename-initial-zero: Filename stretched column edge deltas left=-6, right=0 exceed 2 physical pixels.",
+        "format-initial-zero: Button/row center delta is -8 physical pixels; tolerance 2.",
+        "format-initial-zero: Nested label/row center delta is -8 physical pixels; tolerance 2.",
+        "format-interior-40: Button/row center delta is -8 physical pixels; tolerance 2.",
+        "format-interior-40: Nested label/row center delta is -8 physical pixels; tolerance 2.",
+        "format-interior-60: Button/row center delta is -8 physical pixels; tolerance 2.",
+        "format-interior-60: Nested label/row center delta is -8 physical pixels; tolerance 2.",
+        "filename-return-zero: Filename stretched column edge deltas left=-6, right=0 exceed 2 physical pixels."
+      ],
+      "tolerancePhysicalPixels": 2,
+      "source": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend",
+      "glyphRangeMeasurement": {
+        "api": "TextPattern.DocumentRange.FindText",
+        "finalHarnessAttempt": true,
+        "screenshotSha256": "66b52a75ecbca9aa489739159a3e6799cb646f3beb0dd88758c17c1fd2542b88",
+        "firstAttemptResultsSha256": "21bc25757862410927c79cf310ed72890908438332d2113982858bc75570c828",
+        "screenshotReview": "Parent independently reviewed attempt 1 capture and reported full File Name and xbcontrl.DDM visible; element bounds do not substitute for glyph measurement",
+        "screenshot": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\imagewriter-shared-png-20261009\\models-filename-layout.png",
+        "secondAttemptResultsSha256": "d98830e41b57bbb67ff5bb09dbfa05374e2617b78ab7f96a75710e3031033262",
+        "newCaptureCount": 0,
+        "status": "UNSUPPORTED",
+        "reason": "Exception calling \"FindText\" with \"3\" argument(s): \"Specified method is not supported.\"",
+        "secondAttemptResults": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\imagewriter-shared-png-20261009\\attempt2-table-gui-results.json",
+        "firstAttemptResults": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\imagewriter-shared-png-20261009\\table-gui-results.json"
+      }
+    },
+    "restoration": {
+      "horizontalPercent": 0.0,
+      "restored": true,
+      "browserMode": "Thumbnails",
+      "errors": [],
+      "paneOrColumnWidthsChanged": false,
+      "exports": 0,
+      "themeOrLanguageChanged": false,
+      "filter": ""
+    },
+    "exit": {
+      "pid": 32548,
+      "exitCode": 0,
+      "exited": "2026-10-09T09:08:24.0084004-05:00",
+      "stderrBytes": 0
+    },
+    "retirement": {
+      "stderrBytes": 0,
+      "inputs": [
+        {
+          "sha256": "6a1b6889692df614278dbc5005b72a72a51b4a5e801b6df88c666d25caf9e9d8",
+          "unchanged": true,
+          "exclusiveRead": true,
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend\\earth.DDM"
+        },
+        {
+          "sha256": "28690224bd78dcfbb125bc07d85fcf7120dfc81a46eeab608623aa1bef28751c",
+          "unchanged": true,
+          "exclusiveRead": true,
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend\\earth.DDX"
+        },
+        {
+          "sha256": "6fcad8439f7bce80145c0edf6df98c87bad89b6d902925d903bb7b3247922cf7",
+          "unchanged": true,
+          "exclusiveRead": true,
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend\\earth.psx"
+        },
+        {
+          "sha256": "a83951cc7e5fdc400889766ea368b8588a53d743fbe25c99909ca8bcd8703227",
+          "unchanged": true,
+          "exclusiveRead": true,
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend\\xbcontrl.DDM"
+        },
+        {
+          "sha256": "92664fc5e84fdb5fbc3867ed4b53e9d4154ccd1b45ddca2ea1648f8641eb4851",
+          "unchanged": true,
+          "exclusiveRead": true,
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend\\xbcontrl.DDX"
+        },
+        {
+          "sha256": "af4a3dad18bb472087768c15bb0ddb614e8a08636eae876dcd57cffee2da7b3e",
+          "unchanged": true,
+          "exclusiveRead": true,
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend\\xbcontrl.PSX"
+        }
+      ],
+      "visualReview": "Parent independently reviewed preserved attempt 1 models-filename-layout.png; glyph-range measurement remains unsupported",
+      "glyphRangeMeasurement": "UNSUPPORTED",
+      "normalClose": true,
+      "checksPassed": false,
+      "previousAttemptFailurePreserved": true,
+      "previousAttemptResults": [
+        "table-gui-results.json",
+        "attempt2-table-gui-results.json"
+      ],
+      "scope": "Filename minimum and native table scrolling with one original controller; no engine-fidelity claim",
+      "preferencesRestored": true,
+      "exitCode": 0
+    },
+    "reviewedCapture": {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\imagewriter-shared-png-20261009\\models-filename-layout.png",
+      "bytes": 235793,
+      "sha256": "66b52a75ecbca9aa489739159a3e6799cb646f3beb0dd88758c17c1fd2542b88"
+    },
+    "visualReview": "Actual original textured controller and complete File Name/xbcontrl.DDM are visible; numeric columns use existing shared horizontal table extent",
+    "glyphRangeMeasurement": "Unsupported TextPattern.FindText preserved; native element bounds and independent screenshot review are separate evidence"
+  },
+  "storage": {
+    "losslessLogs": [
+      {
+        "original": {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\imagewriter-shared-png-20261009\\portable.log",
+          "bytes": 743034,
+          "sha256": "586b154d84ffc2802214c17f758e22fb5fe92b466ebe1b5ca2ac55bb22741d44"
+        },
+        "compressed": {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\imagewriter-shared-png-20261009\\portable.log.gz",
+          "bytes": 24628,
+          "sha256": "f6df9df5c9927f7c510c58ae8aa8c988d971553fea2d0d77331e838454707c6c"
+        },
+        "losslessVerified": true
+      },
+      {
+        "original": {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\imagewriter-shared-png-20261009\\tests.log",
+          "bytes": 245,
+          "sha256": "6387f2c9560b2c47dc1943088bfe653f29d6dd20d8eee9267526b8d312cfb324"
+        },
+        "compressed": {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\imagewriter-shared-png-20261009\\tests.log.gz",
+          "bytes": 170,
+          "sha256": "1c77e8f8c46023691cb22e74bfd55c101cd183fb03d163cb4e1868b58d291648"
+        },
+        "losslessVerified": true
+      },
+      {
+        "original": {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\imagewriter-shared-png-20261009\\memory-tests.log",
+          "bytes": 636,
+          "sha256": "c852d7b12737f009a4c8dd42fceb1cada35776bcbda12cf5d34a224dcfe28e08"
+        },
+        "compressed": {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\imagewriter-shared-png-20261009\\memory-tests.log.gz",
+          "bytes": 420,
+          "sha256": "3ca5726b7fce8db83b6eaef4ec424d5a588424c1beee9531d91193143c009b14"
+        },
+        "losslessVerified": true
+      },
+      {
+        "original": {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\imagewriter-shared-png-20261009\\psp-tests.log",
+          "bytes": 238,
+          "sha256": "96c6fd8057e2c10c32113528b52e37f28d227139f1f19ef06c3e59afaa90433b"
+        },
+        "compressed": {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\imagewriter-shared-png-20261009\\psp-tests.log.gz",
+          "bytes": 172,
+          "sha256": "d403ec3c39c4c81b04c5142767ef685be0d1784ee8b135de8371313efe6c093c"
+        },
+        "losslessVerified": true
+      },
+      {
+        "original": {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\imagewriter-shared-png-20261009\\final-portable.log",
+          "bytes": 1037034,
+          "sha256": "a1077d91681f40f991415862606008f91b7a341bb1c337608693c070a804cede"
+        },
+        "compressed": {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\imagewriter-shared-png-20261009\\final-portable.log.gz",
+          "bytes": 40380,
+          "sha256": "65fb8c2a54baaa74ce7f09fa9cc91a6d49cfc9cd7ecae9c99c9ce23f6feb114f"
+        },
+        "losslessVerified": true
+      },
+      {
+        "original": {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\imagewriter-shared-png-20261009\\windows.log",
+          "bytes": 697496,
+          "sha256": "b12721101925fc44dfb408bf93f0a829beee1e015b987ac5748f6b3d4cc50893"
+        },
+        "compressed": {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\imagewriter-shared-png-20261009\\windows.log.gz",
+          "bytes": 34036,
+          "sha256": "4cf6e80ce6b12cc82ac887213793f8887fbdcdc5bf7a1e8c9a112ece13427897"
+        },
+        "losslessVerified": true
+      },
+      {
+        "original": {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\imagewriter-shared-png-20261009\\final-tests.log",
+          "bytes": 636,
+          "sha256": "9242c7252c5e3c68294295856394aef16f0153ebb40c0654750d672267c9645a"
+        },
+        "compressed": {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\imagewriter-shared-png-20261009\\final-tests.log.gz",
+          "bytes": 420,
+          "sha256": "65777372e4bf248e726a5bea88cb8972f2d582ac5ddcfe7fdede8c694b925bda"
+        },
+        "losslessVerified": true
+      },
+      {
+        "original": {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\imagewriter-shared-png-20261009\\native-tests.log",
+          "bytes": 240,
+          "sha256": "1a1f81e763c2fd1e5eb715c1c1a49e9d1dd441a1337761fc0ffa0e938a3b7afa"
+        },
+        "compressed": {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\imagewriter-shared-png-20261009\\native-tests.log.gz",
+          "bytes": 172,
+          "sha256": "d089e9239720b250a41786bddbe3db3e94ac0f4c9158e036aa7916c22a9e8e2e"
+        },
+        "losslessVerified": true
+      },
+      {
+        "original": {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagewriter-shared-png-20261009\\build.log",
+          "bytes": 426338,
+          "sha256": "eccbec232a8f4e4b21ab12f251d8ffeefd1ebc750fe82cd4c547c7e1fe680c96"
+        },
+        "compressed": {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagewriter-shared-png-20261009\\build.log.gz",
+          "bytes": 23150,
+          "sha256": "1df610bae4a8f1800e781ecbab798b9a60c6c273ae96bed39fa926c80588feb4"
+        },
+        "losslessVerified": true
+      },
+      {
+        "original": {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagewriter-shared-png-20261009\\tests.log",
+          "bytes": 424,
+          "sha256": "1f263a0d78de60e59a83ee52eda8b10602687920b578d87cf60b265a17122d16"
+        },
+        "compressed": {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagewriter-shared-png-20261009\\tests.log.gz",
+          "bytes": 281,
+          "sha256": "736b379525a362d5b91b706b0b6758840834511d18d3be63785aec353fc70bea"
+        },
+        "losslessVerified": true
+      },
+      {
+        "original": {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagewriter-shared-png-20261009\\final-build.log",
+          "bytes": 176844,
+          "sha256": "dc9c208671ebc199b3a9320faf0a731610d834effde215fe8268f4ade08d78c4"
+        },
+        "compressed": {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagewriter-shared-png-20261009\\final-build.log.gz",
+          "bytes": 8230,
+          "sha256": "e58683bfd94460832656f8ba156cfe7eb74818443c7879ac1dc775110324c8f0"
+        },
+        "losslessVerified": true
+      }
+    ],
+    "sourceOrPayloadCopies": false,
+    "exports": 0,
+    "retainedEvidenceBytes": 551704,
+    "retiredCoordinationDrafts": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagewriter-shared-png-20261009\\claim.md",
+        "bytes": 728333,
+        "sha256": "c97c1f97dfbab585283d7b378f830005e52bcb2014289e05fa78e1b5f18e3900",
+        "reason": "Published temporary coordination draft; canonical peer history retained"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagewriter-shared-png-20261009\\claim-table.md",
+        "bytes": 729587,
+        "sha256": "34f4d1717429c20ec5bff4a0ef93e6bc95c9f3476fbe33bcede3474068d69dd3",
+        "reason": "Published temporary coordination draft; canonical peer history retained"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagewriter-shared-png-20261009\\rgb-delivered.md",
+        "bytes": 730808,
+        "sha256": "ace4197d9c5d22e9bd70244f1b68e2f0f8662597990ddc3c8292825c59ce8b68",
+        "reason": "Published temporary coordination draft; canonical peer history retained"
+      }
+    ]
+  },
+  "runtimeRetirement": {
+    "guiProcessAbsent": true,
+    "ownedBuildAndTestResultsTerminal": true,
+    "compilerPipes": [
+      {
+        "name": "multitool-v1-e2f06f93bbfac16e60234f78c83ffbe0",
+        "present": false
+      },
+      {
+        "name": "multitool-v1-d3a7b3c4556ac06a35b9fa6444d04cf4",
+        "present": false
+      }
+    ],
+    "source": "Completed result files and normal launch-supervisor exit; no WSL startup"
+  },
+  "complexityReview": {
+    "sourceHashInvalidatesReview": true,
+    "production": {
+      "callables": [
+        "PngExporter.WritePngRgb",
+        "ImageWriter.WritePng",
+        "ImageWriter.WritePngRgb",
+        "ImageWriter.WritePngToMemory"
+      ],
+      "inputVariables": "P requested pixels; Z encoded bytes; L destination path length; C PNG codec work",
+      "time": "File preflight O(1)+O(L); encoding O(C+Z+filesystem work). Memory API additionally copies O(Z)",
+      "auxiliarySpace": "Borrowed P-sized input; no second RGB/RGBA pixel surface in these wrappers. Encoder compressed workspace remains O(Z); memory API retains O(Z) stream/result",
+      "assumptions": "Stable top-left RGB24 or straight-alpha RGBA8 buffer until synchronous return; dimensions checked before slicing; trailing bytes ignored",
+      "externalCosts": "ImageSharp encoding, scheduling, filesystem staging/rename/cleanup; synchronous wrappers still block their caller",
+      "status": "Reviewed changed production callables including encoder callbacks"
+    },
+    "newTests": {
+      "callables": "Shared six test methods plus constructor/disposal; NMT five memory-test methods plus file constructor, four cases, Write, AssertPixels, AssertOnlyFiles and Dispose",
+      "inputVariables": "P decoded pixels; B encoded fixture bytes; F fixture files; d checkout ancestry; L paths",
+      "time": "Pixel cases O(P+B+codec work); validation O(1); constructor O(d+L); AssertOnlyFiles O(F log F); cleanup O(files+directories)",
+      "auxiliarySpace": "O(P+B+F+L), bounded literal synthetic fixtures; borrowed source copies are test assertions only",
+      "externalCosts": "ImageSharp independent decode, xUnit, directory enumeration and contained fixture cleanup",
+      "status": "Reviewed new tracked test callables; inherited tests and ignored GUI harness/repository-wide review remain open"
+    }
+  },
+  "exceptions": [
+    "Test-only Shared S3877 ownership guard deliberately fails disposal rather than delete an unowned target",
+    "Existing PngExporter S6966 occurs on unchanged code; wider diagnostics remain debt",
+    "Synchronous compatibility APIs remain blocking, with encoder continuations off the UI context"
+  ],
+  "remaining": [
+    "Compressed PNG byte identity and locked regular-file failure parity are unqualified",
+    "ImageSharp compressed workspace and explicit memory-returned PNG remain",
+    "Numeric-column alignment acceptance and native pointer input, DPI/keyboard/long-name cases and engine rendering fidelity remain open",
+    "Coarse Maps eligibility, other archive/media buffering and full M1-M6/TB1-TB6 remain open",
+    "Inherited dirty consumer, not complete clean recursive source/publish/platform/release acceptance"
+  ]
+}

@@ -26,6 +26,23 @@ public sealed class WorldSceneSourceLoweringTests
 
     private static readonly int[] QuadIndices = [0, 1, 2, 0, 2, 3];
 
+    // 1 x 1 RGBA PNGs: opaque green and opaque red.
+    private static readonly byte[] GreenPng =
+    [
+        0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01,
+        0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x44, 0x41,
+        0x54, 0x78, 0xDA, 0x63, 0x60, 0xF8, 0xCF, 0xF0, 0x1F, 0x00, 0x04, 0x01, 0x01, 0xFF, 0xAE, 0xB5, 0x55, 0xF5, 0x00, 0x00,
+        0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82
+    ];
+
+    private static readonly byte[] RedPng =
+    [
+        0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01,
+        0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x44, 0x41,
+        0x54, 0x78, 0xDA, 0x63, 0xF8, 0xCF, 0xC0, 0xF0, 0x1F, 0x00, 0x05, 0x00, 0x01, 0xFF, 0x56, 0xC7, 0x2F, 0x0D, 0x00, 0x00,
+        0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82
+    ];
+
     // XnGine-like quantized plane normals: squared lengths 1.0050, 0.9910 and exactly one.
     private static readonly Vector3[] QuadNormals =
         [new(0, 0, 1.0025f), new(0, 0, 0.9955f), new(0, 0, 1), new(0, 0.6f, 0.8f * 1.003f)];
@@ -241,6 +258,150 @@ public sealed class WorldSceneSourceLoweringTests
         Assert.Throws<ArgumentNullException>(() => WorldSceneSourceLowering.Lower(null!, cancellationToken: token));
         Assert.Throws<OperationCanceledException>(() =>
             WorldSceneSourceLowering.Lower(Fixture(), cancellationToken: new CancellationToken(true)));
+    }
+
+    /// <summary>
+    ///     Each source-form image becomes a legacy PNG of the payload the GLB writer copies, in the writer's order: a
+    ///     standard PNG beside a native original, a derivation's PNG when there is no standard payload, a derived image's
+    ///     produced PNG, and a PNG original itself; a legacy image is shared, names and extras are kept, and the content is
+    ///     the selected payload byte for byte. The source images refuse the copy the native texture preparation makes.
+    /// </summary>
+    [Fact]
+    public void LowersSourceImagesToThePngTheWriterCopies()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var legacy = new SceneImage("legacy", RedPng);
+        SceneImage[] images =
+        [
+            legacy,
+            Image("standard", new SceneImageSource("TEXTURE.nnn", Descriptor(), Payload("TEXTURE.nnn", [1, 2, 3]),
+                standardPayload: Standard(GreenPng), origin: SceneImageOrigin.SourceReference)),
+            Image("recovery", new SceneImageSource("BSI", Descriptor(), Payload("BSI", [4, 5]),
+                derivation: Derivation(GreenPng), origin: SceneImageOrigin.SourceReference)),
+            Image("derived", new SceneImageSource("png", Descriptor(), null, derivation: Derivation(GreenPng),
+                origin: SceneImageOrigin.Derived)),
+            Image("original", new SceneImageSource("image/png", Descriptor(), Payload("image/png", GreenPng),
+                origin: SceneImageOrigin.SourceReference))
+        ];
+        var source = WithImages(images);
+        Assert.All(images.Skip(1), static image => Assert.Throws<InvalidOperationException>(image.CopyContent));
+
+        var lowering = WorldSceneSourceLowering.Lower(source, "images", token);
+        Assert.True(lowering.IsLowered);
+        Assert.Equal(4, lowering.LoweredImageCount);
+        Assert.Equal(0, lowering.LoweredPrimitiveCount);
+        var lowered = lowering.Document.Images;
+        Assert.Same(legacy, lowered[0]);
+        Assert.Same(source.Meshes[0], lowering.Document.Meshes[0]);
+        for (var index = 1; index < lowered.Count; index++)
+        {
+            Assert.Null(lowered[index].Source);
+            Assert.Equal(images[index].Name, lowered[index].Name);
+            Assert.Equal(images[index].ExtrasJson, lowered[index].ExtrasJson);
+            Assert.Equal(GreenPng, lowered[index].CopyContent());
+        }
+    }
+
+    /// <summary>
+    ///     What a legacy PNG cannot carry exactly is refused, naming the model and image: display transforms,
+    ///     premultiplied or auxiliary alpha, a selected DDS payload (the writer converts it; this lowering does not
+    ///     decode), and absent content. Control for the selection order: a native original with a DDS standard payload
+    ///     and a PNG derivation is refused, because the writer takes the standard payload; the same image with a PNG
+    ///     standard payload lowers to the standard bytes, not the derivation's.
+    /// </summary>
+    [Fact]
+    public void RefusesImagesItCannotLowerExactly()
+    {
+        var token = TestContext.Current.CancellationToken;
+        AssertImageRefused(new SceneImageSource("TEXTURE.nnn", Descriptor(), Payload("TEXTURE.nnn", [1]),
+            standardPayload: Standard(GreenPng), displayTransforms: [new SceneNormalZReconstruction()],
+            origin: SceneImageOrigin.SourceReference), "display transforms", token);
+        AssertImageRefused(new SceneImageSource("TEXTURE.nnn", Descriptor(SceneAlphaMeaning.Premultiplied),
+            Payload("TEXTURE.nnn", [1]), standardPayload: Standard(GreenPng),
+            origin: SceneImageOrigin.SourceReference), "Premultiplied alpha", token);
+        AssertImageRefused(new SceneImageSource("TEXTURE.nnn", Descriptor(SceneAlphaMeaning.Auxiliary),
+            Payload("TEXTURE.nnn", [1]), standardPayload: Standard(GreenPng),
+            origin: SceneImageOrigin.SourceReference), "Auxiliary alpha", token);
+        AssertImageRefused(new SceneImageSource("dds", Descriptor(), Payload("dds", [0x44, 0x44, 0x53, 0x20]),
+            origin: SceneImageOrigin.SourceReference), "a dds payload", token);
+        AssertImageRefused(new SceneImageSource("TEXTURE.nnn", Descriptor(), null, missingReason: "not shipped",
+            origin: SceneImageOrigin.SourceReference), "has no content (not shipped)", token);
+        AssertImageRefused(new SceneImageSource("TEXTURE.nnn", Descriptor(), Payload("TEXTURE.nnn", [1]),
+            standardPayload: new SceneStandardImagePayload(Payload("image/vnd-ms.dds", [0x44]), Descriptor(), "dds",
+                "fixture"), derivation: Derivation(GreenPng), origin: SceneImageOrigin.SourceReference),
+            "a image/vnd-ms.dds payload", token);
+
+        var control = WithImages([
+            Image("both", new SceneImageSource("TEXTURE.nnn", Descriptor(), Payload("TEXTURE.nnn", [1]),
+                standardPayload: Standard(RedPng), derivation: Derivation(GreenPng),
+                origin: SceneImageOrigin.SourceReference))
+        ]);
+        var lowered = WorldSceneSourceLowering.Lower(control, cancellationToken: token).Document.Images[0];
+        Assert.Equal(RedPng, lowered.CopyContent());
+    }
+
+    /// <summary>Lowers a one-image document expecting a refusal that names the model and image and contains a phrase.</summary>
+    /// <param name="source">The image source.</param>
+    /// <param name="phrase">A phrase of the refusal.</param>
+    /// <param name="token">The test's cancellation.</param>
+    private static void AssertImageRefused(SceneImageSource source, string phrase, CancellationToken token)
+    {
+        var document = WithImages([Image("bad", source)]);
+        var failure = Assert.Throws<NotSupportedException>(() => WorldSceneSourceLowering.Lower(document, "key", token));
+        Assert.StartsWith("World model 'key' image 0 ('bad')", failure.Message, StringComparison.Ordinal);
+        Assert.Contains(phrase, failure.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>A source image with recognisable extras.</summary>
+    /// <param name="name">The image name.</param>
+    /// <param name="source">The image source.</param>
+    /// <returns>The image.</returns>
+    private static SceneImage Image(string name, SceneImageSource source)
+    {
+        return new SceneImage(name, source, "{\"image\":\"" + name + "\"}");
+    }
+
+    /// <summary>A payload in a container.</summary>
+    /// <param name="container">The container.</param>
+    /// <param name="bytes">The content.</param>
+    /// <returns>The payload.</returns>
+    private static SceneImagePayload Payload(string container, byte[] bytes)
+    {
+        return new SceneImagePayload(container, bytes);
+    }
+
+    /// <summary>A PNG standard payload.</summary>
+    /// <param name="png">The PNG bytes.</param>
+    /// <returns>The standard payload.</returns>
+    private static SceneStandardImagePayload Standard(byte[] png)
+    {
+        return new SceneStandardImagePayload(Payload("png", png), Descriptor(), "decoded to PNG", "fixture");
+    }
+
+    /// <summary>A frame-0 style derivation carrying a PNG payload.</summary>
+    /// <param name="png">The PNG bytes.</param>
+    /// <returns>The derivation.</returns>
+    private static SceneImageDerivation Derivation(byte[] png)
+    {
+        return new SceneImageDerivation("fixture.frame0", [], payload: Payload("png", png), descriptor: Descriptor());
+    }
+
+    /// <summary>A descriptor declaring only an alpha meaning.</summary>
+    /// <param name="alpha">The alpha meaning.</param>
+    /// <returns>The descriptor.</returns>
+    private static SceneTextureDescriptor Descriptor(SceneAlphaMeaning alpha = SceneAlphaMeaning.Opaque)
+    {
+        return new SceneTextureDescriptor(alphaMeaning: alpha);
+    }
+
+    /// <summary>A one-node document over a plain triangle whose material samples nothing, carrying the given images.</summary>
+    /// <param name="images">The images.</param>
+    /// <returns>The document.</returns>
+    private static ModelDocument WithImages(SceneImage[] images)
+    {
+        return new ModelDocument("fixture", "images", [new SceneDefinition("main", [0])],
+            [new SceneNode("only", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("mesh", [Plain()])],
+            images: images);
     }
 
     /// <summary>Lowers a document expecting a refusal that names the model key and contains a phrase.</summary>

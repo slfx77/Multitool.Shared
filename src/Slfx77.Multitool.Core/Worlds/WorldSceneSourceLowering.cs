@@ -7,8 +7,8 @@ using Slfx77.Multitool.Core.Models;
 namespace Slfx77.Multitool.Core.Worlds;
 
 /// <summary>
-///     Lowers a world model's source geometry forms, which the shared native scene stack refuses at pose admission, to the
-///     portable form the stack draws, without changing what a world view draws.
+///     Lowers a world model's source geometry forms and source images, which the shared native scene stack refuses at pose
+///     admission and texture preparation, to the portable form the stack draws, without changing what a world view draws.
 /// </summary>
 /// <remarks>
 ///     <para>
@@ -27,12 +27,23 @@ namespace Slfx77.Multitool.Core.Worlds;
 ///         twice over.
 ///     </para>
 ///     <para>
+///         Per image, a source-form image (an original in its native container, such as an XnGine TEXTURE record or a
+///         Shadowkey texture, with a PNG beside it) becomes a legacy PNG image of exactly the bytes the GLB writer copies
+///         for it ("png-copy"), chosen in the writer's order: a derived image's produced payload; otherwise the original
+///         when it is PNG, else a PNG or DDS standard payload, else, when neither is a PNG, DDS or TGA container, a
+///         derivation's payload. The native stack's texture preparation copies only legacy PNG content ("Source images
+///         require explicit lowering before copying legacy PNG content"); the image name and extras are kept, and the
+///         source's palette reference and provenance are not carried.
+///     </para>
+///     <para>
 ///         It refuses rather than approximates (<see cref="NotSupportedException" />, naming the model, mesh and
 ///         primitive): a primary color stream (its values would have to replace the vertex colors), a purpose other than
 ///         <see cref="ScenePrimitivePurpose.Render" /> (such geometry is not drawn, and removing it would renumber the
 ///         mesh), a zero vertex normal on a rescaled primitive (there is no direction to keep), and a rescale on a
-///         primitive with morph targets or tangents (their deltas and frames are authored against the source amplitude).
-///         Everything else (vertex order, triangles, positions, colors, texture coordinates, skins, materials, images,
+///         primitive with morph targets or tangents (their deltas and frames are authored against the source amplitude);
+///         and, naming the model and image, a source image whose selected payload is not PNG (a DDS or TGA would need a
+///         decode this lowering does not do), one with display transforms, and premultiplied or auxiliary alpha.
+///         Everything else (vertex order, triangles, positions, colors, texture coordinates, skins, materials, samplers,
 ///         nodes, scenes, layer sets) is shared or copied unchanged, and the lowered document is the source itself when
 ///         nothing applies. This is interim, like <see cref="WorldSceneLayerLowering" />: the consumer's own renderer
 ///         replaces the shared default presenter later.
@@ -62,6 +73,7 @@ public sealed class WorldSceneSourceLowering
         MinimumRenormalizedLengthSquared = counts.Normals > 0 ? counts.MinimumLengthSquared : null;
         MaximumRenormalizedLengthSquared = counts.Normals > 0 ? counts.MaximumLengthSquared : null;
         ExtrasCharacterCount = counts.Extras;
+        LoweredImageCount = counts.Images;
     }
 
     /// <summary>Gets the source document.</summary>
@@ -100,6 +112,9 @@ public sealed class WorldSceneSourceLowering
     /// <summary>Gets the length, in UTF-16 characters, of the document extras the lowered document does not carry.</summary>
     public int ExtrasCharacterCount { get; }
 
+    /// <summary>Gets the number of source-form images replaced by a legacy PNG of their selected payload.</summary>
+    public int LoweredImageCount { get; }
+
     /// <summary>Gets whether <see cref="Document" /> is a lowered copy.</summary>
     public bool IsLowered => !ReferenceEquals(Source, Document);
 
@@ -109,7 +124,7 @@ public sealed class WorldSceneSourceLowering
     /// <param name="cancellationToken">Checked while walking meshes, primitives and vertices.</param>
     /// <returns>The lowering, whose <see cref="Document" /> carries no source geometry form.</returns>
     /// <exception cref="ArgumentNullException">The document is null.</exception>
-    /// <exception cref="NotSupportedException">A primitive carries a form the lowering cannot lower exactly.</exception>
+    /// <exception cref="NotSupportedException">A primitive or an image carries a form the lowering cannot lower exactly.</exception>
     /// <exception cref="OperationCanceledException">The lowering was canceled.</exception>
     public static WorldSceneSourceLowering Lower(ModelDocument document, string? modelKey = null,
         CancellationToken cancellationToken = default)
@@ -139,12 +154,14 @@ public sealed class WorldSceneSourceLowering
             meshes[meshIndex] = new SceneMesh(mesh.Name, primitives, mesh.ExtrasJson, mesh.MorphWeights);
         }
 
+        var images = LowerImages(document, label, counts, cancellationToken);
         counts.Extras = document.ExtrasJson?.Length ?? 0;
-        if (meshes is null && document.ExtrasJson is null)
+        if (meshes is null && images is null && document.ExtrasJson is null)
             return new WorldSceneSourceLowering(document, document, modelKey, counts);
         cancellationToken.ThrowIfCancellationRequested();
         var result = new ModelDocument(document.SourceFormat, document.Name, document.Scenes, document.Nodes,
-                meshes ?? document.Meshes, document.Materials, document.Images, document.Samplers, document.Animations,
+                meshes ?? document.Meshes, document.Materials, images ?? document.Images, document.Samplers,
+                document.Animations,
                 document.DefaultSceneIndex, document.SourceIdentity, null, document.Skins, document.Diagnostics,
                 document.Units, document.SourceBasis, document.NativeStates, document.LayerSets, document.Palettes,
                 document.Cameras)
@@ -225,6 +242,83 @@ public sealed class WorldSceneSourceLowering
         return vertices;
     }
 
+    /// <summary>Replaces each source-form image by a legacy PNG of the payload the GLB writer copies, or returns null.</summary>
+    /// <param name="document">The model.</param>
+    /// <param name="label">The model key or name, for refusals.</param>
+    /// <param name="counts">The running counts.</param>
+    /// <param name="cancellationToken">Checked per image.</param>
+    /// <returns>The image list with lowered copies, or null when no image is in source form.</returns>
+    /// <exception cref="NotSupportedException">An image's form cannot be carried by a legacy PNG exactly.</exception>
+    private static SceneImage[]? LowerImages(ModelDocument document, string label, Tally counts,
+        CancellationToken cancellationToken)
+    {
+        SceneImage[]? images = null;
+        for (var index = 0; index < document.Images.Count; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var image = document.Images[index];
+            if (image.Source is not { } source) continue;
+            if (source.DisplayTransforms.Count != 0)
+                throw RefuseImage(label, index, image, "declares display transforms, which a legacy PNG cannot carry");
+            if (source.Descriptor.AlphaMeaning is SceneAlphaMeaning.Premultiplied or SceneAlphaMeaning.Auxiliary)
+                throw RefuseImage(label, index, image,
+                    "declares " + source.Descriptor.AlphaMeaning + " alpha, which a legacy PNG cannot carry");
+            var payload = SelectPayload(source) ??
+                          throw RefuseImage(label, index, image, "has no content (" + source.MissingReason + ")");
+            if (!IsContainer(payload.Container, "png"))
+                throw RefuseImage(label, index, image, "would be copied from a " + payload.Container +
+                                                       " payload, which needs a decode this lowering does not do");
+            images ??= [.. document.Images];
+            images[index] = new SceneImage(image.Name, payload.Content, image.ExtrasJson);
+            counts.Images++;
+        }
+
+        return images;
+    }
+
+    /// <summary>
+    ///     The payload the GLB writer selects for a source image (<c>ModelGltfImages</c>, kept in the same order): a derived
+    ///     image's produced payload; otherwise the original, replaced by a PNG or DDS standard payload when the original is
+    ///     not PNG, then by a derivation's payload when the choice is still no PNG, DDS or TGA container.
+    /// </summary>
+    /// <param name="source">The image source.</param>
+    /// <returns>The selected payload, or null when the content is unresolved.</returns>
+    private static SceneImagePayload? SelectPayload(SceneImageSource source)
+    {
+        if (source.Origin == SceneImageOrigin.Derived) return source.Derivation?.Payload;
+        if (source.Original is not { } payload) return null;
+        if (!IsContainer(payload.Container, "png") && source.StandardPayload?.Payload is { } standard &&
+            (IsContainer(standard.Container, "png") || IsContainer(standard.Container, "dds")))
+            payload = standard;
+        if (!IsContainer(payload.Container, "png") && !IsContainer(payload.Container, "dds") &&
+            !IsContainer(payload.Container, "tga") && source.Derivation?.Payload is { } recovery)
+            payload = recovery;
+        return payload;
+    }
+
+    /// <summary>The writer's explicit container aliases: the bare format or its image/ media type (and DDS/TGA's own).</summary>
+    /// <param name="container">The declared container.</param>
+    /// <param name="format">png, dds or tga.</param>
+    private static bool IsContainer(string container, string format)
+    {
+        return container.Equals(format, StringComparison.OrdinalIgnoreCase) ||
+               container.Equals("image/" + format, StringComparison.OrdinalIgnoreCase) ||
+               format == "dds" && container.Equals("image/vnd-ms.dds", StringComparison.OrdinalIgnoreCase) ||
+               format == "tga" && container.Equals("image/x-tga", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Builds the refusal for an image the lowering cannot lower exactly.</summary>
+    /// <param name="label">The model key or name.</param>
+    /// <param name="index">The image index.</param>
+    /// <param name="image">The image.</param>
+    /// <param name="reason">What it carries, as a predicate.</param>
+    /// <returns>The exception to throw.</returns>
+    private static NotSupportedException RefuseImage(string label, int index, SceneImage image, string reason)
+    {
+        return new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
+            $"World model '{label}' image {index} ('{image.Name}') {reason}."));
+    }
+
     /// <summary>Builds the refusal for a primitive the lowering cannot lower exactly.</summary>
     /// <param name="site">Where the primitive is.</param>
     /// <param name="primitive">The primitive.</param>
@@ -271,5 +365,8 @@ public sealed class WorldSceneSourceLowering
 
         /// <summary>Gets or sets the document extras characters dropped.</summary>
         public int Extras { get; set; }
+
+        /// <summary>Gets or sets the source images lowered to legacy PNG.</summary>
+        public int Images { get; set; }
     }
 }

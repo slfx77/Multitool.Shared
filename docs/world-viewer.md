@@ -535,10 +535,21 @@ presenter, the Core logic both rely on, and a ControlGallery probe.
   exceeded `ModelCompositionMetadata`'s one Mi source-character budget. It refuses, naming the
   model, mesh and primitive, what it cannot lower exactly: a primary color stream, a non-render
   purpose, a zero vertex normal, and a rescale with morph targets or tangents. The presenter
-  records each lowered model in `SourceLowerings` and notes "N source primitives were lowered to
-  their drawn form" on the scene. Nothing drawn changes, and no Scenes file or validation
-  changed; like the layer policy, it goes with this presenter when the consumer's renderer
-  replaces it.
+  records each lowered model in `SourceLowerings` and notes "Source forms were lowered to what is
+  drawn" on the scene. Nothing drawn changes, and no Scenes file or validation changed; like the
+  layer policy, it goes with this presenter when the consumer's renderer replaces it.
+- Source images are lowered in the same pass (follow-up, October 9, 2026), because the native
+  texture preparation copies only legacy PNG content (`SceneTexturePixels` -> `SceneImage.CopyContent`:
+  "Source images require explicit lowering before copying legacy PNG content"), the next refusal
+  every classic world met once its geometry was lowered. Every classic image is a native original
+  (IMG, SET, TEXTURE.nnn, BSI, Shadowkey skin and ZTX textures) with a standard PNG payload or a
+  `bmt.xngine.frame0` derivation carrying a PNG, no display transforms, alpha Opaque, Straight or
+  Coverage. Each becomes a legacy PNG image of exactly the bytes the GLB writer copies for it,
+  selected in the writer's order (`ModelGltfImages`: a derived image's payload; else the original,
+  replaced by a PNG or DDS standard payload when the original is not PNG, then by a derivation's
+  payload when the choice is still no PNG, DDS or TGA container). A selected DDS or TGA payload
+  (which the writer converts), display transforms and premultiplied or auxiliary alpha are refused
+  by name. The image's name and extras are kept; its palette reference is not carried.
 - `Core/Worlds/WorldSceneCameraPlan`: units with provenance scale the World tab's camera
   constants to their physical size (exactly the Bethesda values for Bethesda units, a 1.6 m
   eye for meters); unknown units scale with the scene. The start camera is the document's

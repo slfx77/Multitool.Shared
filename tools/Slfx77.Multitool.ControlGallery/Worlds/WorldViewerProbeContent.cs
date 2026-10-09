@@ -17,8 +17,9 @@ namespace Slfx77.Multitool.ControlGallery.Worlds;
 ///     ground, and an exclusive group whose first alternative is default-on, so the world view must lower it (every
 ///     set drawn, the group at its default) before the native scene stack admits it. Its ground slab also keeps its
 ///     source as an XnGine reader does (one four-corner face, point identities, a plane-ordinal face stream, authored
-///     normal provenance and quantized normals of squared length 1.006) and the model carries composition-shaped
-///     extras, so the world view must also lower its source forms (<see cref="WorldSceneSourceLowering" />).
+///     normal provenance and quantized normals of squared length 1.006) and samples a source-form image (a native
+///     original beside a standard PNG of one green texel), and the model carries composition-shaped extras, so the world
+///     view must also lower its source forms and images (<see cref="WorldSceneSourceLowering" />).
 /// </remarks>
 internal sealed class WorldViewerProbeContent : IWorldSceneContentProvider
 {
@@ -60,6 +61,15 @@ internal sealed class WorldViewerProbeContent : IWorldSceneContentProvider
 
     /// <summary>The layered model's extras, shaped like a composed model's metadata.</summary>
     internal const string LayeredExtras = "{\"multitoolComposition\":{\"version\":2,\"sources\":[],\"placements\":[]}}";
+
+    // A 1 x 1 opaque green PNG: the ground texture's standard payload.
+    private static readonly byte[] GroundPng =
+    [
+        0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01,
+        0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x44, 0x41,
+        0x54, 0x78, 0xDA, 0x63, 0x60, 0xF8, 0xCF, 0xF0, 0x1F, 0x00, 0x04, 0x01, 0x01, 0xFF, 0xAE, 0xB5, 0x55, 0xF5, 0x00, 0x00,
+        0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82
+    ];
 
     private static readonly Vector4 BoxColor = new(.85f, .62f, .32f, 1);
     private static readonly Vector4 GroundColor = new(.2f, .8f, .2f, 1);
@@ -132,10 +142,12 @@ internal sealed class WorldViewerProbeContent : IWorldSceneContentProvider
             ],
             [
                 new SceneMaterial("body", BoxColor, doubleSided: true, unlit: false),
-                new SceneMaterial("ground", GroundColor, doubleSided: true, unlit: false),
+                new SceneMaterial("ground", GroundColor, new SceneTextureBinding(0, 0), doubleSided: true,
+                    unlit: false),
                 new SceneMaterial("variant-a", VariantAColor, doubleSided: true, unlit: false),
                 new SceneMaterial("variant-b", VariantBColor, doubleSided: true, unlit: false)
             ],
+            [GroundImage()], [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)],
             sourceIdentity: "world-viewer-probe:layered", extrasJson: LayeredExtras,
             layerSets:
             [
@@ -196,6 +208,21 @@ internal sealed class WorldViewerProbeContent : IWorldSceneContentProvider
             ],
             NormalProvenance = new SceneNormalProvenance(SceneNormalProvenanceKind.Authored)
         };
+    }
+
+    /// <summary>
+    ///     The ground's texture as a classic reader keeps it: the original in its native container, with a standard PNG
+    ///     payload of one green texel beside it (what the GLB writer copies and the world view must draw).
+    /// </summary>
+    /// <returns>The image.</returns>
+    private static SceneImage GroundImage()
+    {
+        var descriptor = new SceneTextureDescriptor(1, 1, alphaMeaning: SceneAlphaMeaning.Opaque);
+        var standard = new SceneStandardImagePayload(new SceneImagePayload("png", GroundPng), descriptor,
+            "decoded to PNG", "world-viewer probe");
+        return new SceneImage("ground", new SceneImageSource("probe.texture", descriptor,
+            new SceneImagePayload("probe.texture", [1, 0, 0, 0]), standardPayload: standard,
+            origin: SceneImageOrigin.SourceReference));
     }
 
     /// <summary>Builds a horizontal square: two counterclockwise triangles facing up.</summary>

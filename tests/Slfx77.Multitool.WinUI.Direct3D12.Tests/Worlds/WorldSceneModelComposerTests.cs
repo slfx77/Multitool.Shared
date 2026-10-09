@@ -23,8 +23,9 @@ public sealed class WorldSceneModelComposerTests
     private const string LegacyRefusal =
         "Source layer sets require explicit model-writer lowering before legacy scene interpretation.";
 
+    // The validator checks images before geometry, so a model carrying both source forms is refused for its image first.
     private const string SourceRefusal =
-        "Source geometry requires explicit lowering before legacy scene validation or pose evaluation.";
+        "Source images require explicit model-writer lowering before legacy scene interpretation.";
 
     private const string PlainKey = "plain";
     private const string LayeredKey = "layered";
@@ -123,8 +124,9 @@ public sealed class WorldSceneModelComposerTests
     }
 
     /// <summary>
-    ///     A model with source geometry forms, quantized vertex normals and extras is lowered once before it is composed:
-    ///     the composed document is admitted, the lowering is recorded with its key, and the placements share it.
+    ///     A model with source geometry forms, quantized vertex normals, a source-form image and extras is lowered once
+    ///     before it is composed: the composed document is admitted, the lowering is recorded with its key, and the
+    ///     placements share it.
     /// </summary>
     /// <remarks>Control: composing the same placements without the lowering is refused by the same validation.</remarks>
     [Fact]
@@ -150,6 +152,8 @@ public sealed class WorldSceneModelComposerTests
         Assert.Equal(1, lowering.NormalProvenanceCount);
         Assert.Equal(2, lowering.RenormalizedNormalCount);
         Assert.Equal(SourcedExtras.Length, lowering.ExtrasCharacterCount);
+        Assert.Equal(1, lowering.LoweredImageCount);
+        Assert.All(map.Document.Images, static image => Assert.Null(image.Source));
         Assert.Equal(1, content.Loads[SourcedKey]);
         Assert.All(map.Document.Meshes.SelectMany(static mesh => mesh.Primitives), static primitive =>
         {
@@ -258,6 +262,19 @@ public sealed class WorldSceneModelComposerTests
             };
         }
 
+        /// <summary>A source-form image as a classic reader keeps it: a native original beside a standard PNG payload.</summary>
+        /// <returns>The image.</returns>
+        private static SceneImage SourceImage()
+        {
+            byte[] png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+            var descriptor = new SceneTextureDescriptor();
+            var standard = new SceneStandardImagePayload(new SceneImagePayload("png", png), descriptor, "decoded",
+                "fixture");
+            return new SceneImage("texture", new SceneImageSource("fixture.texture", descriptor,
+                new SceneImagePayload("fixture.texture", [1, 2]), standardPayload: standard,
+                origin: SceneImageOrigin.SourceReference));
+        }
+
         /// <summary>Gets the one-node model without layer sets.</summary>
         internal ModelDocument Plain { get; } = new("fixture", "plain", [new SceneDefinition("main", [0])],
             [new SceneNode("plain", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("triangle", [Triangle()])]);
@@ -284,7 +301,7 @@ public sealed class WorldSceneModelComposerTests
         /// <summary>Gets the one-node model with source geometry forms, quantized normals and composition-shaped extras.</summary>
         internal ModelDocument Sourced { get; } = new("fixture", "sourced", [new SceneDefinition("main", [0])],
             [new SceneNode("sourced", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("plane", [Quantized()])],
-            extrasJson: SourcedExtras);
+            images: [SourceImage()], extrasJson: SourcedExtras);
 
         /// <summary>Gets the loads per key.</summary>
         internal Dictionary<string, int> Loads { get; } = new(StringComparer.Ordinal);

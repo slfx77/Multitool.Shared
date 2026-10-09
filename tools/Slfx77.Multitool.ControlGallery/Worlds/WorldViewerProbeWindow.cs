@@ -461,16 +461,17 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
             source is
             {
                 IsLowered: true, LoweredPrimitiveCount: 1, FaceListCount: 1, PointIndexCount: 1, AttributeStreamCount: 1,
-                NormalProvenanceCount: 1, RenormalizedNormalCount: 4
-            } && source.ModelKey == WorldViewerProbeContent.LayeredKey &&
+                NormalProvenanceCount: 1, RenormalizedNormalCount: 4, LoweredImageCount: 1
+            } && source.ModelKey == WorldViewerProbeContent.LayeredKey && source.Document.Images[0].Source is null &&
             source.ExtrasCharacterCount == WorldViewerProbeContent.LayeredExtras.Length &&
             source.Document.ExtrasJson is null,
             Format(
-                $"lowerings={presenter.SourceLowerings.Count}; primitives={source?.LoweredPrimitiveCount}; normals={source?.RenormalizedNormalCount}; extras={source?.ExtrasCharacterCount}"));
+                $"lowerings={presenter.SourceLowerings.Count}; primitives={source?.LoweredPrimitiveCount}; normals={source?.RenormalizedNormalCount}; images={source?.LoweredImageCount}; extras={source?.ExtrasCharacterCount}"));
         _trace.Check("source-lowering-noted-on-scene",
             note is { Visibility: Visibility.Visible } &&
-            note.Text.Contains("1 source primitives were lowered to their drawn form", StringComparison.Ordinal) &&
-            note.Text.Contains("4 vertex normals rescaled to unit length", StringComparison.Ordinal),
+            note.Text.Contains("Source forms were lowered to what is drawn: 1 primitives", StringComparison.Ordinal) &&
+            note.Text.Contains("4 vertex normals rescaled to unit length", StringComparison.Ordinal) &&
+            note.Text.Contains("and 1 images", StringComparison.Ordinal),
             Format($"note={note?.Text}"));
 
         var terrain = await ReadScenePixelAsync(presenter,

@@ -10,7 +10,26 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current NMT tool-localization checkpoint (October 9):** NMT **ba2b3c3e** is committed;
+**Current NMT route/status checkpoint (October 9):** NMT **2fa1a324** is committed;
+exact recorded/working Shared **eb59dad4** remains unchanged. Seven retained Explore
+panes now use Shared registered routes and one `WorkspaceContent` grid; Archive,
+Unpacker and Hash Reviewer remain independent. Settled presentation determines
+which pane's retained status is visible. Source/request scopes reject obsolete
+callbacks; retained jobs keep terminal authority after source replacement and
+normal worker cleanup. Accepted Unpack status survives a canceled later picker,
+and archive retirement diagnostics survive successful source publication.
+Final Windows Release Full **338 warnings/0 errors**, 22 sources/28 locks fixed,
+committed-source correspondence and actual payload hash recorded. The 10
+affected-file diagnostics are retained legacy findings, not zero diagnostic debt.
+First-build findings and both reviewed lifetime repairs remain in the receipt.
+No new portable build (all changed files are Windows App source), GUI interaction,
+test-suite rerun, backup or payload copy. Completed logs are compressed and
+byte-verified, freeing **500,847 bytes**. Native route/status interaction and
+Shared `NativeScenePresenter` internal request-status admission remain open;
+the broader M1-M6/TB1-TB6/fidelity/quality/licensing/platform/release gates remain.
+[Receipt](docs/validation/nmt-settled-status-20261009.md).
+
+**Previous NMT tool-localization checkpoint (October 9):** NMT **ba2b3c3e** is committed;
 exact recorded/working Shared **eb59dad4** and Shared runtime are unchanged.
 Archive pane-authored rejections use keyed messages while reader diagnostics stay
 raw. Unpacker refreshes retained rows, counts, progress and terminal messages through

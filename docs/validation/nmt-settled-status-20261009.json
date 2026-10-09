@@ -1,0 +1,1209 @@
+{
+  "component": "NMT registered Explore routes and scoped workflow status",
+  "date": "2026-10-09",
+  "implementation": "committed",
+  "consumerIntegration": "actual Windows Release consumer compiled",
+  "acceptance": "partial; native navigation/status interaction remains open",
+  "nmtCommit": "2fa1a3248f0fe42fee08d3f89c16cd621d139669",
+  "sharedPin": "eb59dad449d7761341b38f72d3dac42bcb45097e",
+  "sharedRuntimeChanged": false,
+  "scope": {
+    "sources": [
+      {
+        "path": "src/NeversoftMultitool/App/MainWindow.xaml.cs",
+        "sha256": "4d83454cba96f26a3d80daca8b8d5b549c9708d346eeb95f10c8e73379ec131b",
+        "committedBlobNormalizedEqual": true
+      },
+      {
+        "path": "src/NeversoftMultitool/App/ExploreWorkspace.cs",
+        "sha256": "b33357b75add40608260c947e2c00f996b1edd673d5e47e488dd2db845806bbc",
+        "committedBlobNormalizedEqual": true
+      },
+      {
+        "path": "src/NeversoftMultitool/App/ExploreView.cs",
+        "sha256": "83df66544bad85991c0eadf996de2f84a5b5ad5bab15e3865ecb8f042a8ec985",
+        "committedBlobNormalizedEqual": true
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/TextureTab.xaml.cs",
+        "sha256": "868759ed9f8ae54302c4500a375a4c7b65cb5d82d7d292b872685e61df7765cf",
+        "committedBlobNormalizedEqual": true
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/TextureBrowserPresentation.cs",
+        "sha256": "3cb3662bf69ed3c16909395a72aa2745c239b91611c6364332b8804a599c9961",
+        "committedBlobNormalizedEqual": true
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/BitmapConverterTab.xaml.cs",
+        "sha256": "ae20216fd6f878029fe3f409c5ed1cb20409b50ca782fd3b58ef98a290066757",
+        "committedBlobNormalizedEqual": true
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/BitmapBrowserPresentation.cs",
+        "sha256": "982a1e32df81dc9cf33bc66047472a15286e4c620941554e83a808a44bfabdde",
+        "committedBlobNormalizedEqual": true
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs",
+        "sha256": "3bc277bc70e05102aa552ea06cc40a7b17d5e1235287126fcfa631fd53204174",
+        "committedBlobNormalizedEqual": true
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTabConversionController.cs",
+        "sha256": "f7ddca5089a0d7806ddbb4b9e0b85277a1b7fc469cff61fd1c369ffcb0c0c0d6",
+        "committedBlobNormalizedEqual": true
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTab.xaml.cs",
+        "sha256": "7ab02165158557f139cffc42426ab237bcd6044875c5242289899adae0a29b72",
+        "committedBlobNormalizedEqual": true
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTabConversionController.cs",
+        "sha256": "d3115b18a475fb474c8fbec9c9fee099c5348c6577fed11009442977f44b74f5",
+        "committedBlobNormalizedEqual": true
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/ScriptDecompilerTab.xaml.cs",
+        "sha256": "3f97361eca981281d27899d710fff93f738132c0c4261a7715b0d73804daa0c8",
+        "committedBlobNormalizedEqual": true
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/ScriptDecompilerTabExporter.cs",
+        "sha256": "f691d033b7361a148f29ccf6d5d7669aaebb6a8a499c0304e9459dd2c115d4f9",
+        "committedBlobNormalizedEqual": true
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml.cs",
+        "sha256": "94e5328f2097ff6c05194487aee22240c168456e8cd8638a148900e89b4efb6e",
+        "committedBlobNormalizedEqual": true
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabAnimationExporter.cs",
+        "sha256": "bb4f77a13419b4a72c577e810330ea3e70284f367a6400c94e4c4470d685ef21",
+        "committedBlobNormalizedEqual": true
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabOperationCoordinator.cs",
+        "sha256": "05a3978f5815a9efad812ba9b80e5b12d0a8b68fe8dbe33cca44e91027ecc17e",
+        "committedBlobNormalizedEqual": true
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabPreview.cs",
+        "sha256": "f7c5e2e5931a8f3bbcb44ff07f8f6c1bff93ca1356fc36bd9e36cb35dc775565",
+        "committedBlobNormalizedEqual": true
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/MeshTabScanSession.cs",
+        "sha256": "46448c769c5c2c83db44174c73a10f65a80349620aa57ae01cf714bb5d33300b",
+        "committedBlobNormalizedEqual": true
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/LevelsTab.xaml.cs",
+        "sha256": "3be0ecab3d9b7d9bdad16856b2c16b558279d6554c641f6bf6affb530669fdad",
+        "committedBlobNormalizedEqual": true
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/ArchiveExtractorTab.xaml.cs",
+        "sha256": "75633852c53656c1913dc23e7d776644638138b701c345dccaed26fd12896c72",
+        "committedBlobNormalizedEqual": true
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/UnpackTab.xaml.cs",
+        "sha256": "6aea165568a25a2a66e7bdd03eed1ab89b0cbe5f26fb71fdc4b5179a22f7aa62",
+        "committedBlobNormalizedEqual": true
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/HashReviewerTab.xaml.cs",
+        "sha256": "804e8cbbd60ebb8a033a48a0923f7366269ed5e604292ee796ca019ac74f6322",
+        "committedBlobNormalizedEqual": true
+      }
+    ],
+    "locks": 28,
+    "frozenInputsChanged": []
+  },
+  "builds": [
+    {
+      "mode": "windows",
+      "attempt": 1,
+      "startUtc": "2026-10-09T22:16:28.1316587Z",
+      "endUtc": "2026-10-09T22:21:25.3106551Z",
+      "seconds": 297.1791923,
+      "exitCode": 0,
+      "changedFrozenInputs": [],
+      "frozenInputs": [
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/packages.lock.json",
+          "bytes": 25038,
+          "sha256": "09af5773a40f3173114ccaaef756132bbaf5368c8b8269ddae0cf5b240725fa0"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "tests/NeversoftMultitool.Tests/packages.lock.json",
+          "bytes": 10244,
+          "sha256": "109848538cca160e4c6b43366404120f31c00c22b2263820f065ce9e6a193ebc"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "tools/research/gbc/windows-level-route-oracle/packages.lock.json",
+          "bytes": 66,
+          "sha256": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/packages.lock.json",
+          "bytes": 567,
+          "sha256": "2a36ea8727fbcbd6dcc3353681fc9e3fae6938cb81f771cb08a12e828c91209d"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/src/Slfx77.Multitool.DevTools/packages.lock.json",
+          "bytes": 1508,
+          "sha256": "e5cffbdcaa58337ec36014a42fdf5807f351cfeb5717576a859dc66773943265"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Blender/packages.lock.json",
+          "bytes": 818,
+          "sha256": "5adee23d7513f0190bac191edbc3af2839592215ae22df9026c428559f98a401"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/packages.lock.json",
+          "bytes": 635,
+          "sha256": "0d54c8bab2e303ce31e287352d001600111190bb59339c42288ce01000629c36"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media/packages.lock.json",
+          "bytes": 1710,
+          "sha256": "0819e94cae857d29bf428e4001ff58eace2739ae6fcd958aef3f82fcdd61152c"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12.Shaders/packages.lock.json",
+          "bytes": 2813,
+          "sha256": "59992d831053fa149fb9588585801762327ed88def2c97c9fe6195efbbda101e"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/packages.lock.json",
+          "bytes": 16644,
+          "sha256": "2371232aedfe698f181cd7e3abc36bde2e75e7d1a7249dd180719e848c68d3c2"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/packages.lock.json",
+          "bytes": 13327,
+          "sha256": "47602abe44492cf764e3633d9dac1848fe2e8f082fc3ad2638e2f22d7d5d4348"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.Core.Tests/packages.lock.json",
+          "bytes": 7069,
+          "sha256": "15dd1c956bb7da0107946f729f02b903495fbeffc265cb53d5557c98f6dbd9f1"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.DevTools.Tests/packages.lock.json",
+          "bytes": 6569,
+          "sha256": "06516fd745f8cf8d6ea5e82b2f98cde52c0080ccc08a9d816aad01a7b3eb9656"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.Media.Blender.Tests/packages.lock.json",
+          "bytes": 6904,
+          "sha256": "0fd84bc0745fb05b63cb868a2118baf6a5ed9ceec3f3988cac06d27a001ad7c6"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.Media.Tests/packages.lock.json",
+          "bytes": 7670,
+          "sha256": "93cf1588879a7f98963473ce2cfca221cac37f84191f7a42ea5e7295e11241da"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/packages.lock.json",
+          "bytes": 9601,
+          "sha256": "5960fb24651da936897583082b82ce984476cc5d1a61c312c6a91f06a1b184a5"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.WinUI.Tests/packages.lock.json",
+          "bytes": 5453,
+          "sha256": "1956c0e0d0d651d0981cf71ed768fbb787bad1961bd8c21f49685270886bbbf3"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/third_party/SharpGLTF/packages.lock.json",
+          "bytes": 61,
+          "sha256": "a29c6aa8cfb81874ff8bb78dc369d7416f28c9b8cc47e99592bfc019b20c41eb"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tools/Slfx77.Multitool.ControlGallery/packages.lock.json",
+          "bytes": 14954,
+          "sha256": "7bd917f1b0105f02bc1f0c52fa672b1c4204288cf7e55fbcb0c7745f0bb62eea"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tools/Slfx77.Multitool.NativeRendering.Sample/packages.lock.json",
+          "bytes": 17257,
+          "sha256": "06e6fd422ad8c1951707e060e611e36bc86582a6574d662aebe8b3ec8202135c"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tools/benchmarks/Selection/packages.lock.json",
+          "bytes": 133,
+          "sha256": "8a4749c8b68662cf582be4fa46e392ae4a2bebfd5c95c60db3e365106a7013bd"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tools/validation/neutral-scene-consumer/packages.lock.json",
+          "bytes": 981,
+          "sha256": "a43748e0dbdf58b4010ac4917cdd7e37d3a9e90011de5428f8a60d608c2471bb"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tools/validation/package-consumer/packages.lock.json",
+          "bytes": 976,
+          "sha256": "e23215db27ed745dbed65ef8f33c3c644cfbfdbb32e28063874080a862f134ab"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tools/validation/thumbnail-cache-worker/packages.lock.json",
+          "bytes": 133,
+          "sha256": "8a4749c8b68662cf582be4fa46e392ae4a2bebfd5c95c60db3e365106a7013bd"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "src/Slfx77.Multitool.Core/packages.lock.json",
+          "bytes": 585,
+          "sha256": "dc0112232d7683d04d69bfcabb890a1a020c473a7476ed6aa2e553bb05720f9e"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "src/Slfx77.Multitool.Media/packages.lock.json",
+          "bytes": 1761,
+          "sha256": "725d91da97e6b3ff65c09aa657351f60bbef3af69661838f5386a3f890627177"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI/packages.lock.json",
+          "bytes": 13327,
+          "sha256": "47602abe44492cf764e3633d9dac1848fe2e8f082fc3ad2638e2f22d7d5d4348"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "tests/Slfx77.Multitool.Media.Tests/packages.lock.json",
+          "bytes": 7870,
+          "sha256": "b911f9a3da002c6aefee8b219da8988daba5a15105aa7f70ef1023e895dda4e4"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/MainWindow.xaml.cs",
+          "bytes": 36915,
+          "sha256": "4d83454cba96f26a3d80daca8b8d5b549c9708d346eeb95f10c8e73379ec131b"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/ExploreWorkspace.cs",
+          "bytes": 20553,
+          "sha256": "b33357b75add40608260c947e2c00f996b1edd673d5e47e488dd2db845806bbc"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/ExploreView.cs",
+          "bytes": 1526,
+          "sha256": "83df66544bad85991c0eadf996de2f84a5b5ad5bab15e3865ecb8f042a8ec985"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/TextureTab.xaml.cs",
+          "bytes": 51920,
+          "sha256": "7fc0ed1bc5827b16cd431283f810c9d8b147e9d32d4a50c28cc64fbfa2120c55"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/TextureBrowserPresentation.cs",
+          "bytes": 16658,
+          "sha256": "3cb3662bf69ed3c16909395a72aa2745c239b91611c6364332b8804a599c9961"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/BitmapConverterTab.xaml.cs",
+          "bytes": 35652,
+          "sha256": "028a579c46cd030dcfdd3ec84612d60484d11caceb3e600806147272caa84a65"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/BitmapBrowserPresentation.cs",
+          "bytes": 17460,
+          "sha256": "982a1e32df81dc9cf33bc66047472a15286e4c620941554e83a808a44bfabdde"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs",
+          "bytes": 72596,
+          "sha256": "3375a4d322a85709d8683e8271863e585a8705abac1c69f78987f89384ad1a20"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTabConversionController.cs",
+          "bytes": 16843,
+          "sha256": "8d0ca0a4dbccbd36aae89f0ebdc61d40bf330bc72ca7a1e581fafb534fdf3256"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTab.xaml.cs",
+          "bytes": 33890,
+          "sha256": "e177b0b65e45f2fa5c3d613a3e0b74e08f493c9d1032ef765f8d164e878dc1b1"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTabConversionController.cs",
+          "bytes": 20144,
+          "sha256": "14e0748388c15220187b2b1ea07f02800007fa59773a2aac712862275d724fca"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/ScriptDecompilerTab.xaml.cs",
+          "bytes": 31455,
+          "sha256": "2a3fbaa4d2fef22ebc80033db06ddd62451bb1a2c08c691336b8ae9ba55f3c46"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/ScriptDecompilerTabExporter.cs",
+          "bytes": 11016,
+          "sha256": "f691d033b7361a148f29ccf6d5d7669aaebb6a8a499c0304e9459dd2c115d4f9"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml.cs",
+          "bytes": 97176,
+          "sha256": "5bb73839bb0e2645de2906379810052635e999f96e05d1aacae450681e1b03fa"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabAnimationExporter.cs",
+          "bytes": 10903,
+          "sha256": "bb4f77a13419b4a72c577e810330ea3e70284f367a6400c94e4c4470d685ef21"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabOperationCoordinator.cs",
+          "bytes": 6090,
+          "sha256": "706fd729de2bb9515dd6c9db233ae9aba65b26499956869f4864ddd91cc27dbd"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabPreview.cs",
+          "bytes": 46379,
+          "sha256": "26f330188760a7b79749284ae76e9a8e5b5d03f1bd3c766e4ad61c6155d50f58"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/MeshTabScanSession.cs",
+          "bytes": 12121,
+          "sha256": "46448c769c5c2c83db44174c73a10f65a80349620aa57ae01cf714bb5d33300b"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/LevelsTab.xaml.cs",
+          "bytes": 63570,
+          "sha256": "0b18d9593634e609699cca7321b483d3775d5a54099d96a3ccbd07fe9ef8a847"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/ArchiveExtractorTab.xaml.cs",
+          "bytes": 34950,
+          "sha256": "928d347941f81758288452702a0111609772274e150a131d1f2032b8de1095a9"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/UnpackTab.xaml.cs",
+          "bytes": 22380,
+          "sha256": "25deee590a1b6edb0835edb93f43f2cabcf11fb5030b2083e13e8ddc0ba62047"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/HashReviewerTab.xaml.cs",
+          "bytes": 27911,
+          "sha256": "450544ab588135f2bf8af9ac2b7a1b1e5647cc17e98d174d405fe188faa7a7ce"
+        }
+      ],
+      "project": "src/NeversoftMultitool/NeversoftMultitool.csproj",
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "sharedPinBefore": "eb59dad449d7761341b38f72d3dac42bcb45097e",
+      "warnings": 371,
+      "errors": 0,
+      "affectedFileDiagnostics": [
+        {
+          "file": "ArchiveExtractorTab.xaml.cs",
+          "line": 135,
+          "code": "S8949",
+          "message": "Pass the 'this._cts.Token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "ArchiveExtractorTab.xaml.cs",
+          "line": 447,
+          "code": "S8949",
+          "message": "Pass the 'this._cts.Token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "ArchiveExtractorTab.xaml.cs",
+          "line": 453,
+          "code": "S8949",
+          "message": "Pass the 'this._cts.Token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "ArchiveExtractorTab.xaml.cs",
+          "line": 493,
+          "code": "S8949",
+          "message": "Pass the 'this._cts.Token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "AudioConverterTab.xaml.cs",
+          "line": 97,
+          "code": "S8949",
+          "message": "Pass the 'this._previewCts.Token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "BitmapConverterTab.xaml.cs",
+          "line": 76,
+          "code": "S8949",
+          "message": "Pass the 'this._scanCts.Token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "BitmapConverterTab.xaml.cs",
+          "line": 260,
+          "code": "CA2016",
+          "message": "Forward the 'token' parameter to the 'WithStatusAuthority' method or pass in 'CancellationToken.None' explicitly to indicate intentionally not propagating the token (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2016)"
+        },
+        {
+          "file": "BitmapConverterTab.xaml.cs",
+          "line": 260,
+          "code": "S8949",
+          "message": "Pass the 'token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "BitmapConverterTab.xaml.cs",
+          "line": 598,
+          "code": "S8949",
+          "message": "Pass the 'this._scanCts.Token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "LevelsTab.xaml.cs",
+          "line": 145,
+          "code": "S8949",
+          "message": "Pass the 'this._previewSnapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "LevelsTab.xaml.cs",
+          "line": 156,
+          "code": "S8949",
+          "message": "Pass the 'this._previewSnapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "LevelsTab.xaml.cs",
+          "line": 505,
+          "code": "S8949",
+          "message": "Pass the 'snapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "LevelsTab.xaml.cs",
+          "line": 557,
+          "code": "S8949",
+          "message": "Pass the 'this._previewSnapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "LevelsTab.xaml.cs",
+          "line": 608,
+          "code": "S8949",
+          "message": "Pass the 'this._previewSnapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "MeshConverterTab.xaml.cs",
+          "line": 182,
+          "code": "S8949",
+          "message": "Pass the 'this._previewSnapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "MeshConverterTab.xaml.cs",
+          "line": 193,
+          "code": "S8949",
+          "message": "Pass the 'this._previewSnapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "MeshConverterTab.xaml.cs",
+          "line": 499,
+          "code": "S8949",
+          "message": "Pass the 'snapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "MeshConverterTab.xaml.cs",
+          "line": 576,
+          "code": "S8949",
+          "message": "Pass the 'this._previewSnapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "MeshConverterTab.xaml.cs",
+          "line": 622,
+          "code": "S8949",
+          "message": "Pass the 'this._previewSnapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "MeshConverterTabOperationCoordinator.cs",
+          "line": 113,
+          "code": "S8949",
+          "message": "Pass the 'lease.Token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "MeshConverterTabPreview.cs",
+          "line": 314,
+          "code": "S8949",
+          "message": "Pass the 'snapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "ScriptDecompilerTab.xaml.cs",
+          "line": 71,
+          "code": "S8949",
+          "message": "Pass the 'this._loadCts.Token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "ScriptDecompilerTab.xaml.cs",
+          "line": 183,
+          "code": "S8949",
+          "message": "Pass the 'this._loadCts.Token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "ScriptDecompilerTab.xaml.cs",
+          "line": 203,
+          "code": "S8949",
+          "message": "Pass the 'this._loadCts.Token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "ScriptDecompilerTab.xaml.cs",
+          "line": 298,
+          "code": "CA2016",
+          "message": "Forward the 'token' parameter to the 'WithStatusAuthority' method or pass in 'CancellationToken.None' explicitly to indicate intentionally not propagating the token (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2016)"
+        },
+        {
+          "file": "ScriptDecompilerTab.xaml.cs",
+          "line": 298,
+          "code": "S8949",
+          "message": "Pass the 'token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "ScriptDecompilerTab.xaml.cs",
+          "line": 465,
+          "code": "S8949",
+          "message": "Pass the 'this._loadCts.Token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "ScriptDecompilerTab.xaml.cs",
+          "line": 718,
+          "code": "S8949",
+          "message": "Pass the 'this._loadCts.Token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "TextureTab.xaml.cs",
+          "line": 81,
+          "code": "S8949",
+          "message": "Pass the 'this._cts.Token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "TextureTab.xaml.cs",
+          "line": 428,
+          "code": "S8949",
+          "message": "Pass the 'this._cts.Token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "TextureTab.xaml.cs",
+          "line": 823,
+          "code": "S8949",
+          "message": "Pass the 'this._cts.Token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "VideoConverterTab.xaml.cs",
+          "line": 90,
+          "code": "S8949",
+          "message": "Pass the 'this._conversionSnapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "VideoConverterTab.xaml.cs",
+          "line": 118,
+          "code": "S6966",
+          "message": "Await CancelAsync instead."
+        },
+        {
+          "file": "VideoConverterTab.xaml.cs",
+          "line": 123,
+          "code": "IDE0011",
+          "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)"
+        },
+        {
+          "file": "VideoConverterTab.xaml.cs",
+          "line": 215,
+          "code": "S6966",
+          "message": "Await CancelAsync instead."
+        },
+        {
+          "file": "VideoConverterTab.xaml.cs",
+          "line": 259,
+          "code": "S8949",
+          "message": "Pass the 'this._conversionSnapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "VideoConverterTab.xaml.cs",
+          "line": 276,
+          "code": "S4136",
+          "message": "All 'LoadExploreFolderAsync' method overloads should be adjacent."
+        },
+        {
+          "file": "VideoConverterTab.xaml.cs",
+          "line": 300,
+          "code": "IDE0011",
+          "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)"
+        },
+        {
+          "file": "VideoConverterTab.xaml.cs",
+          "line": 306,
+          "code": "S8949",
+          "message": "Pass the 'snapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "VideoConverterTab.xaml.cs",
+          "line": 311,
+          "code": "IDE0011",
+          "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)"
+        },
+        {
+          "file": "VideoConverterTab.xaml.cs",
+          "line": 340,
+          "code": "CA1822",
+          "message": "Member 'LoadExploreArchiveAsync' does not access instance data and can be marked as static (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1822)"
+        },
+        {
+          "file": "VideoConverterTab.xaml.cs",
+          "line": 489,
+          "code": "IDE0011",
+          "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)"
+        },
+        {
+          "file": "VideoConverterTabConversionController.cs",
+          "line": 167,
+          "code": "S8949",
+          "message": "Pass the 'snapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        }
+      ]
+    },
+    {
+      "mode": "windows",
+      "attempt": 2,
+      "startUtc": "2026-10-09T22:24:07.3004674Z",
+      "endUtc": "2026-10-09T22:29:28.5445216Z",
+      "seconds": 321.24427,
+      "exitCode": 0,
+      "changedFrozenInputs": [],
+      "frozenInputs": [
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/packages.lock.json",
+          "bytes": 25038,
+          "sha256": "09af5773a40f3173114ccaaef756132bbaf5368c8b8269ddae0cf5b240725fa0"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "tests/NeversoftMultitool.Tests/packages.lock.json",
+          "bytes": 10244,
+          "sha256": "109848538cca160e4c6b43366404120f31c00c22b2263820f065ce9e6a193ebc"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "tools/research/gbc/windows-level-route-oracle/packages.lock.json",
+          "bytes": 66,
+          "sha256": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/packages.lock.json",
+          "bytes": 567,
+          "sha256": "2a36ea8727fbcbd6dcc3353681fc9e3fae6938cb81f771cb08a12e828c91209d"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/src/Slfx77.Multitool.DevTools/packages.lock.json",
+          "bytes": 1508,
+          "sha256": "e5cffbdcaa58337ec36014a42fdf5807f351cfeb5717576a859dc66773943265"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Blender/packages.lock.json",
+          "bytes": 818,
+          "sha256": "5adee23d7513f0190bac191edbc3af2839592215ae22df9026c428559f98a401"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/packages.lock.json",
+          "bytes": 635,
+          "sha256": "0d54c8bab2e303ce31e287352d001600111190bb59339c42288ce01000629c36"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media/packages.lock.json",
+          "bytes": 1710,
+          "sha256": "0819e94cae857d29bf428e4001ff58eace2739ae6fcd958aef3f82fcdd61152c"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12.Shaders/packages.lock.json",
+          "bytes": 2813,
+          "sha256": "59992d831053fa149fb9588585801762327ed88def2c97c9fe6195efbbda101e"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/packages.lock.json",
+          "bytes": 16644,
+          "sha256": "2371232aedfe698f181cd7e3abc36bde2e75e7d1a7249dd180719e848c68d3c2"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/packages.lock.json",
+          "bytes": 13327,
+          "sha256": "47602abe44492cf764e3633d9dac1848fe2e8f082fc3ad2638e2f22d7d5d4348"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.Core.Tests/packages.lock.json",
+          "bytes": 7069,
+          "sha256": "15dd1c956bb7da0107946f729f02b903495fbeffc265cb53d5557c98f6dbd9f1"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.DevTools.Tests/packages.lock.json",
+          "bytes": 6569,
+          "sha256": "06516fd745f8cf8d6ea5e82b2f98cde52c0080ccc08a9d816aad01a7b3eb9656"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.Media.Blender.Tests/packages.lock.json",
+          "bytes": 6904,
+          "sha256": "0fd84bc0745fb05b63cb868a2118baf6a5ed9ceec3f3988cac06d27a001ad7c6"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.Media.Tests/packages.lock.json",
+          "bytes": 7670,
+          "sha256": "93cf1588879a7f98963473ce2cfca221cac37f84191f7a42ea5e7295e11241da"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/packages.lock.json",
+          "bytes": 9601,
+          "sha256": "5960fb24651da936897583082b82ce984476cc5d1a61c312c6a91f06a1b184a5"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.WinUI.Tests/packages.lock.json",
+          "bytes": 5453,
+          "sha256": "1956c0e0d0d651d0981cf71ed768fbb787bad1961bd8c21f49685270886bbbf3"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/third_party/SharpGLTF/packages.lock.json",
+          "bytes": 61,
+          "sha256": "a29c6aa8cfb81874ff8bb78dc369d7416f28c9b8cc47e99592bfc019b20c41eb"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tools/Slfx77.Multitool.ControlGallery/packages.lock.json",
+          "bytes": 14954,
+          "sha256": "7bd917f1b0105f02bc1f0c52fa672b1c4204288cf7e55fbcb0c7745f0bb62eea"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tools/Slfx77.Multitool.NativeRendering.Sample/packages.lock.json",
+          "bytes": 17257,
+          "sha256": "06e6fd422ad8c1951707e060e611e36bc86582a6574d662aebe8b3ec8202135c"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tools/benchmarks/Selection/packages.lock.json",
+          "bytes": 133,
+          "sha256": "8a4749c8b68662cf582be4fa46e392ae4a2bebfd5c95c60db3e365106a7013bd"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tools/validation/neutral-scene-consumer/packages.lock.json",
+          "bytes": 981,
+          "sha256": "a43748e0dbdf58b4010ac4917cdd7e37d3a9e90011de5428f8a60d608c2471bb"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tools/validation/package-consumer/packages.lock.json",
+          "bytes": 976,
+          "sha256": "e23215db27ed745dbed65ef8f33c3c644cfbfdbb32e28063874080a862f134ab"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tools/validation/thumbnail-cache-worker/packages.lock.json",
+          "bytes": 133,
+          "sha256": "8a4749c8b68662cf582be4fa46e392ae4a2bebfd5c95c60db3e365106a7013bd"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "src/Slfx77.Multitool.Core/packages.lock.json",
+          "bytes": 585,
+          "sha256": "dc0112232d7683d04d69bfcabb890a1a020c473a7476ed6aa2e553bb05720f9e"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "src/Slfx77.Multitool.Media/packages.lock.json",
+          "bytes": 1761,
+          "sha256": "725d91da97e6b3ff65c09aa657351f60bbef3af69661838f5386a3f890627177"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI/packages.lock.json",
+          "bytes": 13327,
+          "sha256": "47602abe44492cf764e3633d9dac1848fe2e8f082fc3ad2638e2f22d7d5d4348"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "tests/Slfx77.Multitool.Media.Tests/packages.lock.json",
+          "bytes": 7870,
+          "sha256": "b911f9a3da002c6aefee8b219da8988daba5a15105aa7f70ef1023e895dda4e4"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/MainWindow.xaml.cs",
+          "bytes": 36915,
+          "sha256": "4d83454cba96f26a3d80daca8b8d5b549c9708d346eeb95f10c8e73379ec131b"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/ExploreWorkspace.cs",
+          "bytes": 20553,
+          "sha256": "b33357b75add40608260c947e2c00f996b1edd673d5e47e488dd2db845806bbc"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/ExploreView.cs",
+          "bytes": 1526,
+          "sha256": "83df66544bad85991c0eadf996de2f84a5b5ad5bab15e3865ecb8f042a8ec985"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/TextureTab.xaml.cs",
+          "bytes": 51920,
+          "sha256": "868759ed9f8ae54302c4500a375a4c7b65cb5d82d7d292b872685e61df7765cf"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/TextureBrowserPresentation.cs",
+          "bytes": 16658,
+          "sha256": "3cb3662bf69ed3c16909395a72aa2745c239b91611c6364332b8804a599c9961"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/BitmapConverterTab.xaml.cs",
+          "bytes": 35652,
+          "sha256": "ae20216fd6f878029fe3f409c5ed1cb20409b50ca782fd3b58ef98a290066757"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/BitmapBrowserPresentation.cs",
+          "bytes": 17460,
+          "sha256": "982a1e32df81dc9cf33bc66047472a15286e4c620941554e83a808a44bfabdde"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs",
+          "bytes": 72596,
+          "sha256": "3bc277bc70e05102aa552ea06cc40a7b17d5e1235287126fcfa631fd53204174"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTabConversionController.cs",
+          "bytes": 16843,
+          "sha256": "f7ddca5089a0d7806ddbb4b9e0b85277a1b7fc469cff61fd1c369ffcb0c0c0d6"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTab.xaml.cs",
+          "bytes": 33890,
+          "sha256": "7ab02165158557f139cffc42426ab237bcd6044875c5242289899adae0a29b72"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTabConversionController.cs",
+          "bytes": 20144,
+          "sha256": "d3115b18a475fb474c8fbec9c9fee099c5348c6577fed11009442977f44b74f5"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/ScriptDecompilerTab.xaml.cs",
+          "bytes": 31455,
+          "sha256": "3f97361eca981281d27899d710fff93f738132c0c4261a7715b0d73804daa0c8"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/ScriptDecompilerTabExporter.cs",
+          "bytes": 11016,
+          "sha256": "f691d033b7361a148f29ccf6d5d7669aaebb6a8a499c0304e9459dd2c115d4f9"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml.cs",
+          "bytes": 97176,
+          "sha256": "94e5328f2097ff6c05194487aee22240c168456e8cd8638a148900e89b4efb6e"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabAnimationExporter.cs",
+          "bytes": 10903,
+          "sha256": "bb4f77a13419b4a72c577e810330ea3e70284f367a6400c94e4c4470d685ef21"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabOperationCoordinator.cs",
+          "bytes": 6090,
+          "sha256": "05a3978f5815a9efad812ba9b80e5b12d0a8b68fe8dbe33cca44e91027ecc17e"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabPreview.cs",
+          "bytes": 46379,
+          "sha256": "f7c5e2e5931a8f3bbcb44ff07f8f6c1bff93ca1356fc36bd9e36cb35dc775565"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/MeshTabScanSession.cs",
+          "bytes": 12121,
+          "sha256": "46448c769c5c2c83db44174c73a10f65a80349620aa57ae01cf714bb5d33300b"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/LevelsTab.xaml.cs",
+          "bytes": 63570,
+          "sha256": "3be0ecab3d9b7d9bdad16856b2c16b558279d6554c641f6bf6affb530669fdad"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/ArchiveExtractorTab.xaml.cs",
+          "bytes": 34950,
+          "sha256": "75633852c53656c1913dc23e7d776644638138b701c345dccaed26fd12896c72"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/UnpackTab.xaml.cs",
+          "bytes": 22380,
+          "sha256": "6aea165568a25a2a66e7bdd03eed1ab89b0cbe5f26fb71fdc4b5179a22f7aa62"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/HashReviewerTab.xaml.cs",
+          "bytes": 27911,
+          "sha256": "804e8cbbd60ebb8a033a48a0923f7366269ed5e604292ee796ca019ac74f6322"
+        }
+      ],
+      "project": "src/NeversoftMultitool/NeversoftMultitool.csproj",
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64;BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "sharedPinBefore": "eb59dad449d7761341b38f72d3dac42bcb45097e",
+      "warnings": 338,
+      "errors": 0,
+      "affectedFileDiagnostics": [
+        {
+          "file": "VideoConverterTab.xaml.cs",
+          "line": 118,
+          "code": "S6966",
+          "message": "Await CancelAsync instead."
+        },
+        {
+          "file": "VideoConverterTab.xaml.cs",
+          "line": 123,
+          "code": "IDE0011",
+          "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)"
+        },
+        {
+          "file": "VideoConverterTab.xaml.cs",
+          "line": 215,
+          "code": "S6966",
+          "message": "Await CancelAsync instead."
+        },
+        {
+          "file": "VideoConverterTab.xaml.cs",
+          "line": 259,
+          "code": "S8949",
+          "message": "Pass the 'this._conversionSnapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "VideoConverterTab.xaml.cs",
+          "line": 276,
+          "code": "S4136",
+          "message": "All 'LoadExploreFolderAsync' method overloads should be adjacent."
+        },
+        {
+          "file": "VideoConverterTab.xaml.cs",
+          "line": 300,
+          "code": "IDE0011",
+          "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)"
+        },
+        {
+          "file": "VideoConverterTab.xaml.cs",
+          "line": 306,
+          "code": "S8949",
+          "message": "Pass the 'snapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+        },
+        {
+          "file": "VideoConverterTab.xaml.cs",
+          "line": 311,
+          "code": "IDE0011",
+          "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)"
+        },
+        {
+          "file": "VideoConverterTab.xaml.cs",
+          "line": 340,
+          "code": "CA1822",
+          "message": "Member 'LoadExploreArchiveAsync' does not access instance data and can be marked as static (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1822)"
+        },
+        {
+          "file": "VideoConverterTab.xaml.cs",
+          "line": 489,
+          "code": "IDE0011",
+          "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)"
+        }
+      ]
+    }
+  ],
+  "payload": {
+    "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+    "length": 33264640,
+    "sha256": "b984924f39a97f3e517a55e2109d8f424145182b2c8b71f0986829960c2b7064"
+  },
+  "implementationDetails": [
+    "Seven existing Explore panes mounted once through Shared registered routes and WorkspaceContent.",
+    "Settled EffectivePresentation and host activation determine displayed pane status.",
+    "Window-scoped native pickers and immutable captured source/request/job status services.",
+    "Retained independent jobs keep terminal authority after preview source replacement and cleanup.",
+    "Archive cleanup scope survives source publication; accepted Unpack generation survives canceled later picker.",
+    "Explicit CancellationToken.None preserves status lifetime; original worker cancellation is unchanged."
+  ],
+  "review": {
+    "stage": "final source review; native interaction remains unverified",
+    "findings": [
+      {
+        "file": "App/MainWindow.xaml.cs",
+        "problem": "Programmatic successful Explore navigation can leave the explicit window override masking retained pane status",
+        "state": "repaired before freeze"
+      },
+      {
+        "file": "App/MainWindow.xaml.cs",
+        "problem": "Registered route selection was outside navigation exception boundary",
+        "state": "repaired before freeze"
+      },
+      {
+        "file": "retained Audio/Video/Model/Levels/Texture/Bitmap/Script exports",
+        "problem": "Current-preview source scope incorrectly expired independently retained old-source job messages",
+        "state": "repaired before freeze; job identity survives normal cleanup"
+      },
+      {
+        "file": "App/Tabs/UnpackTab.xaml.cs",
+        "problem": "Accepted input scope still narrows picker attempt revision; cancelled later picker expires accepted scan status",
+        "state": "repaired before final build; captured request/generation authority verified in diff"
+      },
+      {
+        "file": "App/Tabs/ArchiveExtractorTab.xaml.cs",
+        "problem": "Root retirement failure reporting inherits source revision invalidated by successful publication",
+        "state": "repaired before final build; captured request/generation authority verified in diff"
+      }
+    ],
+    "nativePresenterResidual": "Shared NativeScenePresenter internal scene-selection/inspection diagnostics still use initial pane services, not an immutable per-request scope",
+    "guiInteractionPerformed": false,
+    "explicitStatusCancellation": "CancellationToken.None explicitly retains cancellation/error diagnostics through normal worker cleanup; input/source/job identities still expire obsolete publications.",
+    "retainedLegacyDiagnostics": "Unchanged Video braces, cancellation, overload placement, static-member and existing worker-call token findings remain diagnostic debt."
+  },
+  "preserved": [
+    "one BrowserSession and existing source leases",
+    "one shared Models/Levels scan",
+    "native player/preview ownership and cancellation",
+    "independent recovery inputs/jobs",
+    "CLI identifiers, fields, output conventions and resource catalog",
+    "exact Shared pin",
+    "four staged SampleGenerator deletions and all unrelated source; README excluded"
+  ],
+  "remaining": [
+    "Native registered-route navigation, inactive status restoration, stale callback and picker checks",
+    "Shared NativeScenePresenter internal selection/inspection request-scoped diagnostics",
+    "Broader NMT migration and M1-M6/TB1-TB6 fidelity/quality/licensing/platform/release gates"
+  ],
+  "notRun": [
+    "new GUI interaction",
+    "portable rebuild: all changed files are Windows App source",
+    "new test suite or CLI smoke",
+    "clean recursive restore/publish",
+    "Linux/macOS validation"
+  ],
+  "cleanup": {
+    "logs": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-settled-status-20261009\\windows-build-attempt1.log.gz",
+        "originalBytes": 274767,
+        "gzipBytes": 10671,
+        "freedBytes": 264096,
+        "roundTripByteVerified": true
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-settled-status-20261009\\windows-build-attempt2.log.gz",
+        "originalBytes": 245818,
+        "gzipBytes": 9067,
+        "freedBytes": 236751,
+        "roundTripByteVerified": true
+      }
+    ],
+    "freedBytes": 500847,
+    "otherOutputsRemoved": false,
+    "priorRejectedCleanupRetried": false
+  }
+}

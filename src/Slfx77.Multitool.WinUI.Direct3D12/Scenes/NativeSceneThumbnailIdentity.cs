@@ -14,10 +14,11 @@ internal static class NativeSceneThumbnailIdentity
 {
     /// <summary>Changes when shared sampling, geometry preparation, materials, shaders or capture output change pixels.</summary>
     /// <remarks>
-    ///     Includes sample-preserving transmission, four-sample edges and derivative-smoothed cutouts when supported.
+    ///     Includes authored visibility, view-depth ordering, sample-preserving transmission,
+    ///     four-sample edges and derivative-smoothed cutouts when supported.
     ///     Renderer changes invalidate all consumers here; they do not depend on application recipe revisions.
     /// </remarks>
-    private const string RendererRevision = "shared-native-scene-thumbnail-v7";
+    private const string RendererRevision = "shared-native-scene-thumbnail-v8";
 
     /// <summary>Leaves bounded space for the source digest, revision and fixed scalar capture state.</summary>
     private const int FixedAllowance = 512;

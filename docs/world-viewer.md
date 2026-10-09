@@ -550,6 +550,28 @@ presenter, the Core logic both rely on, and a ControlGallery probe.
   payload when the choice is still no PNG, DDS or TGA container). A selected DDS or TGA payload
   (which the writer converts), display transforms and premultiplied or auxiliary alpha are refused
   by name. The image's name and extras are kept; its palette reference is not carried.
+- Equal-valued samplers are merged in the same pass (follow-up, October 9, 2026), because the
+  native texture owner keeps equal-valued samplers distinct by index (pinned by the pipeline
+  probe) and charges each distinct eleven-role sampler layout its own descriptor table, past
+  `SceneTextureResources`' 2,048-descriptor cap: "The scene exceeds the shader-visible texture
+  or sampler descriptor cap." A classic scene reader composes its sub-models, so each keeps its
+  own copy of one sampler value; measured over BMT's composed worlds, every sampler in every
+  world has the same value, and the charge (referenced indices + 1 + 11 per distinct layout) was
+  2,136 for Daggerfall's Privateer's Hold (177 samplers), 3,864 for Battlespire L1 (321), 5,760
+  for Redguard ISLAND (479) and 11,508 for the Daggerfall city (958 over 45 models). Per model,
+  each sampler merges into the first of its value and every material and source-layer binding is
+  remapped (`MergedSamplerCount`); a `SceneSampler` is only its wrap and filter values, so what
+  is drawn is unchanged, and distinct values stay in their first order. Afterwards every one of
+  those worlds charges 24 sampler descriptors, the city about 550 (one sampler per model). The
+  renderer's exact-identity rule is unchanged: it holds for the lowered document.
+- Still refused by the native stack after these lowerings (measured October 9, 2026): the
+  Daggerfall city and Redguard ISLAND exceed `SceneGeometryBuffers`' allocation budget ("The
+  complete scene buffer graph exceeds its native allocation budget"), because every pose
+  instance owns two committed upload buffers and every distinct primitive an index buffer, each
+  rounded to the adapter's 64 KiB placement granularity: the city's 6,251 instances charge
+  993 MiB for 64 MiB of bytes, ISLAND's 6,138 charge 958 MiB for 175, against the presenter's
+  256 MiB. Packing those ranges into shared upload buffers is a renderer change proposed to the
+  foundation; the world lowering cannot fix it without merging placements.
 - `Core/Worlds/WorldSceneCameraPlan`: units with provenance scale the World tab's camera
   constants to their physical size (exactly the Bethesda values for Bethesda units, a 1.6 m
   eye for meters); unknown units scale with the scene. The start camera is the document's

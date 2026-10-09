@@ -142,12 +142,18 @@ internal sealed class WorldViewerProbeContent : IWorldSceneContentProvider
             ],
             [
                 new SceneMaterial("body", BoxColor, doubleSided: true, unlit: false),
-                new SceneMaterial("ground", GroundColor, new SceneTextureBinding(0, 0), doubleSided: true,
+                new SceneMaterial("ground", GroundColor, new SceneTextureBinding(0, 1), doubleSided: true,
                     unlit: false),
                 new SceneMaterial("variant-a", VariantAColor, doubleSided: true, unlit: false),
                 new SceneMaterial("variant-b", VariantBColor, doubleSided: true, unlit: false)
             ],
-            [GroundImage()], [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)],
+            // Two equal samplers, the ground bound to the second, as a classic reader keeps one per sub-model: the
+            // world lowering merges them and the ground must still draw through the remapped binding.
+            [GroundImage()],
+            [
+                new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat),
+                new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)
+            ],
             sourceIdentity: "world-viewer-probe:layered", extrasJson: LayeredExtras,
             layerSets:
             [

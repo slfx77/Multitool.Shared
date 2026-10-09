@@ -461,17 +461,19 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
             source is
             {
                 IsLowered: true, LoweredPrimitiveCount: 1, FaceListCount: 1, PointIndexCount: 1, AttributeStreamCount: 1,
-                NormalProvenanceCount: 1, RenormalizedNormalCount: 4, LoweredImageCount: 1
+                NormalProvenanceCount: 1, RenormalizedNormalCount: 4, LoweredImageCount: 1, MergedSamplerCount: 1
             } && source.ModelKey == WorldViewerProbeContent.LayeredKey && source.Document.Images[0].Source is null &&
+            source.Document.Samplers.Count == 1 && source.Document.Materials[1].Texture?.SamplerIndex == 0 &&
             source.ExtrasCharacterCount == WorldViewerProbeContent.LayeredExtras.Length &&
             source.Document.ExtrasJson is null,
             Format(
-                $"lowerings={presenter.SourceLowerings.Count}; primitives={source?.LoweredPrimitiveCount}; normals={source?.RenormalizedNormalCount}; images={source?.LoweredImageCount}; extras={source?.ExtrasCharacterCount}"));
+                $"lowerings={presenter.SourceLowerings.Count}; primitives={source?.LoweredPrimitiveCount}; normals={source?.RenormalizedNormalCount}; images={source?.LoweredImageCount}; samplers={source?.MergedSamplerCount}; extras={source?.ExtrasCharacterCount}"));
         _trace.Check("source-lowering-noted-on-scene",
             note is { Visibility: Visibility.Visible } &&
             note.Text.Contains("Source forms were lowered to what is drawn: 1 primitives", StringComparison.Ordinal) &&
             note.Text.Contains("4 vertex normals rescaled to unit length", StringComparison.Ordinal) &&
-            note.Text.Contains("and 1 images", StringComparison.Ordinal),
+            note.Text.Contains(", 1 images (drawn from the PNG each model carries)", StringComparison.Ordinal) &&
+            note.Text.Contains("and 1 samplers (merged into an earlier sampler of equal value)", StringComparison.Ordinal),
             Format($"note={note?.Text}"));
 
         var terrain = await ReadScenePixelAsync(presenter,

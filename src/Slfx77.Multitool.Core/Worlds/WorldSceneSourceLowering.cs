@@ -3,12 +3,14 @@
 using System.Globalization;
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Composition;
 
 namespace Slfx77.Multitool.Core.Worlds;
 
 /// <summary>
 ///     Lowers a world model's source geometry forms and source images, which the shared native scene stack refuses at pose
-///     admission and texture preparation, to the portable form the stack draws, without changing what a world view draws.
+///     admission and texture preparation, and its repeated samplers, which the stack charges past its descriptor cap, to
+///     the portable form the stack draws, without changing what a world view draws.
 /// </summary>
 /// <remarks>
 ///     <para>
@@ -36,6 +38,14 @@ namespace Slfx77.Multitool.Core.Worlds;
 ///         source's palette reference and provenance are not carried.
 ///     </para>
 ///     <para>
+///         Per document, equal-valued samplers are merged into the first sampler of their value, and every material and
+///         source-layer binding is remapped to it. A classic scene reader composes its sub-models, so each keeps its own
+///         copy of one sampler value (177 in Daggerfall's Privateer's Hold, 321 in Battlespire's first level, 479 on
+///         Redguard's island), and the native stack, which keeps equal-valued samplers distinct by index, charges each
+///         its own descriptor table past its sampler-descriptor cap. A <see cref="SceneSampler" /> is only its wrap and
+///         filter values, so what is drawn is unchanged; distinct values stay distinct and in their first order.
+///     </para>
+///     <para>
 ///         It refuses rather than approximates (<see cref="NotSupportedException" />, naming the model, mesh and
 ///         primitive): a primary color stream (its values would have to replace the vertex colors), a purpose other than
 ///         <see cref="ScenePrimitivePurpose.Render" /> (such geometry is not drawn, and removing it would renumber the
@@ -43,9 +53,9 @@ namespace Slfx77.Multitool.Core.Worlds;
 ///         primitive with morph targets or tangents (their deltas and frames are authored against the source amplitude);
 ///         and, naming the model and image, a source image whose selected payload is not PNG (a DDS or TGA would need a
 ///         decode this lowering does not do), one with display transforms, and premultiplied or auxiliary alpha.
-///         Everything else (vertex order, triangles, positions, colors, texture coordinates, skins, materials, samplers,
-///         nodes, scenes, layer sets) is shared or copied unchanged, and the lowered document is the source itself when
-///         nothing applies. This is interim, like <see cref="WorldSceneLayerLowering" />: the consumer's own renderer
+///         Everything else (vertex order, triangles, positions, colors, texture coordinates, skins, material values,
+///         sampler values, nodes, scenes, layer sets) is shared or copied unchanged, and the lowered document is the
+///         source itself when nothing applies. This is interim, like <see cref="WorldSceneLayerLowering" />: the consumer's own renderer
 ///         replaces the shared default presenter later.
 ///     </para>
 /// </remarks>
@@ -74,6 +84,7 @@ public sealed class WorldSceneSourceLowering
         MaximumRenormalizedLengthSquared = counts.Normals > 0 ? counts.MaximumLengthSquared : null;
         ExtrasCharacterCount = counts.Extras;
         LoweredImageCount = counts.Images;
+        MergedSamplerCount = counts.Samplers;
     }
 
     /// <summary>Gets the source document.</summary>
@@ -115,6 +126,9 @@ public sealed class WorldSceneSourceLowering
     /// <summary>Gets the number of source-form images replaced by a legacy PNG of their selected payload.</summary>
     public int LoweredImageCount { get; }
 
+    /// <summary>Gets the number of samplers merged into an earlier sampler of equal value (and so not carried).</summary>
+    public int MergedSamplerCount { get; }
+
     /// <summary>Gets whether <see cref="Document" /> is a lowered copy.</summary>
     public bool IsLowered => !ReferenceEquals(Source, Document);
 
@@ -155,13 +169,14 @@ public sealed class WorldSceneSourceLowering
         }
 
         var images = LowerImages(document, label, counts, cancellationToken);
+        var samplers = MergeSamplers(document, counts, cancellationToken);
         counts.Extras = document.ExtrasJson?.Length ?? 0;
-        if (meshes is null && images is null && document.ExtrasJson is null)
+        if (meshes is null && images is null && samplers is null && document.ExtrasJson is null)
             return new WorldSceneSourceLowering(document, document, modelKey, counts);
         cancellationToken.ThrowIfCancellationRequested();
         var result = new ModelDocument(document.SourceFormat, document.Name, document.Scenes, document.Nodes,
-                meshes ?? document.Meshes, document.Materials, images ?? document.Images, document.Samplers,
-                document.Animations,
+                meshes ?? document.Meshes, samplers?.Materials ?? document.Materials, images ?? document.Images,
+                samplers?.Samplers ?? document.Samplers, document.Animations,
                 document.DefaultSceneIndex, document.SourceIdentity, null, document.Skins, document.Diagnostics,
                 document.Units, document.SourceBasis, document.NativeStates, document.LayerSets, document.Palettes,
                 document.Cameras)
@@ -277,6 +292,49 @@ public sealed class WorldSceneSourceLowering
     }
 
     /// <summary>
+    ///     Merges each sampler into the first sampler of its value and remaps every material binding, or returns null when
+    ///     every value is distinct.
+    /// </summary>
+    /// <param name="document">The model.</param>
+    /// <param name="counts">The running counts.</param>
+    /// <param name="cancellationToken">Checked per sampler and per material.</param>
+    /// <returns>The remapped materials and the distinct samplers in their first order, or null.</returns>
+    private static MergedSamplers? MergeSamplers(ModelDocument document, Tally counts,
+        CancellationToken cancellationToken)
+    {
+        var first = new Dictionary<SceneSampler, int>();
+        var targets = new int[document.Samplers.Count];
+        var kept = new List<SceneSampler>();
+        for (var index = 0; index < targets.Length; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var sampler = document.Samplers[index];
+            if (!first.TryGetValue(sampler, out var target))
+            {
+                target = kept.Count;
+                first.Add(sampler, target);
+                kept.Add(sampler);
+            }
+
+            targets[index] = target;
+        }
+
+        if (kept.Count == targets.Length) return null;
+        counts.Samplers = targets.Length - kept.Count;
+        var materials = new SceneMaterial[document.Materials.Count];
+        for (var index = 0; index < materials.Length; index++)
+        {
+            // An index outside the sampler list is left as it is for the document's own validation to name.
+            materials[index] = ModelCompositionResources.Material(document.Materials[index],
+                binding => (uint)binding.SamplerIndex < (uint)targets.Length
+                    ? binding with { SamplerIndex = targets[binding.SamplerIndex] }
+                    : binding, cancellationToken);
+        }
+
+        return new MergedSamplers(materials, [.. kept]);
+    }
+
+    /// <summary>
     ///     The payload the GLB writer selects for a source image (<c>ModelGltfImages</c>, kept in the same order): a derived
     ///     image's produced payload; otherwise the original, replaced by a PNG or DDS standard payload when the original is
     ///     not PNG, then by a derivation's payload when the choice is still no PNG, DDS or TGA container.
@@ -330,6 +388,11 @@ public sealed class WorldSceneSourceLowering
             $"World model '{site.Model}' mesh {site.Mesh} primitive {site.Primitive} ('{primitive.Name}') {reason}."));
     }
 
+    /// <summary>A sampler merge: every material with its bindings remapped, and the distinct samplers.</summary>
+    /// <param name="Materials">The document's materials, in order, each remapped.</param>
+    /// <param name="Samplers">The distinct samplers, in the order of their first occurrence.</param>
+    private sealed record MergedSamplers(SceneMaterial[] Materials, SceneSampler[] Samplers);
+
     /// <summary>Where a primitive is: its model's key or name, its mesh and its index in the mesh.</summary>
     /// <param name="Model">The model key, or the document name.</param>
     /// <param name="Mesh">The mesh index.</param>
@@ -368,5 +431,8 @@ public sealed class WorldSceneSourceLowering
 
         /// <summary>Gets or sets the source images lowered to legacy PNG.</summary>
         public int Images { get; set; }
+
+        /// <summary>Gets or sets the samplers merged into an earlier sampler of equal value.</summary>
+        public int Samplers { get; set; }
     }
 }

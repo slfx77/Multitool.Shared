@@ -11,7 +11,8 @@ namespace Slfx77.Multitool.Core.Tests.Worlds;
 /// <summary>
 ///     Checks the world view's source-form lowering: the native stack's pose admission refuses the source and admits the
 ///     lowered document, nothing a world view draws changes, a model that is itself a composition fits the composer's
-///     metadata budget once lowered, and the forms it cannot lower exactly are refused by name.
+///     metadata budget once lowered, equal-valued samplers merge with every binding remapped, and the forms it cannot
+///     lower exactly are refused by name.
 /// </summary>
 public sealed class WorldSceneSourceLoweringTests
 {
@@ -246,6 +247,7 @@ public sealed class WorldSceneSourceLoweringTests
         Assert.Equal(0, lowering.AttributeStreamCount);
         Assert.Equal(0, lowering.RenormalizedNormalCount);
         Assert.Equal(0, lowering.ExtrasCharacterCount);
+        Assert.Equal(0, lowering.MergedSamplerCount);
         Assert.Null(WorldSceneSourceLowering.Lower(source, cancellationToken: TestContext.Current.CancellationToken)
             .ModelKey);
     }
@@ -344,6 +346,130 @@ public sealed class WorldSceneSourceLoweringTests
     /// <param name="source">The image source.</param>
     /// <param name="phrase">A phrase of the refusal.</param>
     /// <param name="token">The test's cancellation.</param>
+    /// <summary>
+    ///     Equal-valued samplers merge into the first sampler of their value, in first-occurrence order, and every binding
+    ///     is remapped (ordinary roles, a source layer and the summary derived from it), with nothing else in a binding or
+    ///     a material changed; geometry and images are shared.
+    /// </summary>
+    [Fact]
+    public void MergesEqualValuedSamplersAndRemapsEveryBinding()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var repeat = new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat);
+        var clamp = new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.ClampToEdge,
+            SceneTextureFilter.Nearest, SceneTextureFilter.Nearest);
+        var mirror = new SceneSampler(SceneTextureWrap.MirroredRepeat, SceneTextureWrap.Repeat);
+        var equation = new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero);
+        var layer = new SceneTextureLayer(SceneTextureLayerRole.BaseColor, new SceneTextureBinding(0, 2),
+            SceneTextureSwizzle.Identity, equation, equation, Vector4.One, Vector4.One);
+        SceneMaterial[] materials =
+        [
+            new("first", Vector4.One, new SceneTextureBinding(0, 2), SceneAlphaMode.Mask, .25f, true),
+            new("second", new Vector4(.5f), new SceneTextureBinding(0, 4))
+            {
+                NormalTexture = new SceneTextureBinding(0, 3), NormalScale = 2
+            },
+            SceneMaterial.FromSource("layered",
+                new SceneMaterialSource(Vector4.One, true, SceneLightingModel.Lambert, [layer])),
+            new("bare", Vector4.One)
+        ];
+        var source = WithSamplers([repeat, clamp, repeat, mirror, clamp], materials);
+
+        var lowering = WorldSceneSourceLowering.Lower(source, "samplers", token);
+
+        Assert.True(lowering.IsLowered);
+        Assert.Equal(2, lowering.MergedSamplerCount);
+        Assert.Equal(0, lowering.LoweredPrimitiveCount);
+        Assert.Equal(0, lowering.LoweredImageCount);
+        var lowered = lowering.Document;
+        Assert.Equal(new[] { repeat, clamp, mirror }, lowered.Samplers);
+        Assert.Same(source.Meshes[0], lowered.Meshes[0]);
+        Assert.Same(source.Images[0], lowered.Images[0]);
+        Assert.Equal(materials.Select(static material => material.Name),
+            lowered.Materials.Select(static material => material.Name));
+        Assert.Equal(new SceneTextureBinding(0, 0), lowered.Materials[0].Texture);
+        Assert.Equal(SceneAlphaMode.Mask, lowered.Materials[0].AlphaMode);
+        Assert.Equal(.25f, lowered.Materials[0].AlphaCutoff);
+        Assert.True(lowered.Materials[0].DoubleSided);
+        Assert.Equal(new SceneTextureBinding(0, 1), lowered.Materials[1].Texture);
+        Assert.Equal(new SceneTextureBinding(0, 2), lowered.Materials[1].NormalTexture);
+        Assert.Equal(2, lowered.Materials[1].NormalScale);
+        Assert.Equal(new Vector4(.5f), lowered.Materials[1].BaseColor);
+        Assert.Equal(new SceneTextureBinding(0, 0), Assert.Single(lowered.Materials[2].Layers).Binding);
+        Assert.Equal(materials[2].Texture is { } derived ? derived with { SamplerIndex = 0 } : null,
+            lowered.Materials[2].Texture);
+        Assert.Null(lowered.Materials[3].Texture);
+        Assert.Null(lowered.Materials[3].NormalTexture);
+    }
+
+    /// <summary>
+    ///     The classic shape: each sub-model keeps its own copy of one sampler value. 321 materials bound to 321 equal
+    ///     samplers (Battlespire's first level) leave one sampler that every material shares, so the native stack's
+    ///     one-descriptor-table-per-distinct-binding-layout charge falls from 321 tables to one. Control: values that differ
+    ///     in a single field are never merged, and a model whose samplers are all distinct is returned as the same instance.
+    /// </summary>
+    [Fact]
+    public void RepeatedCopiesOfOneSamplerCollapseAndDistinctValuesStay()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var sampler = new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat);
+        var source = WithSamplers(Enumerable.Repeat(sampler, 321).ToArray(),
+        [
+            .. Enumerable.Range(0, 321).Select(static index =>
+                new SceneMaterial("m" + index, Vector4.One, new SceneTextureBinding(0, index)))
+        ]);
+        Assert.Equal(321, source.Materials.Select(static material => material.Texture?.SamplerIndex).Distinct().Count());
+
+        var lowering = WorldSceneSourceLowering.Lower(source, cancellationToken: token);
+
+        Assert.Equal(320, lowering.MergedSamplerCount);
+        Assert.Equal(sampler, Assert.Single(lowering.Document.Samplers));
+        Assert.All(lowering.Document.Materials, static material => Assert.Equal(0, material.Texture?.SamplerIndex));
+
+        SceneSampler[] distinct =
+        [
+            sampler, sampler with { MinFilter = SceneTextureFilter.Nearest },
+            sampler with { WrapV = SceneTextureWrap.ClampToEdge }
+        ];
+        var unchanged = WithSamplers(distinct,
+        [
+            .. Enumerable.Range(0, 3).Select(static index =>
+                new SceneMaterial("d" + index, Vector4.One, new SceneTextureBinding(0, index)))
+        ]);
+        var kept = WorldSceneSourceLowering.Lower(unchanged, cancellationToken: token);
+        Assert.False(kept.IsLowered);
+        Assert.Same(unchanged, kept.Document);
+        Assert.Equal(0, kept.MergedSamplerCount);
+    }
+
+    /// <summary>
+    ///     Merged models compose as before: the composer rebases each model's bindings by its sampler and image offsets
+    ///     through the same material copy the merge uses, so a world of two models carries one sampler per model, each
+    ///     model's material bound to its own, and the composed document passes pose admission.
+    /// </summary>
+    [Fact]
+    public void MergedModelsComposeWithEachModelsSamplersRebased()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var repeat = new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat);
+        var clamp = new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.ClampToEdge);
+        var first = WorldSceneSourceLowering.Lower(WithSamplers([repeat, repeat],
+            [new SceneMaterial("a", Vector4.One, new SceneTextureBinding(0, 1))]), cancellationToken: token).Document;
+        var second = WorldSceneSourceLowering.Lower(WithSamplers([clamp, clamp, clamp],
+            [new SceneMaterial("b", Vector4.One, new SceneTextureBinding(0, 2))]), cancellationToken: token).Document;
+
+        var composition = ModelSceneComposer.Compose("world",
+            [
+                new ModelScenePlacement("a", first, Matrix4x4.Identity),
+                new ModelScenePlacement("b", second, Matrix4x4.CreateTranslation(4, 0, 0))
+            ], SceneUnits.Unknown, cancellationToken: token);
+
+        Assert.Equal(new[] { repeat, clamp }, composition.Document.Samplers);
+        Assert.Equal(new SceneTextureBinding(0, 0), composition.Document.Materials[0].Texture);
+        Assert.Equal(new SceneTextureBinding(1, 1), composition.Document.Materials[1].Texture);
+        Assert.NotNull(ScenePoseEvaluator.CreateInSourceCoordinates(composition.Document, true, token));
+    }
+
     private static void AssertImageRefused(SceneImageSource source, string phrase, CancellationToken token)
     {
         var document = WithImages([Image("bad", source)]);
@@ -402,6 +528,17 @@ public sealed class WorldSceneSourceLoweringTests
         return new ModelDocument("fixture", "images", [new SceneDefinition("main", [0])],
             [new SceneNode("only", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("mesh", [Plain()])],
             images: images);
+    }
+
+    /// <summary>A one-node document over a plain triangle with one legacy image and the given samplers and materials.</summary>
+    /// <param name="samplers">The samplers.</param>
+    /// <param name="materials">The materials, bound to image 0.</param>
+    /// <returns>The document.</returns>
+    private static ModelDocument WithSamplers(SceneSampler[] samplers, SceneMaterial[] materials)
+    {
+        return new ModelDocument("fixture", "samplers", [new SceneDefinition("main", [0])],
+            [new SceneNode("only", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("mesh", [Plain()])],
+            materials, [new SceneImage("texture", RedPng)], samplers);
     }
 
     /// <summary>Lowers a document expecting a refusal that names the model key and contains a phrase.</summary>

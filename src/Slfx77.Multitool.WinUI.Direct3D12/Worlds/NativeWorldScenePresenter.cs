@@ -292,12 +292,13 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
                     composition.Layers.Sum(static lowering => lowering.SetCount),
                     composition.Layers.Sum(static lowering => lowering.DrawnSetCount),
                     composition.Layers.Sum(static lowering => lowering.HiddenSetCount)));
-            if (composition.Sources.Any(static lowering =>
-                    lowering.LoweredPrimitiveCount > 0 || lowering.LoweredImageCount > 0))
+            if (composition.Sources.Any(static lowering => lowering.LoweredPrimitiveCount > 0 ||
+                    lowering.LoweredImageCount > 0 || lowering.MergedSamplerCount > 0))
                 _notes.Add(Message("WorldScene.SourcesLowered",
                     composition.Sources.Sum(static lowering => lowering.LoweredPrimitiveCount),
                     composition.Sources.Sum(static lowering => lowering.RenormalizedNormalCount),
-                    composition.Sources.Sum(static lowering => lowering.LoweredImageCount)));
+                    composition.Sources.Sum(static lowering => lowering.LoweredImageCount),
+                    composition.Sources.Sum(static lowering => lowering.MergedSamplerCount)));
             if ((plan.States & (WorldSceneCompositionStates.StreamedContentSkipped |
                                 WorldSceneCompositionStates.BillboardsSkipped |
                                 WorldSceneCompositionStates.LightsSkipped |

@@ -1,0 +1,180 @@
+{
+  "component": "NMT retained Archive/Unpacker localization",
+  "date": "2026-10-09",
+  "implementation": "committed",
+  "consumerIntegration": "Windows and portable assemblies compiled and embedded resources checked",
+  "acceptance": "partial; native language-change interaction remains open",
+  "nmtCommit": "ba2b3c3e4df9ccd79193933b2f8cdb9b6208c4cb",
+  "sharedPin": "eb59dad449d7761341b38f72d3dac42bcb45097e",
+  "sharedRuntimeChanged": false,
+  "scope": {
+    "sources": [
+      {
+        "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+        "path": "src/NeversoftMultitool/App/MainWindow.xaml.cs",
+        "sha256": "0357b6c2d96e7a0bca77c52f1a099202b9243403b8761c85ab4265921175d38b",
+        "committedBlobNormalizedEqual": true
+      },
+      {
+        "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+        "path": "src/NeversoftMultitool/App/Tabs/ArchiveExtractorTab.xaml.cs",
+        "sha256": "14a50eea29c7c7da83249ba591e1024a5443fcb0fe157d9c4144f66a58570ae8",
+        "committedBlobNormalizedEqual": true
+      },
+      {
+        "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+        "path": "src/NeversoftMultitool/App/Tabs/UnpackTab.xaml.cs",
+        "sha256": "8eb71409da65350e7736012431ce8522b55847fecb2b674b619b7765770c6a61",
+        "committedBlobNormalizedEqual": true
+      },
+      {
+        "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+        "path": "src/NeversoftMultitool/App/Tabs/Models/UnpackArchiveEntry.cs",
+        "sha256": "2610bdf303bc078ee817dd45f6ba77e93b4b555129421f31ea1e8c5e238b58af",
+        "committedBlobNormalizedEqual": true
+      },
+      {
+        "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+        "path": "src/NeversoftMultitool/Resources/Explore.en-US.json",
+        "sha256": "8acdf788db02cf9b4ad834396c3c3f0081014f43707e77fe8bb40ab67a1bba69",
+        "committedBlobNormalizedEqual": true
+      }
+    ],
+    "locks": 28,
+    "frozenInputsChanged": []
+  },
+  "builds": [
+    {
+      "mode": "windows",
+      "exitCode": 0,
+      "warnings": 339,
+      "errors": 0,
+      "seconds": 311.9557844,
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "changedFileDiagnostics": [],
+      "frozenInputsChanged": []
+    },
+    {
+      "mode": "portable",
+      "exitCode": 0,
+      "warnings": 314,
+      "errors": 0,
+      "seconds": 188.0627512,
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Framework",
+        "net10.0",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "changedFileDiagnostics": [],
+      "frozenInputsChanged": []
+    }
+  ],
+  "resourceChecks": [
+    {
+      "mode": "windows",
+      "assemblySha256": "bb5340fb52cf79f10562bce8779e5f846d320a85b974578524274e33fc33cff3",
+      "runtime": "10.0.12",
+      "caseCount": 14,
+      "formatAssertions": 29,
+      "selectedCultureFormatting": "Unpacked 8 archives in 2,50s",
+      "nativeBindingOrInteractionEvidence": false
+    },
+    {
+      "mode": "portable",
+      "assemblySha256": "a633f7d9bfa73cf3729ba785539256a8d290550eebb9569731bdce42e05f5292",
+      "runtime": "10.0.12",
+      "caseCount": 14,
+      "formatAssertions": 29,
+      "selectedCultureFormatting": "Unpacked 8 archives in 2,50s",
+      "nativeBindingOrInteractionEvidence": false
+    }
+  ],
+  "payloads": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+      "length": 33246208,
+      "sha256": "bb5340fb52cf79f10562bce8779e5f846d320a85b974578524274e33fc33cff3"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+      "length": 31991296,
+      "sha256": "a633f7d9bfa73cf3729ba785539256a8d290550eebb9569731bdce42e05f5292"
+    }
+  ],
+  "review": {
+    "actionableDefects": [],
+    "scope": "five affected diffs; WinUI lifetime/localization criteria",
+    "nativeInteractionEvidence": false
+  },
+  "preserved": [
+    "all prior catalog entries and raw decoder diagnostics",
+    "same rows, input identities, jobs and drains",
+    "existing CLI identifiers and serialized fields",
+    "exact recorded/working Shared pin",
+    "four staged SampleGenerator deletions; README excluded"
+  ],
+  "remaining": [
+    "native English/pseudo language-change interaction and progress/row retention",
+    "Shared settled route and workflow status ownership adoption",
+    "broader M1-M6/TB1-TB6, fidelity, quality, licensing, platform and release gates"
+  ],
+  "notRun": [
+    "new GUI launch/interaction",
+    "CLI smoke or test suite",
+    "clean recursive restore/publish",
+    "Linux/macOS release validation"
+  ],
+  "cleanup": {
+    "logs": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-tool-status-localization-20261009\\windows-build-attempt1.log.gz",
+        "originalBytes": 248913,
+        "gzipBytes": 9822,
+        "freedBytes": 239091,
+        "roundTripByteVerified": true
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-tool-status-localization-20261009\\portable-build-attempt1.log.gz",
+        "originalBytes": 246962,
+        "gzipBytes": 10248,
+        "freedBytes": 236714,
+        "roundTripByteVerified": true
+      }
+    ],
+    "freedBytes": 475805,
+    "otherOutputsRemoved": false,
+    "priorRejectedCleanupRetried": false
+  }
+}

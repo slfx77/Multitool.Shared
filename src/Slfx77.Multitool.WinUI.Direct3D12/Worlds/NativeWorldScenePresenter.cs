@@ -29,9 +29,10 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Worlds;
 ///     layer sets are lowered once with the world view's policy before it is composed (every set drawn, an exclusive
 ///     group at its default-on alternative; <see cref="WorldSceneLayerLowering" />), because the native scene stack
 ///     draws no layer set and refuses a document that declares one; the lowering is recorded in
-///     <see cref="LayerLowerings" /> and noted on the scene. Its source geometry forms and extras are lowered next
-///     (<see cref="WorldSceneSourceLowering" />: face lists, point indices, attribute streams and normal provenance
-///     dropped, vertex normals rescaled to unit length, nothing drawn changed), recorded in
+///     <see cref="LayerLowerings" /> and noted on the scene. Its source geometry forms, source images and extras are
+///     lowered next (<see cref="WorldSceneSourceLowering" />: face lists, point indices, attribute streams and normal
+///     provenance dropped, vertex normals rescaled to unit length, each source image drawn from the PNG the model carries
+///     for it, nothing drawn changed), recorded in
 ///     <see cref="SourceLowerings" /> and noted the same way. The composed scene opens in
 ///     <see cref="NativeSceneView" /> with <see cref="NativeSceneCameraInput" /> scaled to the document's units (World tab
 ///     constants for Bethesda units), the document's own collision for walking (else the shown geometry), and the
@@ -291,10 +292,12 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
                     composition.Layers.Sum(static lowering => lowering.SetCount),
                     composition.Layers.Sum(static lowering => lowering.DrawnSetCount),
                     composition.Layers.Sum(static lowering => lowering.HiddenSetCount)));
-            if (composition.Sources.Any(static lowering => lowering.LoweredPrimitiveCount > 0))
+            if (composition.Sources.Any(static lowering =>
+                    lowering.LoweredPrimitiveCount > 0 || lowering.LoweredImageCount > 0))
                 _notes.Add(Message("WorldScene.SourcesLowered",
                     composition.Sources.Sum(static lowering => lowering.LoweredPrimitiveCount),
-                    composition.Sources.Sum(static lowering => lowering.RenormalizedNormalCount)));
+                    composition.Sources.Sum(static lowering => lowering.RenormalizedNormalCount),
+                    composition.Sources.Sum(static lowering => lowering.LoweredImageCount)));
             if ((plan.States & (WorldSceneCompositionStates.StreamedContentSkipped |
                                 WorldSceneCompositionStates.BillboardsSkipped |
                                 WorldSceneCompositionStates.LightsSkipped |

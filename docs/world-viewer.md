@@ -493,6 +493,27 @@ presenter, the Core logic both rely on, and a ControlGallery probe.
   composes the placements into one `ModelDocument` sharing every model's geometry (D2). The
   composed scene opens in `NativeSceneView` through its public members, with
   `NativeSceneCameraInput` and `NativeSceneCameraControls` (no Scenes file is changed).
+- Source layer sets (`SceneLayerSet`) are lowered before composition, once per distinct model,
+  with an explicit world policy (`Core/Worlds/WorldSceneLayerLowering`, October 9, 2026): a
+  world view draws every member of every set, default-on and default-off alike (a classic
+  reader's default-off `scene.terrain` set holds the ground), and resolves an exclusive group to
+  its default-on alternative; a group with several default-on alternatives draws them all and a
+  group with none draws none, both recorded. A hidden alternative and every node under it keep
+  their node indices, names, transform forms and children, are made invisible
+  (`SceneNode.Visible`) and lose their geometry (mesh, skin, morph weights, rigid binding), so
+  every placement's node range is unchanged and the picker's domain is exactly what is drawn; a
+  drawn member keeps its source node. The geometry is removed rather than left to rest
+  visibility because the native renderer keeps its per-node presentation owner only for documents
+  with a view-dependent effect (`SceneRenderer`), so it would otherwise draw a statically hidden
+  node (the world-viewer probe's `hidden-alternative-is-not-drawn` pixel check caught this). The lowered document declares no set, which is what
+  the native scene stack admits (it draws no layer set and refuses a document that declares one
+  with "Source layer sets require explicit model-writer lowering before legacy scene
+  interpretation"). The presenter records the lowering per model in `LayerLowerings` (set ids,
+  labels, member counts, default states, exclusive groups and each decision) and notes "N source
+  layer sets were lowered" on the scene. This is interim: the GLB writers keep their own
+  `ModelLayerSelection` policy (the defaults, or one scene per alternative, which no world view
+  wants), and the world policy goes with this presenter when the consumer's renderer replaces it
+  (S4.3). No Scenes file or validation changed.
 - `Core/Worlds/WorldSceneCameraPlan`: units with provenance scale the World tab's camera
   constants to their physical size (exactly the Bethesda values for Bethesda units, a 1.6 m
   eye for meters); unknown units scale with the scene. The start camera is the document's

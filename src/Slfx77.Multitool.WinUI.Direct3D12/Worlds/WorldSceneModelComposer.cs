@@ -9,10 +9,14 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Worlds;
 
 /// <summary>Loads the models a composition plan names and composes the planned placements into one model document.</summary>
 /// <remarks>
-///     Each distinct model key is loaded once through the scene's <see cref="IWorldSceneContentProvider" />; placements
-///     whose key resolves to nothing are left out and counted. The rest become <see cref="ModelScenePlacement" />s with
-///     the instance's exact transform, in plan order, and <see cref="ModelSceneComposer" /> shares each model's geometry
-///     among its placements (D2: one decode path through <see cref="ModelDocument" />). Runs off the UI thread.
+///     Each distinct model key is loaded once through the scene's <see cref="IWorldSceneContentProvider" />, and its
+///     source layer sets are lowered once with the world view's policy (<see cref="WorldSceneLayerLowering" />) before
+///     any placement is composed, so the composed document declares no layer set and the native scene stack, which
+///     draws none, admits it. Lowering a model once is the same as lowering the composed document: the composer scopes
+///     every set and exclusive group by placement, so no group spans placements. Placements whose key resolves to
+///     nothing are left out and counted. The rest become <see cref="ModelScenePlacement" />s with the instance's exact
+///     transform, in plan order, and <see cref="ModelSceneComposer" /> shares each model's geometry among its placements
+///     (D2: one decode path through <see cref="ModelDocument" />). Runs off the UI thread.
 /// </remarks>
 internal sealed class WorldSceneModelComposer
 {
@@ -20,11 +24,14 @@ internal sealed class WorldSceneModelComposer
     /// <param name="map">The element map of the composed document, or null when nothing could be composed.</param>
     /// <param name="instanceIndices">The document instance of each composed placement.</param>
     /// <param name="missingCount">The planned placements whose model could not be loaded.</param>
-    private WorldSceneModelComposer(WorldSceneCompositionMap? map, int[] instanceIndices, int missingCount)
+    /// <param name="layers">The lowering of each loaded model that declared layer sets.</param>
+    private WorldSceneModelComposer(WorldSceneCompositionMap? map, int[] instanceIndices, int missingCount,
+        WorldSceneLayerLowering[] layers)
     {
         Map = map;
         InstanceIndices = instanceIndices;
         MissingCount = missingCount;
+        Layers = Array.AsReadOnly(layers);
     }
 
     /// <summary>Gets the element map of the composed document, or null when no planned model could be loaded.</summary>
@@ -36,21 +43,36 @@ internal sealed class WorldSceneModelComposer
     /// <summary>Gets the number of planned placements left out because their model could not be loaded.</summary>
     internal int MissingCount { get; }
 
-    /// <summary>Loads and composes a plan.</summary>
+    /// <summary>
+    ///     Gets the lowering of every loaded model that declared layer sets, in the plan's model-key order, each with
+    ///     its <see cref="WorldSceneLayerLowering.ModelKey" />; models without layer sets are not listed.
+    /// </summary>
+    internal IReadOnlyList<WorldSceneLayerLowering> Layers { get; }
+
+    /// <summary>Loads, lowers and composes a plan.</summary>
     /// <param name="presentation">The scene presentation, whose entry names the composition.</param>
     /// <param name="plan">The admitted plan.</param>
     /// <param name="content">The scene's content provider.</param>
-    /// <param name="cancellationToken">Cancels loading and composing.</param>
+    /// <param name="cancellationToken">Cancels loading, lowering and composing.</param>
     /// <returns>The composition.</returns>
     /// <exception cref="OperationCanceledException">The work was canceled.</exception>
+    /// <exception cref="InvalidDataException">A loaded model's layer set names a node outside the model.</exception>
     /// <exception cref="NotSupportedException">The composition exceeds the composer's row or reference budget.</exception>
     internal static async Task<WorldSceneModelComposer> ComposeAsync(WorldScenePresentation presentation,
         WorldSceneCompositionPlan plan, IWorldSceneContentProvider content, CancellationToken cancellationToken)
     {
         var models = new ModelDocument?[plan.ModelKeys.Count];
+        var layers = new List<WorldSceneLayerLowering>();
         for (var model = 0; model < models.Length; model++)
-            models[model] = await content.LoadModelAsync(plan.ModelKeys[model], cancellationToken)
-                .ConfigureAwait(false);
+        {
+            var key = plan.ModelKeys[model];
+            if (await content.LoadModelAsync(key, cancellationToken).ConfigureAwait(false) is not { } loaded) continue;
+            // The native stack draws no layer set and refuses a document that declares one: lower each model once here.
+            var lowering = WorldSceneLayerLowering.Lower(loaded, key, cancellationToken);
+            if (lowering.IsLowered) layers.Add(lowering);
+            models[model] = lowering.Document;
+        }
+
         var document = plan.Document;
         var placements = new List<ModelScenePlacement>(plan.PlacementCount);
         var elementIds = new List<ulong>(plan.PlacementCount);
@@ -76,12 +98,12 @@ internal sealed class WorldSceneModelComposer
             instances.Add(instanceIndex);
         }
 
-        if (placements.Count == 0) return new WorldSceneModelComposer(null, [], missing);
+        if (placements.Count == 0) return new WorldSceneModelComposer(null, [], missing, [.. layers]);
         var entry = presentation.Entry;
         var name = string.IsNullOrWhiteSpace(entry.Label) ? entry.Id : entry.Label;
         var composition = ModelSceneComposer.Compose(name, placements, document.Units, null, entry.Id,
             cancellationToken);
         var map = WorldSceneCompositionMap.Create(composition, elementIds, selectable, cancellationToken);
-        return new WorldSceneModelComposer(map, [.. instances], missing);
+        return new WorldSceneModelComposer(map, [.. instances], missing, [.. layers]);
     }
 }

@@ -18,8 +18,10 @@ namespace Slfx77.Multitool.ControlGallery.Worlds;
 ///     map is a 64 x 64 voxel world of 128 units per voxel (8,192 units square) drawn as a 512-pixel raster, 8 pixels
 ///     per voxel, with a one-voxel cell grid, a legend of four categories and 40 markers: one with a rotated footprint,
 ///     one disabled, and an overlapping pair 4 units apart. Every scene places nine boxes on nine of those markers with
-///     the same element identities, a flat ground for walking and a start pose over the map center. Map coordinates are
-///     north-up: world X is map X and world Y is minus map Y. Identities are above 32 bits. Safe for concurrent loads.
+///     the same element identities, a flat ground for walking and a start pose over the map center; the keep's scene
+///     also places the layered model (<see cref="WorldViewerProbeContent.LayeredKey" />) on a tenth marker, so its
+///     default-off terrain set and its exclusive group reach the world view. Map coordinates are north-up: world X is
+///     map X and world Y is minus map Y. Identities are above 32 bits. Safe for concurrent loads.
 /// </remarks>
 internal sealed class WorldViewerProbeSource : IWorldDocumentSource
 {
@@ -55,6 +57,15 @@ internal sealed class WorldViewerProbeSource : IWorldDocumentSource
 
     /// <summary>The category colors as 8-bit RGB, in legend order.</summary>
     internal static readonly byte[][] CategoryColors = [[230, 60, 60], [60, 200, 90], [70, 120, 240], [230, 210, 60]];
+
+    /// <summary>The marker the keep's scene places the layered model on, 1,024 units east of the last box.</summary>
+    internal const int LayeredMarker = 11;
+
+    /// <summary>The entry whose scene places the layered model.</summary>
+    internal const string LayeredEntryId = "keep";
+
+    /// <summary>The uniform scale of every placed model: a two-unit cube becomes 128 units.</summary>
+    internal const float PlacementScale = 64;
 
     /// <summary>The markers that also stand in the scenes as boxes.</summary>
     internal static readonly int[] BoxMarkers = [2, 3, 4, 5, 6, 7, 8, 9, 10];
@@ -109,6 +120,24 @@ internal sealed class WorldViewerProbeSource : IWorldDocumentSource
             PairSecond => new MapPoint(4036, 4032),
             _ => new MapPoint(576 + index % 8 * 1024, 576 + index / 8 * 1536)
         };
+    }
+
+    /// <summary>Gets the placement transform of a marker's model: scaled by <see cref="PlacementScale" />, standing on the ground at the marker.</summary>
+    /// <param name="index">The marker index.</param>
+    /// <returns>The row-vector transform from model space into scene coordinates.</returns>
+    internal static Matrix4x4 PlacementTransform(int index)
+    {
+        var position = MarkerPosition(index);
+        return Matrix4x4.CreateScale(PlacementScale) *
+               Matrix4x4.CreateTranslation((float)position.X, -(float)position.Y, PlacementScale);
+    }
+
+    /// <summary>Maps a point of the layered model's own space into scene coordinates.</summary>
+    /// <param name="local">The model-space point.</param>
+    /// <returns>The scene point.</returns>
+    internal static Vector3 LayeredScenePoint(Vector3 local)
+    {
+        return Vector3.Transform(local, PlacementTransform(LayeredMarker));
     }
 
     /// <summary>Creates one marker.</summary>
@@ -206,7 +235,10 @@ internal sealed class WorldViewerProbeSource : IWorldDocumentSource
         });
     }
 
-    /// <summary>Builds an entry's scene: nine boxes on the box markers, a flat ground and a start pose.</summary>
+    /// <summary>
+    ///     Builds an entry's scene: nine boxes on the box markers, a flat ground and a start pose; the keep's scene also
+    ///     places the layered model on <see cref="LayeredMarker" />.
+    /// </summary>
     /// <param name="entry">The entry.</param>
     /// <param name="cancellationToken">Checked before building.</param>
     /// <returns>The scene, or null for an entry without one.</returns>
@@ -217,14 +249,17 @@ internal sealed class WorldViewerProbeSource : IWorldDocumentSource
         cancellationToken.ThrowIfCancellationRequested();
         Interlocked.Increment(ref _sceneLoads);
         if (!entry.HasScene3D) return ValueTask.FromResult<WorldScenePresentation?>(null);
-        var instances = BoxMarkers.Select(index =>
+        var instances = BoxMarkers.Select(static index => new WorldSceneInstance(MarkerId(index),
+            WorldViewerProbeContent.BoxKey, PlacementTransform(index), new Bounds3(-Vector3.One, Vector3.One),
+            index % 4)).ToList();
+        if (string.Equals(entry.Id, LayeredEntryId, StringComparison.Ordinal))
         {
-            var position = MarkerPosition(index);
-            var transform = Matrix4x4.CreateScale(64) *
-                            Matrix4x4.CreateTranslation((float)position.X, -(float)position.Y, 64);
-            return new WorldSceneInstance(MarkerId(index), WorldViewerProbeContent.BoxKey, transform,
-                new Bounds3(-Vector3.One, Vector3.One), index % 4);
-        }).ToArray();
+            var extent = WorldViewerProbeContent.GroundExtent;
+            instances.Add(new WorldSceneInstance(MarkerId(LayeredMarker), WorldViewerProbeContent.LayeredKey,
+                PlacementTransform(LayeredMarker), new Bounds3(new Vector3(-extent, -extent, -1), new Vector3(extent)),
+                LayeredMarker % 4));
+        }
+
         var scene = new WorldSceneDocument(Frame, Vector3.UnitZ,
             new SceneUnits(1.8288 / 128, SceneValueProvenance.ReverseEngineered, "128 units per 6 feet"),
             new Bounds3(new Vector3(0, -(float)WorldSize, 0), new Vector3((float)WorldSize, 0, 1024)), Legend)

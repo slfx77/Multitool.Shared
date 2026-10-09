@@ -64,5 +64,7 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneViewState.cs" Link="Scenes/NativeSceneViewState.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneViewSnapshot.cs" Link="Scenes/NativeSceneViewSnapshot.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCameraClickEventArgs.cs" Link="Scenes/NativeSceneCameraClickEventArgs.cs" />
+    <!-- The world presenter's model loading, layer lowering and composition are portable Core policy; the presenter itself needs a window. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Worlds/WorldSceneModelComposer.cs" Link="Worlds/WorldSceneModelComposer.cs" />
   </ItemGroup>
 </Project>

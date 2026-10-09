@@ -1,0 +1,702 @@
+{
+  "schema": 1,
+  "component": "NMT normalized Bitmap preview and Shared opaque RGB expansion",
+  "sharedRevision": "43c2fd0399062ee4e4345d1638b6812e65e03107",
+  "consumerRevision": "90020bf861140c556a292049ea67c71c058f6ac0",
+  "sharedPinCandidate": "43c2fd0399062ee4e4345d1638b6812e65e03107",
+  "status": {
+    "sharedImplementation": "Committed;17 focused cases pass.",
+    "consumerIntegration": "Committed at90020bf8 with exact Shared43c2fd03; actual Windows Bitmap controls instantiated.",
+    "acceptance": "Five focused native GUI checks pass; synthetic opaque Alpha capture reviewed. Broader fidelity/release open."
+  },
+  "implementation": "One Shared cancellable RGB24-to-straight-RGBA8 expansion; OpaqueRgb keeps opaque BGRA compatibility. NMT full preview and thumbnail reuse it; existing RGBA borrowed without pixel copy. No decoder, export, ownership or parallel viewer changes.",
+  "sources": [
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/BitmapConverterTab.xaml.cs",
+      "frozenRawSha256": "b745b8c0bd86a4d10dd43db8921022db14c1853a7ecb41ab8b6dd2887932da30",
+      "matchesCurrent": true,
+      "committedRevision": "90020bf861140c556a292049ea67c71c058f6ac0"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Rle/BitmapBrowserThumbnailProducer.cs",
+      "frozenRawSha256": "70ac706ab58760df78fab45e48305f8a66016ef5f3cd19e9375a2ab4e0fe9f48",
+      "matchesCurrent": true,
+      "committedRevision": "90020bf861140c556a292049ea67c71c058f6ac0"
+    },
+    {
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media/Images/PixelBuffers.cs",
+      "frozenRawSha256": "628e2bddb2c8f152c35da0401245629b24cb379d1cdeec4c687bac2074fb1482",
+      "matchesCurrent": true,
+      "canonicalSharedPath": "src/Slfx77.Multitool.Media/Images/PixelBuffers.cs",
+      "committedLfSha256": "628e2bddb2c8f152c35da0401245629b24cb379d1cdeec4c687bac2074fb1482",
+      "normalizedMatchesCommit": true
+    },
+    {
+      "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.Media.Tests/PixelBuffersTests.cs",
+      "frozenRawSha256": "1ba5d513c368448b9915064d948a5a1164c8796aed98657e43eca8a5aa97ed78",
+      "matchesCurrent": true,
+      "canonicalSharedPath": "tests/Slfx77.Multitool.Media.Tests/PixelBuffersTests.cs",
+      "committedLfSha256": "1ba5d513c368448b9915064d948a5a1164c8796aed98657e43eca8a5aa97ed78",
+      "normalizedMatchesCommit": true
+    }
+  ],
+  "builds": [
+    {
+      "receipt": "shared-build-result.json",
+      "exitCode": 0,
+      "warnings": 687,
+      "errors": 0,
+      "seconds": 106.983,
+      "sourceManifestSha256": "47cd6e6a7624c0c55b02e9513d44abd23170a8e217b26ca8ac0f8313d93dfe23",
+      "changedFrozenInputs": [],
+      "projectReferences": "Coherent references"
+    },
+    {
+      "receipt": "shared-final-build-result.json",
+      "exitCode": 0,
+      "warnings": 254,
+      "errors": 0,
+      "seconds": 36.31,
+      "sourceManifestSha256": "d95aad521e3f784e56d6618d37a893d53c9c7057f4b1ac4d937dce38bfd36c7b",
+      "changedFrozenInputs": [],
+      "projectReferences": "BuildProjectReferences=false; tests only"
+    },
+    {
+      "receipt": "shared-accepted-build-result.json",
+      "exitCode": 1,
+      "warnings": 254,
+      "errors": 1,
+      "seconds": 36.106,
+      "sourceManifestSha256": "2493ae26e017c3579d3ff74f3b2e88de1032b75009059996c493232dd74276b0",
+      "changedFrozenInputs": [],
+      "projectReferences": "BuildProjectReferences=false; tests only"
+    },
+    {
+      "receipt": "shared-ready-build-result.json",
+      "exitCode": 0,
+      "warnings": 255,
+      "errors": 0,
+      "seconds": 64.837,
+      "sourceManifestSha256": "baf287b0d271a4a221d6460c7370b3b3c8ab1441ea459eab554eee2b3fefc88e",
+      "changedFrozenInputs": [],
+      "projectReferences": "BuildProjectReferences=false; tests only"
+    },
+    {
+      "receipt": "shared-delivery-build-result.json",
+      "exitCode": 0,
+      "warnings": 254,
+      "errors": 0,
+      "seconds": 44.744,
+      "sourceManifestSha256": "d95aad521e3f784e56d6618d37a893d53c9c7057f4b1ac4d937dce38bfd36c7b",
+      "changedFrozenInputs": [],
+      "projectReferences": "BuildProjectReferences=false; tests only"
+    }
+  ],
+  "tests": {
+    "final": {
+      "receipt": {
+        "repository": "Shared",
+        "path": "TestOutput/nmt-bitmap-channels-20261009/shared-delivery-tests-result.json",
+        "sha256": "e6de33e365e6cb22bf4ef757a76581bfdac702c261bc4cae2ff14568ab67a9b6"
+      },
+      "command": [
+        "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.exe",
+        "--filter-class",
+        "Slfx77.Multitool.Media.Tests.PixelBuffersTests"
+      ],
+      "exitCode": 0,
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 3.311,
+      "testDllSha256": "a299d05236da5c2285c63340f885e515d1319b9f502b47a29b0f8e3a07bce19c"
+    },
+    "unsupportedInitialInvocation": {
+      "exitCode": 5,
+      "testsExecuted": false,
+      "options": [
+        "--report-trx",
+        "--report-trx-filename"
+      ],
+      "basis": "Unknown-option log and parent exit-code attestation; failed before test execution."
+    }
+  },
+  "failureHistory": [
+    "Unsupported report switches stopped initial runner before tests with exit 5.",
+    "Test-only accepted-build attempt failed CS1739: Assert.Empty had no cancellationToken named parameter. This was an unsuccessful source attempt.",
+    "Temporary count assertion introduced xUnit2013; restored Assert.Empty repaired it. Final delivery returns to 254 warnings and zero errors."
+  ],
+  "diagnostics": {
+    "finalChangedLineFindings": 0,
+    "basis": "Parent scoped review and current delivery log; not a repository-wide analysis clearance.",
+    "retainedPixelBuffersTestsWarnings": {
+      "rule": "xUnit1051",
+      "lines": [
+        14,
+        28,
+        36,
+        128,
+        130
+      ],
+      "classification": "Existing PremultiplyRgba calls shifted by new tests; remain unresolved."
+    },
+    "debt": "Other 687/254 build warning findings and imported/dependency debt remain.",
+    "consumerChangedLineFindings": 0,
+    "consumerDebt": "Full portable1364 and Windows983 warnings, not zero-warning quality."
+  },
+  "complexity": {
+    "variables": "n decoded pixels; b source bytes; l test input bytes; w decoder width.",
+    "coverage": "New helper/API/tests/delegates, existing changed BGRA entry point and NMT adapters only; not repository-wide review completion.",
+    "callables": [
+      {
+        "member": "OpaqueRgba",
+        "lines": [
+          69,
+          72
+        ],
+        "callableNormalizedSha256": "9964cdf73265a6f3fbb7669cfdbc21d4d87bb2868d39f0252faf3275f2aae81f",
+        "time": "O(n), n complete RGB pixels",
+        "output": "4n bytes",
+        "assumptions": "Borrowed 3n input; zero mutation.",
+        "externalCosts": "ConvertOpaqueRgb costs included; see helper row.",
+        "source": "F1"
+      },
+      {
+        "member": "ConvertOpaqueRgb",
+        "lines": [
+          82,
+          107
+        ],
+        "callableNormalizedSha256": "f4444f22eea17b1a56106375a90f70be98f44c34532e372bc17f5f34dfe9534e",
+        "time": "O(n)",
+        "output": "4n bytes",
+        "assumptions": "Validates complete pixels before cancellation; checked expanded length.",
+        "externalCosts": "Allocation/zeroing O(n); cancellation before allocation, each 1024 pixels and before return. Throws publish no buffer.",
+        "source": "F1"
+      },
+      {
+        "member": "OpaqueRgb (existing entry point changed to shared helper)",
+        "lines": [
+          56,
+          59
+        ],
+        "callableNormalizedSha256": "feecfefea75239c4bedcae0d17c78a7477902ff061a011a6d7281ed1ed408bc4",
+        "time": "O(n)",
+        "output": "4n bytes BGRA",
+        "assumptions": "Existing noncancellable signature and channel/validation/overflow behavior retained.",
+        "externalCosts": "Same helper with blueFirst=true.",
+        "source": "F1"
+      },
+      {
+        "member": "OpaqueRgbaRetainsColorOrderAndInput",
+        "lines": [
+          76,
+          83
+        ],
+        "callableNormalizedSha256": "51583beece779d492cd5e8f520fa2e3a06377cde7b60eadeb0cab98ad0263c9d",
+        "time": "O(1) for fixed fixture",
+        "source": "F2"
+      },
+      {
+        "member": "OpaqueRgbaConvertsOnlyTheSuppliedPrefix",
+        "lines": [
+          87,
+          93
+        ],
+        "callableNormalizedSha256": "f4db6f47e9b0caf546c0645b529cb82b2359835c400f442999b08433710508b2",
+        "time": "O(1) for fixed fixture",
+        "source": "F2"
+      },
+      {
+        "member": "CanceledOpaqueRgbaDoesNotPublishOrChangeSource",
+        "lines": [
+          113,
+          122
+        ],
+        "callableNormalizedSha256": "3533b524512c9b3953be0f8bfc7db12dc896d9d46e85a88524f21972a6ef1677",
+        "time": "O(1) for fixed fixture",
+        "source": "F2"
+      },
+      {
+        "member": "IncompletePixelTailsAreRejected (one added empty-RGBA assertion)",
+        "lines": [
+          126,
+          133
+        ],
+        "callableNormalizedSha256": "c5f2e868d03833f72c0bc004e5d802f626843b4f7b4f47e8f4d7737522fe0110",
+        "time": "O(1) for fixed fixture",
+        "source": "F2"
+      },
+      {
+        "member": "OpaqueRgbaRejectsIncompletePixelsBeforeCancellation",
+        "lines": [
+          101,
+          109
+        ],
+        "callableNormalizedSha256": "c53b1864db851c50f367964feba1b774b8b5924b8498bcca2ee24be96a3f97e6",
+        "time": "O(l), l input bytes",
+        "output": "No normalized pixel output",
+        "auxiliary": "O(l)",
+        "assumptions": "Theory l in {1,2,4}; malformed validation precedes cancellation.",
+        "externalCosts": "Two l-byte allocations/zeroing and input equality cost O(l); conversion rejects in O(1).",
+        "source": "F2"
+      },
+      {
+        "member": "New Assert.Throws delegates (malformed RGB)",
+        "lines": [
+          106,
+          106
+        ],
+        "callableNormalizedSha256": "45dd3845826f1ef10f6451a6d39380dbb7576fc6a9ceebd007ec2693aac25bc5",
+        "time": "O(1) validation failure",
+        "output": "None",
+        "externalCosts": "ArgumentException creation and xUnit delegate invocation O(1); no pixel loop.",
+        "source": "F2"
+      },
+      {
+        "member": "New Assert.Throws delegates (canceled populated/empty RGB)",
+        "lines": [
+          118,
+          120
+        ],
+        "callableNormalizedSha256": "6063c391562cdc4a04b3f26f11dba0b4c258f73b7d176532c8b87a1600f7bfb5",
+        "time": "O(1) cancellation failure",
+        "output": "None",
+        "assumptions": "Both callbacks included in parent test review.",
+        "externalCosts": "Cancellation checks/exceptions O(1) before output allocation; no pixel loop.",
+        "source": "F2"
+      },
+      {
+        "member": "NormalizePreview",
+        "lines": [
+          409,
+          424
+        ],
+        "callableNormalizedSha256": "d17a2a48ffad013b846b1c7285ee9dc1619d2fb897ef5ae13ec492e114218216",
+        "time": "RGBA O(1); RGB O(n), n=width*height",
+        "output": "RGBA 0 copied pixel bytes; RGB 4n bytes",
+        "auxiliary": "O(1) beyond output",
+        "assumptions": "Positive/exact dimensions; RGBA is borrowed into one DecodedImage wrapper. RGB length must equal 3n.",
+        "externalCosts": "DecodedImage verifies dimensions in O(1) without copying. RGB delegates to Shared O(n) helper. Whole-source read and decoder costs occur before this method; final worker cancellation/source-focus-width guard occurs after.",
+        "source": "F3"
+      },
+      {
+        "member": "Decode (RGB loop replaced by Shared helper)",
+        "lines": [
+          57,
+          83
+        ],
+        "callableNormalizedSha256": "5cc69c7799848eec1c12292acf0eac288097d6875e67422a2dd7c36e69783392",
+        "time": "O(b)+D(b,w)+O(n)",
+        "output": "Borrowed RGBA or RGB 4n expansion, plus decoder/source allocations",
+        "auxiliary": "Local O(1) beyond source/decoder/output",
+        "assumptions": "b source bytes; n decoded pixels; width w. Existing gallery limits apply after decoding. RGB prefix acceptance retained.",
+        "externalCosts": "ReadBytes reads/allocates whole payload O(b); decoder D(b,w) has format-specific costs, not bounded by this review. Cache fit/channel upload costs belong downstream Shared controls.",
+        "source": "F4"
+      }
+    ],
+    "sources": {
+      "F1": {
+        "repository": "Shared",
+        "path": "src/Slfx77.Multitool.Media/Images/PixelBuffers.cs",
+        "sourceSha256": "628e2bddb2c8f152c35da0401245629b24cb379d1cdeec4c687bac2074fb1482"
+      },
+      "F2": {
+        "repository": "Shared",
+        "path": "tests/Slfx77.Multitool.Media.Tests/PixelBuffersTests.cs",
+        "sourceSha256": "1ba5d513c368448b9915064d948a5a1164c8796aed98657e43eca8a5aa97ed78"
+      },
+      "F3": {
+        "repository": "NMT",
+        "path": "src/NeversoftMultitool/App/Tabs/BitmapConverterTab.xaml.cs",
+        "sourceSha256": "b745b8c0bd86a4d10dd43db8921022db14c1853a7ecb41ab8b6dd2887932da30"
+      },
+      "F4": {
+        "repository": "NMT",
+        "path": "src/NeversoftMultitool/Core/Formats/Rle/BitmapBrowserThumbnailProducer.cs",
+        "sourceSha256": "70ac706ab58760df78fab45e48305f8a66016ef5f3cd19e9375a2ab4e0fe9f48"
+      }
+    },
+    "review": "Reviewed current identified source; any change invalidates affected callable rows.",
+    "fixedTestCosts": "Fixed assertion/exception/delegate costs; not benchmarks. Parameterized l-case costs stated separately.",
+    "defaults": "Auxiliary O(1) unless overridden. Fixed tests: O(1) time/output with bounded arrays; exact callable hash identifies cases."
+  },
+  "consumerResults": {
+    "runtimeCommit": "90020bf861140c556a292049ea67c71c058f6ac0",
+    "portableBuild": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Framework",
+        "net10.0",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "startedAtUtc": "2026-10-09T17:36:55.298594+00:00",
+      "seconds": 367.933,
+      "candidateSha256": "72fe1483d258ab4326951e0b674755d209b197b4f0af54ea12228131612fc140",
+      "changedFrozenInputs": [],
+      "warnings": 1364,
+      "errors": 0,
+      "changedLineFindings": 0
+    },
+    "focusedTests": {
+      "command": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Rle.BitmapBrowserThumbnailProducerTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdmWorldDocumentSourceTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdmThumbnailCompositionTests"
+      ],
+      "exitCode": 0,
+      "seconds": 11.252,
+      "testDllSha256": "0a06988f7977279bcd832d810f58684782cab21965d25ead3987fe0afe3926b0",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0
+    },
+    "windowsBuild": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Property",
+        "Platform=x64",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "startedAtUtc": "2026-10-09T17:44:22.694262+00:00",
+      "seconds": 277.235,
+      "candidateSha256": "72fe1483d258ab4326951e0b674755d209b197b4f0af54ea12228131612fc140",
+      "changedFrozenInputs": [],
+      "warnings": 983,
+      "errors": 0,
+      "changedLineFindings": 0
+    },
+    "payloads": [
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.exe",
+        "bytes": 492032,
+        "sha256": "3d63f69054d613b5c801e2db7dc029ed7363fb40085f1ba5874e9a831347d9c2"
+      },
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+        "bytes": 33226752,
+        "sha256": "9bd8a030d05eb41c05b20690bd68204b9257d791813d0a21873bb1938026319b"
+      },
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.dll",
+        "bytes": 2658816,
+        "sha256": "4d1f23de27e4db91fc004362340ac500ce099240bc686429f80f4732217febc4"
+      },
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.dll",
+        "bytes": 1496576,
+        "sha256": "5bc78b5f59e96c6f3febec162b5104e0f96bec1db054a6c3173c337fd3305a6f"
+      },
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll",
+        "bytes": 1049600,
+        "sha256": "3667a200e210049b78bb224acbd9c9e10e05ee00669cfe3a69ae3d628ec32e75"
+      },
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "bytes": 596992,
+        "sha256": "c4d50de3b09340df2820ec01c11b42b5ace79d945ac8e8f017331a7367cc9e98"
+      }
+    ],
+    "gui": {
+      "receipt": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\bitmap-channels-20261009\\bitmap-gui-attempt2-results.json",
+      "sha256": "17cebbdad42209688dd9a5cf5adf7b7177a668659202b7e4083e7baa08f2e54a",
+      "checks": [
+        {
+          "name": "Exact Bitmap candidate and bounded RGB fixture reach normalized channel preview",
+          "status": "PASS"
+        },
+        {
+          "name": "Opaque Alpha and zoom survive search, list-thumbnail projection, checks and focus",
+          "status": "PASS"
+        },
+        {
+          "name": "Manual-width debounce publishes the final dimensions while preserving the source occurrence",
+          "status": "PASS"
+        },
+        {
+          "name": "Source replacement retires old checks and width while retaining usable image controls",
+          "status": "PASS"
+        },
+        {
+          "name": "Original preferences, normal owned shutdown and unchanged input release",
+          "status": "PASS"
+        }
+      ],
+      "failed": [],
+      "seconds": 62.8478227,
+      "observations": {
+        "retention": {
+          "viewport": {
+            "verticalPercent": -1.0,
+            "horizontalPercent": -1.0,
+            "supportsScrollPattern": true
+          },
+          "selectionRetained": true,
+          "channel": "Alpha",
+          "artworkPixelReadback": false,
+          "hiddenCheckRetained": true,
+          "zoom": "100%",
+          "views": [
+            "List",
+            "Thumbnails",
+            "List"
+          ]
+        },
+        "widths": {
+          "observed": [
+            "8 × 32",
+            "16 × 16"
+          ],
+          "channel": "Alpha",
+          "requested": [
+            16,
+            8,
+            16
+          ],
+          "zoom": "100%",
+          "timingClaim": "Latest requested dimensions observed; no scheduler instrumentation",
+          "finalFocusedAndChecked": true
+        },
+        "replacement": {
+          "manualWidthRetired": true,
+          "channel": "Alpha",
+          "checkedScopeRetired": true,
+          "zoom": "100%",
+          "dimensions": "256 × 1",
+          "unchangedAndExclusive": true
+        },
+        "restoration": {
+          "themeOrLanguageTouched": false,
+          "uiRestored": true,
+          "workflowBytesRestored": true
+        },
+        "shutdown": {
+          "forceTermination": false,
+          "normalClose": true,
+          "stderrBytes": 0,
+          "exitCode": 0
+        },
+        "inputs": {
+          "unchanged": true,
+          "replacementBytes": 520,
+          "fixtureBytes": 520,
+          "exclusiveAfterShutdown": true
+        },
+        "finished": "2026-10-09T17:51:51.7784149Z"
+      }
+    },
+    "capture": {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\bitmap-channels-20261009\\bitmap-gui-opaque-alpha.png",
+      "bytes": 113587,
+      "pixelParityClaim": false,
+      "expected": "16x16 BMR Alpha is uniformly opaque white",
+      "visualReview": "Pending root inspection; UIA does not expose normalized bitmap pixels",
+      "sha256": "da41d090078bfd834750244045db7ac86496247890dba001312534855d3d5f9c",
+      "rootVisualReview": "Actual16x16 Alpha is uniformly opaque white, reviewed after terminal GUI; no pixel-equality claim."
+    },
+    "next": "Manual GIF frame adapter candidate is unapplied; full migration/fidelity/platform/release obligations remain."
+  },
+  "preparedGui": {
+    "readyToRun": true,
+    "executed": true,
+    "plannedChecks": 5,
+    "fixtureBytes": 1040,
+    "synthetic": true,
+    "manifest": "NMT/bitmap-gui-fixtures.json",
+    "limits": "At most one <=2 MiB capture; no export/corpus/payload copies. No actual GUI acceptance yet.",
+    "passed": 5,
+    "failed": 0,
+    "seconds": 62.8478227,
+    "prelaunchCorrection": "Four-pixel replacement cannot complete the default 512-wide BMR row; original prepared helper/16-byte fixture preserved, never launched. Separate valid256-pixel authored replacement used; decoding unchanged.",
+    "runner": {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\bitmap-channels-20261009\\bitmap-gui-attempt2-run.ps1",
+      "bytes": 15884,
+      "sha256": "17cd0701d496a11ef0aeb48be4c41a614c0b64af286c882db6dae0db8bd2d82e"
+    },
+    "inputs": [
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\bitmap-channels-20261009\\primary\\channel-bands.bmr",
+        "bytes": 520,
+        "sha256": "41fc6d258896300e1fcf507ec0d669295eb189fb0a9c877297ce31491826d735",
+        "source": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\bitmap-channels-20261009\\primary",
+        "name": "channel-bands.bmr",
+        "width": 256,
+        "height": 1,
+        "synthetic": true,
+        "recipe": "Independent BMR RGB555 words followed by eight zero padding bytes; existing BitmapBrowserThumbnailProducerTests family",
+        "storedPixels": 256
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\bitmap-channels-20261009\\replacement-valid\\replacement-bands.bmr",
+        "bytes": 520,
+        "sha256": "2799f26912b2d43355eac078400719afbefdc953c6f8e0849166814b8e51eef7",
+        "source": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\bitmap-channels-20261009\\replacement-valid",
+        "name": "replacement-bands.bmr",
+        "width": 256,
+        "height": 1,
+        "synthetic": true,
+        "recipe": "Independent BMR RGB555 words followed by eight zero padding bytes; existing BitmapBrowserThumbnailProducerTests family",
+        "storedPixels": 256
+      }
+    ]
+  },
+  "preservation": {
+    "consumerFrozenSourceCount": 4,
+    "consumerLockCount": 24,
+    "sharedLockCount": 21,
+    "sourceCurrentMatchesFrozen": true,
+    "newCorpusOrManualPayloadCopies": 0,
+    "inheritedStagedDeletionCount": 4,
+    "cleanupRemainingBytes": {
+      "videoProbe": 315924459,
+      "publishedMailboxDraft": 751970
+    }
+  },
+  "evidence": [
+    {
+      "repository": "Shared",
+      "path": "shared-source.json",
+      "sha256": "47cd6e6a7624c0c55b02e9513d44abd23170a8e217b26ca8ac0f8313d93dfe23"
+    },
+    {
+      "repository": "Shared",
+      "path": "shared-build-result.json",
+      "sha256": "ea2c9d4022a2b0307b1b8f30345790047ed8a72f59e0e05aeea8922590dceaf4"
+    },
+    {
+      "repository": "Shared",
+      "path": "shared-build.log",
+      "sha256": "7229774acc3d37020b3e86520c0d901a750d1baf656aa9e1d0cf9abae69b06df"
+    },
+    {
+      "repository": "Shared",
+      "path": "shared-tests.log",
+      "sha256": "627e36166f4ca6f86573e648093b131f27f8c11061bf77ccfebb8c783c2512ff"
+    },
+    {
+      "repository": "Shared",
+      "path": "shared-final-build-result.json",
+      "sha256": "59c074a719d1ab3a330ac694be86a60677ed4289ce9c0ed4c4b357e2e7b6db56"
+    },
+    {
+      "repository": "Shared",
+      "path": "shared-final-tests-result.json",
+      "sha256": "a01e9a9e4b750c7565af7f0e2aa090824ce9094e035638b68b8677d24f244c39"
+    },
+    {
+      "repository": "Shared",
+      "path": "shared-accepted-source.json",
+      "sha256": "2493ae26e017c3579d3ff74f3b2e88de1032b75009059996c493232dd74276b0"
+    },
+    {
+      "repository": "Shared",
+      "path": "shared-accepted-build-result.json",
+      "sha256": "af743e1fd227b6f01cf8d77de9664c6f3faefa9653bb1ab37b126a89dc2f33ee"
+    },
+    {
+      "repository": "Shared",
+      "path": "shared-accepted-build.log",
+      "sha256": "27620b8f9ff3092962febf1f7c54cba279978adb36d20dd10c64b43f605a759d"
+    },
+    {
+      "repository": "Shared",
+      "path": "shared-ready-source.json",
+      "sha256": "baf287b0d271a4a221d6460c7370b3b3c8ab1441ea459eab554eee2b3fefc88e"
+    },
+    {
+      "repository": "Shared",
+      "path": "shared-ready-build-result.json",
+      "sha256": "e4954e5de9e687c7e35ef8c06bfcce73b2d44af57c8ab69373a33f3906752674"
+    },
+    {
+      "repository": "Shared",
+      "path": "shared-ready-build.log",
+      "sha256": "c565d03653638db28f0f4e12c950741b4dcf9fe61749cf3287be3a1733a4b74d"
+    },
+    {
+      "repository": "Shared",
+      "path": "shared-delivery-source.json",
+      "sha256": "d95aad521e3f784e56d6618d37a893d53c9c7057f4b1ac4d937dce38bfd36c7b"
+    },
+    {
+      "repository": "Shared",
+      "path": "shared-delivery-build-result.json",
+      "sha256": "7d284465612aad49450b93d0b4e55a1bee26bc4d782cda768cca500cc5a21ace"
+    },
+    {
+      "repository": "Shared",
+      "path": "shared-delivery-build.log",
+      "sha256": "fc11c9d9e6dbcd6011fa4feaf0f348be48dc46143ac04e492a1466105422c542"
+    },
+    {
+      "repository": "Shared",
+      "path": "shared-delivery-tests-result.json",
+      "sha256": "e6de33e365e6cb22bf4ef757a76581bfdac702c261bc4cae2ff14568ab67a9b6"
+    },
+    {
+      "repository": "Shared",
+      "path": "shared-delivery-tests.log",
+      "sha256": "f62df4b39d5fcd3430b5bbd4d878bb2ebeacb3f657acd0d606edbb83790f9fc9"
+    },
+    {
+      "repository": "NMT",
+      "path": "candidate-source.json",
+      "sha256": "72fe1483d258ab4326951e0b674755d209b197b4f0af54ea12228131612fc140"
+    },
+    {
+      "repository": "NMT",
+      "path": "preparation-freeze.json",
+      "sha256": "f3243e7c5ac857523d8a47b85904f019d6b2573c71f9503c7e1dc2f211e14359"
+    },
+    {
+      "repository": "NMT",
+      "path": "bitmap-gui-fixtures.json",
+      "sha256": "5aa9bb6cf2258636e27d47e52bf22353f0856dba155ba808a7a6d7081080a8ca"
+    }
+  ],
+  "openGaps": [
+    "Consumer compile, focused portable families, exact source commit/pin and actual native GUI are pending, not accepted.",
+    "Synthetic GUI preparation does not establish original-game pixels, nonopaque alpha/channel readback, nonzero pan or all formats.",
+    "Current whole-input reads/decoder allocations remain; helper bounds describe normalization only.",
+    "Complete migration, fault-injected retirement, archive/cancellation/performance, platform/release and diagnostic/licensing work remain open."
+  ],
+  "evidenceRoots": {
+    "Shared": "C:/dev/Multitool/Multitool.Shared/TestOutput/nmt-bitmap-channels-20261009",
+    "NMT": "C:/dev/Multitool/NeversoftMultitool/TestOutput/bitmap-channels-20261009"
+  }
+}

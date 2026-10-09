@@ -26,8 +26,9 @@ Six new synthetic cases cover independent returned bytes, released file handles,
 raw companion avoidance, LZSS fallback, failed companion behavior and unused tails.
 The existing P8 public method indexes directory filenames to locate `dbgq`; payload
 reads are limited to that PAK/PAB pair. This is not a corpus payload sweep.
-The THAW public-original fixture is unavailable for this follow-up and remains a
-separate gap; retained-original pair coverage does not replace that public route.
+The retained-original THAW pair is available: `dbgq.pak.xen` (675 bytes) and
+`dbgq.pab.xen` (147,229 bytes). The gap is the absence of an existing original-THAW
+public-browsing test; retained-original coverage does not qualify that public route.
 
 ## GUI and remaining boundaries
 

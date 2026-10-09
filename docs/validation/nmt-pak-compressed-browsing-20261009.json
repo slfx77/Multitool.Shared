@@ -512,7 +512,8 @@
   "corpusScope": {
     "retainedOriginalPairs": "Four original-pair cases only when corpus result agrees",
     "publicP8": "Existing public ArchiveFileSystem method performs directory filename indexing; payload reads are limited to selected dbgq.pak.xen/PAB, not a corpus payload sweep",
-    "publicThaw": "Original THAW public-browsing fixture unavailable for this follow-up; no qualification claimed"
+    "retainedOriginalThaw": { "available": true, "primary": "dbgq.pak.xen", "primaryBytes": 675, "companion": "dbgq.pab.xen", "companionBytes": 147229 },
+    "publicThaw": "No existing original-THAW public-browsing test; the available retained-original pair does not establish public-route qualification"
   },
   "gui": {
     "newRunCount": 0,
@@ -552,7 +553,7 @@
   },
   "remaining": [
     "Caller-owned decoded coordinate arrays and array-backed archive fallback; complete encoded/decoded LZSS and other legacy byte-array APIs",
-    "Original THAW public browsing, wider corpus/GUI/rendering/platform/release qualification",
+    "Original THAW public-browsing test and qualification (fixture available), wider corpus/GUI/rendering/platform/release qualification",
     "Inherited dirty consumer; no clean recursive, whole-program, Shared runtime or R6 completion claim"
   ],
   "storage": {

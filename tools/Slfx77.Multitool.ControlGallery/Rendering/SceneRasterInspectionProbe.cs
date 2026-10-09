@@ -32,6 +32,7 @@ internal sealed class SceneRasterInspectionProbe : IAsyncDisposable
     private readonly JsonArray _frustum = [];
     private readonly JsonArray _drawOrder = [];
     private readonly JsonArray _viewDepth = [];
+    private readonly JsonArray _restVisibility = [];
     private readonly List<SceneRasterInspectionSource> _sources = [];
     private readonly List<PreparedScene> _preparedSources = [];
     private NativeSceneView? _view;
@@ -59,6 +60,7 @@ internal sealed class SceneRasterInspectionProbe : IAsyncDisposable
         ["frustumCaptures"] = _frustum.Count,
         ["drawOrderCaptures"] = _drawOrder.Count,
         ["viewDepthCaptures"] = _viewDepth.Count,
+        ["restVisibilityCaptures"] = _restVisibility.Count,
         ["assertions"] = _checks.Count, ["checks"] = _checks.DeepClone(), ["disposed"] = _disposed,
         ["leases"] = _graphics.LeaseCount, ["device"] = _graphics.Device?.Identity ?? 0,
         ["fenceTarget"] = _graphics.Device?.LastSignaledFence ?? 0,
@@ -110,7 +112,7 @@ internal sealed class SceneRasterInspectionProbe : IAsyncDisposable
             {
                 ["state"] = State, ["queries"] = _queries.DeepClone(), ["lighting"] = _lighting.DeepClone(),
                 ["frustum"] = _frustum.DeepClone(), ["drawOrder"] = _drawOrder.DeepClone(),
-                ["viewDepth"] = _viewDepth.DeepClone()
+                ["viewDepth"] = _viewDepth.DeepClone(), ["restVisibility"] = _restVisibility.DeepClone()
             });
             _trace.Write("suite-passed", State);
             completion.SetResult();
@@ -529,17 +531,31 @@ internal sealed class SceneRasterInspectionProbe : IAsyncDisposable
         var textures = await SceneTexturePixels.PrepareAsync(samples.Pose, Megabyte, Megabyte, token);
         var appearance = SceneRasterInspectionInputs.Appearance(fixture.Wireframe);
         var camera = appearance.CreateFrame(257f / 129);
+        var parameters = fixture.Id == "rest-hidden-parent"
+            ? new SceneRenderParameters(camera.ViewProjection, camera.Pose.Position, camera.Pose.Forward,
+                Vector3.Zero, Vector3.UnitZ, 1, Vector3.Zero, perspective: false)
+            : appearance.CreateParameters(camera);
+        if (fixture.Id == "rest-hidden-parent")
+        {
+            Require(parameters.Camera is null, fixture.Id + ": static visibility uses matrix-only render parameters");
+        }
         var renderer = new SceneRenderer(samples, textures,
-            new SceneRenderBudget(Megabyte, Megabyte, Megabyte, Megabyte), appearance.CreateParameters(camera));
+            new SceneRenderBudget(Megabyte, Megabyte, Megabyte, Megabyte), parameters);
         _cleanup.Add(renderer, fixture.Id + " renderer");
         renderer.Initialize(lease);
         var frame = new NativeViewportFrame(31, Stopwatch.GetTimestamp(), 0);
         Require(renderer.Render(surface, in frame), fixture.Id + ": visible source frame presented");
         _frames++;
+        var restVisibility = fixture.Id is "rest-hidden-mesh" or "rest-hidden-parent";
+        if (restVisibility)
+        {
+            CheckRestVisibility(fixture, renderer, samples.Pose, surface, token);
+        }
         var mapping = new SceneTriangleInspectionProvider(new object(), 1, samples.Pose,
             new SceneTriangleInspectionLimits(16, 16, 64, 16), token);
         ScenePresentationWorkspace? presentation = null;
-        if (ScenePresentationWorkspace.HasEffects(fixture.Document))
+        // Keep hidden geometry in these candidates: the renderer, not the probe's broad phase, must reject it.
+        if (!restVisibility && ScenePresentationWorkspace.HasEffects(fixture.Document))
         {
             presentation = new ScenePresentationWorkspace(fixture.Document, samples.Pose.SceneIndex, token);
             presentation.Update(samples.Pose, camera, token);
@@ -573,6 +589,51 @@ internal sealed class SceneRasterInspectionProbe : IAsyncDisposable
             await RunTwoSidedSkinSequenceAsync(fixture, renderer, samples, mapping, lease, surface, token);
         _cases++;
         _trace.Write("case-passed", new JsonObject { ["id"] = fixture.Id, ["cases"] = _cases });
+    }
+
+    /// <summary>Checks static inherited visibility through actual color draws without pruning the source topology.</summary>
+    /// <param name="fixture">Direct-hidden or hidden-parent scene with a visible sibling.</param>
+    /// <param name="renderer">The acknowledged production renderer.</param><param name="pose">Its complete original pose.</param>
+    /// <param name="surface">The existing bounded native target.</param><param name="token">Probe lifetime cancellation.</param>
+    private void CheckRestVisibility(SceneRasterInspectionCase fixture, SceneRenderer renderer, ScenePoseWorkspace pose,
+        Direct3D12Surface surface, CancellationToken token)
+    {
+        var document = fixture.Document;
+        var hiddenParent = fixture.Id == "rest-hidden-parent";
+        Require(ReferenceEquals(pose.Document, document) && document.Nodes.Count == (hiddenParent ? 3 : 2) &&
+            document.Meshes.Count == 1 && pose.Instances.Count == 2 &&
+            pose.Instances[0].NodeIndex == (hiddenParent ? 1 : 0) &&
+            pose.Instances[1].NodeIndex == document.Nodes.Count - 1 &&
+            pose.Instances.All(static instance => instance.MeshIndex == 0 && instance.PrimitiveIndex == 0),
+            fixture.Id + ": original topology, shared mesh and instance identities retained");
+        Require(document.Animations.Count == 0 && document.Nodes.All(static node =>
+                node.Presentation is null && node.Billboard is null) && !document.Nodes[0].Visible &&
+            document.Nodes[^1].Visible && (!hiddenParent ||
+                (document.Nodes[0].Children.Count == 1 && document.Nodes[0].Children[0] == 1 && document.Nodes[1].Visible)),
+            fixture.Id + ": authored rest visibility is the only presentation effect");
+        Require(renderer.LastDrawCount == 1, fixture.Id + ": only the visible sibling is submitted");
+        var pixels = surface.CapturePresentedFrame(Megabyte, token);
+        Require(pixels.Length == 257 * 129 * 4, fixture.Id + ": complete bounded color readback");
+        CheckFrustumPixel(fixture.Id, pixels, fixture.Queries[0].Position, 0);
+        CheckFrustumPixel(fixture.Id, pixels, fixture.Queries[1].Position, 255);
+        var rgba = (byte[])pixels.Clone();
+        for (var offset = 0; offset < rgba.Length; offset += 4)
+        {
+            (rgba[offset], rgba[offset + 2]) = (rgba[offset + 2], rgba[offset]);
+        }
+        var png = PngExporter.WritePngToMemory(257, 129, rgba);
+        using (var stream = new FileStream(Path.Combine(_output, fixture.Id + ".png"), FileMode.CreateNew, FileAccess.Write))
+        {
+            stream.Write(png);
+        }
+        _restVisibility.Add(new JsonObject
+        {
+            ["case"] = fixture.Id, ["hiddenParent"] = hiddenParent,
+            ["originalNodes"] = document.Nodes.Count, ["originalInstances"] = pose.Instances.Count,
+            ["submittedDraws"] = renderer.LastDrawCount,
+            ["sha256"] = Convert.ToHexStringLower(SHA256.HashData(pixels)),
+            ["png"] = fixture.Id + ".png", ["pngSha256"] = Convert.ToHexStringLower(SHA256.HashData(png))
+        });
     }
 
     /// <summary>Qualifies two-sided reflected skin visibility and existing lighting independently of a single-sided source declaration.</summary>

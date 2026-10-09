@@ -12,7 +12,7 @@ internal static class SceneRasterInspectionInputs
 {
     private static readonly Vector2 Center = new(0.5f, 0.53f);
 
-    /// <summary>Builds nineteen bounded GPU cases without external fixtures or a second alpha implementation.</summary>
+    /// <summary>Builds twenty-one bounded GPU cases without external fixtures or a second alpha implementation.</summary>
     /// <returns>Literal visibility, identity and source-plane expectations for the native inspection shader.</returns>
     internal static SceneRasterInspectionCase[] Create()
     {
@@ -87,8 +87,36 @@ internal static class SceneRasterInspectionInputs
                  Query("posed-back", [0, 0], [0, 0], [0, 0], InspectionTriangleFaces.Back)]),
             TwoSidedSkinCase("two-sided-skin-unlit", opaque, nearest, unlit: true, normalMapped: false),
             TwoSidedSkinCase("two-sided-skin-lambert", opaque, nearest, unlit: false, normalMapped: false),
-            TwoSidedSkinCase("two-sided-skin-normal-map", opaque, nearest, unlit: false, normalMapped: true)
+            TwoSidedSkinCase("two-sided-skin-normal-map", opaque, nearest, unlit: false, normalMapped: true),
+            RestVisibilityCase("rest-hidden-mesh", opaque, nearest, hiddenParent: false),
+            RestVisibilityCase("rest-hidden-parent", opaque, nearest, hiddenParent: true)
         ];
+    }
+
+    /// <summary>Separates a static hidden placement from a visible sibling without animation or camera effects.</summary>
+    /// <param name="id">Stable source and evidence identity.</param><param name="image">Opaque white source image.</param>
+    /// <param name="sampler">Nearest filtering for the shared surface.</param>
+    /// <param name="hiddenParent">Hides a meshless ancestor instead of the mesh node itself.</param>
+    /// <returns>Two original mesh instances with literal left-miss and right-hit expectations.</returns>
+    private static SceneRasterInspectionCase RestVisibilityCase(string id, SceneImage image, SceneSampler sampler,
+        bool hiddenParent)
+    {
+        var scale = Matrix4x4.CreateScale(0.5f);
+        var left = scale * Matrix4x4.CreateTranslation(-1, 0, 0);
+        var right = scale * Matrix4x4.CreateTranslation(1, 0, 0);
+        SceneNode[] nodes = hiddenParent
+            ? [new SceneNode("hidden parent", left, [1]) { Visible = false },
+                new SceneNode("visible child", Matrix4x4.Identity, meshIndex: 0),
+                new SceneNode("visible sibling", right, meshIndex: 0)]
+            : [new SceneNode("hidden mesh", left, meshIndex: 0) { Visible = false },
+                new SceneNode("visible sibling", right, meshIndex: 0)];
+        var document = new ModelDocument("native-raster-inspection-probe", id,
+            [new SceneDefinition("rest visibility", [0, nodes.Length - 1])], nodes,
+            [new SceneMesh("shared triangle", [Triangle("original triangle", 0, 1, new Vector2(0.5f))])],
+            [Material(SceneAlphaMode.Opaque)], [image], [sampler], sourceIdentity: id);
+        return new SceneRasterInspectionCase(id, document,
+            [new("hidden-left", new Vector2(0.25f, 0.53f), [0], [0], [0]),
+                new("visible-right", new Vector2(0.75f, 0.53f), [2], [1], [0])]);
     }
 
     /// <summary>Creates the same explicit world camera for GPU queries and mounted source replacement.</summary>

@@ -101,10 +101,11 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         _parameters = parameters;
         var animatedVisibility = pose.Document.Animations.Any(static clip =>
             clip.PropertyTracks.Any(static track => track.Target.Kind == ScenePropertyKind.NodeVisibility));
+        var authoredVisibility = pose.Document.Nodes.Any(static node => !node.Visible);
         if (ScenePresentationWorkspace.HasEffects(pose.Document))
         {
             var presentation = ScenePresentationWorkspace.CreateForPose(pose);
-            if (animatedVisibility || presentation.HasCameraAffectedSkins || pose.Instances.Any(instance =>
+            if (authoredVisibility || animatedVisibility || presentation.HasCameraAffectedSkins || pose.Instances.Any(instance =>
                     presentation.IsSky(instance.NodeIndex) ||
                     presentation.IsBillboard(instance.NodeIndex) || presentation.IsFlipbook(instance.NodeIndex)))
             {

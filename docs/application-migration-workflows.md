@@ -3712,10 +3712,12 @@ defect; changing it would require preserving visible job status and cancellation
 ### Neversoft current migration (October 8)
 
 Updated October 9. Canonical `NeversoftMultitool` on `migration/foundation-pin`
-has runtime **6fc78ae8** (retained tool display localization), following **c0793ecf** (retained DDX and bounded staged extraction), **d72a462b** (archive terminal progress), **1a564a47** (retained compressed PRE and bounded exact-size LZSS), **dc909ca5** (PAK/PAB), **4d307c79**, **2649a009**, **16c72969**, **cbae6716** and **d3ac1fbd**
+has runtime **42858eca** (BON1 shared PNG publication), following **6fc78ae8** (retained tool display localization), **c0793ecf** (retained DDX and bounded staged extraction), **d72a462b** (archive terminal progress), **1a564a47** (retained compressed PRE and bounded exact-size LZSS), **dc909ca5** (PAK/PAB), **4d307c79**, **2649a009**, **16c72969**, **cbae6716** and **d3ac1fbd**
 (placed meshes in Models/native thumbnails), **0a81e6d7**, **17030f26** and the
 earlier streaming media/common-workflow checkpoints.
-Recorded and working Shared pins both equal **09f6610ca10afb936c926e3ad578a0fbe92de201**.
+Recorded and working Shared pins both equal **087390b95dcffdf6a6749e1780a4e48d6db4c88c**, adopted at **014df367**. Its Full portable/Windows builds,95 focused native cases and six actual GUI checks pass; [pin receipt](validation/nmt-shared-adoption-20261009.md). Historical component results below remain tied to their original pins.
+
+**BON1:** Runtime42858eca reuses Shared's borrowed-pixel/staged PNG encoder. Full portable931/0, Windows344/0;30 focused tests, independent CLI pixels and five actual GUI checks pass. Exit0/stderr0 releases the unchanged source; no scoped diagnostics. [Receipt and actual Archive screenshot](validation/nmt-bon1-shared-png-20261009.md). The extra ImageSharp pixel copy is removed; decoded surfaces/encoder workspace, broader corpus/alpha and clean-release acceptance remain open. Other file/memory PNG callers are separate common extraction work.
 **Tool localization:** Runtime6fc78ae8, exact09f6610c; five paths reuse Shared window bindings. Full Windows344/0 (234.232s), portable314/0 (98.661s),24 resource keys and no scoped findings. Actual GUI8pass/1fail of9 reached/13 planned: loaded Hash Reviewer preview/filter/page2/manual/live language retention and Archive English extraction100% pass. Repeated Settings.Language discovery prevented Archive translation acceptance; existing navigation clears global status, so its harness expectation also needs correction. Two fix/rerun cap reached. Preferences restored, normal exit0/stderr0 releases all five unchanged inputs. [Receipt](validation/nmt-tool-localization-20261009.md). Exports32bytes individually removed; logs compressed losslessly; about0.20MiB evidence retained. Broader integration/release remain open.
 
 DDX extraction now retains original GUI/CLI input and uses Shared bounded ranges/staged publication. Full portable931/0, Windows344/0;69 focused passes and nine actual GUI checks verify four exact outputs/56bytes, replacement and normal release. [Current DDX receipt and screen](validation/nmt-ddx-retention-20261009.md). Original-corpus parity and ReadAllEntries buffering remain open.
@@ -3756,7 +3758,7 @@ Shared ranges and staged output. Full portable931/0, Windows344/0;83 focused
 passes/three explicit unrun and13 actual GUI checks pass. Two original PRE/BON
 inputs and one synthetic stored/zlib PKR produce exact bytes; replacement and
 normal exit0/stderr0 release all inputs. [Current archive receipt and actual screenshot](validation/nmt-single-input-archives-20261009.md).
-BON1 decoding, whole-archive PAK wrappers, buffered DDX ReadAllEntries and broader loaded
+BON1's decoded surfaces/encoder workspace, whole-archive PAK wrappers, buffered DDX ReadAllEntries and broader loaded
 cancellation/partial-failure, dynamic-localization and fidelity/release checks remain open.
 Component rows retain the source and results of their own recorded checks; the
 latest Texture/layout checks do not revalidate every earlier workflow.

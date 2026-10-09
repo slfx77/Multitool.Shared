@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and Neversoft migration; deferred AWE acceptance | October8: NMT7cbd1fa1/handoff1693f1d2 pin1129b70e; streaming VID1 playback and conversion delivered. Next native Levels; GUI/full program open. AWE01ad8c6 pin69c3d9f7. |
+| `foundation` | Shared foundation and Neversoft migration; deferred AWE acceptance | October8: NMT17030f26/handoffe87a6610 pin1129b70e; native static placed-DDM Levels integrated, six GUI checks pass. Picking/source replacement/capture and full program open. AWE01ad8c6 pin69c3d9f7. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,8 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Native NMT Levels delivered - October 8:** NMT17030f26/handoffe87a6610 retains Shared1129b70e. Eligible static placed DDMs use the Shared native world presenter, camera and inspection in the existing Levels layout, preserving original placements, identity, source leases, 2D and export. Unsupported effects/ranked passes retain compatibility. Final Full-profile Windows344/0 and incremental portable314/0;60 focused passes/one explicit case unrun, no component findings. Six actual GUI checks pass; native Earth and compatibility controller renders are linked in the receipt/WORKING-STATE. Normal close observed, stderr empty; exit code unavailable. Foreground pointer input was refused, so actual picking/source reveal, loaded replacement and PNG export stay open alongside broader fidelity/quality/release. Runtime claims released; owned builds/tests/GUI terminal, staging and peer source/pins preserved. No WSL, backups, source/payload copies or publication; full program remains active.
 
 - **Streaming VID1 playback delivered - October 8:** NMT7cbd1fa1/handoff1693f1d2 adopts canonical Shared1129b70e. First-track PCM streams through existing Ogg remux, Shared process pipes and bounded PCM; readiness stages one complete frame, actual EOF verifies length/process success, and replay seeks drain old ownership first. Full portable931/0, Windows988/0;46 focused NMT cases plus unchanged real all-samples/seek parity pass. Shared22 streaming/24 fixed-range cases pass; no introduced final findings. Receipt identifies twelve source/three payload hashes and the unchanged original fixture. Superseded full-scratch preparation removed; compatibility decoder/conversion routes remain. No new GUI claim or measured wall-clock latency; live A/V, variants, native Levels, fidelity/quality/release remain open. Runtime claims released; owned build/test jobs terminal, peer source/pins and staging preserved. Next supported placed-DDM Levels adapter/host, reusing Shared world presentation. No WSL, backups, payload/corpus copies or publication.
 

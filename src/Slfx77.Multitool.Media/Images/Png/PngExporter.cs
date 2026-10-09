@@ -74,6 +74,37 @@ public static class PngExporter
         SavePngAsync(new DecodedImage(width, height, rgbaPixels), outputPath).GetAwaiter().GetResult();
     }
 
+    /// <summary>Encodes borrowed opaque RGB24 pixels and atomically replaces the PNG destination.</summary>
+    /// <param name="outputPath">The PNG destination, including its filename; missing parents are created after validation.</param>
+    /// <param name="width">Positive pixel width.</param>
+    /// <param name="height">Positive pixel height.</param>
+    /// <param name="rgbPixels">At least width times height times three top-left, row-major RGB bytes; trailing bytes are ignored.</param>
+    /// <exception cref="ArgumentNullException">The pixel buffer or destination is null.</exception>
+    /// <exception cref="ArgumentException">The destination is blank or the pixel buffer is too short.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A dimension is not positive.</exception>
+    /// <exception cref="OverflowException">The required pixel extent exceeds a signed 32-bit byte count.</exception>
+    /// <exception cref="IOException">Encoding, writing or publication fails; the previous destination remains intact.</exception>
+    /// <exception cref="AggregateException">Both encoding or publication and removal of the owned temporary file fail.</exception>
+    /// <remarks>
+    ///     The caller keeps pixels stable until this synchronous, noncancelable call returns. One worker borrows the
+    ///     RGB24 prefix without copying or expanding it to RGBA, using ImageSharp's default RGB PNG encoding policy.
+    ///     Encoder work and asynchronous writes run away from a UI synchronization context. ImageSharp still retains
+    ///     compressed-IDAT workspace; this wrapper does not retain another complete encoded PNG.
+    /// </remarks>
+    public static void WritePngRgb(string outputPath, int width, int height, byte[] rgbPixels)
+    {
+        ArgumentNullException.ThrowIfNull(rgbPixels);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
+        var pixels = rgbPixels.AsMemory(0, checked(width * height * 3));
+        ArgumentException.ThrowIfNullOrWhiteSpace(outputPath);
+        Task.Run(() => StagedStreamExport.WriteGeneratedAsync(outputPath, async (output, token) =>
+        {
+            using var image = Image.WrapMemory<Rgb24>(pixels, width, height);
+            await image.SaveAsPngAsync(output, token).ConfigureAwait(false);
+        }, overwrite: true, cancellationToken: CancellationToken.None), CancellationToken.None).GetAwaiter().GetResult();
+    }
+
     /// <summary>Encodes borrowed normalized pixels to a complete owned PNG byte array.</summary>
     /// <param name="image">Stable RGBA pixels retained through this call.</param>
     /// <param name="cancellationToken">Cancellation passed to the encoder.</param>

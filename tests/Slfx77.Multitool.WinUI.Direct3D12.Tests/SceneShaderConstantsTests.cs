@@ -64,11 +64,11 @@ public sealed class SceneShaderConstantsTests
     {
         // Three independent statements of one number. The root signature is built from the first,
         // the upload from the second, and the copy from the third.
-        Assert.Equal(224, SceneShaderConstants.ByteLength);
-        Assert.Equal(56u, SceneShaderConstants.DwordCount);
-        Assert.Equal(224, Unsafe.SizeOf<SceneShaderConstants>());
+        Assert.Equal(240, SceneShaderConstants.ByteLength);
+        Assert.Equal(60u, SceneShaderConstants.DwordCount);
+        Assert.Equal(240, Unsafe.SizeOf<SceneShaderConstants>());
         Assert.Equal(SceneShaderConstants.ByteLength, (int)SceneShaderConstants.DwordCount * sizeof(uint));
-        Assert.Equal(60u, SceneShaderConstants.DwordCount + 4);
+        Assert.Equal(64u, SceneShaderConstants.DwordCount + 4);
         Assert.Equal(1, Constants().AmbientColor.W);
         Assert.Equal(Vector2.One, Constants().SpecularColorGB);
         Assert.Equal(0f, Constants().TransmissionFactor);
@@ -94,6 +94,7 @@ public sealed class SceneShaderConstantsTests
         Assert.Equal(160, OffsetOf(constants, constants.View));
         Assert.Equal(176, OffsetOf(constants, constants.Emission));
         Assert.Equal(208, OffsetOf(constants, constants.Clearcoat));
+        Assert.Equal(224, OffsetOf(constants, constants.ViewDepthOffset));
         Assert.Equal(192, (int)Unsafe.ByteOffset(
             ref Unsafe.AsRef(in Unsafe.As<SceneShaderConstants, byte>(ref Unsafe.AsRef(in constants))),
             ref Unsafe.As<Vector2, byte>(ref Unsafe.AsRef(in constants.SpecularColorGB))));
@@ -256,9 +257,9 @@ public sealed class SceneShaderConstantsTests
     [Fact]
     public void TheFieldsTogetherAccountForTheWholePayload()
     {
-        // A matrix, nine four-component vectors, one two-component vector and two scalar lanes occupy 224 bytes. Additional alignment padding
+        // A matrix, ten four-component vectors, one two-component vector and two scalar lanes occupy 240 bytes. Additional alignment padding
         // would have to move both constants with it, and this is what says so.
         Assert.Equal(SceneShaderConstants.ByteLength,
-            Unsafe.SizeOf<Matrix4x4>() + 9 * Unsafe.SizeOf<Vector4>() + Unsafe.SizeOf<Vector2>() + 2 * sizeof(float));
+            Unsafe.SizeOf<Matrix4x4>() + 10 * Unsafe.SizeOf<Vector4>() + Unsafe.SizeOf<Vector2>() + 2 * sizeof(float));
     }
 }

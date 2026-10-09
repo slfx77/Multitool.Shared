@@ -8,6 +8,24 @@ internal static class ScenePipelineVariants
     /// <summary>Four alpha modes times two sidedness, winding, depth and fill modes.</summary>
     internal const int Count = 64;
 
+    /// <summary>Opaque/masked view-depth draws times sidedness, winding and fill; no sky or transmissive variants.</summary>
+    internal const int ViewDepthOffsetCount = 16;
+
+    /// <summary>Finds one explicitly depth-writing surface variant without aliasing ordinary pipeline slots.</summary>
+    /// <param name="alphaMode">Opaque or masked coverage only.</param>
+    /// <param name="doubleSided">Whether both source faces remain visible.</param>
+    /// <param name="flipWinding">Whether the known rigid transform reverses front winding.</param>
+    /// <param name="wireframe">Whether the material-bearing draw uses triangle edges.</param>
+    /// <returns>A slot from zero through fifteen in the separate depth-offset family.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The alpha mode cannot use explicit view-depth offsets.</exception>
+    internal static int GetViewDepthOffsetIndex(SceneAlphaMode alphaMode, bool doubleSided, bool flipWinding,
+        bool wireframe)
+    {
+        if (alphaMode is not (SceneAlphaMode.Opaque or SceneAlphaMode.Mask))
+            throw new ArgumentOutOfRangeException(nameof(alphaMode));
+        return (wireframe ? 8 : 0) + (int)alphaMode * 4 + (doubleSided ? 2 : 0) + (flipWinding ? 1 : 0);
+    }
+
     /// <summary>Finds one precreated pipeline without compiling or allocating when presentation options change.</summary>
     /// <param name="alphaMode">Exactly Opaque, Mask, Blend or Additive.</param>
     /// <param name="doubleSided">Whether the source material retains back faces.</param>

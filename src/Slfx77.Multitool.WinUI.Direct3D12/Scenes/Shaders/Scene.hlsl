@@ -11,6 +11,9 @@
 #ifndef SCENE_TRANSMISSION_SAMPLES
 #define SCENE_TRANSMISSION_SAMPLES 0
 #endif
+#ifndef SCENE_VIEW_DEPTH_OFFSET
+#define SCENE_VIEW_DEPTH_OFFSET 0
+#endif
 #if SCENE_TRANSMISSION_SAMPLES && SCENE_SAMPLE_COUNT != 4
 #error Sample-matched transmission requires four visible samples.
 #endif
@@ -42,6 +45,8 @@ cbuffer SceneConstants : register(b0)
     float ConstantPadding;
     // X/Y: coat strength/roughness, Z: independent normal XY scale, W: normal basis (0/1/2).
     float4 Clearcoat;
+    // Perspective: scale, additive forward distance, A, B for A+B/d. Orthographic: Y is normalized offset.
+    float4 ViewDepthOffset;
 };
 
 Texture2D<float4> BaseTexture : register(t0);
@@ -455,13 +460,53 @@ uint MaskSampleCoverage(float fraction, float2 position)
 // An integer target preserves exact original instance/triangle identities and native raster depth.
 // Blended/additive fragments with no alpha contribute nothing to the visible scene and are not selectable.
 // The caller clears depth between original nodes, retaining the nearest surviving triangle in each node.
-uint4 PSInspection(PixelInput input, uint triangleId : SV_PrimitiveID, bool frontFace : SV_IsFrontFace) : SV_TARGET
+// View-distance adjustment is independent of geometry clipping and original hit coordinates.
+float RasterTestDepth(PixelInput input, uint sampleIndex = 0)
+{
+    float result = input.Position.z;
+#if SCENE_VIEW_DEPTH_OFFSET
+#if SCENE_SAMPLE_COUNT > 1
+    // Sample-frequency invocation alone does not change ordinary interpolant locations.
+    float3 samplePosition = EvaluateAttributeAtSample(input.WorldPosition, sampleIndex);
+    float4 sampleClip = mul(float4(samplePosition, 1.0f), ViewProjection);
+    float distance = sampleClip.w;
+    float originalDepth = sampleClip.z / sampleClip.w;
+#else
+    float distance = mul(float4(input.WorldPosition, 1.0f), ViewProjection).w;
+    float originalDepth = input.Position.z;
+#endif
+    if (View.w == 0.0f) result = saturate(originalDepth + ViewDepthOffset.y);
+    else
+    {
+        float adjusted = ViewDepthOffset.x * distance + ViewDepthOffset.y;
+        result = 0.0f;
+        if (adjusted > 0.0f) result = saturate(ViewDepthOffset.z + ViewDepthOffset.w / adjusted);
+    }
+#endif
+    return result;
+}
+
+struct InspectionOutput
+{
+    uint4 Identity : SV_TARGET;
+#if SCENE_VIEW_DEPTH_OFFSET
+    float Depth : SV_Depth;
+#endif
+};
+
+InspectionOutput PSInspection(PixelInput input, uint triangleId : SV_PrimitiveID, bool frontFace : SV_IsFrontFace)
 {
     float4 surface = SampleBaseSurface(input);
     ApplySurfaceAlpha(surface);
     if (Flags.x >= 2.0f && surface.a <= 0.0f) discard;
     if ((Flags.w == 1.0f && !frontFace) || (Flags.w == 2.0f && frontFace)) discard;
-    return uint4(asuint(SpecularColorGB.x), triangleId + 1u, asuint(input.Position.z), 0u);
+    InspectionOutput output;
+    float depth = RasterTestDepth(input);
+    output.Identity = uint4(asuint(SpecularColorGB.x), triangleId + 1u, asuint(input.Position.z), asuint(depth));
+#if SCENE_VIEW_DEPTH_OFFSET
+    output.Depth = depth;
+#endif
+    return output;
 }
 
 // Base, emissive and specular-color RGB decode from sRGB; strength and other data use linear UNORM views.
@@ -631,6 +676,9 @@ struct SurfaceOutput
 {
     float4 Color : SV_TARGET0;
     float4 Coverage : SV_TARGET1;
+#if SCENE_VIEW_DEPTH_OFFSET
+    float Depth : SV_Depth;
+#endif
 #if SCENE_SAMPLE_COUNT > 1
     uint SampleCoverage : SV_Coverage;
 #endif
@@ -640,7 +688,7 @@ SurfaceOutput PSMain(PixelInput input, bool frontFace : SV_IsFrontFace
 #if SCENE_SAMPLE_COUNT > 1
     , uint rasterCoverage : SV_Coverage
 #endif
-#if SCENE_TRANSMISSION_SAMPLES
+#if SCENE_TRANSMISSION_SAMPLES || (SCENE_VIEW_DEPTH_OFFSET && SCENE_SAMPLE_COUNT > 1)
     , uint sampleIndex : SV_SampleIndex
 #endif
 )
@@ -654,9 +702,20 @@ SurfaceOutput PSMain(PixelInput input, bool frontFace : SV_IsFrontFace
 #endif
     );
     output.Coverage = coverage.xxxx;
+#if SCENE_VIEW_DEPTH_OFFSET
+    output.Depth = RasterTestDepth(input
+#if SCENE_SAMPLE_COUNT > 1
+        , sampleIndex
+#endif
+    );
+#endif
 #if SCENE_SAMPLE_COUNT > 1
     // Preserve triangle-edge raster coverage and the existing Blend/Add/transmission alpha calculation.
     output.SampleCoverage = rasterCoverage & MaskSampleCoverage(maskCoverage, input.Position.xy);
+#if SCENE_VIEW_DEPTH_OFFSET
+    // Keep sample frequency explicit after optimization; each invocation writes only its own sample's depth.
+    output.SampleCoverage &= 1u << sampleIndex;
+#endif
 #endif
     return output;
 }

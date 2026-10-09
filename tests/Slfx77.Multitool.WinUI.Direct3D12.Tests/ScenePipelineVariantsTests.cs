@@ -9,6 +9,42 @@ public sealed class ScenePipelineVariantsTests
 {
     private static readonly bool[] Flags = [false, true];
 
+    /// <summary>Explicit test-depth variants cover only the admitted world surfaces with distinct bounded slots.</summary>
+    [Fact]
+    public void ViewDepthSurfacesHaveSixteenDistinctSlots()
+    {
+        var slots = new HashSet<int>();
+        foreach (var alpha in new[] { SceneAlphaMode.Opaque, SceneAlphaMode.Mask })
+        {
+            foreach (var sided in Flags)
+            {
+                foreach (var winding in Flags)
+                {
+                    foreach (var wireframe in Flags)
+                    {
+                        var slot = ScenePipelineVariants.GetViewDepthOffsetIndex(alpha, sided, winding, wireframe);
+                        Assert.InRange(slot, 0, 15);
+                        Assert.True(slots.Add(slot));
+                    }
+                }
+            }
+        }
+        Assert.Equal(ScenePipelineVariants.ViewDepthOffsetCount, slots.Count);
+    }
+
+    /// <summary>Transparent or undefined alpha cannot silently reuse a depth-writing variant.</summary>
+    /// <param name="alpha">A nonadmitted source alpha value.</param>
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    public void ViewDepthRejectsNonOpaquePasses(int alpha)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            ScenePipelineVariants.GetViewDepthOffsetIndex((SceneAlphaMode)alpha, false, false, false));
+    }
+
     /// <summary>Wireframe retains back-facing edges without changing filled material culling.</summary>
     [Theory]
     [InlineData(false, false, true)]

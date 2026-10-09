@@ -31,6 +31,7 @@ internal sealed class SceneRasterInspectionProbe : IAsyncDisposable
     private readonly JsonArray _lighting = [];
     private readonly JsonArray _frustum = [];
     private readonly JsonArray _drawOrder = [];
+    private readonly JsonArray _viewDepth = [];
     private readonly List<SceneRasterInspectionSource> _sources = [];
     private readonly List<PreparedScene> _preparedSources = [];
     private NativeSceneView? _view;
@@ -57,6 +58,7 @@ internal sealed class SceneRasterInspectionProbe : IAsyncDisposable
         ["lightingCaptures"] = _lighting.Count,
         ["frustumCaptures"] = _frustum.Count,
         ["drawOrderCaptures"] = _drawOrder.Count,
+        ["viewDepthCaptures"] = _viewDepth.Count,
         ["assertions"] = _checks.Count, ["checks"] = _checks.DeepClone(), ["disposed"] = _disposed,
         ["leases"] = _graphics.LeaseCount, ["device"] = _graphics.Device?.Identity ?? 0,
         ["fenceTarget"] = _graphics.Device?.LastSignaledFence ?? 0,
@@ -95,19 +97,248 @@ internal sealed class SceneRasterInspectionProbe : IAsyncDisposable
             foreach (var fixture in cases) await RunCaseAsync(fixture, lease, surface, _cancellation.Token);
             var orderedCases = SceneDrawOrderProbeInputs.Create();
             foreach (var fixture in orderedCases) await RunDrawOrderAsync(fixture, lease, surface, _cancellation.Token);
+            var depthCases = SceneViewDepthOffsetProbeInputs.Create();
+            foreach (var fixture in depthCases)
+            {
+                await RunViewDepthAsync(fixture, lease, surface, _cancellation.Token);
+            }
             await RunFrustumAsync(lease, surface, _cancellation.Token);
             await RunMountedAsync(view, cases[0].Document, cases[6].Document, _cancellation.Token);
-            Require(_cases == cases.Length + orderedCases.Length + 2,
-                "all GPU cases, authored ordering, frustum comparison and mounted ownership completed");
+            Require(_cases == cases.Length + orderedCases.Length + depthCases.Length + 2,
+                "all GPU cases, authored ordering, view-depth offsets, frustum comparison and mounted ownership completed");
             WriteJson("raster-inspection.json", new JsonObject
             {
                 ["state"] = State, ["queries"] = _queries.DeepClone(), ["lighting"] = _lighting.DeepClone(),
-                ["frustum"] = _frustum.DeepClone(), ["drawOrder"] = _drawOrder.DeepClone()
+                ["frustum"] = _frustum.DeepClone(), ["drawOrder"] = _drawOrder.DeepClone(),
+                ["viewDepth"] = _viewDepth.DeepClone()
             });
             _trace.Write("suite-passed", State);
             completion.SetResult();
         }
         catch (Exception error) { completion.SetException(error); }
+    }
+
+    /// <summary>Qualifies actual color/depth execution while retaining original geometry and independently owned source inputs.</summary>
+    /// <param name="fixture">Fixed plane geometry, original identities, camera and literal winners.</param>
+    /// <param name="lease">Retained native device lease.</param><param name="surface">The existing bounded swap-chain target.</param>
+    /// <param name="token">Probe lifetime cancellation.</param><returns>Completion after fenced color and inspection readbacks.</returns>
+    private async Task RunViewDepthAsync(SceneViewDepthOffsetProbeInputs fixture, Direct3D12GraphicsLease lease,
+        Direct3D12Surface surface, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var source = new SceneRasterInspectionSource(fixture.Document);
+        _sources.Add(source);
+        var prepared = await PreparedScene.CreateAsync(source.AcquireAsync,
+            new NativeScenePreparationOptions(Megabyte, Megabyte, Megabyte), true, token);
+        _preparedSources.Add(prepared);
+        var samples = prepared.Samples;
+        Require(ReferenceEquals(prepared.Document, fixture.Document) && source.Acquisitions == 1 && source.Releases == 0 &&
+            ReferenceEquals(samples.Pose.Document.Materials[0], fixture.Document.Materials[0]),
+            fixture.Id + ": original view-depth declaration and source lease retained");
+        var camera = fixture.Appearance.CreateFrame(257f / 129);
+        var renderer = new SceneRenderer(samples, prepared.Pixels,
+            new SceneRenderBudget(2UL * Megabyte, Megabyte, 4UL * Megabyte, Megabyte,
+                PresentedNormalBytes: Megabyte, DrawOrderBytes: Megabyte,
+                TransmissionBytes: Megabyte, MultisampleColorBytes: 8UL * Megabyte),
+            fixture.Appearance.CreateParameters(camera), fixture.Samples);
+        _cleanup.Add(renderer, fixture.Id + " renderer");
+        renderer.Initialize(lease);
+        Require(renderer.SampleCount == fixture.Samples, fixture.Id + ": exact requested native sample count");
+        var frame = new NativeViewportFrame(31, Stopwatch.GetTimestamp(), 0);
+        Require(renderer.Render(surface, in frame), fixture.Id + ": view-depth source frame presented");
+        _frames++;
+        Require(renderer.UsesRasterInspectionDepth && renderer.LastDrawCount == fixture.Document.Materials.Count,
+            fixture.Id + ": all original draws execute the admitted test-depth policy");
+        var pixels = surface.CapturePresentedFrame(Megabyte, token);
+        Require(pixels.Length == 257 * 129 * 4, fixture.Id + ": complete bounded color readback");
+        var rgba = (byte[])pixels.Clone();
+        for (var offset = 0; offset < rgba.Length; offset += 4)
+        {
+            (rgba[offset], rgba[offset + 2]) = (rgba[offset + 2], rgba[offset]);
+        }
+        var png = PngExporter.WritePngToMemory(257, 129, rgba);
+        using (var stream = new FileStream(Path.Combine(_output, fixture.Id + ".png"), FileMode.CreateNew, FileAccess.Write))
+        {
+            await stream.WriteAsync(png, token);
+        }
+        var evidence = new JsonObject
+        {
+            ["case"] = fixture.Id, ["png"] = fixture.Id + ".png", ["samples"] = renderer.SampleCount,
+            ["perspective"] = camera.Lens.IsPerspective, ["crossNode"] = fixture.CrossNode,
+            ["foreground"] = fixture.Foreground, ["bgraSha256"] = Convert.ToHexStringLower(SHA256.HashData(pixels)),
+            ["pngSha256"] = Convert.ToHexStringLower(SHA256.HashData(png))
+        };
+        var queries = new JsonArray();
+        evidence["queries"] = queries;
+        _viewDepth.Add(evidence);
+        if (fixture.Crossing)
+        {
+            evidence["crossingSamples"] = CheckViewDepthCrossing(fixture, pixels, camera);
+        }
+        var mapping = new SceneTriangleInspectionProvider(new object(), 1, samples.Pose,
+            new SceneTriangleInspectionLimits(3, 3, 3, 3), token);
+        for (var index = 0; index < fixture.Locations.Count; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            queries.Add(RunViewDepthQuery(fixture, index, pixels, renderer, mapping, samples.Pose, camera, token));
+        }
+        CheckFrustumPixel(fixture.Id, pixels, new Vector2(.05f, .05f), 0);
+        _trace.Write("view-depth-capture", (JsonObject)evidence.DeepClone());
+        _cases++;
+        _trace.Write("case-passed", new JsonObject { ["id"] = fixture.Id, ["cases"] = _cases });
+    }
+
+    /// <summary>Requires a half-red/half-green resolve where the four standard sample positions straddle a depth crossing.</summary>
+    /// <param name="fixture">Exactly authored red slope and unadjusted green-plane control.</param>
+    /// <param name="colors">Actual fenced four-sample resolved BGRA frame.</param><param name="camera">The actual displayed camera.</param>
+    /// <returns>Independent per-sample geometry and fixed mixed-color evidence.</returns>
+    private JsonObject CheckViewDepthCrossing(SceneViewDepthOffsetProbeInputs fixture, byte[] colors, CameraFrame camera)
+    {
+        var location = new SceneInspectionLocation(new Vector2(.5f, .55f), 257, 129);
+        // Direct3D's standard four-sample pattern in pixel units, relative to the pixel center.
+        ReadOnlySpan<Vector2> offsets = [new(-.125f, -.375f), new(.375f, -.125f),
+            new(-.375f, .125f), new(.125f, .375f)];
+        ReadOnlySpan<int> expectedWinners = [1, 0, 1, 0];
+        var samples = new JsonArray();
+        for (var sample = 0; sample < offsets.Length; sample++)
+        {
+            var position = location.Center + new Vector2(offsets[sample].X / 257, offsets[sample].Y / 129);
+            var redPoint = fixture.OriginalPoint(camera, position, 0);
+            var greenPoint = fixture.OriginalPoint(camera, position, 1);
+            var redDepth = fixture.RasterDepth(camera, redPoint, 0);
+            var greenDepth = fixture.RasterDepth(camera, greenPoint, 1);
+            Require((redDepth < greenDepth ? 0 : 1) == expectedWinners[sample] &&
+                Math.Abs(redDepth - greenDepth) > .00001,
+                fixture.Id + ": independent sample geometry has the fixed depth winner " + sample);
+            samples.Add(new JsonObject
+            {
+                ["sample"] = sample, ["pixelOffsetX"] = offsets[sample].X, ["pixelOffsetY"] = offsets[sample].Y,
+                ["expectedOriginalInstance"] = expectedWinners[sample],
+                ["redRasterDepth"] = redDepth, ["greenRasterDepth"] = greenDepth
+            });
+        }
+        var offset = (location.PixelY * 257 + location.PixelX) * 4;
+        var evidence = new JsonObject
+        {
+            ["case"] = fixture.Id, ["x"] = location.PixelX, ["y"] = location.PixelY,
+            ["samples"] = samples, ["expectedBgra"] = new JsonArray(0, 188, 188, 255),
+            ["actualBgra"] = new JsonArray(colors[offset], colors[offset + 1], colors[offset + 2], colors[offset + 3])
+        };
+        _trace.Write("view-depth-crossing", (JsonObject)evidence.DeepClone());
+        Require(colors[offset] == 0 && colors[offset + 1] == 188 && colors[offset + 2] == 188 && colors[offset + 3] == 255,
+            fixture.Id + ": fixed two-green/two-red sample resolve proves per-sample adjusted depth");
+        return evidence;
+    }
+
+    /// <summary>Checks literal color/identity winners and the separate posed and test-depth protocols at an actual pixel.</summary>
+    /// <param name="fixture">Independent source planes and fixed winner oracle.</param><param name="index">Fixed interior query index.</param>
+    /// <param name="colors">Fenced native BGRA frame.</param><param name="renderer">Acknowledged renderer for that same frame.</param>
+    /// <param name="mapping">Exact original node domain.</param><param name="pose">Unmodified published source pose.</param>
+    /// <param name="camera">The actual viewport camera.</param><param name="token">Probe lifetime cancellation.</param>
+    /// <returns>Owned bounded pixel, geometry and ordering evidence.</returns>
+    private JsonObject RunViewDepthQuery(SceneViewDepthOffsetProbeInputs fixture, int index, byte[] colors,
+        SceneRenderer renderer, SceneTriangleInspectionProvider mapping, ScenePoseWorkspace pose, CameraFrame camera,
+        CancellationToken token)
+    {
+        var location = new SceneInspectionLocation(fixture.Locations[index], 257, 129);
+        var winner = fixture.Winner(index);
+        var colorOffset = (location.PixelY * 257 + location.PixelX) * 4;
+        var evidence = new JsonObject
+        {
+            ["case"] = fixture.Id,
+            ["x"] = location.PixelX, ["y"] = location.PixelY, ["expectedOriginalInstance"] = winner,
+            ["actualBgra"] = new JsonArray(colors[colorOffset], colors[colorOffset + 1],
+                colors[colorOffset + 2], colors[colorOffset + 3])
+        };
+        _trace.Write("view-depth-color", (JsonObject)evidence.DeepClone());
+        Require(colors[colorOffset] == (winner == 2 ? 255 : 0) &&
+            colors[colorOffset + 1] == (winner == 1 ? 255 : 0) &&
+            colors[colorOffset + 2] == (winner == 0 ? 255 : 0) && colors[colorOffset + 3] == 255,
+            fixture.Id + ": literal color winner at query " + index);
+        var candidates = SceneInspectionCandidates.Create(mapping, pose, null, camera, location, token);
+        Require(candidates.Count == fixture.Document.Nodes.Count,
+            fixture.Id + ": all original plane candidates retained at query " + index);
+        var device = _graphics.Device!;
+        var fence = device.LastSignaledFence;
+        var version = pose.Version;
+        var frames = renderer.PresentedFrames;
+        var pixels = renderer.Inspect(candidates, location, InspectionTriangleFaces.Both, token);
+        Require(pixels.Length == candidates.Count && pose.Version == version && renderer.PresentedFrames == frames &&
+            device.LastSignaledFence > fence && device.LastCompletedFence >= device.LastSignaledFence &&
+            device.CompletedFenceValue != ulong.MaxValue && device.Device.DeviceRemovedReason.Success,
+            fixture.Id + ": healthy completed inspection preserves the original displayed sample");
+        var observed = new JsonArray();
+        for (var candidate = 0; candidate < candidates.Count; candidate++)
+        {
+            var instance = fixture.CrossNode ? candidate : winner;
+            Require(candidates[candidate].NodeIndex == candidate && candidates[candidate].FirstInstance == candidate &&
+                candidates[candidate].InstanceCount == (fixture.CrossNode ? 1 : fixture.Document.Materials.Count),
+                fixture.Id + ": exact original node range " + candidate);
+            var pixel = pixels[candidate];
+            Require(pixel.InstancePlusOne == instance + 1 && pixel.TrianglePlusOne == 1,
+                fixture.Id + ": literal original raster identity " + candidate);
+            observed.Add(CheckViewDepthPixel(fixture, camera, location, instance, pixel));
+        }
+        var results = SceneRasterInspectionResults.Resolve(mapping, pose, candidates, pixels, camera, location, 3,
+            renderer.UsesRasterInspectionDepth, renderer.GetInspectionDrawOrder(), token);
+        int[] expectedOrder = [0];
+        if (fixture.CrossNode)
+        {
+            expectedOrder = fixture.Foreground ? [2, 0, 1] : [winner, 1 - winner];
+        }
+        Require(results.Select(result => result.Target.OccurrenceIndex).SequenceEqual(expectedOrder),
+            fixture.Id + ": rendered winner and independent original occurrence ordering agree at query " + index);
+        foreach (var result in results)
+        {
+            var candidate = result.Target.OccurrenceIndex;
+            var instance = fixture.CrossNode ? candidate : winner;
+            Require(ReferenceEquals(result.Target.Domain, mapping.Domain) && result.Kind == InspectionHitKind.RasterizedTriangle &&
+                result.PrimitiveIndex == (fixture.CrossNode ? 0 : instance) && result.TriangleIndex == 0 &&
+                result.Position == camera.Unproject(location.Center, pixels[candidate].Depth),
+                fixture.Id + ": resolver retains original geometry evidence and source identity " + candidate);
+        }
+        evidence["pixels"] = observed;
+        evidence["orderedOccurrences"] = new JsonArray(expectedOrder.Select(value => JsonValue.Create(value)).ToArray());
+        evidence["fenceSubmitted"] = device.LastSignaledFence;
+        evidence["fenceCompleted"] = device.LastCompletedFence;
+        return evidence;
+    }
+
+    /// <summary>Separately checks authored plane intersection, projected original depth and analytic adjusted test depth.</summary>
+    /// <param name="fixture">Independent original plane equations.</param><param name="camera">Actual native camera coefficients.</param>
+    /// <param name="location">Actual sampled pixel center.</param><param name="instance">Original source plane identity.</param>
+    /// <param name="pixel">Validated GPU depth pair.</param><returns>Copied numeric evidence with its explicit Float32 tolerance.</returns>
+    private JsonObject CheckViewDepthPixel(SceneViewDepthOffsetProbeInputs fixture, CameraFrame camera,
+        SceneInspectionLocation location, int instance, SceneInspectionPixel pixel)
+    {
+        var expectedPoint = fixture.OriginalPoint(camera, location.Center, instance);
+        var clip = Vector4.Transform(new Vector4(expectedPoint, 1), camera.ViewProjection);
+        var expectedDepth = clip.Z / clip.W;
+        var depthTolerance = 4 * (MathF.BitIncrement(expectedDepth) - expectedDepth);
+        var originalPoint = camera.Unproject(location.Center, pixel.Depth);
+        var lower = camera.Unproject(location.Center, expectedDepth - depthTolerance);
+        var upper = camera.Unproject(location.Center, expectedDepth + depthTolerance);
+        var positionTolerance = Math.Max(Vector3.Distance(lower, expectedPoint), Vector3.Distance(upper, expectedPoint)) + .00001f;
+        var expectedRaster = fixture.RasterDepth(camera, expectedPoint, instance);
+        var evidence = new JsonObject
+        {
+            ["case"] = fixture.Id, ["originalInstance"] = instance,
+            ["depth"] = pixel.Depth, ["rasterDepth"] = pixel.RasterDepth,
+            ["expectedDepth"] = expectedDepth, ["expectedRasterDepth"] = expectedRaster,
+            ["depthTolerance"] = depthTolerance, ["positionTolerance"] = positionTolerance,
+            ["expectedPoint"] = new JsonArray(expectedPoint.X, expectedPoint.Y, expectedPoint.Z),
+            ["originalPoint"] = new JsonArray(originalPoint.X, originalPoint.Y, originalPoint.Z)
+        };
+        _trace.Write("view-depth-pixel", (JsonObject)evidence.DeepClone());
+        Require(Math.Abs(pixel.Depth - expectedDepth) <= depthTolerance &&
+            Vector3.Distance(originalPoint, expectedPoint) <= positionTolerance,
+            fixture.Id + ": original hit unprojects onto the independently authored plane " + instance);
+        Require(Math.Abs(pixel.RasterDepth - expectedRaster) <= depthTolerance,
+            fixture.Id + ": independent affine view-depth or normalized orthographic offset " + instance);
+        Require(fixture.UsesOffset(instance) ? pixel.RasterDepth < pixel.Depth - depthTolerance :
+            BitConverter.SingleToUInt32Bits(pixel.Depth) == BitConverter.SingleToUInt32Bits(pixel.RasterDepth),
+            fixture.Id + ": original and tested depth channels remain independent " + instance);
+        return evidence;
     }
 
     /// <summary>Checks literal coplanar ordering through production preparation, color readback and original-node picking.</summary>
@@ -504,10 +735,10 @@ internal sealed class SceneRasterInspectionProbe : IAsyncDisposable
                     id + "/" + query.Id + ": independently authored plane depth for candidate " + index);
             observed.Add(new JsonObject { ["node"] = candidates[index].NodeIndex,
                 ["instancePlusOne"] = pixel.InstancePlusOne, ["trianglePlusOne"] = pixel.TrianglePlusOne,
-                ["depth"] = pixel.Depth });
+                ["depth"] = pixel.Depth, ["rasterDepth"] = pixel.RasterDepth });
         }
         var results = SceneRasterInspectionResults.Resolve(mapping, pose, candidates, pixels, camera, location, 16,
-            renderer.GetInspectionDrawOrder(), token);
+            renderer.UsesRasterInspectionDepth, renderer.GetInspectionDrawOrder(), token);
         Require(results.Count == query.Instances.Count(value => value != 0) &&
             results.All(result => result.Kind == InspectionHitKind.RasterizedTriangle &&
                 ReferenceEquals(result.Target.Domain, mapping.Domain)), id + ": exact raster result provenance");

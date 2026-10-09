@@ -60,6 +60,35 @@ internal static class SceneRasterInspectionResults
         CameraFrame camera, SceneInspectionLocation location, int maximumResults,
         IComparer<int>? authoredDrawOrder, CancellationToken cancellationToken)
     {
+        return Resolve(provider, pose, candidates, pixels, camera, location, maximumResults, false,
+            authoredDrawOrder, cancellationToken);
+    }
+
+    /// <summary>Ranks admitted view-offset coverage by tested depth while preserving original posed hit coordinates.</summary>
+    /// <param name="provider">The exact source and original-node occurrence mapping.</param>
+    /// <param name="pose">The complete borrowed pose used for every sampled primitive.</param>
+    /// <param name="candidates">Complete original primitive ranges in readback order.</param>
+    /// <param name="pixels">Owned original/tested depth pairs corresponding to those candidates.</param>
+    /// <param name="camera">The acknowledged camera used to project original geometry and rasterize the samples.</param>
+    /// <param name="location">The original viewport and sampled pixel center.</param>
+    /// <param name="maximumResults">The unchanged bounded result limit.</param>
+    /// <param name="useRasterDepth">Whether tested depth, rather than posed distance, orders hits within the external/enclosing groups.</param>
+    /// <param name="authoredDrawOrder">The same staged renderer's original-instance ordering for exact tested-depth ties.</param>
+    /// <param name="cancellationToken">Cancellation during source validation, depth recovery and result ordering.</param>
+    /// <returns>Owned original-coordinate evidence in the selected raster or ordinary distance order.</returns>
+    /// <remarks>
+    ///     Original projected depth always supplies the returned position and distance. Tested depth affects only
+    ///     ordering: external targets remain first, exact tested-depth ties prefer the last drawn instance, then
+    ///     original distance and occurrence. When disabled, existing distance and exact original-depth tie rules remain.
+    ///     Both depth channels are validated even for callers retaining ordinary ordering; no approximate tie is used.
+    ///     The caller serializes the borrowed comparer with rendering and retirement until this call completes.
+    /// </remarks>
+    internal static IReadOnlyList<InspectionResult> Resolve(SceneTriangleInspectionProvider provider,
+        ScenePoseWorkspace pose,
+        IReadOnlyList<SceneInspectionCandidate> candidates, IReadOnlyList<SceneInspectionPixel> pixels,
+        CameraFrame camera, SceneInspectionLocation location, int maximumResults, bool useRasterDepth,
+        IComparer<int>? authoredDrawOrder, CancellationToken cancellationToken)
+    {
         ArgumentNullException.ThrowIfNull(provider);
         ArgumentNullException.ThrowIfNull(pose);
         ArgumentNullException.ThrowIfNull(candidates);
@@ -81,7 +110,7 @@ internal static class SceneRasterInspectionResults
             throw new ArgumentOutOfRangeException(nameof(location));
         var ray = camera.CreateRay(location.Center);
         var results = new List<(InspectionResult Result, bool EnclosesOrigin, int InstanceIndex,
-            float Depth, IComparer<int>? DrawOrder)>();
+            float Depth, float RasterDepth, bool UseRasterDepth, IComparer<int>? DrawOrder)>();
         var targets = new HashSet<int>();
         for (var index = 0; index < candidates.Count; index++)
         {
@@ -89,8 +118,8 @@ internal static class SceneRasterInspectionResults
             var candidate = candidates[index];
             ValidateCandidate(provider, pose, candidate, targets);
             var original = pixels[index];
-            var pixel = SceneInspectionPixel.Decode(original.InstancePlusOne, original.TrianglePlusOne,
-                BitConverter.SingleToUInt32Bits(original.Depth), 0);
+            var pixel = SceneInspectionPixel.DecodeDepthPair(original.InstancePlusOne, original.TrianglePlusOne,
+                BitConverter.SingleToUInt32Bits(original.Depth), BitConverter.SingleToUInt32Bits(original.RasterDepth));
             if (pixel.InstancePlusOne == 0) continue;
             var instanceIndex = (long)pixel.InstancePlusOne - 1;
             if (instanceIndex < candidate.FirstInstance ||
@@ -115,7 +144,8 @@ internal static class SceneRasterInspectionResults
                 results.Capacity = (int)Math.Min(maximumResults, Math.Max(4L, 2L * results.Capacity));
             results.Add((new InspectionResult(new InspectionTarget(provider.Domain, candidate.TargetIndex),
                     InspectionHitKind.RasterizedTriangle, distance, point, instance.PrimitiveIndex, (int)triangleIndex),
-                candidate.EnclosesOrigin, (int)instanceIndex, pixel.Depth, authoredDrawOrder));
+                candidate.EnclosesOrigin, (int)instanceIndex, pixel.Depth, pixel.RasterDepth, useRasterDepth,
+                authoredDrawOrder));
         }
 
         cancellationToken.ThrowIfCancellationRequested();
@@ -197,14 +227,14 @@ internal static class SceneRasterInspectionResults
                 nameof(candidate));
     }
 
-    /// <summary>Preserves external and distance preference while matching exact-depth authored draw winners.</summary>
+    /// <summary>Preserves external preference and matches the selected depth policy without changing returned coordinates.</summary>
     /// <param name="left">First owned hit, original instance and borrowed acknowledged comparison context.</param>
     /// <param name="right">Second owned hit from the same query and comparison context.</param>
-    /// <returns>External placements first, then nearest distance, last authored draw at identical depth, then source ordinal.</returns>
+    /// <returns>External placements first, then the selected depth, last draw on exact ties, original distance and source ordinal.</returns>
     private static int CompareResults((InspectionResult Result, bool EnclosesOrigin, int InstanceIndex,
-            float Depth, IComparer<int>? DrawOrder) left,
+            float Depth, float RasterDepth, bool UseRasterDepth, IComparer<int>? DrawOrder) left,
         (InspectionResult Result, bool EnclosesOrigin, int InstanceIndex,
-            float Depth, IComparer<int>? DrawOrder) right)
+            float Depth, float RasterDepth, bool UseRasterDepth, IComparer<int>? DrawOrder) right)
     {
         var enclosing = left.EnclosesOrigin.CompareTo(right.EnclosesOrigin);
         if (enclosing != 0)
@@ -212,17 +242,22 @@ internal static class SceneRasterInspectionResults
             return enclosing;
         }
         var distance = left.Result.Distance!.Value.CompareTo(right.Result.Distance!.Value);
-        if (distance != 0)
+        var depth = left.UseRasterDepth ? left.RasterDepth.CompareTo(right.RasterDepth) : distance;
+        if (depth != 0)
         {
-            return distance;
+            return depth;
         }
-        if (left.DrawOrder is { } order && left.Depth.CompareTo(right.Depth) == 0)
+        if (left.DrawOrder is { } order && (left.UseRasterDepth || left.Depth.CompareTo(right.Depth) == 0))
         {
             var drawnLast = order.Compare(right.InstanceIndex, left.InstanceIndex);
             if (drawnLast != 0)
             {
                 return drawnLast;
             }
+        }
+        if (distance != 0)
+        {
+            return distance;
         }
         return left.Result.Target.OccurrenceIndex.CompareTo(right.Result.Target.OccurrenceIndex);
     }

@@ -20,6 +20,25 @@ public sealed class NativeSceneDrawOrderAdmissionTests
         new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
     ];
 
+    /// <summary>Typed view-depth rules are admitted independently of raw depth state only in opaque/masked world draws.</summary>
+    /// <param name="alphaMode">The source's declared pass.</param><param name="accepted">Whether this pass has a depth-writing implementation.</param>
+    [Theory]
+    [InlineData(SceneAlphaMode.Opaque, true)]
+    [InlineData(SceneAlphaMode.Mask, true)]
+    [InlineData(SceneAlphaMode.Blend, false)]
+    [InlineData(SceneAlphaMode.Additive, false)]
+    public void ViewDepthOffsetsRequireTheWorldDepthPass(SceneAlphaMode alphaMode, bool accepted)
+    {
+        var material = new SceneMaterial("offset", Vector4.One, alphaMode: alphaMode)
+        {
+            RenderState = new SceneRenderState(viewDepthOffset: new SceneViewDepthOffset(.9998, -.0002, -.00001))
+        };
+        var document = Document([material]);
+        if (accepted) NativeSceneMaterialAdmission.Validate(document, 0, TestContext.Current.CancellationToken);
+        else Assert.Throws<NotSupportedException>(() =>
+            NativeSceneMaterialAdmission.Validate(document, 0, TestContext.Current.CancellationToken));
+    }
+
     /// <summary>Portable opaque and masked materials retain their original ordering without requiring source layers.</summary>
     /// <param name="alphaMode">The supported world pass.</param>
     /// <param name="sort">The requested ordering within the declared priority.</param>

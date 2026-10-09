@@ -304,6 +304,17 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
         return _renderer.GetInspectionDrawOrder();
     }
 
+    /// <summary>Whether the acknowledged native scene requires tested-depth ordering while retaining posed hit coordinates.</summary>
+    internal bool UsesRasterInspectionDepth
+    {
+        get
+        {
+            VerifyIdle();
+            _sourceCancellation.ThrowIfCancellationRequested();
+            return _renderer.UsesRasterInspectionDepth;
+        }
+    }
+
     /// <summary>Samples rest and stops playback while preserving the old complete pair on failure.</summary>
     /// <param name="cancellationToken">Additional cancellation for this synchronous UI-thread sample.</param>
     /// <returns>True only after both position and normal preparation publish successfully.</returns>

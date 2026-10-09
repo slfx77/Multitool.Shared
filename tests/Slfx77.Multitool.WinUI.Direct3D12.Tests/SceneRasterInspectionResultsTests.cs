@@ -16,6 +16,96 @@ public sealed class SceneRasterInspectionResultsTests
     private static readonly int[] RankedPriorities = [10, -2, 1, 3, 5, 0];
     private static readonly int[] SeparatedDepthOrder = [0, 2];
 
+    /// <summary>Tested-depth ranking may reverse displayed targets without replacing their original posed coordinates.</summary>
+    /// <param name="useRasterDepth">Whether to rank the same depth pairs by actual raster testing or ordinary posed distance.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void BiasedOrderingRetainsOriginalPositionsAndDistances(bool useRasterDepth)
+    {
+        var (pose, provider) = Fixture();
+        SceneInspectionCandidate[] candidates = [Candidate(2), Candidate(0), Candidate(1)];
+        SceneInspectionPixel[] pixels = [new(5, 1, .5f, .1f), new(2, 1, .1f, .8f), new(3, 2, .3f, .2f)];
+
+        var results = Resolve(provider, pose, candidates, pixels, useRasterDepth: useRasterDepth);
+
+        Assert.Equal(useRasterDepth ? RankedOrder : NearOrder, results.Select(result => result.Target.OccurrenceIndex));
+        foreach (var result in results)
+        {
+            var target = result.Target.OccurrenceIndex;
+            Assert.Same(provider.Domain, result.Target.Domain);
+            Assert.Equal(InspectionHitKind.RasterizedTriangle, result.Kind);
+            AssertClose(2 + 2 * target, result.Distance!.Value);
+            AssertClose(-2 - 2 * target, result.Position!.Value.Z);
+        }
+        Assert.Equal(1, results.Single(result => result.Target.OccurrenceIndex == 0).PrimitiveIndex);
+        Assert.Equal(1, results.Single(result => result.Target.OccurrenceIndex == 1).TriangleIndex);
+    }
+
+    /// <summary>External placement preference remains ahead of tested-depth ranking even when enclosed geometry wins depth.</summary>
+    [Fact]
+    public void ExternalPreferencePrecedesBiasedRasterDepth()
+    {
+        var (pose, provider) = Fixture();
+        SceneInspectionCandidate[] candidates =
+            [Candidate(2), Candidate(0) with { EnclosesOrigin = true }, Candidate(1)];
+        SceneInspectionPixel[] pixels = [new(5, 1, .5f, .9f), new(1, 1, .1f, 0), new(3, 1, .3f, .8f)];
+
+        var results = Resolve(provider, pose, candidates, pixels, useRasterDepth: true);
+
+        Assert.Equal(ExternalOrder, results.Select(result => result.Target.OccurrenceIndex));
+        AssertClose(2, results[2].Distance!.Value);
+    }
+
+    /// <summary>Exact tested-depth ties use the last actual draw before original distance; absent ordering retains distance.</summary>
+    [Fact]
+    public void ExactRasterTieUsesDrawOrderBeforeOriginalDistance()
+    {
+        var (pose, provider) = Fixture(RankedPriorities);
+        SceneInspectionCandidate[] candidates = [Candidate(1), Candidate(0), Candidate(2)];
+        SceneInspectionPixel[] pixels = [new(3, 1, .1f, .2f), new(2, 1, .2f, .2f), new(5, 1, .5f, .2f)];
+
+        var results = Resolve(provider, pose, candidates, pixels, authoredDrawOrder: AcknowledgedOrder(pose),
+            useRasterDepth: true);
+
+        Assert.Equal(RankedOrder, results.Select(result => result.Target.OccurrenceIndex));
+        AssertClose(6, results[0].Distance!.Value);
+        Assert.Equal([1, 0, 2], Resolve(provider, pose, candidates, pixels, useRasterDepth: true)
+            .Select(result => result.Target.OccurrenceIndex));
+    }
+
+    /// <summary>Adjacent tested-depth values remain distinct despite conflicting draw priority and original distance.</summary>
+    [Fact]
+    public void AdjacentRasterDepthsDoNotUseApproximateOrderingTies()
+    {
+        var (pose, provider) = Fixture(RankedPriorities);
+        SceneInspectionCandidate[] candidates = [Candidate(2), Candidate(0)];
+        SceneInspectionPixel[] pixels = [new(5, 1, .1f, MathF.BitIncrement(.3f)), new(2, 1, .5f, .3f)];
+
+        var results = Resolve(provider, pose, candidates, pixels, authoredDrawOrder: AcknowledgedOrder(pose),
+            useRasterDepth: true);
+
+        Assert.Equal(SeparatedDepthOrder, results.Select(result => result.Target.OccurrenceIndex));
+        AssertClose(6, results[0].Distance!.Value);
+    }
+
+    /// <summary>Invalid tested depth is rejected even when the caller requests ordinary distance ordering.</summary>
+    /// <param name="rasterDepth">The malformed independent tested-depth value.</param>
+    [Theory]
+    [InlineData(float.NaN)]
+    [InlineData(float.PositiveInfinity)]
+    [InlineData(-.01f)]
+    [InlineData(1.01f)]
+    public void InvalidRasterDepthIsRejectedByBothOrderingModes(float rasterDepth)
+    {
+        var (pose, provider) = Fixture();
+        foreach (var useRasterDepth in new[] { false, true })
+        {
+            Assert.Throws<InvalidDataException>(() => Resolve(provider, pose, [Candidate(0)],
+                [new SceneInspectionPixel(1, 1, .3f, rasterDepth)], useRasterDepth: useRasterDepth));
+        }
+    }
+
     /// <summary>Exact coplanar hits use the sampled primitive's actual draw priority across original node identities.</summary>
     [Fact]
     public void AuthoredOrderingSelectsLastDrawnExactDepthHitFirst()
@@ -104,10 +194,13 @@ public sealed class SceneRasterInspectionResultsTests
 
     /// <summary>Depth evidence uses the sampled device-pixel center and the acknowledged translated projection.</summary>
     /// <param name="perspective">Whether the sampled depth uses perspective or orthographic projection.</param>
+    /// <param name="biased">Whether raster testing uses a different depth while original projected evidence remains unchanged.</param>
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void PixelDepthRecoversWorldPositionAndRayDistance(bool perspective)
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void PixelDepthRecoversWorldPositionAndRayDistance(bool perspective, bool biased)
     {
         var (pose, provider) = Fixture();
         var cameraPose = new CameraPose(new Vector3(3, -2, 5), -Vector3.UnitZ, Vector3.UnitY);
@@ -119,7 +212,8 @@ public sealed class SceneRasterInspectionResultsTests
         var expected = perspective ? new Vector3(6, 1, 1) : new Vector3(4.5f, -0.5f, 1);
         var clip = Vector4.Transform(new Vector4(expected, 1), camera.ViewProjection);
         var result = Assert.Single(SceneRasterInspectionResults.Resolve(provider, pose, [Candidate(0)],
-            [new SceneInspectionPixel(1, 1, clip.Z / clip.W)], camera, location, 1,
+            [new SceneInspectionPixel(1, 1, clip.Z / clip.W, biased ? 0 : clip.Z / clip.W)], camera, location, 1,
+            biased, null,
             TestContext.Current.CancellationToken));
         var point = Assert.IsType<Vector3>(result.Position);
         AssertClose(expected.X, point.X);
@@ -255,14 +349,15 @@ public sealed class SceneRasterInspectionResultsTests
     /// <param name="pixels">Copied paired raster records.</param>
     /// <param name="maximumResults">Nonnegative retained hit limit.</param>
     /// <param name="authoredDrawOrder">Optional current renderer ordering used only for exact depth ties.</param>
+    /// <param name="useRasterDepth">Whether tested depth orders the results while original depth supplies their coordinates.</param>
     /// <returns>The owned resolved result collection.</returns>
     private static IReadOnlyList<InspectionResult> Resolve(SceneTriangleInspectionProvider provider,
         ScenePoseWorkspace pose,
         IReadOnlyList<SceneInspectionCandidate> candidates, IReadOnlyList<SceneInspectionPixel> pixels,
-        int maximumResults = 3, IComparer<int>? authoredDrawOrder = null)
+        int maximumResults = 3, IComparer<int>? authoredDrawOrder = null, bool useRasterDepth = false)
     {
         return SceneRasterInspectionResults.Resolve(provider, pose, candidates, pixels, Camera(),
-            new SceneInspectionLocation(new Vector2(0.5f), 1, 1), maximumResults, authoredDrawOrder,
+            new SceneInspectionLocation(new Vector2(0.5f), 1, 1), maximumResults, useRasterDepth, authoredDrawOrder,
             TestContext.Current.CancellationToken);
     }
 

@@ -19,7 +19,8 @@ internal static class NativeSceneDrawOrderAdmission
     internal static void Validate(ModelDocument document, int sceneIndex, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (!document.Materials.Any(static material => material.RenderState?.DrawOrder is not null))
+        if (!document.Materials.Any(static material => material.RenderState?.DrawOrder is not null ||
+                material.RenderState?.ViewDepthOffset is not null))
         {
             return;
         }
@@ -41,13 +42,14 @@ internal static class NativeSceneDrawOrderAdmission
                     cancellationToken.ThrowIfCancellationRequested();
                     var material = primitive.MaterialIndex is { } index ? document.Materials[index] : null;
                     var order = material?.RenderState?.DrawOrder;
+                    var offset = material?.RenderState?.ViewDepthOffset;
                     if (sky || material?.AlphaMode is SceneAlphaMode.Blend or SceneAlphaMode.Additive ||
                         material?.TransmissionFactor > 0)
                     {
-                        if (order is not null)
+                        if (order is not null || offset is not null)
                         {
                             throw new NotSupportedException(
-                                $"Native node {item.Node} declares draw ordering outside the opaque/masked world pass.");
+                                $"Native node {item.Node} declares ordering or view-depth adjustment outside the opaque/masked world pass.");
                         }
                         continue;
                     }

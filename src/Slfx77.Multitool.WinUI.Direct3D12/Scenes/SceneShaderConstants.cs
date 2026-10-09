@@ -5,7 +5,7 @@ using Slfx77.Multitool.Media.Models;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
-/// <summary>Exact 56-DWORD root-constant payload for native Lambert and metallic-roughness surfaces.</summary>
+/// <summary>Exact 60-DWORD root-constant payload for native surfaces and explicit view-depth adjustment.</summary>
 /// <remarks>
 ///     The renderer supplies finite, coherent values. The matrix uses System.Numerics row-vector
 ///     order; light direction is already normalized by the renderer. No intensity, color conversion,
@@ -15,10 +15,10 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 internal readonly struct SceneShaderConstants
 {
     /// <summary>The exact root-constant count, independent of descriptor-table parameters.</summary>
-    internal const uint DwordCount = 56;
+    internal const uint DwordCount = 60;
 
     /// <summary>The exact native constant payload size.</summary>
-    internal const int ByteLength = 224;
+    internal const int ByteLength = 240;
 
     /// <summary>Copies one coherent draw's matrix, material, explicit light and normal-admission flags.</summary>
     /// <param name="viewProjection">World-to-clip row-vector matrix, copied without transposition.</param>
@@ -42,10 +42,11 @@ internal readonly struct SceneShaderConstants
     /// <param name="specularColor">Linear dielectric specular color, defaulting to white; red occupies ambient W.</param>
     /// <param name="transmissionFactor">Fraction of dielectric diffuse energy transmitted through the thin surface.</param>
     /// <param name="clearcoat">Coat factor, roughness, independent normal XY scale and normal basis mode.</param>
+    /// <param name="viewDepthOffset">Admitted perspective scale/offset/projection terms or orthographic offset.</param>
     internal SceneShaderConstants(Matrix4x4 viewProjection, Vector4 baseColor,
         Vector4 lightDirectionAndIntensity, Vector4 ambientColor, Vector4 flags, Vector4 maps = default,
         Vector4 pbr = default, Vector4 view = default, Vector4 emission = default, Vector3? specularColor = null,
-        float transmissionFactor = 0, Vector4 clearcoat = default)
+        float transmissionFactor = 0, Vector4 clearcoat = default, Vector4 viewDepthOffset = default)
     {
         ViewProjection = viewProjection;
         BaseColor = baseColor;
@@ -61,6 +62,7 @@ internal readonly struct SceneShaderConstants
         TransmissionFactor = transmissionFactor;
         Padding = 0;
         Clearcoat = clearcoat;
+        ViewDepthOffset = viewDepthOffset;
     }
 
     /// <summary>Selects the normal basis for this primitive and retains the material's map strengths.</summary>
@@ -164,4 +166,7 @@ internal readonly struct SceneShaderConstants
 
     /// <summary>Coat factor, roughness, normal scale and basis mode at byte offset 208.</summary>
     internal readonly Vector4 Clearcoat;
+
+    /// <summary>Explicit test-depth coefficients at byte offset 224; geometry and original inspection depth remain unchanged.</summary>
+    internal readonly Vector4 ViewDepthOffset;
 }

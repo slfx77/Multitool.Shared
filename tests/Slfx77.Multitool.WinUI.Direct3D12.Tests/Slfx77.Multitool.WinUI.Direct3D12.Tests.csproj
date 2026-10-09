@@ -48,6 +48,7 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureCoordinateSelection.cs" Link="Scenes/SceneTextureCoordinateSelection.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureCoordinateChannel.cs" Link="Scenes/SceneTextureCoordinateChannel.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneShaderConstants.cs" Link="Scenes/SceneShaderConstants.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneViewDepthOffsetParameters.cs" Link="Scenes/SceneViewDepthOffsetParameters.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneAppearance.cs" Link="Scenes/NativeSceneAppearance.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCaptureRequest.cs" Link="Scenes/NativeSceneCaptureRequest.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneThumbnailIdentity.cs" Link="Scenes/NativeSceneThumbnailIdentity.cs" />

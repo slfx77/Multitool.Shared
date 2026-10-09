@@ -69,6 +69,12 @@ internal sealed class ScenePipelineResources : IDisposable
     private readonly RetiredResourceDisposal _resources = new();
     private readonly uint _sampleCount;
     private readonly ID3D12PipelineState?[] _transmissionPipelines = new ID3D12PipelineState?[PipelineCount];
+    private readonly ID3D12PipelineState?[] _viewDepthPipelines = new ID3D12PipelineState?[ScenePipelineVariants.ViewDepthOffsetCount];
+    private readonly ID3D12PipelineState?[] _viewDepthInspectionPipelines = new ID3D12PipelineState?[InspectionPipelineCount];
+    private bool _viewDepthInitializationAttempted;
+    private bool _viewDepthInitialized;
+    private bool _viewDepthInspectionInitializationAttempted;
+    private bool _viewDepthInspectionInitialized;
     private ID3D12PipelineState? _downsamplePipeline;
     private bool _initializationAttempted;
     private bool _initialized;
@@ -233,6 +239,72 @@ internal sealed class ScenePipelineResources : IDisposable
         _transmissionInitialized = true;
     }
 
+    /// <summary>Prepares the sixteen admitted opaque/masked view-depth pipelines before command recording.</summary>
+    /// <exception cref="InvalidOperationException">Initialization failed previously or native recording is active.</exception>
+    /// <remarks>Four-sample output uses sample-frequency depth; ordinary surfaces retain their original shaders.</remarks>
+    internal void PrepareViewDepthOffsetPipelines()
+    {
+        VerifyReady();
+        if (_viewDepthInitialized) return;
+        if (_viewDepthInitializationAttempted)
+            throw new InvalidOperationException("Native view-depth pipeline initialization previously failed.");
+        _device.PrepareResourceUpdates();
+        _viewDepthInitializationAttempted = true;
+        var source = SceneShaderCompiler.ReadSource();
+        var vertex = SceneShaderCompiler.Compile(source, "VSMain", "vs_5_1");
+        var pixelSource = "#define SCENE_VIEW_DEPTH_OFFSET 1\n#define SCENE_SAMPLE_COUNT " +
+                          (_sampleCount == 4 ? "4\n" : "1\n") + source;
+        var pixel = SceneShaderCompiler.Compile(pixelSource, "PSMain", "ps_5_1");
+        var first = 2 * PipelineCount + InspectionPipelineCount + 2;
+        for (var alpha = 0; alpha < 2; alpha++)
+        {
+            for (var sided = 0; sided < 2; sided++)
+            {
+                for (var winding = 0; winding < 2; winding++)
+                {
+                    for (var wireframe = 0; wireframe < 2; wireframe++)
+                    {
+                        var index = ScenePipelineVariants.GetViewDepthOffsetIndex((SceneAlphaMode)alpha,
+                            sided != 0, winding != 0, wireframe != 0);
+                        _viewDepthPipelines[index] = _pipelineResources!.CreateGraphics(first + index,
+                            CreateDescription((SceneAlphaMode)alpha, sided != 0, winding != 0,
+                                vertex, pixel, false, wireframe != 0, _sampleCount));
+                    }
+                }
+            }
+        }
+        _viewDepthInitialized = true;
+    }
+
+    /// <summary>Prepares the eight single-sample ID/depth-pair variants with retained partial-failure ownership.</summary>
+    /// <exception cref="InvalidOperationException">Preparation failed before or the device is recording.</exception>
+    private void InitializeViewDepthInspectionPipelines()
+    {
+        if (_viewDepthInspectionInitializationAttempted)
+            throw new InvalidOperationException("Native view-depth inspection initialization previously failed.");
+        _device.PrepareResourceUpdates();
+        _viewDepthInspectionInitializationAttempted = true;
+        var source = "#define SCENE_VIEW_DEPTH_OFFSET 1\n" + SceneShaderCompiler.ReadSource();
+        var vertex = SceneShaderCompiler.Compile(source, "VSMain", "vs_5_1");
+        var pixel = SceneShaderCompiler.Compile(source, "PSInspection", "ps_5_1");
+        var first = 2 * PipelineCount + InspectionPipelineCount + ScenePipelineVariants.ViewDepthOffsetCount + 2;
+        for (var sided = 0; sided < 2; sided++)
+        {
+            for (var winding = 0; winding < 2; winding++)
+            {
+                for (var wireframe = 0; wireframe < 2; wireframe++)
+                {
+                    var description = CreateDescription(SceneAlphaMode.Opaque, sided != 0, winding != 0,
+                        vertex, pixel, false, wireframe != 0);
+                    description.RenderTargetFormats = InspectionTargetFormats;
+                    var index = (sided * 2 + winding) * 2 + wireframe;
+                    _viewDepthInspectionPipelines[index] = _pipelineResources!.CreateGraphics(first + index, description);
+                }
+            }
+        }
+        _viewDepthInspectionInitialized = true;
+    }
+
     /// <summary>Gets a borrowed precreated pipeline with explicit material alpha, sidedness and known outer winding.</summary>
     /// <param name="alphaMode">Exactly Opaque, Mask, Blend or Additive.</param>
     /// <param name="doubleSided">Whether source material permits back-face fragments.</param>
@@ -240,6 +312,7 @@ internal sealed class ScenePipelineResources : IDisposable
     /// <param name="sky">Disables depth testing and writing for the camera-centered background pass.</param>
     /// <param name="wireframe">Selects precreated triangle-edge rasterization with the same material.</param>
     /// <param name="sampleTransmission">Selects the separately prepared transmission family when four samples are active.</param>
+    /// <param name="viewDepthOffset">Selects the admitted explicit test-depth family; excludes sky/transmission.</param>
     /// <returns>The native pipeline retained until successful owner retirement.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The alpha mode is undefined.</exception>
     /// <exception cref="InvalidOperationException">
@@ -248,9 +321,18 @@ internal sealed class ScenePipelineResources : IDisposable
     /// </exception>
     /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
     internal ID3D12PipelineState GetPipeline(SceneAlphaMode alphaMode, bool doubleSided, bool flipWinding,
-        bool sky = false, bool wireframe = false, bool sampleTransmission = false)
+        bool sky = false, bool wireframe = false, bool sampleTransmission = false, bool viewDepthOffset = false)
     {
         VerifyReady();
+        if (viewDepthOffset)
+        {
+            if (sky || sampleTransmission)
+                throw new NotSupportedException("View-depth offsets cannot cross sky or transmission passes.");
+            var depthIndex = ScenePipelineVariants.GetViewDepthOffsetIndex(alphaMode, doubleSided, flipWinding, wireframe);
+            if (!_viewDepthInitialized)
+                throw new InvalidOperationException("View-depth pipelines must be prepared before recording.");
+            return _viewDepthPipelines[depthIndex]!;
+        }
         var index = ScenePipelineVariants.GetIndex(alphaMode, doubleSided, flipWinding, sky, wireframe);
         if (_sampleCount == 4 && sampleTransmission)
         {
@@ -267,6 +349,7 @@ internal sealed class ScenePipelineResources : IDisposable
     /// <param name="doubleSided">Whether the source material permits both sides.</param>
     /// <param name="flipWinding">The same known rigid reflection used by the ordinary scene draw.</param>
     /// <param name="wireframe">Whether to retain material-bearing triangle-edge rasterization.</param>
+    /// <param name="viewDepthOffset">Whether inspection writes separate original and adjusted depth channels.</param>
     /// <returns>A borrowed inspection PSO retained with the containing scene's root signature.</returns>
     /// <exception cref="InvalidOperationException">
     ///     The scene family is unavailable, lazy allocation is attempted during recording,
@@ -277,12 +360,17 @@ internal sealed class ScenePipelineResources : IDisposable
     ///     The first call creates all eight variants while the device is idle, before BeginFrame.
     ///     Later calls only select retained handles and are permitted during the existing command recording.
     /// </remarks>
-    internal ID3D12PipelineState GetInspectionPipeline(bool doubleSided, bool flipWinding, bool wireframe)
+    internal ID3D12PipelineState GetInspectionPipeline(bool doubleSided, bool flipWinding, bool wireframe,
+        bool viewDepthOffset = false)
     {
         VerifyReady();
-        if (!_inspectionInitialized) InitializeInspectionPipelines();
+        if (viewDepthOffset)
+        {
+            if (!_viewDepthInspectionInitialized) InitializeViewDepthInspectionPipelines();
+        }
+        else if (!_inspectionInitialized) InitializeInspectionPipelines();
         var index = ((doubleSided ? 1 : 0) * 2 + (flipWinding ? 1 : 0)) * 2 + (wireframe ? 1 : 0);
-        return _inspectionPipelines[index]!;
+        return viewDepthOffset ? _viewDepthInspectionPipelines[index]! : _inspectionPipelines[index]!;
     }
 
     /// <summary>Compiles one inspection pixel entry and creates every optional variant under pre-registered ownership.</summary>
@@ -346,7 +434,8 @@ internal sealed class ScenePipelineResources : IDisposable
     private void InitializeRootSignature()
     {
         _pipelineResources =
-            new ShaderPipelineResources(_device.Device, 2 * PipelineCount + InspectionPipelineCount + 2);
+            new ShaderPipelineResources(_device.Device,
+                2 * PipelineCount + 2 * InspectionPipelineCount + ScenePipelineVariants.ViewDepthOffsetCount + 2);
         _pipelineResources.Initialize(new VersionedRootSignatureDescription(CreateRootDescription()));
         _rootSignature = _pipelineResources.RootSignature;
     }
@@ -483,6 +572,8 @@ internal sealed class ScenePipelineResources : IDisposable
         Array.Clear(_pipelines);
         Array.Clear(_inspectionPipelines);
         Array.Clear(_transmissionPipelines);
+        Array.Clear(_viewDepthPipelines);
+        Array.Clear(_viewDepthInspectionPipelines);
         _selectionPipeline = null;
         _downsamplePipeline = null;
         _rootSignature = null;

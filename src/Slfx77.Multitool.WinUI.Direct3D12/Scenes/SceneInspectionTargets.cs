@@ -271,7 +271,7 @@ internal sealed class SceneInspectionTargets(Direct3D12Device device) : IDirect3
                                                (ulong)pixelY * _footprint.Footprint.RowPitch +
                                                (ulong)pixelX * PixelBytes));
                     var value = mapped.Slice(offset, (int)PixelBytes);
-                    pixels[slot] = SceneInspectionPixel.Decode(BinaryPrimitives.ReadUInt32LittleEndian(value),
+                    pixels[slot] = SceneInspectionPixel.DecodeDepthPair(BinaryPrimitives.ReadUInt32LittleEndian(value),
                         BinaryPrimitives.ReadUInt32LittleEndian(value[4..]),
                         BinaryPrimitives.ReadUInt32LittleEndian(value[8..]),
                         BinaryPrimitives.ReadUInt32LittleEndian(value[12..]));

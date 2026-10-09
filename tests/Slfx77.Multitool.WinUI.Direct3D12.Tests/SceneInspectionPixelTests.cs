@@ -46,8 +46,49 @@ public sealed class SceneInspectionPixelTests
         Assert.Equal(uint.MaxValue, pixel.InstancePlusOne);
         Assert.Equal(16777217u, pixel.TrianglePlusOne);
         Assert.Equal(0x3f000001u, BitConverter.SingleToUInt32Bits(pixel.Depth));
+        Assert.Equal(0x3f000001u, BitConverter.SingleToUInt32Bits(pixel.RasterDepth));
         Assert.Equal(SceneInspectionPixel.ByteLength, Marshal.SizeOf<SceneInspectionPixel>());
         Assert.Equal(default, SceneInspectionPixel.Decode(0, 0, 0, 0));
+    }
+
+    /// <summary>The revised protocol retains distinct depth bits and charges the complete sixteen-byte result payload.</summary>
+    [Fact]
+    public void DepthPairPreservesBothChannelsAndCompleteResultBudget()
+    {
+        var pixel = SceneInspectionPixel.DecodeDepthPair(uint.MaxValue, 16777217, 0x3f000001, 0x3e800001);
+        Assert.Equal(uint.MaxValue, pixel.InstancePlusOne);
+        Assert.Equal(16777217u, pixel.TrianglePlusOne);
+        Assert.Equal(0x3f000001u, BitConverter.SingleToUInt32Bits(pixel.Depth));
+        Assert.Equal(0x3e800001u, BitConverter.SingleToUInt32Bits(pixel.RasterDepth));
+        Assert.Equal(16, SceneInspectionPixel.ByteLength);
+        Assert.Equal(SceneInspectionPixel.ByteLength, Marshal.SizeOf<SceneInspectionPixel>());
+        Assert.Equal(default, SceneInspectionPixel.DecodeDepthPair(0, 0, 0, 0));
+        Assert.Equal(new SceneInspectionPixel(1, 2, .5f, .5f), new SceneInspectionPixel(1, 2, .5f));
+        Assert.Throws<InvalidDataException>(() => SceneInspectionPixel.Decode(1, 2, 0x3f000001, 0x3e800001));
+    }
+
+    /// <summary>Neither depth channel nor any partial clear may bypass validation in the revised protocol.</summary>
+    /// <param name="instance">Original draw identity or a clear sentinel.</param>
+    /// <param name="triangle">Original triangle identity or a clear sentinel.</param>
+    /// <param name="depth">Original projected depth bits.</param>
+    /// <param name="rasterDepth">Actual tested depth bits.</param>
+    [Theory]
+    [InlineData(0u, 1u, 0u, 0u)]
+    [InlineData(1u, 0u, 0u, 0u)]
+    [InlineData(0u, 0u, 0u, 0x80000000u)]
+    [InlineData(0u, 0u, 0x3f000000u, 0u)]
+    [InlineData(0u, 0u, 0u, 0x3f000000u)]
+    [InlineData(1u, 1u, 0x7fc00000u, 0u)]
+    [InlineData(1u, 1u, 0u, 0x7fc00000u)]
+    [InlineData(1u, 1u, 0u, 0x7f800000u)]
+    [InlineData(1u, 1u, 0xbf000000u, 0u)]
+    [InlineData(1u, 1u, 0u, 0xbf000000u)]
+    [InlineData(1u, 1u, 0x3f800001u, 0u)]
+    [InlineData(1u, 1u, 0u, 0x3f800001u)]
+    public void InvalidDepthPairsAreRejected(uint instance, uint triangle, uint depth, uint rasterDepth)
+    {
+        Assert.Throws<InvalidDataException>(() =>
+            SceneInspectionPixel.DecodeDepthPair(instance, triangle, depth, rasterDepth));
     }
 
     /// <summary>Malformed GPU pixels fail explicitly instead of selecting a foreign object or inventing a miss.</summary>

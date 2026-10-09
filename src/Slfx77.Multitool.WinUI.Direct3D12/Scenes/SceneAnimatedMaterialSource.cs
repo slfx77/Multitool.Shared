@@ -24,7 +24,7 @@ internal static class SceneAnimatedMaterialSource
         var source = material.Source;
         if (source is null)
         {
-            if (material.RenderState is { } raster && !IsOrderOnly(raster))
+            if (material.RenderState is { } raster && !IsPresentationOnly(raster))
             {
                 throw Unsupported(materialIndex, "source render state requires explicit native interpretation");
             }
@@ -68,12 +68,12 @@ internal static class SceneAnimatedMaterialSource
         }
     }
 
-    /// <summary>Allows an already portable surface to declare only separately validated draw ordering.</summary>
+    /// <summary>Allows a portable surface to declare separately admitted ordering and view-depth adjustment.</summary>
     /// <param name="state">The exact source state; none of its other declarations can be inferred from portable fields.</param>
-    /// <returns>True only for an explicit order with no additional raster or color interpretation.</returns>
-    private static bool IsOrderOnly(SceneRenderState state)
+    /// <returns>True only for explicit presentation state with no other raster or color interpretation.</returns>
+    private static bool IsPresentationOnly(SceneRenderState state)
     {
-        return state.DrawOrder is not null && state.Blend is null && state.AlphaTest is null &&
+        return (state.DrawOrder is not null || state.ViewDepthOffset is not null) && state.Blend is null && state.AlphaTest is null &&
                state.Depth is null && state.Stencil is null && state.Cull is null && state.FrontFace is null &&
                state.VertexColorUse is null && state.ViewAngleOpacity is null;
     }

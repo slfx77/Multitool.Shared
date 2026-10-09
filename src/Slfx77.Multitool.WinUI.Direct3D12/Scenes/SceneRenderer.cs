@@ -23,6 +23,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     private readonly SceneRenderBudget _budget;
     private readonly bool _hasTransmission;
     private readonly SceneDrawOrder _order;
+    private readonly bool _hasViewDepthOffsets;
     private readonly SceneTexturePixels _pixels;
     private readonly uint _preferredSampleCount;
     private readonly ScenePresentationWorkspace? _presentation;
@@ -117,6 +118,12 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         }
 
         _order = new SceneDrawOrder(pose, _presentation, budget.DrawOrderBytes);
+        _hasViewDepthOffsets = pose.Instances.Any(instance =>
+        {
+            var material = pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex].MaterialIndex;
+            return material is { } index && pose.Document.Materials[index].RenderState?.ViewDepthOffset is not null;
+        });
+        ValidateViewDepthParameters(parameters);
         _hasTransmission = pose.Instances.Any(instance =>
         {
             var material = pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex].MaterialIndex;
@@ -221,6 +228,8 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     {
         VerifyIdle();
         ArgumentNullException.ThrowIfNull(parameters);
+        if (_hasViewDepthOffsets && parameters.Camera is null)
+            throw new NotSupportedException("Explicit view-depth offsets require an acknowledged camera frame.");
         if (_presentation?.RequiresCamera == true && parameters.Camera is null)
             throw new NotSupportedException("View-dependent scene geometry requires an explicit camera frame.");
         _parameters = parameters;
@@ -308,6 +317,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         _resources.Add(_pipeline, "scene pipelines");
         _pipeline.Initialize();
         if (_hasTransmission) _pipeline.PrepareTransmissionPipelines();
+        if (_hasViewDepthOffsets) _pipeline.PrepareViewDepthOffsetPipelines();
         _targets = new SceneFrameTargets(device, SampleCount);
         _resources.Add(_targets, "scene frame targets");
     }
@@ -336,7 +346,34 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             throw new InvalidOperationException("Inspection ordering requires an unchanged staged native frame.");
         }
         VerifySamples();
-        return _order.HasAuthoredOrdering ? _order : null;
+        return _order.HasAuthoredOrdering || _hasViewDepthOffsets ? _order : null;
+    }
+
+    /// <summary>Whether ID results must be ordered by acknowledged test depth while retaining original hit coordinates.</summary>
+    internal bool UsesRasterInspectionDepth
+    {
+        get
+        {
+            VerifyIdle();
+            if (!_initialized || _orderDirty)
+                throw new InvalidOperationException("Inspection requires an acknowledged rendered frame.");
+            return _hasViewDepthOffsets;
+        }
+    }
+
+    /// <summary>Admits every selected typed rule before accepting a camera or starting GPU recording.</summary>
+    /// <param name="parameters">The proposed complete camera and lighting sample.</param>
+    /// <exception cref="NotSupportedException">An offset lacks a coherent camera or representable shader terms.</exception>
+    private void ValidateViewDepthParameters(SceneRenderParameters parameters)
+    {
+        if (!_hasViewDepthOffsets) return;
+        foreach (var instance in _pose.Instances)
+        {
+            var index = _pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex].MaterialIndex;
+            if (index is { } material)
+                SceneViewDepthOffsetParameters.Create(_pose.Document.Materials[material].RenderState?.ViewDepthOffset,
+                    parameters.Camera);
+        }
     }
 
     /// <summary>Queries the already staged frame with one integer/depth result per original candidate node.</summary>
@@ -389,6 +426,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         // Admission and shader creation precede recording; a budget failure cannot strand a command list.
         _inspectionTargets.Prepare(candidates.Count, _budget.InspectionBytes);
         _pipeline!.GetInspectionPipeline(false, false, _parameters.Wireframe);
+        if (_hasViewDepthOffsets) _pipeline.GetInspectionPipeline(false, false, _parameters.Wireframe, true);
         cancellationToken.ThrowIfCancellationRequested();
         _operating = true;
         var recording = false;
@@ -734,11 +772,13 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             inspection
                 ? new Vector3(0, BitConverter.UInt32BitsToSingle(checked((uint)instanceIndex + 1)), 0)
                 : sampledMaterial.SpecularColor, material?.TransmissionFactor ?? 0,
-            SceneShaderConstants.CreateClearcoatFlags(material, primitive));
+            SceneShaderConstants.CreateClearcoatFlags(material, primitive),
+            SceneViewDepthOffsetParameters.Create(material?.RenderState?.ViewDepthOffset, _parameters.Camera));
         commands.SetPipelineState(inspection
-            ? _pipeline!.GetInspectionPipeline(material?.DoubleSided == true, winding, _parameters.Wireframe)
+            ? _pipeline!.GetInspectionPipeline(material?.DoubleSided == true, winding, _parameters.Wireframe,
+                material?.RenderState?.ViewDepthOffset is not null)
             : _pipeline!.GetPipeline(pipelineAlphaMode, material?.DoubleSided == true, winding, sky, _parameters.Wireframe,
-                !sky && material?.TransmissionFactor > 0));
+                !sky && material?.TransmissionFactor > 0, material?.RenderState?.ViewDepthOffset is not null));
         commands.SetGraphicsRoot32BitConstants(ScenePipelineResources.ConstantsRootParameter,
             SceneShaderConstants.DwordCount, &constants, 0);
         var binding = _textures!.GetMaterialBinding(primitive.MaterialIndex);

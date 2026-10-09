@@ -25,37 +25,51 @@ internal static class ModelCompositionResources
         ArgumentNullException.ThrowIfNull(source);
         ArgumentOutOfRangeException.ThrowIfNegative(imageOffset);
         ArgumentOutOfRangeException.ThrowIfNegative(samplerOffset);
+        return Material(source, binding => Rebase(binding, imageOffset, samplerOffset), cancellationToken);
+    }
+
+    /// <summary>Maps every ordinary and source-layer texture binding while preserving exact material declarations.</summary>
+    /// <param name="source">The structurally validated immutable material.</param>
+    /// <param name="map">Maps one present binding; an absent binding stays absent and is never passed.</param>
+    /// <param name="cancellationToken">Cancels before construction and between bounded binding and layer copies.</param>
+    /// <returns>A material with all factors, render state, source declarations and extras preserved.</returns>
+    /// <exception cref="ArgumentNullException">The source or the map is null.</exception>
+    /// <exception cref="OperationCanceledException">The copy is canceled.</exception>
+    /// <remarks>Any exception <paramref name="map" /> throws propagates unchanged.</remarks>
+    internal static SceneMaterial Material(SceneMaterial source, Func<SceneTextureBinding, SceneTextureBinding> map,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(map);
         cancellationToken.ThrowIfCancellationRequested();
         var result = new SceneMaterial(source.Name, source.BaseColor,
-            Binding(source.Texture, imageOffset, samplerOffset, cancellationToken), source.AlphaMode,
+            Binding(source.Texture, map, cancellationToken), source.AlphaMode,
             source.AlphaCutoff, source.DoubleSided, source.Unlit, source.ExtrasJson)
         {
             LightingModel = source.LightingModel,
-            Source = MaterialSource(source.Source, imageOffset, samplerOffset, cancellationToken),
+            Source = MaterialSource(source.Source, map, cancellationToken),
             RenderState = source.RenderState,
-            NormalTexture = Binding(source.NormalTexture, imageOffset, samplerOffset, cancellationToken),
+            NormalTexture = Binding(source.NormalTexture, map, cancellationToken),
             NormalScale = source.NormalScale,
-            MetallicRoughnessTexture =
-                Binding(source.MetallicRoughnessTexture, imageOffset, samplerOffset, cancellationToken),
+            MetallicRoughnessTexture = Binding(source.MetallicRoughnessTexture, map, cancellationToken),
             MetallicFactor = source.MetallicFactor,
             RoughnessFactor = source.RoughnessFactor,
             IndexOfRefraction = source.IndexOfRefraction,
-            TransmissionTexture = Binding(source.TransmissionTexture, imageOffset, samplerOffset, cancellationToken),
+            TransmissionTexture = Binding(source.TransmissionTexture, map, cancellationToken),
             TransmissionFactor = source.TransmissionFactor,
             ClearcoatFactor = source.ClearcoatFactor,
             ClearcoatRoughnessFactor = source.ClearcoatRoughnessFactor,
-            ClearcoatTexture = Binding(source.ClearcoatTexture, imageOffset, samplerOffset, cancellationToken),
-            ClearcoatRoughnessTexture =
-                Binding(source.ClearcoatRoughnessTexture, imageOffset, samplerOffset, cancellationToken),
-            ClearcoatNormalTexture = Binding(source.ClearcoatNormalTexture, imageOffset, samplerOffset, cancellationToken),
+            ClearcoatTexture = Binding(source.ClearcoatTexture, map, cancellationToken),
+            ClearcoatRoughnessTexture = Binding(source.ClearcoatRoughnessTexture, map, cancellationToken),
+            ClearcoatNormalTexture = Binding(source.ClearcoatNormalTexture, map, cancellationToken),
             ClearcoatNormalScale = source.ClearcoatNormalScale,
-            SpecularTexture = Binding(source.SpecularTexture, imageOffset, samplerOffset, cancellationToken),
+            SpecularTexture = Binding(source.SpecularTexture, map, cancellationToken),
             SpecularFactor = source.SpecularFactor,
-            SpecularColorTexture = Binding(source.SpecularColorTexture, imageOffset, samplerOffset, cancellationToken),
+            SpecularColorTexture = Binding(source.SpecularColorTexture, map, cancellationToken),
             SpecularColorFactor = source.SpecularColorFactor,
-            OcclusionTexture = Binding(source.OcclusionTexture, imageOffset, samplerOffset, cancellationToken),
+            OcclusionTexture = Binding(source.OcclusionTexture, map, cancellationToken),
             OcclusionStrength = source.OcclusionStrength,
-            EmissiveTexture = Binding(source.EmissiveTexture, imageOffset, samplerOffset, cancellationToken),
+            EmissiveTexture = Binding(source.EmissiveTexture, map, cancellationToken),
             EmissiveFactor = source.EmissiveFactor,
             EmissiveStrength = source.EmissiveStrength
         };
@@ -102,21 +116,19 @@ internal static class ModelCompositionResources
         }
     }
 
-    /// <summary>Retains all source factors while rebasing the bounded ordered layer occurrences.</summary>
+    /// <summary>Retains all source factors while mapping the bounded ordered layer occurrences.</summary>
     /// <param name="source">Optional exact source material; absence stays absent.</param>
-    /// <param name="imageOffset">The already validated image-domain offset.</param>
-    /// <param name="samplerOffset">The already validated sampler-domain offset.</param>
+    /// <param name="map">Maps one layer binding.</param>
     /// <param name="cancellationToken">Cancels before construction and between layer copies.</param>
     /// <returns>A remapped source declaration, without summary derivation or factor conversion.</returns>
-    /// <exception cref="OverflowException">A rebased binding exceeds Int32.</exception>
-    /// <exception cref="OperationCanceledException">Composition is canceled.</exception>
-    private static SceneMaterialSource? MaterialSource(SceneMaterialSource? source, int imageOffset, int samplerOffset,
-        CancellationToken cancellationToken)
+    /// <exception cref="OperationCanceledException">The copy is canceled.</exception>
+    private static SceneMaterialSource? MaterialSource(SceneMaterialSource? source,
+        Func<SceneTextureBinding, SceneTextureBinding> map, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (source is null) return null;
         return new SceneMaterialSource(source.BaseColor, source.Unlit, source.LightingModel,
-            Layers(source.Layers, imageOffset, samplerOffset, cancellationToken), source.AmbientColor,
+            Layers(source.Layers, map, cancellationToken), source.AmbientColor,
             source.SpecularColor, source.Glossiness, source.EmissiveColor, source.EmissiveMultiplier,
             source.IndexOfRefraction, source.MetallicFactor, source.RoughnessFactor, source.SpecularFactor,
             source.NormalScale, source.OcclusionStrength, source.NormalGreen, source.RequiredPreparation,
@@ -124,53 +136,44 @@ internal static class ModelCompositionResources
             source.ClearcoatNormalScale);
     }
 
-    /// <summary>Rebases each source layer's binding without changing its combiner or declaration order.</summary>
+    /// <summary>Maps each source layer's binding without changing its combiner or declaration order.</summary>
     /// <param name="source">The material's already bounded immutable layer list.</param>
-    /// <param name="imageOffset">The already validated image-domain offset.</param>
-    /// <param name="samplerOffset">The already validated sampler-domain offset.</param>
+    /// <param name="map">Maps one layer binding.</param>
     /// <param name="cancellationToken">Cancels before each layer copy.</param>
     /// <returns>The complete remapped layer sequence, preserving repeated roles and references.</returns>
-    /// <exception cref="OverflowException">A rebased binding exceeds Int32.</exception>
-    /// <exception cref="OperationCanceledException">Composition is canceled.</exception>
-    private static IEnumerable<SceneTextureLayer> Layers(IReadOnlyList<SceneTextureLayer> source, int imageOffset,
-        int samplerOffset, CancellationToken cancellationToken)
+    /// <exception cref="OperationCanceledException">The copy is canceled.</exception>
+    private static IEnumerable<SceneTextureLayer> Layers(IReadOnlyList<SceneTextureLayer> source,
+        Func<SceneTextureBinding, SceneTextureBinding> map, CancellationToken cancellationToken)
     {
         foreach (var layer in source)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            yield return new SceneTextureLayer(layer.Role,
-                Binding(layer.Binding, imageOffset, samplerOffset, cancellationToken),
+            yield return new SceneTextureLayer(layer.Role, map(layer.Binding),
                 layer.Swizzle, layer.ColorOp, layer.AlphaOp, layer.ResultScale, layer.Constant, layer.ClampResult);
         }
     }
 
-    /// <summary>Rebases a present texture binding and preserves an absent binding without creating defaults.</summary>
+    /// <summary>Maps a present texture binding and preserves an absent binding without creating defaults.</summary>
     /// <param name="source">The optional original binding.</param>
-    /// <param name="imageOffset">The already validated image-domain offset.</param>
-    /// <param name="samplerOffset">The already validated sampler-domain offset.</param>
+    /// <param name="map">Maps the present binding.</param>
     /// <param name="cancellationToken">Cancels before interpreting the optional binding.</param>
-    /// <returns>The remapped binding or null.</returns>
-    /// <exception cref="OverflowException">A rebased binding exceeds Int32.</exception>
-    /// <exception cref="OperationCanceledException">Composition is canceled.</exception>
-    private static SceneTextureBinding? Binding(SceneTextureBinding? source, int imageOffset, int samplerOffset,
-        CancellationToken cancellationToken)
+    /// <returns>The mapped binding or null.</returns>
+    /// <exception cref="OperationCanceledException">The copy is canceled.</exception>
+    private static SceneTextureBinding? Binding(SceneTextureBinding? source,
+        Func<SceneTextureBinding, SceneTextureBinding> map, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        return source is { } binding ? Binding(binding, imageOffset, samplerOffset, cancellationToken) : null;
+        return source is { } binding ? map(binding) : null;
     }
 
     /// <summary>Rebases resource indices while retaining the exact UV domain, override and transform.</summary>
     /// <param name="source">The structurally validated source binding.</param>
     /// <param name="imageOffset">The already validated image-domain offset.</param>
     /// <param name="samplerOffset">The already validated sampler-domain offset.</param>
-    /// <param name="cancellationToken">Cancels before checked index arithmetic.</param>
     /// <returns>A binding differing only in image and sampler indices.</returns>
     /// <exception cref="OverflowException">A rebased resource index exceeds Int32.</exception>
-    /// <exception cref="OperationCanceledException">Composition is canceled.</exception>
-    private static SceneTextureBinding Binding(SceneTextureBinding source, int imageOffset, int samplerOffset,
-        CancellationToken cancellationToken)
+    private static SceneTextureBinding Rebase(SceneTextureBinding source, int imageOffset, int samplerOffset)
     {
-        cancellationToken.ThrowIfCancellationRequested();
         return source with
         {
             ImageIndex = checked(source.ImageIndex + imageOffset),

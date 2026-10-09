@@ -124,9 +124,9 @@ public sealed class WorldSceneModelComposerTests
     }
 
     /// <summary>
-    ///     A model with source geometry forms, quantized vertex normals, a source-form image and extras is lowered once
-    ///     before it is composed: the composed document is admitted, the lowering is recorded with its key, and the
-    ///     placements share it.
+    ///     A model with source geometry forms, quantized vertex normals, a source-form image, two equal samplers and extras
+    ///     is lowered once before it is composed: the composed document is admitted and carries one sampler, the lowering is
+    ///     recorded with its key, and the placements share it.
     /// </summary>
     /// <remarks>Control: composing the same placements without the lowering is refused by the same validation.</remarks>
     [Fact]
@@ -154,6 +154,9 @@ public sealed class WorldSceneModelComposerTests
         Assert.Equal(SourcedExtras.Length, lowering.ExtrasCharacterCount);
         Assert.Equal(1, lowering.LoweredImageCount);
         Assert.All(map.Document.Images, static image => Assert.Null(image.Source));
+        Assert.Equal(1, lowering.MergedSamplerCount);
+        Assert.Single(map.Document.Samplers);
+        Assert.All(map.Document.Materials, static material => Assert.Equal(0, material.Texture?.SamplerIndex));
         Assert.Equal(1, content.Loads[SourcedKey]);
         Assert.All(map.Document.Meshes.SelectMany(static mesh => mesh.Primitives), static primitive =>
         {
@@ -298,10 +301,23 @@ public sealed class WorldSceneModelComposerTests
                 new SceneLayerSet("variant:1", "B", [4], false, "fixture.variant", "variant")
             ]);
 
-        /// <summary>Gets the one-node model with source geometry forms, quantized normals and composition-shaped extras.</summary>
+        /// <summary>
+        ///     Gets the one-node model with source geometry forms, quantized normals, composition-shaped extras and two
+        ///     materials bound to two equal samplers, as a classic reader keeps one per sub-model.
+        /// </summary>
         internal ModelDocument Sourced { get; } = new("fixture", "sourced", [new SceneDefinition("main", [0])],
             [new SceneNode("sourced", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("plane", [Quantized()])],
-            images: [SourceImage()], extrasJson: SourcedExtras);
+            materials:
+            [
+                new SceneMaterial("a", Vector4.One, new SceneTextureBinding(0, 0)),
+                new SceneMaterial("b", Vector4.One, new SceneTextureBinding(0, 1))
+            ],
+            images: [SourceImage()],
+            samplers:
+            [
+                new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat),
+                new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)
+            ], extrasJson: SourcedExtras);
 
         /// <summary>Gets the loads per key.</summary>
         internal Dictionary<string, int> Loads { get; } = new(StringComparer.Ordinal);

@@ -1,0 +1,1078 @@
+{
+  "schema": 1,
+  "component": "NMT borrowed Deflate PAK/PAB and post-source-fix Models Format",
+  "state": "Scoped delivered: borrowed Deflate PAK/PAB and reviewed Models Format repair; program and clean-release gates remain open",
+  "runtimeRevision": "f426c3a05cea5db85ab350e4fb7583e3f8d1994f",
+  "applicationBase": "b94fa3de502a84849003979cfde46c4a0a3f9953",
+  "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644",
+  "sources": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Archives/PakArchive.cs",
+      "bytes": 51855,
+      "sha256": "f7072444231c9b6918666ce084d338dbb16515a1d58e53075f4b2a4d9fc1232e",
+      "matchesCandidateSnapshot": true,
+      "committedBlobSha256": "10c32dc0116944c81c65d1354e64550284e4d9f4a6c2d4ab4c1b623a644717db",
+      "matchesCommittedContent": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Archives/PakArchivePreparation.cs",
+      "bytes": 6921,
+      "sha256": "af633e98c2ba969160c1f1f76bd8fb5028bf0bd920bbfe5303886bc2789dcf12",
+      "matchesCandidateSnapshot": true,
+      "committedBlobSha256": "235172d257795d9ffafe942955c02f7702c170294a02dffabb53f1ef485e8262",
+      "matchesCommittedContent": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/PakDeflateRetainedStreamingTests.cs",
+      "bytes": 11559,
+      "sha256": "9b1bf769b2743fa784550ff9fbaf6733440f8300f3795d6de808020d15c4a1cb",
+      "matchesCandidateSnapshot": true,
+      "committedBlobSha256": "82af5443d6834bf4f97a0e691216a36910e920ccfe7f2571a060d49fa9f915e1",
+      "matchesCommittedContent": true
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml",
+      "bytes": 43494,
+      "sha256": "f008a429e725b346e68be1db3146a85945fafb493a9a0e787b7843d394bf7d46",
+      "matchesCandidateSnapshot": true,
+      "committedBlobSha256": "03d39e9c68b0c4137f90bc4477f77ba5d9a433ec6b4ee44f49d6480998fa6130",
+      "matchesCommittedContent": true
+    }
+  ],
+  "payloads": [
+    {
+      "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+      "bytes": 31980544,
+      "sha256": "e9d851cc710f8b96b2a431b0010d6811d887682d14ff570381dddd2135c2fb01"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+      "bytes": 9582592,
+      "sha256": "4e9cd08546c7c81cd35347d52c3d0e025d181c1c32ff19e2806779fbc2d6dac7"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "bytes": 33224192,
+      "sha256": "0eca385133fd4fb283de1f7fe743c7b976c7721fe7f49477169395c8c48cd91d"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.exe",
+      "bytes": 492032,
+      "sha256": "76430248f703c35026b68d922c087a1138690699451f56a42ff3f9562606aebb"
+    }
+  ],
+  "candidateEvidence": {
+    "path": "TestOutput/pak-deflate-streaming-20261009/candidate-source.json",
+    "bytes": 892,
+    "sha256": "331762a9309d09f6a8d18e9b6229ca8aebcb3b4b73fedbb6e1521e9334b5b7ac"
+  },
+  "finalGates": {
+    "portable": {
+      "status": "passed",
+      "selectedGate": "portable-3",
+      "sourceMatchesFinalScope": true,
+      "testSummary": null,
+      "scopedFindings": []
+    },
+    "windows": {
+      "status": "passed",
+      "selectedGate": "windows-2",
+      "sourceMatchesFinalScope": true,
+      "testSummary": null,
+      "scopedFindings": []
+    },
+    "tests": {
+      "status": "passed",
+      "selectedGate": "tests-2",
+      "sourceMatchesFinalScope": true,
+      "testSummary": {
+        "total": 162,
+        "failed": 0,
+        "succeeded": 133,
+        "skipped": 29
+      },
+      "scopedFindings": []
+    },
+    "corpus": {
+      "status": "passed",
+      "selectedGate": "corpus-1",
+      "sourceMatchesFinalScope": true,
+      "testSummary": {
+        "total": 4,
+        "failed": 0,
+        "succeeded": 4,
+        "skipped": 0
+      },
+      "scopedFindings": []
+    }
+  },
+  "allTerminalGates": {
+    "corpus-1": {
+      "command": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+        "--explicit",
+        "only",
+        "--filter-method",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakRetainedStreamingTests.OriginalCompactPairsPreserveLayoutAndPayloads"
+      ],
+      "exitCode": 0,
+      "seconds": 4.396,
+      "startedAtUtc": "2026-10-09T14:47:49.269407+00:00",
+      "finishedAtUtc": "2026-10-09T14:47:53.665784+00:00",
+      "candidateSourceSha256": "331762a9309d09f6a8d18e9b6229ca8aebcb3b4b73fedbb6e1521e9334b5b7ac",
+      "applicationBase": "b94fa3de502a84849003979cfde46c4a0a3f9953",
+      "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644",
+      "sources": [
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Archives/PakArchive.cs",
+          "sha256": "f7072444231c9b6918666ce084d338dbb16515a1d58e53075f4b2a4d9fc1232e"
+        },
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Archives/PakArchivePreparation.cs",
+          "sha256": "af633e98c2ba969160c1f1f76bd8fb5028bf0bd920bbfe5303886bc2789dcf12"
+        },
+        {
+          "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/PakDeflateRetainedStreamingTests.cs",
+          "sha256": "9b1bf769b2743fa784550ff9fbaf6733440f8300f3795d6de808020d15c4a1cb"
+        },
+        {
+          "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml",
+          "sha256": "f008a429e725b346e68be1db3146a85945fafb493a9a0e787b7843d394bf7d46"
+        }
+      ],
+      "testSummary": {
+        "total": 4,
+        "failed": 0,
+        "succeeded": 4,
+        "skipped": 0
+      },
+      "runnerError": null,
+      "validationError": null,
+      "resultEvidence": {
+        "path": "TestOutput/pak-deflate-streaming-20261009/corpus-1-result.json",
+        "bytes": 1627,
+        "sha256": "56c5647360391549d1ae084e0e2f03f07c46cd22058c594d083a7cbba369bd60"
+      },
+      "logEvidence": {
+        "warnings": null,
+        "errors": null,
+        "scopedFindings": [],
+        "log": {
+          "path": "TestOutput/pak-deflate-streaming-20261009/corpus-1.log.gz",
+          "bytes": 171,
+          "sha256": "6e2467d3e4af9987949430579794354cf8d704533f2c15b3b2200292d2335b52"
+        },
+        "gzip": {
+          "path": "TestOutput/pak-deflate-streaming-20261009/corpus-1.log.gz",
+          "bytes": 171,
+          "sha256": "6e2467d3e4af9987949430579794354cf8d704533f2c15b3b2200292d2335b52"
+        },
+        "losslessVerified": true,
+        "originalRetained": false,
+        "originalLog": {
+          "path": "TestOutput/pak-deflate-streaming-20261009/corpus-1.log",
+          "bytes": 238,
+          "sha256": "846bff47ddc3bf7d7b82f43db53ea1cb84b76781abea8e080fff30872341cb14"
+        },
+        "originalRetainedAtCapture": true,
+        "originalRetired": true,
+        "retention": "Root verified both hashes and decoded roundtrip, then individually removed this plain log; original identity remains above"
+      }
+    },
+    "portable-1": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Framework",
+        "net10.0",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 259.762,
+      "startedAtUtc": "2026-10-09T14:24:38.543037+00:00",
+      "finishedAtUtc": "2026-10-09T14:28:58.310132+00:00",
+      "candidateSourceSha256": "afe7f35fc1a53802aa9fcd4f0c10751aec15439b8e4d24101630934809d98fa8",
+      "applicationBase": "b94fa3de502a84849003979cfde46c4a0a3f9953",
+      "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644",
+      "sources": [
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Archives/PakArchive.cs",
+          "sha256": "c415cb38a9653d0f32c8fbab3c0941c439ed1e7e125bd1536b6174ea671cd926"
+        },
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Archives/PakArchivePreparation.cs",
+          "sha256": "af633e98c2ba969160c1f1f76bd8fb5028bf0bd920bbfe5303886bc2789dcf12"
+        },
+        {
+          "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/PakDeflateRetainedStreamingTests.cs",
+          "sha256": "06924dd9581439661fc8d1e23fc8e81fa1022c133524cd67b613674b9bcf5dc5"
+        },
+        {
+          "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml",
+          "sha256": "f008a429e725b346e68be1db3146a85945fafb493a9a0e787b7843d394bf7d46"
+        }
+      ],
+      "testSummary": null,
+      "runnerError": null,
+      "validationError": null,
+      "resultEvidence": {
+        "path": "TestOutput/pak-deflate-streaming-20261009/portable-1-result.json",
+        "bytes": 1606,
+        "sha256": "70a468ff9ebad611445d65c48a01ccac0d390f20fe7a34fea8c43ccf46642500"
+      },
+      "logEvidence": {
+        "warnings": 932,
+        "errors": 0,
+        "scopedFindings": [
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Archives\\PakArchive.cs(185,58): warning S4136: All 'DecodeWrapper' method overloads should be adjacent. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]"
+        ],
+        "log": {
+          "path": "TestOutput/pak-deflate-streaming-20261009/portable-1.log.gz",
+          "bytes": 24514,
+          "sha256": "aa5124ff175c854e7bbbcec201a2e7625cb37308d430ab429b7fd3df6c012512"
+        },
+        "gzip": {
+          "path": "TestOutput/pak-deflate-streaming-20261009/portable-1.log.gz",
+          "bytes": 24514,
+          "sha256": "aa5124ff175c854e7bbbcec201a2e7625cb37308d430ab429b7fd3df6c012512"
+        },
+        "losslessVerified": true,
+        "originalRetained": false,
+        "originalLog": {
+          "path": "TestOutput/pak-deflate-streaming-20261009/portable-1.log",
+          "bytes": 743613,
+          "sha256": "70fd5a0328d62868a6e0f4538ef0a63cc899225c087eacc8df08857687550c79"
+        },
+        "originalRetainedAtCapture": true,
+        "originalRetired": true,
+        "retention": "Root verified both hashes and decoded roundtrip, then individually removed this plain log; original identity remains above"
+      }
+    },
+    "portable-2": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Framework",
+        "net10.0",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 199.89,
+      "startedAtUtc": "2026-10-09T14:33:31.085721+00:00",
+      "finishedAtUtc": "2026-10-09T14:36:50.979816+00:00",
+      "candidateSourceSha256": "59e6d14154a3eb73462cd5ee5d8ff56969c37ca972b5a1bb039379931d507318",
+      "applicationBase": "b94fa3de502a84849003979cfde46c4a0a3f9953",
+      "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644",
+      "sources": [
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Archives/PakArchive.cs",
+          "sha256": "c415cb38a9653d0f32c8fbab3c0941c439ed1e7e125bd1536b6174ea671cd926"
+        },
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Archives/PakArchivePreparation.cs",
+          "sha256": "af633e98c2ba969160c1f1f76bd8fb5028bf0bd920bbfe5303886bc2789dcf12"
+        },
+        {
+          "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/PakDeflateRetainedStreamingTests.cs",
+          "sha256": "9b1bf769b2743fa784550ff9fbaf6733440f8300f3795d6de808020d15c4a1cb"
+        },
+        {
+          "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml",
+          "sha256": "f008a429e725b346e68be1db3146a85945fafb493a9a0e787b7843d394bf7d46"
+        }
+      ],
+      "testSummary": null,
+      "runnerError": null,
+      "validationError": null,
+      "resultEvidence": {
+        "path": "TestOutput/pak-deflate-streaming-20261009/portable-2-result.json",
+        "bytes": 1605,
+        "sha256": "fe8ec6e7b366293bc3f4c29c3831c8e4dc3bf9c81a70927c46ad1fb27dac69a6"
+      },
+      "logEvidence": {
+        "warnings": 622,
+        "errors": 0,
+        "scopedFindings": [],
+        "log": {
+          "path": "TestOutput/pak-deflate-streaming-20261009/portable-2.log.gz",
+          "bytes": 15322,
+          "sha256": "74416b4d4196e032003cc5f3596e1a9bd984cd90876585288c191db3045f6b38"
+        },
+        "gzip": {
+          "path": "TestOutput/pak-deflate-streaming-20261009/portable-2.log.gz",
+          "bytes": 15322,
+          "sha256": "74416b4d4196e032003cc5f3596e1a9bd984cd90876585288c191db3045f6b38"
+        },
+        "losslessVerified": true,
+        "originalRetained": false,
+        "originalLog": {
+          "path": "TestOutput/pak-deflate-streaming-20261009/portable-2.log",
+          "bytes": 500037,
+          "sha256": "0087abf03343085d7fef5585d8f20eeca9dca11e72cb9a20d5c75953f6f90ea3"
+        },
+        "originalRetainedAtCapture": true,
+        "originalRetired": true,
+        "retention": "Root verified both hashes and decoded roundtrip, then individually removed this plain log; original identity remains above"
+      }
+    },
+    "portable-3": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Framework",
+        "net10.0",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 272.602,
+      "startedAtUtc": "2026-10-09T14:41:43.650761+00:00",
+      "finishedAtUtc": "2026-10-09T14:46:16.257847+00:00",
+      "candidateSourceSha256": "331762a9309d09f6a8d18e9b6229ca8aebcb3b4b73fedbb6e1521e9334b5b7ac",
+      "applicationBase": "b94fa3de502a84849003979cfde46c4a0a3f9953",
+      "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644",
+      "sources": [
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Archives/PakArchive.cs",
+          "sha256": "f7072444231c9b6918666ce084d338dbb16515a1d58e53075f4b2a4d9fc1232e"
+        },
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Archives/PakArchivePreparation.cs",
+          "sha256": "af633e98c2ba969160c1f1f76bd8fb5028bf0bd920bbfe5303886bc2789dcf12"
+        },
+        {
+          "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/PakDeflateRetainedStreamingTests.cs",
+          "sha256": "9b1bf769b2743fa784550ff9fbaf6733440f8300f3795d6de808020d15c4a1cb"
+        },
+        {
+          "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml",
+          "sha256": "f008a429e725b346e68be1db3146a85945fafb493a9a0e787b7843d394bf7d46"
+        }
+      ],
+      "testSummary": null,
+      "runnerError": null,
+      "validationError": null,
+      "resultEvidence": {
+        "path": "TestOutput/pak-deflate-streaming-20261009/portable-3-result.json",
+        "bytes": 1606,
+        "sha256": "51d4a1d48814109c44b93a1e06bc730217d676292444bb5f83719a63bf33a905"
+      },
+      "logEvidence": {
+        "warnings": 931,
+        "errors": 0,
+        "scopedFindings": [],
+        "log": {
+          "path": "TestOutput/pak-deflate-streaming-20261009/portable-3.log.gz",
+          "bytes": 24712,
+          "sha256": "06520d5590cf07d40a880d5708d00763bd64ca71254750596d0d667e89646c80"
+        },
+        "gzip": {
+          "path": "TestOutput/pak-deflate-streaming-20261009/portable-3.log.gz",
+          "bytes": 24712,
+          "sha256": "06520d5590cf07d40a880d5708d00763bd64ca71254750596d0d667e89646c80"
+        },
+        "losslessVerified": true,
+        "originalRetained": false,
+        "originalLog": {
+          "path": "TestOutput/pak-deflate-streaming-20261009/portable-3.log",
+          "bytes": 743035,
+          "sha256": "822e1df604deff6bb5c308cc989bb5bee77f0961e7b9cef45c42733705961700"
+        },
+        "originalRetainedAtCapture": true,
+        "originalRetired": true,
+        "retention": "Root verified both hashes and decoded roundtrip, then individually removed this plain log; original identity remains above"
+      }
+    },
+    "tests-1": {
+      "command": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakDeflateRetainedStreamingTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakRetainedStreamingTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakArchiveTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakArchiveExtractionIntegrityTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakArchiveExtractionPathTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakArchiveXenTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakArchiveMetadataTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.NgcPakArchiveTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakNameCollisionTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.ArchiveExtractionOperationTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.ArchiveExtractorRouteTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.RetainedZipInputTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.SingleInputArchiveStreamingTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.WadRetainedStreamingTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.CLI.ArchiveCommandTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.CLI.RetainedPakCommandTests"
+      ],
+      "exitCode": 2,
+      "seconds": 6.985,
+      "startedAtUtc": "2026-10-09T14:30:16.926055+00:00",
+      "finishedAtUtc": "2026-10-09T14:30:23.911085+00:00",
+      "candidateSourceSha256": "afe7f35fc1a53802aa9fcd4f0c10751aec15439b8e4d24101630934809d98fa8",
+      "applicationBase": "b94fa3de502a84849003979cfde46c4a0a3f9953",
+      "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644",
+      "sources": [
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Archives/PakArchive.cs",
+          "sha256": "c415cb38a9653d0f32c8fbab3c0941c439ed1e7e125bd1536b6174ea671cd926"
+        },
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Archives/PakArchivePreparation.cs",
+          "sha256": "af633e98c2ba969160c1f1f76bd8fb5028bf0bd920bbfe5303886bc2789dcf12"
+        },
+        {
+          "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/PakDeflateRetainedStreamingTests.cs",
+          "sha256": "06924dd9581439661fc8d1e23fc8e81fa1022c133524cd67b613674b9bcf5dc5"
+        },
+        {
+          "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml",
+          "sha256": "f008a429e725b346e68be1db3146a85945fafb493a9a0e787b7843d394bf7d46"
+        }
+      ],
+      "testSummary": {
+        "total": 162,
+        "failed": 4,
+        "succeeded": 129,
+        "skipped": 29
+      },
+      "runnerError": null,
+      "validationError": null,
+      "resultEvidence": {
+        "path": "TestOutput/pak-deflate-streaming-20261009/tests-1-result.json",
+        "bytes": 3069,
+        "sha256": "938eb13a8ef141f388da6e443a67e48acead696ba5b72285c898ea57d779fbe0"
+      },
+      "logEvidence": {
+        "warnings": null,
+        "errors": null,
+        "scopedFindings": [],
+        "log": {
+          "path": "TestOutput/pak-deflate-streaming-20261009/tests-1.log.gz",
+          "bytes": 1446,
+          "sha256": "fd7d7521d571e84f1e0d7aa1ba3af5baf393bc9f7382fe23f452db9822c33b66"
+        },
+        "gzip": {
+          "path": "TestOutput/pak-deflate-streaming-20261009/tests-1.log.gz",
+          "bytes": 1446,
+          "sha256": "fd7d7521d571e84f1e0d7aa1ba3af5baf393bc9f7382fe23f452db9822c33b66"
+        },
+        "losslessVerified": true,
+        "originalRetained": false,
+        "originalLog": {
+          "path": "TestOutput/pak-deflate-streaming-20261009/tests-1.log",
+          "bytes": 10022,
+          "sha256": "f1565364a91ab79a5e4fb92f3ee7c171668cd7d200bdf4f6a68223d126c85b76"
+        },
+        "originalRetainedAtCapture": true,
+        "originalRetired": true,
+        "retention": "Root verified both hashes and decoded roundtrip, then individually removed this plain log; original identity remains above"
+      }
+    },
+    "tests-2": {
+      "command": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakDeflateRetainedStreamingTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakRetainedStreamingTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakArchiveTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakArchiveExtractionIntegrityTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakArchiveExtractionPathTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakArchiveXenTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakArchiveMetadataTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.NgcPakArchiveTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakNameCollisionTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.ArchiveExtractionOperationTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.ArchiveExtractorRouteTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.RetainedZipInputTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.SingleInputArchiveStreamingTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.WadRetainedStreamingTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.CLI.ArchiveCommandTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.CLI.RetainedPakCommandTests"
+      ],
+      "exitCode": 0,
+      "seconds": 9.363,
+      "startedAtUtc": "2026-10-09T14:46:43.459425+00:00",
+      "finishedAtUtc": "2026-10-09T14:46:52.822510+00:00",
+      "candidateSourceSha256": "331762a9309d09f6a8d18e9b6229ca8aebcb3b4b73fedbb6e1521e9334b5b7ac",
+      "applicationBase": "b94fa3de502a84849003979cfde46c4a0a3f9953",
+      "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644",
+      "sources": [
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Archives/PakArchive.cs",
+          "sha256": "f7072444231c9b6918666ce084d338dbb16515a1d58e53075f4b2a4d9fc1232e"
+        },
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Archives/PakArchivePreparation.cs",
+          "sha256": "af633e98c2ba969160c1f1f76bd8fb5028bf0bd920bbfe5303886bc2789dcf12"
+        },
+        {
+          "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/PakDeflateRetainedStreamingTests.cs",
+          "sha256": "9b1bf769b2743fa784550ff9fbaf6733440f8300f3795d6de808020d15c4a1cb"
+        },
+        {
+          "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml",
+          "sha256": "f008a429e725b346e68be1db3146a85945fafb493a9a0e787b7843d394bf7d46"
+        }
+      ],
+      "testSummary": {
+        "total": 162,
+        "failed": 0,
+        "succeeded": 133,
+        "skipped": 29
+      },
+      "runnerError": null,
+      "validationError": null,
+      "resultEvidence": {
+        "path": "TestOutput/pak-deflate-streaming-20261009/tests-2-result.json",
+        "bytes": 3069,
+        "sha256": "9a145cad57a8837fc5901db28cdcb183da220319e2a112a586da8c0b7abbaef1"
+      },
+      "logEvidence": {
+        "warnings": null,
+        "errors": null,
+        "scopedFindings": [],
+        "log": {
+          "path": "TestOutput/pak-deflate-streaming-20261009/tests-2.log.gz",
+          "bytes": 1006,
+          "sha256": "48f6ba609e66a60e62875098d0164266eb4f04b0412a72074f5692efcfa25edf"
+        },
+        "gzip": {
+          "path": "TestOutput/pak-deflate-streaming-20261009/tests-2.log.gz",
+          "bytes": 1006,
+          "sha256": "48f6ba609e66a60e62875098d0164266eb4f04b0412a72074f5692efcfa25edf"
+        },
+        "losslessVerified": true,
+        "originalRetained": false,
+        "originalLog": {
+          "path": "TestOutput/pak-deflate-streaming-20261009/tests-2.log",
+          "bytes": 5460,
+          "sha256": "5d6271d666b35696b2763862482f2ff1dc3f929bde44279fcf354717a3d6cc6c"
+        },
+        "originalRetainedAtCapture": true,
+        "originalRetired": true,
+        "retention": "Root verified both hashes and decoded roundtrip, then individually removed this plain log; original identity remains above"
+      }
+    },
+    "windows-1": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 276.082,
+      "startedAtUtc": "2026-10-09T14:30:16.929679+00:00",
+      "finishedAtUtc": "2026-10-09T14:34:53.016594+00:00",
+      "candidateSourceSha256": "afe7f35fc1a53802aa9fcd4f0c10751aec15439b8e4d24101630934809d98fa8",
+      "applicationBase": "b94fa3de502a84849003979cfde46c4a0a3f9953",
+      "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644",
+      "sources": [
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Archives/PakArchive.cs",
+          "sha256": "c415cb38a9653d0f32c8fbab3c0941c439ed1e7e125bd1536b6174ea671cd926"
+        },
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Archives/PakArchivePreparation.cs",
+          "sha256": "af633e98c2ba969160c1f1f76bd8fb5028bf0bd920bbfe5303886bc2789dcf12"
+        },
+        {
+          "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/PakDeflateRetainedStreamingTests.cs",
+          "sha256": "06924dd9581439661fc8d1e23fc8e81fa1022c133524cd67b613674b9bcf5dc5"
+        },
+        {
+          "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml",
+          "sha256": "f008a429e725b346e68be1db3146a85945fafb493a9a0e787b7843d394bf7d46"
+        }
+      ],
+      "testSummary": null,
+      "runnerError": null,
+      "validationError": null,
+      "resultEvidence": {
+        "path": "TestOutput/pak-deflate-streaming-20261009/windows-1-result.json",
+        "bytes": 1651,
+        "sha256": "83a062b18a61feb3e17553109de6fa0ef5030967fb7ea898c1a5f29dd0db02bb"
+      },
+      "logEvidence": {
+        "warnings": 345,
+        "errors": 0,
+        "scopedFindings": [
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Archives\\PakArchive.cs(185,58): warning S4136: All 'DecodeWrapper' method overloads should be adjacent. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]"
+        ],
+        "log": {
+          "path": "TestOutput/pak-deflate-streaming-20261009/windows-1.log.gz",
+          "bytes": 9579,
+          "sha256": "61792bfb021f34e94963377b3a07c712a10a0831179df5fc3e349b46edacc396"
+        },
+        "gzip": {
+          "path": "TestOutput/pak-deflate-streaming-20261009/windows-1.log.gz",
+          "bytes": 9579,
+          "sha256": "61792bfb021f34e94963377b3a07c712a10a0831179df5fc3e349b46edacc396"
+        },
+        "losslessVerified": true,
+        "originalRetained": false,
+        "originalLog": {
+          "path": "TestOutput/pak-deflate-streaming-20261009/windows-1.log",
+          "bytes": 253209,
+          "sha256": "b3f2fcd302d1091fdb2b9fc97b89507bd96b58093b80d3e06dbe357579e23900"
+        },
+        "originalRetainedAtCapture": true,
+        "originalRetired": true,
+        "retention": "Root verified both hashes and decoded roundtrip, then individually removed this plain log; original identity remains above"
+      }
+    },
+    "windows-2": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 268.873,
+      "startedAtUtc": "2026-10-09T14:46:33.052892+00:00",
+      "finishedAtUtc": "2026-10-09T14:51:01.931353+00:00",
+      "candidateSourceSha256": "331762a9309d09f6a8d18e9b6229ca8aebcb3b4b73fedbb6e1521e9334b5b7ac",
+      "applicationBase": "b94fa3de502a84849003979cfde46c4a0a3f9953",
+      "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644",
+      "sources": [
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Archives/PakArchive.cs",
+          "sha256": "f7072444231c9b6918666ce084d338dbb16515a1d58e53075f4b2a4d9fc1232e"
+        },
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Archives/PakArchivePreparation.cs",
+          "sha256": "af633e98c2ba969160c1f1f76bd8fb5028bf0bd920bbfe5303886bc2789dcf12"
+        },
+        {
+          "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/PakDeflateRetainedStreamingTests.cs",
+          "sha256": "9b1bf769b2743fa784550ff9fbaf6733440f8300f3795d6de808020d15c4a1cb"
+        },
+        {
+          "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml",
+          "sha256": "f008a429e725b346e68be1db3146a85945fafb493a9a0e787b7843d394bf7d46"
+        }
+      ],
+      "testSummary": null,
+      "runnerError": null,
+      "validationError": null,
+      "resultEvidence": {
+        "path": "TestOutput/pak-deflate-streaming-20261009/windows-2-result.json",
+        "bytes": 1651,
+        "sha256": "9a2d31606a65b8c8f5a24854f0f8df5b39035ff91ec5702cbd2efb59f8e78206"
+      },
+      "logEvidence": {
+        "warnings": 344,
+        "errors": 0,
+        "scopedFindings": [],
+        "log": {
+          "path": "TestOutput/pak-deflate-streaming-20261009/windows-2.log.gz",
+          "bytes": 9573,
+          "sha256": "b78d76c0d0195c28334daf656e1b949017616506efb12aab0590383d734a7205"
+        },
+        "gzip": {
+          "path": "TestOutput/pak-deflate-streaming-20261009/windows-2.log.gz",
+          "bytes": 9573,
+          "sha256": "b78d76c0d0195c28334daf656e1b949017616506efb12aab0590383d734a7205"
+        },
+        "losslessVerified": true,
+        "originalRetained": false,
+        "originalLog": {
+          "path": "TestOutput/pak-deflate-streaming-20261009/windows-2.log",
+          "bytes": 252591,
+          "sha256": "13cb520e2180d591b0425f08e33f0379fbea71d7c755819322d55bb6bdd300a5"
+        },
+        "originalRetainedAtCapture": true,
+        "originalRetired": true,
+        "retention": "Root verified both hashes and decoded roundtrip, then individually removed this plain log; original identity remains above"
+      }
+    }
+  },
+  "historical": {
+    "tests1": {
+      "summary": {
+        "total": 162,
+        "failed": 4,
+        "succeeded": 129,
+        "skipped": 29
+      },
+      "finding": "Four Windows path-separator oracle mismatches; original failures and complete log retained without rewriting their verdict."
+    },
+    "portable1S4136": {
+      "warnings": 932,
+      "errors": 0,
+      "scopedFindings": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Archives\\PakArchive.cs(185,58): warning S4136: All 'DecodeWrapper' method overloads should be adjacent. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]"
+      ]
+    },
+    "priorFormatFailure": "Canonical nmt-shared-png-20261009.json/.md at b94fa3de retain unsupported glyph measurement and real -8 px Format error; this later source repair qualifies only Format at 0/60 percent."
+  },
+  "gui": {
+    "status": "Passed for scoped post-source-fix Format layout",
+    "evidence": [
+      {
+        "path": "TestOutput/pak-deflate-streaming-20261009/format-gui-process.json",
+        "bytes": 500,
+        "sha256": "1331c22a15d3eb4fa6048c723f577e5ceb267e984eb85409c8ac0b507977cfed"
+      },
+      {
+        "path": "TestOutput/pak-deflate-streaming-20261009/format-gui-results.json",
+        "bytes": 463,
+        "sha256": "313940fc112445871f92a7b69e58e6e0d68bc2e595d4164ee4b95b81ab7a1c73"
+      },
+      {
+        "path": "TestOutput/pak-deflate-streaming-20261009/format-layout-metrics.json",
+        "bytes": 4213,
+        "sha256": "5a14e8f36eabe4fb7d08c2976924b2726bc8d71188d58a7d58c76df0bf91cc0a"
+      },
+      {
+        "path": "TestOutput/pak-deflate-streaming-20261009/format-gui-restoration.json",
+        "bytes": 213,
+        "sha256": "89aafc3e0893d9f046500e1ff75069769d9fa416c3983b7def5274f3ac2d2435"
+      },
+      {
+        "path": "TestOutput/pak-deflate-streaming-20261009/format-gui-exit.json",
+        "bytes": 111,
+        "sha256": "61e46cb86b24fce7a44da5080c12c698369575aa100449dc77c6eaaeba642864"
+      },
+      {
+        "path": "TestOutput/pak-deflate-streaming-20261009/format-gui-final-retirement.json",
+        "bytes": 2241,
+        "sha256": "f43051521711eb1256d97c6c08aee6440894a5f2609dbde4c887d362fce24be3"
+      },
+      {
+        "path": "TestOutput/pak-deflate-streaming-20261009/models-format-fixed.png",
+        "bytes": 141699,
+        "sha256": "7275472cc9feb6979f6c426458ea56bba50a22a32f08696921e978c3f8c30b71"
+      },
+      {
+        "path": "TestOutput/pak-deflate-streaming-20261009/format-visual-review.json",
+        "bytes": 765,
+        "sha256": "c3b108f4a5ed735029fb710a5cdc0b39f507f4a0fcc4ddf33ba2e5c3337f80d2"
+      }
+    ],
+    "glyphRangeMeasurement": "Unsupported; never invoked",
+    "visualReview": {
+      "reviewer": "foundation/root",
+      "capture": "models-format-fixed.png",
+      "sha256": "7275472cc9feb6979f6c426458ea56bba50a22a32f08696921e978c3f8c30b71",
+      "result": "pass for scoped layout",
+      "observations": [
+        "File Name and xbcontrl.DDM are completely readable in the actual window.",
+        "Format and DDM (placed) are centered in matching columns, corroborating zero-pixel UIA center error at 0 and 60 percent.",
+        "The selected original controller remains displayed in the Shared native viewport."
+      ],
+      "limits": [
+        "Capture uses the retained oblique camera angle; it is not a new front-facing or renderer fidelity comparison.",
+        "Other columns, themes, DPI, localization and UIA glyph ranges are outside this scoped check."
+      ]
+    },
+    "retirement": {
+      "preferencesRestored": true,
+      "exitCode": 0,
+      "scope": "Post-source-fix Format alignment at 0/60 percent with one original controller; no all-column or engine-fidelity claim",
+      "inputs": [
+        {
+          "exclusiveRead": true,
+          "unchanged": true,
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend\\earth.DDM",
+          "sha256": "6a1b6889692df614278dbc5005b72a72a51b4a5e801b6df88c666d25caf9e9d8"
+        },
+        {
+          "exclusiveRead": true,
+          "unchanged": true,
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend\\earth.DDX",
+          "sha256": "28690224bd78dcfbb125bc07d85fcf7120dfc81a46eeab608623aa1bef28751c"
+        },
+        {
+          "exclusiveRead": true,
+          "unchanged": true,
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend\\earth.psx",
+          "sha256": "6fcad8439f7bce80145c0edf6df98c87bad89b6d902925d903bb7b3247922cf7"
+        },
+        {
+          "exclusiveRead": true,
+          "unchanged": true,
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend\\xbcontrl.DDM",
+          "sha256": "a83951cc7e5fdc400889766ea368b8588a53d743fbe25c99909ca8bcd8703227"
+        },
+        {
+          "exclusiveRead": true,
+          "unchanged": true,
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend\\xbcontrl.DDX",
+          "sha256": "92664fc5e84fdb5fbc3867ed4b53e9d4154ccd1b45ddca2ea1648f8641eb4851"
+        },
+        {
+          "exclusiveRead": true,
+          "unchanged": true,
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend\\xbcontrl.PSX",
+          "sha256": "af4a3dad18bb472087768c15bb0ddb614e8a08636eae876dcd57cffee2da7b3e"
+        }
+      ],
+      "visualReview": "Root must review the one actual models-format-fixed.png capture",
+      "glyphRangeMeasurement": "UNSUPPORTED, not invoked",
+      "checksPassed": true,
+      "normalClose": true,
+      "stderrBytes": 0
+    },
+    "checks": [
+      {
+        "status": "PASS",
+        "name": "Exact owned final-pin process and unchanged original references"
+      },
+      {
+        "status": "PASS",
+        "name": "Original controller row and native preview"
+      },
+      {
+        "status": "PASS",
+        "name": "Format label centers at zero and sixty percent, retained original state and one actual capture"
+      },
+      {
+        "status": "PASS",
+        "name": "Restore original Models preferences and horizontal position"
+      }
+    ],
+    "centerMeasurements": [
+      {
+        "label": "scroll-zero",
+        "horizontalPercent": 0.0,
+        "headerCenter": 801.0,
+        "rowCenter": 801.0,
+        "centerDelta": 0.0
+      },
+      {
+        "label": "scroll-sixty",
+        "horizontalPercent": 60.0,
+        "headerCenter": 656.0,
+        "rowCenter": 656.0,
+        "centerDelta": 0.0
+      }
+    ],
+    "visualReviewEvidence": {
+      "path": "TestOutput/pak-deflate-streaming-20261009/format-visual-review.json",
+      "bytes": 765,
+      "sha256": "c3b108f4a5ed735029fb710a5cdc0b39f507f4a0fcc4ddf33ba2e5c3337f80d2"
+    },
+    "captureCount": 1,
+    "runCount": 1,
+    "retries": 0
+  },
+  "formatOriginalReferences": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend\\earth.DDM",
+      "sha256": "6a1b6889692df614278dbc5005b72a72a51b4a5e801b6df88c666d25caf9e9d8",
+      "bytes": 14122
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend\\earth.DDX",
+      "sha256": "28690224bd78dcfbb125bc07d85fcf7120dfc81a46eeab608623aa1bef28751c",
+      "bytes": 266368
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend\\earth.psx",
+      "sha256": "6fcad8439f7bce80145c0edf6df98c87bad89b6d902925d903bb7b3247922cf7",
+      "bytes": 16036
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend\\xbcontrl.DDM",
+      "sha256": "a83951cc7e5fdc400889766ea368b8588a53d743fbe25c99909ca8bcd8703227",
+      "bytes": 73138
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend\\xbcontrl.DDX",
+      "sha256": "92664fc5e84fdb5fbc3867ed4b53e9d4154ccd1b45ddca2ea1648f8641eb4851",
+      "bytes": 266616
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend\\xbcontrl.PSX",
+      "sha256": "af4a3dad18bb472087768c15bb0ddb614e8a08636eae876dcd57cffee2da7b3e",
+      "bytes": 74092
+    }
+  ],
+  "scope": "Successful Deflate primary/PAB preparation borrows retained originals; existing raw grammar and LZSS/byte-array paths remain. No Shared runtime or R6 change.",
+  "callableReview": {
+    "sourceHashInvalidatesReview": true,
+    "production": {
+      "names": [
+        "PakArchive.DecodeWrapper(Stream)",
+        "PakArchive.TryInflate(Stream,out byte[])",
+        "PakArchivePreparation.Initialize",
+        "PakArchivePreparation.GetCompanion"
+      ],
+      "bounds": "For encoded E and decoded D bytes: Deflate O(E+D+codec work), O(D+64KiB+codec workspace) auxiliary; all remaining encoded tails read before acceptance. Cached repeat preparation is O(1). LZSS fallback retains O(E+D) arrays.",
+      "assumptions": "Readable seekable borrowed inputs, exclusive existing owner cursor; managed array limits and entry-boundary cancellation unchanged; decoded coordinates remain retained; original I/O errors propagate."
+    },
+    "tests": {
+      "names": [
+        "constructor/Dispose",
+        "LargeDeflateCoordinatesPreservePayloadsAndBorrowedSources",
+        "ChildExtractionRetainsExactDeflateInputsAfterRootRelease",
+        "MalformedAndNonTableDeflateRemainRejectedWithoutClosingInputs",
+        "DeflateProbePreservesExistingLzssFallback",
+        "CompanionTailReadFailurePreventsPublication",
+        "Deflate/MissingPath/Output and assertion callbacks"
+      ],
+      "bounds": "O(E+D+codec/filesystem work); O(E+D) authored synthetic fixtures, fixed 200003-byte payload; output enumeration O(F log F); cleanup bounded to owned subtree."
+    },
+    "xaml": "Format header/row widths 70 to 100 and row CharacterEllipsis; no new callable; glyph and alignment acceptance separate."
+  },
+  "remaining": [
+    "Decoded Deflate arrays; complete encoded/decoded LZSS and legacy byte-array/ArchiveFileSystem paths",
+    "Broader original corpus and archive GUI cases; all-column/theme/DPI/keyboard/native-pointer and engine fidelity",
+    "UIA glyph-range measurement unsupported; reviewed capture establishes scoped readable text",
+    "Inherited dirty checkout; no complete clean recursive/publish/platform/release qualification"
+  ],
+  "logPolicy": "Only terminal logs were compressed with 64KiB copies and SHA256 decoded roundtrip. Root then verified original/gzip hashes and individually retired all eight originals; current log references are gzip and historical original identities/verdicts remain. No further original deletion is required.",
+  "helperEvidence": {
+    "path": "TestOutput/pak-deflate-streaming-20261009/record-component-draft.py",
+    "bytes": 14222,
+    "sha256": "488a4f8e5340a15d7dfb8621db4673574f9945118bb0a0c0b4cc348b787e9a8b"
+  },
+  "date": "2026-10-09",
+  "testsSummary": {
+    "focused": {
+      "total": 162,
+      "failed": 0,
+      "succeeded": 133,
+      "skipped": 29
+    },
+    "separateOriginalPairs": {
+      "total": 4,
+      "failed": 0,
+      "succeeded": 4,
+      "skipped": 0
+    },
+    "distinctPassed": 137,
+    "explicitSelectionBoundary": "Focused run recorded 29 explicit-not-selected cases. Four original-pair cases executed separately afterward; 29 is not a remaining-unrun count and no missing fixture is inferred."
+  },
+  "scopedAcceptance": {
+    "implementationAndIntegration": true,
+    "focusedAndOriginalPairs": true,
+    "postSourceFixFormatGui": true,
+    "sharedRuntimeChanged": false,
+    "R6Claim": false,
+    "allMigrationComplete": false,
+    "cleanReleaseQualified": false
+  },
+  "storage": {
+    "terminalLogCount": 8,
+    "originalLogBytes": 2508205,
+    "verifiedGzipBytes": 86323,
+    "roundtripVerified": true,
+    "plainLogRetirement": "All eight originals individually retired by root after current-hash and decoded-roundtrip verification",
+    "exportsRetained": 0,
+    "privateCorpusOrPayloadCopies": 0,
+    "evidenceBytesBeforeStorageRecord": 383131,
+    "hygieneEvidence": {
+      "path": "TestOutput/pak-deflate-streaming-20261009/storage-hygiene.json",
+      "bytes": 2176,
+      "sha256": "3909af0c7cc59da633546e3defcbfa4d52874389a143a2f993ad6606803a1898"
+    }
+  },
+  "runtimeRetirement": {
+    "guiPid": 17628,
+    "normalClose": true,
+    "exitCode": 0,
+    "stderrBytes": 0,
+    "allOwnedRunnerAndGuiSessionsTerminal": true,
+    "namedNmtAndSharedCompilerPipesAbsent": true,
+    "compilerVerificationSource": "Root completion report after live named-pipe check; no additional process checks performed by this receipt task"
+  },
+  "applicationCheckout": "C:\\dev\\Multitool\\NeversoftMultitool"
+}

@@ -14,17 +14,22 @@ using Xunit;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Tests.Worlds;
 
 /// <summary>
-///     Checks the default world presenter's composition path: a placed model that declares source layer sets is
-///     lowered with the world policy before it is composed, so the composed document is what the native scene stack
-///     admits, and the lowering is recorded per model.
+///     Checks the default world presenter's composition path: a placed model that declares source layer sets, or
+///     carries source geometry forms and extras, is lowered before it is composed, so the composed document is what the
+///     native scene stack admits, and each lowering is recorded per model.
 /// </summary>
 public sealed class WorldSceneModelComposerTests
 {
     private const string LegacyRefusal =
         "Source layer sets require explicit model-writer lowering before legacy scene interpretation.";
 
+    private const string SourceRefusal =
+        "Source geometry requires explicit lowering before legacy scene validation or pose evaluation.";
+
     private const string PlainKey = "plain";
     private const string LayeredKey = "layered";
+    private const string SourcedKey = "sourced";
+    private const string SourcedExtras = "{\"multitoolComposition\":{\"version\":2}}";
     private static readonly string[] LayeredSetIds = ["scene.terrain", "variant:0", "variant:1"];
     private static readonly bool[] LayeredSetDrawn = [true, true, false];
     private static readonly int[] OccurrencePlacements = [0, 1, 1, 1, 2];
@@ -63,6 +68,8 @@ public sealed class WorldSceneModelComposerTests
         Assert.Equal(1, lowering.HiddenNodeCount);
         Assert.Empty(lowering.MultipleDefaultGroups);
         Assert.Empty(lowering.UndecidedGroups);
+        // Neither model carries a source geometry form or extras, so nothing else is lowered.
+        Assert.Empty(composition.Sources);
 
         var nodes = map.Document.Nodes;
         Assert.True(Node(nodes, "ground").Visible);
@@ -115,6 +122,53 @@ public sealed class WorldSceneModelComposerTests
         Assert.Equal(OccurrencePlacements, placements);
     }
 
+    /// <summary>
+    ///     A model with source geometry forms, quantized vertex normals and extras is lowered once before it is composed:
+    ///     the composed document is admitted, the lowering is recorded with its key, and the placements share it.
+    /// </summary>
+    /// <remarks>Control: composing the same placements without the lowering is refused by the same validation.</remarks>
+    [Fact]
+    public async Task SourceFormsAreLoweredBeforeComposition()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var content = new TestContent();
+        var (presentation, plan) = Plan(SourcedKey);
+        var composition = await WorldSceneModelComposer.ComposeAsync(presentation, plan, content, token);
+
+        var map = Assert.IsType<WorldSceneCompositionMap>(composition.Map);
+        Assert.Equal(3, map.PlacementCount);
+        Assert.Equal(0, composition.MissingCount);
+        Assert.Empty(composition.Layers);
+        Assert.NotNull(ScenePoseEvaluator.CreateInSourceCoordinates(map.Document, token));
+        var lowering = Assert.Single(composition.Sources);
+        Assert.Equal(SourcedKey, lowering.ModelKey);
+        Assert.Same(content.Sourced, lowering.Source);
+        Assert.Equal(1, lowering.LoweredPrimitiveCount);
+        Assert.Equal(1, lowering.FaceListCount);
+        Assert.Equal(1, lowering.PointIndexCount);
+        Assert.Equal(1, lowering.AttributeStreamCount);
+        Assert.Equal(1, lowering.NormalProvenanceCount);
+        Assert.Equal(2, lowering.RenormalizedNormalCount);
+        Assert.Equal(SourcedExtras.Length, lowering.ExtrasCharacterCount);
+        Assert.Equal(1, content.Loads[SourcedKey]);
+        Assert.All(map.Document.Meshes.SelectMany(static mesh => mesh.Primitives), static primitive =>
+        {
+            Assert.Null(primitive.Faces);
+            Assert.Empty(primitive.Attributes);
+            Assert.Null(primitive.NormalProvenance);
+        });
+
+        // Control: the unlowered composition is refused by the validation the native path runs.
+        var unlowered = ModelSceneComposer.Compose("control",
+        [
+            new ModelScenePlacement("0", content.Plain, Matrix4x4.Identity),
+            new ModelScenePlacement("1", content.Sourced, Matrix4x4.CreateTranslation(10, 0, 0))
+        ], SceneUnits.Unknown, cancellationToken: token);
+        var refusal = Assert.Throws<InvalidDataException>(() =>
+            ScenePoseEvaluator.CreateInSourceCoordinates(unlowered.Document, token));
+        Assert.Equal(SourceRefusal, refusal.Message);
+    }
+
     /// <summary>A model that resolves to nothing is counted missing and lowers nothing; the rest still composes.</summary>
     [Fact]
     public async Task MissingModelsAreCountedAndNotLowered()
@@ -127,12 +181,15 @@ public sealed class WorldSceneModelComposerTests
         Assert.Equal(2, map.PlacementCount);
         Assert.Equal(1, composition.MissingCount);
         Assert.Empty(composition.Layers);
+        Assert.Empty(composition.Sources);
         Assert.Empty(map.Document.LayerSets);
     }
 
-    /// <summary>Plans a scene placing the plain model, the layered model and the plain model again.</summary>
+    /// <summary>Plans a scene placing the plain model, another model and the plain model again.</summary>
+    /// <param name="middleKey">The key of the second placement's model.</param>
     /// <returns>The presentation and its admitted plan.</returns>
-    private static (WorldScenePresentation Presentation, WorldSceneCompositionPlan Plan) Plan()
+    private static (WorldScenePresentation Presentation, WorldSceneCompositionPlan Plan) Plan(
+        string middleKey = LayeredKey)
     {
         var entry = new WorldEntry("w", "World", WorldEntryKind.Exterior, "g", WorldCapabilities.Scene3D, 1);
         var document = new WorldSceneDocument(new MapCoordinateSpace("w", null, "u"), Vector3.UnitZ,
@@ -141,7 +198,7 @@ public sealed class WorldSceneModelComposerTests
             Instances =
             [
                 new WorldSceneInstance(1, PlainKey, Matrix4x4.Identity),
-                new WorldSceneInstance(2, LayeredKey, Matrix4x4.CreateTranslation(10, 0, 0)),
+                new WorldSceneInstance(2, middleKey, Matrix4x4.CreateTranslation(10, 0, 0)),
                 new WorldSceneInstance(3, PlainKey, Matrix4x4.CreateTranslation(20, 0, 0))
             ]
         };
@@ -177,6 +234,30 @@ public sealed class WorldSceneModelComposerTests
             return new ScenePrimitive("same", vertices, indices);
         }
 
+        /// <summary>One triangle as an XnGine reader keeps it: a face, point identities, a plane stream and two quantized normals.</summary>
+        /// <returns>The primitive.</returns>
+        private static ScenePrimitive Quantized()
+        {
+            SceneVertex[] vertices =
+            [
+                new(new Vector3(-1, -1, -2), new Vector3(0, 0, 1.0025f), Vector4.One, Vector2.Zero),
+                new(new Vector3(1, -1, -2), new Vector3(0, 0, 0.9955f), Vector4.One, Vector2.Zero),
+                new(new Vector3(0, 1, -2), Vector3.UnitZ, Vector4.One, Vector2.Zero)
+            ];
+            int[] indices = [0, 1, 2];
+            return new ScenePrimitive("plane", vertices, indices)
+            {
+                Faces = new SceneFaceList([3], [0, 1, 2]),
+                PointIndices = new ScenePointIndices(3, [0, 1, 2]),
+                Attributes =
+                [
+                    new SceneAttributeStream("xngine.plane", "xngine.plane-ordinal", SceneAttributeDomain.Face,
+                        SceneAttributeComponentType.Int32, 1, 1, new byte[4])
+                ],
+                NormalProvenance = new SceneNormalProvenance(SceneNormalProvenanceKind.Authored)
+            };
+        }
+
         /// <summary>Gets the one-node model without layer sets.</summary>
         internal ModelDocument Plain { get; } = new("fixture", "plain", [new SceneDefinition("main", [0])],
             [new SceneNode("plain", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("triangle", [Triangle()])]);
@@ -200,6 +281,11 @@ public sealed class WorldSceneModelComposerTests
                 new SceneLayerSet("variant:1", "B", [4], false, "fixture.variant", "variant")
             ]);
 
+        /// <summary>Gets the one-node model with source geometry forms, quantized normals and composition-shaped extras.</summary>
+        internal ModelDocument Sourced { get; } = new("fixture", "sourced", [new SceneDefinition("main", [0])],
+            [new SceneNode("sourced", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("plane", [Quantized()])],
+            extrasJson: SourcedExtras);
+
         /// <summary>Gets the loads per key.</summary>
         internal Dictionary<string, int> Loads { get; } = new(StringComparer.Ordinal);
 
@@ -220,6 +306,7 @@ public sealed class WorldSceneModelComposerTests
             {
                 PlainKey => Plain,
                 LayeredKey => Layered,
+                SourcedKey => Sourced,
                 _ => null
             });
         }

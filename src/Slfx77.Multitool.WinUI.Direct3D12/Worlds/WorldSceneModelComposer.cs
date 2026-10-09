@@ -13,7 +13,10 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Worlds;
 ///     source layer sets are lowered once with the world view's policy (<see cref="WorldSceneLayerLowering" />) before
 ///     any placement is composed, so the composed document declares no layer set and the native scene stack, which
 ///     draws none, admits it. Lowering a model once is the same as lowering the composed document: the composer scopes
-///     every set and exclusive group by placement, so no group spans placements. Placements whose key resolves to
+///     every set and exclusive group by placement, so no group spans placements. Its source geometry forms (face lists,
+///     point indices, attribute streams, normal provenance, unnormalized vertex normals) and its extras are lowered next
+///     (<see cref="WorldSceneSourceLowering" />), for the same reason and without changing what is drawn; a model the
+///     lowering refuses fails the composition with the refusal's message. Placements whose key resolves to
 ///     nothing are left out and counted. The rest become <see cref="ModelScenePlacement" />s with the instance's exact
 ///     transform, in plan order, and <see cref="ModelSceneComposer" /> shares each model's geometry among its placements
 ///     (D2: one decode path through <see cref="ModelDocument" />). Runs off the UI thread.
@@ -25,13 +28,15 @@ internal sealed class WorldSceneModelComposer
     /// <param name="instanceIndices">The document instance of each composed placement.</param>
     /// <param name="missingCount">The planned placements whose model could not be loaded.</param>
     /// <param name="layers">The lowering of each loaded model that declared layer sets.</param>
+    /// <param name="sources">The lowering of each loaded model that carried source geometry forms or extras.</param>
     private WorldSceneModelComposer(WorldSceneCompositionMap? map, int[] instanceIndices, int missingCount,
-        WorldSceneLayerLowering[] layers)
+        WorldSceneLayerLowering[] layers, WorldSceneSourceLowering[] sources)
     {
         Map = map;
         InstanceIndices = instanceIndices;
         MissingCount = missingCount;
         Layers = Array.AsReadOnly(layers);
+        Sources = Array.AsReadOnly(sources);
     }
 
     /// <summary>Gets the element map of the composed document, or null when no planned model could be loaded.</summary>
@@ -49,6 +54,12 @@ internal sealed class WorldSceneModelComposer
     /// </summary>
     internal IReadOnlyList<WorldSceneLayerLowering> Layers { get; }
 
+    /// <summary>
+    ///     Gets the source-form lowering of every loaded model that carried source geometry forms or extras, in the plan's
+    ///     model-key order, each with its <see cref="WorldSceneSourceLowering.ModelKey" />; other models are not listed.
+    /// </summary>
+    internal IReadOnlyList<WorldSceneSourceLowering> Sources { get; }
+
     /// <summary>Loads, lowers and composes a plan.</summary>
     /// <param name="presentation">The scene presentation, whose entry names the composition.</param>
     /// <param name="plan">The admitted plan.</param>
@@ -57,12 +68,16 @@ internal sealed class WorldSceneModelComposer
     /// <returns>The composition.</returns>
     /// <exception cref="OperationCanceledException">The work was canceled.</exception>
     /// <exception cref="InvalidDataException">A loaded model's layer set names a node outside the model.</exception>
-    /// <exception cref="NotSupportedException">The composition exceeds the composer's row or reference budget.</exception>
+    /// <exception cref="NotSupportedException">
+    ///     A loaded model carries a source form the lowering refuses, or the composition exceeds the composer's row or
+    ///     reference budget.
+    /// </exception>
     internal static async Task<WorldSceneModelComposer> ComposeAsync(WorldScenePresentation presentation,
         WorldSceneCompositionPlan plan, IWorldSceneContentProvider content, CancellationToken cancellationToken)
     {
         var models = new ModelDocument?[plan.ModelKeys.Count];
         var layers = new List<WorldSceneLayerLowering>();
+        var sources = new List<WorldSceneSourceLowering>();
         for (var model = 0; model < models.Length; model++)
         {
             var key = plan.ModelKeys[model];
@@ -70,7 +85,11 @@ internal sealed class WorldSceneModelComposer
             // The native stack draws no layer set and refuses a document that declares one: lower each model once here.
             var lowering = WorldSceneLayerLowering.Lower(loaded, key, cancellationToken);
             if (lowering.IsLowered) layers.Add(lowering);
-            models[model] = lowering.Document;
+            // It also refuses source geometry forms and unnormalized vertex normals; the composer's metadata budget
+            // would carry each model's extras.
+            var source = WorldSceneSourceLowering.Lower(lowering.Document, key, cancellationToken);
+            if (source.IsLowered) sources.Add(source);
+            models[model] = source.Document;
         }
 
         var document = plan.Document;
@@ -98,12 +117,12 @@ internal sealed class WorldSceneModelComposer
             instances.Add(instanceIndex);
         }
 
-        if (placements.Count == 0) return new WorldSceneModelComposer(null, [], missing, [.. layers]);
+        if (placements.Count == 0) return new WorldSceneModelComposer(null, [], missing, [.. layers], [.. sources]);
         var entry = presentation.Entry;
         var name = string.IsNullOrWhiteSpace(entry.Label) ? entry.Id : entry.Label;
         var composition = ModelSceneComposer.Compose(name, placements, document.Units, null, entry.Id,
             cancellationToken);
         var map = WorldSceneCompositionMap.Create(composition, elementIds, selectable, cancellationToken);
-        return new WorldSceneModelComposer(map, [.. instances], missing, [.. layers]);
+        return new WorldSceneModelComposer(map, [.. instances], missing, [.. layers], [.. sources]);
     }
 }

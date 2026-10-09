@@ -503,9 +503,10 @@ presenter, the Core logic both rely on, and a ControlGallery probe.
   (`SceneNode.Visible`) and lose their geometry (mesh, skin, morph weights, rigid binding), so
   every placement's node range is unchanged and the picker's domain is exactly what is drawn; a
   drawn member keeps its source node. The geometry is removed rather than left to rest
-  visibility because the native renderer keeps its per-node presentation owner only for documents
-  with a view-dependent effect (`SceneRenderer`), so it would otherwise draw a statically hidden
-  node (the world-viewer probe's `hidden-alternative-is-not-drawn` pixel check caught this). The lowered document declares no set, which is what
+  visibility so the picker's domain is exactly what is drawn; until canonical `2a90497a` the
+  native renderer also drew a statically hidden node of a document without a view-dependent
+  effect (`SceneRenderer`; the world-viewer probe's `hidden-alternative-is-not-drawn` pixel check
+  caught it), and it honors authored rest visibility since then. The lowered document declares no set, which is what
   the native scene stack admits (it draws no layer set and refuses a document that declares one
   with "Source layer sets require explicit model-writer lowering before legacy scene
   interpretation"). The presenter records the lowering per model in `LayerLowerings` (set ids,
@@ -514,6 +515,30 @@ presenter, the Core logic both rely on, and a ControlGallery probe.
   `ModelLayerSelection` policy (the defaults, or one scene per alternative, which no world view
   wants), and the world policy goes with this presenter when the consumer's renderer replaces it
   (S4.3). No Scenes file or validation changed.
+- Source geometry forms and extras are lowered next, once per distinct model and after its layer
+  sets (`Core/Worlds/WorldSceneSourceLowering`, October 9, 2026), because the native scene stack's
+  pose admission refuses them ("Source geometry requires explicit lowering before legacy scene
+  validation or pose evaluation", then "Vertex normals must be unit length within 0.0001
+  squared-length tolerance"). Measured through BMT's headless capture of this composition, every
+  classic world failed there once its layer sets were lowered: Arena and Shadowkey for Flat
+  normal provenance alone, the XnGine readers (Daggerfall, Battlespire, Redguard) also for face
+  lists, point indices, the `xngine.uv16` face-corner and `xngine.plane` face streams and
+  quantized authored normals (squared length 0.988 to 1.0064, none zero). Per primitive the
+  lowering drops normal provenance (it restates `NormalMode`, which stays), the face list and the
+  point indices (the reader's triangulation, which stays, is what is drawn) and every attribute
+  stream when none is the primary color, and rescales each vertex normal outside the admission's
+  tolerance to unit length on a `NormalMode.Vertex` primitive (shading uses the direction, which
+  the rescale keeps; a retained Granny 2 four-weight skin keeps its normals, as the admission
+  does). Per document it drops the source's extras, which a world view never reads and which, for
+  a model that is itself a composition, carry that composition's metadata into the world's: the
+  Daggerfall city exterior (45 blocks, 2,012,512 characters) and Redguard ISLAND (1,486,934)
+  exceeded `ModelCompositionMetadata`'s one Mi source-character budget. It refuses, naming the
+  model, mesh and primitive, what it cannot lower exactly: a primary color stream, a non-render
+  purpose, a zero vertex normal, and a rescale with morph targets or tangents. The presenter
+  records each lowered model in `SourceLowerings` and notes "N source primitives were lowered to
+  their drawn form" on the scene. Nothing drawn changes, and no Scenes file or validation
+  changed; like the layer policy, it goes with this presenter when the consumer's renderer
+  replaces it.
 - `Core/Worlds/WorldSceneCameraPlan`: units with provenance scale the World tab's camera
   constants to their physical size (exactly the Bethesda values for Bethesda units, a 1.6 m
   eye for meters); unknown units scale with the scene. The start camera is the document's

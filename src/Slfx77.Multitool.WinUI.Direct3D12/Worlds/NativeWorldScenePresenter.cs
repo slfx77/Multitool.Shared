@@ -29,7 +29,10 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Worlds;
 ///     layer sets are lowered once with the world view's policy before it is composed (every set drawn, an exclusive
 ///     group at its default-on alternative; <see cref="WorldSceneLayerLowering" />), because the native scene stack
 ///     draws no layer set and refuses a document that declares one; the lowering is recorded in
-///     <see cref="LayerLowerings" /> and noted on the scene. The composed scene opens in
+///     <see cref="LayerLowerings" /> and noted on the scene. Its source geometry forms and extras are lowered next
+///     (<see cref="WorldSceneSourceLowering" />: face lists, point indices, attribute streams and normal provenance
+///     dropped, vertex normals rescaled to unit length, nothing drawn changed), recorded in
+///     <see cref="SourceLowerings" /> and noted the same way. The composed scene opens in
 ///     <see cref="NativeSceneView" /> with <see cref="NativeSceneCameraInput" /> scaled to the document's units (World tab
 ///     constants for Bethesda units), the document's own collision for walking (else the shown geometry), and the
 ///     document's start pose (else a view of the whole scene). <see cref="NativeSceneCameraControls" /> are the settings
@@ -160,6 +163,13 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     /// </summary>
     public IReadOnlyList<WorldSceneLayerLowering> LayerLowerings { get; private set; } = [];
 
+    /// <summary>
+    ///     Gets the source-form lowering of every model of the shown scene that carried source geometry forms or extras
+    ///     (<see cref="WorldSceneSourceLowering" />): what was dropped and how many vertex normals were rescaled. Empty
+    ///     when no model carried any and while nothing is shown.
+    /// </summary>
+    public IReadOnlyList<WorldSceneSourceLowering> SourceLowerings { get; private set; } = [];
+
     /// <inheritdoc />
     public FrameworkElement View => _root;
 
@@ -234,6 +244,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
             RequireCurrent(operation, cancellationToken);
             _composition = composition;
             LayerLowerings = composition.Layers;
+            SourceLowerings = composition.Sources;
             if (composition.Map is not { } map)
                 return await RefuseAsync(operation,
                     Message("WorldScene.MissingModels", composition.MissingCount, plan.PlacementCount));
@@ -280,6 +291,10 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
                     composition.Layers.Sum(static lowering => lowering.SetCount),
                     composition.Layers.Sum(static lowering => lowering.DrawnSetCount),
                     composition.Layers.Sum(static lowering => lowering.HiddenSetCount)));
+            if (composition.Sources.Any(static lowering => lowering.LoweredPrimitiveCount > 0))
+                _notes.Add(Message("WorldScene.SourcesLowered",
+                    composition.Sources.Sum(static lowering => lowering.LoweredPrimitiveCount),
+                    composition.Sources.Sum(static lowering => lowering.RenormalizedNormalCount)));
             if ((plan.States & (WorldSceneCompositionStates.StreamedContentSkipped |
                                 WorldSceneCompositionStates.BillboardsSkipped |
                                 WorldSceneCompositionStates.LightsSkipped |
@@ -646,6 +661,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         _token = CancellationToken.None;
         CompositionStates = WorldSceneCompositionStates.None;
         LayerLowerings = [];
+        SourceLowerings = [];
         Publish();
     }
 

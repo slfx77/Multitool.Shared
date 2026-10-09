@@ -10,7 +10,28 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current NMT route/status checkpoint (October 9):** NMT **2fa1a324** is committed;
+**Current native request-status checkpoint (October 9):** Canonical Shared
+**6ba1b0ab** and NMT **dc395d12** are committed; recorded/working Shared pins
+match and the child is clean. The existing native scene presenter now accepts
+immutable request services without changing its constructor localization/picker
+owner or legacy APIs. Scene-choice failures keep their attempt identity through
+cleanup; inspection catches retain exact adopted scene/source/request authority.
+Expired display authority still reaches diagnostics. NMT passes its existing
+captured request status through one native admission call.
+Full Shared **649 warnings/0 errors** and actual Windows consumer **982/0** builds
+pass with fixed sources/locks, normalized committed correspondence, payload hashes
+and exact native library copy. Existing presenter findings remain debt. Native
+fault/reentrant/lifecycle interaction, other consumers' deliberate adoption and
+the full M1-M6/TB1-TB6/fidelity/quality/licensing/platform/release gates remain open.
+No new GUI/GPU/portable tests, restore/publish, WSL, backups or payload copies.
+Completed logs and one published draft are retired after byte/hash verification,
+freeing **1,803,713 bytes**; the earlier rejected cleanup was not retried.
+[Receipt](docs/validation/native-request-status-20261009.md).
+Next: replace NMT WMA conversion input buffering through the existing retained
+source and Shared process-input implementation; preserve forward-stream support,
+prepared payload precedence, diagnostics, cancellation and output behavior.
+
+**Previous NMT route/status checkpoint (October 9):** NMT **2fa1a324** is committed;
 exact recorded/working Shared **eb59dad4** remains unchanged. Seven retained Explore
 panes now use Shared registered routes and one `WorkspaceContent` grid; Archive,
 Unpacker and Hash Reviewer remain independent. Settled presentation determines

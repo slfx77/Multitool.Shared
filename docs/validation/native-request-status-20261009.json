@@ -1,0 +1,467 @@
+{
+  "component": "Native scene captured request-status admission and NMT adoption",
+  "date": "2026-10-09",
+  "implementation": "committed",
+  "consumerIntegration": "NMT exact successor and actual Windows Release payload built",
+  "acceptance": "partial; actual native error/reentrant interaction remains open",
+  "sharedRuntimeCommit": "6ba1b0ab1aab6322473ed8f2f922dce096d65045",
+  "nmtCommit": "dc395d1210ad8d146222fdbfb67175a940847cf0",
+  "priorSharedPin": "eb59dad449d7761341b38f72d3dac42bcb45097e",
+  "sources": [
+    {
+      "root": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePresenter.cs",
+      "sha256": "b467a5c2d3fedc6273791b9b823dbb59f0016ded077491e072005801a7f65ffe",
+      "committedBlobNormalizedEqual": true
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabPreview.cs",
+      "sha256": "f2b62f7a05c8aeaf7ba0b5e5d4f6abbe8bfaaaba1eea8a2c1ffe5f2006456798",
+      "committedBlobNormalizedEqual": true
+    }
+  ],
+  "consumerNativeSourceMatchesCanonical": true,
+  "builds": [
+    {
+      "mode": "shared",
+      "attempt": 1,
+      "startUtc": "2026-10-09T22:32:01.1524959Z",
+      "endUtc": "2026-10-09T22:33:52.3962694Z",
+      "seconds": 111.2440166,
+      "exitCode": 0,
+      "changedFrozenInputs": [],
+      "frozenInputs": [
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePresenter.cs",
+          "sha256": "b467a5c2d3fedc6273791b9b823dbb59f0016ded077491e072005801a7f65ffe"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "tools/benchmarks/Selection/packages.lock.json",
+          "sha256": "8a4749c8b68662cf582be4fa46e392ae4a2bebfd5c95c60db3e365106a7013bd"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "tools/Slfx77.Multitool.ControlGallery/packages.lock.json",
+          "sha256": "ed6cb3ad465aebc0371f2e1add520099e3cead1c07a5dc782d793796f86a09ff"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "tests/Slfx77.Multitool.WinUI.Tests/packages.lock.json",
+          "sha256": "c9b49520aef07c34406e3208624c0953d6abefadb2077c067d255b6c3baa17cc"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "tools/Slfx77.Multitool.NativeRendering.Sample/packages.lock.json",
+          "sha256": "06e6fd422ad8c1951707e060e611e36bc86582a6574d662aebe8b3ec8202135c"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "tools/validation/neutral-scene-consumer/packages.lock.json",
+          "sha256": "a43748e0dbdf58b4010ac4917cdd7e37d3a9e90011de5428f8a60d608c2471bb"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "tools/validation/package-consumer/packages.lock.json",
+          "sha256": "e23215db27ed745dbed65ef8f33c3c644cfbfdbb32e28063874080a862f134ab"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/packages.lock.json",
+          "sha256": "547558885f2d02720def72886b5a41c3ac443b057f422d492f05c368f17b19cc"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "tools/validation/thumbnail-cache-worker/packages.lock.json",
+          "sha256": "8a4749c8b68662cf582be4fa46e392ae4a2bebfd5c95c60db3e365106a7013bd"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "third_party/SharpGLTF/packages.lock.json",
+          "sha256": "a29c6aa8cfb81874ff8bb78dc369d7416f28c9b8cc47e99592bfc019b20c41eb"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "tests/Slfx77.Multitool.DevTools.Tests/packages.lock.json",
+          "sha256": "4e5da3380db93c7a6d8363779b6043d7586d036bdb7d54eea7f88f9c09770d28"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI.Direct3D12.Shaders/packages.lock.json",
+          "sha256": "8a7a046fd8208ada32d2b9d186b1452f091765ab5180cd4f92324a9fa4262272"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "src/Slfx77.Multitool.DevTools/packages.lock.json",
+          "sha256": "a3a7e052c43e05f451b61d51cb85977767546225ec66fc4906b1ce4c960a28b4"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "src/Slfx77.Multitool.Media.Processing/packages.lock.json",
+          "sha256": "a87bf5fb0fbe52f66776a3a12323c90821bdb2120e12e1dd3d67199f7bba6550"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI.Direct3D12/packages.lock.json",
+          "sha256": "2371232aedfe698f181cd7e3abc36bde2e75e7d1a7249dd180719e848c68d3c2"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "tests/Slfx77.Multitool.Media.Blender.Tests/packages.lock.json",
+          "sha256": "121451e2148623716270213e69561506f4aa2a3e45626c31b7f9fc6fd014a6e6"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "tests/Slfx77.Multitool.Core.Tests/packages.lock.json",
+          "sha256": "eaac4c9f2c117a74baa2f5da5248035043ba61477849713cd330cc122540da58"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "src/Slfx77.Multitool.Media/packages.lock.json",
+          "sha256": "725d91da97e6b3ff65c09aa657351f60bbef3af69661838f5386a3f890627177"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "tests/Slfx77.Multitool.Media.Tests/packages.lock.json",
+          "sha256": "b911f9a3da002c6aefee8b219da8988daba5a15105aa7f70ef1023e895dda4e4"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "src/Slfx77.Multitool.Media.Blender/packages.lock.json",
+          "sha256": "2bf79dd1f5d5ced8ac4d6fb2412bb7bf37a25adc7564b5325085d645c63ed329"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "src/Slfx77.Multitool.Core/packages.lock.json",
+          "sha256": "dc0112232d7683d04d69bfcabb890a1a020c473a7476ed6aa2e553bb05720f9e"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI/packages.lock.json",
+          "sha256": "47602abe44492cf764e3633d9dac1848fe2e8f082fc3ad2638e2f22d7d5d4348"
+        }
+      ],
+      "project": "src/Slfx77.Multitool.WinUI.Direct3D12/Slfx77.Multitool.WinUI.Direct3D12.csproj",
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\tools\\scripts\\build.ps1",
+        "-Project",
+        "src/Slfx77.Multitool.WinUI.Direct3D12/Slfx77.Multitool.WinUI.Direct3D12.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "sharedPinBefore": null,
+      "warnings": 649,
+      "errors": 0,
+      "scopedDiagnostics": [
+        "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeScenePresenter.cs(481,9): warning S108: Either remove or fill this block of code. [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Slfx77.Multitool.WinUI.Direct3D12.csproj]",
+        "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeScenePresenter.cs(769,27): warning S8949: Pass the 'this._adoptedCancellation' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly. [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Slfx77.Multitool.WinUI.Direct3D12.csproj]",
+        "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeScenePresenter.cs(810,17): warning S8949: Pass the 'this._adoptedCancellation' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly. [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Slfx77.Multitool.WinUI.Direct3D12.csproj]",
+        "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeScenePresenter.cs(976,31): warning S8949: Pass the 'this._adoptedCancellation' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly. [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Slfx77.Multitool.WinUI.Direct3D12.csproj]"
+      ]
+    },
+    {
+      "mode": "windows",
+      "attempt": 1,
+      "startUtc": "2026-10-09T22:35:24.8263326Z",
+      "endUtc": "2026-10-09T22:40:29.0597665Z",
+      "seconds": 304.2336082,
+      "exitCode": 0,
+      "changedFrozenInputs": [],
+      "frozenInputs": [
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabPreview.cs",
+          "sha256": "f2b62f7a05c8aeaf7ba0b5e5d4f6abbe8bfaaaba1eea8a2c1ffe5f2006456798"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/packages.lock.json",
+          "sha256": "2a36ea8727fbcbd6dcc3353681fc9e3fae6938cb81f771cb08a12e828c91209d"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/src/Slfx77.Multitool.DevTools/packages.lock.json",
+          "sha256": "e5cffbdcaa58337ec36014a42fdf5807f351cfeb5717576a859dc66773943265"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Blender/packages.lock.json",
+          "sha256": "5adee23d7513f0190bac191edbc3af2839592215ae22df9026c428559f98a401"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/packages.lock.json",
+          "sha256": "0d54c8bab2e303ce31e287352d001600111190bb59339c42288ce01000629c36"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media/packages.lock.json",
+          "sha256": "0819e94cae857d29bf428e4001ff58eace2739ae6fcd958aef3f82fcdd61152c"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12.Shaders/packages.lock.json",
+          "sha256": "59992d831053fa149fb9588585801762327ed88def2c97c9fe6195efbbda101e"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/packages.lock.json",
+          "sha256": "2371232aedfe698f181cd7e3abc36bde2e75e7d1a7249dd180719e848c68d3c2"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/packages.lock.json",
+          "sha256": "47602abe44492cf764e3633d9dac1848fe2e8f082fc3ad2638e2f22d7d5d4348"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.Core.Tests/packages.lock.json",
+          "sha256": "15dd1c956bb7da0107946f729f02b903495fbeffc265cb53d5557c98f6dbd9f1"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.DevTools.Tests/packages.lock.json",
+          "sha256": "06516fd745f8cf8d6ea5e82b2f98cde52c0080ccc08a9d816aad01a7b3eb9656"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.Media.Blender.Tests/packages.lock.json",
+          "sha256": "0fd84bc0745fb05b63cb868a2118baf6a5ed9ceec3f3988cac06d27a001ad7c6"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.Media.Tests/packages.lock.json",
+          "sha256": "93cf1588879a7f98963473ce2cfca221cac37f84191f7a42ea5e7295e11241da"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/packages.lock.json",
+          "sha256": "5960fb24651da936897583082b82ce984476cc5d1a61c312c6a91f06a1b184a5"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.WinUI.Tests/packages.lock.json",
+          "sha256": "1956c0e0d0d651d0981cf71ed768fbb787bad1961bd8c21f49685270886bbbf3"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/third_party/SharpGLTF/packages.lock.json",
+          "sha256": "a29c6aa8cfb81874ff8bb78dc369d7416f28c9b8cc47e99592bfc019b20c41eb"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tools/Slfx77.Multitool.ControlGallery/packages.lock.json",
+          "sha256": "7bd917f1b0105f02bc1f0c52fa672b1c4204288cf7e55fbcb0c7745f0bb62eea"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tools/Slfx77.Multitool.NativeRendering.Sample/packages.lock.json",
+          "sha256": "06e6fd422ad8c1951707e060e611e36bc86582a6574d662aebe8b3ec8202135c"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tools/benchmarks/Selection/packages.lock.json",
+          "sha256": "8a4749c8b68662cf582be4fa46e392ae4a2bebfd5c95c60db3e365106a7013bd"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tools/validation/neutral-scene-consumer/packages.lock.json",
+          "sha256": "a43748e0dbdf58b4010ac4917cdd7e37d3a9e90011de5428f8a60d608c2471bb"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tools/validation/package-consumer/packages.lock.json",
+          "sha256": "e23215db27ed745dbed65ef8f33c3c644cfbfdbb32e28063874080a862f134ab"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "shared/Multitool.Shared/tools/validation/thumbnail-cache-worker/packages.lock.json",
+          "sha256": "8a4749c8b68662cf582be4fa46e392ae4a2bebfd5c95c60db3e365106a7013bd"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "src/NeversoftMultitool/packages.lock.json",
+          "sha256": "09af5773a40f3173114ccaaef756132bbaf5368c8b8269ddae0cf5b240725fa0"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "tests/NeversoftMultitool.Tests/packages.lock.json",
+          "sha256": "109848538cca160e4c6b43366404120f31c00c22b2263820f065ce9e6a193ebc"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "tools/research/gbc/windows-level-route-oracle/packages.lock.json",
+          "sha256": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+          "path": "tools/validation/video-browser-retirement-probe/packages.lock.json",
+          "sha256": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePresenter.cs",
+          "sha256": "b467a5c2d3fedc6273791b9b823dbb59f0016ded077491e072005801a7f65ffe"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "src/Slfx77.Multitool.Core/packages.lock.json",
+          "bytes": 585,
+          "sha256": "dc0112232d7683d04d69bfcabb890a1a020c473a7476ed6aa2e553bb05720f9e"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "src/Slfx77.Multitool.Media/packages.lock.json",
+          "bytes": 1761,
+          "sha256": "725d91da97e6b3ff65c09aa657351f60bbef3af69661838f5386a3f890627177"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI/packages.lock.json",
+          "bytes": 13327,
+          "sha256": "47602abe44492cf764e3633d9dac1848fe2e8f082fc3ad2638e2f22d7d5d4348"
+        },
+        {
+          "root": "C:\\dev\\Multitool\\Multitool.Shared",
+          "path": "tests/Slfx77.Multitool.Media.Tests/packages.lock.json",
+          "bytes": 7870,
+          "sha256": "b911f9a3da002c6aefee8b219da8988daba5a15105aa7f70ef1023e895dda4e4"
+        }
+      ],
+      "project": "src/NeversoftMultitool/NeversoftMultitool.csproj",
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "sharedPinBefore": "6ba1b0ab1aab6322473ed8f2f922dce096d65045",
+      "warnings": 982,
+      "errors": 0,
+      "scopedDiagnostics": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeScenePresenter.cs(481,9): warning S108: Either remove or fill this block of code. [C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Slfx77.Multitool.WinUI.Direct3D12.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeScenePresenter.cs(769,27): warning S8949: Pass the 'this._adoptedCancellation' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly. [C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Slfx77.Multitool.WinUI.Direct3D12.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeScenePresenter.cs(810,17): warning S8949: Pass the 'this._adoptedCancellation' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly. [C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Slfx77.Multitool.WinUI.Direct3D12.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeScenePresenter.cs(976,31): warning S8949: Pass the 'this._adoptedCancellation' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly. [C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Slfx77.Multitool.WinUI.Direct3D12.csproj]"
+      ]
+    }
+  ],
+  "prebuildInvocation": {
+    "stage": "prebuild invocation",
+    "exitCode": 1,
+    "reason": "Windows build driver launched before yielding local pin preparation had produced windows-frozen.json",
+    "compilerExecuted": false,
+    "repair": "Awaited preparation completion; verified exact successor and all 28 prior locks before rerunning driver"
+  },
+  "payloads": {
+    "nativeLibraries": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "length": 599552,
+        "sha256": "b47cf3b63cfc68b428f0423e6dc6667a2f2d5117e41a883d20f2aed0d4ba1da8"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "length": 599040,
+        "sha256": "6d3d1281783d57836a9509685f238afc70352dcb70d38e2a255f5323c1dfdbb6"
+      }
+    ],
+    "consumerNativeCopy": {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "length": 599040,
+      "sha256": "6d3d1281783d57836a9509685f238afc70352dcb70d38e2a255f5323c1dfdbb6"
+    },
+    "application": {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+      "length": 33264640,
+      "sha256": "e6c42adcf2406fdf160b22106659a10ef4d848af84826464f3d22c18e3d1b471"
+    }
+  },
+  "review": {
+    "detectedDefects": [],
+    "independentReview": true,
+    "guiInteractionPerformed": false,
+    "scope": "additive overload, stable scene-attempt identity, adopted request capture, expired diagnostics and legacy API compatibility"
+  },
+  "behavior": [
+    "Existing overloads and readonly constructor localization/pickers retain legacy behavior.",
+    "New source/request services are captured before adapter preparation and never read from a replacement in catches.",
+    "Scene-choice diagnostics retain completion-task attempt identity after pending cleanup and operation advancement.",
+    "Inspection catches capture exact adopted source/identity/native request at entry.",
+    "Source reset, replacement, disposal and successor scene attempts expire their relevant scopes.",
+    "Expired display authority still reaches the diagnostic sink.",
+    "NMT passes its existing captured request.Status through one admission call."
+  ],
+  "preserved": [
+    "native preparation, geometry/material/shader policy",
+    "camera and compatibility fallback",
+    "source leases and decoder/native ownership",
+    "worker cancellation and drainage",
+    "application/CLI identifiers and resource catalogs",
+    "all inherited source/four staged deletions; README excluded"
+  ],
+  "remaining": [
+    "Native scene-choice/inspection fault, cleanup, replacement and reentrant interaction",
+    "Deliberate AWE/BMT and other applicable caller adoption after coordination",
+    "Retained existing presenter findings and repository diagnostic debt",
+    "Full M1-M6/TB1-TB6, fidelity, quality, licensing, platform and release gates"
+  ],
+  "notRun": [
+    "new GUI/GPU checks",
+    "new portable/CLI tests for unchanged portable code",
+    "clean recursive restore/publish",
+    "Linux/macOS checks"
+  ],
+  "cleanup": {
+    "logs": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\native-request-status-20261009\\shared-build-attempt1.log.gz",
+        "originalBytes": 382254,
+        "gzipBytes": 23422,
+        "freedBytes": 358832,
+        "roundTripByteVerified": true
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\native-request-status-20261009\\windows-build-attempt1.log.gz",
+        "originalBytes": 693091,
+        "gzipBytes": 34124,
+        "freedBytes": 658967,
+        "roundTripByteVerified": true
+      }
+    ],
+    "publishedDraftBytesRemoved": 785914,
+    "publishedDraftSha256": "0fdadb74f72ea9b7290d4e96ddc14079bab7f69fe05d5fb7858cc5cdf06e7dd2",
+    "freedBytes": 1803713,
+    "payloadCopiesRemoved": false,
+    "priorRejectedCleanupRetried": false
+  }
+}

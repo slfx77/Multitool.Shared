@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and Neversoft migration; deferred AWE acceptance | October8: NMT17030f26/handoffe87a6610 pin1129b70e; native static placed-DDM Levels integrated, six GUI checks pass. Picking/source replacement/capture and full program open. AWE01ad8c6 pin69c3d9f7. |
+| `foundation` | Shared foundation and Neversoft migration; deferred AWE acceptance | October8: Shared0070deaf ordered surfaces validated; NMT17030f26/handoffe87a6610 pin1129b70e unchanged. Ranked-depth/offset adoption and wider gates open. AWE01ad8c6 pin69c3d9f7. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,8 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Native ordered surfaces delivered - October 8:** Canonical Shared0070deaf executes existing opaque/masked DrawOrder through retained source-material pose/sample/presentation and native rendering. Inspection matches per-node submission and exact-depth cross-node winners, retaining cycling and original identities. Core Full320/0, final incremental native41/0, Windows919/0;269 distinct focused passes. Actual GPU27cases/592checks pass, six reviewed captures, exit0/stderr0, all8source leases released. Existing warning debt remains; no introduced final findings. Receipt/WORKING-STATE link23source/fourpayload hashes and about0.78MiB evidence. NMT17030f26/handoffe87a6610 retains pin1129b70e: ranked DDM normal offsets/view-depth behavior remain open, so admission stays closed. Runtime claims released; owned jobs/GUI terminal. Peer source/pins/staging preserved; no WSL, backups, corpus/payload copies or publication. Full program remains active.
 
 - **Native NMT Levels delivered - October 8:** NMT17030f26/handoffe87a6610 retains Shared1129b70e. Eligible static placed DDMs use the Shared native world presenter, camera and inspection in the existing Levels layout, preserving original placements, identity, source leases, 2D and export. Unsupported effects/ranked passes retain compatibility. Final Full-profile Windows344/0 and incremental portable314/0;60 focused passes/one explicit case unrun, no component findings. Six actual GUI checks pass; native Earth and compatibility controller renders are linked in the receipt/WORKING-STATE. Normal close observed, stderr empty; exit code unavailable. Foreground pointer input was refused, so actual picking/source reveal, loaded replacement and PNG export stay open alongside broader fidelity/quality/release. Runtime claims released; owned builds/tests/GUI terminal, staging and peer source/pins preserved. No WSL, backups, source/payload copies or publication; full program remains active.
 

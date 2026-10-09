@@ -1,0 +1,487 @@
+{
+  "schema": "shared-component-validation/1",
+  "component": "native-authored-draw-order",
+  "date": "2026-10-08",
+  "sourceCommit": "0070deaf0f0b094254f89f94d525764dc3312bdd",
+  "implementation": "committed",
+  "consumerIntegration": "not adopted; NMT pin1129b70e unchanged",
+  "acceptance": "focused portable and actual native raster probe passed; broader renderer/DDM parity open",
+  "builds": [
+    {
+      "profile": "Full",
+      "warnings": 320,
+      "errors": 0,
+      "log": "core.msbuild.txt",
+      "target": "Core.Tests"
+    },
+    {
+      "target": "Direct3D12.Tests",
+      "profile": "Full",
+      "errors": 0,
+      "log": "portable-final.msbuild.txt",
+      "warnings": 41,
+      "incremental": true
+    },
+    {
+      "profile": "Full",
+      "warnings": 919,
+      "errors": 0,
+      "log": "windows.msbuild.txt",
+      "target": "ControlGallery x64 Windows"
+    }
+  ],
+  "tests": {
+    "finalInspectionSubset": 35,
+    "distinctTotal": 269,
+    "core": 47,
+    "nativePolicy": 222,
+    "skipped": 0
+  },
+  "gpu": {
+    "checks": 592,
+    "leases": 0,
+    "cases": 27,
+    "sourceAcquisitions": 8,
+    "actualPointerGestures": "not exercised",
+    "process": {
+      "finishedUtc": "2026-10-09T01:18:32.6531593Z",
+      "exitCode": 0,
+      "pid": 65628
+    },
+    "sourceReleases": 8,
+    "crossNodeQueries": [
+      {
+        "case": "draw-order-cross-node-reversed",
+        "query": "coplanar-cross-node",
+        "x": 128,
+        "y": 68,
+        "faces": "Both",
+        "pixels": [
+          {
+            "node": 0,
+            "instancePlusOne": 1,
+            "trianglePlusOne": 1,
+            "depth": 0.22580644
+          },
+          {
+            "node": 1,
+            "instancePlusOne": 2,
+            "trianglePlusOne": 1,
+            "depth": 0.22580644
+          }
+        ],
+        "orderedOccurrences": [
+          0,
+          1
+        ],
+        "fenceBefore": 569,
+        "fenceSubmitted": 573,
+        "fenceCompleted": 573,
+        "rasterInspectionPassed": true
+      },
+      {
+        "case": "draw-order-cross-node-swapped",
+        "query": "coplanar-cross-node",
+        "x": 128,
+        "y": 68,
+        "faces": "Both",
+        "pixels": [
+          {
+            "node": 0,
+            "instancePlusOne": 1,
+            "trianglePlusOne": 1,
+            "depth": 0.22580644
+          },
+          {
+            "node": 1,
+            "instancePlusOne": 2,
+            "trianglePlusOne": 1,
+            "depth": 0.22580644
+          }
+        ],
+        "orderedOccurrences": [
+          1,
+          0
+        ],
+        "fenceBefore": 586,
+        "fenceSubmitted": 590,
+        "fenceCompleted": 590,
+        "rasterInspectionPassed": true
+      }
+    ],
+    "drawOrder": [
+      {
+        "case": "draw-order-opaque-reversed",
+        "png": "draw-order-opaque-reversed.png",
+        "width": 257,
+        "height": 129,
+        "expectedBgra": [
+          0,
+          0,
+          255,
+          255
+        ],
+        "actualBgra": [
+          0,
+          0,
+          255,
+          255
+        ],
+        "bgraSha256": "76377329824130f449641babf5938d67876acd2886c9dca788307b5c450b1947",
+        "pngSha256": "79de2ccbac3d7690a013d16103e8feb055d42cde281758b8e675fb53986943a0",
+        "fenceTarget": 501,
+        "fenceCompleted": 501
+      },
+      {
+        "case": "draw-order-opaque-swapped",
+        "png": "draw-order-opaque-swapped.png",
+        "width": 257,
+        "height": 129,
+        "expectedBgra": [
+          0,
+          255,
+          0,
+          255
+        ],
+        "actualBgra": [
+          0,
+          255,
+          0,
+          255
+        ],
+        "bgraSha256": "ba7039251527e290d140b95a5ad099dc739065b233b636e00ba7c146aa54851e",
+        "pngSha256": "c8a8101bde44aa7839461d8ca9f1b2f69b9f25a9cfdd06ddfbe7e74a6bf58ae2",
+        "fenceTarget": 518,
+        "fenceCompleted": 518
+      },
+      {
+        "case": "draw-order-mask-reversed",
+        "png": "draw-order-mask-reversed.png",
+        "width": 257,
+        "height": 129,
+        "expectedBgra": [
+          0,
+          0,
+          255,
+          255
+        ],
+        "actualBgra": [
+          0,
+          0,
+          255,
+          255
+        ],
+        "bgraSha256": "76377329824130f449641babf5938d67876acd2886c9dca788307b5c450b1947",
+        "pngSha256": "79de2ccbac3d7690a013d16103e8feb055d42cde281758b8e675fb53986943a0",
+        "fenceTarget": 535,
+        "fenceCompleted": 535
+      },
+      {
+        "case": "draw-order-mask-swapped",
+        "png": "draw-order-mask-swapped.png",
+        "width": 257,
+        "height": 129,
+        "expectedBgra": [
+          0,
+          255,
+          0,
+          255
+        ],
+        "actualBgra": [
+          0,
+          255,
+          0,
+          255
+        ],
+        "bgraSha256": "ba7039251527e290d140b95a5ad099dc739065b233b636e00ba7c146aa54851e",
+        "pngSha256": "c8a8101bde44aa7839461d8ca9f1b2f69b9f25a9cfdd06ddfbe7e74a6bf58ae2",
+        "fenceTarget": 552,
+        "fenceCompleted": 552
+      },
+      {
+        "case": "draw-order-cross-node-reversed",
+        "png": "draw-order-cross-node-reversed.png",
+        "width": 257,
+        "height": 129,
+        "expectedBgra": [
+          0,
+          0,
+          255,
+          255
+        ],
+        "actualBgra": [
+          0,
+          0,
+          255,
+          255
+        ],
+        "bgraSha256": "76377329824130f449641babf5938d67876acd2886c9dca788307b5c450b1947",
+        "pngSha256": "79de2ccbac3d7690a013d16103e8feb055d42cde281758b8e675fb53986943a0",
+        "fenceTarget": 569,
+        "fenceCompleted": 569
+      },
+      {
+        "case": "draw-order-cross-node-swapped",
+        "png": "draw-order-cross-node-swapped.png",
+        "width": 257,
+        "height": 129,
+        "expectedBgra": [
+          0,
+          255,
+          0,
+          255
+        ],
+        "actualBgra": [
+          0,
+          255,
+          0,
+          255
+        ],
+        "bgraSha256": "ba7039251527e290d140b95a5ad099dc739065b233b636e00ba7c146aa54851e",
+        "pngSha256": "c8a8101bde44aa7839461d8ca9f1b2f69b9f25a9cfdd06ddfbe7e74a6bf58ae2",
+        "fenceTarget": 586,
+        "fenceCompleted": 586
+      }
+    ],
+    "stderrBytes": 0
+  },
+  "earlierFailures": [
+    "First portable compile: new test uint[] indices mismatched ScenePrimitive int[]; corrected.",
+    "Introduced NativeSceneInput nested ternary and exact-depth equality warnings repaired; corrected portable reruns pass."
+  ],
+  "diagnostics": "Existing debt remains; existing SceneDrawOrder S3358 expression moved with unchanged behavior. No introduced final findings.",
+  "limits": [
+    "Only opaque/masked world ordering admitted. Sky and nonopaque declarations remain refused.",
+    "Equal-priority groups require one sort rule; undeclared draws use zero/Authored.",
+    "Ranked DDM normal offsets and view-depth behavior remain unimplemented; admission stays closed.",
+    "No new consumer GUI, real-game ranked parity, animated material, platform publish or release acceptance."
+  ],
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/ScenePoseEvaluator.cs",
+      "sha256": "3c3145a7569ec52756b40a892d37960b3d4251c5c0d36f40809d46c2d6522a68"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/ScenePresentationWorkspace.cs",
+      "sha256": "cf3c275d10e37a39035303b212b8f387fd07a64013604f0160e9d17113ef0df2"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneValidation.cs",
+      "sha256": "587af6bfb2bcacbbe00229c3262ff8866bc63169491f54112710d768584af9ba"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/SceneSampleEvaluator.cs",
+      "sha256": "1ebc9400d9ef9f7547c2da78c4f1d5b8445d402682f5148d24720a92076ae8d6"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawOrderAdmission.cs",
+      "sha256": "c92a50e4164ad0afe6c03a8d6bfc37a3e10589b0efcd0c89085ca59e4eb81f67"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInput.cs",
+      "sha256": "60b1b66f18457944287a9d226bd308873b2fe113cb3be5c559d3f82cc0c56583"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInspectionState.cs",
+      "sha256": "8b9bc1372254f31fcae41185dc3c7728e6533ecb59bfb477c108ca9b1cfecaad"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneMaterialAdmission.cs",
+      "sha256": "a6359121b51609a51900dbf5079980cc3b91de03a7f95ce928a4a17963dba8f9"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/PreparedScene.cs",
+      "sha256": "b766226b6c048a60588a3c9b643cf7386c1cb406f0f84bb567d69c9bdedab270"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneAnimatedMaterialSource.cs",
+      "sha256": "6f48802fa236f6c6e0e136bd4bd50c1a1d9e4f581371580051b2fa5c974abba8"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDrawOrder.cs",
+      "sha256": "b0b88b6b449f61d17f5385f885d0955ce48f59ac22a9e16a0b6e5e2f9b33e676"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePlaybackRenderer.cs",
+      "sha256": "ba79d91ea730baa60ff332043c46280f533264fda2c9c11f7986e82d8e8b6a17"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRasterInspectionResults.cs",
+      "sha256": "c0e3e82978be5e5c69ec442648260962882915ba550af6df1b1b87573de320ae"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs",
+      "sha256": "91ac73670bb1ebd35f482ae68cdcb6358f634abc0938f525ba43a982b2458be6"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/ScenePoseSourceSpaceTests.cs",
+      "sha256": "876b90ea2624a3b251f90f86c5c925054e16caea4f8a432cc05390952148c918"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/NativeSceneDrawOrderAdmissionTests.cs",
+      "sha256": "7bb402013efbd4a4263725ce07231f8800a1962c0c7bbd7fe6a3ca21e5394089"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/NativeSceneInputTests.cs",
+      "sha256": "d2502d281d5da681a6eccd653f42dabe7454c83f8b520bc9d580788d42926276"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/NativeSceneMaterialAdmissionTests.cs",
+      "sha256": "2a9369edf915ffad275641db9a3b90a282d2ecf74a1a17fb17ada0af7ba989cb"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/SceneAuthoredDrawOrderTests.cs",
+      "sha256": "16942696fe7d413c5a66734a7cebd044e60d1fbb01739665925ff24bd764e340"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/SceneRasterInspectionResultsTests.cs",
+      "sha256": "878428c9da66de970dab81e8f61af1f471618be70c345da9ea32bd4320d78523"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Slfx77.Multitool.WinUI.Direct3D12.Tests.csproj",
+      "sha256": "2190aea5be852afe850a463360b8647d7515f3da0c83f40d25e4165170ae939f"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Rendering/SceneDrawOrderProbeInputs.cs",
+      "sha256": "dc2d38f30090fad7daed16532445b85203df80068536e3eb7ca644c49ff71503"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Rendering/SceneRasterInspectionProbe.cs",
+      "sha256": "64da4663791726cedd37f317a0c2d8a1a5bbba13a499e65010b21e65a3e3a607"
+    }
+  ],
+  "payloads": [
+    {
+      "sha256": "4424fe5042fc29c10434153be36b158820d1243cba6ea5b68293f6669c517f40",
+      "bytes": 2635776,
+      "path": "tools/Slfx77.Multitool.ControlGallery/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.dll"
+    },
+    {
+      "sha256": "f0c273090a2f850d62fb4119da879fcf2bcc2a069cd6e5531e0ecc97520b35e9",
+      "bytes": 1493504,
+      "path": "tools/Slfx77.Multitool.ControlGallery/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.dll"
+    },
+    {
+      "sha256": "86e849236e92986bc419f11d939edaafbcd8c15161439d7db5c661fbef669ee6",
+      "bytes": 586752,
+      "path": "tools/Slfx77.Multitool.ControlGallery/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.dll"
+    },
+    {
+      "sha256": "830a6985a4262e4491471f4ec189c30e04df5abcd0c5f0997719b2809aefe3b0",
+      "bytes": 1957888,
+      "path": "tools/Slfx77.Multitool.ControlGallery/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.ControlGallery.dll"
+    }
+  ],
+  "artifacts": [
+    {
+      "sha256": "2bc206a1e96dd5dd48f3ed78ce76050dd67068e34f5940aed05010120054bfbc",
+      "bytes": 337,
+      "path": "TestOutput/ordered-surfaces-20261008/core-tests.txt"
+    },
+    {
+      "sha256": "94233c0270b573d705f38a30047ae61b349d90ed516b28a68620829d8bcc5cf1",
+      "bytes": 95648,
+      "path": "TestOutput/ordered-surfaces-20261008/core.msbuild.txt"
+    },
+    {
+      "sha256": "521fb30ea5eb49ba0331f012946efc03daadbb28e194cc425653097371e8fa47",
+      "bytes": 358,
+      "path": "TestOutput/ordered-surfaces-20261008/inspection-final-tests.txt"
+    },
+    {
+      "sha256": "2a821b8429e27e6e9e399c51b2d9340f632355fa2588d06bf143f08021777df7",
+      "bytes": 363,
+      "path": "TestOutput/ordered-surfaces-20261008/native-policy-tests.txt"
+    },
+    {
+      "sha256": "e3ec454089967dd7602df2526ed609554fb2221f80fd5c76943dd9a9882de69a",
+      "bytes": 15548,
+      "path": "TestOutput/ordered-surfaces-20261008/portable-corrected.msbuild.txt"
+    },
+    {
+      "sha256": "d6c20f75207012f2b34153d4dcbf7471d6056f4aee87a7eb28ced9d9b65ce84c",
+      "bytes": 15206,
+      "path": "TestOutput/ordered-surfaces-20261008/portable-final.msbuild.txt"
+    },
+    {
+      "sha256": "4749aa1a90c9d6154bb09f9f20e281bd992024f51cc78b68229b749ec8410a64",
+      "bytes": 141418,
+      "path": "TestOutput/ordered-surfaces-20261008/portable.msbuild.txt"
+    },
+    {
+      "sha256": "5b5305ab250e8df8ff348b918f9b6f1908352f1699a97a542e7a987a44ae918f",
+      "bytes": 334,
+      "path": "TestOutput/ordered-surfaces-20261008/presentation-tests.txt"
+    },
+    {
+      "sha256": "89be0e8abb73047867c56c3872e5bc6e314b48286ae22b9bd4bd33dc4d9686f7",
+      "bytes": 278408,
+      "path": "TestOutput/ordered-surfaces-20261008/windows.msbuild.txt"
+    },
+    {
+      "sha256": "3c868167ee768cb950945f0aaa35920f019c2697f1f8a47780770a9660e716a2",
+      "bytes": 56501,
+      "path": "TestOutput/ordered-surfaces-20261008/gpu/cleanup.json"
+    },
+    {
+      "sha256": "79de2ccbac3d7690a013d16103e8feb055d42cde281758b8e675fb53986943a0",
+      "bytes": 891,
+      "path": "TestOutput/ordered-surfaces-20261008/gpu/draw-order-cross-node-reversed.png"
+    },
+    {
+      "sha256": "c8a8101bde44aa7839461d8ca9f1b2f69b9f25a9cfdd06ddfbe7e74a6bf58ae2",
+      "bytes": 891,
+      "path": "TestOutput/ordered-surfaces-20261008/gpu/draw-order-cross-node-swapped.png"
+    },
+    {
+      "sha256": "79de2ccbac3d7690a013d16103e8feb055d42cde281758b8e675fb53986943a0",
+      "bytes": 891,
+      "path": "TestOutput/ordered-surfaces-20261008/gpu/draw-order-mask-reversed.png"
+    },
+    {
+      "sha256": "c8a8101bde44aa7839461d8ca9f1b2f69b9f25a9cfdd06ddfbe7e74a6bf58ae2",
+      "bytes": 891,
+      "path": "TestOutput/ordered-surfaces-20261008/gpu/draw-order-mask-swapped.png"
+    },
+    {
+      "sha256": "79de2ccbac3d7690a013d16103e8feb055d42cde281758b8e675fb53986943a0",
+      "bytes": 891,
+      "path": "TestOutput/ordered-surfaces-20261008/gpu/draw-order-opaque-reversed.png"
+    },
+    {
+      "sha256": "c8a8101bde44aa7839461d8ca9f1b2f69b9f25a9cfdd06ddfbe7e74a6bf58ae2",
+      "bytes": 891,
+      "path": "TestOutput/ordered-surfaces-20261008/gpu/draw-order-opaque-swapped.png"
+    },
+    {
+      "sha256": "fe5b805d6bab7cb60e4682eef3b5babfc0b383afab76e149f31c14b8f6a0b926",
+      "bytes": 7,
+      "path": "TestOutput/ordered-surfaces-20261008/gpu/pid.txt"
+    },
+    {
+      "sha256": "79ba12da46e2481a1d02aacbfd81070607bbe08694f2bea7b9fdf296584575dd",
+      "bytes": 90,
+      "path": "TestOutput/ordered-surfaces-20261008/gpu/process.json"
+    },
+    {
+      "sha256": "938ca8b955c7f20b9a51dda87918d1a1ee8b32555bf50ec9fb0cd4c87cc3c9ec",
+      "bytes": 81188,
+      "path": "TestOutput/ordered-surfaces-20261008/gpu/raster-inspection.json"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "path": "TestOutput/ordered-surfaces-20261008/gpu/stderr.txt"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "path": "TestOutput/ordered-surfaces-20261008/gpu/stdout.txt"
+    },
+    {
+      "sha256": "5e5cdb6491f7b94d9697531e81114de738cc7110f1ccf0c58ebb2fc0adc15608",
+      "bytes": 122948,
+      "path": "TestOutput/ordered-surfaces-20261008/gpu/trace.jsonl"
+    }
+  ]
+}

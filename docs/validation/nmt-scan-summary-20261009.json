@@ -1,0 +1,1302 @@
+{
+  "schemaVersion": 1,
+  "component": "NMT shared native Scan Summary",
+  "createdAtUtc": "2026-10-09T19:27:50.206875+00:00",
+  "requirements": [
+    "M2 shared native shell/dialog/layout/localization",
+    "M3 shared browser scan presentation/lifecycle",
+    "M6 scoped source-hashed callable reviews"
+  ],
+  "states": {
+    "sharedImplementation": "committed native virtualized dialog and adaptive row sizing",
+    "consumerIntegration": "committed NMT thin adapter and exact project-reference submodule adoption",
+    "acceptance": "scoped native Continue/normal-close/one-row visual checks pass; other checks remain open",
+    "releaseReadiness": "not established"
+  },
+  "commits": {
+    "sharedImplementation": "164b36c1d7e29542143c027f4af89612930897a9",
+    "sharedAdaptiveRows": "b9542a41c1dd9179ce6e2f846a6bb714f291c928",
+    "nmtAdapter": "bf94f6dc0a988bf635503e8a8d9b81599d9bc8cd",
+    "nmtPinAdoption": "70ca216e5fb9a2eb3d359e6d16f6c9082f5c7d2c",
+    "recordedAndWorkingSharedPin": "b9542a41c1dd9179ce6e2f846a6bb714f291c928"
+  },
+  "implementation": [
+    "Shared owns ContentDialog, constrained native ListView, immutable row templates, stable automation IDs, complete filename/reason accessibility and live existing-controller bindings.",
+    "NMT maps original scanner rows without changing rejection or Continue/Cancel/publication policy.",
+    "Adaptive native containers use Auto height, minimum56DIP, padding and top alignment; scroll viewport remains bounded.",
+    "Existing window localization/theme/source ownership retained; no application singleton/new source/navigation/player/decoder owner."
+  ],
+  "sources": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Dialogs\\ScanSummaryDialog.cs",
+      "bytes": 5177,
+      "sha256": "8c686b335f681577464d9bbae4b837734ed2b01f3501314ea15bc57008a7f3b6"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Dialogs\\ScanSummaryEntry.cs",
+      "bytes": 1371,
+      "sha256": "aaef3b52d41204ce19a25a6c84b463c57b086814504c8ab2fc1da6a328a6fcb2"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Dialogs\\ScanSummaryView.xaml",
+      "bytes": 3872,
+      "sha256": "a55bdc06880ef6466a943dc745f953f42518fca887e22e76b97fce60b8340981"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Dialogs\\ScanSummaryView.xaml.cs",
+      "bytes": 4204,
+      "sha256": "f5b80bd3fe2d2d4382eae881866cd6a4cbb4ab1182d86217de600b3a9db7530d"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Resources\\en-US.json",
+      "bytes": 33855,
+      "sha256": "7eedb587021ddea9a6684408f2efa688bb91da6b68d93fe2167587686e8162a5"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Helpers\\ScanSummaryDialog.cs",
+      "bytes": 2790,
+      "sha256": "9530a7e8b725154a876939d8c090b93d6844f585e432afe3b2d0b8087f5f9fbc"
+    }
+  ],
+  "frozenSourcesAndLocks": [
+    {
+      "root": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "src/Slfx77.Multitool.WinUI/Dialogs/ScanSummaryDialog.cs",
+      "bytes": 5177,
+      "sha256": "8c686b335f681577464d9bbae4b837734ed2b01f3501314ea15bc57008a7f3b6"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "src/Slfx77.Multitool.WinUI/Dialogs/ScanSummaryEntry.cs",
+      "bytes": 1371,
+      "sha256": "aaef3b52d41204ce19a25a6c84b463c57b086814504c8ab2fc1da6a328a6fcb2"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "src/Slfx77.Multitool.WinUI/Dialogs/ScanSummaryView.xaml",
+      "bytes": 3872,
+      "sha256": "a55bdc06880ef6466a943dc745f953f42518fca887e22e76b97fce60b8340981"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "src/Slfx77.Multitool.WinUI/Dialogs/ScanSummaryView.xaml.cs",
+      "bytes": 4204,
+      "sha256": "f5b80bd3fe2d2d4382eae881866cd6a4cbb4ab1182d86217de600b3a9db7530d"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Core/Resources/en-US.json",
+      "bytes": 33855,
+      "sha256": "7eedb587021ddea9a6684408f2efa688bb91da6b68d93fe2167587686e8162a5"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "src/NeversoftMultitool/App/Helpers/ScanSummaryDialog.cs",
+      "bytes": 2790,
+      "sha256": "9530a7e8b725154a876939d8c090b93d6844f585e432afe3b2d0b8087f5f9fbc"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "src/NeversoftMultitool/packages.lock.json",
+      "bytes": 25038,
+      "sha256": "09af5773a40f3173114ccaaef756132bbaf5368c8b8269ddae0cf5b240725fa0"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "tests/NeversoftMultitool.Tests/packages.lock.json",
+      "bytes": 10244,
+      "sha256": "109848538cca160e4c6b43366404120f31c00c22b2263820f065ce9e6a193ebc"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "tools/research/gbc/windows-level-route-oracle/packages.lock.json",
+      "bytes": 66,
+      "sha256": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/packages.lock.json",
+      "bytes": 567,
+      "sha256": "2a36ea8727fbcbd6dcc3353681fc9e3fae6938cb81f771cb08a12e828c91209d"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.DevTools/packages.lock.json",
+      "bytes": 1508,
+      "sha256": "e5cffbdcaa58337ec36014a42fdf5807f351cfeb5717576a859dc66773943265"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Blender/packages.lock.json",
+      "bytes": 818,
+      "sha256": "5adee23d7513f0190bac191edbc3af2839592215ae22df9026c428559f98a401"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/packages.lock.json",
+      "bytes": 635,
+      "sha256": "0d54c8bab2e303ce31e287352d001600111190bb59339c42288ce01000629c36"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media/packages.lock.json",
+      "bytes": 1710,
+      "sha256": "0819e94cae857d29bf428e4001ff58eace2739ae6fcd958aef3f82fcdd61152c"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12.Shaders/packages.lock.json",
+      "bytes": 2813,
+      "sha256": "59992d831053fa149fb9588585801762327ed88def2c97c9fe6195efbbda101e"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/packages.lock.json",
+      "bytes": 16644,
+      "sha256": "2371232aedfe698f181cd7e3abc36bde2e75e7d1a7249dd180719e848c68d3c2"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/packages.lock.json",
+      "bytes": 13327,
+      "sha256": "47602abe44492cf764e3633d9dac1848fe2e8f082fc3ad2638e2f22d7d5d4348"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.Core.Tests/packages.lock.json",
+      "bytes": 7069,
+      "sha256": "15dd1c956bb7da0107946f729f02b903495fbeffc265cb53d5557c98f6dbd9f1"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.DevTools.Tests/packages.lock.json",
+      "bytes": 6569,
+      "sha256": "06516fd745f8cf8d6ea5e82b2f98cde52c0080ccc08a9d816aad01a7b3eb9656"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.Media.Blender.Tests/packages.lock.json",
+      "bytes": 6904,
+      "sha256": "0fd84bc0745fb05b63cb868a2118baf6a5ed9ceec3f3988cac06d27a001ad7c6"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.Media.Tests/packages.lock.json",
+      "bytes": 7670,
+      "sha256": "93cf1588879a7f98963473ce2cfca221cac37f84191f7a42ea5e7295e11241da"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/packages.lock.json",
+      "bytes": 9601,
+      "sha256": "5960fb24651da936897583082b82ce984476cc5d1a61c312c6a91f06a1b184a5"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.WinUI.Tests/packages.lock.json",
+      "bytes": 5453,
+      "sha256": "1956c0e0d0d651d0981cf71ed768fbb787bad1961bd8c21f49685270886bbbf3"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/third_party/SharpGLTF/packages.lock.json",
+      "bytes": 61,
+      "sha256": "a29c6aa8cfb81874ff8bb78dc369d7416f28c9b8cc47e99592bfc019b20c41eb"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tools/Slfx77.Multitool.ControlGallery/packages.lock.json",
+      "bytes": 14954,
+      "sha256": "7bd917f1b0105f02bc1f0c52fa672b1c4204288cf7e55fbcb0c7745f0bb62eea"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tools/Slfx77.Multitool.NativeRendering.Sample/packages.lock.json",
+      "bytes": 17257,
+      "sha256": "06e6fd422ad8c1951707e060e611e36bc86582a6574d662aebe8b3ec8202135c"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tools/benchmarks/Selection/packages.lock.json",
+      "bytes": 133,
+      "sha256": "8a4749c8b68662cf582be4fa46e392ae4a2bebfd5c95c60db3e365106a7013bd"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tools/validation/neutral-scene-consumer/packages.lock.json",
+      "bytes": 981,
+      "sha256": "a43748e0dbdf58b4010ac4917cdd7e37d3a9e90011de5428f8a60d608c2471bb"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tools/validation/package-consumer/packages.lock.json",
+      "bytes": 976,
+      "sha256": "e23215db27ed745dbed65ef8f33c3c644cfbfdbb32e28063874080a862f134ab"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tools/validation/thumbnail-cache-worker/packages.lock.json",
+      "bytes": 133,
+      "sha256": "8a4749c8b68662cf582be4fa46e392ae4a2bebfd5c95c60db3e365106a7013bd"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Core/packages.lock.json",
+      "bytes": 585,
+      "sha256": "dc0112232d7683d04d69bfcabb890a1a020c473a7476ed6aa2e553bb05720f9e"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Media/packages.lock.json",
+      "bytes": 1761,
+      "sha256": "725d91da97e6b3ff65c09aa657351f60bbef3af69661838f5386a3f890627177"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "src/Slfx77.Multitool.WinUI/packages.lock.json",
+      "bytes": 13327,
+      "sha256": "47602abe44492cf764e3633d9dac1848fe2e8f082fc3ad2638e2f22d7d5d4348"
+    }
+  ],
+  "builds": [
+    {
+      "artifact": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-scan-summary-20261009\\shared-result.json",
+        "bytes": 728,
+        "sha256": "344d3d2403e88e15caca648887d7141ad5408ef506e4e7a955c3e02ce2b2b3e5"
+      },
+      "record": {
+        "command": [
+          "pwsh",
+          "-NoProfile",
+          "-File",
+          "tools/scripts/build.ps1",
+          "-Configuration",
+          "Release",
+          "-AnalyzerProfile",
+          "Full",
+          "-MaxNodes",
+          "1",
+          "-ShutdownAfter",
+          "-Project",
+          "src/Slfx77.Multitool.WinUI/Slfx77.Multitool.WinUI.csproj",
+          "-Property",
+          "Platform=x64",
+          "-BuildArgs",
+          "--no-restore"
+        ],
+        "exitCode": 0,
+        "startedAtUtc": "2026-10-09T18:48:00.691621+00:00",
+        "seconds": 113.114,
+        "manifestSha256": "7e85fac2a0f0339c4c9be9070007ed326a8faa519ab8b116219c53e667fa85d4",
+        "changedFrozenInputs": [],
+        "warnings": 543,
+        "errors": 0,
+        "logSha256": "f424dfc31e14f7b61e2cc3638c74facb2fe0679b5361dd459d596672ab89471a"
+      }
+    },
+    {
+      "artifact": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-scan-summary-20261009\\shared-v2-driver-failure.json",
+        "bytes": 451,
+        "sha256": "4d59fcdb1d4c6d36b048410d1a3fb59270393c7d7c144e99b9df6cf3e6bcae2b"
+      },
+      "record": {
+        "wrapperExitCode": 1,
+        "subprocessExitCode": null,
+        "reason": "Receipt publication TypeError: output prefix was shadowed by log TextIOWrapper; actual subprocess code was not retained.",
+        "buildSummary": {
+          "warnings": 104,
+          "errors": 0,
+          "msbuildTime": "00:00:54.76"
+        },
+        "logSha256": "351b5657fe5acd027580eb49459ba2f651e01160910cb82ad5656c6a285d5099",
+        "changedFrozenInputs": [],
+        "finalQualificationPending": true
+      }
+    },
+    {
+      "artifact": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-scan-summary-20261009\\shared-v3-result.json",
+        "bytes": 770,
+        "sha256": "4cbae722e4e384a51a0e7fba6b9cd9acb8f2bfe4119a5b9588715eb5929946c2"
+      },
+      "record": {
+        "command": [
+          "pwsh",
+          "-NoProfile",
+          "-File",
+          "tools/scripts/build.ps1",
+          "-Configuration",
+          "Release",
+          "-AnalyzerProfile",
+          "Full",
+          "-MaxNodes",
+          "1",
+          "-ShutdownAfter",
+          "-Project",
+          "src/Slfx77.Multitool.WinUI/Slfx77.Multitool.WinUI.csproj",
+          "-Property",
+          "Platform=x64",
+          "-BuildArgs",
+          "--no-restore",
+          "-p:BuildProjectReferences=false"
+        ],
+        "exitCode": 1,
+        "startedAtUtc": "2026-10-09T18:53:43.483629+00:00",
+        "seconds": 1.158,
+        "manifestSha256": "23a5a2f6bbf87f11b1f22c4cf26721d4403ffe27f29389dbc09ae0fe006b1859",
+        "changedFrozenInputs": [],
+        "warnings": null,
+        "errors": null,
+        "logSha256": "290d2339e6bc9c91022e5782e56dbff0a25599c587885ea3bf990a67d1ec6b8e"
+      }
+    },
+    {
+      "artifact": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-scan-summary-20261009\\shared-v4-result.json",
+        "bytes": 754,
+        "sha256": "c886effbc1b52322ae10ff96685cffd9c493df94fa4a0d5f620e99bfd9106335"
+      },
+      "record": {
+        "command": [
+          "pwsh",
+          "-NoProfile",
+          "-File",
+          "tools/scripts/build.ps1",
+          "-Configuration",
+          "Release",
+          "-AnalyzerProfile",
+          "Full",
+          "-MaxNodes",
+          "1",
+          "-ShutdownAfter",
+          "-Project",
+          "src/Slfx77.Multitool.WinUI/Slfx77.Multitool.WinUI.csproj",
+          "-Property",
+          "Platform=x64;BuildProjectReferences=false",
+          "-BuildArgs",
+          "--no-restore"
+        ],
+        "exitCode": 0,
+        "startedAtUtc": "2026-10-09T18:54:13.142436+00:00",
+        "seconds": 39.008,
+        "manifestSha256": "23a5a2f6bbf87f11b1f22c4cf26721d4403ffe27f29389dbc09ae0fe006b1859",
+        "changedFrozenInputs": [],
+        "warnings": 0,
+        "errors": 0,
+        "logSha256": "d28cdc4461644e145e8715b9b134ddb47d0d051720c0368a862c6e0975388d0b"
+      }
+    },
+    {
+      "artifact": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-scan-summary-20261009\\windows-v4-result.json",
+        "bytes": 776,
+        "sha256": "41ba3928e195f049b68da512e440cb61a0bf85add8ba9cb51e144c48e95d2b57"
+      },
+      "record": {
+        "command": [
+          "pwsh",
+          "-NoProfile",
+          "-File",
+          "tools/scripts/build.ps1",
+          "-Configuration",
+          "Release",
+          "-AnalyzerProfile",
+          "Full",
+          "-MaxNodes",
+          "1",
+          "-ShutdownAfter",
+          "-Project",
+          "src/NeversoftMultitool/NeversoftMultitool.csproj",
+          "-Framework",
+          "net10.0-windows10.0.19041.0",
+          "-Property",
+          "Platform=x64",
+          "-BuildArgs",
+          "--no-restore"
+        ],
+        "exitCode": 0,
+        "startedAtUtc": "2026-10-09T18:55:48.930618+00:00",
+        "seconds": 283.757,
+        "manifestSha256": "23a5a2f6bbf87f11b1f22c4cf26721d4403ffe27f29389dbc09ae0fe006b1859",
+        "changedFrozenInputs": [],
+        "warnings": 1088,
+        "errors": 0,
+        "logSha256": "9183411cf5a70050bd603bb8c1a4741052adce63911abfac0367180befd55ee0"
+      }
+    },
+    {
+      "artifact": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-scan-summary-20261009\\windows-v5-result.json",
+        "bytes": 804,
+        "sha256": "e57d4a7964fb2ef9faba0df7198b068c32763c362b76c6b39d46daf0c3b7eb8f"
+      },
+      "record": {
+        "command": [
+          "pwsh",
+          "-NoProfile",
+          "-File",
+          "tools/scripts/build.ps1",
+          "-Configuration",
+          "Release",
+          "-AnalyzerProfile",
+          "Full",
+          "-MaxNodes",
+          "1",
+          "-ShutdownAfter",
+          "-Project",
+          "src/NeversoftMultitool/NeversoftMultitool.csproj",
+          "-Framework",
+          "net10.0-windows10.0.19041.0",
+          "-Property",
+          "Platform=x64;BuildProjectReferences=false",
+          "-BuildArgs",
+          "--no-restore"
+        ],
+        "exitCode": 0,
+        "startedAtUtc": "2026-10-09T19:02:48.407680+00:00",
+        "seconds": 191.484,
+        "manifestSha256": "49f383c36cb92b144db117347baf634a9d3fae10eab32e8054ac49120a8e5d9b",
+        "changedFrozenInputs": [],
+        "warnings": 339,
+        "errors": 0,
+        "logSha256": "80076d28ad458fcec13fb9f584629193dd3e58a704c7f8a17483d8fae7141245"
+      }
+    },
+    {
+      "artifact": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-scan-summary-20261009\\shared-v6-result.json",
+        "bytes": 756,
+        "sha256": "5d35aacb53194c046f7ad801f9e2b357026abfe24ed877238d377f300ca1f1f7"
+      },
+      "record": {
+        "command": [
+          "pwsh",
+          "-NoProfile",
+          "-File",
+          "tools/scripts/build.ps1",
+          "-Configuration",
+          "Release",
+          "-AnalyzerProfile",
+          "Full",
+          "-MaxNodes",
+          "1",
+          "-ShutdownAfter",
+          "-Project",
+          "src/Slfx77.Multitool.WinUI/Slfx77.Multitool.WinUI.csproj",
+          "-Property",
+          "Platform=x64;BuildProjectReferences=false",
+          "-BuildArgs",
+          "--no-restore"
+        ],
+        "exitCode": 0,
+        "startedAtUtc": "2026-10-09T19:13:22.953390+00:00",
+        "seconds": 76.021,
+        "manifestSha256": "ca9b85fdf09e4441aec60fded6d870d23710b2c62cb27a484004b3528f06ee5d",
+        "changedFrozenInputs": [],
+        "warnings": 104,
+        "errors": 0,
+        "logSha256": "185da213a85bc79811cca748ab8a2c3e55b5a9dcef7a250b6bced344df161141"
+      }
+    },
+    {
+      "artifact": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-scan-summary-20261009\\windows-v7-result.json",
+        "bytes": 775,
+        "sha256": "50b69d085f69f08adbf6b22000a4ffa09b75b3e3cfb9b01385648d6fb2e2c94c"
+      },
+      "record": {
+        "command": [
+          "pwsh",
+          "-NoProfile",
+          "-File",
+          "tools/scripts/build.ps1",
+          "-Configuration",
+          "Release",
+          "-AnalyzerProfile",
+          "Full",
+          "-MaxNodes",
+          "1",
+          "-ShutdownAfter",
+          "-Project",
+          "src/NeversoftMultitool/NeversoftMultitool.csproj",
+          "-Framework",
+          "net10.0-windows10.0.19041.0",
+          "-Property",
+          "Platform=x64",
+          "-BuildArgs",
+          "--no-restore"
+        ],
+        "exitCode": 0,
+        "startedAtUtc": "2026-10-09T19:19:12.962855+00:00",
+        "seconds": 360.411,
+        "manifestSha256": "ca9b85fdf09e4441aec60fded6d870d23710b2c62cb27a484004b3528f06ee5d",
+        "changedFrozenInputs": [],
+        "warnings": 983,
+        "errors": 0,
+        "logSha256": "1fd0aab00dc7976530cc23399859ef02bb6dcc07c6395be88e04926d4261d663"
+      }
+    }
+  ],
+  "finalChangedFileDiagnostics": [],
+  "diagnosticLimits": [
+    "Warnings from packages and unchanged authored/imported code remain debt.",
+    "Original build introduced six warnings; immutable OneTime bindings and static callback repaired them.",
+    "Consumer IDE0011 braces warning repaired before final build.",
+    "No portable/full-suite/publish/platform qualification is claimed for this GUI-only extraction."
+  ],
+  "reviews": {
+    "shared": {
+      "schemaVersion": 1,
+      "component": "Shared native scan summary extraction",
+      "date": "2026-10-09",
+      "scope": "Only four new Shared dialog files and six en-US entries. No production tests/builds/GUI executed by this agent.",
+      "sourceFiles": [
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Dialogs/ScanSummaryDialog.cs",
+          "sha256": "8c686b335f681577464d9bbae4b837734ed2b01f3501314ea15bc57008a7f3b6"
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Dialogs/ScanSummaryEntry.cs",
+          "sha256": "aaef3b52d41204ce19a25a6c84b463c57b086814504c8ab2fc1da6a328a6fcb2"
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Dialogs/ScanSummaryView.xaml",
+          "sha256": "a55bdc06880ef6466a943dc745f953f42518fca887e22e76b97fce60b8340981"
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Dialogs/ScanSummaryView.xaml.cs",
+          "sha256": "f5b80bd3fe2d2d4382eae881866cd6a4cbb4ab1182d86217de600b3a9db7530d"
+        },
+        {
+          "path": "src/Slfx77.Multitool.Core/Resources/en-US.json",
+          "sha256": "7eedb587021ddea9a6684408f2efa688bb91da6b68d93fe2167587686e8162a5"
+        }
+      ],
+      "hashRule": "Whole-file SHA256 binds each row conservatively; no callable-span hash claimed.",
+      "inputs": {
+        "n": "unsupported entry count",
+        "V": "realized native visual nodes",
+        "d": "native visual-tree depth",
+        "f": "source filename characters",
+        "r": "reason characters",
+        "s": "formatted display characters",
+        "a": "captured format argument count",
+        "c": "embedded shared catalog entries/text"
+      },
+      "staticReview": {
+        "skills": [
+          "winui-design",
+          "winui-code-review"
+        ],
+        "sample": "Root fetched gallery-contentdialog-1; native XamlRoot/ContentDialog/awaited ShowAsync pattern reused.",
+        "checks": [
+          "Native constrained ListView; no nested ScrollViewer/eager row loop.",
+          "Explicit shared AwtTheme and standard rounded ContentDialog style; ThemeResource brushes.",
+          "Borrowed localization owner; live common captions/counts; source metadata raw.",
+          "Continue/Cancel and Primary default retained; pre-canceled admission throws; later cancellation returns false; managed queued Hide callback.",
+          "Entries cleared after native dialog completion; no source/decoder/owner disposal.",
+          "Stable dialog/list/count/realized command/ordinal row IDs; complete wrapping and accessible metadata; recycled metadata cleared.",
+          "Immutable source row bindings use explicit OneTime; changing common dialog language still uses the retained window controller.",
+          "Constructor wires one static native container callback before ItemsSource assignment; no owner capture or disposal requirement introduced."
+        ],
+        "pending": [
+          "Final actual NMT consumer build and repaired GUI/capture acceptance owned by root.",
+          "Long localized text, keyboard navigation, DPI and high-contrast acceptance remain unclaimed."
+        ],
+        "introducedDiagnostics": {
+          "firstSharedFull": "543 warnings, 0 errors (root-reported)",
+          "newWarnings": 6,
+          "types": [
+            "Four WMC1506 warnings: immutable row OneWay bindings",
+            "S2325 and CA1822: container callback can be static"
+          ],
+          "repair": "Root switched four immutable template bindings to explicit OneTime, removed the XAML event attribute, subscribed the static callback in the constructor.",
+          "validation": "Initial six introduced warnings and repairs remain recorded above. Final Shared-v6 Full has 104 warnings and 0 errors with unchanged frozen inputs. Final consumer build and repaired GUI acceptance remain pending."
+        },
+        "rowSizingRevision": {
+          "change": "XAML-only stock ListViewItem style: Height=Auto; MinHeight=56; Padding=8,4; horizontal content Stretch; vertical content Top. Native control template and virtualization retained.",
+          "sourceChange": "Only ScanSummaryView.xaml hash changes; every reviewed C# callable hash remains identical to v2.",
+          "staticFinding": "No additional actionable sizing flaw found. Auto height allows filename/reason wrapping beyond the minimum; the bounded list viewport can scroll instead of imposing a fixed row height.",
+          "qualification": "Very long metadata and DPI/keyboard behavior still need actual GUI acceptance. The existing MaxHeight200 applies to the list viewport, not a cap on each row.",
+          "cause": "Attempt 2 native assertions passed 2/0, but root visual review of the actual screenshot observed clipping. The visual defect caused this repair; the assertion results do not establish a visual pass.",
+          "guiAttempt2": {
+            "path": "C:/dev/Multitool/NeversoftMultitool/TestOutput/scan-summary-20261009/scan-summary-gui-attempt2-results.json",
+            "sha256": "1ca05557a97926b04b6058ef90fe8a9dadbe0dcc9ebc12bad45041c01819baba",
+            "passed": 2,
+            "failed": 0,
+            "visualDefect": "Root-inspected screenshot clipping; no visual pass claimed."
+          },
+          "sharedV6": {
+            "path": "TestOutput/nmt-scan-summary-20261009/shared-v6-result.json",
+            "sha256": "5d35aacb53194c046f7ad801f9e2b357026abfe24ed877238d377f300ca1f1f7",
+            "exitCode": 0,
+            "warnings": 104,
+            "errors": 0,
+            "changedFrozenInputs": [],
+            "scope": "Shared WinUI Full final XAML repair; actual result receipt read."
+          },
+          "consumerAndFinalGui": "Pending root verification; no completion claim."
+        }
+      },
+      "generatedCoverage": "Compiler-generated record equality/copy/printing/accessors and XAML/WinRT generated bindings excluded from authored callable claims; declarations are retained in this scope. Catalog entries contain no authored callable.",
+      "rowCount": 16,
+      "rows": [
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Dialogs/ScanSummaryDialog.cs",
+          "line": 26,
+          "member": "ShowIfNeeded",
+          "sourceHashBasis": "entire-file; any file change invalidates this row",
+          "sha256": "8c686b335f681577464d9bbae4b837734ed2b01f3501314ea15bc57008a7f3b6",
+          "review": "reviewed statically",
+          "time": "O(1) authored setup + O(V) realized command traversal; awaited human/native lifetime is unbounded",
+          "auxiliarySpace": "O(1) authored ownership; borrowed entries are not copied",
+          "outputSpace": "O(1) native dialog/view plus realized native rows",
+          "externalCosts": "Native XAML/style loading, collection projection, UI layout and ShowAsync; no source I/O",
+          "assumptions": "UI-thread caller; entries immutable for task lifetime. Native ItemsSource projection may allocate O(n), so bounded visual realization is not a claim that native collection bookkeeping is constant."
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Dialogs/ScanSummaryDialog.cs",
+          "line": 55,
+          "member": "ShowIfNeeded cancellation-registration lambda",
+          "sourceHashBasis": "entire-file; any file change invalidates this row",
+          "sha256": "8c686b335f681577464d9bbae4b837734ed2b01f3501314ea15bc57008a7f3b6",
+          "review": "reviewed statically",
+          "time": "O(1)",
+          "auxiliarySpace": "O(1) queued managed callback",
+          "outputSpace": "O(1) queue entry",
+          "externalCosts": "DispatcherQueue.TryEnqueue; queue latency belongs to native UI",
+          "assumptions": "Queue rejection during shutdown is handled by existing window lifetime; the caller drains operations before closing."
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Dialogs/ScanSummaryDialog.cs",
+          "line": 55,
+          "member": "ShowIfNeeded queued Hide lambda",
+          "sourceHashBasis": "entire-file; any file change invalidates this row",
+          "sha256": "8c686b335f681577464d9bbae4b837734ed2b01f3501314ea15bc57008a7f3b6",
+          "review": "reviewed statically",
+          "time": "O(1) authored call",
+          "auxiliarySpace": "O(1)",
+          "outputSpace": "none",
+          "externalCosts": "Native ContentDialog.Hide and close/event completion",
+          "assumptions": "Managed wrapper avoids marshaling a projected WinRT method delegate."
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Dialogs/ScanSummaryDialog.cs",
+          "line": 73,
+          "member": "OnDialogOpened",
+          "sourceHashBasis": "entire-file; any file change invalidates this row",
+          "sha256": "8c686b335f681577464d9bbae4b837734ed2b01f3501314ea15bc57008a7f3b6",
+          "review": "reviewed statically",
+          "time": "O(V)",
+          "auxiliarySpace": "O(d) recursive traversal stack",
+          "outputSpace": "none",
+          "externalCosts": "Delegated native visual traversal",
+          "assumptions": "Only this dialog's realized visual tree is visited."
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Dialogs/ScanSummaryDialog.cs",
+          "line": 80,
+          "member": "AssignCommandIdentifiers",
+          "sourceHashBasis": "entire-file; any file change invalidates this row",
+          "sha256": "8c686b335f681577464d9bbae4b837734ed2b01f3501314ea15bc57008a7f3b6",
+          "review": "reviewed statically",
+          "time": "O(V)",
+          "auxiliarySpace": "O(d)",
+          "outputSpace": "O(1) fixed command identifiers",
+          "externalCosts": "VisualTreeHelper native calls and dependency-property updates",
+          "assumptions": "V=realized visual nodes; d=native template depth. Exact standard PrimaryButton/CloseButton template names; actual GUI confirmation is pending."
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Dialogs/ScanSummaryEntry.cs",
+          "line": 14,
+          "member": "ScanSummaryEntry constructor",
+          "sourceHashBasis": "entire-file; any file change invalidates this row",
+          "sha256": "aaef3b52d41204ce19a25a6c84b463c57b086814504c8ab2fc1da6a328a6fcb2",
+          "review": "reviewed statically",
+          "time": "O(1)",
+          "auxiliarySpace": "O(1)",
+          "outputSpace": "O(1) entry; input strings borrowed",
+          "externalCosts": "Argument validation only",
+          "assumptions": "Does not copy, decode, normalize or localize source strings."
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Dialogs/ScanSummaryEntry.cs",
+          "line": 23,
+          "member": "FileName declaration / generated getter",
+          "sourceHashBasis": "entire-file; any file change invalidates this row",
+          "sha256": "aaef3b52d41204ce19a25a6c84b463c57b086814504c8ab2fc1da6a328a6fcb2",
+          "review": "reviewed statically",
+          "time": "O(1)",
+          "auxiliarySpace": "O(1)",
+          "outputSpace": "borrowed string reference",
+          "externalCosts": "none",
+          "assumptions": "Declaration reviewed; compiler-generated getter is accounted as generated."
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Dialogs/ScanSummaryEntry.cs",
+          "line": 26,
+          "member": "Reason declaration / generated getter",
+          "sourceHashBasis": "entire-file; any file change invalidates this row",
+          "sha256": "aaef3b52d41204ce19a25a6c84b463c57b086814504c8ab2fc1da6a328a6fcb2",
+          "review": "reviewed statically",
+          "time": "O(1)",
+          "auxiliarySpace": "O(1)",
+          "outputSpace": "borrowed string reference",
+          "externalCosts": "none",
+          "assumptions": "Declaration reviewed; compiler-generated getter is accounted as generated."
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Dialogs/ScanSummaryEntry.cs",
+          "line": 29,
+          "member": "Metadata getter",
+          "sourceHashBasis": "entire-file; any file change invalidates this row",
+          "sha256": "aaef3b52d41204ce19a25a6c84b463c57b086814504c8ab2fc1da6a328a6fcb2",
+          "review": "reviewed statically",
+          "time": "O(f+r)",
+          "auxiliarySpace": "O(1) excluding returned string",
+          "outputSpace": "O(f+r)",
+          "externalCosts": "String formatting/allocation",
+          "assumptions": "f/r=source filename/reason lengths; literal LF separator; original strings unmodified."
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Dialogs/ScanSummaryView.xaml.cs",
+          "line": 16,
+          "member": "ScanSummaryView constructor",
+          "sourceHashBasis": "entire-file; any file change invalidates this row",
+          "sha256": "f5b80bd3fe2d2d4382eae881866cd6a4cbb4ab1182d86217de600b3a9db7530d",
+          "review": "reviewed statically",
+          "time": "O(1) authored XAML initialization and static native-event registration",
+          "auxiliarySpace": "O(1)",
+          "outputSpace": "bounded authored control tree",
+          "externalCosts": "InitializeComponent parses XAML, shared theme/resources, template and native controls",
+          "assumptions": "Generated XAML/WinRT code is separately generated; no eager per-entry row loop. Native list owns a static callback; no new view/controller capture or external subscription."
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Dialogs/ScanSummaryView.xaml.cs",
+          "line": 23,
+          "member": "DialogStyle getter",
+          "sourceHashBasis": "entire-file; any file change invalidates this row",
+          "sha256": "f5b80bd3fe2d2d4382eae881866cd6a4cbb4ab1182d86217de600b3a9db7530d",
+          "review": "reviewed statically",
+          "time": "O(1) authored dictionary request",
+          "auxiliarySpace": "O(1)",
+          "outputSpace": "borrowed style",
+          "externalCosts": "Native ResourceDictionary lookup",
+          "assumptions": "Fixed known local key; AwtTheme explicitly merged; no application singleton."
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Dialogs/ScanSummaryView.xaml.cs",
+          "line": 29,
+          "member": "Initialize",
+          "sourceHashBasis": "entire-file; any file change invalidates this row",
+          "sha256": "f5b80bd3fe2d2d4382eae881866cd6a4cbb4ab1182d86217de600b3a9db7530d",
+          "review": "reviewed statically",
+          "time": "O(1) authored registrations",
+          "auxiliarySpace": "O(1)",
+          "outputSpace": "fixed live bindings and native projection",
+          "externalCosts": "ItemsSource projection/layout and first shared catalog load; delegated Bind formatting",
+          "assumptions": "Borrowed readonly entry list; no ToArray or per-item eager UI construction."
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Dialogs/ScanSummaryView.xaml.cs",
+          "line": 40,
+          "member": "ClearEntries",
+          "sourceHashBasis": "entire-file; any file change invalidates this row",
+          "sha256": "f5b80bd3fe2d2d4382eae881866cd6a4cbb4ab1182d86217de600b3a9db7530d",
+          "review": "reviewed statically",
+          "time": "O(1) authored assignment",
+          "auxiliarySpace": "O(1)",
+          "outputSpace": "none",
+          "externalCosts": "Native ItemsSource release/recycling, potentially O(n) bookkeeping and O(V) realized cleanup",
+          "assumptions": "Runs after ShowAsync completion/failed admission; source/list owner is not disposed."
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Dialogs/ScanSummaryView.xaml.cs",
+          "line": 48,
+          "member": "OnContainerContentChanging (static)",
+          "sourceHashBasis": "entire-file; any file change invalidates this row",
+          "sha256": "f5b80bd3fe2d2d4382eae881866cd6a4cbb4ab1182d86217de600b3a9db7530d",
+          "review": "reviewed statically",
+          "time": "O(f+r+log(n)) when realized; O(1) when recycled",
+          "auxiliarySpace": "O(1) excluding metadata",
+          "outputSpace": "O(f+r+log(n)) metadata and invariant ordinal ID",
+          "externalCosts": "Native automation/tooltip dependency-property updates",
+          "assumptions": "One realized row per notification; metadata is cleared on recycle; integer ID formatting uses invariant culture. Static callback uses only platform arguments and does not retain view/localization/source state."
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Dialogs/ScanSummaryView.xaml.cs",
+          "line": 74,
+          "member": "Bind",
+          "sourceHashBasis": "entire-file; any file change invalidates this row",
+          "sha256": "f5b80bd3fe2d2d4382eae881866cd6a4cbb4ab1182d86217de600b3a9db7530d",
+          "review": "reviewed statically",
+          "time": "O(1) registration plus immediate render",
+          "auxiliarySpace": "O(1) closure/borrowed immutable count arguments",
+          "outputSpace": "one retained formatter/binding",
+          "externalCosts": "Existing LocalizationController ownership and immediate formatting",
+          "assumptions": "Borrowed owner; no new DisplayLanguage, subscription or owner disposal."
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Dialogs/ScanSummaryView.xaml.cs",
+          "line": 78,
+          "member": "Bind catalog-renderer lambda",
+          "sourceHashBasis": "entire-file; any file change invalidates this row",
+          "sha256": "f5b80bd3fe2d2d4382eae881866cd6a4cbb4ab1182d86217de600b3a9db7530d",
+          "review": "reviewed statically",
+          "time": "O(s+a) display formatting after catalog initialization",
+          "auxiliarySpace": "O(a) formatting intermediates",
+          "outputSpace": "O(s) translated display string",
+          "externalCosts": "SharedStrings frozen catalog initialization is O(c) once; native display-property update via existing controller",
+          "assumptions": "s=rendered string length; a=captured argument count (0 or1 here); c=shared catalog size. Source filename/reason bypass this formatter."
+        }
+      ],
+      "revision": 3,
+      "supersedes": {
+        "path": "TestOutput/nmt-scan-summary-20261009/complexity-review-v2.json",
+        "sha256": "8a31435108b520a323fe1a02cad71e578c4169af9369a1acb2809508d7dfaf48",
+        "preserved": true
+      }
+    },
+    "nmtAdapter": {
+      "scope": "NMT thin scan decision adapter only",
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Helpers\\ScanSummaryDialog.cs",
+      "sourceHash": "9530a7e8b725154a876939d8c090b93d6844f585e432afe3b2d0b8087f5f9fbc",
+      "hashRule": "Entire-file hash conservatively invalidates every row on any file change",
+      "rows": [
+        {
+          "member": "ShowIfNeeded",
+          "inputVariables": [
+            "u = unsupportedFiles.Count"
+          ],
+          "time": "O(u) metadata adapter construction plus Shared native decision lifetime; no source I/O",
+          "auxiliarySpace": "O(u) new immutable row descriptors and one array; original filenames/reasons borrowed",
+          "externalCosts": "Existing root localization lookup and Shared dialog; no controller/session/lease ownership",
+          "assumptions": "UI-thread caller; source publication still guarded by existing callers",
+          "reviewStatus": "reviewed"
+        },
+        {
+          "member": "Select mapper local callback",
+          "time": "O(1) constructor/validation per row",
+          "auxiliarySpace": "O(1) row descriptor per call",
+          "assumptions": "Scanner fields are non-null; source strings retained unchanged",
+          "reviewStatus": "reviewed"
+        }
+      ],
+      "generated": "Existing positional record constructor, auto accessors, equality and copying are compiler-generated; no added processing implementation",
+      "staticReview": [
+        "No application singleton lookup; uses only existing XamlRoot.Content controller",
+        "No unsupported entries short-circuits before requiring root/context, retaining original semantics",
+        "Pre-admission cancellation preserved; Shared owns queued native dismissal",
+        "Old eager row/control construction is removed; scanners and caller publication ordering unchanged"
+      ],
+      "repair": "Only braces added for IDE0011; original review/source retained in adapter-review.json; bounds unchanged."
+    }
+  },
+  "native": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "result": {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\scan-summary-20261009\\scan-summary-gui-results.json",
+          "bytes": 70931,
+          "sha256": "b83bfeee3a9b123bf90e8245a71edc8fe471966a5de27b34869e769f1dbdf224"
+        },
+        "passed": 0,
+        "failed": 1,
+        "reached": 1,
+        "planned": 2,
+        "seconds": 9.6720617,
+        "failures": [
+          "Actual startup Scan Summary exposes the unsupported GIF before any decision: More than one visible owned Scan Summary exists."
+        ],
+        "capture": null,
+        "cleanup": {
+          "normalClose": true,
+          "exitCode": 0,
+          "processStarted": true,
+          "forceTermination": false,
+          "stderrBytes": 0,
+          "attempted": true,
+          "decisionSent": false,
+          "hwnd": "286527462",
+          "responsiblePid": 40428
+        },
+        "input": {
+          "exclusiveAfterShutdown": true,
+          "bytes": 66,
+          "unchanged": true
+        },
+        "preferences": {
+          "noPreferenceCommands": true,
+          "themeOrLanguageTouched": false,
+          "workflowBytesRestored": true
+        },
+        "visualReview": "not reached"
+      },
+      {
+        "attempt": 2,
+        "result": {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\scan-summary-20261009\\scan-summary-gui-attempt2-results.json",
+          "bytes": 78957,
+          "sha256": "1ca05557a97926b04b6058ef90fe8a9dadbe0dcc9ebc12bad45041c01819baba"
+        },
+        "passed": 2,
+        "failed": 0,
+        "reached": 2,
+        "planned": 2,
+        "seconds": 13.0984471,
+        "failures": [],
+        "capture": {
+          "hwnd": 159713738,
+          "visualReview": "Pending root review of actual dialog text/layout",
+          "sha256": "bfc69667bfe88a7b89f1afc2fbd93f88961ac257a11813263974c577d9b0c313",
+          "bytes": 74317,
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\scan-summary-20261009\\scan-summary-dialog.png"
+        },
+        "cleanup": {
+          "hwnd": "159713738",
+          "responsiblePid": 50648,
+          "exitCode": 0,
+          "forceTermination": false,
+          "decisionSent": true,
+          "stderrBytes": 0,
+          "normalClose": true,
+          "processStarted": true,
+          "attempted": true
+        },
+        "input": {
+          "unchanged": true,
+          "bytes": 66,
+          "exclusiveAfterShutdown": true
+        },
+        "preferences": {
+          "themeOrLanguageTouched": false,
+          "noPreferenceCommands": true,
+          "workflowBytesRestored": true
+        },
+        "visualReview": "clipped reason row; repair required"
+      },
+      {
+        "attempt": 3,
+        "result": {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\scan-summary-20261009\\scan-summary-gui-attempt3-results.json",
+          "bytes": 81929,
+          "sha256": "ca9ba7f8059bcc71e19b2fee5bea7e87d6a5613bff808bf91c2f3be2edd62a4e"
+        },
+        "passed": 2,
+        "failed": 0,
+        "reached": 2,
+        "planned": 2,
+        "seconds": 18.353417,
+        "failures": [],
+        "capture": {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\scan-summary-20261009\\scan-summary-dialog-attempt3.png",
+          "hwnd": 287182822,
+          "visualReview": "Pending root review of actual dialog text/layout",
+          "sha256": "0100c82ad7c82e3fd4e03e6b5f6dcb336ea32ccf6f5ae95200a97c3f15bd3d89",
+          "bytes": 116754
+        },
+        "cleanup": {
+          "processStarted": true,
+          "normalClose": true,
+          "attempted": true,
+          "hwnd": "287182822",
+          "stderrBytes": 0,
+          "forceTermination": false,
+          "decisionSent": true,
+          "responsiblePid": 28120,
+          "exitCode": 0
+        },
+        "input": {
+          "exclusiveAfterShutdown": true,
+          "unchanged": true,
+          "bytes": 66
+        },
+        "preferences": {
+          "noPreferenceCommands": true,
+          "workflowBytesRestored": true,
+          "themeOrLanguageTouched": false
+        },
+        "visualReview": "actual screenshot inspected: rounded dialog, filename and full reason visible, no row overlap or clipping"
+      }
+    ],
+    "manifest": {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\scan-summary-20261009\\scan-summary-gui-attempt3-manifest.json",
+      "bytes": 13482,
+      "sha256": "19386b262dd27993fe80ed16401d0140806ea5bed420877d8618588cddd357ff"
+    },
+    "runner": {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\scan-summary-20261009\\scan-summary-gui-attempt3.ps1",
+      "bytes": 29147,
+      "sha256": "9b46d1983b7f3fc651a0dc66a7e3bba988bd28d59de82600eb982ded2c0c314a"
+    },
+    "checks": [
+      {
+        "status": "PASS",
+        "name": "Actual startup Scan Summary exposes the unsupported GIF before any decision"
+      },
+      {
+        "status": "PASS",
+        "name": "Continue releases source action and navigation, followed by normal close and source release"
+      }
+    ],
+    "dialogGeometry": {
+      "hwnd": "287182822",
+      "dpi": 96,
+      "dpiAwareness": 2,
+      "pixelsPerDip": 1.0,
+      "coordinates": "Physical screen pixels from UIA; DIP = pixels *96 / GetDpiForWindow",
+      "requiredDpiAwareness": "Per-monitor aware (2); no assumed96DPI fallback",
+      "row": {
+        "helpText": "red-blue.gif\nInvalid standard image: Animated GIF requires an animation decoder.",
+        "runtimeId": "42:104203544:4:103",
+        "value": null,
+        "enabled": true,
+        "processId": 28120,
+        "id": "Dialog.ScanSummary.Entry.0",
+        "bounds": [
+          738.0,
+          495.0,
+          444.0,
+          56.0
+        ],
+        "type": "ControlType.ListItem",
+        "offscreen": false,
+        "name": "red-blue.gif\nInvalid standard image: Animated GIF requires an animation decoder."
+      },
+      "list": {
+        "helpText": "",
+        "runtimeId": "42:104203544:4:104",
+        "value": null,
+        "enabled": true,
+        "processId": 28120,
+        "id": "Dialog.ScanSummary.UnsupportedList",
+        "bounds": [
+          738.0,
+          495.0,
+          444.0,
+          56.0
+        ],
+        "type": "ControlType.List",
+        "offscreen": false,
+        "name": "Unsupported files and scan reasons"
+      },
+      "metadata": [
+        {
+          "helpText": "",
+          "runtimeId": "42:104203544:4:100",
+          "value": null,
+          "enabled": true,
+          "processId": 28120,
+          "id": "",
+          "bounds": [
+            746.0,
+            499.0,
+            428.0,
+            19.0
+          ],
+          "type": "ControlType.Text",
+          "offscreen": false,
+          "name": "red-blue.gif"
+        },
+        {
+          "helpText": "",
+          "runtimeId": "42:104203544:4:101",
+          "value": null,
+          "enabled": true,
+          "processId": 28120,
+          "id": "",
+          "bounds": [
+            746.0,
+            522.0,
+            428.0,
+            19.0
+          ],
+          "type": "ControlType.Text",
+          "offscreen": false,
+          "name": "Invalid standard image: Animated GIF requires an animation decoder."
+        }
+      ],
+      "minimumHeightDip": 56.0,
+      "actualHeightDip": 56.0,
+      "containmentTolerancePhysicalPixels": 1.0,
+      "failures": [],
+      "glyphRanges": "Not measured; text-peer rectangles do not prove unclipped glyphs. Actual screenshot needs review."
+    },
+    "release": {
+      "dialogGone": true,
+      "main": {
+        "openFolder": {
+          "helpText": "",
+          "runtimeId": "42:104203544:4:53",
+          "value": null,
+          "enabled": true,
+          "processId": 28120,
+          "id": "Explore.OpenFolder",
+          "bounds": [
+            1499.0,
+            108.0,
+            40.0,
+            48.0
+          ],
+          "type": "ControlType.Button",
+          "offscreen": false,
+          "name": "Open folder..."
+        },
+        "bitmapNavigation": {
+          "helpText": "",
+          "runtimeId": "42:104203544:4:19",
+          "value": null,
+          "enabled": true,
+          "processId": 28120,
+          "id": "Explore.AssetKind.RleBitmaps",
+          "bounds": [
+            247.0,
+            345.0,
+            216.0,
+            36.0
+          ],
+          "type": "ControlType.ListItem",
+          "offscreen": false,
+          "name": "Bitmaps"
+        },
+        "source": {
+          "helpText": "",
+          "runtimeId": "42:104203544:4:51",
+          "value": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\bitmap-gif-frames-20261009\\gui-input",
+          "enabled": true,
+          "processId": 28120,
+          "id": "Explore.SourcePath",
+          "bounds": [
+            534.0,
+            116.0,
+            883.0,
+            32.0
+          ],
+          "type": "ControlType.Edit",
+          "offscreen": false,
+          "name": "Open a folder, archive, or ROM to browse its data, maps, and assets."
+        }
+      }
+    },
+    "cleanup": {
+      "processStarted": true,
+      "normalClose": true,
+      "attempted": true,
+      "hwnd": "287182822",
+      "stderrBytes": 0,
+      "forceTermination": false,
+      "decisionSent": true,
+      "responsiblePid": 28120,
+      "exitCode": 0
+    },
+    "source": {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\bitmap-gif-frames-20261009\\gui-input\\red-blue.gif",
+      "bytes": 66,
+      "sha256": "a161c8549eec29418b5aae2dac59df3d45ae9baa3955323f5d183267b7ff8406"
+    },
+    "capture": {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\scan-summary-20261009\\scan-summary-dialog-attempt3.png",
+      "bytes": 116754,
+      "sha256": "0100c82ad7c82e3fd4e03e6b5f6dcb336ea32ccf6f5ae95200a97c3f15bd3d89"
+    },
+    "visualReviewedBy": "Foundation root viewed actual final PNG",
+    "attemptLimitReached": true,
+    "automaticFurtherRun": false
+  },
+  "payloads": [
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.exe",
+      "bytes": 492032,
+      "sha256": "6a323e2912056e1babf50abdee8dfa40c0b602789b32c0b431713cc6905d5dd8"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "bytes": 33232384,
+      "sha256": "f6b05b88e4b4dc0b8f2d4a4d03a0c4f91216f104f19f9c517ca0e53d4d66c94f"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.dll",
+      "bytes": 2658816,
+      "sha256": "c4c1e4cdf69bdac16a6477b5b45705cb04334247035ac4db2b5c7f374c9f4f53"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.dll",
+      "bytes": 1496576,
+      "sha256": "a1314e33b7128242646df04b92d260d3d73c1e7c40c91812b15dfe38feadfdc3"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll",
+      "bytes": 1058304,
+      "sha256": "e529f523408a76315aa6b4726eaa133cb16d08950385b6cbe0e36a7c2f8fcb04"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "bytes": 596992,
+      "sha256": "2bbeac72a82f71480a956fadbc91ba15a457f9dd66729add6ea9648662779a41"
+    }
+  ],
+  "resources": [
+    {
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/obj/x64/Release/net10.0-windows10.0.19041.0/Dialogs/ScanSummaryView.xbf",
+      "bytes": 2042,
+      "sha256": "a70b1280659ecb5b5cdd4bbea0dd25a23c546da4d99ca1ea8842115be299d8bc",
+      "role": "scanSummaryXbf"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.pri",
+      "bytes": 28352,
+      "sha256": "3d40b03a59014cd2f466b2e49d6ef6fa407e4cd70f484e91b4c3bd5a0dcbe77f",
+      "role": "sharedWinUiPri"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.pri",
+      "bytes": 2327712,
+      "sha256": "a779c2cb926e5fb7d140dff33ccfb2f29f88e0d6f2a638d2c9feb2e802ddd758",
+      "role": "applicationPri"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI/Dialogs/ScanSummaryView.xaml",
+      "bytes": 4059,
+      "sha256": "ef5d6560e28d831a68cf7f10844d2f627f143371454cc254844906f6c66104dc",
+      "role": "copiedScanSummaryXaml"
+    }
+  ],
+  "compiledXamlCorrespondence": {
+    "scope": "Adaptive native Scan Summary row sizing",
+    "canonicalCommit": "b9542a41c1dd9179ce6e2f846a6bb714f291c928",
+    "xamlSourceSha256": "a55bdc06880ef6466a943dc745f953f42518fca887e22e76b97fce60b8340981",
+    "sourceCheckoutWriteAtUtc": "2026-10-09T19:19:12.997479+00:00",
+    "consumerXbfWriteAtUtc": "2026-10-09T19:21:17.562637+00:00",
+    "notes": [
+      "Fetch/checkout tool initially yielded a running shell session; consumer driver was started before its completion was polled. Source hash equality was observed while dependency compilation was in progress. Later compiled XBF correspondence proves the repaired asset was compiled; do not claim fully sequential pre-build pin admission."
+    ],
+    "compiledAssets": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\obj\\x64\\Release\\net10.0-windows10.0.19041.0\\Dialogs\\ScanSummaryView.xbf",
+        "bytes": 2042,
+        "sha256": "a70b1280659ecb5b5cdd4bbea0dd25a23c546da4d99ca1ea8842115be299d8bc"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\obj\\x64\\Release\\net10.0-windows10.0.19041.0\\Dialogs\\ScanSummaryView.xbf",
+        "bytes": 2042,
+        "sha256": "a70b1280659ecb5b5cdd4bbea0dd25a23c546da4d99ca1ea8842115be299d8bc"
+      }
+    ]
+  },
+  "limits": [
+    "One actual row at96DPI does not establish large-list virtualization performance or other DPI/keyboard/theme/high-contrast/long-string cases.",
+    "Live language bindings implemented but dialog language switching not exercised.",
+    "Cancel/reopen, cancellation while dialog is open, loaded source replacement and injected cleanup failures remain open.",
+    "Default Textures animated-GIF rejection and awaited modal were actually observed; no GIF frame-selector interaction or fourth GIF-batch acceptance claim.",
+    "Private corpus/fidelity/quality/platform/licensing/clean recursive release obligations remain open."
+  ],
+  "preservation": [
+    "Four original staged NMT SampleGenerator deletions and unrelated source/locks/licenses are preserved.",
+    "Only canonical Shared was authored; clean consumer submodule deliberately checked out exact commit.",
+    "No new corpus, fixture, payload copy, clone, backup, WSL, push, package or release."
+  ],
+  "nextImplementation": "Bounded WAV pass-through conversion using existing Shared staged-stream export and source OpenRead; preserve original RIFF bytes/unknown chunks/cues, prepared payload precedence and source==destination behavior. Read-only diagnosis only; not yet claimed or implemented."
+}

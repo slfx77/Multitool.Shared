@@ -1,0 +1,786 @@
+{
+  "recordedUtc": "2026-10-09T10:13:12.933094+00:00",
+  "applicationCommit": "dc909ca597f4fbceca9d4c1bf9d2657bc99846a8",
+  "sharedPin": "09f6610ca10afb936c926e3ad578a0fbe92de201",
+  "source": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Archives/PakArchive.cs",
+      "bytes": 48037,
+      "sha256": "5aa1a0eccfb5dd88ae3fd5825c0521b7b4fadf7c0c456cbe5b810135fb6c9444",
+      "committedContentSha256": "2f10433c1464e908f4cfa720b9d093987c4b8e0a66f3e681f6fa582fa1c826c4"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Archives/PakArchiveData.cs",
+      "bytes": 4454,
+      "sha256": "c1cce821ddc8a84bc3005ccd3d137cc00c4bb84e8aa8c3f5a171380e5a8e27a9",
+      "committedContentSha256": "88bbbfce058d778a1cb7e184946e45d59fd9968282a83e71ec649f9655a44d53"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Archives/PakArchivePreparation.cs",
+      "bytes": 6370,
+      "sha256": "925632a7d04bbbe83fa7da48f4887c443d84b7c028c6d7e5b354e68757e24f5a",
+      "committedContentSha256": "980e6b24416f5d4d0ea4b1e553d946620c9bbb936fb3d7bd2cb0da0776290370"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Archives/RetainedArchiveInput.cs",
+      "bytes": 19104,
+      "sha256": "0b73a36585f89bb20a27ff0f1f9a5aed89588b2896709dad0761c3003a21a52c",
+      "committedContentSha256": "0b73a36585f89bb20a27ff0f1f9a5aed89588b2896709dad0761c3003a21a52c"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/ArchiveExtractorTab.xaml.cs",
+      "bytes": 27582,
+      "sha256": "4b86e5d4397e6d05cc146c55dd8199c43b8b01cb7d766dd290132dc957c1b491",
+      "committedContentSha256": "fe531e8cec75ca4ea437ec5a8f2f5155504372357484e235750bb4482e720957"
+    },
+    {
+      "path": "src/NeversoftMultitool/CLI/ArchiveCommand.cs",
+      "bytes": 24820,
+      "sha256": "b631c776cfba8f141606e393f09505b101144a11b77c7d2073a44c043b4dfab4",
+      "committedContentSha256": "b631c776cfba8f141606e393f09505b101144a11b77c7d2073a44c043b4dfab4"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/PakRetainedArchiveFixture.cs",
+      "bytes": 9490,
+      "sha256": "0f53890e00af68c5f11c91bafed50c27712b63372840ceff13dc21f292729130",
+      "committedContentSha256": "0f53890e00af68c5f11c91bafed50c27712b63372840ceff13dc21f292729130"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/PakRetainedStreamingTests.cs",
+      "bytes": 30243,
+      "sha256": "9e66f55a5de7ae9f063b69e793cc92e0e01e3a03eb884fcc5b3b1e19d4b7e87b",
+      "committedContentSha256": "9e66f55a5de7ae9f063b69e793cc92e0e01e3a03eb884fcc5b3b1e19d4b7e87b"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/RetainedPakCommandTests.cs",
+      "bytes": 12903,
+      "sha256": "58dfb2b7b7c56db3f911b6a883abfe6abcf5b5c97139a981599e3ca99f63e9d8",
+      "committedContentSha256": "58dfb2b7b7c56db3f911b6a883abfe6abcf5b5c97139a981599e3ca99f63e9d8"
+    }
+  ],
+  "payloads": [
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "bytes": 33216512,
+      "sha256": "d2dd48061e5816a9e34920fa99797bcc0ed0c93f681fb3c2d5b4b08e01914087"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.dll",
+      "bytes": 2640896,
+      "sha256": "dcb831da8ecdb4b0bb1bfd78b6335b319e96621911ee109af69c428b439a1f36"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.dll",
+      "bytes": 1494528,
+      "sha256": "17cb79f3d6f596c73b62c858448d377bf08c949839503cd7f705e2ad038f61e1"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+      "bytes": 31976448,
+      "sha256": "d3b2994f13052efe5a56c8117ff6e0371c6a92ee07aebf7c404b6168fac16c86"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+      "bytes": 9435136,
+      "sha256": "7876b357835a2aa6bab402a84a5ca0a2af0860dc564912c963883f631d0b5b40"
+    }
+  ],
+  "originalFixtures": [
+    {
+      "path": "Sample/Builds/Tony Hawk's American Wasteland (2005-8-22, PS2 - Final)/DATAP/pak/dbgq.pak.ps2",
+      "bytes": 1008,
+      "sha256": "1d2d1a20a770519c97c490cc1dd2978a5df1e1cb59f658cc6cb7ed72fb62ecaa"
+    },
+    {
+      "path": "Sample/Builds/Tony Hawk's American Wasteland (2005-8-22, PS2 - Final)/DATAP/pak/dbgq.pab.ps2",
+      "bytes": 266096,
+      "sha256": "e465a7817930610a8b3907168c3e8ead539dec0e500d1a45fa8b787a820c9065"
+    },
+    {
+      "path": "Sample/Builds/Tony Hawk's American Wasteland (2005-8-22, GC - Final)/worlds/worldzones/z_world/z_world.apk.ngc",
+      "bytes": 2848,
+      "sha256": "0492b56baaa0a17feb60bc52d4e0a6c5cb3e00830a2127df37329f0c624e835b"
+    },
+    {
+      "path": "Sample/Builds/Tony Hawk's American Wasteland (2005-8-22, GC - Final)/worlds/worldzones/z_world/z_world.mpk.ngc",
+      "bytes": 384,
+      "sha256": "eb9766e99f24908a9ea45293045303b8666d72817d1823e25653b094b5ee2ef9"
+    },
+    {
+      "path": "Sample/Builds/Tony Hawk's Project 8 (2006-11-7, X360 - Final)/DATA/COMPRESSED/PAK/dbgq.pak.xen",
+      "bytes": 86,
+      "sha256": "143ab4edbd4c8f9bf0649d206d712839461dde31092d8d2b3e8c62f4aa43230c"
+    },
+    {
+      "path": "Sample/Builds/Tony Hawk's Project 8 (2006-11-7, X360 - Final)/DATA/COMPRESSED/PAK/dbgq.pab.xen",
+      "bytes": 149156,
+      "sha256": "b64419c44d156106721795e391a4424756749accb9e395eff1ffceff517cca8c"
+    },
+    {
+      "path": "Sample/Builds/Tony Hawk's American Wasteland (2005-10-29, X360 - Final)/Compressed/Pak/dbgq.pak.xen",
+      "bytes": 675,
+      "sha256": "59e195bdd9bef8cd3c0c19ae9d4c63418c0889a84c8dfa7e57539dfc20b29a32"
+    },
+    {
+      "path": "Sample/Builds/Tony Hawk's American Wasteland (2005-10-29, X360 - Final)/Compressed/Pak/dbgq.pab.xen",
+      "bytes": 147229,
+      "sha256": "4105f01fdd572c3a1d2e68ee25a550be56ddf4feeb902eb03cdc68b6feaf8ae0"
+    }
+  ],
+  "builds": {
+    "windows-1": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 184.44,
+      "warnings": 349,
+      "errors": 0
+    },
+    "windows-2": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 114.445,
+      "warnings": 344,
+      "errors": 0
+    },
+    "portable-1": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Framework",
+        "net10.0",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 147.172,
+      "warnings": 942,
+      "errors": 0
+    },
+    "portable-2": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Framework",
+        "net10.0",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 52.485,
+      "warnings": 623,
+      "errors": 0
+    },
+    "portable-3": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Framework",
+        "net10.0",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 47.796,
+      "warnings": 622,
+      "errors": 0
+    }
+  },
+  "tests": {
+    "tests-1": {
+      "command": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakRetainedStreamingTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakArchiveTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakArchiveExtractionIntegrityTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakArchiveExtractionPathTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakArchiveXenTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakArchiveMetadataTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.NgcPakArchiveTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakNameCollisionTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.ArchiveExtractionOperationTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.ArchiveExtractorRouteTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.RetainedZipInputTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.SingleInputArchiveStreamingTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.WadRetainedStreamingTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.CLI.ArchiveCommandTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.CLI.RetainedPakCommandTests"
+      ],
+      "exitCode": 0,
+      "seconds": 6.049,
+      "total": 155,
+      "failed": 0,
+      "succeeded": 126,
+      "skipped": 29
+    },
+    "corpus-1": {
+      "command": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+        "--explicit",
+        "only",
+        "--filter-method",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakRetainedStreamingTests.OriginalCompactPairsPreserveLayoutAndPayloads"
+      ],
+      "exitCode": 0,
+      "seconds": 5.971,
+      "total": 4,
+      "failed": 0,
+      "succeeded": 4,
+      "skipped": 0
+    },
+    "final-tests-1": {
+      "command": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakRetainedStreamingTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.CLI.RetainedPakCommandTests"
+      ],
+      "exitCode": 0,
+      "seconds": 3.578,
+      "total": 29,
+      "failed": 0,
+      "succeeded": 25,
+      "skipped": 4
+    },
+    "corpus-2": {
+      "command": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+        "--explicit",
+        "only",
+        "--filter-method",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakRetainedStreamingTests.OriginalCompactPairsPreserveLayoutAndPayloads"
+      ],
+      "exitCode": 0,
+      "seconds": 3.604,
+      "total": 4,
+      "failed": 0,
+      "succeeded": 4,
+      "skipped": 0
+    },
+    "final-tests-2": {
+      "command": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakRetainedStreamingTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.CLI.RetainedPakCommandTests"
+      ],
+      "exitCode": 0,
+      "seconds": 3.528,
+      "total": 29,
+      "failed": 0,
+      "succeeded": 25,
+      "skipped": 4
+    },
+    "corpus-3": {
+      "command": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+        "--explicit",
+        "only",
+        "--filter-method",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakRetainedStreamingTests.OriginalCompactPairsPreserveLayoutAndPayloads"
+      ],
+      "exitCode": 0,
+      "seconds": 3.54,
+      "total": 4,
+      "failed": 0,
+      "succeeded": 4,
+      "skipped": 0
+    }
+  },
+  "distinctPassedCases": 130,
+  "gui": {
+    "checks": [
+      {
+        "status": "PASS",
+        "name": "Bounded independent fixtures and fresh TestOutput destinations"
+      },
+      {
+        "status": "PASS",
+        "name": "Navigate to independent Archive Extractor"
+      },
+      {
+        "status": "PASS",
+        "name": "original-ps2-dbgq retained primary listing, untouched companion, type and count"
+      },
+      {
+        "status": "PASS",
+        "name": "original-ps2-dbgq explicit TestOutput destination and replaced-source retirement"
+      },
+      {
+        "status": "PASS",
+        "name": "original-ps2-dbgq complete exact output against independent oracle"
+      },
+      {
+        "status": "PASS",
+        "name": "original-gc-z-world retained primary listing, untouched companion, type and count"
+      },
+      {
+        "status": "PASS",
+        "name": "original-gc-z-world explicit TestOutput destination and replaced-source retirement"
+      },
+      {
+        "status": "PASS",
+        "name": "original-gc-z-world complete exact output against independent oracle"
+      },
+      {
+        "status": "PASS",
+        "name": "Both original PAK pairs remain byte-identical"
+      },
+      {
+        "status": "PASS",
+        "name": "One final PAK capture"
+      }
+    ],
+    "oracle": {
+      "fixtures": [
+        {
+          "path": "Sample/Builds/Tony Hawk's American Wasteland (2005-8-22, PS2 - Final)/DATAP/pak/dbgq.pak.ps2",
+          "bytes": 1008,
+          "sha256": "1d2d1a20a770519c97c490cc1dd2978a5df1e1cb59f658cc6cb7ed72fb62ecaa",
+          "label": "original-ps2-dbgq",
+          "archiveType": "PAK",
+          "entryCount": 5,
+          "entries": [
+            {
+              "name": "scripts/game/sounds/zone_sounds.qb.ps2",
+              "typeHash": "A7F505C4",
+              "nameHash": "AFA35A6F",
+              "headerOffset": 0,
+              "flags": "00000020",
+              "offset": 0,
+              "source": "Sample/Builds/Tony Hawk's American Wasteland (2005-8-22, PS2 - Final)/DATAP/pak/dbgq.pab.ps2",
+              "bytes": 16524,
+              "sha256": "01da2d28e5ba6357bf414dc9713329d0f99f5c6a4f410ba0dd1fe656520ff856",
+              "relativePath": "dbgq.pak/scripts/game/sounds/zone_sounds.qb.ps2"
+            },
+            {
+              "name": "scripts/game/sounds/global_sounds.qb.ps2",
+              "typeHash": "A7F505C4",
+              "nameHash": "5462B228",
+              "headerOffset": 192,
+              "flags": "00000020",
+              "offset": 16528,
+              "source": "Sample/Builds/Tony Hawk's American Wasteland (2005-8-22, PS2 - Final)/DATAP/pak/dbgq.pab.ps2",
+              "bytes": 9476,
+              "sha256": "3b5a5cfe0f1e745e1e61136459602b3eec8ce8890fc560c81c09588f715da4b7",
+              "relativePath": "dbgq.pak/scripts/game/sounds/global_sounds.qb.ps2"
+            },
+            {
+              "name": "scripts/game/menu/models_peds.qb.ps2",
+              "typeHash": "A7F505C4",
+              "nameHash": "8DFA0E90",
+              "headerOffset": 384,
+              "flags": "00000020",
+              "offset": 26016,
+              "source": "Sample/Builds/Tony Hawk's American Wasteland (2005-8-22, PS2 - Final)/DATAP/pak/dbgq.pab.ps2",
+              "bytes": 73404,
+              "sha256": "58392102115a7daac10ecfce00f60fe64b28e4fd7460d3fbdbcb5a93ce1589ab",
+              "relativePath": "dbgq.pak/scripts/game/menu/models_peds.qb.ps2"
+            },
+            {
+              "name": "scripts/engine/engine_params.qb.ps2",
+              "typeHash": "A7F505C4",
+              "nameHash": "0F8E48CD",
+              "headerOffset": 576,
+              "flags": "00000020",
+              "offset": 99424,
+              "source": "Sample/Builds/Tony Hawk's American Wasteland (2005-8-22, PS2 - Final)/DATAP/pak/dbgq.pab.ps2",
+              "bytes": 1500,
+              "sha256": "4041b45b2d110d5ea20ffbaf64f97516b5a4ce8a495798c069a29a85f0aee72d",
+              "relativePath": "dbgq.pak/scripts/engine/engine_params.qb.ps2"
+            },
+            {
+              "name": "scripts/allanims.qb.ps2",
+              "typeHash": "A7F505C4",
+              "nameHash": "B18D1604",
+              "headerOffset": 768,
+              "flags": "00000020",
+              "offset": 100928,
+              "source": "Sample/Builds/Tony Hawk's American Wasteland (2005-8-22, PS2 - Final)/DATAP/pak/dbgq.pab.ps2",
+              "bytes": 165152,
+              "sha256": "8181c67eec7e0c037a1facfab2a0cdc95cdac7eccba10749df534310ae49f8db",
+              "relativePath": "dbgq.pak/scripts/allanims.qb.ps2"
+            }
+          ],
+          "companions": [
+            {
+              "path": "Sample/Builds/Tony Hawk's American Wasteland (2005-8-22, PS2 - Final)/DATAP/pak/dbgq.pab.ps2",
+              "bytes": 266096,
+              "sha256": "e465a7817930610a8b3907168c3e8ead539dec0e500d1a45fa8b787a820c9065"
+            }
+          ],
+          "sourceLabel": "Original THAW PS2 pair"
+        },
+        {
+          "path": "Sample/Builds/Tony Hawk's American Wasteland (2005-8-22, GC - Final)/worlds/worldzones/z_world/z_world.apk.ngc",
+          "bytes": 2848,
+          "sha256": "0492b56baaa0a17feb60bc52d4e0a6c5cb3e00830a2127df37329f0c624e835b",
+          "label": "original-gc-z-world",
+          "archiveType": "PAK",
+          "entryCount": 10,
+          "entries": [
+            {
+              "name": "worlds/worldzones/z_world/z_world_sfx_dat_ngc.qb.ngc",
+              "typeHash": "A7F505C4",
+              "nameHash": "95147169",
+              "headerOffset": 0,
+              "flags": "80000022",
+              "offset": 1312,
+              "source": "Sample/Builds/Tony Hawk's American Wasteland (2005-8-22, GC - Final)/worlds/worldzones/z_world/z_world.apk.ngc",
+              "bytes": 28,
+              "sha256": "335b25672ea7b9764fc454cc19d5ac63322aa6e6b1a8305557b8756faba23884",
+              "relativePath": "z_world.apk/worlds/worldzones/z_world/z_world_sfx_dat_ngc.qb.ngc"
+            },
+            {
+              "name": "worlds\\worldzones\\z_world\\z_world.pfx.pfx.ngc",
+              "typeHash": "A7DEA591",
+              "nameHash": "064D2700",
+              "headerOffset": 192,
+              "flags": "80000000",
+              "offset": 1344,
+              "source": "Sample/Builds/Tony Hawk's American Wasteland (2005-8-22, GC - Final)/worlds/worldzones/z_world/z_world.apk.ngc",
+              "bytes": 36,
+              "sha256": "2b428b0ca7520a56b441be6ea0ca1dc45706579ea23e23d015df1efe5e0dabc5",
+              "nameResolution": "committed QB lookup",
+              "relativePath": "z_world.apk/worlds/worldzones/z_world/z_world.pfx.pfx.ngc"
+            },
+            {
+              "name": "2A69DC1F.tex.ngc",
+              "typeHash": "8BFA5E8E",
+              "nameHash": "2A69DC1F",
+              "headerOffset": 224,
+              "flags": "00000000",
+              "offset": 0,
+              "source": "Sample/Builds/Tony Hawk's American Wasteland (2005-8-22, GC - Final)/worlds/worldzones/z_world/z_world.mpk.ngc",
+              "bytes": 32,
+              "sha256": "607dd0a9af23edbe214c04c39f04c135f1632e21b4d4bd8555265a3d2e6675f3",
+              "nameResolution": "native hash fallback",
+              "relativePath": "z_world.apk/2A69DC1F.tex.ngc"
+            },
+            {
+              "name": "8DA8D84D.mdl.ngc",
+              "typeHash": "7EA7357B",
+              "nameHash": "8DA8D84D",
+              "headerOffset": 256,
+              "flags": "00000000",
+              "offset": 32,
+              "source": "Sample/Builds/Tony Hawk's American Wasteland (2005-8-22, GC - Final)/worlds/worldzones/z_world/z_world.mpk.ngc",
+              "bytes": 292,
+              "sha256": "4437674bd8d703522cf85361fc7c8d70722cd124e95569114918acda896d9d44",
+              "nameResolution": "native hash fallback",
+              "relativePath": "z_world.apk/8DA8D84D.mdl.ngc"
+            },
+            {
+              "name": "D335551D.col.ngc",
+              "typeHash": "72A6D78C",
+              "nameHash": "D335551D",
+              "headerOffset": 288,
+              "flags": "80000000",
+              "offset": 1408,
+              "source": "Sample/Builds/Tony Hawk's American Wasteland (2005-8-22, GC - Final)/worlds/worldzones/z_world/z_world.apk.ngc",
+              "bytes": 132,
+              "sha256": "a603ee79dafb9aec22402fb4854060c3ad90d91f04551df6ec40850a9c3c1992",
+              "nameResolution": "native hash fallback",
+              "relativePath": "z_world.apk/D335551D.col.ngc"
+            },
+            {
+              "name": "worlds/worldzones/z_world/z_world.qb.ngc",
+              "typeHash": "49875607",
+              "nameHash": "E5E4EA65",
+              "headerOffset": 320,
+              "flags": "80000020",
+              "offset": 1568,
+              "source": "Sample/Builds/Tony Hawk's American Wasteland (2005-8-22, GC - Final)/worlds/worldzones/z_world/z_world.apk.ngc",
+              "bytes": 404,
+              "sha256": "56e4259490c681edaf31006ae0860a3dd25b02253aff1ecd75ced6086230e245",
+              "relativePath": "z_world.apk/worlds/worldzones/z_world/z_world.qb.ngc"
+            },
+            {
+              "name": "worlds/worldzones/z_world/z_world_scripts.qb.ngc",
+              "typeHash": "5D796624",
+              "nameHash": "57F2F7BE",
+              "headerOffset": 512,
+              "flags": "80000020",
+              "offset": 1984,
+              "source": "Sample/Builds/Tony Hawk's American Wasteland (2005-8-22, GC - Final)/worlds/worldzones/z_world/z_world.apk.ngc",
+              "bytes": 700,
+              "sha256": "ca965672a77df74f0fcf6dbc45dfa94d07c20376613f27a86b1e1b5b73d7ee00",
+              "relativePath": "z_world.apk/worlds/worldzones/z_world/z_world_scripts.qb.ngc"
+            },
+            {
+              "name": "worlds/worldzones/z_world/z_world_level_particle_data.qb.ngc",
+              "typeHash": "A7F505C4",
+              "nameHash": "DDA4515D",
+              "headerOffset": 704,
+              "flags": "80000020",
+              "offset": 2688,
+              "source": "Sample/Builds/Tony Hawk's American Wasteland (2005-8-22, GC - Final)/worlds/worldzones/z_world/z_world.apk.ngc",
+              "bytes": 64,
+              "sha256": "1a6381d0c0b4e797c7aa846f70408efcec2f3009b1722d55bf9862dd4ce3e2ad",
+              "relativePath": "z_world.apk/worlds/worldzones/z_world/z_world_level_particle_data.qb.ngc"
+            },
+            {
+              "name": "worlds/worldzones/z_world/z_world_level_fast_particle_data.qb.ngc",
+              "typeHash": "A7F505C4",
+              "nameHash": "9D5CB182",
+              "headerOffset": 896,
+              "flags": "80000020",
+              "offset": 2752,
+              "source": "Sample/Builds/Tony Hawk's American Wasteland (2005-8-22, GC - Final)/worlds/worldzones/z_world/z_world.apk.ngc",
+              "bytes": 64,
+              "sha256": "9200d65f75d56c755a3e6184878d1c47da56b0103e06c2ca45b2f188fa824fde",
+              "relativePath": "z_world.apk/worlds/worldzones/z_world/z_world_level_fast_particle_data.qb.ngc"
+            },
+            {
+              "name": "worlds/worldzones/z_world/z_world_peds.qb.ngc",
+              "typeHash": "A7F505C4",
+              "nameHash": "0C097160",
+              "headerOffset": 1088,
+              "flags": "80000020",
+              "offset": 2816,
+              "source": "Sample/Builds/Tony Hawk's American Wasteland (2005-8-22, GC - Final)/worlds/worldzones/z_world/z_world.apk.ngc",
+              "bytes": 28,
+              "sha256": "335b25672ea7b9764fc454cc19d5ac63322aa6e6b1a8305557b8756faba23884",
+              "relativePath": "z_world.apk/worlds/worldzones/z_world/z_world_peds.qb.ngc"
+            }
+          ],
+          "companions": [
+            {
+              "path": "Sample/Builds/Tony Hawk's American Wasteland (2005-8-22, GC - Final)/worlds/worldzones/z_world/z_world.mpk.ngc",
+              "bytes": 384,
+              "sha256": "eb9766e99f24908a9ea45293045303b8666d72817d1823e25653b094b5ee2ef9"
+            }
+          ],
+          "sourceLabel": "Original THAW GC pair"
+        }
+      ],
+      "outputBytes": 267836,
+      "captureCount": 1,
+      "oracle": "Independent fixed raw-table reader and bounded original-range SHA256; no production parser calls",
+      "lookupCommit": "3ce2e76fa588c6758b8163605bb668af5566a9ed",
+      "lookupResources": [
+        {
+          "resource": "QbKeyNames.txt",
+          "path": "src/NeversoftMultitool/Core/QbKey/QbKeyNames.txt",
+          "sha256": "836163154ccd896f6949e617ef84b6dfb6222dfcc18132fb7c911c8e6b32e76d"
+        },
+        {
+          "resource": "QbKeyNames.CutScenes.txt",
+          "path": "src/NeversoftMultitool/Core/QbKey/QbKeyNames.CutScenes.txt",
+          "sha256": "5e73c5c0c1d1968dd0db96f0afd52874911f91977ce7f50247e5e01b47061f47"
+        },
+        {
+          "resource": "QbKeyNames.DiscNames.txt",
+          "path": "src/NeversoftMultitool/Core/QbKey/QbKeyNames.DiscNames.txt",
+          "sha256": "11415fd1e4b068c586bd690b7e74c76811d2bd42b395f5b0de241ba87c992349"
+        },
+        {
+          "resource": "QbKeyNames.P8Ps3Disc.txt",
+          "path": "src/NeversoftMultitool/Core/QbKey/QbKeyNames.P8Ps3Disc.txt",
+          "sha256": "75486cd219d99ea04f47aaf8b57effe86fc2822b29233e4ab6389b6b35cb5dd5"
+        },
+        {
+          "resource": "QbKeyNames.QbLocalNames.txt",
+          "path": "src/NeversoftMultitool/Core/QbKey/QbKeyNames.QbLocalNames.txt",
+          "sha256": "908616c0024e07719c2dbc458561e83faa733d160bee6ab70f36875161592463"
+        },
+        {
+          "resource": "QbKeyNames.ScriptRefs.txt",
+          "path": "src/NeversoftMultitool/Core/QbKey/QbKeyNames.ScriptRefs.txt",
+          "sha256": "e6f10160616b532a11e617d7a14efd7d4daf055d653f197944f233a20a6eee06"
+        },
+        {
+          "resource": "QbKeyNames.ThawDbg.txt",
+          "path": "src/NeversoftMultitool/Core/QbKey/QbKeyNames.ThawDbg.txt",
+          "sha256": "1d89dcfa7540530f77faea36f15b80771a4d1cf2b30c8532f7c75988493128f2"
+        },
+        {
+          "resource": "QbKeyNames.ThawGcPaks.txt",
+          "path": "src/NeversoftMultitool/Core/QbKey/QbKeyNames.ThawGcPaks.txt",
+          "sha256": "d0d611bfb20a8512ffe44afeb9c37ad52059d9534091bdc4ddb71469f7a4b486"
+        },
+        {
+          "resource": "QbKeyNames.ThawGcTextures.txt",
+          "path": "src/NeversoftMultitool/Core/QbKey/QbKeyNames.ThawGcTextures.txt",
+          "sha256": "f40a55ec72a7851292eaa53293301cbee5674bb0c8648a42c0f01ee8826379fe"
+        },
+        {
+          "resource": "QbKeyNames.ThpgDbg.txt",
+          "path": "src/NeversoftMultitool/Core/QbKey/QbKeyNames.ThpgDbg.txt",
+          "sha256": "9a7ca986c401bc9b654c5f97322912bbbfa2802d914f7a319ed7383034aad690"
+        },
+        {
+          "resource": "QbKeyNames.TrgStrings.txt",
+          "path": "src/NeversoftMultitool/Core/QbKey/QbKeyNames.TrgStrings.txt",
+          "sha256": "38f27559e5dfbc525f47b8099adfa8cd4cba4d9223a1f3dcdf8ad701e09d038f"
+        }
+      ]
+    },
+    "retirement": [
+      {
+        "exclusiveRead": true,
+        "unchanged": true,
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's American Wasteland (2005-8-22, PS2 - Final)\\DATAP\\pak\\dbgq.pak.ps2"
+      },
+      {
+        "exclusiveRead": true,
+        "unchanged": true,
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's American Wasteland (2005-8-22, PS2 - Final)\\DATAP\\pak\\dbgq.pab.ps2"
+      },
+      {
+        "exclusiveRead": true,
+        "unchanged": true,
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's American Wasteland (2005-8-22, GC - Final)\\worlds\\worldzones\\z_world\\z_world.apk.ngc"
+      },
+      {
+        "exclusiveRead": true,
+        "unchanged": true,
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's American Wasteland (2005-8-22, GC - Final)\\worlds\\worldzones\\z_world\\z_world.mpk.ngc"
+      }
+    ],
+    "exit": {
+      "stderrBytes": 0,
+      "exitCode": 0,
+      "exited": "2026-10-09T05:04:31.2675934-05:00",
+      "pid": 48964
+    },
+    "capture": {
+      "path": "TestOutput/pak-companion-20261009/archive-pak-extracted.png",
+      "bytes": 172145,
+      "sha256": "f33fb37884ff49a492a16405f66798f122145c51dc091fe2b13ea199c5c1ce4c"
+    }
+  },
+  "cleanup": {
+    "exportsRemoved": 15,
+    "bytesRemoved": 267836,
+    "emptyDirectoriesRetained": true
+  },
+  "compressedBuildLogs": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\pak-companion-20261009\\windows-1.log",
+      "bytes": 256844,
+      "sha256": "d63bc30453ebd86fc238a345643667bda82cf13fdd79886b80cd3a61b698fdda",
+      "compressedPath": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\pak-companion-20261009\\windows-1.log.gz",
+      "compressedBytes": 10303
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\pak-companion-20261009\\windows-2.log",
+      "bytes": 252591,
+      "sha256": "1a536dc2d4636093ccc18bed0a3169222ad471ce27cc4e533208ec4a383544a9",
+      "compressedPath": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\pak-companion-20261009\\windows-2.log.gz",
+      "compressedBytes": 9593
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\pak-companion-20261009\\portable-1.log",
+      "bytes": 750495,
+      "sha256": "cc0594cb276b011fd18805d48b808da18a6ed26802e03107e8e380b8ed43382c",
+      "compressedPath": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\pak-companion-20261009\\portable-1.log.gz",
+      "compressedBytes": 24047
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\pak-companion-20261009\\portable-2.log",
+      "bytes": 500977,
+      "sha256": "da8f429d90e1511147a3715152132101630581c1c7923c2ed772f0e96fde1e80",
+      "compressedPath": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\pak-companion-20261009\\portable-2.log.gz",
+      "compressedBytes": 15116
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\pak-companion-20261009\\portable-3.log",
+      "bytes": 500037,
+      "sha256": "43c633cd34bbf3bff1681af14e8137964646cbeef172bfc1520cd593439d66b3",
+      "compressedPath": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\pak-companion-20261009\\portable-3.log.gz",
+      "compressedBytes": 15252
+    }
+  ],
+  "evidenceBytes": 317699,
+  "limits": [
+    "PAB path/presence captured during listing; physical handle first opened during extraction.",
+    "Deflate/LZSS wrapper preparation still buffers complete encoded/decoded files.",
+    "Existing explicit corpus sweeps not rerun; loaded GUI failure races remain open.",
+    "Broader fidelity, quality, licensing, clean/platform/publish acceptance remains open."
+  ]
+}

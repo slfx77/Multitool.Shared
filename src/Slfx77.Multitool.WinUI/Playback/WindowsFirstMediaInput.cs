@@ -44,9 +44,29 @@ public static class WindowsFirstMediaInput
     /// <param name="fallback">Ordered decoded providers used only after Windows declines.</param>
     /// <param name="waveformCache">Per-application storage; unknown decoder identity leaves waveform generation uncached.</param>
     /// <param name="cancellationToken">Cancels preparation and retains prerequisite-safe disposal.</param>
-    public static async Task<PreparedMediaInput> CreateAsync(MediaDecoderInput input, IAsyncDisposable inputOwner,
+    public static Task<PreparedMediaInput> CreateAsync(MediaDecoderInput input, IAsyncDisposable inputOwner,
         DecodedMediaProviderChain fallback, MediaWaveformCacheOptions? waveformCache,
         CancellationToken cancellationToken = default)
+    {
+        return CreateAsync(input, inputOwner, fallback, waveformCache, null, cancellationToken);
+    }
+
+    /// <summary>Optionally registers application recovery for a clean final decoded-provider decline after native playback fails.</summary>
+    /// <param name="input">The exact immutable prepared input and existing source identity.</param>
+    /// <param name="inputOwner">Ownership transfers on entry, including cancellation and failed native admission.</param>
+    /// <param name="fallback">Ordered decoded providers, consulted only when Windows explicitly declines.</param>
+    /// <param name="waveformCache">Optional persistence for the actual analysis decoder.</param>
+    /// <param name="finalDeclineRecovery">Optional late recovery; initial admission keeps its existing exception behavior.</param>
+    /// <param name="cancellationToken">The selected-source lifetime.</param>
+    /// <returns>The existing owning native or decoded input; recovered inputs have no automatic recursive registration.</returns>
+    /// <remarks>
+    ///     Successful Windows admission does not invoke the callback. The existing native session invokes it only
+    ///     after native retirement and a direct, cleanup-safe final decoded decline. The callback receives a transferred
+    ///     input lease and must retire or transfer it even when canceled, throwing, or returning null.
+    /// </remarks>
+    public static async Task<PreparedMediaInput> CreateAsync(MediaDecoderInput input, IAsyncDisposable inputOwner,
+        DecodedMediaProviderChain fallback, MediaWaveformCacheOptions? waveformCache,
+        NativeMediaFinalDeclineRecovery? finalDeclineRecovery, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(inputOwner);
         var retained = inputOwner;
@@ -74,7 +94,7 @@ public static class WindowsFirstMediaInput
             var native = PreparedMediaInput.FromFile(input.PreparedPath, sharedOwner);
             retained = native;
             native.MediaMetadata = metadata;
-            native.EnableFallback(input, sharedOwner, fallback, waveformCache);
+            native.EnableFallback(input, sharedOwner, fallback, waveformCache, finalDeclineRecovery);
             native.WithNativeWaveformSource((track, catalog, token) =>
                     NativeFilePcmSource.OpenAsync(input.PreparedPath, track, catalog, sharedOwner.AcquireLease(),
                         token),

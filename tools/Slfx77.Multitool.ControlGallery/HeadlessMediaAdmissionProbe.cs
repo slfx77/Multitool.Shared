@@ -23,51 +23,68 @@ internal sealed class HeadlessMediaAdmissionProbe
         using var report = File.Open(_reportPath, FileMode.CreateNew, FileAccess.Write, FileShare.Read);
     }
 
-    /// <summary>Runs real muted metadata/admission checks and writes terminal evidence only after all accepted calls return.</summary>
-    /// <returns>Zero only when every check completes and verifies retirement; otherwise one.</returns>
-    /// <remarks>No poster, decoded playback, late recovery, canvas, window or capture path is called.</remarks>
-    internal async Task<int> RunAsync()
+    /// <summary>Runs the original Windows admission suite with its unchanged receipt identifiers.</summary>
+    /// <returns>Zero only after successful observations and retirement.</returns>
+    internal Task<int> RunAsync() => RunChecksAsync("headless-media-admission", async token =>
+    {
+        var admission = new NativeMediaAdmissionChecks(_fixtureDirectory, Check, token);
+        await admission.CheckWindowsFirstAsync("tone.wav");
+        token.ThrowIfCancellationRequested();
+        await admission.CheckCleanDeclineAsync();
+        token.ThrowIfCancellationRequested();
+        await admission.CheckWindowsFirstCancellationAsync();
+        token.ThrowIfCancellationRequested();
+        await admission.CheckWindowsFirstMissingInputAsync();
+    },
+        "Existing native PCM WAV and Windows-unsupported NUT fixtures only",
+        "Pre-canceled requests; no deterministic mid-decode cancellation injection",
+        "No window, GPU rendering, poster, audio playback, native late fallback or consumer adoption claim",
+        "Malformed fixtures may be classified SourceNotSupported by Windows; no no-fallback claim for them");
+
+    /// <summary>Exercises the owning fallback request with real input handles and explicitly controlled failures.</summary>
+    /// <returns>Zero only after every production request and returned prepared source retires.</returns>
+    internal Task<int> RunFinalDeclineAsync() => RunChecksAsync("headless-media-final-decline",
+        token => new NativeMediaFinalDeclineProbe(_fixtureDirectory, Check, token).RunAsync(),
+        "Existing PCM WAV only; fixture bytes are borrowed unchanged",
+        "Reflection exposes the existing internal fallback request; no replacement owner or playback clock",
+        "Provider/callback/cleanup errors are explicit injections, not real operating-system failures",
+        "Native track observations are absent in this request-level suite",
+        "No window, GPU rendering, poster, audio playback, late player event or Neversoft conversion acceptance",
+        "Complete source-track correspondence, playback restoration and consumer retirement remain separate gates");
+
+    /// <summary>Owns one bounded diagnostic lifetime and writes fresh terminal observations after the suite returns.</summary>
+    /// <param name="probeName">The invariant identifier for the explicitly selected suite.</param>
+    /// <param name="run">The real diagnostic operations sharing this lifetime.</param>
+    /// <param name="limitations">The selected suite's evidence boundaries.</param>
+    /// <returns>Zero only when every measured check and required retirement succeeds.</returns>
+    private async Task<int> RunChecksAsync(string probeName, Func<CancellationToken, Task> run,
+        params string[] limitations)
     {
         using var shutdown = new CancellationTokenSource(TimeSpan.FromSeconds(90));
         var completed = false;
-        try
-        {
-            var admission = new NativeMediaAdmissionChecks(_fixtureDirectory, Check, shutdown.Token);
-            await admission.CheckWindowsFirstAsync("tone.wav");
-            shutdown.Token.ThrowIfCancellationRequested();
-            await admission.CheckCleanDeclineAsync();
-            shutdown.Token.ThrowIfCancellationRequested();
-            await admission.CheckWindowsFirstCancellationAsync();
-            shutdown.Token.ThrowIfCancellationRequested();
-            await admission.CheckWindowsFirstMissingInputAsync();
-            completed = true;
-        }
+        try { await run(shutdown.Token); completed = true; }
         catch (Exception error)
         {
             _failures.Add(error.ToString());
             Console.Error.WriteLine(error);
         }
 
-        // A failure is not evidence that every native owner released; successful checks include exclusive reopening.
-        var released = completed && _failures.Count == 0;
-        var passed = completed && released && _failures.Count == 0;
+        var passed = completed && _failures.Count == 0;
         var failures = new JsonArray();
         foreach (var error in _failures) failures.Add(error);
+        var bounds = new JsonArray();
+        foreach (var limitation in limitations) bounds.Add(limitation);
+        bounds.Add("Native managed deadlines do not replace the launcher's process deadline or successful disposal");
         var report = new JsonObject
         {
-            ["probe"] = "headless-media-admission",
+            ["probe"] = probeName,
             ["completed"] = completed,
-            ["released"] = released,
+            ["released"] = passed,
             ["windowConstruction"] = "Skipped by explicit App launch branch",
             ["passed"] = passed,
             ["checks"] = _checks,
             ["failures"] = failures,
-            ["limitations"] = new JsonArray(
-                "Existing native PCM WAV and Windows-unsupported NUT fixtures only",
-                "Pre-canceled requests; no deterministic mid-decode cancellation injection",
-                "No window, GPU rendering, poster, audio playback, native late fallback or consumer adoption claim",
-                "Malformed fixtures may be classified SourceNotSupported by Windows; no no-fallback claim for them",
-                "Native managed deadlines do not replace the launcher's process deadline or successful disposal")
+            ["limitations"] = bounds
         };
         await File.WriteAllTextAsync(_reportPath, report.ToJsonString(ReportOptions), CancellationToken.None);
         return passed ? 0 : 1;

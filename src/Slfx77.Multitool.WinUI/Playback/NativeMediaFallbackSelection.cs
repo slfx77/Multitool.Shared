@@ -32,6 +32,16 @@ internal sealed class NativeMediaFallbackSelection
         _selection = selection;
     }
 
+    /// <summary>Copies the retained native observations into one application's final-decline context.</summary>
+    /// <param name="input">The exact input registered for this request.</param>
+    /// <param name="decline">The exact cleanup-safe final chain decline caught by the request.</param>
+    /// <returns>An immutable observation snapshot without exposing native item or session ownership.</returns>
+    internal NativeMediaFinalDeclineContext CreateFinalDeclineContext(MediaDecoderInput input,
+        Slfx77.Multitool.Media.Playback.MediaDecoderProvidersDeclinedException decline)
+    {
+        return new NativeMediaFinalDeclineContext(input, decline, _native, _selection);
+    }
+
     /// <summary>Maps both media kinds without changing decoder state or substituting its default selection.</summary>
     /// <param name="decodedTracks">The complete replacement catalog for the same prepared bytes.</param>
     /// <returns>Corresponding supported occurrences, with disabled kinds still disabled.</returns>

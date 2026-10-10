@@ -76,16 +76,16 @@ public sealed partial class App : Application, IAsyncDisposable
         try
         {
             var arguments = Environment.GetCommandLineArgs();
-            if (arguments.Length > 1 && arguments[1] == "--headless-media-admission")
+            if (arguments.Length > 1 && arguments[1] is "--headless-media-admission" or "--headless-media-final-decline")
             {
                 if (arguments.Length != 4)
                 {
-                    Console.Error.WriteLine("Usage: --headless-media-admission <new-report.json> <existing-fixture-directory>");
+                    Console.Error.WriteLine("Usage: " + arguments[1] + " <new-report.json> <existing-fixture-directory>");
                     Environment.ExitCode = 1;
                     Exit();
                     return;
                 }
-                _headlessRun = RunHeadlessMediaAdmissionAsync(arguments[2], arguments[3]);
+                _headlessRun = RunHeadlessMediaAdmissionAsync(arguments[2], arguments[3], arguments[1]);
                 return;
             }
             _window = arguments.Length == 3 && arguments[1] == "--native-dialogue-probe"
@@ -198,14 +198,16 @@ public sealed partial class App : Application, IAsyncDisposable
     /// <param name="reportPath">The fresh report path supplied by the explicit headless command.</param>
     /// <param name="fixtureDirectory">The existing owned media fixture directory.</param>
     /// <returns>Completion after the actual admission operation reports a result and requests application exit.</returns>
-    private async Task RunHeadlessMediaAdmissionAsync(string reportPath, string fixtureDirectory)
+    /// <param name="command">The explicit admission or request-level final-decline diagnostic route.</param>
+    private async Task RunHeadlessMediaAdmissionAsync(string reportPath, string fixtureDirectory, string command)
     {
         // Publish _headlessRun before report creation or native callbacks can reenter application retirement.
         await Task.Yield();
         try
         {
             var probe = new HeadlessMediaAdmissionProbe(reportPath, fixtureDirectory);
-            Environment.ExitCode = await probe.RunAsync();
+            Environment.ExitCode = await (command == "--headless-media-final-decline"
+                ? probe.RunFinalDeclineAsync() : probe.RunAsync());
         }
         catch (Exception error)
         {

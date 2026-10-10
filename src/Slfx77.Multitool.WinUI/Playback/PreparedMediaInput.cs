@@ -25,6 +25,7 @@ public sealed class PreparedMediaInput : IAsyncDisposable
     private MediaInputOwner? _fallbackOwner;
     private DecodedMediaProviderChain? _fallbackProviders;
     private bool _fallbackRequested;
+    private NativeMediaFinalDeclineRecovery? _finalDeclineRecovery;
     private MediaWaveformCacheOptions? _fallbackWaveformCache;
     private Func<IAudioSource, AudioWaveformCacheRequest?>? _nativeSourceCache;
     private Func<DecodedMediaTrack, AudioWaveformCacheRequest?>? _nativeWaveformCache;
@@ -189,6 +190,18 @@ public sealed class PreparedMediaInput : IAsyncDisposable
     internal void EnableFallback(MediaDecoderInput input, MediaInputOwner owner, DecodedMediaProviderChain providers,
         MediaWaveformCacheOptions? waveformCache = null)
     {
+        EnableFallback(input, owner, providers, waveformCache, null);
+    }
+
+    /// <summary>Registers optional application preparation without changing the native session's replacement ownership.</summary>
+    /// <param name="input">The exact prepared input retained by this registration.</param>
+    /// <param name="owner">The active root whose lease is acquired before native retirement.</param>
+    /// <param name="providers">Ordered providers used only after native unsupported-codec failure.</param>
+    /// <param name="waveformCache">Optional analysis persistence.</param>
+    /// <param name="finalDeclineRecovery">One late application attempt after clean final decoded decline, or null.</param>
+    internal void EnableFallback(MediaDecoderInput input, MediaInputOwner owner, DecodedMediaProviderChain providers,
+        MediaWaveformCacheOptions? waveformCache, NativeMediaFinalDeclineRecovery? finalDeclineRecovery)
+    {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(owner);
         ArgumentNullException.ThrowIfNull(providers);
@@ -201,6 +214,7 @@ public sealed class PreparedMediaInput : IAsyncDisposable
             _fallbackOwner = owner;
             _fallbackProviders = providers;
             _fallbackWaveformCache = waveformCache;
+            _finalDeclineRecovery = finalDeclineRecovery;
         }
     }
 
@@ -218,7 +232,8 @@ public sealed class PreparedMediaInput : IAsyncDisposable
             if (_disposed || _fallbackRequested || _fallbackOwner is null) return null;
             var request = new PreparedMediaFallbackRequest(_fallbackOwner, _fallbackInput!, _fallbackProviders!,
                 _openNativeWaveform is null ? OpenWaveformSource : null,
-                _openNativeWaveform is null ? WaveformCache : null, _fallbackWaveformCache, selection);
+                _openNativeWaveform is null ? WaveformCache : null, _fallbackWaveformCache, selection,
+                _finalDeclineRecovery);
             _fallbackRequested = true;
             return request;
         }

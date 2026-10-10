@@ -9,6 +9,12 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+**Neversoft Unpack search — October 9:** `459335f0` adopts Shared native
+search/table projection at unchanged pin `56ebdd27`, retaining the full original
+recursive inputs/counts/progress. Full Windows and 14 existing CLI/Unpack contracts
+pass; recursive GUI filtering and cancellation remain open. Hash Reviewer candidate
+search is next. [Current source/evidence](../WORKING-STATE.md).
+
 **Neversoft search — October 9:** `04ca0437` adopts existing Shared native
 search in Scripts and Archives at unchanged pin `56ebdd27`. Full Windows and 47
 existing portable contract checks pass; GUI search/focus acceptance remains open.

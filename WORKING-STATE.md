@@ -10,10 +10,21 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active implementation:** Standalone PVR authored-mip preview adoption is next.
-Three ignored candidates reuse existing decoding and Shared's native mip selector;
-they remain unapplied and unclaimed. Current input/source/selection ownership and
-base-image export stay intact. No native selector acceptance is claimed.
+**Next implementation (October 10):** NMT Audio/Video batch export presentation.
+The controllers still duplicate common native progress, cancellation and terminal
+display over Shared sequencing. Ignored drafts will adopt the existing pinned
+`ExportJobPresenter` while preserving source ownership, row reconciliation and
+workflow-specific policies. No production edits or acceptance are claimed yet.
+
+**NMT PVR mip-preview checkpoint (October 10):** `659dcb02` exposes complete
+authored square twiddled/VQ levels through the existing Shared native mip selector.
+The original base pixels, PNG/thumbnail APIs and base-only fallbacks remain; VQ
+stops at its authored 2x2 level. Full portable 929/0 and Windows 338/0 passed;
+24 focused tests pass, including 11 new cases, with no skips or scoped findings.
+Exact clean Shared `56ebdd27`, inherited staging and README remain unchanged.
+Native selector/channel/zoom/localization/source-replacement acceptance is open;
+no new real-game fidelity, performance or release qualification is claimed.
+[Receipt](docs/validation/nmt-pvr-mip-previews-20261010.md).
 
 **NMT archived Bink conversion checkpoint (October 10):** `31f9bdfe`
 captures five adapters and one focused test file. Unprepared archived DEE/SMO export

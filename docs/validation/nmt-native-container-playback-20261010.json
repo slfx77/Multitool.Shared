@@ -1,0 +1,283 @@
+{
+  "component": "NMT content-qualified original-container video preview",
+  "sourceCommit": "4f239fe386d456dd44de29a92703a1000fa875dc",
+  "sourceParent": "5d6543a81e0c110c83dac9518b038190c098ae5c",
+  "sharedPin": "b027c8e2c5df731972bee73c199d3a717c285079",
+  "sharedPinChanged": false,
+  "source": {
+    "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTabPreviewController.cs",
+    "baselineSha256": "c8a23d4952938ff642932df4686fe593d68099e28ae935c2fc9162f607c25db2",
+    "sha256": "ef1f9bcf833ca4e03b2fa7c62aa7c0985ac8cfe90a7098d078f925e8890c6c34",
+    "committedSha256": "c0dd8572861130065920092525a50223ebad2d5b976f2771fa500c9598264415",
+    "normalizedBlobMatchesCheckout": true
+  },
+  "jointGate": {
+    "component": "nmt-unpack-export-presentation-20261010",
+    "selectedAttempt": "windowsapp-build-attempt3",
+    "windowsBuild": {
+      "warnings": 335,
+      "errors": 0,
+      "seconds": 274.4745496,
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64;BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "frozenInputsUnchanged": true,
+      "scope": "App-only final repair and Windows-first video batch, referenced binaries unchanged."
+    },
+    "frozenCount": 166,
+    "referenceBinaryCount": 7,
+    "referenceBinaries": [
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.dll",
+        "sha256": "066f3f6366ec2b082f868136838d5b2e79fe8d04d01f64d7833caea504945a3a"
+      },
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.dll",
+        "sha256": "be92a7e17fe3d5b4d89ab61690f572722dc0e300b1366d6e46248154ba715e4c"
+      },
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll",
+        "sha256": "8be3ba5cb4947a1a6bb9d7e05a6c88611b073340447ccc44717f5716eda8d41e"
+      },
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "sha256": "1630f2dff270bf5628403cc755d04843669da35389657bdff90b5846f95b140f"
+      },
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/SharpGLTF.Core.dll",
+        "sha256": "e10a8f612e9dd4d17af88e33c91ff5fc177f54491536a4a5f067e52c07624341"
+      },
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/SharpGLTF.Toolkit.dll",
+        "sha256": "a2bbf44eaac478a3d7bf751dd6e8d3895b997a2567c812d924711149832a86dc"
+      },
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/SharpGLTF.Runtime.dll",
+        "sha256": "a57c195ae8fff50f5cc2dfb375ff4747adfb24ff04e310f38f3f0921a649eb45"
+      }
+    ],
+    "affectedFileFindings": 0,
+    "inheritedDiagnosticDebt": true
+  },
+  "payloads": [
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "sha256": "22690ef44cbd1eedd6fd0acfe5fc376215ad9a2ecec3791478520e2ce2575784",
+      "bytes": 33391616
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll",
+      "sha256": "8be3ba5cb4947a1a6bb9d7e05a6c88611b073340447ccc44717f5716eda8d41e",
+      "bytes": 1064960
+    }
+  ],
+  "evidence": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-unpack-export-presentation-20261010\\checkpoint.json",
+      "sha256": "e90750d08a4002808276c7f65566c357f8a8abe6d9954a7ddd32dd9c2514a213",
+      "bytes": 14231
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-unpack-export-presentation-20261010\\docs-checkpoint.json",
+      "sha256": "8d24daaba9fbc8a4a6a53bf113793d0534c044f17fe6f24680568c2825243154",
+      "bytes": 660
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-unpack-export-presentation-20261010\\windowsapp-build-attempt1.json",
+      "sha256": "582609f455d3ce616cb9472d164a606f3b0cecfeafa590bdcaf3310b88ab3d91",
+      "bytes": 41509
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-unpack-export-presentation-20261010\\windowsapp-build-attempt2.json",
+      "sha256": "0b8bc05c5aa895156aa1810ae11471fe747f349dd2761345bf7bc1d90388ae54",
+      "bytes": 41509
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-unpack-export-presentation-20261010\\windowsapp-build-attempt3.json",
+      "sha256": "70f8429673202af88ba4fccb01ca742714cd07eeadcd572bd1c1525245d2034e",
+      "bytes": 41509
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-unpack-export-presentation-20261010\\frozen.json",
+      "sha256": "4db8fb6fef0d3394b5894a145e0204b924ae933e2b23465f874a269a133e5a56",
+      "bytes": 38987
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-unpack-export-presentation-20261010\\video-batch.json",
+      "sha256": "69019ee88f13fb6d03c98b17744274416a172e3d06683dbe4242b636c7ab5386",
+      "bytes": 1821
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-unpack-export-presentation-20261010\\windowsapp-build-attempt3.log.gz",
+      "sha256": "ea290475283c7118d67871c74d8acecdefe5338cb2280af7acf8c3977504fad9",
+      "bytes": 8955
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-unpack-export-presentation-20261010\\windowsapp-build-attempt1.log.gz",
+      "sha256": "5cf3e9aa870be34dd2f8656eaddf632a9cb7ada565e10cc41c85626cd3621bba",
+      "bytes": 7486
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-unpack-export-presentation-20261010\\windowsapp-build-attempt2.log.gz",
+      "sha256": "b9eb968c318cb9d2f6b5a5f7fe19e85cef7be6d0676e925ca0e5c1df63850c95",
+      "bytes": 9628
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-media-next-draft-20261010\\native-content-successor\\manifest.json",
+      "sha256": "c24e24ba4b8ab572a7c39f64e978415b02bf4985d51a07fa8a0d33f3eff1bd49",
+      "bytes": 5889
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-media-next-draft-20261010\\native-content-successor\\NMT.patch",
+      "sha256": "c71b3353ea761e17f3aa30bc1dae59ac0bb5c411cfceff272d4591d7f92f2e30",
+      "bytes": 9429
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-media-next-draft-20261010\\native-content-successor\\NOTES.md",
+      "sha256": "4a67f7500cdeb265f19d05c6e908a2c596e28db15567817daf1c1fe0fb26f9c7",
+      "bytes": 5176
+    }
+  ],
+  "decodedJointLog": {
+    "path": "windowsapp-build-attempt3.log",
+    "sha256": "2fb9e6282d94421876b6aa6c58584282842a43fb6d476d4b170b2b7adfb44d3c",
+    "bytes": 243322,
+    "gzipBytes": 8955
+  },
+  "failedAttempt": {
+    "attempt": "windowsapp-build-attempt1",
+    "exitCode": 1,
+    "seconds": 135.5838161,
+    "arguments": [
+      "-NoProfile",
+      "-File",
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+      "-Project",
+      "src/NeversoftMultitool/NeversoftMultitool.csproj",
+      "-Configuration",
+      "Release",
+      "-AnalyzerProfile",
+      "Full",
+      "-MaxNodes",
+      "1",
+      "-ShutdownAfter",
+      "-Framework",
+      "net10.0-windows10.0.19041.0",
+      "-Property",
+      "Platform=x64;BuildProjectReferences=false",
+      "-BuildArgs",
+      "--no-restore"
+    ],
+    "frozenInputsUnchanged": true,
+    "sourceSha256": "b552ac73758b291964a7954d9a8c43c3ff093af8e0f012391b6cb87f8ee45ee6",
+    "controllerErrors": [
+      "VideoConverterTabPreviewController.cs(605,10): error CS0103: The name 'OrdinalFileName' does not exist in the current context [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+      "VideoConverterTabPreviewController.cs(606,10): error CS0103: The name 'OrdinalFileName' does not exist in the current context [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]"
+    ],
+    "summaryErrors": 413,
+    "decodedLog": {
+      "path": "windowsapp-build-attempt1.log",
+      "sha256": "045a9796c82b00112621247762952770f3deedc17516b9ee3897b4dc96020b09",
+      "bytes": 268718,
+      "gzipBytes": 7486
+    },
+    "qualification": "Initial App attempt1 failed before local XAML assembly was available; subsequent WMC errors were cascades."
+  },
+  "namespaceRepair": {
+    "initialSha256": "b552ac73758b291964a7954d9a8c43c3ff093af8e0f012391b6cb87f8ee45ee6",
+    "finalSha256": "f1fa59ab82934b53bb1aedf8d64204ca35604988030ab6349ba4062bed0feb22",
+    "error": "Two CS0103 uses of existing NeversoftMultitool.Core.OrdinalFileName; missing import.",
+    "qualification": "Initial App attempt1 failed before local XAML assembly was available; subsequent WMC errors were cascades."
+  },
+  "diagnosticAttempt": {
+    "attempt": "windowsapp-build-attempt2",
+    "exitCode": 0,
+    "warnings": 339,
+    "errors": 0,
+    "seconds": 317.6781166,
+    "arguments": [
+      "-NoProfile",
+      "-File",
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+      "-Project",
+      "src/NeversoftMultitool/NeversoftMultitool.csproj",
+      "-Configuration",
+      "Release",
+      "-AnalyzerProfile",
+      "Full",
+      "-MaxNodes",
+      "1",
+      "-ShutdownAfter",
+      "-Framework",
+      "net10.0-windows10.0.19041.0",
+      "-Property",
+      "Platform=x64;BuildProjectReferences=false",
+      "-BuildArgs",
+      "--no-restore"
+    ],
+    "frozenInputsUnchanged": true,
+    "sourceSha256": "f1fa59ab82934b53bb1aedf8d64204ca35604988030ab6349ba4062bed0feb22",
+    "controllerFindings": [
+      "VideoConverterTabPreviewController.cs(235,81): warning S108: Either remove or fill this block of code. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+      "VideoConverterTabPreviewController.cs(509,18): warning CA1068: Method 'NeversoftMultitool.VideoConverterTabPreviewController.ShowCurrentPreviewError(long, System.Threading.CancellationToken, string)' should take CancellationToken as the last parameter (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1068) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+      "VideoConverterTabPreviewController.cs(53,13): warning S8949: Pass the 'this._previewCts.Token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+      "VideoConverterTabPreviewController.cs(650,24): warning CA1068: Method 'NeversoftMultitool.VideoConverterTabPreviewController.ReplaceSharedCodecInputAsync(NeversoftMultitool.SfdFileEntry, Slfx77.Multitool.Core.Media.MediaInputOwner, Slfx77.Multitool.Core.Assets.AssetReference?, long?, long, System.Threading.CancellationToken, NeversoftMultitool.Core.Formats.Video.ArchiveVideoTempFile?, Slfx77.Multitool.Core.Media.MediaInputOwner?)' should take CancellationToken as the last parameter (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1068) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]"
+    ],
+    "introducedCount": 1,
+    "inheritedCount": 3,
+    "decodedLog": {
+      "path": "windowsapp-build-attempt2.log",
+      "sha256": "2e0c53bb61269108caa63971cf9090662dbb586575e78159d16ded6630031a85",
+      "bytes": 247364,
+      "gzipBytes": 9628
+    },
+    "qualification": "Compilation passed; four controller findings repaired before final gate."
+  },
+  "diagnosticRepair": {
+    "initialSha256": "f1fa59ab82934b53bb1aedf8d64204ca35604988030ab6349ba4062bed0feb22",
+    "finalSha256": "ef1f9bcf833ca4e03b2fa7c62aa7c0985ac8cfe90a7098d078f925e8890c6c34",
+    "introduced": [
+      "CA1068 on private ReplaceSharedCodecInputAsync"
+    ],
+    "inherited": [
+      "CA1068 on private ShowCurrentPreviewError",
+      "S108 canceled obsolete preparation catch",
+      "S8949 independent cache maintenance Task.Run"
+    ],
+    "behavior": "Private argument order, explicit unchanged None cache token and descriptive cancellation comment only."
+  },
+  "qualification": "Joint App-only final compilation using unchanged Full-gate references; no new tests or native execution. Initial Full Windows 983/0 and repaired Unpack CA1859 belong to the prior Unpack source, not this Video candidate.",
+  "preserved": [
+    "STR/VID preparation and source discovery unchanged",
+    "PSS/PSMF special-audio and content-false routes retain original conversion/cache fallback",
+    "Existing source leases, generation/cancellation fences, owned staging and failed-retirement retries",
+    "Conversion/capture/CLI outputs and old preview cache contents unchanged",
+    "Original staged deletions/README and exact clean Shared pin"
+  ],
+  "limits": [
+    "FFmpeg-only without ffprobe after Windows declines remains an open compatibility gap",
+    "Structured final-provider-decline API is ignored/unclaimed/unapplied",
+    "Native SFD/ADX and Bink audio/default/alternate tracks, seek, A/V sync, first frame and sizing unqualified",
+    "Native source replacement, stage-retirement fault/retry, shutdown and malformed/unsupported distinctions unqualified",
+    "No test/native/fidelity/performance/clean-release or full-program completion inference"
+  ],
+  "storage": "Existing joint evidence referenced in place; no logs, payloads, corpus or fixtures copied.",
+  "next": "The structured final-provider-decline API remains an ignored, unclaimed and unapplied draft; it is not integrated and does not close the ffmpeg-only/no-ffprobe compatibility gap."
+}

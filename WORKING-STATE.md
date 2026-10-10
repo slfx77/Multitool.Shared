@@ -46,9 +46,19 @@ No unrelated portable tests or native GUI were run. Native growth/retry/source/l
 fidelity and full M1-M6/TB1-TB6/platform/release acceptance remain open.
 [Receipt](docs/validation/nmt-unpack-export-presentation-20261010.md).
 
-**Active implementation (October 10):** Unpack's TWO App paths and its gitlink claim are released.
-The ordinary Windows-first video controller is claimed and applied in the same final App-only gate; its separate component checkpoint follows. Its source claim remains active.
-Inherited staging, README and peer world/walk/probe/docs ownership remain preserved; no R6 freeze.
+**NMT original-container video preview (October 10):** `4f239fe3` reuses existing Shared
+Windows-first playback at clean exact `b027c8e2` for content-qualified SFD/Bink inputs. PSS/PSMF,
+false content gates and STR/VID retain their prior routes; conversion/CLI and source owners remain.
+Initial joint App attempt1 failed on two missing-import CS0103 errors with downstream XAML cascades.
+App attempt2 passed 339/0 with one new and three inherited controller findings, all repaired.
+Joint final App attempt3 passed 335/0 with 166 fixed inputs, seven unchanged
+reference binaries and zero controller findings. Inherited debt remains. No new test or native execution
+is claimed. FFmpeg-only/no-ffprobe, audio/tracks/seek/sizing/source/retirement, fidelity and release gaps remain.
+[Receipt](docs/validation/nmt-native-container-playback-20261010.md).
+
+**Active implementation (October 10):** The ONE Video preview-controller claim is released.
+The structured final-provider-decline API remains an ignored, unclaimed and unapplied draft; it is not integrated and does not close the ffmpeg-only/no-ffprobe compatibility gap.
+Inherited staging/README and peer claims remain preserved; full M1-M6/TB1-TB6 remains open; no R6 freeze.
 
 **NMT bounded ZIP/DTRZ reads (October 10):** `9cf15d99` uses existing Shared
 snapshots and one exact-size codec adapter for ZIP/DTRZ Deflate and existing PKR

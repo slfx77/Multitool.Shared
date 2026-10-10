@@ -1,6 +1,6 @@
 # Current implementation work
 
-Updated October 9, 2026. The six-milestone completion program, original
+Updated October 10, 2026. The six-milestone completion program, original
 requirement identifiers and TB1-TB6 remain active and incomplete. AWE's common
 implementation checkpoint is handed off. Neversoft is the active Foundation
 consumer, followed by Bethesda and Oregon Trail.
@@ -10,10 +10,24 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active implementation:** Archived DEE/SMO conversion is the next source-backed
-processing slice. Five ignored adapter drafts are under review; no conversion
-source edits or decoder qualification are claimed yet. Exact consumer pin
-`56ebdd27` remains unchanged.
+**Active implementation:** Standalone PVR authored-mip preview adoption is next.
+Three ignored candidates reuse existing decoding and Shared's native mip selector;
+they remain unapplied and unclaimed. Current input/source/selection ownership and
+base-image export stay intact. No native selector acceptance is claimed.
+
+**NMT archived Bink conversion checkpoint (October 10):** `31f9bdfe`
+captures five adapters and one focused test file. Unprepared archived DEE/SMO export
+and audition reuse Shared's bounded process-input staging, strict metadata and
+transactional WAV publication. Original physical/byte routes and prepared-payload
+precedence remain. The source cursor closes before decoding; the asset stays borrowed.
+Full portable 937/0 and Windows 338/0 qualify runtime bytes. Final test-only 620/0
+repairs eight invalid local-function XML comments without executable changes;
+46 focused cases pass, with five explicit corpus checks unrun/reported skipped.
+Two real files produce identical first-quarter-second PCM by filename and unnamed
+stream. That does not qualify full decoding, protected input.bin lifecycle or GUI.
+Exact clean Shared `56ebdd27`, inherited staging and README are preserved. Broader
+M1-M6/TB1-TB6, fidelity, platform, quality and release acceptance remain open.
+[Receipt](docs/validation/nmt-bink-conversion-20261010.md).
 
 **Current NMT Bink metadata checkpoint (October 10):** `2fef7ca2`
 captures seven runtime/test/GUI paths. Strict DEE/SMO metadata uses existing source

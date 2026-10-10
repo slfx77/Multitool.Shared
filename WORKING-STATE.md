@@ -10,11 +10,22 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active implementation (October 10):** Scripts export presentation is
-committed and compiled; its three App claims are released. Exact clean NMT Shared
-`94bf7f9d` stays. Next ignored source-only draft addresses compressed ZIP/DTRZ
-entry buffering through existing Shared snapshots; no new production claim yet.
-Native GUI, common-workflow buffering, fidelity and full-program acceptance remain open.
+**Active implementation (October 10):** Compressed ZIP/DTRZ bounded
+reads are committed and compiled; nine claims are released. Exact clean NMT
+Shared `94bf7f9d` stays. Next ignored Scripts staged-publication draft reuses
+Shared's writer; no new production claim yet. QB parsing remains indexed and
+buffered. Native, fidelity and full-program acceptance remain open.
+
+**NMT bounded ZIP/DTRZ reads (October 10):** `9cf15d99` uses existing Shared
+snapshots and one exact-size codec adapter for ZIP/DTRZ Deflate and existing PKR
+zlib. Raw/array APIs, ranges, duplicate occurrences, borrowed owners and exact
+diagnostics remain. Whole stored/decoded entry arrays are absent from this
+OpenRead route; decoded temporary disk remains O(entry size). Full portable
+933/0, final Full tests-only 620/0 and Windows 338/0 pass; 82 focused cases,
+zero failures/skips, 116 fixed inputs and zero affected-file findings.
+Shared `94bf7f9d`, inherited staging and README remain. Forced storage/cleanup
+faults, allocation measurements, parent/PRE/QB buffering and native/full-program
+acceptance remain open. [Receipt](docs/validation/nmt-deflate-snapshot-20261010.md).
 
 **NMT Scripts export presentation (October 10):** `87a67ed2` adopts pinned
 Shared native count/caption/coalesced progress in the actual Scripts pane.

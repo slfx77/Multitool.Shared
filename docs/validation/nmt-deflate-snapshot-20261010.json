@@ -1,0 +1,340 @@
+{
+  "sourceCommit": "9cf15d993c2380ec246c85557f959c50abb37543",
+  "sourceParent": "078c5edcdf93824a3c4247bc8802e0d6631515a1",
+  "sharedPin": "94bf7f9d091a5a65a73afc840687fab842404a27",
+  "sources": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/FileArchiveFileSystem.cs",
+      "action": "modify",
+      "sha256": "216ed04b07b28dd3d0d7e734936232b80801312f60091346ef92fa9fefc3c756",
+      "committedSha256": "aa1e9945ff44306c0390676c4c892b61b5f280bfa6ea0a9e8c96f96993523f57"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/BufferArchiveFileSystem.cs",
+      "action": "modify",
+      "sha256": "cf46940f87d031f80004fc734a3e85e1a97bb90edeb4788e76325ccb03a82735",
+      "committedSha256": "c15ec6e1f33c04e15698153aebcc7d4597257f6aed5026dc7f18ab0a999aa0b0"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/PkrEntrySnapshot.cs",
+      "action": "modify",
+      "sha256": "c1cb83e152abc01c684477d78b30a4ac79747d391fcb75ba436ed5e2616dc517",
+      "committedSha256": "c1cb83e152abc01c684477d78b30a4ac79747d391fcb75ba436ed5e2616dc517"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/DeclaredPkrEntryStream.cs",
+      "action": "delete"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveEntrySnapshot.cs",
+      "action": "add",
+      "sha256": "4a4d1d37d785ffdc426033270811d6a51a1caf992e56601c77834264060f63ba",
+      "committedSha256": "d07f94f73befbee770356d2e26ed7221338be5429cbf745b144c2ed649050403"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/DeflateEntrySnapshot.cs",
+      "action": "add",
+      "sha256": "f76a8486b66872a9a6d425e2e54bc6b8e19369a57e26f0e1b94e1e0b7c07bd28",
+      "committedSha256": "bdf79577ea7cc3dbc857e4617931ce74948dac3e9debbc63011c0a068a37737c"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/DeclaredArchiveEntryStream.cs",
+      "action": "add",
+      "sha256": "c0f022fd8dded25729568436bb3d668a5e3631b8506caa8f643333fcb1ed3f86",
+      "committedSha256": "69db2b69a8ffeee13c10861ce253d5b860d9e3c8f8008fe5a7ea5b61a0ce6b1d"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/DeflateEntrySnapshotTests.cs",
+      "action": "add",
+      "sha256": "c28ae72253e9470e653c6910027c6a908cbcfeee3bddd8385f781c947862d0fb",
+      "committedSha256": "7d3d587b2783ac5076f5534255949817929dc0fb179a0d6245199e721da5eadb"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/DeflateArchiveStreamTests.cs",
+      "action": "add",
+      "sha256": "e1032ee93d45af029499dc08b61787cd6d30c853221b6e60c4f4d1ce197b1e60",
+      "committedSha256": "cc89a445d0f625e51c5a4959acaf34046b72369751df0781c666a4ab65ca040b"
+    }
+  ],
+  "frozenCount": 116,
+  "builds": {
+    "portable": {
+      "attempt": 1,
+      "startUtc": "2026-10-10T18:21:28.6204245Z",
+      "endUtc": "2026-10-10T18:26:56.8799230Z",
+      "seconds": 328.2598526,
+      "warnings": 933,
+      "errors": 0,
+      "frozenInputsUnchanged": true,
+      "project": "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-BuildArgs",
+        "--no-restore"
+      ]
+    },
+    "testonly": {
+      "attempt": 2,
+      "startUtc": "2026-10-10T18:29:44.0593487Z",
+      "endUtc": "2026-10-10T18:32:05.6736158Z",
+      "seconds": 141.6145084,
+      "warnings": 620,
+      "errors": 0,
+      "frozenInputsUnchanged": true,
+      "project": "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Property",
+        "BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ]
+    },
+    "windows": {
+      "attempt": 1,
+      "startUtc": "2026-10-10T18:32:39.5170332Z",
+      "endUtc": "2026-10-10T18:39:11.2581388Z",
+      "seconds": 391.7413255,
+      "warnings": 338,
+      "errors": 0,
+      "frozenInputsUnchanged": true,
+      "project": "src/NeversoftMultitool/NeversoftMultitool.csproj",
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-restore"
+      ]
+    }
+  },
+  "tests": {
+    "counts": {
+      "total": 82,
+      "failed": 0,
+      "succeeded": 82,
+      "skipped": 0
+    },
+    "command": [
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.DeflateEntrySnapshotTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.DeflateArchiveStreamTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.ArchiveEntryDecoderTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.PkrEntrySnapshotTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.BufferPkrStreamTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.ArchiveFileStreamTests"
+    ],
+    "dllSha256": "948b99f7f7a510287e8728e631b06e4c61cdf356ab505f90b1665060eba2acec",
+    "seconds": 6.9402166
+  },
+  "payloads": [
+    {
+      "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+      "sha256": "49fc55a769ea0f95f773f486c612c1098310845f76d748118d79adc8d3932ee0",
+      "bytes": 32054272
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.dll",
+      "sha256": "49fc55a769ea0f95f773f486c612c1098310845f76d748118d79adc8d3932ee0",
+      "bytes": 32054272
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+      "sha256": "948b99f7f7a510287e8728e631b06e4c61cdf356ab505f90b1665060eba2acec",
+      "bytes": 9973760
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "sha256": "406f10ef87e8986d74b8f0bbe198b2165782a45f018ad1fc07ce71c9523dab5c",
+      "bytes": 33375744
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll",
+      "sha256": "39df20ddc53ade80f8cfafb6cd0a08ca51db6422117c59926daa3a9bcee99e44",
+      "bytes": 1061888
+    }
+  ],
+  "diagnostics": {
+    "introducedRemaining": 0,
+    "finalAffectedFileFindings": 0,
+    "inheritedRepositoryDebt": true,
+    "repairedInitialTestFindings": [
+      {
+        "mode": "portable",
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/DeflateEntrySnapshotTests.cs",
+        "message": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\ArchiveFs\\DeflateEntrySnapshotTests.cs(205,70): warning CA2022: Avoid inexact read with 'System.IO.Stream.Read(byte[], int, int)' (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2022) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]"
+      },
+      {
+        "mode": "portable",
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/DeflateEntrySnapshotTests.cs",
+        "message": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\ArchiveFs\\DeflateEntrySnapshotTests.cs(206,9): warning S6966: Await FlushAsync instead. [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]"
+      },
+      {
+        "mode": "portable",
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/DeflateEntrySnapshotTests.cs",
+        "message": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\ArchiveFs\\DeflateEntrySnapshotTests.cs(207,9): warning S6966: Await FlushAsync instead. [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]"
+      },
+      {
+        "mode": "portable",
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/DeflateArchiveStreamTests.cs",
+        "message": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\ArchiveFs\\DeflateArchiveStreamTests.cs(110,9): warning CA1855: Prefer 'Span<T>.Clear()' instead of 'Span<T>.Fill(default)' (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1855) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]"
+      }
+    ]
+  },
+  "reuse": "Shared SeekableInputSnapshot and existing SnapshotArchiveEntryStream; one application exact-size codec adapter serves original PKR zlib and ZIP/DTRZ Deflate.",
+  "preserved": [
+    "ReadEntry and raw stream APIs",
+    "Original PKR messages and cleanup Data key",
+    "Occurrence identities, integer/range/companion rules",
+    "Borrowed archive/source owners",
+    "Inherited index, root README and clean exact submodule"
+  ],
+  "bounds": [
+    "One complete decode and opaque stored suffix drain; O(stored+decoded) time and O(1) auxiliary memory in bounded buffers/codec/hash state.",
+    "O(decoded) private delete-on-close disk per admitted cursor; parent/index arrays and other codec fallback buffers remain."
+  ],
+  "deliberateDeltas": [
+    "Temporary-file I/O can fail; no partial cursor is returned.",
+    "Cancellation can precede a malformed-input error during decoding.",
+    "Fault ordering can differ for externally truncated/mutated stored streams; input owners remain borrowed."
+  ],
+  "review": [
+    "Independent bounded runtime source review found no concrete blocker; no native execution.",
+    "Original PKR/archive/decoder tests remain unchanged; new tests use tiny framework-compressed inputs."
+  ],
+  "repairs": {
+    "testFixtureAndAnalyzerRepairs": {
+      "files": [
+        {
+          "path": "tests\\NeversoftMultitool.Tests\\Core\\Formats\\ArchiveFs\\DeflateEntrySnapshotTests.cs",
+          "beforeSha256": "c77ca819e0d8c837e148a2d579fdd44dde4fec3c18621aecbb3a98d28dfb44d6",
+          "afterSha256": "c28ae72253e9470e653c6910027c6a908cbcfeee3bddd8385f781c947862d0fb"
+        },
+        {
+          "path": "tests\\NeversoftMultitool.Tests\\Core\\Formats\\ArchiveFs\\DeflateArchiveStreamTests.cs",
+          "beforeSha256": "8a9a85bb2366b302333c84579d0010584e34ea4778a684c2ae2ec1bc10083457",
+          "afterSha256": "e1032ee93d45af029499dc08b61787cd6d30c853221b6e60c4f4d1ce197b1e60"
+        }
+      ],
+      "cause": "Empty fixture contained no DEFLATE block; appended padding was interpreted as compressed data by both original and candidate decoders.",
+      "analyzerRepairs": [
+        "Use read return value for invalid segment assertion",
+        "Async flush in async test",
+        "Span.Clear for zeroing"
+      ],
+      "runtimeSourcesUnchanged": true
+    },
+    "firstTests": "81/82 passed; unwritten empty compressor fixture had no final DEFLATE block; production sources unchanged.",
+    "gateSetup": "A frozen-input guard rejected one launcher before compilation because repaired paths used backslashes; exactly two hashes were normalized.",
+    "testOnlyReuse": "Final Full test-only compilation reused unchanged production outputs from first Full portable gate; current runtime source hashes remain fixed."
+  },
+  "remaining": [
+    "Actual temp-path deletion under forced storage failures and cleanup-failure injection",
+    "Peak allocation/disk measurements and larger real archive/native workflow acceptance",
+    "Parent/container arrays, PRE/LZSS and QB graph/payload buffering",
+    "M1-M6/TB1-TB6, fidelity, GUI, platforms, diagnostics, licensing and release readiness"
+  ],
+  "logRetention": [
+    {
+      "path": "portable-build-attempt1.log",
+      "sha256": "8adfc35e40b2f7d9381ac4813cf56d0ff96d6d8360274591c2b4eed482ad41ce",
+      "bytes": 746058,
+      "gzipBytes": 25439
+    },
+    {
+      "path": "portable-build-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipBytes": 55
+    },
+    {
+      "path": "portable-tests-attempt1.log",
+      "sha256": "8b3f6cdb5936321103d547fd860797d692660d5a5262c69b5b0bdbd9793dd7ca",
+      "bytes": 2372,
+      "gzipBytes": 784
+    },
+    {
+      "path": "portable-tests-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipBytes": 55
+    },
+    {
+      "path": "portable-tests-attempt2.log",
+      "sha256": "7729dc3874f5efe8628c278691eda38adbd3eac8871f4f2666c39da2b2f18829",
+      "bytes": 240,
+      "gzipBytes": 200
+    },
+    {
+      "path": "portable-tests-attempt2.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipBytes": 55
+    },
+    {
+      "path": "testonly-build-attempt2.log",
+      "sha256": "d2675f81675ebf434842f98aaf272f73d82d5cc883397b273ec095e4322d267c",
+      "bytes": 499650,
+      "gzipBytes": 15031
+    },
+    {
+      "path": "testonly-build-attempt2.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipBytes": 55
+    },
+    {
+      "path": "windows-build-attempt1.log",
+      "sha256": "3601f7f52fc67cc2ace0409db49973ed996a87bfcfeea20d42ee236832a3ad6d",
+      "bytes": 248184,
+      "gzipBytes": 9488
+    },
+    {
+      "path": "windows-build-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipBytes": 54
+    }
+  ]
+}

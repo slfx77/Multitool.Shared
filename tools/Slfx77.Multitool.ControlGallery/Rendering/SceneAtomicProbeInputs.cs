@@ -15,12 +15,15 @@ internal static class SceneAtomicProbeInputs
     /// <summary>Identifies complete scalar attribute files frozen before GPU readback.</summary>
     internal const string AttributesSha256 = "6fe17d65c928b2a9f987288f8ef3fbb046d0f5c8dc302e2e89e7618ca69f2b6b";
 
+    /// <summary>The large input's authored vertex count: every vertex referenced, only the first triangle inside the camera.</summary>
+    internal const int LargeVertexCount = 262143;
+
     /// <summary>Builds duplicate-named exact placements and clips, with either four or 262143 authored vertices.</summary>
     /// <param name="large">Whether all vertices are referenced, with only the first triangle inside the camera.</param>
     /// <returns>A privately retained immutable lit source without texture or skin conversion.</returns>
     internal static ModelDocument Create(bool large)
     {
-        var count = large ? 262143 : 4;
+        var count = large ? LargeVertexCount : 4;
         var vertices = Enumerable.Range(0, count).Select(index => new SceneVertex(Position(index, large),
             Vector3.UnitX, Vector4.One, Vector2.Zero));
         int[] roots = large ? [0] : [0, 1];

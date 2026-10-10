@@ -13,6 +13,13 @@ namespace Slfx77.Multitool.ControlGallery.Rendering;
 /// <summary>Observes the real renderer's submitted targets and vertices without implementing drawing or sampling policy.</summary>
 internal sealed class SceneAtomicProbeRenderer : INativeViewportRenderer
 {
+    /// <summary>
+    ///     The retained readback payload limit: 64 MiB plus the vertex copies of the large input's three captures at
+    ///     <see cref="SceneGpuVertex.Stride" /> (119.5 MB at 152 bytes, which a fixed 64 MiB refused once the stride grew).
+    /// </summary>
+    private const ulong RetainedReadbackLimit =
+        64UL * 1024 * 1024 + 3UL * SceneAtomicProbeInputs.LargeVertexCount * SceneGpuVertex.Stride;
+
     private readonly SceneRenderer _renderer;
     private readonly SceneSampleWorkspace _samples;
     private readonly Direct3D12Surface _sibling;
@@ -108,7 +115,7 @@ internal sealed class SceneAtomicProbeRenderer : INativeViewportRenderer
     /// <summary>Preflights all retained readback payload before allocating any destination for this capture.</summary>
     /// <param name="device">Borrowed native owner.</param>
     /// <param name="source">Exact current target whose actual footprint determines pixel copy bytes.</param>
-    /// <remarks>The 64MiB limit counts copy payload, excluding committed-allocation alignment, resource objects and driver overhead.</remarks>
+    /// <remarks>The limit (<see cref="RetainedReadbackLimit" />) counts copy payload, excluding committed-allocation alignment, resource objects and driver overhead.</remarks>
     private unsafe void ReserveReadbacks(Direct3D12Device device, ID3D12Resource source)
     {
         PlacedSubresourceFootPrint footprint = default;
@@ -118,7 +125,7 @@ internal sealed class SceneAtomicProbeRenderer : INativeViewportRenderer
         foreach (var instance in _samples.Pose.Instances)
             bytes = checked(bytes + checked((ulong)_samples.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex].Vertices.Count * SceneGpuVertex.Stride));
         var total = checked(_readbackBytes + bytes);
-        if (total > 64 * 1024 * 1024) throw new InvalidOperationException("Retained atomic readback payload exceeds 64 MiB.");
+        if (total > RetainedReadbackLimit) throw new InvalidOperationException("Retained atomic readback payload exceeds its limit.");
         _readbackBytes = total;
     }
 
@@ -140,7 +147,7 @@ internal sealed class SceneAtomicProbeRenderer : INativeViewportRenderer
             .Select(index => geometry.GetVertexStorage(bank, index)).ToArray();
         var order = SceneBufferProbeReadback.Field<SceneDrawOrder>(_renderer, "_order");
         object[] storage = [SceneBufferProbeReadback.Field<int[]>(order, "_indices"),
-            SceneBufferProbeReadback.Field<double[]>(order, "_depths"), SceneBufferProbeReadback.Field<bool[]>(order, "_blended")];
+            SceneBufferProbeReadback.Field<double[]>(order, "_depths"), SceneBufferProbeReadback.Field<byte[]>(order, "_passes")];
         if (_orderStorage is not null && storage.Where((value, index) => !ReferenceEquals(value, _orderStorage[index])).Any())
             throw new InvalidOperationException("Draw order storage was replaced across samples.");
         _orderStorage ??= storage;

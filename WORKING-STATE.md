@@ -10,7 +10,37 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current NMT nested PKR streaming checkpoint (October 9):** Runtime **6f901ecb**
+**Active implementation:** Archived DEE/SMO conversion is the next source-backed
+processing slice. Five ignored adapter drafts are under review; no conversion
+source edits or decoder qualification are claimed yet. Exact consumer pin
+`56ebdd27` remains unchanged.
+
+**Current NMT Bink metadata checkpoint (October 10):** `2fef7ca2`
+captures seven runtime/test/GUI paths. Strict DEE/SMO metadata uses existing source
+ownership, bounded header/index reads and one final-byte check instead of whole
+payload buffering. Span admission and decoding are unchanged; packet interiors
+are skipped deliberately. Forward inputs retain O(payload) snapshot disk/time.
+Full Windows 338/0 and the final combined test-only build 620/0 qualify these bytes;
+53 metadata cases pass (38 new/15 original), alongside 23 helper cases. Five explicit
+CorpusFacts remain unrun/reported skipped. Portable runtime bytes match the earlier
+Full producer, while its warning total does not qualify final helper sources.
+Exact clean Shared `56ebdd27` is unchanged. No GUI, corpus/codec fidelity, broader
+platform, performance, clean recursive or release acceptance is claimed; the full
+six-milestone program and TB1-TB6 remain active. Scoped findings and source/payload
+hashes are recorded separately for both commits.
+
+**NMT fixture-helper checkpoint (October 10):** `9c19da46` captures
+64 helper/adoption paths. Catalog identity retains precedence; explicit legacy
+directories apply only without a mapping, and GBC lookup keeps case-insensitive
+unique-ROM semantics. The final combined test-only Full build has 620 warnings/0 errors;
+23 helper cases pass within the same 76-pass run. Initial portable 940/0 is
+historical for helper bytes; intermediate 630/0 predates the final ten S8969 repairs.
+Original assertions, four staged deletions and exact clean Shared `56ebdd27` remain.
+Synthetic lookup success does not validate every original corpus artifact.
+[Metadata receipt](docs/validation/nmt-bink-metadata-20261010.md) and
+[fixture helper receipt](docs/validation/nmt-fixture-helpers-20261010.md).
+
+**Previous NMT nested PKR streaming checkpoint (October 9):** Runtime **6f901ecb**
 extends the existing bounded PKR snapshot to compressed nested/in-memory entries.
 `BufferArchiveFileSystem.OpenRead` borrows the exact retained compressed slice,
 then returns an independently owned decoded snapshot; no second stored-entry or

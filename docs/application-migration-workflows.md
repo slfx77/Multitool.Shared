@@ -9,7 +9,32 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-**Neversoft nested PKR streams — October 9:** `6f901ecb` extends the existing
+**Neversoft Bink metadata checkpoint (October 10):** `2fef7ca2`
+captures seven runtime/test/GUI paths. Strict DEE/SMO metadata uses existing source
+ownership, bounded header/index reads and one final-byte check instead of whole
+payload buffering. Span admission and decoding are unchanged; packet interiors
+are skipped deliberately. Forward inputs retain O(payload) snapshot disk/time.
+Full Windows 338/0 and the final combined test-only build 620/0 qualify these bytes;
+53 metadata cases pass (38 new/15 original), alongside 23 helper cases. Five explicit
+CorpusFacts remain unrun/reported skipped. Portable runtime bytes match the earlier
+Full producer, while its warning total does not qualify final helper sources.
+Exact clean Shared `56ebdd27` is unchanged. No GUI, corpus/codec fidelity, broader
+platform, performance, clean recursive or release acceptance is claimed; the full
+six-milestone program and TB1-TB6 remain active. Scoped findings and source/payload
+hashes are recorded separately for both commits.
+
+**NMT fixture-helper checkpoint (October 10):** `9c19da46` captures
+64 helper/adoption paths. Catalog identity retains precedence; explicit legacy
+directories apply only without a mapping, and GBC lookup keeps case-insensitive
+unique-ROM semantics. The final combined test-only Full build has 620 warnings/0 errors;
+23 helper cases pass within the same 76-pass run. Initial portable 940/0 is
+historical for helper bytes; intermediate 630/0 predates the final ten S8969 repairs.
+Original assertions, four staged deletions and exact clean Shared `56ebdd27` remain.
+Synthetic lookup success does not validate every original corpus artifact.
+[Metadata receipt](validation/nmt-bink-metadata-20261010.md) and
+[fixture helper receipt](validation/nmt-fixture-helpers-20261010.md).
+
+**Previous Neversoft nested PKR streams — October 9:** `6f901ecb` extends the existing
 bounded PKR snapshot to compressed nested/in-memory OpenRead, borrowing retained
 stored bytes instead of allocating another stored-entry/decoded array. Parent
 container/index memory, weak-cache reloads, byte APIs and other codec routes remain.

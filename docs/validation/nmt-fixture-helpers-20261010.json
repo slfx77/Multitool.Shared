@@ -1,0 +1,703 @@
+{
+  "state": "scoped-source-and-dirty-consumer-validation",
+  "sharedPin": "56ebdd274187933712b13ca517c7c60cf22cd96c",
+  "combinedBaseline": "6cb602731ac5a4d9e006a0254c02cec084f778b5",
+  "selectedGates": {
+    "testBuild": "testonly-build-attempt2",
+    "tests": "portable-tests-attempt2",
+    "windows": "windows-build-attempt1"
+  },
+  "builds": [
+    {
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\portable-build-attempt1.json",
+        "bytes": 28591,
+        "sha256": "c28492bf6f3c68de7ae5475572e0e2916b69d3becb2f817693e19f7713c87d6c"
+      },
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\portable-build-attempt1.log",
+        "bytes": 750658,
+        "sha256": "ca64b5c4c82eedd6e5f3d5df58310309ba237fae09c864bb088a848cd662e42a"
+      },
+      "mode": "portable",
+      "exitCode": 0,
+      "seconds": 245.7017548,
+      "warnings": 940,
+      "errors": 0,
+      "frozenInputCount": 113,
+      "finalFreezeMatches": false,
+      "fixtureHelperFindings": {
+        "uniqueFindings": 11,
+        "byDiagnostic": {
+          "warning S2971": 1,
+          "warning S8969": 10
+        },
+        "findingsSha256": "66e99439a251300fa0dd8461243d7e44b5c2c763b37b01b1613f0ca3512d0015",
+        "policy": "Observed exact-path findings; this count does not distinguish inherited from introduced debt."
+      },
+      "metadataFindings": {
+        "uniqueFindings": 0,
+        "byDiagnostic": {},
+        "findingsSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "policy": "Observed exact-path findings; this count does not distinguish inherited from introduced debt."
+      },
+      "role": "historical combined Full portable; unchanged runtime/dependencies qualify portable producer only"
+    },
+    {
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\testonly-build-attempt1.json",
+        "bytes": 28645,
+        "sha256": "aa2db77bd40c207c6cf8acd1ea3f33349151c4b71990d01521cb7d0d912520db"
+      },
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\testonly-build-attempt1.log",
+        "bytes": 506348,
+        "sha256": "811a8d39bce92b56ab265d0d8755fd9d5514ffbb33a3a0f1dc5fa5369fe42e5e"
+      },
+      "mode": "testonly",
+      "exitCode": 0,
+      "seconds": 101.026215,
+      "warnings": 630,
+      "errors": 0,
+      "frozenInputCount": 113,
+      "finalFreezeMatches": false,
+      "fixtureHelperFindings": {
+        "uniqueFindings": 10,
+        "byDiagnostic": {
+          "warning S8969": 10
+        },
+        "findingsSha256": "cd59b14708b17416d0fdcd88f2bbf3eabde6a52fd30cdc0e75071381b4c07b8b",
+        "policy": "Observed exact-path findings; this count does not distinguish inherited from introduced debt."
+      },
+      "metadataFindings": {
+        "uniqueFindings": 0,
+        "byDiagnostic": {},
+        "findingsSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "policy": "Observed exact-path findings; this count does not distinguish inherited from introduced debt."
+      },
+      "role": "intermediate test-only successor after S2971; predates ten S8969 helper repairs"
+    },
+    {
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\testonly-build-attempt2.json",
+        "bytes": 28646,
+        "sha256": "a5a450f3c01dda5ab8191e4f1d56b5d5ba9c040a3151650bff496da27fbf1981"
+      },
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\testonly-build-attempt2.log",
+        "bytes": 499649,
+        "sha256": "05b9d124efe4485005d8b213738287b4f6829476a8dd085e6eedf37dd56c91bf"
+      },
+      "mode": "testonly",
+      "exitCode": 0,
+      "seconds": 104.2218398,
+      "warnings": 620,
+      "errors": 0,
+      "frozenInputCount": 113,
+      "finalFreezeMatches": true,
+      "fixtureHelperFindings": {
+        "uniqueFindings": 0,
+        "byDiagnostic": {},
+        "findingsSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "policy": "Observed exact-path findings; this count does not distinguish inherited from introduced debt."
+      },
+      "metadataFindings": {
+        "uniqueFindings": 0,
+        "byDiagnostic": {},
+        "findingsSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "policy": "Observed exact-path findings; this count does not distinguish inherited from introduced debt."
+      },
+      "role": "final combined helper/metadata test-source build"
+    },
+    {
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\windows-build-attempt1.json",
+        "bytes": 12391,
+        "sha256": "519886f734756f1e1b47e864d35c2e3fe9d2f79623626049378bd18a9d5e9aae"
+      },
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\windows-build-attempt1.log",
+        "bytes": 248185,
+        "sha256": "69f2333090edbcfe3db177af6142ae98e5e207e59a049b00618601b11a35ab17"
+      },
+      "mode": "windows",
+      "exitCode": 0,
+      "seconds": 250.6827461,
+      "warnings": 338,
+      "errors": 0,
+      "frozenInputCount": 47,
+      "finalFreezeMatches": true,
+      "fixtureHelperFindings": {
+        "uniqueFindings": 0,
+        "byDiagnostic": {},
+        "findingsSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "policy": "Observed exact-path findings; this count does not distinguish inherited from introduced debt."
+      },
+      "metadataFindings": {
+        "uniqueFindings": 0,
+        "byDiagnostic": {},
+        "findingsSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "policy": "Observed exact-path findings; this count does not distinguish inherited from introduced debt."
+      },
+      "role": "final metadata/GUI Windows producer"
+    }
+  ],
+  "testAttempts": [
+    {
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\portable-tests-attempt1.json",
+        "bytes": 969,
+        "sha256": "07b78f2f7aa1816ef61e20d9b271967191cb642d309c1240f0499829936c938c"
+      },
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\portable-tests-attempt1.log",
+        "bytes": 1118,
+        "sha256": "4c6357cecd839fd9a5c5a8af5e26232e194c6e55bb8acd5bcd4f77e346f75c1a"
+      },
+      "total": 81,
+      "succeeded": 76,
+      "failed": 0,
+      "skipped": 5,
+      "explicitNotRun": 5,
+      "command": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Helpers.CorpusBuildAliasesTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Helpers.MobileCorpusTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.BinkAudioCarrierStreamTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.Thps4PcDeeAudioTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.Thps4PcSmoAudioTests"
+      ],
+      "selected": false,
+      "testPayload": {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+        "sha256": "8c12b33cbbae5f34e4c2623a55b20270b6a8ee87617b6e56afbc79a1ef572272",
+        "role": "Historical receipt hash; the live assembly may have been replaced."
+      },
+      "scope": "Combined dirty-consumer five-class run, not isolated checkpoint runs.",
+      "casePartition": {
+        "fixtureHelpers": 23,
+        "metadata": 53,
+        "newMetadata": 38,
+        "originalDeeSmo": 15
+      },
+      "partitionEvidence": "Known cases in the exact selected classes plus actual all-pass summary; no separate per-class invocation is claimed."
+    },
+    {
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\portable-tests-attempt2.json",
+        "bytes": 970,
+        "sha256": "7dd65307ab1965f43be3fe18f64be173fcff34c2c819d3a19dfe9d2e24b8062c"
+      },
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\portable-tests-attempt2.log",
+        "bytes": 1118,
+        "sha256": "dcfe01bdf96efe1ce87aed1b97d232cca5af5e0ece65b383409b1b178b9ee76e"
+      },
+      "total": 81,
+      "succeeded": 76,
+      "failed": 0,
+      "skipped": 5,
+      "explicitNotRun": 5,
+      "command": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Helpers.CorpusBuildAliasesTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Helpers.MobileCorpusTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.BinkAudioCarrierStreamTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.Thps4PcDeeAudioTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.Thps4PcSmoAudioTests"
+      ],
+      "selected": true,
+      "testPayload": {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+        "bytes": 9863680,
+        "sha256": "5e49ba879217d86c9923dea70ddf34f076c0e5b29e7ee13c888c221f44698d4f"
+      },
+      "scope": "Combined dirty-consumer five-class run, not isolated checkpoint runs.",
+      "casePartition": {
+        "fixtureHelpers": 23,
+        "metadata": 53,
+        "newMetadata": 38,
+        "originalDeeSmo": 15
+      },
+      "partitionEvidence": "Known cases in the exact selected classes plus actual all-pass summary; no separate per-class invocation is claimed."
+    }
+  ],
+  "portablePayload": {
+    "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+    "bytes": 32029696,
+    "sha256": "0516e26bfd1e6498e03347f1204cb374c5ee928037142bf53a0cf38b6caa2166"
+  },
+  "portableTestAssembly": {
+    "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+    "bytes": 32029696,
+    "sha256": "0516e26bfd1e6498e03347f1204cb374c5ee928037142bf53a0cf38b6caa2166"
+  },
+  "windowsPayloads": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+      "bytes": 33331200,
+      "sha256": "7a716bf5e3e8f902ed5d4a729df3203b54092cd3b7d31450c92d509305c1694f"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+      "bytes": 1058304,
+      "sha256": "b35a49343205cfd5e396f8c5adad9a7e5acc5b5859d2dc65f137ddd908c44a02"
+    }
+  ],
+  "sharedWinUiChildOutput": {
+    "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.dll",
+    "bytes": 1058304,
+    "sha256": "b35a49343205cfd5e396f8c5adad9a7e5acc5b5859d2dc65f137ddd908c44a02"
+  },
+  "sharedWinUiByteIdentical": true,
+  "lockedInputs": 29,
+  "frozenEvidence": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\portable-frozen.json",
+      "bytes": 26682,
+      "sha256": "93aac1a74c3606167933063d7c87d2cc8087e90c12bae91141ab972273ede130"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\windows-frozen.json",
+      "bytes": 11077,
+      "sha256": "c08b6816a030d014e72b90056f87e2ef08b9acebc44342e1dcabfad9f57a4a61"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\applied.json",
+      "bytes": 6330,
+      "sha256": "433e853200e98190dd3f472fbe16f4b6d53c870bd6598174730c1bebc261219b"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-source-streams-20261009\\helper-repair-candidate\\applied.json",
+      "bytes": 7836,
+      "sha256": "dde9c7c3dbc4454bdeb86b58a7f0d3ad1c1187218a0c28d6d05b33fcf016a725"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-source-streams-20261009\\helper-repair-candidate\\candidate-manifest.json",
+      "bytes": 33600,
+      "sha256": "621d3931a90d5c535f004017c8a3b27b42b3ff053ef0e378eb93e4624c000ec9"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\authored-adjustments.json",
+      "bytes": 10079,
+      "sha256": "3eacae3257b7c2c6c92e994e8c623cd13976a594d525157131b2c93cda546b37"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\checkpoints.json",
+      "bytes": 96628,
+      "sha256": "dafa44bb70c90b4f295d5b369f24844b87d06f228a14de1b514a77af3f3432cf"
+    }
+  ],
+  "limitations": [
+    "Builds and focused tests ran together on the preserved dirty consumer, not isolated checkpoint checkouts.",
+    "Initial portable warning totals do not qualify final helper-source diagnostics. Selected successor findings are counted by exact checkpoint paths.",
+    "Five CorpusFacts were explicitly unrun (reported skipped); no new corpus, decoder, GUI, Linux/macOS, performance or release acceptance is claimed.",
+    "Four staged deletions, root README and unrelated source/peer changes remain outside both checkpoints. Full M1-M6/TB1-TB6 remains open."
+  ],
+  "runtimeCommit": "9c19da4627bf70bfa90909974db7996e98597ed4",
+  "parentCommit": "6cb602731ac5a4d9e006a0254c02cec084f778b5",
+  "checkpointPathCount": 64,
+  "changedPathCount": 64,
+  "committedSourceCorrespondence": [
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/DhjAnimationCommandTests.cs",
+      "workingSha256": "887ce1c7ac66a2bc95ededc82c6b8faf7fa53b76da0fc061f8c35c0ef63d2279",
+      "gitBlobSha256": "887ce1c7ac66a2bc95ededc82c6b8faf7fa53b76da0fc061f8c35c0ef63d2279",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/DhjSceneCommandTests.cs",
+      "workingSha256": "b1707cdca55dd7870d93eaee4297fb5a0baf859d661c59292d35756c310318d4",
+      "gitBlobSha256": "b1707cdca55dd7870d93eaee4297fb5a0baf859d661c59292d35756c310318d4",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/GbcAudioEventsCommandTests.cs",
+      "workingSha256": "e2227a449238914deec2aae307ee615dfed1f69c58f5e831a2a5fa3ae3f6cb38",
+      "gitBlobSha256": "e2227a449238914deec2aae307ee615dfed1f69c58f5e831a2a5fa3ae3f6cb38",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/GbcAudioEventsThps3Tests.cs",
+      "workingSha256": "5482cbeb7a8c0776c8e20ca82b68266925f02e5318223b9ecb799b518a5b5770",
+      "gitBlobSha256": "5482cbeb7a8c0776c8e20ca82b68266925f02e5318223b9ecb799b518a5b5770",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/GbcAudioStreamsCommandTests.cs",
+      "workingSha256": "e4b4e3c6d05e91aeae42748f7fd4585e25aeac174278653e6fee927fb2b0d0a0",
+      "gitBlobSha256": "e4b4e3c6d05e91aeae42748f7fd4585e25aeac174278653e6fee927fb2b0d0a0",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/GbcCollisionCommandTests.cs",
+      "workingSha256": "40c3875b7764641864a10422bb5718e9da8424058eb2ecbf64b8fefdef68434f",
+      "gitBlobSha256": "40c3875b7764641864a10422bb5718e9da8424058eb2ecbf64b8fefdef68434f",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/GbcLevelsCommandTests.cs",
+      "workingSha256": "4020b78d426573ce5a323ff18501aee29ed8e77fc7ebeaaf22017b2bbf779bcd",
+      "gitBlobSha256": "4020b78d426573ce5a323ff18501aee29ed8e77fc7ebeaaf22017b2bbf779bcd",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/GbcSpriteAnimationTests.cs",
+      "workingSha256": "61eca6c50d778c386b6670e3aeffa60bc74c7ef85123a016cc2664ffcb1b1a07",
+      "gitBlobSha256": "61eca6c50d778c386b6670e3aeffa60bc74c7ef85123a016cc2664ffcb1b1a07",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/GbcSpritesCommandTests.cs",
+      "workingSha256": "88a81f2e3ca7a11d11c40fdb445e0281d8abc46e86f1feb966967926683eb20f",
+      "gitBlobSha256": "88a81f2e3ca7a11d11c40fdb445e0281d8abc46e86f1feb966967926683eb20f",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/GbcSpritesThps1CommandTests.cs",
+      "workingSha256": "e40110c88f0399e8056717a6f0e1d396fd131387fd4620a36cee1ac0b2ad3b1d",
+      "gitBlobSha256": "e40110c88f0399e8056717a6f0e1d396fd131387fd4620a36cee1ac0b2ad3b1d",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/GbcSpritesThps3CommandTests.cs",
+      "workingSha256": "8c6280bcab6f63151e9cc370abd65dc956c6dbbfe27ccd4f60d117ddf9e918ca",
+      "gitBlobSha256": "8c6280bcab6f63151e9cc370abd65dc956c6dbbfe27ccd4f60d117ddf9e918ca",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/GbcTextCommandTests.cs",
+      "workingSha256": "76beda75055376022771d57a8e558d2052ca05b6ef86d6b01ec8ffc3f2e29fd4",
+      "gitBlobSha256": "ba26d6157852c96ee0e18573e76a1bd17c2af137bc415f1a1fc0f91c59c88ebc",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/GbcThps12LevelsIntegrationTests.cs",
+      "workingSha256": "3780083e18c2ae5234ce19bef4c21aaa819e788032386276e92ed1edb8c134e0",
+      "gitBlobSha256": "3780083e18c2ae5234ce19bef4c21aaa819e788032386276e92ed1edb8c134e0",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/P8AnimationCommandTests.cs",
+      "workingSha256": "181fd4755c1476e63c9661d0d5f626e3e2a819d36d18ebd28e42a4256d3d63c7",
+      "gitBlobSha256": "181fd4755c1476e63c9661d0d5f626e3e2a819d36d18ebd28e42a4256d3d63c7",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/P8BodyCommandTests.cs",
+      "workingSha256": "ad3083beace9778ecd0029e5b8adbf7ffbbcf6256f993f7c3c2a83f0aa228289",
+      "gitBlobSha256": "ad3083beace9778ecd0029e5b8adbf7ffbbcf6256f993f7c3c2a83f0aa228289",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/P8PoseCommandTests.cs",
+      "workingSha256": "01135750267e44d450643fd68348635fa7d6d5ca1dfb4cdb874e809ea13d84bc",
+      "gitBlobSha256": "01135750267e44d450643fd68348635fa7d6d5ca1dfb4cdb874e809ea13d84bc",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/P8PoseRenderCommandTests.cs",
+      "workingSha256": "959a0034bb390945ce5c41f92dda65df9b1f1563e24987adefcd52c5b87ed70e",
+      "gitBlobSha256": "959a0034bb390945ce5c41f92dda65df9b1f1563e24987adefcd52c5b87ed70e",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/PgAnimationCommandTests.cs",
+      "workingSha256": "c3b7c420428cec2bcc754e587aba0514f674d7368f8c849bdddeed8147eca1e8",
+      "gitBlobSha256": "c3b7c420428cec2bcc754e587aba0514f674d7368f8c849bdddeed8147eca1e8",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/PgBodyCommandTests.cs",
+      "workingSha256": "3bc1a2e4d9193f966bab07c0fc0b31a3db237a9c3c526b8e1f64f8d587ce2ec5",
+      "gitBlobSha256": "3bc1a2e4d9193f966bab07c0fc0b31a3db237a9c3c526b8e1f64f8d587ce2ec5",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/PgPoseRenderCommandTests.cs",
+      "workingSha256": "7daf2418441cea3d29671799b11139e3a5d23cfe322e9b61cd05ea4bcb5621d6",
+      "gitBlobSha256": "7daf2418441cea3d29671799b11139e3a5d23cfe322e9b61cd05ea4bcb5621d6",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/PgSceneCommandTests.cs",
+      "workingSha256": "eb2722a07a7223e883a772a5860e69224d5c3724365c81556e965072f4953567",
+      "gitBlobSha256": "eb2722a07a7223e883a772a5860e69224d5c3724365c81556e965072f4953567",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/FluidSynthMidiCorpusTests.cs",
+      "workingSha256": "b4c21fe7da6447f6ce13a1970dcce2b5003f61b032fc05c8c1d1eea36c5f9c47",
+      "gitBlobSha256": "2c53409707b95de763a39863b85bbb380f8c9cb127ebb23b2449a1cd4fb444ae",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/SmafCorpusTests.cs",
+      "workingSha256": "096a32c9211827b680e9f5ae1a338388eb49e9f4e3b28bbe1235e125471aff0b",
+      "gitBlobSha256": "096a32c9211827b680e9f5ae1a338388eb49e9f4e3b28bbe1235e125471aff0b",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gbc/GbcThps12AudioCatalogTests.cs",
+      "workingSha256": "062276fe804a72f32ce1f1eea4cf2141f7bf315def6d49db5da9a48c75c0fe95",
+      "gitBlobSha256": "fe054cc04f87f43a2d4d164027fcb35ff8e7ff16b16fd78e2b0ed8cd82ece8b9",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gbc/GbcThps12AudioSequencerTests.cs",
+      "workingSha256": "f03807bc884eae78b72d11861f522d1f1398473847f7fc219e0be0a326eee458",
+      "gitBlobSha256": "f03807bc884eae78b72d11861f522d1f1398473847f7fc219e0be0a326eee458",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gbc/GbcThps1LevelCatalogTests.cs",
+      "workingSha256": "1d855bbe85fd5a3292c3813ec51cb3547ae9bae565a4b3f86aece5eb7a115de8",
+      "gitBlobSha256": "36c693953035ea8659a1b0add3ae3c2f83ffa08359c0b849c337d5df80cba820",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gbc/GbcThps1ScreenCatalogTests.cs",
+      "workingSha256": "8a8f9ce93539061ade0602ab1dcf500aac66758b8f0f8c0949fbacb0775bc86b",
+      "gitBlobSha256": "1170339befc7c73e4e8ffc394149ff2999c28c10ad249efb1145779a2c654971",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gbc/GbcThps1SpriteArtServiceTests.cs",
+      "workingSha256": "4b6193d37ff01be5e5f5e5e24b05dc68b63ed021af85156b0e6a51e543bf95ad",
+      "gitBlobSha256": "3ff4d4faeafdc901f85c5d8296a5be4779a649b064838ebef224db3ffa5b7d0e",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gbc/GbcThps1SpriteCatalogTests.cs",
+      "workingSha256": "37650fdc6108b66f683ac299f83db8a606eb12c4aa98e6ae35b5e4db44a8bdcd",
+      "gitBlobSha256": "6a034c787ba6e575147237f68d56db91ee2e551b8b6b94e22e631bb8d8ce03d1",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gbc/GbcThps1SpriteTimelineTests.cs",
+      "workingSha256": "ac52680600a5f7528496e4457f0547d0abba213238b8710cc1d42c6d8d5f5275",
+      "gitBlobSha256": "ac52680600a5f7528496e4457f0547d0abba213238b8710cc1d42c6d8d5f5275",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gbc/GbcThps2CompressionTests.cs",
+      "workingSha256": "f977f7f9364c9b7e18ce53f61e2aa829f0b2b6ff716112b42a3bc21bcf56681a",
+      "gitBlobSha256": "f977f7f9364c9b7e18ce53f61e2aa829f0b2b6ff716112b42a3bc21bcf56681a",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gbc/GbcThps2HighColorCatalogTests.cs",
+      "workingSha256": "0d7f0b137bccecde162280dcbe1f3ae2044af77467ae072dd75ea9164855a1fb",
+      "gitBlobSha256": "247db1a692c0260da4f661f9fac50916e5966f09dcc99a87a53a151fedbad215",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gbc/GbcThps2LevelCatalogTests.cs",
+      "workingSha256": "4756507a94e959438018cfcdd6e15d4bf63c01552a07f293ce8213ad6ee18f87",
+      "gitBlobSha256": "58efdd34c99d6aeedd6c3608bbff4ee1d6c4cbd3de218a601dfb65a9ffa2342a",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gbc/GbcThps2ScreenCatalogTests.cs",
+      "workingSha256": "2e5bbc0ccb5df251eb9c472841ad9536c314de36aa41d340ec25731bbfaf0c05",
+      "gitBlobSha256": "6b45c495a71a5544ca886f153e5c31cfa405534c94f4b89d243d5ea7da767fbb",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gbc/GbcThps2SpriteArtServiceTests.cs",
+      "workingSha256": "27f8939b6d667b26cc4f55f53f782697e4fdd8a79e10b47a757cc46216ca74da",
+      "gitBlobSha256": "657ebb8897eebf5b67a97a819b7fcd7df93b680688b1eb9fc94e5765c5e05d7c",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gbc/GbcThps2SpriteCatalogTests.cs",
+      "workingSha256": "873f10771fe3dd9b748043abf12b0ac56811cd22f2a9e04bac68c8ad73925526",
+      "gitBlobSha256": "1bd044eaf9225353cb100b6fe83cff669171633dbf4ddea28860ba7e4096f843",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gbc/GbcThps2SpriteSequencerTests.cs",
+      "workingSha256": "cb1704537f11b8d203b23d935b86852a7390148d1b3a852148fe4acb6984ad79",
+      "gitBlobSha256": "a5242e474be61978a809d88f3000cf2a4ce59817eefb8c804b040b6452977fb8",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gbc/GbcThps3AudioSequencerTests.cs",
+      "workingSha256": "064541e6d25b894b02444561e37a4469c6a13742450c3427d8df447530b947e0",
+      "gitBlobSha256": "064541e6d25b894b02444561e37a4469c6a13742450c3427d8df447530b947e0",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gbc/GbcThps3AudioTests.cs",
+      "workingSha256": "fb476fc8379c8c07339cb6011b72a26c1920b6b67240907453e0d0536255e16f",
+      "gitBlobSha256": "d6751d2d83208788d9ac5e7b5dc2cabe8fd594309db3e0aa21382437cf564d37",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gbc/GbcThps3BitmapCatalogTests.cs",
+      "workingSha256": "06563d6a2cae5526b39bfb5b7d642484343709efe47473f86c4abed6ca314b87",
+      "gitBlobSha256": "06563d6a2cae5526b39bfb5b7d642484343709efe47473f86c4abed6ca314b87",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gbc/GbcThps3CollisionTests.cs",
+      "workingSha256": "a2d2ec560edc71cfc2306fadcf37baeff2c97eab8f476584bf1ee5814951c2ed",
+      "gitBlobSha256": "7c6674ffa33e0a8e6180a419284f96870d1136961dd93eae54aebb10d48d88ed",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gbc/GbcThps3HighColorCatalogTests.cs",
+      "workingSha256": "6084c06b58333da4127cf0acdedd95f1e94d9f7d9c7ddeb7ab5d7636fac9e0fe",
+      "gitBlobSha256": "f0d6ff2c3ccbf5cd3c9f3438dad52f3b81418ab21202f1e735f9f6aae764c373",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gbc/GbcThps3LevelCatalogTests.cs",
+      "workingSha256": "ae53c6b3ebb5158b4dbefd7fbedb387bbb8f82cdbcd1f959031d519faadc9de8",
+      "gitBlobSha256": "b5b3bbfef4ff67308630da93fa4a34aee33fb092967bd2120275966bad068797",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gbc/GbcThps3SpanPositionTests.cs",
+      "workingSha256": "3a155757419c4385b1d806e1d8e3d9c61d7aa3133ec9653a7dc8aae65db5d662",
+      "gitBlobSha256": "3a155757419c4385b1d806e1d8e3d9c61d7aa3133ec9653a7dc8aae65db5d662",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gbc/GbcThps3SpriteCatalogTests.cs",
+      "workingSha256": "882756c31c3549daaac50006485675558bcc9fb8d83f68f34111f0ce9db555d5",
+      "gitBlobSha256": "2cbf1ee742dfe76ec8ffbd529b6fcffbae0565fa3febfbd94fce237d2613e294",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gbc/GbcThps3SpriteTimelineTests.cs",
+      "workingSha256": "0253ed5e5111fec2d32f438858914f4583c3c5d38feedd8831461dbfae49473c",
+      "gitBlobSha256": "891f55c077440f89ba3372ffeeea1dd11e71108f7f115671e18583c2f06494d9",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gbc/GbcThps3TextCatalogTests.cs",
+      "workingSha256": "f34a23590e91136110139de8582f2e182b1f0d1a6a5df6cd952150591f397e02",
+      "gitBlobSha256": "96eb6e1dd6302335a0df6ecee43e16b1d486bc38a5a59a8ced1f60e76fc2e79a",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gbc/GbcThps3VerticalCollisionTests.cs",
+      "workingSha256": "deaeb280dbab290dba31a2a06fa528e2b8d230e2044816768a72073c6bb986d2",
+      "gitBlobSha256": "55e58123c41fd4e882c31832a362813d06acda5a8b887c57978870594e596ef8",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/DhjSceneCorpusTests.cs",
+      "workingSha256": "42f3ebbc58a8329b26a47f1b911f819bec1b8e5fddf419dfb442adb61cbf8cee",
+      "gitBlobSha256": "42f3ebbc58a8329b26a47f1b911f819bec1b8e5fddf419dfb442adb61cbf8cee",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mobile/DhjAnimationCorpusTests.cs",
+      "workingSha256": "a0b4abf6970d898f26624f1eefaefa4617359cd674f955e3fb40a589f3f1d48d",
+      "gitBlobSha256": "a0b4abf6970d898f26624f1eefaefa4617359cd674f955e3fb40a589f3f1d48d",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mobile/DhjTrackCorpusTests.cs",
+      "workingSha256": "77f2e6fb5afbcedc6cd0611274a560860ecd5b6c73e849f7440c817452042d37",
+      "gitBlobSha256": "77f2e6fb5afbcedc6cd0611274a560860ecd5b6c73e849f7440c817452042d37",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mobile/MascotCapsuleActionCorpusTests.cs",
+      "workingSha256": "ae1e9440aa739dafb0b87991886689900c90313f4ca61f3409338c61a06de6f0",
+      "gitBlobSha256": "ae1e9440aa739dafb0b87991886689900c90313f4ca61f3409338c61a06de6f0",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mobile/MascotCapsuleModelCorpusTests.cs",
+      "workingSha256": "2d1a76e6ec040bda0ac671666b123b48e7394cc972ed7a02a83d46aa1d775e82",
+      "gitBlobSha256": "2d1a76e6ec040bda0ac671666b123b48e7394cc972ed7a02a83d46aa1d775e82",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mobile/MascotCapsulePoseCorpusTests.cs",
+      "workingSha256": "83a8f1d3b332fbcfa92a7caf63e72bb02f01ad646d2385fe8949b2462aba211c",
+      "gitBlobSha256": "83a8f1d3b332fbcfa92a7caf63e72bb02f01ad646d2385fe8949b2462aba211c",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mobile/P8CachedSlopeTests.cs",
+      "workingSha256": "cf1abb4c9209d9c8a782874fa2855bd901faddfa80b8373e4370c4fb868a1928",
+      "gitBlobSha256": "cf1abb4c9209d9c8a782874fa2855bd901faddfa80b8373e4370c4fb868a1928",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mobile/P8IndividualImageTests.cs",
+      "workingSha256": "c775bc75005bdeb85b2831a0189f66842986478a3fa583dee8a9008ac3fcb6d8",
+      "gitBlobSha256": "c775bc75005bdeb85b2831a0189f66842986478a3fa583dee8a9008ac3fcb6d8",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mobile/PgAnimationFileTests.cs",
+      "workingSha256": "b867828a8e44cf47c445229630ecce276f641afda3f23dd38284ddfe33804e5e",
+      "gitBlobSha256": "b867828a8e44cf47c445229630ecce276f641afda3f23dd38284ddfe33804e5e",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mobile/PgSceneRendererTests.cs",
+      "workingSha256": "c9e62f66d796b647c497c7d50be5d44063c4f256f05985031def917c4b4e941c",
+      "gitBlobSha256": "c9e62f66d796b647c497c7d50be5d44063c4f256f05985031def917c4b4e941c",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mobile/ThugGameMidletEmbeddedAudioCorpusTests.cs",
+      "workingSha256": "7077ba7ac6dae64a75cbea23964837f090603eada5c88ab42c6571ae325824a2",
+      "gitBlobSha256": "7077ba7ac6dae64a75cbea23964837f090603eada5c88ab42c6571ae325824a2",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Rendering/Level2d/GbcLevel2dSourceTests.cs",
+      "workingSha256": "6797a4737c77927008037141d71a7dc9af48fde846b556c1fb4fcb1e0aa91b44",
+      "gitBlobSha256": "6797a4737c77927008037141d71a7dc9af48fde846b556c1fb4fcb1e0aa91b44",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Helpers/CorpusBuildAliasesTests.cs",
+      "workingSha256": "55c5386f968b61d5a2aff14d3a0f91a7c97ec45b7f387b47b1bf9f858ce34565",
+      "gitBlobSha256": "55c5386f968b61d5a2aff14d3a0f91a7c97ec45b7f387b47b1bf9f858ce34565",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Helpers/MobileCorpus.cs",
+      "workingSha256": "44379ad0ba1a44223ae7876faffe681ffa660b208ded488aa91ff57461b36994",
+      "gitBlobSha256": "44379ad0ba1a44223ae7876faffe681ffa660b208ded488aa91ff57461b36994",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Helpers/TestPaths.cs",
+      "workingSha256": "98cb0eb9150fc690537fc6340f19fe076ee5b5d76351f783c5192ec4cdb8fb19",
+      "gitBlobSha256": "98cb0eb9150fc690537fc6340f19fe076ee5b5d76351f783c5192ec4cdb8fb19",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Helpers/MobileCorpusTests.cs",
+      "workingSha256": "6f5071c3b33f4e5cfd3b28e96372a75edfafd8ee76e9a1648ecbe975be50b7a6",
+      "gitBlobSha256": "6f5071c3b33f4e5cfd3b28e96372a75edfafd8ee76e9a1648ecbe975be50b7a6",
+      "normalizedMatch": true
+    }
+  ],
+  "scope": "NMT fixture-helper reconciliation",
+  "focusedScopePasses": 23,
+  "acceptance": "Synthetic lookup/alias rules; private corpus artifact identity and broader fixture acceptance remain open.",
+  "implementation": "Catalog mappings win even if absent; exact legacy directories are fallback only for unmapped identities. GBC extension matching is ordinal-ignore-case, with zero/null and multiple/error behavior retained. Existing test assertions and helper adoptions remain."
+}

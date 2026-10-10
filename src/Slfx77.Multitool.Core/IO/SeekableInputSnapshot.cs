@@ -5,7 +5,7 @@ using System.Security.Cryptography;
 
 namespace Slfx77.Multitool.Core.IO;
 
-/// <summary>Owns a bounded, seekable temporary copy of the remaining bytes of a borrowed input.</summary>
+/// <summary>Owns a bounded, seekable temporary snapshot of borrowed input or generated output.</summary>
 /// <remarks>
 ///     The input remains open and advances through the copied bytes; an over-limit input advances by at most
 ///     one additional byte. Source length and seek support are not trusted or required. The returned stream
@@ -13,6 +13,8 @@ namespace Slfx77.Multitool.Core.IO;
 ///     all reads before disposing the snapshot; operations on its cursor must not overlap. The temporary
 ///     file uses delete-on-close semantics and no per-snapshot directory. Working memory is one 64 KiB
 ///     pooled copy buffer plus fixed stream/hash state; that buffer is returned before creation completes.
+///     Generated output uses a borrowed forward-write-only cursor and fixed hash state instead of a copy
+///     buffer. Its producer must finish synchronous writes before returning and cannot retain write admission.
 /// </remarks>
 public sealed class SeekableInputSnapshot : IDisposable
 {
@@ -65,7 +67,10 @@ public sealed class SeekableInputSnapshot : IDisposable
     /// <exception cref="OperationCanceledException">Cancellation is observed; any temporary file is closed and deleted.</exception>
     /// <exception cref="IOException">Reading, temporary-file creation, writing, or flushing fails.</exception>
     /// <exception cref="UnauthorizedAccessException">Temporary storage cannot be accessed.</exception>
-    /// <remarks>Failure never disposes the input. Its cursor retains any advancement made before the failure.</remarks>
+    /// <remarks>Failure never disposes the input. Its cursor retains any advancement made before the failure.
+    /// If private-file retirement also fails, the primary failure is preserved; Data contains
+    /// "SeekableInputSnapshot.InputCleanupFailure" and the retryable owner under
+    /// "SeekableInputSnapshot.InputRetirement".</remarks>
     public static SeekableInputSnapshot Create(Stream input, long maximumBytes,
         CancellationToken cancellationToken = default)
     {
@@ -74,19 +79,98 @@ public sealed class SeekableInputSnapshot : IDisposable
         if (!input.CanRead) throw new ArgumentException("The snapshot input must be readable.", nameof(input));
         cancellationToken.ThrowIfCancellationRequested();
 
-        var path = Path.Combine(Path.GetTempPath(), TemporaryFilePrefix + Guid.NewGuid().ToString("N") + ".tmp");
-        cancellationToken.ThrowIfCancellationRequested();
-        var temporary = new FileStream(path, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None,
-            1, FileOptions.DeleteOnClose | FileOptions.RandomAccess);
+        var temporary = CreateTemporary(cancellationToken);
         try
         {
             var (length, sha256) = Copy(input, temporary, maximumBytes, cancellationToken);
             return new SeekableInputSnapshot(temporary, length, sha256);
         }
-        catch
+        catch (Exception failure)
+        {
+            RetireFailedTemporary(temporary, failure);
+            throw;
+        }
+    }
+
+    /// <summary>Runs a synchronous producer into a bounded private file and exposes only its completed bytes.</summary>
+    /// <param name="write">The producer, given a borrowed forward-write-only cursor and the original cancellation token.</param>
+    /// <param name="maximumBytes">The nonnegative maximum output extent; an overflowing write is rejected before it begins.</param>
+    /// <param name="cancellationToken">Cancellation checked before creation, around writes and flushes, and after the producer returns.</param>
+    /// <returns>An owning read-only snapshot at zero with an incremental digest of exactly the written bytes.</returns>
+    /// <exception cref="ArgumentNullException">The producer is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The byte limit is negative.</exception>
+    /// <exception cref="NotSupportedException">The producer attempts to exceed the limit, read, seek, or resize its cursor.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation is observed before publication.</exception>
+    /// <exception cref="IOException">Private-file creation, writing, or flushing fails.</exception>
+    /// <exception cref="UnauthorizedAccessException">Temporary storage cannot be accessed.</exception>
+    /// <remarks>
+    /// The cursor never exposes or owns the FileStream. Disposing it closes only write admission; retained
+    /// writes fail after producer completion, including failure. Producer operations must not overlap and
+    /// asynchronous work must be completed before returning. Producer failures propagate unchanged.
+    /// A write, hash, flush, or post-I/O cancellation failure closes admission and prevents publication even
+    /// if the producer catches it; the original first output failure is rethrown before admitting a snapshot.
+    /// The maximum bounds logical temporary-file bytes, not filesystem allocation overhead or producer
+    /// memory. Independent retirement failure is retained using the same Data keys as Create.
+    /// </remarks>
+    public static SeekableInputSnapshot CreateGenerated(Action<Stream, CancellationToken> write, long maximumBytes,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(write);
+        ArgumentOutOfRangeException.ThrowIfNegative(maximumBytes);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var temporary = CreateTemporary(cancellationToken);
+        try
+        {
+            using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+            var output = new SnapshotGeneratedWriteStream(temporary, hash, maximumBytes, cancellationToken);
+            try
+            {
+                write(output, cancellationToken);
+            }
+            finally
+            {
+                output.Dispose();
+            }
+
+            output.ThrowIfFailed();
+            cancellationToken.ThrowIfCancellationRequested();
+            temporary.Flush();
+            cancellationToken.ThrowIfCancellationRequested();
+            return new SeekableInputSnapshot(temporary, output.Length,
+                Convert.ToHexStringLower(hash.GetHashAndReset()));
+        }
+        catch (Exception failure)
+        {
+            RetireFailedTemporary(temporary, failure);
+            throw;
+        }
+    }
+
+    /// <summary>Creates the single delete-on-close owner used by copied and generated snapshots.</summary>
+    /// <param name="cancellationToken">Cancellation checked after resolving the temporary path and before creating it.</param>
+    /// <returns>The private writable temporary-file owner.</returns>
+    private static FileStream CreateTemporary(CancellationToken cancellationToken)
+    {
+        var path = Path.Combine(Path.GetTempPath(), TemporaryFilePrefix + Guid.NewGuid().ToString("N") + ".tmp");
+        cancellationToken.ThrowIfCancellationRequested();
+        return new FileStream(path, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None,
+            1, FileOptions.DeleteOnClose | FileOptions.RandomAccess);
+    }
+
+    /// <summary>Attempts failed preparation's retirement while preserving its primary exception and any retryable owner.</summary>
+    /// <param name="temporary">The original private temporary-file owner; no replacement owner is created.</param>
+    /// <param name="failure">The failure to propagate after independently attempting cleanup.</param>
+    private static void RetireFailedTemporary(FileStream temporary, Exception failure)
+    {
+        try
         {
             temporary.Dispose();
-            throw;
+        }
+        catch (Exception cleanupFailure)
+        {
+            failure.Data["SeekableInputSnapshot.InputCleanupFailure"] = cleanupFailure;
+            failure.Data["SeekableInputSnapshot.InputRetirement"] = temporary;
         }
     }
 

@@ -73,7 +73,7 @@ internal static class SceneBufferProbeFixtures
             WriteFloat(bytes, offset + 24, c.X); WriteFloat(bytes, offset + 28, c.Y);
             WriteFloat(bytes, offset + 32, c.Z); WriteFloat(bytes, offset + 36, c.W);
             WriteFloat(bytes, offset + 40, uv.X); WriteFloat(bytes, offset + 44, uv.Y);
-            for (var coordinateOffset = 72; coordinateOffset <= 104; coordinateOffset += 8)
+            for (var coordinateOffset = 72; coordinateOffset < SceneGpuVertex.Stride; coordinateOffset += 8)
             {
                 WriteFloat(bytes, offset + coordinateOffset, uv.X);
                 WriteFloat(bytes, offset + coordinateOffset + 4, uv.Y);

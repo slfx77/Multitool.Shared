@@ -3774,7 +3774,21 @@ relabel those routes as missing extraction. In particular, Audio's deliberate
 catalog-reload cancellation is a workflow policy, not proof of a source-ownership
 defect; changing it would require preserving visible job status and cancellation.
 
-### Neversoft current migration (October 8)
+### Neversoft current migration (October 10)
+
+Recorded and working Shared remain the clean exact `56ebdd27`.
+
+| Component | Implementation | Consumer integration | Acceptance |
+| --- | --- | --- | --- |
+| Archived THAW banks | `2b2d050a`, Shared-backed owning cursor and existing parser/converter | Actual export, child discovery and audition; portable/Windows builds pass | 51 focused passes; two explicit corpus tests and native/real-codec checks open |
+| Audio/Video export presentation | `89c3590d`, existing typed Shared presenter | Actual native panes; Windows build passes | Introduced findings: zero; inherited debt and native interaction open |
+| PVR mips | `659dcb02`, complete authored square twiddled/VQ chain | Existing Shared native mip selector; portable/Windows builds pass | 24 focused passes; native selector and wider game fidelity open |
+| Bitmap export presentation | Reviewed ignored candidate | Unapplied; next coherent adoption | No new build or native qualification |
+
+[THAW receipt](validation/nmt-thaw-bank-streaming-20261010.md). Full M1–M6,
+TB1–TB6, platform, quality and release work remain open. Dated checkpoints below
+retain their original source and evidence; their next-step text is historical.
+
 
 **Current NMT 2D map checkpoint (October 9):** Runtime **74cb7dd1**
 adopts existing Shared MapPreviewControl for GBA/GBC Levels; exact recorded/working

@@ -10,11 +10,30 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Next implementation (October 10):** Archived THAW XMA bank streaming.
-Ignored three-file runtime drafts reuse the existing bank stream decoder through
-Shared-backed AudioSourceInput for discovery, selected audition and conversion.
-Focused tests are being drafted; no production edits or acceptance are claimed.
-Evidence: TestOutput/nmt-thaw-bank-streaming-20261010.
+**Active implementation (October 10):** Shared scene-buffer probe fence
+repair is compiling. The reviewed three-file Bitmap export-presentation candidate
+will adopt the pinned Shared presenter next; it is not yet applied or qualified.
+Native interaction remains queued.
+
+**NMT archived THAW bank streaming (October 10):** `2b2d050a`
+uses existing Shared-backed cursors for archived conversion, child discovery and
+selected audition. Physical/prepared routes, exact original-name DAT resolution,
+partial outputs and source/cleanup diagnostics remain. Seekable WADs avoid a full
+managed array; forward-only inputs retain bounded disk snapshots. Full portable
+930/0, final test-only 620/0 and Windows 338/0 pass; 51 focused cases pass (23 new),
+two explicit corpus tests are unrun. The initial test-helper S4136 is repaired;
+final affected files have no findings, and inherited debt remains. Shared56ebdd27,
+staging and README stay unchanged. Native/real-codec and full-program acceptance
+remain open. [Receipt](docs/validation/nmt-thaw-bank-streaming-20261010.md).
+
+**Shared buffer-probe repair (October 10):** Canonical
+tools/Slfx77.Multitool.ControlGallery/Rendering/SceneBufferProbe.cs is claimed
+and applied. It checks immediate submitted-frame fences separately from index
+initialization retirement signals and never-read vertex-bank writes. Existing
+byte/range/budget/cancellation/readback/cleanup assertions remain. Renderer and
+device code are unchanged. Gallery compilation is running; fresh GPU
+acceptance is pending desktop availability. Evidence:
+TestOutput/scene-buffer-fence-repair-20261010.
 
 **NMT shared media export presentation (October 10):** `89c3590d` makes both
 actual Audio/Video panes use pinned Shared native export presentation. Shared owns

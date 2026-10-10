@@ -1,0 +1,266 @@
+{
+  "sourceCommit": "2b2d050a4c0c7bb8a2057ff6140b84054ff79a31",
+  "sourceParent": "d9ca321a29c42451786801fcb29610ab8b1d9bd0",
+  "sharedPin": "56ebdd274187933712b13ca517c7c60cf22cd96c",
+  "sources": [
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs",
+      "sha256": "1c6c30e906f98647878e187adc01dd8e33effdfaf626d5bbd2d01f1e84184116",
+      "committedSha256": "1c6c30e906f98647878e187adc01dd8e33effdfaf626d5bbd2d01f1e84184116"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs",
+      "sha256": "949f14f3a93bbde780563f98fd3b88676996fa129fab8632219e950730fb7415",
+      "committedSha256": "949f14f3a93bbde780563f98fd3b88676996fa129fab8632219e950730fb7415"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/ThawXmaBank.cs",
+      "sha256": "6c03d654ebf36da0fcd0f86e7504cbfc283a220bd58872672f51c391f5be58e7",
+      "committedSha256": "4ec54c20189394927a9cbf9be0165202bdd179dd105ea344ecb30dddfa8c3d09"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/ThawXmaBankSourceTests.cs",
+      "sha256": "a3fb94e2c765a6ed809081a0f6ff89860eb82d737e309edf873e9fba4af70c11",
+      "committedSha256": "a3fb94e2c765a6ed809081a0f6ff89860eb82d737e309edf873e9fba4af70c11"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/ThawXmaBankTestSource.cs",
+      "sha256": "c370994caa1692739e58704e22625266977541b922cc7ca5ccc1dc33fe607d41",
+      "committedSha256": "c370994caa1692739e58704e22625266977541b922cc7ca5ccc1dc33fe607d41"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioSourceInput.cs",
+      "sha256": "4e32e0b378f78786358b3b65136226c64165cb08442fec85e77c85b995dfff60"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioSourceReadStream.cs",
+      "sha256": "3c44a3d4c62d1110c079a2f6a8f9a7cdfb4906d3909230b8272e99cf41fccb11"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/XmaRiffAudio.cs",
+      "sha256": "1c17172845eeb1b90bd3fc25f2eaeecc96ec4d6fd88426a111133b5a160aba41"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/ThawXmaBankTests.cs",
+      "sha256": "18f9b9386593d81edfe4aa3ff2d319a34ab061ebebfff82e32fcc8edaf64a5eb"
+    },
+    {
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/IO/BorrowedReadOnlyRangeStream.cs",
+      "sha256": "f10643e57d60711d9e8e830c361748b6aa62149931ded955f59ead34ca5e70d6"
+    },
+    {
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/IO/SeekableInputSnapshot.cs",
+      "sha256": "991f0547df4fb230f89e89eef26edaf8b6bf24305ea85ce612adb8249545834f"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/BinkProbeTestStream.cs",
+      "sha256": "b88884f9b9f80937092facf46d19ae49d6865a56317947a01398dbcde5f1f98c"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Helpers/TestDirectoryCleanup.cs",
+      "sha256": "41a0208184008ab8fad3c9b58c6f9eff4053c824523bdff085352003514fb26a"
+    }
+  ],
+  "frozenCount": 43,
+  "payloads": [
+    {
+      "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+      "sha256": "f896d9eef4f2bb084753fd18cfb94ec503052ea0228096e4a2ea82d30b46c4bd",
+      "bytes": 32038912
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.dll",
+      "sha256": "f896d9eef4f2bb084753fd18cfb94ec503052ea0228096e4a2ea82d30b46c4bd",
+      "bytes": 32038912
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+      "sha256": "892a2155afcb72d75c5ff047252984b91476bb08f868cff26109c17f5829c9ff",
+      "bytes": 9920000
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "sha256": "786131043c932f971e088efcc6707a410d6525ed1de19dfc4f7ea56baa5f66fe",
+      "bytes": 33345024
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll",
+      "sha256": "b35a49343205cfd5e396f8c5adad9a7e5acc5b5859d2dc65f137ddd908c44a02",
+      "bytes": 1058304
+    },
+    {
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/bin/x64/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.dll",
+      "sha256": "b35a49343205cfd5e396f8c5adad9a7e5acc5b5859d2dc65f137ddd908c44a02",
+      "bytes": 1058304
+    }
+  ],
+  "gates": {
+    "portable-build-attempt1": {
+      "exitCode": 0,
+      "startUtc": "2026-10-10T16:14:32.3103163Z",
+      "endUtc": "2026-10-10T16:20:23.2034994Z",
+      "seconds": 350.8934126,
+      "warnings": 930,
+      "errors": 0,
+      "changedFrozenInputs": [],
+      "logSha256": "ef87275c18bf3f5530a9358076bf90d0bb6ebf57c9019417229d61717edaa5f2",
+      "scope": "Runtime producer; test helper predates S4136 ordering repair"
+    },
+    "testonly-build-attempt1": {
+      "exitCode": 0,
+      "startUtc": "2026-10-10T16:21:26.3539551Z",
+      "endUtc": "2026-10-10T16:23:14.5010356Z",
+      "seconds": 108.1472248,
+      "warnings": 620,
+      "errors": 0,
+      "changedFrozenInputs": [],
+      "logSha256": "648f687a85fca7f3c16490ed637e6f02093b8fa5d6e30153f68c7961a9473f62",
+      "scope": "Final affected inputs"
+    },
+    "windows-build-attempt1": {
+      "exitCode": 0,
+      "startUtc": "2026-10-10T16:24:40.5901542Z",
+      "endUtc": "2026-10-10T16:30:58.4176567Z",
+      "seconds": 377.8277817,
+      "warnings": 338,
+      "errors": 0,
+      "changedFrozenInputs": [],
+      "logSha256": "401917b8415fb73d167457d3a9cecb87f89bdecea4bc1fac7f76754a3736a147",
+      "scope": "Final affected inputs"
+    },
+    "portable-tests-attempt1": {
+      "exitCode": 0,
+      "startUtc": "2026-10-10T16:24:11.3443255Z",
+      "endUtc": "2026-10-10T16:24:19.5641947Z",
+      "seconds": 8.2202103,
+      "warnings": null,
+      "errors": null,
+      "changedFrozenInputs": [],
+      "logSha256": "1232743f871272c584a79dd92482598cdcae7f4e69c7d8b836c556540caa6988",
+      "scope": "Final affected inputs"
+    }
+  },
+  "testHelperRepair": {
+    "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/ThawXmaBankTestSource.cs",
+    "beforeSha256": "ec15db589411a61318d17e57bb82b7590744cac4a6550f0fc55f76ea725ea976",
+    "afterSha256": "c370994caa1692739e58704e22625266977541b922cc7ca5ccc1dc33fe607d41",
+    "change": "Move CompanionExists after both TryReadCompanion overloads; signatures and bodies unchanged",
+    "diagnostic": "S4136",
+    "runtimeUnchanged": true
+  },
+  "focusedTests": {
+    "passed": 51,
+    "failed": 0,
+    "skipped": 2,
+    "newCases": 23,
+    "classes": [
+      "ThawXmaBankSourceTests",
+      "ThawXmaBankTests",
+      "AudioConversionOperationTests"
+    ],
+    "externalDecoder": "injected; no new real-codec or GUI qualification"
+  },
+  "behavior": [
+    "Only unprepared archived conversion bypasses ReadBytes; prepared byte payload and original physical-path methods retain precedence.",
+    "Archived child discovery and selected audition pass original FileName separately from outputStem, resolving the same exact DAT through the retained AssetSource namespace.",
+    "Source APIs reuse AudioSourceInput.Execute: seekable remaining extent borrows Shared range; forward-only input uses its bounded seekable snapshot; source and caller lease remain borrowed.",
+    "Original strict index hash ordering, supported dialects, sample-offset permutation/tiling, range markers, naming, decoder validation, per-sample staging and partial output accounting are unchanged.",
+    "Source open/preparation/extent errors precede DAT lookup. Companion errors remain outside ordinary decoder-result/null normalization. Actual source read and retirement failures retain original identity and existing owner diagnostic keys.",
+    "The existing all-track and selected-track decoder callbacks remain synchronous; no additional task or source/session ownership framework."
+  ],
+  "compatibilityBoundaries": [
+    "Deliberately accepted: latent errors confined to unread seekable WAD payload no longer necessarily precede missing/invalid DAT. No redundant full-WAD validation pass is added. Forward staging still reads every encoded byte.",
+    "Existing stream grammar allows WAD length up to uint.MaxValue and retains its per-sample size rules. This source route removes the archived whole-array materialization requirement; original byte APIs remain int-sized.",
+    "DAT companion acquisition remains the existing synchronous byte-array API; required index/sample metadata stay in memory. AssetSource.OpenRead fallback can itself still materialize unsupported archive entries.",
+    "Decoder process, temporary encoded samples, staged WAV publication and best-effort old temporary cleanup remain unchanged; no new real-codec, GUI, global memory, speed or release claim."
+  ],
+  "callables": [
+    {
+      "names": [
+        "ThawXmaBank.ProbeSource",
+        "ThawXmaBank.ConvertSourceToWav (both overloads)",
+        "ThawXmaBank.ConvertSingleSourceToWav (both overloads)",
+        "ThawXmaBank.ReadSourceIndex"
+      ],
+      "inputs": "WAD remaining bytes W; DAT bytes D; N samples; selected/all encoded sample bytes E",
+      "time": "Source adapter adds constant dispatch plus existing preparation: O(W) forward snapshot or constant seekable range setup. DAT read O(D); unchanged validation O(N log N) plus N marker reads. Conversion copies O(E) plus external decoder/output validation.",
+      "auxiliary": "No new WAD/PCM array. Existing forward snapshot uses64KiB memory and O(W) temporary disk; existing per-sample range copy uses81,920B. DAT and sample/sort metadata O(D+N) remain.",
+      "ownership": "Opened cursor/range/snapshot retire once through existing AudioSourceInput; caller asset/lease never transferred."
+    },
+    {
+      "names": [
+        "AudioConversionOperation.Convert",
+        "AudioConverterTabOperations.EnumerateChildren(AudioFileEntry, CancellationToken)",
+        "AudioConverterTabOperations.ConvertSamplePreview"
+      ],
+      "time": "Constant route selection plus unchanged called operation costs.",
+      "auxiliary": "Original child row projection O(N) remains; source route adds no retained owner."
+    },
+    {
+      "names": [
+        "ThawXmaBankSourceTests authored tests, callbacks, constructor/Dispose and assertion/fixture helpers",
+        "ThawXmaBankTestSource constructor, property accessors, OpenRead, ReadBytes, companion overloads, Dispose"
+      ],
+      "inputs": "Fixed two-sample 4KiB synthetic WAD and 44B DAT; bounded malformed/prepared variants.",
+      "time": "Fixture/assertion bytes linear in fixed input/output extent; actual source operations retain runtime bounds above. No external decoder process.",
+      "auxiliary": "Fixed small fixture/PCM/XMA arrays and root TestOutput outputs; helper retains one cursor factory and an O(companion calls) name list; source owner remains caller-owned."
+    }
+  ],
+  "inheritedIndexPreserved": true,
+  "readmePreserved": true,
+  "guiAcceptance": "queued; no desktop interaction",
+  "acceptance": "M1-M6/TB1-TB6, wider fidelity, platforms, quality, licensing and releases remain open",
+  "logRetention": [
+    {
+      "path": "portable-build-attempt1.log",
+      "sha256": "ef87275c18bf3f5530a9358076bf90d0bb6ebf57c9019417229d61717edaa5f2",
+      "bytes": 743996,
+      "gzipBytes": 24505
+    },
+    {
+      "path": "portable-build-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipBytes": 55
+    },
+    {
+      "path": "portable-tests-attempt1.log",
+      "sha256": "1232743f871272c584a79dd92482598cdcae7f4e69c7d8b836c556540caa6988",
+      "bytes": 589,
+      "gzipBytes": 352
+    },
+    {
+      "path": "portable-tests-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipBytes": 55
+    },
+    {
+      "path": "testonly-build-attempt1.log",
+      "sha256": "648f687a85fca7f3c16490ed637e6f02093b8fa5d6e30153f68c7961a9473f62",
+      "bytes": 499650,
+      "gzipBytes": 14729
+    },
+    {
+      "path": "testonly-build-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipBytes": 55
+    },
+    {
+      "path": "windows-build-attempt1.log",
+      "sha256": "401917b8415fb73d167457d3a9cecb87f89bdecea4bc1fac7f76754a3736a147",
+      "bytes": 248185,
+      "gzipBytes": 9838
+    },
+    {
+      "path": "windows-build-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipBytes": 54
+    }
+  ],
+  "applicationHandoffCommit": "4349b8e3932de11ec76fd6416632228ebae07cb0"
+}

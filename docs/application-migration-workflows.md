@@ -3776,12 +3776,13 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current migration (October 10)
 
-Recorded and working Shared are the clean exact `1de60757`. The latest immutable
-backport changes ONLY SequentialOperation.cs from `3767732e`; prior Media/status/renderer/dependency bytes
-remain unchanged. Earlier receipt pins below identify their historical source.
+Recorded and working Shared are the clean exact `82fec37a`. The latest adoption changes ONLY
+SeekableInputSnapshot.cs and its new generated writer from `1de60757`; other pinned source/dependencies remain unchanged.
+Earlier rows and receipts identify their historical pins.
 
 | Component | Implementation | Consumer integration | Acceptance |
 | --- | --- | --- | --- |
+| Bounded PRE browsing | Shared `540a0c77` generated snapshot; NMT `57cba4f6` full stored capture then unchanged LZSS | Exact `82fec37a`; portable1362/0, Windows979/0, 134 passes | Parent/ReadEntry arrays and native/real-game/storage-fault acceptance remain |
 | Confirmed script publication | Shared `52038f57` exact returned result; NMT `cbb5058b` real writer receipt and canceled-row reconciliation | Exact `1de60757`; Shared Full326/0, 44 passes; NMT portable1362/0, Windows979/0, 59 passes | No new count/output/CLI policy; native row/source/retirement and broader acceptance open |
 | Headless native admission | Shared Gallery `7451d679`, explicit admission route before Window creation | Initial Full950/0; final Gallery-only Full299/0 with six unchanged references; Actual hidden Admission01: 15/15 checks, completed/released, exit 0, no forced termination; 19 live MainWindowHandle samples all zero. Two generated fixtures (90,116 bytes) remained unchanged. Sampling does not enumerate hidden windows or exclude unsampled transient windows. | Bounded admission evidence only; no NMT full playback/GUI/fidelity qualification |
 | Initial provider-decline fallback | NMT `558f9ee6`, existing conversion/cache inside initial native factory | Exact `3767732e`, historical Windows979/0; final Full 979/0, 167 fixed inputs, 0 inherited controller findings/zero introduced | Initial ffmpeg-only mechanism implemented; actual codec/native checks and late recovery remain open |

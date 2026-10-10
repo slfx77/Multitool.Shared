@@ -10,10 +10,18 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active implementation (October 10):** NMT runtime `cbb5058b`, exact clean Shared `1de60757`.
-ONLY the TWO Shared and FOUR NMT script paths plus gitlink are released after this checkpoint.
-Next is the ignored PRE draft, unclaimed and unapplied. The UV oracle repair is committed at `82d15f68`; Full Gallery compilation passed, while native replay remains open. Native canceled-current-row/source replacement/retirement acceptance and late-native media fallback remain open. M1-M6/TB1-TB6/platform/quality/fidelity/release remain incomplete.
-Peer claims/raw bytes and inherited staging/README/locks remain; no R6 freeze.
+**Active implementation (October 10):** NMT runtime `57cba4f6`, exact clean recorded/working Shared `82fec37a`.
+ONLY the FOUR Shared and FOUR NMT PRE paths plus gitlink are released after this checkpoint.
+Next: remaining media fallback/lifecycle integration and native consumer acceptance; full M1-M6/TB1-TB6/fidelity/quality/platform/release remains active.
+Peer raw bytes/ownership and inherited staging/README/locks remain; no R6 freeze.
+
+**NMT bounded PRE browsing (October 10):** `57cba4f6`, exact clean Shared `82fec37a`.
+Canonical Shared `540a0c77` supplies bounded generated snapshots; Full 326/0 and 21 focused passes.
+NMT Full portable 1362/0, Windows 979/0 and 134 focused passes; no introduced scoped findings.
+Full encoded capture precedes unchanged LZSS decoding; existing snapshot cursors own decoded temporary files.
+Array/raw/extraction/CLI, duplicate identities and borrowed source owners remain; native/real-game/storage-fault acceptance stays open.
+[Receipt](docs/validation/nmt-pre-snapshot-20261010.md).
+
 
 **Confirmed canceled script publication (October 10):** NMT `cbb5058b`, exact clean Shared `1de60757`.
 Canonical Shared `52038f57` supplies one runtime-file backport from `3767732e`; four NMT paths adopt it.

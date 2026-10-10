@@ -1,0 +1,430 @@
+// SPDX-License-Identifier: 0BSD
+
+using System.Diagnostics;
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Slfx77.Multitool.Core.Documents;
+using Slfx77.Multitool.Core.Localization;
+using Slfx77.Multitool.Core.Operations;
+using Slfx77.Multitool.WinUI.Localization;
+
+namespace Slfx77.Multitool.WinUI.Operations;
+
+/// <summary>Presents application-owned export counts without owning execution, cancellation, inputs or results.</summary>
+/// <remarks>
+/// Begin, Complete, Clear and Dispose run on the controls' UI thread. Report may run on worker threads.
+/// A display revision is not a job owner: callers retain their scheduler, cancellation and complete resource drain.
+/// Pending progress occupies one replaceable slot; stale and out-of-order updates cannot revive or regress a display.
+/// </remarks>
+public sealed class NativeExportJobStatus : IDisposable
+{
+    private readonly ProgressBar _progress;
+    private readonly TextBlock _status;
+    private readonly Button? _cancel;
+    private readonly LocalizationController _localization;
+    private readonly DispatcherQueue _dispatcher;
+    private readonly object _gate = new();
+    private long _revision;
+    private int _plannedCount;
+    private int _confirmedCount;
+    private int _writtenCount;
+    private bool _terminal;
+    private bool _disposed;
+    private bool _dispatchQueued;
+    private ExportProgressSummary? _pending;
+    private Action<Exception>? _reportFailure;
+    private Func<ExportProgressSummary, DocumentText>? _progressText;
+    private Func<DocumentText, Func<IStringCatalog, bool, string>>? _createRenderer;
+
+    /// <summary>Borrows native controls and the window's existing display localization owner.</summary>
+    /// <param name="progress">The retained determinate progress bar.</param>
+    /// <param name="status">The retained wrapping caption field.</param>
+    /// <param name="localization">The same window's localization controller.</param>
+    /// <param name="cancel">Optional visibility-only cancellation control; its behavior stays with the caller.</param>
+    /// <exception cref="ArgumentNullException">A required borrowed dependency is null.</exception>
+    /// <exception cref="InvalidOperationException">Construction occurs outside the owning UI thread.</exception>
+    public NativeExportJobStatus(ProgressBar progress, TextBlock status, LocalizationController localization,
+        Button? cancel = null)
+    {
+        ArgumentNullException.ThrowIfNull(progress);
+        ArgumentNullException.ThrowIfNull(status);
+        ArgumentNullException.ThrowIfNull(localization);
+        _progress = progress;
+        _status = status;
+        _localization = localization;
+        _cancel = cancel;
+        _dispatcher = progress.DispatcherQueue;
+        VerifyAccess();
+    }
+
+    /// <summary>Starts only a new display using Shared's localized preparing, progress and terminal captions.</summary>
+    /// <param name="plannedCount">The captured number of input occurrences, not output textures or samples.</param>
+    /// <param name="reportFailure">Retains this display's original native failures on the UI thread; should not throw.</param>
+    /// <returns>The display revision passed back with progress and completion.</returns>
+    /// <remarks>
+    /// The observer never changes job ownership. If it throws, both the original native failure and the observer
+    /// failure are reported through <see cref="Trace.TraceError(string, object[])"/> instead of silently dropping either.
+    /// </remarks>
+    /// <exception cref="ArgumentOutOfRangeException">The planned count is negative.</exception>
+    /// <exception cref="ArgumentNullException">The failure observer is null.</exception>
+    /// <exception cref="ObjectDisposedException">The borrowed display has retired.</exception>
+    /// <exception cref="InvalidOperationException">Admission occurs outside the owning UI thread.</exception>
+    /// <exception cref="OverflowException">Display revisions are exhausted.</exception>
+    public long Begin(int plannedCount, Action<Exception> reportFailure) =>
+        Begin(plannedCount, reportFailure, null, null, null);
+
+    /// <summary>Reuses the existing typed presenter's captured caption factories and renderer without owning its job.</summary>
+    /// <param name="plannedCount">The original plan length.</param>
+    /// <param name="reportFailure">The original admission's native-failure collector.</param>
+    /// <param name="preparing">Optional existing preparing-caption factory.</param>
+    /// <param name="progress">Optional existing progress-caption factory.</param>
+    /// <param name="createRenderer">Existing caption catalog policy; null uses Shared's catalog.</param>
+    /// <returns>The independently invalidatable native display revision.</returns>
+    internal long Begin(int plannedCount, Action<Exception> reportFailure, Func<int, DocumentText>? preparing,
+        Func<ExportProgressSummary, DocumentText>? progress,
+        Func<DocumentText, Func<IStringCatalog, bool, string>>? createRenderer)
+    {
+        VerifyAccess();
+        ArgumentOutOfRangeException.ThrowIfNegative(plannedCount);
+        ArgumentNullException.ThrowIfNull(reportFailure);
+        long revision;
+        lock (_gate)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            revision = checked(_revision + 1);
+            _revision = revision;
+            _plannedCount = plannedCount;
+            _confirmedCount = _writtenCount = 0;
+            _terminal = false;
+            _pending = null;
+            _reportFailure = reportFailure;
+            _progressText = progress;
+            _createRenderer = createRenderer;
+        }
+        if (!Apply(revision, () => _progress.Maximum = Math.Max(plannedCount, 1), reportFailure, progressOnly: true))
+        {
+            return revision;
+        }
+        if (!Apply(revision, () => _progress.Value = 0, reportFailure, progressOnly: true))
+        {
+            return revision;
+        }
+        if (!Apply(revision, () => _progress.Visibility = Visibility.Visible, reportFailure, progressOnly: true))
+        {
+            return revision;
+        }
+        if (_cancel is not null &&
+            !Apply(revision, () => _cancel.Visibility = Visibility.Visible, reportFailure, progressOnly: true))
+        {
+            return revision;
+        }
+        Apply(revision, () => Bind(revision,
+            preparing is null ? DocumentText.Resource("Operation.Export.Preparing", plannedCount) : preparing(plannedCount),
+            createRenderer, progressOnly: true), reportFailure, progressOnly: true);
+        return revision;
+    }
+
+    /// <summary>Coalesces confirmed occurrence counts without scheduling or changing any application work.</summary>
+    /// <param name="revision">The original display revision; cleared or completed revisions are ignored.</param>
+    /// <param name="confirmedCount">The cumulative number of completed occurrence callbacks.</param>
+    /// <exception cref="ArgumentOutOfRangeException">An active display's count lies outside its captured plan.</exception>
+    public void Report(long revision, int confirmedCount) => Report(revision, confirmedCount, 0);
+
+    /// <summary>Preserves the typed presenter's written-count caption policy before coalescing native progress.</summary>
+    /// <param name="revision">The original display revision.</param>
+    /// <param name="confirmedCount">Confirmed input occurrences.</param>
+    /// <param name="writtenCount">Confirmed occurrences classified as written, never a count of child outputs.</param>
+    internal void Report(long revision, int confirmedCount, int writtenCount)
+    {
+        lock (_gate)
+        {
+            if (_disposed || _terminal || revision != _revision)
+            {
+                return;
+            }
+            ValidateCounts(_plannedCount, confirmedCount, writtenCount);
+            _confirmedCount = Math.Max(_confirmedCount, confirmedCount);
+            _writtenCount = Math.Max(_writtenCount, writtenCount);
+            _pending = new ExportProgressSummary(_plannedCount, _confirmedCount, _writtenCount);
+            if (_dispatchQueued)
+            {
+                return;
+            }
+            _dispatchQueued = true;
+        }
+        if (_dispatcher.TryEnqueue(FlushProgress))
+        {
+            return;
+        }
+        lock (_gate)
+        {
+            // As in the existing presenter, a closed native queue cannot publish progress.
+            // Do not invoke an application UI failure observer from this worker thread.
+            _pending = null;
+            _dispatchQueued = false;
+        }
+    }
+
+    /// <summary>Freezes a caller's terminal caption after its own workers and input cleanup have drained.</summary>
+    /// <param name="revision">The display revision begun for the original job.</param>
+    /// <param name="confirmedCount">Completed input occurrences, including known skipped or failed items.</param>
+    /// <param name="writtenCount">Input occurrences classified as successfully written.</param>
+    /// <param name="outcome">The caller's existing terminal outcome.</param>
+    /// <param name="error">An optional original failure message, retained as untranslated diagnostic data.</param>
+    /// <remarks>The bar is collapsed, matching the existing presenter; a caller may restore its own terminal percentage.</remarks>
+    /// <exception cref="ArgumentOutOfRangeException">An active display's counts or outcome are invalid.</exception>
+    /// <exception cref="InvalidOperationException">Completion occurs outside the owning UI thread.</exception>
+    public void Complete(long revision, int confirmedCount, int writtenCount, OperationJobOutcome outcome,
+        string? error = null) => Complete(revision, confirmedCount, writtenCount, outcome, error, null, null);
+
+    /// <summary>Shares terminal controls and localization while retaining an existing typed caption factory.</summary>
+    /// <param name="revision">The originating display revision.</param>
+    /// <param name="confirmedCount">Original confirmed occurrences.</param>
+    /// <param name="writtenCount">Original written occurrences.</param>
+    /// <param name="outcome">The retired job's unchanged outcome.</param>
+    /// <param name="error">The unchanged first diagnostic message, if any.</param>
+    /// <param name="terminal">Optional original typed terminal-caption factory.</param>
+    /// <param name="countWritten">Optional typed result classification, evaluated only after progress is fenced.</param>
+    internal void Complete(long revision, int confirmedCount, int writtenCount, OperationJobOutcome outcome,
+        string? error, Func<DocumentText>? terminal, Func<int>? countWritten)
+    {
+        VerifyAccess();
+        Action<Exception>? reportFailure;
+        Func<DocumentText, Func<IStringCatalog, bool, string>>? renderer;
+        int planned;
+        lock (_gate)
+        {
+            if (_disposed || _terminal || revision != _revision)
+            {
+                return;
+            }
+            ValidateCounts(_plannedCount, confirmedCount, writtenCount);
+            if (outcome is not (OperationJobOutcome.Completed or OperationJobOutcome.Canceled or OperationJobOutcome.Faulted))
+            {
+                throw new ArgumentOutOfRangeException(nameof(outcome));
+            }
+            _terminal = true;
+            _pending = null;
+            planned = _plannedCount;
+            reportFailure = _reportFailure;
+            renderer = _createRenderer;
+            _reportFailure = null;
+            _progressText = null;
+            _createRenderer = null;
+        }
+        if (!Apply(revision, () => _progress.Visibility = Visibility.Collapsed, reportFailure!))
+        {
+            return;
+        }
+        if (_cancel is not null &&
+            !Apply(revision, () => _cancel.Visibility = Visibility.Collapsed, reportFailure!))
+        {
+            return;
+        }
+        Apply(revision, () =>
+        {
+            var written = countWritten?.Invoke() ?? writtenCount;
+            ValidateCounts(planned, confirmedCount, written);
+            var text = terminal is not null ? terminal() : outcome switch
+            {
+                OperationJobOutcome.Faulted => DocumentText.Resource("Operation.Export.Failed", written, planned, error ?? ""),
+                OperationJobOutcome.Canceled => DocumentText.Resource("Operation.Export.Canceled", written, planned),
+                _ => DocumentText.Resource("Operation.Export.Completed", written, planned)
+            };
+            Bind(revision, text, renderer);
+        }, reportFailure!);
+    }
+
+    /// <summary>Invalidates queued, reentrant and live-localized updates without canceling application work.</summary>
+    /// <exception cref="InvalidOperationException">Clearing occurs outside the owning UI thread.</exception>
+    /// <exception cref="OverflowException">Display revisions are exhausted.</exception>
+    /// <exception cref="AggregateException">One or more native controls failed to clear.</exception>
+    public void Clear() => ClearCore(false);
+
+    /// <summary>Detaches borrowed controls and display bindings only; callers still own and drain all work.</summary>
+    /// <remarks>As in the existing presenter, a native failure stops display detachment and propagates unchanged.</remarks>
+    /// <exception cref="InvalidOperationException">Disposal occurs outside the owning UI thread.</exception>
+    public void Dispose() => ClearCore(true);
+
+    /// <summary>Consumes one replaceable progress slot on its original UI context.</summary>
+    private void FlushProgress()
+    {
+        ExportProgressSummary? summary;
+        Action<Exception>? failure;
+        Func<ExportProgressSummary, DocumentText>? progress;
+        Func<DocumentText, Func<IStringCatalog, bool, string>>? renderer;
+        long revision;
+        lock (_gate)
+        {
+            _dispatchQueued = false;
+            summary = _pending;
+            _pending = null;
+            if (_disposed || _terminal || summary is null)
+            {
+                return;
+            }
+            revision = _revision;
+            failure = _reportFailure;
+            progress = _progressText;
+            renderer = _createRenderer;
+        }
+        if (!Apply(revision, () => _progress.Value = summary.ConfirmedCount, failure!, progressOnly: true))
+        {
+            return;
+        }
+        if (IsProgressCurrent(revision))
+        {
+            Apply(revision, () => Bind(revision, progress is null
+                ? DocumentText.Resource("Operation.Export.Progress", summary.ConfirmedCount, summary.PlannedCount)
+                : progress(summary), renderer, progressOnly: true), failure!, progressOnly: true);
+        }
+    }
+
+    /// <summary>Retains only immutable caption data in the existing window localization controller.</summary>
+    /// <param name="revision">The display that invoked any caption factory.</param>
+    /// <param name="text">Captured caption data; resource arguments retain raw diagnostic strings.</param>
+    /// <param name="createRenderer">The existing typed catalog renderer, or Shared's default policy.</param>
+    /// <param name="progressOnly">Rejects a preparing/progress caption superseded by reentrant completion.</param>
+    private void Bind(long revision, DocumentText text,
+        Func<DocumentText, Func<IStringCatalog, bool, string>>? createRenderer, bool progressOnly = false)
+    {
+        if (progressOnly ? !IsProgressCurrent(revision) : !IsCurrent(revision))
+        {
+            return;
+        }
+        ArgumentNullException.ThrowIfNull(text);
+        var render = createRenderer?.Invoke(text);
+        var language = _localization.Language;
+        if (progressOnly ? IsProgressCurrent(revision) : IsCurrent(revision))
+        {
+            _localization.Bind(_status, TextBlock.TextProperty, catalog => render is null
+                ? text.Resolve(SharedStrings.Create(catalog.Culture, language.IsPseudoLocalized))
+                : render(catalog, language.IsPseudoLocalized));
+        }
+    }
+
+    /// <summary>Fences each native property mutation independently and reports errors to the original display only.</summary>
+    /// <param name="revision">The display that requested the property update.</param>
+    /// <param name="mutation">One native write or guarded caption factory/binding.</param>
+    /// <param name="reportFailure">The original UI-thread failure observer.</param>
+    /// <param name="progressOnly">Rejects preparing/progress mutation after terminal publication.</param>
+    /// <returns>Whether the mutation completed, retaining the existing presenter's stop-on-first-native-failure boundary.</returns>
+    private bool Apply(long revision, Action mutation, Action<Exception> reportFailure, bool progressOnly = false)
+    {
+        if (progressOnly ? !IsProgressCurrent(revision) : !IsCurrent(revision))
+        {
+            return false;
+        }
+        try
+        {
+            mutation();
+            return true;
+        }
+        catch (Exception error)
+        {
+            try { reportFailure(error); }
+            catch (Exception observerError) { Trace.TraceError("Export display failure: {0}; observer failure: {1}", error, observerError); }
+            return false;
+        }
+    }
+
+    /// <summary>Retires bindings and attempts each native clear while preserving all failures.</summary>
+    /// <param name="dispose">Whether this is final display retirement instead of reusable clearing.</param>
+    private void ClearCore(bool dispose)
+    {
+        VerifyAccess();
+        long revision;
+        lock (_gate)
+        {
+            if (_disposed)
+            {
+                return;
+            }
+            revision = dispose ? _revision : checked(_revision + 1);
+            _revision = revision;
+            _disposed = dispose;
+            _terminal = true;
+            _pending = null;
+            _reportFailure = null;
+            _progressText = null;
+            _createRenderer = null;
+        }
+        if (dispose)
+        {
+            // Preserve the existing presenter's first native failure while its caller still drains owned work.
+            _progress.Visibility = Visibility.Collapsed;
+            if (_cancel is not null)
+            {
+                _cancel.Visibility = Visibility.Collapsed;
+            }
+            _localization.SetRaw(_status, TextBlock.TextProperty, _status.Text);
+            return;
+        }
+        List<Exception> failures = [];
+        ClearProperty(revision, () => _progress.Visibility = Visibility.Collapsed, failures);
+        if (_cancel is not null)
+        {
+            ClearProperty(revision, () => _cancel.Visibility = Visibility.Collapsed, failures);
+        }
+        ClearProperty(revision, () => _progress.Value = 0, failures);
+        ClearProperty(revision, () => _progress.Maximum = 1, failures);
+        ClearProperty(revision, () => _localization.SetRaw(_status, TextBlock.TextProperty, ""), failures);
+        if (failures.Count > 0)
+        {
+            throw new AggregateException("Export presentation could not be cleared.", failures);
+        }
+    }
+
+    /// <summary>Checks reusable-clear reentry between independent cleanup property writes.</summary>
+    /// <param name="revision">The clear or disposal revision.</param>
+    /// <param name="mutation">One native cleanup mutation.</param>
+    /// <param name="failures">The current caller's retained original native failures.</param>
+    private void ClearProperty(long revision, Action mutation, List<Exception> failures)
+    {
+        lock (_gate)
+        {
+            if (revision != _revision || _disposed)
+            {
+                return;
+            }
+        }
+        try { mutation(); }
+        catch (Exception error) { failures.Add(error); }
+    }
+
+    /// <summary>Checks only display identity; it never inspects or cancels application work.</summary>
+    /// <param name="revision">The originating display revision.</param>
+    /// <returns>Whether the display still owns native mutation.</returns>
+    private bool IsCurrent(long revision)
+    {
+        lock (_gate) { return !_disposed && revision == _revision; }
+    }
+
+    /// <summary>Rejects progress that became terminal during a reentrant native write.</summary>
+    /// <param name="revision">The originating display revision.</param>
+    /// <returns>Whether progress still owns this display.</returns>
+    private bool IsProgressCurrent(long revision)
+    {
+        lock (_gate) { return !_disposed && !_terminal && revision == _revision; }
+    }
+
+    /// <summary>Validates occurrence units before a display retains counts.</summary>
+    /// <param name="planned">The captured plan length.</param>
+    /// <param name="confirmed">Completed input occurrences.</param>
+    /// <param name="written">Successful input occurrences.</param>
+    private static void ValidateCounts(int planned, int confirmed, int written)
+    {
+        if (confirmed < 0 || confirmed > planned) { throw new ArgumentOutOfRangeException(nameof(confirmed)); }
+        if (written < 0 || written > confirmed) { throw new ArgumentOutOfRangeException(nameof(written)); }
+    }
+
+    /// <summary>Rejects native control operations on another thread.</summary>
+    private void VerifyAccess()
+    {
+        if (!_dispatcher.HasThreadAccess)
+        {
+            throw new InvalidOperationException("Export presentation requires the owning UI thread.");
+        }
+    }
+}

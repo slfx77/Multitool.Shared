@@ -1,0 +1,191 @@
+{
+  "sourceCommit": "89c3590df99467eba9687a9704f0ca8251a88852",
+  "sharedPin": "56ebdd274187933712b13ca517c7c60cf22cd96c",
+  "sources": [
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTabConversionController.cs",
+      "candidate": "audio\\AudioConverterTabConversionController.cs",
+      "sha256": "5abf4f7b10eebb7c5df8834b387cba737e7073807257b525806296add0c9a297",
+      "originalSha256": "f7ddca5089a0d7806ddbb4b9e0b85277a1b7fc469cff61fd1c369ffcb0c0c0d6",
+      "initialAppliedSha256": "f83630e189cc9d8ad3165b2e5e800f15f38a34bd02c65cb3b5b70fbbe8d198fb",
+      "committedLfSha256": "da8e148d4e8176f2a02cf48d6b358bdb3888ef7bc50bdeb0cb8ed5575b762565"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs",
+      "candidate": "audio\\AudioConverterTab.xaml.cs",
+      "sha256": "8dc4d9854902fd2f1e12bdc9374fa07e10816a6a8b70599e415d920f3efb6778",
+      "originalSha256": "d59d50ab99beef797b8652ca9c3be9c7008cc81e85fc058bcdef135a9b8e9809",
+      "committedLfSha256": "a779cbeca9a4483f89df4fbae812e020b70f2a9f1cacc27e7568264c89542b3d"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml",
+      "candidate": "audio\\AudioConverterTab.xaml",
+      "sha256": "b1246ff3cdefeffe2d160ae5132a7797b8cb2e71f62603dc6c5ce3be02990c8a",
+      "originalSha256": "d01f829f651936c0ed9c587c6feda9c86cf6eeb23f6266eee4322bae7c4845b0",
+      "committedLfSha256": "b1246ff3cdefeffe2d160ae5132a7797b8cb2e71f62603dc6c5ce3be02990c8a"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTabConversionController.cs",
+      "candidate": "video\\VideoConverterTabConversionController.cs",
+      "sha256": "ee6ad0e5496505563424d6cca0f6b89e803180295a1134731830d772c846f83b",
+      "originalSha256": "d3115b18a475fb474c8fbec9c9fee099c5348c6577fed11009442977f44b74f5",
+      "committedLfSha256": "aa6bda145bd7d35f7473c264f21d2f4690de02cfffe8deac1a1b732c07978cc5"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTab.xaml.cs",
+      "candidate": "video\\VideoConverterTab.xaml.cs",
+      "sha256": "8a91174d30fb294aade21862706cb954f84299ab986ce0eb8caea17484f749ab",
+      "originalSha256": "7ab02165158557f139cffc42426ab237bcd6044875c5242289899adae0a29b72",
+      "committedLfSha256": "b6f492eb54930d75bef6d2187a159255450733daad60e268ec124f03b7983b86"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTab.xaml",
+      "candidate": "video\\VideoConverterTab.xaml",
+      "sha256": "70593fa03e7756c2087d184b4a4770eb7a070999c1ac6698c5a284ad24da498b",
+      "originalSha256": "e1eddcd408764e5ea234dddb3829a6e18d5855126311cf821a2424aa863bd7e2",
+      "committedLfSha256": "d0d3834f4210dfabdc8086b28f3f3bc53dabd413a03b2b9084a8fa5983ef092e"
+    }
+  ],
+  "payloads": [
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "sha256": "ea5d297aedf451e2d02f4c052ba7ead34abf1841ce8d075ecd96d31fb7965de7",
+      "bytes": 33342976
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll",
+      "sha256": "b35a49343205cfd5e396f8c5adad9a7e5acc5b5859d2dc65f137ddd908c44a02",
+      "bytes": 1058304
+    },
+    {
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/bin/x64/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.dll",
+      "sha256": "b35a49343205cfd5e396f8c5adad9a7e5acc5b5859d2dc65f137ddd908c44a02",
+      "bytes": 1058304
+    }
+  ],
+  "scopedDiagnostics": {
+    "previousProducer": "nmt-pvr-preview-draft-20261010/windows-build-attempt1.log.gz",
+    "baselineHead": "e552d2323aee7575e567cc05c1ce6d38e5419650",
+    "currentLogSha256": "e54714defa92c0f7a49fd7e4bb87de51bf0adc40091d1ef431185dc3d2f1526c",
+    "scopedDiagnostics": [
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTab.xaml.cs",
+        "line": 118,
+        "column": 19,
+        "code": "S6966",
+        "message": "Await CancelAsync instead.",
+        "baselineLine": 118,
+        "inherited": true
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTab.xaml.cs",
+        "line": 123,
+        "column": 9,
+        "code": "IDE0011",
+        "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)",
+        "baselineLine": 123,
+        "inherited": true
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTab.xaml.cs",
+        "line": 215,
+        "column": 23,
+        "code": "S6966",
+        "message": "Await CancelAsync instead.",
+        "baselineLine": 215,
+        "inherited": true
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTab.xaml.cs",
+        "line": 266,
+        "column": 28,
+        "code": "S8949",
+        "message": "Pass the 'this._conversionSnapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly.",
+        "baselineLine": 259,
+        "inherited": true
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTab.xaml.cs",
+        "line": 283,
+        "column": 19,
+        "code": "S4136",
+        "message": "All 'LoadExploreFolderAsync' method overloads should be adjacent.",
+        "baselineLine": 276,
+        "inherited": true
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTab.xaml.cs",
+        "line": 307,
+        "column": 9,
+        "code": "IDE0011",
+        "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)",
+        "baselineLine": 300,
+        "inherited": true
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTab.xaml.cs",
+        "line": 313,
+        "column": 29,
+        "code": "S8949",
+        "message": "Pass the 'snapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly.",
+        "baselineLine": 306,
+        "inherited": true
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTab.xaml.cs",
+        "line": 318,
+        "column": 9,
+        "code": "IDE0011",
+        "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)",
+        "baselineLine": 311,
+        "inherited": true
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTab.xaml.cs",
+        "line": 347,
+        "column": 19,
+        "code": "CA1822",
+        "message": "Member 'LoadExploreArchiveAsync' does not access instance data and can be marked as static (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1822)",
+        "baselineLine": 340,
+        "inherited": true
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTab.xaml.cs",
+        "line": 496,
+        "column": 21,
+        "code": "IDE0011",
+        "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)",
+        "baselineLine": 489,
+        "inherited": true
+      }
+    ],
+    "introduced": []
+  },
+  "gates": {
+    "windows": {
+      "exitCode": 0,
+      "seconds": 364.4635226,
+      "warnings": 338,
+      "changedFrozenInputs": []
+    },
+    "portable": "Not rerun: App-only change excluded from portable compilation.",
+    "native": "Queued; no desktop launch or interaction."
+  },
+  "integration": "Both actual NMT media controllers instantiate pinned Shared ExportJobPresenter; no Shared source or pin change.",
+  "preserved": [
+    "Core/CLI/codec/output plans unchanged",
+    "Audio source-reset cancellation and borrowed source ownership",
+    "Video independently transferred source lease, returned failed-owner retention/retry and reachable Cancel after source replacement",
+    "Exact row result reconciliation, encoder progress, global status authority and legacy elapsed messages",
+    "Original terminal percentage display when the originating local display remains admitted"
+  ],
+  "boundaries": [
+    "Shared batch progress uses one pending slot; existing per-row and intra-file native callbacks remain",
+    "New inline captions use Shared actual outcome/live catalog; legacy global late-cancel policy remains",
+    "Audio retains custom original execution-versus-retirement failure distinction; Video delegates common failure aggregation",
+    "No native cancellation, source replacement, localization, keyboard, resizing or shutdown qualification from compilation",
+    "No global performance, clean recursive build, platform publish, licensing or release acceptance"
+  ],
+  "inheritedIndexPreserved": true,
+  "readmePreserved": true
+}

@@ -10,11 +10,24 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Next implementation (October 10):** NMT Audio/Video batch export presentation.
-The controllers still duplicate common native progress, cancellation and terminal
-display over Shared sequencing. Ignored drafts will adopt the existing pinned
-`ExportJobPresenter` while preserving source ownership, row reconciliation and
-workflow-specific policies. No production edits or acceptance are claimed yet.
+**Next implementation (October 10):** Archived THAW XMA bank streaming.
+Ignored three-file runtime drafts reuse the existing bank stream decoder through
+Shared-backed AudioSourceInput for discovery, selected audition and conversion.
+Focused tests are being drafted; no production edits or acceptance are claimed.
+Evidence: TestOutput/nmt-thaw-bank-streaming-20261010.
+
+**NMT shared media export presentation (October 10):** `89c3590d` makes both
+actual Audio/Video panes use pinned Shared native export presentation. Shared owns
+localized inline captions, coalesced batch progress and the job; adapters retain
+row/result policies, source ownership, global elapsed status and terminal percentages.
+Audio source reset cancels/drains; Video source replacement keeps its independent
+lease and reachable Cancel while clearing obsolete inline display. Per-write guards
+prevent reentrant source clearing from restoring old Audio controls. Full Windows
+338/0 passed; ten scoped Video findings match unchanged lines/messages in the preceding
+build, with zero introduced findings. Existing diagnostic debt remains actionable.
+No portable checks were repeated for this App-only change, and native interaction
+is queued. Exact clean Shared `56ebdd27`, inherited staging and README remain.
+[Receipt](docs/validation/nmt-media-export-presentation-20261010.md).
 
 **NMT PVR mip-preview checkpoint (October 10):** `659dcb02` exposes complete
 authored square twiddled/VQ levels through the existing Shared native mip selector.

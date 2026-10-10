@@ -30,6 +30,8 @@ public sealed class NativeExportJobStatus : IDisposable
     private int _plannedCount;
     private int _confirmedCount;
     private int _writtenCount;
+    private double _progressMaximum;
+    private double _pendingValue;
     private bool _terminal;
     private bool _disposed;
     private bool _retiring;
@@ -79,20 +81,44 @@ public sealed class NativeExportJobStatus : IDisposable
     public long Begin(int plannedCount, Action<Exception> reportFailure) =>
         Begin(plannedCount, reportFailure, null, null, null);
 
+    /// <summary>Starts a non-owning display with captured captions and a scale independent of occurrence counts.</summary>
+    /// <param name="plannedCount">The original input occurrences, including known skipped entries.</param>
+    /// <param name="reportFailure">The original display's UI-thread native-failure observer; should not throw.</param>
+    /// <param name="progressMaximum">A positive finite bar maximum, such as 100 for an existing percentage.</param>
+    /// <param name="preparing">Optional pure preparing-caption factory; null retains Shared's export caption.</param>
+    /// <param name="progress">Optional pure processed-caption factory; null retains Shared's export caption.</param>
+    /// <returns>The display revision used by the existing caller's reports and completion.</returns>
+    /// <remarks>Factories execute on the UI thread and must not schedule work or mutate source ownership.</remarks>
+    /// <exception cref="ArgumentOutOfRangeException">The count is negative or the maximum is not positive and finite.</exception>
+    /// <exception cref="ArgumentNullException">The failure observer is null.</exception>
+    /// <exception cref="ObjectDisposedException">The display has retired.</exception>
+    /// <exception cref="InvalidOperationException">Admission occurs outside the owning UI thread.</exception>
+    /// <exception cref="OverflowException">Display revisions are exhausted.</exception>
+    public long Begin(int plannedCount, Action<Exception> reportFailure, double progressMaximum,
+        Func<int, DocumentText>? preparing, Func<ExportProgressSummary, DocumentText>? progress) =>
+        Begin(plannedCount, reportFailure, preparing, progress, null, progressMaximum);
+
     /// <summary>Reuses the existing typed presenter's captured caption factories and renderer without owning its job.</summary>
     /// <param name="plannedCount">The original plan length.</param>
     /// <param name="reportFailure">The original admission's native-failure collector.</param>
     /// <param name="preparing">Optional existing preparing-caption factory.</param>
     /// <param name="progress">Optional existing progress-caption factory.</param>
     /// <param name="createRenderer">Existing caption catalog policy; null uses Shared's catalog.</param>
+    /// <param name="progressMaximum">Optional independent scale; null retains the original occurrence-count scale.</param>
     /// <returns>The independently invalidatable native display revision.</returns>
     internal long Begin(int plannedCount, Action<Exception> reportFailure, Func<int, DocumentText>? preparing,
         Func<ExportProgressSummary, DocumentText>? progress,
-        Func<DocumentText, Func<IStringCatalog, bool, string>>? createRenderer)
+        Func<DocumentText, Func<IStringCatalog, bool, string>>? createRenderer,
+        double? progressMaximum = null)
     {
         VerifyAccess();
         ArgumentOutOfRangeException.ThrowIfNegative(plannedCount);
         ArgumentNullException.ThrowIfNull(reportFailure);
+        var maximum = progressMaximum ?? Math.Max(plannedCount, 1);
+        if (!double.IsFinite(maximum) || maximum <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(progressMaximum));
+        }
         long revision;
         lock (_gate)
         {
@@ -100,14 +126,16 @@ public sealed class NativeExportJobStatus : IDisposable
             revision = checked(_revision + 1);
             _revision = revision;
             _plannedCount = plannedCount;
+            _progressMaximum = maximum;
             _confirmedCount = _writtenCount = 0;
             _terminal = false;
             _pending = null;
+            _pendingValue = 0;
             _reportFailure = reportFailure;
             _progressText = progress;
             _createRenderer = createRenderer;
         }
-        if (!Apply(revision, () => _progress.Maximum = Math.Max(plannedCount, 1), reportFailure, progressOnly: true))
+        if (!Apply(revision, () => _progress.Maximum = maximum, reportFailure, progressOnly: true))
         {
             return revision;
         }
@@ -136,11 +164,29 @@ public sealed class NativeExportJobStatus : IDisposable
     /// <exception cref="ArgumentOutOfRangeException">An active display's count lies outside its captured plan.</exception>
     public void Report(long revision, int confirmedCount) => Report(revision, confirmedCount, 0);
 
+    /// <summary>Coalesces one explicit bar value atomically with the original processed-occurrence counts.</summary>
+    /// <param name="revision">The original display revision; cleared and completed displays ignore reports.</param>
+    /// <param name="confirmedCount">The cumulative processed occurrences within the captured plan.</param>
+    /// <param name="progressValue">A finite value within the maximum captured by Begin.</param>
+    /// <remarks>Lower occurrence counts are ignored. Equal counts may have a lower value when a format changes its total.
+    /// No percentage high-water mark is invented, and reporting never owns processing or cancellation.</remarks>
+    /// <exception cref="ArgumentOutOfRangeException">An active count or explicit value is outside its captured bounds.</exception>
+    public void Report(long revision, int confirmedCount, double progressValue) =>
+        ReportCore(revision, confirmedCount, 0, progressValue);
+
     /// <summary>Preserves the typed presenter's written-count caption policy before coalescing native progress.</summary>
     /// <param name="revision">The original display revision.</param>
     /// <param name="confirmedCount">Confirmed input occurrences.</param>
     /// <param name="writtenCount">Confirmed occurrences classified as written, never a count of child outputs.</param>
-    internal void Report(long revision, int confirmedCount, int writtenCount)
+    internal void Report(long revision, int confirmedCount, int writtenCount) =>
+        ReportCore(revision, confirmedCount, writtenCount, null);
+
+    /// <summary>Retains counts and their optional independent value in the existing single pending slot.</summary>
+    /// <param name="revision">The admitted display identity.</param>
+    /// <param name="confirmedCount">The cumulative completed input occurrences.</param>
+    /// <param name="writtenCount">The existing typed caller's written-occurrence classification.</param>
+    /// <param name="progressValue">An independent bar value, or null for the unchanged confirmed-count value.</param>
+    private void ReportCore(long revision, int confirmedCount, int writtenCount, double? progressValue)
     {
         lock (_gate)
         {
@@ -149,9 +195,18 @@ public sealed class NativeExportJobStatus : IDisposable
                 return;
             }
             ValidateCounts(_plannedCount, confirmedCount, writtenCount);
+            if (progressValue is { } value && (!double.IsFinite(value) || value < 0 || value > _progressMaximum))
+            {
+                throw new ArgumentOutOfRangeException(nameof(progressValue));
+            }
+            if (progressValue.HasValue && confirmedCount < _confirmedCount)
+            {
+                return;
+            }
             _confirmedCount = Math.Max(_confirmedCount, confirmedCount);
             _writtenCount = Math.Max(_writtenCount, writtenCount);
             _pending = new ExportProgressSummary(_plannedCount, _confirmedCount, _writtenCount);
+            _pendingValue = progressValue ?? _confirmedCount;
             if (_dispatchQueued)
             {
                 return;
@@ -167,6 +222,7 @@ public sealed class NativeExportJobStatus : IDisposable
             // As in the existing presenter, a closed native queue cannot publish progress.
             // Do not invoke an application UI failure observer from this worker thread.
             _pending = null;
+            _pendingValue = 0;
             _dispatchQueued = false;
         }
     }
@@ -182,6 +238,23 @@ public sealed class NativeExportJobStatus : IDisposable
     /// <exception cref="InvalidOperationException">Completion occurs outside the owning UI thread.</exception>
     public void Complete(long revision, int confirmedCount, int writtenCount, OperationJobOutcome outcome,
         string? error = null) => Complete(revision, confirmedCount, writtenCount, outcome, error, null, null);
+
+    /// <summary>Freezes an explicit neutral terminal caption without classifying processed occurrences as written files.</summary>
+    /// <param name="revision">The original display revision.</param>
+    /// <param name="confirmedCount">Processed occurrences, including known skipped entries.</param>
+    /// <param name="outcome">The caller's unchanged completed, canceled or faulted outcome.</param>
+    /// <param name="terminal">Captured immutable caption data resolved by the existing Shared localization catalog.</param>
+    /// <remarks>Fences presentation at the caller's existing terminal-display boundary without asserting that input cleanup
+    /// has completed. The caller retains its job until all work and cleanup drain. The bar collapses as before;
+    /// its historical terminal value may be restored independently.</remarks>
+    /// <exception cref="ArgumentNullException">The captured caption is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">An active count or outcome is invalid.</exception>
+    /// <exception cref="InvalidOperationException">Completion occurs outside the owning UI thread.</exception>
+    public void Complete(long revision, int confirmedCount, OperationJobOutcome outcome, DocumentText terminal)
+    {
+        ArgumentNullException.ThrowIfNull(terminal);
+        Complete(revision, confirmedCount, 0, outcome, null, () => terminal, null);
+    }
 
     /// <summary>Shares terminal controls and localization while retaining an existing typed caption factory.</summary>
     /// <param name="revision">The originating display revision.</param>
@@ -211,6 +284,7 @@ public sealed class NativeExportJobStatus : IDisposable
             }
             _terminal = true;
             _pending = null;
+            _pendingValue = 0;
             planned = _plannedCount;
             reportFailure = _reportFailure;
             renderer = _createRenderer;
@@ -264,11 +338,14 @@ public sealed class NativeExportJobStatus : IDisposable
         Func<ExportProgressSummary, DocumentText>? progress;
         Func<DocumentText, Func<IStringCatalog, bool, string>>? renderer;
         long revision;
+        double progressValue;
         lock (_gate)
         {
             _dispatchQueued = false;
             summary = _pending;
+            progressValue = _pendingValue;
             _pending = null;
+            _pendingValue = 0;
             if (_disposed || _terminal || summary is null)
             {
                 return;
@@ -278,7 +355,7 @@ public sealed class NativeExportJobStatus : IDisposable
             progress = _progressText;
             renderer = _createRenderer;
         }
-        if (!Apply(revision, () => _progress.Value = summary.ConfirmedCount, failure!, progressOnly: true))
+        if (!Apply(revision, () => _progress.Value = progressValue, failure!, progressOnly: true))
         {
             return;
         }
@@ -353,6 +430,7 @@ public sealed class NativeExportJobStatus : IDisposable
             _revision = revision;
             _terminal = true;
             _pending = null;
+            _pendingValue = 0;
             _reportFailure = null;
             _progressText = null;
             _createRenderer = null;
@@ -387,6 +465,7 @@ public sealed class NativeExportJobStatus : IDisposable
             _disposed = true;
             _terminal = true;
             _pending = null;
+            _pendingValue = 0;
             _reportFailure = null;
             _progressText = null;
             _createRenderer = null;

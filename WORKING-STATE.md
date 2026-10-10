@@ -10,6 +10,20 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Active implementation (October 10):** NMT runtime `558f9ee6` retains recorded and clean working Shared `3767732e`.
+The FOUR Gallery admission claims are released after this bounded checkpoint; no other claims are released.
+Next is the ignored confirmed-cancellation-receipt draft, unclaimed and unapplied. Actual NMT codec/source/retirement acceptance and late-native provider-decline recovery remain open. This bounded admission check does not qualify full consumer playback, GUI, audio/tracks/seek/sizing or fidelity. M1-M6/TB1-TB6/platform/quality/release remains incomplete.
+Peer claims/raw bytes and inherited work remain; no R6 freeze.
+
+**Shared headless media admission (October 10):** `7451d679` adds an explicit Gallery admission route
+before Window construction; existing visible probe remains. Actual hidden Admission01: 15/15 checks, completed/released, exit 0, no forced termination; 19 live MainWindowHandle samples all zero. Two generated fixtures (90,116 bytes) remained unchanged. Sampling does not enumerate hidden windows or exclude unsampled transient windows.
+Initial Full Gallery 950/0 retained two introduced findings, repaired before the final gate.
+Final Gallery-only Full 299/0; 47 fixed inputs, six unchanged references, 49 inherited scoped findings/zero introduced.
+Source review observed no blocker; runtime evidence is limited to the actual recorded checks.
+[Receipt](docs/validation/headless-media-admission-20261010.md).
+
+## Component checkpoint history
+
 **NMT Scripts staged publication (October 10):** `e948e89e` uses pinned
 Shared's existing staged writer for exact QB/TRG UTF-8 text. Parsing, names,
 source ownership and result policies remain; prepublication failures preserve
@@ -72,11 +86,6 @@ Initial Full Windows 979/0 remains historical; final Full 979/0 qualifies the ha
 and 47 focused passes include nested/same-chain propagation; five Shared inherited findings/zero introduced remain.
 Original source/staging/cancel/output/CLI policies and inherited staging/README remain.
 [Receipt](docs/validation/nmt-initial-provider-decline-20261010.md).
-
-**Active implementation (October 10):** The THREE canonical Media and TWO NMT controller/gitlink claims are released.
-The FOUR Gallery paths remain claimed and applied: `tools/Slfx77.Multitool.ControlGallery/App.xaml.cs`, `tools/Slfx77.Multitool.ControlGallery/NativeFileMediaProbeWindow.cs`, `tools/Slfx77.Multitool.ControlGallery/NativeMediaAdmissionChecks.cs`, `tools/Slfx77.Multitool.ControlGallery/HeadlessMediaAdmissionProbe.cs`. Their separate headless admission gate remains pending qualification; no runtime result is claimed here.
-Initial ffmpeg-only fallback is implemented but actual codec/native checks remain open. Next are the separately claimed Gallery headless admission checks, pending qualification with no runtime result claimed here. Late-native provider decline and retirement recovery still require a separate owning fallback contract; no late-fallback implementation or complete playback qualification is claimed.
-Peer claims/raw bytes remain preserved; full M1-M6/TB1-TB6/platform/release remains open; no R6 freeze.
 
 **NMT bounded ZIP/DTRZ reads (October 10):** `9cf15d99` uses existing Shared
 snapshots and one exact-size codec adapter for ZIP/DTRZ Deflate and existing PKR

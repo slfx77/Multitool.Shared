@@ -1,0 +1,962 @@
+{
+  "component": "Bounded Gallery headless native media admission",
+  "sourceCommit": "7451d679e6ec9213db8c6f128ede115a12c0f037",
+  "sourceParent": "0dff20d5c0559f89bab792c48b1856daec1fe55a",
+  "appliedParent": "ebfeeda9b8cd108ca27ece27257ef7d9952e24ce",
+  "sources": [
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "sha256": "452fb9b1f5614d5dae2014931d1144f9a0f49e986cceedf8e3cf193f2a4e9be6",
+      "committedSha256": "452fb9b1f5614d5dae2014931d1144f9a0f49e986cceedf8e3cf193f2a4e9be6",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/NativeFileMediaProbeWindow.cs",
+      "sha256": "3ad99521a7e11df872de4540976ed221dd8c518ce856f0e5be65db55259773ee",
+      "committedSha256": "3ad99521a7e11df872de4540976ed221dd8c518ce856f0e5be65db55259773ee",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/NativeMediaAdmissionChecks.cs",
+      "sha256": "1a5df3424ecda9a36fcdeb5358fa3e214593048210de018e999e7ffaf697215f",
+      "committedSha256": "1a5df3424ecda9a36fcdeb5358fa3e214593048210de018e999e7ffaf697215f",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/HeadlessMediaAdmissionProbe.cs",
+      "sha256": "d2772fc9f74e95e385948bb1a2e60972dddcff2eebe1f79a6f7b574fd8883c4d",
+      "committedSha256": "d2772fc9f74e95e385948bb1a2e60972dddcff2eebe1f79a6f7b574fd8883c4d",
+      "normalizedMatch": true
+    }
+  ],
+  "frozenCount": 47,
+  "build": {
+    "selected": "gallery-build-attempt2",
+    "warnings": 299,
+    "errors": 0,
+    "seconds": 91.7337202,
+    "arguments": [
+      "-NoProfile",
+      "-File",
+      "C:\\dev\\Multitool\\Multitool.Shared\\tools\\scripts\\build.ps1",
+      "-Project",
+      "tools/Slfx77.Multitool.ControlGallery/Slfx77.Multitool.ControlGallery.csproj",
+      "-Configuration",
+      "Release",
+      "-AnalyzerProfile",
+      "Full",
+      "-MaxNodes",
+      "1",
+      "-ShutdownAfter",
+      "-Framework",
+      "net10.0-windows10.0.19041.0",
+      "-Property",
+      "Platform=x64;BuildProjectReferences=false",
+      "-BuildArgs",
+      "--no-restore"
+    ],
+    "scope": "Gallery-only final repair with six unchanged reference binaries",
+    "frozenInputsUnchanged": true,
+    "inheritedFindingCount": 49,
+    "inheritedFindings": [
+      {
+        "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+        "diagnostic": "S3358",
+        "count": 46,
+        "baselineCommit": "ebfeeda9b8cd108ca27ece27257ef7d9952e24ce",
+        "baselineBlobSha256": "d11ff7fc6c6fd9c9b0885bedb8deede96952e54dd6ec2bcc41a37c1946de29e7",
+        "currentSha256": "452fb9b1f5614d5dae2014931d1144f9a0f49e986cceedf8e3cf193f2a4e9be6",
+        "unchangedStatementMappings": [
+          {
+            "line": 93,
+            "baselineLine": 80,
+            "statementSha256": "643c17910b2565d50c8c60fcbac1796f529e366616094e0f2447b1aca715ac88"
+          },
+          {
+            "line": 95,
+            "baselineLine": 82,
+            "statementSha256": "551791fa40b315498b384c393efc3cb80d72b28b916c0e46b5cf1e28abb621e5"
+          },
+          {
+            "line": 97,
+            "baselineLine": 84,
+            "statementSha256": "ffcdc7daa1efe4e709f984ec33ae7a88fc4fb9d908db830331acf30465572a5c"
+          },
+          {
+            "line": 99,
+            "baselineLine": 86,
+            "statementSha256": "8e1c3c8f1ae92f770e780b9d0fb5b2313d0d6345161fdc9c18c7e7c54be99ddd"
+          },
+          {
+            "line": 101,
+            "baselineLine": 88,
+            "statementSha256": "23d07227fa9f81e3c26a9ac95576de066d953fe6e041f84b96656a25515c5b43"
+          },
+          {
+            "line": 103,
+            "baselineLine": 90,
+            "statementSha256": "187fe61d91bfbae5e486344bd1196313a1f969603b1362381346fedf4f6b310a"
+          },
+          {
+            "line": 105,
+            "baselineLine": 92,
+            "statementSha256": "9ddc0f738e0a7cee6dd4c974ef3d83473caabc5f9bae130159c9dff9d055c901"
+          },
+          {
+            "line": 106,
+            "baselineLine": 93,
+            "statementSha256": "c1b3d0c09edbdbac00459c5e2d7e4c52400a8bf6e43e3eb24a7ef838f6e93102"
+          },
+          {
+            "line": 108,
+            "baselineLine": 95,
+            "statementSha256": "4fe9eddaa433df932f3ef7557e4ba2964a3cda42f70b3271b00f04d7623059fe"
+          },
+          {
+            "line": 110,
+            "baselineLine": 97,
+            "statementSha256": "4c1b57c2c55a9b0bd04c793e47dc52b093d8fbc3d2c98cca4cfb71e1ff0be548"
+          },
+          {
+            "line": 112,
+            "baselineLine": 99,
+            "statementSha256": "96bfb887f2f2efee2647fba78fc710f98f630696ceb998d12c3bd39f4f84b7e4"
+          },
+          {
+            "line": 114,
+            "baselineLine": 101,
+            "statementSha256": "698d0276d1a5206fbb8ba813da0803c10f3371870d333a6a019143e7635ba76b"
+          },
+          {
+            "line": 116,
+            "baselineLine": 103,
+            "statementSha256": "4ac99f1cb3cfdc781cb06124d1217ed4aff2faf96e027304bceaaa4c57da6a09"
+          },
+          {
+            "line": 118,
+            "baselineLine": 105,
+            "statementSha256": "2b937ea30a5d865adde8d709331fcb4a5abce57cf2186c1350429b68eb382278"
+          },
+          {
+            "line": 120,
+            "baselineLine": 107,
+            "statementSha256": "4b23b85d64b51098179ab0d5ff2b5336f582ff2e4cbcf896ecbb2755c79742cb"
+          },
+          {
+            "line": 123,
+            "baselineLine": 110,
+            "statementSha256": "d4719a68c56884776f9ffae5cd8549abbffe858f7568b1cb0f05b26a0bf40a94"
+          },
+          {
+            "line": 125,
+            "baselineLine": 112,
+            "statementSha256": "9279d1a612d0e18361037fd64aa231a514f2e189f03976dd15725439d4c09843"
+          },
+          {
+            "line": 127,
+            "baselineLine": 114,
+            "statementSha256": "c9ceccf198bc2ca56dab2c04447c567d7eb6ea01db629b56d2827e2a00ae3e5e"
+          },
+          {
+            "line": 129,
+            "baselineLine": 116,
+            "statementSha256": "9c62d3c114f5334ae7f0abe717b5cef704184a63a944529d91ee5cec48279e12"
+          },
+          {
+            "line": 131,
+            "baselineLine": 118,
+            "statementSha256": "618da4996bfc34586806f75c01354b0feb73a45bf8eaa75f6868185aa1e66850"
+          },
+          {
+            "line": 133,
+            "baselineLine": 120,
+            "statementSha256": "c2bd670971ff080ce790ab4928c5fb57432d53b0cb449c8603b77fdb17c6ea4a"
+          },
+          {
+            "line": 135,
+            "baselineLine": 122,
+            "statementSha256": "f632c7e39fa74dc5571d41c60adbf8cb88ab5638262855ddc693c07102135a66"
+          },
+          {
+            "line": 137,
+            "baselineLine": 124,
+            "statementSha256": "a92fb36a11d13b178b5a7533ee1e941819e9bc4e3e707478461a2376dd947435"
+          },
+          {
+            "line": 139,
+            "baselineLine": 126,
+            "statementSha256": "fa5b6c2aff55d415842ccfcb2192ecec42c70a9afeb378b239ee02f4fb116f18"
+          },
+          {
+            "line": 141,
+            "baselineLine": 128,
+            "statementSha256": "23842cd23c411e759e60b311d913a740151606216286f774c5892d49e4d3c565"
+          },
+          {
+            "line": 143,
+            "baselineLine": 130,
+            "statementSha256": "2faae04cdc22dd60e86c7d980e665921e73417fae5471784193bc078f24322da"
+          },
+          {
+            "line": 145,
+            "baselineLine": 132,
+            "statementSha256": "1fbaecb86f4fa8b6857955ab9893a56ad55144f15020131d82d0c57dbd52f923"
+          },
+          {
+            "line": 147,
+            "baselineLine": 134,
+            "statementSha256": "a53a6ec3c0c3418e95283bf1f271266954cf278b9d10fa3f03cdb494245364ac"
+          },
+          {
+            "line": 149,
+            "baselineLine": 136,
+            "statementSha256": "079e15e6257ef22d21691f17d3d26bf074f24fad9f0f5e0ca0253777445f1f10"
+          },
+          {
+            "line": 151,
+            "baselineLine": 138,
+            "statementSha256": "d9cf7c7b29e0f0e7e28ba59fed2d8b28ab4bd31098faecc1890ed8d8381966ce"
+          },
+          {
+            "line": 153,
+            "baselineLine": 140,
+            "statementSha256": "5b4e3e27f5d0429ee576b12cdeaa2dd71daacbe4946b8f677dc180de050f3aad"
+          },
+          {
+            "line": 155,
+            "baselineLine": 142,
+            "statementSha256": "83c81167bf2eb491d037165b72d540134cffbf71f4f5f87d43fcc6cec5caea51"
+          },
+          {
+            "line": 157,
+            "baselineLine": 144,
+            "statementSha256": "5b939631bd294dc6d7a9a01a8432ac2f2bff687aa5bdf5076bae639ad87c98b3"
+          },
+          {
+            "line": 159,
+            "baselineLine": 146,
+            "statementSha256": "2f495de68d99c5f6fb6197f371276a44f897dcd2badf9e183d21e0e4e47b6d8d"
+          },
+          {
+            "line": 161,
+            "baselineLine": 148,
+            "statementSha256": "38b2dcf504ef79af7ff314eba3e299dc4a41186bc686399eba7937b9ef452d1d"
+          },
+          {
+            "line": 163,
+            "baselineLine": 150,
+            "statementSha256": "1fe5081c626eb4bb68210dd847f4ae945df428e903ed0078df48320603c23b1d"
+          },
+          {
+            "line": 165,
+            "baselineLine": 152,
+            "statementSha256": "a1db37274fd069f230e88eaeda22ae3a1b34bba01e0c12beadb428bf6fe0a77c"
+          },
+          {
+            "line": 167,
+            "baselineLine": 154,
+            "statementSha256": "e6585db0ccbb0c3a394b1bc1173cc43c5154b77afa165d4eab6197136acc1ff0"
+          },
+          {
+            "line": 169,
+            "baselineLine": 156,
+            "statementSha256": "ee4ee5adf470ea47c96872cc389e2a4eaa6d38f30d9c53dcc9a3efec68891368"
+          },
+          {
+            "line": 171,
+            "baselineLine": 158,
+            "statementSha256": "82770b322be27313b36e1c58c298b159a5a904938fdf3feb028441ed53a8d31c"
+          },
+          {
+            "line": 173,
+            "baselineLine": 160,
+            "statementSha256": "079d7575ad55655128dab84f7196bc4e614750efcaa269cb328aad36f284aa19"
+          },
+          {
+            "line": 175,
+            "baselineLine": 162,
+            "statementSha256": "27e1aa2c1b0c545254e4e3d1c4cb59a01efc3d08c8132ec59188b0532c11d6d3"
+          },
+          {
+            "line": 177,
+            "baselineLine": 164,
+            "statementSha256": "710765fe8edc404f81ba85ebed8221ca07a25ea6bd2f0587e6078b2cb543e6e9"
+          },
+          {
+            "line": 179,
+            "baselineLine": 166,
+            "statementSha256": "484b554e8997e469aa6d25df4810c2e33464ac7620bc1369287a667b716ca57a"
+          },
+          {
+            "line": 181,
+            "baselineLine": 168,
+            "statementSha256": "79eb0c011c43d0c21b6fc0c457ba71a27acc3805d0d915044a47e692786c69d7"
+          },
+          {
+            "line": 184,
+            "baselineLine": 171,
+            "statementSha256": "03238a0ba0d854820daa64ac85402e61e03a0d6dfe14fcc6cedd9e4ecfc72cd5"
+          }
+        ]
+      },
+      {
+        "path": "tools/Slfx77.Multitool.ControlGallery/NativeFileMediaProbeWindow.cs",
+        "diagnostic": "S108",
+        "count": 1,
+        "baselineCommit": "ebfeeda9b8cd108ca27ece27257ef7d9952e24ce",
+        "baselineBlobSha256": "e66eba6c83f1cbfc2d1c9fce6e336bce80f462bb1cc222154d2b2ee26ef66214",
+        "currentSha256": "3ad99521a7e11df872de4540976ed221dd8c518ce856f0e5be65db55259773ee",
+        "unchangedStatementMappings": [
+          {
+            "line": 49,
+            "baselineLine": 47,
+            "statementSha256": "994028d8723fc3eadbde80f444679c838b332d80d70b8fce022ab1f78c58e663"
+          }
+        ]
+      },
+      {
+        "path": "tools/Slfx77.Multitool.ControlGallery/NativeFileMediaProbeWindow.cs",
+        "diagnostic": "S6966",
+        "count": 2,
+        "baselineCommit": "ebfeeda9b8cd108ca27ece27257ef7d9952e24ce",
+        "baselineBlobSha256": "e66eba6c83f1cbfc2d1c9fce6e336bce80f462bb1cc222154d2b2ee26ef66214",
+        "currentSha256": "3ad99521a7e11df872de4540976ed221dd8c518ce856f0e5be65db55259773ee",
+        "unchangedStatementMappings": [
+          {
+            "line": 171,
+            "baselineLine": 169,
+            "statementSha256": "93bc466cdb22388dcf3069f62c78251949e13bbfbd29afe1cdfd74aaa7ea686f"
+          },
+          {
+            "line": 294,
+            "baselineLine": 358,
+            "statementSha256": "ab1507586375e8b6f8672600624da5d44dbabd9fadb4b6e66cf3f5f543042f51"
+          }
+        ]
+      }
+    ],
+    "introducedFindings": 0
+  },
+  "initialBuild": {
+    "selected": "gallery-build-attempt1",
+    "warnings": 950,
+    "errors": 0,
+    "seconds": 214.3693451,
+    "arguments": [
+      "-NoProfile",
+      "-File",
+      "C:\\dev\\Multitool\\Multitool.Shared\\tools\\scripts\\build.ps1",
+      "-Project",
+      "tools/Slfx77.Multitool.ControlGallery/Slfx77.Multitool.ControlGallery.csproj",
+      "-Configuration",
+      "Release",
+      "-AnalyzerProfile",
+      "Full",
+      "-MaxNodes",
+      "1",
+      "-ShutdownAfter",
+      "-Framework",
+      "net10.0-windows10.0.19041.0",
+      "-Property",
+      "Platform=x64",
+      "-BuildArgs",
+      "--no-restore"
+    ],
+    "frozenCount": 47,
+    "frozenInputsUnchanged": true,
+    "introducedDiagnostics": [
+      "S108",
+      "S6966"
+    ],
+    "qualification": "Historical full build before the report-reservation/async-write repair."
+  },
+  "repair": {
+    "path": "tools/Slfx77.Multitool.ControlGallery/HeadlessMediaAdmissionProbe.cs",
+    "previousSha256": "dd6272ecc7a861e0d74f18f31881d5dc451919dbd896e94864301c5c9e29c72c",
+    "sha256": "d2772fc9f74e95e385948bb1a2e60972dddcff2eebe1f79a6f7b574fd8883c4d",
+    "reason": "Dispose the reserved report via using declaration; await terminal file write with explicit uncanceled reporting token.",
+    "diagnostics": [
+      "S108",
+      "S6966"
+    ]
+  },
+  "referenceBinaries": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+      "sha256": "2060edd8ba506433a47f89579e23c436bc1616bf257c4553b005fb243f2c10ac"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+      "sha256": "7f5ddbef76a61df16acfe4ab06401c378de4d50f06b6eb4558d508a7c2197981"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+      "sha256": "e7a27670e2c3c5bb3117e5a0f7d60946dfa732e0770d028655cb182e499e4c31"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "sha256": "bc2f2d214fc7cf22e998f1e07198ad771ca698bc66d4479b1e8958e8357233e8"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.NativeRendering.Sample.dll",
+      "sha256": "ae9c895c177351f01dd00abd86c65974987b87501cf7c844c41f943b48694de8"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\SharpGLTF.Core.dll",
+      "sha256": "147cb9c9506a0187a60f5f50e84686261e0fe9bbfca5383bd2eb5f1da5cf9620"
+    }
+  ],
+  "unchangedNmt": {
+    "head": "8d6a1f576add9f34347663d9e2aa269e7acf90a6",
+    "indexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "readme": {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\README.md",
+      "sha256": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+      "bytes": 19569
+    },
+    "recordedAndCleanWorkingShared": "3767732ed436f560b425a0a705d8cca89bc2aadf"
+  },
+  "runtime": {
+    "launch": {
+      "schema": "multitool.headless-media-launch.v1",
+      "passed": true,
+      "failures": [],
+      "executable": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.ControlGallery.exe",
+        "bytes": 294912,
+        "sha256": "5bd7505479972720e951d235d84566943ea24c906c9989a36d67eaee4caf9376",
+        "lastWriteUtc": "2026-10-10T20:35:56.8005947Z"
+      },
+      "arguments": [
+        "--headless-media-admission",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-launch-draft-20261010\\successor\\runs\\Admission01\\headless-media-admission.json",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-20261010\\fixtures\\Fixture01"
+      ],
+      "processId": 11252,
+      "processStartedUtc": "2026-10-10T20:37:45.0671065Z",
+      "exitCode": 0,
+      "forcedTermination": false,
+      "verifiedTerminationIdentity": null,
+      "externalDeadlineSeconds": 120,
+      "observedMainWindowHandleZero": true,
+      "liveObservationCount": 19,
+      "firstObservationUtc": "2026-10-10T20:37:45.1147201Z",
+      "lastObservationUtc": "2026-10-10T20:37:47.1401464Z",
+      "nonzeroMainWindowHandles": [],
+      "fixtureManifest": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-20261010\\fixtures\\Fixture01\\fixture.json",
+      "requestedFixtureDirectory": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-20261010\\fixtures\\Fixture01",
+      "fixtureManifestSha256": "d6889fcd5fe8d0fd89ae4445faca2657f5361a7f1834df0e9101b8e1d8e0f1f7",
+      "fixturesBefore": [
+        {
+          "name": "tone.wav",
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-20261010\\fixtures\\Fixture01\\tone.wav",
+          "bytes": 88278,
+          "sha256": "1b48733d50d0bf100a5b18ddfb6df10904121fec17d4e5c6c112d2ba07bb1a81"
+        },
+        {
+          "name": "unsupported-by-Windows.nut",
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-20261010\\fixtures\\Fixture01\\unsupported-by-Windows.nut",
+          "bytes": 1838,
+          "sha256": "d3309be7d1a9a111579e3c586a472035ed53e6e220c895b05478401a395e1185"
+        }
+      ],
+      "fixturesAfter": [
+        {
+          "name": "tone.wav",
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-20261010\\fixtures\\Fixture01\\tone.wav",
+          "bytes": 88278,
+          "sha256": "1b48733d50d0bf100a5b18ddfb6df10904121fec17d4e5c6c112d2ba07bb1a81"
+        },
+        {
+          "name": "unsupported-by-Windows.nut",
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-20261010\\fixtures\\Fixture01\\unsupported-by-Windows.nut",
+          "bytes": 1838,
+          "sha256": "d3309be7d1a9a111579e3c586a472035ed53e6e220c895b05478401a395e1185"
+        }
+      ],
+      "missingInputPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-20261010\\fixtures\\Fixture01\\missing-input.native-probe",
+      "reportPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-launch-draft-20261010\\successor\\runs\\Admission01\\headless-media-admission.json",
+      "reportSha256": "614467a43c978749397d9dcac1b46dbf3ca9c14bafed112f60385dc2c117ca73",
+      "stdoutPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-launch-draft-20261010\\successor\\runs\\Admission01\\stdout.txt",
+      "stderrPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-launch-draft-20261010\\successor\\runs\\Admission01\\stderr.txt",
+      "actualCheckCount": 15,
+      "startedUtc": "2026-10-10T20:37:44.7749934Z",
+      "finishedUtc": "2026-10-10T20:37:47.3206982Z",
+      "limitations": [
+        "MainWindowHandle is sampled while the owned process is alive; this does not enumerate hidden HWNDs or exclude unobserved transient windows.",
+        "No foreground UI, screenshots, audio playback, GPU rendering, codec-removal simulation or consumer interaction is performed.",
+        "The independently recorded source/build gate owns payload correspondence; this receipt records the exact executable path, SHA256 and file metadata.",
+        "Process termination and missing or incomplete native reports are failures, never successful native retirement."
+      ]
+    },
+    "nativeReport": {
+      "probe": "headless-media-admission",
+      "completed": true,
+      "released": true,
+      "windowConstruction": "Skipped by explicit App launch branch",
+      "passed": true,
+      "checks": [
+        {
+          "name": "tone.wav-windows-first-retains-owner",
+          "passed": true,
+          "details": null
+        },
+        {
+          "name": "tone.wav-windows-first-skips-decoders",
+          "passed": true,
+          "details": null
+        },
+        {
+          "name": "tone.wav-windows-first-releases-owner-once",
+          "passed": true,
+          "details": null
+        },
+        {
+          "name": "tone.wav-windows-first-releases-file",
+          "passed": true,
+          "details": null
+        },
+        {
+          "name": "windows-first-clean-decline-exact-marker",
+          "passed": true,
+          "details": {
+            "exception": "Slfx77.Multitool.Media.Playback.MediaDecoderProvidersDeclinedException",
+            "message": "No registered media decoder is available for 'unsupported-by-Windows.nut'.",
+            "isFinalChainDecline": true
+          }
+        },
+        {
+          "name": "windows-first-clean-decline-releases-owner-once",
+          "passed": true,
+          "details": null
+        },
+        {
+          "name": "windows-first-clean-decline-releases-file",
+          "passed": true,
+          "details": null
+        },
+        {
+          "name": "windows-first-pre-cancellation",
+          "passed": true,
+          "details": null
+        },
+        {
+          "name": "windows-first-cancellation-skips-decoders",
+          "passed": true,
+          "details": null
+        },
+        {
+          "name": "windows-first-cancellation-releases-owner-once",
+          "passed": true,
+          "details": null
+        },
+        {
+          "name": "windows-first-cancellation-releases-file",
+          "passed": true,
+          "details": null
+        },
+        {
+          "name": "windows-first-missing-file-is-operational",
+          "passed": true,
+          "details": {
+            "exception": "System.IO.InvalidDataException",
+            "hresult": -2146233087,
+            "extendedHresult": -2147024894
+          }
+        },
+        {
+          "name": "windows-first-missing-file-skips-decoders",
+          "passed": true,
+          "details": null
+        },
+        {
+          "name": "windows-first-missing-file-releases-owner-once",
+          "passed": true,
+          "details": null
+        },
+        {
+          "name": "windows-first-missing-file-releases-held-owner",
+          "passed": true,
+          "details": null
+        }
+      ],
+      "failures": [],
+      "limitations": [
+        "Existing native PCM WAV and Windows-unsupported NUT fixtures only",
+        "Pre-canceled requests; no deterministic mid-decode cancellation injection",
+        "No window, GPU rendering, poster, audio playback, native late fallback or consumer adoption claim",
+        "Malformed fixtures may be classified SourceNotSupported by Windows; no no-fallback claim for them",
+        "Native managed deadlines do not replace the launcher's process deadline or successful disposal"
+      ]
+    },
+    "payloads": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.ControlGallery.exe",
+        "sha256": "5bd7505479972720e951d235d84566943ea24c906c9989a36d67eaee4caf9376",
+        "bytes": 294912
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.ControlGallery.dll",
+        "sha256": "486a3e894f6547d4b05342ba02def829342bf62940feeb3b2c595dc1815b3e5f",
+        "bytes": 2022912
+      }
+    ],
+    "payloadBoundary": "EXE matches recorded prelaunch hash; DLL and six references are direct final-build files, not runtime module enumeration.",
+    "fixtures": {
+      "schema": "multitool.headless-media-fixture.v1",
+      "generationIsNew": true,
+      "recipePath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-launch-draft-20261010\\fixture-recipe.json",
+      "recipeSha256": "d1607ac9784dfefb183a43467eb161b502fc63500fc45da01c23c427c30ed32b",
+      "ffmpegPath": "C:\\ProgramData\\chocolatey\\bin\\ffmpeg.exe",
+      "files": [
+        {
+          "name": "tone.wav",
+          "bytes": 88278,
+          "sha256": "1b48733d50d0bf100a5b18ddfb6df10904121fec17d4e5c6c112d2ba07bb1a81",
+          "decodedFrames": 11,
+          "decodedBytes": 88200
+        },
+        {
+          "name": "unsupported-by-Windows.nut",
+          "bytes": 1838,
+          "sha256": "d3309be7d1a9a111579e3c586a472035ed53e6e220c895b05478401a395e1185",
+          "decodedFrames": 2,
+          "decodedBytes": 1536
+        }
+      ],
+      "acceptance": "Generated synthetic input decoded independently by FFmpeg; actual Windows admission is a separate gate."
+    },
+    "fixtureGeneration": {
+      "ffmpegPath": "C:\\ProgramData\\chocolatey\\bin\\ffmpeg.exe",
+      "version": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+      "recipe": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-launch-draft-20261010\\fixture-recipe.json",
+        "sha256": "d1607ac9784dfefb183a43467eb161b502fc63500fc45da01c23c427c30ed32b",
+        "historicalRecipeStatus": "source-only proposal; not generated, probed or launched",
+        "noOverwrite": true,
+        "maximumTotalMediaBytes": 262144,
+        "files": [
+          {
+            "name": "tone.wav",
+            "format": "WAV, PCM signed 16-bit little-endian, mono, 44100 Hz, one second, sine 440 Hz",
+            "maximumBytes": 196608
+          },
+          {
+            "name": "unsupported-by-Windows.nut",
+            "format": "Valid NUT container, two 16x16 RGB24 rawvideo frames at 2 fps, one second, no audio",
+            "maximumBytes": 65536
+          }
+        ]
+      },
+      "commands": [
+        {
+          "arguments": [
+            "-version"
+          ],
+          "exitCode": 0,
+          "stdoutSha256": "711056f2bc922237113d5defe7da4dbd97beaab41098e5f8d425753dbfea99ff",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arguments": [
+            "-nostdin",
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-n",
+            "-f",
+            "lavfi",
+            "-i",
+            "sine=frequency=440:sample_rate=44100:duration=1",
+            "-map",
+            "0:a:0",
+            "-ac",
+            "1",
+            "-ar",
+            "44100",
+            "-c:a",
+            "pcm_s16le",
+            "-map_metadata",
+            "-1",
+            "-f",
+            "wav",
+            "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-20261010\\fixtures\\Fixture01\\tone.wav"
+          ],
+          "exitCode": 0,
+          "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arguments": [
+            "-nostdin",
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-i",
+            "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-20261010\\fixtures\\Fixture01\\tone.wav",
+            "-map",
+            "0:a:0",
+            "-f",
+            "framehash",
+            "-"
+          ],
+          "exitCode": 0,
+          "stdoutSha256": "1f94b09b1259d734d7ef8d6de939afd67924d1914a57b732f7b3fb8018958f3c",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arguments": [
+            "-nostdin",
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-n",
+            "-f",
+            "lavfi",
+            "-i",
+            "color=c=red:size=16x16:rate=2:duration=1",
+            "-map",
+            "0:v:0",
+            "-an",
+            "-c:v",
+            "rawvideo",
+            "-pix_fmt",
+            "rgb24",
+            "-threads:v",
+            "1",
+            "-map_metadata",
+            "-1",
+            "-f",
+            "nut",
+            "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-20261010\\fixtures\\Fixture01\\unsupported-by-Windows.nut"
+          ],
+          "exitCode": 0,
+          "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arguments": [
+            "-nostdin",
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-i",
+            "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-20261010\\fixtures\\Fixture01\\unsupported-by-Windows.nut",
+            "-map",
+            "0:v:0",
+            "-f",
+            "framehash",
+            "-"
+          ],
+          "exitCode": 0,
+          "stdoutSha256": "ad9e58b991994d97e5ba43bb6252b803a642231237554dc82394baef4b81d367",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "readbacks": [
+        {
+          "name": "tone.wav",
+          "framehashRows": 11,
+          "decodedBytes": 88200,
+          "durationTicks": 44100,
+          "headers": [
+            "#format: frame checksums",
+            "#version: 2",
+            "#hash: SHA256",
+            "#software: Lavf63.1.102",
+            "#tb 0: 1/44100",
+            "#media_type 0: audio",
+            "#codec_id 0: pcm_s16le",
+            "#sample_rate 0: 44100",
+            "#channel_layout_name 0: mono",
+            "#stream#, dts,        pts, duration,     size, hash"
+          ],
+          "framehashSha256": "1f94b09b1259d734d7ef8d6de939afd67924d1914a57b732f7b3fb8018958f3c"
+        },
+        {
+          "name": "unsupported-by-Windows.nut",
+          "framehashRows": 2,
+          "decodedBytes": 1536,
+          "durationTicks": 2,
+          "headers": [
+            "#format: frame checksums",
+            "#version: 2",
+            "#hash: SHA256",
+            "#software: Lavf63.1.102",
+            "#tb 0: 1/2",
+            "#media_type 0: video",
+            "#codec_id 0: rawvideo",
+            "#dimensions 0: 16x16",
+            "#sar 0: 1/1",
+            "#stream#, dts,        pts, duration,     size, hash"
+          ],
+          "framehashSha256": "ad9e58b991994d97e5ba43bb6252b803a642231237554dc82394baef4b81d367"
+        }
+      ],
+      "boundary": "Recorded commands/version and independent framehash readback; no generation-time executable hash was recorded."
+    },
+    "runtimeLogs": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-launch-draft-20261010\\successor\\runs\\Admission01\\stdout.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "retainedAtOriginalLocation": true
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-launch-draft-20261010\\successor\\runs\\Admission01\\stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "retainedAtOriginalLocation": true
+      }
+    ]
+  },
+  "runtimeEvidence": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-launch-draft-20261010\\successor\\runs\\Admission01\\receipt.json",
+      "sha256": "e4bd1e72fdb6cbbc4a85daebb8cd5074f1796d642453356949c2040ab7d03d81",
+      "bytes": 4307
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-launch-draft-20261010\\successor\\runs\\Admission01\\headless-media-admission.json",
+      "sha256": "614467a43c978749397d9dcac1b46dbf3ca9c14bafed112f60385dc2c117ca73",
+      "bytes": 2903
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-20261010\\fixtures\\Fixture01\\fixture.json",
+      "sha256": "d6889fcd5fe8d0fd89ae4445faca2657f5361a7f1834df0e9101b8e1d8e0f1f7",
+      "bytes": 947
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-launch-draft-20261010\\successor\\manifest.json",
+      "sha256": "042761fab6c14c9b763eddcea7908d192b288ebf7c0a95717cbb4db8daa90f3e",
+      "bytes": 2013
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-launch-draft-20261010\\successor\\run-headless-media-admission.ps1",
+      "sha256": "95e642f6aaf05dbf1ea12e7557916839d73d2cd5aad281f8017b9d4ef02d3c17",
+      "bytes": 14790
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-launch-draft-20261010\\successor\\NOTES.md",
+      "sha256": "34c2d5b2a148ae3c22465f7028b24b3c7e7fd5af002dba9d2a69af39fb4cdf61",
+      "bytes": 1143
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-launch-draft-20261010\\manifest.json",
+      "sha256": "f0f09ff2a6e7b19bf9d38a015bd30e67aec5a5fc849c975cc2d6e0332e3923c8",
+      "bytes": 2932
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-draft-20261010\\successor\\manifest.json",
+      "sha256": "b7fc965c6262690078a997b60859987da0d0d3de444540b791ecc6aff46b6a45",
+      "bytes": 4928
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-launch-draft-20261010\\fixture-recipe.json",
+      "sha256": "d1607ac9784dfefb183a43467eb161b502fc63500fc45da01c23c427c30ed32b",
+      "bytes": 3963
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-20261010\\fixture-generation.json",
+      "sha256": "80a3292b267d4e9202c03bd8a8435f3641455560b1dc14419aaa7733bc2d573f",
+      "bytes": 5605
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-launch-draft-20261010\\successor\\runs\\Admission01\\stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-launch-draft-20261010\\successor\\runs\\Admission01\\stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  ],
+  "evidence": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-20261010\\applied.json",
+      "sha256": "d066993292884ba5a815945ed981dbc16640fc3a0ccc21d86059fec8dae1e3d4",
+      "bytes": 2546
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-20261010\\frozen.json",
+      "sha256": "7d03455757a90f054aed6ba534c68bc66d383ac2d30fdf2a5537e7a6be9e4c75",
+      "bytes": 7771
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-20261010\\initial-applied.json",
+      "sha256": "26a7777aa1d70e18ea116476ffe9628722650f9718f484d5b682358b9f9bdddd",
+      "bytes": 2070
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-20261010\\initial-frozen.json",
+      "sha256": "b92d0eb8afcb32297d67599a2dd1a5eb76fe74dd070d74045c479843c6fb90dc",
+      "bytes": 7771
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-20261010\\referenced-payloads.json",
+      "sha256": "27800a594e137fd561ec7deba139cb0354091b1569394648e6aa4552cfe1b76d",
+      "bytes": 1650
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-20261010\\gallery-build-attempt1.json",
+      "sha256": "9be7ffe249a1a895319c118d077bab8f186b41a3c823ea4e4753071216cf4b59",
+      "bytes": 8740
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-20261010\\gallery-build-attempt2.json",
+      "sha256": "23efa294726d5f073c94e232344202a3f0cd78cc248b87fb591bedbbc00ec9f7",
+      "bytes": 8768
+    }
+  ],
+  "review": "Bounded source-only review observed no concrete blocker; this review is not runtime evidence.",
+  "logRetention": [
+    {
+      "path": "gallery-build-attempt1.log.gz",
+      "sha256": "ea5919b1e88bce3bb8f1298b84703165959ac84155df6a52fb351c16c7077639",
+      "bytes": 32869,
+      "originalPath": "gallery-build-attempt1.log",
+      "originalSha256": "b1a719fbc82b1856711f9079295877f958339f0066184576678dac31df7cd2d1",
+      "originalBytes": 571326,
+      "originalRetained": false
+    },
+    {
+      "path": "gallery-build-attempt1.stderr.log.gz",
+      "sha256": "35a6f5c635bf326824d695acb37dc2b578a36ff7770d82868c2d27c1e0d2fb47",
+      "bytes": 54,
+      "originalPath": "gallery-build-attempt1.stderr.log",
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalBytes": 0,
+      "originalRetained": false
+    },
+    {
+      "path": "gallery-build-attempt2.log.gz",
+      "sha256": "d77a5df3f7740206063bf10a615836de14566ed963dcfb072d0fd93cdca5dc1b",
+      "bytes": 9198,
+      "originalPath": "gallery-build-attempt2.log",
+      "originalSha256": "38e3200341230031d2547541a54d401a629e8f2c54667df86ec52336533cd764",
+      "originalBytes": 186505,
+      "originalRetained": false
+    },
+    {
+      "path": "gallery-build-attempt2.stderr.log.gz",
+      "sha256": "4a9c61ead7b0a2a12a6dfead1c6181d8ae3b20a01d058aa830628e7aa53ca440",
+      "bytes": 54,
+      "originalPath": "gallery-build-attempt2.stderr.log",
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalBytes": 0,
+      "originalRetained": false
+    }
+  ],
+  "storage": {
+    "originalBytes": 757831,
+    "gzipBytes": 42175,
+    "bytesFreed": 715656
+  },
+  "limits": [
+    "No consumer pin or source changes",
+    "No full consumer/GUI/playback/codec-fidelity acceptance",
+    "Inherited dirty work, lock changes and broader program requirements remain"
+  ],
+  "next": "Next is the ignored confirmed-cancellation-receipt draft, unclaimed and unapplied. Actual NMT codec/source/retirement acceptance and late-native provider-decline recovery remain open. This bounded admission check does not qualify full consumer playback, GUI, audio/tracks/seek/sizing or fidelity. M1-M6/TB1-TB6/platform/quality/release remains incomplete."
+}

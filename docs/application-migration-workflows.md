@@ -3776,14 +3776,16 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current migration (October 10)
 
-Recorded and working Shared are the clean exact `c2d87999`. Its scoped
-status/caption adoption includes the prior disposal fix and five processed-caption
-keys; other rendering/portable/dependency content remains at the earlier
-`56ebdd27` tree. Earlier receipt pins below identify their historical source.
+Recorded and working Shared are the clean exact `b027c8e2`. Its scoped
+status adoption adds growing-plan counts and live application-catalog captions,
+retaining the prior disposal fix and five processed-caption keys unchanged.
+Other rendering/portable/dependency content remains at the earlier `56ebdd27`
+tree. Earlier receipt pins below identify their historical source.
 
 | Component | Implementation | Consumer integration | Acceptance |
 | --- | --- | --- | --- |
-| Archive Extractor presentation | Shared `3ac98080`, one native coalescing status and independent percentages; Dispose fix included | NMT `f73f797f`, exact `c2d87999`; tests-only620/0, initial Windows982/0, final App338/0, 43 focused passes | Immediate shutdown fence built with nine unchanged references; zero affected-file findings; actual native source/language/cancel/reentry/retirement acceptance open; Unpack growing totals separate |
+| Unpack presentation | Shared `5ef99bf9`, same native status with growing plans and caller catalog; no new catalog keys | NMT `b4fd9f84`, exact `b027c8e2`; initial Full Windows 983/0 with repaired CA1859; final App-only 335/0, 166 fixed inputs, 7 unchanged references, zero final affected-file findings | Original recursive/retry/percentage/error/cancel/drain policies retained; native growing discovery, source/language/fault/retirement and fidelity acceptance open; no portable or GUI test claim |
+| Archive Extractor presentation | Shared `3ac98080`, one native coalescing status and independent percentages; Dispose fix included | NMT `f73f797f`, exact `c2d87999`; tests-only620/0, initial Windows982/0, final App338/0, 43 focused passes | Immediate shutdown fence built with nine unchanged references; zero affected-file findings; actual native source/language/cancel/reentry/retirement acceptance open; Unpack adoption recorded in its own row |
 | Archived THAW banks | `2b2d050a`, Shared-backed owning cursor and existing parser/converter | Actual export, child discovery and audition; portable/Windows builds pass | 51 focused passes; two explicit corpus tests and native/real-codec checks open |
 | Audio/Video export presentation | `89c3590d`, existing typed Shared presenter | Actual native panes; Windows build passes | Introduced findings: zero; inherited debt and native interaction open |
 | PVR mips | `659dcb02`, complete authored square twiddled/VQ chain | Existing Shared native mip selector; portable/Windows builds pass | 24 focused passes; native selector and wider game fidelity open |
@@ -3794,6 +3796,8 @@ keys; other rendering/portable/dependency content remains at the earlier
 | Scripts staged publication | Existing Shared staged writer; exact QB/TRG text | NMT `e948e89e`; Full portable930/0, final tests-only620/0, Windows338/0; 56 focused passes, clean94bf7f9d | QB buffering, cancellation accounting and native/cleanup fault checks remain open |
 | Scripts export presentation | NMT `87a67ed2`, pinned shared native counts/captions/coalescer | Actual pane; Windows App338/0, exact94bf7f9d; six unchanged references reused | Zero introduced findings; native counts/source/cancel/language/reentry/retirement checks and callback-retention gap remain open |
 | Strict static DFF native admission | NMT `35adee26`, existing copier/presenter/cache with additive source facts | Actual Models and thumbnail routes; portable929/0, Windows338/0, exact94bf7f9d | 130 focused passes, zero failures, one explicit corpus test unrun; native and real DFF open; BinMesh/textured/effect/animated cases retain compatibility |
+
+[Unpack receipt](validation/nmt-unpack-export-presentation-20261010.md). The ordinary Windows-first video controller is claimed and applied in the same final App-only gate; its separate component checkpoint follows. Its source claim remains active.
 
 [THAW receipt](validation/nmt-thaw-bank-streaming-20261010.md). Full M1–M6,
 TB1–TB6, platform, quality and release work remain open. Dated checkpoints below

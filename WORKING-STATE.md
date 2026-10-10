@@ -35,12 +35,20 @@ failure/reentry, source/language/keyboard and actual pane acceptance remain open
 Unpack growing totals are a separate draft; M1-M6/TB1-TB6 remains incomplete.
 [Receipt](docs/validation/nmt-archive-export-presentation-20261010.md).
 
-**Active implementation (October 10):** Four NMT Archive claims are released.
-Canonical Shared NativeExportJobStatus.cs remains claimed for growing-plan
-presentation and caller catalog policy; its coherent Full compilation is
-running independently. Unpack XAML/code-behind remain an ignored, unclaimed
-draft; no successor pin is adopted. Inherited staging, README edits and peer
-world/walk/probe/docs claims remain preserved; no R6 freeze.
+**NMT Unpack shared presentation (October 10):** `b4fd9f84` adopts clean exact Shared `b027c8e2`.
+The existing native status now presents growing plans, original percentages and live application captions.
+Recursive processing, discovery/retries, outputs/CLI, partial-error and cancellation policy, source owners
+and drains remain. Shared Full 537/0 passed. Initial consumer Full Windows 983/0
+had one new CA1859 finding, repaired by returning the existing private List directly.
+Final App-only Windows 335/0 passed with 166 fixed inputs and 7 unchanged
+reference binaries; no affected-file findings remain. Inherited debt persists.
+No unrelated portable tests or native GUI were run. Native growth/retry/source/language/fault/retirement,
+fidelity and full M1-M6/TB1-TB6/platform/release acceptance remain open.
+[Receipt](docs/validation/nmt-unpack-export-presentation-20261010.md).
+
+**Active implementation (October 10):** Unpack's TWO App paths and its gitlink claim are released.
+The ordinary Windows-first video controller is claimed and applied in the same final App-only gate; its separate component checkpoint follows. Its source claim remains active.
+Inherited staging, README and peer world/walk/probe/docs ownership remain preserved; no R6 freeze.
 
 **NMT bounded ZIP/DTRZ reads (October 10):** `9cf15d99` uses existing Shared
 snapshots and one exact-size codec adapter for ZIP/DTRZ Deflate and existing PKR

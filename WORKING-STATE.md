@@ -10,11 +10,23 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active implementation (October 10):** Texture export status is committed
-and compiled; its two App claims and deliberate gitlink claim are released.
-Recorded and clean working NMT Shared now equal `94bf7f9d`. Next: strict static
-RenderWare DFF normalization into the existing native viewer/thumbnail path;
-ignored draft only, no production claim or edit yet. Native checks remain queued.
+**Active implementation (October 10):** Static DFF admission is committed
+and compiled; eight source/test claims are released. Exact clean NMT Shared
+`94bf7f9d` is unchanged. Next ignored draft adopts shared native job presentation
+in Models/Levels checked conversion without replacing its operation owner.
+Native interaction, real DFF qualification and the broader program remain open.
+
+**NMT static DFF native admission (October 10):** `35adee26` extends the
+existing scene copier, native Models presenter and bounded thumbnail producer for
+source-qualified static untextured DFF. Parser-owned observations reject discarded
+or inconsistent declarations while preserving original parsed records and exports.
+BinMesh, raw texture samplers, skin/morph/animation and unsupported effects retain
+compatibility. Both DDM thumbnail recipes remain unchanged. Full portable
+929/0 and Windows 338/0 pass; 130 focused passes, zero failures, one explicit corpus test unrun.
+74 frozen inputs and clean exact Shared `94bf7f9d` remain fixed.
+Introduced scoped findings: zero; inherited debt remains. Real static DFF and
+native GUI/capture/picking/retirement qualification remain open.
+[Receipt](docs/validation/nmt-static-dff-native-20261010.md).
 
 **NMT parallel Texture export presentation (October 10):** `232d2f8f`
 adopts Shared's single native status implementation. Canonical Shared `c50a07ae`

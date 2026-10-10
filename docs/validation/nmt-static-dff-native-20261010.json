@@ -1,0 +1,216 @@
+{
+  "sourceCommit": "35adee268ca523c7e0374aff9a2be74e4c6c2538",
+  "sourceParent": "45691917df59c170325f535576e6285628d7b759",
+  "sharedPin": "94bf7f9d091a5a65a73afc840687fab842404a27",
+  "sources": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DdmNeutralSceneAdapter.cs",
+      "sha256": "2bf7286ae09fdc0622ee0c0404ea5135ee0fc91351afd29455c3abae2b9f5b92",
+      "committedSha256": "439d53860c62330e6ceab3a857a0cdabae6a7e27aa6f2fe975c3109a1b1361c1"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabFileConverter.cs",
+      "sha256": "ea3b88e778b8400e3c2340f49e2338df7c2c538763a91230951603ce4bb94d18",
+      "committedSha256": "9a27ab977fff36f1bf0891497a4f359b82ea825c32014ec9e5b4335811f62ccd"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshBrowserThumbnailProducer.cs",
+      "sha256": "aa08f13ecc3c298e9c4f943239b3af30fbc7b2db8c24c2e32e313f2c9f85417e",
+      "committedSha256": "07c47c76100d8b621f03b20eddc2ebf346d0057346407737f48387fec5179ad6"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/RenderWare/RwDffFile.cs",
+      "sha256": "a65d8552b23d7eb6e136045d08e5f834f3632e6c52e19f043c05a3f70342f220",
+      "committedSha256": "9bd7e5eaae660ecf54be93aec2afb3f87da3c9530bf1a3352e542afba5990b66"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/RenderWare/RwDffDataSections.cs",
+      "sha256": "55445baf009b94e19b694a35754ee1a0730f1b7676c1a531ded6e45dab8ff32b",
+      "committedSha256": "02d9e37fe554db66b06871b94c2d5339bc00b80c520146d1f7b7a486af4f384e"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/RenderWare/RwDffClump.cs",
+      "sha256": "fa46a841bb2f5f8878fd2af9ef05a1bba9bfbfb93e9ebd064b486de1b0c88d52",
+      "committedSha256": "74dc07f2eee2f95976a14b775d73af02224c8ea5e66b0cfc4353af99e90712b6"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/RenderWare/RwGeometry.cs",
+      "sha256": "ef9272bb45cd67b4522a2d0789af154507ade77195eab4ea3d3fe32c40d8b92c",
+      "committedSha256": "f6abd2a7bccf174b0e0c26596594474289d074a30f98df1885a2c1484083c2bb"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/StaticDffNativePreviewTests.cs",
+      "sha256": "b0f239584f5b605b3b283e9cd03350a656b9814ed2bdaa5a0daa184a47652043",
+      "committedSha256": "b0f239584f5b605b3b283e9cd03350a656b9814ed2bdaa5a0daa184a47652043"
+    }
+  ],
+  "frozenCount": 74,
+  "builds": {
+    "portable": {
+      "attempt": 3,
+      "startUtc": "2026-10-10T17:31:11.8955570Z",
+      "endUtc": "2026-10-10T17:35:55.0289752Z",
+      "seconds": 283.1337518,
+      "warnings": 929,
+      "errors": 0,
+      "frozenInputsUnchanged": true
+    },
+    "windows": {
+      "attempt": 1,
+      "startUtc": "2026-10-10T17:36:31.8760883Z",
+      "endUtc": "2026-10-10T17:42:11.4438760Z",
+      "seconds": 339.5679336,
+      "warnings": 338,
+      "errors": 0,
+      "frozenInputsUnchanged": true
+    }
+  },
+  "tests": {
+    "exitCode": 0,
+    "startUtc": "2026-10-10T17:36:13.7107169Z",
+    "endUtc": "2026-10-10T17:36:22.2129583Z",
+    "seconds": 8.5024346,
+    "command": [
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.StaticDffNativePreviewTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdmNeutralSceneAdapterTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdmNativePreviewAdapterTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdmPlacedNativePreviewTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Mesh.RenderWare.RwDffFileValidationTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Mesh.RenderWare.RwDffDataSectionsTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.RwGeometryWriterRigidCoordinateTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.LegacyGltfParityTests"
+    ],
+    "testDllSha256": "404c1fc8f9cd3d518403fa3b6c7b678244a3688d253d0afc2ccb06e474320760",
+    "testDllAfterSha256": "404c1fc8f9cd3d518403fa3b6c7b678244a3688d253d0afc2ccb06e474320760",
+    "changedFrozenInputs": []
+  },
+  "testCounts": {
+    "total": 131,
+    "failed": 0,
+    "succeeded": 130,
+    "skipped": 1
+  },
+  "testSummary": "130 focused passes, zero failures, one explicit corpus test unrun",
+  "payloads": [
+    {
+      "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+      "sha256": "78438fe4b3685fcbf505170f851fdc182c5a2096f8565ffdc99d3891abeeab2d",
+      "bytes": 32052736
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+      "sha256": "404c1fc8f9cd3d518403fa3b6c7b678244a3688d253d0afc2ccb06e474320760",
+      "bytes": 9946624
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "sha256": "68e2f495411382cc0dabaff8b452a083c3f5c561647f4970b7e675055a62666c",
+      "bytes": 33366528
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll",
+      "sha256": "39df20ddc53ade80f8cfafb6cd0a08ca51db6422117c59926daa3a9bcee99e44",
+      "bytes": 1061888
+    }
+  ],
+  "diagnostics": {
+    "introduced": 0,
+    "inherited": [],
+    "repaired": "Attempt1 CA1068: private helper token reordered last."
+  },
+  "preserved": {
+    "inheritedIndex": true,
+    "rootReadme": true,
+    "exactCleanSubmodule": true,
+    "exportAndCli": true
+  },
+  "reuse": "Existing neutral scene copier, normal preparation, NativeScenePresenter and bounded thumbnail producer; no duplicate renderer/cache/source owner.",
+  "admission": "Observed complete static source, one morph target, ordinary untextured surface, coherent inactive GS flags; unsupported or unrepresented declarations retain compatibility.",
+  "compatibility": "Parser return records, original target-zero/material/frame outputs, cursors, exception/recovery policy, exports, CLI, source leases and both DDM recipes retained.",
+  "remaining": [
+    "Native GUI/capture/picking/retirement acceptance",
+    "No real static DFF certified in this slice",
+    "BinMesh, raw textured DFF samplers, skin, animation, multiple morph/UV targets and unsupported effects retain compatibility",
+    "Original whole-DFF buffering/eager texture preparation remain",
+    "M1-M6/TB1-TB6, platform, quality, licensing and release acceptance"
+  ],
+  "bounds": [
+    "Additional parser observations are O(source chunk headers) with O(1) observer scratch and one nullable count per existing geometry; no second payload decoder, index arrays or file reads.",
+    "Admission is O(nodes + primitives + vertices + source declarations); normal preparation and existing immutable geometry/PNG copy retain their current O(vertices + indices + image bytes) storage/cost.",
+    "This is source reasoning, not measured performance or original-game/GPU fidelity evidence. Existing parser still reads the complete DFF and eagerly prepares textures.",
+    "Additional source material table observations are O(materials), O(1) scratch. Fixed extents/count checks O(1); no extra payload decoder."
+  ],
+  "review": "Bounded source-only admission review caught extent/count mismatches, duplicate material lists, discarded reference/sampler declarations and one introduced CA1068; these were repaired before final gates. Existing adapter/source ownership and original parser/CLI/export behavior retained. Native rendering/GUI/capture/inspection/source retirement and real static DFF qualification remain unexecuted.",
+  "logRetention": [
+    {
+      "path": "portable-build-attempt1.log",
+      "sha256": "403d1a665608ae85a550921c5c92809e924de7ed506214eaf2ab14b806d97158",
+      "bytes": 1038617,
+      "gzipBytes": 41487
+    },
+    {
+      "path": "portable-build-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipBytes": 55
+    },
+    {
+      "path": "portable-build-attempt2.log",
+      "sha256": "39c110681dc72ccb370d70efa023cea60bcfc9f17c34ef30c186659f45123799",
+      "bytes": 743404,
+      "gzipBytes": 25172
+    },
+    {
+      "path": "portable-build-attempt2.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipBytes": 55
+    },
+    {
+      "path": "portable-build-attempt3.log",
+      "sha256": "c915dae05dd51e3321d1189fd6920a5f052da8a9e9bd8b42f2785d8aa0eaf441",
+      "bytes": 743404,
+      "gzipBytes": 24664
+    },
+    {
+      "path": "portable-build-attempt3.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipBytes": 55
+    },
+    {
+      "path": "portable-tests-attempt1.log",
+      "sha256": "bbc2f1f2294f14ed4c62464a377026dd0153206a05b8b17136fbfa0db02682aa",
+      "bytes": 419,
+      "gzipBytes": 303
+    },
+    {
+      "path": "portable-tests-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipBytes": 55
+    },
+    {
+      "path": "windows-build-attempt1.log",
+      "sha256": "1987ea159dda3a74db8fdc45f8ed3e1a70ecc8924be17cdcc9712e8d82dbb026",
+      "bytes": 248185,
+      "gzipBytes": 9567
+    },
+    {
+      "path": "windows-build-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipBytes": 54
+    }
+  ],
+  "applicationHandoffCommit": "ab7839364cc8fbb545e9dd9ac148b487f7ff1d21"
+}

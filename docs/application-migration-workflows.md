@@ -3788,6 +3788,8 @@ remain at that parent.
 | Bitmap export presentation | `05bdbc42`, existing typed Shared presenter | Actual native pane; Windows338/0,36 frozen inputs fixed | No changed-file findings; native interaction open |
 | Parallel Texture export presentation | Shared `c50a07ae`, single native display; canonical backport `94bf7f9d` | NMT `232d2f8f`, original four workers/source ownership; Windows982/0,61 frozen inputs fixed | Zero introduced scoped findings; native default/custom/parallel/language/retirement checks open |
 
+| Strict static DFF native admission | NMT `35adee26`, existing copier/presenter/cache with additive source facts | Actual Models and thumbnail routes; portable929/0, Windows338/0, exact94bf7f9d | 130 focused passes, zero failures, one explicit corpus test unrun; native and real DFF open; BinMesh/textured/effect/animated cases retain compatibility |
+
 [THAW receipt](validation/nmt-thaw-bank-streaming-20261010.md). Full M1–M6,
 TB1–TB6, platform, quality and release work remain open. Dated checkpoints below
 retain their original source and evidence; their next-step text is historical.

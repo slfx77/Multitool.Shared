@@ -10,11 +10,22 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active implementation (October 10):** Static DFF admission is committed
-and compiled; eight source/test claims are released. Exact clean NMT Shared
-`94bf7f9d` is unchanged. Next ignored draft adopts shared native job presentation
-in Models/Levels checked conversion without replacing its operation owner.
-Native interaction, real DFF qualification and the broader program remain open.
+**Active implementation (October 10):** Models/Levels checked-export
+presentation is committed and compiled; its six App claims are released. Exact
+clean NMT Shared `94bf7f9d` is unchanged. Next ignored Scripts export draft reuses
+the same borrowed native display around its existing independent owning job.
+Native interaction and the broader six-milestone program remain open.
+
+**NMT Models/Levels checked-export presentation (October 10):** `b4460da4`
+adopts pinned Shared `NativeExportJobStatus` in both actual native panes. Existing
+operation/input owners retain cancellation, complete drain, occurrence results,
+partial outputs and global elapsed/first-error messages. Rendering and animated
+exports keep their original percentage presentation. Full Windows 338/0
+passes in 343.28s; 88 frozen inputs fixed, zero introduced
+scoped findings. Exact clean Shared `94bf7f9d`, inherited staging and README remain.
+No portable reassurance run; native cancel/reentry/language/resize/shutdown checks
+and broader fidelity/platform/quality/release acceptance remain open.
+[Receipt](docs/validation/nmt-mesh-export-presentation-20261010.md).
 
 **NMT static DFF native admission (October 10):** `35adee26` extends the
 existing scene copier, native Models presenter and bounded thumbnail producer for

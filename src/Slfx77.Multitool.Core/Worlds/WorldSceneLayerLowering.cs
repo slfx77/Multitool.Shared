@@ -24,6 +24,12 @@ namespace Slfx77.Multitool.Core.Worlds;
 ///         instance as the source when the source declares none.
 ///     </para>
 ///     <para>
+///         A viewer may also turn sets off by identity (the world presenter's Layers settings, for example a dungeon's
+///         ceilings): a set it names is hidden like a non-default alternative, whatever the policy would decide, and is
+///         recorded as <see cref="WorldSceneLoweredLayerSet.IsViewerHidden" />. Turning off a group's default-on
+///         alternative leaves that group with nothing drawn; no other alternative is chosen instead.
+///     </para>
+///     <para>
 ///         This is interim: the shared default presenter is replaced by the consumer's own renderer later, and the GLB
 ///         writers keep their own selection policy (<c>ModelLayerSelection</c>), which exports the defaults or one scene
 ///         per alternative and is not what a world view wants. The lowering is O(nodes + members), shares every mesh,
@@ -41,9 +47,10 @@ public sealed class WorldSceneLayerLowering
     /// <param name="hiddenNodeCount">The nodes the lowering suppressed.</param>
     /// <param name="multipleDefaultGroups">The groups with several default-on alternatives.</param>
     /// <param name="undecidedGroups">The groups without a default-on alternative.</param>
+    /// <param name="viewerHiddenSetCount">The sets hidden because the viewer turned them off.</param>
     private WorldSceneLayerLowering(ModelDocument source, ModelDocument document, string? modelKey,
         WorldSceneLoweredLayerSet[] sets, int drawnSetCount, int hiddenNodeCount, string[] multipleDefaultGroups,
-        string[] undecidedGroups)
+        string[] undecidedGroups, int viewerHiddenSetCount)
     {
         Source = source;
         Document = document;
@@ -53,6 +60,7 @@ public sealed class WorldSceneLayerLowering
         HiddenNodeCount = hiddenNodeCount;
         MultipleDefaultGroups = Array.AsReadOnly(multipleDefaultGroups);
         UndecidedGroups = Array.AsReadOnly(undecidedGroups);
+        ViewerHiddenSetCount = viewerHiddenSetCount;
     }
 
     /// <summary>Gets the source document, with its layer sets.</summary>
@@ -73,8 +81,14 @@ public sealed class WorldSceneLayerLowering
     /// <summary>Gets the number of sets whose members the world view draws.</summary>
     public int DrawnSetCount { get; }
 
-    /// <summary>Gets the number of sets whose members the world view hides: the alternatives of a group that are not its default.</summary>
+    /// <summary>
+    ///     Gets the number of sets whose members the world view hides: the alternatives of a group that are not its
+    ///     default, and the sets the viewer turned off.
+    /// </summary>
     public int HiddenSetCount => Sets.Count - DrawnSetCount;
+
+    /// <summary>Gets the number of sets hidden because the viewer turned them off; part of <see cref="HiddenSetCount" />.</summary>
+    public int ViewerHiddenSetCount { get; }
 
     /// <summary>Gets the number of nodes the lowering suppressed: members of hidden sets that no drawn set names, and every node under them.</summary>
     public int HiddenNodeCount { get; }
@@ -99,10 +113,28 @@ public sealed class WorldSceneLayerLowering
     public static WorldSceneLayerLowering Lower(ModelDocument document, string? modelKey = null,
         CancellationToken cancellationToken = default)
     {
+        return Lower(document, modelKey, null, cancellationToken);
+    }
+
+    /// <summary>Lowers a model's layer sets with the world view's policy, also hiding the sets the viewer turned off.</summary>
+    /// <param name="document">The model, as a world's content provider returned it.</param>
+    /// <param name="modelKey">The world content key the model was loaded by, kept for the record; null when unknown.</param>
+    /// <param name="hiddenSetIds">
+    ///     The identities of the sets the viewer turned off, matched by the set's own comparer; null or empty for the
+    ///     policy alone. An identity the model does not declare is ignored.
+    /// </param>
+    /// <param name="cancellationToken">Checked while walking sets, members and nodes.</param>
+    /// <returns>The lowering, whose <see cref="Document" /> declares no layer set.</returns>
+    /// <exception cref="ArgumentNullException">The document is null.</exception>
+    /// <exception cref="InvalidDataException">A layer-set member is outside the model's node domain.</exception>
+    /// <exception cref="OperationCanceledException">The lowering was canceled.</exception>
+    public static WorldSceneLayerLowering Lower(ModelDocument document, string? modelKey,
+        IReadOnlySet<string>? hiddenSetIds, CancellationToken cancellationToken = default)
+    {
         ArgumentNullException.ThrowIfNull(document);
         cancellationToken.ThrowIfCancellationRequested();
         var sets = document.LayerSets;
-        if (sets.Count == 0) return new WorldSceneLayerLowering(document, document, modelKey, [], 0, 0, [], []);
+        if (sets.Count == 0) return new WorldSceneLayerLowering(document, document, modelKey, [], 0, 0, [], [], 0);
 
         var groups = new List<string>();
         var defaultsByGroup = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -124,14 +156,17 @@ public sealed class WorldSceneLayerLowering
         var drawn = new bool[nodeCount];
         var rows = new WorldSceneLoweredLayerSet[sets.Count];
         var drawnSets = 0;
+        var viewerHidden = 0;
         for (var index = 0; index < sets.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var set = sets[index];
-            var isDrawn = set.ExclusiveGroup is null || set.DefaultOn;
+            var turnedOff = hiddenSetIds?.Contains(set.Id) == true;
+            var isDrawn = !turnedOff && (set.ExclusiveGroup is null || set.DefaultOn);
             rows[index] = new WorldSceneLoweredLayerSet(set.Id, set.Label, set.SourceKind, set.Members.Count,
-                set.DefaultOn, set.ExclusiveGroup, isDrawn);
+                set.DefaultOn, set.ExclusiveGroup, isDrawn, turnedOff);
             if (isDrawn) drawnSets++;
+            if (turnedOff) viewerHidden++;
             foreach (var member in set.Members)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -187,7 +222,8 @@ public sealed class WorldSceneLayerLowering
             { SourceProvenance = document.SourceProvenance, ReflectedFaces = document.ReflectedFaces };
         var multiple = groups.Where(group => defaultsByGroup[group] > 1).ToArray();
         var undecided = groups.Where(group => defaultsByGroup[group] == 0).ToArray();
-        return new WorldSceneLayerLowering(document, lowered, modelKey, rows, drawnSets, hidden, multiple, undecided);
+        return new WorldSceneLayerLowering(document, lowered, modelKey, rows, drawnSets, hidden, multiple, undecided,
+            viewerHidden);
     }
 
     /// <summary>

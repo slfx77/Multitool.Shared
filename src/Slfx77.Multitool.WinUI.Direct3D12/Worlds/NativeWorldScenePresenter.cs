@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Collections.Concurrent;
 using System.Numerics;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
@@ -9,6 +10,7 @@ using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Inspection;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Maps;
+using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.Core.Worlds;
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
@@ -36,8 +38,13 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Worlds;
 ///     <see cref="SourceLowerings" /> and noted the same way. The composed scene opens in
 ///     <see cref="NativeSceneView" /> with <see cref="NativeSceneCameraInput" /> scaled to the document's units (World tab
 ///     constants for Bethesda units), the document's own collision for walking (else the shown geometry), and the
-///     document's start pose (else a view of the whole scene). <see cref="NativeSceneCameraControls" /> are the settings
-///     panel. All of them are used through their public members only. Scenes over 4,096 placements, scenes that only
+///     document's start pose (else a view of the whole scene). <see cref="NativeSceneCameraControls" /> head the settings
+///     panel, followed by the display settings: faithful texture filtering, which presents every texture point sampled at
+///     full resolution as the classic software renderers drew it (<see cref="WorldSceneTextureFiltering" />), and, when
+///     the scene's models declare layer sets, one switch per set without alternatives (a dungeon's ceilings, for
+///     example), turned off through the layer lowering's hidden sets. A display change recomposes the shown scene from
+///     the models already loaded and restores the camera, its mode and the selection once the new scene presents. All
+///     of them are used through their public members only. Scenes over 4,096 placements, scenes that only
 ///     stream cells and scenes with nothing to show are refused with a visible message until chunk streaming arrives
 ///     (slice S4.6); billboards, lights, water and streamed cells beside placed instances are noted, not drawn.
 ///     <para>
@@ -65,6 +72,14 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
 
     private readonly NativeSceneCameraControls _cameraControls = new();
     private readonly TextBlock _cameraHeading = new() { FontWeight = FontWeights.SemiBold };
+    private readonly TextBlock _displayHeading = new() { FontWeight = FontWeights.SemiBold };
+    private readonly HashSet<string> _hiddenLayerSets = new(StringComparer.Ordinal);
+    private readonly StackPanel _layers = new() { Spacing = 4, Visibility = Visibility.Collapsed };
+
+    private readonly TextBlock _layersHeading = new()
+    {
+        FontWeight = FontWeights.SemiBold, Visibility = Visibility.Collapsed
+    };
 
     private readonly ProgressRing _loading = new()
     {
@@ -86,6 +101,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
 
     private readonly List<(string Key, object?[] Arguments)> _notes = [];
     private readonly NativeWorldScenePresenterOptions _options;
+    private readonly ToggleSwitch _pointSampling = new();
     private readonly Grid _root = new();
     private readonly StackPanel _settings = new() { Spacing = 8 };
     private readonly NativeSceneView _view = new();
@@ -97,6 +113,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     private bool _disposed;
     private MaterializedMarkerTargets? _elements;
     private Exception? _failure;
+    private ConcurrentDictionary<string, ModelDocument?> _models = new(StringComparer.Ordinal);
     private NativeSceneCameraInput? _input;
     private Vector3 _inputUp;
     private LocalizationController? _localization;
@@ -104,11 +121,15 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     private CameraMotionOptions? _motion;
     private long _operation;
     private CameraMotionMode _pendingMode;
+    private bool _pointSampled;
     private bool _preparing;
+    private CancellationToken _presentationToken;
     private bool _ready;
+    private (CameraNavigationState? Camera, CameraMotionMode Mode, ulong? Selected)? _restore;
     private ulong? _selected;
     private IStringCatalog _strings = SharedStrings.Create();
     private CancellationToken _token;
+    private bool _updatingDisplay;
 
     /// <summary>Configures the native view with the window's graphics; no scene or device is opened yet.</summary>
     /// <param name="graphics">The window-owned graphics, which must outlive this presenter.</param>
@@ -126,8 +147,16 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         _root.Children.Add(_loading);
         _root.Children.Add(_message);
         _root.Children.Add(_note);
+        _pointSampled = _options.PointSampledTextures;
+        _hiddenLayerSets.UnionWith(_options.HiddenLayerSets);
+        _pointSampling.IsOn = _pointSampled;
         _settings.Children.Add(_cameraHeading);
         _settings.Children.Add(_cameraControls);
+        _settings.Children.Add(_displayHeading);
+        _settings.Children.Add(_pointSampling);
+        _settings.Children.Add(_layersHeading);
+        _settings.Children.Add(_layers);
+        _pointSampling.Toggled += OnPointSamplingToggled;
         _root.Loaded += OnLoaded;
         _view.StateChanged += OnViewStateChanged;
         AutomationProperties.SetAutomationId(_root, "WorldScene");
@@ -138,7 +167,12 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         AutomationProperties.SetAutomationId(_note, "WorldScene.Note");
         AutomationProperties.SetAutomationId(_settings, "WorldScene.Settings");
         AutomationProperties.SetHeadingLevel(_cameraHeading, AutomationHeadingLevel.Level3);
+        AutomationProperties.SetHeadingLevel(_displayHeading, AutomationHeadingLevel.Level3);
+        AutomationProperties.SetHeadingLevel(_layersHeading, AutomationHeadingLevel.Level4);
+        AutomationProperties.SetAutomationId(_pointSampling, "WorldScene.PointSampling");
+        AutomationProperties.SetAutomationId(_layers, "WorldScene.Layers");
         RefreshText();
+        UpdateDisplayControls();
     }
 
     /// <summary>Gets the native view, for frame captures and diagnostics; its scene belongs to this presenter.</summary>
@@ -163,6 +197,15 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     ///     nothing is shown.
     /// </summary>
     public IReadOnlyList<WorldSceneLayerLowering> LayerLowerings { get; private set; } = [];
+
+    /// <summary>Gets whether textures are presented point sampled at full resolution (faithful texture filtering).</summary>
+    public bool PointSampledTextures => _pointSampled;
+
+    /// <summary>
+    ///     Gets the identities of the layer sets the viewer turned off, which stay off for later scenes of this
+    ///     presenter; a set the shown scene does not declare is kept for the next one.
+    /// </summary>
+    public IReadOnlyCollection<string> HiddenLayerSets => _hiddenLayerSets;
 
     /// <summary>
     ///     Gets the source-form lowering of every model of the shown scene that carried source geometry forms or extras
@@ -229,8 +272,59 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentNullException.ThrowIfNull(presentation);
+        // A new presentation loads its models afresh; a display change recomposes from the ones loaded here.
+        _models = new ConcurrentDictionary<string, ModelDocument?>(StringComparer.Ordinal);
+        _restore = null;
+        return await PresentAsync(presentation, cancellationToken);
+    }
+
+    /// <summary>
+    ///     Turns faithful texture filtering on or off: textures point sampled at full resolution, as the classic software
+    ///     renderers drew them, or as their samplers declare. The shown scene is recomposed and keeps its camera.
+    /// </summary>
+    /// <param name="pointSampled">Whether textures are point sampled.</param>
+    /// <returns>
+    ///     True when the shown scene now presents the setting, or nothing changed; false when no scene is shown (the
+    ///     setting applies to the next one) or the recomposed scene could not be shown.
+    /// </returns>
+    /// <exception cref="ObjectDisposedException">The presenter was disposed.</exception>
+    public async Task<bool> SetPointSampledTexturesAsync(bool pointSampled)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_pointSampled == pointSampled) return true;
+        _pointSampled = pointSampled;
+        UpdateDisplayControls();
+        return await RecomposeAsync();
+    }
+
+    /// <summary>Turns one layer set of the shown scene on or off; the scene is recomposed and keeps its camera.</summary>
+    /// <param name="setId">The set's identity, as its model declares it.</param>
+    /// <param name="visible">Whether the set's members are drawn.</param>
+    /// <returns>
+    ///     True when the shown scene now presents the choice, or nothing changed; false when no scene is shown (the choice
+    ///     applies to the next one) or the recomposed scene could not be shown.
+    /// </returns>
+    /// <exception cref="ObjectDisposedException">The presenter was disposed.</exception>
+    /// <exception cref="ArgumentNullException">The identity is null.</exception>
+    public async Task<bool> SetLayerSetVisibleAsync(string setId, bool visible)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        ArgumentNullException.ThrowIfNull(setId);
+        var changed = visible ? _hiddenLayerSets.Remove(setId) : _hiddenLayerSets.Add(setId);
+        if (!changed) return true;
+        UpdateDisplayControls();
+        return await RecomposeAsync();
+    }
+
+    /// <summary>Presents a scene with the current display settings, restoring a retained camera once it presents.</summary>
+    /// <param name="presentation">The scene.</param>
+    /// <param name="cancellationToken">The presentation lifetime.</param>
+    /// <returns>Whether the scene is shown.</returns>
+    private async Task<bool> PresentAsync(WorldScenePresentation presentation, CancellationToken cancellationToken)
+    {
         var operation = ++_operation;
         Reset(presentation, true);
+        _presentationToken = cancellationToken;
         try
         {
             var document = presentation.Document;
@@ -239,13 +333,19 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
             CompositionStates = plan.States;
             if (plan.IsRefused) return await RefuseAsync(operation, Refusal(plan));
             if (document.Content is not { } content) return await RefuseAsync(operation, Message("WorldScene.NoContent"));
+            // The composition runs off the UI thread: it takes a snapshot of the display settings.
+            HashSet<string>? hidden = _hiddenLayerSets.Count == 0 ? null : new(_hiddenLayerSets, StringComparer.Ordinal);
+            var pointSampled = _pointSampled;
+            var models = _models;
             var composition = await Task.Run(
-                () => WorldSceneModelComposer.ComposeAsync(presentation, plan, content, cancellationToken),
+                () => WorldSceneModelComposer.ComposeAsync(presentation, plan, content, hidden, pointSampled, models,
+                    cancellationToken),
                 cancellationToken);
             RequireCurrent(operation, cancellationToken);
             _composition = composition;
             LayerLowerings = composition.Layers;
             SourceLowerings = composition.Sources;
+            BuildLayerToggles();
             if (composition.Map is not { } map)
                 return await RefuseAsync(operation,
                     Message("WorldScene.MissingModels", composition.MissingCount, plan.PlacementCount));
@@ -280,7 +380,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
             // mode waits for the first frame (TryCompleteReady).
             input.Bind(camera, motion, collision, cancellationToken);
             _cameraControls.Bind(input, cancellationToken);
-            _pendingMode = _options.InitialMode;
+            _pendingMode = _restore?.Mode ?? _options.InitialMode;
             RequireCurrent(operation, cancellationToken);
             var domain = new InspectionDomain(document, presentation.Entry.SourceGeneration, composed, this,
                 ElementGranularity, map.SelectableElementIds.Count);
@@ -291,7 +391,8 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
                 _notes.Add(Message("WorldScene.LayersLowered",
                     composition.Layers.Sum(static lowering => lowering.SetCount),
                     composition.Layers.Sum(static lowering => lowering.DrawnSetCount),
-                    composition.Layers.Sum(static lowering => lowering.HiddenSetCount)));
+                    composition.Layers.Sum(static lowering => lowering.HiddenSetCount - lowering.ViewerHiddenSetCount),
+                    composition.Layers.Sum(static lowering => lowering.ViewerHiddenSetCount)));
             if (composition.Sources.Any(static lowering => lowering.LoweredPrimitiveCount > 0 ||
                     lowering.LoweredImageCount > 0 || lowering.MergedSamplerCount > 0))
                 _notes.Add(Message("WorldScene.SourcesLowered",
@@ -337,6 +438,8 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         if (_disposed) return;
         ++_operation;
         Reset(null, false);
+        _models = new ConcurrentDictionary<string, ModelDocument?>(StringComparer.Ordinal);
+        _restore = null;
         _cameraControls.ClearBinding();
         _input?.ClearBinding();
         await _view.ClearAsync();
@@ -580,7 +683,101 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
 
         _ready = true;
         _preparing = false;
+        if (_restore is { } restore)
+        {
+            // A display change recomposed the scene: put the camera and the selection back where they were.
+            _restore = null;
+            if (restore.Camera is { } camera) TryApplyCamera(camera);
+            if (restore.Selected is { } selected) SelectElement(selected);
+        }
+
         return true;
+    }
+
+    /// <summary>Recomposes the shown (or preparing) scene for a display change, keeping its camera and selection.</summary>
+    /// <returns>Whether the recomposed scene is shown; false when no scene is shown or preparing.</returns>
+    private async Task<bool> RecomposeAsync()
+    {
+        if (_disposed || Presentation is not { } presentation || (!_bound && !_preparing)) return false;
+        var token = _presentationToken;
+        if (token.IsCancellationRequested) return false;
+        if (_bound) _restore = (CaptureCamera(), _input?.Mode ?? _options.InitialMode, _selected);
+        return await PresentAsync(presentation, token);
+    }
+
+    /// <summary>Lists one switch per layer set without alternatives that the shown scene's models declare.</summary>
+    /// <remarks>
+    ///     Sets are listed once by identity, in first-declaration order, labeled as declared (the identity when the label
+    ///     is empty). Alternatives of an exclusive group keep the world policy's choice and are not listed.
+    /// </remarks>
+    private void BuildLayerToggles()
+    {
+        _updatingDisplay = true;
+        try
+        {
+            _layers.Children.Clear();
+            var listed = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var set in LayerLowerings.SelectMany(static lowering => lowering.Sets))
+            {
+                if (set.ExclusiveGroup is not null || !listed.Add(set.Id)) continue;
+                var label = string.IsNullOrWhiteSpace(set.Label) ? set.Id : set.Label;
+                var toggle = new CheckBox { Content = label, Tag = set.Id, IsChecked = !_hiddenLayerSets.Contains(set.Id) };
+                AutomationProperties.SetName(toggle, label);
+                AutomationProperties.SetAutomationId(toggle, "WorldScene.Layer." + set.Id);
+                toggle.Checked += OnLayerToggled;
+                toggle.Unchecked += OnLayerToggled;
+                _layers.Children.Add(toggle);
+            }
+        }
+        finally
+        {
+            _updatingDisplay = false;
+        }
+
+        UpdateDisplayControls();
+    }
+
+    /// <summary>Shows the display settings' state: enabled while a scene is shown, the Layers section when it has sets.</summary>
+    private void UpdateDisplayControls()
+    {
+        _updatingDisplay = true;
+        try
+        {
+            var enabled = !_disposed && !_preparing;
+            _pointSampling.IsOn = _pointSampled;
+            _pointSampling.IsEnabled = enabled;
+            foreach (var toggle in _layers.Children.OfType<CheckBox>())
+            {
+                toggle.IsChecked = toggle.Tag is string id && !_hiddenLayerSets.Contains(id);
+                toggle.IsEnabled = enabled;
+            }
+
+            var listed = _layers.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            _layers.Visibility = listed;
+            _layersHeading.Visibility = listed;
+        }
+        finally
+        {
+            _updatingDisplay = false;
+        }
+    }
+
+    /// <summary>Applies the faithful texture filtering switch.</summary>
+    /// <param name="sender">The switch.</param>
+    /// <param name="args">Unused.</param>
+    private void OnPointSamplingToggled(object sender, RoutedEventArgs args)
+    {
+        if (_updatingDisplay || _disposed) return;
+        _ = SetPointSampledTexturesAsync(_pointSampling.IsOn);
+    }
+
+    /// <summary>Applies a layer set's switch.</summary>
+    /// <param name="sender">The set's check box.</param>
+    /// <param name="args">Unused.</param>
+    private void OnLayerToggled(object sender, RoutedEventArgs args)
+    {
+        if (_updatingDisplay || _disposed || sender is not CheckBox { Tag: string id } toggle) return;
+        _ = SetLayerSetVisibleAsync(id, toggle.IsChecked == true);
     }
 
     /// <summary>Waits until the native view has a real size, as the shared scene presenter does before framing.</summary>
@@ -666,6 +863,8 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         CompositionStates = WorldSceneCompositionStates.None;
         LayerLowerings = [];
         SourceLowerings = [];
+        _presentationToken = CancellationToken.None;
+        if (presentation is null) BuildLayerToggles();
         Publish();
     }
 
@@ -673,6 +872,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     private void Publish()
     {
         UpdateOverlay();
+        UpdateDisplayControls();
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -723,6 +923,15 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
             _localization?.Language.IsPseudoLocalized ?? false);
         _cameraHeading.Text = _strings.GetString("WorldScene.Camera");
         AutomationProperties.SetName(_settings, _cameraHeading.Text);
+        _displayHeading.Text = _strings.GetString("WorldScene.Display");
+        var pointSampling = _strings.GetString("WorldScene.PointSampling");
+        var pointSamplingHelp = _strings.GetString("WorldScene.PointSamplingHelp");
+        _pointSampling.Header = pointSampling;
+        AutomationProperties.SetName(_pointSampling, pointSampling);
+        AutomationProperties.SetHelpText(_pointSampling, pointSamplingHelp);
+        ToolTipService.SetToolTip(_pointSampling, pointSamplingHelp);
+        _layersHeading.Text = _strings.GetString("WorldScene.Layers");
+        AutomationProperties.SetName(_layers, _layersHeading.Text);
         AutomationProperties.SetName(_view, _strings.GetString("WorldScene.Viewport"));
         AutomationProperties.SetName(_loading, _strings.GetString("WorldScene.Loading"));
         UpdateOverlay();
@@ -765,6 +974,9 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     {
         List<Exception> failures = [];
         _root.Loaded -= OnLoaded;
+        _pointSampling.Toggled -= OnPointSamplingToggled;
+        _models = new ConcurrentDictionary<string, ModelDocument?>(StringComparer.Ordinal);
+        _restore = null;
         _view.StateChanged -= OnViewStateChanged;
         if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
         _localization = null;

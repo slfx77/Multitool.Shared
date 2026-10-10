@@ -465,7 +465,13 @@ presenter, the Core logic both rely on, and a ControlGallery probe.
   moves the 3D eye there, keeping height, view direction and lens; from the scene, the eye's
   map position (unclamped) centers the map at its current zoom. A focus for a 3D view that
   is still preparing waits until the presenter reports ready, as `NativeSceneMapCoordinator`
-  defers its focus.
+  defers its focus. A map the user has not moved carries nothing into 3D (follow-up, October 9,
+  2026): the first view a newly installed map document gets is its default framing, and while
+  the view's center stays within half a DIP of that framing's center and nothing is selected,
+  the switch passes no focus, so the scene opens at its own start pose. Carrying the default
+  framing's center put the eye inside a wall in classic levels, whose maps are framed on their
+  bounds while the start point sits elsewhere. A moved map, or a selection, carries its place as
+  before.
 - Selection is by element identity in both views. A 2D selection maps through the map
   presentation's `IWorldElementTargets`; a 3D pick reports the element of the picked
   placement. `SelectElement` and `NavigateToElement` act on the view shown (the map frames
@@ -514,7 +520,27 @@ presenter, the Core logic both rely on, and a ControlGallery probe.
   layer sets were lowered" on the scene. This is interim: the GLB writers keep their own
   `ModelLayerSelection` policy (the defaults, or one scene per alternative, which no world view
   wants), and the world policy goes with this presenter when the consumer's renderer replaces it
-  (S4.3). No Scenes file or validation changed.
+  (S4.3). No Scenes file or validation changed. A viewer may also turn sets off by identity
+  (follow-up, October 9, 2026, the overload taking hidden set ids): such a set is hidden like a
+  non-default alternative, whatever the policy would decide, recorded as `IsViewerHidden` and
+  counted in `ViewerHiddenSetCount`; turning off a group's default-on alternative leaves that
+  group with nothing drawn. The presenter's settings panel lists one switch per set without
+  alternatives under Layers (a classic dungeon's ceilings, for example), labeled as declared,
+  and `HiddenLayerSets` holds the sets turned off; `NativeWorldScenePresenterOptions.HiddenLayerSets`
+  sets the initial choice. The note on the scene counts the sets turned off separately.
+- Faithful texture filtering (follow-up, October 9, 2026, an owner request): the classic
+  software renderers drew textures unfiltered, so the settings panel offers a switch that
+  presents every texture point sampled at full resolution (`Core/Worlds/WorldSceneTextureFiltering`:
+  every sampler's minification and magnification become Nearest, which the native renderer maps
+  to point sampling at mip level 0; wraps, sampler order and bindings are kept). It runs per model
+  after the layer lowering and before the source lowering, so samplers that become equal merge.
+  Draw distance and lighting are not touched. `PointSampledTextures` reports it and
+  `NativeWorldScenePresenterOptions.PointSampledTextures` sets the initial choice.
+- A display change (a layer switch, the filtering switch, or `SetLayerSetVisibleAsync` and
+  `SetPointSampledTexturesAsync`) recomposes the shown scene from the models already loaded for
+  it (nothing is loaded again), presents it, and then restores the camera, its mode and the
+  selection. The display settings are disabled while a scene is preparing and stay with the
+  presenter for later scenes.
 - Source geometry forms and extras are lowered next, once per distinct model and after its layer
   sets (`Core/Worlds/WorldSceneSourceLowering`, October 9, 2026), because the native scene stack's
   pose admission refuses them ("Source geometry requires explicit lowering before legacy scene

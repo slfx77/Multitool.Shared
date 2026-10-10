@@ -142,6 +142,7 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
             await CheckViewStatusAsync();
             await CheckSwitchAsync();
             await CheckLayerSetsAsync();
+            await CheckStartPoseAsync();
             CheckAutomation();
             stages = true;
         }
@@ -487,9 +488,136 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
         _trace.Check("hidden-alternative-is-not-drawn", Dominant(hidden, 1) && !Dominant(hidden, 2),
             Format($"pixel={Describe(hidden)}"));
 
+        await CheckDisplaySettingsAsync(presenter);
+
         var back = await SelectComboItemAsync(viewMode, Require<ComboBoxItem>("World.ViewMode.Map2D", viewMode));
         _trace.Check("layered-scene-returns-to-map", back && _host.Mode == WorldViewerMode.Map2D,
             Format($"back={back}; mode={_host.Mode}"));
+    }
+
+    /// <summary>
+    ///     On the layered scene, the presenter's display settings: the settings panel lists the terrain set (a set without
+    ///     alternatives, so the exclusive group's sets are not listed) and the faithful texture filtering switch, both named;
+    ///     turning the terrain off recomposes the scene with the set hidden and recorded as turned off, restores the camera
+    ///     and stops drawing the ground, and turning it on draws it again (the control); faithful filtering presents every
+    ///     composed sampler point sampled where the authored ones were not, keeps the camera, and turning it off restores the
+    ///     authored filters.
+    /// </summary>
+    /// <param name="presenter">The ready presenter showing the keep.</param>
+    /// <returns>The stage.</returns>
+    private async Task CheckDisplaySettingsAsync(NativeWorldScenePresenter presenter)
+    {
+        var terrainId = WorldViewerProbeContent.TerrainSetId;
+        var terrain = Find<CheckBox>(_host, "WorldScene.Layer." + terrainId);
+        var alternative = Find<CheckBox>(_host, "WorldScene.Layer." + WorldViewerProbeContent.VariantASetId);
+        var filtering = Find<ToggleSwitch>(_host, "WorldScene.PointSampling");
+        _trace.Check("display-settings-listed-and-named",
+            terrain is { IsChecked: true, IsEnabled: true } && alternative is null &&
+            filtering is { IsOn: false, IsEnabled: true } &&
+            !string.IsNullOrWhiteSpace(AutomationProperties.GetName(terrain)) &&
+            !string.IsNullOrWhiteSpace(AutomationProperties.GetName(filtering)),
+            Format($"terrain={terrain?.IsChecked}; alternativeListed={alternative is not null}; filtering={filtering?.IsOn}"));
+
+        var camera = presenter.CaptureCamera() ?? throw new InvalidOperationException("The 3D camera is unbound.");
+        var off = await presenter.SetLayerSetVisibleAsync(terrainId, false);
+        var offReady = await WaitForRecompositionAsync(presenter, camera.Pose.Position);
+        var lowering = presenter.LayerLowerings.Count == 1 ? presenter.LayerLowerings[0] : null;
+        var turnedOff = Find<CheckBox>(_host, "WorldScene.Layer." + terrainId);
+        var note = Find<TextBlock>(_host, "WorldScene.Note");
+        _trace.Check("terrain-turned-off-recomposes-and-keeps-camera",
+            off && offReady && lowering is { ViewerHiddenSetCount: 1, HiddenSetCount: 2 } &&
+            lowering.Sets[0].IsViewerHidden && !lowering.Sets[0].IsDrawn &&
+            !lowering.Document.Nodes[WorldViewerProbeContent.LayeredGroundNode].Visible &&
+            presenter.HiddenLayerSets.Contains(terrainId) && turnedOff is { IsChecked: false } &&
+            note is not null &&
+            note.Text.Contains("1 drawn in full, 1 non-default alternatives hidden, 1 turned off under Layers",
+                StringComparison.Ordinal),
+            Format($"off={off}; ready={offReady}; viewerHidden={lowering?.ViewerHiddenSetCount}; eye={presenter.CaptureCamera()?.Pose.Position}; note={note?.Text}"));
+        var ground = WorldViewerProbeSource.LayeredScenePoint(new Vector3(0, WorldViewerProbeContent.GroundExtent - 2, -1));
+        var withoutGround = await ReadScenePixelAsync(presenter, ground);
+        _trace.Check("turned-off-terrain-is-not-drawn", withoutGround is not null && !Dominant(withoutGround, 1),
+            Format($"pixel={Describe(withoutGround)}"));
+
+        camera = presenter.CaptureCamera() ?? throw new InvalidOperationException("The 3D camera is unbound.");
+        var on = await presenter.SetLayerSetVisibleAsync(terrainId, true);
+        var onReady = await WaitForRecompositionAsync(presenter, camera.Pose.Position);
+        var withGround = await ReadScenePixelAsync(presenter, ground);
+        _trace.Check("turned-on-terrain-is-drawn-again",
+            on && onReady && presenter.HiddenLayerSets.Count == 0 && Dominant(withGround, 1) &&
+            presenter.LayerLowerings is [{ ViewerHiddenSetCount: 0 }],
+            Format($"on={on}; ready={onReady}; pixel={Describe(withGround)}"));
+
+        var authored = presenter.SceneView.Snapshot.Document?.Samplers.ToArray() ?? [];
+        camera = presenter.CaptureCamera() ?? throw new InvalidOperationException("The 3D camera is unbound.");
+        var faithful = await presenter.SetPointSampledTexturesAsync(true);
+        var faithfulReady = await WaitForRecompositionAsync(presenter, camera.Pose.Position);
+        var pointed = presenter.SceneView.Snapshot.Document?.Samplers.ToArray() ?? [];
+        var switchOn = Find<ToggleSwitch>(_host, "WorldScene.PointSampling");
+        _trace.Check("faithful-filtering-point-samples-and-keeps-camera",
+            faithful && faithfulReady && presenter.PointSampledTextures && switchOn is { IsOn: true } &&
+            authored.Length > 0 && authored.Any(static sampler => !WorldSceneTextureFiltering.IsPointSampled(sampler)) &&
+            pointed.Length > 0 && pointed.All(WorldSceneTextureFiltering.IsPointSampled),
+            Format($"faithful={faithful}; ready={faithfulReady}; authored={string.Join(',', authored.Select(static sampler => sampler.MinFilter + "/" + sampler.MagFilter))}; shown={string.Join(',', pointed.Select(static sampler => sampler.MinFilter + "/" + sampler.MagFilter))}"));
+
+        camera = presenter.CaptureCamera() ?? throw new InvalidOperationException("The 3D camera is unbound.");
+        var smooth = await presenter.SetPointSampledTexturesAsync(false);
+        var smoothReady = await WaitForRecompositionAsync(presenter, camera.Pose.Position);
+        var restored = presenter.SceneView.Snapshot.Document?.Samplers.ToArray() ?? [];
+        _trace.Check("faithful-filtering-off-restores-authored-filters",
+            smooth && smoothReady && !presenter.PointSampledTextures && restored.SequenceEqual(authored),
+            Format($"smooth={smooth}; ready={smoothReady}; shown={string.Join(',', restored.Select(static sampler => sampler.MinFilter + "/" + sampler.MagFilter))}"));
+    }
+
+    /// <summary>Waits until a display change's recomposed scene has presented and its camera is back where it was.</summary>
+    /// <param name="presenter">The presenter.</param>
+    /// <param name="eye">The eye position before the change.</param>
+    /// <returns>True when the scene presented with the eye restored within the deadline.</returns>
+    private static Task<bool> WaitForRecompositionAsync(NativeWorldScenePresenter presenter, Vector3 eye)
+    {
+        return WaitUntilAsync(() => presenter is { IsReady: true, IsPreparing: false } &&
+                                    presenter.SceneView.Snapshot.State == NativeSceneViewState.Presented &&
+                                    presenter.CaptureCamera() is { } camera &&
+                                    Vector3.Distance(camera.Pose.Position, eye) <= 1e-3f);
+    }
+
+    /// <summary>
+    ///     Reopens the town and switches to 3D without touching its map and with nothing selected: the scene opens at its
+    ///     own start pose, not over the map's default frame center (the old carry put the eye there). Control: a map moved
+    ///     without a selection still carries its center into 3D.
+    /// </summary>
+    /// <returns>The stage.</returns>
+    private async Task CheckStartPoseAsync()
+    {
+        var opened = await _host.SelectEntryAsync("town");
+        var map = _host.Map;
+        var laidOut = await WaitUntilAsync(() => map.ViewState is not null);
+        var cleared = _host.SelectElement(null) && _host.SelectedElementId is null;
+        var home = map.ViewState?.Center;
+        var viewMode = Require<ComboBox>("World.ViewMode");
+        var switched = await SelectComboItemAsync(viewMode, Require<ComboBoxItem>("World.ViewMode.Scene3D", viewMode));
+        var ready = await WaitUntilAsync(() => _host.Scene is { IsReady: true } scene && scene.CaptureCamera() is not null);
+        var eye = _host.Scene?.CaptureCamera()?.Pose.Position;
+        // WorldViewerProbeSource's start pose, deliberately off the default frame center (4096, 4096).
+        var start = new Vector3(2048, -6144, 600);
+        _trace.Check("unmoved-map-opens-3d-at-the-start-pose",
+            opened && laidOut && cleared && switched && ready && eye is { } position &&
+            Vector3.Distance(position, start) <= 1e-2f && home is { } center &&
+            Math.Abs(center.X - 4096) <= 1e-6 && Math.Abs(center.Y - 4096) <= 1e-6,
+            Format($"opened={opened}; home={home}; eye={eye}"));
+
+        var back = await SelectComboItemAsync(viewMode, Require<ComboBoxItem>("World.ViewMode.Map2D", viewMode));
+        var moved = new MapPoint(5000, 3000);
+        var set = map.TrySetView(moved, map.ViewState?.Scale ?? .2);
+        var again = await SelectComboItemAsync(viewMode, Require<ComboBoxItem>("World.ViewMode.Scene3D", viewMode));
+        var carried = await WaitUntilAsync(() => _host.Scene?.CaptureCamera() is { } camera &&
+                                                 Math.Abs(camera.Pose.Position.X - moved.X) <= 1e-3 &&
+                                                 Math.Abs(-camera.Pose.Position.Y - moved.Y) <= 1e-3);
+        _trace.Check("moved-map-carries-its-center-without-a-selection",
+            back && set && again && carried && _host.SelectedElementId is null,
+            Format($"eye={_host.Scene?.CaptureCamera()?.Pose.Position}"));
+        var returned = await SelectComboItemAsync(viewMode, Require<ComboBoxItem>("World.ViewMode.Map2D", viewMode));
+        _trace.Check("start-pose-stage-returns-to-map", returned && _host.Mode == WorldViewerMode.Map2D,
+            Format($"returned={returned}; mode={_host.Mode}"));
     }
 
     /// <summary>Checks that every new automation identity is present and every interactive one is named.</summary>

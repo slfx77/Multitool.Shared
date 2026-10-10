@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Collections.Concurrent;
 using System.Numerics;
 using Slfx77.Multitool.Core.Inspection;
 using Slfx77.Multitool.Core.Maps;
@@ -174,6 +175,74 @@ public sealed class WorldSceneModelComposerTests
         var refusal = Assert.Throws<InvalidDataException>(() =>
             ScenePoseEvaluator.CreateInSourceCoordinates(unlowered.Document, token));
         Assert.Equal(SourceRefusal, refusal.Message);
+    }
+
+    /// <summary>
+    ///     A layer set the viewer turned off is hidden and recorded as turned off, and turning it back on recomposes the
+    ///     same plan from the models the first composition loaded: nothing is loaded twice.
+    /// </summary>
+    /// <remarks>Control: a composition without the loaded models loads every model again.</remarks>
+    [Fact]
+    public async Task TurnedOffLayerSetsAreHiddenAndLoadedModelsReused()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var content = new TestContent();
+        var loaded = new ConcurrentDictionary<string, ModelDocument?>(StringComparer.Ordinal);
+        var (presentation, plan) = Plan();
+        var hidden = new HashSet<string>(StringComparer.Ordinal) { "scene.terrain" };
+
+        var off = await WorldSceneModelComposer.ComposeAsync(presentation, plan, content, hidden, false, loaded, token);
+
+        var map = Assert.IsType<WorldSceneCompositionMap>(off.Map);
+        var lowering = Assert.Single(off.Layers);
+        Assert.Equal(1, lowering.ViewerHiddenSetCount);
+        Assert.True(lowering.Sets[0].IsViewerHidden);
+        Assert.False(lowering.Sets[0].IsDrawn);
+        Assert.False(Node(map.Document.Nodes, "ground").Visible);
+        Assert.Null(Node(map.Document.Nodes, "ground").MeshIndex);
+        Assert.True(Node(map.Document.Nodes, "variant-a").Visible);
+        Assert.NotNull(ScenePoseEvaluator.CreateInSourceCoordinates(map.Document, token));
+        Assert.Same(content.Layered, loaded[LayeredKey]);
+
+        var on = await WorldSceneModelComposer.ComposeAsync(presentation, plan, content, null, false, loaded, token);
+
+        var shown = Assert.IsType<WorldSceneCompositionMap>(on.Map);
+        Assert.Equal(0, Assert.Single(on.Layers).ViewerHiddenSetCount);
+        Assert.True(Node(shown.Document.Nodes, "ground").Visible);
+        Assert.Equal(1, content.Loads[LayeredKey]);
+        Assert.Equal(1, content.Loads[PlainKey]);
+
+        await WorldSceneModelComposer.ComposeAsync(presentation, plan, content, null, false, null, token);
+        Assert.Equal(2, content.Loads[LayeredKey]);
+        Assert.Equal(2, content.Loads[PlainKey]);
+    }
+
+    /// <summary>
+    ///     With faithful texture filtering every composed sampler is point sampled at the top level, and equal samplers
+    ///     still merge; control: without it the composed sampler keeps the model's own filters.
+    /// </summary>
+    [Fact]
+    public async Task FaithfulFilteringPointSamplesTheComposedScene()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var (presentation, plan) = Plan(SourcedKey);
+
+        var faithful = await WorldSceneModelComposer.ComposeAsync(presentation, plan, new TestContent(), null, true,
+            null, token);
+
+        var map = Assert.IsType<WorldSceneCompositionMap>(faithful.Map);
+        var sampler = Assert.Single(map.Document.Samplers);
+        Assert.Equal(SceneTextureFilter.Nearest, sampler.MinFilter);
+        Assert.Equal(SceneTextureFilter.Nearest, sampler.MagFilter);
+        Assert.False(sampler.UsesMipmaps);
+        Assert.Equal((SceneTextureWrap.Repeat, SceneTextureWrap.Repeat), (sampler.WrapU, sampler.WrapV));
+        Assert.Equal(1, Assert.Single(faithful.Sources).MergedSamplerCount);
+        Assert.NotNull(ScenePoseEvaluator.CreateInSourceCoordinates(map.Document, token));
+
+        var authored = await WorldSceneModelComposer.ComposeAsync(presentation, plan, new TestContent(), token);
+        var kept = Assert.Single(Assert.IsType<WorldSceneCompositionMap>(authored.Map).Document.Samplers);
+        Assert.Equal(SceneTextureFilter.Automatic, kept.MinFilter);
+        Assert.Equal(SceneTextureFilter.Automatic, kept.MagFilter);
     }
 
     /// <summary>A model that resolves to nothing is counted missing and lowers nothing; the rest still composes.</summary>

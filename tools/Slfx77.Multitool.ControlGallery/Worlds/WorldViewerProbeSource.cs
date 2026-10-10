@@ -265,7 +265,9 @@ internal sealed class WorldViewerProbeSource : IWorldDocumentSource
             new Bounds3(new Vector3(0, -(float)WorldSize, 0), new Vector3((float)WorldSize, 0, 1024)), Legend)
         {
             Instances = instances, Collision = _ground, Content = Content,
-            StartPose = new CameraPose(new Vector3(4096, -4096, 600), new Vector3(0, 1, -.3f), Vector3.UnitZ)
+            // Off the town map's default frame center (4096, 4096), which a carried 2D focus would put the eye over, so
+            // the probe can tell a scene opened at its start pose from a carried focus.
+            StartPose = new CameraPose(new Vector3(2048, -6144, 600), new Vector3(0, 1, -.3f), Vector3.UnitZ)
         };
         return ValueTask.FromResult<WorldScenePresentation?>(new WorldScenePresentation(entry, scene)
         {

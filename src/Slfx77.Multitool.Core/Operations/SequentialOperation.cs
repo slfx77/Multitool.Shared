@@ -10,6 +10,10 @@ public sealed class SequentialOperation<TInput, TResult> :
     IExecutableOperation<SequentialOperationRequest<TInput, TResult>,
         IReadOnlyList<SequentialOperationItemResult<TInput, TResult>>>
 {
+    /// <summary>The exception-data key containing the exact handler-returned occurrence suppressed by the post-return cancellation check.</summary>
+    /// <remarks>This does not deliver a completion callback or alter completed-item accounting. The input remains borrowed from its original request.</remarks>
+    public const string ReturnedResultDataKey = "SequentialOperation.ReturnedResult";
+
     private readonly IExecutableOperation<TInput, TResult> _handler;
 
     /// <summary>Retains an executable adapter whose source ownership and output policy are defined by its request.</summary>
@@ -29,7 +33,9 @@ public sealed class SequentialOperation<TInput, TResult> :
     /// <exception cref="OperationCanceledException">The job was canceled; previously written outputs are retained.</exception>
     /// <remarks>
     ///     Handler and observer exceptions propagate. Earlier observed results remain with the observer; no partial list
-    ///     is returned on failure.
+    ///     is returned on failure. Cancellation observed immediately after a handler returns carries that exact
+    ///     occurrence in <see cref="ReturnedResultDataKey"/> without invoking its completion observer. Handler-thrown,
+    ///     starting-observer and completion-observer failures do not acquire this receipt.
     /// </remarks>
     public async Task<IReadOnlyList<SequentialOperationItemResult<TInput, TResult>>> ExecuteAsync(
         SequentialOperationRequest<TInput, TResult> request, CancellationToken cancellationToken = default)
@@ -44,8 +50,18 @@ public sealed class SequentialOperation<TInput, TResult> :
             request.Starting?.Invoke(index, input);
             cancellationToken.ThrowIfCancellationRequested();
             var result = await _handler.ExecuteAsync(input, cancellationToken).ConfigureAwait(false);
-            cancellationToken.ThrowIfCancellationRequested();
             var completed = new SequentialOperationItemResult<TInput, TResult>(index, input, result);
+            try
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+            catch (OperationCanceledException cancellation)
+            {
+                // The ordinary token check created this exception; preserve it and its token/stack unchanged.
+                // A returned value is not a completed callback and Core does not infer output success from it.
+                cancellation.Data[ReturnedResultDataKey] = completed;
+                throw;
+            }
             results.Add(completed);
             request.Completed?.Invoke(completed);
             cancellationToken.ThrowIfCancellationRequested();

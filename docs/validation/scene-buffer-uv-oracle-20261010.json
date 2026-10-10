@@ -1,0 +1,121 @@
+{
+  "component": "Native buffer probe UV byte oracle",
+  "sourceCommit": "82d15f687ba1b61726b31af529749f59c2594c8e",
+  "sourceParent": "52038f5702e22401465d260635ead54a3d183972",
+  "path": "tools/Slfx77.Multitool.ControlGallery/Rendering/SceneBufferProbeFixtures.cs",
+  "baselineSha256": "ceec66aa4f46367608732d546aa951dfe2c17eba220ef6e2969f68f0c4710fd9",
+  "candidateSha256": "01282b7cf73e032f4ff68121ef6e8ab909419279503249a051a072aab1b9b39e",
+  "committedBlobSha256": "01282b7cf73e032f4ff68121ef6e8ab909419279503249a051a072aab1b9b39e",
+  "normalizedSourceMatch": true,
+  "dependency": {
+    "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneGpuVertex.cs",
+    "sha256": "be43a6865716ef049abb5d9e12867fa784d09e65f105067319aa57f8f491c286",
+    "stride": 152
+  },
+  "change": "Only coordinateOffset <= 104 becomes coordinateOffset < SceneGpuVertex.Stride; current stride152 fills UV lanes112..151.",
+  "build": {
+    "selected": "gallery-build-attempt1",
+    "warnings": 948,
+    "errors": 0,
+    "seconds": 385.4198078,
+    "arguments": [
+      "-NoProfile",
+      "-File",
+      "C:\\dev\\Multitool\\Multitool.Shared\\tools\\scripts\\build.ps1",
+      "-Project",
+      "tools/Slfx77.Multitool.ControlGallery/Slfx77.Multitool.ControlGallery.csproj",
+      "-Configuration",
+      "Release",
+      "-AnalyzerProfile",
+      "Full",
+      "-MaxNodes",
+      "1",
+      "-ShutdownAfter",
+      "-Framework",
+      "net10.0-windows10.0.19041.0",
+      "-Property",
+      "Platform=x64",
+      "-BuildArgs",
+      "--no-restore"
+    ],
+    "frozenCount": 50,
+    "introducedFindings": 0,
+    "inheritedUnchangedStatements": []
+  },
+  "payloads": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.ControlGallery.exe",
+      "sha256": "81e91be8b8d04b24d62e48e89c9435b103946703a19dcf15f6702bf7e26da25c",
+      "bytes": 294912
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.ControlGallery.dll",
+      "sha256": "8eac2b477d2b54f74302e8b70854aa11916aac99c657b8488ff0d0ad8c5336a8",
+      "bytes": 2022912
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "sha256": "308e8781b62fa4dc0a536042a50ea219f50fb9d493bdd52662617a48afe27601",
+      "bytes": 626688
+    }
+  ],
+  "evidence": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\scene-buffer-uv-oracle-20261010\\applied.json",
+      "sha256": "b79a72fecb64c0f1453890cab145d68f1bc8ffeed5e89a490af1d63d5dd7c7b4",
+      "bytes": 1462
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\scene-buffer-uv-oracle-20261010\\frozen.json",
+      "sha256": "048ee9cc766e81074da8fc3d3664f6ba4fc94035204581b9ba74f2d410bc6b1d",
+      "bytes": 8297
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\scene-buffer-uv-oracle-20261010\\gallery-build-attempt1.json",
+      "sha256": "f565fff2a59d965e77195198dc22b1294f5d946abf19b210240d767c3289d792",
+      "bytes": 9290
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\scene-buffer-uv-oracle-20261010\\build.ps1",
+      "sha256": "0f8320d39aea92c45eeff2086180f1c5231ee2c695c91c98b1a7d52eef5cf37b",
+      "bytes": 1626
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\scene-buffer-uv-oracle-20261010\\finish.py",
+      "sha256": "da3e350d1ee3272d6812ec89c95125e4ff9c0485f5800f9c4424fd91263657c7",
+      "bytes": 12493
+    }
+  ],
+  "logRetention": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\scene-buffer-uv-oracle-20261010\\gallery-build-attempt1.log.gz",
+      "sha256": "f2ab23d7719c7c72c9865884b2ce26549150e939f21402e3054b6b88f13eed06",
+      "bytes": 32569,
+      "originalSha256": "7083bfda415f1cad55fa453e829764529356d4c31b7d256acb31cf32e3e433cc",
+      "originalBytes": 570220,
+      "originalRetained": false
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\scene-buffer-uv-oracle-20261010\\gallery-build-attempt1.stderr.log.gz",
+      "sha256": "35a6f5c635bf326824d695acb37dc2b578a36ff7770d82868c2d27c1e0d2fb47",
+      "bytes": 54,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalBytes": 0,
+      "originalRetained": false
+    }
+  ],
+  "storage": {
+    "originalBytes": 570220,
+    "gzipBytes": 32623,
+    "bytesFreed": 537597
+  },
+  "unchangedNmt": {
+    "head": "8d6a1f576add9f34347663d9e2aa269e7acf90a6",
+    "indexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "readmeSha256": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+    "recordedPin": "3767732ed436f560b425a0a705d8cca89bc2aadf",
+    "workingPin": "1de607572657530a5d6b70a7ffaedcc55be3cd01"
+  },
+  "nativeReplay": "Unrun; the peer historical 26 checks are not qualification of this newly compiled payload.",
+  "scope": "Expected-byte helper only; renderer, shaders, source geometry, assertions and consumer pins unchanged. Full program/release remains open."
+}

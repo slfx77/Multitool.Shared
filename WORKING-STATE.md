@@ -10,10 +10,10 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active implementation (October 10):** NMT runtime `558f9ee6` retains recorded and clean working Shared `3767732e`.
-The FOUR Gallery admission claims are released after this bounded checkpoint; no other claims are released.
-Next is the ignored confirmed-cancellation-receipt draft, unclaimed and unapplied. Actual NMT codec/source/retirement acceptance and late-native provider-decline recovery remain open. This bounded admission check does not qualify full consumer playback, GUI, audio/tracks/seek/sizing or fidelity. M1-M6/TB1-TB6/platform/quality/release remains incomplete.
-Peer claims/raw bytes and inherited work remain; no R6 freeze.
+**Active implementation (October 10):** NMT runtime `558f9ee6`, exact clean Shared `3767732e`.
+Foundation claims ONLY TWO canonical Shared paths `src/Slfx77.Multitool.Core/Operations/SequentialOperation.cs`, `tests/Slfx77.Multitool.Core.Tests/SequentialOperationReturnedResultTests.cs` and FOUR canonical NMT paths `src/NeversoftMultitool/Core/Formats/Script/ScriptExportOperation.cs`, `src/NeversoftMultitool/Core/Formats/Script/ScriptExportPublishedResult.cs`, `src/NeversoftMultitool/App/Tabs/ScriptDecompilerTabExporter.cs`, `tests/NeversoftMultitool.Tests/Core/Formats/Script/ScriptPublishedCancellationTests.cs` plus NMT `shared/Multitool.Shared` gitlink. Add exact handler-returned and writer-confirmed cancellation receipts; preserve token/exception identity, callbacks/counts/progress/global/CLI policy. Reconcile only the separately confirmed canceled current GUI row after worker drainage, with request occurrence identity and no file-existence success inference. Shared changes are applied first; one-runtime-path immutable local backport and NMT adoption follow the focused Shared gate. Existing regressions unchanged; affected Full builds and real runner/writer tests follow. Native row/source/retirement/late media/fidelity/platform/release gaps and M1-M6/TB1-TB6 remain. Peer raw bytes, staging/README/locks stay; no R6 freeze, GUI, WSL, backups, payload copies or publication.
+Canonical Shared `52038f57` passed 44 focused tests and Full 326/0 with zero scoped findings. The FOUR NMT adapter/test paths are now applied; clean working Shared is `1de60757` while its recorded checkpoint remains `3767732e` until the consumer gates pass. Portable and Windows qualification are pending.
+
 
 **Shared headless media admission (October 10):** `7451d679` adds an explicit Gallery admission route
 before Window construction; existing visible probe remains. Actual hidden Admission01: 15/15 checks, completed/released, exit 0, no forced termination; 19 live MainWindowHandle samples all zero. Two generated fixtures (90,116 bytes) remained unchanged. Sampling does not enumerate hidden windows or exclude unsampled transient windows.
@@ -21,6 +21,8 @@ Initial Full Gallery 950/0 retained two introduced findings, repaired before the
 Final Gallery-only Full 299/0; 47 fixed inputs, six unchanged references, 49 inherited scoped findings/zero introduced.
 Source review observed no blocker; runtime evidence is limited to the actual recorded checks.
 [Receipt](docs/validation/headless-media-admission-20261010.md).
+
+**Native buffer UV oracle (October 10):** `82d15f68`; one expected-byte bound now covers stride152. Full Gallery 948/0, 50 fixed inputs, zero introduced scoped findings. Native replay unrun; historical peer checks remain source-bound. ONLY UV claim released; seven script claims remain. [Receipt](docs/validation/scene-buffer-uv-oracle-20261010.md).
 
 ## Component checkpoint history
 

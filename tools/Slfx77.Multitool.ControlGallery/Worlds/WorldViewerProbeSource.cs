@@ -64,6 +64,16 @@ internal sealed class WorldViewerProbeSource : IWorldDocumentSource
     /// <summary>The entry whose scene places the layered model.</summary>
     internal const string LayeredEntryId = "keep";
 
+    /// <summary>The keep scene's motion options: the derived Bethesda defaults' eye height, given explicitly.</summary>
+    internal static readonly CameraMotionOptions LayeredMotion = new(Vector3.UnitZ, eyeHeight: 112);
+
+    /// <summary>
+    ///     The keep scene's walk body: its eye where <see cref="LayeredMotion" /> stands it, but a 40-unit step and a 16-unit
+    ///     radius where the derived body would step 39.2 on 24, so the presenter can only report it by using it. The keep
+    ///     supplies no collision of its own, so the view walks its geometry with this body.
+    /// </summary>
+    internal static readonly SceneWalkBody LayeredWalkBody = new(112, 40, 16, 8, .05f);
+
     /// <summary>The uniform scale of every placed model: a two-unit cube becomes 128 units.</summary>
     internal const float PlacementScale = 64;
 
@@ -252,7 +262,8 @@ internal sealed class WorldViewerProbeSource : IWorldDocumentSource
         var instances = BoxMarkers.Select(static index => new WorldSceneInstance(MarkerId(index),
             WorldViewerProbeContent.BoxKey, PlacementTransform(index), new Bounds3(-Vector3.One, Vector3.One),
             index % 4)).ToList();
-        if (string.Equals(entry.Id, LayeredEntryId, StringComparison.Ordinal))
+        var layered = string.Equals(entry.Id, LayeredEntryId, StringComparison.Ordinal);
+        if (layered)
         {
             var extent = WorldViewerProbeContent.GroundExtent;
             instances.Add(new WorldSceneInstance(MarkerId(LayeredMarker), WorldViewerProbeContent.LayeredKey,
@@ -264,7 +275,8 @@ internal sealed class WorldViewerProbeSource : IWorldDocumentSource
             new SceneUnits(1.8288 / 128, SceneValueProvenance.ReverseEngineered, "128 units per 6 feet"),
             new Bounds3(new Vector3(0, -(float)WorldSize, 0), new Vector3((float)WorldSize, 0, 1024)), Legend)
         {
-            Instances = instances, Collision = _ground, Content = Content,
+            Instances = instances, Collision = layered ? null : _ground, Content = Content,
+            MotionOptions = layered ? LayeredMotion : null, WalkBody = layered ? LayeredWalkBody : null,
             // Off the town map's default frame center (4096, 4096), which a carried 2D focus would put the eye over, so
             // the probe can tell a scene opened at its start pose from a carried focus.
             StartPose = new CameraPose(new Vector3(2048, -6144, 600), new Vector3(0, 1, -.3f), Vector3.UnitZ)

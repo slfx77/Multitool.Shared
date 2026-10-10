@@ -1,0 +1,116 @@
+{
+  "sourceCommit": "ac4307a25fd446c31fb08768a26b5dff4618009e",
+  "sourceParent": "711fb2f1e8d1f882ded1bb08c194b6d203e9177a",
+  "source": {
+    "path": "tools/Slfx77.Multitool.ControlGallery/Rendering/SceneBufferProbe.cs",
+    "sha256": "cbc75598bb63ff16c10d18b22813a841de09fdc224d450783319798dd06f5f78",
+    "committedSha256": "cbc75598bb63ff16c10d18b22813a841de09fdc224d450783319798dd06f5f78"
+  },
+  "dependencies": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Direct3D12Device.cs",
+      "sha256": "ca91b2e0e250d63113e59a204854de63836f2968f70a51348b27f0d16f682e3d"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Direct3D12Trace.cs",
+      "sha256": "81b7cc21cc477891681a896bea3cdb79f3de216043c4155c51456727e147c25e"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12.Shaders/NativeFrameRecorder.cs",
+      "sha256": "ad36675e691cbaf683f5698bf391940a06be3d614b0fbb280609404b14c55d64"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneBufferUse.cs",
+      "sha256": "0de585a024aa2a0672156021a73350775bdf12efd21608cf027c29e0d1a58d40"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneGeometryBuffers.cs",
+      "sha256": "df1c7edeb6d9b5f6414434149b28afc5043c6975353af73e9b49d3654e5aba82"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneUploadBuffer.cs",
+      "sha256": "4d25986984f0352aa07334fa32a21cc3a480ed41253b87f827dee86628139b2b"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Rendering/SceneBufferProbeReadback.cs",
+      "sha256": "d989433a8ea31058c5bf63ddc67aeb643bc9e79d80054e062199b76fa41e7f2e"
+    }
+  ],
+  "frozenCount": 30,
+  "payloads": [
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.ControlGallery.dll",
+      "sha256": "a4f136ba76ba862fede21cf4ed890bc7345c6f1c39f3e5b9d38d3e59734da19f",
+      "bytes": 2012672
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "sha256": "c7145c6c7c12f7e55c989ad0dd6db63ea5d28d3668f47cd6a303ea801557e107",
+      "bytes": 626176
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+      "sha256": "1e374f6d00e5819a92a9421903da768d2760b874af97edbe4e537c1d917d81c4",
+      "bytes": 71680
+    }
+  ],
+  "build": {
+    "startUtc": "2026-10-10T16:34:52.5672293Z",
+    "endUtc": "2026-10-10T16:38:05.8691318Z",
+    "seconds": 193.3021349,
+    "warnings": 949,
+    "errors": 0,
+    "exitCode": 0,
+    "changedFrozenInputs": [],
+    "scope": "Actual gallery compilation; no native execution"
+  },
+  "diagnostics": {
+    "introduced": 0,
+    "inherited": [
+      {
+        "line": 23,
+        "baselineLine": 22,
+        "column": 32,
+        "rule": "S1450",
+        "message": "Remove the field '_right' and declare it as a local variable in the relevant methods.",
+        "classification": "unchanged source; inherited diagnostic remains actionable"
+      },
+      {
+        "line": 455,
+        "baselineLine": 431,
+        "column": 13,
+        "rule": "S3877",
+        "message": "Remove this 'throw' statement.",
+        "classification": "unchanged source; inherited diagnostic remains actionable"
+      }
+    ]
+  },
+  "logRetention": [
+    {
+      "path": "gallery-build-attempt1.log",
+      "sha256": "e911ea042ddf30126a2577df11c401cea897cd811388888507da91b55c5cc67d",
+      "bytes": 570738,
+      "gzipBytes": 32767
+    },
+    {
+      "path": "gallery-build-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipBytes": 54
+    }
+  ],
+  "callables": {
+    "names": [
+      "SceneBufferProbe constructor",
+      "GuardUpdate",
+      "Submit",
+      "Run updated call sites"
+    ],
+    "inputs": "Fixed probe setup and staged geometry; external driver/queue work",
+    "time": "Added fence checks O(1); existing initialization, staging and retirement work unchanged, including external GPU waits",
+    "auxiliary": "One retained trace reference, local fences/flags; O(1) added memory"
+  },
+  "review": "Native integration only; no XAML, binding, localization, renderer, device or consumer-pin change. Existing trace owner and resource retirement remain.",
+  "nativeAcceptance": "pending; no GPU run, latency measurement or consumer acceptance claimed",
+  "acceptance": "Full M1-M6/TB1-TB6, quality, platforms, licensing and release remain open"
+}

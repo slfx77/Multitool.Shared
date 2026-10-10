@@ -10,10 +10,10 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active implementation (October 10):** Shared scene-buffer probe fence
-repair is compiling. The reviewed three-file Bitmap export-presentation candidate
-will adopt the pinned Shared presenter next; it is not yet applied or qualified.
-Native interaction remains queued.
+**Active implementation (October 10):** Three claimed canonical Bitmap App
+files adopt the pinned Shared export presenter; the affected Full Windows build
+is running. SceneBufferProbe is committed and compiled; native interaction and
+the fresh GPU probe remain queued. No application pin changed.
 
 **NMT archived THAW bank streaming (October 10):** `2b2d050a`
 uses existing Shared-backed cursors for archived conversion, child discovery and
@@ -26,14 +26,13 @@ final affected files have no findings, and inherited debt remains. Shared56ebdd2
 staging and README stay unchanged. Native/real-codec and full-program acceptance
 remain open. [Receipt](docs/validation/nmt-thaw-bank-streaming-20261010.md).
 
-**Shared buffer-probe repair (October 10):** Canonical
-tools/Slfx77.Multitool.ControlGallery/Rendering/SceneBufferProbe.cs is claimed
-and applied. It checks immediate submitted-frame fences separately from index
-initialization retirement signals and never-read vertex-bank writes. Existing
-byte/range/budget/cancellation/readback/cleanup assertions remain. Renderer and
-device code are unchanged. Gallery compilation is running; fresh GPU
-acceptance is pending desktop availability. Evidence:
-TestOutput/scene-buffer-fence-repair-20261010.
+**Shared buffer-probe repair (October 10):** `ac4307a2` checks immediate
+submitted-frame fences separately from index retirement signals and never-read
+vertex banks. Existing byte/packing/budget/cancellation/readback/cleanup checks
+remain; renderer/device code and pins do not change. Full gallery 949/0 passes,
+30 frozen inputs fixed. Two findings map to unchanged source, zero introduced;
+inherited debt remains actionable. Native GPU acceptance is still pending.
+[Receipt](docs/validation/scene-buffer-fence-repair-20261010.md).
 
 **NMT shared media export presentation (October 10):** `89c3590d` makes both
 actual Audio/Video panes use pinned Shared native export presentation. Shared owns

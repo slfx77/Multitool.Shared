@@ -1,0 +1,100 @@
+{
+  "component": "Scripts terminal callback fence",
+  "nmtSource": "d6f81be9a0d08e34316df00d6decf23e52ae2fe6",
+  "sharedPin": "3a0ea1e2cd9fa22a9356cd8e8e14375d64225877",
+  "path": "src/NeversoftMultitool/App/Tabs/ScriptDecompilerTabExporter.cs",
+  "builtSourceSha256": "fd64ab7d2c4d19856689ca4ca872af423813e4fc06a39ace4c19e9e3000d847e",
+  "committedSourceSha256": "0c717d8d09dda59e1e3d45e3912dd73ea1cec7fd3328f46246b4f544c73ebde2",
+  "build": {
+    "scope": "App-only Full analyzers; unchanged verified Shared references",
+    "warnings": 335,
+    "errors": 0,
+    "seconds": 313.083617,
+    "arguments": [
+      "-NoProfile",
+      "-File",
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+      "-Project",
+      "src/NeversoftMultitool/NeversoftMultitool.csproj",
+      "-Configuration",
+      "Release",
+      "-AnalyzerProfile",
+      "Full",
+      "-MaxNodes",
+      "1",
+      "-ShutdownAfter",
+      "-Framework",
+      "net10.0-windows10.0.19041.0",
+      "-Property",
+      "Platform=x64;BuildProjectReferences=false",
+      "-BuildArgs",
+      "--no-restore"
+    ],
+    "frozenManifestSha256": "19824c28b53db900609e9cfaba67fcd5d45e42c63e1d6ebcc68ec4a556a350e7",
+    "fixedInputCount": 91,
+    "unchangedReferences": [
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+        "sha256": "6ad422a95a1d8a7b2426b5da1c77dae943506d223ee3b590c6eefcd7665819ad"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+        "sha256": "8a7a4f03f5739ebb8e69e7c07c6943beee25670453c84365b5ee789a1b94804b"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+        "sha256": "c998b3ce01b250b4f6fa6bc24496546020ea5b3f9231fd1a5a378d006c8e7361"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "sha256": "dd1eb11aab5a70a406f60dba3945c431835358f41400ca27ec54dbfea615fe72"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+        "sha256": "7053bdf24290e8f04ff3ecadcde05f7fafcc09e1ae7e7edbc98ae4b0e6711902"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+        "sha256": "e298366e0eb12cba14fd430223a78664dda9a5085a3e1ff89a19bd2937d1125f"
+      }
+    ],
+    "payloads": [
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.exe",
+        "sha256": "3da4a7fa5d248cffab219801205b2567db4098bb6fa19a594c9d70cc07246af7"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+        "sha256": "15ffcd85260480e3f5b14f85249a71fd432a27f511a2f8f50d9f84ec8775bc45"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+        "sha256": "6ad422a95a1d8a7b2426b5da1c77dae943506d223ee3b590c6eefcd7665819ad"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+        "sha256": "8a7a4f03f5739ebb8e69e7c07c6943beee25670453c84365b5ee789a1b94804b"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+        "sha256": "e298366e0eb12cba14fd430223a78664dda9a5085a3e1ff89a19bd2937d1125f"
+      }
+    ],
+    "unchangedScopedFindings": [],
+    "introducedScopedFindings": []
+  },
+  "afterBuildReview": {
+    "blockingFindings": [],
+    "notes": [
+      "No XAML, player, operation, source owner or thread added",
+      "Terminal generation advances before awaited cleanup; confirmed results/counts and retry owners unchanged"
+    ]
+  },
+  "preservedIndexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+  "preservedReadmeSha256": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+  "limitations": [
+    "Compilation and source ordering only; delayed native dispatcher/input-retirement fault acceptance remains open",
+    "No new portable or GUI tests; no general queued-closure drainage claim",
+    "Full M1-M6/TB1-TB6, fidelity, quality, platforms and releases remain active"
+  ]
+}

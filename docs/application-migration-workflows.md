@@ -3782,6 +3782,7 @@ Earlier rows and receipts identify their historical pins.
 
 | Component | Implementation | Consumer integration | Acceptance |
 | --- | --- | --- | --- |
+| Scripts terminal callback fence | NMT `d6f81be9`, existing generation advances before awaited cleanup | App-only Full335/0, 91 fixed inputs, six unchanged references; exact `3a0ea1e2` | Zero introduced findings; native delayed callbacks/retirement acceptance remains open. [Evidence](validation/nmt-script-terminal-fence-20261010.json) |
 | Late native final-decline recovery | Shared `1f9b8f5a`, retained original input and optional owning application preparation | NMT `b5230add`, exact `3a0ea1e2`; initial Full988/0, final App-only 335/0 with six unchanged references | 35 actual windowless request/ownership checks pass; real late-player events, NMT conversion, tracks/clock and native retirement remain open. [Receipt](validation/nmt-late-native-recovery-20261010.md) |
 | Bounded PRE browsing | Shared `540a0c77` generated snapshot; NMT `57cba4f6` full stored capture then unchanged LZSS | Exact `82fec37a`; portable1362/0, Windows979/0, 134 passes | Parent/ReadEntry arrays and native/real-game/storage-fault acceptance remain |
 | Confirmed script publication | Shared `52038f57` exact returned result; NMT `cbb5058b` real writer receipt and canceled-row reconciliation | Exact `1de60757`; Shared Full326/0, 44 passes; NMT portable1362/0, Windows979/0, 59 passes | No new count/output/CLI policy; native row/source/retirement and broader acceptance open |

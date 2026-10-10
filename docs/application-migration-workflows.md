@@ -3776,7 +3776,9 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current migration (October 10)
 
-Recorded and working Shared remain the clean exact `56ebdd27`.
+Recorded and working Shared are the clean exact `94bf7f9d`, a two-file
+WinUI status backport from `56ebdd27`; other rendering/portable/dependency paths
+remain at that parent.
 
 | Component | Implementation | Consumer integration | Acceptance |
 | --- | --- | --- | --- |
@@ -3784,6 +3786,7 @@ Recorded and working Shared remain the clean exact `56ebdd27`.
 | Audio/Video export presentation | `89c3590d`, existing typed Shared presenter | Actual native panes; Windows build passes | Introduced findings: zero; inherited debt and native interaction open |
 | PVR mips | `659dcb02`, complete authored square twiddled/VQ chain | Existing Shared native mip selector; portable/Windows builds pass | 24 focused passes; native selector and wider game fidelity open |
 | Bitmap export presentation | `05bdbc42`, existing typed Shared presenter | Actual native pane; Windows338/0,36 frozen inputs fixed | No changed-file findings; native interaction open |
+| Parallel Texture export presentation | Shared `c50a07ae`, single native display; canonical backport `94bf7f9d` | NMT `232d2f8f`, original four workers/source ownership; Windows982/0,61 frozen inputs fixed | Zero introduced scoped findings; native default/custom/parallel/language/retirement checks open |
 
 [THAW receipt](validation/nmt-thaw-bank-streaming-20261010.md). Full M1–M6,
 TB1–TB6, platform, quality and release work remain open. Dated checkpoints below

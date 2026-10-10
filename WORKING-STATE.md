@@ -10,11 +10,22 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active implementation (October 10):** Bitmap export presentation is
-committed and compiled; its three App claims are released at this checkpoint.
-Next: extract the existing Shared native status implementation for Texture's
-unchanged parallel export loop. That ignored draft is unclaimed/unapplied and
-requires a deliberate Shared commit/pin adoption. Native interaction remains queued.
+**Active implementation (October 10):** Texture export status is committed
+and compiled; its two App claims and deliberate gitlink claim are released.
+Recorded and clean working NMT Shared now equal `94bf7f9d`. Next: strict static
+RenderWare DFF normalization into the existing native viewer/thumbnail path;
+ignored draft only, no production claim or edit yet. Native checks remain queued.
+
+**NMT parallel Texture export presentation (October 10):** `232d2f8f`
+adopts Shared's single native status implementation. Canonical Shared `c50a07ae`
+and the two-file backport `94bf7f9d` preserve the prior `56ebdd27` rendering,
+portable contracts and dependency tree. Existing typed Audio/Video/Bitmap clients
+delegate display to the same control; Texture retains its four-worker scheduler,
+occurrence slots, partial outputs, source leases and cleanup retries. Windows Full
+982/0 passes in 315.75s with 61 frozen inputs fixed. Introduced
+scoped findings: zero; inherited debt remains. Native interaction is queued;
+portable checks were not repeated for this UI-only component.
+[Receipt](docs/validation/nmt-texture-export-presentation-20261010.md).
 
 **NMT Bitmap export presentation (October 10):** `05bdbc42` adopts
 the pinned Shared native presenter, retaining original ordered conversions,

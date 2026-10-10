@@ -1,0 +1,210 @@
+{
+  "scope": "Archived NMT FSB3 export, child listing and selected audition; full M1-M6/TB1-TB6 remains active",
+  "baseline": {
+    "mailboxSha256": "7016a219327151559e39c56033a8142e8637ee6f29a33df89d3adc1ab5f0851a",
+    "sharedHead": "c4d6523f7b52fcb08ade6aeaf0bde7d0a33d9940",
+    "nmtHead": "1bb83241f03cb9bbfa7d5d8d11aaff9cb3fec38e",
+    "paths": [
+      "src/NeversoftMultitool/Core/Formats/Audio/Fsb3AudioBank.cs",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioSourceInput.cs",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs",
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Fsb3SourceConversionTests.cs"
+    ],
+    "staged": "D\ttools/corpus/SampleGenerator/SampleGeneratorBuildOperations.cs\nD\ttools/corpus/SampleGenerator/SampleGeneratorDiscOperations.cs\nD\ttools/corpus/SampleGenerator/SampleGeneratorTypes.cs\nD\ttools/corpus/SampleGenerator/SampleGeneratorXboxIsoOperations.cs\n"
+  },
+  "runtimeCommit": "e0d9821399413e59eadbb27bb7403d19a43b8b5b",
+  "sharedPin": "56ebdd274187933712b13ca517c7c60cf22cd96c",
+  "builds": [
+    {
+      "mode": "portable",
+      "seconds": 297.9820065,
+      "exitCode": 0,
+      "project": "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "sharedPinBefore": "56ebdd274187933712b13ca517c7c60cf22cd96c",
+      "warnings": 931,
+      "errors": 0,
+      "scopedFindings": []
+    },
+    {
+      "mode": "windows",
+      "seconds": 277.9822285,
+      "exitCode": 0,
+      "project": "src/NeversoftMultitool/NeversoftMultitool.csproj",
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "sharedPinBefore": "56ebdd274187933712b13ca517c7c60cf22cd96c",
+      "warnings": 338,
+      "errors": 0,
+      "scopedFindings": []
+    }
+  ],
+  "focusedTests": {
+    "exitCode": 0,
+    "seconds": 6.8081209,
+    "command": [
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Audio.Fsb3SourceConversionTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Audio.Fsb3AudioBankTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Audio.AudioBankCancellationTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Audio.AudioConversionOperationTests"
+    ],
+    "testDllSha256": "c1b121de030ad9496528408717c38b3b0b9f3e0c9b00386a6f6622f3f1eb30f6"
+  },
+  "passed": 70,
+  "newCases": 19,
+  "explicitNotRun": 2,
+  "committedSourceCorrespondence": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/Fsb3AudioBank.cs",
+      "workingSha256": "1d12b6849bd52bb72b9719296862b55e7e7e998d7336ebc9fd6d1de6076c04d0",
+      "gitBlobSha256": "bcb9c8eb78f24faec5cbc6149cb9ea1cfb10848f15e944b3fc32c5d2841bbb90"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioSourceInput.cs",
+      "workingSha256": "4e32e0b378f78786358b3b65136226c64165cb08442fec85e77c85b995dfff60",
+      "gitBlobSha256": "4e32e0b378f78786358b3b65136226c64165cb08442fec85e77c85b995dfff60"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs",
+      "workingSha256": "d2b81e1eccf2045edcecc7ade9ee5b50097d8e71f6f9b7fbfabf18535dc7a8ed",
+      "gitBlobSha256": "4b98cd25d67368f98d42c3177a801898c35849c1d6f47746a3c3c57fa2ef9a0b"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs",
+      "workingSha256": "d1dcb22f19c9d64a092fa255c8d4e9fe02e8ed095b8fb5074ddd3015ca1f58fd",
+      "gitBlobSha256": "d1dcb22f19c9d64a092fa255c8d4e9fe02e8ed095b8fb5074ddd3015ca1f58fd"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Fsb3SourceConversionTests.cs",
+      "workingSha256": "c3a5fc414a97e06c64d78cf69a28ef7229d791cb9b73880f6d50104c0e370834",
+      "gitBlobSha256": "c3a5fc414a97e06c64d78cf69a28ef7229d791cb9b73880f6d50104c0e370834"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs",
+      "workingSha256": "8ba76b3bd2039f569d3e46acf2a1743958051179326ab84812ebb6af8c9c0abd",
+      "gitBlobSha256": "538f4f1068ae105a0ec7c913c17ee528f3a5e8d3ee357941a5b0e09e388b536a"
+    }
+  ],
+  "lockedInputs": 29,
+  "payloads": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+      "bytes": 32018944,
+      "sha256": "d7cc478018197a79428247cbb76d3af0b083a202a101fcdc447962823c8c4912"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "bytes": 2659840,
+      "sha256": "b45b0934166b80d64b4929b8572ac26ca83f7d33a6c457464aa8c71b6362780f"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+      "bytes": 33292800,
+      "sha256": "b70d9840ab273b8863dba5c5c5f30ab7156ca26755b6efaa34f743c0439570fa"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+      "bytes": 2658816,
+      "sha256": "6e402af3787da97d0fe911048877cf491784bf6954cf29f351d114aa5b6280ca"
+    }
+  ],
+  "stagedPreserved": true,
+  "cleanup": [
+    {
+      "path": "portable-build-attempt1.log",
+      "sha256": "a76d255a229b89600ccf6e7e8bda814b362f9780837f7990532ab53aaa6e3570",
+      "originalBytes": 743008,
+      "compressedBytes": 25107
+    },
+    {
+      "path": "portable-build-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalBytes": 0,
+      "compressedBytes": 20
+    },
+    {
+      "path": "portable-tests-attempt1.log",
+      "sha256": "bd88b75850d376b6c6f4cefe98140bb0b3e656e4c29b529ca7d16953a0dcad6e",
+      "originalBytes": 598,
+      "compressedBytes": 329
+    },
+    {
+      "path": "portable-tests-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalBytes": 0,
+      "compressedBytes": 20
+    },
+    {
+      "path": "windows-build-attempt1.log",
+      "sha256": "b9fcf1bc28ab4e05625db0ae55301d00ce58bd869f53c9f8dadc4aa1f2510482",
+      "originalBytes": 248185,
+      "compressedBytes": 9768
+    },
+    {
+      "path": "windows-build-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalBytes": 0,
+      "compressedBytes": 20
+    },
+    {
+      "path": "claim-draft.md",
+      "sha256": "6381d416987720b74a32d70ae344b2a0a9d0589c6b7a09d290ffe6f556980264",
+      "originalBytes": 796262,
+      "compressedBytes": 0
+    },
+    {
+      "path": "metadata-claim-draft.md",
+      "sha256": "1b2a96d4ac71f11aafecc0c0e1afb05d30f03fee0e23bb6bd2715cb718a4ff0c",
+      "originalBytes": 796716,
+      "compressedBytes": 0
+    }
+  ],
+  "bytesFreed": 2549505,
+  "review": "Scoped independent runtime/GUI ownership review passed; late-result diagnostic repaired before builds",
+  "limitations": [
+    "Inherited dirty files and staged deletions remain; these are scoped build and commit checks, not clean recursive builds.",
+    "Synthetic source and injected transcoder evidence does not establish real codec/audio fidelity, GUI interaction or source replacement.",
+    "Two explicit original-corpus tests not run; no GUI, WSL, Linux/macOS, publish or release checks.",
+    "OpenRead providers falling back to ReadBytes may still internally buffer; forward inputs use disk snapshots; strict parser retains its existing capped metadata allocation.",
+    "Source/retirement failures throw with original identity; retained OperationResult is diagnostic, not a new visible GUI count or serialized field."
+  ]
+}

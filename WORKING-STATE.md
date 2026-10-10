@@ -10,7 +10,26 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current VID audio source checkpoint (October 9):** NMT **c1a7280e** is committed;
+**Current FSB3 source checkpoint (October 9):** NMT **e0d98213** is committed,
+with exact clean recorded/working Shared **56ebdd27** unchanged. Archived bank
+export, child listing and selected-child audition use the original strict stream
+parser/converters through borrowed source ranges or bounded disk snapshots.
+Prepared payloads, physical routes, sample ordinals/names, cancellation throwing,
+partial counts and staged output protection remain. The metadata worker keeps the
+existing null parent duration without reading bank bytes. Source/cleanup errors
+retain original identity; completed results attached to exceptions are diagnostics,
+not new visible GUI counts or serialized fields.
+Full portable **931/0**, Windows **338/0**, **70 focused passes (19 new cases)**;
+two explicit corpus tests were not run. Six scoped sources and 29 locks remained
+fixed; normalized committed-source and actual payload hashes are recorded.
+Scoped review passed with no changed-file diagnostics. Inherited source/diagnostic
+debt remains; these are scoped gates, not clean recursive or release validation.
+No new GUI, real-codec/audio-fidelity, Linux/macOS or publish qualification.
+Next: source-aware VID duration metadata through its existing stream probe.
+Full M1-M6/TB1-TB6 and deferred acceptance remain active.
+[Receipt](docs/validation/nmt-fsb3-source-20261009.md).
+
+**Previous VID audio source checkpoint (October 9):** NMT **c1a7280e** is committed;
 exact clean recorded/working Shared **56ebdd27** remains unchanged. Archived and
 renamed VID export/audition use the original scanner and one track loop through
 owned source cursors. Seekable inputs remain direct; forward inputs use Shared's
@@ -127,7 +146,7 @@ authority, localization, full M1-M6/TB1-TB6 and release readiness remain open.
 
 **Previous WAV export checkpoint (October 9):** Shared **48933fc4** and NMT **f68a8ea8** are committed; recorded and working Shared pins both equal **48933fc4**. Unprepared ordinary WAVE conversion uses one bounded Shared pass-through and the existing source cursor. Prepared bytes, other decoders, original metadata and trailing bytes retain their existing routes/identity. The owned cursor closes before atomic publication, including same-file replacement. Final Full Shared **455 warnings/0 errors**, NMT portable **1364/0**, Windows **983/0**; no scoped diagnostics, all **13 sources/28 locks** unchanged during selected builds. **72 focused tests pass** (30 Shared, 15 new NMT and 27 unchanged anchors). **Four actual native GUI checks pass** with the inspected WAV screenshot, native readiness, one exact export, normal exit 0/empty stderr, restored preference and released unchanged input. Actual CLI and GUI both produce the original **176,444 bytes**; those disposable exports were individually hash-verified and retired. Five logs compress losslessly from 2,749,892 to 128,070 bytes. Builds preceded the runtime commits; frozen bytes match committed blobs, not a clean-release build claim. [Receipt and actual preview](docs/validation/nmt-wav-streaming-20261009.md). The type-local RCS1194 exception excludes obsolete formatter serialization; inherited analyzer debt remains. OpenRead fallbacks can still buffer. Streaming creates the stage parent before full validation, so concurrent malformed-input/destination failure ordering differs. Native WAV preview does not exercise the conversion fallback; broader fidelity and GUI acceptance remain open. All owned component jobs/windows are terminal, claims released at the mailbox checkpoint; four staged deletions and inherited source remain. Full M1-M6/TB1-TB6/platform/quality/release remain active.
 
-**Next implementation:** Route archived/renamed VID audio through its existing borrowed-stream extractor, retaining source ownership and forward-only staging. Continue the NMT common-workflow checklist without repeating unchanged checks or blocking unrelated migration on advanced fidelity. Native status/route interaction and actual media acceptance remain separate gaps. Bethesda geometry packing/world settings/probe/docs remain peer-owned; no R6 freeze.
+**Next implementation:** Source-aware VID duration metadata through the existing stream probe and audio-source owner. Continue the NMT workflow checklist; advanced fidelity and unavailable desktop access do not block unrelated implementation. Bethesda geometry packing/world settings/probe/docs remain peer-owned; no R6 freeze.
 
 **Previous Scan Summary checkpoint (October 9):** Shared native Scan Summary implementation **164b36c1** and adaptive row repair **b9542a41** are adopted by NMT **bf94f6dc/70ca216e**, exact recorded/working Shared **b9542a41**. Existing scanners use one thin adapter and the existing window localization owner. Final scoped Shared Full **104 warnings/0 errors**, all-reference NMT Windows Release **983/0**; no final changed-file findings, six sources/27 locks unchanged. The compiled XBF matches canonical and consumer assets. **Two final native checks pass**: exact original metadata, Continue/navigation release, normal exit0/stderr0/preferences/unchanged-source release. The actual final screenshot was inspected and the clipped reason row is repaired. [Receipt and actual dialog](docs/validation/nmt-scan-summary-20261009.md). Earlier alias and clipping failures remain recorded; broader localization/keyboard/DPI/large-list/Cancel/fault checks remain open. The separate GIF frame-interaction batch remains unaccepted and must not repeat.
 

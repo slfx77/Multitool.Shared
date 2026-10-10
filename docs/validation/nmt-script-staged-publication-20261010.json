@@ -1,0 +1,244 @@
+{
+  "sourceCommit": "e948e89e3f2bf636549742cef77b092eac829e46",
+  "sourceParent": "3bdb542d4542edf8aa39a450a80e94d87e2ff46b",
+  "sharedPin": "94bf7f9d091a5a65a73afc840687fab842404a27",
+  "sources": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Script/ScriptExportOperation.cs",
+      "sha256": "af654816ea1cd505ac62a9c39b070deb7ff2d76e1681aa5edea8aa275720f80d",
+      "committedSha256": "af654816ea1cd505ac62a9c39b070deb7ff2d76e1681aa5edea8aa275720f80d"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Script/ScriptStagedExportTests.cs",
+      "sha256": "b04b2507997b3efdb2519f580dfb4d7ccc98bebe07fef6cd3b03bae8a8b1352d",
+      "committedSha256": "9eed50a0068d2541c8a97c77e9801d8a7554904f2e01368b4018abd470f9095a"
+    }
+  ],
+  "frozenCount": 131,
+  "builds": {
+    "portable": {
+      "attempt": 1,
+      "seconds": 301.5489346,
+      "warnings": 930,
+      "errors": 0,
+      "frozenInputsUnchanged": true,
+      "startUtc": "2026-10-10T18:41:14.5474322Z",
+      "endUtc": "2026-10-10T18:46:16.0961938Z",
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-BuildArgs",
+        "--no-restore"
+      ]
+    },
+    "windows": {
+      "attempt": 1,
+      "seconds": 292.8838579,
+      "warnings": 338,
+      "errors": 0,
+      "frozenInputsUnchanged": true,
+      "startUtc": "2026-10-10T18:50:58.5075540Z",
+      "endUtc": "2026-10-10T18:55:51.3911017Z",
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-restore"
+      ]
+    },
+    "testonly": {
+      "attempt": 2,
+      "seconds": 135.7117631,
+      "warnings": 620,
+      "errors": 0,
+      "frozenInputsUnchanged": true,
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Property",
+        "BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ]
+    }
+  },
+  "tests": {
+    "counts": {
+      "total": 56,
+      "failed": 0,
+      "succeeded": 56,
+      "skipped": 0
+    },
+    "command": [
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Script.ScriptStagedExportTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Script.ScriptExportOperationTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Script.ScriptAssetParserTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Script.ScriptSourceScannerTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.CLI.QbCommandTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.CLI.TrgCommandTests"
+    ],
+    "seconds": 7.1325443,
+    "dllSha256": "7a33226665877b9993683d89d8849a150b5debb766e86f03747e767910077f1f"
+  },
+  "payloads": [
+    {
+      "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+      "sha256": "9c789417ebcb54bd215473e33213f6a01f73aa126d4dbdd85257b7439f5a3956",
+      "bytes": 32056832
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.dll",
+      "sha256": "9c789417ebcb54bd215473e33213f6a01f73aa126d4dbdd85257b7439f5a3956",
+      "bytes": 32056832
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+      "sha256": "7a33226665877b9993683d89d8849a150b5debb766e86f03747e767910077f1f",
+      "bytes": 9993216
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "sha256": "dfb64ae1577d4f185ae8a535dc79b583cf92a991555ace2dadd348ea1a6b7c2a",
+      "bytes": 33378304
+    }
+  ],
+  "diagnostics": {
+    "introducedRemaining": 0,
+    "affectedFileFindings": 0,
+    "inheritedDebt": true
+  },
+  "reuse": "Pinned Shared StagedStreamExport.WriteGeneratedAsync owns sibling temporary and publication; app retains parsing, text and results.",
+  "preserved": [
+    "UTF-8 without BOM, strict fallback, exact characters/newlines",
+    "Output names/plans and overwrite:true",
+    "Directory creation and per-item catches",
+    "Caller-owned source and existing cancellation boundaries",
+    "Inherited staging/README and exact clean Shared pin"
+  ],
+  "deliberateDeltas": [
+    "Prepublication failure retains previous output",
+    "Encoding/flushing observes original job token",
+    "Shared replacement/storage/cleanup failure semantics"
+  ],
+  "review": "Independent bounded source review found no concrete blocker; native execution not performed.",
+  "bounds": [
+    "Encoding O(text length) time and O(1) bounded encoder scratch; sibling temporary O(encoded length).",
+    "Existing QB bytes, parser graphs and complete output strings remain proportional to input/output."
+  ],
+  "remaining": [
+    "QB whole-payload parsing and full strings",
+    "Existing post-publication/post-handler cancellation result-accounting gaps",
+    "Native workflow/race/cleanup-fault acceptance",
+    "M1-M6/TB1-TB6, fidelity, quality, licensing, platforms and release"
+  ],
+  "logRetention": [
+    {
+      "path": "portable-build-attempt1.log",
+      "sha256": "e8d529beba3e3979ba258aee6e8e066b663eea98c9365f94e655f81b7dcb0749",
+      "bytes": 743948,
+      "gzipBytes": 24172
+    },
+    {
+      "path": "portable-build-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipBytes": 55
+    },
+    {
+      "path": "portable-tests-attempt1.log",
+      "sha256": "4af67c59dfb4de7540844bc06861300c076faf997df780658201ee459d552eb7",
+      "bytes": 1617,
+      "gzipBytes": 664
+    },
+    {
+      "path": "portable-tests-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipBytes": 55
+    },
+    {
+      "path": "portable-tests-attempt2.log",
+      "sha256": "21a923990948e8dea73686db199cc6fe8e084d9e07a06b89fd7606869844ea06",
+      "bytes": 1617,
+      "gzipBytes": 668
+    },
+    {
+      "path": "portable-tests-attempt2.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipBytes": 55
+    },
+    {
+      "path": "testonly-build-attempt2.log",
+      "sha256": "f776017e70cb2b9ae860b4dbce92c6c749ecd64ef2bc0d53b228adda9b113af0",
+      "bytes": 499650,
+      "gzipBytes": 15126
+    },
+    {
+      "path": "testonly-build-attempt2.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipBytes": 55
+    },
+    {
+      "path": "windows-build-attempt1.log",
+      "sha256": "689abfec2b7163449df431aa0d723a57a5cac50adebe5735c6b20708d31fe6f6",
+      "bytes": 248185,
+      "gzipBytes": 9646
+    },
+    {
+      "path": "windows-build-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipBytes": 54
+    }
+  ],
+  "testRepair": {
+    "path": "tests/NeversoftMultitool.Tests/Core/Formats/Script/ScriptStagedExportTests.cs",
+    "previous": "a24aa66cbe9e5964ba6d630bb2f7d49bec620728b52b912e94727557889c7689",
+    "current": "b04b2507997b3efdb2519f580dfb4d7ccc98bebe07fef6cd3b03bae8a8b1352d",
+    "reason": "S6966: await reference text write using same token and default UTF-8."
+  },
+  "buildQualification": "Full portable attempt1 qualifies unchanged runtime only; test-only attempt2 qualifies the final one-line async test repair. Windows qualifies final consumer sources."
+}

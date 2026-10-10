@@ -10,11 +10,23 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active implementation (October 10):** Compressed ZIP/DTRZ bounded
-reads are committed and compiled; nine claims are released. Exact clean NMT
-Shared `94bf7f9d` stays. Next ignored Scripts staged-publication draft reuses
-Shared's writer; no new production claim yet. QB parsing remains indexed and
-buffered. Native, fidelity and full-program acceptance remain open.
+**NMT Scripts staged publication (October 10):** `e948e89e` uses pinned
+Shared's existing staged writer for exact QB/TRG UTF-8 text. Parsing, names,
+source ownership and result policies remain; prepublication failures preserve
+existing outputs. Full portable 930/0 qualifies unchanged runtime;
+final Full tests-only 620/0 repairs one test write; Windows
+338/0 and 56 focused passes qualify this scope. 131
+inputs fixed, zero final affected-file findings; inherited diagnostic debt remains.
+Shared `94bf7f9d`, staging and README remain. QB arrays/full strings, existing
+post-publication/post-handler cancellation accounting and native acceptance remain
+open. [Receipt](docs/validation/nmt-script-staged-publication-20261010.md).
+
+**Shared native status retirement (October 10):** Only canonical
+`NativeExportJobStatus.cs` is claimed and applied. Disposal attempts independent
+native cleanup, retains original failures and permits failed-step retry. Reusable
+Clear/job ownership remain. Compilation, deliberate backport and NMT adoption
+are next; native failure/reentry checks remain pending. Scripts gates above
+continue independently at unchanged `94bf7f9d`.
 
 **NMT bounded ZIP/DTRZ reads (October 10):** `9cf15d99` uses existing Shared
 snapshots and one exact-size codec adapter for ZIP/DTRZ Deflate and existing PKR

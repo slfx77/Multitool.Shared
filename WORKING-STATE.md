@@ -10,7 +10,39 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current NMT Hash Reviewer checkpoint (October 9):** Runtime **97845879**
+**Current NMT TRG/PKR streaming checkpoint (October 9):** Runtime **f1097a6b**
+reuses pinned Shared bounded snapshots for forward-only TRG encoded input and
+compressed disk-backed PKR decoded input. Exact clean recorded/working Shared
+**56ebdd27** is unchanged. Seekable TRG input still parses directly; cancellation
+flows through existing metadata/detail/export callers without changing parser or
+export membership. File-backed PKR OpenRead retains exact eager decoded-size
+admission, encoded/decoded limits, original occurrence, opaque trailing padding,
+read-only MemoryStream seek behavior and borrowed archive/source ownership.
+Full portable **314/0**, Windows **338/0**;
+**73 focused passes, 0 failures, 0 skipped**, with
+**0 explicitly not run**. Fourteen source/test files and 29 locks stayed fixed;
+committed-source and actual consumer/test/Windows payload hashes are recorded.
+There are no final scoped findings; inherited diagnostic debt remains.
+The initial focused run remains **72 passes/1 failure
+of 73 cases**. The preserved MemoryStream comparison caught the
+snapshot wrapper returning IOException for seek integer overflow, where the
+original returns ArgumentOutOfRangeException with parameter `offset`.
+Production cursor handling was repaired; the original test assertions are unchanged.
+The selected successor gates qualify the repaired bytes, rather than the earlier
+passing portable build or failed test run.
+
+These snapshots bound staging memory; TRG parsed structures/QB byte parsing,
+other compressed or memory-backed archive fallbacks, BON1 decoded surfaces/encoder
+workspace and eager DDX texture-companion dictionaries remain. DDX extraction
+already uses retained bounded ranges and staged publication.
+Windows read-only sharing prevents a normal writable truncation fixture. The
+source repair preserves entry-qualified container EOF; combined malformed codec
+and external truncation may still change failure ordering. No GUI, original-game
+fidelity, clean recursive, Linux/macOS publish or release acceptance is claimed.
+Full M1-M6/TB1-TB6 and deferred application acceptance remain active.
+[Receipt](docs/validation/nmt-source-streams-20261009.md).
+
+**Previous NMT Hash Reviewer checkpoint (October 9):** Runtime **97845879**
 adopts existing Shared native candidate search and a retained matching projection.
 Exact clean recorded/working Shared **56ebdd27** is unchanged. Original trimmed,
 ordinal case-insensitive name matching, ranked candidate references, ten-row paging,

@@ -9,7 +9,17 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-**Neversoft Hash Reviewer search — October 9:** `97845879` adopts existing
+**Neversoft TRG/PKR streaming — October 9:** `f1097a6b` adopts existing
+Shared bounded staging at unchanged clean pin `56ebdd27`. Forward-only TRG encoded
+input and disk-backed compressed PKR decoded input avoid entry-sized staging arrays;
+parsers, original byte paths, source owners, occurrence, eager size admission,
+padding and MemoryStream seek semantics remain. Full portable 314/0,
+Windows 338/0 and 73 focused passes qualify this scoped checkpoint;
+0 skipped/0 explicitly not run remain recorded. Other buffered paths,
+loaded GUI, platform/fidelity/quality/licensing/release work remain open.
+[Current source/evidence](../WORKING-STATE.md).
+
+**Previous Neversoft Hash Reviewer search — October 9:** `97845879` adopts existing
 Shared native candidate search at unchanged clean pin `56ebdd27`, retaining ranked
 references, ten-row paging and original actions. Full Windows 338/0
 passes without scoped findings; no portable build/tests are counted. Loaded GUI

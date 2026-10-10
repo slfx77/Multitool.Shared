@@ -10,7 +10,23 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current FSB3 source checkpoint (October 9):** NMT **e0d98213** is committed,
+**Current VID metadata checkpoint (October 9):** NMT **03d1f9c0**
+is committed; exact clean recorded/working Shared **56ebdd27** is unchanged.
+The existing background metadata worker probes VID tracks through owned source
+cursors and the existing scanner. Seekable scans skip compressed audio bodies;
+forward input uses the existing bounded disk snapshot. Byte/source paths share
+the longest-positive-duration rule, including unknown/malformed results.
+Original errors, cancellation and caller leases remain; no new VID child list.
+Full portable **931/0** and Windows
+**338/0**, **43 focused passes (13 new cases)**;
+6 explicit corpus tests not run. Four sources/29 locks stayed fixed;
+committed-source/payload correspondence is recorded, with no scoped diagnostics.
+Synthetic metadata checks do not qualify codec fidelity or interactive behavior.
+Next: adopt Shared's native map presentation for NMT's GBA/GBC Levels.
+Full M1-M6/TB1-TB6 and platform/quality/release acceptance remain open.
+[Receipt](docs/validation/nmt-vid-metadata-20261009.md).
+
+**Previous FSB3 source checkpoint (October 9):** NMT **e0d98213** is committed,
 with exact clean recorded/working Shared **56ebdd27** unchanged. Archived bank
 export, child listing and selected-child audition use the original strict stream
 parser/converters through borrowed source ranges or bounded disk snapshots.
@@ -146,7 +162,7 @@ authority, localization, full M1-M6/TB1-TB6 and release readiness remain open.
 
 **Previous WAV export checkpoint (October 9):** Shared **48933fc4** and NMT **f68a8ea8** are committed; recorded and working Shared pins both equal **48933fc4**. Unprepared ordinary WAVE conversion uses one bounded Shared pass-through and the existing source cursor. Prepared bytes, other decoders, original metadata and trailing bytes retain their existing routes/identity. The owned cursor closes before atomic publication, including same-file replacement. Final Full Shared **455 warnings/0 errors**, NMT portable **1364/0**, Windows **983/0**; no scoped diagnostics, all **13 sources/28 locks** unchanged during selected builds. **72 focused tests pass** (30 Shared, 15 new NMT and 27 unchanged anchors). **Four actual native GUI checks pass** with the inspected WAV screenshot, native readiness, one exact export, normal exit 0/empty stderr, restored preference and released unchanged input. Actual CLI and GUI both produce the original **176,444 bytes**; those disposable exports were individually hash-verified and retired. Five logs compress losslessly from 2,749,892 to 128,070 bytes. Builds preceded the runtime commits; frozen bytes match committed blobs, not a clean-release build claim. [Receipt and actual preview](docs/validation/nmt-wav-streaming-20261009.md). The type-local RCS1194 exception excludes obsolete formatter serialization; inherited analyzer debt remains. OpenRead fallbacks can still buffer. Streaming creates the stage parent before full validation, so concurrent malformed-input/destination failure ordering differs. Native WAV preview does not exercise the conversion fallback; broader fidelity and GUI acceptance remain open. All owned component jobs/windows are terminal, claims released at the mailbox checkpoint; four staged deletions and inherited source remain. Full M1-M6/TB1-TB6/platform/quality/release remain active.
 
-**Next implementation:** Source-aware VID duration metadata through the existing stream probe and audio-source owner. Continue the NMT workflow checklist; advanced fidelity and unavailable desktop access do not block unrelated implementation. Bethesda geometry packing/world settings/probe/docs remain peer-owned; no R6 freeze.
+**Next implementation:** Adopt existing Shared MapPreviewControl for NMT's GBA/GBC level images, keeping decoding, defaults and export naming in application adapters. Deferred GUI/fidelity checks remain separate; peer geometry packing/Worlds/probe/docs ownership and no R6 freeze remain.
 
 **Previous Scan Summary checkpoint (October 9):** Shared native Scan Summary implementation **164b36c1** and adaptive row repair **b9542a41** are adopted by NMT **bf94f6dc/70ca216e**, exact recorded/working Shared **b9542a41**. Existing scanners use one thin adapter and the existing window localization owner. Final scoped Shared Full **104 warnings/0 errors**, all-reference NMT Windows Release **983/0**; no final changed-file findings, six sources/27 locks unchanged. The compiled XBF matches canonical and consumer assets. **Two final native checks pass**: exact original metadata, Continue/navigation release, normal exit0/stderr0/preferences/unchanged-source release. The actual final screenshot was inspected and the clipped reason row is repaired. [Receipt and actual dialog](docs/validation/nmt-scan-summary-20261009.md). Earlier alias and clipping failures remain recorded; broader localization/keyboard/DPI/large-list/Cancel/fault checks remain open. The separate GIF frame-interaction batch remains unaccepted and must not repeat.
 

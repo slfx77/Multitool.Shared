@@ -124,12 +124,18 @@ internal sealed class SceneCameraGalleryObservation
             var renderer = SceneBufferProbeReadback.Field<SceneRenderer>(playback, "_renderer");
             var geometry = SceneBufferProbeReadback.Field<SceneGeometryBuffers>(renderer, "_geometry");
             var bank = SceneBufferProbeReadback.Field<int>(geometry, "_publishedBank");
-            var vertices = SceneBufferProbeReadback.Field<SceneUploadBuffer[][]>(geometry, "_vertices");
             result["samples"] = samples; result["pose"] = samples.Pose; result["normals"] = samples.Normals;
             result["revision"] = samples.Revision; result["poseVersion"] = samples.Pose.Version;
             result["normalVersion"] = samples.Normals.Version; result["geometry"] = geometry; result["bank"] = bank;
             result["clip"] = snapshot.ClipIndex ?? -1; result["position"] = snapshot.Position; result["playing"] = snapshot.IsPlaying;
-            for (var index = 0; index < vertices[bank].Length; index++) result["vertex" + index] = vertices[bank][index];
+            for (var index = 0; index < samples.Pose.Instances.Count; index++)
+            {
+                // The page is compared by reference and its packed range by value, so a camera-only operation must keep
+                // both the exact published page and the placement's place in it.
+                var (page, range) = geometry.GetVertexStorage(bank, index);
+                result["vertex" + index] = page;
+                result["vertexRange" + index] = range;
+            }
         }
         return result;
     }

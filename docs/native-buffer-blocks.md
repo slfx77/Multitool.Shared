@@ -29,7 +29,9 @@ block implementation. Terrain adoption remains subsequent work.
 The standard Shared scene renderer also delegates its `SceneUploadBuffer` to
 this owner. Both posed vertex banks, source-index buffers and texture upload
 staging retain their existing scene-wide admission and retirement checks. Each
-upload uses a one-slot owner; native buffer count and size are unchanged. This
+upload uses a one-slot owner. Since October 9, 2026 the posed vertex banks and the
+source indices are packed into upload pages of at most 64 MiB (`SceneUploadPacking`),
+so a scene holds a few pages per bank instead of one buffer per placement. This
 adds per-buffer residency metadata and two allocation-size queries during
 initialization beyond the existing scene preflight. It does not claim a memory
 or initialization-speed improvement; pooling that metadata requires separate

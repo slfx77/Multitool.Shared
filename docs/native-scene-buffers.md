@@ -1,22 +1,34 @@
 # Native scene buffer preparation
 
 The optional Direct3D12 project prepares geometry directly from the shared scene
-and pose domains. Each selected node/primitive placement has two separate posed
-vertex buffers. The published bank remains drawable while a replacement is packed;
+and pose domains. Each selected node/primitive placement has its own posed vertex
+range in each of two banks. The published bank remains drawable while a replacement is packed;
 only a complete sequence of instances can replace it. A retained cancellation
 token is checked immediately before publication, including an empty scene.
 The renderer must match the pose version and prepared-normal version before
 starting this transaction. These buffers do not evaluate animation or normals.
 
-Vertices retain 48 bytes: Float32 world position, prepared world normal, linear
-RGBA and the first UV set. Packing uses a fixed 256-vertex, 12 KiB stack chunk.
+Vertices take 152 bytes (`SceneGpuVertex.Stride`): Float32 world position,
+prepared world normal, linear RGBA, the base-color UV set, the authored world
+tangent and bitangent, and one UV set for each other material map. Staging
+uses a fixed 256-vertex, 38 KiB stack chunk.
 Triangle indices retain source order as R32_UINT, including indices above 65535.
-Only identical source mesh/primitive identities share immutable index resources;
+Only identical source mesh/primitive identities share an immutable index range;
 equal names or equal content do not merge identities. Both vertex banks are
 separate for repeated placements and their different transforms and skins.
 
+Ranges are packed into upload pages (`SceneUploadPacking`, October 9, 2026): each
+bank packs every placement's vertex range in instance order, and one page set
+packs every distinct index range in first-use order. Every range starts on a
+256-byte boundary; a page closes when the next range would end past 64 MiB, and a
+range longer than that gets a page of its own, exactly its length. Every
+placement keeps its own range, and so its own address, in each bank, and a view
+names exactly its range. Before the packing every range was its own committed
+buffer, charged in the adapter's 64 KiB placement granule: a classic world of
+6,251 small placements was charged 993 MiB for 64 MiB of vertex and index bytes.
+
 Before creating scene resources, preflight sums the adapter-reported committed
-allocation size for both vertex banks and all unique index buffers. This includes
+allocation size of every page of both vertex banks and every index page. This includes
 native alignment padding, with checked arithmetic and explicit Int32 span/UInt32
 view bounds. The caller supplies the allocation limit. This budget excludes CPU
 pose/normal workspaces, managed headers, textures, depth targets, descriptors,

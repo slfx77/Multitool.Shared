@@ -11,6 +11,7 @@ public sealed class NativeWorldScenePresenterOptions
 {
     private readonly Vector3 _background = new(.04f);
     private readonly double _dragThresholdDip = 4;
+    private readonly IReadOnlyCollection<string> _hiddenLayerSets = [];
     private readonly CameraMotionMode _initialMode = CameraMotionMode.Fly;
     private readonly int _maximumPlacements = WorldSceneCompositionPlan.DefaultMaximumPlacements;
     private readonly double _orbitRadiansPerHeight = 2 * Math.PI;
@@ -84,6 +85,31 @@ public sealed class NativeWorldScenePresenterOptions
         init => _background = value.X is >= 0 and <= 1 && value.Y is >= 0 and <= 1 && value.Z is >= 0 and <= 1
             ? value
             : throw new ArgumentOutOfRangeException(nameof(Background));
+    }
+
+    /// <summary>
+    ///     Gets whether scenes open with faithful texture filtering: every texture point sampled at full resolution, as
+    ///     the classic software renderers drew them; false by default (textures sampled as their samplers declare). The
+    ///     presenter's display settings change it while a scene is shown.
+    /// </summary>
+    public bool PointSampledTextures { get; init; }
+
+    /// <summary>
+    ///     Gets the identities of the layer sets scenes open with turned off (for example a dungeon's ceilings); empty by
+    ///     default, so every set is drawn as the world policy draws it. The presenter's Layers settings change them while
+    ///     a scene is shown.
+    /// </summary>
+    /// <exception cref="ArgumentNullException">The value, or one of its identities, is null.</exception>
+    public IReadOnlyCollection<string> HiddenLayerSets
+    {
+        get => _hiddenLayerSets;
+        init
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            var copy = value.ToArray();
+            if (copy.Any(static id => id is null)) throw new ArgumentNullException(nameof(HiddenLayerSets));
+            _hiddenLayerSets = Array.AsReadOnly(copy);
+        }
     }
 
     /// <summary>Gets the element states left out of the composition.</summary>

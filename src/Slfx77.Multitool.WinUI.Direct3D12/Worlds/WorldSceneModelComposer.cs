@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Collections.Concurrent;
 using System.Globalization;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Composition;
@@ -19,7 +20,11 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Worlds;
 ///     lowering refuses fails the composition with the refusal's message. Placements whose key resolves to
 ///     nothing are left out and counted. The rest become <see cref="ModelScenePlacement" />s with the instance's exact
 ///     transform, in plan order, and <see cref="ModelSceneComposer" /> shares each model's geometry among its placements
-///     (D2: one decode path through <see cref="ModelDocument" />). Runs off the UI thread.
+///     (D2: one decode path through <see cref="ModelDocument" />). The viewer's display settings join the lowerings:
+///     the layer sets it turned off are hidden by the layer lowering, and with faithful texture filtering every sampler
+///     is point sampled (<see cref="WorldSceneTextureFiltering" />) before the source lowering merges equal samplers. A
+///     presenter recomposing the same presentation for a changed setting passes the models it already loaded, so only
+///     the lowerings and the composition run again. Runs off the UI thread.
 /// </remarks>
 internal sealed class WorldSceneModelComposer
 {
@@ -72,8 +77,33 @@ internal sealed class WorldSceneModelComposer
     ///     A loaded model carries a source form the lowering refuses, or the composition exceeds the composer's row or
     ///     reference budget.
     /// </exception>
-    internal static async Task<WorldSceneModelComposer> ComposeAsync(WorldScenePresentation presentation,
+    internal static Task<WorldSceneModelComposer> ComposeAsync(WorldScenePresentation presentation,
         WorldSceneCompositionPlan plan, IWorldSceneContentProvider content, CancellationToken cancellationToken)
+    {
+        return ComposeAsync(presentation, plan, content, null, false, null, cancellationToken);
+    }
+
+    /// <summary>Loads (or reuses), lowers and composes a plan under the viewer's display settings.</summary>
+    /// <param name="presentation">The scene presentation, whose entry names the composition.</param>
+    /// <param name="plan">The admitted plan.</param>
+    /// <param name="content">The scene's content provider.</param>
+    /// <param name="hiddenLayerSets">The identities of the layer sets the viewer turned off, or null for none.</param>
+    /// <param name="pointSampled">Whether every texture is presented point sampled.</param>
+    /// <param name="loaded">
+    ///     The models already loaded for this presentation by key (a failed load as null), reused and filled in; null to
+    ///     load every model.
+    /// </param>
+    /// <param name="cancellationToken">Cancels loading, lowering and composing.</param>
+    /// <returns>The composition.</returns>
+    /// <exception cref="OperationCanceledException">The work was canceled.</exception>
+    /// <exception cref="InvalidDataException">A loaded model's layer set names a node outside the model.</exception>
+    /// <exception cref="NotSupportedException">
+    ///     A loaded model carries a source form the lowering refuses, or the composition exceeds the composer's row or
+    ///     reference budget.
+    /// </exception>
+    internal static async Task<WorldSceneModelComposer> ComposeAsync(WorldScenePresentation presentation,
+        WorldSceneCompositionPlan plan, IWorldSceneContentProvider content, IReadOnlySet<string>? hiddenLayerSets,
+        bool pointSampled, ConcurrentDictionary<string, ModelDocument?>? loaded, CancellationToken cancellationToken)
     {
         var models = new ModelDocument?[plan.ModelKeys.Count];
         var layers = new List<WorldSceneLayerLowering>();
@@ -81,18 +111,27 @@ internal sealed class WorldSceneModelComposer
         for (var model = 0; model < models.Length; model++)
         {
             var key = plan.ModelKeys[model];
-            if (await content.LoadModelAsync(key, cancellationToken).ConfigureAwait(false) is not { } loaded) continue;
+            if (loaded is null || !loaded.TryGetValue(key, out var document))
+            {
+                document = await content.LoadModelAsync(key, cancellationToken).ConfigureAwait(false);
+                loaded?.TryAdd(key, document);
+            }
+
+            if (document is null) continue;
             // The native stack draws no layer set and refuses a document that declares one: lower each model once here.
-            var lowering = WorldSceneLayerLowering.Lower(loaded, key, cancellationToken);
+            var lowering = WorldSceneLayerLowering.Lower(document, key, hiddenLayerSets, cancellationToken);
             if (lowering.IsLowered) layers.Add(lowering);
+            var shown = pointSampled
+                ? WorldSceneTextureFiltering.PointSample(lowering.Document, cancellationToken)
+                : lowering.Document;
             // It also refuses source geometry forms and unnormalized vertex normals; the composer's metadata budget
             // would carry each model's extras.
-            var source = WorldSceneSourceLowering.Lower(lowering.Document, key, cancellationToken);
+            var source = WorldSceneSourceLowering.Lower(shown, key, cancellationToken);
             if (source.IsLowered) sources.Add(source);
             models[model] = source.Document;
         }
 
-        var document = plan.Document;
+        var scene = plan.Document;
         var placements = new List<ModelScenePlacement>(plan.PlacementCount);
         var elementIds = new List<ulong>(plan.PlacementCount);
         var selectable = new List<bool>(plan.PlacementCount);
@@ -108,7 +147,7 @@ internal sealed class WorldSceneModelComposer
             }
 
             var instanceIndex = plan.InstanceIndices[placement];
-            var instance = document.Instances[instanceIndex];
+            var instance = scene.Instances[instanceIndex];
             // Placement identities are names in the composed document; the ordinal keeps repeated identities distinct.
             var identity = string.Create(CultureInfo.InvariantCulture, $"{instance.Id:X16}#{placement}");
             placements.Add(new ModelScenePlacement(identity, model, instance.Transform));
@@ -120,7 +159,7 @@ internal sealed class WorldSceneModelComposer
         if (placements.Count == 0) return new WorldSceneModelComposer(null, [], missing, [.. layers], [.. sources]);
         var entry = presentation.Entry;
         var name = string.IsNullOrWhiteSpace(entry.Label) ? entry.Id : entry.Label;
-        var composition = ModelSceneComposer.Compose(name, placements, document.Units, null, entry.Id,
+        var composition = ModelSceneComposer.Compose(name, placements, scene.Units, null, entry.Id,
             cancellationToken);
         var map = WorldSceneCompositionMap.Create(composition, elementIds, selectable, cancellationToken);
         return new WorldSceneModelComposer(map, [.. instances], missing, [.. layers], [.. sources]);

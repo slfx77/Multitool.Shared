@@ -94,11 +94,13 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     private readonly ComboBox _viewMode = new() { MinWidth = 120, Visibility = Visibility.Collapsed };
     private readonly Dictionary<WorldCapabilities, (string Key, object?[] Arguments)> _viewStatuses = [];
     private bool _active = true;
+    private bool _awaitingMapHome;
     private Task? _disposal;
     private bool _disposed;
     private CancellationTokenSource? _entryCancellation;
     private FrameworkElement? _inspectionContent;
     private LocalizationController? _localization;
+    private MapPoint? _mapHome;
     private WorldMapPresentation? _mapPresentation;
     private MapViewOptions _mapOptions = MapViewOptions.WorldMap;
     private Dictionary<ulong, MapMarker>? _markers;
@@ -129,6 +131,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         BuildLayout();
         _clamp = new PanelWidthClamp(_columns, _catalogColumn, _viewerColumn, _panelColumn);
         Map.SelectionChanged += OnMapSelectionChanged;
+        Map.ViewChanged += OnMapViewChanged;
         _viewMode.SelectionChanged += OnViewModeChanged;
         _panelSelector.SelectionChanged += OnPanelSelected;
         Loaded += OnLoaded;
@@ -593,6 +596,9 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
             throw new InvalidDataException("The world source returned the map of another entry.");
         _mapPresentation = presentation;
         _markers = null;
+        // The first view the new document gets is its default framing: a 2D view still there carries nothing into 3D.
+        _mapHome = null;
+        _awaitingMapHome = true;
         Map.ViewOptions = presentation.ViewOptions ?? _mapOptions;
         Map.SetDocument(presentation.Document, presentation.ResolveInspection(), presentation.Describe, false, token);
         Map.SetHoverDescriber(presentation.DescribeHover);
@@ -696,13 +702,36 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         var selected = _session.SelectedElementId;
         if (_mapPresentation is not { } map) return null;
         if (destination == WorldCapabilities.Scene3D)
-            return Map.ViewState is { } view
-                ? WorldFocusTransfer.FromMap(entry, map.Document, view.Center, selected)
-                : null;
+        {
+            // A map the user has not moved from its default framing carries no place, so the scene opens at its own
+            // start pose (a level's default framing is often centered inside a wall); a moved map or a selection does.
+            if (Map.ViewState is not { } view || (selected is null && IsAtMapHome(view))) return null;
+            return WorldFocusTransfer.FromMap(entry, map.Document, view.Center, selected);
+        }
+
         return _scene?.CaptureCamera() is { } camera && _scenePresentation is { } scene &&
                WorldFocusTransfer.TryFromScene(entry, map.Document, scene.Document, camera, selected, out var focus)
             ? focus
             : null;
+    }
+
+    /// <summary>Whether the map's center is still where its document's default framing put it, within half a DIP.</summary>
+    /// <param name="view">The map's view.</param>
+    /// <returns>True when the default framing's center is known and the view has not left it.</returns>
+    private bool IsAtMapHome(MapViewportState view)
+    {
+        return _mapHome is { } home && Math.Abs(view.Center.X - home.X) * view.Scale < .5 &&
+               Math.Abs(view.Center.Y - home.Y) * view.Scale < .5;
+    }
+
+    /// <summary>Records the first view of a newly installed map document as its default framing.</summary>
+    /// <param name="sender">The map.</param>
+    /// <param name="args">Unused.</param>
+    private void OnMapViewChanged(object? sender, EventArgs args)
+    {
+        if (!_awaitingMapHome || Map.ViewState is not { } view) return;
+        _mapHome = view.Center;
+        _awaitingMapHome = false;
     }
 
     /// <summary>Centers the map on the pending focus, keeping its zoom.</summary>
@@ -1114,6 +1143,8 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         {
             Retire(ref _entryCancellation);
             _mapPresentation = null;
+            _mapHome = null;
+            _awaitingMapHome = false;
             _scenePresentation = null;
             _sceneRequested = false;
             _viewStatuses.Clear();
@@ -1214,6 +1245,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         List<Exception> failures = [];
         Loaded -= OnLoaded;
         Map.SelectionChanged -= OnMapSelectionChanged;
+        Map.ViewChanged -= OnMapViewChanged;
         _viewMode.SelectionChanged -= OnViewModeChanged;
         _panelSelector.SelectionChanged -= OnPanelSelected;
         if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;

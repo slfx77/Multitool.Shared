@@ -20,8 +20,9 @@ public sealed class WorldSceneLoweredLayerSet
     /// <param name="defaultOn">The source-declared initial choice.</param>
     /// <param name="exclusiveGroup">The exclusive group, or null.</param>
     /// <param name="isDrawn">Whether the world view draws the set's members.</param>
+    /// <param name="isViewerHidden">Whether the set is hidden because the viewer turned it off.</param>
     internal WorldSceneLoweredLayerSet(string id, string label, string sourceKind, int memberCount, bool defaultOn,
-        string? exclusiveGroup, bool isDrawn)
+        string? exclusiveGroup, bool isDrawn, bool isViewerHidden = false)
     {
         Id = id;
         Label = label;
@@ -30,6 +31,7 @@ public sealed class WorldSceneLoweredLayerSet
         DefaultOn = defaultOn;
         ExclusiveGroup = exclusiveGroup;
         IsDrawn = isDrawn;
+        IsViewerHidden = isViewerHidden;
     }
 
     /// <summary>Gets the set's ordinal identity, as declared.</summary>
@@ -52,7 +54,15 @@ public sealed class WorldSceneLoweredLayerSet
 
     /// <summary>
     ///     Gets whether the world view draws the set's members: every set without an exclusive group, and every
-    ///     default-on alternative of a group. A hidden set's members keep their nodes and are made invisible.
+    ///     default-on alternative of a group, unless the viewer turned the set off. A hidden set's members keep their
+    ///     nodes and are made invisible.
     /// </summary>
     public bool IsDrawn { get; }
+
+    /// <summary>
+    ///     Gets whether the set is hidden because the viewer turned it off (the hidden-set overload of
+    ///     <see cref="WorldSceneLayerLowering.Lower(ModelDocument, string?, IReadOnlySet{string}?, CancellationToken)" />),
+    ///     whatever the policy would have decided.
+    /// </summary>
+    public bool IsViewerHidden { get; }
 }

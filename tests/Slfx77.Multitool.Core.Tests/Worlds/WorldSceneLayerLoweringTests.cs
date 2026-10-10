@@ -44,6 +44,8 @@ public sealed class WorldSceneLayerLoweringTests
     private static readonly int[] HiddenNodes = [Lod1, SkinA, SkinB, Veiled, Quiet];
     private static readonly int[] CopiedNodes = [Lod1, SkinA, SkinB, Quiet];
     private static readonly int[] Children = [Quiet];
+    private static readonly bool[] ViewerDrawn = [true, false, false, false, true, true, false, false];
+    private static readonly bool[] ViewerHidden = [false, true, true, false, false, false, false, false];
 
     /// <summary>
     ///     Every set without a group is drawn, default-on or not; a group draws its default-on alternative, all of them
@@ -122,6 +124,63 @@ public sealed class WorldSceneLayerLoweringTests
         SceneValidation.Validate(lowered, token);
         Assert.True(ScenePresentationWorkspace.HasEffects(lowered));
         Assert.False(ScenePresentationWorkspace.HasEffects(Plain()));
+    }
+
+    /// <summary>
+    ///     A set the viewer turns off is hidden like a non-default alternative and recorded as turned off: its members lose
+    ///     their visibility and geometry unless a drawn set names them, an identity the model does not declare is ignored,
+    ///     and turning off a group's default-on alternative draws none of the group (no other alternative is chosen).
+    /// </summary>
+    [Fact]
+    public void ViewerHiddenSetsAreHiddenAndRecorded()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = Fixture();
+        var hidden = new HashSet<string>(StringComparer.Ordinal) { "scene.editor", "lod:0", "scene.unknown" };
+
+        var lowering = WorldSceneLayerLowering.Lower(source, "block", hidden, token);
+
+        Assert.Equal(ViewerDrawn, lowering.Sets.Select(static set => set.IsDrawn));
+        Assert.Equal(ViewerHidden, lowering.Sets.Select(static set => set.IsViewerHidden));
+        Assert.Equal(3, lowering.DrawnSetCount);
+        Assert.Equal(5, lowering.HiddenSetCount);
+        Assert.Equal(2, lowering.ViewerHiddenSetCount);
+        // The policy's four, plus the editor helper and lod0.
+        Assert.Equal(6, lowering.HiddenNodeCount);
+        var nodes = lowering.Document.Nodes;
+        Assert.False(nodes[Editor].Visible);
+        Assert.Null(nodes[Editor].MeshIndex);
+        Assert.False(nodes[Lod0].Visible);
+        Assert.Null(nodes[Lod0].MeshIndex);
+        Assert.False(nodes[Lod1].Visible);
+        // Shared is also a terrain member, and terrain is still drawn.
+        Assert.True(nodes[Shared].Visible);
+        Assert.Same(source.Nodes[Shared], nodes[Shared]);
+        Assert.True(nodes[Ground].Visible);
+        Assert.True(nodes[Body].Visible);
+        Assert.Empty(lowering.Document.LayerSets);
+    }
+
+    /// <summary>
+    ///     With no set turned off (null or empty), the lowering is the policy's: same decisions, nothing recorded as
+    ///     turned off. Control: the overload without hidden sets agrees with it.
+    /// </summary>
+    [Fact]
+    public void NoHiddenSetsIsThePolicyAlone()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var policy = WorldSceneLayerLowering.Lower(Fixture(), "block", token);
+        Assert.Equal(SetDrawn, policy.Sets.Select(static set => set.IsDrawn));
+        foreach (var hidden in new IReadOnlySet<string>?[] { null, new HashSet<string>(StringComparer.Ordinal) })
+        {
+            var lowering = WorldSceneLayerLowering.Lower(Fixture(), "block", hidden, token);
+            Assert.Equal(SetDrawn, lowering.Sets.Select(static set => set.IsDrawn));
+            Assert.All(lowering.Sets, static set => Assert.False(set.IsViewerHidden));
+            Assert.Equal(0, lowering.ViewerHiddenSetCount);
+            Assert.Equal(policy.HiddenNodeCount, lowering.HiddenNodeCount);
+        }
+
+        Assert.Equal(0, policy.ViewerHiddenSetCount);
     }
 
     /// <summary>A model without layer sets is returned as the same instance, with nothing recorded but the key.</summary>

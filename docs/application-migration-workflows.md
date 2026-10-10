@@ -3783,7 +3783,7 @@ Recorded and working Shared remain the clean exact `56ebdd27`.
 | Archived THAW banks | `2b2d050a`, Shared-backed owning cursor and existing parser/converter | Actual export, child discovery and audition; portable/Windows builds pass | 51 focused passes; two explicit corpus tests and native/real-codec checks open |
 | Audio/Video export presentation | `89c3590d`, existing typed Shared presenter | Actual native panes; Windows build passes | Introduced findings: zero; inherited debt and native interaction open |
 | PVR mips | `659dcb02`, complete authored square twiddled/VQ chain | Existing Shared native mip selector; portable/Windows builds pass | 24 focused passes; native selector and wider game fidelity open |
-| Bitmap export presentation | Reviewed ignored candidate | Unapplied; next coherent adoption | No new build or native qualification |
+| Bitmap export presentation | `05bdbc42`, existing typed Shared presenter | Actual native pane; Windows338/0,36 frozen inputs fixed | No changed-file findings; native interaction open |
 
 [THAW receipt](validation/nmt-thaw-bank-streaming-20261010.md). Full M1–M6,
 TB1–TB6, platform, quality and release work remain open. Dated checkpoints below

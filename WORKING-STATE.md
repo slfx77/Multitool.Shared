@@ -10,10 +10,20 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active implementation (October 10):** Three claimed canonical Bitmap App
-files adopt the pinned Shared export presenter; the affected Full Windows build
-is running. SceneBufferProbe is committed and compiled; native interaction and
-the fresh GPU probe remain queued. No application pin changed.
+**Active implementation (October 10):** Bitmap export presentation is
+committed and compiled; its three App claims are released at this checkpoint.
+Next: extract the existing Shared native status implementation for Texture's
+unchanged parallel export loop. That ignored draft is unclaimed/unapplied and
+requires a deliberate Shared commit/pin adoption. Native interaction remains queued.
+
+**NMT Bitmap export presentation (October 10):** `05bdbc42` adopts
+the pinned Shared native presenter, retaining original ordered conversions,
+source-independent cancellation, completed-row counts, output policies, terminal
+percentages and failed-lease retries. Source/reset/reentry fencing suppresses only
+obsolete local display. Full Windows338/0 passes in311.50s,36 frozen inputs fixed,
+no changed-file findings; inherited debt remains. Shared56ebdd27/staging/README
+are preserved. Native interaction is queued; no unrelated portable checks repeated.
+[Receipt](docs/validation/nmt-bitmap-export-presentation-20261010.md).
 
 **NMT archived THAW bank streaming (October 10):** `2b2d050a`
 uses existing Shared-backed cursors for archived conversion, child discovery and

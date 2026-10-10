@@ -113,6 +113,7 @@ public sealed class DecodedMediaProviderChainTests
         var failure = await Assert.ThrowsAsync<MediaDecoderProvidersDeclinedException>(() =>
             chain.OpenAsync(input, lifetime, TestContext.Current.CancellationToken).AsTask());
         Assert.IsAssignableFrom<NotSupportedException>(failure);
+        Assert.True(failure.IsFinalChainDecline);
         Assert.Equal("No registered media decoder is available for 'movie.vid'.", failure.Message);
         Assert.Equal(Enumerable.Range(0, providerCount), calls);
         Assert.Equal(1, lifetime.Attempts);
@@ -188,6 +189,7 @@ public sealed class DecodedMediaProviderChainTests
         var failure = await Assert.ThrowsAsync<MediaDecoderProvidersDeclinedException>(() =>
             chain.OpenAsync(Input(), lifetime, TestContext.Current.CancellationToken).AsTask());
         Assert.Equal("No registered media decoder is available for 'movie.vid'.", failure.Message);
+        Assert.True(failure.IsFinalChainDecline);
         Assert.Equal(1, lifetime.Attempts);
         Assert.Same(cleanup, failure.Data[DecodedMediaProviderChain.CleanupFailureDataKey]);
         var retirement = Assert.IsAssignableFrom<IAsyncDisposable>(
@@ -197,6 +199,66 @@ public sealed class DecodedMediaProviderChainTests
         Assert.Equal(2, lifetime.Attempts);
         Assert.Same(cleanup, failure.Data[DecodedMediaProviderChain.CleanupFailureDataKey]);
         Assert.Same(retirement, failure.Data[DecodedMediaProviderChain.RetirementDataKey]);
+    }
+
+    /// <summary>A nested marker remains the provider's exact failure and cannot admit compatibility fallback.</summary>
+    /// <param name="sameChain">Whether a composite provider reenters its own chain rather than invoking a separate one.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task NestedProviderDeclineRevokesFallbackWithoutReplacingFailure(bool sameChain)
+    {
+        var input = Input();
+        var outerOwner = new DecodedMediaProviderTestLifetime();
+        var nestedOwner = new DecodedMediaProviderTestLifetime();
+        var insideNested = false;
+        var terminalAtCreation = false;
+        var outerFallthrough = 0;
+        MediaDecoderProvidersDeclinedException? nestedFailure = null;
+        DecodedMediaProviderChain? outer = null;
+        var empty = new DecodedMediaProviderChain([]);
+        outer = new DecodedMediaProviderChain([
+            new DecodedMediaProviderTestProvider("composite", async (actual, token) =>
+            {
+                Assert.Same(input, actual);
+                if (insideNested)
+                {
+                    return null;
+                }
+                insideNested = true;
+                try
+                {
+                    return await (sameChain ? outer! : empty).OpenAsync(actual, nestedOwner, token);
+                }
+                catch (MediaDecoderProvidersDeclinedException failure)
+                {
+                    nestedFailure = failure;
+                    terminalAtCreation = failure.IsFinalChainDecline;
+                    throw;
+                }
+                finally
+                {
+                    insideNested = false;
+                }
+            }),
+            new DecodedMediaProviderTestProvider("later", (_, _) =>
+            {
+                if (!insideNested)
+                {
+                    outerFallthrough++;
+                }
+                return ValueTask.FromResult<IDecodedMediaDecoder?>(null);
+            })
+        ]);
+        var thrown = await Assert.ThrowsAsync<MediaDecoderProvidersDeclinedException>(() =>
+            outer.OpenAsync(input, outerOwner, TestContext.Current.CancellationToken).AsTask());
+        Assert.Same(nestedFailure, thrown);
+        Assert.True(terminalAtCreation);
+        Assert.False(thrown.IsFinalChainDecline);
+        Assert.Equal("No registered media decoder is available for 'movie.vid'.", thrown.Message);
+        Assert.Equal(0, outerFallthrough);
+        Assert.Equal(1, nestedOwner.Attempts);
+        Assert.Equal(1, outerOwner.Attempts);
     }
 
     /// <summary>A provider result arriving with cancellation cannot leak either decoder or prepared input.</summary>

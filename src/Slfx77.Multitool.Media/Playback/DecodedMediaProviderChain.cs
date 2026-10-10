@@ -38,7 +38,7 @@ public sealed class DecodedMediaProviderChain
     /// <param name="inputOwner">The exclusive input lifetime, also released after cancellation, failure or universal decline.</param>
     /// <param name="cancellationToken">Caller opening/priming cancellation, checked before and after each provider.</param>
     /// <returns>An owning decoder suitable for the existing shared decoded-media session.</returns>
-    /// <exception cref="MediaDecoderProvidersDeclinedException">Every registered provider returns null, including an empty chain.</exception>
+    /// <exception cref="MediaDecoderProvidersDeclinedException">Every registered provider returns null, or a provider rethrows a nested marker with revoked eligibility.</exception>
     /// <exception cref="NotSupportedException">An invoked provider reports its own rejection; its original exception is preserved.</exception>
     /// <exception cref="OperationCanceledException">Opening is canceled; the original caller token is retained.</exception>
     /// <remarks>
@@ -58,7 +58,16 @@ public sealed class DecodedMediaProviderChain
             foreach (var provider in _providers)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                decoder = await provider.TryOpenAsync(input, cancellationToken).ConfigureAwait(false);
+                try
+                {
+                    decoder = await provider.TryOpenAsync(input, cancellationToken).ConfigureAwait(false);
+                }
+                catch (MediaDecoderProvidersDeclinedException providerFailure)
+                {
+                    // A composite codec may throw a nested chain's marker. It remains this provider's failure.
+                    providerFailure.MarkProviderFailure();
+                    throw;
+                }
                 cancellationToken.ThrowIfCancellationRequested();
                 if (decoder != null) return new OwnedMediaDecoder(decoder, inputOwner);
             }

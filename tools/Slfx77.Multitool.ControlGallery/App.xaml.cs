@@ -6,6 +6,7 @@ namespace Slfx77.Multitool.ControlGallery;
 public sealed partial class App : Application, IAsyncDisposable
 {
     private Window? _window;
+    private Task? _headlessRun;
 
     /// <summary>Reports terminal exceptions, optionally disables fail-fast, then loads shared resources.</summary>
     /// <remarks>Development diagnostics only. Both handlers observe without marking the exception handled
@@ -75,6 +76,18 @@ public sealed partial class App : Application, IAsyncDisposable
         try
         {
             var arguments = Environment.GetCommandLineArgs();
+            if (arguments.Length > 1 && arguments[1] == "--headless-media-admission")
+            {
+                if (arguments.Length != 4)
+                {
+                    Console.Error.WriteLine("Usage: --headless-media-admission <new-report.json> <existing-fixture-directory>");
+                    Environment.ExitCode = 1;
+                    Exit();
+                    return;
+                }
+                _headlessRun = RunHeadlessMediaAdmissionAsync(arguments[2], arguments[3]);
+                return;
+            }
             _window = arguments.Length == 3 && arguments[1] == "--native-dialogue-probe"
                 ? new NativeDialogueProbeWindow(arguments[2])
                 : arguments.Length == 3 && arguments[1] == "--layer-selection-probe"
@@ -181,6 +194,35 @@ public sealed partial class App : Application, IAsyncDisposable
         }
     }
 
-    /// <summary>Drains the owned window's shared settings and preview lifetime when the gallery is retired.</summary>
-    public ValueTask DisposeAsync() => (_window as IAsyncDisposable)?.DisposeAsync() ?? ValueTask.CompletedTask;
+    /// <summary>Retains the windowless operation before native work begins and exits only after its report and drain finish.</summary>
+    /// <param name="reportPath">The fresh report path supplied by the explicit headless command.</param>
+    /// <param name="fixtureDirectory">The existing owned media fixture directory.</param>
+    /// <returns>Completion after the actual admission operation reports a result and requests application exit.</returns>
+    private async Task RunHeadlessMediaAdmissionAsync(string reportPath, string fixtureDirectory)
+    {
+        // Publish _headlessRun before report creation or native callbacks can reenter application retirement.
+        await Task.Yield();
+        try
+        {
+            var probe = new HeadlessMediaAdmissionProbe(reportPath, fixtureDirectory);
+            Environment.ExitCode = await probe.RunAsync();
+        }
+        catch (Exception error)
+        {
+            Environment.ExitCode = 1;
+            Console.Error.WriteLine(error);
+        }
+        finally
+        {
+            Exit();
+        }
+    }
+
+    /// <summary>Drains the accepted headless operation or the original window's preview/settings lifetime.</summary>
+    /// <returns>The existing operation's completion without creating another shutdown owner.</returns>
+    public ValueTask DisposeAsync()
+    {
+        if (_headlessRun is { } run) return new ValueTask(run);
+        return (_window as IAsyncDisposable)?.DisposeAsync() ?? ValueTask.CompletedTask;
+    }
 }

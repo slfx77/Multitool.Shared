@@ -25,6 +25,7 @@ internal sealed class NativeFileMediaProbeWindow : Window, IAsyncDisposable
     private readonly bool _audioArtworkOnly;
     private readonly ContentControl _root = new() { Padding = new Thickness(16) };
     private readonly WindowLifetime _lifetime;
+    private readonly NativeMediaAdmissionChecks _admission;
     private readonly CancellationTokenSource _shutdown = new(TimeSpan.FromSeconds(90));
     private readonly JsonArray _checks = [];
     private readonly List<string> _failures = [];
@@ -44,6 +45,7 @@ internal sealed class NativeFileMediaProbeWindow : Window, IAsyncDisposable
         _reportPath = Path.GetFullPath(reportPath);
         _fixtureDirectory = Path.GetFullPath(fixtureDirectory);
         _audioArtworkOnly = audioArtworkOnly;
+        _admission = new NativeMediaAdmissionChecks(_fixtureDirectory, Check, _shutdown.Token);
         using (File.Open(_reportPath, FileMode.CreateNew, FileAccess.Write, FileShare.Read)) { }
         _root.Content = new TextBlock { Text = audioArtworkOnly
             ? "Checking native audio artwork, caching and input retirement."
@@ -91,10 +93,10 @@ internal sealed class NativeFileMediaProbeWindow : Window, IAsyncDisposable
             await CheckFailureAsync("malformed.mp4");
             await CheckFailureAsync("unsupported.txt");
             await CheckCancellationAsync();
-            await CheckWindowsFirstAsync("tone.wav");
-            await CheckWindowsFirstAsync("short.mp4");
-            await CheckWindowsFirstCancellationAsync();
-            await CheckWindowsFirstMissingInputAsync();
+            await _admission.CheckWindowsFirstAsync("tone.wav");
+            await _admission.CheckWindowsFirstAsync("short.mp4");
+            await _admission.CheckWindowsFirstCancellationAsync();
+            await _admission.CheckWindowsFirstMissingInputAsync();
             if (File.Exists(Fixture("unsupported-by-Windows.nut")))
             {
                 await CheckFfmpegFallbackAsync();
@@ -174,72 +176,6 @@ internal sealed class NativeFileMediaProbeWindow : Window, IAsyncDisposable
         await ExpectCancellationAsync("poster-pre-cancellation",
             async () => { _ = await NativeFileVideoPoster.ReadAsync(path, 64, canceled.Token); }, canceled.Token);
         CheckReleased(path, "poster-cancellation-releases-input");
-    }
-
-    /// <summary>Uses actual Windows admission while a provider that throws on invocation proves that no fallback was consulted.</summary>
-    /// <param name="file">An existing WAV or H.264 fixture already verified by the native probe.</param>
-    /// <returns>Completion after prepared-source and input-owner retirement.</returns>
-    private async Task CheckWindowsFirstAsync(string file)
-    {
-        var path = Fixture(file);
-        var provider = new NativeMediaProbeDecoderProvider();
-        var owner = new NativeMediaProbeInputOwner(path);
-        await using (var prepared = await WindowsFirstMediaInput.CreateAsync(new MediaDecoderInput(path, file), new MediaInputOwner(owner),
-            new DecodedMediaProviderChain([provider]), _shutdown.Token))
-        {
-            Check(file + "-windows-first-retains-owner", owner.Disposals == 0);
-            Check(file + "-windows-first-skips-decoders", provider.Calls == 0);
-        }
-        Check(file + "-windows-first-releases-owner-once", owner.Disposals == 1);
-        CheckReleased(path, file + "-windows-first-releases-file");
-    }
-
-    /// <summary>Checks transferred ownership and provider isolation on cancellation before native opening.</summary>
-    /// <returns>Completion after cancellation preserves its token and releases the real held input.</returns>
-    private async Task CheckWindowsFirstCancellationAsync()
-    {
-        using var canceled = new CancellationTokenSource();
-        canceled.Cancel();
-        var path = Fixture("tone.wav");
-        var provider = new NativeMediaProbeDecoderProvider();
-        var owner = new NativeMediaProbeInputOwner(path);
-        await ExpectCancellationAsync("windows-first-pre-cancellation", async () =>
-        {
-            await using var unexpected = await WindowsFirstMediaInput.CreateAsync(new MediaDecoderInput(path, "tone.wav"),
-                new MediaInputOwner(owner), new DecodedMediaProviderChain([provider]), canceled.Token);
-        }, canceled.Token);
-        Check("windows-first-cancellation-skips-decoders", provider.Calls == 0);
-        Check("windows-first-cancellation-releases-owner-once", owner.Disposals == 1);
-        CheckReleased(path, "windows-first-cancellation-releases-file");
-    }
-
-    /// <summary>Requires a missing native input to remain an operational error without invoking another codec provider.</summary>
-    /// <returns>Completion after the independently retained source-owner handle is released.</returns>
-    private async Task CheckWindowsFirstMissingInputAsync()
-    {
-        const string missingName = "missing-input.native-probe";
-        var missing = Fixture(missingName);
-        if (File.Exists(missing)) throw new InvalidOperationException("The missing-input fixture path unexpectedly exists.");
-        var retainedPath = Fixture("tone.wav");
-        var owner = new NativeMediaProbeInputOwner(retainedPath);
-        var provider = new NativeMediaProbeDecoderProvider();
-        try
-        {
-            await using var unexpected = await WindowsFirstMediaInput.CreateAsync(new MediaDecoderInput(missing, missingName),
-                new MediaInputOwner(owner), new DecodedMediaProviderChain([provider]), _shutdown.Token);
-            Check("windows-first-missing-file-is-operational", false);
-        }
-        catch (Exception error) when (error is not NativeMediaUnsupportedException &&
-            (error.HResult is unchecked((int)0x80070002) or unchecked((int)0x80070003) ||
-             error.InnerException?.HResult is unchecked((int)0x80070002) or unchecked((int)0x80070003)))
-        {
-            Check("windows-first-missing-file-is-operational", true,
-                new JsonObject { ["exception"] = error.GetType().FullName, ["hresult"] = error.HResult,
-                    ["extendedHresult"] = error.InnerException?.HResult });
-        }
-        Check("windows-first-missing-file-skips-decoders", provider.Calls == 0);
-        Check("windows-first-missing-file-releases-owner-once", owner.Disposals == 1);
-        CheckReleased(retainedPath, "windows-first-missing-file-releases-held-owner");
     }
 
     /// <summary>Exercises real FFmpeg fallback only when the explicitly optional native-unsupported NUT fixture is supplied.</summary>

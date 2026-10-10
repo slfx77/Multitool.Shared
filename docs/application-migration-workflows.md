@@ -3776,15 +3776,16 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current migration (October 10)
 
-Recorded and working Shared are the clean exact `b027c8e2`. Its scoped
-status adoption adds growing-plan counts and live application-catalog captions,
-retaining the prior disposal fix and five processed-caption keys unchanged.
-Other rendering/portable/dependency content remains at the earlier `56ebdd27`
-tree. Earlier receipt pins below identify their historical source.
+Recorded and working Shared are the clean exact `3767732e`. Two successive
+backports through `019aef03` change only the two tested Media provider-decline
+runtime files overall from `b027c8e2`; all other
+pinned bytes, including earlier status adoption and rendering/dependencies,
+remain unchanged. Earlier receipt pins below identify their historical source.
 
 | Component | Implementation | Consumer integration | Acceptance |
 | --- | --- | --- | --- |
-| Structured provider decline | Shared `4c82ead9`, final all-null typed marker; legacy text/base/ownership retained | Full Media build 687/0, 45 focused cases pass; NMT remains exact b027c8e2 without this API | Five scoped inherited findings verified against baseline, zero introduced; consumer fallback is draft; no native/codec/fidelity/release inference |
+| Initial provider-decline fallback | NMT `558f9ee6`, existing conversion/cache inside initial native factory | Exact `3767732e`, historical Windows979/0; final Full 979/0, 167 fixed inputs, 0 inherited controller findings/zero introduced | Initial ffmpeg-only mechanism implemented; actual codec/native checks and late recovery remain open |
+| Structured provider decline | Shared `ebfeeda9`, origin-qualified final-null marker; nested/same-chain propagation revokes eligibility, retaining identity | Full Media 687/0, 47 focused passes; two runtime files adopted at `3767732e` | Five scoped inherited findings/zero introduced; initial consumer mechanism integrated, native/codec/late-fallback/fidelity/release acceptance open |
 | Original-container video preview | NMT `4f239fe3`, existing Shared Windows-first content-qualified SFD/Bink route | Exact `b027c8e2` unchanged; attempt1 failure and attempt2 339/0 with four repaired findings retained; final App-only Windows 335/0, 166 fixed inputs, seven unchanged references, zero final controller findings | No new test/native execution; ffmpeg-only/no-ffprobe, audio/tracks/seek/sizing/source/retirement/fidelity/release remain open |
 | Unpack presentation | Shared `5ef99bf9`, same native status with growing plans and caller catalog; no new catalog keys | NMT `b4fd9f84`, exact `b027c8e2`; initial Full Windows 983/0 with repaired CA1859; final App-only 335/0, 166 fixed inputs, 7 unchanged references, zero final affected-file findings | Original recursive/retry/percentage/error/cancel/drain policies retained; native growing discovery, source/language/fault/retirement and fidelity acceptance open; no portable or GUI test claim |
 | Archive Extractor presentation | Shared `3ac98080`, one native coalescing status and independent percentages; Dispose fix included | NMT `f73f797f`, exact `c2d87999`; tests-only620/0, initial Windows982/0, final App338/0, 43 focused passes | Immediate shutdown fence built with nine unchanged references; zero affected-file findings; actual native source/language/cancel/reentry/retirement acceptance open; Unpack adoption recorded in its own row |
@@ -3799,7 +3800,7 @@ tree. Earlier receipt pins below identify their historical source.
 | Scripts export presentation | NMT `87a67ed2`, pinned shared native counts/captions/coalescer | Actual pane; Windows App338/0, exact94bf7f9d; six unchanged references reused | Zero introduced findings; native counts/source/cancel/language/reentry/retirement checks and callback-retention gap remain open |
 | Strict static DFF native admission | NMT `35adee26`, existing copier/presenter/cache with additive source facts | Actual Models and thumbnail routes; portable929/0, Windows338/0, exact94bf7f9d | 130 focused passes, zero failures, one explicit corpus test unrun; native and real DFF open; BinMesh/textured/effect/animated cases retain compatibility |
 
-[Unpack receipt](validation/nmt-unpack-export-presentation-20261010.md). [Video receipt](validation/nmt-native-container-playback-20261010.md). [Shared provider receipt](validation/media-provider-decline-20261010.md). NMT fallback remains an ignored draft, unclaimed and unapplied; no consumer pin changes. Initial-factory fallback and late-native decline/retirement require separate integration and focused acceptance.
+[Unpack receipt](validation/nmt-unpack-export-presentation-20261010.md). [Video receipt](validation/nmt-native-container-playback-20261010.md). [Shared provider receipt](validation/media-provider-decline-20261010.md). [Initial fallback receipt](validation/nmt-initial-provider-decline-20261010.md). Initial ffmpeg-only fallback is implemented but actual codec/native checks remain open. Next are the separately claimed Gallery headless admission checks, pending qualification with no runtime result claimed here. Late-native provider decline and retirement recovery still require a separate owning fallback contract; no late-fallback implementation or complete playback qualification is claimed.
 
 [THAW receipt](validation/nmt-thaw-bank-streaming-20261010.md). Full M1–M6,
 TB1–TB6, platform, quality and release work remain open. Dated checkpoints below

@@ -64,9 +64,19 @@ the new exception file has no findings. Full inherited debt and native/fidelity 
 NMT stays at exact clean `b027c8e2`; this Shared checkpoint does not adopt the API there.
 [Receipt](docs/validation/media-provider-decline-20261010.md).
 
-**Active implementation (October 10):** The THREE Media provider-decline claims are released.
-NMT fallback remains an ignored draft, unclaimed and unapplied; no consumer pin changes. Initial-factory fallback and late-native decline/retirement require separate integration and focused acceptance.
-Peer claims/raw bytes remain preserved; M1-M6/TB1-TB6/platform/release remains open; no R6 freeze.
+**NMT initial provider-decline fallback (October 10):** `558f9ee6` adopts clean exact Shared `3767732e`
+through two successive backports affecting only two runtime files overall. Clean origin-qualified initial decline reuses the original FFmpeg
+preview conversion/cache and native owner; failed cleanup and other failures retain their existing paths.
+Initial Full Windows 979/0 remains historical; final Full 979/0 qualifies the hardened marker/consumer check.
+167 final inputs fixed, 0 inherited controller findings and zero introduced. Shared origin 687/0
+and 47 focused passes include nested/same-chain propagation; five Shared inherited findings/zero introduced remain.
+Original source/staging/cancel/output/CLI policies and inherited staging/README remain.
+[Receipt](docs/validation/nmt-initial-provider-decline-20261010.md).
+
+**Active implementation (October 10):** The THREE canonical Media and TWO NMT controller/gitlink claims are released.
+The FOUR Gallery paths remain claimed and applied: `tools/Slfx77.Multitool.ControlGallery/App.xaml.cs`, `tools/Slfx77.Multitool.ControlGallery/NativeFileMediaProbeWindow.cs`, `tools/Slfx77.Multitool.ControlGallery/NativeMediaAdmissionChecks.cs`, `tools/Slfx77.Multitool.ControlGallery/HeadlessMediaAdmissionProbe.cs`. Their separate headless admission gate remains pending qualification; no runtime result is claimed here.
+Initial ffmpeg-only fallback is implemented but actual codec/native checks remain open. Next are the separately claimed Gallery headless admission checks, pending qualification with no runtime result claimed here. Late-native provider decline and retirement recovery still require a separate owning fallback contract; no late-fallback implementation or complete playback qualification is claimed.
+Peer claims/raw bytes remain preserved; full M1-M6/TB1-TB6/platform/release remains open; no R6 freeze.
 
 **NMT bounded ZIP/DTRZ reads (October 10):** `9cf15d99` uses existing Shared
 snapshots and one exact-size codec adapter for ZIP/DTRZ Deflate and existing PKR

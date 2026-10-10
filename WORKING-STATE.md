@@ -10,7 +10,30 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current NMT TRG/PKR streaming checkpoint (October 9):** Runtime **f1097a6b**
+**Current NMT nested PKR streaming checkpoint (October 9):** Runtime **6f901ecb**
+extends the existing bounded PKR snapshot to compressed nested/in-memory entries.
+`BufferArchiveFileSystem.OpenRead` borrows the exact retained compressed slice,
+then returns an independently owned decoded snapshot; no second stored-entry or
+full decoded managed array is created on this route. Parent-container/index bytes,
+weak-cache reloads, `ReadEntry` arrays, raw entries, companions and other codec
+backends remain. Exact clean recorded/working Shared **56ebdd27** is unchanged.
+Full portable **939/0**, Windows **338/0**;
+**63 focused passes/0 failures/0 skipped**,
+**0 explicitly not run**. Two source/test paths, six unchanged dependencies
+and 29 locks stayed fixed; source/consumer/test/Windows payload correspondence is recorded.
+No final scoped findings; inherited diagnostic debt remains.
+No GUI, original-game archive fidelity, global memory/performance, clean recursive,
+Linux/macOS publish or release acceptance is claimed. Other formats' buffered read
+fallbacks, QB whole-payload parsing, BON1 decoded surfaces/encoder workspace and
+eager DDX texture-companion dictionaries remain; DDX extraction is already bounded.
+Full M1-M6/TB1-TB6 and deferred application acceptance remain active.
+[Receipt](docs/validation/nmt-nested-pkr-streams-20261009.md).
+
+**Inherited test paths checkpoint:** NMT3f6109bc preserves182 path-only
+substitutions in98 tests; assertions and control flow are unchanged. All18
+renamed folders exist. Corpus artifact identity and wider acceptance remain open.
+
+**Previous NMT TRG/PKR streaming checkpoint (October 9):** Runtime **f1097a6b**
 reuses pinned Shared bounded snapshots for forward-only TRG encoded input and
 compressed disk-backed PKR decoded input. Exact clean recorded/working Shared
 **56ebdd27** is unchanged. Seekable TRG input still parses directly; cancellation

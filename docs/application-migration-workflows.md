@@ -9,7 +9,17 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-**Neversoft TRG/PKR streaming — October 9:** `f1097a6b` adopts existing
+**Neversoft nested PKR streams — October 9:** `6f901ecb` extends the existing
+bounded PKR snapshot to compressed nested/in-memory OpenRead, borrowing retained
+stored bytes instead of allocating another stored-entry/decoded array. Parent
+container/index memory, weak-cache reloads, byte APIs and other codec routes remain.
+Clean exact pin `56ebdd27` is unchanged. Full portable 939/0,
+Windows 338/0 and 63 focused passes qualify only this scope;
+0 skipped/0 explicitly not run remain recorded. GUI, game-fidelity,
+other buffering, platform, quality/licensing and release acceptance remain open.
+[Current source/evidence](../WORKING-STATE.md).
+
+**Previous Neversoft TRG/PKR streaming — October 9:** `f1097a6b` adopts existing
 Shared bounded staging at unchanged clean pin `56ebdd27`. Forward-only TRG encoded
 input and disk-backed compressed PKR decoded input avoid entry-sized staging arrays;
 parsers, original byte paths, source owners, occurrence, eager size admission,

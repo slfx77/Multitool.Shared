@@ -79,7 +79,7 @@ public sealed class DecodedMediaProviderChainTests
     {
         var empty = new DecodedMediaProviderChain([]);
         var declined = new DecodedMediaProviderTestLifetime();
-        await Assert.ThrowsAsync<NotSupportedException>(() =>
+        await Assert.ThrowsAsync<MediaDecoderProvidersDeclinedException>(() =>
             empty.OpenAsync(Input(), declined, TestContext.Current.CancellationToken).AsTask());
         Assert.Equal(1, declined.Attempts);
         using var cancellation = new CancellationTokenSource();
@@ -89,6 +89,114 @@ public sealed class DecodedMediaProviderChainTests
             empty.OpenAsync(null!, canceled, cancellation.Token).AsTask());
         Assert.Equal(cancellation.Token, failure.CancellationToken);
         Assert.Equal(1, canceled.Attempts);
+    }
+
+    /// <summary>Only complete null admission produces the structured decline while preserving the legacy message and base contract.</summary>
+    /// <param name="providerCount">The number of registered providers explicitly declining in order.</param>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    public async Task UniversalDeclineHasSpecificTypeAndLegacyMessage(int providerCount)
+    {
+        var input = Input();
+        var calls = new List<int>();
+        var providers = Enumerable.Range(0, providerCount).Select(index =>
+            new DecodedMediaProviderTestProvider($"provider{index}", (actual, token) =>
+            {
+                Assert.Same(input, actual);
+                Assert.Equal(TestContext.Current.CancellationToken, token);
+                calls.Add(index);
+                return ValueTask.FromResult<IDecodedMediaDecoder?>(null);
+            }));
+        var lifetime = new DecodedMediaProviderTestLifetime();
+        var chain = new DecodedMediaProviderChain(providers);
+        var failure = await Assert.ThrowsAsync<MediaDecoderProvidersDeclinedException>(() =>
+            chain.OpenAsync(input, lifetime, TestContext.Current.CancellationToken).AsTask());
+        Assert.IsAssignableFrom<NotSupportedException>(failure);
+        Assert.Equal("No registered media decoder is available for 'movie.vid'.", failure.Message);
+        Assert.Equal(Enumerable.Range(0, providerCount), calls);
+        Assert.Equal(1, lifetime.Attempts);
+        Assert.False(failure.Data.Contains(DecodedMediaProviderChain.RetirementDataKey));
+    }
+
+    /// <summary>A provider's identical-message unsupported error keeps its identity and blocks fallback even if input retirement fails.</summary>
+    /// <param name="cleanupFails">Whether the first input release fails and requires an explicit retry.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ProviderUnsupportedErrorNeverBecomesUniversalDecline(bool cleanupFails)
+    {
+        var original = new NotSupportedException("No registered media decoder is available for 'movie.vid'.");
+        var cleanup = new IOException("input remains retained");
+        var calls = new List<string>();
+        var lifetime = new DecodedMediaProviderTestLifetime(attempt =>
+        {
+            if (cleanupFails && attempt == 1)
+            {
+                throw cleanup;
+            }
+        });
+        var chain = new DecodedMediaProviderChain([
+            new DecodedMediaProviderTestProvider("recognized", (_, _) =>
+            {
+                calls.Add("recognized");
+                throw original;
+            }),
+            new DecodedMediaProviderTestProvider("unused", (_, _) =>
+            {
+                calls.Add("unused");
+                throw new InvalidOperationException("Unexpected fallback after a provider exception.");
+            })
+        ]);
+        var failure = await Record.ExceptionAsync(() =>
+            chain.OpenAsync(Input(), lifetime, TestContext.Current.CancellationToken).AsTask());
+        Assert.Same(original, failure);
+        Assert.IsType<NotSupportedException>(failure);
+        Assert.Collection(calls, value => Assert.Equal("recognized", value));
+        Assert.Equal(1, lifetime.Attempts);
+        if (cleanupFails)
+        {
+            Assert.Same(cleanup, original.Data[DecodedMediaProviderChain.CleanupFailureDataKey]);
+            var retirement = Assert.IsAssignableFrom<IAsyncDisposable>(
+                original.Data[DecodedMediaProviderChain.RetirementDataKey]);
+            Assert.Same(lifetime, retirement);
+            await retirement.DisposeAsync();
+            Assert.Equal(2, lifetime.Attempts);
+            Assert.Collection(calls, value => Assert.Equal("recognized", value));
+            Assert.Same(cleanup, original.Data[DecodedMediaProviderChain.CleanupFailureDataKey]);
+        }
+        else
+        {
+            Assert.False(original.Data.Contains(DecodedMediaProviderChain.CleanupFailureDataKey));
+            Assert.False(original.Data.Contains(DecodedMediaProviderChain.RetirementDataKey));
+        }
+    }
+
+    /// <summary>Failed retirement does not replace the structured decline and leaves the exact input owner available for retry.</summary>
+    [Fact]
+    public async Task UniversalDeclineRetainsFailedInputRetirement()
+    {
+        var cleanup = new IOException("input remains retained");
+        var lifetime = new DecodedMediaProviderTestLifetime(attempt =>
+        {
+            if (attempt == 1)
+            {
+                throw cleanup;
+            }
+        });
+        var chain = new DecodedMediaProviderChain([]);
+        var failure = await Assert.ThrowsAsync<MediaDecoderProvidersDeclinedException>(() =>
+            chain.OpenAsync(Input(), lifetime, TestContext.Current.CancellationToken).AsTask());
+        Assert.Equal("No registered media decoder is available for 'movie.vid'.", failure.Message);
+        Assert.Equal(1, lifetime.Attempts);
+        Assert.Same(cleanup, failure.Data[DecodedMediaProviderChain.CleanupFailureDataKey]);
+        var retirement = Assert.IsAssignableFrom<IAsyncDisposable>(
+            failure.Data[DecodedMediaProviderChain.RetirementDataKey]);
+        Assert.Same(lifetime, retirement);
+        await retirement.DisposeAsync();
+        Assert.Equal(2, lifetime.Attempts);
+        Assert.Same(cleanup, failure.Data[DecodedMediaProviderChain.CleanupFailureDataKey]);
+        Assert.Same(retirement, failure.Data[DecodedMediaProviderChain.RetirementDataKey]);
     }
 
     /// <summary>A provider result arriving with cancellation cannot leak either decoder or prepared input.</summary>

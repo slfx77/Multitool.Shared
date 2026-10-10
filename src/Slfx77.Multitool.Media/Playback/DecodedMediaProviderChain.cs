@@ -38,7 +38,8 @@ public sealed class DecodedMediaProviderChain
     /// <param name="inputOwner">The exclusive input lifetime, also released after cancellation, failure or universal decline.</param>
     /// <param name="cancellationToken">Caller opening/priming cancellation, checked before and after each provider.</param>
     /// <returns>An owning decoder suitable for the existing shared decoded-media session.</returns>
-    /// <exception cref="NotSupportedException">Every registered provider declines the input.</exception>
+    /// <exception cref="MediaDecoderProvidersDeclinedException">Every registered provider returns null, including an empty chain.</exception>
+    /// <exception cref="NotSupportedException">An invoked provider reports its own rejection; its original exception is preserved.</exception>
     /// <exception cref="OperationCanceledException">Opening is canceled; the original caller token is retained.</exception>
     /// <remarks>
     ///     Malformed input and I/O failures propagate without trying another provider. If cleanup itself fails,
@@ -62,8 +63,7 @@ public sealed class DecodedMediaProviderChain
                 if (decoder != null) return new OwnedMediaDecoder(decoder, inputOwner);
             }
 
-            throw new NotSupportedException(
-                $"No registered media decoder is available for '{input.OriginalFileName}'.");
+            throw new MediaDecoderProvidersDeclinedException(input.OriginalFileName);
         }
         catch (Exception failure)
         {

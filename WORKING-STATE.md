@@ -10,7 +10,9 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active implementation (October 10):** NMT `d6f81be9`, unchanged exact Shared `3a0ea1e2`. One Scripts path claim released. Continue remaining common adoption and native acceptance; full M1-M6/TB1-TB6 remains active, no R6 freeze.
+**Active implementation (October 10):** NMT `7728f9c6`, unchanged exact Shared `3a0ea1e2`. Six headerless audio claims released. Continue remaining common adoption and native acceptance; full M1-M6/TB1-TB6 remains active, no R6 freeze.
+
+**Bounded headerless VAG/KVAG admission (October 10):** NMT `7728f9c6`, unchanged exact Shared `3a0ea1e2`. GUI/CLI discovery shares bounded complete-input admission, retaining codec/alignment/metadata and source ownership rules. Full runtime 1362/0, repaired Tests-only 620/0, App-only Windows 335/0 and 101 focused passes; 103 named inputs, six unchanged Shared references and zero introduced scoped findings. Native/real-game/OS storage acceptance and the full program remain open. [Evidence](docs/validation/nmt-vag-source-probe-20261010.json).
 
 **Scripts terminal callback fence (October 10):** NMT `d6f81be9`; unchanged clean Shared `3a0ea1e2`. Existing worker-row generation closes before awaited input retirement. Confirmed completed/canceled rows, counts, jobs, leases and cleanup retries remain. App-only Full 335/0, 91 fixed inputs and six unchanged Shared references; zero introduced scoped findings. Delayed native dispatcher/retirement acceptance remains open. [Evidence](docs/validation/nmt-script-terminal-fence-20261010.json).
 

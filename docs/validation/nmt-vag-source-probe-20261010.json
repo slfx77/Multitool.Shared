@@ -1,0 +1,306 @@
+{
+  "component": "Bounded headerless VAG/KVAG source admission",
+  "nmtSource": "7728f9c66cb6e4ead60a21f97b30a6568bd94e6f",
+  "sharedPin": "3a0ea1e2cd9fa22a9356cd8e8e14375d64225877",
+  "implementation": "Existing Shared-backed owning cursor and bounded complete-input drain replace GUI/CLI discovery payload arrays",
+  "consumerIntegration": "Actual portable Core/CLI and affected Windows application compile; focused actual runner passes",
+  "acceptance": "Bounded managed checks pass; native, real-game, OS storage and release acceptance remain open",
+  "sources": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/VagDecoder.cs",
+      "builtSha256": "71ce4a1814085a3509b721e3831d07953d7e02eb5fad51d068b5d327f7ec4585",
+      "committedSha256": "a945b05596b45e50da7f6aa00b039fccd879a70def254049b29a480446e97617",
+      "normalizedEqual": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/KvagAudio.cs",
+      "builtSha256": "517ab74e1e700667d44fdf88dfe30239e171e0097cb876e108677f820fc61c5b",
+      "committedSha256": "5e6b2164ac5c5e668b00fcb4e2f47fc76230437687c25ed805e531832a5cde89",
+      "normalizedEqual": true
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs",
+      "builtSha256": "77e3592b41e7a02dc4fbe28a7ea4a09b58b3059b80dfdb542f9df13200a6b097",
+      "committedSha256": "77e3592b41e7a02dc4fbe28a7ea4a09b58b3059b80dfdb542f9df13200a6b097",
+      "normalizedEqual": true
+    },
+    {
+      "path": "src/NeversoftMultitool/CLI/AudioCommand.cs",
+      "builtSha256": "03860a378e9f92174f3fc386d7043f3c92bb3dbf07f76b4ba3e68343fe79d7af",
+      "committedSha256": "d0b6d1ce7519cfeae187def3e7b88efbd92940692bec801c03e8c6e1b8c26f6e",
+      "normalizedEqual": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WiiDspRoutingSourceContractTests.cs",
+      "builtSha256": "6738e466a417843aaa0e0a29e3ab53039bc330a3bf9388cf61ff74379561dea1",
+      "committedSha256": "d20a6571f87954121a952518b77766d7cd3e5617abc34378790aef229572fe4c",
+      "normalizedEqual": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagSourceProbeTests.cs",
+      "builtSha256": "f0bbe290fdb5bdbea443987341b4de0f8c6d99ecb04af00f2d74c297b87a82d2",
+      "committedSha256": "6f56cf9fc38289f107ddefd1dbb2922c5887e97df8100dbec6b2ad890ebf0269",
+      "normalizedEqual": true
+    }
+  ],
+  "portableBuild": {
+    "receipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-vag-source-probe-draft-20261010\\drivers\\portable-attempt1.json",
+    "receiptSha256": "7f2aa00ec336dadabf3d7d30aa19f74125b32b29deb977a8e40f36dca3028508",
+    "warnings": 1362,
+    "errors": 0,
+    "seconds": 339.289747,
+    "arguments": [
+      "-NoProfile",
+      "-File",
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+      "-Project",
+      "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+      "-Configuration",
+      "Release",
+      "-AnalyzerProfile",
+      "Full",
+      "-MaxNodes",
+      "1",
+      "-ShutdownAfter",
+      "-Framework",
+      "net10.0",
+      "-Property",
+      "Platform=AnyCPU",
+      "-BuildArgs",
+      "--no-restore"
+    ],
+    "baselineLog": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\pre-snapshot-20261010\\nmt-build-attempt1.log.gz",
+    "baselineLogSha256": "9bbfea1553d9450e29832e7c369fe905eade3e03cf3c368aef5d95112c211d73",
+    "baselineCommit": "57cba4f6935a65e1ee3be0a1ab50222d433ac1c9",
+    "unchangedScopedFindings": [],
+    "introducedScopedFindings": []
+  },
+  "testsOnlyBuild": {
+    "receipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-vag-source-probe-draft-20261010\\drivers\\portable-attempt2.json",
+    "receiptSha256": "126a0fbf8c7c7fefe277e6ab3ca576008e283e66a2949bb6ed65ff61fce9e5de",
+    "warnings": 620,
+    "errors": 0,
+    "seconds": 133.4634384,
+    "arguments": [
+      "-NoProfile",
+      "-File",
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+      "-Project",
+      "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+      "-Configuration",
+      "Release",
+      "-AnalyzerProfile",
+      "Full",
+      "-MaxNodes",
+      "1",
+      "-ShutdownAfter",
+      "-Framework",
+      "net10.0",
+      "-Property",
+      "Platform=AnyCPU;BuildProjectReferences=false",
+      "-BuildArgs",
+      "--no-restore"
+    ],
+    "baselineLog": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\pre-snapshot-20261010\\nmt-build-attempt1.log.gz",
+    "baselineLogSha256": "9bbfea1553d9450e29832e7c369fe905eade3e03cf3c368aef5d95112c211d73",
+    "baselineCommit": "57cba4f6935a65e1ee3be0a1ab50222d433ac1c9",
+    "unchangedScopedFindings": [],
+    "introducedScopedFindings": []
+  },
+  "windowsBuild": {
+    "receipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-vag-source-probe-draft-20261010\\drivers\\windows-attempt1.json",
+    "receiptSha256": "8b81144b2c079599c9b453e32a0b2408d655e71f52be7df179a749092d41ab1d",
+    "warnings": 335,
+    "errors": 0,
+    "seconds": 304.9698453,
+    "arguments": [
+      "-NoProfile",
+      "-File",
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+      "-Project",
+      "src/NeversoftMultitool/NeversoftMultitool.csproj",
+      "-Configuration",
+      "Release",
+      "-AnalyzerProfile",
+      "Full",
+      "-MaxNodes",
+      "1",
+      "-ShutdownAfter",
+      "-Framework",
+      "net10.0-windows10.0.19041.0",
+      "-Property",
+      "Platform=x64;BuildProjectReferences=false",
+      "-BuildArgs",
+      "--no-restore"
+    ],
+    "baselineLog": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-script-retirement-fence-20261010\\nmt-windows-build-attempt1.log.gz",
+    "baselineLogSha256": "7fa56fd05ede2a7435e144e8ba3df9e2aa5770a76b8b9efa65afaa62f6a564e0",
+    "baselineCommit": "57cba4f6935a65e1ee3be0a1ab50222d433ac1c9",
+    "unchangedScopedFindings": [],
+    "introducedScopedFindings": []
+  },
+  "sourceRepair": {
+    "receipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-vag-source-probe-draft-20261010\\source-repair.json",
+    "receiptSha256": "e7e5e65d927e43df03f17667f432f5882249e3b1f2379a5ec18eb794dd7a52ea",
+    "schema": "multitool.nmt-vag-test-repair.v1",
+    "createdUtc": "2026-10-10T22:59:05.111792+00:00",
+    "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WiiDspRoutingSourceContractTests.cs",
+    "productionPath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\WiiDspRoutingSourceContractTests.cs",
+    "beforeSha256": "2044828aaef9825dcfa53e58dd612fc12566ec9642ceb2ba2ab54bac81f462d9",
+    "sha256": "6738e466a417843aaa0e0a29e3ab53039bc330a3bf9388cf61ff74379561dea1",
+    "reason": "Existing DSP wiring test used a direct ReadBytes boundary removed by earlier WAV/WMA/VID streaming. General var data boundary retains the complete DSP branch and every original guard/order assertion. Corrected stale class summary. Runtime unchanged.",
+    "failedReceipt": "drivers/tests-attempt1.json",
+    "failedCase": "WiiDspRoutingSourceContractTests.GuiPreview_KeepsSourceIdentityCancellationAndFailureBeforePublishedWavLookup"
+  },
+  "originalFailedTests": {
+    "receipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-vag-source-probe-draft-20261010\\drivers\\tests-attempt1.json",
+    "receiptSha256": "8ce1ebe3d8221d4061d1eb0733f470c516a1ae44d826f745ce82f68d31508b06",
+    "junit": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-vag-source-probe-draft-20261010\\drivers\\tests-attempt1.junit.xml",
+    "junitSha256": "b6b6fb2d6637b52f29f7ed1e9113614c91b05c30894685ce078d0afc18b53c54",
+    "evidence": {
+      "missingClasses": [],
+      "testCount": 101,
+      "failures": 1,
+      "skips": 0,
+      "error": null
+    }
+  },
+  "originalFrozenManifestSha256": "aa554c8f391b6b61fa0af3ff9bfa9465e90032f2111617ac3ec654a697f68869",
+  "originalFixedInputCount": 99,
+  "tests": {
+    "receipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-vag-source-probe-draft-20261010\\drivers\\tests-attempt2.json",
+    "receiptSha256": "5a81c0cdf6d18b1cfb0c283b8400946eb6cb14aa649d64e0dfdcef43c83644b7",
+    "junit": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-vag-source-probe-draft-20261010\\drivers\\tests-attempt2.junit.xml",
+    "junitSha256": "bee2e35ff4cae3696456f20388cc9c77adbf1369d71f588a2101a688de70911d",
+    "classes": [
+      "NeversoftMultitool.Tests.Core.Formats.Audio.VagSourceProbeTests",
+      "NeversoftMultitool.Tests.Core.Formats.Audio.VagDecoderTests",
+      "NeversoftMultitool.Tests.Core.Formats.Audio.MobileAudioTests",
+      "NeversoftMultitool.Tests.Core.Formats.Audio.SpuStereoMusicStreamTests",
+      "NeversoftMultitool.Tests.Core.Formats.Audio.WiiDspStreamingTests",
+      "NeversoftMultitool.Tests.Core.Formats.Audio.WiiDspRoutingSourceContractTests",
+      "NeversoftMultitool.Tests.CLI.WiiDspCliConversionTests",
+      "NeversoftMultitool.Tests.CLI.AudioCommandTests",
+      "NeversoftMultitool.Tests.CLI.AudioCandidateCancellationTests"
+    ],
+    "passed": 101,
+    "failures": 0,
+    "skips": 0
+  },
+  "frozenManifestSha256": "bcbe188bbe760828c2c543afde701c8b6c7b6c534668478b50d848668b1bcb76",
+  "fixedInputCount": 103,
+  "unchangedReferences": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+      "sha256": "6ad422a95a1d8a7b2426b5da1c77dae943506d223ee3b590c6eefcd7665819ad"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+      "sha256": "8a7a4f03f5739ebb8e69e7c07c6943beee25670453c84365b5ee789a1b94804b"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "c998b3ce01b250b4f6fa6bc24496546020ea5b3f9231fd1a5a378d006c8e7361"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "sha256": "dd1eb11aab5a70a406f60dba3945c431835358f41400ca27ec54dbfea615fe72"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+      "sha256": "7053bdf24290e8f04ff3ecadcde05f7fafcc09e1ae7e7edbc98ae4b0e6711902"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+      "sha256": "e298366e0eb12cba14fd430223a78664dda9a5085a3e1ff89a19bd2937d1125f"
+    }
+  ],
+  "preservedIndexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+  "preservedReadmeSha256": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+  "limitations": [
+    "Managed synthetic source/extent/metadata/cancellation and codec/CLI checks; no new private-corpus or native GUI qualification",
+    "Source discovery reads the complete input through bounded buffers; this does not eliminate every application payload array or scan",
+    "Existing snapshots own nonseekable preparation; real OS temporary-storage/retirement faults remain open",
+    "Playback clocks, codecs, conversion policy and CLI defaults are unchanged; native playback/source replacement acceptance remains separate",
+    "Full M1-M6/TB1-TB6, fidelity, quality, platform publishes and release readiness remain active; no R6 freeze"
+  ],
+  "sourceReview": {
+    "skill": "winui-code-review",
+    "scope": "Six changed VAG paths, reviewed after the affected Windows build",
+    "blockers": [],
+    "findings": "Wii-first routing, cancellation and original failure/owner boundaries retained; no UI binding, theme, control or dispatcher implementation changed",
+    "limitations": "Source review does not qualify native scheduling, playback, source replacement or temporary-storage faults"
+  },
+  "logRetention": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-vag-source-probe-draft-20261010\\drivers\\portable-attempt2.log.gz",
+      "originalBytes": 499693,
+      "originalSha256": "4dc0789a4e50007b032dfe33761f7f5ad74b6fbaecfed7ce40f4bf72f2b964aa",
+      "compressedBytes": 14564,
+      "compressedSha256": "d6da22c4ec29b323f453f0b9d199d9de9e59a91fed2c5daa443ed04b88fba4e7"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-vag-source-probe-draft-20261010\\drivers\\portable-attempt2.stderr.log.gz",
+      "originalBytes": 0,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compressedBytes": 20,
+      "compressedSha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-vag-source-probe-draft-20261010\\drivers\\tests-attempt2.log.gz",
+      "originalBytes": 1792,
+      "originalSha256": "8817eb8a4bfe6cbad69bd4e9f2afc8e4fe0cdbae66776e61e8caaf98a58dbf5b",
+      "compressedBytes": 608,
+      "compressedSha256": "8e12a7efe6cb8d36a6a12cc789fbf0f327d6616f3bb2807679323426e99ce2f9"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-vag-source-probe-draft-20261010\\drivers\\tests-attempt2.stderr.log.gz",
+      "originalBytes": 0,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compressedBytes": 20,
+      "compressedSha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-vag-source-probe-draft-20261010\\drivers\\windows-attempt1.log.gz",
+      "originalBytes": 243322,
+      "originalSha256": "55bb08c3dd8487d6317caab0b69165aefabacbb80471de92e7df00eb734cd679",
+      "compressedBytes": 8814,
+      "compressedSha256": "a57f7ebe89789aae440328261722eaccc86b0e3e71dd3e9aa388c2922de770bb"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-vag-source-probe-draft-20261010\\drivers\\windows-attempt1.stderr.log.gz",
+      "originalBytes": 0,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compressedBytes": 20,
+      "compressedSha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-vag-source-probe-draft-20261010\\drivers\\portable-attempt1.log.gz",
+      "originalBytes": 1037451,
+      "originalSha256": "f846d11c1ceb9e6426b351d3e5a012ac233938537f561b116a139edcd9bf3ae1",
+      "compressedBytes": 41196,
+      "compressedSha256": "5563aa810cefce50cff576c8e3c0644dc242f63a27e337c307f1ebe77ebcc977"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-vag-source-probe-draft-20261010\\drivers\\portable-attempt1.stderr.log.gz",
+      "originalBytes": 0,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compressedBytes": 20,
+      "compressedSha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-vag-source-probe-draft-20261010\\drivers\\tests-attempt1.log.gz",
+      "originalBytes": 2979,
+      "originalSha256": "90be96d9edbb96883b63dbf56b3e1d669c83325395dc096235279ebcb46e02fd",
+      "compressedBytes": 999,
+      "compressedSha256": "6e48d293a0a855c1ad3fa308e4956541fccdfc02a7ffd1c5ce7593a72ca6772d"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-vag-source-probe-draft-20261010\\drivers\\tests-attempt1.stderr.log.gz",
+      "originalBytes": 0,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compressedBytes": 20,
+      "compressedSha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    }
+  ]
+}

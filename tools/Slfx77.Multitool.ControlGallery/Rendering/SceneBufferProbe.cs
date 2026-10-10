@@ -17,6 +17,7 @@ internal sealed class SceneBufferProbe : IDisposable
     private readonly NativeViewportProbeTrace _trace;
     private readonly string _output;
     private readonly Direct3D12Graphics _graphics;
+    private readonly Direct3D12Trace _nativeTrace;
     private readonly RetiredResourceDisposal _cleanup = new();
     private Direct3D12Surface? _left;
     private Direct3D12Surface? _right;
@@ -34,7 +35,8 @@ internal sealed class SceneBufferProbe : IDisposable
     {
         _trace = trace;
         _output = output;
-        _graphics = new Direct3D12Graphics(new Direct3D12Trace(OnNativeTrace));
+        _nativeTrace = new Direct3D12Trace(OnNativeTrace);
+        _graphics = new Direct3D12Graphics(_nativeTrace);
         _cleanup.Add(_graphics, "native graphics", 3);
     }
 
@@ -72,17 +74,17 @@ internal sealed class SceneBufferProbe : IDisposable
         Require(Unallocated(canceled), "pre-canceled initialization owns no native scene resources");
         var graph = OwnGraph(device, pose);
 
-        Submit(_left);
-        GuardUpdate("dispose graph", 1, () => graph.Initialize(budget, default));
+        GuardUpdate("dispose graph", Submit(_left), () => graph.Initialize(budget, default),
+            requiresFullRetirement: true);
         Require(graph.AllocationBytes == budget, "adapter-aligned exact budget accepted");
-        Submit(_left);
-        GuardUpdate("initialize graph", 2, () => graph.BeginPose(1, default));
+        GuardUpdate("initialize graph", Submit(_left), () => graph.BeginPose(1, default),
+            requiresFullRetirement: false);
         Expect<InvalidOperationException>(() => Stage(graph, pose, 1, 0));
         Expect<ArgumentException>(() => graph.StageInstance(0, [], []));
         Expect<InvalidOperationException>(graph.CommitPose);
         Require(!graph.HasPose, "wrong order length and incomplete commit cannot publish A");
-        Submit(_left);
-        GuardUpdate("begin sibling frame", 3, () => Stage(graph, pose, 0, 0));
+        GuardUpdate("begin sibling frame", Submit(_left), () => Stage(graph, pose, 0, 0),
+            requiresFullRetirement: false);
         for (var instance = 1; instance < pose.Instances.Count; instance++) Stage(graph, pose, instance, 0);
         graph.CommitPose();
         Require(graph.HasPose && graph.PoseVersion == 1, "complete A publication");
@@ -202,20 +204,35 @@ internal sealed class SceneBufferProbe : IDisposable
         graph.StageInstance(instance, positions, SceneBufferProbeFixtures.Normals(positions.Length));
     }
 
-    /// <summary>Requires a real fresh submitted fence and no trace callback during native update admission.</summary>
+    /// <summary>Checks callback-free admission against the submitted frame and the exact storage's retirement policy.</summary>
     /// <param name="attempt">Reentrant operation the armed sink would attempt, rejected before touching ownership.</param>
-    /// <param name="target">First three actual fence targets, avoiding the trace throttling blind spot.</param>
+    /// <param name="submittedFence">The actual frame fence already signaled by the preceding Submit call.</param>
     /// <param name="update">Real production allocation or staging operation.</param>
-    private void GuardUpdate(string attempt, ulong target, Action update)
+    /// <param name="requiresFullRetirement">True for untracked index writes; false for the never-read private vertex bank.</param>
+    private void GuardUpdate(string attempt, ulong submittedFence, Action update, bool requiresFullRetirement)
     {
         var device = _graphics.Device!;
-        if (device.LastSignaledFence != target - 1) throw new InvalidOperationException("Expected early unthrottled fence target.");
+        if (submittedFence == 0 || device.LastSubmittedFence != submittedFence ||
+            device.LastSignaledFence != submittedFence)
+            throw new InvalidOperationException("Expected the preceding frame's already-signaled submission fence.");
+        var wasVerbose = _nativeTrace.Verbose;
+        // Exercise callback suppression even after retirement-only signals exceed the ordinary trace throttle.
+        _nativeTrace.Verbose = true;
         _armedOperation = attempt;
         try { update(); }
-        finally { _armedOperation = null; }
-        Require(_sinkAttempts == 0 && device.LastSignaledFence == target &&
-            device.LastCompletedFence >= target && device.LastCompletedFence != ulong.MaxValue,
-            "callback-free update fence " + target);
+        finally
+        {
+            _armedOperation = null;
+            _nativeTrace.Verbose = wasVerbose;
+        }
+        // Index chunks use the full-drain fallback. The private vertex bank has lastUse=0,
+        // so its BeginPose/StageInstance must not add a signal for unrelated clear frames.
+        var fenceMatches = requiresFullRetirement
+            ? device.LastSignaledFence > submittedFence && device.LastCompletedFence >= device.LastSignaledFence
+            : device.LastSignaledFence == submittedFence;
+        Require(_sinkAttempts == 0 && device.LastSubmittedFence == submittedFence && fenceMatches &&
+            device.LastCompletedFence != ulong.MaxValue && device.CompletedFenceValue != ulong.MaxValue,
+            "callback-free update fence " + submittedFence);
     }
 
     /// <summary>Counts and rejects an unexpected reentry request before any graph disposal, initialization or sibling recording.</summary>
@@ -391,16 +408,23 @@ internal sealed class SceneBufferProbe : IDisposable
         Require(graph.PoseVersion == 3, "empty scene restages without inventing geometry");
     }
 
-    /// <summary>Submits one real clear and Present, leaving actual queue work for the next update admission.</summary>
+    /// <summary>Submits one real clear and Present and captures its immediate frame fence.</summary>
     /// <param name="surface">Exact owned panel surface.</param>
-    private void Submit(Direct3D12Surface surface)
+    /// <returns>The successfully signaled command-submission fence, not a retirement-only signal.</returns>
+    private ulong Submit(Direct3D12Surface surface)
     {
-        var commands = _graphics.Device!.BeginFrame(surface);
+        var device = _graphics.Device!;
+        var before = device.LastSignaledFence;
+        var commands = device.BeginFrame(surface);
         var (_, target) = surface.CurrentTarget();
         commands.ClearRenderTargetView(target, ReferenceEquals(surface, _left)
             ? new Color4(0.08f, 0.2f, 0.55f, 1) : new Color4(0.5f, 0.12f, 0.08f, 1));
-        _graphics.Device.Present(surface);
+        device.Present(surface);
         _frames++;
+        var submitted = device.LastSubmittedFence;
+        if (submitted <= before || submitted != device.LastSignaledFence)
+            throw new InvalidOperationException("The clear frame has no fresh immediate submission fence.");
+        return submitted;
     }
 
     /// <summary>Requires the exact expected exception type without treating successful execution as rejection.</summary>

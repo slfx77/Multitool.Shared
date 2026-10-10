@@ -126,6 +126,13 @@ Content is placed in the document, streamed by cell, or both:
 - `StartPose` (`CameraPose`), `Collision` (`ICameraCollisionProvider`, which admits walk
   mode through `CanWalk`), and `Content` (`IWorldSceneContentProvider`, resolving model
   and terrain keys to `ModelDocument` and sprite keys to `DecodedImage`).
+- `MotionOptions` (`CameraMotionOptions` in the document's own units) and `WalkBody`
+  (`SceneWalkBody`, October 10, 2026): a game's own eye height, speeds and gravity, and
+  the body a view's geometry collision walks with when the document supplies no
+  `Collision`. The two must stand the eye at the same height; `ResolveWalkBody` returns the
+  document's body, else the one derived from the motion options (the eye height, a step of
+  35% of it, a 24-unit radius and a 0.05-unit contact retreat scaled by the options' unit
+  scale, the ceiling headroom above the eye).
 
 `ModelDocument` remains the geometry carrier (D2): a scene references each model once
 by key however many times it is placed, and never copies geometry.
@@ -526,6 +533,10 @@ presenter, the Core logic both rely on, and a ControlGallery probe.
   counted in `ViewerHiddenSetCount`; turning off a group's default-on alternative leaves that
   group with nothing drawn. The presenter's settings panel lists one switch per set without
   alternatives under Layers (a classic dungeon's ceilings, for example), labeled as declared,
+  unless the shown scene's models declare no member for it (October 10, 2026: BMT's Battlespire
+  level and Daggerfall block readers keep their ceilings in the meshes and declare an empty
+  `scene.ceilings`, whose switch would change nothing; the world viewer probe's layered model
+  carries such a set and requires it unlisted),
   and `HiddenLayerSets` holds the sets turned off; `NativeWorldScenePresenterOptions.HiddenLayerSets`
   sets the initial choice. The note on the scene counts the sets turned off separately.
 - Faithful texture filtering (follow-up, October 9, 2026, an owner request): the classic
@@ -590,20 +601,30 @@ presenter, the Core logic both rely on, and a ControlGallery probe.
   is drawn is unchanged, and distinct values stay in their first order. Afterwards every one of
   those worlds charges 24 sampler descriptors, the city about 550 (one sampler per model). The
   renderer's exact-identity rule is unchanged: it holds for the lowered document.
-- Still refused by the native stack after these lowerings (measured October 9, 2026): the
-  Daggerfall city and Redguard ISLAND exceed `SceneGeometryBuffers`' allocation budget ("The
-  complete scene buffer graph exceeds its native allocation budget"), because every pose
-  instance owns two committed upload buffers and every distinct primitive an index buffer, each
-  rounded to the adapter's 64 KiB placement granularity: the city's 6,251 instances charge
-  993 MiB for 64 MiB of bytes, ISLAND's 6,138 charge 958 MiB for 175, against the presenter's
-  256 MiB. Packing those ranges into shared upload buffers is a renderer change proposed to the
-  foundation; the world lowering cannot fix it without merging placements.
+- The last refusal after these lowerings was the geometry budget (measured October 9, 2026):
+  the Daggerfall city and Redguard ISLAND exceeded `SceneGeometryBuffers`' allocation budget
+  ("The complete scene buffer graph exceeds its native allocation budget"), because every pose
+  instance owned two committed upload buffers and every distinct primitive an index buffer,
+  each rounded to the adapter's 64 KiB placement granularity: the city's 6,251 instances were
+  charged 993 MiB for 64 MiB of bytes, ISLAND's 6,138 were charged 958 MiB for 175, against the
+  presenter's 256 MiB. The renderer now packs those ranges into 64 MiB upload pages
+  (`SceneUploadPacking`, merged October 10, 2026; see `native-scene-buffers.md`), which
+  charges a scene about its bytes, and the world lowering still merges no placements. Measured
+  October 10, 2026 against canonical main `a30a851f`: both worlds render, the city (64 RMB block
+  placements of 45 distinct blocks) and ISLAND each captured completed at 1920x1080 under the
+  same 256 MiB geometry budget by BMT's headless `render classic-world`, which composes and
+  frames a world exactly as this presenter does.
 - `Core/Worlds/WorldSceneCameraPlan`: units with provenance scale the World tab's camera
   constants to their physical size (exactly the Bethesda values for Bethesda units, a 1.6 m
   eye for meters); unknown units scale with the scene. The start camera is the document's
   `StartPose` (kept 0.005 rad off the poles), else a view of the whole scene from 35 degrees
   above its south side. The lens is 60 degrees with a near plane of 16 scaled units. The
-  scene opens in Fly; walking uses the document's `Collision`, else the shown geometry.
+  scene opens in Fly; walking uses the document's `Collision`, else the shown geometry with
+  the body `WorldSceneDocument.ResolveWalkBody` returns (the document's `WalkBody`, else the
+  derived one), which the presenter reports as `WalkBody`; the world viewer probe's keep
+  supplies a body and no collision and requires the presenter to walk with it, and its
+  town, which supplies collision, requires no geometry body. The ground query's 60 degree
+  slope limit is not part of the body.
 - Selection uses the presenter's own element domain (one occurrence per selectable placement,
   `MaterializedMarkerTargets.FromElements`, full 64-bit identities, scoped to the scene
   document, the entry's source generation and the composed document). A pick maps the picked

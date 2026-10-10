@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Numerics;
+using Slfx77.Multitool.Core.Inspection;
 using Slfx77.Multitool.Core.Maps;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Presentation;
@@ -25,6 +26,7 @@ public sealed class WorldSceneDocument
     private readonly IReadOnlyList<WorldSceneLight> _lights = Array.Empty<WorldSceneLight>();
     private readonly IReadOnlyList<WorldSceneWaterPlane> _waterPlanes = Array.Empty<WorldSceneWaterPlane>();
     private readonly CameraMotionOptions? _motionOptions;
+    private readonly SceneWalkBody? _walkBody;
 
     /// <summary>Validates and retains the scene's frame.</summary>
     /// <param name="coordinates">The coordinate space shared with the world's map document.</param>
@@ -161,7 +163,9 @@ public sealed class WorldSceneDocument
     ///     units above the floor, read from the executable, where the derived default would stand it above the 100-unit
     ///     walls).
     /// </summary>
-    /// <exception cref="ArgumentException">The options' world up is not this document's.</exception>
+    /// <exception cref="ArgumentException">
+    ///     The options' world up is not this document's, or their eye height differs from <see cref="WalkBody" />'s.
+    /// </exception>
     public CameraMotionOptions? MotionOptions
     {
         get => _motionOptions;
@@ -169,12 +173,53 @@ public sealed class WorldSceneDocument
         {
             if (value is not null && Vector3.Distance(value.WorldUp, WorldUp) > 1e-6f)
                 throw new ArgumentException("Motion options must use the document's world up.", nameof(MotionOptions));
+            RequireMatchingEyeHeight(value, _walkBody, nameof(MotionOptions));
             _motionOptions = value;
+        }
+    }
+
+    /// <summary>
+    ///     Gets the optional walk body in this document's own units, which a view's geometry collision walks with instead of
+    ///     the body it derives from the motion options (see <see cref="ResolveWalkBody" />): set it, with
+    ///     <see cref="MotionOptions" />, when the game's own body is known (Battlespire stands its eye 72 units above the
+    ///     feet on spheres up to radius 16 and steps under 30, read from the executable, where the derived body steps 35% of
+    ///     the eye height on a 24-unit radius). A view that uses <see cref="Collision" /> instead does not use it.
+    /// </summary>
+    /// <exception cref="ArgumentException">The body's eye height differs from <see cref="MotionOptions" />' eye height.</exception>
+    public SceneWalkBody? WalkBody
+    {
+        get => _walkBody;
+        init
+        {
+            RequireMatchingEyeHeight(_motionOptions, value, nameof(WalkBody));
+            _walkBody = value;
         }
     }
 
     /// <summary>Gets whether walk mode is available, which requires collision with ground sampling.</summary>
     public bool CanWalk => CameraMotion.CanUseMode(CameraMotionMode.Walk, Collision);
+
+    /// <summary>Resolves the body a view's geometry collision walks with under the motion options the view uses.</summary>
+    /// <param name="motion">The view's motion options: <see cref="MotionOptions" /> when set, else the defaults it derived.</param>
+    /// <returns>
+    ///     <see cref="WalkBody" /> when set; else the derived body: the options' eye height, a step of 35% of it, a 24-unit
+    ///     radius, the options' ceiling headroom above the eye and a 0.05-unit contact retreat, the two unit lengths scaled
+    ///     by the options' unit scale.
+    /// </returns>
+    /// <exception cref="ArgumentNullException">The motion options are null.</exception>
+    /// <exception cref="ArgumentException">
+    ///     <see cref="WalkBody" /> is set and its eye height differs from the options' eye height (a body given without
+    ///     <see cref="MotionOptions" /> meets the derived defaults here).
+    /// </exception>
+    public SceneWalkBody ResolveWalkBody(CameraMotionOptions motion)
+    {
+        ArgumentNullException.ThrowIfNull(motion);
+        if (_walkBody is null)
+            return new SceneWalkBody(motion.EyeHeight, motion.EyeHeight * .35f, 24f * motion.UnitScale,
+                motion.CeilingHeadroom, .05f * motion.UnitScale);
+        RequireMatchingEyeHeight(motion, _walkBody, nameof(motion));
+        return _walkBody;
+    }
 
     /// <summary>Checks a streamed chunk against this document's legend and frame before a view uses it.</summary>
     /// <param name="chunk">A chunk loaded from <see cref="ChunkSource" />.</param>
@@ -189,6 +234,18 @@ public sealed class WorldSceneDocument
             throw new InvalidDataException("A world scene chunk names a category that is not in the legend.");
         if (chunk.WaterPlanes.Count > 0 && !Coordinates.HasWorldMapping)
             throw new InvalidDataException("A world scene chunk has water but the scene has no world mapping.");
+    }
+
+    /// <summary>Rejects motion options and a walk body that stand the eye at different heights.</summary>
+    /// <param name="motion">The motion options, or null.</param>
+    /// <param name="body">The walk body, or null.</param>
+    /// <param name="parameter">The public name of the value being set.</param>
+    /// <exception cref="ArgumentException">Both are present and their eye heights differ by more than a relative 1e-5.</exception>
+    private static void RequireMatchingEyeHeight(CameraMotionOptions? motion, SceneWalkBody? body, string parameter)
+    {
+        if (motion is null || body is null) return;
+        if (Math.Abs(motion.EyeHeight - body.EyeHeight) > 1e-5f * Math.Max(1f, motion.EyeHeight))
+            throw new ArgumentException("The walk body must stand its eye at the motion options' eye height.", parameter);
     }
 
     /// <summary>Rejects a category ordinal outside the legend.</summary>

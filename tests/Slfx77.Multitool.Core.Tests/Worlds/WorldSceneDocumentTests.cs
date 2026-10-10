@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Numerics;
+using Slfx77.Multitool.Core.Inspection;
 using Slfx77.Multitool.Core.Maps;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Presentation;
@@ -163,6 +164,49 @@ public sealed class WorldSceneDocumentTests
         {
             MotionOptions = new CameraMotionOptions(Vector3.UnitY)
         });
+    }
+
+    /// <summary>
+    ///     A document may carry the game's own walk body (Battlespire's, read from the executable); it must stand the eye
+    ///     where the motion options do, and a view resolves it instead of the body it derives from the motion options.
+    /// </summary>
+    /// <remarks>
+    ///     Controls: without a body the derived one is resolved (the eye height, a 35% step, a 24-unit radius and a
+    ///     0.05-unit retreat, scaled, under the ceiling headroom), so the resolved body is not the derived one by accident;
+    ///     a body standing its eye elsewhere is refused in either initializer order, and when it meets derived defaults.
+    /// </remarks>
+    [Fact]
+    public void WalkBodyStandsTheEyeAtTheMotionOptionsEyeHeight()
+    {
+        var motion = new CameraMotionOptions(Vector3.UnitZ, 2, eyeHeight: 72, ceilingHeadroom: 45);
+        var body = new SceneWalkBody(144, 60, 32, 180, .1f);
+        var scene = new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown, Bounds())
+        {
+            MotionOptions = motion, WalkBody = body
+        };
+        Assert.Same(body, scene.WalkBody);
+        Assert.Same(body, scene.ResolveWalkBody(motion));
+
+        var derived = new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown, Bounds()).ResolveWalkBody(motion);
+        Assert.Equal(144f, derived.EyeHeight);
+        Assert.Equal(144f * .35f, derived.MaximumStepHeight);
+        Assert.Equal(48f, derived.Radius);
+        Assert.Equal(90f, derived.HeadClearance);
+        Assert.Equal(.1f, derived.ContactOffset);
+
+        var elsewhere = new SceneWalkBody(100, 30, 16, 90, 0);
+        Assert.Throws<ArgumentException>(() => new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown, Bounds())
+        {
+            MotionOptions = motion, WalkBody = elsewhere
+        });
+        Assert.Throws<ArgumentException>(() => new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown, Bounds())
+        {
+            WalkBody = elsewhere, MotionOptions = motion
+        });
+        var bodyOnly = new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown, Bounds()) { WalkBody = elsewhere };
+        Assert.Same(elsewhere, bodyOnly.WalkBody);
+        Assert.Throws<ArgumentException>(() => bodyOnly.ResolveWalkBody(motion));
+        Assert.Throws<ArgumentNullException>(() => scene.ResolveWalkBody(null!));
     }
 
     /// <summary>Creates the north-up frame of a Z-up world.</summary>

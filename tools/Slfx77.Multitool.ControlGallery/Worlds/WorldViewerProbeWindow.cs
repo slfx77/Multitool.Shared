@@ -48,7 +48,7 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
     private static readonly string[] ExpectedLayerDecisions =
     [
         WorldViewerProbeContent.TerrainSetId + ":drawn", WorldViewerProbeContent.VariantASetId + ":drawn",
-        WorldViewerProbeContent.VariantBSetId + ":hidden"
+        WorldViewerProbeContent.VariantBSetId + ":hidden", WorldViewerProbeContent.EmptySetId + ":drawn"
     ];
 
     private static readonly string[] RequiredIds =
@@ -378,6 +378,8 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
             presenter.CompositionStates == WorldSceneCompositionStates.None && _source.Content.ModelLoads == 1,
             Format($"placements={presenter.PlacementCount}; loads={_source.Content.ModelLoads}; states={presenter.CompositionStates}"));
         _trace.Check("walk-is-available", presenter.CanWalk);
+        _trace.Check("document-collision-uses-no-geometry-body", presenter.WalkBody is null,
+            Format($"body={presenter.WalkBody?.MaximumStepHeight}"));
         _trace.Check("selection-follows-into-3d",
             presenter.SelectedElementId == boxElement && _host.SelectedElementId == boxElement &&
             presenter.SelectedTarget is not null,
@@ -434,11 +436,15 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
             Format(
                 $"opened={opened}; switched={switched}; ready={ready}; state={presenter.SceneView.Snapshot.State}; placements={presenter.PlacementCount}; missing={presenter.MissingModelCount}; status={status.Text}; failure={presenter.SceneView.Snapshot.Failure?.Message}"));
 
+        _trace.Check("geometry-collision-walks-with-the-document-body",
+            presenter.CanWalk && ReferenceEquals(presenter.WalkBody, WorldViewerProbeSource.LayeredWalkBody),
+            Format($"canWalk={presenter.CanWalk}; step={presenter.WalkBody?.MaximumStepHeight}; radius={presenter.WalkBody?.Radius}"));
+
         var lowering = presenter.LayerLowerings.Count == 1 ? presenter.LayerLowerings[0] : null;
         var decisions = lowering?.Sets.Select(static set => set.Id + (set.IsDrawn ? ":drawn" : ":hidden")).ToArray() ??
                         [];
         _trace.Check("layer-sets-lowered-with-world-policy",
-            lowering is { IsLowered: true, SetCount: 3, DrawnSetCount: 2, HiddenSetCount: 1, HiddenNodeCount: 1 } &&
+            lowering is { IsLowered: true, SetCount: 4, DrawnSetCount: 3, HiddenSetCount: 1, HiddenNodeCount: 1 } &&
             lowering.ModelKey == WorldViewerProbeContent.LayeredKey && lowering.Document.LayerSets.Count == 0 &&
             lowering.MultipleDefaultGroups.Count == 0 && lowering.UndecidedGroups.Count == 0 &&
             decisions.SequenceEqual(ExpectedLayerDecisions, StringComparer.Ordinal),
@@ -453,8 +459,8 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
         var note = Find<TextBlock>(_host, "WorldScene.Note");
         _trace.Check("layer-lowering-noted-on-scene",
             note is { Visibility: Visibility.Visible } &&
-            note.Text.Contains("3 source layer sets were lowered", StringComparison.Ordinal) &&
-            note.Text.Contains("2 drawn in full, 1 non-default alternatives hidden", StringComparison.Ordinal),
+            note.Text.Contains("4 source layer sets were lowered", StringComparison.Ordinal) &&
+            note.Text.Contains("3 drawn in full, 1 non-default alternatives hidden", StringComparison.Ordinal),
             Format($"note={note?.Text}"));
 
         var source = presenter.SourceLowerings.Count == 1 ? presenter.SourceLowerings[0] : null;
@@ -497,7 +503,8 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
 
     /// <summary>
     ///     On the layered scene, the presenter's display settings: the settings panel lists the terrain set (a set without
-    ///     alternatives, so the exclusive group's sets are not listed) and the faithful texture filtering switch, both named;
+    ///     alternatives, so the exclusive group's sets are not listed, and with members, so the empty ceiling set is not
+    ///     listed) and the faithful texture filtering switch, both named;
     ///     turning the terrain off recomposes the scene with the set hidden and recorded as turned off, restores the camera
     ///     and stops drawing the ground, and turning it on draws it again (the control); faithful filtering presents every
     ///     composed sampler point sampled where the authored ones were not, keeps the camera, and turning it off restores the
@@ -510,13 +517,14 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
         var terrainId = WorldViewerProbeContent.TerrainSetId;
         var terrain = Find<CheckBox>(_host, "WorldScene.Layer." + terrainId);
         var alternative = Find<CheckBox>(_host, "WorldScene.Layer." + WorldViewerProbeContent.VariantASetId);
+        var empty = Find<CheckBox>(_host, "WorldScene.Layer." + WorldViewerProbeContent.EmptySetId);
         var filtering = Find<ToggleSwitch>(_host, "WorldScene.PointSampling");
         _trace.Check("display-settings-listed-and-named",
-            terrain is { IsChecked: true, IsEnabled: true } && alternative is null &&
+            terrain is { IsChecked: true, IsEnabled: true } && alternative is null && empty is null &&
             filtering is { IsOn: false, IsEnabled: true } &&
             !string.IsNullOrWhiteSpace(AutomationProperties.GetName(terrain)) &&
             !string.IsNullOrWhiteSpace(AutomationProperties.GetName(filtering)),
-            Format($"terrain={terrain?.IsChecked}; alternativeListed={alternative is not null}; filtering={filtering?.IsOn}"));
+            Format($"terrain={terrain?.IsChecked}; alternativeListed={alternative is not null}; emptyListed={empty is not null}; filtering={filtering?.IsOn}"));
 
         var camera = presenter.CaptureCamera() ?? throw new InvalidOperationException("The 3D camera is unbound.");
         var off = await presenter.SetLayerSetVisibleAsync(terrainId, false);
@@ -530,7 +538,7 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
             !lowering.Document.Nodes[WorldViewerProbeContent.LayeredGroundNode].Visible &&
             presenter.HiddenLayerSets.Contains(terrainId) && turnedOff is { IsChecked: false } &&
             note is not null &&
-            note.Text.Contains("1 drawn in full, 1 non-default alternatives hidden, 1 turned off under Layers",
+            note.Text.Contains("2 drawn in full, 1 non-default alternatives hidden, 1 turned off under Layers",
                 StringComparison.Ordinal),
             Format($"off={off}; ready={offReady}; viewerHidden={lowering?.ViewerHiddenSetCount}; eye={presenter.CaptureCamera()?.Pose.Position}; note={note?.Text}"));
         var ground = WorldViewerProbeSource.LayeredScenePoint(new Vector3(0, WorldViewerProbeContent.GroundExtent - 2, -1));

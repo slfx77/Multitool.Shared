@@ -198,6 +198,14 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     /// </summary>
     public IReadOnlyList<WorldSceneLayerLowering> LayerLowerings { get; private set; } = [];
 
+    /// <summary>
+    ///     Gets the body the shown scene's geometry collision walks with: the document's
+    ///     <see cref="WorldSceneDocument.WalkBody" /> when it supplies one, else the body derived from its motion options
+    ///     (<see cref="WorldSceneDocument.ResolveWalkBody" />). Null when the document supplies its own
+    ///     <see cref="WorldSceneDocument.Collision" /> and while nothing is shown.
+    /// </summary>
+    public SceneWalkBody? WalkBody { get; private set; }
+
     /// <summary>Gets whether textures are presented point sampled at full resolution (faithful texture filtering).</summary>
     public bool PointSampledTextures => _pointSampled;
 
@@ -368,10 +376,16 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
             if (!replaced)
                 throw _view.Snapshot.Failure ??
                       new InvalidOperationException("The native scene view could not prepare the composed scene.");
-            var collision = document.Collision ?? _view.CreateGeometryCollisionProvider(
-                new SceneWalkBody(motion.EyeHeight, motion.EyeHeight * .35f, 24f * motion.UnitScale,
-                    motion.CeilingHeadroom, .05f * motion.UnitScale),
-                (float)Math.Max(document.Bounds.Radius * 4, motion.EyeHeight * 8d), 2_000_000, cancellationToken);
+            SceneWalkBody? body = null;
+            var collision = document.Collision;
+            if (collision is null)
+            {
+                body = document.ResolveWalkBody(motion);
+                collision = _view.CreateGeometryCollisionProvider(body,
+                    (float)Math.Max(document.Bounds.Radius * 4, motion.EyeHeight * 8d), 2_000_000, cancellationToken);
+            }
+
+            WalkBody = body;
             _motion = motion;
             _collision = collision;
             _appearance = appearance;
@@ -705,10 +719,12 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         return await PresentAsync(presentation, token);
     }
 
-    /// <summary>Lists one switch per layer set without alternatives that the shown scene's models declare.</summary>
+    /// <summary>Lists one switch per layer set without alternatives that the shown scene's models declare members for.</summary>
     /// <remarks>
     ///     Sets are listed once by identity, in first-declaration order, labeled as declared (the identity when the label
-    ///     is empty). Alternatives of an exclusive group keep the world policy's choice and are not listed.
+    ///     is empty). Alternatives of an exclusive group keep the world policy's choice and are not listed, nor is a set
+    ///     whose declarations hold no member in any shown model (a reader that keeps its ceilings in the meshes may
+    ///     declare an empty ceiling set), because its switch would change nothing.
     /// </remarks>
     private void BuildLayerToggles()
     {
@@ -716,10 +732,14 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         try
         {
             _layers.Children.Clear();
+            var sets = LayerLowerings.SelectMany(static lowering => lowering.Sets).ToArray();
+            var members = new Dictionary<string, long>(StringComparer.Ordinal);
+            foreach (var set in sets)
+                members[set.Id] = members.GetValueOrDefault(set.Id) + set.MemberCount;
             var listed = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var set in LayerLowerings.SelectMany(static lowering => lowering.Sets))
+            foreach (var set in sets)
             {
-                if (set.ExclusiveGroup is not null || !listed.Add(set.Id)) continue;
+                if (set.ExclusiveGroup is not null || members[set.Id] == 0 || !listed.Add(set.Id)) continue;
                 var label = string.IsNullOrWhiteSpace(set.Label) ? set.Id : set.Label;
                 var toggle = new CheckBox { Content = label, Tag = set.Id, IsChecked = !_hiddenLayerSets.Contains(set.Id) };
                 AutomationProperties.SetName(toggle, label);
@@ -863,6 +883,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         CompositionStates = WorldSceneCompositionStates.None;
         LayerLowerings = [];
         SourceLowerings = [];
+        WalkBody = null;
         _presentationToken = CancellationToken.None;
         if (presentation is null) BuildLayerToggles();
         Publish();

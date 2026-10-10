@@ -9,7 +9,8 @@ namespace Slfx77.Multitool.ControlGallery.Worlds;
 
 /// <summary>
 ///     Resolves the probe scenes' two model keys: "box", a lit two-unit cube centered on its origin, and "layered", a
-///     cube with a ground slab in a default-off terrain layer set and two cubes in an exclusive group.
+///     cube with a ground slab in a default-off terrain layer set, two cubes in an exclusive group and an empty
+///     ceiling set.
 /// </summary>
 /// <remarks>
 ///     The same documents are returned every time, so a composition must share them among their placements. The
@@ -49,6 +50,12 @@ internal sealed class WorldViewerProbeContent : IWorldSceneContentProvider
 
     /// <summary>The identity of the layered model's default-off alternative.</summary>
     internal const string VariantBSetId = "variant:1";
+
+    /// <summary>
+    ///     The identity of the layered model's set with no members, as a reader that keeps its ceilings in the meshes
+    ///     declares <c>scene.ceilings</c>: lowered and drawn like any set without alternatives, but given no switch.
+    /// </summary>
+    internal const string EmptySetId = "scene.ceilings";
 
     /// <summary>The layered model's ground slab half extent in model units (6, so 384 world units at the scene's scale of 64).</summary>
     internal const float GroundExtent = 6;
@@ -161,7 +168,8 @@ internal sealed class WorldViewerProbeContent : IWorldSceneContentProvider
                 new SceneLayerSet(VariantASetId, "Variant A", [LayeredVariantANode], true, "world-viewer-probe.variant",
                     "variant"),
                 new SceneLayerSet(VariantBSetId, "Variant B", [LayeredVariantBNode], false,
-                    "world-viewer-probe.variant", "variant")
+                    "world-viewer-probe.variant", "variant"),
+                new SceneLayerSet(EmptySetId, "ceilings", [], true, "world-viewer-probe.scene")
             ]);
     }
 

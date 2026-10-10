@@ -9,7 +9,15 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-**Neversoft Unpack search — October 9:** `459335f0` adopts Shared native
+**Neversoft Hash Reviewer search — October 9:** `97845879` adopts existing
+Shared native candidate search at unchanged clean pin `56ebdd27`, retaining ranked
+references, ten-row paging and original actions. Full Windows 338/0
+passes without scoped findings; no portable build/tests are counted. Loaded GUI
+acceptance remains open. Compressed-PKR OpenRead through a bounded Shared snapshot
+is the next ignored implementation draft, not claimed or applied.
+[Current source/evidence](../WORKING-STATE.md).
+
+**Previous Neversoft Unpack search — October 9:** `459335f0` adopts Shared native
 search/table projection at unchanged pin `56ebdd27`, retaining the full original
 recursive inputs/counts/progress. Full Windows and 14 existing CLI/Unpack contracts
 pass; recursive GUI filtering and cancellation remain open. Hash Reviewer candidate

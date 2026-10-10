@@ -10,7 +10,23 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current NMT Unpack checkpoint (October 9):** Runtime **459335f0**
+**Current NMT Hash Reviewer checkpoint (October 9):** Runtime **97845879**
+adopts existing Shared native candidate search and a retained matching projection.
+Exact clean recorded/working Shared **56ebdd27** is unchanged. Original trimmed,
+ordinal case-insensitive name matching, ranked candidate references, ten-row paging,
+per-hash query reset, Accept/manual naming and session/export actions remain.
+Added search owners retire independently after existing work drains.
+Full Windows **338/0**, no changed-file findings; two App sources
+and 29 locks remained fixed. Deployed Shared WinUI matches its child output.
+No portable build or tests are counted: these App files are excluded from net10.0,
+and unrelated tests would not qualify native search or pagination.
+Filtering, page transitions, focus/preview, language and shutdown remain GUI work.
+Next implementation candidate: bounded Shared snapshot for compressed-PKR OpenRead;
+an ignored draft is in progress, not yet claimed or applied.
+Full M1-M6/TB1-TB6 and fidelity/platform/quality/licensing/release remain active.
+[Receipt](docs/validation/nmt-hash-reviewer-search-20261009.md).
+
+**Previous NMT Unpack checkpoint (October 9):** Runtime **459335f0**
 adopts existing Shared native search/filter/table projection for recursive Unpack.
 Exact clean recorded/working Shared **56ebdd27** is unchanged. Search uses stable
 paths/type; the original complete archive list retains recursion, extraction order,

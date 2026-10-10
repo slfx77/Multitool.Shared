@@ -136,25 +136,29 @@ internal sealed class SceneAtomicProbeRenderer : INativeViewportRenderer
         if (!ReferenceEquals(device, _sibling.Device)) throw new InvalidOperationException("Copy surface belongs to another device.");
         var geometry = SceneBufferProbeReadback.Field<SceneGeometryBuffers>(_renderer, "_geometry");
         var bank = SceneBufferProbeReadback.Field<int>(geometry, "_publishedBank");
-        var buffers = SceneBufferProbeReadback.Field<SceneUploadBuffer[][]>(geometry, "_vertices")[bank];
+        var ranges = Enumerable.Range(0, _samples.Pose.Instances.Count)
+            .Select(index => geometry.GetVertexStorage(bank, index)).ToArray();
         var order = SceneBufferProbeReadback.Field<SceneDrawOrder>(_renderer, "_order");
         object[] storage = [SceneBufferProbeReadback.Field<int[]>(order, "_indices"),
             SceneBufferProbeReadback.Field<double[]>(order, "_depths"), SceneBufferProbeReadback.Field<bool[]>(order, "_blended")];
         if (_orderStorage is not null && storage.Where((value, index) => !ReferenceEquals(value, _orderStorage[index])).Any())
             throw new InvalidOperationException("Draw order storage was replaced across samples.");
         _orderStorage ??= storage;
-        var copies = new SceneBufferProbeReadback[buffers.Length];
-        for (var index = 0; index < buffers.Length; index++)
+        var copies = new SceneBufferProbeReadback[ranges.Length];
+        for (var index = 0; index < ranges.Length; index++)
         {
+            var (page, range) = ranges[index];
             var view = geometry.GetVertexView(index);
-            if (view.BufferLocation != buffers[index].GpuAddress || view.StrideInBytes != SceneGpuVertex.Stride || view.SizeInBytes != buffers[index].ByteLength)
+            if (view.BufferLocation != page.GpuAddress + (ulong)range.Offset || view.StrideInBytes != SceneGpuVertex.Stride ||
+                view.SizeInBytes != range.Length)
                 throw new InvalidOperationException("Readback is not the actual published vertex view.");
-            copies[index] = new SceneBufferProbeReadback(device, buffers[index].ByteLength);
+            copies[index] = new SceneBufferProbeReadback(device, range.Length);
             _cleanup.Add(copies[index], "actual posed vertex readback");
             copies[index].Initialize();
         }
         var commands = device.BeginFrame(_sibling);
-        for (var index = 0; index < buffers.Length; index++) copies[index].Record(commands, buffers[index].Resource);
+        for (var index = 0; index < ranges.Length; index++)
+            copies[index].Record(commands, ranges[index].Page.Resource, ranges[index].Range.Offset);
         pixels.Record(commands, source, ResourceStates.Present);
         commands.ClearRenderTargetView(_sibling.CurrentTarget().Target, new Color4(.05f, .1f, .3f, 1));
         device.Present(_sibling);
@@ -167,7 +171,8 @@ internal sealed class SceneAtomicProbeRenderer : INativeViewportRenderer
             var instance = _samples.Pose.Instances[index];
             vertex["instance"] = index; vertex["node"] = instance.NodeIndex; vertex["mesh"] = instance.MeshIndex;
             vertex["primitive"] = instance.PrimitiveIndex; vertex["stride"] = SceneGpuVertex.Stride;
-            vertex["count"] = buffers[index].ByteLength / SceneGpuVertex.Stride; vertex["address"] = buffers[index].GpuAddress;
+            vertex["count"] = ranges[index].Range.Length / SceneGpuVertex.Stride;
+            vertex["address"] = ranges[index].Page.GpuAddress + (ulong)ranges[index].Range.Offset;
             vertex["indexAddress"] = geometry.GetIndexView(index).BufferLocation;
             vertices.Add(vertex);
         }

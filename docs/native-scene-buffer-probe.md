@@ -12,12 +12,16 @@ little-endian floats independently of `SceneGpuVertex` and its packer.
 The fixture includes 257 and 65537 vertices, a 258-index upload boundary, triangle
 index 65536, fractional float RGBA, UVs and explicit prepared-normal components
 (including the zero sentinel). Two nodes share a mesh containing two equal-content
-but separately indexed primitives. Every placement has separate buffers in both
-banks; only identical mesh/primitive source indices share immutable indices.
-All vertex and index bytes are compared and preserved as actual/expected files.
+but separately indexed primitives. Every placement has its own range in both
+banks' packed pages; only identical mesh/primitive source indices share an
+immutable index range. Each range is copied from its page at its offset, and all
+vertex and index bytes are compared and preserved as actual/expected files. The
+identity check also requires every range in a page to start on a 256-byte
+boundary, overlap no other and end inside the page.
 
-The gate checks the adapter-aligned budget one byte below its complete two-bank
-total and at the exact total, pre-canceled regular and empty initialization, wrong
+The gate checks the adapter-aligned budget, which the probe derives itself from
+the documented packing (the fixture fits one page per bank and one index page),
+one byte below its complete two-bank total and at the exact total, pre-canceled regular and empty initialization, wrong
 staging order, mismatched lengths and incomplete publication. It publishes A,
 fully stages B, cancels the retained token before committing and verifies A's
 version, addresses and actual GPU bytes remain unchanged. It reads the private
@@ -37,8 +41,10 @@ resource destruction. A final real sibling Present proves the recorder remains
 usable. Cleanup proves GPU retirement before buffers/readbacks, surfaces, leases
 and the final device, retaining all owners if proof or release fails.
 
-The narrowly scoped read-only reflection inventory is
-`SceneGeometryBuffers._vertices`, `._indices`, `._resources` and
+Placement storage is read through the internal `SceneGeometryBuffers.GetVertexStorage`
+and `GetIndexStorage` accessors (a placement's page and range). The narrowly scoped
+read-only reflection inventory is `SceneGeometryBuffers._vertexPages`,
+`._indexPages`, `._indices`, `._resources` and
 `SceneUploadBuffer._resource`, via `GetType`, `GetField` and `GetValue` in
 `SceneBufferProbeReadback.Field<T>`. No private field is changed, no borrowed COM
 resource is independently released, and no alternate production API is added.

@@ -112,20 +112,22 @@ internal sealed class SceneViewProbeCapture : IDisposable
             geometry.PoseVersion != snapshot.SampleRevision || !ReferenceEquals(samples.Document, snapshot.Document))
             throw new InvalidOperationException("The captured GPU/camera owner differs from the public snapshot.");
         var bank = SceneBufferProbeReadback.Field<int>(geometry, "_publishedBank");
-        var buffers = SceneBufferProbeReadback.Field<SceneUploadBuffer[][]>(geometry, "_vertices")[bank];
-        if (buffers.Length != 2 || samples.Pose.Instances.Count != 2) throw new InvalidOperationException("Only the frozen two-placement small source is admitted.");
-        var copies = new SceneBufferProbeReadback[buffers.Length];
-        for (var index = 0; index < buffers.Length; index++)
+        if (samples.Pose.Instances.Count != 2) throw new InvalidOperationException("Only the frozen two-placement small source is admitted.");
+        var ranges = new[] { geometry.GetVertexStorage(bank, 0), geometry.GetVertexStorage(bank, 1) };
+        var copies = new SceneBufferProbeReadback[ranges.Length];
+        for (var index = 0; index < ranges.Length; index++)
         {
+            var (page, range) = ranges[index];
             var vertex = geometry.GetVertexView(index);
-            if (buffers[index].ByteLength != 4 * SceneGpuVertex.Stride || vertex.SizeInBytes != 4 * SceneGpuVertex.Stride || vertex.StrideInBytes != SceneGpuVertex.Stride ||
-                vertex.BufferLocation != buffers[index].GpuAddress) throw new InvalidOperationException("Unexpected submitted vertex view.");
-            copies[index] = new SceneBufferProbeReadback(device, buffers[index].ByteLength);
+            if (range.Length != 4 * SceneGpuVertex.Stride || vertex.SizeInBytes != 4 * SceneGpuVertex.Stride || vertex.StrideInBytes != SceneGpuVertex.Stride ||
+                vertex.BufferLocation != page.GpuAddress + (ulong)range.Offset) throw new InvalidOperationException("Unexpected submitted vertex view.");
+            copies[index] = new SceneBufferProbeReadback(device, range.Length);
             _cleanup.Add(copies[index], "control submitted vertex readback");
             copies[index].Initialize();
         }
         var commands = device.BeginFrame(_sibling);
-        for (var index = 0; index < copies.Length; index++) copies[index].Record(commands, buffers[index].Resource);
+        for (var index = 0; index < copies.Length; index++)
+            copies[index].Record(commands, ranges[index].Page.Resource, ranges[index].Range.Offset);
         pixels.Record(commands, source, ResourceStates.Present);
         commands.ClearRenderTargetView(_sibling.CurrentTarget().Target, new Color4(.05f, .1f, .3f, 1));
         device.Present(_sibling);
@@ -136,7 +138,8 @@ internal sealed class SceneViewProbeCapture : IDisposable
             var item = Save(phase + "-vertices-" + index + ".bin", copies[index].Read());
             item["instance"] = index; item["node"] = samples.Pose.Instances[index].NodeIndex;
             item["mesh"] = samples.Pose.Instances[index].MeshIndex; item["primitive"] = samples.Pose.Instances[index].PrimitiveIndex;
-            item["count"] = 4; item["stride"] = SceneGpuVertex.Stride; item["address"] = buffers[index].GpuAddress;
+            item["count"] = 4; item["stride"] = SceneGpuVertex.Stride;
+            item["address"] = ranges[index].Page.GpuAddress + (ulong)ranges[index].Range.Offset;
             item["indexAddress"] = geometry.GetIndexView(index).BufferLocation;
             vertices.Add(item);
         }

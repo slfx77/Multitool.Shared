@@ -32,7 +32,7 @@ nine unchanged references. The initial source remains historical for that fix. A
 145 recorded inputs stayed fixed; zero affected-file findings,
 inherited debt remains. The prior status disposal fix is included. Native
 failure/reentry, source/language/keyboard and actual pane acceptance remain open.
-Unpack growing totals are a separate draft; M1-M6/TB1-TB6 remains incomplete.
+Unpack growing totals are committed at `b4fd9f84` ([receipt](docs/validation/nmt-unpack-export-presentation-20261010.md)); M1-M6/TB1-TB6 remains incomplete.
 [Receipt](docs/validation/nmt-archive-export-presentation-20261010.md).
 
 **NMT Unpack shared presentation (October 10):** `b4fd9f84` adopts clean exact Shared `b027c8e2`.
@@ -56,9 +56,17 @@ reference binaries and zero controller findings. Inherited debt remains. No new 
 is claimed. FFmpeg-only/no-ffprobe, audio/tracks/seek/sizing/source/retirement, fidelity and release gaps remain.
 [Receipt](docs/validation/nmt-native-container-playback-20261010.md).
 
-**Active implementation (October 10):** The ONE Video preview-controller claim is released.
-The structured final-provider-decline API remains an ignored, unclaimed and unapplied draft; it is not integrated and does not close the ffmpeg-only/no-ffprobe compatibility gap.
-Inherited staging/README and peer claims remain preserved; full M1-M6/TB1-TB6 remains open; no R6 freeze.
+**Shared final provider decline (October 10):** `4c82ead9` distinguishes final null-only decline
+with a sealed NotSupportedException subtype; legacy message/base handling, provider exceptions and ownership remain.
+Full Media test-project build 687/0 and 45 focused chain/session/audio-opening/poster cases pass,
+zero failures/skips, 19 fixed inputs. Five scoped inherited findings, zero introduced;
+the new exception file has no findings. Full inherited debt and native/fidelity gaps remain.
+NMT stays at exact clean `b027c8e2`; this Shared checkpoint does not adopt the API there.
+[Receipt](docs/validation/media-provider-decline-20261010.md).
+
+**Active implementation (October 10):** The THREE Media provider-decline claims are released.
+NMT fallback remains an ignored draft, unclaimed and unapplied; no consumer pin changes. Initial-factory fallback and late-native decline/retirement require separate integration and focused acceptance.
+Peer claims/raw bytes remain preserved; M1-M6/TB1-TB6/platform/release remains open; no R6 freeze.
 
 **NMT bounded ZIP/DTRZ reads (October 10):** `9cf15d99` uses existing Shared
 snapshots and one exact-size codec adapter for ZIP/DTRZ Deflate and existing PKR

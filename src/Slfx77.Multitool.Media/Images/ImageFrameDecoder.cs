@@ -15,7 +15,7 @@ namespace Slfx77.Multitool.Media.Images;
 ///     Calls borrow one readable, seekable stream and restore its incoming position without closing it.
 ///     The owner must serialize access and keep its bytes unchanged through each call. Calls read seekable
 ///     input directly through a cancellable borrowed view, avoiding ImageSharp's asynchronous input staging.
-///     ImageSharp uses one worker, skips metadata and retains no
+///     Policy-based calls use one ImageSharp worker, skip metadata and retain no
 ///     allocator pool. Identification uses a 128 MiB allocation-group ceiling; decoding raises that ceiling
 ///     when needed to hold the admitted RGBA frame, rounded up to whole MiB. These are allocation-group
 ///     limits, not a total process-memory guarantee. The caller's pixel policy bounds each decoded frame
@@ -27,6 +27,8 @@ namespace Slfx77.Multitool.Media.Images;
 ///     metadata remain additional allocations subject to the separate allocation-group ceiling.
 ///     Cancellation is checked at source reads, metadata steps and pixel-copy segments; synchronous codec
 ///     computation between source reads cannot be interrupted through the public ImageSharp API.
+///     DecodeFirstFrame instead retains the caller's explicit decoder and options without adding identification,
+///     dimension limits or allocator settings; its caller retains responsibility for those existing policies.
 /// </remarks>
 public static class ImageFrameDecoder
 {
@@ -87,6 +89,44 @@ public static class ImageFrameDecoder
             cancellationToken.ThrowIfCancellationRequested();
             if (image.Width != info.Width || image.Height != info.Height)
                 throw new InvalidDataException("Decoded image dimensions differ from the admitted header.");
+            return CopyFramePixels(image.Frames.RootFrame, cancellationToken);
+        });
+    }
+
+    /// <summary>Copies the first decoded frame using the caller's exact decoder and existing decode options.</summary>
+    /// <param name="input">Borrowed readable, seekable encoded input at its first byte; its position is restored.</param>
+    /// <param name="decoder">The caller's explicit format decoder; automatic format detection is not performed.</param>
+    /// <param name="options">The unchanged caller options, including metadata, frame, sizing and allocator policies.</param>
+    /// <param name="cancellationToken">Cancels source reads, pixel-copy segments and publication of obsolete pixels.</param>
+    /// <returns>Independent straight-alpha RGBA pixels for the decoder's first frame.</returns>
+    /// <exception cref="ArgumentNullException">The input, decoder or options is null.</exception>
+    /// <exception cref="NotSupportedException">The input cannot read and seek.</exception>
+    /// <exception cref="ImageFormatException">The supplied decoder rejects the input.</exception>
+    /// <exception cref="OperationCanceledException">The operation is canceled.</exception>
+    /// <exception cref="AggregateException">Both image work and restoring the borrowed cursor fail.</exception>
+    /// <remarks>
+    ///     No identification, format census or dimension admission is added before decoding, and the supplied
+    ///     options are neither cloned nor changed. All frames requested by those options are decoded before the
+    ///     first frame is copied. The caller retains its existing memory policy, serializes access and keeps the
+    ///     source alive and unchanged until this synchronous call returns. The decoder image and borrowed view
+    ///     are disposed; the original stream remains open. Original decoder failures are rethrown unchanged when
+    ///     cursor restoration succeeds. Synchronous codec computation between reads cannot be interrupted.
+    /// </remarks>
+    public static DecodedImage DecodeFirstFrame(Stream input, IImageDecoder decoder, DecoderOptions options,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        ArgumentNullException.ThrowIfNull(decoder);
+        ArgumentNullException.ThrowIfNull(options);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!input.CanRead || !input.CanSeek)
+            throw new NotSupportedException("Image decoding requires a readable, seekable stream.");
+        return WithRestoredPosition(input, () =>
+        {
+            // Ordinary decoders may skip malformed declared payloads past EOF before reporting their own error.
+            using var borrowed = new ImageFramePrefixStream(input, input.Position, null, true, cancellationToken);
+            using var image = decoder.Decode<Rgba32>(options, borrowed);
+            cancellationToken.ThrowIfCancellationRequested();
             return CopyFramePixels(image.Frames.RootFrame, cancellationToken);
         });
     }

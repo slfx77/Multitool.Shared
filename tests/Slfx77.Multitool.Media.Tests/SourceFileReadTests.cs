@@ -6,6 +6,141 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Verifies that file fingerprints describe the bytes returned to decoders, including text encoding bytes.</summary>
 public sealed class SourceFileReadTests
 {
+    /// <summary>Bounded copying advances both borrowed cursors and reproduces a complete fragmented suffix.</summary>
+    /// <param name="seekable">Whether input provides a captured remaining extent.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CopyToEndPreservesCompleteSuffixAndBorrowedOwnership(bool seekable)
+    {
+        var payload = Enumerable.Range(0, 70003).Select(index => (byte)(index % 251)).ToArray();
+        using Stream input = seekable
+            ? new SourceReadBoundedTestStream(payload, maximumRead: 17)
+            : new SourceReadForwardTestStream(payload[2..], maximumRead: 17);
+        if (seekable) input.Position = 2;
+        using var output = new MemoryStream();
+        output.Write(new byte[] { 99, 98 });
+
+        var copied = SourceFileRead.CopyToEnd(input, output, payload.Length - 2,
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(payload.Length - 2, copied);
+        Assert.Equal(new byte[] { 99, 98 }.Concat(payload[2..]).ToArray(), output.ToArray());
+        Assert.True(input.CanRead);
+        Assert.True(output.CanWrite);
+        if (input is SourceReadBoundedTestStream bounded)
+        {
+            Assert.Equal(payload.Length, bounded.Position);
+            Assert.Equal(1, bounded.EofProbeCount);
+            Assert.All(bounded.ReadRequests, count => Assert.InRange(count, 1, 64 * 1024));
+            Assert.False(bounded.IsDisposed);
+        }
+        else
+        {
+            var forward = Assert.IsType<SourceReadForwardTestStream>(input);
+            Assert.Equal(copied, forward.BytesRead);
+            Assert.InRange(forward.MaximumRequest, 1, 64 * 1024);
+            Assert.False(forward.IsDisposed);
+        }
+    }
+
+    /// <summary>Captured extents reject actual truncation, excess bytes and changed Length without closing either cursor.</summary>
+    /// <param name="mode">The independent extent mismatch supplied by the existing instrumented stream.</param>
+    [Theory]
+    [InlineData("truncated")]
+    [InlineData("excess")]
+    [InlineData("changed")]
+    public void CopyToEndRejectsUnstableSeekableExtent(string mode)
+    {
+        using var input = new SourceReadBoundedTestStream(mode == "excess" ? [1, 2, 3] : [1, 2],
+            maximumRead: 1, declaredLength: mode == "truncated" ? 3 : 2,
+            lengthAfterFirstRead: mode == "changed" ? 3 : null);
+        using var output = new MemoryStream();
+
+        var failure = Assert.ThrowsAny<IOException>(() => SourceFileRead.CopyToEnd(input, output, 3,
+            TestContext.Current.CancellationToken));
+
+        if (mode == "truncated")
+        {
+            Assert.IsType<EndOfStreamException>(failure);
+            Assert.Equal("The encoded source was truncated while reading.", failure.Message);
+            Assert.Equal(0, input.EofProbeCount);
+        }
+        else
+        {
+            Assert.Equal("The encoded source changed length while reading.", failure.Message);
+            Assert.Equal(1, input.EofProbeCount);
+        }
+        Assert.Equal(new byte[] { 1, 2 }, output.ToArray());
+        Assert.False(input.IsDisposed);
+        Assert.True(output.CanWrite);
+    }
+
+    /// <summary>Forward-only overflow consumes exactly one unretained excess byte, including the zero-byte limit.</summary>
+    /// <param name="maximumBytes">A budget below or exactly at the real three-byte extent.</param>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void CopyToEndBoundsForwardOnlyOverflow(int maximumBytes)
+    {
+        byte[] payload = [1, 2, 3];
+        using var input = new SourceReadForwardTestStream(payload, maximumRead: 1);
+        using var output = new MemoryStream();
+
+        if (maximumBytes == payload.Length)
+            Assert.Equal(payload.Length, SourceFileRead.CopyToEnd(input, output, maximumBytes,
+                TestContext.Current.CancellationToken));
+        else
+            Assert.Throws<NotSupportedException>(() => SourceFileRead.CopyToEnd(input, output, maximumBytes,
+                TestContext.Current.CancellationToken));
+
+        Assert.Equal(payload[..maximumBytes], output.ToArray());
+        Assert.Equal(Math.Min(payload.Length, maximumBytes + 1), input.BytesRead);
+        Assert.False(input.IsDisposed);
+        Assert.True(output.CanWrite);
+    }
+
+    /// <summary>An oversized sparse seekable extent is rejected before reads, writes or an EOF probe.</summary>
+    [Fact]
+    public void CopyToEndRejectsOversizedExtentBeforeCopying()
+    {
+        using var input = new SourceReadBoundedTestStream([], declaredLength: (long)Array.MaxLength + 1);
+        using var output = new MemoryStream();
+
+        Assert.Throws<NotSupportedException>(() => SourceFileRead.CopyToEnd(input, output, Array.MaxLength,
+            TestContext.Current.CancellationToken));
+
+        Assert.Empty(input.ReadRequests);
+        Assert.Equal(0, input.EofProbeCount);
+        Assert.Equal(0, output.Length);
+        Assert.False(input.IsDisposed);
+        Assert.True(output.CanWrite);
+    }
+
+    /// <summary>Read-time cancellation retains its token, leaves both cursors open and prevents the canceled copy segment.</summary>
+    /// <param name="seekable">Whether input reports its extent.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CopyToEndRetainsReadCancellationAndBorrowedStreams(bool seekable)
+    {
+        using var cancellation = new CancellationTokenSource();
+        using Stream input = seekable
+            ? new SourceReadBoundedTestStream([1, 2, 3], maximumRead: 1,
+                cancelAfterFirstRead: cancellation)
+            : new SourceReadForwardTestStream([1, 2, 3], maximumRead: 1, afterRead: cancellation.Cancel);
+        using var output = new MemoryStream();
+
+        var failure = Assert.ThrowsAny<OperationCanceledException>(() =>
+            SourceFileRead.CopyToEnd(input, output, 3, cancellation.Token));
+
+        Assert.Equal(cancellation.Token, failure.CancellationToken);
+        Assert.Equal(0, output.Length);
+        Assert.True(input.CanRead);
+        Assert.True(output.CanWrite);
+    }
+
     /// <summary>A same-length file mutation changes the next identity without changing the already observed read.</summary>
     [Fact]
     public void FileMutationAndCallerMutationDoNotRewritePriorRead()

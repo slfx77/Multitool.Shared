@@ -15,6 +15,7 @@ internal sealed class ImageFramePrefixStream : Stream
     private readonly long _length;
     private readonly long? _mask;
     private readonly long _origin;
+    private readonly bool _allowSeekPastEnd;
     private bool _disposed;
     private long _position;
 
@@ -28,6 +29,21 @@ internal sealed class ImageFramePrefixStream : Stream
     /// <exception cref="NotSupportedException">The input cannot read and seek.</exception>
     internal ImageFramePrefixStream(Stream input, long origin, long? tiffNextPointerOffset,
         CancellationToken cancellationToken)
+        : this(input, origin, tiffNextPointerOffset, false, cancellationToken)
+    {
+    }
+
+    /// <summary>Creates a borrowed view with explicit decoder-compatible seeking or the existing bounded cursor.</summary>
+    /// <param name="input">Readable, seekable encoded input retained by its caller.</param>
+    /// <param name="origin">The first encoded byte within the borrowed input.</param>
+    /// <param name="tiffNextPointerOffset">An optional four-byte next-directory pointer to mask.</param>
+    /// <param name="allowSeekPastEnd">Whether a decoder may seek past EOF and then receive an empty read.</param>
+    /// <param name="cancellationToken">Cancels reads and prevents obsolete decoding results.</param>
+    /// <exception cref="ArgumentNullException">The input is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The origin or masked pointer lies outside the input.</exception>
+    /// <exception cref="NotSupportedException">The input cannot read and seek.</exception>
+    internal ImageFramePrefixStream(Stream input, long origin, long? tiffNextPointerOffset,
+        bool allowSeekPastEnd, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
         if (!input.CanRead || !input.CanSeek)
@@ -39,6 +55,7 @@ internal sealed class ImageFramePrefixStream : Stream
         cancellationToken.ThrowIfCancellationRequested();
         _input = input;
         _origin = origin;
+        _allowSeekPastEnd = allowSeekPastEnd;
         _length = length;
         _mask = tiffNextPointerOffset;
         _cancellation = cancellationToken;
@@ -64,7 +81,7 @@ internal sealed class ImageFramePrefixStream : Stream
         }
     }
 
-    /// <summary>The decoder cursor relative to the encoded origin; setters cannot escape the captured extent.</summary>
+    /// <summary>The relative decoder cursor, bounded unless explicit decoding permits seeking past EOF.</summary>
     public override long Position
     {
         get
@@ -75,7 +92,8 @@ internal sealed class ImageFramePrefixStream : Stream
         set
         {
             ThrowIfDisposed();
-            if (value < 0 || value > _length) throw new ArgumentOutOfRangeException(nameof(value));
+            if (value < 0 || (!_allowSeekPastEnd && value > _length))
+                throw new ArgumentOutOfRangeException(nameof(value));
             _input.Position = checked(_origin + value);
             _position = value;
         }
@@ -88,6 +106,7 @@ internal sealed class ImageFramePrefixStream : Stream
     {
         ThrowIfDisposed();
         _cancellation.ThrowIfCancellationRequested();
+        if (_position > _length) return 0;
         var count = (int)Math.Min(buffer.Length, _length - _position);
         _input.Position = checked(_origin + _position);
         var read = _input.Read(buffer[..count]);
@@ -125,6 +144,7 @@ internal sealed class ImageFramePrefixStream : Stream
             ? CancellationTokenSource.CreateLinkedTokenSource(_cancellation, cancellationToken)
             : null;
         var token = linked?.Token ?? (_cancellation.CanBeCanceled ? _cancellation : cancellationToken);
+        if (_position > _length) return 0;
         var count = (int)Math.Min(buffer.Length, _length - _position);
         _input.Position = checked(_origin + _position);
         var read = await _input.ReadAsync(buffer[..count], token).ConfigureAwait(false);
@@ -141,7 +161,7 @@ internal sealed class ImageFramePrefixStream : Stream
         return ReadAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
     }
 
-    /// <summary>Seeks within the encoded extent using relative begin/current/end coordinates.</summary>
+    /// <summary>Seeks using relative coordinates, permitting positions past EOF only for explicit decoder calls.</summary>
     /// <param name="offset">The signed displacement.</param>
     /// <param name="origin">The relative reference point.</param>
     /// <returns>The new relative position.</returns>

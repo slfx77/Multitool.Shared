@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Text;
 
 namespace Slfx77.Multitool.Media.IO;
@@ -90,6 +91,97 @@ public static class SourceFileRead
         return input.CanSeek
             ? ReadBoundedBytes(input, maximumBytes, null, cancellationToken)
             : ReadForwardBytes(input, maximumBytes, cancellationToken);
+    }
+
+    /// <summary>Copies one complete remaining input into borrowed output with bounded scratch memory.</summary>
+    /// <param name="input">Readable input consumed from its current position and left open on every outcome.</param>
+    /// <param name="output">Writable output advanced by accepted bytes and left open without flushing or rewinding.</param>
+    /// <param name="maximumBytes">Inclusive encoded-input limit no greater than Array.MaxLength; zero admits empty input.</param>
+    /// <param name="cancellationToken">Cancels between at most 64 KiB reads and writes and before successful return.</param>
+    /// <returns>The exact count copied after verifying the original seekable extent or forward-only EOF.</returns>
+    /// <exception cref="ArgumentNullException">Either borrowed stream is null.</exception>
+    /// <exception cref="ArgumentException">Input is unreadable or output is unwritable.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The input budget is outside the managed array range.</exception>
+    /// <exception cref="NotSupportedException">The remaining encoded input exceeds the byte budget.</exception>
+    /// <exception cref="IOException">Input or output fails, or a seekable input is truncated or changes extent.</exception>
+    /// <exception cref="OperationCanceledException">The operation is canceled.</exception>
+    /// <remarks>
+    ///     Seekable input retains the existing captured remaining-length precheck, exact read and one-byte EOF
+    ///     probe followed by its final Length check. Forward-only overflow consumes at most one excess byte;
+    ///     that byte is never written. Working memory is one pooled 64 KiB buffer, returned before completion.
+    ///     Partial output remains when copying, extent verification or cancellation fails. The caller serializes
+    ///     both streams and provides distinct nonoverlapping input and output storage; no snapshot or rollback is
+    ///     created here. Same-length external mutations are not detected.
+    /// </remarks>
+    public static int CopyToEnd(Stream input, Stream output, int maximumBytes,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        ArgumentNullException.ThrowIfNull(output);
+        ArgumentOutOfRangeException.ThrowIfNegative(maximumBytes);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(maximumBytes, Array.MaxLength);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!input.CanRead) throw new ArgumentException("The source must be readable.", nameof(input));
+        if (!output.CanWrite) throw new ArgumentException("The destination must be writable.", nameof(output));
+        long? capturedEnd = null;
+        var limit = maximumBytes;
+        if (input.CanSeek)
+        {
+            capturedEnd = input.Length;
+            var start = input.Position;
+            if (start < 0 || capturedEnd.Value < start)
+                throw new IOException("The source cursor is outside its declared extent.");
+            var remaining = capturedEnd.Value - start;
+            if (remaining > maximumBytes)
+                throw new NotSupportedException("The encoded source exceeds the input byte budget.");
+            limit = (int)remaining;
+        }
+
+        var buffer = ArrayPool<byte>.Shared.Rent(ReadChunkBytes);
+        try
+        {
+            var copied = 0;
+            while (copied < limit)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var requested = Math.Min(ReadChunkBytes, limit - copied);
+                var read = input.Read(buffer.AsSpan(0, requested));
+                if ((uint)read > (uint)requested)
+                    throw new IOException("The source cursor returned an invalid read count.");
+                if (read == 0)
+                {
+                    if (capturedEnd is not null)
+                        throw new EndOfStreamException("The encoded source was truncated while reading.");
+                    cancellationToken.ThrowIfCancellationRequested();
+                    return copied;
+                }
+
+                cancellationToken.ThrowIfCancellationRequested();
+                output.Write(buffer.AsSpan(0, read));
+                cancellationToken.ThrowIfCancellationRequested();
+                copied += read;
+            }
+
+            cancellationToken.ThrowIfCancellationRequested();
+            var extra = input.ReadByte();
+            if (capturedEnd is { } end)
+            {
+                if (extra != -1 || input.Length != end)
+                    throw new IOException("The encoded source changed length while reading.");
+            }
+            else
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (extra != -1)
+                    throw new NotSupportedException("The encoded source exceeds the input byte budget.");
+            }
+            cancellationToken.ThrowIfCancellationRequested();
+            return copied;
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(buffer, clearArray: true);
+        }
     }
 
     /// <summary>Retains bounded chunks without seeking or repeatedly growing and copying a contiguous buffer.</summary>

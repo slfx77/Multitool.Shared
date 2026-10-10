@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Diagnostics;
+using System.Runtime.ExceptionServices;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -31,6 +32,10 @@ public sealed class NativeExportJobStatus : IDisposable
     private int _writtenCount;
     private bool _terminal;
     private bool _disposed;
+    private bool _retiring;
+    private bool _progressRetired;
+    private bool _cancelRetired;
+    private bool _captionRetired;
     private bool _dispatchQueued;
     private ExportProgressSummary? _pending;
     private Action<Exception>? _reportFailure;
@@ -240,12 +245,16 @@ public sealed class NativeExportJobStatus : IDisposable
     /// <exception cref="InvalidOperationException">Clearing occurs outside the owning UI thread.</exception>
     /// <exception cref="OverflowException">Display revisions are exhausted.</exception>
     /// <exception cref="AggregateException">One or more native controls failed to clear.</exception>
-    public void Clear() => ClearCore(false);
+    public void Clear() => ClearCore();
 
-    /// <summary>Detaches borrowed controls and display bindings only; callers still own and drain all work.</summary>
-    /// <remarks>As in the existing presenter, a native failure stops display detachment and propagates unchanged.</remarks>
+    /// <summary>Retires borrowed display mutations and caption ownership only; callers still own and drain all work.</summary>
+    /// <remarks>Admission closes before native cleanup. Each retirement is attempted independently; a later Dispose
+    /// retries only failed steps, while recursive disposal returns to the active caller. A single native failure retains
+    /// its original type and stack; multiple failures are retained together. The window localization owner retains
+    /// its existing property observer until window shutdown.</remarks>
     /// <exception cref="InvalidOperationException">Disposal occurs outside the owning UI thread.</exception>
-    public void Dispose() => ClearCore(true);
+    /// <exception cref="AggregateException">Several independent native retirements failed.</exception>
+    public void Dispose() => DisposeCore();
 
     /// <summary>Consumes one replaceable progress slot on its original UI context.</summary>
     private void FlushProgress()
@@ -329,9 +338,8 @@ public sealed class NativeExportJobStatus : IDisposable
         }
     }
 
-    /// <summary>Retires bindings and attempts each native clear while preserving all failures.</summary>
-    /// <param name="dispose">Whether this is final display retirement instead of reusable clearing.</param>
-    private void ClearCore(bool dispose)
+    /// <summary>Invalidates reusable display state and attempts each native clear while preserving all failures.</summary>
+    private void ClearCore()
     {
         VerifyAccess();
         long revision;
@@ -341,25 +349,13 @@ public sealed class NativeExportJobStatus : IDisposable
             {
                 return;
             }
-            revision = dispose ? _revision : checked(_revision + 1);
+            revision = checked(_revision + 1);
             _revision = revision;
-            _disposed = dispose;
             _terminal = true;
             _pending = null;
             _reportFailure = null;
             _progressText = null;
             _createRenderer = null;
-        }
-        if (dispose)
-        {
-            // Preserve the existing presenter's first native failure while its caller still drains owned work.
-            _progress.Visibility = Visibility.Collapsed;
-            if (_cancel is not null)
-            {
-                _cancel.Visibility = Visibility.Collapsed;
-            }
-            _localization.SetRaw(_status, TextBlock.TextProperty, _status.Text);
-            return;
         }
         List<Exception> failures = [];
         ClearProperty(revision, () => _progress.Visibility = Visibility.Collapsed, failures);
@@ -376,8 +372,77 @@ public sealed class NativeExportJobStatus : IDisposable
         }
     }
 
+    /// <summary>Closes display admission, independently retires native state, and retains failed steps for an explicit retry.</summary>
+    /// <remarks>Successful steps are never replayed; this does not schedule cleanup, retry jobs, or acquire control ownership.</remarks>
+    private void DisposeCore()
+    {
+        VerifyAccess();
+        List<Exception> failures = [];
+        lock (_gate)
+        {
+            if (_retiring || (_disposed && _progressRetired && (_cancel is null || _cancelRetired) && _captionRetired))
+            {
+                return;
+            }
+            _disposed = true;
+            _terminal = true;
+            _pending = null;
+            _reportFailure = null;
+            _progressText = null;
+            _createRenderer = null;
+            _retiring = true;
+        }
+        try
+        {
+            RetireProperty(ref _progressRetired, () => _progress.Visibility = Visibility.Collapsed, failures);
+            if (_cancel is not null)
+            {
+                RetireProperty(ref _cancelRetired, () => _cancel.Visibility = Visibility.Collapsed, failures);
+            }
+            RetireProperty(ref _captionRetired,
+                () => _localization.SetRaw(_status, TextBlock.TextProperty, _status.Text), failures);
+        }
+        finally
+        {
+            lock (_gate)
+            {
+                _retiring = false;
+            }
+        }
+        if (failures.Count > 0)
+        {
+            Exception failure = failures[0];
+            if (failures.Count > 1)
+            {
+                failure = new AggregateException("Export presentation could not be retired.", failures);
+            }
+            ExceptionDispatchInfo.Capture(failure).Throw();
+        }
+    }
+
+    /// <summary>Attempts one unfinished UI-thread retirement and records success only after its native mutation returns.</summary>
+    /// <param name="retired">The retained success flag, unchanged when the mutation fails.</param>
+    /// <param name="mutation">One original native collapse or caption-ownership release.</param>
+    /// <param name="failures">Collects each original failure without preventing another independent retirement.</param>
+    private static void RetireProperty(ref bool retired, Action mutation, List<Exception> failures)
+    {
+        if (retired)
+        {
+            return;
+        }
+        try
+        {
+            mutation();
+            retired = true;
+        }
+        catch (Exception failure)
+        {
+            failures.Add(failure);
+        }
+    }
+
     /// <summary>Checks reusable-clear reentry between independent cleanup property writes.</summary>
-    /// <param name="revision">The clear or disposal revision.</param>
+    /// <param name="revision">The reusable-clear revision.</param>
     /// <param name="mutation">One native cleanup mutation.</param>
     /// <param name="failures">The current caller's retained original native failures.</param>
     private void ClearProperty(long revision, Action mutation, List<Exception> failures)

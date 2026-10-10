@@ -10,11 +10,23 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active implementation (October 10):** Models/Levels checked-export
-presentation is committed and compiled; its six App claims are released. Exact
-clean NMT Shared `94bf7f9d` is unchanged. Next ignored Scripts export draft reuses
-the same borrowed native display around its existing independent owning job.
-Native interaction and the broader six-milestone program remain open.
+**Active implementation (October 10):** Scripts export presentation is
+committed and compiled; its three App claims are released. Exact clean NMT Shared
+`94bf7f9d` stays. Next ignored source-only draft addresses compressed ZIP/DTRZ
+entry buffering through existing Shared snapshots; no new production claim yet.
+Native GUI, common-workflow buffering, fidelity and full-program acceptance remain open.
+
+**NMT Scripts export presentation (October 10):** `87a67ed2` adopts pinned
+Shared native count/caption/coalesced progress in the actual Scripts pane.
+Original all-row membership, names/cached parses/outputs, exclusive operation,
+independent source lease/drain/retry, global statuses and visible terminal
+percentage remain. Source replacement clears only local display; Cancel remains
+reachable. Full Windows App 338/0 passes in 290.05s,
+94 fixed inputs and six unchanged reference binaries reused
+from the preceding Full consumer gate. Zero introduced scoped findings; inherited
+debt and native mixed/partial/cancel/source/language/reentry/shutdown checks remain
+open. Exact clean Shared `94bf7f9d`, staging and README stay unchanged.
+[Receipt](docs/validation/nmt-script-export-presentation-20261010.md).
 
 **NMT Models/Levels checked-export presentation (October 10):** `b4460da4`
 adopts pinned Shared `NativeExportJobStatus` in both actual native panes. Existing

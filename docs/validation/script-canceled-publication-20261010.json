@@ -1,0 +1,994 @@
+{
+  "component": "Confirmed canceled script publication",
+  "sourceCommit": "cbb5058b2a91fa552e6fceae54af7caf1998017b",
+  "sourceParent": "8d6a1f576add9f34347663d9e2aa269e7acf90a6",
+  "sources": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Script/ScriptExportOperation.cs",
+      "sha256": "bab540467753aa0f8fe6cecd9d154862c0917ed1fdcdcd705ef77af04650ca98",
+      "committedSha256": "156176f2e93517e67b8053bced16751b6603e500979a731e5bb3d8da7d400639",
+      "normalizedMatch": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Script/ScriptExportPublishedResult.cs",
+      "sha256": "3ec33f2eb7484b4ac7ad795cdd1edd3fb62574a1791141c4d4585189faaa5532",
+      "committedSha256": "bbd24574975f7ce40b18e260d725a89e5463034960a7b45610e3d7a8e471ad92",
+      "normalizedMatch": true
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/ScriptDecompilerTabExporter.cs",
+      "sha256": "c0a739619d755f359a81ee65a9944498d256aaa5978ace5676b57c5f50ad381f",
+      "committedSha256": "e426334def49a72c1bcf38040f939e2ed36dc39fe6ab72be48b84c659dded56a",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Script/ScriptPublishedCancellationTests.cs",
+      "sha256": "9e1580d095e5393766af919a45dd417017fa5ca0d9a29224fd5570e78da6ffff",
+      "committedSha256": "d1777c9703deb6a665fbfdf295a0c2cbcfaf1c0457e4f9831391a30ac6c525fc",
+      "normalizedMatch": true
+    }
+  ],
+  "shared": {
+    "canonicalCommit": "52038f5702e22401465d260635ead54a3d183972",
+    "sourceParent": "4dade0fc9e09b709fc2aa483b1211264e1dfe898",
+    "sources": [
+      {
+        "path": "src/Slfx77.Multitool.Core/Operations/SequentialOperation.cs",
+        "sha256": "209a5e8e0d49b26fd580026a206ad52ce34775c6785769099d5453c568b3cd27",
+        "committedSha256": "11abacd5267da86f6e5454f34e4739984a7ef594b45da21a27ab53da7cea0c4c",
+        "normalizedMatch": true
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/SequentialOperationReturnedResultTests.cs",
+        "sha256": "9f73319e739ea4fe57cfa3fa2b44af285849f540a63781d5c9e088b4254766f1",
+        "committedSha256": "cb82fc0a3899e54e1e843df78602c3dccba540945e7637a36014a7ff8e8e04a6",
+        "normalizedMatch": true
+      }
+    ],
+    "build": {
+      "stem": "shared-build-attempt3",
+      "warnings": 326,
+      "errors": 0,
+      "seconds": 49.5659379,
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\tools\\scripts\\build.ps1",
+        "-Project",
+        "tests/Slfx77.Multitool.Core.Tests/Slfx77.Multitool.Core.Tests.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "frozenCount": 65,
+      "head": "4dade0fc9e09b709fc2aa483b1211264e1dfe898",
+      "freeze": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\shared-frozen.json",
+        "sha256": "784228bd9bc78a3ae266e56956a0d74b942d08f2c7e77fc824bd5ef04467a71e",
+        "bytes": 16831
+      },
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\shared-build-attempt3.json",
+        "sha256": "5c6e82531efdf31d480d81b5fa002855f3784ac9749dc34222374e81cd204f89",
+        "bytes": 18485
+      },
+      "inheritedFindings": [],
+      "introducedFindings": 0,
+      "payloads": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.exe",
+          "sha256": "a5719b98eeb90b19a88c665c4de078cd9bf55bafd908795fdafcac7d0de515ec",
+          "bytes": 162816
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+          "sha256": "5253d62467afbb6a0e27c2f4827b1b7ed3b6846a7d7c4cbc01864c1e4b4ec10f",
+          "bytes": 4964864
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "sha256": "23ff7aa57f10e47335b9eea7892e5808286efe2da5f28cfbb218935f671c3b26",
+          "bytes": 2662400
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+          "sha256": "2a2d4e79846663074a4f391f0555311ad58f7823a2c74ecceb009cffde3ba229",
+          "bytes": 1528320
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+          "sha256": "aa17548d8f4ec3be237558b4e4ac69a1268274e16bd7cf2fcf3e04f92c2b1aab",
+          "bytes": 108032
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\SharpGLTF.Core.dll",
+          "sha256": "22616818f5f9ae438dfdfb963872618a190a49bf447171c4595648fab05264d3",
+          "bytes": 528384
+        }
+      ],
+      "windowsPayloads": [],
+      "mode": "shared"
+    },
+    "tests": {
+      "stem": "shared-tests-attempt2",
+      "passed": 44,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 3.0441675,
+      "classes": [
+        "Slfx77.Multitool.Core.Tests.SequentialOperationReturnedResultTests",
+        "Slfx77.Multitool.Core.Tests.SequentialOperationTests",
+        "Slfx77.Multitool.Core.Tests.StagedGeneratedExportTests",
+        "Slfx77.Multitool.Core.Tests.StagedStreamExportTests",
+        "Slfx77.Multitool.Core.Tests.StagedStreamExportVerifiedTests"
+      ],
+      "arguments": [
+        "--max-threads",
+        "1",
+        "--minimum-expected-tests",
+        "20",
+        "--fail-skips",
+        "on",
+        "--filter-class",
+        "Slfx77.Multitool.Core.Tests.SequentialOperationReturnedResultTests",
+        "--filter-class",
+        "Slfx77.Multitool.Core.Tests.SequentialOperationTests",
+        "--filter-class",
+        "Slfx77.Multitool.Core.Tests.StagedGeneratedExportTests",
+        "--filter-class",
+        "Slfx77.Multitool.Core.Tests.StagedStreamExportTests",
+        "--filter-class",
+        "Slfx77.Multitool.Core.Tests.StagedStreamExportVerifiedTests",
+        "--results-directory",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010",
+        "--report-junit",
+        "--report-junit-filename",
+        "shared-tests-attempt2.junit.xml"
+      ],
+      "executable": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.exe",
+        "sha256": "a5719b98eeb90b19a88c665c4de078cd9bf55bafd908795fdafcac7d0de515ec",
+        "bytes": 162816
+      },
+      "head": "4dade0fc9e09b709fc2aa483b1211264e1dfe898",
+      "result": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\shared-tests-attempt2.junit.xml",
+        "sha256": "71386df839fcfa6eef08c408f7d86b17e1b32a39096b1e82dcfc1a71af4f84ac",
+        "bytes": 11013
+      },
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\shared-tests-attempt2.json",
+        "sha256": "e8d49bc8510221187e6feaa0f99ed9a17dc53fdcb3eafab02c5834f84f6313b3",
+        "bytes": 19541
+      }
+    },
+    "payloads": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.exe",
+        "sha256": "a5719b98eeb90b19a88c665c4de078cd9bf55bafd908795fdafcac7d0de515ec",
+        "bytes": 162816
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+        "sha256": "5253d62467afbb6a0e27c2f4827b1b7ed3b6846a7d7c4cbc01864c1e4b4ec10f",
+        "bytes": 4964864
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "23ff7aa57f10e47335b9eea7892e5808286efe2da5f28cfbb218935f671c3b26",
+        "bytes": 2662400
+      }
+    ],
+    "applied": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\applied.json",
+      "sha256": "9968cde4d1dffc11be8edf9e75021b8495e29298f03eea48bb34a0bb8eafae63",
+      "bytes": 7780
+    },
+    "repairs": [
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/SequentialOperationReturnedResultTests.cs",
+        "previousSha256": "f36c93181e5dd44f101b9f61b781c79d00f2eaff16b1fc1d37c81d0adf634890",
+        "sha256": "41392eab78f1e0637798b102b45011f5e61555dd75213a49741a177ba5052399",
+        "reason": "Initial actual Shared Full build fails CS0246 because new test file omitted the explicit Xunit import used by this test project; production runtime unchanged."
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/SequentialOperationReturnedResultTests.cs",
+        "previousSha256": "41392eab78f1e0637798b102b45011f5e61555dd75213a49741a177ba5052399",
+        "sha256": "9f73319e739ea4fe57cfa3fa2b44af285849f540a63781d5c9e088b4254766f1",
+        "diagnostics": [
+          "CA1861"
+        ],
+        "reason": "Move the repeated constant expected-input array into one readonly field; actual publication/cancellation assertions and runtime remain unchanged."
+      }
+    ],
+    "historicalEvidence": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\initial-applied.json",
+        "sha256": "b740e837bd1f4f006412c26eb2d0f59b9d3b0739cb42834040a1fcef33111329",
+        "bytes": 6790
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\initial-shared-frozen.json",
+        "sha256": "a77771dfdb408e1aa01cf62b6751a1fee76d3ae20eac49d31cda5c5572a9bfcd",
+        "bytes": 15841
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\shared-repair.json",
+        "sha256": "dceec62dbb97021726619eb494b2e036069a37379626567502d220625d84116b",
+        "bytes": 440
+      }
+    ],
+    "drivers": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\adopt.py",
+        "sha256": "b4dc89b6a3f51fbf926c2a035e7b009ef97cfaae889cfce031bb371259b8d60e",
+        "bytes": 5524
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\driver_common.py",
+        "sha256": "eff7d98b560f975e365275292c85d7dad8773c64a510475bab884c2fc408a66f",
+        "bytes": 11361
+      }
+    ],
+    "scope": "Exact returned result on existing post-handler cancellation only; no callback/count policy change."
+  },
+  "adoption": {
+    "canonicalCommit": "52038f5702e22401465d260635ead54a3d183972",
+    "sharedPin": "1de607572657530a5d6b70a7ffaedcc55be3cd01",
+    "previousSharedPin": "3767732ed436f560b425a0a705d8cca89bc2aadf",
+    "adoptionRef": "refs/heads/adoption/nmt-script-canceled-publication-20261010",
+    "runtimePath": "src/Slfx77.Multitool.Core/Operations/SequentialOperation.cs",
+    "sharedCheckpoint": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\shared-checkpoint.json",
+      "sha256": "60557b1f4eea9b70aecc14f5095735edd98f40ca39bb82b4de317f8ff5107d9e",
+      "bytes": 9401
+    },
+    "nmtHead": "8d6a1f576add9f34347663d9e2aa269e7acf90a6",
+    "sources": [
+      {
+        "repository": "C:\\dev\\Multitool\\NeversoftMultitool",
+        "label": "NMT",
+        "path": "src/NeversoftMultitool/Core/Formats/Script/ScriptExportOperation.cs",
+        "baselineExists": true,
+        "baselineSha256": "af654816ea1cd505ac62a9c39b070deb7ff2d76e1681aa5edea8aa275720f80d",
+        "candidateSha256": "bab540467753aa0f8fe6cecd9d154862c0917ed1fdcdcd705ef77af04650ca98",
+        "baselineBytes": 7843,
+        "candidateBytes": 10492
+      },
+      {
+        "repository": "C:\\dev\\Multitool\\NeversoftMultitool",
+        "label": "NMT",
+        "path": "src/NeversoftMultitool/Core/Formats/Script/ScriptExportPublishedResult.cs",
+        "baselineExists": false,
+        "baselineSha256": null,
+        "candidateSha256": "3ec33f2eb7484b4ac7ad795cdd1edd3fb62574a1791141c4d4585189faaa5532",
+        "baselineBytes": null,
+        "candidateBytes": 2623
+      },
+      {
+        "repository": "C:\\dev\\Multitool\\NeversoftMultitool",
+        "label": "NMT",
+        "path": "src/NeversoftMultitool/App/Tabs/ScriptDecompilerTabExporter.cs",
+        "baselineExists": true,
+        "baselineSha256": "3b37871250d01c6a206ffdb21a57ae8855d47eee41ea48e719519879de9132a9",
+        "candidateSha256": "c0a739619d755f359a81ee65a9944498d256aaa5978ace5676b57c5f50ad381f",
+        "baselineBytes": 15534,
+        "candidateBytes": 16111
+      },
+      {
+        "repository": "C:\\dev\\Multitool\\NeversoftMultitool",
+        "label": "NMT",
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Script/ScriptPublishedCancellationTests.cs",
+        "baselineExists": false,
+        "baselineSha256": null,
+        "candidateSha256": "9e1580d095e5393766af919a45dd417017fa5ca0d9a29224fd5570e78da6ffff",
+        "baselineBytes": null,
+        "candidateBytes": 7158
+      }
+    ],
+    "appliedManifestSha256": "6dcd221b17c161d8ad633c5a5dc4e1e0e25589cb0bd6a2b7bb3302edeafacdbb",
+    "scope": "One immutable runtime-file backport; four candidate NMT paths applied; consumer gates pending."
+  },
+  "recordedAndCleanWorkingPin": "1de607572657530a5d6b70a7ffaedcc55be3cd01",
+  "builds": {
+    "portable": {
+      "stem": "nmt-build-attempt1",
+      "warnings": 1362,
+      "errors": 0,
+      "seconds": 322.7487314,
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "frozenCount": 84,
+      "head": "8d6a1f576add9f34347663d9e2aa269e7acf90a6",
+      "freeze": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\nmt-frozen.json",
+        "sha256": "af071c81371f1d01322796f1d1fd7dfaa700bde97e3923fdc9a3e59ab33da551",
+        "bytes": 21405
+      },
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\nmt-build-attempt1.json",
+        "sha256": "3f53b929cb132afe53cae757dbd9361a60c16e0d37fcbd4cdffbe3c045ab1085",
+        "bytes": 24852
+      },
+      "inheritedFindings": [],
+      "introducedFindings": 0,
+      "payloads": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+          "sha256": "700c7ae4ba74376539f08c70e6a6d3cbec7ddd90f1f440476bc42a5cb4d18438",
+          "bytes": 162816
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+          "sha256": "201c5061d4208c458d74ae2c5d0f26bf2a5ef0a7b4fe4c18a62e206cc484f68d",
+          "bytes": 10004992
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+          "sha256": "1bba55662cb869d167cbe898d5992f60aca64f6fbf7c981065b6c940e3a2b4ba",
+          "bytes": 32059904
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "sha256": "0deb3a86706b22339a9e3aae87623e5210e0802bbdbee3fb7c2bae8dc47012d9",
+          "bytes": 2660352
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+          "sha256": "7393358f3e595a38c59284df3a13af4406837eb59bed2cacd5bf2b6eccc1c35c",
+          "bytes": 1528320
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+          "sha256": "e7c692aa0f1b58ba41584e121c1c7e587e7b06e57685c3b32ae892c9bbfb2fda",
+          "bytes": 108032
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\SharpGLTF.Core.dll",
+          "sha256": "18c202ef685c439ec05a031f55d1a03ddf72f4d87ab09d0c031dbf4135ce78c8",
+          "bytes": 528384
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+          "sha256": "1bba55662cb869d167cbe898d5992f60aca64f6fbf7c981065b6c940e3a2b4ba",
+          "bytes": 32059904
+        }
+      ],
+      "windowsPayloads": [],
+      "mode": "nmt"
+    },
+    "windows": {
+      "stem": "windows-build-attempt1",
+      "warnings": 979,
+      "errors": 0,
+      "seconds": 366.2721438,
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "frozenCount": 84,
+      "head": "8d6a1f576add9f34347663d9e2aa269e7acf90a6",
+      "freeze": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\nmt-frozen.json",
+        "sha256": "af071c81371f1d01322796f1d1fd7dfaa700bde97e3923fdc9a3e59ab33da551",
+        "bytes": 21405
+      },
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\windows-build-attempt1.json",
+        "sha256": "56241b3461a3d8faa37e801022c3485ba4074e72b06cd576a4b408316ffa5dc0",
+        "bytes": 25980
+      },
+      "inheritedFindings": [],
+      "introducedFindings": 0,
+      "payloads": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+          "sha256": "700c7ae4ba74376539f08c70e6a6d3cbec7ddd90f1f440476bc42a5cb4d18438",
+          "bytes": 162816
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+          "sha256": "201c5061d4208c458d74ae2c5d0f26bf2a5ef0a7b4fe4c18a62e206cc484f68d",
+          "bytes": 10004992
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+          "sha256": "1bba55662cb869d167cbe898d5992f60aca64f6fbf7c981065b6c940e3a2b4ba",
+          "bytes": 32059904
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "sha256": "0deb3a86706b22339a9e3aae87623e5210e0802bbdbee3fb7c2bae8dc47012d9",
+          "bytes": 2660352
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+          "sha256": "7393358f3e595a38c59284df3a13af4406837eb59bed2cacd5bf2b6eccc1c35c",
+          "bytes": 1528320
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+          "sha256": "e7c692aa0f1b58ba41584e121c1c7e587e7b06e57685c3b32ae892c9bbfb2fda",
+          "bytes": 108032
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\SharpGLTF.Core.dll",
+          "sha256": "18c202ef685c439ec05a031f55d1a03ddf72f4d87ab09d0c031dbf4135ce78c8",
+          "bytes": 528384
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+          "sha256": "1bba55662cb869d167cbe898d5992f60aca64f6fbf7c981065b6c940e3a2b4ba",
+          "bytes": 32059904
+        }
+      ],
+      "windowsPayloads": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.exe",
+          "sha256": "f354977a003dc074fd89a82857cf3bc46c287a8b4c37c3bb253600f3f63d5cfd",
+          "bytes": 492032
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+          "sha256": "7f6e2af957e5abb5ccb6639f5064d0306ada8723534c6e70285abaeaf3f65c44",
+          "bytes": 33396736
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+          "sha256": "252d57293b6180cb707a4f0897997dfa8e89ddddfcfd2db24e8eca7339c5c999",
+          "bytes": 2659840
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+          "sha256": "2533b90925b389caacd4eee9d591e7b53a4823614972806fe863db44fa56259e",
+          "bytes": 1064960
+        }
+      ],
+      "mode": "windows"
+    }
+  },
+  "tests": {
+    "stem": "nmt-tests-attempt2",
+    "passed": 59,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 282.8397463,
+    "classes": [
+      "NeversoftMultitool.Tests.Core.Formats.Script.ScriptPublishedCancellationTests",
+      "NeversoftMultitool.Tests.Core.Formats.Script.ScriptStagedExportTests",
+      "NeversoftMultitool.Tests.Core.Formats.Script.ScriptExportOperationTests",
+      "NeversoftMultitool.Tests.Core.Formats.Script.ScriptAssetParserTests",
+      "NeversoftMultitool.Tests.Core.Formats.Script.ScriptSourceScannerTests",
+      "NeversoftMultitool.Tests.CLI.QbCommandTests",
+      "NeversoftMultitool.Tests.CLI.TrgCommandTests"
+    ],
+    "arguments": [
+      "--max-threads",
+      "1",
+      "--minimum-expected-tests",
+      "50",
+      "--fail-skips",
+      "on",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Script.ScriptPublishedCancellationTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Script.ScriptStagedExportTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Script.ScriptExportOperationTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Script.ScriptAssetParserTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Script.ScriptSourceScannerTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.CLI.QbCommandTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.CLI.TrgCommandTests",
+      "--results-directory",
+      "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010",
+      "--report-xunit-junit",
+      "--report-xunit-junit-filename",
+      "nmt-tests-attempt2.junit.xml"
+    ],
+    "executable": {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+      "sha256": "700c7ae4ba74376539f08c70e6a6d3cbec7ddd90f1f440476bc42a5cb4d18438",
+      "bytes": 162816
+    },
+    "head": "8d6a1f576add9f34347663d9e2aa269e7acf90a6",
+    "result": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\nmt-tests-attempt2.junit.xml",
+      "sha256": "1bbc9637db50c29f62f8ec8fb7c0267775ca363ab6b7d1dbb1565b4593222ab5",
+      "bytes": 15483
+    },
+    "receipt": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\nmt-tests-attempt2.json",
+      "sha256": "523b172051f806c384c59ec1bf68f31b2087f5e75617afca197fd1467c32e192",
+      "bytes": 26644
+    }
+  },
+  "payloads": {
+    "portable": [
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+        "sha256": "700c7ae4ba74376539f08c70e6a6d3cbec7ddd90f1f440476bc42a5cb4d18438",
+        "bytes": 162816
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+        "sha256": "201c5061d4208c458d74ae2c5d0f26bf2a5ef0a7b4fe4c18a62e206cc484f68d",
+        "bytes": 10004992
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+        "sha256": "1bba55662cb869d167cbe898d5992f60aca64f6fbf7c981065b6c940e3a2b4ba",
+        "bytes": 32059904
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "0deb3a86706b22339a9e3aae87623e5210e0802bbdbee3fb7c2bae8dc47012d9",
+        "bytes": 2660352
+      }
+    ],
+    "windows": [
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.exe",
+        "sha256": "f354977a003dc074fd89a82857cf3bc46c287a8b4c37c3bb253600f3f63d5cfd",
+        "bytes": 492032
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+        "sha256": "7f6e2af957e5abb5ccb6639f5064d0306ada8723534c6e70285abaeaf3f65c44",
+        "bytes": 33396736
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+        "sha256": "252d57293b6180cb707a4f0897997dfa8e89ddddfcfd2db24e8eca7339c5c999",
+        "bytes": 2659840
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+        "sha256": "2533b90925b389caacd4eee9d591e7b53a4823614972806fe863db44fa56259e",
+        "bytes": 1064960
+      }
+    ],
+    "matchingChildOutputs": [
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.dll",
+        "sha256": "2533b90925b389caacd4eee9d591e7b53a4823614972806fe863db44fa56259e",
+        "bytes": 1064960
+      }
+    ]
+  },
+  "preCommitBuildCorrespondence": "Source bytes match normalized committed blobs; portable excludes App code, final Windows covers the pane adapter.",
+  "attempts": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\nmt-build-attempt1.json",
+      "sha256": "3f53b929cb132afe53cae757dbd9361a60c16e0d37fcbd4cdffbe3c045ab1085",
+      "bytes": 24852,
+      "exitCode": 0,
+      "seconds": 322.7487314,
+      "selected": true,
+      "changedFrozenInputs": [],
+      "warnings": 1362,
+      "errors": 0
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\nmt-tests-attempt1.json",
+      "sha256": "48ee7e78a625d764672324ca6c00f6c7f3a420939da8b9774d0bc7a8a6ad136d",
+      "bytes": 26175,
+      "exitCode": 5,
+      "seconds": 134.9599461,
+      "selected": false,
+      "changedFrozenInputs": []
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\nmt-tests-attempt2.json",
+      "sha256": "523b172051f806c384c59ec1bf68f31b2087f5e75617afca197fd1467c32e192",
+      "bytes": 26644,
+      "exitCode": 0,
+      "seconds": 282.8397463,
+      "selected": true,
+      "changedFrozenInputs": [],
+      "tests": 59,
+      "failed": 0,
+      "skipped": 0,
+      "junit": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\nmt-tests-attempt2.junit.xml",
+        "sha256": "1bbc9637db50c29f62f8ec8fb7c0267775ca363ab6b7d1dbb1565b4593222ab5",
+        "bytes": 15483
+      }
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\shared-build-attempt1.json",
+      "sha256": "5c164aaff38f0b222344945b340b133a73ebaacdb4ae4c820e29f97e5f0ec828",
+      "bytes": 18485,
+      "exitCode": 1,
+      "seconds": 69.4843135,
+      "selected": false,
+      "changedFrozenInputs": [],
+      "warnings": 438,
+      "errors": 6
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\shared-build-attempt2.json",
+      "sha256": "087049b452c7d2ac840225a9f7d98339fab6b502e351974262cdab97b980a1a6",
+      "bytes": 18485,
+      "exitCode": 0,
+      "seconds": 61.7282772,
+      "selected": false,
+      "changedFrozenInputs": [],
+      "warnings": 327,
+      "errors": 0
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\shared-build-attempt3.json",
+      "sha256": "5c6e82531efdf31d480d81b5fa002855f3784ac9749dc34222374e81cd204f89",
+      "bytes": 18485,
+      "exitCode": 0,
+      "seconds": 49.5659379,
+      "selected": true,
+      "changedFrozenInputs": [],
+      "warnings": 326,
+      "errors": 0
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\shared-tests-attempt1.json",
+      "sha256": "2d7c0df99182793db610a871f4568fe5cbb93c0a11782a7c4e50c490a33d00b2",
+      "bytes": 19541,
+      "exitCode": 0,
+      "seconds": 7.0395855,
+      "selected": false,
+      "changedFrozenInputs": [],
+      "tests": 44,
+      "failed": 0,
+      "skipped": 0,
+      "junit": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\shared-tests-attempt1.junit.xml",
+        "sha256": "af9b6476506302677d481cba37056f21b97c57a3d7f9a4337e23fac9b917e6dc",
+        "bytes": 11011
+      }
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\shared-tests-attempt2.json",
+      "sha256": "e8d49bc8510221187e6feaa0f99ed9a17dc53fdcb3eafab02c5834f84f6313b3",
+      "bytes": 19541,
+      "exitCode": 0,
+      "seconds": 3.0441675,
+      "selected": true,
+      "changedFrozenInputs": [],
+      "tests": 44,
+      "failed": 0,
+      "skipped": 0,
+      "junit": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\shared-tests-attempt2.junit.xml",
+        "sha256": "71386df839fcfa6eef08c408f7d86b17e1b32a39096b1e82dcfc1a71af4f84ac",
+        "bytes": 11013
+      }
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\windows-build-attempt1.json",
+      "sha256": "56241b3461a3d8faa37e801022c3485ba4074e72b06cd576a4b408316ffa5dc0",
+      "bytes": 25980,
+      "exitCode": 0,
+      "seconds": 366.2721438,
+      "selected": true,
+      "changedFrozenInputs": [],
+      "warnings": 979,
+      "errors": 0
+    }
+  ],
+  "finalFreeze": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\nmt-frozen.json",
+    "sha256": "af071c81371f1d01322796f1d1fd7dfaa700bde97e3923fdc9a3e59ab33da551",
+    "bytes": 21405
+  },
+  "manifest": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-draft-20261010\\manifest.json",
+    "sha256": "6dcd221b17c161d8ad633c5a5dc4e1e0e25589cb0bd6a2b7bb3302edeafacdbb",
+    "bytes": 7838
+  },
+  "drivers": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\finish.py",
+      "sha256": "44e9004fa198df5570f8c28e750e63e6993ebfc398e638fc943e176d6d0c3c80",
+      "bytes": 15786
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\finish-successor.py",
+      "sha256": "63bf221d82cb11b054cf1e4c495bf2e25b8b935f314f1fb862e79dbb3c2eb88c",
+      "bytes": 18303
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\finish-qualified.py",
+      "sha256": "86b2e5cb85be59bc609107cdc80fe7f5a4aa4ccb70208af4bea682eb2fdd84fc",
+      "bytes": 18665
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\driver_common.py",
+      "sha256": "eff7d98b560f975e365275292c85d7dad8773c64a510475bab884c2fc408a66f",
+      "bytes": 11361
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\nmt-tests.ps1",
+      "sha256": "a2fb8ca9f86e35ed8a3daa9cdc4348d7ed5305aa76106f7da18b061187c979b3",
+      "bytes": 2478
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\nmt-tests-successor.ps1",
+      "sha256": "a917b9923ba6f659ba29da6a88747d38f12ab481559dd50e91df9a67e8344aa4",
+      "bytes": 2826
+    }
+  ],
+  "artifactPathRepair": "Initial finisher rejected the stale bin/Release WinUI DLL before mutation. Selected Full Windows log records bin/x64/Release; that exact child DLL matches the deployed consumer.",
+  "testDriverSuccessor": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\nmt-tests-successor.ps1",
+    "sha256": "a917b9923ba6f659ba29da6a88747d38f12ab481559dd50e91df9a67e8344aa4",
+    "originalPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\nmt-tests.ps1",
+    "originalSha256": "a2fb8ca9f86e35ed8a3daa9cdc4348d7ed5305aa76106f7da18b061187c979b3"
+  },
+  "testDriverRepair": "Initial NMT runner attempt rejected unsupported report options before executing tests; only report-junit flags changed to report-xunit-junit, plus receipt-only provenance.",
+  "dependencies": [
+    {
+      "repository": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Core/Operations/SequentialOperationRequest.cs",
+      "sha256": "ec21f3f44a777fa6db5917fa368e3264937b6f386fc6a60ba2f620d548bd16b1"
+    },
+    {
+      "repository": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Core/Operations/SequentialOperationItemResult.cs",
+      "sha256": "6ec6e20ec1512fd60486980c7d25c37fe938130ea2f931d47c801eb0e82d98e7"
+    },
+    {
+      "repository": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Core/Operations/StagedStreamExport.cs",
+      "sha256": "bf6c32ec126447ae9bf62c806ce08937be3ad1389039e481afc170877a7d1d77"
+    },
+    {
+      "repository": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Core/Operations/StagedStreamExportResult.cs",
+      "sha256": "f82df3a3b76126af7d3983f112a9104dafca714c132083275648166cb0d2d079"
+    },
+    {
+      "repository": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Core.Tests/SequentialTestOperation.cs",
+      "sha256": "13ee3f20555e0abd0a0ce7ba66b823c0b0572c7909e920e5f3b7c6098bcc9f4b"
+    },
+    {
+      "repository": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Core.Tests/OriginalExportTestDirectory.cs",
+      "sha256": "778af191783f7b2b02a9d598cd7d1c7f7ec07376d11c722470626f9b3083b994"
+    },
+    {
+      "repository": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Core.Tests/SequentialOperationTests.cs",
+      "sha256": "fa78dcf81b1cbccda7de04ae3d03a82f91f61d3490814c835ef16b3f637bfa77"
+    },
+    {
+      "repository": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/Formats/Script/ScriptExportRequest.cs",
+      "sha256": "74892da36b3c1acf2ab4e8546047f2f121a86e8cfaac918629ec6f710736f4ac"
+    },
+    {
+      "repository": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/Formats/Script/ScriptExportOutcome.cs",
+      "sha256": "e426a434f334d770401af119d0d03b21335619afc09620b4c0b2e7aa1519cb2e"
+    },
+    {
+      "repository": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "src/NeversoftMultitool/NeversoftMultitool.csproj",
+      "sha256": "989243709cc44cde2a8ab1a2847bd4326169bf84a71295777656efa06cd156bb"
+    },
+    {
+      "repository": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Script/ScriptSourceScannerFixture.cs",
+      "sha256": "90ad83f2d60f6e6157f6193620a2a0af9aa66475482905632986014646fcaa23"
+    },
+    {
+      "repository": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Script/ScriptExportOperationTests.cs",
+      "sha256": "053ea72b692adfc8e7ce33607b6d131892bbe3a0db42519896018a6373832607"
+    },
+    {
+      "repository": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Script/ScriptStagedExportTests.cs",
+      "sha256": "b04b2507997b3efdb2519f580dfb4d7ccc98bebe07fef6cd3b03bae8a8b1352d"
+    }
+  ],
+  "logRetention": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\nmt-build-attempt1.log.gz",
+      "sha256": "13d053f925c1dbe1f87d26fef9cbfe9fdde7bf3ad7461854810c8b3636420591",
+      "bytes": 39685,
+      "originalSha256": "dd375eb126194b69b5d7b45fbefea1d9120d99bd75d703381879ac53c0bda74f",
+      "originalBytes": 1037404,
+      "originalRetained": false
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\nmt-build-attempt1.stderr.log.gz",
+      "sha256": "a66b22173cdfee6dda8af26d07e7577400421d88909a515ac2845b63c6516185",
+      "bytes": 50,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalBytes": 0,
+      "originalRetained": false
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\nmt-tests-attempt1.log.gz",
+      "sha256": "5f9c76c40ae9dc9f67da38effff762d772870a2385be054c8729dd3059bf8a9c",
+      "bytes": 4588,
+      "originalSha256": "45b12262fe0d31e531df181f739287324b569d152c48667d4014f77a5dfbea8f",
+      "originalBytes": 18399,
+      "originalRetained": false
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\nmt-tests-attempt1.stderr.log.gz",
+      "sha256": "02d83c8304cbabb698b522a6e3d680e221fc6c4c8a88fd1200de4f33a798d341",
+      "bytes": 50,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalBytes": 0,
+      "originalRetained": false
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\nmt-tests-attempt2.log.gz",
+      "sha256": "d55e5cc72170a115884c1fa2aa9bbf8d812b89a4720b048f65ec47403f75af20",
+      "bytes": 742,
+      "originalSha256": "be8fd4b6074997eb62f0e8097da27fad47589c50866cb4aee3e06acf980ba9b9",
+      "originalBytes": 1776,
+      "originalRetained": false
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\nmt-tests-attempt2.stderr.log.gz",
+      "sha256": "005b2346fc1c677ddee0024292d99e6f521f72d91e9c251dd0c03581935f8efb",
+      "bytes": 50,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalBytes": 0,
+      "originalRetained": false
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\shared-build-attempt1.log.gz",
+      "sha256": "4f76c3f96189d829e9f84c765043fd8bde0d7818e1f04c95669d28fd7c522599",
+      "bytes": 16478,
+      "originalSha256": "d8d4261918adb937522a1f712f282f8fbd2a433d0e38986ed698247f0d8e6e33",
+      "originalBytes": 256821,
+      "originalRetained": false
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\shared-build-attempt1.stderr.log.gz",
+      "sha256": "dd6376fadf40b598f31d549d94b74f42d44b8f196be9c2b6c75ce052c357ccaa",
+      "bytes": 53,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalBytes": 0,
+      "originalRetained": false
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\shared-build-attempt2.log.gz",
+      "sha256": "a28ebb98c6fc9aced8d0cf9826d2b6c4c8dc9c1ee0a2b56001790db3004e2822",
+      "bytes": 12013,
+      "originalSha256": "2266c917ad85f014ebfb4d8839cf0eb9b10418eaf8b23c793363765c35175fcb",
+      "originalBytes": 195422,
+      "originalRetained": false
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\shared-build-attempt2.stderr.log.gz",
+      "sha256": "c95b0d9171a93e59549f872c81fa556977668be3bf3d8257307713d32f0eda13",
+      "bytes": 53,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalBytes": 0,
+      "originalRetained": false
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\shared-build-attempt3.log.gz",
+      "sha256": "1e7b4068615b04e853efb58bcf630cc98000ba79cf7454eea876a9193937ed76",
+      "bytes": 12072,
+      "originalSha256": "e11edef8d353908657a7e2f5df06d1d76fb773559e389e46f07cc75ee9e335b6",
+      "originalBytes": 194490,
+      "originalRetained": false
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\shared-build-attempt3.stderr.log.gz",
+      "sha256": "45ba13a301f85acfbeef4852d44aa8e338c6b090214f13049024f1eda0051b1e",
+      "bytes": 53,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalBytes": 0,
+      "originalRetained": false
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\shared-tests-attempt1.log.gz",
+      "sha256": "fa97b4097525d8596e26520070785c7d8eedd8608895acbcacd426c155d45565",
+      "bytes": 352,
+      "originalSha256": "fb9485cca684a9e5ee569c0745703a7bea309b7dc6d9de16e4ddb63ad89345fe",
+      "originalBytes": 499,
+      "originalRetained": false
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\shared-tests-attempt1.stderr.log.gz",
+      "sha256": "631185c9a3e1799fea13f5c060d10d60b01a3c5682bf13932234797de2e24a36",
+      "bytes": 53,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalBytes": 0,
+      "originalRetained": false
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\shared-tests-attempt2.log.gz",
+      "sha256": "81fb129c7a9fba715b936f3412d89e7b8fe8fe1f6e1412c1680b4ee2ecfec055",
+      "bytes": 352,
+      "originalSha256": "11d13143cdf7fd171aa926daa9d19bb8870212ef522216c21b5592392656c031",
+      "originalBytes": 499,
+      "originalRetained": false
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\shared-tests-attempt2.stderr.log.gz",
+      "sha256": "c97c1618ca081fa9429ea0b99a6c31ef19bbc9d9a3601142f209ef36d40ad007",
+      "bytes": 53,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalBytes": 0,
+      "originalRetained": false
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\windows-build-attempt1.log.gz",
+      "sha256": "841982ad303da5870bcce90fc711a339320fe09633b71c608d483deeb0bc6322",
+      "bytes": 34130,
+      "originalSha256": "63d33ab33f2f3385801373ab6a2139e9857dfea1c8de14a517f1b6932eef9479",
+      "originalBytes": 690595,
+      "originalRetained": false
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\script-canceled-publication-20261010\\windows-build-attempt1.stderr.log.gz",
+      "sha256": "eb30af5bf24c6efa45dc0e60e51c7df8732d58536a5a6657c5b74c85a6cba55a",
+      "bytes": 54,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalBytes": 0,
+      "originalRetained": false
+    }
+  ],
+  "storage": {
+    "originalBytes": 2395905,
+    "gzipBytes": 120881,
+    "bytesFreed": 2275024,
+    "payloadCopies": 0
+  },
+  "limits": [
+    "Only exact handler-return and real writer-return receipts qualify the canceled current item; no file-existence inference.",
+    "Legacy callback counts, progress/global/CLI fields, cancellation identity and source/output owners remain unchanged.",
+    "A confirmed Done row and canceled legacy job counts describe different evidence; counting policy is not broadened.",
+    "Current GUI creates a unique request object per row. Reusing one identical request object across distinct occurrences is outside this adapter contract.",
+    "Portable tests exercise actual runner/writer boundaries, not native row/source/reentry/retirement acceptance.",
+    "Inherited dirty source, staging/README and diagnostic debt remain; M1-M6/TB1-TB6/platform/fidelity/release is incomplete."
+  ],
+  "review": "Bounded source review and executable focused tests are distinct from native interaction qualification."
+}

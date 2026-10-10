@@ -3776,14 +3776,13 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current migration (October 10)
 
-Recorded and working Shared are the clean exact `3767732e`. Two successive
-backports through `019aef03` change only the two tested Media provider-decline
-runtime files overall from `b027c8e2`; all other
-pinned bytes, including earlier status adoption and rendering/dependencies,
+Recorded and working Shared are the clean exact `1de60757`. The latest immutable
+backport changes ONLY SequentialOperation.cs from `3767732e`; prior Media/status/renderer/dependency bytes
 remain unchanged. Earlier receipt pins below identify their historical source.
 
 | Component | Implementation | Consumer integration | Acceptance |
 | --- | --- | --- | --- |
+| Confirmed script publication | Shared `52038f57` exact returned result; NMT `cbb5058b` real writer receipt and canceled-row reconciliation | Exact `1de60757`; Shared Full326/0, 44 passes; NMT portable1362/0, Windows979/0, 59 passes | No new count/output/CLI policy; native row/source/retirement and broader acceptance open |
 | Headless native admission | Shared Gallery `7451d679`, explicit admission route before Window creation | Initial Full950/0; final Gallery-only Full299/0 with six unchanged references; Actual hidden Admission01: 15/15 checks, completed/released, exit 0, no forced termination; 19 live MainWindowHandle samples all zero. Two generated fixtures (90,116 bytes) remained unchanged. Sampling does not enumerate hidden windows or exclude unsampled transient windows. | Bounded admission evidence only; no NMT full playback/GUI/fidelity qualification |
 | Initial provider-decline fallback | NMT `558f9ee6`, existing conversion/cache inside initial native factory | Exact `3767732e`, historical Windows979/0; final Full 979/0, 167 fixed inputs, 0 inherited controller findings/zero introduced | Initial ffmpeg-only mechanism implemented; actual codec/native checks and late recovery remain open |
 | Structured provider decline | Shared `ebfeeda9`, origin-qualified final-null marker; nested/same-chain propagation revokes eligibility, retaining identity | Full Media 687/0, 47 focused passes; two runtime files adopted at `3767732e` | Five scoped inherited findings/zero introduced; initial consumer mechanism integrated, native/codec/late-fallback/fidelity/release acceptance open |

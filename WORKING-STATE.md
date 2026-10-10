@@ -10,9 +10,18 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active implementation (October 10):** NMT runtime `558f9ee6`, exact clean Shared `3767732e`.
-Foundation claims ONLY TWO canonical Shared paths `src/Slfx77.Multitool.Core/Operations/SequentialOperation.cs`, `tests/Slfx77.Multitool.Core.Tests/SequentialOperationReturnedResultTests.cs` and FOUR canonical NMT paths `src/NeversoftMultitool/Core/Formats/Script/ScriptExportOperation.cs`, `src/NeversoftMultitool/Core/Formats/Script/ScriptExportPublishedResult.cs`, `src/NeversoftMultitool/App/Tabs/ScriptDecompilerTabExporter.cs`, `tests/NeversoftMultitool.Tests/Core/Formats/Script/ScriptPublishedCancellationTests.cs` plus NMT `shared/Multitool.Shared` gitlink. Add exact handler-returned and writer-confirmed cancellation receipts; preserve token/exception identity, callbacks/counts/progress/global/CLI policy. Reconcile only the separately confirmed canceled current GUI row after worker drainage, with request occurrence identity and no file-existence success inference. Shared changes are applied first; one-runtime-path immutable local backport and NMT adoption follow the focused Shared gate. Existing regressions unchanged; affected Full builds and real runner/writer tests follow. Native row/source/retirement/late media/fidelity/platform/release gaps and M1-M6/TB1-TB6 remain. Peer raw bytes, staging/README/locks stay; no R6 freeze, GUI, WSL, backups, payload copies or publication.
-Canonical Shared `52038f57` passed 44 focused tests and Full 326/0 with zero scoped findings. The FOUR NMT adapter/test paths are now applied; clean working Shared is `1de60757` while its recorded checkpoint remains `3767732e` until the consumer gates pass. Portable and Windows qualification are pending.
+**Active implementation (October 10):** NMT runtime `cbb5058b`, exact clean Shared `1de60757`.
+ONLY the TWO Shared and FOUR NMT script paths plus gitlink are released after this checkpoint.
+Next is the ignored PRE draft, unclaimed and unapplied. The UV oracle repair is committed at `82d15f68`; Full Gallery compilation passed, while native replay remains open. Native canceled-current-row/source replacement/retirement acceptance and late-native media fallback remain open. M1-M6/TB1-TB6/platform/quality/fidelity/release remain incomplete.
+Peer claims/raw bytes and inherited staging/README/locks remain; no R6 freeze.
+
+**Confirmed canceled script publication (October 10):** NMT `cbb5058b`, exact clean Shared `1de60757`.
+Canonical Shared `52038f57` supplies one runtime-file backport from `3767732e`; four NMT paths adopt it.
+Exact returned-result and writer-confirmed receipts preserve the canceled current row after worker drainage.
+Existing token/exception identity, callback counts/progress/global/CLI and source/output ownership remain.
+Shared Full 326/0 and 44 focused passes; NMT Full portable 1362/0, Windows 979/0 and 59 focused passes.
+No introduced scoped findings; proven inherited findings and all historical attempts remain in the receipt.
+Native row/source/retirement acceptance is open. [Receipt](docs/validation/script-canceled-publication-20261010.md).
 
 
 **Shared headless media admission (October 10):** `7451d679` adds an explicit Gallery admission route

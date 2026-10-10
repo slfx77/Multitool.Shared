@@ -1,0 +1,792 @@
+{
+  "scope": "NMT GBA/GBC Shared map presentation and null-safe classified-row routing; scoped checkpoint, not program completion",
+  "state": "scoped-source-and-dirty-consumer-validation",
+  "baseline": {
+    "nmtHead": "69127ce8e84445eb730a21ba9607af0b1e56c7fc",
+    "sharedHead": "9d23981bc2a14583f61e0d5b8f0018c3e6ee0be8",
+    "sharedPin": "56ebdd274187933712b13ca517c7c60cf22cd96c",
+    "staged": "D\ttools/corpus/SampleGenerator/SampleGeneratorBuildOperations.cs\nD\ttools/corpus/SampleGenerator/SampleGeneratorDiscOperations.cs\nD\ttools/corpus/SampleGenerator/SampleGeneratorTypes.cs\nD\ttools/corpus/SampleGenerator/SampleGeneratorXboxIsoOperations.cs",
+    "claimSha256": "7aacd5bdbfc155f6c844feac3c772d7d6a11fa886aae06a4c2642c7e960a810e"
+  },
+  "runtimeCommit": "74cb7dd194297863d41619f9cead91858b27ca8a",
+  "sharedPin": "56ebdd274187933712b13ca517c7c60cf22cd96c",
+  "selectedGates": {
+    "builds": [
+      "portable-build-attempt2",
+      "windows-build-attempt2"
+    ],
+    "tests": "portable-tests-attempt2"
+  },
+  "builds": [
+    {
+      "mode": "portable",
+      "attempt": 1,
+      "startUtc": "2026-10-10T00:35:43.2991405Z",
+      "endUtc": "2026-10-10T00:40:20.5846705Z",
+      "seconds": 277.2856902,
+      "exitCode": 0,
+      "project": "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "selected": false,
+      "warnings": 931,
+      "errors": 0,
+      "scopedFindings": [],
+      "changedFrozenInputs": [],
+      "receipt": "portable-build-attempt1.json",
+      "log": "portable-build-attempt1.log.gz",
+      "stderr": "portable-build-attempt1.stderr.log.gz"
+    },
+    {
+      "mode": "portable",
+      "attempt": 2,
+      "startUtc": "2026-10-10T00:44:21.5599254Z",
+      "endUtc": "2026-10-10T00:49:15.4400601Z",
+      "seconds": 293.8803349,
+      "exitCode": 0,
+      "project": "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "selected": true,
+      "warnings": 931,
+      "errors": 0,
+      "scopedFindings": [],
+      "changedFrozenInputs": [],
+      "receipt": "portable-build-attempt2.json",
+      "log": "portable-build-attempt2.log.gz",
+      "stderr": "portable-build-attempt2.stderr.log.gz"
+    },
+    {
+      "mode": "windows",
+      "attempt": 1,
+      "startUtc": "2026-10-10T00:49:53.8927073Z",
+      "endUtc": "2026-10-10T00:53:55.8375500Z",
+      "seconds": 241.9450316,
+      "exitCode": 0,
+      "project": "src/NeversoftMultitool/NeversoftMultitool.csproj",
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "selected": false,
+      "warnings": 357,
+      "errors": 0,
+      "scopedFindings": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\LevelsTab.xaml.cs(1000,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\LevelsTab.xaml.cs(1004,13): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\LevelsTab.xaml.cs(1022,17): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\LevelsTab.xaml.cs(1025,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\LevelsTab.xaml.cs(1035,13): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\LevelsTab.xaml.cs(1035,13): warning S1066: Merge this if statement with the enclosing one. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\LevelsTab.xaml.cs(1082,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\LevelsTab.xaml.cs(1084,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\LevelsTab.xaml.cs(1097,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\LevelsTab.xaml.cs(1119,17): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\LevelsTab.xaml.cs(1122,17): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\LevelsTab.xaml.cs(1131,13): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\LevelsTab.xaml.cs(1138,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\LevelsTab.xaml.cs(1186,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\LevelsTab.xaml.cs(1363,13): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\LevelsTab.xaml.cs(1379,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\LevelsTab.xaml.cs(1684,13): warning IDE0011: Add braces to 'lock' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\LevelsTab.xaml.cs(1686,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\LevelsTab.xaml.cs(1682,28): warning S8949: Pass the 'this._mapSnapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]"
+      ],
+      "changedFrozenInputs": [],
+      "receipt": "windows-build-attempt1.json",
+      "log": "windows-build-attempt1.log.gz",
+      "stderr": "windows-build-attempt1.stderr.log.gz"
+    },
+    {
+      "mode": "windows",
+      "attempt": 2,
+      "startUtc": "2026-10-10T00:55:27.6039041Z",
+      "endUtc": "2026-10-10T00:59:26.1854833Z",
+      "seconds": 238.5818621,
+      "exitCode": 0,
+      "project": "src/NeversoftMultitool/NeversoftMultitool.csproj",
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "selected": true,
+      "warnings": 338,
+      "errors": 0,
+      "scopedFindings": [],
+      "changedFrozenInputs": [],
+      "receipt": "windows-build-attempt2.json",
+      "log": "windows-build-attempt2.log.gz",
+      "stderr": "windows-build-attempt2.stderr.log.gz"
+    }
+  ],
+  "testAttempts": [
+    {
+      "exitCode": 2,
+      "seconds": 14.4641735,
+      "command": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Rendering.Level2d.Level2DMapAdapterTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Rendering.Level2d.GbaLevel2DSourceTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Rendering.Level2d.GbcLevel2DSourceTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.CLI.GbaLevelCommandTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.CLI.GbcLevelsCommandTests"
+      ],
+      "testDllSha256": "d87c77eb3f337ae999b1b5ad09db53e8d6cfe17eec6720abe50ead008d690ef6",
+      "total": 23,
+      "failed": 1,
+      "succeeded": 19,
+      "skipped": 3,
+      "selected": false,
+      "receipt": "portable-tests-attempt1.json",
+      "log": "portable-tests-attempt1.log.gz",
+      "stderr": "portable-tests-attempt1.stderr.log.gz",
+      "explicitNotRun": 3,
+      "failureLines": [
+        "failed NeversoftMultitool.Tests.Core.Rendering.Level2d.GbcLevel2DSourceTests.EverySourceBoundRowMatchesIndependentBackgroundAndDiagnosticPixels (2s 255ms)"
+      ]
+    },
+    {
+      "exitCode": 0,
+      "seconds": 14.169756,
+      "command": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Rendering.Level2d.Level2DMapAdapterTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Rendering.Level2d.GbaLevel2DSourceTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Rendering.Level2d.GbcLevel2DSourceTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.CLI.GbaLevelCommandTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.CLI.GbcLevelsCommandTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.MeshScanSlicingTests"
+      ],
+      "testDllSha256": "1a5aec7c77a4f6dcaaa6275b90ed5018141032821e243c0d4332a50f6b9da4ee",
+      "total": 34,
+      "failed": 0,
+      "succeeded": 31,
+      "skipped": 3,
+      "selected": true,
+      "receipt": "portable-tests-attempt2.json",
+      "log": "portable-tests-attempt2.log.gz",
+      "stderr": "portable-tests-attempt2.stderr.log.gz",
+      "explicitNotRun": 3,
+      "failureLines": []
+    }
+  ],
+  "newAuthoredCases": {
+    "mapAdapter": 9,
+    "unnamedRouting": 2,
+    "aggregateResultCounts": "parsed from each actual run log"
+  },
+  "initialFailure": "19 passed, 1 failed, 3 explicit not run: unchanged GBC pixel test completed pixel comparisons, then classified-row routing dereferenced an absent filename. Null-safe DDM suffix repair and two focused cases followed; first failure retained.",
+  "initialWindowsFindings": "Windows attempt 1 passed with 357 warnings and zero errors but retained 19 authored LevelsTab findings. App-only braces, merged condition and explicit CancellationToken.None corrections preceded selected Windows attempt 2; no portable-compiled source changed.",
+  "finalFrozenInputs": [
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "src/NeversoftMultitool/App/Tabs/LevelsTab.xaml",
+      "sha256": "633f8bbfeb4750b64595937321583533482c0d93b77d7864bff79639862b2d44"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "src/NeversoftMultitool/App/Tabs/LevelsTab.xaml.cs",
+      "sha256": "3682f3f5c4e6a60cecd837e971fd0a1a8979afec137935d2b2a531c5e63cd6e4"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/Rendering/Level2d/Level2DMapAdapter.cs",
+      "sha256": "e79fbcf5ed936e6d129ddc43c0407ab31a05ca317309a638e066e42433e55a61"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "tests/NeversoftMultitool.Tests/Core/Rendering/Level2d/Level2DMapAdapterTests.cs",
+      "sha256": "04cd1b09eed1d9014eb3b2686a3e085fa4b41a3d9ac9006f2c60da1d77688563"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshScanSlicing.cs",
+      "sha256": "2c03b5b455288d9504463d211cb0380bf6a164530d3fb863be41845c025bf543"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshScanSlicingTests.cs",
+      "sha256": "32010760a11c8e1f3d1529283eadf13d16bd6df9976aa350d08e7186bf5d19d5"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/packages.lock.json",
+      "sha256": "2a36ea8727fbcbd6dcc3353681fc9e3fae6938cb81f771cb08a12e828c91209d"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.DevTools/packages.lock.json",
+      "sha256": "e5cffbdcaa58337ec36014a42fdf5807f351cfeb5717576a859dc66773943265"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Blender/packages.lock.json",
+      "sha256": "5adee23d7513f0190bac191edbc3af2839592215ae22df9026c428559f98a401"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/packages.lock.json",
+      "sha256": "0d54c8bab2e303ce31e287352d001600111190bb59339c42288ce01000629c36"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media/packages.lock.json",
+      "sha256": "0819e94cae857d29bf428e4001ff58eace2739ae6fcd958aef3f82fcdd61152c"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12.Shaders/packages.lock.json",
+      "sha256": "59992d831053fa149fb9588585801762327ed88def2c97c9fe6195efbbda101e"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/packages.lock.json",
+      "sha256": "2371232aedfe698f181cd7e3abc36bde2e75e7d1a7249dd180719e848c68d3c2"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/packages.lock.json",
+      "sha256": "47602abe44492cf764e3633d9dac1848fe2e8f082fc3ad2638e2f22d7d5d4348"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.Core.Tests/packages.lock.json",
+      "sha256": "15dd1c956bb7da0107946f729f02b903495fbeffc265cb53d5557c98f6dbd9f1"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.DevTools.Tests/packages.lock.json",
+      "sha256": "06516fd745f8cf8d6ea5e82b2f98cde52c0080ccc08a9d816aad01a7b3eb9656"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.Media.Blender.Tests/packages.lock.json",
+      "sha256": "0fd84bc0745fb05b63cb868a2118baf6a5ed9ceec3f3988cac06d27a001ad7c6"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.Media.Tests/packages.lock.json",
+      "sha256": "93cf1588879a7f98963473ce2cfca221cac37f84191f7a42ea5e7295e11241da"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/packages.lock.json",
+      "sha256": "5960fb24651da936897583082b82ce984476cc5d1a61c312c6a91f06a1b184a5"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.WinUI.Tests/packages.lock.json",
+      "sha256": "1956c0e0d0d651d0981cf71ed768fbb787bad1961bd8c21f49685270886bbbf3"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/third_party/SharpGLTF/packages.lock.json",
+      "sha256": "a29c6aa8cfb81874ff8bb78dc369d7416f28c9b8cc47e99592bfc019b20c41eb"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tools/Slfx77.Multitool.ControlGallery/packages.lock.json",
+      "sha256": "7bd917f1b0105f02bc1f0c52fa672b1c4204288cf7e55fbcb0c7745f0bb62eea"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tools/Slfx77.Multitool.NativeRendering.Sample/packages.lock.json",
+      "sha256": "06e6fd422ad8c1951707e060e611e36bc86582a6574d662aebe8b3ec8202135c"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tools/benchmarks/Selection/packages.lock.json",
+      "sha256": "8a4749c8b68662cf582be4fa46e392ae4a2bebfd5c95c60db3e365106a7013bd"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tools/validation/neutral-scene-consumer/packages.lock.json",
+      "sha256": "a43748e0dbdf58b4010ac4917cdd7e37d3a9e90011de5428f8a60d608c2471bb"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tools/validation/package-consumer/packages.lock.json",
+      "sha256": "e23215db27ed745dbed65ef8f33c3c644cfbfdbb32e28063874080a862f134ab"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tools/validation/thumbnail-cache-worker/packages.lock.json",
+      "sha256": "8a4749c8b68662cf582be4fa46e392ae4a2bebfd5c95c60db3e365106a7013bd"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "src/NeversoftMultitool/packages.lock.json",
+      "sha256": "09af5773a40f3173114ccaaef756132bbaf5368c8b8269ddae0cf5b240725fa0"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "tests/NeversoftMultitool.Tests/packages.lock.json",
+      "sha256": "109848538cca160e4c6b43366404120f31c00c22b2263820f065ce9e6a193ebc"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "tools/research/gbc/windows-level-route-oracle/packages.lock.json",
+      "sha256": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "tools/validation/video-browser-retirement-probe/packages.lock.json",
+      "sha256": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Core/packages.lock.json",
+      "sha256": "dc0112232d7683d04d69bfcabb890a1a020c473a7476ed6aa2e553bb05720f9e"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Media/packages.lock.json",
+      "sha256": "725d91da97e6b3ff65c09aa657351f60bbef3af69661838f5386a3f890627177"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "src/Slfx77.Multitool.WinUI/packages.lock.json",
+      "sha256": "47602abe44492cf764e3633d9dac1848fe2e8f082fc3ad2638e2f22d7d5d4348"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/packages.lock.json",
+      "sha256": "b911f9a3da002c6aefee8b219da8988daba5a15105aa7f70ef1023e895dda4e4"
+    }
+  ],
+  "lockedInputs": 29,
+  "committedSourceCorrespondence": [
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/LevelsTab.xaml",
+      "workingSha256": "633f8bbfeb4750b64595937321583533482c0d93b77d7864bff79639862b2d44",
+      "gitBlobSha256": "2e5e9a18c3b078ac08466326fe5e96e6aa348025501df55d5dfc157ca802b912",
+      "normalizedMatch": true
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/LevelsTab.xaml.cs",
+      "workingSha256": "3682f3f5c4e6a60cecd837e971fd0a1a8979afec137935d2b2a531c5e63cd6e4",
+      "gitBlobSha256": "621ba7a11b94526099a27960949f59eafc6853b0e1cfc6e9739b32378ead7eab",
+      "normalizedMatch": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Rendering/Level2d/Level2DMapAdapter.cs",
+      "workingSha256": "e79fbcf5ed936e6d129ddc43c0407ab31a05ca317309a638e066e42433e55a61",
+      "gitBlobSha256": "e79fbcf5ed936e6d129ddc43c0407ab31a05ca317309a638e066e42433e55a61",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Rendering/Level2d/Level2DMapAdapterTests.cs",
+      "workingSha256": "04cd1b09eed1d9014eb3b2686a3e085fa4b41a3d9ac9006f2c60da1d77688563",
+      "gitBlobSha256": "04cd1b09eed1d9014eb3b2686a3e085fa4b41a3d9ac9006f2c60da1d77688563",
+      "normalizedMatch": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshScanSlicing.cs",
+      "workingSha256": "2c03b5b455288d9504463d211cb0380bf6a164530d3fb863be41845c025bf543",
+      "gitBlobSha256": "616bc9536c4df983fd54baca940aaed6a0d46e22b20000d2651f4ba890f47425",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshScanSlicingTests.cs",
+      "workingSha256": "32010760a11c8e1f3d1529283eadf13d16bd6df9976aa350d08e7186bf5d19d5",
+      "gitBlobSha256": "32010760a11c8e1f3d1529283eadf13d16bd6df9976aa350d08e7186bf5d19d5",
+      "normalizedMatch": true
+    }
+  ],
+  "payloads": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+      "bytes": 32021504,
+      "sha256": "5a53ceda0a5c00120deb20c83bfa158035bd273650d135a61ab75000844a0732",
+      "mode": "portable"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "bytes": 2659840,
+      "sha256": "b45b0934166b80d64b4929b8572ac26ca83f7d33a6c457464aa8c71b6362780f",
+      "mode": "portable"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+      "bytes": 33311744,
+      "sha256": "054e51e446ee368a02f4cb12d3db7155833dfc3420748eb14b008c6f4c39361c",
+      "mode": "windows"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+      "bytes": 2658816,
+      "sha256": "6e402af3787da97d0fe911048877cf491784bf6954cf29f351d114aa5b6280ca",
+      "mode": "windows"
+    }
+  ],
+  "testPayload": {
+    "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+    "bytes": 9804288,
+    "sha256": "1a5aec7c77a4f6dcaaa6275b90ed5018141032821e243c0d4332a50f6b9da4ee"
+  },
+  "sharedWinUi": {
+    "deployed": {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+      "bytes": 1058304,
+      "sha256": "b35a49343205cfd5e396f8c5adad9a7e5acc5b5859d2dc65f137ddd908c44a02"
+    },
+    "childProject": {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.dll",
+      "bytes": 1058304,
+      "sha256": "b35a49343205cfd5e396f8c5adad9a7e5acc5b5859d2dc65f137ddd908c44a02"
+    },
+    "byteIdentical": true
+  },
+  "stagedPreserved": true,
+  "cleanExactSharedChildVerified": true,
+  "preCommitBuildsMatchCommittedSource": true,
+  "preCommitBuildCorrespondence": {
+    "basis": "Effective compiled inputs, with explicit net10.0 App/UI exclusions; not equality of every historical UI snapshot.",
+    "selectedBuilds": [
+      {
+        "build": "portable-build-attempt2",
+        "effectiveCompiledInputsMatch": true,
+        "scopedSourcePathsCompared": [
+          "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshScanSlicing.cs",
+          "src/NeversoftMultitool/Core/Rendering/Level2d/Level2DMapAdapter.cs",
+          "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshScanSlicingTests.cs",
+          "tests/NeversoftMultitool.Tests/Core/Rendering/Level2d/Level2DMapAdapterTests.cs"
+        ],
+        "matchingLocks": 29,
+        "excludedSourcePaths": [
+          "src/NeversoftMultitool/App/Tabs/LevelsTab.xaml",
+          "src/NeversoftMultitool/App/Tabs/LevelsTab.xaml.cs"
+        ],
+        "historicalFreezeMatchesReceipt": true
+      },
+      {
+        "build": "windows-build-attempt2",
+        "effectiveCompiledInputsMatch": true,
+        "scopedSourcePathsCompared": [
+          "src/NeversoftMultitool/App/Tabs/LevelsTab.xaml",
+          "src/NeversoftMultitool/App/Tabs/LevelsTab.xaml.cs",
+          "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshScanSlicing.cs",
+          "src/NeversoftMultitool/Core/Rendering/Level2d/Level2DMapAdapter.cs",
+          "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshScanSlicingTests.cs",
+          "tests/NeversoftMultitool.Tests/Core/Rendering/Level2d/Level2DMapAdapterTests.cs"
+        ],
+        "matchingLocks": 29,
+        "excludedSourcePaths": [],
+        "historicalFreezeMatchesReceipt": true
+      }
+    ],
+    "portableExclusion": {
+      "project": {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj",
+        "bytes": 9663,
+        "sha256": "989243709cc44cde2a8ab1a2847bd4326169bf84a71295777656efa06cd156bb"
+      },
+      "baselineProjectGitBlobSha256": "989243709cc44cde2a8ab1a2847bd4326169bf84a71295777656efa06cd156bb",
+      "projectNormalizedMatchesBaseline": true,
+      "targetFramework": "net10.0",
+      "itemGroupCondition": "!$(TargetFramework.Contains('windows'))",
+      "compileRemove": "App\\**\\*.cs",
+      "pageRemove": "App\\**\\*.xaml",
+      "rulesVerifiedInBaselineAndCurrentProject": true,
+      "historicalFreezePreserved": true,
+      "excludedSnapshots": [
+        {
+          "path": "src/NeversoftMultitool/App/Tabs/LevelsTab.xaml",
+          "portableSnapshotSha256": "633f8bbfeb4750b64595937321583533482c0d93b77d7864bff79639862b2d44",
+          "finalWindowsSnapshotSha256": "633f8bbfeb4750b64595937321583533482c0d93b77d7864bff79639862b2d44",
+          "snapshotChanged": false
+        },
+        {
+          "path": "src/NeversoftMultitool/App/Tabs/LevelsTab.xaml.cs",
+          "portableSnapshotSha256": "f558fbefe8ba9bb0f28c93a9a3f4e4e6410ec3a95accc0740629ebe24f34116f",
+          "finalWindowsSnapshotSha256": "3682f3f5c4e6a60cecd837e971fd0a1a8979afec137935d2b2a531c5e63cd6e4",
+          "snapshotChanged": true
+        }
+      ],
+      "meaning": "The portable freeze retains both UI snapshots but neither is compiled or processed as a XAML Page for net10.0. The four compiled Core/test sources and all 29 locks match final Windows/current inputs."
+    }
+  },
+  "evidence": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-level-map-20261009\\baseline.json",
+      "bytes": 542,
+      "sha256": "e78f585477a77a1d41249632c6fe9ca09e655a6c428778b76cf1e177a1e26ea2"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-level-map-20261009\\source-paths.json",
+      "bytes": 438,
+      "sha256": "3835426c55711d410a114d300839e3754c5cdf78ab0960e1c2d5f3aa7443770f"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-level-map-20261009\\portable-frozen.json",
+      "bytes": 8197,
+      "sha256": "33e746b9ea5e432d82f48edc2ee1eb3daf442d9bb279ceaf676ed1fc9a75ccf3"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-level-map-20261009\\windows-frozen.json",
+      "bytes": 8197,
+      "sha256": "500e5e61996e46f8005a0febb750f8f0eee014dee36e5d825d0123ebc82e32ea"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-level-map-20261009\\shared-pin.txt",
+      "bytes": 40,
+      "sha256": "25c1c37df7b07c00720f8ce3fc8ac0c656c3fad703e170d0cde3b63014f67e1b"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-level-map-20261009\\repair-claim-sha256.txt",
+      "bytes": 64,
+      "sha256": "60a5ff37dc725c2c751bfffdba827cbf946e0d22585bc0215dcec8e8161e5558"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-level-map-20261009\\log-compression.json",
+      "bytes": 4366,
+      "sha256": "5d1449fb3c3db9d539bef225d29459e349861b5dda5c5c00d34064587938cdfa"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-level-map-20261009\\portable-build-attempt1.json",
+      "bytes": 8811,
+      "sha256": "b7736d3eeb1064a3512a128be36c4407f102322d7663cd826e087681f8e9006f"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-level-map-20261009\\portable-build-attempt2.json",
+      "bytes": 9314,
+      "sha256": "e039f7a4f8cbb0945fd9e59a819a226b74fc2c4f2bfaffaa4ad3c7bad241c85a"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-level-map-20261009\\windows-build-attempt1.json",
+      "bytes": 9379,
+      "sha256": "4eb8062d69cac3367901cd579acb98ff30a090b27629ecb24c4281e8765228dd"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-level-map-20261009\\windows-build-attempt2.json",
+      "bytes": 9379,
+      "sha256": "b42779b986adbc25dc4312478d51205cd09477586e9d5eae36c6c2cae6ac3c4a"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-level-map-20261009\\portable-tests-attempt1.json",
+      "bytes": 758,
+      "sha256": "3e8ca646a860910324bce0ccbfd78734adff4f80da40cdb00b0a656e366ced34"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-level-map-20261009\\portable-tests-attempt2.json",
+      "bytes": 863,
+      "sha256": "cb662328ab1ff82d1271e960c9f8fb13d42dec04f1b1dff7f29e08165656bfb4"
+    }
+  ],
+  "logEvidence": [
+    {
+      "original": "portable-build-attempt1.log",
+      "originalBytes": 743008,
+      "originalSha256": "88eccc50c8ab23cb47e0798ec3fd29814a245961ac6450756c0029135dbfef0e",
+      "path": "portable-build-attempt1.log.gz",
+      "bytes": 25242,
+      "sha256": "2a6ab8615a6828dfd923d98ceff5f78c3e64fdfe3a964bc84a3641f27089193b",
+      "originalRetained": false
+    },
+    {
+      "original": "portable-build-attempt1.stderr.log",
+      "originalBytes": 0,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "portable-build-attempt1.stderr.log.gz",
+      "bytes": 20,
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "originalRetained": false
+    },
+    {
+      "original": "portable-build-attempt2.log",
+      "originalBytes": 743008,
+      "originalSha256": "53d9db085fb132eb378b3186b7c5cddef47903d369bde7810e813373d96ad264",
+      "path": "portable-build-attempt2.log.gz",
+      "bytes": 24801,
+      "sha256": "9568d10e051e6b0a8e97730f865597374045e752b05c5332312dd6d53c378ac5",
+      "originalRetained": false
+    },
+    {
+      "original": "portable-build-attempt2.stderr.log",
+      "originalBytes": 0,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "portable-build-attempt2.stderr.log.gz",
+      "bytes": 20,
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "originalRetained": false
+    },
+    {
+      "original": "portable-tests-attempt1.log",
+      "originalBytes": 2074,
+      "originalSha256": "9b00505c16c4dd47252571c37c95d70745b76eb9b79013ad2afe78da81855b05",
+      "path": "portable-tests-attempt1.log.gz",
+      "bytes": 840,
+      "sha256": "d73e85e5045a0cdb3160bed6a421374b8d64d845b11a89b03e961fb47d84614e",
+      "originalRetained": false
+    },
+    {
+      "original": "portable-tests-attempt1.stderr.log",
+      "originalBytes": 0,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "portable-tests-attempt1.stderr.log.gz",
+      "bytes": 20,
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "originalRetained": false
+    },
+    {
+      "original": "portable-tests-attempt2.log",
+      "originalBytes": 1083,
+      "originalSha256": "097625e4e719418fc53f52c32e05b70511891b884d20ad2b95be8aabb91cc069",
+      "path": "portable-tests-attempt2.log.gz",
+      "bytes": 522,
+      "sha256": "d5caaa9f89e7fe858524e5360a356d4b3078f249d9fc8bbd62a464bd1a275a94",
+      "originalRetained": false
+    },
+    {
+      "original": "portable-tests-attempt2.stderr.log",
+      "originalBytes": 0,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "portable-tests-attempt2.stderr.log.gz",
+      "bytes": 20,
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "originalRetained": false
+    },
+    {
+      "original": "windows-build-attempt1.log",
+      "originalBytes": 261797,
+      "originalSha256": "1a0b4fac578ec7c287d03021066a3fb5b5eae41282ad72acc0fb5d04ea65ff21",
+      "path": "windows-build-attempt1.log.gz",
+      "bytes": 10186,
+      "sha256": "ab7ebb85867227db24c7be552904da4e9cf015db7d2104258d24d3e1518afa2f",
+      "originalRetained": false
+    },
+    {
+      "original": "windows-build-attempt1.stderr.log",
+      "originalBytes": 0,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "windows-build-attempt1.stderr.log.gz",
+      "bytes": 20,
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "originalRetained": false
+    },
+    {
+      "original": "windows-build-attempt2.log",
+      "originalBytes": 248185,
+      "originalSha256": "e049da81cffa332831e64b3c8c400825ddf8786280df9092532139acbc073da5",
+      "path": "windows-build-attempt2.log.gz",
+      "bytes": 9873,
+      "sha256": "430c705b3d9af7c58a362b7ec1819deae530006891bd5e6801eb854a906aadec",
+      "originalRetained": false
+    },
+    {
+      "original": "windows-build-attempt2.stderr.log",
+      "originalBytes": 0,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "windows-build-attempt2.stderr.log.gz",
+      "bytes": 20,
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "originalRetained": false
+    }
+  ],
+  "retiredPublishedClaimDrafts": [
+    {
+      "path": "claim-draft.md",
+      "bytes": 801229,
+      "sha256": "7aacd5bdbfc155f6c844feac3c772d7d6a11fa886aae06a4c2642c7e960a810e",
+      "removed": true,
+      "publishedClaimDigestVerified": true
+    },
+    {
+      "path": "repair-claim-draft.md",
+      "bytes": 802123,
+      "sha256": "3d84476c29d67f4bb433b6f01d87c321bec7dd13aad2e9a47ad6779b9df6037a",
+      "removed": true,
+      "publishedClaimDigestVerified": true
+    }
+  ],
+  "storage": {
+    "originalLogBytes": 1999155,
+    "gzipBytes": 71584,
+    "claimDraftBytesRetired": 1603352,
+    "originalLogsRetained": false,
+    "bytesFreed": 3530923,
+    "payloadCopies": 0,
+    "evidenceBytesBeforeFinalManifest": 188404
+  },
+  "limitations": [
+    "Actual GUI navigation, source replacement, layer selection and native retirement remain unqualified; this helper launches no GUI.",
+    "Live language and status interaction remain unqualified; source names and game-specific layer captions are not certified localized.",
+    "Shared map presentation defaults to nearest filtering instead of the old image preview's enabled filtering; this visible default change and runtime filtering require GUI acceptance.",
+    "2D-to-3D return and per-layer pan/zoom continuity require GUI acceptance; distinct art/collision frames deliberately assert no physical registration or world mapping.",
+    "No new map inspection or hit-testing qualification is claimed. Existing producers/export protections remain separate from native presentation acceptance.",
+    "Inherited dirty files and four staged deletions remain; scoped frozen-source builds are not clean recursive, cross-platform or release qualification.",
+    "Explicit omissions and any original-data evidence belong to their individual run summaries; successful adapter tests do not establish wider game fidelity or completion of M1-M6/TB1-TB6.",
+    "No extra corpus sweep, source/payload copies or new exports are performed by this finalizer; test-owned temporary outputs remain governed by the tests' own cleanup."
+  ]
+}

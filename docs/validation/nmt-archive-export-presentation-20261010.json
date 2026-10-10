@@ -1,0 +1,352 @@
+{
+  "sourceCommit": "f73f797f06acccdc6ad4886a9004addafb82880f",
+  "sourceParent": "1b6c25880bfecc8c118ea4d3c8bbea258d1220e9",
+  "sharedPin": "c2d87999f167dd9338ea2e9ac96da4d244c385e2",
+  "previousSharedPin": "94bf7f9d091a5a65a73afc840687fab842404a27",
+  "shared": {
+    "canonicalCommit": "3ac980803549b152f6bded848ff6b6c0b0762ded",
+    "backportCommit": "c2d87999f167dd9338ea2e9ac96da4d244c385e2",
+    "backportParent": "f24dca14ee797dbba14dcb3f98c82e60a9460b7a",
+    "backportRef": "refs/heads/adoption/nmt-archive-progress-20261010",
+    "changedPaths": [
+      "src/Slfx77.Multitool.Core/Resources/en-US.json",
+      "src/Slfx77.Multitool.WinUI/Operations/NativeExportJobStatus.cs"
+    ],
+    "onlyAddedCatalogKeys": {
+      "Operation.Process.Preparing": "Preparing to process {0} occurrence(s)…",
+      "Operation.Process.Progress": "Processed {0} of {1} occurrence(s), including skipped entries…",
+      "Operation.Process.Completed": "Processed {0} of {1} occurrence(s), including skipped entries.",
+      "Operation.Process.Canceled": "Canceled after processing {0} of {1} occurrence(s), including skipped entries.",
+      "Operation.Process.Failed": "Processing failed after {0} of {1} occurrence(s), including skipped entries: {2}"
+    },
+    "sources": [
+      {
+        "repository": "C:\\dev\\Multitool\\Multitool.Shared",
+        "path": "src/Slfx77.Multitool.WinUI/Operations/NativeExportJobStatus.cs",
+        "baselineSha256": "4d135ccba56c53550e4098c76c0fb8555290cc24959abaa11147767f60eca260",
+        "candidateSha256": "aea9d08cf0de1254ab27d18b2afdccf894eddf7ba0bedecd8e1fc01c44152ca8",
+        "baselineBytes": 24054,
+        "candidateBytes": 29955
+      },
+      {
+        "repository": "C:\\dev\\Multitool\\Multitool.Shared",
+        "path": "src/Slfx77.Multitool.Core/Resources/en-US.json",
+        "baselineSha256": "53c96a658eabaed25c35e3788fcf0f844089f99164b019dd8a30c40ade78975e",
+        "candidateSha256": "363412bb2d94283fdce657cb414535a354e06a53cfb72178935b92330330de73",
+        "baselineBytes": 34175,
+        "candidateBytes": 34680
+      }
+    ],
+    "build": {
+      "warnings": 537,
+      "errors": 0,
+      "seconds": 103.6725611,
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\tools\\scripts\\build.ps1",
+        "-Project",
+        "src/Slfx77.Multitool.WinUI/Slfx77.Multitool.WinUI.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "frozenInputsUnchanged": true
+    },
+    "payload": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.dll",
+      "sha256": "a7120a635af9a0cb8f2cd3799b1ee80ea9ff4b44a7029c17a0f631ae41d15dc0"
+    },
+    "acceptance": "Compilation and source review only; native callback/reentry/source/language checks remain open."
+  },
+  "sources": [
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/ArchiveExtractionProgress.cs",
+      "sha256": "5286ef278a9a63f3c09e04a48215f76962abf0d06ea33accbbc2788f56206839",
+      "committedSha256": "5286ef278a9a63f3c09e04a48215f76962abf0d06ea33accbbc2788f56206839"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/ArchiveExtractorTab.xaml",
+      "sha256": "9fe09cf983139c952625dbb16725a38ca84b0f37d79dad9d6c5f967ca8bcb99e",
+      "committedSha256": "3c470c29a036b9a02274dad366002ee951cb5bbb75569627df8dde52fce198b5"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/ArchiveExtractorTab.xaml.cs",
+      "sha256": "909932c08f041348a8f34cf0bac5da414a975355d0c0bb70d30a083320477220",
+      "committedSha256": "42f6d20af44c02e558ddd5194b9fc1e00672110540c3d1714c95e33539328c28"
+    }
+  ],
+  "frozenCount": 145,
+  "builds": {
+    "testonly": {
+      "warnings": 620,
+      "errors": 0,
+      "seconds": 137.2350577,
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Property",
+        "BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "frozenInputsUnchanged": true
+    },
+    "windows": {
+      "warnings": 982,
+      "errors": 0,
+      "seconds": 331.5229771,
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "frozenInputsUnchanged": true
+    },
+    "windowsapp": {
+      "warnings": 338,
+      "errors": 0,
+      "seconds": 295.1733046,
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64;BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "frozenInputsUnchanged": true
+    }
+  },
+  "tests": {
+    "counts": {
+      "total": 43,
+      "failed": 0,
+      "succeeded": 43,
+      "skipped": 0
+    },
+    "seconds": 6.6105727,
+    "command": [
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Archives.ArchiveExtractionProgressTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Archives.ArchiveExtractionOperationTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Archives.ArchiveExtractorRouteTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Archives.PkrArchiveExtractionPathTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Archives.CompressedPreArchiveExtractionPathTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Archives.PakArchiveExtractionPathTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Archives.PakArchiveExtractionIntegrityTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Archives.CutArchiveExtractionPathTests"
+    ],
+    "dllSha256": "eb865347a3805125222ec60e21da637d872ca432f8a90f636e689f68896ef17a"
+  },
+  "payloads": [
+    {
+      "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+      "sha256": "eb865347a3805125222ec60e21da637d872ca432f8a90f636e689f68896ef17a",
+      "bytes": 9993216
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.dll",
+      "sha256": "9c789417ebcb54bd215473e33213f6a01f73aa126d4dbdd85257b7439f5a3956",
+      "bytes": 32056832
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "sha256": "4d5777c78f765b5099a925f931ce6f4b85bff00a6fb86d65992a05e6e9cfb6b3",
+      "bytes": 33382912
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll",
+      "sha256": "325a753bd7b27771a9a7883d2c752677d57f34eb9840917758fe0f60e5604cae",
+      "bytes": 1063936
+    }
+  ],
+  "diagnostics": {
+    "affectedFileFindings": 0,
+    "introducedRemaining": 0,
+    "inheritedDebt": true
+  },
+  "preserved": [
+    "Processed prefix includes intentional format skips; percentages retain raw format totals",
+    "Original row/global/error/output/CLI policies",
+    "Original operation, cancellation, source and input owners",
+    "Terminal display fence precedes awaited drain; original visible terminal percentage",
+    "Accepted source replacement invalidates local display only",
+    "Failed-child retry and independent native retirement",
+    "Inherited staging and README; exact immutable local submodule pin"
+  ],
+  "review": "Root and independent bounded WinUI source review found no concrete blocker.",
+  "bounds": [
+    "Shared uses one pending slot and O(1) auxiliary storage per display; original row reconciliation remains O(listed count).",
+    "No new media/archive buffers, worker scheduler, source owner or processing framework."
+  ],
+  "remaining": [
+    "Native callback failures, reentry, source replacement, live language, keyboard and actual pane interactions",
+    "Unpack growing totals remain a separate unadopted draft",
+    "Broader M1-M6/TB1-TB6, fidelity, quality, licensing, platforms and release"
+  ],
+  "qualification": "Tests-only compiled the unchanged actual linked App progress helper against existing portable production. Initial Full Windows built the actual adapter/new pin before the shutdown repair; final Full Windows App-only compilation qualifies that one-path repair, with nine referenced binaries unchanged.",
+  "shutdownRepair": {
+    "path": "src/NeversoftMultitool/App/Tabs/ArchiveExtractorTab.xaml.cs",
+    "beforeSha256": "b2297b4089bb1f9016a2d0d72287b021888e3e0ae8a06cf06f84196629f6b077",
+    "afterSha256": "909932c08f041348a8f34cf0bac5da414a975355d0c0bb70d30a083320477220",
+    "reason": "Fence Shared queued Flush immediately when pane admission closes, before awaited original drains.",
+    "failurePolicy": "Retain new immediate Clear failure in original shutdown failures; keep independent late Clear/Dispose retries.",
+    "firstWindowsSourceHistorical": true,
+    "unchangedReferencePayloads": [
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\SharpGLTF.Core.dll",
+        "sha256": "f7a7ef5c11ff8d6f37bfb2523dc189594cc07c4db6800fb8ec99f57006d82b72"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\SharpGLTF.Runtime.dll",
+        "sha256": "a57c195ae8fff50f5cc2dfb375ff4747adfb24ff04e310f38f3f0921a649eb45"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\SharpGLTF.Toolkit.dll",
+        "sha256": "a2bbf44eaac478a3d7bf751dd6e8d3895b997a2567c812d924711149832a86dc"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+        "sha256": "02d9fccebc707398bda828cac03e4c666c13139aa19f09c31736e74f140823f5"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+        "sha256": "3fa9e27c24b3707da3dbbab7c22dc07b316535dbb14ad5bfb42682652da08394"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+        "sha256": "55bd2a8dce73e1f572830adee733bfc33c8c29c249f23fe5cae579e933c9fd5b"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "sha256": "57d1562f584f30ac42ec91dad1fa8082feecb4e217778e81f6ec816d49e1d86f"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+        "sha256": "7b439d837d30c371d5bf5888a780a39f2dee8e014b8f4ac4d49bb3ad31be13f8"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+        "sha256": "325a753bd7b27771a9a7883d2c752677d57f34eb9840917758fe0f60e5604cae"
+      }
+    ]
+  },
+  "logRetention": [
+    {
+      "path": "portable-tests-attempt1.log",
+      "sha256": "7728a505e3915c0cba2c80ac1cc55dfef3f43a094d26902431ed2c967407cffb",
+      "bytes": 240,
+      "gzipBytes": 200
+    },
+    {
+      "path": "portable-tests-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipBytes": 55
+    },
+    {
+      "path": "testonly-build-attempt1.log",
+      "sha256": "7ed922e68f10ec88d17eff6d9cf094783333aa93cbd33c6ee84baaa59333bcf3",
+      "bytes": 499650,
+      "gzipBytes": 14749
+    },
+    {
+      "path": "testonly-build-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipBytes": 55
+    },
+    {
+      "path": "windows-build-attempt1.log",
+      "sha256": "f043debfaaa8adb0c5d8e16f43a6ed6356345690a25f4b23e7c098d3bfd0189b",
+      "bytes": 693091,
+      "gzipBytes": 33766
+    },
+    {
+      "path": "windows-build-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipBytes": 54
+    },
+    {
+      "path": "windowsapp-build-attempt1.log",
+      "sha256": "055f6d1e0d6e002409ca717db66b13c6a32d51f2f1dbfb977891071ec193af86",
+      "bytes": 245818,
+      "gzipBytes": 9160
+    },
+    {
+      "path": "windowsapp-build-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipBytes": 57
+    },
+    {
+      "path": "winui-build-attempt1.log",
+      "sha256": "066fc998bb3243da7b203d37e59c83176130c4cd3a2fb6a815fcb8c39b240de5",
+      "bytes": 310212,
+      "gzipBytes": 19697
+    },
+    {
+      "path": "winui-build-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipBytes": 52
+    }
+  ]
+}

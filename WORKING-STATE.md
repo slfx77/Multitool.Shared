@@ -21,12 +21,26 @@ Shared `94bf7f9d`, staging and README remain. QB arrays/full strings, existing
 post-publication/post-handler cancellation accounting and native acceptance remain
 open. [Receipt](docs/validation/nmt-script-staged-publication-20261010.md).
 
-**Shared native status retirement (October 10):** Only canonical
-`NativeExportJobStatus.cs` is claimed and applied. Disposal attempts independent
-native cleanup, retains original failures and permits failed-step retry. Reusable
-Clear/job ownership remain. Compilation, deliberate backport and NMT adoption
-are next; native failure/reentry checks remain pending. Scripts gates above
-continue independently at unchanged `94bf7f9d`.
+**NMT Archive Extractor shared presentation (October 10):** `f73f797f`
+adopts exact clean Shared `c2d87999`. Existing Shared native status now accepts
+independent percentages and neutral processed captions; skipped entries count
+as processed, with original row/global/output/CLI and source/cancel/drain policies.
+Full tests-only 620/0 and 43 unchanged archive checks pass;
+Initial Full Windows 982/0 qualifies the adapter/pin; final
+Full App 338/0 compiles the immediate shutdown fence with
+nine unchanged references. The initial source remains historical for that fix. All
+145 recorded inputs stayed fixed; zero affected-file findings,
+inherited debt remains. The prior status disposal fix is included. Native
+failure/reentry, source/language/keyboard and actual pane acceptance remain open.
+Unpack growing totals are a separate draft; M1-M6/TB1-TB6 remains incomplete.
+[Receipt](docs/validation/nmt-archive-export-presentation-20261010.md).
+
+**Active implementation (October 10):** Four NMT Archive claims are released.
+Canonical Shared NativeExportJobStatus.cs remains claimed for growing-plan
+presentation and caller catalog policy; its coherent Full compilation is
+running independently. Unpack XAML/code-behind remain an ignored, unclaimed
+draft; no successor pin is adopted. Inherited staging, README edits and peer
+world/walk/probe/docs claims remain preserved; no R6 freeze.
 
 **NMT bounded ZIP/DTRZ reads (October 10):** `9cf15d99` uses existing Shared
 snapshots and one exact-size codec adapter for ZIP/DTRZ Deflate and existing PKR

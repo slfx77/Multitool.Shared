@@ -3776,12 +3776,14 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current migration (October 10)
 
-Recorded and working Shared are the clean exact `94bf7f9d`, a two-file
-WinUI status backport from `56ebdd27`; other rendering/portable/dependency paths
-remain at that parent.
+Recorded and working Shared are the clean exact `c2d87999`. Its scoped
+status/caption adoption includes the prior disposal fix and five processed-caption
+keys; other rendering/portable/dependency content remains at the earlier
+`56ebdd27` tree. Earlier receipt pins below identify their historical source.
 
 | Component | Implementation | Consumer integration | Acceptance |
 | --- | --- | --- | --- |
+| Archive Extractor presentation | Shared `3ac98080`, one native coalescing status and independent percentages; Dispose fix included | NMT `f73f797f`, exact `c2d87999`; tests-only620/0, initial Windows982/0, final App338/0, 43 focused passes | Immediate shutdown fence built with nine unchanged references; zero affected-file findings; actual native source/language/cancel/reentry/retirement acceptance open; Unpack growing totals separate |
 | Archived THAW banks | `2b2d050a`, Shared-backed owning cursor and existing parser/converter | Actual export, child discovery and audition; portable/Windows builds pass | 51 focused passes; two explicit corpus tests and native/real-codec checks open |
 | Audio/Video export presentation | `89c3590d`, existing typed Shared presenter | Actual native panes; Windows build passes | Introduced findings: zero; inherited debt and native interaction open |
 | PVR mips | `659dcb02`, complete authored square twiddled/VQ chain | Existing Shared native mip selector; portable/Windows builds pass | 24 focused passes; native selector and wider game fidelity open |

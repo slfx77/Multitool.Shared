@@ -10,7 +10,28 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current Shared checkpoint — prepared native input retry:** Canonical Shared
+**Current Shared checkpoint — scene shutdown retry:** Canonical Shared `9a41ed39`
+integrates mapped failed-input release through NativeSceneRequest, Controller and
+Presenter. Retries require actual preparation drainage and successful native
+retirement. Public unclaimed and arbitrary owners remain one-shot; unrelated
+control/native/detachment errors stay blockers. Admitted workers drain once;
+original failed tasks remain observable without successful controls retaining
+obsolete worker/source exception graphs. Initial Windows compile649/0 and final
+incremental native108/0 pass; final portable Tests46/0 and40 affected checks pass,
+eleven new, zero failures/skips. Three new test findings were corrected; eleven
+owned-file warning signatures and two unchanged exception-class findings remain
+inherited. Source bytes match the committed implementation. No consumer pin
+adopts this component: NMT remains `c8dab191` / exact clean `7f043f9a`, with its
+inherited staging/README preserved. Seven source/test claims are released. Next:
+reconcile NMT's historical preview retirement errors through narrow resolved-input
+evidence and review Shared staging-tail classification before consumer adoption.
+Native source replacement/fault/reentry, GUI, platform, quality and release
+acceptance remain open. Twenty closed own logs were compressed losslessly from
+523,783 to33,184 bytes; no payload copies or GUI/GPU/WSL action.
+[Evidence](docs/validation/native-scene-request-retirement-20261011.json),
+[ownership contract](docs/native-scene-input.md).
+
+**Previous Shared checkpoint — prepared native input retry:** Canonical Shared
 `7781d658` allows the existing claimant route to retry settled failures only through
 `MediaInputOwner` / `MediaInputLease`. Active/successful attempts remain shared;
 public handles and arbitrary disposable owners remain one-shot. PreparedScene's

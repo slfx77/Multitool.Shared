@@ -1,0 +1,164 @@
+{
+  "date": "2026-10-11",
+  "component": "Native scene request/controller/presenter mapped input shutdown retry",
+  "sourceCommit": "9a41ed397e09ef71317b7bc32dd0ac8b07318f6b",
+  "parent": "add2e688f60e1d4b3c51ea858b49594d3678ba08",
+  "sources": [
+    {
+      "path": "docs/native-scene-input.md",
+      "sha256": "f5607af78b2ad16200af9e67c7a80094f5727568ffff9821de0456ee384515f9",
+      "gitBlobSHA256": "f5607af78b2ad16200af9e67c7a80094f5727568ffff9821de0456ee384515f9",
+      "buildBytesMatchCommittedContent": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneController.cs",
+      "sha256": "856e6ee03668dd67d038c3bc3217d727b4d40b301572ae72f5006013070ac06a",
+      "gitBlobSHA256": "856e6ee03668dd67d038c3bc3217d727b4d40b301572ae72f5006013070ac06a",
+      "buildBytesMatchCommittedContent": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInput.cs",
+      "sha256": "1a5c5e073d5817d5e23b2cb30f7a8565d05a11d59b7f3b262353e4f51db8d44e",
+      "gitBlobSHA256": "1a5c5e073d5817d5e23b2cb30f7a8565d05a11d59b7f3b262353e4f51db8d44e",
+      "buildBytesMatchCommittedContent": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInputRetirement.cs",
+      "sha256": "8699db311d3fdb971d4fa49ee5ee7066231b3a0d357c62f4709922254151d42a",
+      "gitBlobSHA256": "8699db311d3fdb971d4fa49ee5ee7066231b3a0d357c62f4709922254151d42a",
+      "buildBytesMatchCommittedContent": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePresenter.cs",
+      "sha256": "08c85770e6439f99e7411f1079c8897718956f6f6f4b9650774e3b367a4d2fd8",
+      "gitBlobSHA256": "08c85770e6439f99e7411f1079c8897718956f6f6f4b9650774e3b367a4d2fd8",
+      "buildBytesMatchCommittedContent": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneRequest.cs",
+      "sha256": "d405325324e165cd3474635c1cc2192d692f39464e5416edf03ea07165bb6ec2",
+      "gitBlobSHA256": "d405325324e165cd3474635c1cc2192d692f39464e5416edf03ea07165bb6ec2",
+      "buildBytesMatchCommittedContent": true
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/NativeSceneInputRetirementTests.cs",
+      "sha256": "ae3f98bb091ad02bde10cb61612ba6dfe61aed2906718b32e19da3e354956b11",
+      "gitBlobSHA256": "ae3f98bb091ad02bde10cb61612ba6dfe61aed2906718b32e19da3e354956b11",
+      "buildBytesMatchCommittedContent": true
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Slfx77.Multitool.WinUI.Direct3D12.Tests.csproj",
+      "sha256": "6fd0ad62bbde159262af83c3ad5b899b21279ea0e008a9bb16368395f8972c8f",
+      "gitBlobSHA256": "6fd0ad62bbde159262af83c3ad5b899b21279ea0e008a9bb16368395f8972c8f",
+      "buildBytesMatchCommittedContent": true
+    }
+  ],
+  "implementation": "Request retries exact failed inputs only after actual preparation drainage and successful native retirement; controller/presenter drain admitted work once and preserve unrelated cleanup blockers. Public unclaimed and arbitrary owners remain one-shot.",
+  "consumerIntegration": "Integrated in Shared actual NativeSceneRequest, Controller and Presenter; NMT pin unchanged. No application adoption claimed.",
+  "acceptance": "Actual Windows assembly builds and 40 source-linked managed cases, including eleven new. Native GPU/GUI interaction and complete source-replacement acceptance remain open.",
+  "builds": [
+    {
+      "path": "TestOutput/native-scene-request-retirement-20261011/NativeRequestAssemblyFullFinal.json",
+      "sha256": "dc00123119d93995cead9eef77011d4103bcc395b36bb35e110cae979e4dc491",
+      "exitCode": 0,
+      "seconds": 42.7269707,
+      "warnings": 108,
+      "errors": 0,
+      "inputsUnchanged": true,
+      "payload": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "sha256": "6c6e2c98455698d490d4da9131d05915cff98ae197f52f9bdba7f2a094a8df36"
+      }
+    },
+    {
+      "path": "TestOutput/native-scene-request-retirement-20261011/NativeRetirementTestsFullFinal.json",
+      "sha256": "5ad062c0a0856e69c1c4b8a9b5d9401dbe86bdcc37641250db8d746c067e547b",
+      "exitCode": 0,
+      "seconds": 21.7657906,
+      "warnings": 46,
+      "errors": 0,
+      "inputsUnchanged": true,
+      "payload": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.WinUI.Direct3D12.Tests\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.WinUI.Direct3D12.Tests.dll",
+        "sha256": "40295fc0537bf9b2a2e63b9f3d6765032a60bc23b408301bd753847a6c3edb49"
+      }
+    }
+  ],
+  "tests": [
+    {
+      "path": "TestOutput/native-scene-request-retirement-20261011/NativeSceneInputRetirementFinal.json",
+      "sha256": "5f0faf20d650535e7f0019b809eb88af3d641e3a4d2915c5b1a3525e764f3aec",
+      "group": "NativeSceneInputRetirement",
+      "total": 11,
+      "failed": 0,
+      "succeeded": 11,
+      "skipped": 0,
+      "exitCode": 0,
+      "inputsAndPayloadUnchanged": true
+    },
+    {
+      "path": "TestOutput/native-scene-request-retirement-20261011/NativeSceneInputRetryFinal.json",
+      "sha256": "91d510617193996f5345b795eac75c39848d7ecb860035f21e5c075a48e66e66",
+      "group": "NativeSceneInputRetry",
+      "total": 8,
+      "failed": 0,
+      "succeeded": 8,
+      "skipped": 0,
+      "exitCode": 0,
+      "inputsAndPayloadUnchanged": true
+    },
+    {
+      "path": "TestOutput/native-scene-request-retirement-20261011/NativeSceneInputFinal.json",
+      "sha256": "5b3a8e3311ee019ef22358f0fb50bf938b61f985cff4ab3cd16f4169f77b7f43",
+      "group": "NativeSceneInput",
+      "total": 21,
+      "failed": 0,
+      "succeeded": 21,
+      "skipped": 0,
+      "exitCode": 0,
+      "inputsAndPayloadUnchanged": true
+    }
+  ],
+  "diagnosticDelta": {
+    "path": "TestOutput/native-scene-request-retirement-20261011/diagnostic-delta.json",
+    "sha256": "ba71b1733ec4bda1bd41a16f7d76e1808f8caa87a5f7ee0230fcd43c03739aea"
+  },
+  "initialNativeBuild": {
+    "path": "TestOutput/native-scene-request-retirement-20261011/NativeRequestAssemblyFull.json",
+    "sha256": "671cde62971f8893560beb0fea382bf05f3426349e735d3dc73c2e2a59858533"
+  },
+  "initialTestBuild": {
+    "path": "TestOutput/native-scene-request-retirement-20261011/NativeRetirementTestsFull.json",
+    "sha256": "d6e039d001a1478786574403fcdf3109f540cf3a62bb60ef999d780526877600"
+  },
+  "initialTestFindings": "Three new CA1861 test assertions corrected with collection expressions; initial49/0 and final46/0 retained. No new suppression.",
+  "inheritedFindings": "Eleven unchanged diagnostic signatures in owned production files; RCS1194/S3871 on the unchanged internal exception remain separately inherited. Global diagnostic debt remains open.",
+  "review": "WinUI code review applied to ownership/thread-affinity/async lifecycle; reference roots removed only after actual drain or proven complete shutdown. No new XAML.",
+  "preservation": {
+    "sharedIndexSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "sharedReadmeSHA256": "5af9d9625765e8c8685c02688bd44fe75019b19d208aa8b741148634db1ef6e1",
+    "nmtIndexSHA256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "nmtReadmeSHA256": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+    "nmtHead": "c8dab191dfc4babddfd63e2d653ec7bcfe36c6ec",
+    "nmtRecordedShared": "7f043f9a6e3964c86db6611feeb21b2505978022",
+    "nmtWorkingShared": "7f043f9a6e3964c86db6611feeb21b2505978022",
+    "nmtSharedClean": true,
+    "nmtSourceClean": true
+  },
+  "committedSourceRecord": {
+    "path": "TestOutput/native-scene-request-retirement-20261011/committed-source.json",
+    "sha256": "06cc2b6203fa746a34cf048692eda6d1f3ef0732d1b6ddaa6c672b3e8a0d1775"
+  },
+  "closedLogCompression": {
+    "path": "TestOutput/native-scene-request-retirement-20261011/closed-log-compression.json",
+    "sha256": "de6413574bf06996aa153fde65340fde9e07877c160c66e422eaaf8bee30b85b"
+  },
+  "limits": [
+    "Portable tests exercise actual mapped input policy, not fake native/GPU retirement.",
+    "Initial Windows build649/0 preceded retention review corrections; final incremental native108/0 validates final source, ordinary project references included. Neither is clean recursive publish evidence.",
+    "No consumer pin change, native fault/replacement/reentry test, GUI interaction, Linux/macOS publish, global analysis, WSL, backup/worktree or publication.",
+    "Unmapped/native/detachment failure recovery remains blocked; typed source retry does not erase those obligations."
+  ],
+  "next": "Reconcile NMT cached preview retirement errors using narrow resolved-input evidence; review Shared staging-tail classification. Adopt exact Shared source with consumer checks before native acceptance.",
+  "programStatus": "M1-M6 and TB1-TB6 remain active and incomplete."
+}

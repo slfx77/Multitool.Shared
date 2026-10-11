@@ -10,27 +10,25 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active implementation (October 10):** NMT ADX GUI source delegation and failed audio-input
-retirement are committed at `d49b535f`; exact clean Shared `00a36cff` is unchanged.
-The six runtime files are `AudioSourceInput.cs`, `AudioConverterTabOperations.cs`,
-`AudioConverterTab.xaml.cs` and the three `AudioConverterTabConversion*` controller/operation/batch
-files; two new retirement test files complete the checkpoint. Nonphysical ADX export/audition use
-the qualified source converter. Known failed cursors/snapshots retain their original source leases
-through Shared's ordered owners, including before export error/cancellation normalization.
-Reset/shutdown retries follow worker drainage. Existing decoder/capture methods and physical,
-prepared, naming, per-row continuation and own-cancel rules remain.
-Full portable933/0, repaired Tests-only620/0, App-only Windows335/0 and six focused passes;
-four portable and six Windows references unchanged, zero final scoped findings.
-The initial test-cursor stack overflow and four test findings are retained with their repair.
-[Evidence](docs/validation/nmt-adx-gui-delegation-20261010.json).
-KAT `6c7c9155`, ADX `84942fb8` and placed-DDM `637120b7` keep their source-bound receipts;
-their unchanged decoder tests were not repeated. Next: remaining NMT common source-processing
-and browser/media/native scene integration, with actual GUI acceptance deferred.
-Bethesda's application/pin ownership remains coordinated; no peer runtime paths were edited.
-The 71 inherited test paths and separate tools/docs remain preserved and unaccepted.
-Native/archive/oversized-entry/malformed-source/storage/corpus/benchmark and full
-M1-M6/TB1-TB6/fidelity/quality/platform/release acceptance remain open; no R6 freeze.
-Ten own finished logs compacted losslessly from3,045,684 to59,759 bytes; other evidence is retained.
+**Active implementation (October 10):** NMT shared native format-filter dropdowns are
+committed at `2d7e907f`; exact clean Shared `00a36cff` is unchanged. Audio,
+Video, Textures, Bitmaps, Models and Levels use the existing Shared checkbox control
+with search, retaining hidden preview focus, export checks and lazy/source ownership.
+Explicit mesh source navigation enables only its target format and rejects stale callbacks.
+Final Release Full app-only Windows:335 warnings/0 errors, six unchanged references
+and six committed source inputs matching the build. Scoped review:16 inherited findings,
+zero introduced; existing diagnostic debt remains. Native flyout, keyboard, localization,
+source/focus/check and loaded-media interaction remain unverified.
+[Evidence](docs/validation/nmt-browser-format-filters-20261010.json).
+Next: connect Frame selected to the placed-model/world viewer's existing live camera;
+continue NMT common integration and deferred AWE acceptance. No peer runtime edits or R6 freeze.
+Inherited staging/README/locks and71 test paths remain preserved. Full M1-M6/TB1-TB6,
+native/corpus/fidelity/quality/platform/release acceptance remains open.
+
+**Earlier ADX GUI/retirement checkpoint:** NMT `d49b535f`, handoff `44c3032a`, Shared
+record `51269b54`; unchanged exact Shared `00a36cff`. Full portable933/0, repaired
+Tests-only620/0, App-only Windows335/0 and six ownership passes remain source-bound
+historical evidence. [Receipt](docs/validation/nmt-adx-gui-delegation-20261010.json).
 
 **Bounded headerless VAG/KVAG admission (October 10):** NMT `7728f9c6`, unchanged exact Shared `3a0ea1e2`. GUI/CLI discovery shares bounded complete-input admission, retaining codec/alignment/metadata and source ownership rules. Full runtime 1362/0, repaired Tests-only 620/0, App-only Windows 335/0 and 101 focused passes; 103 named inputs, six unchanged Shared references and zero introduced scoped findings. Native/real-game/OS storage acceptance and the full program remain open. [Evidence](docs/validation/nmt-vag-source-probe-20261010.json).
 

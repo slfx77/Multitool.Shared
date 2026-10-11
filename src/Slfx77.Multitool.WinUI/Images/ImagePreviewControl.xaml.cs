@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Runtime.InteropServices.WindowsRuntime;
-using Windows.Foundation;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
@@ -14,6 +13,7 @@ using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Images;
+using Slfx77.Multitool.WinUI.Controls;
 using Slfx77.Multitool.WinUI.Localization;
 using WinRT;
 
@@ -27,6 +27,8 @@ namespace Slfx77.Multitool.WinUI.Images;
 ///     records its provenance.
 /// </remarks>
 [GeneratedWinRTExposedType]
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1001",
+    Justification = "The remountable native control ends its borrowed pan gesture on clear/unload. End releases capture and control references; a failed release propagates and retains its host for retry. Terminal gesture disposal would prevent remounting.")]
 public sealed partial class ImagePreviewControl : UserControl
 {
     private const int CheckerboardMaximumDimension = 1024;
@@ -68,10 +70,7 @@ public sealed partial class ImagePreviewControl : UserControl
     private bool _checkerboardPending;
     private int _checkerboardWidth;
     private float _customZoomFactor = 1;
-    private bool _dragging;
-    private Point _dragStart;
-    private double _dragStartH;
-    private double _dragStartV;
+    private readonly ScrollViewerPanGesture _panGesture = new();
     private ImageFrameOption[] _frameOptions = [];
     private bool _frameSelectionChanging;
 
@@ -210,6 +209,7 @@ public sealed partial class ImagePreviewControl : UserControl
         SetMipLevels([]);
         SetFrames([]);
         RetireChannelSource();
+        _panGesture.End();
         ShowBitmap(bitmap, false);
     }
 
@@ -466,6 +466,7 @@ public sealed partial class ImagePreviewControl : UserControl
     /// <summary>Removes displayed bitmaps while leaving source and channel scheduling under their existing owner.</summary>
     private void ClearSurface()
     {
+        _panGesture.End();
         _bitmap = null;
         _scaledBitmap = null;
         _scaledSourceOf = null;
@@ -810,6 +811,7 @@ public sealed partial class ImagePreviewControl : UserControl
             _channelPending = _channelSource is not null;
             _channelCancellation.Cancel();
         }
+        _panGesture.End();
     }
 
     /// <summary>Preserves device-pixel sizing when the window moves to a different display scale.</summary>
@@ -1150,40 +1152,18 @@ public sealed partial class ImagePreviewControl : UserControl
             return;
         }
 
-        _dragging = true;
-        _dragStart = e.GetCurrentPoint(Scroller).Position;
-        _dragStartH = Scroller.HorizontalOffset;
-        _dragStartV = Scroller.VerticalOffset;
-        PreviewImage.CapturePointer(e.Pointer);
-        e.Handled = true;
+        _panGesture.Begin(PreviewImage, Scroller, e);
     }
 
     /// <summary>Moves the scroll position by the pointer delta while this control owns the drag.</summary>
     private void PreviewImage_PointerMoved(object sender, PointerRoutedEventArgs e)
     {
-        if (!_dragging)
-        {
-            return;
-        }
-
-        var position = e.GetCurrentPoint(Scroller).Position;
-        Scroller.ChangeView(
-            _dragStartH - (position.X - _dragStart.X),
-            _dragStartV - (position.Y - _dragStart.Y),
-            null,
-            true);
-        e.Handled = true;
+        _panGesture.Move(e);
     }
 
     /// <summary>Ends a completed, canceled or lost-capture drag and releases pointer ownership.</summary>
     private void PreviewImage_PointerReleased(object sender, PointerRoutedEventArgs e)
     {
-        if (!_dragging)
-        {
-            return;
-        }
-
-        _dragging = false;
-        PreviewImage.ReleasePointerCaptures();
+        _panGesture.End();
     }
 }

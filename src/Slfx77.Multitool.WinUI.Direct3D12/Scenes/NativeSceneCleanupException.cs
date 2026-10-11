@@ -2,8 +2,10 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Retains a failed scene/source release and its preparation context until the view registers and reports it.</summary>
 /// <remarks>
-///     The cached release task has already attempted its owner exactly once. Retention is not retry
-///     authorization or successful cleanup. A view using OwnedPreparation must catch/register this exception
+///     The failed release task has already attempted its owner. Retention is not retry authorization
+///     or successful cleanup. Only the input's internal claimant route may retry an existing ordered media
+///     owner after complete preparation and native retirement; never invoke SourceOwner directly.
+///     A view using OwnedPreparation must catch/register this exception
 ///     inside its factory wrapper, before that helper can suppress a stale factory failure.
 /// </remarks>
 internal sealed class NativeSceneCleanupException : Exception

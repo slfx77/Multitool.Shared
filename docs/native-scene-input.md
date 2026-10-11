@@ -4,9 +4,14 @@
 explicit `IAsyncDisposable` source owner. Constructor failure leaves the supplied owner with the
 caller. Successful construction owns it until either unclaimed input disposal or one internal
 preparation claim. A claimed handle cannot be claimed again; public disposal of that transferred
-handle does not release the prepared scene's source. Its internal owner invokes source cleanup once,
-publishing one completion task before any callback. Cleanup errors remain visible and retain the
-failed source owner; repeated calls observe the same failure rather than retrying external cleanup.
+handle does not release the prepared scene's source. Each internal release attempt publishes its
+completion task before any callback. Cleanup errors remain visible and retain the failed source owner.
+Public disposal and arbitrary `IAsyncDisposable` owners continue to observe their original failed task.
+The internal claimant route can retry a settled failure only when the exact retained source owner is
+the existing sealed `MediaInputOwner` or `MediaInputLease`. Their contracts preserve successfully
+released prerequisites, ordered source-last release and final-reference authority. Active and
+successful attempts remain shared. `PreparedScene.DisposeAsync` uses this route after caller-proven
+native retirement; it cannot establish that proof itself.
 Release may run on a continuation/thread-pool thread. An owner with thread affinity must marshal its
 own cleanup. Synchronous disposal reentry can observe the registered task; awaiting that outer task
 from inside its own source cleanup is a dependency cycle and is not a supported completion pattern.
@@ -41,7 +46,10 @@ exception or its `FailedInput`/`SourceOwner` in the view's failed-owner graph, r
 rethrow. The registration must precede any fallible external report callback. The helper separately
 propagates stale-result disposal errors; the caller must retain/report their typed failed owners too.
 Retaining such a failure is not proof that cleanup completed and does not authorize calling the
-underlying owner a second time. The cached faulted release remains observable.
+underlying owner a second time. Never dispose `SourceOwner` directly. The claimant must first drain
+preparation and prove complete native retirement before retrying the input's internal release route.
+Request/controller/presenter failure latches still require integration; this source-release primitive
+does not establish end-to-end shutdown recovery.
 
 The prepared result owns no GPU object and cannot prove GPU completion. The view must register it
 alongside the partially configured renderer/session before any native callback and retain it through

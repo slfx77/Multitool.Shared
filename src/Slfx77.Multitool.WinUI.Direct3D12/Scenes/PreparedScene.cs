@@ -86,15 +86,17 @@ internal sealed class PreparedScene : IAsyncDisposable
         }
     }
 
-    /// <summary>Retires CPU access and releases the claimed source once after the caller's proven GPU retirement.</summary>
-    /// <returns>The same registered source-release operation for duplicate or reentrant disposal.</returns>
+    /// <summary>Retires CPU access and releases the claimed source after the caller's proven GPU retirement.</summary>
+    /// <returns>The shared release attempt, or a retry of a settled failure owned by an existing ordered media owner.</returns>
     /// <exception cref="NativeSceneCleanupException">
     ///     Source cleanup failed; the exception retains the failed input and source
     ///     owner.
     /// </exception>
     /// <remarks>
     ///     This operation cannot establish GPU retirement itself. Cleanup failure remains observable;
-    ///     retain the failed result for diagnostics rather than reporting successful source cleanup.
+    ///     retain the failed result until its source actually releases. Repeated disposal may retry only
+    ///     MediaInputOwner or MediaInputLease after a settled failure; arbitrary owners remain one-shot.
+    ///     The caller must preserve the same complete native-retirement proof on every attempt.
     /// </remarks>
     public ValueTask DisposeAsync()
     {

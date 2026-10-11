@@ -1,3 +1,4 @@
+using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Models;
 
@@ -116,7 +117,8 @@ public sealed class NativeSceneInput : IAsyncDisposable
     /// <exception cref="NativeSceneCleanupException">Source cleanup failed; the exception retains this input and source owner.</exception>
     /// <remarks>
     ///     Source cleanup exceptions remain observable. A failed owner is retained by this handle;
-    ///     it is not called a second time. Prepared results use their own internal release route after GPU retirement.
+    ///     public disposal does not retry it. Prepared results use their own internal release route after GPU retirement;
+    ///     that route may retry the existing ordered media owners that explicitly support failed-release retries.
     /// </remarks>
     public ValueTask DisposeAsync()
     {
@@ -137,7 +139,12 @@ public sealed class NativeSceneInput : IAsyncDisposable
     }
 
     /// <summary>Releases the claimed input after preparation failure or the caller's complete GPU retirement.</summary>
-    /// <returns>One shared release task whose success or failure is preserved for repeated calls.</returns>
+    /// <returns>The shared active or successful release, or an explicit retry of a failed ordered media owner.</returns>
+    /// <remarks>
+    ///     Only MediaInputOwner and MediaInputLease permit retries. Their existing contracts preserve released
+    ///     prerequisite stages and final-reference authority. Other source owners retain their original failed task.
+    ///     The claimant must establish complete preparation and native retirement before every invocation.
+    /// </remarks>
     internal ValueTask ReleaseAsync()
     {
         return StartDisposal(true);
@@ -153,7 +160,10 @@ public sealed class NativeSceneInput : IAsyncDisposable
         lock (_gate)
         {
             if (_claimed && !allowClaimed) return ValueTask.CompletedTask;
-            if (_disposal is not null) return new ValueTask(_disposal);
+            if (_disposal is not null &&
+                (!allowClaimed || (!_disposal.IsFaulted && !_disposal.IsCanceled) ||
+                 _sourceOwner is not (MediaInputOwner or MediaInputLease)))
+                return new ValueTask(_disposal);
             completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             _disposal = completion.Task;
             owner = _sourceOwner;
@@ -163,7 +173,7 @@ public sealed class NativeSceneInput : IAsyncDisposable
         return new ValueTask(completion.Task);
     }
 
-    /// <summary>Observes the sole owner callback and preserves a failed owner without duplicate release attempts.</summary>
+    /// <summary>Observes one registered attempt and retains a failed owner without concurrent duplicate releases.</summary>
     /// <param name="owner">Registered optional source owner; no borrowed document data is disposed.</param>
     /// <param name="completion">Already published release marker seen by concurrent or reentrant callers.</param>
     private async Task CompleteDisposalAsync(IAsyncDisposable? owner, TaskCompletionSource completion)

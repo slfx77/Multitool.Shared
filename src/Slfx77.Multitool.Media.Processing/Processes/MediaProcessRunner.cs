@@ -1,11 +1,13 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Runtime.ExceptionServices;
 
 namespace Slfx77.Multitool.Media.Processes;
 
 /// <summary>Owns one media process, its diagnostic pipe and optional bounded binary stdout capture.</summary>
 /// <remarks>
-///     Inputs and output files remain caller-owned. By default quiet execution has no overall deadline;
+///     The compatibility entry leaves inputs and outputs caller-owned; the owning entry accepts input lifetime.
+///     By default quiet execution has no overall deadline;
 ///     optional execution limits add a deadline, memory admission and observation, and a Windows job. Completion
 ///     grace begins after an output pipe reaches EOF or the parent exits. Redirected stdin is unsupported.
 /// </remarks>
@@ -16,6 +18,62 @@ public static class MediaProcessRunner
 
     private static readonly TimeSpan CleanupGrace = TimeSpan.FromSeconds(2);
     private static readonly MediaProcessOptions DefaultOptions = new();
+
+    /// <summary>Runs a stderr-only conversion with retained process, job and prepared-input retirement.</summary>
+    /// <param name="startInfo">Hidden executable with literal ArgumentList entries and only stderr redirected.</param>
+    /// <param name="inputOwner">Input lifetime transferred after validation and the initial cancellation check.</param>
+    /// <param name="completionGrace">Grace after parent exit or stderr EOF; null selects thirty seconds.</param>
+    /// <param name="diagnosticName">Nonblank diagnostic context for process failures.</param>
+    /// <param name="cancellationToken">Original caller cancellation, also initiating ordered retirement.</param>
+    /// <returns>The original exit code and bounded diagnostics after process and input retirement.</returns>
+    /// <exception cref="ArgumentException">Launch settings or diagnostic context violate the owning profile.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The completion grace is outside its supported range.</exception>
+    /// <exception cref="OperationCanceledException">The caller cancels; the original token is retained.</exception>
+    /// <exception cref="TimeoutException">Output does not complete after parent exit or stderr EOF.</exception>
+    /// <exception cref="IOException">Retirement fails; exception data retains the owner for explicit retry.</exception>
+    /// <remarks>
+    ///     Nonzero exits remain results. No whole-run deadline is added. Windows owns assigned descendants;
+    ///     the launch-to-assignment interval and non-Windows exited-parent orphans remain unsupported.
+    ///     Output publication remains caller-owned and must wait for this call. If retirement fails, retain
+    ///     output stages and other prerequisites until the owner in StreamingMediaProcess.Retirement retires.
+    ///     Transferred-input cleanup exceptions preserve their original type and carry the same retirement marker.
+    /// </remarks>
+    public static async Task<MediaProcessResult> RunOwnedAsync(ProcessStartInfo startInfo,
+        IAsyncDisposable? inputOwner = null, TimeSpan? completionGrace = null, string diagnosticName = "Media",
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var options = new StreamingMediaProcessOptions(completionGrace: completionGrace, diagnosticName: diagnosticName);
+        var owner = await StreamingMediaProcess.StartConversionAsync(startInfo, options, inputOwner, cancellationToken)
+            .ConfigureAwait(false);
+        ExceptionDispatchInfo? primaryFailure = null;
+        MediaProcessResult? result = null;
+        try
+        {
+            result = await owner.CompleteConversionAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception failure)
+        {
+            primaryFailure = ExceptionDispatchInfo.Capture(failure);
+        }
+
+        try
+        {
+            await owner.DisposeAsync().ConfigureAwait(false);
+        }
+        catch (Exception cleanupFailure)
+        {
+            var retainedFailure = primaryFailure?.SourceException ?? cleanupFailure;
+            retainedFailure.Data[StreamingMediaProcess.RetirementDataKey] = owner;
+            if (primaryFailure is null)
+            {
+                throw;
+            }
+            retainedFailure.Data["StreamingMediaProcess.CleanupFailure"] = cleanupFailure;
+        }
+        primaryFailure?.Throw();
+        return result!;
+    }
 
     /// <summary>Runs one owned process while draining diagnostics and any explicitly admitted binary output.</summary>
     /// <param name="startInfo">Caller-owned immutable-for-the-call executable and literal arguments.</param>

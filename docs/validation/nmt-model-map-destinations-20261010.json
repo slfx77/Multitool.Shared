@@ -1,0 +1,92 @@
+{
+  "date": "2026-10-10",
+  "component": "Neversoft window-scoped model, map and animation destinations",
+  "sourceCommit": "b7a5021a419a8234c6a9f9d767814029880ae1a6",
+  "exactSharedPin": "8719c12c711335a918504a75862d664400697902",
+  "implementation": "Committed",
+  "consumerIntegration": "Compiled in canonical NMT",
+  "acceptance": "Native interaction remains open",
+  "windowsReleaseFull": {
+    "warnings": 335,
+    "errors": 0,
+    "seconds": 241.8335198,
+    "buildReceipt": "TestOutput/nmt-model-map-destinations-20261010/WindowsFullFinal.json",
+    "inputsUnchanged": true,
+    "referencesUnchanged": true,
+    "payload": {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+      "sha256": "047f74463fbc75f08fcac58a3bd91a4fc7a9b466d33bd83fbdf0ea4e5b1bb811"
+    }
+  },
+  "fixedInputs": [
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml.cs",
+      "sha256": "c893231a738ce6ebbf512f877429581572feacf6d986acec6669cdd71389e8b2",
+      "committedBlobSha256": "ec57042334886b1f47ef286a615b04dcd4964c0308de70d7cb85f083cd7fc239"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/LevelsTab.xaml.cs",
+      "sha256": "ac21a6e7853494f819801d0d8925d675d827bdf5f66cd2cb49117c8edac0e549",
+      "committedBlobSha256": "2cb470b9ea26a06f1d3e9fdeb97fd381fc9e52290d4dc9bf32e9414273f0698d"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabAnimationExporter.cs",
+      "sha256": "a12a8b6443f5d06160fcdc8ad1f34ecbe405a2e2271b368e5d2babd19a714a33",
+      "committedBlobSha256": "2ccd6455b7c7d3c52da9da4c21d20f6ae909845902b532878ba4c58aaaf662d4"
+    }
+  ],
+  "qualifiedReferences": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+      "sha256": "32258c61d56a7a9a9da7bd28814c3e75a52a80cbeb5f6e2eb8399459b13aeb33"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+      "sha256": "eb4d826a7b0a0cbd474a85ceb48796e9d3d4b2960ebe83109a549e754e28c658"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "8c297698ee8779bf08754cd583614b170a92d9b46251af0e68a5933415421d07"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "sha256": "971cc0b32006ad48ab616e00c3e67ac1ecd4a1a2ec46347ff0e2ce2b627c927f"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+      "sha256": "1748439c674ef39752c584dd4e19b17fcddb2f590b7b6765d84a323084a7bbbb"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+      "sha256": "97493baefab7c2cbc779d37eaef320ba4da44189e426478f8066396473379936"
+    }
+  ],
+  "scopedWarningSignatures": [],
+  "introducedWarningSignatures": [],
+  "warningBaseline": "nmt-window-output-pickers-20261010/WindowsFull.log.gz",
+  "review": "No introduced blocker: owning window/status captured once, dismissal/disposal guarded, original input/animation leases retained through pickers and writers; output names, options, extensions and confirmation branches remain. Final explicit CancellationToken.None retains existing uncancelable picker policy.",
+  "repair": "Path-only save selection eliminates empty destination placeholders, including the unwritten GBA clip base. Successful suffixed outputs remain; access failures occur in existing writer/workflow handling.",
+  "initialBuild": {
+    "warnings": 343,
+    "errors": 0,
+    "seconds": 226.8774348,
+    "buildReceipt": "TestOutput/nmt-model-map-destinations-20261010/WindowsFull.json",
+    "repaired": "Eight S8949 findings at save calls; all ten new save calls now explicitly retain CancellationToken.None."
+  },
+  "preserved": [
+    "Six folder and ten save calls use the existing scoped native window services.",
+    "Source leases, checked rows, visibility/layers/scale/capture inputs, rig and clip choices, output stems/extensions and original confirmation logic.",
+    "Shared runtime/catalog/pin and CLI remain unchanged; no new cancellation or lifetime owner."
+  ],
+  "open": [
+    "Native picker ownership, cancellation/dismissal, save/overwrite confirmation, shutdown and active-job interaction, including GBA suffixed output behavior.",
+    "Complete input picker/adoption/selected-file admission through existing workspace gate.",
+    "Full M1-M6/TB1-TB6, deferred AWE, fidelity, quality, platform and release readiness."
+  ],
+  "notRun": [
+    "GUI launch/input/capture",
+    "Unchanged portable tests",
+    "Restore/dependency builds",
+    "WSL/platform publishes"
+  ]
+}

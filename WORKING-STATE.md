@@ -10,7 +10,25 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint — raw nested archive cursors:** Canonical NMT `c8dab191`
+**Current Shared checkpoint — prepared native input retry:** Canonical Shared
+`7781d658` allows the existing claimant route to retry settled failures only through
+`MediaInputOwner` / `MediaInputLease`. Active/successful attempts remain shared;
+public handles and arbitrary disposable owners remain one-shot. PreparedScene's
+existing release route preserves caller-proven native retirement and source-last
+ordering. Actual Windows assembly649/0 and final portable Tests46/0 pass;29
+focused checks pass, eight new, zero failures/skips/new actionable scoped findings.
+Five method-scoped S5034 exceptions document fresh Task-backed ValueTasks; two
+inherited exception-class findings remain. The scratch runner's lease-release
+error occurred after both passing groups; maintained coordinator reacquisition/
+release succeeded without repeating tests. No consumer pin moves; NMT stays
+`c8dab191` / exact clean `7f043f9a`. Five claims released. Next: mapped failed-input
+retirement through the actual native request/controller/presenter, retaining
+unmapped errors and native callback-detachment blockers. End-to-end native retry,
+consumer/GUI/platform/quality/release and full M1-M6/TB1-TB6 remain open.
+[Evidence](docs/validation/native-scene-source-retry-20261011.json),
+[ownership contract](docs/native-scene-input.md).
+
+**Previous NMT checkpoint — raw nested archive cursors:** Canonical NMT `c8dab191`
 uses the existing Shared disk snapshot instead of an entry-sized managed clone in
 raw `BufferArchiveFileSystem.OpenRead`. Exact ranges, occurrences, stored extents,
 mutation isolation and companion precedence remain. Full Release portable

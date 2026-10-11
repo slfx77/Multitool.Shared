@@ -10,7 +10,23 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint - Hash Reviewer shared layout:** NMT `15cd69bf`
+**Current checkpoint - GBA staged publication:** NMT `fb2b8ca9` retains
+exact clean Shared `37bf7f6b`. Viewer GLBs now use the existing Shared generated
+stream publisher; partial-write failure and cancellation protect the prior file,
+while confirmed publication survives late cancellation. Original bytes/names/parser,
+source/rig/job owners and Interchange/Blender branches remain. Seven operation
+checks pass, three new; six Khronos validations have zero errors/warnings. Full
+portable929/0 and App-only Full Windows334/0, zero changed-file findings; fixed
+committed inputs and18 qualified references unchanged. Two claims released;
+inherited staging/README/source and other pins preserved. Native GUI, synchronous
+preparation, combined-writer within-clip outcomes, ImageSharp/key, fidelity/platform/
+quality/licensing/release and full M1-M6/TB1-TB6 remain open. Shared staging's parent
+creation and filesystem limits are explicit. No desktop/WSL/backup/publication.
+[Evidence](docs/validation/nmt-gba-staged-publication-20261011.json).
+Next: consolidate the NMT common-workflow handoff and coordinate the offered BMT
+tool adapters before touching peer-controlled composition or pins.
+
+**Previous checkpoint - Hash Reviewer shared layout:** NMT `15cd69bf`
 uses exact clean Shared `37bf7f6b`. Existing BrowserWorkspace owns its rounded
 image/candidate panels, splitter, collapse, keyboard and session-only layout.
 Original300-pixel initial image width, all22 named controls/four existing automation

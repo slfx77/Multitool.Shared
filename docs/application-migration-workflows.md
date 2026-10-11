@@ -3776,13 +3776,15 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current migration (October 11)
 
-Recorded and working Shared are clean exact `37bf7f6b`; NMT `15cd69bf`
-adds Hash Reviewer's shared layout to portable GBA clip outcomes and live progress.
-Next: staged Viewer GLB publication. Earlier rows retain their historical source;
-native interaction and full application/fidelity/quality/release acceptance stay open.
+Recorded and working Shared are clean exact `37bf7f6b`; NMT `fb2b8ca9`
+adds staged Viewer GLB publication to common layouts, GBA outcomes and live progress.
+Next: consolidated common-workflow handoff and peer-coordinated BMT tool adapters.
+Earlier rows retain historical source; native, specialized fidelity, dependency,
+platform/quality/licensing and full release acceptance remain open.
 
 | Component | Implementation | Consumer integration | Acceptance |
 | --- | --- | --- | --- |
+| GBA Viewer staged publication | Existing Shared generated-stream publisher protects prior destinations; no new payload copy, writer or source/job owner | NMTfb2b8ca9, exact37bf7f6b; original bytes/names/parser/Interchange/Blender paths and confirmed postcommit result preserved | Seven passes, three new real-source staging boundaries; six Khronos validations0errors/0warnings. Full portable929/0, App-only Windows334/0, zero changed-file findings,18 unchanged qualified references. Native, parent/transaction limits, noncooperative preparation and combined-writer partial outcomes remain open. [Evidence](validation/nmt-gba-staged-publication-20261011.json) |
 | Hash Reviewer layout | Existing Shared BrowserWorkspace supplies rounded panels, splitter, collapse/keyboard and session-only width/state | NMT15cd69bf, exact37bf7f6b; original300-pixel image panel,22 named controls/four IDs and candidate/preview/source owners retained; localization/disposal integrated | App-only Full Windows334/0, zero changed-file findings,18 qualified references unchanged; static preservation/scoped review pass. Native resize/focus/collapse-during-decode/language/themes/DPI remain open. [Evidence](validation/nmt-hash-reviewer-layout-20261011.json) |
 | GBA per-clip processing / partial outcomes | One portable game operation, existing Shared sequencing, immutable result snapshots; explicit skips and original fail-stop errors retained | NMT26fa5974; GUI/CLI preserve Viewer/Interchange policy, static poses, stems/order/filenames/helper/counts and original source/rig/job ownership; exact clean37bf7f6b |15 passes, including unchanged217-clip CLI coverage; five Khronos validations0errors/0warnings. Full portable929/0, Tests-only620/0, final Windows334/0; zero changed-file findings,18 qualified references unchanged. Native/live-language checks, direct non-atomic writes and combined-writer within-clip partial reporting remain open. [Evidence](validation/nmt-gba-clip-outcomes-20261011.json) |
 | Live window progress / animation terminal results | Shared37bf7f6b retains immutable DocumentText labels in the existing progress controller, one borrowed language listener, outside-lock formatting and reentry/retirement fences | NMT2224af59, exact clean37bf7f6b; thirteen adapters/catalog paths; archive/unpack duplicate relabeling removed; original jobs, sources, output policy and guarded status retained | 21 affected passes, eleven new; Shared Core.Tests759/0, WinUI537/0, one locked project-reference NMT Windows978/0. Zero introduced scoped findings; two Shared inherited occurrences map to unchanged source. Source/commits match; live native language/jobs/shutdown, GBA partial per-clip outcomes, dependency/platform/quality/licensing/release remain open. [Evidence](validation/nmt-live-progress-localization-20261011.json) |

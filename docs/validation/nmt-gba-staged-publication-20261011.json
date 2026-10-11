@@ -1,0 +1,210 @@
+{
+  "date": "2026-10-11",
+  "scope": "NMT Viewer GBA staged publication; deliberate output-protection repair",
+  "nmtCommit": "fb2b8ca9489d721866cf56754e43ce72346e9d8e",
+  "sharedRuntimeCommit": "37bf7f6b376cf96b230a7b570daa237fd82b68bc",
+  "sourceMatchesCommittedBuild": true,
+  "source": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GbaClipExportOperation.cs",
+      "sha256": "76bf0d00376f25392d6eb9ff5296de8806fa4d1f6e575ef8a9f6a6cbe65c2176"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/GbaClipExportOperationTests.cs",
+      "sha256": "292b29fb4b042a716c0ea4355ef2e6ff1eb960c1e005c691407926e4811b2473"
+    }
+  ],
+  "unchangedQualifiedReferences": [
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+      "sha256": "05c4de1e518cffb09fd6eb10b9bb53dd2753c5d76d28f5225c71a7fe92f96085"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "21307082f31dbfeefff73d6fe9a7b65c1d483cad721b798c8f323c2ced11687a"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "21307082f31dbfeefff73d6fe9a7b65c1d483cad721b798c8f323c2ced11687a"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.dll",
+      "sha256": "05c4de1e518cffb09fd6eb10b9bb53dd2753c5d76d28f5225c71a7fe92f96085"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "21307082f31dbfeefff73d6fe9a7b65c1d483cad721b798c8f323c2ced11687a"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.dll",
+      "sha256": "0e7fb7829315d8789b45fcd26e46346738ee97ff06c1cd7a6f66ca347c77a960"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.dll",
+      "sha256": "05c4de1e518cffb09fd6eb10b9bb53dd2753c5d76d28f5225c71a7fe92f96085"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "21307082f31dbfeefff73d6fe9a7b65c1d483cad721b798c8f323c2ced11687a"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "sha256": "c5556c5ca759ab7c07e734656d2d8464a93bb417d3509ce6be62aac3ac1d0a2f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+      "sha256": "7ec9cbbae11b7fa94b08268caa4d759239e045d7ea8d13dd01292576f5e21e99"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.dll",
+      "sha256": "0e7fb7829315d8789b45fcd26e46346738ee97ff06c1cd7a6f66ca347c77a960"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12.Shaders\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12.Shaders\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+      "sha256": "7ec9cbbae11b7fa94b08268caa4d759239e045d7ea8d13dd01292576f5e21e99"
+    }
+  ],
+  "behavior": [
+    "Shared StagedStreamExport.WriteGeneratedAsync owns sibling temporary and complete publication; original GLB memory is borrowed without a new payload copy",
+    "Viewer parsing/bytes/names/intent, source/rig/job ownership and other exporter branches stay; synchronous CLI delegates the same operation",
+    "Original failure/prepublication cancellation retains prior destination; cleanup drains before operation settles",
+    "No cancellation check suppresses a confirmed normal publication return; existing Shared sequencing retains that clip when its own post-return boundary cancels"
+  ],
+  "tests": {
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0,
+    "newCases": 3,
+    "reportSha256": "442c94d4c17ed46a454a6da0be2382fa4909fecc69d8c1828fc8912671916da6",
+    "cases": [
+      "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportOperationTests.ViewerPreservesLegacyBytesSanitizedNameAndMorphGeometry",
+      "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportOperationTests.CancellationAfterPublicationRetainsConfirmedViewerResult",
+      "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportOperationTests.InterchangePreservesOriginalWriterAndIndependentOutputStem",
+      "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportOperationTests.PartialStagedWriteFailurePreservesPriorOutputAndOriginalError",
+      "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportOperationTests.PlayableBasePoseIsViewerSkipAndInterchangeStaticOutput",
+      "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportOperationTests.CancellationDuringStagedWritePreservesPriorOutputAndDrainsProducer",
+      "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportOperationTests.CancellationBeforeAdmissionDoesNotReadOrRetireSource"
+    ],
+    "khronos": {
+      "version": "2.0.0-dev.3.10",
+      "validated": 6,
+      "errors": 0,
+      "warnings": 0,
+      "receipts": [
+        "Khronos 2.0.0-dev.3.10: picked_model__Kickflip__20.glb; exit=0; errors=0; warnings=0",
+        "Khronos 2.0.0-dev.3.10: picked_model__Kickflip__20.glb; exit=0; errors=0; warnings=0",
+        "Khronos 2.0.0-dev.3.10: renamed_output__Kickflip__20.glb; exit=0; errors=0; warnings=0",
+        "Khronos 2.0.0-dev.3.10: original_character__Kickflip__20.glb; exit=0; errors=0; warnings=0",
+        "Khronos 2.0.0-dev.3.10: legacy_interchange.glb; exit=0; errors=0; warnings=0",
+        "Khronos 2.0.0-dev.3.10: static_clip__anim_11.glb; exit=0; errors=0; warnings=0"
+      ]
+    },
+    "unrelatedRepeats": "No217-clip CLI or unchanged generic sequencing suite rerun; existing Interchange/static-pose legacy-byte tests pass"
+  },
+  "builds": {
+    "portable-tests": {
+      "exitCode": 0,
+      "seconds": 239.49707960005617,
+      "head": "15cd69bf062f5faea1b4f7607fc1e68201969c64",
+      "pin": "37bf7f6b376cf96b230a7b570daa237fd82b68bc",
+      "inputsUnchanged": true,
+      "changedInputs": [],
+      "preserved": true,
+      "warnings": 929,
+      "errors": 0,
+      "changedFileDiagnostics": [],
+      "logSha256": "8f26f9a1ab6608bff35d2b0d78254a4cf181fccdbda252ed48561a2e5b5d8ef1"
+    },
+    "windows-app": {
+      "exitCode": 0,
+      "seconds": 178.08581709995633,
+      "head": "15cd69bf062f5faea1b4f7607fc1e68201969c64",
+      "pin": "37bf7f6b376cf96b230a7b570daa237fd82b68bc",
+      "inputsUnchanged": true,
+      "changedInputs": [],
+      "preserved": true,
+      "warnings": 334,
+      "errors": 0,
+      "changedFileDiagnostics": [],
+      "logSha256": "e7a8591eb39762918a61e136d0e1240f543ab2186eeb5c091e609fe36421315f"
+    }
+  },
+  "review": "Scoped source/async/ownership review found no introduced blocker; sole Shared publisher and all awaited runtime continuations use existing context-independent completion",
+  "preservation": {
+    "stagedDiffSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "readmeSha256": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+    "otherPins": "untouched"
+  },
+  "closedLogCompression": {
+    "logs": [
+      {
+        "path": "portable-tests.log",
+        "sha256": "8f26f9a1ab6608bff35d2b0d78254a4cf181fccdbda252ed48561a2e5b5d8ef1",
+        "bytes": 743457,
+        "compressedBytes": 25140
+      },
+      {
+        "path": "portable-tests.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "compressedBytes": 20
+      },
+      {
+        "path": "tests.log",
+        "sha256": "c85dca7d85bb2f0f489b83c8b9e8b9d77abbbf0c61bc99119e065575a47ac5ed",
+        "bytes": 1798,
+        "compressedBytes": 560
+      },
+      {
+        "path": "tests.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "compressedBytes": 20
+      },
+      {
+        "path": "windows-app.log",
+        "sha256": "e7a8591eb39762918a61e136d0e1240f543ab2186eeb5c091e609fe36421315f",
+        "bytes": 242491,
+        "compressedBytes": 8981
+      },
+      {
+        "path": "windows-app.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "compressedBytes": 20
+      }
+    ],
+    "bytes": 987746,
+    "compressedBytes": 34741
+  },
+  "remaining": [
+    "Actual native GUI export/cancel/localization and full common-workflow acceptance remain deferred",
+    "Shared staging creates missing parents and does not provide durable filesystem transactions or prevent concurrent directory replacement; normal GUI picker parents already exist",
+    "Parser/GLB preparation is still synchronous/noncooperative; prepared GLB buffer remains",
+    "Combined GLB/Blender within-clip partial publication, specialized animation/rendering fidelity, ImageSharp/key, platform/publish/global quality/licensing/release and M1-M6/TB1-TB6 remain open"
+  ]
+}

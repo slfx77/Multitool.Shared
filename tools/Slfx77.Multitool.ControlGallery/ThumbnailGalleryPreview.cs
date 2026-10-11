@@ -1,7 +1,10 @@
+using System.Globalization;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Browsing;
+using Slfx77.Multitool.Core.Documents;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.WinUI.Browsing;
 using Slfx77.Multitool.WinUI.Images;
@@ -12,6 +15,9 @@ namespace Slfx77.Multitool.ControlGallery;
 /// <summary>Exercises the shared gallery's real virtualization, recycling and source replacement with generated pixels.</summary>
 internal sealed class ThumbnailGalleryPreview : IAsyncDisposable
 {
+    /// <summary>Every item whose reference is a multiple of this, and not a malformed item, is declined by its source.</summary>
+    private const int DeclinedStride = 19;
+
     private readonly ThumbnailGallery _gallery = new();
     private readonly BrowserFilterToolbar _toolbar = new();
     private readonly BrowserFilterController<GalleryThumbnailItem> _filter = new(
@@ -150,7 +156,8 @@ internal sealed class ThumbnailGalleryPreview : IAsyncDisposable
         _source = new CancellationTokenSource();
         _previous = _items;
         var generation = ++_generation;
-        _loader.BeginSession((reference, cellPixels, token) => Generate(reference, generation, cellPixels, token), _source.Token);
+        _loader.BeginContentSession((reference, cellPixels, token) => Generate(reference, generation, cellPixels, token),
+            _source.Token);
         var items = new GalleryThumbnailItem[512];
         for (var index = 0; index < 512; index++)
             items[index] = new GalleryThumbnailItem { Reference = index, DisplayName = $"tile-{index / 2:D3}" };
@@ -159,16 +166,24 @@ internal sealed class ThumbnailGalleryPreview : IAsyncDisposable
         Inspect();
     }
 
-    /// <summary>Builds deterministic straight-alpha pixels, with explicit malformed-image markers every seventeenth item.</summary>
+    /// <summary>
+    ///     Builds deterministic straight-alpha pixels, with explicit malformed-image markers every seventeenth item and
+    ///     a deliberate decline every nineteenth.
+    /// </summary>
     /// <param name="reference">The exact generated source identity.</param>
     /// <param name="generation">The source revision that controls its color.</param>
     /// <param name="cellPixels">The requested device-pixel square.</param>
-    /// <param name="cancellationToken">Cancellation from source replacement or disposal.</param>
-    /// <returns>A fitted image, or null for the fixture's malformed entries.</returns>
-    private static DecodedImage? Generate(int reference, int generation, int cellPixels, CancellationToken cancellationToken)
+    /// <param name="cancellationToken">Cancellation from tile recycling, source replacement or disposal.</param>
+    /// <returns>A fitted image, a declined result with its reason, or null for the fixture's malformed entries.</returns>
+    private static ThumbnailContent? Generate(int reference, int generation, int cellPixels,
+        CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (reference % 17 == 0) return null;
+        // Synthetic source data, like the fixture's paths; an application states its own localized reason.
+        if (reference % DeclinedStride == 0)
+            return ThumbnailContent.Declined(DocumentText.Raw(string.Create(CultureInfo.InvariantCulture,
+                $"fixture/declined/item-{reference:D4}.rgba is not drawn: this source declines every nineteenth item.")));
         var height = Math.Max(1, cellPixels * 2 / 3);
         var rgba = new byte[checked(cellPixels * height * 4)];
         for (var offset = 0; offset < rgba.Length; offset += 4)
@@ -178,7 +193,7 @@ internal sealed class ThumbnailGalleryPreview : IAsyncDisposable
             rgba[offset + 2] = (byte)((reference * 7 + generation * 11) % 256);
             rgba[offset + 3] = 255;
         }
-        return new DecodedImage(cellPixels, height, rgba);
+        return new ThumbnailContent(new DecodedImage(cellPixels, height, rgba));
     }
 
     /// <summary>Exercises a collection reset while the native gallery and source loader remain mounted.</summary>
@@ -198,11 +213,28 @@ internal sealed class ThumbnailGalleryPreview : IAsyncDisposable
     private void OnInspect(object sender, RoutedEventArgs args) => Inspect();
 
     /// <summary>Publishes invariant fixture diagnostics for native acceptance checks.</summary>
+    /// <remarks>
+    ///     <c>declinedHelp</c> is true when at least one declined tile is realized and every realized one shows its
+    ///     declined glyph and exposes its reason through its native container's automation peer, as assistive
+    ///     technology reads it.
+    /// </remarks>
     private void Inspect()
     {
         var selected = (_gallery.ItemsView.SelectedItem as GalleryThumbnailItem)?.Reference ?? -1;
-        _state.Text = FormattableString.Invariant($"generation={_generation};items={_items.Count};realized={_items.Count(item => item.IsRealized)};bitmaps={_items.Count(item => item.Thumbnail is not null)};previousRealized={_previous.Count(item => item.IsRealized)};previousBitmaps={_previous.Count(item => item.Thumbnail is not null)};selected={selected};mode={_gallery.ViewMode};visible={_filter.VisibleItems.Count};validOnly={_validOnly.IsChecked == true};evenOnly={_evenOnly.IsChecked == true}");
+        var declined = _items.Where(item => item.IsDeclined).ToArray();
+        var declinedRealized = declined.Where(item => item.IsRealized).ToArray();
+        var declinedHelp = declinedRealized.Length > 0 && declinedRealized.All(ExposesDeclineReason);
+        _state.Text = string.Create(CultureInfo.InvariantCulture, $"generation={_generation};items={_items.Count};realized={_items.Count(item => item.IsRealized)};bitmaps={_items.Count(item => item.Thumbnail is not null)};previousRealized={_previous.Count(item => item.IsRealized)};previousBitmaps={_previous.Count(item => item.Thumbnail is not null)};selected={selected};mode={_gallery.ViewMode};visible={_filter.VisibleItems.Count};validOnly={_validOnly.IsChecked == true};evenOnly={_evenOnly.IsChecked == true};declined={declined.Length};declinedRealized={declinedRealized.Length};declinedHelp={declinedHelp}");
     }
+
+    /// <summary>Reads a declined tile's help text through its native container's automation peer and checks its glyph.</summary>
+    /// <param name="item">A realized tile whose source declined artwork.</param>
+    /// <returns>Whether the tile shows its declined glyph and its automation help text carries the decline reason.</returns>
+    private bool ExposesDeclineReason(GalleryThumbnailItem item) =>
+        item.PlaceholderGlyph == item.DeclinedGlyph &&
+        _gallery.ItemsView.ContainerFromItem(item) is UIElement container &&
+        FrameworkElementAutomationPeer.CreatePeerForElement(container)?.GetHelpText() is { } help &&
+        help.Contains(item.DeclineReason, StringComparison.Ordinal);
 
     /// <summary>Retires generated work and awaits preference writes before releasing the shared view.</summary>
     /// <returns>The retained shutdown task, including any failure reported by an earlier call.</returns>

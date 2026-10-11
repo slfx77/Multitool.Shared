@@ -28,8 +28,9 @@ internal sealed class ThumbnailSession<TReference> : IDisposable, IAsyncDisposab
 
     /// <summary>
     ///     The adapter's decode-and-fit operation, including immutable diagnostics; null is an unsupported or malformed
-    ///     result.
+    ///     result, and a declined content is the producer's deliberate refusal.
     /// </summary>
+    /// <remarks>The token it receives is its decode's own, linked to <see cref="Token" />.</remarks>
     public Func<TReference, int, CancellationToken, ThumbnailContent?> Decode { get; }
 
     /// <summary>An independent source-generation marker that remains safe for a reused tile to retain.</summary>
@@ -38,10 +39,10 @@ internal sealed class ThumbnailSession<TReference> : IDisposable, IAsyncDisposab
     /// <summary>The newest-first queue, shared across formats.</summary>
     public NewestFirstWorker<ThumbnailItem<TReference>> Worker { get; }
 
-    /// <summary>The session's byte-bounded image and diagnostic cache, including negative results.</summary>
+    /// <summary>The session's byte-bounded image and diagnostic cache, including negative and declined results.</summary>
     public BoundedLruCache<TReference, ThumbnailContent?> Cache { get; }
 
-    /// <summary>The token retired with this source snapshot.</summary>
+    /// <summary>The token retired with this source snapshot; every decode's own token is linked to it.</summary>
     public CancellationToken Token => Worker.CancellationToken;
 
     /// <summary>Requests cancellation and asynchronously drains work before releasing the captured decoder and cache.</summary>

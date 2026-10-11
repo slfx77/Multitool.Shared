@@ -15,6 +15,8 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     private readonly string _displayName = string.Empty;
     private bool _broken;
     private IStringCatalog _catalog = SharedStrings.Create();
+    private ThumbnailDecode? _decode;
+    private DocumentText? _declineReason;
     private bool _isChecked;
     private bool _isRealized;
     private Func<bool?>? _readExportCheck;
@@ -84,15 +86,36 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     /// <summary>The format's intentional no-artwork marker, before any actual decoding failure.</summary>
     public virtual string NoArtworkGlyph => "\uE91B";
 
+    /// <summary>The adapter's marker for artwork its producer declined; by default its no-artwork marker.</summary>
+    /// <remarks>
+    ///     Override to tell a declined tile from one still waiting for artwork, such as a film glyph for a movie above a
+    ///     size ceiling. A declined tile never shows the failure marker.
+    /// </remarks>
+    public virtual string DeclinedGlyph => NoArtworkGlyph;
+
+    /// <summary>Whether the producer declined artwork for this tile's current source generation.</summary>
+    /// <remarks>
+    ///     Kept through recycling as a failure is, and cleared by <see cref="Reset" />, a source refresh or a later
+    ///     publication.
+    /// </remarks>
+    public bool IsDeclined => _declineReason is not null;
+
+    /// <summary>The producer's reason for declining artwork in the current language, or empty when it did not decline.</summary>
+    /// <remarks>Also part of <see cref="PresentationMetadata" />, which supplies the tooltip and accessibility help text.</remarks>
+    public string DeclineReason => _declineReason?.Resolve(_catalog) ?? string.Empty;
+
     /// <summary>Full row metadata, including untruncated names and paths, for native tooltips and assistive technology.</summary>
     public virtual string Metadata => string.Join(Environment.NewLine,
         new[] { DisplayName, ListCaption, Badge }.Where(value => value.Length > 0));
 
-    /// <summary>Full adapter metadata followed by current-language diagnostics for native tooltips and assistive technology.</summary>
-    public string PresentationMetadata => Diagnostics.Count == 0
+    /// <summary>
+    ///     Full adapter metadata followed by the current-language decline reason and diagnostics, for native tooltips and
+    ///     assistive technology.
+    /// </summary>
+    public string PresentationMetadata => Diagnostics.Count == 0 && _declineReason is null
         ? Metadata
         : string.Join(Environment.NewLine,
-            new[] { Metadata }.Concat(Diagnostics.Select(message => message.Resolve(_catalog)))
+            new[] { Metadata, DeclineReason }.Concat(Diagnostics.Select(message => message.Resolve(_catalog)))
                 .Where(value => value.Length > 0));
 
     /// <summary>Immutable messages published with the current realized artwork, released when its container retires.</summary>
@@ -110,13 +133,28 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     /// <summary>The decoded visual, published only on the owning UI thread.</summary>
     public ImageSource? Thumbnail { get; private set; }
 
-    /// <summary>Whether the tile should show a pending or failed image marker.</summary>
+    /// <summary>Whether the tile should show a pending, declined or failed image marker.</summary>
     public Visibility PlaceholderVisibility => Thumbnail is null ? Visibility.Visible : Visibility.Collapsed;
 
-    /// <summary>The format's artwork marker, or the existing AWT failure marker after a failed request.</summary>
-    public string PlaceholderGlyph => _broken ? "\uE783" : NoArtworkGlyph;
+    /// <summary>
+    ///     The format's artwork marker, the adapter's declined marker after a declined request, or the existing AWT
+    ///     failure marker after a failed request.
+    /// </summary>
+    public string PlaceholderGlyph
+    {
+        get
+        {
+            if (_declineReason is not null) return DeclinedGlyph;
+            return _broken ? "\uE783" : NoArtworkGlyph;
+        }
+    }
 
     /// <summary>Whether the gallery currently has this tile on screen; recycling releases its native bitmap.</summary>
+    /// <remarks>
+    ///     Recycling also cancels this tile's decode while it runs, through that decode's own token; the decoder's
+    ///     cancellation callbacks run on the calling thread. A queued request stays queued, and the worker skips it while
+    ///     the tile is not realized.
+    /// </remarks>
     public bool IsRealized
     {
         get => _isRealized;
@@ -124,6 +162,14 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
         {
             if (_isRealized == value) return;
             _isRealized = value;
+            if (!value)
+            {
+                // Fenced between this write and the read: a worker starting this tile's decode either sees the tile
+                // recycled or has already published the decode canceled here.
+                Interlocked.MemoryBarrier();
+                Volatile.Read(ref _decode)?.Cancel();
+            }
+
             if (!value && Thumbnail is not null)
             {
                 Thumbnail = null;
@@ -217,7 +263,9 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
         OnPropertyChanged(nameof(Caption));
         OnPropertyChanged(nameof(ListCaption));
         OnPropertyChanged(nameof(NoArtworkGlyph));
+        OnPropertyChanged(nameof(DeclinedGlyph));
         OnPropertyChanged(nameof(PlaceholderGlyph));
+        OnPropertyChanged(nameof(DeclineReason));
         OnPropertyChanged(nameof(Badge));
         OnPropertyChanged(nameof(BadgeVisibility));
         OnPropertyChanged(nameof(Metadata));
@@ -244,12 +292,18 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     }
 
     /// <summary>Publishes one decoded bitmap while preserving device pixel geometry.</summary>
+    /// <param name="source">The decoded bitmap, or null when the request produced no artwork.</param>
+    /// <param name="deviceScale">The realized tiles' positive presentation scale.</param>
+    /// <param name="diagnostics">Immutable messages published with the result, or null.</param>
+    /// <param name="mediaMetadata">Inspected metadata published with the result, or null.</param>
+    /// <param name="declineReason">The producer's reason for declining artwork, or null when it did not decline.</param>
     internal void SetThumbnail(WriteableBitmap? source, double deviceScale,
         IReadOnlyList<DocumentText>? diagnostics = null,
-        MediaFileMetadata? mediaMetadata = null)
+        MediaFileMetadata? mediaMetadata = null, DocumentText? declineReason = null)
     {
         Diagnostics = diagnostics ?? Array.Empty<DocumentText>();
-        _broken = source is null && mediaMetadata is null;
+        var declineChanged = SetDeclineReason(source is null ? declineReason : null);
+        _broken = source is null && mediaMetadata is null && _declineReason is null;
         SetMediaMetadata(mediaMetadata);
         if (source is not null && deviceScale > 0)
         {
@@ -263,20 +317,32 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
         OnPropertyChanged(nameof(Thumbnail));
         OnPropertyChanged(nameof(PlaceholderVisibility));
         OnPropertyChanged(nameof(PlaceholderGlyph));
+        if (declineChanged) NotifyDeclineChanged();
         OnPropertyChanged(nameof(Diagnostics));
         OnPropertyChanged(nameof(PresentationMetadata));
     }
 
-    /// <summary>Drops the decoded visual without changing source identity or display metadata.</summary>
+    /// <summary>
+    ///     Drops the decoded visual and a declined or failed state without changing source identity or display metadata.
+    /// </summary>
+    /// <remarks>
+    ///     The superseded request's decode is canceled if it is running; its cancellation callbacks run on the calling
+    ///     thread. A later request for this tile starts a fresh decode.
+    /// </remarks>
     public void Reset()
     {
         _broken = false;
+        var declineChanged = SetDeclineReason(null);
         Interlocked.Exchange(ref _requestIdentity, null);
+        Volatile.Read(ref _decode)?.Cancel();
         Thumbnail = null;
         ClearDiagnostics();
         OnPropertyChanged(nameof(Thumbnail));
         OnPropertyChanged(nameof(PlaceholderVisibility));
         OnPropertyChanged(nameof(PlaceholderGlyph));
+        if (!declineChanged) return;
+        NotifyDeclineChanged();
+        OnPropertyChanged(nameof(PresentationMetadata));
     }
 
     /// <summary>Claims an idle tile for one source generation without duplicating pending work.</summary>
@@ -289,6 +355,38 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     internal void EndRequest(object identity)
     {
         Interlocked.CompareExchange(ref _requestIdentity, null, identity);
+    }
+
+    /// <summary>Publishes the decode the worker is starting for this tile, so recycling or a reset can cancel it.</summary>
+    /// <param name="decode">The new decode; one from an earlier source generation is replaced and left to its session.</param>
+    /// <remarks>Full fence: the worker reads <see cref="IsRealized" /> only after the decode is visible here.</remarks>
+    internal void BeginDecode(ThumbnailDecode decode)
+    {
+        Interlocked.Exchange(ref _decode, decode);
+    }
+
+    /// <summary>Withdraws a finished decode, leaving a newer generation's decode in place.</summary>
+    /// <param name="decode">The decode whose decoder has returned.</param>
+    internal void EndDecode(ThumbnailDecode decode)
+    {
+        Interlocked.CompareExchange(ref _decode, null, decode);
+    }
+
+    /// <summary>Replaces the retained decline reason.</summary>
+    /// <param name="reason">The published reason, or null when the tile is not declined.</param>
+    /// <returns>Whether the declined state or its reason changed.</returns>
+    private bool SetDeclineReason(DocumentText? reason)
+    {
+        if (ReferenceEquals(_declineReason, reason)) return false;
+        _declineReason = reason;
+        return true;
+    }
+
+    /// <summary>Refreshes bindings that read the declined state and its current-language reason.</summary>
+    private void NotifyDeclineChanged()
+    {
+        OnPropertyChanged(nameof(IsDeclined));
+        OnPropertyChanged(nameof(DeclineReason));
     }
 
     /// <summary>Publishes already generation-checked metadata on the UI thread and refreshes derived adapter labels.</summary>

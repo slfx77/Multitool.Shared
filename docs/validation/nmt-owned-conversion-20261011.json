@@ -1,0 +1,672 @@
+{
+  "component": "NMT owning audio conversion and ordered caller retirement",
+  "date": "2026-10-11",
+  "requirements": [
+    "M3 GUI/CLI executable processing and retained source ownership",
+    "M2 pinned consumer build",
+    "M6 scoped quality/callable review"
+  ],
+  "source": {
+    "commit": "e49f4394d20f479c82e6342cb7c657c41c0e24fe",
+    "buildBaseCommit": "27a3742f25ba34f0dbfbd084c49b79a1966b9095",
+    "sharedPin": "9a15962e1e573ea695ad2379d5efe206f6f883fa",
+    "previousPin": "d6a3dd001475fa293f08f4b2b2f0319a41e5d681",
+    "inputs": [
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioProcessRunner.cs",
+        "sha256": "dc72bc8719f78ad7f42e7efe9f66e013184498b30014382048480e0d9f33685f"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioProcessRetirement.cs",
+        "sha256": "676c0a04b2252c792936d69ea2334c9ff84db96cdbafa3078e2cf85cb67f5de8"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Audio/StrictFfmpegAudioConverter.cs",
+        "sha256": "2bfa12ab5a4eda7a20e035787ea48219924fcb8472ab816e8550dddc6db258fa"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Audio/MobileAudioFormatSupport.cs",
+        "sha256": "e766e14ec12740a289de86e71b5e72f16b00a8f74dbc63d14f269700051befd9"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioSourceInput.cs",
+        "sha256": "91d7516b17bd3b965fa8fe821e8acb5da34657e1b8fbd823fdeb78b00194fe1f"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/BinaryIO/TransactionalOutputFile.cs",
+        "sha256": "74d31151b08eaa3cc8c36547b53e2992d9df8ee7dcf815ae133d322c4064e447"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/BinaryIO/TransactionalTemporaryFile.cs",
+        "sha256": "eb4d14ffc3618f3539fd9fe3aef791d44e4b5456995d5ad52f8ff09a7cd46734"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/BinaryIO/TransactionalOutputRetirementTests.cs",
+        "sha256": "1739932bac2047725ed566b9c19875a6c31b2185065eb2fa195337973835e32c"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/BinaryIO/TransactionalOutputRetirementTestOwner.cs",
+        "sha256": "61c908b566a22097115b9a8ece2216db6037cd33cda98ed7fdd0791902756e22"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AudioConversionRetirementTests.cs",
+        "sha256": "4bd1a23f03806549e40dfc3c1f00ffd06845fb0100fc56f7d2115f2cdb56e8c6"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AudioConversionRetirementTestOwner.cs",
+        "sha256": "7ff486654f5aa1d5e760a52cf0a0892d61fbec104112c5178dbec65a1c5ec5f9"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AudioSourceRetirementTests.cs",
+        "sha256": "1e8e74d556974240b4bfdf39aacca627e57fc2e46ee1f789c9d9e0213eeabfe5"
+      },
+      {
+        "path": "src/NeversoftMultitool/CLI/AudioCommand.cs",
+        "sha256": "36f2040e3a4aef7057e56530c2d22b8c834241e6d3a9a87a60804fc9f8e73872"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/CLI/AudioCommandRetirementTests.cs",
+        "sha256": "0b4e47c66362ee57eb10a3828ead2af740f833f7b78cea6bce73d50bba5a058a"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/CLI/AudioCommandRetirementTestOwner.cs",
+        "sha256": "787cb7c19c28e7da5e928ef61541eec4b0787d0d2e38c64bedc551ce9e35e7c6"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/MobileAudioConversionTests.cs",
+        "sha256": "948e49c57c0a799ecf1eabee4a8ed0d1617731346117620ca16745ce8f97b740"
+      }
+    ],
+    "locks": [
+      {
+        "path": "src/NeversoftMultitool/packages.lock.json",
+        "sha256": "09af5773a40f3173114ccaaef756132bbaf5368c8b8269ddae0cf5b240725fa0"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/packages.lock.json",
+        "sha256": "109848538cca160e4c6b43366404120f31c00c22b2263820f065ce9e6a193ebc"
+      },
+      {
+        "path": "tools/research/gbc/windows-level-route-oracle/packages.lock.json",
+        "sha256": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a"
+      },
+      {
+        "path": "tools/validation/video-browser-retirement-probe/packages.lock.json",
+        "sha256": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d"
+      }
+    ],
+    "builtInputsMatchCommittedContent": true,
+    "consumerArtifacts": [
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+        "bytes": 33556480,
+        "sha256": "135b7daecc785ff2bb76103d271616fcfcab8e7b0dc73c9be39d1a43f1ae2664"
+      },
+      {
+        "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+        "bytes": 32137728,
+        "sha256": "64fbcef556a64c59153433de9009b11f54cf2099263869f4e3d43c5ad7d0e029"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+        "bytes": 10675200,
+        "sha256": "b1250a920720ee2450383da1388dcdddc799b7d9fe2198d237994ca04e97262a"
+      }
+    ],
+    "processingCopies": [
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.Processing.dll",
+        "bytes": 113664,
+        "sha256": "29b449830f36222768acd7da6cf238a7512871c4d77d6a9eae17133394c0db17"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Processing.dll",
+        "bytes": 114176,
+        "sha256": "937da88450c3f1b0bcba4b0d5e90563ebbd1cb69c56c0620401b8cb95b166bdb"
+      }
+    ],
+    "rebuiltReferences": [
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "bytes": 2677760,
+        "sha256": "987ce2641b481f1166ee554cec887faa30490556bb27faa59883129e4062b207"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "bytes": 2677760,
+        "sha256": "987ce2641b481f1166ee554cec887faa30490556bb27faa59883129e4062b207"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+        "bytes": 1535488,
+        "sha256": "3a0116935f730a7f896a17fea7d8cd3cda4ade92779f8953f5a247bab3acc327"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+        "bytes": 113664,
+        "sha256": "29b449830f36222768acd7da6cf238a7512871c4d77d6a9eae17133394c0db17"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "bytes": 2677760,
+        "sha256": "987ce2641b481f1166ee554cec887faa30490556bb27faa59883129e4062b207"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+        "bytes": 113664,
+        "sha256": "29b449830f36222768acd7da6cf238a7512871c4d77d6a9eae17133394c0db17"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Core.dll",
+        "bytes": 2677760,
+        "sha256": "987ce2641b481f1166ee554cec887faa30490556bb27faa59883129e4062b207"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.dll",
+        "bytes": 1535488,
+        "sha256": "3a0116935f730a7f896a17fea7d8cd3cda4ade92779f8953f5a247bab3acc327"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.Processing.dll",
+        "bytes": 113664,
+        "sha256": "29b449830f36222768acd7da6cf238a7512871c4d77d6a9eae17133394c0db17"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.dll",
+        "bytes": 1077248,
+        "sha256": "ec239afcdeae58a4cf280e12196b536ee822cfb6abd6ea41ceb80f0e77f27fe1"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Core.dll",
+        "bytes": 2677760,
+        "sha256": "987ce2641b481f1166ee554cec887faa30490556bb27faa59883129e4062b207"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.dll",
+        "bytes": 1535488,
+        "sha256": "3a0116935f730a7f896a17fea7d8cd3cda4ade92779f8953f5a247bab3acc327"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.Processing.dll",
+        "bytes": 113664,
+        "sha256": "29b449830f36222768acd7da6cf238a7512871c4d77d6a9eae17133394c0db17"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "bytes": 636416,
+        "sha256": "28d29820e6a1c008848391474ead35172c1d6637bc4f8f7fa4922d6970d69d15"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+        "bytes": 71680,
+        "sha256": "97966b8b7574ed802311a708e6fab645fb2b2d0015f9b4c85cd58cbe793a85f1"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.dll",
+        "bytes": 1077248,
+        "sha256": "ec239afcdeae58a4cf280e12196b536ee822cfb6abd6ea41ceb80f0e77f27fe1"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12.Shaders\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "bytes": 2677760,
+        "sha256": "987ce2641b481f1166ee554cec887faa30490556bb27faa59883129e4062b207"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12.Shaders\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+        "bytes": 71680,
+        "sha256": "97966b8b7574ed802311a708e6fab645fb2b2d0015f9b4c85cd58cbe793a85f1"
+      }
+    ],
+    "binding": "Builds use frozen uncommitted application bytes at 27a3742f and the clean9a15962e submodule; final runtime/tests match committed blobs. Handoff and Gitlink commit follow qualification. No clean-checkout or publish claim."
+  },
+  "implementation": "Strict/mobile routes invoke Shared RunOwnedAsync. Known failed retirement survives original error/cancellation translation and retains process -> exact output stage -> private input -> borrowed range/snapshot/observer/source cursor. Existing MediaInputOwner supplies ordered retries. GUI batch already projects owners before source release; actual CLI resolved conversion now retries before reporting, preserving primary failure/owner and stopping admission if retry fails. Legacy transaction and audio runner remain compatible.",
+  "builds": {
+    "portable": {
+      "exitCode": 0,
+      "seconds": 230.78984290000517,
+      "warnings": 1368,
+      "errors": 0,
+      "scopedDiagnostics": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\BinaryIO\\TransactionalOutputFile.cs(52,26): warning S4136: All 'WriteTransactionally' method overloads should be adjacent. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\BinaryIO\\TransactionalOutputFile.cs(186,13): warning CA2012: ValueTask instances should not have their result directly accessed unless the instance has already completed. Unlike Tasks, calling Result or GetAwaiter().GetResult() on a ValueTask is not guaranteed to block until the operation completes. If you can't simply await the instance, consider first checking its IsCompleted property (or asserting it's true if you know that to be the case). (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2012) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AudioProcessRunner.cs(47,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\CLI\\AudioCommandRetirementTests.cs(32,13): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\BinaryIO\\TransactionalOutputRetirementTests.cs(44,13): warning S3877: Remove this 'throw' statement. [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\BinaryIO\\TransactionalOutputRetirementTests.cs(228,27): warning CA1859: Change type of variable 'retirement' from 'System.IAsyncDisposable?' to 'NeversoftMultitool.Core.BinaryIO.TransactionalTemporaryFile?' for improved performance (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1859) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\AudioConversionRetirementTests.cs(278,30): warning CA1068: Method 'NeversoftMultitool.Tests.Core.Formats.Audio.AudioConversionRetirementTests.MarkedFailure(bool, System.Threading.CancellationToken, System.IAsyncDisposable)' should take CancellationToken as the last parameter (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1068) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\AudioConversionRetirementTests.cs(342,64): warning S5034: Refactor this 'ValueTask' usage to consume it only once. [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]"
+      ],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedHead": true,
+        "nmtHead": true,
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peerSuffix": true,
+        "pin": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "5f8319393dd023e33759d3a3c43ed21b38d8a307eac0479113aabb7750fd7b0a"
+    },
+    "portable-final": {
+      "exitCode": 0,
+      "seconds": 188.46526460000314,
+      "warnings": 927,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedHead": true,
+        "nmtHead": true,
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peerSuffix": true,
+        "pin": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "c473827ac5c5b51db20bb33b78c963fe5d977060455e841561f4294311bf6320"
+    },
+    "tests-build-final": {
+      "exitCode": 0,
+      "seconds": 120.4787234000396,
+      "warnings": 620,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedHead": true,
+        "nmtHead": true,
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peerSuffix": true,
+        "pin": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "423862ad86b66ce199b2a0d1ba1ae7d3cea72d220bd935247a88e0f0c671064d"
+    },
+    "windows": {
+      "exitCode": 0,
+      "seconds": 269.988292700029,
+      "warnings": 976,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedHead": true,
+        "nmtHead": true,
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peerSuffix": true,
+        "pin": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "d6bffd3c70b66da6419375562c48d1d81d928740b32dab4515a227c39e53ca1a"
+    }
+  },
+  "testRuns": {
+    "focused": {
+      "receipt": {
+        "exitCode": 2,
+        "seconds": 17.369702900003176,
+        "warnings": null,
+        "errors": null,
+        "scopedDiagnostics": [],
+        "inputsUnchanged": true,
+        "locksUnchanged": true,
+        "preservation": {
+          "sharedHead": true,
+          "nmtHead": true,
+          "sharedIndex": true,
+          "nmtIndex": true,
+          "sharedReadme": true,
+          "nmtReadme": true,
+          "peerSuffix": true,
+          "pin": true,
+          "cleanSubmodule": true
+        },
+        "logSha256": "7c1b84e9e4442668da0fb057d9b3ae1f835f452e5b27c55af5e129d0596e93cd"
+      },
+      "summary": {
+        "tests": 148,
+        "passed": 143,
+        "failed": 3,
+        "pending": 2,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1791757122383,
+        "stop": 1791757135253
+      }
+    },
+    "focused-final": {
+      "receipt": {
+        "exitCode": 0,
+        "seconds": 17.540638400008902,
+        "warnings": null,
+        "errors": null,
+        "scopedDiagnostics": [],
+        "inputsUnchanged": true,
+        "locksUnchanged": true,
+        "preservation": {
+          "sharedHead": true,
+          "nmtHead": true,
+          "sharedIndex": true,
+          "nmtIndex": true,
+          "sharedReadme": true,
+          "nmtReadme": true,
+          "peerSuffix": true,
+          "pin": true,
+          "cleanSubmodule": true
+        },
+        "logSha256": "5e2591db357e033e9c389b71b446de9fae1c4ab3b5bf66d7e290463b88184d65"
+      },
+      "summary": {
+        "tests": 148,
+        "passed": 146,
+        "failed": 0,
+        "pending": 2,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1791757740984,
+        "stop": 1791757753676
+      }
+    },
+    "real-codecs": {
+      "receipt": {
+        "exitCode": 0,
+        "seconds": 2.7393829999491572,
+        "warnings": null,
+        "errors": null,
+        "scopedDiagnostics": [],
+        "inputsUnchanged": true,
+        "locksUnchanged": true,
+        "preservation": {
+          "sharedHead": true,
+          "nmtHead": true,
+          "sharedIndex": true,
+          "nmtIndex": true,
+          "sharedReadme": true,
+          "nmtReadme": true,
+          "peerSuffix": true,
+          "pin": true,
+          "cleanSubmodule": true
+        },
+        "logSha256": "c9fa4dae18874e8c29edd232d17848ff740d4215d9b1f84974c8326591c81933"
+      },
+      "summary": {
+        "tests": 2,
+        "passed": 2,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1791757772466,
+        "stop": 1791757773368
+      }
+    }
+  },
+  "qualifiedUniqueChecks": 148,
+  "newOwnershipCases": 28,
+  "initialFailures": "Three preexisting StageCleanupFailure cases expected input deletion while output-stage deletion failed. The accepted stronger ownership order intentionally retains that input. Their exact primary error/token, original bytes and prior-output assertions remain; updated cases add retained-path checks, failed retry and complete explicit retirement after releasing the handle. Initial143/3fail/2nativepending receipt retained; final146 plus2 real codec cases pass.",
+  "actualCodecFixtures": [
+    {
+      "format": "OGG",
+      "relativePath": "Sample/Builds/Tony Hawk's Pro Skater (2003-10-1, N-Gage - Final)/Contents/system/apps/tonyhawk/vandals.dat",
+      "sourceBytes": 545583,
+      "sourceSha256": "fc6d62941ec5ecd390b0cdd8db03cd02c9e9ab3a23aca22be388a93a67149d4d",
+      "pcmBytes": 1817706,
+      "pcmSha256": "e4d2c23162d2cfe8e7060b83b6ff955f32a4e062ec9922002cfa1d9f73ac44aa"
+    },
+    {
+      "format": "AMR",
+      "relativePath": "Sample/Builds/Tony Hawk's Downhill Jam (2009-2-3, J2ME - Final; 1.0.2)/Contents/data/sound/boost_0795.amr",
+      "sourceBytes": 783,
+      "sourceSha256": "6a62cb699272ac25a3aca76d1822801d49ac9c3fee49324265d7d28e09656ca2",
+      "pcmBytes": 11840,
+      "pcmSha256": "d54a5da8c05d1b862566d465b1b4a60ba16ddadd4c64644db91bed0dad315ce7"
+    }
+  ],
+  "realCodecEvidence": "Two existing explicit MobileAudioConversionTests native golden cases ran and matched identified OGG/AMR sources and golden PCM. No GUI/A/V or additional codec revision claim.",
+  "diagnostics": {
+    "initial": "Seven introduced findings fixed in one batch; one shifted preexisting missing-braces finding also fixed. Corrected portable927/0 and tests-only620/0 have zero scoped findings. Full analyzer profiles; warning totals remain incremental and do not clear global debt.",
+    "narrowException": "One S3877 throw in the transaction test directory Dispose guards recursive cleanup against escaping its exact owned root. Single-line documented suppression preserves the safety guard; no runtime suppression."
+  },
+  "callableReviews": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioProcessRunner.cs",
+      "sourceSha256": "dc72bc8719f78ad7f42e7efe9f66e013184498b30014382048480e0d9f33685f",
+      "members": "RunOwnedAsync; existing RunAsync braces",
+      "bounds": "O(D + q + r) through Shared, O(D) bounded diagnostics; external process/retirement costs.",
+      "status": "scoped source review; repository-wide coverage remains open"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioProcessRetirement.cs",
+      "sourceSha256": "676c0a04b2252c792936d69ea2334c9ff84db96cdbafa3078e2cf85cb67f5de8",
+      "members": "HasRetirement, RetainPrerequisite, TranslateCancellation",
+      "bounds": "O(1) admission/append; O(k) copied exception Data keys and space, k is existing marker count.",
+      "status": "scoped source review; repository-wide coverage remains open"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/StrictFfmpegAudioConverter.cs",
+      "sourceSha256": "2bfa12ab5a4eda7a20e035787ea48219924fcb8472ab816e8550dddc6db258fa",
+      "members": "ConvertBytes, ConvertSourceAsync, ConvertValidatedInput, RunFfmpegCore, RunAudioProcess",
+      "bounds": "Existing O(N) preparation/PCM validation plus path/content alias checks; fixed-buffer space apart from borrowed byte input and bounded diagnostics. Process work and file I/O external.",
+      "status": "scoped source review; repository-wide coverage remains open"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/MobileAudioFormatSupport.cs",
+      "sourceSha256": "e766e14ec12740a289de86e71b5e72f16b00a8f74dbc63d14f269700051befd9",
+      "members": "ConvertCompressedToWav, RetirePreparedInput",
+      "bounds": "Existing O(N) exact-range preparation/probe with bounded process-input copy; O(1) incremental owner state. Decoder/OS I/O costs external.",
+      "status": "scoped source review; repository-wide coverage remains open"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioSourceInput.cs",
+      "sourceSha256": "91d7516b17bd3b965fa8fe821e8acb5da34657e1b8fbd823fdeb78b00194fe1f",
+      "members": "GetRetirement, Execute, RetireSnapshot, RestoreSourceFailure",
+      "bounds": "Existing O(N) forward snapshot, seekable range O(1); O(f + e) expected marker graph projection (worst hash collisions quadratic), f failures/e links; fixed four prerequisites appended. External conversion and disposal costs separate.",
+      "status": "scoped source review; repository-wide coverage remains open"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/BinaryIO/TransactionalOutputFile.cs",
+      "sourceSha256": "74d31151b08eaa3cc8c36547b53e2992d9df8ee7dcf815ae133d322c4064e447",
+      "members": "WriteTransactionallyOwned, WriteTransactionallyCore, CleanupTemporaryFile",
+      "bounds": "Existing path/link and protected-content comparison costs; O(B) bytes compared, two fixed 64KiB buffers, plus path representation. O(1) owner transfer; external file move/delete costs.",
+      "status": "scoped source review; repository-wide coverage remains open"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/BinaryIO/TransactionalTemporaryFile.cs",
+      "sourceSha256": "eb4d14ffc3618f3539fd9fe3aef791d44e4b5456995d5ad52f8ff09a7cd46734",
+      "members": "Constructor, DisposeAsync",
+      "bounds": "O(p) path normalization/space; O(1) managed repeat/disposal state; filesystem metadata/deletion costs external, p path length.",
+      "status": "scoped source review; repository-wide coverage remains open"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/BinaryIO/TransactionalOutputRetirementTests.cs",
+      "sourceSha256": "1739932bac2047725ed566b9c19875a6c31b2185065eb2fa195337973835e32c",
+      "members": "Authored/changed tests, fixture constructors/accessors/disposal and local callbacks",
+      "bounds": "O(1) fixed synthetic fixtures/assertions; original native golden tests O(N) codec/file work and O(N) returned PCM validation where maintained. External waits, process and disk work separate.",
+      "status": "scoped source review; repository-wide coverage remains open"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/BinaryIO/TransactionalOutputRetirementTestOwner.cs",
+      "sourceSha256": "61c908b566a22097115b9a8ece2216db6037cd33cda98ed7fdd0791902756e22",
+      "members": "Authored/changed tests, fixture constructors/accessors/disposal and local callbacks",
+      "bounds": "O(1) fixed synthetic fixtures/assertions; original native golden tests O(N) codec/file work and O(N) returned PCM validation where maintained. External waits, process and disk work separate.",
+      "status": "scoped source review; repository-wide coverage remains open"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AudioConversionRetirementTests.cs",
+      "sourceSha256": "4bd1a23f03806549e40dfc3c1f00ffd06845fb0100fc56f7d2115f2cdb56e8c6",
+      "members": "Authored/changed tests, fixture constructors/accessors/disposal and local callbacks",
+      "bounds": "O(1) fixed synthetic fixtures/assertions; original native golden tests O(N) codec/file work and O(N) returned PCM validation where maintained. External waits, process and disk work separate.",
+      "status": "scoped source review; repository-wide coverage remains open"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AudioConversionRetirementTestOwner.cs",
+      "sourceSha256": "7ff486654f5aa1d5e760a52cf0a0892d61fbec104112c5178dbec65a1c5ec5f9",
+      "members": "Authored/changed tests, fixture constructors/accessors/disposal and local callbacks",
+      "bounds": "O(1) fixed synthetic fixtures/assertions; original native golden tests O(N) codec/file work and O(N) returned PCM validation where maintained. External waits, process and disk work separate.",
+      "status": "scoped source review; repository-wide coverage remains open"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AudioSourceRetirementTests.cs",
+      "sourceSha256": "1e8e74d556974240b4bfdf39aacca627e57fc2e46ee1f789c9d9e0213eeabfe5",
+      "members": "Authored/changed tests, fixture constructors/accessors/disposal and local callbacks",
+      "bounds": "O(1) fixed synthetic fixtures/assertions; original native golden tests O(N) codec/file work and O(N) returned PCM validation where maintained. External waits, process and disk work separate.",
+      "status": "scoped source review; repository-wide coverage remains open"
+    },
+    {
+      "path": "src/NeversoftMultitool/CLI/AudioCommand.cs",
+      "sourceSha256": "36f2040e3a4aef7057e56530c2d22b8c834241e6d3a9a87a60804fc9f8e73872",
+      "members": "ConvertFile filters, ConvertResolved, ExecuteWithInputRetirement, ConvertHeaderlessAudio filter",
+      "bounds": "Existing file/probe conversion costs; O(f + e) expected owner projection and ordered retirement, no added payload allocation. External conversion/retirement costs separate.",
+      "status": "scoped source review; repository-wide coverage remains open"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/AudioCommandRetirementTests.cs",
+      "sourceSha256": "0b4e47c66362ee57eb10a3828ead2af740f833f7b78cea6bce73d50bba5a058a",
+      "members": "Authored/changed tests, fixture constructors/accessors/disposal and local callbacks",
+      "bounds": "O(1) fixed synthetic fixtures/assertions; original native golden tests O(N) codec/file work and O(N) returned PCM validation where maintained. External waits, process and disk work separate.",
+      "status": "scoped source review; repository-wide coverage remains open"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/AudioCommandRetirementTestOwner.cs",
+      "sourceSha256": "787cb7c19c28e7da5e928ef61541eec4b0787d0d2e38c64bedc551ce9e35e7c6",
+      "members": "Authored/changed tests, fixture constructors/accessors/disposal and local callbacks",
+      "bounds": "O(1) fixed synthetic fixtures/assertions; original native golden tests O(N) codec/file work and O(N) returned PCM validation where maintained. External waits, process and disk work separate.",
+      "status": "scoped source review; repository-wide coverage remains open"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/MobileAudioConversionTests.cs",
+      "sourceSha256": "948e49c57c0a799ecf1eabee4a8ed0d1617731346117620ca16745ce8f97b740",
+      "members": "Authored/changed tests, fixture constructors/accessors/disposal and local callbacks",
+      "bounds": "O(1) fixed synthetic fixtures/assertions; original native golden tests O(N) codec/file work and O(N) returned PCM validation where maintained. External waits, process and disk work separate.",
+      "status": "scoped source review; repository-wide coverage remains open"
+    }
+  ],
+  "preservation": {
+    "inheritedNmtIndex": true,
+    "sharedIndex": true,
+    "nmtReadme": true,
+    "sharedReadme": true,
+    "rawPeerSuffix": true,
+    "locksUnchanged": true,
+    "cleanRecordedSubmodule": true
+  },
+  "storage": {
+    "closedLogs": [
+      {
+        "path": "TestOutput/nmt-owned-conversion-20261011/focused-final.log.gz",
+        "originalBytes": 1370,
+        "gzipBytes": 688,
+        "sha256": "5e2591db357e033e9c389b71b446de9fae1c4ab3b5bf66d7e290463b88184d65"
+      },
+      {
+        "path": "TestOutput/nmt-owned-conversion-20261011/focused-final.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-owned-conversion-20261011/focused.log.gz",
+        "originalBytes": 3861,
+        "gzipBytes": 889,
+        "sha256": "7c1b84e9e4442668da0fb057d9b3ae1f835f452e5b27c55af5e129d0596e93cd"
+      },
+      {
+        "path": "TestOutput/nmt-owned-conversion-20261011/focused.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-owned-conversion-20261011/portable-final.log.gz",
+        "originalBytes": 742067,
+        "gzipBytes": 24722,
+        "sha256": "c473827ac5c5b51db20bb33b78c963fe5d977060455e841561f4294311bf6320"
+      },
+      {
+        "path": "TestOutput/nmt-owned-conversion-20261011/portable-final.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-owned-conversion-20261011/portable.log.gz",
+        "originalBytes": 1042758,
+        "gzipBytes": 41615,
+        "sha256": "5f8319393dd023e33759d3a3c43ed21b38d8a307eac0479113aabb7750fd7b0a"
+      },
+      {
+        "path": "TestOutput/nmt-owned-conversion-20261011/portable.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-owned-conversion-20261011/real-codecs.log.gz",
+        "originalBytes": 383,
+        "gzipBytes": 253,
+        "sha256": "c9fa4dae18874e8c29edd232d17848ff740d4215d9b1f84974c8326591c81933"
+      },
+      {
+        "path": "TestOutput/nmt-owned-conversion-20261011/real-codecs.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-owned-conversion-20261011/tests-build-final.log.gz",
+        "originalBytes": 499703,
+        "gzipBytes": 15459,
+        "sha256": "423862ad86b66ce199b2a0d1ba1ae7d3cea72d220bd935247a88e0f0c671064d"
+      },
+      {
+        "path": "TestOutput/nmt-owned-conversion-20261011/tests-build-final.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-owned-conversion-20261011/windows.log.gz",
+        "originalBytes": 688297,
+        "gzipBytes": 33283,
+        "sha256": "d6bffd3c70b66da6419375562c48d1d81d928740b32dab4515a227c39e53ca1a"
+      },
+      {
+        "path": "TestOutput/nmt-owned-conversion-20261011/windows.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "originalBytes": 2978439,
+    "gzipBytes": 117049,
+    "payloadCopies": 0
+  },
+  "acceptance": {
+    "implementation": "actual Core/CLI adapters integrated and focused ownership checks qualified",
+    "consumerIntegration": "actual portable and Windows consumer compiled against the clean exact working submodule; frozen compiled inputs match committed source and recorded pin",
+    "open": [
+      "Actual GUI archive/source replacement and retirement-fault/reentry interaction.",
+      "Unmarked Strict source prepared-input cleanup retains its existing trace-only boundary; encoded probes/managed-codec cancellation remain separate gaps.",
+      "Launch-to-job-assignment and non-Windows exited-parent orphans remain unsupported.",
+      "Dependency/license key repair, broader source/fidelity/quality, clean recursive restore/publish and Linux/macOS acceptance; full M1-M6/TB1-TB6."
+    ]
+  }
+}

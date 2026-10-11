@@ -66,6 +66,37 @@ internal sealed class NativeSceneInputRetirement
         }
     }
 
+    /// <summary>Identifies historical failures whose exact claimed inputs have all completed source release.</summary>
+    /// <param name="failure">The original cleanup wrapper or nonempty aggregate of cleanup wrappers.</param>
+    /// <returns>True only when every leaf is a typed input failure with actual successful claimant release.</returns>
+    /// <exception cref="ArgumentNullException">The failure is null.</exception>
+    /// <remarks>
+    ///     Ordinary wrappers, empty aggregates, cancellation and mixed errors remain unresolved. Typed preparation
+    ///     context is opaque. This diagnostic never releases an owner or establishes native retirement, and leaves
+    ///     the original failure and its task unchanged.
+    /// </remarks>
+    internal static bool IsResolvedFailure(Exception failure)
+    {
+        ArgumentNullException.ThrowIfNull(failure);
+        var pending = new Stack<Exception>();
+        var visited = new HashSet<Exception>(ReferenceEqualityComparer.Instance);
+        pending.Push(failure);
+        while (pending.TryPop(out var current))
+        {
+            if (!visited.Add(current)) continue;
+            if (current is NativeSceneCleanupException inputFailure)
+            {
+                if (!inputFailure.FailedInput.IsSourceReleaseComplete) return false;
+            }
+            else if (current is AggregateException { InnerExceptions.Count: > 0 } aggregate)
+            {
+                foreach (var inner in aggregate.InnerExceptions) pending.Push(inner);
+            }
+            else return false;
+        }
+        return true;
+    }
+
     /// <summary>Copies unresolved failures without granting release permission or exposing mutable collections.</summary>
     /// <returns>One current failure per retained input, followed by unrelated cleanup blockers.</returns>
     internal Exception[] SnapshotFailures()

@@ -38,8 +38,20 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
     /// <summary>Gets the exclusively owned controller for same-assembly registered camera input.</summary>
     internal NativeSceneController CameraController { get; }
 
+    /// <summary>Identifies historical source-cleanup errors resolved by successful release of every exact claimed input.</summary>
+    /// <param name="failure">The original typed cleanup error or aggregate containing only those errors.</param>
+    /// <returns>True only after actual input release; unrelated, canceled or mixed errors remain unresolved.</returns>
+    /// <exception cref="ArgumentNullException">The failure is null.</exception>
+    /// <remarks>
+    ///     This does not authorize disposal or establish native retirement. Adapters must separately drain preparation
+    ///     and retire their native owners before releasing dependent sources. Original failures and tasks stay observable.
+    /// </remarks>
+    public static bool IsResolvedSourceCleanupFailure(Exception failure)
+        => NativeSceneInputRetirement.IsResolvedFailure(failure);
+
     /// <summary>Drains owned source/native work before the owning window destroys its native handle.</summary>
-    /// <returns>The same shutdown task for repeated calls; failure does not authorize releasing graphics prerequisites.</returns>
+    /// <returns>The shared active or successful shutdown, or an explicit attempt to release retained inputs after failure.</returns>
+    /// <remarks>Failure does not authorize releasing graphics prerequisites.</remarks>
     public ValueTask DisposeAsync()
     {
         return CameraController.DisposeAsync();

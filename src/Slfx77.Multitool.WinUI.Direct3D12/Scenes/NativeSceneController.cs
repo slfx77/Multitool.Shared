@@ -1483,11 +1483,13 @@ internal sealed class NativeSceneController : IAsyncDisposable
 
     /// <summary>Drains the entire earlier staging chain while preserving cleanup errors independently of admission errors.</summary>
     /// <param name="preparationTail">Already published completion for all earlier staged acquisition and retirement.</param>
-    /// <returns>Completion only after the chain drains; ordinary capability and factory failures do not poison successors.</returns>
-    private static async Task DrainPreparationTailAsync(Task<Exception?> preparationTail)
+    /// <returns>Completion after the chain drains; resolved input errors and ordinary admission errors do not poison successors.</returns>
+    private async Task DrainPreparationTailAsync(Task<Exception?> preparationTail)
     {
         var failure = await preparationTail;
-        if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
+        if (failure is not null &&
+            (!NativeSceneInputRetirement.IsResolvedFailure(failure) || ContainsCleanupFailure(failure)))
+            ExceptionDispatchInfo.Capture(failure).Throw();
     }
 
     /// <summary>Recognizes retained cleanup evidence within an operation failure without classifying ordinary admission errors.</summary>
@@ -1495,14 +1497,21 @@ internal sealed class NativeSceneController : IAsyncDisposable
     /// <returns>Whether any exception is an owned cleanup failure already retained by the request or controller.</returns>
     private bool ContainsCleanupFailure(Exception failure)
     {
+        var resolvedInputs = NativeSceneInputRetirement.IsResolvedFailure(failure);
         var pending = new Stack<Exception>();
         var visited = new HashSet<Exception>(ReferenceEqualityComparer.Instance);
         pending.Push(failure);
         while (pending.TryPop(out var current))
         {
             if (!visited.Add(current)) continue;
-            if (current is NativeSceneCleanupException || _cleanupFailures.Contains(current) ||
+            if (_cleanupFailures.Contains(current) ||
                 _requestCleanupFailures.Values.Any(retained => retained.Contains(current))) return true;
+            if (current is NativeSceneCleanupException)
+            {
+                if (!resolvedInputs) return true;
+                // Earlier callers retain their error; released inputs no longer poison later staging through context.
+                continue;
+            }
             if (current is AggregateException aggregate)
                 foreach (var inner in aggregate.InnerExceptions) pending.Push(inner);
             else if (current.InnerException is { } inner) pending.Push(inner);

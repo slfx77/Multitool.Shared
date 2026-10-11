@@ -112,6 +112,17 @@ public sealed class NativeSceneInput : IAsyncDisposable
         }
     }
 
+    /// <summary>Gets actual successful claimant release, independently of an earlier retained cleanup exception.</summary>
+    /// <remarks>This monotonic diagnostic does not grant native retirement or permission to dispose another owner.</remarks>
+    internal bool IsSourceReleaseComplete
+    {
+        get
+        {
+            lock (_gate)
+                return _claimed && _disposal?.IsCompletedSuccessfully == true && _sourceOwner is null;
+        }
+    }
+
     /// <summary>Releases an unclaimed input once; a transferred handle no longer controls its source lifetime.</summary>
     /// <returns>The same release operation for repeated unclaimed disposal, or completion after ownership transfer.</returns>
     /// <exception cref="NativeSceneCleanupException">Source cleanup failed; the exception retains this input and source owner.</exception>

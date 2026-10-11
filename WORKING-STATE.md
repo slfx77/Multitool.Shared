@@ -10,7 +10,25 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint - NMT VID1 startup:** NMT `6c6d838d` uses exact
+**Current checkpoint - NMT STR metadata:** NMT `f96b955e` uses exact
+clean Shared `37bf7f6b`. The existing complete frame-sector census also supplies
+audio presence, removing its separate search. Standalone HasAudio, first-region
+timing, grouping, XA validation/predictor replay and source ownership remain.
+123 affected checks pass, including 20 new cases and the existing 4,035-candidate
+video manifest with 331 accepted STR inputs. Final Full portable928/0 and
+App-only Full Windows333/0 introduce no diagnostics; two initial findings were
+repaired. Forty portable and17 Windows scoped occurrences map to unchanged lines.
+Three built source/test inputs match the four-path application commit;18 qualified
+references and inherited staging/README remain unchanged. Four own closed logs
+compress losslessly from1,736,896 to60,014bytes; no payload copies.
+[Evidence](docs/validation/nmt-str-metadata-20261011.json).
+Native first-frame/A/V/retirement, malformed XA, clean builds/platforms and global
+quality/licensing/release remain open. Next: confirmed GBA CLI outputs before a
+later writer failure, retaining original errors/counts/exit and source ownership.
+BMT canonical composition handover remains pending; no peer source claim or R6
+freeze. Full M1-M6/TB1-TB6/deferred AWE/fidelity stay active.
+
+**Previous checkpoint - NMT VID1 startup:** NMT `6c6d838d` uses exact
 clean Shared `37bf7f6b`. The existing readiness target respects the admitted queue
 capacity; normal six frames, the 500 ms deadline, timestamps, seek and recovery
 remain. Audio retains validated headers/counts over the same protected input,

@@ -10,7 +10,23 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active implementation (October 10):** NMT placed-scene inspection camera binding
+**Active implementation (October 10):** Presenter-owned camera retirement is committed in canonical
+Shared at `d5d419fa`; NMT adoption/handoff `ebd776e0` records clean exact pin `8719c12c`
+over `23ea8347`. Existing RetiredResourceDisposal retains failed/deferred inputs;
+replacement drains before creating another input, and disposal publishes its shared attempt
+before callbacks. Explicit presenter retry preserves terminal controls and lower-level
+native failures. This is not complete native graph recovery.
+Canonical Release Full Windows:649 warnings/0 errors; NMT with references:979/0.
+Both sources stayed fixed, with zero scoped findings; committed blobs and exact pin match.
+[Evidence](docs/validation/nmt-world-presenter-retirement-20261010.json).
+Actual owner-thread capture/failure/reentry/replacement/shutdown, camera-controls recovery,
+and controller/request retirement recovery remain open. No unrelated portable tests repeated.
+Presenter/gitlink claims are released; continue NMT common implementation and deferred AWE
+native acceptance. Inherited source/index/README/locks and peer bytes remain preserved.
+No R6 freeze, GUI/GPU/WSL, backups/payload copies or publication. Full M1-M6/TB1-TB6,
+fidelity, quality, platforms and release acceptance remain open.
+
+**Earlier placed-camera checkpoint:** NMT placed-scene inspection camera binding
 is committed at `384995b7`; exact clean Shared pin `23ea8347` adopts
 only the borrowed-camera API from canonical `048a1a58` over `00a36cff`.
 Existing Frame selected controls use the sole camera and refresh exact request/input/binding

@@ -1,0 +1,219 @@
+{
+  "date": "2026-10-10",
+  "component": "NMT adoption of presenter-owned camera retirement",
+  "canonicalImplementationCommit": "d5d419fa92f0ed611e6af5871b5c130555df73a1",
+  "priorPin": "23ea83473201e5248c3ae03644180c141fe1fb72",
+  "integration": "Adopted in canonical NMT; affected canonical and consumer Windows builds passed. Native acceptance remains open.",
+  "scope": [
+    "Dispose attempt is published before callbacks; in-flight and successful callers share it.",
+    "Explicit retry retains failed/deferred input releases using existing RetiredResourceDisposal.",
+    "Replacement drains retained inputs before reusing or constructing another camera.",
+    "Controls disposal failure and lower-level native failure remain terminal and block success."
+  ],
+  "adoption": {
+    "canonicalCommit": "d5d419fa92f0ed611e6af5871b5c130555df73a1",
+    "priorPin": "23ea83473201e5248c3ae03644180c141fe1fb72",
+    "candidatePin": "8719c12c711335a918504a75862d664400697902",
+    "onlyChangedPinnedPath": "src/Slfx77.Multitool.WinUI.Direct3D12/Worlds/NativeWorldScenePresenter.cs",
+    "canonicalPatchSha256": "d60afc319b630041a18c352da48b23c2f018b7473c2b7bfa728d28b402313593",
+    "adoptionPatchSha256": "20d6edbb48749572f30ff9c77c9498c70a0aebe375bf1d6e24561256ba4ba8d0",
+    "adaptation": "Same canonical retry/retention methods and fields; declaration beside existing root, unchanged old-consumer disposal preamble retained.",
+    "parentMainAndIndexPreserved": true,
+    "qualification": "Affected canonical and NMT Windows Full builds passed; owner-thread native acceptance and lower-level graph recovery remain open."
+  },
+  "canonicalSourceSha256": "a68f79abe22aad59078077a9a52dd752d4c2181664c0ec5317790bb0b78cb406",
+  "pinnedSourceSha256": "49b2890c4f6df11538abfe7dcc9a81f63ecd108ee95df7e14ca78f67903d471b",
+  "nativeAcceptance": "Not executed. Actual owner-thread deferred capture, reentry, replacement and shutdown remain open.",
+  "lowerLevelGap": "Scene controller/request retirement caches and camera-controls native cleanup still require their own recovery contracts. This repair does not establish complete native graph recovery.",
+  "tests": "No portable tests repeated; existing helper tests do not establish this presenter behavior.",
+  "excludedActions": [
+    "GUI or GPU launch",
+    "WSL startup",
+    "peer pin changes",
+    "renderer policy changes",
+    "routine clones, backups or payload copies",
+    "public publication"
+  ],
+  "program": "M1-M6 and TB1-TB6 remain active and incomplete.",
+  "exactRecordedAndWorkingPin": "8719c12c711335a918504a75862d664400697902",
+  "consumerAdoptionCommit": "ebd776e0d1f2dc6d606d1db9167cd77ab8f00525",
+  "windowsBuilds": [
+    {
+      "consumer": "Shared",
+      "exitCode": 0,
+      "error": null,
+      "seconds": 111.5225407,
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\tools\\scripts\\build.ps1",
+        "-Project",
+        "src/Slfx77.Multitool.WinUI.Direct3D12/Slfx77.Multitool.WinUI.Direct3D12.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "headBefore": "3a7c74463874ad50c9a0034df020b1a0f3de034a",
+      "headAfter": "3a7c74463874ad50c9a0034df020b1a0f3de034a",
+      "sources": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Worlds\\NativeWorldScenePresenter.cs",
+          "sha256": "a68f79abe22aad59078077a9a52dd752d4c2181664c0ec5317790bb0b78cb406"
+        }
+      ],
+      "inputsUnchanged": true,
+      "payloads": [],
+      "stdout": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-world-presenter-retirement-20261010\\SharedWindowsFull.log",
+      "stderr": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-world-presenter-retirement-20261010\\SharedWindowsFull.stderr.log"
+    },
+    {
+      "consumer": "Nmt",
+      "exitCode": 0,
+      "error": null,
+      "seconds": 287.5882992,
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "headBefore": "74485c69e4c4f3b9c1abc710d84083b40c4873c3",
+      "headAfter": "74485c69e4c4f3b9c1abc710d84083b40c4873c3",
+      "sources": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Worlds\\NativeWorldScenePresenter.cs",
+          "sha256": "a68f79abe22aad59078077a9a52dd752d4c2181664c0ec5317790bb0b78cb406"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Worlds\\NativeWorldScenePresenter.cs",
+          "sha256": "49b2890c4f6df11538abfe7dcc9a81f63ecd108ee95df7e14ca78f67903d471b"
+        }
+      ],
+      "inputsUnchanged": true,
+      "payloads": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+          "sha256": "87d7963002328593ce7f06935b211bab486e8a2faebd35980d6fe2541838d9a6"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+          "sha256": "32258c61d56a7a9a9da7bd28814c3e75a52a80cbeb5f6e2eb8399459b13aeb33"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+          "sha256": "eb4d826a7b0a0cbd474a85ceb48796e9d3d4b2960ebe83109a549e754e28c658"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+          "sha256": "8c297698ee8779bf08754cd583614b170a92d9b46251af0e68a5933415421d07"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+          "sha256": "971cc0b32006ad48ab616e00c3e67ac1ecd4a1a2ec46347ff0e2ce2b627c927f"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+          "sha256": "1748439c674ef39752c584dd4e19b17fcddb2f590b7b6765d84a323084a7bbbb"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+          "sha256": "97493baefab7c2cbc779d37eaef320ba4da44189e426478f8066396473379936"
+        }
+      ],
+      "stdout": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-world-presenter-retirement-20261010\\NmtWindowsFull.log",
+      "stderr": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-world-presenter-retirement-20261010\\NmtWindowsFull.stderr.log"
+    }
+  ],
+  "diagnostics": {
+    "Shared": {
+      "counts": [
+        [
+          "649",
+          "Warning"
+        ],
+        [
+          "0",
+          "Error"
+        ]
+      ],
+      "scopedFindings": []
+    },
+    "Nmt": {
+      "counts": [
+        [
+          "979",
+          "Warning"
+        ],
+        [
+          "0",
+          "Error"
+        ]
+      ],
+      "scopedFindings": []
+    }
+  },
+  "preservation": {
+    "consumerCommit": "ebd776e0d1f2dc6d606d1db9167cd77ab8f00525",
+    "recordedPin": "8719c12c711335a918504a75862d664400697902",
+    "workingPinClean": true,
+    "inheritedIndexAndReadmePreserved": true
+  },
+  "compressedOwnFinishedLogs": [
+    {
+      "original": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-world-presenter-retirement-20261010\\SharedWindowsFull.log",
+      "compressed": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-world-presenter-retirement-20261010\\SharedWindowsFull.log.gz",
+      "originalBytes": 382253,
+      "compressedBytes": 23449,
+      "originalSha256": "ad241ee592310f9d125c664abf3fbf15cdf74e57a2e1fcb41e8ee4ba223dff0e",
+      "byteRoundtripVerified": true
+    },
+    {
+      "original": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-world-presenter-retirement-20261010\\SharedWindowsFull.stderr.log",
+      "compressed": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-world-presenter-retirement-20261010\\SharedWindowsFull.stderr.log.gz",
+      "originalBytes": 0,
+      "compressedBytes": 20,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "byteRoundtripVerified": true
+    },
+    {
+      "original": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-world-presenter-retirement-20261010\\NmtWindowsFull.log",
+      "compressed": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-world-presenter-retirement-20261010\\NmtWindowsFull.log.gz",
+      "originalBytes": 690594,
+      "compressedBytes": 33627,
+      "originalSha256": "f0051f3d02c5dee2504f9bac0fe1f01d7a923cac09a6a7df1373048920f09fb8",
+      "byteRoundtripVerified": true
+    },
+    {
+      "original": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-world-presenter-retirement-20261010\\NmtWindowsFull.stderr.log",
+      "compressed": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-world-presenter-retirement-20261010\\NmtWindowsFull.stderr.log.gz",
+      "originalBytes": 0,
+      "compressedBytes": 20,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "byteRoundtripVerified": true
+    }
+  ]
+}

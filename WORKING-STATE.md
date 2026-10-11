@@ -10,7 +10,21 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint — DFF declared texture sampling (October 11):** NMT
+**Current checkpoint — DFF thumbnail companion preparation (October 11):**
+Canonical NMT `dab86496` observes ordered companion searches and returned bytes
+through `MeshThumbnailIdentitySource.cs`, preserves resolution and the original
+archive fallback in `MeshCompanionResolver.cs`, and revises only the DFF cache
+recipe in `MeshBrowserThumbnailProducer.cs`. Two new test files exercise actual
+parser/resolver/adapter preparation and cache invalidation. Full Release portable
+runtime, App-only Windows and portable test builds pass (314/334/620 warnings,
+zero errors);111 focused checks pass without failures or skips. One inherited
+S6444 signature remains; no scoped signature was introduced. Exact clean
+`7f043f9a` and Shared runtime stay unchanged. Source ownership is retained;
+native thumbnail capture/replacement, companion winner provenance and full
+release acceptance remain open. No source claim remains in this component.
+[Evidence](docs/validation/nmt-dff-thumbnail-companions-20261011.json).
+
+**Previous checkpoint — DFF declared texture sampling (October 11):** NMT
 `2f6f89da` retains original sampler declarations and prepares supported
 nearest/linear level-zero texture bindings through Shared. Separate material
 samplers survive image deduplication; missing UVs, correspondence gaps, mip
@@ -18,9 +32,10 @@ provenance and unsupported state keep compatibility. Full Release portable and
 App-only Windows builds pass (929/334 warnings, zero errors), with187 affected
 checks passing and zero changed-file findings. Exact clean `7f043f9a` stays;
 canonical Shared runtime is unchanged. Native pixels and engine dictionary
-precedence remain open. Next scoped NMT work: bounded DFF thumbnail companion
-fingerprinting and a local recipe revision. Bethesda common-workflow coordination
-is still pending; no peer renderer/pin edit or R6 freeze. Inherited staging,
+precedence remain open. Bounded DFF thumbnail companion fingerprinting and the
+local recipe revision are implemented in the checkpoint above. Next: native
+thumbnail acceptance when desktop access is available; Bethesda common-workflow
+coordination is still pending. No peer renderer/pin edit or R6 freeze. Inherited staging,
 README and source remain preserved; full M1-M6/TB1-TB6 stays active.
 [Evidence](docs/validation/nmt-dff-texture-sampling-20261011.json),
 [format policy](../NeversoftMultitool/docs/formats/renderware-native-textures.md).

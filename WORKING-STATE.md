@@ -10,7 +10,25 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint - NMT STR metadata:** NMT `f96b955e` uses exact
+**Current checkpoint - NMT GBA CLI retained outputs:** NMT `fc9daaf5`
+uses exact clean Shared `37bf7f6b`. The existing writer observer reaches both
+GBA clips and ordinary/static models. Partial failure or cancellation reports
+confirmed relative paths while retaining original errors, counts, exit, clip
+fail-stop and source ownership. All 47 affected checks pass; five cases are new,
+and 13 actual Khronos validations report zero issues. One existing unconfigured-
+Blender smoke is skipped; the unchanged 217-clip sweep was not repeated.
+Final incremental portable313/0, test-only620/0 and App-only Windows333/0 pass
+with no changed-file findings; initial two analyzer findings and one help-string
+encoding edit are repaired. Six compiled source/test inputs match the seven-path
+commit, including the existing handoff; 18 qualified references, staging and
+README are unchanged. All six source/test claims are released.
+[Evidence](docs/validation/nmt-gba-retained-cli-20261011.json).
+Next: reuse this reporter in remaining batch CLI routes. This is a read-only
+candidate, not claimed or applied. Native/fidelity, deferred AWE, BMT coordination,
+OTV and full M1-M6/TB1-TB6/quality/licensing/platform/release remain open.
+No peer paths/pins or R6 freeze changed; no GUI/GPU/WSL/public publication.
+
+**Previous checkpoint - NMT STR metadata:** NMT `f96b955e` uses exact
 clean Shared `37bf7f6b`. The existing complete frame-sector census also supplies
 audio presence, removing its separate search. Standalone HasAudio, first-region
 timing, grouping, XA validation/predictor replay and source ownership remain.

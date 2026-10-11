@@ -3776,13 +3776,15 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current migration (October 11)
 
-Current NMT `f96b955e` uses exact clean Shared `37bf7f6b`. STR metadata reuses
-its completed audio-presence census; VID1 readiness/audio reuse, classic QB/source
-cancellation, combined outputs, GBA, Hash Reviewer and live progress remain.
-The existing handoff links to this route guide. Next: retain confirmed GBA CLI
-outputs before a later writer failure; BMT canonical composition handover remains
-pending. Component receipts keep their recorded source; native, fidelity,
-dependency, platform/quality/licensing and release gates stay open.
+Current NMT `fc9daaf5` uses exact clean Shared `37bf7f6b`. GBA and ordinary
+mesh CLI conversions report confirmed writer paths on partial failure/cancellation,
+retaining original errors/counts/exit and source owners.47 affected checks pass;
+13 Khronos outputs have zero issues. One existing Blender smoke is skipped and
+the unchanged217-clip sweep is not repeated. Final portable/test-only/Windows
+builds pass with zero changed-file findings; inherited diagnostic debt remains.
+The next source-only candidate shares this reporter with ExportFiles batch routes.
+BMT canonical composition handover, native/fidelity and full-program acceptance
+remain open. [Active source and evidence](../WORKING-STATE.md).
 
 #### Current route dispositions
 
@@ -3812,6 +3814,7 @@ M1-M6, TB1-TB6, deferred AWE acceptance and shared fidelity remain active.
 
 | Component | Implementation | Consumer integration | Acceptance |
 | --- | --- | --- | --- |
+| GBA/ordinary mesh CLI retained outputs | Existing per-writer observer reaches per-clip and ordinary dispatch; copied confirmed paths report only partial outcomes | NMTfc9daaf5, exact37bf7f6b; original error/cancellation/count/exit/stems/order/source policy preserved; shared bounded validator reused |47 passes, five new;13 Khronos zero-issue outputs. One original unconfigured Blender smoke skipped;217-clip sweep not repeated. Final incremental portable313/0, Tests-only620/0, Windows333/0; zero scoped findings,18 unchanged references and committed input correspondence. Native/fidelity, other batch routes and global acceptance remain open. [Evidence](validation/nmt-gba-retained-cli-20261011.json) |
 | STR metadata census | Existing complete frame-sector census supplies original audio presence; separate search removed; bounded headers only | NMTf96b955e, exact37bf7f6b; standalone detection, timing/grouping, XA/predictor history, cancellation and source owners preserved |123 passes,20 new; original4,035-video manifest/331 STR accepted. Final Full portable928/0 and Windows333/0; zero introduced scoped findings, inherited40/17 occurrences,18 unchanged references and committed source correspondence. Native/A/V, malformed XA and global acceptance remain open. [Evidence](validation/nmt-str-metadata-20261011.json) |
 | VID1 startup | Existing queue target bounded by admitted capacity; validated headers/counts reused by existing Ogg/PCM producer; same native player clock | NMT6c6d838d, exact37bf7f6b; original packet bytes/granules, track support, seek/cancellation and source leases retained |156 passes,12 added; Full portable929/0, App-only Full Windows334/0, zero changed-file findings and18 unchanged references. Six built inputs match committed source. Native first displayed frame/A/V timing and wider codec/fidelity/quality/platform/release remain open. [Evidence](validation/nmt-vid1-startup-20261011.json) |
 | Classic QB stream parsing | Existing Shared range reader/snapshot; one token grammar with a bounded64KiB window; sectioned parser retains its actual buffered path | NMT55d38330, exact37bf7f6b; metadata, uncached details and GUI/CLI export pass original tokens and retain source owners |177 distinct passes,29 new, including existing QB corpus;43 revised-call reruns. Initial portable939/0, final tests620/0 and Windows334/0. Ten introduced warnings fixed; eight preexisting touched-file TRG findings remain inherited.18 unchanged references; source/payload correspondence. Sectioned/legacy buffering, graph costs and real streamed archive/native acceptance stay open. [Evidence](validation/nmt-qb-streaming-20261011.json) |

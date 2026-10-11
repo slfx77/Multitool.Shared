@@ -1,0 +1,278 @@
+{
+  "component": "NMT GBA and ordinary mesh CLI retained outputs",
+  "source": {
+    "repository": "NeversoftMultitool",
+    "branch": "migration/foundation-pin",
+    "commit": "fc9daaf574d11275805674ab523a734eaf1c1b67",
+    "sharedPin": "37bf7f6b376cf96b230a7b570daa237fd82b68bc",
+    "sharedRuntimeChanged": false,
+    "inputs": [
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GbaClipExportOperation.cs",
+        "sha256": "18327aaa89aec623cd1bf6ce0156c1abe5e18a12098ad737083a5b847e5ce94c"
+      },
+      {
+        "path": "src/NeversoftMultitool/CLI/MeshExportCliOptions.cs",
+        "sha256": "ea8d3697418a2bb5b12d7ad83b2e6bc4cb45f8caeaebad297de29ddb535808ad"
+      },
+      {
+        "path": "src/NeversoftMultitool/CLI/MeshCommand.cs",
+        "sha256": "e8e971ed2805501740fed9ecda61071ce56748c0485891b8e7b771d50346638f"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/GbaClipExportOperationTests.cs",
+        "sha256": "67b7a8eb6e1db02a3ba393ddd6d7edefd8eaed8b1b0b1fb3e98862560e214e20"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/CLI/MeshCommandGbaAnimationTests.cs",
+        "sha256": "1f132925fb600f913bcbd7eccb1ef6d1b1d1dcc87ae11f9feed1e2c802ee6a1d"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/GbaGlbExportValidator.cs",
+        "sha256": "53793d93a48cc83811349bbc8b4c1e98d65b831d26d0d5f02b24e7e3d54edd68"
+      }
+    ],
+    "builtInputsMatchCommittedSourceWithGitLineEndings": true
+  },
+  "implementation": {
+    "publication": "Existing ModelExportService observer reaches the same GBA per-clip operation and ordinary ExportRequest dispatcher. Each normal writer return is observed before the following writer/clip. Viewer observation follows staged publication.",
+    "reporting": "Actual MeshCommand copies confirmed paths per input; partial failures/cancellation print one escaped, relative, deduplicated retained line. Original error lines remain; unsuccessful inputs are not counted as converted.",
+    "preserved": "Original exceptions and cancellation tokens, clip fail-stop/order/stems, source and rig ownership, GUI batch behavior, normal CLI output/options/defaults/counts/exit/serialized conventions. Existing sibling adapters default to no observer.",
+    "helper": "One bounded Khronos test validator extracted from the existing Core test; actual new static/animated CLI outputs use it too.",
+    "complexityImpact": "Per-input receipt accumulation adds O(P) path references for P confirmed paths. Status formatting is O(P + L) expected time and O(P + L) auxiliary space for total path text L, excluding external console I/O. Observer forwarding is constant overhead apart from caller callbacks; parsing/writing costs are unchanged. Complete source-hashed callable coverage remains open."
+  },
+  "validation": {
+    "profile": "Release Full; locked no-restore builds. Windows App-only qualification uses 18 unchanged previously qualified references; this is not clean recursive/platform/publish acceptance.",
+    "builds": [
+      {
+        "exitCode": 0,
+        "seconds": 344.67753169999924,
+        "warnings": 930,
+        "errors": 0,
+        "inputsUnchanged": true,
+        "stagingPreserved": true,
+        "readmePreserved": true,
+        "referencesUnchanged": true,
+        "logSha256": "a9532b48a7f5a010d2fa55beb73753232931d6eb3b32102342c8b009ef0a7097",
+        "phase": "portable",
+        "introducedScopedFindings": 2,
+        "inheritedScopedOccurrences": 0
+      },
+      {
+        "exitCode": 0,
+        "seconds": 108.7908965999959,
+        "warnings": 620,
+        "errors": 0,
+        "inputsUnchanged": true,
+        "stagingPreserved": true,
+        "readmePreserved": true,
+        "referencesUnchanged": true,
+        "logSha256": "69b0e18b7ad34e0ceda086e01605ae6a2af57125e3ed95acf08b5ac21e84c5f3",
+        "phase": "tests-final",
+        "introducedScopedFindings": 0,
+        "inheritedScopedOccurrences": 0
+      },
+      {
+        "exitCode": 0,
+        "seconds": 177.07850899995537,
+        "warnings": 313,
+        "errors": 0,
+        "inputsUnchanged": true,
+        "stagingPreserved": true,
+        "readmePreserved": true,
+        "referencesUnchanged": true,
+        "logSha256": "9d03a6bdb934ad695ce23ec8bd8281aff3e85dd57c5cdc84d09918ed6ca4bc1e",
+        "phase": "portable-final",
+        "introducedScopedFindings": 0,
+        "inheritedScopedOccurrences": 0
+      },
+      {
+        "exitCode": 0,
+        "seconds": 178.24631580000278,
+        "warnings": 313,
+        "errors": 0,
+        "inputsUnchanged": true,
+        "stagingPreserved": true,
+        "readmePreserved": true,
+        "referencesUnchanged": true,
+        "logSha256": "449d69b0fbe2f17629551014fb2d502ef1e5b3e8e7f69acc5173783c4ee7bf3f",
+        "phase": "portable-corrected",
+        "introducedScopedFindings": 0,
+        "inheritedScopedOccurrences": 0
+      },
+      {
+        "exitCode": 0,
+        "seconds": 200.89859210001305,
+        "warnings": 333,
+        "errors": 0,
+        "inputsUnchanged": true,
+        "stagingPreserved": true,
+        "readmePreserved": true,
+        "referencesUnchanged": true,
+        "logSha256": "a1f9e39b63be767439feb1aa6775ad24025698095809381d2bc8133a1d4c1abc",
+        "phase": "windows-app",
+        "introducedScopedFindings": 0,
+        "inheritedScopedOccurrences": 0
+      }
+    ],
+    "tests": {
+      "total": 48,
+      "passed": 47,
+      "failed": 0,
+      "skipped": 1,
+      "classes": {
+        "NeversoftMultitool.Tests.CLI.MeshCommandGbaAnimationTests": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0
+        },
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportOperationTests": {
+          "total": 10,
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0
+        },
+        "NeversoftMultitool.Tests.CLI.MeshExportCliOptionsTests": {
+          "total": 3,
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0
+        },
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportBatchOperationTests": {
+          "total": 8,
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0
+        },
+        "NeversoftMultitool.Tests.CLI.MeshCommandTests": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0
+        },
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.ModelExportServiceTests": {
+          "total": 19,
+          "passed": 18,
+          "failed": 0,
+          "skipped": 1
+        }
+      },
+      "newCases": [
+        {
+          "class": "NeversoftMultitool.Tests.CLI.MeshCommandGbaAnimationTests",
+          "name": "NeversoftMultitool.Tests.CLI.MeshCommandGbaAnimationTests.MeshCommand_PartialBothExport_ReportsConfirmedGlbWithoutCompletingInput(animate: False)",
+          "status": "passed"
+        },
+        {
+          "class": "NeversoftMultitool.Tests.CLI.MeshCommandGbaAnimationTests",
+          "name": "NeversoftMultitool.Tests.CLI.MeshCommandGbaAnimationTests.MeshCommand_PartialBothExport_ReportsConfirmedGlbWithoutCompletingInput(animate: True)",
+          "status": "passed"
+        },
+        {
+          "class": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportOperationTests",
+          "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportOperationTests.InterchangeObservesRealGlbBeforeOriginalSecondWriterFailure",
+          "status": "passed"
+        },
+        {
+          "class": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportOperationTests",
+          "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportOperationTests.InterchangeFirstWriterFailureDoesNotReportPublicationOrEnterSecondWriter",
+          "status": "passed"
+        },
+        {
+          "class": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportOperationTests",
+          "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportOperationTests.InterchangeObservesRealGlbBeforeOriginalSecondWriterCancellation",
+          "status": "passed"
+        }
+      ],
+      "skipDetails": [
+        {
+          "class": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.ModelExportServiceTests",
+          "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.ModelExportServiceTests.Export_Blend_WithConfiguredHelper_WritesBlend",
+          "reason": {}
+        }
+      ],
+      "khronosZeroIssueOutputs": 13,
+      "khronosEvidence": [
+        "OUTPUT: [NeversoftMultitool.Tests.CLI.MeshCommandGbaAnimationTests.MeshCommand_PartialBothExport_ReportsConfirmedGlbWithoutCompletingInput(animate: False)] Khronos 2.0.0-dev.3.10: 13_character.glb; exit=0; errors=0; warnings=0",
+        "OUTPUT: [NeversoftMultitool.Tests.CLI.MeshCommandGbaAnimationTests.MeshCommand_PartialBothExport_ReportsConfirmedGlbWithoutCompletingInput(animate: True)] Khronos 2.0.0-dev.3.10: 13_character__Kickflip__20.glb; exit=0; errors=0; warnings=0",
+        "OUTPUT: [NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportOperationTests.ViewerPreservesLegacyBytesSanitizedNameAndMorphGeometry] Khronos 2.0.0-dev.3.10: picked_model__Kickflip__20.glb; exit=0; errors=0; warnings=0",
+        "OUTPUT: [NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportOperationTests.InterchangeObservesRealGlbBeforeOriginalSecondWriterFailure] Khronos 2.0.0-dev.3.10: picked_model__Kickflip__20.glb; exit=0; errors=0; warnings=0",
+        "OUTPUT: [NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportOperationTests.CancellationAfterPublicationRetainsConfirmedViewerResult] Khronos 2.0.0-dev.3.10: picked_model__Kickflip__20.glb; exit=0; errors=0; warnings=0",
+        "OUTPUT: [NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportOperationTests.InterchangePreservesOriginalWriterAndIndependentOutputStem] Khronos 2.0.0-dev.3.10: renamed_output__Kickflip__20.glb; exit=0; errors=0; warnings=0",
+        "OUTPUT: [NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportOperationTests.InterchangePreservesOriginalWriterAndIndependentOutputStem] Khronos 2.0.0-dev.3.10: original_character__Kickflip__20.glb; exit=0; errors=0; warnings=0",
+        "OUTPUT: [NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportOperationTests.InterchangePreservesOriginalWriterAndIndependentOutputStem] Khronos 2.0.0-dev.3.10: legacy_interchange.glb; exit=0; errors=0; warnings=0",
+        "OUTPUT: [NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportOperationTests.InterchangeObservesRealGlbBeforeOriginalSecondWriterCancellation] Khronos 2.0.0-dev.3.10: picked_model__Kickflip__20.glb; exit=0; errors=0; warnings=0",
+        "OUTPUT: [NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportOperationTests.PlayableBasePoseIsViewerSkipAndInterchangeStaticOutput] Khronos 2.0.0-dev.3.10: static_clip__anim_11.glb; exit=0; errors=0; warnings=0",
+        "OUTPUT: [NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.ModelExportServiceTests.ExportBothObservesRealGlbBeforeOriginalSecondWriterFailure(cancelSecondWriter: False)] Khronos 2.0.0-dev.3.10: triangle.glb; exit=0; errors=0; warnings=0",
+        "OUTPUT: [NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.ModelExportServiceTests.ExportBothObservesRealGlbBeforeOriginalSecondWriterFailure(cancelSecondWriter: True)] Khronos 2.0.0-dev.3.10: triangle.glb; exit=0; errors=0; warnings=0",
+        "OUTPUT: [NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.ModelExportServiceTests.ExportBothObservesEachNormalReturnAndPreservesMergedResult] Khronos 2.0.0-dev.3.10: triangle.glb; exit=0; errors=0; warnings=0"
+      ],
+      "notRun": [
+        "Unchanged 217-clip all-animation sweep; clip selection is unchanged."
+      ],
+      "xmlSha256": "cff3a8801081de07d796f51e0ce30ebc317f1a1783abca90ab7885673ef2afe8"
+    },
+    "testRun": {
+      "exitCode": 0,
+      "seconds": 17.874972699966747,
+      "inputsUnchanged": true,
+      "inputs": [
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GbaClipExportOperation.cs",
+          "sha256": "18327aaa89aec623cd1bf6ce0156c1abe5e18a12098ad737083a5b847e5ce94c"
+        },
+        {
+          "path": "src/NeversoftMultitool/CLI/MeshExportCliOptions.cs",
+          "sha256": "ea8d3697418a2bb5b12d7ad83b2e6bc4cb45f8caeaebad297de29ddb535808ad"
+        },
+        {
+          "path": "src/NeversoftMultitool/CLI/MeshCommand.cs",
+          "sha256": "e8e971ed2805501740fed9ecda61071ce56748c0485891b8e7b771d50346638f"
+        },
+        {
+          "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/GbaClipExportOperationTests.cs",
+          "sha256": "67b7a8eb6e1db02a3ba393ddd6d7edefd8eaed8b1b0b1fb3e98862560e214e20"
+        },
+        {
+          "path": "tests/NeversoftMultitool.Tests/CLI/MeshCommandGbaAnimationTests.cs",
+          "sha256": "1f132925fb600f913bcbd7eccb1ef6d1b1d1dcc87ae11f9feed1e2c802ee6a1d"
+        },
+        {
+          "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/GbaGlbExportValidator.cs",
+          "sha256": "53793d93a48cc83811349bbc8b4c1e98d65b831d26d0d5f02b24e7e3d54edd68"
+        }
+      ],
+      "logSha256": "06ece7de498b3670dd81bad16e60bcf895e1350f1eea3e9a9709709f1d54b7da"
+    },
+    "review": "Focused independent review found no remaining introduced blocker. Original help text is byte-equivalent after restoring UTF-8; whitespace checks pass.",
+    "initialRepairs": [
+      "CA1068: moved the private per-clip observer before final CancellationToken.",
+      "CA1859: used List<string> for private status helper input.",
+      "Restored the original help-string em dash after an encoding edit; final qualification uses corrected source."
+    ],
+    "classificationCorrection": "Initial throwaway diagnostic matcher missed Windows path separators; direct full-signature comparison found both new warnings, including one on an unchanged method declaration. Corrected matching requires unchanged source and an existing baseline warning signature. Initial failed classifications remain local historical records; neither clears diagnostics.",
+    "finalChangedFileFindings": 0
+  },
+  "preservation": {
+    "stagingPreserved": true,
+    "readmePreserved": true,
+    "recordedAndWorkingPinClean": true,
+    "peerSourceAndPinsUnchanged": true
+  },
+  "storage": {
+    "closedLogs": 6,
+    "originalBytes": 1984094,
+    "gzipBytes": 71581,
+    "losslessRoundTripVerified": true,
+    "routinePayloadCopies": false
+  },
+  "openAcceptance": [
+    "Existing unconfigured Blender smoke skipped; unchanged 217-clip sweep not repeated.",
+    "Actual native workflows, animated GLB/Blender fidelity, source replacement and wider media playback/picking remain open.",
+    "A writer that creates files and then throws does not provide a confirmed receipt.",
+    "Remaining sibling/batch CLI partial-output reporting, coordinated BMT handover, deferred AWE and OTV adoption remain open.",
+    "All six milestones, TB1-TB6, global diagnostics/callable reviews/graphs/licensing, clean builds, platform checks, publishes and release readiness remain open. No GUI/GPU/WSL or public publication in this slice."
+  ],
+  "next": "Reuse the same partial-output reporter in existing MeshExportCliOptions.ExportFiles; preserve continue-on-file-failure, cancellation and exit/count policy. Read-only candidate, not yet claimed or applied."
+}

@@ -60,11 +60,26 @@ injected cleanup faults, inherited best-effort process-input retirement, deferre
 AWE, fidelity, quality, platforms and release acceptance remain open.
 [Evidence](docs/validation/nmt-audio-source-buffering-20261011.json).
 
-**Active files:** No NMT production file is currently claimed after the audio checkpoint.
-Next: apply the reviewed texture-browser shutdown retry repair. Its one-file
-proposal is frozen in TestOutput/nmt-texture-browser-retirement-draft-20261011
-and remains unapplied pending its claim. Source/handoff `9e668a2c`/`e7561861`;
-canonical Shared runtime and consumer pins remain unchanged.
+**Texture shutdown retry checkpoint (October 11):** NMT `0105cfac` shares
+active/successful browser disposal and permits an explicit failed-resource retry.
+Shutdown clears skip scroll resets on the retiring gallery; normal source clears
+retain them. Existing source-loader-before-controls cleanup and errors remain.
+App-only Release Full Windows334/0 passes with one fixed committed source, six
+unchanged Shared references and zero scoped findings. Exact clean `7f043f9a`
+stays. Native repeated/reentrant disposal, loader-fault retry, outer-pane failure
+and broader lifecycle acceptance remain open; no portable or GUI execution claim.
+[Evidence](docs/validation/nmt-texture-browser-retirement-20261011.json).
+
+**Active files:** Audio/search and texture shutdown cohorts are checkpointed in
+canonical NMT (`9e668a2c`, `0105cfac`), handoff `03a2aa0a`; the entire `src` tree is Git-clean.
+The existing NMT handoff classifies all ten panes and eight representative CLI
+routes. Common owners are connected in those routes; parser buffering, domain
+localization and source-complete native scene adapters remain implementation work.
+Inherited test/root-input reconciliation, actual GUI/fidelity and clean recursive/
+platform/release gates stay separate. Next: coordinate Bethesda common adoption
+with its registered owner, alongside remaining Shared fidelity work. No peer-owned
+application source or pin has been moved. Exact `7f043f9a` stays; no Shared runtime
+edit or R6 freeze.
 
 **Window progress checkpoint (October 10):** NMT `2d7da1b3` adopts Shared's
 window-owned controller through exact pin `a5e160b0`. Shared runtime `66eb51c8`
@@ -80,7 +95,7 @@ type and test-encoding failures remain in the receipt, alongside one narrow S387
 exception for observable cleanup errors. Actual native interaction remains open.
 [Evidence](docs/validation/nmt-window-progress-20261010.json).
 
-Next: texture-browser shutdown retry, then remaining adapter integration. Deferred AWE, full M1-M6/TB1-TB6,
+Next: coordinate Bethesda common adoption and remaining Shared fidelity work. Deferred AWE, full M1-M6/TB1-TB6,
 fidelity, quality, platforms and release acceptance remain open.
 
 **Earlier source-opening/navigation checkpoint (October 10):** NMT `9dfe0b26` injects

@@ -11,6 +11,8 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///     on the UI thread and rejects replacement or retirement; it acquires no independent lease or clock.
 ///     The legacy profile retains visual ground/ceiling rays. An explicitly supplied body adds
 ///     continuous wall sliding and slope-filtered floors using the same complete sampled geometry.
+///     An optional caller node policy leaves further nodes out of every query (a world view leaves out the terrain its
+///     document's ground source walks instead); without one every node the presentation admits is collision.
 /// </remarks>
 internal sealed class NativeSceneGeometryCollisionProvider : ICameraCollisionProvider
 {
@@ -23,9 +25,13 @@ internal sealed class NativeSceneGeometryCollisionProvider : ICameraCollisionPro
     private readonly float _stepHeight;
 
     /// <summary>Retains an exact request and preflights its complete geometric surface domain.</summary>
+    /// <remarks>
+    ///     <paramref name="includeNode" /> sees node indices of the presented document and is evaluated once per drawn
+    ///     primitive instance, after the presentation's own exclusions; null admits every node those exclusions admit.
+    /// </remarks>
     internal NativeSceneGeometryCollisionProvider(NativeSceneController owner, NativeSceneRequest request,
         float eyeHeight, float maximumStepHeight, float maximumRayDistance, int maximumTriangles,
-        SceneWalkBody? body, CancellationToken cancellationToken)
+        SceneWalkBody? body, Func<int, bool>? includeNode, CancellationToken cancellationToken)
     {
         if (!float.IsFinite(eyeHeight) || eyeHeight <= 0) throw new ArgumentOutOfRangeException(nameof(eyeHeight));
         if (!float.IsFinite(maximumStepHeight) || maximumStepHeight < 0 || maximumStepHeight > eyeHeight)
@@ -44,10 +50,11 @@ internal sealed class NativeSceneGeometryCollisionProvider : ICameraCollisionPro
             var presentation = ScenePresentationWorkspace.CreateForPose(pose, cancellationToken);
             _query = new SceneSurfaceQuery(pose, maximumTriangles,
                 node => !presentation.IsSky(node) && !presentation.IsBillboard(node) &&
-                        !presentation.IsFlipbook(node) && !presentation.IsCameraAffectedSkin(node),
+                        !presentation.IsFlipbook(node) && !presentation.IsCameraAffectedSkin(node) &&
+                        (includeNode is null || includeNode(node)),
                 cancellationToken);
         }
-        else _query = new SceneSurfaceQuery(pose, maximumTriangles, cancellationToken);
+        else _query = new SceneSurfaceQuery(pose, maximumTriangles, includeNode, cancellationToken);
     }
 
     /// <summary>Actual posed triangles can supply ground heights; an individual query may have no floor.</summary>

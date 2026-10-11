@@ -5,9 +5,15 @@ using Slfx77.Multitool.Core.Presentation;
 
 namespace Slfx77.Multitool.ControlGallery.Worlds;
 
-/// <summary>A flat ground at height zero for the probe's scenes, which admits walking.</summary>
+/// <summary>
+///     A flat ground for the probe's scenes, which admits walking: the town's whole collision at height zero, and the
+///     ground collision source the probe declares over the keep's terrain set, below its slab.
+/// </summary>
 internal sealed class WorldViewerProbeGround : ICameraCollisionProvider
 {
+    /// <summary>Gets the ground's height along world up; zero unless given.</summary>
+    internal float Height { get; init; }
+
     /// <summary>Gets that ground can be sampled.</summary>
     public bool CanSampleGround => true;
 
@@ -21,10 +27,10 @@ internal sealed class WorldViewerProbeGround : ICameraCollisionProvider
     /// <param name="eye">The eye.</param>
     /// <param name="worldUp">The world up.</param>
     /// <param name="cancellationToken">Unused.</param>
-    /// <returns>Zero.</returns>
+    /// <returns><see cref="Height" />.</returns>
     public float? SampleGround(Vector3 eye, Vector3 worldUp, CancellationToken cancellationToken)
     {
-        return 0;
+        return Height;
     }
 
     /// <summary>Reports no ceiling.</summary>

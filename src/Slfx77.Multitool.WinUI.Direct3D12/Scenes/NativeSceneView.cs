@@ -126,6 +126,33 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
             cancellationToken);
     }
 
+    /// <summary>Creates source-bound floor, ceiling and swept-wall queries over the adopted visual scene's admitted nodes.</summary>
+    /// <param name="body">Explicit body dimensions, step interval and contact offset in document units.</param>
+    /// <param name="maximumRayDistance">Positive finite ground and ceiling query length.</param>
+    /// <param name="maximumTriangles">
+    ///     Complete selected-geometry scan budget, counted over every node whether or not the policy admits it; excess
+    ///     geometry is rejected.
+    /// </param>
+    /// <param name="includeNode">
+    ///     Optional node policy: it sees node indices of the presented scene (the document this view adopted, in its
+    ///     source coordinates), is evaluated once per drawn primitive instance while the provider is created, and a node
+    ///     it refuses is neither floor, ceiling nor wall. Null admits every node, exactly as the overload without it.
+    ///     Sky, billboards and flipbooks stay excluded whatever it returns. Callback failures propagate.
+    /// </param>
+    /// <param name="cancellationToken">Cancellation during preflight.</param>
+    /// <returns>A borrowed provider invalidated by source replacement or retirement.</returns>
+    /// <remarks>
+    ///     A host that walks part of its scene through another provider leaves that part out here (the world presenter
+    ///     leaves out the terrain its document's ground collision walks as a floor) and composes the two itself.
+    /// </remarks>
+    public ICameraCollisionProvider CreateGeometryCollisionProvider(SceneWalkBody body,
+        float maximumRayDistance, int maximumTriangles, Func<int, bool>? includeNode,
+        CancellationToken cancellationToken = default)
+    {
+        return CameraController.CreateGeometryCollisionProvider(body, maximumRayDistance, maximumTriangles,
+            includeNode, cancellationToken);
+    }
+
     /// <summary>Raised on the owning UI thread after state changes; inspect Snapshot for the current request.</summary>
     public event EventHandler? StateChanged;
 

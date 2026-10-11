@@ -142,6 +142,7 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
             await CheckViewStatusAsync();
             await CheckSwitchAsync();
             await CheckLayerSetsAsync();
+            await CheckGroundCompositionAsync();
             await CheckStartPoseAsync();
             CheckAutomation();
             stages = true;
@@ -380,6 +381,11 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
         _trace.Check("walk-is-available", presenter.CanWalk);
         _trace.Check("document-collision-uses-no-geometry-body", presenter.WalkBody is null,
             Format($"body={presenter.WalkBody?.MaximumStepHeight}"));
+        _trace.Check("document-collision-is-walked-as-given",
+            presenter.WalkCollision is not null &&
+            ReferenceEquals(presenter.WalkCollision, _host.ScenePresentation?.Document.Collision) &&
+            presenter.GroundCoveredNodeCount == 0,
+            Format($"collision={presenter.WalkCollision?.GetType().Name}; covered={presenter.GroundCoveredNodeCount}"));
         _trace.Check("selection-follows-into-3d",
             presenter.SelectedElementId == boxElement && _host.SelectedElementId == boxElement &&
             presenter.SelectedTarget is not null,
@@ -586,6 +592,116 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
                                     presenter.SceneView.Snapshot.State == NativeSceneViewState.Presented &&
                                     presenter.CaptureCamera() is { } camera &&
                                     Vector3.Distance(camera.Pose.Position, eye) <= 1e-3f);
+    }
+
+    /// <summary>
+    ///     Walks the keep composed with a ground collision source (plan slice B13). Control first: the keep's own geometry
+    ///     walk stands on its terrain slab. The keep is then presented again declaring a flat ground source 24 units below
+    ///     the slab over its <c>scene.terrain</c> set, and the presenter must cover exactly the slab's node and leave it out
+    ///     of the native geometry collision (no geometry floor over the slab, where the composition takes the source's
+    ///     floor), keep the uncovered body cube walkable (its top, within the step, wins over the source), and stop a walk
+    ///     at the cube standing on the slab, through the native filter on the presented scene's node indices. The keep's
+    ///     own presentation is restored, walking its geometry alone again, and the view returns to the map.
+    /// </summary>
+    /// <returns>The stage.</returns>
+    /// <remarks>
+    ///     The derived presentation is handed to the presenter directly (a public member); the host keeps the keep's own,
+    ///     which shares its frame, so focus and selection are unaffected. Collision queries run synchronously on the UI
+    ///     thread against the presented scene, as walking does.
+    /// </remarks>
+    private async Task CheckGroundCompositionAsync()
+    {
+        const float below = 24;
+        var opened = await _host.SelectEntryAsync(WorldViewerProbeSource.LayeredEntryId);
+        var viewMode = Require<ComboBox>("World.ViewMode");
+        var switched = await SelectComboItemAsync(viewMode, Require<ComboBoxItem>("World.ViewMode.Scene3D", viewMode));
+        var ready = await WaitUntilAsync(() => _host.Scene is { IsReady: true });
+        if (_host.Scene is not NativeWorldScenePresenter presenter || presenter.Presentation is not { } keep)
+            throw new InvalidOperationException("The default presenter did not show the keep.");
+        var token = CancellationToken.None;
+        var up = Vector3.UnitZ;
+        var body = WorldViewerProbeSource.LayeredWalkBody;
+        // On the slab, 288 units south of the body cube; on the cube's top, 28 below it (within the 40-unit step); on the
+        // slab west of the cube, standing on the source 24 below the slab.
+        var slabEye = WorldViewerProbeSource.LayeredScenePoint(new Vector3(0, -4.5f, -1)) + up * body.EyeHeight;
+        var cubeTop = WorldViewerProbeSource.LayeredScenePoint(Vector3.UnitZ).Z;
+        var topEye = WorldViewerProbeSource.LayeredScenePoint(Vector3.UnitZ) + up * (body.EyeHeight - 28);
+        var walkEye = WorldViewerProbeSource.LayeredScenePoint(new Vector3(-5.4375f, 0, -1)) +
+                      up * (body.EyeHeight - below);
+
+        var own = presenter.WalkCollision;
+        var ownFloor = own?.SampleGround(slabEye, up, token);
+        _trace.Check("geometry-walk-stands-on-the-terrain-slab",
+            opened && switched && ready && own is not null and not CompositeCameraCollisionProvider &&
+            presenter.GroundCoveredNodeCount == 0 && ownFloor is { } floor && Math.Abs(floor) <= 1e-3f,
+            Format($"opened={opened}; switched={switched}; ready={ready}; collision={own?.GetType().Name}; covered={presenter.GroundCoveredNodeCount}; floor={ownFloor}"));
+
+        var ground = new WorldViewerProbeGround { Height = -below };
+        var grounded = WithGroundCollision(keep, ground);
+        var shown = await presenter.SetPresentationAsync(grounded, token);
+        var presented = await WaitUntilAsync(() => presenter is { IsReady: true, IsPreparing: false } &&
+                                                   ReferenceEquals(presenter.Presentation, grounded) &&
+                                                   presenter.SceneView.Snapshot.State == NativeSceneViewState.Presented);
+        _trace.Check("ground-collision-scene-presents",
+            shown && presented && presenter.PlacementCount == 10 && presenter.CanWalk &&
+            ReferenceEquals(presenter.WalkBody, body),
+            Format($"shown={shown}; presented={presented}; placements={presenter.PlacementCount}; canWalk={presenter.CanWalk}; failure={presenter.Failure?.Message}"));
+
+        var composite = presenter.WalkCollision as CompositeCameraCollisionProvider;
+        _trace.Check("ground-collision-covers-its-terrain-set",
+            composite is not null && ReferenceEquals(composite.Ground, ground) &&
+            ReferenceEquals(composite.Body, body) && presenter.GroundCoveredNodeCount == 1,
+            Format($"collision={presenter.WalkCollision?.GetType().Name}; covered={presenter.GroundCoveredNodeCount}"));
+
+        var slabGeometry = composite?.Geometry.SampleGround(slabEye, up, token);
+        var slabFloor = composite?.SampleGround(slabEye, up, token);
+        _trace.Check("covered-terrain-is-left-out-of-the-geometry",
+            composite is not null && slabGeometry is null && slabFloor is { } source && Math.Abs(source + below) <= 1e-3f,
+            Format($"geometry={slabGeometry}; floor={slabFloor}"));
+
+        var topGeometry = composite?.Geometry.SampleGround(topEye, up, token);
+        var topFloor = composite?.SampleGround(topEye, up, token);
+        _trace.Check("cube-top-within-the-step-wins-over-the-ground",
+            topGeometry is { } top && Math.Abs(top - cubeTop) <= 1e-3f && topFloor is { } chosen &&
+            Math.Abs(chosen - cubeTop) <= 1e-3f,
+            Format($"geometry={topGeometry}; floor={topFloor}; top={cubeTop}"));
+
+        var face = WorldViewerProbeSource.LayeredScenePoint(-Vector3.UnitX).X;
+        var expected = face - body.Radius - walkEye.X - body.ContactOffset;
+        var move = composite?.ResolveHorizontal(walkEye, new Vector3(400, 0, 0), up, token);
+        _trace.Check("mesh-wall-on-terrain-stops-a-walk",
+            move is { } stop && Math.Abs(stop.X - expected) <= .01f && Math.Abs(stop.Y) <= 1e-3f &&
+            Math.Abs(stop.Z) <= 1e-3f,
+            Format($"move={move}; expected={expected}"));
+
+        var restored = await presenter.SetPresentationAsync(keep, token);
+        var restoredReady = await WaitUntilAsync(() => presenter is { IsReady: true, IsPreparing: false } &&
+                                                       ReferenceEquals(presenter.Presentation, keep));
+        var restoredCollision = presenter.WalkCollision;
+        var restoredCovered = presenter.GroundCoveredNodeCount;
+        var back = await SelectComboItemAsync(viewMode, Require<ComboBoxItem>("World.ViewMode.Map2D", viewMode));
+        _trace.Check("ground-composition-stage-returns-to-map",
+            restored && restoredReady && restoredCollision is not null and not CompositeCameraCollisionProvider &&
+            restoredCovered == 0 && back && _host.Mode == WorldViewerMode.Map2D,
+            Format($"restored={restored}; ready={restoredReady}; collision={restoredCollision?.GetType().Name}; covered={restoredCovered}; mode={_host.Mode}"));
+    }
+
+    /// <summary>The keep's presentation again, its document declaring a ground collision source over its terrain set.</summary>
+    /// <param name="keep">The keep's own presentation, which declares no collision.</param>
+    /// <param name="ground">The ground source.</param>
+    /// <returns>A presentation of the same entry, frame, content, start, motion and body.</returns>
+    private static WorldScenePresentation WithGroundCollision(WorldScenePresentation keep,
+        ICameraCollisionProvider ground)
+    {
+        var source = keep.Document;
+        var document = new WorldSceneDocument(source.Coordinates, source.WorldUp, source.Units, source.Bounds,
+            source.Legend)
+        {
+            Instances = source.Instances, Content = source.Content, StartPose = source.StartPose,
+            MotionOptions = source.MotionOptions, WalkBody = source.WalkBody,
+            GroundCollision = new WorldSceneGroundCollision(ground, WorldViewerProbeContent.TerrainSetId)
+        };
+        return new WorldScenePresentation(keep.Entry, document) { DescribeElement = keep.DescribeElement };
     }
 
     /// <summary>

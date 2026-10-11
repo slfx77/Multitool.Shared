@@ -1,0 +1,564 @@
+{
+  "date": "2026-10-11",
+  "components": [
+    "MIDI/SMAF bounded generated PCM",
+    "ATRAC3+ archived/renamed source conversion",
+    "Audio known-metadata search"
+  ],
+  "implementation": "Existing Shared snapshots, process inputs and filtering reused through NMT adapters; no Shared runtime changes",
+  "consumerIntegration": "Committed and compiled NMT source; exact recorded and clean working Shared pin unchanged",
+  "acceptance": "Focused portable and SMAF original-fixture evidence; native codec/GUI and release qualification remain open",
+  "sourceCommit": "9e668a2ce1e1f19ca5bd0ad4c8cf47d9fc2a79a6",
+  "sources": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/MidiAudio.cs",
+      "sha256": "850ce8ee232895294a27ff32e1dacd5d7edbb124e3e8281f93be20adda2ab5b1",
+      "candidateLFSourceSHA256": "850ce8ee232895294a27ff32e1dacd5d7edbb124e3e8281f93be20adda2ab5b1",
+      "normalizedEqual": true,
+      "portableCompiled": true,
+      "windowsCompiled": true,
+      "committedBlobSHA256": "4f672d103ed0430b93f16e5fbd6f776b9d605ee28150b1827fb234fd7223a451"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/SmafAudio.cs",
+      "sha256": "9cb044e40af9e7187a217bde5ec29c4ff5655cd093a6cdc0124ecbadcd2907d7",
+      "candidateLFSourceSHA256": "9cb044e40af9e7187a217bde5ec29c4ff5655cd093a6cdc0124ecbadcd2907d7",
+      "normalizedEqual": true,
+      "portableCompiled": true,
+      "windowsCompiled": true,
+      "committedBlobSHA256": "56e0f6e0c4f104cac4d45401eac584bc7f0717d40ade01ab0e9c6fd4c5d62315"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/SmafAudioSnapshotTests.cs",
+      "sha256": "2bb092cc1d2e914e6060cf54f332b07982d92f9cee19f906c17aaf0ea7e956f4",
+      "candidateLFSourceSHA256": "7d4b9f4cb5fbb0f04e6fd8e7b9b6ea1cf6b29c40830ec465454710a1ee3e5af5",
+      "normalizedEqual": true,
+      "portableCompiled": true,
+      "windowsCompiled": false,
+      "committedBlobSHA256": "7d4b9f4cb5fbb0f04e6fd8e7b9b6ea1cf6b29c40830ec465454710a1ee3e5af5"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/At3Decoder.cs",
+      "sha256": "da3024bd3f2ee8a0573ffc6d3bb3698a5017c059057fdce9b394a14811ccf56a",
+      "candidateLFSourceSHA256": "da3024bd3f2ee8a0573ffc6d3bb3698a5017c059057fdce9b394a14811ccf56a",
+      "normalizedEqual": true,
+      "portableCompiled": true,
+      "windowsCompiled": true,
+      "committedBlobSHA256": "14788646213fbc67778a534f15a134ee06d8cc501eb69cec1cb962fed45428a3"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs",
+      "sha256": "f45f62f51031527e6c629c0a318af9287acf94a697584947a073926328cf6adb",
+      "candidateLFSourceSHA256": "f45f62f51031527e6c629c0a318af9287acf94a697584947a073926328cf6adb",
+      "normalizedEqual": true,
+      "portableCompiled": true,
+      "windowsCompiled": true,
+      "committedBlobSHA256": "9f9c76a2878df16cde0626f82655985bb536a2d2a231843b5ffea00d45a73635"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs",
+      "sha256": "9613372d50e60cfd7fd138f1fe82dbe63436371bd63701832b0b5e268fb1714f",
+      "candidateLFSourceSHA256": "4241e4dbbec4b31e3c7bd4c862938639564d49fdd51c2c850150e44e4c9817cf",
+      "normalizedEqual": true,
+      "portableCompiled": false,
+      "windowsCompiled": true,
+      "committedBlobSHA256": "4241e4dbbec4b31e3c7bd4c862938639564d49fdd51c2c850150e44e4c9817cf"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/At3SourceConversionTests.cs",
+      "sha256": "3b610823028fd0305877c4ac8381a404e2164afc1a573fe48f578eedbd5bff8a",
+      "candidateLFSourceSHA256": "e69933f6b5bd266be5beedbed8a8d754e8fb16aeeac217c9be10603b4ac2bb86",
+      "normalizedEqual": true,
+      "portableCompiled": true,
+      "windowsCompiled": false,
+      "committedBlobSHA256": "e69933f6b5bd266be5beedbed8a8d754e8fb16aeeac217c9be10603b4ac2bb86"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/AudioBrowserPresentation.cs",
+      "sha256": "866d1694d354c1ec8a44a242ca8519989fb81a2d702416a7fe8e40e39502dabc",
+      "candidateLFSourceSHA256": "866d1694d354c1ec8a44a242ca8519989fb81a2d702416a7fe8e40e39502dabc",
+      "normalizedEqual": true,
+      "portableCompiled": false,
+      "windowsCompiled": true,
+      "committedBlobSHA256": "704fc306f3a70d995f4b927473066e17bde8a7e8935524c040b345f68fdcd287"
+    }
+  ],
+  "inheritedStagingPreserved": true,
+  "readmePreserved": true,
+  "exactSharedPin": "7f043f9a6e3964c86db6611feeb21b2505978022",
+  "portableReleaseFull": {
+    "receipt": "TestOutput/nmt-midi-smaf-snapshot-20261011/NmtPortableTestsFull.json",
+    "exitCode": 0,
+    "seconds": 277.3457722,
+    "inputsUnchanged": true,
+    "warnings": 929,
+    "errors": 0,
+    "compiledInputs": [
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\MidiAudio.cs",
+        "sha256": "850ce8ee232895294a27ff32e1dacd5d7edbb124e3e8281f93be20adda2ab5b1"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\SmafAudio.cs",
+        "sha256": "9cb044e40af9e7187a217bde5ec29c4ff5655cd093a6cdc0124ecbadcd2907d7"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\SmafAudioSnapshotTests.cs",
+        "sha256": "2bb092cc1d2e914e6060cf54f332b07982d92f9cee19f906c17aaf0ea7e956f4"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\At3Decoder.cs",
+        "sha256": "da3024bd3f2ee8a0573ffc6d3bb3698a5017c059057fdce9b394a14811ccf56a"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AudioConversionOperation.cs",
+        "sha256": "f45f62f51031527e6c629c0a318af9287acf94a697584947a073926328cf6adb"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\AudioConverterTabOperations.cs",
+        "sha256": "9613372d50e60cfd7fd138f1fe82dbe63436371bd63701832b0b5e268fb1714f"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\At3SourceConversionTests.cs",
+        "sha256": "3b610823028fd0305877c4ac8381a404e2164afc1a573fe48f578eedbd5bff8a"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\FluidSynthMidiRenderer.cs",
+        "sha256": "86348ea3e772ac8c1b79f89f8d5b543c57b5445585918343d530fa8ab4ddcf79"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\SmafPortableFmRenderer.cs",
+        "sha256": "911d7858e06a912cf44bd8091b7ac0a6c6f9352bc712c26cd3c67c7ee59910e3"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AudioSourceInput.cs",
+        "sha256": "3646496bb353e892c9306dcca6d8dbaa43838493d3271d89e18e7190110c5bb7"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\BinaryIO\\TransactionalOutputFile.cs",
+        "sha256": "071a58ea722e86d390e5f6d9ad0ca31736519b5811eb404b2c13c42311ac108e"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\BinaryIO\\WavWriter.cs",
+        "sha256": "bc9750cb0e5c46711c627aa2a14c22d48ed1db81a820c988761e88125e20035e"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\IO\\SeekableInputSnapshot.cs",
+        "sha256": "af74d909d9d25ff132c0e36d5d34eb6662c74e5c9e1282a4e8bbe38110d71eb4"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\StrictFfmpegAudioConverter.cs",
+        "sha256": "16e0f05809591dd03b89ebec71d6e3ba7d93d9c7a3bebc669bc1083d52edc53f"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\At3RiffPlaybackWindow.cs",
+        "sha256": "5dcb65a77dc2cb248cf138a185bee24d1c1745d883621f99e79b6a4878faa2e8"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AudioSourceReadStream.cs",
+        "sha256": "3c44a3d4c62d1110c079a2f6a8f9a7cdfb4906d3909230b8272e99cf41fccb11"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\BinaryIO\\RiffWaveReader.cs",
+        "sha256": "2c00a0c7f89f72d923afea33a17fe22e37f9cdc9821ec11557bca2e534fc72b1"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\Processes\\MediaProcessInputFile.cs",
+        "sha256": "f5f461ffddc9f093fdb6f56684b9db7cbfa88a4850561203d2efffb234fd4a48"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\WavePassThroughTestSource.cs",
+        "sha256": "17e5d9a44768884712a09e00bae52286a5739d78c99c6be4bd7a34d1e835d802"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\WavePassThroughTestStream.cs",
+        "sha256": "1b20ce09a58ae882af19a2ab74ae019fffd553801dd99aec8ac6409094c4631a"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\WavePassThroughTestData.cs",
+        "sha256": "a3825ce49092889c2c80be2418190d03a2679ebf87082ecc04acb06bbb87039d"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Video\\VideoConversionTestDirectory.cs",
+        "sha256": "e54f9d902dfe73830164a4dbc8bfe9a76d24eb21c90f748f15014f13cb93ec11"
+      }
+    ],
+    "payloads": [
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\x64\\Release\\net10.0\\NeversoftMultitool.dll",
+        "sha256": "6eb70ad8ae963f6f01d32f2a9b1e58262cc5afda40dc926b50b72610384312be"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\x64\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+        "sha256": "3e9bbe464ba69e3ba95511f4c482bf6addff530e85259f338a81adb994da7c67"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "f28059c87b7a8d51120bab9632c235a88c0ecfcccab23f0596a38540a1e0005c"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+        "sha256": "f8c2edce0d731a3033e82cd17d0cf53bf970ea7dbd10448b574a7a2368a23880"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+        "sha256": "34e02678b50b75eb2db7f89f86991295ede0f14e200b4bd5e4a758095057dd95"
+      }
+    ]
+  },
+  "windowsAppOnlyReleaseFull": {
+    "receipt": "TestOutput/nmt-midi-smaf-snapshot-20261011/NmtWindowsFull.json",
+    "exitCode": 0,
+    "seconds": 233.8681855,
+    "inputsUnchanged": true,
+    "warnings": 334,
+    "errors": 0,
+    "compiledInputs": [
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\MidiAudio.cs",
+        "sha256": "850ce8ee232895294a27ff32e1dacd5d7edbb124e3e8281f93be20adda2ab5b1"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\SmafAudio.cs",
+        "sha256": "9cb044e40af9e7187a217bde5ec29c4ff5655cd093a6cdc0124ecbadcd2907d7"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\SmafAudioSnapshotTests.cs",
+        "sha256": "2bb092cc1d2e914e6060cf54f332b07982d92f9cee19f906c17aaf0ea7e956f4"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\At3Decoder.cs",
+        "sha256": "da3024bd3f2ee8a0573ffc6d3bb3698a5017c059057fdce9b394a14811ccf56a"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AudioConversionOperation.cs",
+        "sha256": "f45f62f51031527e6c629c0a318af9287acf94a697584947a073926328cf6adb"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\AudioConverterTabOperations.cs",
+        "sha256": "9613372d50e60cfd7fd138f1fe82dbe63436371bd63701832b0b5e268fb1714f"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\At3SourceConversionTests.cs",
+        "sha256": "3b610823028fd0305877c4ac8381a404e2164afc1a573fe48f578eedbd5bff8a"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\AudioBrowserPresentation.cs",
+        "sha256": "866d1694d354c1ec8a44a242ca8519989fb81a2d702416a7fe8e40e39502dabc"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\FluidSynthMidiRenderer.cs",
+        "sha256": "86348ea3e772ac8c1b79f89f8d5b543c57b5445585918343d530fa8ab4ddcf79"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\SmafPortableFmRenderer.cs",
+        "sha256": "911d7858e06a912cf44bd8091b7ac0a6c6f9352bc712c26cd3c67c7ee59910e3"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AudioSourceInput.cs",
+        "sha256": "3646496bb353e892c9306dcca6d8dbaa43838493d3271d89e18e7190110c5bb7"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\BinaryIO\\TransactionalOutputFile.cs",
+        "sha256": "071a58ea722e86d390e5f6d9ad0ca31736519b5811eb404b2c13c42311ac108e"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\BinaryIO\\WavWriter.cs",
+        "sha256": "bc9750cb0e5c46711c627aa2a14c22d48ed1db81a820c988761e88125e20035e"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\IO\\SeekableInputSnapshot.cs",
+        "sha256": "af74d909d9d25ff132c0e36d5d34eb6662c74e5c9e1282a4e8bbe38110d71eb4"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\StrictFfmpegAudioConverter.cs",
+        "sha256": "16e0f05809591dd03b89ebec71d6e3ba7d93d9c7a3bebc669bc1083d52edc53f"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\At3RiffPlaybackWindow.cs",
+        "sha256": "5dcb65a77dc2cb248cf138a185bee24d1c1745d883621f99e79b6a4878faa2e8"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AudioSourceReadStream.cs",
+        "sha256": "3c44a3d4c62d1110c079a2f6a8f9a7cdfb4906d3909230b8272e99cf41fccb11"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\BinaryIO\\RiffWaveReader.cs",
+        "sha256": "2c00a0c7f89f72d923afea33a17fe22e37f9cdc9821ec11557bca2e534fc72b1"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\Processes\\MediaProcessInputFile.cs",
+        "sha256": "f5f461ffddc9f093fdb6f56684b9db7cbfa88a4850561203d2efffb234fd4a48"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\WavePassThroughTestSource.cs",
+        "sha256": "17e5d9a44768884712a09e00bae52286a5739d78c99c6be4bd7a34d1e835d802"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\WavePassThroughTestStream.cs",
+        "sha256": "1b20ce09a58ae882af19a2ab74ae019fffd553801dd99aec8ac6409094c4631a"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\WavePassThroughTestData.cs",
+        "sha256": "a3825ce49092889c2c80be2418190d03a2679ebf87082ecc04acb06bbb87039d"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Video\\VideoConversionTestDirectory.cs",
+        "sha256": "e54f9d902dfe73830164a4dbc8bfe9a76d24eb21c90f748f15014f13cb93ec11"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\AudioBrowserTile.cs",
+        "sha256": "59d37f78c27a268db6facd2b9f937dea34b3dc149ddc051c83b6f10dfde47412"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\AudioBrowserThumbnailProducer.cs",
+        "sha256": "50d6a358f86ca040a5ecc1f3f6edb4bf0e2acf0eea17d48512aae5ff7e87baa1"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Browsing\\BrowserFilterController.cs",
+        "sha256": "02de93a97443189a008f3c0060eb6efd6b29e6e904924d02d260ed24b39f8964"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Images\\ThumbnailTile.cs",
+        "sha256": "8ef837192dc2322926278391513bcdb58c5d7d82b6161b6b6e993c306d02b601"
+      }
+    ],
+    "payloads": [
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+        "sha256": "55dc2a013a0768a2124c43349d56950e28cb55ffa7a8b721ddd0f731113f69a8"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+        "sha256": "f28059c87b7a8d51120bab9632c235a88c0ecfcccab23f0596a38540a1e0005c"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+        "sha256": "f8c2edce0d731a3033e82cd17d0cf53bf970ea7dbd10448b574a7a2368a23880"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+        "sha256": "34e02678b50b75eb2db7f89f86991295ede0f14e200b4bd5e4a758095057dd95"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "sha256": "597b19b695a29056f79b24a8554a7f4ef98627f0095ed13b7442a48b9434af3d"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+        "sha256": "0d334c45e2083644fcdcc822552495fbb36bd01077b260a4522212c687f31c4b"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+        "sha256": "e40c0fd778b4b2c1533b61e58f542dedbda7207323d17f6843be6953d952bbf4"
+      }
+    ]
+  },
+  "windowsReferencesUnchanged": true,
+  "windowsReferencesBefore": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+      "sha256": "f28059c87b7a8d51120bab9632c235a88c0ecfcccab23f0596a38540a1e0005c"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+      "sha256": "f8c2edce0d731a3033e82cd17d0cf53bf970ea7dbd10448b574a7a2368a23880"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "34e02678b50b75eb2db7f89f86991295ede0f14e200b4bd5e4a758095057dd95"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "sha256": "597b19b695a29056f79b24a8554a7f4ef98627f0095ed13b7442a48b9434af3d"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+      "sha256": "0d334c45e2083644fcdcc822552495fbb36bd01077b260a4522212c687f31c4b"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+      "sha256": "e40c0fd778b4b2c1533b61e58f542dedbda7207323d17f6843be6953d952bbf4"
+    }
+  ],
+  "focusedTests": {
+    "tests": [
+      {
+        "name": "SmafSnapshot",
+        "exitCode": 0,
+        "seconds": 9.8394041,
+        "filter": "*SmafAudioSnapshotTests",
+        "minimumExpected": 2,
+        "testPayloadSHA256": "3e9bbe464ba69e3ba95511f4c482bf6addff530e85259f338a81adb994da7c67",
+        "payloadUnchanged": true,
+        "total": 2,
+        "failed": 0,
+        "succeeded": 2,
+        "skipped": 0,
+        "logSha256": "a121e4edcff6d939c22077426d40695bab79aab69e455570ed50f61e41009d1b"
+      },
+      {
+        "name": "At3Source",
+        "exitCode": 0,
+        "seconds": 4.6631968,
+        "filter": "*At3SourceConversionTests",
+        "minimumExpected": 7,
+        "testPayloadSHA256": "3e9bbe464ba69e3ba95511f4c482bf6addff530e85259f338a81adb994da7c67",
+        "payloadUnchanged": true,
+        "total": 7,
+        "failed": 0,
+        "succeeded": 7,
+        "skipped": 0,
+        "logSha256": "766a37de56311fc02f176192a827f79661e19def22a672f3c6e96fa773fc42ac"
+      },
+      {
+        "name": "MidiAnchors",
+        "exitCode": 0,
+        "seconds": 7.7416929,
+        "filter": "*MidiAudioTests",
+        "minimumExpected": 1,
+        "testPayloadSHA256": "3e9bbe464ba69e3ba95511f4c482bf6addff530e85259f338a81adb994da7c67",
+        "payloadUnchanged": true,
+        "total": 7,
+        "failed": 0,
+        "succeeded": 6,
+        "skipped": 1,
+        "logSha256": "04dda0e21f663839acfc0dbbaca791e1663cafb3fed598b2cc6089fc56f30883"
+      },
+      {
+        "name": "SmafAnchors",
+        "exitCode": 9,
+        "seconds": 3.2358673,
+        "filter": "*SmafAudioTests",
+        "minimumExpected": 1,
+        "testPayloadSHA256": "3e9bbe464ba69e3ba95511f4c482bf6addff530e85259f338a81adb994da7c67",
+        "payloadUnchanged": true,
+        "total": 6,
+        "failed": 0,
+        "succeeded": 0,
+        "skipped": 6,
+        "logSha256": "50c02ba58526e1adaced4e8360a49750473fcce656662f68cf9709815ff3601f"
+      },
+      {
+        "name": "SmafAnchorsExplicit",
+        "exitCode": 0,
+        "seconds": 4.4233369,
+        "filter": "*SmafAudioTests",
+        "minimumExpected": 6,
+        "testPayloadSHA256": "3e9bbe464ba69e3ba95511f4c482bf6addff530e85259f338a81adb994da7c67",
+        "payloadUnchanged": true,
+        "total": 6,
+        "failed": 0,
+        "succeeded": 6,
+        "skipped": 0,
+        "logSha256": "e89447caef188ad7c5b7dd2644ccdfcef4e4d20b510bba3e38c1f81d57584fdd"
+      },
+      {
+        "name": "SmafAnalytic",
+        "exitCode": 0,
+        "seconds": 2.6257749,
+        "filter": "*SmafPortableFmAnalyticTests",
+        "minimumExpected": 1,
+        "testPayloadSHA256": "3e9bbe464ba69e3ba95511f4c482bf6addff530e85259f338a81adb994da7c67",
+        "payloadUnchanged": true,
+        "total": 5,
+        "failed": 0,
+        "succeeded": 5,
+        "skipped": 0,
+        "logSha256": "12f47e4f55b744be7e57df2ad50161cf3633bd2e01f0bae2705459630de0343f"
+      },
+      {
+        "name": "At3Anchors",
+        "exitCode": 0,
+        "seconds": 2.4580405,
+        "filter": "*At3DecoderTests",
+        "minimumExpected": 1,
+        "testPayloadSHA256": "3e9bbe464ba69e3ba95511f4c482bf6addff530e85259f338a81adb994da7c67",
+        "payloadUnchanged": true,
+        "total": 4,
+        "failed": 0,
+        "succeeded": 4,
+        "skipped": 0,
+        "logSha256": "dd2b7f29b54ef7b0bd905b2d867e93279cb7710e46e083c200d6f699908af1c1"
+      },
+      {
+        "name": "At3ConversionAnchors",
+        "exitCode": 0,
+        "seconds": 4.4484101,
+        "filter": "*At3DecoderConversionTests",
+        "minimumExpected": 1,
+        "testPayloadSHA256": "3e9bbe464ba69e3ba95511f4c482bf6addff530e85259f338a81adb994da7c67",
+        "payloadUnchanged": true,
+        "total": 78,
+        "failed": 0,
+        "succeeded": 66,
+        "skipped": 12,
+        "logSha256": "6f6a6b25a11d575a83dd5e090fa4938ca45ae13c3d79e7108ea97b7a33214b8d"
+      },
+      {
+        "name": "OperationAnchors",
+        "exitCode": 0,
+        "seconds": 2.6557649,
+        "filter": "*AudioConversionOperationTests",
+        "minimumExpected": 1,
+        "testPayloadSHA256": "3e9bbe464ba69e3ba95511f4c482bf6addff530e85259f338a81adb994da7c67",
+        "payloadUnchanged": true,
+        "total": 11,
+        "failed": 0,
+        "succeeded": 11,
+        "skipped": 0,
+        "logSha256": "e4fe2157c22ee6ff5cc9314a65727ae693182fdcfba21a956df56903cfb41415"
+      },
+      {
+        "name": "CancellationAnchors",
+        "exitCode": 0,
+        "seconds": 2.3702459,
+        "filter": "*CompressedAudioCancellationTests",
+        "minimumExpected": 1,
+        "testPayloadSHA256": "3e9bbe464ba69e3ba95511f4c482bf6addff530e85259f338a81adb994da7c67",
+        "payloadUnchanged": true,
+        "total": 17,
+        "failed": 0,
+        "succeeded": 17,
+        "skipped": 0,
+        "logSha256": "6506a7ee401321682332dbcf72c89dc82a0a4860ff534825c51a93e6251e22da"
+      }
+    ],
+    "successfulPassingChecks": 124,
+    "failedTests": 0,
+    "remainingExplicitCases": 13,
+    "originalGuardFailurePreserved": "SmafAnchors explicit off: zero run, six skipped, exit9; corrected unchanged bounded class is SmafAnchorsExplicit."
+  },
+  "testPayloadSHA256": "3e9bbe464ba69e3ba95511f4c482bf6addff530e85259f338a81adb994da7c67",
+  "scopeDistinction": "Portable gate compiled Core/tests from seven-path audio marker; App/**/*.cs is excluded. Windows gate compiled five runtime paths from eight-path marker with BuildProjectReferences=false and six unchanged qualified Shared references. Two tests are not Windows application compile inputs.",
+  "scopedIntroducedDiagnostics": 0,
+  "scopedWarnings": 0,
+  "review": "Changed C# source, native subscription/dispatch lifecycle, input ownership, compatibility and publication review found no introduced blocker. No XAML change or native interaction execution.",
+  "behavior": {
+    "MIDI/SMAF": "Existing synthesis, limits, quantization, output names/notices/schema, complete preflight, WAV-then-JSON publication and successful WAV retention stay. PCM is generated to bounded delete-on-close Shared snapshots rather than whole MemoryStreams; MIDI uses the same-read PCM hash. Failed snapshot retirement preserves original exception, retry owner and confirmed result.",
+    "maximumLogicalPcmBytes": {
+      "MIDI": 63504000,
+      "SMAF": 138240000
+    },
+    "ATRAC3+": "Existing bounded metadata and exact fact/delay/loop trimming reused by unprepared nonphysical/renamed routes. Prepared and same-stem physical paths retain prior behavior. Caller retains source leases; cursor closes before decoder and private input survives publication. Source/error/cancellation/protection use existing StrictFfmpegAudioConverter.",
+    "search": "Existing audio filter searches already-known complete metadata and coalesces reprojection on exact retained tile MediaMetadata publication; unsubscribe before tile disposal. No eager decoding, focus/check/player/source owner change."
+  },
+  "compatibilityBoundaries": [
+    "Other RIFF codec fallback still buffers the encoded file and retains permissive layout admission, including metadata beyond 8 KiB.",
+    "AT3 source staging now precedes format validation in private input.bin; temporary location and scratch-I/O failure ordering differ from unchanged byte route.",
+    "Original archive >int.MaxValue guard/message stays; tiny former array-allocation interval above Array.MaxLength is not qualified for identical failure text.",
+    "Shared process-input ordinary-result retirement remains inherited best-effort diagnostics, not retry-owner recovery.",
+    "Encoded scores/manifests/native renderer allocations retain existing limits; this does not claim all synthesis is bounded."
+  ],
+  "remainingChecks": [
+    "One explicit native/reference MIDI case and 12 wider ATRAC corpus cases were not run.",
+    "Actual FluidSynth/ATRAC decoder and archived native playback/codec recovery, metadata arrival/search/language/source replacement, and GUI retirement remain open.",
+    "Injected snapshot cleanup-fault qualification and broader storage/performance/platform/release checks remain open."
+  ],
+  "historicalReceipts": [
+    "TestOutput/nmt-midi-smaf-snapshot-20261011/applied-audio-only.json",
+    "TestOutput/nmt-midi-smaf-snapshot-20261011/applied-nmt.json",
+    "TestOutput/nmt-at3-source-draft-20261011/manifest.json",
+    "TestOutput/nmt-audio-metadata-search-draft-20261011/manifest.json"
+  ]
+}

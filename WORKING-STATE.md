@@ -44,8 +44,27 @@ release acceptance remain open.
 [WAV evidence](docs/validation/nmt-pcm-wave-export-20261010.json),
 [pan evidence](docs/validation/nmt-scroll-pan-20261010.json).
 
-**Active files:** next MIDI/SMAF bounded-PCM draft remains unapplied/unclaimed.
-NMT source/handoff `2a257502`/`adf07f5e`; Shared canonical `39cd8ef1`.
+**Audio buffering and metadata-search checkpoint (October 11):** NMT
+`9e668a2c` reuses existing Shared generated snapshots, process input and filtering;
+exact clean `7f043f9a` stays. MIDI/SMAF remove whole-PCM MemoryStreams, keeping
+synthesis, limits, hashes, preflight, WAV/JSON order and publication failures.
+Archived/renamed ATRAC3+ retains exact fact/delay/loops without an encoded array;
+prepared/physical routes and other-codec fallback remain. Search includes already-known
+metadata and refreshes on its arrival without decoding hidden assets or changing selection.
+Full portable929/0 and App-only Windows334/0 pass with fixed committed source,
+six unchanged Shared references and zero changed-file findings. The nine new
+checks plus115 unchanged anchors pass (124 total); six SMAF original-fixture checks
+required explicit opt-in after an initial six-skipped/exit9 receipt, retained.
+One MIDI and12 broader ATRAC explicit cases remain unrun. Native playback/search,
+injected cleanup faults, inherited best-effort process-input retirement, deferred
+AWE, fidelity, quality, platforms and release acceptance remain open.
+[Evidence](docs/validation/nmt-audio-source-buffering-20261011.json).
+
+**Active files:** No NMT production file is currently claimed after the audio checkpoint.
+Next: apply the reviewed texture-browser shutdown retry repair. Its one-file
+proposal is frozen in TestOutput/nmt-texture-browser-retirement-draft-20261011
+and remains unapplied pending its claim. Source/handoff `9e668a2c`/`e7561861`;
+canonical Shared runtime and consumer pins remain unchanged.
 
 **Window progress checkpoint (October 10):** NMT `2d7da1b3` adopts Shared's
 window-owned controller through exact pin `a5e160b0`. Shared runtime `66eb51c8`
@@ -61,8 +80,7 @@ type and test-encoding failures remain in the receipt, alongside one narrow S387
 exception for observable cleanup errors. Actual native interaction remains open.
 [Evidence](docs/validation/nmt-window-progress-20261010.json).
 
-Next: checkpoint the affected WAV/pan consumer gate, then remove whole-PCM
-MIDI/SMAF buffering through existing Shared snapshots. Deferred AWE, full M1-M6/TB1-TB6,
+Next: texture-browser shutdown retry, then remaining adapter integration. Deferred AWE, full M1-M6/TB1-TB6,
 fidelity, quality, platforms and release acceptance remain open.
 
 **Earlier source-opening/navigation checkpoint (October 10):** NMT `9dfe0b26` injects

@@ -10,6 +10,20 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Output-folder picker checkpoint (October 10):** NMT `735f9b7d` uses the existing
+window-scoped service in Bitmap, Audio, Video, Texture and Scripts callbacks. Original stock
+filters, dismissal/failure behavior, manual destinations and captured jobs remain. Missing
+configuration or disposal prevents opening; late results cannot update a disposed pane.
+App-only Release Full Windows passes with 335 warnings/0 errors, five fixed sources and six
+unchanged references; six inherited scoped warning signatures and zero introduced signatures.
+Scoped WinUI review found no introduced blocker. Exact clean Shared `8719c12c` stays.
+[Evidence](docs/validation/nmt-window-output-pickers-20261010.json). Native picker/window ownership, dismissal, shutdown and active-job
+interaction remain open. Next: model/map destination and input/source-navigation adapters.
+Animation save pickers remain unchanged: the legacy picker creates an empty selected file,
+while Shared returns only a path; GBA clips write suffixed files rather than the chosen base.
+Preserve or explicitly repair that behavior before substitution. Deferred AWE and full
+M1-M6/TB1-TB6/fidelity/quality/platform/release remain open.
+
 **Scripts workspace checkpoint (October 10):** NMT `2bfc4082` adopts the existing
 pinned Shared BrowserWorkspace. All 20 original named controls, file/node/property content,
 1*/1*/1.2* widths, minima and both splitter IDs remain. The node toolbar stays in the
@@ -20,8 +34,7 @@ App-only Release Full Windows passes with 335 warnings/0 errors, two fixed sourc
 six unchanged references and zero scoped or introduced warning signatures. Scoped WinUI
 review found no introduced blocker. Exact clean Shared `8719c12c` stays.
 [Evidence](docs/validation/nmt-shared-script-layout-20261010.json). Native layout/keyboard/focus/source/reference/export/language
-interaction remains open. Next: finish window-scoped picker adoption; preserve independent
-recovery inputs. Deferred AWE and full M1-M6/TB1-TB6/fidelity/quality/platform/release remain open.
+interaction remains open. Output-folder picker adoption is recorded above. Deferred AWE and full M1-M6/TB1-TB6/fidelity/quality/platform/release remain open.
 
 **Bitmap/Texture workspace checkpoint (October 10):** NMT `b0ee2a90` adopts the
 existing pinned Shared BrowserWorkspace. All 40 original named controls/body content,

@@ -10,7 +10,25 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint — failed mesh-input retirement:** Canonical NMT `03911c50`
+**Current checkpoint — raw nested archive cursors:** Canonical NMT `c8dab191`
+uses the existing Shared disk snapshot instead of an entry-sized managed clone in
+raw `BufferArchiveFileSystem.OpenRead`. Exact ranges, occurrences, stored extents,
+mutation isolation and companion precedence remain. Full Release portable
+runtime314/0, App-only Windows334/0 and Tests-only620/0 pass;145 affected checks
+pass, including18 new cases and three existing corpus compatibility cases, with
+zero changed-file findings. Fixed source/payload correspondence is recorded.
+An 8 MiB fixture allocated8,568 managed bytes when opened versus8,388,696 for
+the original clone; opening took13.914 ms versus3.510 ms. Private temporary disk
+and copy/hash latency remain; parent containers and explicit array APIs remain
+buffered. Four claims are released; exact clean `7f043f9a`, Shared runtime and
+inherited index/README remain. Next: owner-authorized native retry, without
+bypassing native drainage; Bethesda offered its tool adapters at `cc41cccd`.
+Native/storage-fault/global-memory/quality/platform/release and M1-M6/TB1-TB6
+acceptance remain open. No GUI, WSL, publication or peer renderer edit.
+[Evidence](docs/validation/nmt-buffer-raw-snapshot-20261011.json),
+[consumer contract](../NeversoftMultitool/docs/formats/buffered-archive-streams.md).
+
+**Previous checkpoint — failed mesh-input retirement:** Canonical NMT `03911c50`
 integrates `AssetInputRetirement.cs`, original audio projection, DDX preparation,
 preview workers, thumbnail root transfer and Models/Levels batch/PNG/GIF exports.
 Existing ordered owners retain failed prerequisites before the original source

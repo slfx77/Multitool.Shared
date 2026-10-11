@@ -10,7 +10,31 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint - NMT validated JAR entry streaming:** NMT `ddd5cdcf`
+**Current checkpoint - NMT extraction and archived-video input:** NMT `a0526745`
+uses exact clean Shared `37bf7f6b`, unchanged. Public JAR extraction preflights
+through bounded copy/CRC validation and publishes complete files through existing
+Shared snapshots/staged export. Archived SFD/Bink conversion reuses Shared
+process-input ownership and the existing path converter, preserving original
+names, audio maps, progress, cancellation and completed results. Cleanup failures
+retain ordered owners and the primary error. One operation implementation serves
+the existing GUI and CLI routes; no new codec or playback owner was introduced.
+
+All 61 affected checks pass, 28 new. Final Full portable 928/0 and App-only
+Windows 333/0 have no changed-file findings. Thirteen initial findings were
+repaired; test helpers are in matching files. Six committed built inputs and
+18 qualified references match. Inherited staging, READMEs, pin and raw peer
+suffix remain preserved. Four closed logs compress losslessly from 1,737,589
+to 59,833 bytes. [Source-bound evidence](docs/validation/nmt-jar-media-20261011.json).
+
+No source claim remains after this checkpoint. Next: use existing streaming
+audio operations where CLI disambiguated stems and physical ADX/AT3/uncued KAT
+callers still supply encoded arrays. This candidate is read-only and unclaimed.
+Native GUI/real-codec/storage-fault acceptance, inherited source reconciliation,
+deferred AWE/fidelity/BMT canonical handover/OTV and full M1-M6/TB1-TB6/quality/
+licensing/platform/release remain open. No Shared runtime/pin/peer/R6, GUI/GPU/WSL,
+routine backup/clone/worktree/payload evidence copy or public publication change.
+
+**Previous checkpoint - NMT validated JAR entry streaming:** NMT `ddd5cdcf`
 uses exact clean Shared `37bf7f6b`, unchanged. JAR member streams reuse Shared's
 bounded generated snapshot and the existing owning cursor. One copy/CRC routine
 serves the preserved array API and captured cursor. Original member identity,

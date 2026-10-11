@@ -1,0 +1,534 @@
+{
+  "component": "NMT bounded JAR extraction and archived SFD/Bink conversion input",
+  "requirements": [
+    "M3 shared executable processing, bounded input ownership and retained partial outputs",
+    "M6 scoped source-hashed review and diagnostics; global quality coverage remains open"
+  ],
+  "source": {
+    "repository": "C:\\dev\\Multitool\\NeversoftMultitool",
+    "branch": "migration/foundation-pin",
+    "commit": "a052674565f30ebf1b54d5b6594c9f55ce74bcc7",
+    "sharedPin": "37bf7f6b376cf96b230a7b570daa237fd82b68bc",
+    "sharedRuntimeChanged": false,
+    "inputs": [
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Archives/JarArchive.cs",
+        "sha256": "9b33225f425e8bc65134ee4ec317b110e358465466ede54a60ca9e22cef35b19"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/JarExtractionStreamingTests.cs",
+        "sha256": "783a439f0a49b58e07f43e80a97371eb128cac7eb18ca56698d534709ec3dd18"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Video/VideoConversionOperation.cs",
+        "sha256": "07bca794175fe60bf09926ef815009bb1767542065542a1723f183966f705525"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/EncodedVideoSourceStreamTests.cs",
+        "sha256": "77485bb34366c7fb37154572d199e685a5550e403a6eac5de3611b783ad64021"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/EncodedVideoTestSource.cs",
+        "sha256": "1802c8a77ee42bbfb94f4756a6601d6672314be7e9c088c6d6f38f6ab4a98d02"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/EncodedVideoTestCursor.cs",
+        "sha256": "f5d2cec0ffbd9da616a7cab493de49f187178e93b4b9d8d5f8e86a9da00ea524"
+      }
+    ],
+    "builtInputsMatchCommittedGitContent": true,
+    "qualifiedReferenceCount": 18
+  },
+  "implementation": {
+    "reuse": [
+      "JAR existing GetMember/CopyMember/CaptureEntry; preflight discards chunks to Stream.Null",
+      "Shared SeekableInputSnapshot and StagedStreamExport: validated capture precedes destination creation, then complete-file staged replacement",
+      "Shared MediaProcessInputFile and MediaInputOwner; existing SfdConverter path/probe/runner/publication"
+    ],
+    "preserved": [
+      "JAR member identity, naming, order, limits, original CRC/length errors, overwrite behavior and callback counts",
+      "Prior completed outputs after later failure/cancellation; final callback cancellation retains original return behavior",
+      "Original SFD/Bink default/planned stems, progress, token, audio mapping and conversion results",
+      "Source backend/lease remains borrowed; independent prepared input retained through process drainage",
+      "Loose conversion, game codecs, native playback and public array APIs unchanged"
+    ],
+    "deliberateRepairs": [
+      "JAR publication is cancellable and staged rather than File.WriteAllBytes; existing final output survives prepublication failure",
+      "Encoded archive transport moves from whole-array stdin to a protected seekable private file",
+      "New private input cleanup failures surface with retained ordered owners, primary exception and any completed result"
+    ],
+    "bounds": {
+      "variables": {
+        "E": "archive entries",
+        "P": "path characters",
+        "D": "path depth",
+        "N": "member/source bytes",
+        "C": "compressed decode work",
+        "K": "external converter, callbacks, filesystem/decoder costs"
+      },
+      "JarArchive.ExtractFiles": "Two bounded decode/CRC passes plus snapshot hashing/copying and staged publication: O(sum(N+C)+K) added I/O work; existing metadata/containment/reparse policy costs remain (prefix checks can be quadratic in individual path length). Metadata/plans O(E+total path storage); managed payload working buffers are fixed, external ZIP decoder costs separate; temporary disk up to snapshot+stage, O(largest N).",
+      "VideoConversionOperation.ConvertFromSource": "Existing format/name routing plus selected adapter cost; source/lease remains borrowed.",
+      "VideoConversionOperation.ConvertEncodedSourceAsync": "O(N+K) input preparation and converter/retirement costs, fixed 64 KiB copy buffers and small owner state; O(N) private disk with prior Array.MaxLength ceiling. No source metadata or seek requirement; legacy source/codec buffers remain explicit.",
+      "VideoConversionOperation.RetainInputFailure": "O(1) metadata/owner composition per fault; externally retained earlier error/owner references and result are not copied.",
+      "newTestCallables": "Bounded synthetic fixtures: tests/preparation/comparison scale with their authored fixture bytes and filesystem/runner callbacks; central-record fixture lookup scans package bytes. Test source construction/properties/open/dispose are O(1), cursor Read scales with requested returned bytes; no corpus enumeration. Hashes bind this scoped review, not repository-wide callable coverage."
+    }
+  },
+  "validation": {
+    "profile": "Release Full analyzers, existing locked assets/no restore, maintained coordinator; App-only Windows uses unchanged qualified references.",
+    "builds": [
+      {
+        "exitCode": 0,
+        "seconds": 243.85227430000668,
+        "warnings": 941,
+        "errors": 0,
+        "changedFileDiagnostics": [
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Video\\VideoConversionOperation.cs(207,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Video\\VideoConversionOperation.cs(208,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Archives\\JarArchive.cs(301,25): warning S1163: Refactor this code to not throw exceptions in finally blocks. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Archives\\JarArchive.cs(301,25): warning CA2219: Do not raise an exception from within a finally clause (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2219) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Video\\EncodedVideoSourceStreamTests.cs(109,28): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Video\\EncodedVideoSourceStreamTests.cs(129,9): warning S6966: Await CancelAsync instead. [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Video\\EncodedVideoSourceStreamTests.cs(308,37): warning CA1068: Method 'NeversoftMultitool.Tests.Core.Formats.Video.EncodedVideoSourceStreamTests.RunPathConverter(string, string, string, System.IProgress<double>?, System.Threading.CancellationToken, bool, System.Action<string>?)' should take CancellationToken as the last parameter (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1068) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Video\\EncodedVideoSourceStreamTests.cs(363,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Video\\EncodedVideoSourceStreamTests.cs(373,9): warning IDE0011: Add braces to 'for' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Video\\EncodedVideoSourceStreamTests.cs(477,13): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Video\\EncodedVideoSourceStreamTests.cs(482,13): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Video\\EncodedVideoSourceStreamTests.cs(501,17): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Video\\EncodedVideoSourceStreamTests.cs(418,13): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]"
+        ],
+        "inputsUnchanged": true,
+        "stagingPreserved": true,
+        "readmePreserved": true,
+        "referencesUnchanged": true,
+        "logSha256": "7442b84c4b59a1a0092e523832dfe7ab1f453aef3f355cbd8ef8b0293eaf67d8",
+        "phase": "portable",
+        "inputs": [
+          {
+            "path": "src/NeversoftMultitool/Core/Formats/Archives/JarArchive.cs",
+            "sha256": "3a680db19e1a681707e3635e492b3a9be091fd7f9ea0034ca5945946a2bab4c2"
+          },
+          {
+            "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/JarExtractionStreamingTests.cs",
+            "sha256": "783a439f0a49b58e07f43e80a97371eb128cac7eb18ca56698d534709ec3dd18"
+          },
+          {
+            "path": "src/NeversoftMultitool/Core/Formats/Video/VideoConversionOperation.cs",
+            "sha256": "0469dc2b30b5770b9c32bede53b394f225b03760c0b2382f98d4b050e113c7f0"
+          },
+          {
+            "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/EncodedVideoSourceStreamTests.cs",
+            "sha256": "c6ea93a797497046bc19f2bf3f59e57de1efa4d2b3955f8f0d17c1ac011eab90"
+          }
+        ],
+        "classification": {
+          "phase": "portable",
+          "inherited": [],
+          "introduced": [
+            {
+              "path": "src/NeversoftMultitool/Core/Formats/Archives/JarArchive.cs",
+              "line": 301,
+              "column": 25,
+              "kind": "warning",
+              "code": "S1163",
+              "message": "Refactor this code to not throw exceptions in finally blocks."
+            },
+            {
+              "path": "src/NeversoftMultitool/Core/Formats/Archives/JarArchive.cs",
+              "line": 301,
+              "column": 25,
+              "kind": "warning",
+              "code": "CA2219",
+              "message": "Do not raise an exception from within a finally clause (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2219)"
+            },
+            {
+              "path": "src/NeversoftMultitool/Core/Formats/Video/VideoConversionOperation.cs",
+              "line": 207,
+              "column": 9,
+              "kind": "warning",
+              "code": "IDE0011",
+              "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)"
+            },
+            {
+              "path": "src/NeversoftMultitool/Core/Formats/Video/VideoConversionOperation.cs",
+              "line": 208,
+              "column": 9,
+              "kind": "warning",
+              "code": "IDE0011",
+              "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)"
+            },
+            {
+              "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/EncodedVideoSourceStreamTests.cs",
+              "line": 109,
+              "column": 28,
+              "kind": "warning",
+              "code": "IDE0011",
+              "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)"
+            },
+            {
+              "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/EncodedVideoSourceStreamTests.cs",
+              "line": 129,
+              "column": 9,
+              "kind": "warning",
+              "code": "S6966",
+              "message": "Await CancelAsync instead."
+            },
+            {
+              "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/EncodedVideoSourceStreamTests.cs",
+              "line": 308,
+              "column": 37,
+              "kind": "warning",
+              "code": "CA1068",
+              "message": "Method 'NeversoftMultitool.Tests.Core.Formats.Video.EncodedVideoSourceStreamTests.RunPathConverter(string, string, string, System.IProgress<double>?, System.Threading.CancellationToken, bool, System.Action<string>?)' should take CancellationToken as the last parameter (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1068)"
+            },
+            {
+              "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/EncodedVideoSourceStreamTests.cs",
+              "line": 363,
+              "column": 9,
+              "kind": "warning",
+              "code": "IDE0011",
+              "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)"
+            },
+            {
+              "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/EncodedVideoSourceStreamTests.cs",
+              "line": 373,
+              "column": 9,
+              "kind": "warning",
+              "code": "IDE0011",
+              "message": "Add braces to 'for' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)"
+            },
+            {
+              "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/EncodedVideoSourceStreamTests.cs",
+              "line": 477,
+              "column": 13,
+              "kind": "warning",
+              "code": "IDE0011",
+              "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)"
+            },
+            {
+              "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/EncodedVideoSourceStreamTests.cs",
+              "line": 482,
+              "column": 13,
+              "kind": "warning",
+              "code": "IDE0011",
+              "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)"
+            },
+            {
+              "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/EncodedVideoSourceStreamTests.cs",
+              "line": 501,
+              "column": 17,
+              "kind": "warning",
+              "code": "IDE0011",
+              "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)"
+            },
+            {
+              "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/EncodedVideoSourceStreamTests.cs",
+              "line": 418,
+              "column": 13,
+              "kind": "warning",
+              "code": "IDE0011",
+              "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)"
+            }
+          ]
+        }
+      },
+      {
+        "exitCode": 0,
+        "seconds": 215.7225560999941,
+        "warnings": 928,
+        "errors": 0,
+        "changedFileDiagnostics": [],
+        "inputsUnchanged": true,
+        "stagingPreserved": true,
+        "readmePreserved": true,
+        "referencesUnchanged": true,
+        "logSha256": "4a9344e7cfdeea5ff7edc9e07d3f755f6fa7732e95e48e8b1d2a73e8cd2ca00d",
+        "phase": "portable-final",
+        "inputs": [
+          {
+            "path": "src/NeversoftMultitool/Core/Formats/Archives/JarArchive.cs",
+            "sha256": "9b33225f425e8bc65134ee4ec317b110e358465466ede54a60ca9e22cef35b19"
+          },
+          {
+            "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/JarExtractionStreamingTests.cs",
+            "sha256": "783a439f0a49b58e07f43e80a97371eb128cac7eb18ca56698d534709ec3dd18"
+          },
+          {
+            "path": "src/NeversoftMultitool/Core/Formats/Video/VideoConversionOperation.cs",
+            "sha256": "07bca794175fe60bf09926ef815009bb1767542065542a1723f183966f705525"
+          },
+          {
+            "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/EncodedVideoSourceStreamTests.cs",
+            "sha256": "77485bb34366c7fb37154572d199e685a5550e403a6eac5de3611b783ad64021"
+          },
+          {
+            "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/EncodedVideoTestSource.cs",
+            "sha256": "1802c8a77ee42bbfb94f4756a6601d6672314be7e9c088c6d6f38f6ab4a98d02"
+          },
+          {
+            "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/EncodedVideoTestCursor.cs",
+            "sha256": "f5d2cec0ffbd9da616a7cab493de49f187178e93b4b9d8d5f8e86a9da00ea524"
+          }
+        ],
+        "classification": {
+          "phase": "portable-final",
+          "inherited": [],
+          "introduced": []
+        }
+      },
+      {
+        "exitCode": 0,
+        "seconds": 230.23117409995757,
+        "warnings": 333,
+        "errors": 0,
+        "changedFileDiagnostics": [],
+        "inputsUnchanged": true,
+        "stagingPreserved": true,
+        "readmePreserved": true,
+        "referencesUnchanged": true,
+        "logSha256": "871edd4715e11a0f5af596f36274d76eeacd1a1ebeb495b7db41e44f6721937b",
+        "phase": "windows-app",
+        "inputs": [
+          {
+            "path": "src/NeversoftMultitool/Core/Formats/Archives/JarArchive.cs",
+            "sha256": "9b33225f425e8bc65134ee4ec317b110e358465466ede54a60ca9e22cef35b19"
+          },
+          {
+            "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/JarExtractionStreamingTests.cs",
+            "sha256": "783a439f0a49b58e07f43e80a97371eb128cac7eb18ca56698d534709ec3dd18"
+          },
+          {
+            "path": "src/NeversoftMultitool/Core/Formats/Video/VideoConversionOperation.cs",
+            "sha256": "07bca794175fe60bf09926ef815009bb1767542065542a1723f183966f705525"
+          },
+          {
+            "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/EncodedVideoSourceStreamTests.cs",
+            "sha256": "77485bb34366c7fb37154572d199e685a5550e403a6eac5de3611b783ad64021"
+          },
+          {
+            "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/EncodedVideoTestSource.cs",
+            "sha256": "1802c8a77ee42bbfb94f4756a6601d6672314be7e9c088c6d6f38f6ab4a98d02"
+          },
+          {
+            "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/EncodedVideoTestCursor.cs",
+            "sha256": "f5d2cec0ffbd9da616a7cab493de49f187178e93b4b9d8d5f8e86a9da00ea524"
+          }
+        ],
+        "classification": {
+          "phase": "windows-app",
+          "inherited": [],
+          "introduced": []
+        }
+      }
+    ],
+    "tests": {
+      "passed": 61,
+      "failed": 0,
+      "skipped": 0,
+      "new": 28,
+      "classes": {
+        "NeversoftMultitool.Tests.Core.Formats.Archives.JarExtractionStreamingTests": 11,
+        "NeversoftMultitool.Tests.Core.Formats.Video.EncodedVideoSourceStreamTests": 17,
+        "NeversoftMultitool.Tests.Core.Formats.Video.VideoConversionOperationTests": 6,
+        "NeversoftMultitool.Tests.Core.Formats.Archives.JarArchiveTests": 11,
+        "NeversoftMultitool.Tests.Core.Formats.Archives.JarEntrySnapshotTests": 13,
+        "NeversoftMultitool.Tests.Core.Formats.Video.VideoSourceStreamTests": 3
+      },
+      "junit": "TestOutput/nmt-jar-media-20261011/JarMedia.xml",
+      "receipt": {
+        "exitCode": 0,
+        "seconds": 20.72814959997777,
+        "inputsUnchanged": true,
+        "inputs": [
+          {
+            "path": "src/NeversoftMultitool/Core/Formats/Archives/JarArchive.cs",
+            "sha256": "9b33225f425e8bc65134ee4ec317b110e358465466ede54a60ca9e22cef35b19"
+          },
+          {
+            "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/JarExtractionStreamingTests.cs",
+            "sha256": "783a439f0a49b58e07f43e80a97371eb128cac7eb18ca56698d534709ec3dd18"
+          },
+          {
+            "path": "src/NeversoftMultitool/Core/Formats/Video/VideoConversionOperation.cs",
+            "sha256": "07bca794175fe60bf09926ef815009bb1767542065542a1723f183966f705525"
+          },
+          {
+            "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/EncodedVideoSourceStreamTests.cs",
+            "sha256": "77485bb34366c7fb37154572d199e685a5550e403a6eac5de3611b783ad64021"
+          },
+          {
+            "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/EncodedVideoTestSource.cs",
+            "sha256": "1802c8a77ee42bbfb94f4756a6601d6672314be7e9c088c6d6f38f6ab4a98d02"
+          },
+          {
+            "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/EncodedVideoTestCursor.cs",
+            "sha256": "f5d2cec0ffbd9da616a7cab493de49f187178e93b4b9d8d5f8e86a9da00ea524"
+          }
+        ],
+        "logSha256": "04bc73bf99e24cc4c87bd9e77f9f698582f8c476600443fa02a8fb306034da50"
+      },
+      "scope": "11 new public extraction cases and17 new encoded-source cases plus unchanged original JAR, snapshot and video source/operation checks. No changed raw/carved factory or broad corpus sweep repeated.",
+      "converterEvidence": "Actual existing path probe/runner/publication implementations with deterministic callbacks. No external FFmpeg process or new real-codec/native playback acceptance claimed."
+    },
+    "initialFindings": [
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Archives/JarArchive.cs",
+        "line": 301,
+        "column": 25,
+        "kind": "warning",
+        "code": "S1163",
+        "message": "Refactor this code to not throw exceptions in finally blocks."
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Archives/JarArchive.cs",
+        "line": 301,
+        "column": 25,
+        "kind": "warning",
+        "code": "CA2219",
+        "message": "Do not raise an exception from within a finally clause (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2219)"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Video/VideoConversionOperation.cs",
+        "line": 207,
+        "column": 9,
+        "kind": "warning",
+        "code": "IDE0011",
+        "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Video/VideoConversionOperation.cs",
+        "line": 208,
+        "column": 9,
+        "kind": "warning",
+        "code": "IDE0011",
+        "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/EncodedVideoSourceStreamTests.cs",
+        "line": 109,
+        "column": 28,
+        "kind": "warning",
+        "code": "IDE0011",
+        "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/EncodedVideoSourceStreamTests.cs",
+        "line": 129,
+        "column": 9,
+        "kind": "warning",
+        "code": "S6966",
+        "message": "Await CancelAsync instead."
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/EncodedVideoSourceStreamTests.cs",
+        "line": 308,
+        "column": 37,
+        "kind": "warning",
+        "code": "CA1068",
+        "message": "Method 'NeversoftMultitool.Tests.Core.Formats.Video.EncodedVideoSourceStreamTests.RunPathConverter(string, string, string, System.IProgress<double>?, System.Threading.CancellationToken, bool, System.Action<string>?)' should take CancellationToken as the last parameter (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1068)"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/EncodedVideoSourceStreamTests.cs",
+        "line": 363,
+        "column": 9,
+        "kind": "warning",
+        "code": "IDE0011",
+        "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/EncodedVideoSourceStreamTests.cs",
+        "line": 373,
+        "column": 9,
+        "kind": "warning",
+        "code": "IDE0011",
+        "message": "Add braces to 'for' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/EncodedVideoSourceStreamTests.cs",
+        "line": 477,
+        "column": 13,
+        "kind": "warning",
+        "code": "IDE0011",
+        "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/EncodedVideoSourceStreamTests.cs",
+        "line": 482,
+        "column": 13,
+        "kind": "warning",
+        "code": "IDE0011",
+        "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/EncodedVideoSourceStreamTests.cs",
+        "line": 501,
+        "column": 17,
+        "kind": "warning",
+        "code": "IDE0011",
+        "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/EncodedVideoSourceStreamTests.cs",
+        "line": 418,
+        "column": 13,
+        "kind": "warning",
+        "code": "IDE0011",
+        "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)"
+      }
+    ],
+    "finalScopedIntroducedFindings": 0,
+    "logs": [
+      {
+        "path": "TestOutput/nmt-jar-media-20261011/portable-final.log.gz",
+        "originalBytes": 742769,
+        "compressedBytes": 24870,
+        "sha256": "4a9344e7cfdeea5ff7edc9e07d3f755f6fa7732e95e48e8b1d2a73e8cd2ca00d",
+        "gzipSha256": "5e3d862d76cb67f8b1bd6ff1b14d063eb8643b0e3653b35c3c876bfff372da2a",
+        "roundTripVerified": true
+      },
+      {
+        "path": "TestOutput/nmt-jar-media-20261011/portable.log.gz",
+        "originalBytes": 752329,
+        "compressedBytes": 25630,
+        "sha256": "7442b84c4b59a1a0092e523832dfe7ab1f453aef3f355cbd8ef8b0293eaf67d8",
+        "gzipSha256": "0a86bed3dd08240f0d8ca8d99415bf4795b3aa02084f004b8f2be10083cdc2ec",
+        "roundTripVerified": true
+      },
+      {
+        "path": "TestOutput/nmt-jar-media-20261011/tests.log.gz",
+        "originalBytes": 732,
+        "compressedBytes": 453,
+        "sha256": "04bc73bf99e24cc4c87bd9e77f9f698582f8c476600443fa02a8fb306034da50",
+        "gzipSha256": "ac3b4048a71973664781a2a14dff082d731d113cb498ff64740b5919e732936b",
+        "roundTripVerified": true
+      },
+      {
+        "path": "TestOutput/nmt-jar-media-20261011/windows-app.log.gz",
+        "originalBytes": 241759,
+        "compressedBytes": 8880,
+        "sha256": "871edd4715e11a0f5af596f36274d76eeacd1a1ebeb495b7db41e44f6721937b",
+        "gzipSha256": "c56a808f7da9ea115b8110e3cc9b7d3a1e5c0a60434c86724aea36bbc8ec207f",
+        "roundTripVerified": true
+      }
+    ],
+    "logsOriginalBytes": 1737589,
+    "logsCompressedBytes": 59833
+  },
+  "preservation": {
+    "inheritedNmtIndexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "inheritedNmtReadmeSha256": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+    "inheritedSharedIndexSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "inheritedSharedReadmeSha256": "5af9d9625765e8c8685c02688bd44fe75019b19d208aa8b741148634db1ef6e1",
+    "rawPeerSuffixSha256": "6ee14ce0d1fdd14bcfaa57d7914adf474e73f5fd3c3e464eef2465e10d077c56",
+    "consumerPinUnchangedAndClean": true,
+    "noRoutineBackupCloneWorktreePayloadEvidenceCopy": true,
+    "noGuiGpuWslOrPublicPublication": true
+  },
+  "remainingAcceptance": [
+    "Native GUI source replacement/playback/retirement and storage-fault integration",
+    "Actual archived SFD/Bink FFmpeg conversion parity; current new tests are deterministic pipeline checks",
+    "Initial nested package/ROM/carver and required codec arrays remain materialized",
+    "Inherited consumer-source reconciliation, clean recursive locked build/publish, Linux and applicable macOS",
+    "Deferred AWE, shared rendering/export fidelity, BMT canonical handover, OTV and all unfinished M1-M6/TB1-TB6/quality/licensing/release requirements"
+  ],
+  "next": "Read-only candidate: CLI disambiguated audio stems and physical ADX/AT3/uncued KAT callers bypass existing streaming AudioConversionOperation by supplying arrays; no source claim yet."
+}

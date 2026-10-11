@@ -10,7 +10,32 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Source-opening/navigation checkpoint (October 10):** NMT `9dfe0b26` injects
+**Independent input/settings checkpoint (October 10):** NMT `7967c71d`
+uses captured native window services for six skeleton/rig/animation inputs and two
+Blender/MIDI settings pickers. Original filters, strict gates, catalogs, rig choices,
+status hints and preview reconciliation remain. Panel source-read/failed-release owners
+and pane tasks retain complete input callbacks; rig selection occurs inside acquisition,
+skeleton cancellation follows the exact source, and only the installed rig can continue.
+Independent inputs stay outside Explore source admission. Existing shell admission,
+closing guards and settings setters remain. Shared runtime/catalogs/CLI and exact clean
+`8719c12c` stay unchanged. Generic picker helpers now have no production callers but
+remain pending applicable parity.
+Final App-only Release Full Windows passes334/0, three fixed committed sources/six
+unchanged references and zero scoped/introduced warning signatures. Initial338/0
+private-type findings were repaired without changing borrowed interface contracts.
+Scoped review found no introduced blocker. Native picker/source/reentry/reconciliation/
+shutdown, existing clear callbacks and complete lifecycle recovery remain open.
+[Evidence](docs/validation/nmt-independent-inputs-20261010.json).
+
+**Next implementation (October 10):** Extract NMT's active GlobalProgress scope
+registry into window-owned Shared presentation. Eight Begin sites remain: Audio, Video,
+Bitmap, Texture, Scripts, Archive, Unpack and the Models/Levels coordinator. Preserve
+last-active restoration, changing totals, intra-file fractions, indeterminate state,
+labels, coalescing and disposal; job/source/cancellation owners stay in their workflows.
+A source-only API/adoption candidate is being prepared; no canonical progress edit or
+claim yet. NativeExportJobStatus is not an equivalent replacement. No R6 freeze.
+
+**Earlier source-opening/navigation checkpoint (October 10):** NMT `9dfe0b26` injects
 an app-local chooser/continuation adapter into the existing ExploreWorkspace admission
 and captured window services. Six source-opening panes retain original filters, source
 policies and scans. Only the newly adopted exact snapshot can run leased continuations;
@@ -27,15 +52,6 @@ recovery remain open. Next: the separate character/skeleton/rig/animation input 
 these require their existing character leases and task drainage, outside the workspace
 source gate. Deferred AWE and full M1-M6/TB1-TB6/fidelity/quality/platform/release remain open.
 [Evidence](docs/validation/nmt-source-actions-20261010.json).
-
-**Next implementation (October 10):** NMT's independent character/skeleton/rig/
-animation pickers. A two-file candidate is being prepared for MeshConverterTab.xaml.cs
-and MeshConverterTabAnimationPanel.cs; canonical source is not changed for it yet.
-The panel additions already retain picker operations. The four mesh inputs need their
-existing character lease and pane task admission to cover picking, validation and
-preview reconciliation. Borrow the captured window service; preserve filters, rig
-identity, catalogs and independent input choices. These do not replace Explore's source
-or enter its source gate. No R6 freeze or Shared runtime/pin change.
 
 **Model/map/animation destination checkpoint (October 10):** NMT `b7a5021a`
 uses the existing captured window services for six folder and ten save calls.

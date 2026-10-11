@@ -1,0 +1,95 @@
+{
+  "date": "2026-10-10",
+  "component": "Neversoft independent model/animation inputs and settings pickers",
+  "sourceCommit": "7967c71d9786bd644a737f29c8d9740b9366af2f",
+  "exactSharedPin": "8719c12c711335a918504a75862d664400697902",
+  "implementation": "Committed",
+  "consumerIntegration": "Compiled in canonical NMT",
+  "acceptance": "Native interaction remains open",
+  "windowsReleaseFull": {
+    "warnings": 334,
+    "errors": 0,
+    "seconds": 229.2937758,
+    "buildReceipt": "TestOutput/nmt-independent-inputs-20261010/WindowsFullFinal.json",
+    "inputsUnchanged": true,
+    "referencesUnchanged": true,
+    "payload": {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+      "sha256": "f3eb3c828286cca5a3792d80c7d9206274de57cb2ff4abf32fa48eb0e3951779"
+    }
+  },
+  "fixedInputs": [
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml.cs",
+      "compiledSHA256": "58d08fb7175fa371b1cd13a9623bd86e1cf55c1e2b85c0d530b94bcb7324db72",
+      "committedBlobSHA256": "d2403671c8aae409032a0e13ff6d5d60384d91c3e8d75160fe709ec78e21482d"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabAnimationPanel.cs",
+      "compiledSHA256": "b43bf9c675cec0bb9a8532176c9a965e98619a61b9f0a22131e15ef85b60047e",
+      "committedBlobSHA256": "540c410992cf89a0dbdf16d02b01721132c1d85d632eb161d9652856974252e3"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/MainWindow.xaml.cs",
+      "compiledSHA256": "4dc1d26bf37cbc293cab75c4035a1ecb0565b90919c3674469a3a6272afcc2f7",
+      "committedBlobSHA256": "dab8788403795238691ada8c391f120de5fd6117c0126c9feb91a56947b07aa2"
+    }
+  ],
+  "qualifiedReferences": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+      "sha256": "32258c61d56a7a9a9da7bd28814c3e75a52a80cbeb5f6e2eb8399459b13aeb33"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+      "sha256": "eb4d826a7b0a0cbd474a85ceb48796e9d3d4b2960ebe83109a549e754e28c658"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "8c297698ee8779bf08754cd583614b170a92d9b46251af0e68a5933415421d07"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "sha256": "971cc0b32006ad48ab616e00c3e67ac1ecd4a1a2ec46347ff0e2ce2b627c927f"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+      "sha256": "1748439c674ef39752c584dd4e19b17fcddb2f590b7b6765d84a323084a7bbbb"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+      "sha256": "97493baefab7c2cbc779d37eaef320ba4da44189e426478f8066396473379936"
+    }
+  ],
+  "scopedWarningSignatures": [],
+  "introducedWarningSignatures": [],
+  "warningBaseline": "nmt-source-actions-20261010/WindowsFullFinal.log.gz",
+  "review": "Scoped lifetime review found no introduced blocker. Reuses panel read/failed-lease owners plus pane callback drainage; exact source/request/rig guards retain catalog ownership and publication authority. Final repair narrows only private service declarations to their existing concrete types; borrowed interface contracts and assigned instances remain.",
+  "initialBuild": {
+    "warnings": 338,
+    "errors": 0,
+    "seconds": 244.2681925,
+    "buildReceipt": "TestOutput/nmt-independent-inputs-20261010/WindowsFull.json",
+    "repaired": "Four CA1859 findings: private MainWindow service field and three private picker method parameters now use their actual concrete service types."
+  },
+  "preserved": [
+    "Six independent skeleton/rig/animation input pickers plus two Blender/MIDI settings pickers use the existing captured window services and original extension filters.",
+    "Strict filename/content gates, character/target-rig identity, archive catalog ownership, accepted rig state, status hints and preview reconciliation remain.",
+    "Panel source-read leases and failed-release retries own the complete model input callback; pane tasks drain picker, validation and reconciliation before shutdown.",
+    "Rig pickers run inside existing acquisition; source-linked skeleton cancellation and exact accepted rig identity reject obsolete continuations.",
+    "Independent inputs never replace Explore source or enter its source gate. Existing shell admission retains settings callbacks, closing guards, setters and failure boundaries.",
+    "Shared runtime/catalog/pin and portable CLI unchanged; generic helper types retained pending parity."
+  ],
+  "open": [
+    "Native picker dismissal, owning-window identity, repeated selection, source replacement, malformed rig handling, reconciliation, cancellation and shutdown.",
+    "Existing clear/reconciliation callbacks outside these six picker routes and complete lifecycle recovery.",
+    "Window-owned shared progress scope extraction: eight current Begin sites still use GlobalProgress singleton dispatch/publication.",
+    "Full M1-M6/TB1-TB6, deferred AWE, fidelity, quality, platform and release readiness."
+  ],
+  "notRun": [
+    "GUI launch/input/capture",
+    "Unchanged portable tests",
+    "Restore/dependency builds",
+    "WSL/platform publishes"
+  ]
+}

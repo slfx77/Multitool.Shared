@@ -8,8 +8,9 @@ namespace Slfx77.Multitool.Media.Processes;
 /// <remarks>
 ///     Stdout is never captured or prefetched: caller reads provide operating-system pipe backpressure.
 ///     Managed storage excludes the caller's read buffer, optional callback queues and external native allocations.
-///     No deadline runs while the consumer is paused. Like <see cref="MediaProcessRunner" />, cleanup targets only
-///     the exact owned live process tree; descendants of an already exited parent are not rediscovered.
+///     No deadline runs while the consumer is paused. Windows retains an assigned job until its active process
+///     count reaches zero, including descendants after root exit. Assignment follows launch, so earlier children
+///     are not retroactively captured. Other platforms target the exact live tree; exited-parent orphans are not rediscovered.
 /// </remarks>
 public sealed class StreamingMediaProcess : IAsyncDisposable
 {
@@ -42,6 +43,7 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
     private int _reading;
     private CancellationTokenRegistration _registration;
     private bool _started;
+    private WindowsJobObject? _job;
 
     /// <summary>Retains validated process configuration and ownership before launch.</summary>
     /// <param name="startInfo">Caller-configured immutable launch arguments.</param>
@@ -163,6 +165,10 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
             owner._started = owner._process.Start();
             if (!owner._started)
                 throw new InvalidOperationException($"{options.DiagnosticName} process could not be started.");
+            if (OperatingSystem.IsWindows())
+            {
+                owner._job = WindowsJobObject.AssignIfRunning(owner._process, null);
+            }
             if (owner._process.HasExited) owner._exit.TrySetResult();
             owner._outputPipe = owner._process.StandardOutput.BaseStream;
             owner._errorReader = owner._process.StandardError;
@@ -365,7 +371,7 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
         }
     }
 
-    /// <summary>Cancels callbacks, terminates the live tree and releases input only after readers and producer retire.</summary>
+    /// <summary>Drains assigned Windows processes or the live tree, then callbacks and readers, before releasing input.</summary>
     private async Task DisposeCoreAsync()
     {
         // Always yield so the shared disposal task is published before callbacks observe cancellation.
@@ -380,6 +386,17 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
         _registration.Unregister();
         _cancellationCallbacks ??= _ioCancellation.CancelAsync();
         Exception? cleanupFailure = null;
+        if (OperatingSystem.IsWindows() && _job is not null)
+        {
+            try
+            {
+                await _job.TerminateAndDrainAsync(CleanupGrace, CancellationToken.None).ConfigureAwait(false);
+            }
+            catch (Exception failure)
+            {
+                cleanupFailure ??= failure;
+            }
+        }
         if (_started)
         {
             try
@@ -391,7 +408,10 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
             catch (Exception failure) when (failure is InvalidOperationException or Win32Exception or TimeoutException
                                                 or NotSupportedException)
             {
-                if (!_process.HasExited) cleanupFailure = failure;
+                if (!_process.HasExited)
+                {
+                    cleanupFailure ??= failure;
+                }
             }
         }
 

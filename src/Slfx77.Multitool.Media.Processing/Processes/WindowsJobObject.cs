@@ -15,6 +15,7 @@ public sealed class WindowsJobObject : IDisposable
 {
     private readonly SafeJobObjectHandle _handle;
     private readonly object _sync = new();
+    private bool _drained;
 
     /// <summary>Takes ownership only after limits and assignment both succeeded.</summary>
     /// <param name="handle">The assigned job's sole owned handle.</param>
@@ -37,10 +38,37 @@ public sealed class WindowsJobObject : IDisposable
     /// <exception cref="PlatformNotSupportedException">The current platform is not Windows.</exception>
     public static WindowsJobObject Assign(Process process, long? maximumMemoryBytes)
     {
+        return AssignCore(process, maximumMemoryBytes, false)!;
+    }
+
+    /// <summary>Assigns a live streaming process, or returns no job when the root has already exited.</summary>
+    /// <param name="process">The exact newly started, caller-owned process.</param>
+    /// <param name="maximumMemoryBytes">Optional positive per-process and aggregate commitment ceiling.</param>
+    /// <returns>The assigned owner, or null for a root confirmed exited before fail-closed cleanup.</returns>
+    /// <exception cref="Win32Exception">Job configuration or assignment of a still-live root fails.</exception>
+    /// <remarks>Children created before successful assignment remain outside this job's ownership.</remarks>
+    internal static WindowsJobObject? AssignIfRunning(Process process, long? maximumMemoryBytes)
+    {
+        return AssignCore(process, maximumMemoryBytes, true);
+    }
+
+    /// <summary>Creates and assigns a job while distinguishing natural root exit from failed setup cleanup.</summary>
+    /// <param name="process">The borrowed started process whose liveness is checked before any failure cleanup.</param>
+    /// <param name="maximumMemoryBytes">Optional validated commitment ceiling.</param>
+    /// <param name="allowExitedRoot">Whether an already-exited streaming root may proceed without an assigned job.</param>
+    /// <returns>The assigned owner, or null only when the permitted root is confirmed exited.</returns>
+    /// <exception cref="Win32Exception">Job creation, configuration or live-root assignment fails.</exception>
+    /// <exception cref="PlatformNotSupportedException">The current platform is not Windows.</exception>
+    private static WindowsJobObject? AssignCore(Process process, long? maximumMemoryBytes, bool allowExitedRoot)
+    {
         ArgumentNullException.ThrowIfNull(process);
         if (!OperatingSystem.IsWindows())
             throw new PlatformNotSupportedException("Windows job objects require Windows.");
         var limits = CreateLimits(maximumMemoryBytes);
+        if (allowExitedRoot && process.HasExited)
+        {
+            return null;
+        }
         SafeJobObjectHandle? handle = null;
         try
         {
@@ -51,7 +79,15 @@ public sealed class WindowsJobObject : IDisposable
                     (uint)Marshal.SizeOf<JobExtendedLimitInformation>()))
                 throw NativeFailure("configure the owned process job");
             if (!WindowsJobNativeMethods.AssignProcessToJobObject(handle, process.SafeHandle))
-                throw NativeFailure("assign the owned process to its job");
+            {
+                var failure = NativeFailure("assign the owned process to its job");
+                if (allowExitedRoot && process.HasExited)
+                {
+                    handle.Dispose();
+                    return null;
+                }
+                throw failure;
+            }
             return new WindowsJobObject(handle);
         }
         catch
@@ -104,6 +140,87 @@ public sealed class WindowsJobObject : IDisposable
                 _handle.Dispose();
             }
         }
+    }
+
+    /// <summary>Terminates assigned processes and retains the job until Windows reports none active.</summary>
+    /// <param name="timeout">The positive maximum time spent awaiting assigned-process retirement.</param>
+    /// <param name="cancellationToken">Cancels this attempt without closing the retained job.</param>
+    /// <returns>Completion after zero-active-process accounting and handle closure; successful retries are harmless.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The timeout is not positive.</exception>
+    /// <exception cref="OperationCanceledException">The caller cancels; termination may already have been requested.</exception>
+    /// <exception cref="TimeoutException">Assigned processes remain active after the bounded wait.</exception>
+    /// <exception cref="Win32Exception">Windows rejects termination or accounting; the handle remains retained.</exception>
+    /// <exception cref="ObjectDisposedException">Legacy disposal closed the job without confirming retirement.</exception>
+    /// <remarks>
+    /// Failure leaves this owner retryable. Do not concurrently close it through legacy Dispose or Terminate.
+    /// Only processes assigned to this job are covered; preassignment children are not retroactively captured.
+    /// </remarks>
+    public async ValueTask TerminateAndDrainAsync(TimeSpan timeout, CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(timeout, TimeSpan.Zero);
+        cancellationToken.ThrowIfCancellationRequested();
+        var started = Stopwatch.GetTimestamp();
+        lock (_sync)
+        {
+            if (_drained)
+            {
+                return;
+            }
+            ObjectDisposedException.ThrowIf(_handle.IsClosed, this);
+            if (TryCompleteRetirement())
+            {
+                return;
+            }
+            if (!WindowsJobNativeMethods.TerminateJobObject(_handle, 1))
+            {
+                throw NativeFailure("terminate the retained process job");
+            }
+        }
+
+        while (true)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            lock (_sync)
+            {
+                if (_drained)
+                {
+                    return;
+                }
+                ObjectDisposedException.ThrowIf(_handle.IsClosed, this);
+                if (TryCompleteRetirement())
+                {
+                    return;
+                }
+            }
+            var remaining = timeout - Stopwatch.GetElapsedTime(started);
+            if (remaining <= TimeSpan.Zero)
+            {
+                throw new TimeoutException("Assigned process job retirement did not finish within the bounded wait.");
+            }
+            await Task.Delay(remaining < TimeSpan.FromMilliseconds(25) ? remaining : TimeSpan.FromMilliseconds(25),
+                cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>Closes a job only after native accounting proves every assigned process has retired.</summary>
+    /// <returns>Whether zero active processes were observed and the job was closed.</returns>
+    /// <exception cref="Win32Exception">Native accounting fails; the job handle remains open.</exception>
+    /// <remarks>The caller holds the ownership lock. Closing an unconfirmed handle is never treated as zero accounting.</remarks>
+    private bool TryCompleteRetirement()
+    {
+        if (!WindowsJobNativeMethods.QueryBasicAccountingInformation(_handle,
+                WindowsJobNativeMethods.BasicAccountingInformation, out var information,
+                (uint)Marshal.SizeOf<JobBasicAccountingInformation>(), 0))
+        {
+            throw NativeFailure("read retained process job accounting");
+        }
+        if (information.ActiveProcesses != 0)
+        {
+            return false;
+        }
+        _handle.Dispose();
+        _drained = true;
+        return true;
     }
 
     /// <summary>Creates native limits without permitting breakaway or handle inheritance.</summary>

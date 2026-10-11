@@ -243,6 +243,14 @@ internal sealed class MediaProcessFixture : IDisposable
             process => Assert.True(process.WaitForExit(1000), "A fixture-owned process survived runner completion."));
     }
 
+    /// <summary>Checks retained process handles immediately, without allowing input-release assertions to wait for exit.</summary>
+    internal void AssertExitedWithoutWaiting()
+    {
+        Assert.Equal(2, _owned.Count);
+        Assert.All(_owned, process => Assert.True(process.HasExited,
+            "Input was released before a fixture-owned process exited."));
+    }
+
     /// <summary>Confirms a child retains stdout after its parent exits, without claiming the runner can find that orphan.</summary>
     internal void AssertOnlyChildAlive()
     {

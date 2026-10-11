@@ -7,6 +7,7 @@ namespace Slfx77.Multitool.Media.Processes;
 /// <remarks>The partial declarations are required by the LibraryImport source generator.</remarks>
 internal static partial class WindowsJobNativeMethods
 {
+    internal const int BasicAccountingInformation = 1;
     internal const int ExtendedLimitInformation = 9;
     internal const uint ProcessMemory = 0x00000100;
     internal const uint JobMemory = 0x00000200;
@@ -45,6 +46,19 @@ internal static partial class WindowsJobNativeMethods
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static partial bool QueryInformationJobObject(SafeJobObjectHandle job, int informationClass,
         out JobExtendedLimitInformation information, uint informationLength, nint returnLength);
+
+    /// <summary>Reads native accounting while the assigned job remains open.</summary>
+    /// <param name="job">The retained job handle.</param>
+    /// <param name="informationClass">The basic-accounting discriminator.</param>
+    /// <param name="information">Returned time and process counters.</param>
+    /// <param name="informationLength">The exact native structure size.</param>
+    /// <param name="returnLength">Optional native returned-size pointer.</param>
+    /// <returns>Whether Windows returned accounting for the owned job.</returns>
+    [LibraryImport("kernel32.dll", EntryPoint = "QueryInformationJobObject", SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static partial bool QueryBasicAccountingInformation(SafeJobObjectHandle job, int informationClass,
+        out JobBasicAccountingInformation information, uint informationLength, nint returnLength);
 
     /// <summary>Associates the exact owned process with the configured job.</summary>
     /// <param name="job">Owned job handle.</param>

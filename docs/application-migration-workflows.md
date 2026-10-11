@@ -3776,19 +3776,19 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current migration (October 11)
 
-Current NMT `1aeafe95` uses exact clean Shared `37bf7f6b`. Specialized
-placed/standalone DDM, authored PSP archive and PS2 worldzone routes now join
-the existing common batch observer/reporter. Confirmed relative outputs survive
-later writer failure while original error visibility, counts, exits, source and
-companion policy, continuation and disposal remain.77 affected checks pass,
-eight added; one old unconfigured Blender smoke is skipped.32 actual Khronos
-validations have zero issues. Full portable928/0 and App-only Windows333/0 have
-no changed-file findings;18 references, the worldzone regression and seven
-committed built inputs remain verified. No test rerun was needed.
-Next common-control gap: DS source palettes are decoded but not supplied to
-Shared's existing native palette inspector. It is identified, not implemented.
-BMT canonical handover, native/fidelity and full-program acceptance remain open.
-[Active work](../WORKING-STATE.md).
+Current NMT `6252513a` uses exact clean Shared `37bf7f6b`. DS texture
+palettes now reach the existing Shared native inspector through the same cached
+bank/decode path, preserving exact source words/parameters, transparency evidence,
+occurrence/generation, original pixels and preview ownership.86 affected checks
+pass,43 new;14 unchanged explicit corpus sweeps were not repeated. Four initial
+analyzer findings were repaired; final Tests-only Full620/0 and App-only
+Windows333/0 introduce none. Only the changed23-case class and GUI build repeated.
+Six committed built inputs and18 qualified references match. Native palette
+interaction, BMT canonical handover, fidelity and full-program acceptance remain
+open. [Evidence](validation/nmt-ds-palette-20261011.json).
+[Active work](../WORKING-STATE.md). Next identified implementation: carved
+N64/GBA entry streaming through existing bounded snapshots; not yet claimed or
+applied. Initial ROM loading and carving remain explicit.
 
 #### Current route dispositions
 
@@ -3800,12 +3800,12 @@ The application handoff links here rather than maintaining another current plan.
 | --- | --- | --- | --- |
 | Shell / Settings | Existing shell, sources, pickers, localization, session panels and window progress | Remaining domain strings; no additional generic shell owner identified | Live language/themes/DPI, pending pickers, reentry and shutdown remain open |
 | Data / Scripts | Shared structured layout/search/details, staged exports and bounded classic QB reads; existing source/job cancellation | Sectioned and legacy-source buffering, parsed-graph/decompiler costs | Real streamed archive/native replacement, large-input, keyboard and localized checks remain open |
-| Textures / Bitmaps | Shared browsers, List/Thumbnail/search/checks, image controls and portable jobs | DS source palette adoption; format-specific buffering, decoder latency and applicable fidelity | Source/companion/cache, mip/frame/channel, cancellation and retirement coverage remains open |
+| Textures / Bitmaps | Shared browsers, List/Thumbnail/search/checks, image controls, exact DS source palettes and portable jobs | Format-specific buffering, decoder latency and applicable fidelity | Source/companion/cache, mip/frame/channel, cancellation and retirement coverage remains open |
 | Audio | Shared native transport/waveforms, source retirement, portable operations and progress | Remaining encoded fallback paths and codec revisions | Native clocks, sound-bank rendering, archives and large-batch cancellation remain open |
 | Video | Shared native playback/posters/fallback ownership; application STR/VID1 codecs and operations; capacity-aware VID1 readiness and reused validated audio metadata | Malformed-XA compatibility buffering and codec fidelity | First frame, A/V timing, track/seek, replacement and drainage remain open |
 | Models | Shared browser/native host/inspection/jobs; portable GBA clips, staged Viewer GLBs and combined-output receipts | Richer materials/animation, within-clip accounting and actor appearance retain explicit adapter work | Native conversions/picking/thumbnails and animated GLB/Blender fidelity remain open |
 | Maps / Levels | Shared 2D layers, native world/inspection/camera presentation and source navigation | Unsupported world semantics and game rendering extensions retain compatibility | Picking/reveal, camera/focus continuity and source replacement remain open |
-| Archive / Unpack | Shared independent window services/search/progress and retained application operations | Format-specific buffered/public eager adapters and extraction limits | Independent inputs, loaded cancellation/localization and storage-fault coverage remain open |
+| Archive / Unpack | Shared independent window services/search/progress and retained application operations | Carved-entry streaming, other buffered/public eager adapters and extraction limits | Independent inputs, loaded cancellation/localization and storage-fault coverage remain open |
 | Hash Reviewer | Shared BrowserWorkspace and image presentation; original candidate/search/paging adapters | No additional generic layout owner identified in this bounded review | Resize, focus, collapse during decode, language, theme and DPI remain open |
 | Quality / Release | Scoped source-bound checks and preserved Git checkpoints | Inherited-input reconciliation, dependency/licensing, callable reviews, graphs, duplicate/analyzer remediation | Clean recursive locked builds/publishes, Linux binaries and applicable macOS checks remain open |
 

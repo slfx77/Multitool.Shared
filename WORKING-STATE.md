@@ -10,22 +10,34 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint - NMT specialized CLI retained outputs:** NMT `1aeafe95`
-uses exact clean Shared `37bf7f6b`, unchanged. Placed/standalone DDM, authored PSP
-archive pairs and PS2 worldzones use the existing writer observer and sole
-retained-output reporter. Original verbose/error policy, counts, exits,
-companions, DDM all-level continuation and archive disposal remain. All77 affected
-checks pass, eight new; one existing unconfigured Blender smoke is skipped.
-Thirty-two actual GLBs have zero Khronos issues. Full portable928/0 and App-only
-Windows333/0 introduce no changed-file findings; no test rerun was needed.
-The worldzone regression/104-byte fixture,18 references, inherited staging/README
-and exact pin remain unchanged; seven built inputs match committed source.
-[Evidence](docs/validation/nmt-specialized-retained-20261011.json).
-Next: retain DS source palettes and supply them to the existing Shared image
-palette inspector. This is identified, not claimed or implemented. Source-file
-claims are released after the mailbox checkpoint. Native/fidelity, deferred AWE,
-BMT coordination, OTV and full M1-M6/TB1-TB6/quality/licensing/platform/release
-remain open. No Shared runtime/pin/peer/R6, GUI/GPU/WSL or publication change.
+**Current checkpoint - NMT DS palette inspector:** NMT `6252513a` uses
+exact clean Shared `37bf7f6b`, unchanged. DS previews supply exact source palettes
+to the existing Shared native inspector through one cached bank/decode path.
+Original pixels, ordered source words, parameters, transparency provenance,
+source generations and nested occurrences remain. Cancellation, clear/mip and
+localization use the existing image/source owners. All 86 affected checks pass,
+including 43 new cases;14 unchanged explicit corpus sweeps were not repeated.
+Two test and two GUI analyzer findings were fixed. Final Tests-only Full620/0
+and App-only Windows333/0 introduce none; only the changed23-case class and GUI
+build repeated. Six committed built inputs and18 qualified references match;
+inherited staging, READMEs, pins and raw peer suffix are preserved.
+[Evidence](docs/validation/nmt-ds-palette-20261011.json).
+Next: replace carved N64/GBA entry OpenRead's extra full array clone with the
+existing bounded snapshot/cursor implementation. This is identified, not claimed
+or applied; initial ROM loading/carving stays explicit. Native palette interaction,
+fidelity, deferred AWE acceptance, BMT handover, OTV and full M1-M6/TB1-TB6,
+quality/licensing/platform/release remain open. No active source claim after the
+mailbox release; no Shared runtime/pin/peer/R6, GUI/GPU/WSL or publication change.
+Six closed nonempty logs compress losslessly1,735,383 to58,466bytes; no payload
+copy, routine backup, clone or worktree.
+
+**Previous checkpoint - NMT specialized CLI retained outputs:** NMT `1aeafe95`
+uses exact clean Shared `37bf7f6b`. Placed/standalone DDM, authored PSP archive
+pairs and PS2 worldzones retain confirmed relative outputs after later failure
+or cancellation through the existing observer/reporter.77 affected checks pass,
+eight new; one old Blender smoke is skipped.32 actual GLBs have zero Khronos
+issues. Full portable928/0 and Windows333/0 introduced no scoped findings.
+[Source-bound evidence](docs/validation/nmt-specialized-retained-20261011.json).
 
 **Previous checkpoint - NMT batch CLI retained outputs:** NMT `a22c4568`
 uses exact clean Shared `37bf7f6b`, unchanged. Seven sibling commands reuse one

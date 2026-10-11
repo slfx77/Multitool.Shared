@@ -9,17 +9,38 @@ application ownership. Oregon Trail follows Neversoft and Bethesda.
 ## Active source
 
 Canonical NMT `migration/foundation-pin`: `27a3742f`.
-Recorded and clean working Shared pin: `d6a3dd00`. Shared source and actual NMT
-consumer qualification are committed; the two pin/handoff claims are released.
+Recorded and clean working Shared pin: `d6a3dd00`. Shared source `9a15962e`
+qualifies the explicit owning conversion entry. Its four source/test claims are
+released; no new NMT runtime/pin adoption yet. Actual NMT streaming qualification
+remains bound to `27a3742f` / `d6a3dd00`.
 No application window, renderer/R6 or BMT source/pin is active.
 
-Next code: reuse the existing streaming process owner for an explicit owning
-ordinary-conversion entry, then retain caller output stages and prepared inputs
-behind failed retirement. Legacy runner contracts remain unchanged. Exact source
+Next code: adapt NMT ordinary conversion to the new owning entry and retain
+caller output stages and prepared inputs behind failed retirement. Legacy
+runner contracts remain unchanged. Exact source
 claims precede edits. Deferred archive/media/localization interaction and BMT
 canonical handover remain open.
 
 ## Last verified component
+
+Shared `9a15962e`: `RunOwnedAsync` reuses the existing streaming process owner for
+stderr-only conversion. Nonzero exits remain results; quiet execution has no
+whole-run deadline. Process/input retirement precedes return; failures retain the
+actual retry owner and original caller failure/token.
+
+- All 48 affected checks pass without skips, six new. The unchanged legacy
+  orphan regression and public streaming/read/input/job anchors pass.
+- Initial build689/0 had two introduced finally-throw findings. Explicit primary
+  exception capture and ordered retirement fix both; corrected Full-profile
+  affected build458/0 has no scoped findings. Global warning debt remains.
+- Four committed inputs match the actual test/processing payload; inherited
+  indexes, READMEs, raw peer and NMT's clean verified pin remain. Logs compress
+  losslessly from 720,620 to 39,040 bytes; no payload copy.
+- NMT caller stage/input integration and pin adoption remain next. Portable
+  exited-parent/preassignment limits and distinct inherited-stderr coverage stay
+  explicit; this component is not consumer or release acceptance.
+
+[Source-bound receipt](docs/validation/owning-conversion-runner-20261011.json).
 
 NMT `27a3742f` adopts Shared `d6a3dd00`: assigned Windows streaming jobs, the root
 and callbacks retire before prepared input release. Failures retain retry
@@ -107,8 +128,9 @@ Use the [current NMT route dispositions and component receipts](docs/application
 for the remaining common implementation and native interaction checks. Avoid
 repeating unchanged corpus sweeps. The async retirement repair addresses a
 concrete source-lease fault; assigned-job streaming retirement is now qualified
-in canonical Shared and adopted by NMT. Ordinary runner
-and caller boundaries still need retained ownership. The inherited NMT inventory
+in canonical Shared and adopted by NMT. Shared's explicit owning conversion entry
+is qualified; ordinary application caller stages still need retained ownership.
+The inherited NMT inventory
 contains research, tests/goldens, documentation and maintained tools; no inherited
 dirty GUI/reader/media runtime implementation remains. Preserve its staged
 deletions and root README; do not mass-commit unrelated research as acceptance.

@@ -10,7 +10,28 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint - GBA staged publication:** NMT `fb2b8ca9` retains
+**Current checkpoint - NMT retained combined outputs:** NMT `c2267886`
+uses exact clean Shared `37bf7f6b`. Models/Levels retain each normally returned
+writer's paths before later Blender failure/cancellation; immutable results keep
+original errors and successful-item counts. Native completion does not count an
+incomplete item as fully exported. Keyed status lists retained relative paths.
+37 focused cases pass, ten new; nine actual Khronos validations have zero issues.
+One original configured-Blender smoke is unrun, not qualification. Initial Full
+portable930/0 had one repaired private collection finding; corrected incremental
+portable314/0 and final App-only Full Windows334/0 have no changed-file findings.
+Three GUI findings and the initial runner minimum-count rejection are retained;
+completed passing cases were not repeated. Compiled inputs match committed source
+with ordinary Git line-ending conversion;18 qualified references remain unchanged.
+All nine source claims released; inherited staging/README/source/other pins preserved.
+The existing NMT handoff points to one concise current route guide in the ledger.
+Native GUI, writer-throws-after-file limits, GBA within-clip outcomes, fidelity,
+ImageSharp/key, quality/licensing/platform/release and M1-M6/TB1-TB6 remain open.
+[Evidence](docs/validation/nmt-combined-output-receipts-20261011.json).
+Next: coordinate BMT's offered BSA adapter, portable worker drainage and canonical
+composition before touching peer paths or pins. No active source claim or R6 freeze;
+no desktop/GPU/WSL, routine backup/worktree/clone or public publication.
+
+**Previous checkpoint - GBA staged publication:** NMT `fb2b8ca9` retains
 exact clean Shared `37bf7f6b`. Viewer GLBs now use the existing Shared generated
 stream publisher; partial-write failure and cancellation protect the prior file,
 while confirmed publication survives late cancellation. Original bytes/names/parser,

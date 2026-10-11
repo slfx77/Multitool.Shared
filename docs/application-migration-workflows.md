@@ -3776,14 +3776,42 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current migration (October 11)
 
-Recorded and working Shared are clean exact `37bf7f6b`; NMT `fb2b8ca9`
-adds staged Viewer GLB publication to common layouts, GBA outcomes and live progress.
-Next: consolidated common-workflow handoff and peer-coordinated BMT tool adapters.
+Recorded and working Shared are clean exact `37bf7f6b`; NMT `c2267886`
+adds retained combined-writer outcomes to staged GBA publication, common layouts
+and live progress. The existing application handoff links to the concise route guide.
+Next: peer-coordinated BMT BSA worker drainage and canonical tool composition.
 Earlier rows retain historical source; native, specialized fidelity, dependency,
 platform/quality/licensing and full release acceptance remain open.
 
+#### Current route dispositions
+
+This is the concise application view. Detailed component receipts below remain
+bound to their recorded source; later repairs do not make old checks current.
+The application handoff links here rather than maintaining another current plan.
+
+| Destination | Shared implementation and consumer integration | Remaining implementation | Acceptance |
+| --- | --- | --- | --- |
+| Shell / Settings | Existing shell, sources, pickers, localization, session panels and window progress | Remaining domain strings; no additional generic shell owner identified | Live language/themes/DPI, pending pickers, reentry and shutdown remain open |
+| Data / Scripts | Shared structured layout/search/details and sequential staged exports | QB whole-payload parsing and parsed-structure limits | Archive/large-input, cancellation, keyboard and localized native checks remain open |
+| Textures / Bitmaps | Shared browsers, List/Thumbnail/search/checks, image controls and portable jobs | Format-specific buffering, decoder latency and applicable fidelity | Source/companion/cache, mip/frame/channel, cancellation and retirement coverage remains open |
+| Audio | Shared native transport/waveforms, source retirement, portable operations and progress | Remaining encoded fallback paths and codec revisions | Native clocks, sound-bank rendering, archives and large-batch cancellation remain open |
+| Video | Shared native playback/posters/fallback ownership; application STR/VID1 codecs and operations | Preparation latency, malformed-XA compatibility buffering and codec fidelity | First frame, A/V timing, track/seek, replacement and drainage remain open |
+| Models | Shared browser/native host/inspection/jobs; portable GBA clips, staged Viewer GLBs and combined-output receipts | Richer materials/animation, within-clip accounting and actor appearance retain explicit adapter work | Native conversions/picking/thumbnails and animated GLB/Blender fidelity remain open |
+| Maps / Levels | Shared 2D layers, native world/inspection/camera presentation and source navigation | Unsupported world semantics and game rendering extensions retain compatibility | Picking/reveal, camera/focus continuity and source replacement remain open |
+| Archive / Unpack | Shared independent window services/search/progress and retained application operations | Format-specific buffered/public eager adapters and extraction limits | Independent inputs, loaded cancellation/localization and storage-fault coverage remain open |
+| Hash Reviewer | Shared BrowserWorkspace and image presentation; original candidate/search/paging adapters | No additional generic layout owner identified in this bounded review | Resize, focus, collapse during decode, language, theme and DPI remain open |
+| Quality / Release | Scoped source-bound checks and preserved Git checkpoints | Inherited-input reconciliation, dependency/licensing, callable reviews, graphs, duplicate/analyzer remediation | Clean recursive locked builds/publishes, Linux binaries and applicable macOS checks remain open |
+
+Seven Explore panes, three independent tools and Settings remain registered.
+Specialized CLI inspection/animation commands do not imply empty GUI destinations.
+No route is declared fully migrated or release-ready by this common-workflow pass;
+M1-M6, TB1-TB6, deferred AWE acceptance and shared fidelity remain active.
+
+#### Component receipts
+
 | Component | Implementation | Consumer integration | Acceptance |
 | --- | --- | --- | --- |
+| Combined-writer output receipts | Borrowed synchronous observer after each normal writer return; existing Shared sequencing; independent path snapshots and original errors | NMTc2267886, exact37bf7f6b; Models/Levels retain partial outputs without changing CLI, writers, complete-item counts or source/job owners |37 passes, ten new; nine Khronos validations0errors/0warnings; one original configured-Blender smoke unrun. Initial portable930/0 and Windows337/0 findings repaired; corrected incremental portable314/0 and final Windows334/0 have zero changed-file findings.18 qualified references unchanged. Native, writer-throws-after-file, GBA clip/loss/fidelity and wider acceptance remain open. [Evidence](validation/nmt-combined-output-receipts-20261011.json) |
 | GBA Viewer staged publication | Existing Shared generated-stream publisher protects prior destinations; no new payload copy, writer or source/job owner | NMTfb2b8ca9, exact37bf7f6b; original bytes/names/parser/Interchange/Blender paths and confirmed postcommit result preserved | Seven passes, three new real-source staging boundaries; six Khronos validations0errors/0warnings. Full portable929/0, App-only Windows334/0, zero changed-file findings,18 unchanged qualified references. Native, parent/transaction limits, noncooperative preparation and combined-writer partial outcomes remain open. [Evidence](validation/nmt-gba-staged-publication-20261011.json) |
 | Hash Reviewer layout | Existing Shared BrowserWorkspace supplies rounded panels, splitter, collapse/keyboard and session-only width/state | NMT15cd69bf, exact37bf7f6b; original300-pixel image panel,22 named controls/four IDs and candidate/preview/source owners retained; localization/disposal integrated | App-only Full Windows334/0, zero changed-file findings,18 qualified references unchanged; static preservation/scoped review pass. Native resize/focus/collapse-during-decode/language/themes/DPI remain open. [Evidence](validation/nmt-hash-reviewer-layout-20261011.json) |
 | GBA per-clip processing / partial outcomes | One portable game operation, existing Shared sequencing, immutable result snapshots; explicit skips and original fail-stop errors retained | NMT26fa5974; GUI/CLI preserve Viewer/Interchange policy, static poses, stems/order/filenames/helper/counts and original source/rig/job ownership; exact clean37bf7f6b |15 passes, including unchanged217-clip CLI coverage; five Khronos validations0errors/0warnings. Full portable929/0, Tests-only620/0, final Windows334/0; zero changed-file findings,18 qualified references unchanged. Native/live-language checks, direct non-atomic writes and combined-writer within-clip partial reporting remain open. [Evidence](validation/nmt-gba-clip-outcomes-20261011.json) |

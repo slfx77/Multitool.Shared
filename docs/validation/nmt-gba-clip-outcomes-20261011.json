@@ -1,0 +1,387 @@
+{
+  "date": "2026-10-11",
+  "scope": "NMT portable GBA single-clip operation shared by GUI and CLI, with Shared sequencing and retained batch outcomes",
+  "nmtCommit": "26fa597441d0e319f436d508948dadb5cc9cbbcf",
+  "sharedRuntimeCommit": "37bf7f6b376cf96b230a7b570daa237fd82b68bc",
+  "recordedEqualsWorkingPin": true,
+  "sourceMatchesCommittedBuild": true,
+  "unchangedQualifiedReferences": [
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+      "sha256": "05c4de1e518cffb09fd6eb10b9bb53dd2753c5d76d28f5225c71a7fe92f96085"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "21307082f31dbfeefff73d6fe9a7b65c1d483cad721b798c8f323c2ced11687a"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "21307082f31dbfeefff73d6fe9a7b65c1d483cad721b798c8f323c2ced11687a"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.dll",
+      "sha256": "05c4de1e518cffb09fd6eb10b9bb53dd2753c5d76d28f5225c71a7fe92f96085"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "21307082f31dbfeefff73d6fe9a7b65c1d483cad721b798c8f323c2ced11687a"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.dll",
+      "sha256": "0e7fb7829315d8789b45fcd26e46346738ee97ff06c1cd7a6f66ca347c77a960"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.dll",
+      "sha256": "05c4de1e518cffb09fd6eb10b9bb53dd2753c5d76d28f5225c71a7fe92f96085"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "21307082f31dbfeefff73d6fe9a7b65c1d483cad721b798c8f323c2ced11687a"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "sha256": "c5556c5ca759ab7c07e734656d2d8464a93bb417d3509ce6be62aac3ac1d0a2f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+      "sha256": "7ec9cbbae11b7fa94b08268caa4d759239e045d7ea8d13dd01292576f5e21e99"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.dll",
+      "sha256": "0e7fb7829315d8789b45fcd26e46346738ee97ff06c1cd7a6f66ca347c77a960"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12.Shaders\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12.Shaders\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+      "sha256": "7ec9cbbae11b7fa94b08268caa4d759239e045d7ea8d13dd01292576f5e21e99"
+    }
+  ],
+  "source": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GbaClipExportRequest.cs",
+      "sha256": "0f0bb612bd5c14f614a2996990095f89c825b68ccbfe9920a719690132ec036e"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GbaClipExportResult.cs",
+      "sha256": "a4282142764fbb69794651e9f5ceac3f158d73dbeea98cab7bbe9643d55350fc"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GbaClipExportOperation.cs",
+      "sha256": "9ad9f441a252fe67160805068ebf12e1e7a8a97be0d87faa438d72a6b62a7d45"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GbaClipExportBatchOperation.cs",
+      "sha256": "1a0c4314fe9a6bc2505c835403a834d6317ae459df0dd1f27fcb0e2e589af4c1"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GbaClipExportBatchResult.cs",
+      "sha256": "1f2fdae367f29bcb6344a3a09bef2f8e0594afc2b04d328433724b6df1bbf487"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabAnimationExporter.cs",
+      "sha256": "4bca95a6aa989f664d657fd492dea65b4f3b94747b44f49dd2b8b021d55c4e72"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/CharacterAnimationConverter.cs",
+      "sha256": "70c06f3ac6731b4ec61f6ee16c77b4728de288c28bd2ee88ba1bb23dc6ea82f3"
+    },
+    {
+      "path": "src/NeversoftMultitool/CLI/MeshExportCliOptions.cs",
+      "sha256": "283ae6e6406f1795b27e1b7775d87d9517bc30671bd4acfdb9edf51b60e45c76"
+    },
+    {
+      "path": "src/NeversoftMultitool/Resources/Explore.en-US.json",
+      "sha256": "2dd2298915dd8f298d3d098011e87dd000a22826e0421d5c26a404a7d3688417"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/GbaClipExportOperationTests.cs",
+      "sha256": "be978fdcc3d1794cea41a0ad77a4cb0d68534abd2de2fb7e6d7d8b9cb46ad9d2"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/GbaClipExportBatchOperationTests.cs",
+      "sha256": "6c64d401f9c9c9533fad81bc1eca7ab8fe72d9ba3ab39adfa0b7db48eb31652d"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/GbaClipExportTestOperation.cs",
+      "sha256": "1d42d6a5a05d356744a1609ca21bba7be47ac9299826a0a870e4f628d818f73e"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/GbaClipExportTestSource.cs",
+      "sha256": "bf867f70bf5477e0d47cc2d24bd731cc707ed63eb542756e211ed11245d3cef8"
+    }
+  ],
+  "behavior": [
+    "Original parser and writer reused through one application executable operation; Viewer and Interchange policies remain explicit",
+    "Original source/rig leases, selected occurrence order, import/output stems, filenames, formats, helper, static poses and CLI last-attempt counts retained",
+    "Shared SequentialOperation freezes plans and preserves returned results; explicit skips continue, original failures/cancellation stop subsequent clips",
+    "GUI reports written/skipped/not-completed clips and raw per-clip diagnostics through existing guarded live resource status",
+    "Confirmed successful outputs remain after later failure or cancellation; no new window/source/job/registry owner"
+  ],
+  "tests": {
+    "passed": 15,
+    "failed": 0,
+    "skipped": 0,
+    "reports": [
+      {
+        "report": "gba-clip-tests.xml",
+        "sha256": "2df0d193ce84d3c588c4997fa7e8e448c3aeb9b0f74b26dbb5847e2a9974992d",
+        "selectedClass": "GbaClipExportBatchOperationTests",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "report": "gba-operation-tests.xml",
+        "sha256": "911607c8e1b70effad9a8b7540f3e75955eda701307af4947244685c9347c2e0",
+        "selectedClass": "GbaClipExportOperationTests",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "report": "gba-cli-tests.xml",
+        "sha256": "2fa470b0197ca75647df9e83c53607606b27ae6ef09932d62e904bfbc6df9cbe",
+        "selectedClass": "MeshCommandGbaAnimationTests",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "khronos": {
+      "version": "2.0.0-dev.3.10",
+      "outputsValidated": 5,
+      "errors": 0,
+      "warnings": 0,
+      "receipts": [
+        "Khronos 2.0.0-dev.3.10: picked_model__Kickflip__20.glb; exit=0; errors=0; warnings=0",
+        "Khronos 2.0.0-dev.3.10: renamed_output__Kickflip__20.glb; exit=0; errors=0; warnings=0",
+        "Khronos 2.0.0-dev.3.10: original_character__Kickflip__20.glb; exit=0; errors=0; warnings=0",
+        "Khronos 2.0.0-dev.3.10: legacy_interchange.glb; exit=0; errors=0; warnings=0",
+        "Khronos 2.0.0-dev.3.10: static_clip__anim_11.glb; exit=0; errors=0; warnings=0"
+      ]
+    },
+    "unchangedCliCoverage": "217 selected THPS2 GBA clips:166 animating and51 static poses; explicit selection; byte-identical plain/out-of-range/authored-empty fallback",
+    "earlierPreflight": "First Windows build335/0 introduced S8949 for implicit Task.Run scheduling token; explicit CancellationToken.None retains original processing token inside handler and final App-only build qualifies it. Initial runner switches rejected before execution; corrected intermediate run9pass/3skips due wrong validator root; final actual corpus checks all pass"
+  },
+  "builds": {
+    "portableFull": {
+      "exitCode": 0,
+      "seconds": 211.74146190000465,
+      "head": "2224af5985b9e65ea21c9ea4abf860495dea25a6",
+      "pin": "37bf7f6b376cf96b230a7b570daa237fd82b68bc",
+      "inputsUnchanged": true,
+      "changedInputs": [],
+      "preserved": true,
+      "warnings": 929,
+      "errors": 0,
+      "changedFileDiagnostics": [],
+      "logSha256": "927c52504d4a71ade9340ee614814bb848b3fa4c842a02324c684ee184696138"
+    },
+    "testsOnlyFinal": {
+      "exitCode": 0,
+      "seconds": 93.92631220002659,
+      "head": "2224af5985b9e65ea21c9ea4abf860495dea25a6",
+      "pin": "37bf7f6b376cf96b230a7b570daa237fd82b68bc",
+      "inputsUnchanged": true,
+      "changedInputs": [],
+      "preserved": true,
+      "warnings": 620,
+      "errors": 0,
+      "changedFileDiagnostics": [],
+      "logSha256": "62360ec50e996988e34560dff6bab80d44b6c9c70690baf3b74faab9cca487d2"
+    },
+    "windowsFullInitial": {
+      "exitCode": 0,
+      "seconds": 215.96220920002088,
+      "head": "2224af5985b9e65ea21c9ea4abf860495dea25a6",
+      "pin": "37bf7f6b376cf96b230a7b570daa237fd82b68bc",
+      "inputsUnchanged": true,
+      "changedInputs": [],
+      "preserved": true,
+      "warnings": 335,
+      "errors": 0,
+      "changedFileDiagnostics": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\MeshConverterTabAnimationExporter.cs(250,28): warning S8949: Pass the 'operation.Token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]"
+      ],
+      "logSha256": "e4f3c5d3911fd3b71c54fe56542a76178dc9c65c18dbc5f7558135b837b231e9"
+    },
+    "windowsAppFinal": {
+      "exitCode": 0,
+      "seconds": 178.81907719996525,
+      "head": "2224af5985b9e65ea21c9ea4abf860495dea25a6",
+      "pin": "37bf7f6b376cf96b230a7b570daa237fd82b68bc",
+      "inputsUnchanged": true,
+      "changedInputs": [],
+      "preserved": true,
+      "warnings": 334,
+      "errors": 0,
+      "changedFileDiagnostics": [],
+      "logSha256": "f080f22bc3801d896d9e63c81f0c260eb61206e87901f65ff2c2c683e679fb44"
+    }
+  },
+  "review": "Read-only WinUI/code review found no introduced blocker; original unrelated CLI helpers restored before qualification",
+  "preservation": {
+    "originalStagedDiffSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "readmeSha256": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+    "sourceAndStagingPreserved": true,
+    "otherConsumerPins": "untouched"
+  },
+  "remaining": [
+    "Native GUI interaction/live localization/cancellation during actual export remain deferred",
+    "Existing GUI direct GLB writes are non-atomic; combined within-clip writer may publish GLB before a later Blender error without returning paths",
+    "Parser/GLB preparation cancellation remains noncooperative during its synchronous work; repeated ROM reads remain",
+    "Blender/native animation fidelity, repository diagnostic debt, platform/publish/licensing/release and full M1-M6/TB1-TB6 remain open"
+  ],
+  "next": "Hash Reviewer shared BrowserWorkspace adoption; native and full application acceptance remain separate",
+  "constraints": "No GUI/GPU/WSL, backup/worktree/clone/payload copies or public publication; no Shared runtime or consumer pin changes",
+  "closedLogCompression": {
+    "originalBytes": 3299212,
+    "compressedBytes": 120514,
+    "losslessVerified": true,
+    "logs": [
+      {
+        "path": "portable-tests-corrected.log",
+        "sha256": "d0485f2c04723ffe726347cc1da6b35a1e4a274e9ef13c406f6e60606b2a19de",
+        "originalBytes": 747251,
+        "compressedBytes": 25093
+      },
+      {
+        "path": "portable-tests-corrected.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "originalBytes": 0,
+        "compressedBytes": 20
+      },
+      {
+        "path": "portable-tests-final.log",
+        "sha256": "927c52504d4a71ade9340ee614814bb848b3fa4c842a02324c684ee184696138",
+        "originalBytes": 743457,
+        "compressedBytes": 24280
+      },
+      {
+        "path": "portable-tests-final.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "originalBytes": 0,
+        "compressedBytes": 20
+      },
+      {
+        "path": "portable-tests-tool-final.log",
+        "sha256": "62360ec50e996988e34560dff6bab80d44b6c9c70690baf3b74faab9cca487d2",
+        "originalBytes": 499701,
+        "compressedBytes": 14889
+      },
+      {
+        "path": "portable-tests-tool-final.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "originalBytes": 0,
+        "compressedBytes": 20
+      },
+      {
+        "path": "portable-tests-tool.log",
+        "sha256": "789d45a7068f1a958a6a8ad076ceb3425978b41c6698e923f270ad5c2ec26561",
+        "originalBytes": 500545,
+        "compressedBytes": 15042
+      },
+      {
+        "path": "portable-tests-tool.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "originalBytes": 0,
+        "compressedBytes": 20
+      },
+      {
+        "path": "portable-tests.log",
+        "sha256": "f73df859fbbaa48782316ab2158efa947480ad50167efa2c3b5786e1163f1a4c",
+        "originalBytes": 298621,
+        "compressedBytes": 16890
+      },
+      {
+        "path": "portable-tests.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "originalBytes": 0,
+        "compressedBytes": 20
+      },
+      {
+        "path": "tests-corrected.log",
+        "sha256": "3d430d0e473c50439f555696afe1ee827de7e37de968e2dbd0363863fe73f052",
+        "originalBytes": 1008,
+        "compressedBytes": 449
+      },
+      {
+        "path": "tests-corrected.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "originalBytes": 0,
+        "compressedBytes": 20
+      },
+      {
+        "path": "tests-final.log",
+        "sha256": "aa75ee524014f2fc75c01313f9b192e053fe868a763b68df7298dcffad011430",
+        "originalBytes": 2572,
+        "compressedBytes": 684
+      },
+      {
+        "path": "tests-final.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "originalBytes": 0,
+        "compressedBytes": 20
+      },
+      {
+        "path": "tests.log",
+        "sha256": "05c517a91552788319db81acaf5e2625900748b3fc7849063ded2a1d6d4d1b81",
+        "originalBytes": 17910,
+        "compressedBytes": 4499
+      },
+      {
+        "path": "tests.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "originalBytes": 0,
+        "compressedBytes": 20
+      },
+      {
+        "path": "windows-app-final.log",
+        "sha256": "f080f22bc3801d896d9e63c81f0c260eb61206e87901f65ff2c2c683e679fb44",
+        "originalBytes": 242491,
+        "compressedBytes": 8819
+      },
+      {
+        "path": "windows-app-final.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "originalBytes": 0,
+        "compressedBytes": 20
+      },
+      {
+        "path": "windows.log",
+        "sha256": "e4f3c5d3911fd3b71c54fe56542a76178dc9c65c18dbc5f7558135b837b231e9",
+        "originalBytes": 245656,
+        "compressedBytes": 9669
+      },
+      {
+        "path": "windows.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "originalBytes": 0,
+        "compressedBytes": 20
+      }
+    ]
+  }
+}

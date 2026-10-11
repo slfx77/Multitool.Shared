@@ -3776,14 +3776,15 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current migration (October 11)
 
-Recorded and working Shared are clean exact `37bf7f6b`; NMT `2224af59`
-adopts shared retained live progress across all existing workflow labels and
-keyed animation terminal results, extending model status/video metadata and
-resolved-input/preview checkpoints. Earlier rows retain their actual historical
-source, pins and bounded evidence; native and release acceptance remains open.
+Recorded and working Shared are clean exact `37bf7f6b`; NMT `26fa5974`
+adds portable GBA clip processing and retained batch outcomes to shared live
+progress and prior preview/status adoption. Hash Reviewer's shared layout is next.
+Earlier rows retain their actual historical source and evidence; native interaction,
+within-clip publication limits and full application/release acceptance remain open.
 
 | Component | Implementation | Consumer integration | Acceptance |
 | --- | --- | --- | --- |
+| GBA per-clip processing / partial outcomes | One portable game operation, existing Shared sequencing, immutable result snapshots; explicit skips and original fail-stop errors retained | NMT26fa5974; GUI/CLI preserve Viewer/Interchange policy, static poses, stems/order/filenames/helper/counts and original source/rig/job ownership; exact clean37bf7f6b |15 passes, including unchanged217-clip CLI coverage; five Khronos validations0errors/0warnings. Full portable929/0, Tests-only620/0, final Windows334/0; zero changed-file findings,18 qualified references unchanged. Native/live-language checks, direct non-atomic writes and combined-writer within-clip partial reporting remain open. [Evidence](validation/nmt-gba-clip-outcomes-20261011.json) |
 | Live window progress / animation terminal results | Shared37bf7f6b retains immutable DocumentText labels in the existing progress controller, one borrowed language listener, outside-lock formatting and reentry/retirement fences | NMT2224af59, exact clean37bf7f6b; thirteen adapters/catalog paths; archive/unpack duplicate relabeling removed; original jobs, sources, output policy and guarded status retained | 21 affected passes, eleven new; Shared Core.Tests759/0, WinUI537/0, one locked project-reference NMT Windows978/0. Zero introduced scoped findings; two Shared inherited occurrences map to unchanged source. Source/commits match; live native language/jobs/shutdown, GBA partial per-clip outcomes, dependency/platform/quality/licensing/release remain open. [Evidence](validation/nmt-live-progress-localization-20261011.json) |
 | Retained model export status / video List metadata | Existing Shared keyed window status and thumbnail metadata; NMT display-only adapters | NMT `4ca04234`, unchanged exact clean `42cdb1d3`; conversion/PNG/GIF results and live unknown captions | One App-only Full Windows334/0, five committed sources and unchanged qualified references; zero introduced findings, four inherited adapter occurrences.22 templates statically validate; no GUI claim or unchanged-suite rerun. Native language/metadata/pseudo-localization and wider acceptance remain open. [Evidence](validation/nmt-model-video-localization-20261011.json) |
 | Resolved scene input diagnostics | Shared `42cdb1d3`: actual claimant release; conservative mixed/control classification; original failures retained | NMT `9bd5e827`, exact canonical pin; workers/native owners drain before task pruning and dependent source release | Shared native649/0, Tests46/0; NMT portable747/0, Tests620/0, initial Windows546/0 and final App-only334/0 with fixed IDE0011/unchanged references.93 focused passes/zero failures/skips; unchanged worldzone CLI and real archive checks. Native, dependency, platform/quality/release acceptance remains open. [Evidence](validation/nmt-resolved-scene-cleanup-20261011.json) |

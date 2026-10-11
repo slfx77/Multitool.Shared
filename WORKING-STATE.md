@@ -10,7 +10,25 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint - Shared live progress and complete NMT label adoption:**
+**Current checkpoint - NMT GBA export outcomes:** NMT `26fa5974` retains exact
+clean Shared `37bf7f6b`. GUI and CLI execute one portable application clip operation
+with their original Viewer/Interchange intent, static poses, stems, filenames and
+writer/helper policy. Existing Shared sequencing captures skipped clips, confirmed
+writes and the exact original interruption. GUI partial summaries retain original
+source/rig leases and status authority; CLI contracts and fail-stop behavior stay.
+15 focused checks pass, including three unchanged real-corpus CLI regressions
+covering217 clips and five Khronos zero-error/zero-warning validations. Full
+portable929/0; final Tests-only620/0 and Windows334/0, zero changed-file findings.
+Committed inputs match built source;18 qualified shared assembly references remain
+unchanged. Initial namespace, runner/validator-root and explicit scheduling-token
+repairs are recorded. Thirteen source claims released; inherited staged deletions,
+README/source and other pins remain. Native GUI/live language/cancellation acceptance,
+non-atomic GUI GLB writes and within-clip combined-writer publication remain open.
+[Evidence](docs/validation/nmt-gba-clip-outcomes-20261011.json).
+Next implementation: Hash Reviewer adopts the existing Shared BrowserWorkspace,
+with its original candidate workflow and preview ownership; no new layout framework.
+
+**Previous checkpoint - Shared live progress and complete NMT label adoption:**
 Shared `37bf7f6b`; NMT `2224af59` records and uses its exact clean submodule.
 The existing progress controller retains immutable resource labels, resolves
 outside its state lock and fences stale catalog/control reentry. One borrowed
@@ -34,10 +52,8 @@ dialogue fidelity, platform/publish, quality/licensing/release and M1-M6/TB1-TB6
 open. Only own closed logs were compressed losslessly:1,477,252 to87,675 bytes;
 no payloads, GUI/GPU/WSL, routine backups/clones or publication.
 [Evidence](docs/validation/nmt-live-progress-localization-20261011.json).
-Next implementation candidate: expose actual GBA per-clip outcomes through the
-existing executable operation pattern while retaining source/rig ownership and
-successful outputs; finish the NMT common-workflow handoff alongside that work.
-No implementation source claim is active after this checkpoint.
+The GBA outcome work is superseded by the current checkpoint above; its native
+acceptance and the full NMT common-workflow handoff remain open.
 
 **Previous checkpoint - Neversoft retained status and video metadata:**
 NMT `4ca04234` uses exact clean canonical Shared `42cdb1d3`. Models/Levels

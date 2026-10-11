@@ -1,0 +1,91 @@
+{
+  "date": "2026-10-10",
+  "component": "Neversoft shared Scripts workspace",
+  "sourceCommit": "2bfc4082267bfd9b288ec19c8d41d98a9c2da40f",
+  "exactSharedPin": "8719c12c711335a918504a75862d664400697902",
+  "implementation": "Committed",
+  "consumerIntegration": "Compiled in canonical NMT",
+  "acceptance": "Native interaction remains open",
+  "windowsReleaseFull": {
+    "warnings": 335,
+    "errors": 0,
+    "seconds": 338.4655976,
+    "buildReceipt": "TestOutput/nmt-shared-script-layout-20261010/WindowsFull.json",
+    "inputsUnchanged": true,
+    "referencesUnchanged": true,
+    "payload": {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+      "sha256": "9b10a694b4779463ed5baf11428c1278f36674a8bc5f49fcd7165025a61b1713"
+    }
+  },
+  "fixedInputs": [
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/ScriptDecompilerTab.xaml",
+      "sha256": "a7b2df77a2ae416d3eb1d718081666870e8dab61a7737e450b6cda1d5618610a",
+      "committedBlobSha256": "9bf2b1c1e8f6f726ed8d825601c55de688162c06234d737701790d5e4b17681e"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/ScriptDecompilerTab.xaml.cs",
+      "sha256": "37c336a7d5ac36dfb5a1c875be7824dce013178e3882a51097aa151240d34714",
+      "committedBlobSha256": "f7805fd4c498b37d755ed563476330db595c3f7a094d3d8efd53e585f7e41738"
+    }
+  ],
+  "qualifiedReferences": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+      "sha256": "32258c61d56a7a9a9da7bd28814c3e75a52a80cbeb5f6e2eb8399459b13aeb33"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+      "sha256": "eb4d826a7b0a0cbd474a85ceb48796e9d3d4b2960ebe83109a549e754e28c658"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "8c297698ee8779bf08754cd583614b170a92d9b46251af0e68a5933415421d07"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "sha256": "971cc0b32006ad48ab616e00c3e67ac1ecd4a1a2ec46347ff0e2ce2b627c927f"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+      "sha256": "1748439c674ef39752c584dd4e19b17fcddb2f590b7b6765d84a323084a7bbbb"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+      "sha256": "97493baefab7c2cbc779d37eaef320ba4da44189e426478f8066396473379936"
+    }
+  ],
+  "scopedWarnings": [],
+  "introducedWarningSignatures": [],
+  "warningBaseline": "nmt-shared-image-layout-20261010/WindowsFull.log.gz",
+  "review": "No introduced blocker; all 20 original named controls, central node toolbar, original widths/minima/splitter IDs, OneWay visibility binding, borrowed localizer and independent retirement retained. Existing template/binding patterns unchanged.",
+  "retainedLayout": {
+    "namedControls": 20,
+    "browserWidth": "1*",
+    "previewWidth": "1*",
+    "inspectorWidth": "1.2*",
+    "minimumWidths": [
+      200,
+      200,
+      260
+    ],
+    "splitterIds": [
+      "ScriptDecompilerTab.PaneSplitter1",
+      "ScriptDecompilerTab.PaneSplitter2"
+    ],
+    "hasCollapsiblePreview": false
+  },
+  "preserved": "File/node search, structured details, source/focus/reference/export owners and noncollapsible center. First terminal workspace cleanup failure remains reported across retries.",
+  "open": [
+    "Actual native collapse, resize, keyboard, focus, accessibility and session-only layout restoration.",
+    "Source, file/node focus, reference navigation, export and live language continuity in the actual consumer.",
+    "Deferred AWE acceptance and full M1-M6/TB1-TB6 fidelity, quality, platform and release gates."
+  ],
+  "notRun": [
+    "GUI launch/input/capture",
+    "Unchanged portable tests",
+    "Restore or unaffected dependency builds",
+    "WSL/platform publishes"
+  ]
+}

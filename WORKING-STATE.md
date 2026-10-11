@@ -10,7 +10,27 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint - NMT DS palette inspector:** NMT `6252513a` uses
+**Current checkpoint - NMT carved-entry streaming:** NMT `858a32eb`
+uses exact clean Shared `37bf7f6b`, unchanged. Carved N64/GBA OpenRead reuses the
+existing bounded raw capture factory, now shared with BufferArchiveFileSystem.
+Array clones, original ordinal errors, actual extents, occurrences, logical seek,
+cancellation and source/lease ownership remain. Cursors own only private files
+that delete on close; initial ROM materialization/carving remains explicit.
+All58 affected checks pass,27 new. Full portable928/0 and App-only Windows333/0
+have no changed-file findings; no gate rerun was needed. One warmed8 MiB opening
+allocated1,240bytes rather than8,388,696, taking11.942ms rather than2.085ms.
+This trades temporary disk and copy/hash latency for bounded managed staging;
+it is not a peak-memory or complete performance claim. Four committed built
+inputs and18 qualified references match; inherited indexes/READMEs/pin/raw peer
+suffix remain. Three closed logs compress losslessly985,629 to33,323bytes.
+[Source-bound evidence](docs/validation/nmt-carved-stream-20261011.json).
+Next identified gap: JAR validated entry streaming, preserving central-directory
+identity, member limits, length and CRC. This candidate is not claimed/applied.
+Native browsing/storage-fault, deferred AWE/fidelity/BMT canonical handover/OTV
+and full M1-M6/TB1-TB6/quality/licensing/platform/release remain open. No Shared
+runtime/pin/peer/R6, GUI/GPU/WSL, routine backup/clone/worktree or publication change.
+
+**Previous checkpoint - NMT DS palette inspector:** NMT `6252513a` uses
 exact clean Shared `37bf7f6b`, unchanged. DS previews supply exact source palettes
 to the existing Shared native inspector through one cached bank/decode path.
 Original pixels, ordered source words, parameters, transparency provenance,
@@ -22,14 +42,9 @@ and App-only Windows333/0 introduce none; only the changed23-case class and GUI
 build repeated. Six committed built inputs and18 qualified references match;
 inherited staging, READMEs, pins and raw peer suffix are preserved.
 [Evidence](docs/validation/nmt-ds-palette-20261011.json).
-Next: replace carved N64/GBA entry OpenRead's extra full array clone with the
-existing bounded snapshot/cursor implementation. This is identified, not claimed
-or applied; initial ROM loading/carving stays explicit. Native palette interaction,
-fidelity, deferred AWE acceptance, BMT handover, OTV and full M1-M6/TB1-TB6,
-quality/licensing/platform/release remain open. No active source claim after the
-mailbox release; no Shared runtime/pin/peer/R6, GUI/GPU/WSL or publication change.
-Six closed nonempty logs compress losslessly1,735,383 to58,466bytes; no payload
-copy, routine backup, clone or worktree.
+The successor checkpoint above integrates carved-entry streaming. Native palette
+interaction, fidelity, deferred AWE acceptance, BMT handover, OTV and the full
+program remain open. No Shared runtime or consumer pin changed.
 
 **Previous checkpoint - NMT specialized CLI retained outputs:** NMT `1aeafe95`
 uses exact clean Shared `37bf7f6b`. Placed/standalone DDM, authored PSP archive

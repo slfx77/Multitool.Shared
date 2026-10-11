@@ -10,20 +10,25 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active implementation (October 10):** NMT shared native format-filter dropdowns are
-committed at `2d7e907f`; exact clean Shared `00a36cff` is unchanged. Audio,
-Video, Textures, Bitmaps, Models and Levels use the existing Shared checkbox control
-with search, retaining hidden preview focus, export checks and lazy/source ownership.
-Explicit mesh source navigation enables only its target format and rejects stale callbacks.
-Final Release Full app-only Windows:335 warnings/0 errors, six unchanged references
-and six committed source inputs matching the build. Scoped review:16 inherited findings,
-zero introduced; existing diagnostic debt remains. Native flyout, keyboard, localization,
-source/focus/check and loaded-media interaction remain unverified.
-[Evidence](docs/validation/nmt-browser-format-filters-20261010.json).
-Next: connect Frame selected to the placed-model/world viewer's existing live camera;
-continue NMT common integration and deferred AWE acceptance. No peer runtime edits or R6 freeze.
-Inherited staging/README/locks and71 test paths remain preserved. Full M1-M6/TB1-TB6,
-native/corpus/fidelity/quality/platform/release acceptance remains open.
+**Active implementation (October 10):** NMT placed-scene inspection camera binding
+is committed at `384995b7`; exact clean Shared pin `23ea8347` adopts
+only the borrowed-camera API from canonical `048a1a58` over `00a36cff`.
+Existing Frame selected controls use the sole camera and refresh exact request/input/binding
+identity after adoption, restoration and recomposition. Source replacement/retirement clear
+borrowed commands; final original-token checking preserves cancellation during binding.
+Windows Release Full with references:979/0; final App-only:335/0,
+six unchanged references, three frozen committed source identities, zero scoped findings.
+[Evidence](docs/validation/nmt-placed-inspection-camera-20261010.json).
+Actual native picking/framing, source/camera/language/hidden-preview/shutdown interaction
+and the existing presenter's permanently cached failed-disposal attempt remain open.
+Continue NMT common integration and deferred AWE native acceptance. Inherited staging,
+README/locks and71 test paths preserved; no R6 freeze. Full M1-M6/TB1-TB6/fidelity/
+quality/platform/release acceptance remains open.
+
+**Native format-filter checkpoint:** NMT `2d7e907f`, handoff `acf54cae`, Shared record
+`bfdc9b6c`, historical pin `00a36cff`. Six browsers use Shared checkbox dropdowns
+alongside search. App-only335/0,16 inherited scoped findings/zero introduced; actual
+native filter acceptance remains open. [Evidence](docs/validation/nmt-browser-format-filters-20261010.json).
 
 **Earlier ADX GUI/retirement checkpoint:** NMT `d49b535f`, handoff `44c3032a`, Shared
 record `51269b54`; unchanged exact Shared `00a36cff`. Full portable933/0, repaired

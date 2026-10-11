@@ -1,0 +1,126 @@
+{
+  "component": "NMT async-only input retirement projection",
+  "date": "2026-10-11",
+  "requirements": [
+    "M3",
+    "retained source ownership"
+  ],
+  "source": {
+    "commit": "0fa5ec2b3422ab1eba712da4bb0e53f28e880cbd",
+    "sharedPin": "37bf7f6b376cf96b230a7b570daa237fd82b68bc",
+    "inputs": [
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/AssetInputRetirement.cs",
+        "sha256": "99ac3ddcce1af490b5400032910e4a463590b06af3861f5920059dbf2450f647"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/AssetInputRetirementTests.cs",
+        "sha256": "a108d9042615afed24f5c6a923f93d88615afb3ecb626f11a43da28693f3bd5c"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/AssetInputAsyncRetirementFixture.cs",
+        "sha256": "4bd511a5b694fae5a78fc6c9611ae401ade49769ac40fec8a3d002c9ddc38006"
+      }
+    ],
+    "builtInputsMatchCommittedContent": true,
+    "consumerArtifacts": [
+      {
+        "phase": "portable",
+        "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+        "bytes": 32126976,
+        "sha256": "737e43867cb7a435a0239983edf18ae6bc3789b334706317192d43766bf35060"
+      },
+      {
+        "phase": "tests",
+        "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+        "bytes": 10584576,
+        "sha256": "c8a713c64b43ef71cccf28eab7645760d1522b75cdf96017156afdcb508bbe79"
+      },
+      {
+        "phase": "windows",
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+        "bytes": 33544192,
+        "sha256": "6c0ee4acf72ba43155cede38f802a22572029a9f771ad265dd03fc03b80b01d3"
+      }
+    ],
+    "qualifiedReferenceHashesUnchanged": 18
+  },
+  "implementation": "Existing projector admits async-only single/list owners while preserving sync/dual disposal, stage order, reference deduplication and cached lookup. Existing MediaInputOwner awaits unfinished prerequisites and retains later source leases across failed retries.",
+  "builds": {
+    "portable": {
+      "exitCode": 0,
+      "seconds": 220.40059149998706,
+      "warnings": 928,
+      "errors": 0,
+      "changedFileDiagnostics": [],
+      "inputsUnchanged": true,
+      "stagingPreserved": true,
+      "readmePreserved": true,
+      "referencesUnchanged": true,
+      "logSha256": "706ba92a69c9812f39587288f049645ed62019a1ba5f5381fae49716cd274a57"
+    },
+    "windows-app": {
+      "exitCode": 0,
+      "seconds": 191.37734190002084,
+      "warnings": 333,
+      "errors": 0,
+      "changedFileDiagnostics": [],
+      "inputsUnchanged": true,
+      "stagingPreserved": true,
+      "readmePreserved": true,
+      "referencesUnchanged": true,
+      "logSha256": "aa6a91547e2d24c9585592d03f852fc4ecbf7b4c2e983c93b41af54833b6de69"
+    }
+  },
+  "tests": {
+    "passed": 58,
+    "failed": 0,
+    "excludedExplicit": 2,
+    "newRegressions": 3,
+    "seconds": 7.825386699987575,
+    "xmlSha256": "0453051ad54d0985d7802db8fcf666be49ca0250185e6eb70040e686812a57e2",
+    "exclusion": "Unchanged real AMR/Vorbis cases already qualified at 9911e037; no codec change or repeated real conversion."
+  },
+  "preservation": {
+    "nmtIndex": true,
+    "nmtReadme": true,
+    "sharedIndex": true,
+    "sharedReadme": true,
+    "peerSuffix": true,
+    "pin": true
+  },
+  "storage": {
+    "closedLogs": [
+      {
+        "path": "TestOutput/nmt-async-retirement-20261011/portable.log.gz",
+        "originalBytes": 742770,
+        "gzipBytes": 24995,
+        "sha256": "706ba92a69c9812f39587288f049645ed62019a1ba5f5381fae49716cd274a57"
+      },
+      {
+        "path": "TestOutput/nmt-async-retirement-20261011/tests.log.gz",
+        "originalBytes": 1204,
+        "gzipBytes": 618,
+        "sha256": "3f4b9aa941669210dcaa616e76cecf637a60dab42fac7a2714c69f9e3cc8caaf"
+      },
+      {
+        "path": "TestOutput/nmt-async-retirement-20261011/windows-app.log.gz",
+        "originalBytes": 241760,
+        "gzipBytes": 8698,
+        "sha256": "aa6a91547e2d24c9585592d03f852fc4ecbf7b4c2e983c93b41af54833b6de69"
+      }
+    ],
+    "originalBytes": 985734,
+    "gzipBytes": 34311,
+    "payloadCopies": 0
+  },
+  "acceptance": {
+    "implementationAndConsumerBuilds": "passed for this slice",
+    "open": [
+      "stronger process/descendant shutdown ownership",
+      "native media interaction",
+      "clean recursive builds/publishes and platform checks",
+      "full M1-M6/TB1-TB6/fidelity/quality/licensing/release"
+    ]
+  }
+}

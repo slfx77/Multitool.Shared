@@ -3776,27 +3776,25 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current migration (October 11)
 
-Current NMT `9911e037` uses exact clean Shared `37bf7f6b`. Mobile OGG/AMR/MP3
-conversion reuses Shared prepared inputs, existing strict PCM16 publication and
-the shared-backed process runner. Exact recovered ranges/notices, probes,
-diagnostics, stems and the 120-second deadline remain; the existing GUI/CLI
-operation forwards cancellation and output validation no longer buffers the
-whole WAV. Failed cleanup preserves primary exceptions and the retained stage.
-All 224 focused checks and two identified AMR/Vorbis golden-PCM conversions pass,
-including 28 new cases. Full portable 935/0 introduced seven test-only findings,
-repaired by tests-only Full 620/0; Windows App-only 333/0 has no scoped finding.
-Six committed inputs, three consumer artifacts and 18 references match. Five
-closed logs compress losslessly from 1,496,452 to 48,996 bytes; no payload copy.
-[Evidence](validation/nmt-mobile-conversion-20261011.json).
+Current NMT `0fa5ec2b` uses exact clean Shared `37bf7f6b`. Its existing failed-input
+projection now admits async-only single/list owners, including Mobile's actual
+`MediaInputOwner` marker, without changing synchronous/dual disposal, stage order,
+identity deduplication or cached lookup. Source leases remain behind unfinished
+retirement and failed retries. All 58 selected checks pass, including three new
+regressions; two unchanged explicit codec cases are excluded. Full portable 928/0
+and App-only Windows 333/0 have no changed-file diagnostics. Three committed
+inputs/consumer artifacts match, and 18 qualified references are unchanged.
+Closed logs compress losslessly from 985,734 to 34,311 bytes; no payload copy.
+[Evidence](validation/nmt-async-retirement-20261011.json).
 [Active work](../WORKING-STATE.md).
 
-No source claim remains after this checkpoint. Encoded probes, managed-codec
-cancellation, actual mobile MP3/native playback and prepared-input cleanup faults
-remain open; canceled-child cleanup is bounded and best-effort. Next coordinated
-adoption is BMT's Shared Archive Browser picker services, pending its narrow
-MainWindow constructor hunk and canonical checkout agreement. Stronger Shared
-process retirement is a separate source-only candidate. Earlier integrations
-retain their own receipts; native/fidelity/platform/full acceptance remain open.
+The three source claims release with the checkpoint notification. Next candidate:
+NMT's portable capabilities report, reusing Shared's writer and actual executable
+registry; it is not a complete codec catalog or current-machine availability probe.
+No candidate source is edited before its claim. BMT canonical picker/composition
+handover remains pending; stronger Shared process retirement is only reviewed.
+Encoded probes, native playback and full platform/fidelity/quality/release acceptance
+remain open. Earlier integrations retain their own source-bound receipts below.
 
 #### Current route dispositions
 
@@ -3826,6 +3824,7 @@ M1-M6, TB1-TB6, deferred AWE acceptance and shared fidelity remain active.
 
 | Component | Implementation | Consumer integration | Acceptance |
 | --- | --- | --- | --- |
+| Async input retirement | Existing NMT projection admits async-only single/list owners through Shared MediaInputOwner; sync/dual paths, order, deduplication/cache preserved | NMT `0fa5ec2b`, exact clean `37bf7f6b`; actual failed prepared-owner markers now block later source leases | 58 passes, three new regressions; two unchanged explicit codec cases excluded. Full portable 928/0, Windows 333/0, no changed-file findings; three committed inputs/artifacts and 18 unchanged dependencies. Native/descendant shutdown and full acceptance remain open. [Evidence](validation/nmt-async-retirement-20261011.json). |
 | Mobile compressed audio publication | Shared borrowed ranges/process inputs, existing strict PCM16 publisher and shared-backed owned-process runner; one GUI/CLI token path | NMT `9911e037`, exact clean `37bf7f6b`; MP3 recovery, codec probes, notices, errors, stems and deadline remain; output-WAV array and independent uncancellable wait removed | 224 focused plus 2 real AMR/Vorbis golden-PCM passes, 28 new cases. Full portable 935/0 with seven test findings repaired through tests-only 620/0; Windows 333/0, no final scoped finding. Six committed inputs/three artifacts/18 references match. Encoded probes, actual MP3/native and stronger canceled-child retirement remain open. [Evidence](validation/nmt-mobile-conversion-20261011.json). |
 | JAR extraction and archived SFD/Bink input | Existing Shared snapshots/staged publication/process-input ownership and original JAR copy/CRC and converter pipelines | NMT a0526745, exact clean 37bf7f6b; original identities, naming, callbacks, audio maps and source/lease ownership remain | 61 passes, 28 new. Final portable 928/0 and Windows 333/0 have no scoped finding after 13 initial repairs. Six committed built inputs/18 references match. Native/real-codec/storage, inherited-source, platform/quality/release remain open. [Evidence](validation/nmt-jar-media-20261011.json). |
 | Validated JAR member streams | Shared generated snapshots and existing owning cursor; one copy/CRC and capture/retirement implementation | NMT ddd5cdcf, exact clean 37bf7f6b; original identity, limits, errors, gate and source/lease ownership remain | 82 passes, 13 new; all 11 original JAR and 58 affected stream regressions pass. Full portable 928/0 and Windows 333/0 have no scoped findings or rerun. Current array/snapshot allocation observations retain disk/decoder costs; extraction and other eager paths remain. Native, storage, broader corpus/platform/quality/release stay open. [Evidence](validation/nmt-jar-stream-20261011.json). |

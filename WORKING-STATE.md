@@ -8,39 +8,41 @@ application ownership. Oregon Trail follows Neversoft and Bethesda.
 
 ## Active source
 
-Canonical NMT `migration/foundation-pin`: `0fa5ec2b`.
+Canonical NMT `migration/foundation-pin`: `d7e0f923`.
 NMT recorded and working Shared pin: exact clean `37bf7f6b`, unchanged.
-Shared baseline for this slice: `c6a41f9b` (mobile-audio evidence record); no
+Shared baseline for this slice: `707b081d` (retirement evidence record); no
 Shared runtime edit. Shared runtime edits belong in this canonical repository,
 not consumer submodule copies.
 
-The three async-retirement source claims are complete and will be released with
-the checkpoint notification. Next candidate: NMT's missing `capabilities` CLI
-route, reusing Shared's existing report writer and actual executable registry.
-Proposed files: `Program.cs`, new `CLI/CapabilitiesCommand.cs`, existing
-`CLI/ProgramCommandRegistryTests.cs` and new `CLI/CapabilitiesCommandTests.cs`.
-No candidate source is edited before the recorded claim. No GUI interaction is
-running; no BMT source or consumer pin is claimed.
+The four capability source claims release with the checkpoint notification.
+Next implementation candidate: remove whole-entry buffering from archive video
+discovery for overloaded TGR/SMO, reusing existing NMT format gates and Shared's
+bounded snapshot only where total length is unavailable. No candidate source is
+edited before its exact claim. No GUI interaction is running; no BMT source or
+consumer pin is claimed.
 
 ## Last verified component
 
-NMT `0fa5ec2b`: the existing failed-input projector now admits async-only
-single/list owners, including Mobile's actual `MediaInputOwner` marker. It
-preserves synchronous/dual behavior, stage order, deduplication and cached lookup.
-The original source lease stays behind incomplete retirement and failed retries.
+NMT `d7e0f923`: `capabilities` uses Shared's report writer and the actual executable
+video registry. Invariant JSON describes declared requirements, not installed
+codec availability or a complete catalog. Existing routes retain their banner.
 
-- All 58 selected lifecycle checks pass, including three new regressions. Two
-  unchanged explicit real-codec cases were excluded; no codec change or rerun.
-- Affected Full portable 928 warnings/0 errors and Windows App-only 333/0 pass
-  with no changed-file diagnostics. Existing warning debt remains open.
-- Three committed inputs and three built consumer artifacts match; 18 qualified
-  dependency hashes are unchanged. Inherited staging, READMEs, exact pin and peer
-  mailbox bytes are preserved.
-- Three closed logs compress losslessly from 985,734 to 34,311 bytes, with no
-  payload evidence copy. Stronger child-process/native shutdown remains open.
+- Six focused checks pass, four new. Portable and Windows actual CLI smoke checks
+  pass, including capability JSON and existing help/banner behavior.
+- Full portable 929/0 introduced one test-only finding; corrected tests-only
+  620/0 and Windows App-only 333/0 have no final changed-file finding. Production
+  was unchanged during the test-only repair. Existing warning debt remains open.
+- Four committed inputs and three built artifacts match; 18 dependencies,
+  inherited staging, READMEs, exact pin and peer bytes are preserved. The registry
+  test retains inherited corrections for six existing commands, now 99 total.
+- Closed logs compress losslessly from 1,485,485 to 49,328 bytes; no payload copy.
+  Windows smoke was corrected to force CLI for root help; no graphical acceptance.
 
-[Source-bound receipt](docs/validation/nmt-async-retirement-20261011.json).
+[Source-bound receipt](docs/validation/nmt-capabilities-20261011.json).
 This gate is not clean-checkout, GUI startup, platform publish or release acceptance.
+
+The prior async-only retirement repair remains at `0fa5ec2b`:
+[58 focused checks and affected builds](docs/validation/nmt-async-retirement-20261011.json).
 
 Previous mobile conversion checkpoint: NMT `9911e037`, 224 affected checks plus
 two identified AMR/Vorbis golden-PCM passes. Exact recovered MP3 ranges/notices,
@@ -56,7 +58,10 @@ Use the [current NMT route dispositions and component receipts](docs/application
 for the remaining common implementation and native interaction checks. Avoid
 repeating unchanged corpus sweeps. The async retirement repair addresses a
 concrete source-lease fault; a stronger Shared process-retirement owner is only a
-reviewed candidate and is not claimed or implemented.
+reviewed candidate and is not claimed or implemented. The inherited NMT inventory
+contains research, tests/goldens, documentation and maintained tools; no inherited
+dirty GUI/reader/media runtime implementation remains. Preserve its staged
+deletions and root README; do not mass-commit unrelated research as acceptance.
 
 BMT Archive Browser picker adoption is proposed for `BsaExtractorTab.xaml.cs`
 and its exact `MainWindow.xaml.cs` service-wiring hunk. Canonical checkout and

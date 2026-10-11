@@ -3776,25 +3776,32 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current migration (October 11)
 
-Current NMT `0fa5ec2b` uses exact clean Shared `37bf7f6b`. Its existing failed-input
-projection now admits async-only single/list owners, including Mobile's actual
-`MediaInputOwner` marker, without changing synchronous/dual disposal, stage order,
-identity deduplication or cached lookup. Source leases remain behind unfinished
-retirement and failed retries. All 58 selected checks pass, including three new
-regressions; two unchanged explicit codec cases are excluded. Full portable 928/0
-and App-only Windows 333/0 have no changed-file diagnostics. Three committed
-inputs/consumer artifacts match, and 18 qualified references are unchanged.
-Closed logs compress losslessly from 985,734 to 34,311 bytes; no payload copy.
-[Evidence](validation/nmt-async-retirement-20261011.json).
+Current NMT `d7e0f923` uses exact clean Shared `37bf7f6b`. Its new `capabilities`
+CLI reuses Shared's report writer and the actual executable video registry,
+preserving invariant JSON, borrowed output, cancellation and existing banners.
+The report describes declared requirements, not complete codec/current-machine
+availability. Six focused checks and portable/Windows actual CLI smoke checks pass.
+Full portable 929/0 introduced one test-only finding; corrected tests-only 620/0
+and App-only Windows 333/0 have no final scoped finding. Four committed inputs,
+three consumer artifacts and 18 unchanged references match. Inherited staging,
+READMEs, pin and peer bytes remain; six inherited registry corrections are retained.
+Logs compress losslessly from 1,485,485 to 49,328 bytes without payload copies.
+[Evidence](validation/nmt-capabilities-20261011.json).
+The prior async-only retirement repair and its 58 selected checks remain bound to
+`0fa5ec2b`: [receipt](validation/nmt-async-retirement-20261011.json).
 [Active work](../WORKING-STATE.md).
 
-The three source claims release with the checkpoint notification. Next candidate:
-NMT's portable capabilities report, reusing Shared's writer and actual executable
-registry; it is not a complete codec catalog or current-machine availability probe.
+The four source claims release with the checkpoint notification. Next candidate:
+bounded archive TGR/SMO discovery using existing format gates and scan cancellation.
 No candidate source is edited before its claim. BMT canonical picker/composition
 handover remains pending; stronger Shared process retirement is only reviewed.
 Encoded probes, native playback and full platform/fidelity/quality/release acceptance
 remain open. Earlier integrations retain their own source-bound receipts below.
+
+The inherited NMT inventory contains research, tests/goldens, docs and tooling;
+no inherited dirty GUI/reader/media runtime implementation remains. Preserve
+staged SampleGenerator deletions and root README. Research assertions and golden
+updates require their own reviewable checkpoints and are not migration acceptance.
 
 #### Current route dispositions
 

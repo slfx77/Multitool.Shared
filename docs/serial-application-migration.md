@@ -31,10 +31,13 @@ NMT reconciliation and adoption now proceed while the
 [current AWE route matrix](application-migration-workflows.md#awe-route-dispositions)
 keeps remaining acceptance and fidelity visible. Do not repeat the historical
 pilot or completed map/control work. NMT's recovered source and exact Shared
-`00d66df3` adoption are committed; runtime `30490934` integrates texture snapshot
-and export retirement with focused checks and Full builds. Audio source lifetime
-is next. Four original staged deletions and unrelated corpus-test/research changes
-remain preserved; these are not accepted by the migration checkpoint.
+`00d66df3` adoption and later source-lifetime, browsing/media/operation increments
+are committed. The [current NMT route matrix](application-migration-workflows.md#neversoft-current-migration-october-11)
+records the exact present checkpoint and remaining implementation/acceptance.
+The October 11 inherited-state inventory has no dirty GUI/reader/media runtime
+implementation; research, tests/goldens, docs and tooling remain. Four original
+staged deletions and root README are preserved. These unrelated changes are not
+accepted by a focused migration checkpoint.
 OTV's recorded and working Shared pins still need
 reconciliation before its application pass. Preserve unrelated changes and
 existing behavior.

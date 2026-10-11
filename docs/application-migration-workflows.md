@@ -3776,13 +3776,15 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current migration (October 11)
 
-Recorded and working Shared are clean exact `42cdb1d3`; NMT `4ca04234`
-adopts retained model export localization and explicit video List metadata,
-following the resolved-input diagnostic and preview-reconciliation checkpoint.
-Earlier rows retain their historical source, pins and bounded evidence.
+Recorded and working Shared are clean exact `37bf7f6b`; NMT `2224af59`
+adopts shared retained live progress across all existing workflow labels and
+keyed animation terminal results, extending model status/video metadata and
+resolved-input/preview checkpoints. Earlier rows retain their actual historical
+source, pins and bounded evidence; native and release acceptance remains open.
 
 | Component | Implementation | Consumer integration | Acceptance |
 | --- | --- | --- | --- |
+| Live window progress / animation terminal results | Shared37bf7f6b retains immutable DocumentText labels in the existing progress controller, one borrowed language listener, outside-lock formatting and reentry/retirement fences | NMT2224af59, exact clean37bf7f6b; thirteen adapters/catalog paths; archive/unpack duplicate relabeling removed; original jobs, sources, output policy and guarded status retained | 21 affected passes, eleven new; Shared Core.Tests759/0, WinUI537/0, one locked project-reference NMT Windows978/0. Zero introduced scoped findings; two Shared inherited occurrences map to unchanged source. Source/commits match; live native language/jobs/shutdown, GBA partial per-clip outcomes, dependency/platform/quality/licensing/release remain open. [Evidence](validation/nmt-live-progress-localization-20261011.json) |
 | Retained model export status / video List metadata | Existing Shared keyed window status and thumbnail metadata; NMT display-only adapters | NMT `4ca04234`, unchanged exact clean `42cdb1d3`; conversion/PNG/GIF results and live unknown captions | One App-only Full Windows334/0, five committed sources and unchanged qualified references; zero introduced findings, four inherited adapter occurrences.22 templates statically validate; no GUI claim or unchanged-suite rerun. Native language/metadata/pseudo-localization and wider acceptance remain open. [Evidence](validation/nmt-model-video-localization-20261011.json) |
 | Resolved scene input diagnostics | Shared `42cdb1d3`: actual claimant release; conservative mixed/control classification; original failures retained | NMT `9bd5e827`, exact canonical pin; workers/native owners drain before task pruning and dependent source release | Shared native649/0, Tests46/0; NMT portable747/0, Tests620/0, initial Windows546/0 and final App-only334/0 with fixed IDE0011/unchanged references.93 focused passes/zero failures/skips; unchanged worldzone CLI and real archive checks. Native, dependency, platform/quality/release acceptance remains open. [Evidence](validation/nmt-resolved-scene-cleanup-20261011.json) |
 | Native scene shutdown retry | Shared `9a41ed39`; exact mapped input release after actual preparation/native proof; original fault tasks and unrelated blockers preserved | Actual Shared Request/Controller/Presenter integrated; NMT stays `c8dab191` / exact `7f043f9a`, no application pin adoption | Initial native649/0, final incremental native108/0, final portable Tests46/0;40 affected passes, eleven new. Three new test findings fixed; eleven unchanged production diagnostic signatures and two exception-class findings remain inherited. NMT historical-error reconciliation, staging-tail classification, native fault/source replacement and release checks remain open. [Evidence](validation/native-scene-request-retirement-20261011.json) |

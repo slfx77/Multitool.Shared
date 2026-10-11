@@ -10,7 +10,36 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint - Neversoft retained status and video metadata:**
+**Current checkpoint - Shared live progress and complete NMT label adoption:**
+Shared `37bf7f6b`; NMT `2224af59` records and uses its exact clean submodule.
+The existing progress controller retains immutable resource labels, resolves
+outside its state lock and fences stale catalog/control reentry. One borrowed
+window-language listener retires before native clearing, including failures.
+Fractions, hidden-scope restoration, phases and original job/source/cancellation
+owners stay. NMT's model/level, animation, image, texture, audio/video, script,
+archive and unpack progress use this Shared implementation. Archive/unpack no
+longer retain duplicate relabeling state. Animation terminal results reuse the
+existing keyed status and uncanceled/latest operation guard; outputs stay.
+21 affected managed checks pass, eleven new; actual Shared Core.Tests759/0,
+WinUI537/0 and one locked NMT Windows build with project references978/0 pass.
+Two Shared S3236 occurrences map to unchanged source; no introduced scoped
+finding or consumer changed-file diagnostic. The thirteen committed NMT files
+and six Shared source/test paths match qualified input hashes. Inherited staging,
+README, source, deletions and other consumer pins remain. Nineteen claims released.
+Actual native language/pseudo updates during jobs, source replacement and shutdown
+remain acceptance work. GBA's existing skipped/failed/canceled per-clip reporting
+still needs executable per-item outcomes; this change preserves its output policy.
+ImageSharp3.1.12/advisories and legitimate key prerequisite, wider codec/rendering/
+dialogue fidelity, platform/publish, quality/licensing/release and M1-M6/TB1-TB6 stay
+open. Only own closed logs were compressed losslessly:1,477,252 to87,675 bytes;
+no payloads, GUI/GPU/WSL, routine backups/clones or publication.
+[Evidence](docs/validation/nmt-live-progress-localization-20261011.json).
+Next implementation candidate: expose actual GBA per-clip outcomes through the
+existing executable operation pattern while retaining source/rig ownership and
+successful outputs; finish the NMT common-workflow handoff alongside that work.
+No implementation source claim is active after this checkpoint.
+
+**Previous checkpoint - Neversoft retained status and video metadata:**
 NMT `4ca04234` uses exact clean canonical Shared `42cdb1d3`. Models/Levels
 conversion and PNG/GIF results now retain resource keys, counts, paths and raw
 diagnostics through the existing guarded window status service. Video List mode
@@ -30,10 +59,7 @@ an issued community key; the current3.1.12 pin and its five advisories stay.
 No GUI/GPU/WSL, routine backups/clones/payload copies or publication.
 [Evidence](docs/validation/nmt-model-video-localization-20261011.json),
 [dependency prerequisite](docs/dependency-imagesharp-20261011.md).
-Next: retain the same keyed terminal presentation for the existing character/
-animation export actions in `MeshConverterTabAnimationExporter.cs`; finish the
-NMT common-workflow handoff without treating queued native acceptance or advanced
-fidelity as complete. No new source claim is active yet.
+This historical checkpoint is extended by the live progress adoption above.
 
 **Previous checkpoint - resolved input diagnostics and Neversoft adoption:**
 Canonical Shared `42cdb1d3`; NMT `9bd5e827` records and uses the exact clean pin.

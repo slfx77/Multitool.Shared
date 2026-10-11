@@ -8,42 +8,44 @@ Oregon Trail follows the applicable application passes.
 
 ## Current source and next action
 
-Canonical NMT `migration/foundation-pin`: `e49f4394`.
-Recorded and clean working Shared pin: `9a15962e`.
-Canonical Shared runtime `9a15962e`; current evidence is in the component matrix.
-The 17-path NMT audio conversion/handoff claim and gitlink are ready for release.
-No runtime edit or heavy build/test is running. No BMT/renderer/R6 claim.
-
-Next: select the next substantive remaining NMT common workflow gap from its
-route dispositions. Source-only discovery is underway; exact claims precede edits.
-Do not repeat unchanged codec sweeps. BMT Archive Browser composition/canonical
-handover still requires peer agreement; actual GUI interaction remains deferred.
+Canonical NMT `migration/foundation-pin`: `38373dab`.
+Recorded and clean working Shared pin: `9a15962e`; runtime source unchanged.
+GOB source/test/handoff claims are ready for release; no runtime edit or heavy gate
+is active. No BMT/renderer/R6 source or pin claim. Next: review the remaining NMT
+common workflow dispositions and actual operation registration before claiming
+another coherent implementation slice. Native GUI acceptance stays deferred.
 
 ## Last verified component
 
-NMT `e49f4394` integrates Shared's owning conversion entry in the actual Strict,
-mobile and CLI routes. Failed cleanup keeps the process, exact output stage,
-private input and borrowed source in order. Original exceptions/caller tokens
-survive translation. CLI retries before ordinary reporting and stops admission
-if retained cleanup fails; GUI retains its existing owner projection. Existing
-legacy runner/transaction behavior and worldzone/orphan regressions remain.
+NMT `38373dab`: one validated GOB chunk copier supplies Shared's independent
+seekable snapshots and the existing staged publisher for actual archive-source
+browsing and GUI/CLI extraction. The complete reconstructed array remains only
+in the explicit compatibility byte API. Checksums, trailers, chain order,
+2GB limit, names/counts/callbacks remain. Failed later publication preserves the
+prior destination and completed outputs; protected-source aliases are now rejected.
 
-- All 148 selected checks pass, 28 new ownership cases; two existing explicit
-  AMR/Vorbis conversions match identified sources and golden PCM.
-- Three older cleanup cases now verify the accepted retained-input order while
-  stage deletion is blocked, then complete retirement after releasing the handle.
-  Original error/token/source/prior-output assertions and failed evidence remain.
-- Corrected Full portable927/0, tests-only620/0 and Windows976/0 pass with zero
-  scoped findings. Incremental warning totals do not clear repository debt.
-- Sixteen compiled source/test inputs match committed blobs; exact recorded pin,
-  actual application/test artifacts and18 references are bound to the receipt.
-  Inherited staging, READMEs, locks and raw peer bytes remain unchanged.
-- Closed own logs compress losslessly from2,978,439 to117,049 bytes; no payload copy.
+- All50 executed checks pass,18new, including actual streamed configuration bytes
+  from each of the three DS carts. Four unchanged corpus sweeps remain unrun.
+- Full portable931/0 had four new test-token findings. Corrected tests-only620/0
+  and Windows application-only332/0 have no scoped findings; production stayed
+  unchanged during the test repair. Existing diagnostic debt remains open.
+- Four frozen source/test inputs match committed blobs, three consumer artifacts
+  and18 unchanged qualified references. Exact pin, inherited staging, READMEs,
+  locks and raw peer bytes remain. No clean-checkout/publish or native GUI claim.
+- Closed own logs compress losslessly from1,489,862 to50,199 bytes; no payload copy.
+- Codec scratch still scales with individual chunks, and nested parent/index
+  memory remains. Native source replacement/storage faults, full buffering/fidelity,
+  platform/quality/licensing/release acceptance remain open.
 
-[Source-bound receipt](docs/validation/nmt-owned-conversion-20261011.json).
-Unmarked prepared-input cleanup, native replacement/fault interaction,
-preassignment/non-Windows orphan limits, clean builds/publishes and wider program
-acceptance remain open. Earlier components retain their source-bound receipts in
+[Source-bound receipt](docs/validation/nmt-gob-cursors-20261011.json).
+
+Previous NMT `e49f4394` integrates owning Strict/mobile/CLI process retirement
+with process -> stage -> private input -> source ordering. All148 selected checks
+pass,28new, including two identified AMR/Vorbis golden-PCM cases. Legacy contracts
+and worldzone/orphan regressions remain. Actual Full portable/Windows compiles
+pass; unmarked cleanup, native interaction and global readiness stay open.
+[Receipt](docs/validation/nmt-owned-conversion-20261011.json).
+Earlier components retain their source-bound receipts in
 [the current matrix](docs/application-migration-workflows.md#neversoft-current-migration-october-11).
 
 ## Next application work and open gates

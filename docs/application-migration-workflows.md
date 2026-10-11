@@ -3776,17 +3776,22 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current migration (October 11)
 
-Current NMT `e49f4394` uses exact clean Shared `9a15962e`. Strict/mobile audio
-conversion now invokes the shared owning process runner. Failed cleanup retains
-process, output stage, prepared input and source in order; original errors and
-caller tokens remain. Actual CLI conversion retries before ordinary reporting;
-failed retry keeps its owner and stops subsequent admission. GUI batch ownership
-projection remains. All148 selected checks pass,28new, including two identified
-AMR/Vorbis golden-PCM conversions. Corrected Full portable927/0, tests-only620/0
-and Windows976/0 pass without scoped findings. Frozen built bytes match committed
-source and recorded pin; these are affected consumer checks, not clean/publish or
-native acceptance. [Evidence](validation/nmt-owned-conversion-20261011.json).
+Current NMT `38373dab` uses exact clean Shared `9a15962e`. GOB archive browsing
+now reuses Shared's generated seekable snapshots; GUI/CLI extraction uses the same
+validated chunk copier and the existing staged publisher. Complete concatenation
+arrays are removed from these paths, with per-chunk codecs and parent/index arrays
+explicitly retained. Integrity/size gates, names, callbacks and array compatibility
+remain. All50 executed checks pass,18new, including configuration bytes from three
+real DS carts. Four unchanged full-corpus checks remain unrun. Portable production
+compiled; four test-token findings repaired by tests-only620/0. Windows App-only
+332/0 passes, zero scoped findings. Four committed inputs/artifacts/18 unchanged
+qualified references match. Exact pin and inherited source/staging/locks/peer are
+preserved. [Evidence](validation/nmt-gob-cursors-20261011.json).
 [Active work](../WORKING-STATE.md).
+
+Owning Strict/mobile/CLI conversion remains integrated at `e49f4394`: original
+errors/tokens and ordered process/stage/input/source retention qualify148 checks,
+including two golden-PCM conversions. [Evidence](validation/nmt-owned-conversion-20261011.json).
 
 Previous components retain their exact-source receipts below. BMT canonical
 picker/composition handover remains pending. Remaining encoded paths, native
@@ -3813,7 +3818,7 @@ The application handoff links here rather than maintaining another current plan.
 | Video | Shared native playback/posters/fallback ownership; application STR/VID1 codecs/operations; capacity-aware readiness, reused audio metadata, bounded archived SFD/Bink conversion input and bounded TGR/SMO discovery | Malformed-XA compatibility buffering, internally buffering sources and codec fidelity | First frame, A/V timing, track/seek, archive scan/replacement and drainage remain open |
 | Models | Shared browser/native host/inspection/jobs; portable GBA clips, staged Viewer GLBs and combined-output receipts | Richer materials/animation, within-clip accounting and actor appearance retain explicit adapter work | Native conversions/picking/thumbnails and animated GLB/Blender fidelity remain open |
 | Maps / Levels | Shared 2D layers, native world/inspection/camera presentation and source navigation | Unsupported world semantics and game rendering extensions retain compatibility | Picking/reveal, camera/focus continuity and source replacement remain open |
-| Archive / Unpack | Shared independent window services/search/progress, retained application operations and bounded staged JAR extraction | Other eager adapters; initial ROM/carver memory and extraction limits | Independent inputs, loaded cancellation/localization and storage-fault coverage remain open |
+| Archive / Unpack | Shared independent window services/search/progress, retained application operations, bounded staged JAR extraction and GOB snapshots/staged extraction | Other eager adapters; initial ROM/carver memory and extraction limits | Independent inputs, loaded cancellation/localization and storage-fault coverage remain open |
 | Hash Reviewer | Shared BrowserWorkspace and image presentation; original candidate/search/paging adapters | No additional generic layout owner identified in this bounded review | Resize, focus, collapse during decode, language, theme and DPI remain open |
 | Quality / Release | Scoped source-bound checks and preserved Git checkpoints | Inherited-input reconciliation, dependency/licensing, callable reviews, graphs, duplicate/analyzer remediation | Clean recursive locked builds/publishes, Linux binaries and applicable macOS checks remain open |
 
@@ -3826,6 +3831,7 @@ M1-M6, TB1-TB6, deferred AWE acceptance and shared fidelity remain active.
 
 | Component | Implementation | Consumer integration | Acceptance |
 | --- | --- | --- | --- |
+| GOB entry snapshots / extraction | Existing Shared generated snapshot and staged output reused; one application chunk copier retains game checksums/trailers/order/2GB limit and array API | NMT `38373dab`, exact unchanged9a15962e; actual archive-source OpenRead and GUI/CLI extraction share it | All50 checks pass,18new, three actual DS configuration entries; four unchanged corpus sweeps unrun. Initial portable931/0 has four test-token findings, fixed via tests-only620/0; Windows App-only332/0, zero scoped findings. Four committed inputs, artifacts,18 qualified references preserved. Per-chunk/parent memory, native storage/source replacement, platform/quality/release remain open. [Evidence](validation/nmt-gob-cursors-20261011.json). |
 | Owning audio conversion integration | Shared `9a15962e` owns stderr-only process lifetime; existing ordered owners retain actual stages, prepared inputs and borrowed sources | NMT `e49f4394` records clean exact pin and integrates Strict/mobile/actual CLI routes; legacy runner and transaction contracts remain | All148 checks pass,28new, including two real golden-PCM cases; corrected portable927/0, tests-only620/0 and Windows976/0, zero scoped findings. Sixteen inputs/artifacts/18 references bound; inherited staging/locks/peer preserved. Three existing cleanup cases strengthened for accepted retention order; initial failures retained. Unmarked cleanup, native/platform/quality/release remain open. [Evidence](validation/nmt-owned-conversion-20261011.json). |
 | Owning ordinary conversion entry | Shared `9a15962e`: existing StreamingMediaProcess owns stderr-only conversion; original nonzero results, grace timing, cancellation and retry marker retained | NMT adoption now recorded at `e49f4394`, above | 48 passes, six new; corrected affected Full458/0, no scoped findings after two initial finally-throw findings repaired. Four inputs/payload match; legacy runner and orphan regression unchanged. Inherited-stderr, native/platform/release gates remain open. [Evidence](validation/owning-conversion-runner-20261011.json). |
 | Streaming decoder job retirement | Shared `d6a3dd00` reuses StreamingMediaProcess; queried Windows job zero precedes root/callback/input drains; failures retain retry ownership | NMT `27a3742f` commits exact clean pin; actual Full portable and Windows dependency graphs compiled | Seven new cases; 167 unique Shared checks qualified after two initial resource-sensitive failures pass targeted retry. All 29 VID1 checks pass without skips, including real audio parity and MP4 conversion. Full consumer1361/0 and977/0, zero scoped findings; 18 rebuilt references and inherited staging preserved. Ordinary runner/caller, preassignment/portable orphan limits, GUI A/V, clean/publish/quality remain open. [Evidence](validation/nmt-streaming-job-retirement-20261011.json). |

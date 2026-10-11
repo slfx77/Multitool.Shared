@@ -8,20 +8,35 @@ application ownership. Oregon Trail follows Neversoft and Bethesda.
 
 ## Active source
 
-Canonical NMT `migration/foundation-pin`: `d7e0f923`.
+Canonical NMT `migration/foundation-pin`: `4ca18569`.
 NMT recorded and working Shared pin: exact clean `37bf7f6b`, unchanged.
-Shared baseline for this slice: `707b081d` (retirement evidence record); no
+Shared baseline for this slice: `fb12273b` (capability evidence record); no
 Shared runtime edit. Shared runtime edits belong in this canonical repository,
 not consumer submodule copies.
 
-The four capability source claims release with the checkpoint notification.
-Next implementation candidate: remove whole-entry buffering from archive video
-discovery for overloaded TGR/SMO, reusing existing NMT format gates and Shared's
-bounded snapshot only where total length is unavailable. No candidate source is
-edited before its exact claim. No GUI interaction is running; no BMT source or
-consumer pin is claimed.
+The seven archive-video discovery source claims are released. No source edit or
+build is active. Next: select the remaining shared native presentation or operation
+gap from the current NMT route matrix, rather than repeating unaffected codec
+sweeps. No GUI interaction or BMT/pin/renderer/R6 edit is running.
 
 ## Last verified component
+
+NMT `4ca18569`: archive video discovery applies existing TGR/SMO gates through
+four/sixty-byte cursor reads. Unknown/forward SMO uses Shared's bounded snapshot;
+other suffixes remain name-only. Cancellation is forwarded, failed cleanup keeps
+its source lease, and shutdown drains admitted scans before preview retirement.
+
+- All 54 selected checks pass, 20 new; two unchanged explicit corpus cases unrun.
+- Portable production compiled. Initial full graph had two test-only CS0815
+  errors; corrected tests-only 620/0 passes. Windows App-only 333/0 passes; its
+  nine shifted pane findings match the preceding log, with none introduced.
+- Seven committed inputs, three artifacts and 18 references match. Inherited
+  staging, READMEs, exact pin and raw peer bytes remain. Closed logs compress
+  losslessly from 1,485,967 to 48,862 bytes; no payload copy.
+- Real archive GUI replacement/shutdown, internally buffering source adapters,
+  peak-memory/throughput and wider platform/release acceptance remain open.
+
+[Source-bound receipt](docs/validation/nmt-video-discovery-20261011.json).
 
 NMT `d7e0f923`: `capabilities` uses Shared's report writer and the actual executable
 video registry. Invariant JSON describes declared requirements, not installed

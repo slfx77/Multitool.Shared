@@ -29,9 +29,11 @@ Inherited staging/README/deletions and other pins remain. Old `7f043f9a` is
 retained by a local Git reference. Six source/test claims released. No GUI/GPU/WSL,
 routine backups/clones/payload copies or publication. Native interaction,
 platform/publish, quality/licensing and remaining M1-M6/TB1-TB6 stay open.
-Locked restore exposes existing ImageSharp advisories; a coherent update needs
-supported-version and license-enforcement review. Continue NMT common adoption
-and queued native acceptance.
+ImageSharp dependency review identifies 3.2.0 as the smallest fixed v3 release
+for all five current advisories. Its new Release license validation requires an
+issued community key; no local key is configured, and the owner has been asked
+for a license-file path. Version and pins stay unchanged while NMT common work
+continues. [Prepared repair scope](docs/dependency-imagesharp-20261011.md).
 [Evidence](docs/validation/nmt-resolved-scene-cleanup-20261011.json).
 
 **Previous Shared checkpoint — prepared native input retry:** Canonical Shared

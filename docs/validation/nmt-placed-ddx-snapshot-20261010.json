@@ -1,0 +1,218 @@
+{
+  "schema": "multitool.nmt-placed-ddx-snapshot.v1",
+  "date": "2026-10-10",
+  "sourceCommit": "637120b78c71665683a828c5202f82b5552fdec3",
+  "sharedPin": "00a36cff690e2f58020b05b5f3768d8c7543df7e",
+  "scope": "Placed-DDM material preparation only: existing Shared owning snapshots, lazy requested texture arrays, independently owned decoded result.",
+  "preserved": [
+    "Original complete catalog validation and TOC-order reads, including discarded duplicate payloads; unread loose gaps/tails.",
+    "Archive capture precedes parsing; exact companion occurrence, caller lease, thumbnail observer identity and explicit path precedence.",
+    "First-wins stems, original source-close precedence, existing DDS decoding/material/geometry/CLI behavior and ordinary eager DDM metadata."
+  ],
+  "sourceIdentities": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveAssetSource.cs",
+      "finalSha256": "77338073ed9aa34b75f0716d80b7aa5bb9ca8a6de533d719b3be2a0772b4e393",
+      "portableTestSourceSha256": "bdaefe638e25be13e97bc31941bba14c8afd1207c8556788c91c99c3e3e110cc",
+      "committedBlobSha256": "c10cf5e96864778e0c00f8aee64f5b6389396f0f2d95cec92ce6fe8911db43f6",
+      "normalizedEqual": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DdmGeometryWriter.cs",
+      "finalSha256": "63225c5dd250db7d4efbb8ad616ae2f8c98e1730a2998d4af97eb777b55018bb",
+      "portableTestSourceSha256": "63225c5dd250db7d4efbb8ad616ae2f8c98e1730a2998d4af97eb777b55018bb",
+      "committedBlobSha256": "26e338fc2b1472a089209526d87624da1203682f3b9eaac0ee6b8a88432ee399",
+      "normalizedEqual": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DdxCompanionTextureCache.cs",
+      "finalSha256": "6a2f54c1ad406db4c842f872c3263d1238a2f9ca2b267894442ccabd2e50cb31",
+      "portableTestSourceSha256": "6a2f54c1ad406db4c842f872c3263d1238a2f9ca2b267894442ccabd2e50cb31",
+      "committedBlobSha256": "6a2f54c1ad406db4c842f872c3263d1238a2f9ca2b267894442ccabd2e50cb31",
+      "normalizedEqual": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshCompanionResolver.cs",
+      "finalSha256": "b0b56a22f0a5d87e4798d46c8b943fbdbfdbf172db8ba3aa0fb35b48bb0d3fa1",
+      "portableTestSourceSha256": "b0b56a22f0a5d87e4798d46c8b943fbdbfdbf172db8ba3aa0fb35b48bb0d3fa1",
+      "committedBlobSha256": "635fdb46a06f05535004e51cbee7023b1c277f5db1264a676a74669f94c6e71a",
+      "normalizedEqual": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshModelParser.cs",
+      "finalSha256": "b5cf7f295b92ea5987181cbc3d733adaa1785d18e7da887c23a1a2ffbd9356fc",
+      "portableTestSourceSha256": "b5cf7f295b92ea5987181cbc3d733adaa1785d18e7da887c23a1a2ffbd9356fc",
+      "committedBlobSha256": "1357a96add1b629df7209e773f6b6b93de70dcd8e0aae338009cdd48d3b9da31",
+      "normalizedEqual": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/MeshTextureHelper.cs",
+      "finalSha256": "1e0bff8bf4b2202d6c3a19b82c42dfa227f865a1388f142a599b4196c3e37aab",
+      "portableTestSourceSha256": "1e0bff8bf4b2202d6c3a19b82c42dfa227f865a1388f142a599b4196c3e37aab",
+      "committedBlobSha256": "0ddb5e4855d62640db3f50f3d6fe2cce4496e2e60470b3bf6df64269aa258da0",
+      "normalizedEqual": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/DdxPlacedCompanionTests.cs",
+      "finalSha256": "17d11b22f44ecb677d6679338d82495f7c2318e9bde3aedca5aa5ef5f29e9e15",
+      "portableTestSourceSha256": "17d11b22f44ecb677d6679338d82495f7c2318e9bde3aedca5aa5ef5f29e9e15",
+      "committedBlobSha256": "17d11b22f44ecb677d6679338d82495f7c2318e9bde3aedca5aa5ef5f29e9e15",
+      "normalizedEqual": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/DdxPlacedCompanionTestStream.cs",
+      "finalSha256": "3e3b09a79b2b4affec91666e62427b9e90ace96f7a9aad07f1430a96d661a506",
+      "portableTestSourceSha256": "3e3b09a79b2b4affec91666e62427b9e90ace96f7a9aad07f1430a96d661a506",
+      "committedBlobSha256": "3e3b09a79b2b4affec91666e62427b9e90ace96f7a9aad07f1430a96d661a506",
+      "normalizedEqual": true
+    }
+  ],
+  "gates": [
+    {
+      "mode": "NmtPortableFull",
+      "receipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-ddx-lazy-companion-draft-20261010\\NmtPortableFull-attempt1.json",
+      "receiptSha256": "44e6d45105fbaf3f86c1302a8049cb5d0edf13f14d653a05dd0c554a9f73462a",
+      "seconds": 257.6264501,
+      "warnings": 930,
+      "testEvidence": null,
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+          "sha256": "fb45fbe445ca40b936b76906b123eabed9b9dcd2bf7f2ab1e051f15e92b0533b"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+          "sha256": "4ba74d465fab0077df6ef578582c617b2b1c1d8f287ab69e2833ab94480f04ce"
+        }
+      ]
+    },
+    {
+      "mode": "NmtFocused",
+      "receipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-ddx-lazy-companion-draft-20261010\\NmtFocused-attempt1.json",
+      "receiptSha256": "247b94ca00752c2503053166123b25ae1ae94af548fd2aacb6dfa98c76d21662",
+      "seconds": 7.3966819,
+      "warnings": null,
+      "testEvidence": {
+        "testCount": 66,
+        "missingClasses": [],
+        "failures": 0,
+        "skips": 0,
+        "error": null
+      },
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+          "sha256": "fb45fbe445ca40b936b76906b123eabed9b9dcd2bf7f2ab1e051f15e92b0533b"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+          "sha256": "4ba74d465fab0077df6ef578582c617b2b1c1d8f287ab69e2833ab94480f04ce"
+        }
+      ]
+    },
+    {
+      "mode": "NmtWindowsFull",
+      "receipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-ddx-lazy-companion-draft-20261010\\NmtWindowsFull-attempt1.json",
+      "receiptSha256": "3f6c540649892c0cd375dd0b333ad22b3d33d2cf8a8a6835128cdb91f8173643",
+      "seconds": 248.1200654,
+      "warnings": 335,
+      "testEvidence": null,
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.exe",
+          "sha256": "91e0711e567ed445c7baa60b6b42d6b3c38f15e3650638d36581e62b47fad0a4"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+          "sha256": "47f6b5b650327deb8e324889871aa6332aa45b38d0a0ac184b54246371c976ba"
+        }
+      ]
+    }
+  ],
+  "unchangedWindowsReferences": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+      "sha256": "bdc1476edb75dfab1b7002fd983dc9f2a32e2ef1cffc7de1707e8be89bfc82e6"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+      "sha256": "db2092f30de0471b91ceec43195e2261ad8eeea05e70c59c73237ce70a0b95ae"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "f32151fa9d01d0744297f4fd004974f7a6e3aefdafe457e7596c56443b708398"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "sha256": "0785ae97e230c3ac2e7b300c20b58bab3625f24eb23db70b4db0d93655282bbd"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+      "sha256": "644b6386f7a0864c91a57785d86282d4f80d5258646078a9f0ae93e08db9e3ff"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+      "sha256": "3dd7047c332da35977856fd7e7078f07b3a84738f9f6ce317eff2651ab99341c"
+    }
+  ],
+  "methodOrderingRepair": "Only the new ArchiveAssetSource.TryOpenCompanion method and its documentation moved after both TryReadCompanion overloads. Its body is unchanged. Portable/tests are before this layout repair; final Windows build includes it.",
+  "diagnostics": {
+    "introducedFinalScoped": 0,
+    "repaired": "ArchiveAssetSource S4136 overload adjacency",
+    "inherited": "MeshCompanionResolver S6444 unchanged Regex.Replace; full diagnostic debt remains."
+  },
+  "review": "WinUI code-review skill: no new XAML/UI owner or dispatcher callback; existing model worker/source-generation lifetime retained; owned snapshots retire before independent document publication.",
+  "limits": [
+    "Compressed/custom byte-only archive paths may still allocate complete encoded inputs; DDS decode and requested texture arrays remain.",
+    "No native/private-corpus/rendering parity, concurrent decoder, OS temporary-storage-fault or measured allocation/benchmark claim.",
+    "New tests and unchanged anchors pass; no complete clean restore/publish/platform/licensing/quality or M1-M6/TB1-TB6 completion."
+  ],
+  "evidenceRetention": [
+    {
+      "original": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-ddx-lazy-companion-draft-20261010\\NmtPortableFull-attempt1.log",
+      "gzip": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-ddx-lazy-companion-draft-20261010\\NmtPortableFull-attempt1.log.gz",
+      "sha256": "bb319c618f2b1ed9ca7f191941b54b24e596736227ff8b6b1e1dd8d5c029b224",
+      "beforeBytes": 744030,
+      "afterBytes": 24672
+    },
+    {
+      "original": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-ddx-lazy-companion-draft-20261010\\NmtPortableFull-attempt1.stderr.log",
+      "gzip": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-ddx-lazy-companion-draft-20261010\\NmtPortableFull-attempt1.stderr.log.gz",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "beforeBytes": 0,
+      "afterBytes": 20
+    },
+    {
+      "original": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-ddx-lazy-companion-draft-20261010\\NmtFocused-attempt1.log",
+      "gzip": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-ddx-lazy-companion-draft-20261010\\NmtFocused-attempt1.log.gz",
+      "sha256": "100faa6f891f7d2eb4e9b1f6d3191e10204b9648a09a7456afada97cdfd239b1",
+      "beforeBytes": 401,
+      "afterBytes": 268
+    },
+    {
+      "original": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-ddx-lazy-companion-draft-20261010\\NmtFocused-attempt1.stderr.log",
+      "gzip": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-ddx-lazy-companion-draft-20261010\\NmtFocused-attempt1.stderr.log.gz",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "beforeBytes": 0,
+      "afterBytes": 20
+    },
+    {
+      "original": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-ddx-lazy-companion-draft-20261010\\NmtWindowsFull-attempt1.log",
+      "gzip": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-ddx-lazy-companion-draft-20261010\\NmtWindowsFull-attempt1.log.gz",
+      "sha256": "424f6f9355e5b34fdde7e771514ae88968fd2f474bf007f842a53df58ccefc5c",
+      "beforeBytes": 243321,
+      "afterBytes": 9114
+    },
+    {
+      "original": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-ddx-lazy-companion-draft-20261010\\NmtWindowsFull-attempt1.stderr.log",
+      "gzip": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-ddx-lazy-companion-draft-20261010\\NmtWindowsFull-attempt1.stderr.log.gz",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "beforeBytes": 0,
+      "afterBytes": 20
+    }
+  ],
+  "preservation": {
+    "inheritedIndexAndReadmeUnchanged": true,
+    "childClean": true
+  }
+}

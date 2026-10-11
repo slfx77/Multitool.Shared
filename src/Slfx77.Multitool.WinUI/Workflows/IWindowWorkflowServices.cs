@@ -1,3 +1,4 @@
+using Slfx77.Multitool.Core.Workflows;
 using Slfx77.Multitool.WinUI.Localization;
 
 namespace Slfx77.Multitool.WinUI.Workflows;
@@ -14,6 +15,14 @@ public interface IWindowWorkflowServices
     /// <summary>Gets the existing localization controller borrowed from the same window.</summary>
     /// <remarks>The window retains ownership; consumers must not dispose this controller.</remarks>
     LocalizationController Localization { get; }
+
+    /// <summary>Begins an independent display scope on the captured window without owning its work.</summary>
+    /// <param name="label">The original operation or phase label.</param>
+    /// <param name="indeterminate">Whether a measurable total is unavailable.</param>
+    /// <returns>The caller-owned display scope; disposing it never cancels processing.</returns>
+    /// <exception cref="NotSupportedException">This window has no configured progress presenter.</exception>
+    WindowProgressScope BeginProgress(string label, bool indeterminate = false) =>
+        throw new NotSupportedException("This window does not supply operation progress.");
 
     /// <summary>Gets whether this window supplies a native save destination picker.</summary>
     bool SupportsSaveFilePicker => false;

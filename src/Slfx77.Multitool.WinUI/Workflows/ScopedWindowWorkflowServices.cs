@@ -38,6 +38,14 @@ public sealed class ScopedWindowWorkflowServices : IWindowWorkflowServices
         _failureMessage = failureMessage;
     }
 
+    /// <summary>Delegates progress to the same window independently of status-message display authority.</summary>
+    /// <param name="label">The admitted operation's original label.</param>
+    /// <param name="indeterminate">Whether its total is unavailable.</param>
+    /// <returns>The original window-owned display scope, retained until the operation disposes it.</returns>
+    /// <remarks>Source navigation does not cancel or hide independently retained job progress.</remarks>
+    public WindowProgressScope BeginProgress(string label, bool indeterminate = false) =>
+        _window.BeginProgress(label, indeterminate);
+
     /// <summary>Gets the same borrowed localization controller without transferring ownership.</summary>
     public LocalizationController Localization => _window.Localization;
 

@@ -10,7 +10,38 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint - NMT audio callers:** NMT `c48c2429` uses exact clean
+**Current checkpoint - NMT mobile conversion:** NMT `9911e037` uses exact clean
+Shared `37bf7f6b`, unchanged. OGG, AMR and MP3 conversion reuses Shared prepared
+inputs, the existing strict PCM16 publisher and shared-backed process runner.
+Exact MP3 ranges/notices, probes, original diagnostics, stems and the 120-second
+deadline remain. Job cancellation now propagates; the output WAV is validated
+without reading the complete payload into an array. Independent output cleanup
+preserves the primary exception and retained path instead of replacing it.
+
+All 224 focused checks and two identified real AMR/Vorbis golden-PCM conversions
+pass, including 26 new synthetic and two new real-codec cases. Full portable
+935/0 introduced seven test-only findings; the corrected tests-only build is
+620/0 and Windows App-only is 333/0, with no final scoped findings. Unchanged
+production was not rerun. Six committed built inputs, three consumer artifacts
+and 18 qualified references match; inherited staging, READMEs, exact pin and
+raw peer bytes remain. Five closed logs compress losslessly from 1,496,452 to
+48,996 bytes; no payload evidence copy.
+[Evidence](docs/validation/nmt-mobile-conversion-20261011.json).
+
+No Foundation source claim remains after this checkpoint. Encoded probes,
+managed-codec cancellation, actual mobile MP3/native playback and injected
+prepared-input cleanup remain open. Shared cancellation cleanup is bounded and
+best-effort; a retained failed-dispose owner does not prove automatic retry.
+Full M1-M6/TB1-TB6, shared fidelity, deferred AWE, native acceptance, inherited
+source reconciliation, BMT/OTV, quality/licensing and platform/release remain open.
+
+Next coordinated adoption: BMT Archive Browser's existing Shared window pickers.
+Proposed files are `App/Tabs/BsaExtractorTab.xaml.cs` and its narrow constructor
+wiring in `App/MainWindow.xaml.cs`; canonical checkout ownership and that hunk
+still need peer agreement. No BMT/pin/renderer/R6 edit is claimed. Shared process
+retirement is a separate source-only candidate, not a completed shutdown repair.
+
+**Previous checkpoint - NMT audio callers:** NMT `c48c2429` uses exact clean
 Shared `37bf7f6b`, unchanged. Renamed CLI ADX/AT3/KAT/VID and GUI ADX/uncued KAT
 export/ADX preparation reuse the existing source operations without caller arrays.
 Original stems, PCM, counts/errors/skips, source lifetime and cue-aware banks remain.
@@ -26,14 +57,6 @@ The warmed ADX caller allocates 144,688 bytes with an 8 MiB encoded tail; this i
 an allocation regression, not total codec or peak-memory evidence. Four closed
 logs compress losslessly from 1,486,597 to 48,975 bytes.
 [Evidence](docs/validation/nmt-audio-callers-20261011.json).
-
-No source claim remains. Next candidate: reuse strict mobile-audio publication
-and process drainage, preserving exact MP3 recovery ranges, notices, errors and
-120-second deadline while adding cancellation/removing output-WAV buffering.
-No candidate source is edited or claimed. Physical GUI AT3/native acceptance,
-inherited reconciliation, deferred AWE/fidelity/BMT canonical handover/OTV and
-full M1-M6/TB1-TB6/quality/licensing/platform/release remain open. No Shared
-runtime/pin/peer/R6, GUI/GPU/WSL/routine backup/clone/worktree/publication change.
 
 **Previous checkpoint - NMT extraction and archived-video input:** NMT `a0526745`
 uses exact clean Shared `37bf7f6b`, unchanged. Public JAR extraction preflights

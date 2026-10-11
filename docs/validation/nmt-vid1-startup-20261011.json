@@ -1,0 +1,140 @@
+{
+  "component": "NMT VID1 playback preparation",
+  "source": {
+    "repository": "NeversoftMultitool",
+    "branch": "migration/foundation-pin",
+    "commit": "6c6d838d84159d9f34c1f8bbe74a36c89f461d18",
+    "sharedPin": "37bf7f6b376cf96b230a7b570daa237fd82b68bc",
+    "sharedRuntimeChanged": false,
+    "inputs": [
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1DecodeQueue.cs",
+        "sha256": "d0b6bae03c8f811051b99805f3aba88a1d456afe1e007a40c9b97d7f74ac211e"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1AudioExtractor.cs",
+        "sha256": "8394ce945fbfcfea2f8d329c680fb622035a468d61c92442821617e49236a526"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1MediaDecoderProvider.cs",
+        "sha256": "b2d9a62b2fe8d0707870f5baa5fd9db1b8678ac6db88c0b72a56bebbe0c3ce29"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Vid1/Vid1DecodeQueueTests.cs",
+        "sha256": "25892900cd8b3484c16c0981349afc1697fba0994d9ca3645dbdb305326d69bf"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Vid1AudioExtractorStreamingTests.cs",
+        "sha256": "6157d747a821b08708e868d8f843e213c53b5c8a2b9497580fbaf1c42b9b0118"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Vid1AudioStreamingInput.cs",
+        "sha256": "86ae342990caa993b77285a7424e9c783801f48609a5357eecde9fe531335803"
+      }
+    ],
+    "builtInputsMatchCommittedSourceWithGitLineEndings": true
+  },
+  "implementation": {
+    "queueReadiness": "min(6, admitted queue capacity), EOF or unchanged 500 ms deadline; normal six-frame target, seek and recovery unchanged",
+    "audio": "Complete admission validation retains existing headers/counts over the same protected input; existing Ogg/PCM producer reuses them on initial playback and replay. No compressed packet cache or whole-track PCM preparation.",
+    "logicalAudioScanPasses": {
+      "initialBefore": 3,
+      "initialAfter": 2,
+      "replayBefore": 2,
+      "replayAfter": 1,
+      "note": "Code-path pass counts, not a wall-clock startup benchmark."
+    },
+    "ownership": "Existing source handle, process leases, serialized decoder operations, bounded delivery and ordered retirement remain. Shared native player owns the playback clock."
+  },
+  "checks": {
+    "portable": {
+      "exitCode": 0,
+      "seconds": 290.18299990001833,
+      "warnings": 929,
+      "errors": 0,
+      "changedFileDiagnostics": [],
+      "inputsUnchanged": true,
+      "stagingPreserved": true,
+      "readmePreserved": true,
+      "referencesUnchanged": true,
+      "logSha256": "185581589a589335d0e2f449e628ba669acaf30af59c1895b45202bb0982889a"
+    },
+    "windowsApplication": {
+      "exitCode": 0,
+      "seconds": 205.29665129998466,
+      "warnings": 334,
+      "errors": 0,
+      "changedFileDiagnostics": [],
+      "inputsUnchanged": true,
+      "stagingPreserved": true,
+      "readmePreserved": true,
+      "referencesUnchanged": true,
+      "logSha256": "98bceb1873b1959bb439f21403a0978e9f823135c563ae911f13556a2cac166c"
+    },
+    "qualifiedWindowsReferenceCount": 18,
+    "tests": {
+      "exitCode": 0,
+      "seconds": 23.642567999952007,
+      "results": {
+        "Vid1": {
+          "discovered": 128,
+          "failed": 0,
+          "skipped": 0,
+          "passed": 128
+        },
+        "Audio": {
+          "discovered": 28,
+          "failed": 0,
+          "skipped": 0,
+          "passed": 28
+        }
+      },
+      "testInputsUnchanged": true
+    },
+    "addedCases": 12,
+    "scopedReview": "No introduced compile, ownership, cancellation or queue-determinism blocker; final changed-file diagnostics empty."
+  },
+  "preservation": {
+    "originalStagingPreserved": true,
+    "readmePreserved": true,
+    "otherPinsUnchanged": true,
+    "peerSourceUnchanged": true,
+    "noGuiGpuOrWsl": true,
+    "noPublication": true
+  },
+  "storage": {
+    "logs": [
+      {
+        "path": "TestOutput\\nmt-vid1-startup-20261011\\portable.log.gz",
+        "originalBytes": 743453,
+        "compressedBytes": 24058,
+        "originalSha256": "185581589a589335d0e2f449e628ba669acaf30af59c1895b45202bb0982889a",
+        "gzipSha256": "ba61881590734a225def2552effb57fe108c50741b89d8d2b2fcf5fe51883790"
+      },
+      {
+        "path": "TestOutput\\nmt-vid1-startup-20261011\\windows-app.log.gz",
+        "originalBytes": 242490,
+        "compressedBytes": 8831,
+        "originalSha256": "98bceb1873b1959bb439f21403a0978e9f823135c563ae911f13556a2cac166c",
+        "gzipSha256": "1d6acebda1a987882ede804307917842c03d5250790d8d472610c8af0a3fdce1"
+      },
+      {
+        "path": "TestOutput\\nmt-vid1-startup-20261011\\tests.log.gz",
+        "originalBytes": 1869,
+        "compressedBytes": 495,
+        "originalSha256": "fb3a2ce8a60628c03874fce8820f53480ecc0a71366a6d2e6b2d0c7351974adc",
+        "gzipSha256": "8665a3d9e117e1734e96c0d5760d2e1c2d00d99f17a2d284022bf79fd8dc8f1b"
+      }
+    ],
+    "payloadCopies": 0,
+    "routineBackups": 0
+  },
+  "gaps": [
+    "Native first displayed-frame correspondence and A/V timing were not exercised; this does not attribute or prove repair of the earlier unchanged-first-image report.",
+    "Existing normal six-frame deadline and last-good-frame recovery remain.",
+    "Internal metadata reuse requires the same validated immutable input; it is not arbitrary-file admission.",
+    "Unchanged legacy eager audio-conversion corpus paths were not rerun.",
+    "Codec revisions, actual native playback/replacement, broader fidelity, deferred AWE acceptance and global M1-M6/TB1-TB6 quality/licensing/platform/publish readiness remain open."
+  ],
+  "next": "Record STR audio presence during its existing completed video sector census; retain standalone compatibility and separate XA validation/predictor replay. BMT canonical composition handover remains pending."
+}

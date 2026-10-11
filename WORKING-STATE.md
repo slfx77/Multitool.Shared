@@ -10,7 +10,26 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint - NMT classic QB streaming:** NMT `55d38330` uses
+**Current checkpoint - NMT VID1 startup:** NMT `6c6d838d` uses exact
+clean Shared `37bf7f6b`. The existing readiness target respects the admitted queue
+capacity; normal six frames, the 500 ms deadline, timestamps, seek and recovery
+remain. Audio retains validated headers/counts over the same protected input,
+removing one pre-output scan on initial playback and replay. Original Ogg bytes,
+packet framing, track support, process leases and native playback ownership stay.
+156 affected checks pass, including 12 added cases. Full portable929/0 and
+App-only Full Windows334/0 have zero changed-file findings;18 qualified references
+are unchanged, and all six compiled source/test inputs match the committed code.
+The seven-path commit includes the existing application handoff. All six source
+claims are released. Three own closed logs compress losslessly from
+987,812 to33,384 bytes; no payload copies.
+[Evidence](docs/validation/nmt-vid1-startup-20261011.json).
+Actual native first-frame display/A/V timing, other codecs and broader acceptance
+remain open. Next: reuse STR's existing sector census for audio presence, retaining
+XA validation and predictor history. BMT canonical composition handover remains
+pending; no active source claim, R6 freeze or publication. Full M1-M6/TB1-TB6,
+deferred AWE/fidelity, quality/licensing/platform/release remain open.
+
+**Previous checkpoint - NMT classic QB streaming:** NMT `55d38330` uses
 exact clean Shared `37bf7f6b`. Classic QB uses one existing token grammar through
 Shared range reads and a 64 KiB window. Sectioned QB remains an explicit buffered
 exception. Metadata, uncached detail and GUI/CLI export pass existing job tokens;
@@ -27,9 +46,9 @@ remain outside this commit. Five own closed logs compressed losslessly from
 1,497,734 to49,707bytes; no payload copies or routine backups.
 [Evidence](docs/validation/nmt-qb-streaming-20261011.json).
 Sectioned/legacy-source buffering, graph/decompiler costs, real streamed archive
-and native replacement/localization checks remain open. Next: NMT media preparation
-latency and first-frame readiness, alongside pending BMT canonical composition
-handover. No active source claim, R6 freeze or publication; full M1-M6/TB1-TB6,
+and native replacement/localization checks remain open. The initial VID1 preparation
+step is superseded by the current checkpoint; BMT canonical composition handover
+remains pending. No active source claim, R6 freeze or publication; full M1-M6/TB1-TB6,
 deferred AWE acceptance, fidelity, licensing, quality/platform/release remain open.
 
 **Previous checkpoint - NMT retained combined outputs:** NMT `c2267886`

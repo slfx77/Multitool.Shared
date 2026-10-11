@@ -3776,11 +3776,11 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current migration (October 11)
 
-Current NMT `55d38330` uses exact clean Shared `37bf7f6b`. Classic QB source
-reads and cancellation now join the committed combined-output, GBA processing,
-Hash Reviewer and live-progress work. The existing handoff links to the route guide.
-Next: NMT media preparation latency/first-frame readiness while BMT canonical
-composition handover remains pending. Component receipts keep their recorded source;
+Current NMT `6c6d838d` uses exact clean Shared `37bf7f6b`. VID1 startup
+now respects small queues and reuses validated audio metadata; classic QB/source
+cancellation, combined outputs, GBA, Hash Reviewer and live progress remain.
+The existing handoff links to the route guide. Next: observe STR audio presence
+during its existing sector census; BMT canonical composition handover remains pending. Component receipts keep their recorded source;
 native, fidelity, dependency, platform/quality/licensing and release gates stay open.
 
 #### Current route dispositions
@@ -3795,7 +3795,7 @@ The application handoff links here rather than maintaining another current plan.
 | Data / Scripts | Shared structured layout/search/details, staged exports and bounded classic QB reads; existing source/job cancellation | Sectioned and legacy-source buffering, parsed-graph/decompiler costs | Real streamed archive/native replacement, large-input, keyboard and localized checks remain open |
 | Textures / Bitmaps | Shared browsers, List/Thumbnail/search/checks, image controls and portable jobs | Format-specific buffering, decoder latency and applicable fidelity | Source/companion/cache, mip/frame/channel, cancellation and retirement coverage remains open |
 | Audio | Shared native transport/waveforms, source retirement, portable operations and progress | Remaining encoded fallback paths and codec revisions | Native clocks, sound-bank rendering, archives and large-batch cancellation remain open |
-| Video | Shared native playback/posters/fallback ownership; application STR/VID1 codecs and operations | Preparation latency, malformed-XA compatibility buffering and codec fidelity | First frame, A/V timing, track/seek, replacement and drainage remain open |
+| Video | Shared native playback/posters/fallback ownership; application STR/VID1 codecs and operations; capacity-aware VID1 readiness and reused validated audio metadata | STR audio-presence scan, malformed-XA compatibility buffering and codec fidelity | First frame, A/V timing, track/seek, replacement and drainage remain open |
 | Models | Shared browser/native host/inspection/jobs; portable GBA clips, staged Viewer GLBs and combined-output receipts | Richer materials/animation, within-clip accounting and actor appearance retain explicit adapter work | Native conversions/picking/thumbnails and animated GLB/Blender fidelity remain open |
 | Maps / Levels | Shared 2D layers, native world/inspection/camera presentation and source navigation | Unsupported world semantics and game rendering extensions retain compatibility | Picking/reveal, camera/focus continuity and source replacement remain open |
 | Archive / Unpack | Shared independent window services/search/progress and retained application operations | Format-specific buffered/public eager adapters and extraction limits | Independent inputs, loaded cancellation/localization and storage-fault coverage remain open |
@@ -3811,6 +3811,7 @@ M1-M6, TB1-TB6, deferred AWE acceptance and shared fidelity remain active.
 
 | Component | Implementation | Consumer integration | Acceptance |
 | --- | --- | --- | --- |
+| VID1 startup | Existing queue target bounded by admitted capacity; validated headers/counts reused by existing Ogg/PCM producer; same native player clock | NMT6c6d838d, exact37bf7f6b; original packet bytes/granules, track support, seek/cancellation and source leases retained |156 passes,12 added; Full portable929/0, App-only Full Windows334/0, zero changed-file findings and18 unchanged references. Six built inputs match committed source. Native first displayed frame/A/V timing and wider codec/fidelity/quality/platform/release remain open. [Evidence](validation/nmt-vid1-startup-20261011.json) |
 | Classic QB stream parsing | Existing Shared range reader/snapshot; one token grammar with a bounded64KiB window; sectioned parser retains its actual buffered path | NMT55d38330, exact37bf7f6b; metadata, uncached details and GUI/CLI export pass original tokens and retain source owners |177 distinct passes,29 new, including existing QB corpus;43 revised-call reruns. Initial portable939/0, final tests620/0 and Windows334/0. Ten introduced warnings fixed; eight preexisting touched-file TRG findings remain inherited.18 unchanged references; source/payload correspondence. Sectioned/legacy buffering, graph costs and real streamed archive/native acceptance stay open. [Evidence](validation/nmt-qb-streaming-20261011.json) |
 | Combined-writer output receipts | Borrowed synchronous observer after each normal writer return; existing Shared sequencing; independent path snapshots and original errors | NMTc2267886, exact37bf7f6b; Models/Levels retain partial outputs without changing CLI, writers, complete-item counts or source/job owners |37 passes, ten new; nine Khronos validations0errors/0warnings; one original configured-Blender smoke unrun. Initial portable930/0 and Windows337/0 findings repaired; corrected incremental portable314/0 and final Windows334/0 have zero changed-file findings.18 qualified references unchanged. Native, writer-throws-after-file, GBA clip/loss/fidelity and wider acceptance remain open. [Evidence](validation/nmt-combined-output-receipts-20261011.json) |
 | GBA Viewer staged publication | Existing Shared generated-stream publisher protects prior destinations; no new payload copy, writer or source/job owner | NMTfb2b8ca9, exact37bf7f6b; original bytes/names/parser/Interchange/Blender paths and confirmed postcommit result preserved | Seven passes, three new real-source staging boundaries; six Khronos validations0errors/0warnings. Full portable929/0, App-only Windows334/0, zero changed-file findings,18 unchanged qualified references. Native, parent/transaction limits, noncooperative preparation and combined-writer partial outcomes remain open. [Evidence](validation/nmt-gba-staged-publication-20261011.json) |

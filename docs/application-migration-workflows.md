@@ -3776,7 +3776,18 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current migration (October 11)
 
-Current NMT `d7e0f923` uses exact clean Shared `37bf7f6b`. Its new `capabilities`
+Current NMT `27a3742f` uses exact clean Shared `d6a3dd00`. Assigned Windows
+streaming jobs retire before root/callback and input release, retaining failed
+ownership for retry. Seven new cases and 167 unique Shared checks qualify; two
+initial memory-watchdog failures pass a targeted retry under unchanged policy.
+Actual NMT Full portable1361/0 and Windows977/0 pass without scoped findings.
+All 29 selected VID1 checks pass, including real audio EOF/seek parity and native
+conversion. Preassignment/non-Windows orphan limits and ordinary conversion
+runner/caller stage ownership remain open; this is not GUI quality or release
+acceptance. [Evidence](validation/nmt-streaming-job-retirement-20261011.json).
+[Active work](../WORKING-STATE.md).
+
+Previous NMT `d7e0f923` uses exact clean Shared `37bf7f6b`. Its `capabilities`
 CLI reuses Shared's report writer and the actual executable video registry,
 preserving invariant JSON, borrowed output, cancellation and existing banners.
 The report describes declared requirements, not complete codec/current-machine
@@ -3791,10 +3802,10 @@ The prior async-only retirement repair and its 58 selected checks remain bound t
 `0fa5ec2b`: [receipt](validation/nmt-async-retirement-20261011.json).
 [Active work](../WORKING-STATE.md).
 
-The four source claims release with the checkpoint notification. Next candidate:
-bounded archive TGR/SMO discovery using existing format gates and scan cancellation.
-No candidate source is edited before its claim. BMT canonical picker/composition
-handover remains pending; stronger Shared process retirement is only reviewed.
+The subsequent bounded archive TGR/SMO discovery and localized video status
+checkpoints are recorded below. BMT canonical picker/composition handover remains
+pending. Next implementation extends existing process ownership through ordinary
+conversion callers; no source is edited before its exact-file claim.
 Encoded probes, native playback and full platform/fidelity/quality/release acceptance
 remain open. Earlier integrations retain their own source-bound receipts below.
 
@@ -3831,6 +3842,7 @@ M1-M6, TB1-TB6, deferred AWE acceptance and shared fidelity remain active.
 
 | Component | Implementation | Consumer integration | Acceptance |
 | --- | --- | --- | --- |
+| Streaming decoder job retirement | Shared `d6a3dd00` reuses StreamingMediaProcess; queried Windows job zero precedes root/callback/input drains; failures retain retry ownership | NMT `27a3742f` commits exact clean pin; actual Full portable and Windows dependency graphs compiled | Seven new cases; 167 unique Shared checks qualified after two initial resource-sensitive failures pass targeted retry. All 29 VID1 checks pass without skips, including real audio parity and MP4 conversion. Full consumer1361/0 and977/0, zero scoped findings; 18 rebuilt references and inherited staging preserved. Ordinary runner/caller, preassignment/portable orphan limits, GUI A/V, clean/publish/quality remain open. [Evidence](validation/nmt-streaming-job-retirement-20261011.json). |
 | Video status localization | Existing application Audio/Bitmap catalog labels and Shared metadata notifications | NMT `5388fc68`, exact clean `37bf7f6b`; status cell, badge and full metadata refresh on language changes, pending remains blank in the table | Full Windows333/0; four shifted findings match preceding build, none introduced; scoped WinUI review. One committed input/current payload and 18 dependencies preserved. No mirrored/codec tests for display-only change. Retained-row native English/pseudo switching and full readiness remain open. [Evidence](validation/nmt-video-status-localization-20261011.json). |
 | Archive video discovery | Existing NMT TGR/SMO gates use four/sixty-byte reads and actual length; Shared bounded snapshot handles unknown/forward SMO | NMT `4ca18569`, exact clean `37bf7f6b`; scan cancellation, retained cleanup prerequisites/source lease and shutdown scan drain integrated | 54 passes, 20 new; two unchanged explicit corpus cases unrun. Initial portable graph had two repaired test-only errors; final tests620/0 and Windows333/0 pass. Nine shifted pane warnings match the preceding build; no introduced finding. Seven committed inputs/three artifacts/18 references preserved. Actual archive GUI, internally buffering sources, benchmarks and wider readiness remain open. [Evidence](validation/nmt-video-discovery-20261011.json). |
 | Async input retirement | Existing NMT projection admits async-only single/list owners through Shared MediaInputOwner; sync/dual paths, order, deduplication/cache preserved | NMT `0fa5ec2b`, exact clean `37bf7f6b`; actual failed prepared-owner markers now block later source leases | 58 passes, three new regressions; two unchanged explicit codec cases excluded. Full portable 928/0, Windows 333/0, no changed-file findings; three committed inputs/artifacts and 18 unchanged dependencies. Native/descendant shutdown and full acceptance remain open. [Evidence](validation/nmt-async-retirement-20261011.json). |

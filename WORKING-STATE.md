@@ -8,19 +8,38 @@ application ownership. Oregon Trail follows Neversoft and Bethesda.
 
 ## Active source
 
-Canonical NMT `migration/foundation-pin`: `5388fc68`.
-NMT recorded and working Shared pin: exact clean `37bf7f6b`, unchanged.
-Shared baseline for this slice: `fcd401af` (archive discovery evidence record); no
-Shared runtime edit. Shared runtime edits belong in this canonical repository,
-not consumer submodule copies.
+Canonical NMT `migration/foundation-pin`: `27a3742f`.
+Recorded and clean working Shared pin: `d6a3dd00`. Shared source and actual NMT
+consumer qualification are committed; the two pin/handoff claims are released.
+No application window, renderer/R6 or BMT source/pin is active.
 
-The seven archive discovery claims and single video status-display claim are
-released. No source edit/build is active. Next: continue remaining NMT common
-adoption from the current route matrix and batch deferred native archive/media/
-localization checks when desktop access is available. BMT canonical tool-tab
-handover remains pending; no BMT/pin/renderer/R6 claim or GUI interaction is active.
+Next code: reuse the existing streaming process owner for an explicit owning
+ordinary-conversion entry, then retain caller output stages and prepared inputs
+behind failed retirement. Legacy runner contracts remain unchanged. Exact source
+claims precede edits. Deferred archive/media/localization interaction and BMT
+canonical handover remain open.
 
 ## Last verified component
+
+NMT `27a3742f` adopts Shared `d6a3dd00`: assigned Windows streaming jobs, the root
+and callbacks retire before prepared input release. Failures retain retry
+ownership; natural root exit is distinguished from live setup failure.
+
+- Seven new cases pass; all 167 selected Shared checks qualify after two initial
+  memory-watchdog-sensitive checks pass a targeted retry under unchanged policy.
+  Failed receipts remain. Full Shared689/0 and corrected tests-only254/0 pass;
+  no introduced finding, unchanged fixture S6966 remains.
+- Actual Full portable1361/0 and Windows977/0 consumer builds pass with no scoped
+  findings. All 29 selected VID1 checks pass without skips, including real audio
+  EOF/seek parity and native MP4 conversion; no GUI A/V quality claim.
+- Seven committed inputs, consumer inputs/locks, three consumer assemblies and
+  18 rebuilt references are bound to their actual payload. Inherited staging,
+  READMEs and raw peer bytes remain. Logs compress losslessly from 2,353,537 to
+  112,534 bytes; no payload copy.
+- Preassignment children, non-Windows exited-parent orphans, forced native
+  query/termination failure and ordinary runner/caller ownership remain open.
+
+[Source-bound receipt](docs/validation/nmt-streaming-job-retirement-20261011.json).
 
 NMT `5388fc68`: video status cells, badges and full metadata reuse Audio/Bitmap
 catalog labels and Shared's existing refresh notifications. Pending remains blank
@@ -87,8 +106,9 @@ remain open.
 Use the [current NMT route dispositions and component receipts](docs/application-migration-workflows.md#neversoft-current-migration-october-11)
 for the remaining common implementation and native interaction checks. Avoid
 repeating unchanged corpus sweeps. The async retirement repair addresses a
-concrete source-lease fault; a stronger Shared process-retirement owner is only a
-reviewed candidate and is not claimed or implemented. The inherited NMT inventory
+concrete source-lease fault; assigned-job streaming retirement is now qualified
+in canonical Shared and adopted by NMT. Ordinary runner
+and caller boundaries still need retained ownership. The inherited NMT inventory
 contains research, tests/goldens, documentation and maintained tools; no inherited
 dirty GUI/reader/media runtime implementation remains. Preserve its staged
 deletions and root README; do not mass-commit unrelated research as acceptance.

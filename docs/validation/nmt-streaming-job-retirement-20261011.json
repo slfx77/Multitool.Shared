@@ -1,0 +1,728 @@
+{
+  "component": "Shared streaming decoder Windows job retirement and NMT adoption",
+  "date": "2026-10-11",
+  "requirements": [
+    "M3 source ownership/cancellation/disposal",
+    "M2 exact submodule consumer build",
+    "M6 scoped callable review"
+  ],
+  "source": {
+    "sharedCommit": "d6a3dd001475fa293f08f4b2b2f0319a41e5d681",
+    "consumerCommit": "27a3742f25ba34f0dbfbd084c49b79a1966b9095",
+    "previousConsumerCommit": "5388fc68965b5ab96e13caedc13e58de997046e8",
+    "previousSharedPin": "37bf7f6b376cf96b230a7b570daa237fd82b68bc",
+    "inputs": [
+      {
+        "path": "src/Slfx77.Multitool.Media.Processing/Processes/WindowsJobObject.cs",
+        "sha256": "ca1200ac0cfdadc58befd6a4317ce31cde4ab05c274fb5f34790f89b20bc9995"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media.Processing/Processes/WindowsJobNativeMethods.cs",
+        "sha256": "4747ef159720c746f1750eb4e6bff9cc0c2ea1c4521610da225c710708fb4250"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media.Processing/Processes/JobBasicAccountingInformation.cs",
+        "sha256": "29815f7d39677c810e76e9dbd11d9dd11dbd4cbc22510a9df35ae67fb0f01d1f"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media.Processing/Processes/StreamingMediaProcess.cs",
+        "sha256": "328993ad371eaf9e86fdb4fffa02cdb4f3275034332960ed50524199d7e96709"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/Processes/WindowsJobObjectRetirementTests.cs",
+        "sha256": "08304e3dca408187459a80a2893e2ac85147641d37138480751c4107a44269df"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/Processes/StreamingMediaProcessJobTests.cs",
+        "sha256": "338579ace0131b38e23a782bfc9ef813e86f5372cd8091e31656997821d91d21"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessFixture.cs",
+        "sha256": "8ab312b1572ff8176dc2281acca4163f3eb1f879b284d78396b7698d15f6b20a"
+      }
+    ],
+    "consumerInputs": [
+      {
+        "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/Processes/WindowsJobObject.cs",
+        "sha256": "ca1200ac0cfdadc58befd6a4317ce31cde4ab05c274fb5f34790f89b20bc9995"
+      },
+      {
+        "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/Processes/WindowsJobNativeMethods.cs",
+        "sha256": "4747ef159720c746f1750eb4e6bff9cc0c2ea1c4521610da225c710708fb4250"
+      },
+      {
+        "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/Processes/JobBasicAccountingInformation.cs",
+        "sha256": "29815f7d39677c810e76e9dbd11d9dd11dbd4cbc22510a9df35ae67fb0f01d1f"
+      },
+      {
+        "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/Processes/StreamingMediaProcess.cs",
+        "sha256": "328993ad371eaf9e86fdb4fffa02cdb4f3275034332960ed50524199d7e96709"
+      },
+      {
+        "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.Media.Tests/Processes/WindowsJobObjectRetirementTests.cs",
+        "sha256": "08304e3dca408187459a80a2893e2ac85147641d37138480751c4107a44269df"
+      },
+      {
+        "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.Media.Tests/Processes/StreamingMediaProcessJobTests.cs",
+        "sha256": "338579ace0131b38e23a782bfc9ef813e86f5372cd8091e31656997821d91d21"
+      },
+      {
+        "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessFixture.cs",
+        "sha256": "8ab312b1572ff8176dc2281acca4163f3eb1f879b284d78396b7698d15f6b20a"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1AudioExtractor.cs",
+        "sha256": "8394ce945fbfcfea2f8d329c680fb622035a468d61c92442821617e49236a526"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1VideoConverter.cs",
+        "sha256": "c7d51fe6df40960295d50000be9186f21dfc2a29759f6b4f7809a767af90be58"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1MediaDecoderProvider.cs",
+        "sha256": "b2d9a62b2fe8d0707870f5baa5fd9db1b8678ac6db88c0b72a56bebbe0c3ce29"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1PreparedAudio.cs",
+        "sha256": "c6bbfe651302a51385c96671d5a3be5e44ea4a7122525215a86a35ee99c5c582"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/MainWindow.xaml.cs",
+        "sha256": "c0c691b85580dd7a98dc475b70a78e52594f307b646486d2a5fed09f40f88baf"
+      }
+    ],
+    "consumerLocks": [
+      {
+        "path": "src/NeversoftMultitool/packages.lock.json",
+        "sha256": "09af5773a40f3173114ccaaef756132bbaf5368c8b8269ddae0cf5b240725fa0"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/packages.lock.json",
+        "sha256": "109848538cca160e4c6b43366404120f31c00c22b2263820f065ce9e6a193ebc"
+      },
+      {
+        "path": "tools/research/gbc/windows-level-route-oracle/packages.lock.json",
+        "sha256": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a"
+      },
+      {
+        "path": "tools/validation/video-browser-retirement-probe/packages.lock.json",
+        "sha256": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d"
+      }
+    ],
+    "builtInputsMatchCommittedContent": true,
+    "consumerArtifacts": [
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+        "bytes": 33551872,
+        "sha256": "5628010846c0e399da203442a1fbcc12991fcda9b692c5a50a1ee3bdd134044c"
+      },
+      {
+        "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+        "bytes": 32133120,
+        "sha256": "06a3c34449c097c7c30af1b745b31b9c6bc2ed6e3ce98804d0c222b373b2ddcc"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+        "bytes": 10613248,
+        "sha256": "cc13b18c7364f7ad17b09c9ca1031f54803f81ffd385f48a4bc6487dd3942204"
+      },
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.Processing.dll",
+        "bytes": 110080,
+        "sha256": "b947a9003fc43d949bbfc1da902dd9c30b6f88c1abbae8472857b5276aff0605"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Processing.dll",
+        "bytes": 111104,
+        "sha256": "52da924771ee751c6da7ecbab3f16db43b5717766f435af6fd50e46fe4ffd279"
+      }
+    ],
+    "processingProjectArtifacts": [
+      {
+        "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/bin/x64/Release/net10.0/Slfx77.Multitool.Media.Processing.dll",
+        "bytes": 110080,
+        "sha256": "b947a9003fc43d949bbfc1da902dd9c30b6f88c1abbae8472857b5276aff0605"
+      },
+      {
+        "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/bin/Release/net10.0/Slfx77.Multitool.Media.Processing.dll",
+        "bytes": 111104,
+        "sha256": "52da924771ee751c6da7ecbab3f16db43b5717766f435af6fd50e46fe4ffd279"
+      }
+    ],
+    "rebuiltReferences": [
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "bytes": 2677760,
+        "sha256": "f47d0c7a4252fd4dbe6b2cdb5bd09b276499a808bf6a9149a2d8710516751f4e"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "bytes": 2677760,
+        "sha256": "f47d0c7a4252fd4dbe6b2cdb5bd09b276499a808bf6a9149a2d8710516751f4e"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+        "bytes": 1535488,
+        "sha256": "9ae7dc5c68d809b9cbc0c68de4679f1d00b111c7b755a058f5cbd8ac99301a5e"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+        "bytes": 110080,
+        "sha256": "b947a9003fc43d949bbfc1da902dd9c30b6f88c1abbae8472857b5276aff0605"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "bytes": 2677760,
+        "sha256": "f47d0c7a4252fd4dbe6b2cdb5bd09b276499a808bf6a9149a2d8710516751f4e"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+        "bytes": 110080,
+        "sha256": "b947a9003fc43d949bbfc1da902dd9c30b6f88c1abbae8472857b5276aff0605"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Core.dll",
+        "bytes": 2677760,
+        "sha256": "f47d0c7a4252fd4dbe6b2cdb5bd09b276499a808bf6a9149a2d8710516751f4e"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.dll",
+        "bytes": 1535488,
+        "sha256": "9ae7dc5c68d809b9cbc0c68de4679f1d00b111c7b755a058f5cbd8ac99301a5e"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.Processing.dll",
+        "bytes": 110080,
+        "sha256": "b947a9003fc43d949bbfc1da902dd9c30b6f88c1abbae8472857b5276aff0605"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.dll",
+        "bytes": 1077760,
+        "sha256": "b92b3bfb05abe703630c0e639754197b47db7b9ca849e7529ef69b0649ceeac7"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Core.dll",
+        "bytes": 2677760,
+        "sha256": "f47d0c7a4252fd4dbe6b2cdb5bd09b276499a808bf6a9149a2d8710516751f4e"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.dll",
+        "bytes": 1535488,
+        "sha256": "9ae7dc5c68d809b9cbc0c68de4679f1d00b111c7b755a058f5cbd8ac99301a5e"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.Processing.dll",
+        "bytes": 110080,
+        "sha256": "b947a9003fc43d949bbfc1da902dd9c30b6f88c1abbae8472857b5276aff0605"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "bytes": 636416,
+        "sha256": "3d1c473bf3ca082b9b012f90ed5e1894ea27a9c3a252467a0dc85b45603f556a"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+        "bytes": 71680,
+        "sha256": "b78d0c891fc006cf10ca6fdeeb30a1211bc61b2af85989b22e75574ddbf5ce86"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.dll",
+        "bytes": 1077760,
+        "sha256": "b92b3bfb05abe703630c0e639754197b47db7b9ca849e7529ef69b0649ceeac7"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12.Shaders\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "bytes": 2677760,
+        "sha256": "f47d0c7a4252fd4dbe6b2cdb5bd09b276499a808bf6a9149a2d8710516751f4e"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12.Shaders\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+        "bytes": 71680,
+        "sha256": "b78d0c891fc006cf10ca6fdeeb30a1211bc61b2af85989b22e75574ddbf5ce86"
+      }
+    ],
+    "canonicalProcessingArtifact": {
+      "path": "src/Slfx77.Multitool.Media.Processing/bin/Release/net10.0/Slfx77.Multitool.Media.Processing.dll",
+      "bytes": 111104,
+      "sha256": "abf1d0800d6da95f9ddb5e6a590d29f9136135da482d1c913545c07bf69b1495"
+    },
+    "buildBinding": "Canonical build began at 1b270464 with frozen runtime source later committed as d6a3dd00; tests-only correction is recorded separately. NMT compiled the clean d6a3dd00 submodule with unchanged application runtime source from 5388fc68; 27a3742f changes only its pin and handoff."
+  },
+  "implementation": "Reuse existing StreamingMediaProcess ownership. Windows jobs retain their handles until queried ActiveProcesses is zero, followed by root/read/producer/cancellation callback drains before prepared input release. Failed or canceled retirement retains the owner for explicit retry. Natural preassignment root exit is admitted before fail-closed assignment cleanup; live setup failures remain errors.",
+  "builds": {
+    "build": {
+      "exitCode": 0,
+      "seconds": 91.65227660001256,
+      "warnings": 689,
+      "errors": 0,
+      "changedFileDiagnostics": [
+        "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Processes\\WindowsJobObjectRetirementTests.cs(65,13): warning CA1416: This call site is reachable on all platforms. 'WindowsJobObject.TerminateAndDrainAsync(TimeSpan, CancellationToken)' is only supported on: 'windows'. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1416) [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Slfx77.Multitool.Media.Tests.csproj]",
+        "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Processes\\MediaProcessFixture.cs(202,19): warning S6966: Await ReadAllTextAsync instead. [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Slfx77.Multitool.Media.Tests.csproj]",
+        "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Processes\\WindowsJobObjectRetirementTests.cs(97,13): warning CA1416: This call site is reachable on all platforms. 'WindowsJobObject.TerminateAndDrainAsync(TimeSpan, CancellationToken)' is only supported on: 'windows'. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1416) [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Slfx77.Multitool.Media.Tests.csproj]"
+      ],
+      "inputsUnchanged": true,
+      "preservation": {
+        "nmtIndex": true,
+        "nmtReadme": true,
+        "sharedIndex": true,
+        "sharedReadme": true,
+        "peerSuffix": true
+      },
+      "logSha256": "a5b2820fd9265ccdb6ad87f605e762a32036f27653d345d72b0de130c6df403d"
+    },
+    "build-tests": {
+      "exitCode": 0,
+      "seconds": 44.35499079996953,
+      "warnings": 254,
+      "errors": 0,
+      "changedFileDiagnostics": [
+        "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Processes\\MediaProcessFixture.cs(202,19): warning S6966: Await ReadAllTextAsync instead. [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Slfx77.Multitool.Media.Tests.csproj]"
+      ],
+      "inputsUnchanged": true,
+      "preservation": {
+        "nmtIndex": true,
+        "nmtReadme": true,
+        "sharedIndex": true,
+        "sharedReadme": true,
+        "peerSuffix": true
+      },
+      "logSha256": "8d5a7e54565652496eb3dd073b9a31b3c618b95e9ec677900290f5678e2de6cc"
+    },
+    "consumer-portable": {
+      "exitCode": 0,
+      "seconds": 247.16223600000376,
+      "warnings": 1361,
+      "errors": 0,
+      "consumerDiagnostics": [],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "nmtHead": true,
+        "nmtIndex": true,
+        "nmtReadme": true,
+        "sharedIndex": true,
+        "sharedReadme": true,
+        "peerSuffix": true,
+        "pin": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "72074fa44f570f26d201bf46cd6f07a757bf0b69e9f95d344a10073dfc7001b3"
+    },
+    "consumer-windows": {
+      "exitCode": 0,
+      "seconds": 228.59512529999483,
+      "warnings": 977,
+      "errors": 0,
+      "consumerDiagnostics": [],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "nmtHead": true,
+        "nmtIndex": true,
+        "nmtReadme": true,
+        "sharedIndex": true,
+        "sharedReadme": true,
+        "peerSuffix": true,
+        "pin": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "6bc98eb20780a58db3ba12014508a57211fdad8b44ad248c691f595d814a16b2"
+    }
+  },
+  "tests": {
+    "processes": {
+      "summary": {
+        "tests": 167,
+        "passed": 165,
+        "failed": 2,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1791753532340,
+        "stop": 1791753598797
+      },
+      "failures": [
+        {
+          "name": "Slfx77.Multitool.Media.Tests.Processes.MediaProcessExecutionTests.QuietProcessReachesExecutionDeadlineBeforePipeCompletion",
+          "message": "Assert.Throws() Failure: Exception type was not an exact match\r\nExpected: typeof(System.TimeoutException)\r\nActual:   typeof(Slfx77.Multitool.Media.Processes.ProcessMemoryLimitException)\r\n---- Slfx77.Multitool.Media.Processes.ProcessMemoryLimitException : Process memory watchdog: available physical memory 1073287168 bytes; required physical memory 1073741824 bytes; current commit headroom 4973395968; required capacity 2147483648 bytes under windows-current-commit."
+        },
+        {
+          "name": "Slfx77.Multitool.Media.Tests.Processes.MediaProcessExecutionTests.ExecutionMonitoringPreservesTheCallerCancellationToken",
+          "message": "The fixture did not publish ready."
+        }
+      ]
+    },
+    "retry": {
+      "summary": {
+        "tests": 2,
+        "passed": 2,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1791753657735,
+        "stop": 1791753662653
+      },
+      "failures": []
+    },
+    "consumer-vid1-final": {
+      "summary": {
+        "tests": 29,
+        "passed": 29,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1791754386734,
+        "stop": 1791754403129
+      },
+      "failures": []
+    },
+    "qualifiedUniqueSharedChecks": 167,
+    "newSharedChecks": 7,
+    "realConsumerCases": [
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Vid1.Vid1PreparedPlaybackParityTests.AvailableAtviAudioMatchesLegacyPcmThroughEofAndSeek",
+        "status": "passed"
+      }
+    ]
+  },
+  "testRuns": {
+    "processes": {
+      "exitCode": 2,
+      "seconds": 69.34374879999086,
+      "warnings": null,
+      "errors": null,
+      "changedFileDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "nmtIndex": true,
+        "nmtReadme": true,
+        "sharedIndex": true,
+        "sharedReadme": true,
+        "peerSuffix": true
+      },
+      "logSha256": "e32574d988ffd2bc0ae10052a1865ea072c72c00b16b7c3704e07e48db10f442"
+    },
+    "retry": {
+      "exitCode": 0,
+      "seconds": 6.199241499998607,
+      "warnings": null,
+      "errors": null,
+      "changedFileDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "nmtIndex": true,
+        "nmtReadme": true,
+        "sharedIndex": true,
+        "sharedReadme": true,
+        "peerSuffix": true
+      },
+      "logSha256": "8cf5b3ca702236904bb833f0cbff903c25d9c5e08f4b13a70b0f599631ef4a9d"
+    },
+    "consumer-vid1": {
+      "exitCode": 5,
+      "seconds": 1.4065479999990202,
+      "warnings": null,
+      "errors": null,
+      "consumerDiagnostics": [],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "nmtHead": true,
+        "nmtIndex": true,
+        "nmtReadme": true,
+        "sharedIndex": true,
+        "sharedReadme": true,
+        "peerSuffix": true,
+        "pin": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "4ff227972c2fe1e47b7f2155d63ee206553ed7a64f5508ff4685950e3176f5e1"
+    },
+    "consumer-vid1-final": {
+      "exitCode": 0,
+      "seconds": 19.56282970000757,
+      "warnings": null,
+      "errors": null,
+      "consumerDiagnostics": [],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "nmtHead": true,
+        "nmtIndex": true,
+        "nmtReadme": true,
+        "sharedIndex": true,
+        "sharedReadme": true,
+        "peerSuffix": true,
+        "pin": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "9c2bc369bf7fca6255087e16927f29bf33bbef12b9457da41e1e5246c425413b"
+    }
+  },
+  "initialFailures": [
+    "Two unchanged Shared deadline/cancellation tests initially hit the actual physical-memory watchdog; both passed a targeted retry with unchanged policy. Initial failed receipts retained.",
+    "Two new test CA1416 findings repaired by Windows guards inside assertion lambdas; production source unchanged during tests-only rebuild. Existing fixture S6966 remains unchanged.",
+    "First NMT invocation used the Shared MTP1 reporter flags against NMT MTP2 and ran no tests. Corrected harness used actual --report-xunit-ctrf flags; no application source change."
+  ],
+  "callableReview": [
+    {
+      "file": "WindowsJobObject.cs",
+      "sourceSha256": "ca1200ac0cfdadc58befd6a4317ce31cde4ab05c274fb5f34790f89b20bc9995",
+      "members": [
+        "Assign",
+        "AssignIfRunning",
+        "AssignCore",
+        "TerminateAndDrainAsync",
+        "TryCompleteRetirement"
+      ],
+      "time": "Assign wrappers/core and one accounting query O(1) managed work; retirement O(q) bounded polling iterations.",
+      "auxiliarySpace": "O(1)",
+      "assumptions": "Monotonic deadline; polls at most 25 ms apart; Windows API/scheduling and failure-tree termination are external costs, not constant elapsed time."
+    },
+    {
+      "file": "WindowsJobNativeMethods.cs",
+      "sourceSha256": "4747ef159720c746f1750eb4e6bff9cc0c2ea1c4521610da225c710708fb4250",
+      "members": [
+        "QueryBasicAccountingInformation"
+      ],
+      "time": "O(1) managed interop work",
+      "auxiliarySpace": "O(1)",
+      "externalCosts": "Windows job accounting query"
+    },
+    {
+      "file": "StreamingMediaProcess.cs",
+      "sourceSha256": "328993ad371eaf9e86fdb4fffa02cdb4f3275034332960ed50524199d7e96709",
+      "members": [
+        "StartAsync",
+        "DisposeCoreAsync"
+      ],
+      "time": "Incremental job setup O(1); retirement O(q + r), r <= 4 retained callback tasks.",
+      "auxiliarySpace": "O(1) incremental; existing caller buffers/diagnostic bounds remain",
+      "externalCosts": "Process/job termination, producer work and scheduling"
+    },
+    {
+      "files": [
+        {
+          "path": "tests/Slfx77.Multitool.Media.Tests/Processes/WindowsJobObjectRetirementTests.cs",
+          "sha256": "08304e3dca408187459a80a2893e2ac85147641d37138480751c4107a44269df"
+        },
+        {
+          "path": "tests/Slfx77.Multitool.Media.Tests/Processes/StreamingMediaProcessJobTests.cs",
+          "sha256": "338579ace0131b38e23a782bfc9ef813e86f5372cd8091e31656997821d91d21"
+        },
+        {
+          "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessFixture.cs",
+          "sha256": "8ab312b1572ff8176dc2281acca4163f3eb1f879b284d78396b7698d15f6b20a"
+        }
+      ],
+      "time": "Seven new tests and watchdog O(1) fixed managed fixture work; AssertExitedWithoutWaiting O(k), k = 2 enforced.",
+      "auxiliarySpace": "O(1) success; O(k) assertion failure storage",
+      "externalCosts": "Shell startup, file readiness and OS exit notifications"
+    }
+  ],
+  "review": "Typed Windows accounting ABI checked against the installed SDK: 48 bytes, ActiveProcesses offset 40, information class 1. Root-exited/live-child cases assert both retained processes have already exited in the input-release callback, without a masking wait. Initial source and caller cancellation remain primary; no alternate process-owner framework.",
+  "preservation": {
+    "inheritedNmtIndex": true,
+    "nmtReadme": true,
+    "inheritedSharedIndex": true,
+    "sharedReadme": true,
+    "rawPeerSuffix": true,
+    "cleanRecordedSubmodule": true,
+    "consumerLocksUnchanged": true
+  },
+  "storage": {
+    "closedLogs": [
+      {
+        "path": "TestOutput/streaming-job-retirement-20261011/build-tests.log.gz",
+        "originalBytes": 176344,
+        "gzipBytes": 8376,
+        "sha256": "8d5a7e54565652496eb3dd073b9a31b3c618b95e9ec677900290f5678e2de6cc"
+      },
+      {
+        "path": "TestOutput/streaming-job-retirement-20261011/build-tests.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/streaming-job-retirement-20261011/build.log.gz",
+        "originalBytes": 427765,
+        "gzipBytes": 23584,
+        "sha256": "a5b2820fd9265ccdb6ad87f605e762a32036f27653d345d72b0de130c6df403d"
+      },
+      {
+        "path": "TestOutput/streaming-job-retirement-20261011/build.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/streaming-job-retirement-20261011/consumer-portable.log.gz",
+        "originalBytes": 1036768,
+        "gzipBytes": 40265,
+        "sha256": "72074fa44f570f26d201bf46cd6f07a757bf0b69e9f95d344a10073dfc7001b3"
+      },
+      {
+        "path": "TestOutput/streaming-job-retirement-20261011/consumer-portable.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/streaming-job-retirement-20261011/consumer-vid1-final.log.gz",
+        "originalBytes": 398,
+        "gzipBytes": 264,
+        "sha256": "9c2bc369bf7fca6255087e16927f29bf33bbef12b9457da41e1e5246c425413b"
+      },
+      {
+        "path": "TestOutput/streaming-job-retirement-20261011/consumer-vid1-final.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/streaming-job-retirement-20261011/consumer-vid1.log.gz",
+        "originalBytes": 18190,
+        "gzipBytes": 4571,
+        "sha256": "4ff227972c2fe1e47b7f2155d63ee206553ed7a64f5508ff4685950e3176f5e1"
+      },
+      {
+        "path": "TestOutput/streaming-job-retirement-20261011/consumer-vid1.stderr.log.gz",
+        "originalBytes": 67,
+        "gzipBytes": 79,
+        "sha256": "19297dec2b3323bc6df8815d51110c6a59f700175867695a1bc4949b90ba6e82"
+      },
+      {
+        "path": "TestOutput/streaming-job-retirement-20261011/consumer-windows.log.gz",
+        "originalBytes": 689040,
+        "gzipBytes": 33883,
+        "sha256": "6bc98eb20780a58db3ba12014508a57211fdad8b44ad248c691f595d814a16b2"
+      },
+      {
+        "path": "TestOutput/streaming-job-retirement-20261011/consumer-windows.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/streaming-job-retirement-20261011/processes.log.gz",
+        "originalBytes": 4485,
+        "gzipBytes": 1054,
+        "sha256": "e32574d988ffd2bc0ae10052a1865ea072c72c00b16b7c3704e07e48db10f442"
+      },
+      {
+        "path": "TestOutput/streaming-job-retirement-20261011/processes.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/streaming-job-retirement-20261011/retry.log.gz",
+        "originalBytes": 480,
+        "gzipBytes": 318,
+        "sha256": "8cf5b3ca702236904bb833f0cbff903c25d9c5e08f4b13a70b0f599631ef4a9d"
+      },
+      {
+        "path": "TestOutput/streaming-job-retirement-20261011/retry.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "originalBytes": 2353537,
+    "gzipBytes": 112534,
+    "payloadCopies": 0,
+    "realConversionTemporaryOutputs": "Fixture cleanup removes its own temporary MP4; no extra payload evidence copy."
+  },
+  "sharpGltfBuildOutput": {
+    "scope": "Existing consumer Release build outputs; ordinary publish acceptance remains separate.",
+    "configuration": "Release",
+    "fileVersion": "1.0.0.1",
+    "productVersion": "1.0.6+multitool.validation.1.animation-pointer.2.camera.1.rest-matrix.1.animation-input.1.upstream.5153478a209ca2e276d8092f7166ff9d7ae4974f",
+    "portable": {
+      "projectOutput": {
+        "path": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/third_party/SharpGLTF/bin/Release/net10.0/SharpGLTF.Core.dll",
+        "sha256": "8f691ba26faa4190b4fb4ea3bfaee4e22c08364d199d811681fc4dddf0c8f6dd"
+      },
+      "consumerOutput": {
+        "path": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/SharpGLTF.Core.dll",
+        "sha256": "8f691ba26faa4190b4fb4ea3bfaee4e22c08364d199d811681fc4dddf0c8f6dd"
+      },
+      "buildLog": {
+        "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/streaming-job-retirement-20261011/consumer-portable.log.gz",
+        "decompressedLine": 243,
+        "evidence": "SharpGLTF.Core -> C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/third_party/SharpGLTF/bin/Release/net10.0/SharpGLTF.Core.dll",
+        "decompressedSha256": "72074fa44f570f26d201bf46cd6f07a757bf0b69e9f95d344a10073dfc7001b3"
+      }
+    },
+    "windows": {
+      "projectOutput": {
+        "path": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/third_party/SharpGLTF/bin/x64/Release/net10.0/SharpGLTF.Core.dll",
+        "sha256": "9b7ad649295741df889b24344f129810c1d04de730fe0c27d39a95b9de567cee"
+      },
+      "consumerOutput": {
+        "path": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/SharpGLTF.Core.dll",
+        "sha256": "9b7ad649295741df889b24344f129810c1d04de730fe0c27d39a95b9de567cee"
+      },
+      "buildLog": {
+        "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/streaming-job-retirement-20261011/consumer-windows.log.gz",
+        "decompressedLines": [
+          243,
+          980
+        ],
+        "evidence": "SharpGLTF.Core -> C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/third_party/SharpGLTF/bin/x64/Release/net10.0/SharpGLTF.Core.dll",
+        "decompressedSha256": "6bc98eb20780a58db3ba12014508a57211fdad8b44ad248c691f595d814a16b2"
+      }
+    },
+    "notices": {
+      "source": {
+        "path": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/third_party/SharpGLTF/NOTICE.md",
+        "sha256": "97619f85ca809897ff5b42859b8d64592cb0edea8953290a3b19d574c73ac700"
+      },
+      "portable": {
+        "path": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/notices/SharpGLTF.Core/NOTICE.md",
+        "sha256": "97619f85ca809897ff5b42859b8d64592cb0edea8953290a3b19d574c73ac700"
+      },
+      "windows": {
+        "path": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/notices/SharpGLTF.Core/NOTICE.md",
+        "sha256": "97619f85ca809897ff5b42859b8d64592cb0edea8953290a3b19d574c73ac700"
+      },
+      "deliveredAlongsideNotice": [
+        "LICENSE.txt",
+        "PATCH.json",
+        "PATCHES.md",
+        "UPSTREAM.json"
+      ]
+    },
+    "importedLicense": {
+      "source": {
+        "path": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/third_party/SharpGLTF/upstream/LICENSE",
+        "sha256": "5e720094b3423cc2c1aef53325f2b99145d45155e36b81adb9063d18a552e469"
+      },
+      "portable": {
+        "path": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/notices/SharpGLTF.Core/LICENSE.txt",
+        "sha256": "5e720094b3423cc2c1aef53325f2b99145d45155e36b81adb9063d18a552e469"
+      },
+      "windows": {
+        "path": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/notices/SharpGLTF.Core/LICENSE.txt",
+        "sha256": "5e720094b3423cc2c1aef53325f2b99145d45155e36b81adb9063d18a552e469"
+      }
+    }
+  },
+  "acceptance": {
+    "implementation": "qualified for assigned Windows streaming jobs",
+    "consumerIntegration": "clean exact pin compiled and 29 focused checks passed with zero skips",
+    "open": [
+      "Children created between process launch and job assignment; portable exited-parent orphans.",
+      "Ordinary conversion runner and caller stage/input retirement remains separate unfinished work.",
+      "Forced native termination/query timeout failure not injected; precancel/retry and blocked managed cancellation callback retry are covered.",
+      "Native GUI first-frame latency, A/V synchronization, seeks/replacement and rendered conversion quality.",
+      "Clean recursive restore/publish, Linux/macOS binaries, dependency warning repair and repository-wide M1-M6/TB1-TB6 quality/licensing/release."
+    ]
+  }
+}

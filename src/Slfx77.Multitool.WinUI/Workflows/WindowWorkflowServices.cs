@@ -1,5 +1,6 @@
 // Owned AWE window-helper adaptation under 0BSD; donor provenance is in NOTICE.md.
 
+using Slfx77.Multitool.Core.Documents;
 using Slfx77.Multitool.Core.Workflows;
 using Windows.Storage.Pickers;
 using Microsoft.UI;
@@ -14,7 +15,8 @@ namespace Slfx77.Multitool.WinUI.Workflows;
 /// <summary>Binds native pickers and application callbacks to one existing window.</summary>
 /// <remarks>
 ///     Construct on the window's UI thread after its native handle exists. The handle and dispatcher
-///     are captured once; no later active-window lookup, event subscription or source ownership is added.
+///     are captured once; no later active-window lookup or source ownership is added. When supplied, the
+///     window-owned progress controller borrows this window's language and detaches its listener on retirement.
 ///     The application owns window, localization and callback lifetimes, prevents requests during
 ///     shutdown and handles pending picker completion before using or retiring its workflow owners.
 ///     This service neither closes the window nor disposes any borrowed owner.
@@ -61,7 +63,7 @@ public sealed class WindowWorkflowServices : IWindowWorkflowServices
         _reportFailure = reportFailure;
     }
 
-    /// <summary>Additively borrows this window's display-only progress owner.</summary>
+    /// <summary>Borrows this window's progress owner and configures its existing live display language.</summary>
     /// <param name="window">The existing native picker owner.</param>
     /// <param name="localization">Its existing localization controller.</param>
     /// <param name="setStatus">The original raw status callback.</param>
@@ -69,13 +71,14 @@ public sealed class WindowWorkflowServices : IWindowWorkflowServices
     /// <param name="reportFailure">The original diagnostic callback.</param>
     /// <param name="progress">The window-owned progress registry; the window retains disposal responsibility.</param>
     /// <exception cref="ArgumentNullException">A required borrowed dependency is null.</exception>
-    /// <exception cref="InvalidOperationException">The native window is unavailable or on another thread.</exception>
+    /// <exception cref="InvalidOperationException">The native window is unavailable, on another thread, or the progress owner uses another language service.</exception>
     public WindowWorkflowServices(Window window, LocalizationController localization,
         Action<string> setStatus, Action<string, object?[]> setStatusResource,
         Action<string, Exception> reportFailure, WindowProgressController progress)
         : this(window, localization, setStatus, setStatusResource, reportFailure)
     {
         ArgumentNullException.ThrowIfNull(progress);
+        progress.ConfigureLanguage(localization.Language);
         _progress = progress;
     }
 
@@ -88,6 +91,29 @@ public sealed class WindowWorkflowServices : IWindowWorkflowServices
     public WindowProgressScope BeginProgress(string label, bool indeterminate = false) =>
         (_progress ?? throw new NotSupportedException("This window does not supply operation progress."))
         .Begin(label, indeterminate);
+
+    /// <summary>Delegates an already captured display expression to the existing window's progress owner.</summary>
+    /// <param name="label">An immutable raw or resource label captured before reentrant workflow callbacks.</param>
+    /// <param name="indeterminate">Whether the operation currently has no measurable total.</param>
+    /// <returns>The operation's independently disposable display scope.</returns>
+    /// <exception cref="NotSupportedException">The existing constructor supplied no progress presenter.</exception>
+    /// <exception cref="ArgumentNullException">The display expression is null.</exception>
+    public WindowProgressScope BeginProgress(DocumentText label, bool indeterminate = false) =>
+        (_progress ?? throw new NotSupportedException("This window does not supply operation progress."))
+        .Begin(label, indeterminate);
+
+    /// <summary>Retains a resource label in the existing progress owner for immediate language updates.</summary>
+    /// <param name="key">The nonblank invariant progress resource key.</param>
+    /// <param name="indeterminate">Whether the operation currently has no measurable total.</param>
+    /// <param name="arguments">Immutable display values copied before admitting the scope.</param>
+    /// <returns>The independently disposable display scope without owning processing or cancellation.</returns>
+    /// <exception cref="NotSupportedException">The existing constructor supplied no progress presenter.</exception>
+    /// <exception cref="ArgumentException">The key or retained arguments are invalid.</exception>
+    /// <remarks>The borrowed progress controller, not this service, owns language-listener retirement.</remarks>
+    public WindowProgressScope BeginProgressResource(string key, bool indeterminate = false,
+        params object?[] arguments) =>
+        (_progress ?? throw new NotSupportedException("This window does not supply operation progress."))
+        .BeginResource(key, indeterminate, arguments);
 
     /// <summary>Gets the borrowed localization controller without transferring its ownership.</summary>
     public LocalizationController Localization { get; }

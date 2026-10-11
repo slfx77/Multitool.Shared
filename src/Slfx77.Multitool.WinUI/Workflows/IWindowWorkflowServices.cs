@@ -1,3 +1,4 @@
+using Slfx77.Multitool.Core.Documents;
 using Slfx77.Multitool.Core.Workflows;
 using Slfx77.Multitool.WinUI.Localization;
 
@@ -23,6 +24,24 @@ public interface IWindowWorkflowServices
     /// <exception cref="NotSupportedException">This window has no configured progress presenter.</exception>
     WindowProgressScope BeginProgress(string label, bool indeterminate = false) =>
         throw new NotSupportedException("This window does not supply operation progress.");
+
+    /// <summary>Admits an immutable raw or resource label captured before workflow callbacks can reenter.</summary>
+    /// <param name="label">The retained display expression, independent of any window or source owner.</param>
+    /// <param name="indeterminate">Whether a measurable total is unavailable.</param>
+    /// <returns>The caller-owned progress scope without acquiring processing or cancellation.</returns>
+    /// <exception cref="NotSupportedException">This window has no configured retained progress presenter.</exception>
+    WindowProgressScope BeginProgress(DocumentText label, bool indeterminate = false) =>
+        throw new NotSupportedException("This window does not supply retained operation progress.");
+
+    /// <summary>Retains a keyed progress label without recreating its scope when the language changes.</summary>
+    /// <param name="key">The nonblank invariant resource key.</param>
+    /// <param name="indeterminate">Whether a measurable total is unavailable.</param>
+    /// <param name="arguments">Immutable display values captured before progress admission.</param>
+    /// <returns>The caller-owned display scope; disposing it never cancels processing.</returns>
+    /// <exception cref="NotSupportedException">This window has no configured localized progress presenter.</exception>
+    WindowProgressScope BeginProgressResource(string key, bool indeterminate = false,
+        params object?[] arguments) =>
+        throw new NotSupportedException("This window does not supply localized operation progress.");
 
     /// <summary>Gets whether this window supplies a native save destination picker.</summary>
     bool SupportsSaveFilePicker => false;

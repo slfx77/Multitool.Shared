@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using Slfx77.Multitool.Core.Documents;
 using Slfx77.Multitool.Core.Workflows;
 using Slfx77.Multitool.WinUI.Localization;
 
@@ -45,6 +46,22 @@ public sealed class ScopedWindowWorkflowServices : IWindowWorkflowServices
     /// <remarks>Source navigation does not cancel or hide independently retained job progress.</remarks>
     public WindowProgressScope BeginProgress(string label, bool indeterminate = false) =>
         _window.BeginProgress(label, indeterminate);
+
+    /// <summary>Passes an already captured label through the existing window's progress admission.</summary>
+    /// <param name="label">The immutable raw or resource display expression.</param>
+    /// <param name="indeterminate">Whether its total is unavailable.</param>
+    /// <returns>The existing window-owned scope, independent of this adapter's status authority.</returns>
+    public WindowProgressScope BeginProgress(DocumentText label, bool indeterminate = false) =>
+        _window.BeginProgress(label, indeterminate);
+
+    /// <summary>Delegates retained resource progress to the same borrowed window and language owner.</summary>
+    /// <param name="key">The invariant operation or phase resource key.</param>
+    /// <param name="indeterminate">Whether its total is unavailable.</param>
+    /// <param name="arguments">Immutable display values captured by the underlying progress controller.</param>
+    /// <returns>The existing window-owned display scope, independent of status authority and source navigation.</returns>
+    public WindowProgressScope BeginProgressResource(string key, bool indeterminate = false,
+        params object?[] arguments) =>
+        _window.BeginProgressResource(key, indeterminate, arguments);
 
     /// <summary>Gets the same borrowed localization controller without transferring ownership.</summary>
     public LocalizationController Localization => _window.Localization;

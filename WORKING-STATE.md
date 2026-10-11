@@ -27,13 +27,23 @@ Scoped review found no introduced blocker. Native picker/source/reentry/reconcil
 shutdown, existing clear callbacks and complete lifecycle recovery remain open.
 [Evidence](docs/validation/nmt-independent-inputs-20261010.json).
 
-**Next implementation (October 10):** Extract NMT's active GlobalProgress scope
-registry into window-owned Shared presentation. Eight Begin sites remain: Audio, Video,
-Bitmap, Texture, Scripts, Archive, Unpack and the Models/Levels coordinator. Preserve
-last-active restoration, changing totals, intra-file fractions, indeterminate state,
-labels, coalescing and disposal; job/source/cancellation owners stay in their workflows.
-A source-only API/adoption candidate is being prepared; no canonical progress edit or
-claim yet. NativeExportJobStatus is not an equivalent replacement. No R6 freeze.
+**Window progress checkpoint (October 10):** NMT `2d7da1b3` adopts Shared's
+window-owned controller through exact pin `a5e160b0`. Shared runtime `66eb51c8`
+and tests/link repair `75fb08d9` are committed. All eight workflows retain their
+jobs, cancellation and source ownership; the global singleton and duplicated
+formatter/projection are removed. Latest-active restoration, changing totals,
+indeterminate state and fractions remain. Shutdown invalidates queued display
+writes before draining jobs, and detached scopes release the window.
+Affected dependency/app Release Full Windows passes978/0, with fixed source/payload
+hashes and no scoped NMT or introduced Shared warning signatures. Ten focused
+portable tests pass; Shared WinUI104/0 and final test-only326/0 pass. Initial link,
+type and test-encoding failures remain in the receipt, alongside one narrow S3877
+exception for observable cleanup errors. Actual native interaction remains open.
+[Evidence](docs/validation/nmt-window-progress-20261010.json).
+
+Next: exact PCM16 WAV output through Shared's existing exporter, eliminating NMT's
+duplicate header encoder and full PCM byte copy. Deferred AWE, full M1-M6/TB1-TB6,
+fidelity, quality, platforms and release acceptance remain open.
 
 **Earlier source-opening/navigation checkpoint (October 10):** NMT `9dfe0b26` injects
 an app-local chooser/continuation adapter into the existing ExploreWorkspace admission

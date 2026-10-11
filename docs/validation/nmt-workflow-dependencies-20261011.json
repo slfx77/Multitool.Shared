@@ -1,0 +1,478 @@
+{
+  "component": "Contextual native Blender and MIDI dependency controls",
+  "date": "2026-10-11",
+  "requirements": [
+    "M2 contextual workflow options and native reusable layouts",
+    "M2 live localization and retained views",
+    "M2 pinned actual consumer builds",
+    "M6 scoped callable and WinUI review"
+  ],
+  "source": {
+    "commit": "bbbc7c054c82a3c80ebe72a0acd07303f997d3fd",
+    "buildBaseCommit": "38373dab9a0d502dfd7d47b1e7e82a7a882cf71d",
+    "sharedPin": "d9f9aec5b95a963504adb1a23f8ea981fdb08e57",
+    "previousPin": "9a15962e1e573ea695ad2379d5efe206f6f883fa",
+    "inputs": [
+      {
+        "path": "src/NeversoftMultitool/App/MainWindow.xaml",
+        "sha256": "db751a74d042c2c6d2fc98dbf7b7e10da4181b59a7f1ddceab4d2124f7499780"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/MainWindow.xaml.cs",
+        "sha256": "a6bf11240434c83f202c09724b39695dc2d5caeaf289a39bbb6131a8c82c97fa"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/ExploreWorkspace.cs",
+        "sha256": "add48c78b62df8a9cb1a904107d01128abbc9eca70af553aca226a1a237350c5"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml",
+        "sha256": "879164d4624ef89693f47529c881c7b5e03fbff478e17e86727cfa8a4256d094"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml.cs",
+        "sha256": "f09092e0d7dbd27f7a178b9a72e7e19f1e5aeac7025698e6facefc08011f5adc"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/LevelsTab.xaml",
+        "sha256": "3413cf171c5b98d249e7d12645d9425d043ea3eaf9bc68921d213a4d2192acea"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/LevelsTab.xaml.cs",
+        "sha256": "db79af87b835d77365e56f31b112c36c6087557a6db2c8ffc4fef0fd0232c14c"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml",
+        "sha256": "b420dfc7022237df74ab5ddff1c64f877213bad3d4cf45b8bab880935fcec901"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs",
+        "sha256": "55ecf7012bbcff335a71cf63d8fb1c977ad9f3f15c78a78e9ff503e8f8791632"
+      },
+      {
+        "path": "src/NeversoftMultitool/Resources/Explore.en-US.json",
+        "sha256": "36770e35a7b7bec6fd522977a763f92a6588ab5baa2b32938fa758d7c83f0151"
+      }
+    ],
+    "locks": [
+      {
+        "path": "src/NeversoftMultitool/packages.lock.json",
+        "sha256": "09af5773a40f3173114ccaaef756132bbaf5368c8b8269ddae0cf5b240725fa0"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/packages.lock.json",
+        "sha256": "109848538cca160e4c6b43366404120f31c00c22b2263820f065ce9e6a193ebc"
+      },
+      {
+        "path": "tools/research/gbc/windows-level-route-oracle/packages.lock.json",
+        "sha256": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a"
+      },
+      {
+        "path": "tools/validation/video-browser-retirement-probe/packages.lock.json",
+        "sha256": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d"
+      }
+    ],
+    "sharedInput": {
+      "path": "src/Slfx77.Multitool.WinUI/Settings/WorkflowPathSelector.cs",
+      "sha256": "44edf35eaf81d900d7d22db2927197aafafed62c0277334d3f7971ae51078dd9"
+    },
+    "consumerArtifacts": [
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+        "bytes": 33567744,
+        "sha256": "80d2c68224abdc2527980620ea546f705604778893d9bed3b9fdfeb47ef7dad6"
+      },
+      {
+        "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+        "bytes": 32139776,
+        "sha256": "d0e1624facd860ca0138ec01dfdc5fea3766b90883fc9acb819ed91e6a25d6f6"
+      }
+    ],
+    "sharedWinUiPayload": [
+      {
+        "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/bin/x64/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.dll",
+        "bytes": 1079808,
+        "sha256": "62cd278904ffab14795ff93726e09d1175ecc5dafe9b048187ccadefa2008243"
+      },
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll",
+        "bytes": 1079808,
+        "sha256": "62cd278904ffab14795ff93726e09d1175ecc5dafe9b048187ccadefa2008243"
+      }
+    ],
+    "binding": "Frozen compiled inputs match committed blobs. Actual consumer adopts the clean exact Shared pin. No post-commit clean-checkout, publish or native-interaction claim."
+  },
+  "implementation": "Shared owns reusable native wrapping path/status/browse/reset presentation. NMT mounts distinct retained controls beside Models/Levels export and Audio MIDI output. The mixed global drawer and source command are removed; global settings retain theme/language. Existing window action/picker/settings/source/job/playback owners remain. Native expanders retain session-only state; MIDI body has bounded scrolling.",
+  "builds": {
+    "shared": {
+      "exitCode": 0,
+      "seconds": 224.75155269994866,
+      "warnings": 537,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "sourceUnchanged": true,
+      "logSha256": "9b23586a3df4493b658ad491bc4192b7c2246dbeaa6467b7afdc1f06d0542ab9"
+    },
+    "windows": {
+      "exitCode": 0,
+      "seconds": 252.3165505999932,
+      "warnings": 978,
+      "errors": 0,
+      "scopedDiagnostics": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\MainWindow.xaml.cs(661,89): warning CS8604: Possible null reference argument for parameter 'path' in 'string? BlenderLocator.NormalizeExecutable(string path)'. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]"
+      ],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedHead": true,
+        "nmtHead": true,
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peerSuffix": true,
+        "pin": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "7d37882634559fdeadfe8463027fbad353305445badb788a76c00dfe703ab9c8"
+    },
+    "windows-final": {
+      "exitCode": 0,
+      "seconds": 188.9530359999626,
+      "warnings": 332,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedHead": true,
+        "nmtHead": true,
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peerSuffix": true,
+        "pin": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "dc9a9f54f5e481aae25e354969fe4fb9608e619befcbd12c884d9cd3b8759850"
+    },
+    "portable": {
+      "exitCode": 0,
+      "seconds": 361.50500080001075,
+      "warnings": 745,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedHead": true,
+        "nmtHead": true,
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peerSuffix": true,
+        "pin": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "ceb9600c891aea287a6024a9c6c48de847f3b4fd6e2687066f2daa1a9c3eab6f"
+    }
+  },
+  "diagnostics": "Initial Windows graph978/0 introduced one nullable CS8604; explicit flow check repairs it. Final app-only Windows332/0 and actual portable compile have no scoped findings. Existing repository warning debt remains; no new broad analyzer clearance.",
+  "cliSmoke": {
+    "cases": [
+      {
+        "platform": "portable",
+        "artifact": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+        "artifactSha256": "d0e1624facd860ca0138ec01dfdc5fea3766b90883fc9acb819ed91e6a25d6f6",
+        "cases": [
+          {
+            "arguments": [
+              "--no-gui",
+              "--help"
+            ],
+            "exitCode": 0,
+            "seconds": 1.551010200055316,
+            "stdoutBytes": 12484,
+            "stdoutSha256": "6540cf69c0ab89fa395c644b11097b34548297379bf84eab83f623265dfad0a0",
+            "stderrBytes": 0,
+            "unchangedRootHelp": true
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities"
+            ],
+            "exitCode": 0,
+            "seconds": 0.4379865000373684,
+            "stdoutBytes": 193,
+            "stdoutSha256": "3801949f10b4413e1ee965c161e35115ddb87a2b05301b620f9079d0fa78755b",
+            "stderrBytes": 0,
+            "unchangedSchemaAndOperations": true
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities",
+              "--help"
+            ],
+            "exitCode": 0,
+            "seconds": 0.19042240001726896,
+            "stdoutBytes": 275,
+            "stdoutSha256": "3cd68b8b02f6ed09c322a624682a26a400eff95c5af15bf3577643b960fa6a56",
+            "stderrBytes": 0
+          }
+        ]
+      },
+      {
+        "platform": "windows",
+        "artifact": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+        "artifactSha256": "80d2c68224abdc2527980620ea546f705604778893d9bed3b9fdfeb47ef7dad6",
+        "cases": [
+          {
+            "arguments": [
+              "--no-gui",
+              "--help"
+            ],
+            "exitCode": 0,
+            "seconds": 1.2897502000560053,
+            "stdoutBytes": 12484,
+            "stdoutSha256": "6540cf69c0ab89fa395c644b11097b34548297379bf84eab83f623265dfad0a0",
+            "stderrBytes": 0,
+            "unchangedRootHelp": true
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities"
+            ],
+            "exitCode": 0,
+            "seconds": 0.4163939999998547,
+            "stdoutBytes": 193,
+            "stdoutSha256": "3801949f10b4413e1ee965c161e35115ddb87a2b05301b620f9079d0fa78755b",
+            "stderrBytes": 0,
+            "unchangedSchemaAndOperations": true
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities",
+              "--help"
+            ],
+            "exitCode": 0,
+            "seconds": 0.20692399999825284,
+            "stdoutBytes": 275,
+            "stdoutSha256": "3cd68b8b02f6ed09c322a624682a26a400eff95c5af15bf3577643b960fa6a56",
+            "stderrBytes": 0
+          }
+        ]
+      }
+    ],
+    "desktopInteraction": false,
+    "publication": false,
+    "comparison": "Historical help bytes and capability schema/operations, not historical artifact hashes."
+  },
+  "sharpGltfBuildPayload": [
+    {
+      "platform": "portable",
+      "configuration": "Release",
+      "project": {
+        "path": "shared/Multitool.Shared/third_party/SharpGLTF/bin/Release/net10.0/SharpGLTF.Core.dll",
+        "bytes": 528384,
+        "sha256": "01a83ab869f95d38dbe625de14f04d4aeff2942836ec912cbdd0799e127047cb"
+      },
+      "consumer": {
+        "path": "src/NeversoftMultitool/bin/Release/net10.0/SharpGLTF.Core.dll",
+        "bytes": 528384,
+        "sha256": "01a83ab869f95d38dbe625de14f04d4aeff2942836ec912cbdd0799e127047cb"
+      },
+      "notice": {
+        "path": "src/NeversoftMultitool/bin/Release/net10.0/notices/SharpGLTF.Core/NOTICE.md",
+        "bytes": 2930,
+        "sha256": "97619f85ca809897ff5b42859b8d64592cb0edea8953290a3b19d574c73ac700"
+      },
+      "license": {
+        "path": "src/NeversoftMultitool/bin/Release/net10.0/notices/SharpGLTF.Core/LICENSE.txt",
+        "bytes": 1072,
+        "sha256": "5e720094b3423cc2c1aef53325f2b99145d45155e36b81adb9063d18a552e469"
+      }
+    },
+    {
+      "platform": "windows",
+      "configuration": "Release",
+      "project": {
+        "path": "shared/Multitool.Shared/third_party/SharpGLTF/bin/x64/Release/net10.0/SharpGLTF.Core.dll",
+        "bytes": 527872,
+        "sha256": "b6a383d2e21e96fa7439cfde0353ce9a6d35dacb926e82325445b0905ce9b733"
+      },
+      "consumer": {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/SharpGLTF.Core.dll",
+        "bytes": 527872,
+        "sha256": "b6a383d2e21e96fa7439cfde0353ce9a6d35dacb926e82325445b0905ce9b733"
+      },
+      "notice": {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/notices/SharpGLTF.Core/NOTICE.md",
+        "bytes": 2930,
+        "sha256": "97619f85ca809897ff5b42859b8d64592cb0edea8953290a3b19d574c73ac700"
+      },
+      "license": {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/notices/SharpGLTF.Core/LICENSE.txt",
+        "bytes": 1072,
+        "sha256": "5e720094b3423cc2c1aef53325f2b99145d45155e36b81adb9063d18a552e469"
+      }
+    }
+  ],
+  "review": {
+    "shared": {
+      "sourceSha256": "44edf35eaf81d900d7d22db2927197aafafed62c0277334d3f7971ae51078dd9",
+      "skill": "winui-code-review",
+      "issues": [],
+      "notes": [
+        "Native controls provide keyboard/contrast/theme behavior; no custom control template, raw colors or source/picker/settings/language owner.",
+        "Retained wrapping TextBlocks and unique native button/status IDs use existing localization; no view recreation.",
+        "Actual narrow/short-window, keyboard/contrast, native picker and live language interaction remain open; build/manual review is not GUI acceptance."
+      ],
+      "reviewedAfterBuild": "shared.json",
+      "callableBounds": "Initialization constructs a fixed set of native controls/bindings; constant managed state excluding localized text/layout and inherited native costs. Properties/event forwarders O(1), callbacks externally owned."
+    },
+    "nmt": {
+      "skill": "winui-code-review",
+      "reviewedAfterBuild": "windows-final.json",
+      "inputs": [
+        {
+          "path": "src/NeversoftMultitool/App/MainWindow.xaml",
+          "sha256": "db751a74d042c2c6d2fc98dbf7b7e10da4181b59a7f1ddceab4d2124f7499780"
+        },
+        {
+          "path": "src/NeversoftMultitool/App/MainWindow.xaml.cs",
+          "sha256": "a6bf11240434c83f202c09724b39695dc2d5caeaf289a39bbb6131a8c82c97fa"
+        },
+        {
+          "path": "src/NeversoftMultitool/App/ExploreWorkspace.cs",
+          "sha256": "add48c78b62df8a9cb1a904107d01128abbc9eca70af553aca226a1a237350c5"
+        },
+        {
+          "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml",
+          "sha256": "879164d4624ef89693f47529c881c7b5e03fbff478e17e86727cfa8a4256d094"
+        },
+        {
+          "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml.cs",
+          "sha256": "f09092e0d7dbd27f7a178b9a72e7e19f1e5aeac7025698e6facefc08011f5adc"
+        },
+        {
+          "path": "src/NeversoftMultitool/App/Tabs/LevelsTab.xaml",
+          "sha256": "3413cf171c5b98d249e7d12645d9425d043ea3eaf9bc68921d213a4d2192acea"
+        },
+        {
+          "path": "src/NeversoftMultitool/App/Tabs/LevelsTab.xaml.cs",
+          "sha256": "db79af87b835d77365e56f31b112c36c6087557a6db2c8ffc4fef0fd0232c14c"
+        },
+        {
+          "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml",
+          "sha256": "b420dfc7022237df74ab5ddff1c64f877213bad3d4cf45b8bab880935fcec901"
+        },
+        {
+          "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs",
+          "sha256": "55ecf7012bbcff335a71cf63d8fb1c977ad9f3f15c78a78e9ff503e8f8791632"
+        },
+        {
+          "path": "src/NeversoftMultitool/Resources/Explore.en-US.json",
+          "sha256": "36770e35a7b7bec6fd522977a763f92a6588ab5baa2b32938fa758d7c83f0151"
+        }
+      ],
+      "issues": [],
+      "notes": [
+        "Removed only mixed dependency overlay, obsolete global command and settings hint; global theme/language and retained routes/source/workspace owners remain.",
+        "Distinct retained native selectors are mounted once beside Models/Levels export and MIDI output. Existing localization replaces bindings in place without view/playback recreation.",
+        "Window action admission owns complete browse/reset callbacks, picker cancellation and closing checks; background locator/existence probes publish only before closing. Window disposal drains actions before localization.",
+        "Native Expander/buttons/status elements inherit theme, keyboard and contrast behavior; unique automation identities and wrapping text remain. Audio body is scroll-capped at200 logical pixels.",
+        "Generic resource recommendations are satisfied through the accepted shared localization/catalog implementation; no parallel RESW or ViewModel framework is introduced."
+      ],
+      "callableReview": {
+        "scope": "Changed window composition/status/picker/reset helpers, view ConfigureDependencyOptions and their event/probe callbacks",
+        "bounds": "Fixed four selectors/three expanders and two Blender instances: constant managed UI composition/binding state excluding localized string lengths, native layout and external services. Path formatting/layout O(L) for text length L; filesystem/executable discovery and picker latency external and awaited. Existing localization Bind lookup/update costs retained. No source or job traversal introduced.",
+        "status": "Scoped source-hashed review; repository-wide callable review remains open."
+      },
+      "nativeAcceptanceOpen": [
+        "narrow/short window, long localized strings and High Contrast",
+        "keyboard expansion and focus restoration",
+        "picker cancellation/reentry/close",
+        "retained source/preview/playback through language changes"
+      ]
+    }
+  },
+  "preservation": {
+    "nmtIndex": true,
+    "sharedIndex": true,
+    "nmtReadme": true,
+    "sharedReadme": true,
+    "peerSuffix": true,
+    "locks": true,
+    "cleanRecordedPin": true
+  },
+  "storage": {
+    "closedLogs": [
+      {
+        "path": "TestOutput/nmt-workflow-dependencies-20261011/portable.log.gz",
+        "originalBytes": 539593,
+        "gzipBytes": 26585,
+        "uncompressedSha256": "ceb9600c891aea287a6024a9c6c48de847f3b4fd6e2687066f2daa1a9c3eab6f"
+      },
+      {
+        "path": "TestOutput/nmt-workflow-dependencies-20261011/portable.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "uncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-workflow-dependencies-20261011/shared.log.gz",
+        "originalBytes": 310236,
+        "gzipBytes": 19684,
+        "uncompressedSha256": "9b23586a3df4493b658ad491bc4192b7c2246dbeaa6467b7afdc1f06d0542ab9"
+      },
+      {
+        "path": "TestOutput/nmt-workflow-dependencies-20261011/shared.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "uncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-workflow-dependencies-20261011/windows-final.log.gz",
+        "originalBytes": 241016,
+        "gzipBytes": 8598,
+        "uncompressedSha256": "dc9a9f54f5e481aae25e354969fe4fb9608e619befcbd12c884d9cd3b8759850"
+      },
+      {
+        "path": "TestOutput/nmt-workflow-dependencies-20261011/windows-final.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "uncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-workflow-dependencies-20261011/windows.log.gz",
+        "originalBytes": 689721,
+        "gzipBytes": 33766,
+        "uncompressedSha256": "7d37882634559fdeadfe8463027fbad353305445badb788a76c00dfe703ab9c8"
+      },
+      {
+        "path": "TestOutput/nmt-workflow-dependencies-20261011/windows.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "uncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "originalBytes": 1780566,
+    "gzipBytes": 88713,
+    "payloadCopies": 0
+  },
+  "acceptance": {
+    "implementation": "Native reusable control and actual NMT workflow composition committed",
+    "consumerIntegration": "Actual Windows and portable application compiles and no-GUI CLI compatibility smoke",
+    "open": [
+      "Native narrow/short-window, keyboard/focus, theme/High Contrast and long-string interaction.",
+      "Picker cancellation/reentry/window-close and retained preview/language interaction.",
+      "Remaining executable registry adoption, fidelity, platform publishes, quality/licensing and full M1-M6/TB1-TB6."
+    ]
+  }
+}

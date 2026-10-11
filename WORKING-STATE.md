@@ -8,16 +8,40 @@ Oregon Trail follows the applicable application passes.
 
 ## Current source and next action
 
-Canonical NMT `migration/foundation-pin`: `38373dab`.
-Recorded and clean working Shared pin: `9a15962e`; runtime source unchanged.
-GOB source/test/handoff claims are released; no runtime edit or heavy gate
-is active. No BMT/renderer/R6 source or pin claim. Next: review the remaining NMT
-common workflow dispositions and actual operation registration before claiming
-another coherent implementation slice. Native GUI acceptance stays deferred.
+Canonical NMT `migration/foundation-pin`: `bbbc7c05`.
+Recorded and clean working Shared pin: `d9f9aec5`.
+The native `Settings/WorkflowPathSelector.cs` and actual NMT composition are
+committed. No runtime edit or build remains active in this component.
+No renderer/R6/BMT source or pin claim; actual GUI acceptance remains deferred.
+Next: register the existing QB/TRG executable script operation for actual GUI/CLI
+invocation and capability reporting, preserving sources, cancellation, publication
+and command conventions. Audio codec-dependent capability admission stays separate.
+The owner declined the ImageSharp upgrade/key proposal; retain its current pin and
+consider alternatives/replacement when needed. Dependency review remains open.
 
 ## Last verified component
 
-NMT `38373dab`: one validated GOB chunk copier supplies Shared's independent
+NMT `bbbc7c05`: distinct retained native Blender options sit beside Models/Levels
+export and MIDI options beside Audio output. Shared owns reusable presentation;
+the window retains settings, picker/admission, sources, jobs and preview lifetime.
+The mixed dependency overlay/global source command is removed. Global settings
+contain theme/language; expansion remains session-only and MIDI content scrolls.
+
+- Shared537/0 and initial Windows978/0 compile. One new nullable finding repaired;
+  final Windows App-only332/0 and actual portable745/0 have no scoped findings.
+- Both payloads pass no-GUI CLI smokes with unchanged root help and capability
+  schema/operations. Scoped post-build WinUI review found no blocker.
+- Ten frozen application inputs match committed blobs and exact clean pin; actual
+  Shared WinUI and patched SharpGLTF Release copies/notices match build outputs.
+  Inherited staging, READMEs, locks and raw peer bytes remain unchanged.
+- Closed own logs compress losslessly from1,780,566 to88,713 bytes; no payload copy.
+- Native resizing/long strings/High Contrast, keyboard focus, picker cancellation,
+  reentry/close and retained preview/language interaction remain open. Build/manual
+  review does not establish GUI acceptance, warning clearance or release readiness.
+
+[Source-bound receipt](docs/validation/nmt-workflow-dependencies-20261011.json).
+
+Previous NMT `38373dab`: one validated GOB chunk copier supplies Shared's independent
 seekable snapshots and the existing staged publisher for actual archive-source
 browsing and GUI/CLI extraction. The complete reconstructed array remains only
 in the explicit compatibility byte API. Checksums, trailers, chain order,

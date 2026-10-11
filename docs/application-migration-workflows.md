@@ -3776,7 +3776,16 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current migration (October 11)
 
-Current NMT `38373dab` uses exact clean Shared `9a15962e`. GOB archive browsing
+Current NMT `bbbc7c05` uses exact clean Shared `d9f9aec5`. Native reusable path
+controls now sit beside Models/Levels export and Audio MIDI output; the mixed
+global dependency drawer/source command is removed. Existing window picker,
+settings/admission and retained source/preview/jobs remain. Final Windows App-only
+332/0 and portable745/0 compile without scoped findings; both CLI payloads preserve
+root help and capability schema/operations. Scoped WinUI review qualifies source,
+not native resizing, keyboard/focus, picker or language/preview interaction.
+[Evidence](validation/nmt-workflow-dependencies-20261011.json).
+
+Earlier NMT `38373dab` uses exact Shared `9a15962e`. GOB archive browsing
 now reuses Shared's generated seekable snapshots; GUI/CLI extraction uses the same
 validated chunk copier and the existing staged publisher. Complete concatenation
 arrays are removed from these paths, with per-chunk codecs and parent/index arrays
@@ -3832,6 +3841,7 @@ M1-M6, TB1-TB6, deferred AWE acceptance and shared fidelity remain active.
 | Component | Implementation | Consumer integration | Acceptance |
 | --- | --- | --- | --- |
 | GOB entry snapshots / extraction | Existing Shared generated snapshot and staged output reused; one application chunk copier retains game checksums/trailers/order/2GB limit and array API | NMT `38373dab`, exact unchanged9a15962e; actual archive-source OpenRead and GUI/CLI extraction share it | All50 checks pass,18new, three actual DS configuration entries; four unchanged corpus sweeps unrun. Initial portable931/0 has four test-token findings, fixed via tests-only620/0; Windows App-only332/0, zero scoped findings. Four committed inputs, artifacts,18 qualified references preserved. Per-chunk/parent memory, native storage/source replacement, platform/quality/release remain open. [Evidence](validation/nmt-gob-cursors-20261011.json). |
+| Contextual dependency options | Shared native wrapping path/status/browse/reset control; native retained expanders and capped MIDI scrolling | NMT `bbbc7c05`, exact clean Shared `d9f9aec5`; Models/Levels export and Audio output use actual controls and existing window owners | Actual Shared and consumer builds pass; nullable repair qualified by final Windows332/0 and portable745/0 with no scoped findings. Both CLI payloads retain help/capability output. Native layout/focus/pickers/language acceptance and global warning/platform/release obligations remain open. [Evidence](validation/nmt-workflow-dependencies-20261011.json). |
 | Owning audio conversion integration | Shared `9a15962e` owns stderr-only process lifetime; existing ordered owners retain actual stages, prepared inputs and borrowed sources | NMT `e49f4394` records clean exact pin and integrates Strict/mobile/actual CLI routes; legacy runner and transaction contracts remain | All148 checks pass,28new, including two real golden-PCM cases; corrected portable927/0, tests-only620/0 and Windows976/0, zero scoped findings. Sixteen inputs/artifacts/18 references bound; inherited staging/locks/peer preserved. Three existing cleanup cases strengthened for accepted retention order; initial failures retained. Unmarked cleanup, native/platform/quality/release remain open. [Evidence](validation/nmt-owned-conversion-20261011.json). |
 | Owning ordinary conversion entry | Shared `9a15962e`: existing StreamingMediaProcess owns stderr-only conversion; original nonzero results, grace timing, cancellation and retry marker retained | NMT adoption now recorded at `e49f4394`, above | 48 passes, six new; corrected affected Full458/0, no scoped findings after two initial finally-throw findings repaired. Four inputs/payload match; legacy runner and orphan regression unchanged. Inherited-stderr, native/platform/release gates remain open. [Evidence](validation/owning-conversion-runner-20261011.json). |
 | Streaming decoder job retirement | Shared `d6a3dd00` reuses StreamingMediaProcess; queried Windows job zero precedes root/callback/input drains; failures retain retry ownership | NMT `27a3742f` commits exact clean pin; actual Full portable and Windows dependency graphs compiled | Seven new cases; 167 unique Shared checks qualified after two initial resource-sensitive failures pass targeted retry. All 29 VID1 checks pass without skips, including real audio parity and MP4 conversion. Full consumer1361/0 and977/0, zero scoped findings; 18 rebuilt references and inherited staging preserved. Ordinary runner/caller, preassignment/portable orphan limits, GUI A/V, clean/publish/quality remain open. [Evidence](validation/nmt-streaming-job-retirement-20261011.json). |

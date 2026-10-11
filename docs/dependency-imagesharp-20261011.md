@@ -1,8 +1,17 @@
-# ImageSharp dependency repair candidate
+# ImageSharp dependency decision and historical upgrade review
 
 Reviewed October 11, 2026 against canonical Shared `47aeba88` and Neversoft
 `9bd5e827` (exact Shared runtime pin `42cdb1d3`). This is an outstanding
 M2/M6 dependency gate; no dependency or consumer pin has changed.
+
+## Owner decision (October 11)
+
+The owner has no Six Labors license file and does not want the proposed upgrade.
+Keep the existing dependency pin; do not request a key or pursue 3.2.0 adoption.
+When additional format support or replacement is needed, evaluate another
+dependency or replace ImageSharp. The upgrade proposal below is historical
+research, not an active task or a build prerequisite. The recorded advisories
+and broader dependency review remain open; this decision does not clear them.
 
 ## Fixed version
 
@@ -38,22 +47,22 @@ their recorded pins until deliberately migrated.
 
 Current upstream guidance allows public assembly-scoped community keys;
 unrestricted keys remain private. Keys require renewal. The owner has been
-asked for an existing license-file path. No account or key request was made,
+asked for an existing license-file path and declined the upgrade. No account or key request was made,
 and validation will not be disabled. The packaged validator's offline/network
 behavior remains unverified.
 [Official announcement](https://sixlabors.com/posts/security-support-and-license-enforcement/),
 [configuration](https://docs.sixlabors.com/articles/imagesharp/index.html).
 
-## Prepared adoption scope
+## Withdrawn adoption proposal
 
-After a valid key is available, update the canonical declaration in
+The withdrawn proposal would have updated the canonical declaration in
 `build/Multitool.Dependencies.props` and the PNG notice's dependency version.
 Regenerate and review the eight Shared locks containing ImageSharp: Media,
 WinUI, Direct3D12, Core.Tests, Media.Tests, Direct3D12.Tests, ControlGallery,
 and NativeRendering.Sample. Keep the imported SharpGLTF upstream declaration
 unchanged; the maintained patched project does not reference ImageSharp.
 
-Commit the qualified Shared source, deliberately adopt that exact commit in
+It would have committed the qualified Shared source, adopted that exact commit in
 Neversoft, and update its runtime, test and video-browser probe locks. Use
 locked portable/Windows builds and the existing focused image-frame,
 thumbnail, channel/alpha, PNG and Neversoft image/export compatibility tests.

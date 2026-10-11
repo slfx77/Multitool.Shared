@@ -1,0 +1,136 @@
+{
+  "date": "2026-10-11",
+  "exactSharedPin": "7f043f9a6e3964c86db6611feeb21b2505978022",
+  "implementation": "Committed Shared runtime and thin NMT adapters",
+  "consumerIntegration": "Compiled and committed NMT source with exact recorded Shared pin",
+  "acceptance": "Focused portable evidence; native interaction and release readiness remain open",
+  "component": "Exact PCM16 WAV serialization",
+  "sharedRuntimeCommit": "286def6e7b4143cf78c8f4fde4f7cfa7421599c0",
+  "sharedPortableFull": {
+    "receipt": "TestOutput/nmt-pcm-wave-export-20261010/SharedTestsFull.json",
+    "exitCode": 0,
+    "seconds": 96.8613243,
+    "warnings": 759,
+    "errors": 0,
+    "inputsUnchanged": true
+  },
+  "nmtPortableFull": {
+    "receipt": "TestOutput/nmt-pcm-wave-export-20261010/NmtPortableTestsFull.json",
+    "exitCode": 0,
+    "seconds": 298.031208,
+    "warnings": 1362,
+    "errors": 0,
+    "inputsUnchanged": true
+  },
+  "focusedTests": {
+    "sharedWaveExporter": 10,
+    "nmtWavWriter": 10,
+    "unchangedWiiDspStreaming": 27,
+    "failed": 0
+  },
+  "preserved": [
+    "NMT method signatures, preflight ordering and failure parameters",
+    "Exact little-endian signed samples, inclusive loop end and repeat count",
+    "Existing RIFF encoder, old normalized float and finite-loop bodies",
+    "Borrowed stream ownership and flushing; direct path overwrite/partial output policy",
+    "CLI names, options, schemas and outputs"
+  ],
+  "memoryChange": "Writes at most 64 KiB of exact PCM per block, removing the second whole-PCM byte array; callers still own their original short[]",
+  "gaps": [
+    "Native playback and source replacement interaction",
+    "Big-endian host and multi-gigabyte boundary execution",
+    "Failed I/O partial prefixes may differ"
+  ],
+  "fixedSharedInputs": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Audio/WaveExporter.cs",
+      "compiledSHA256": "d1792cecd64a60a062dddbc6a8f819e75e7e54818858cad3090b5cd542ad9255",
+      "committedBlobSHA256": "d1792cecd64a60a062dddbc6a8f819e75e7e54818858cad3090b5cd542ad9255"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Audio/Pcm16WaveLoop.cs",
+      "compiledSHA256": "ec02e699c1face9e99da60880162b96881e7a93f4dfcbb6d973051e4c13bcad2",
+      "committedBlobSHA256": "ec02e699c1face9e99da60880162b96881e7a93f4dfcbb6d973051e4c13bcad2"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/ExactPcm16WaveExporterTests.cs",
+      "compiledSHA256": "bed94105d86614455d26cb53b770915c9bbfc6fc15d0e6cf2d08d64743b318bb",
+      "committedBlobSHA256": "bed94105d86614455d26cb53b770915c9bbfc6fc15d0e6cf2d08d64743b318bb"
+    }
+  ],
+  "historicalReceipts": [
+    "TestOutput/nmt-pcm-wave-export-20261010/applied-nmt.json"
+  ],
+  "scopedIntroducedDiagnostics": 0,
+  "sourceCommit": "2a2575022d2ff71883a5fa1b8aa1dd3bfef819df",
+  "windowsReleaseFull": {
+    "receipt": "TestOutput/nmt-scroll-pan-20261010/NmtWindowsFull.json",
+    "exitCode": 0,
+    "seconds": 360.5228397,
+    "warnings": 978,
+    "errors": 0,
+    "inputsUnchanged": true,
+    "payloads": [
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+        "sha256": "c7e501c175686efb1ecbfc749886b1af0b4f06bf77121748a51a6bd090b839c2"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+        "sha256": "f28059c87b7a8d51120bab9632c235a88c0ecfcccab23f0596a38540a1e0005c"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+        "sha256": "f8c2edce0d731a3033e82cd17d0cf53bf970ea7dbd10448b574a7a2368a23880"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+        "sha256": "34e02678b50b75eb2db7f89f86991295ede0f14e200b4bd5e4a758095057dd95"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "sha256": "597b19b695a29056f79b24a8554a7f4ef98627f0095ed13b7442a48b9434af3d"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+        "sha256": "0d334c45e2083644fcdcc822552495fbb36bd01077b260a4522212c687f31c4b"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+        "sha256": "e40c0fd778b4b2c1533b61e58f542dedbda7207323d17f6843be6953d952bbf4"
+      }
+    ]
+  },
+  "fixedConsumerInputs": [
+    {
+      "path": "src/NeversoftMultitool/Core/BinaryIO/WavWriter.cs",
+      "compiledSHA256": "bc9750cb0e5c46711c627aa2a14c22d48ed1db81a820c988761e88125e20035e",
+      "committedBlobSHA256": "91ede7f4131cf0322452c323a7326a61bc31e3f3f979c15f25b4579739f15fa0",
+      "windowsCompiled": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/BinaryIO/SharedPcm16WavWriterTests.cs",
+      "compiledSHA256": "b395ff51b9dad87b733ac2a8205571f3edc3964de2a525fca404d0cb9237150e",
+      "committedBlobSHA256": "eec26807bb6fd291b9dcad04401822a93ea3a771f960d58f6a6f1e06bcea6e9e",
+      "windowsCompiled": false
+    }
+  ],
+  "adoption": {
+    "canonicalCommit": "39cd8ef1933d3f6629716e8efa7ae7cef6971606",
+    "priorPin": "a5e160b0d37de1b057377a74cfa9862bf5341eb2",
+    "candidatePin": "7f043f9a6e3964c86db6611feeb21b2505978022",
+    "onlyChangedPinnedPaths": [
+      "src/Slfx77.Multitool.Media/Audio/WaveExporter.cs",
+      "src/Slfx77.Multitool.Media/Audio/Pcm16WaveLoop.cs",
+      "src/Slfx77.Multitool.WinUI/Controls/ScrollViewerPanGesture.cs",
+      "src/Slfx77.Multitool.WinUI/Images/ImagePreviewControl.xaml.cs"
+    ],
+    "canonicalRuntimeBlobsIdentical": true
+  },
+  "preservedSourceState": {
+    "stagingSHA256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "readmeSHA256": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d"
+  },
+  "scopedWarnings": [],
+  "review": "Changed C# only; shared helper retains caller admission and existing owners. No introduced code-review blocker. Native pointer/player interaction remains open."
+}

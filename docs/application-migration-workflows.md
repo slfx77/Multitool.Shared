@@ -3774,14 +3774,16 @@ relabel those routes as missing extraction. In particular, Audio's deliberate
 catalog-reload cancellation is a workflow policy, not proof of a source-ownership
 defect; changing it would require preserving visible job status and cancellation.
 
-### Neversoft current migration (October 10)
+### Neversoft current migration (October 11)
 
-Recorded and working Shared are clean exact `a5e160b0`. This adds only seven
-window-progress runtime blobs identical to canonical `66eb51c8`/`75fb08d9` over
-`8719c12c`. Previous rows retain their historical source and pins.
+Recorded and working Shared are clean exact `7f043f9a`. This adds only four
+WAV/pan runtime blobs identical to canonical `286def6e`/`39cd8ef1` over
+`a5e160b0`. Previous rows retain their historical source and pins.
 
 | Component | Implementation | Consumer integration | Acceptance |
 | --- | --- | --- | --- |
+| Exact PCM16 WAV output | Shared existing RIFF encoder plus exact borrowed/header/path APIs; bounded writes remove second whole-PCM byte array | NMT `2a257502`, thin writer and regression checks; exact `7f043f9a` | Combined Windows978/0; NMT portable1362/0, ten WAV and27 WiiDSP passes; Shared ten passes. Zero introduced scoped findings; native/storage/endian boundaries open. [Evidence](validation/nmt-pcm-wave-export-20261010.json) |
+| Native preview panning | Shared gesture implementation reused by images and NMT video; original admission, offsets and capture semantics | NMT `2a257502`, exact `7f043f9a`; clear/unload/disposal ends borrowing and retains failed release | Shared final WinUI104/0, combined consumer Windows978/0; zero introduced scoped findings, narrow remountable CA1001 exception. Native pointer/transport/remount/shutdown remains open. [Evidence](validation/nmt-scroll-pan-20261010.json) |
 | Window operation progress | Shared controller/scope/snapshot, window services and native renderer; display ownership only | NMT `2d7da1b3`, eight workflows; exact `a5e160b0`, old singleton removed | Affected dependency/app Windows978/0; ten focused passes, Shared WinUI104/0/test-only326/0. No introduced scoped signature; narrow disposal exception documented. Native multiple-window/reentry/shutdown remains open. [Evidence](validation/nmt-window-progress-20261010.json) |
 | Independent input/settings picker ownership | Existing window services, panel retained reads/failed-lease retries and pane task drainage; no new source/job owner | NMT `7967c71d`, six model/animation inputs and two shell-admitted settings pickers; exact `8719c12c` | Final App-only Windows334/0, three fixed sources/six unchanged references, zero scoped/introduced signatures; initial338/0 private-type findings repaired. Native input/source/reconciliation/shutdown and complete recovery remain open. Window progress extraction is recorded above. [Evidence](validation/nmt-independent-inputs-20261010.json) |
 | Source-opening admission and navigation | Existing workspace exclusive operation and captured window services own chooser/adoption/leased continuation; no new owner | NMT `9dfe0b26`, six source panes and source-identified Levels-to-Models navigation; exact `8719c12c` | Final App-only Windows334/0, eleven fixed sources/six unchanged references, five inherited scoped signatures/zero introduced. Native picker/source/navigation/shutdown and inherited post-publication cleanup recovery remain open. Independent rig inputs are next. [Evidence](validation/nmt-source-actions-20261010.json) |

@@ -3776,12 +3776,13 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current migration (October 10)
 
-Recorded and working Shared are the clean exact `3a0ea1e2`. The latest adoption adds six playback runtime paths
-from canonical `1f9b8f5a` over `82fec37a`; other pinned source/dependencies remain unchanged.
+Recorded and working Shared are the clean exact `00a36cff`. The latest adoption adds three image runtime paths
+from canonical `c51ab0f3` over `3a0ea1e2`; other pinned source/dependencies remain unchanged.
 Earlier rows and receipts identify their historical pins.
 
 | Component | Implementation | Consumer integration | Acceptance |
 | --- | --- | --- | --- |
+| Standard image preparation/texture decoding | Shared `c51ab0f3`; NMT `c418ede2`, bounded input capture and one explicit decoder/RGBA copy | Exact `00a36cff`; portable Full929/0, repaired Tests-only620/0, Windows979/0; Shared70 and NMT98 passes | Zero introduced scoped findings; native/private-corpus/storage/benchmark and broader acceptance remain open. [Evidence](validation/nmt-standard-image-stream-20261010.json) |
 | Bounded headerless VAG/KVAG admission | NMT `7728f9c6`, existing Shared-backed bounded source worker | Full runtime 1362/0, repaired Tests-only 620/0, App-only Windows 335/0; exact `3a0ea1e2`, six unchanged references | 101 focused passes; zero introduced scoped findings. Native/real-game/OS storage acceptance remains open. [Evidence](validation/nmt-vag-source-probe-20261010.json) |
 | Scripts terminal callback fence | NMT `d6f81be9`, existing generation advances before awaited cleanup | App-only Full335/0, 91 fixed inputs, six unchanged references; exact `3a0ea1e2` | Zero introduced findings; native delayed callbacks/retirement acceptance remains open. [Evidence](validation/nmt-script-terminal-fence-20261010.json) |
 | Late native final-decline recovery | Shared `1f9b8f5a`, retained original input and optional owning application preparation | NMT `b5230add`, exact `3a0ea1e2`; initial Full988/0, final App-only 335/0 with six unchanged references | 35 actual windowless request/ownership checks pass; real late-player events, NMT conversion, tracks/clock and native retirement remain open. [Receipt](validation/nmt-late-native-recovery-20261010.md) |

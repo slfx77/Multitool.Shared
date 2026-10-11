@@ -133,6 +133,16 @@ Content is placed in the document, streamed by cell, or both:
   document's body, else the one derived from the motion options (the eye height, a step of
   35% of it, a 24-unit radius and a 0.05-unit contact retreat scaled by the options' unit
   scale, the ceiling headroom above the eye).
+- `GroundCollision` (`WorldSceneGroundCollision`, October 10, 2026): a ground-only source,
+  such as a terrain the game walks as a floor and never as a wall, with the identity of the
+  source layer set that names the nodes it covers (BMT's classic readers put their terrain in
+  `scene.terrain`). A document declares it or `Collision`, not both (either initializer order
+  is refused), and `CanWalk` admits it. A view composes it with collision over the rest of
+  its shown geometry instead of taking it alone (see the default presenter below). Coverage
+  is by layer-set membership, not by instance, because a classic world places its whole map
+  as one model whose terrain shares the instance with the meshes on it;
+  `FindCoveredNodes` maps the set's members (and every node under them) onto a composition's
+  nodes.
 
 `ModelDocument` remains the geometry carrier (D2): a scene references each model once
 by key however many times it is placed, and never copies geometry.
@@ -168,7 +178,9 @@ through `Content`. Placed instances map one to one onto `ModelScenePlacement`
 quads; water planes become flat quads at `MapPlaneNormal * Height`. Chunks within the
 load radius are composed and released as the camera moves. `ModelSceneComposer` caps a
 composition at 4,096 placements, so the default renderer composes per chunk rather than
-per world. Walk uses `Collision` through the existing `CameraMotion`.
+per world. Walk uses `Collision` through the existing `CameraMotion`, or a document's
+`GroundCollision` composed with the renderer's own geometry collision through
+`CompositeCameraCollisionProvider`.
 
 ## Performance notes
 
@@ -625,6 +637,27 @@ presenter, the Core logic both rely on, and a ControlGallery probe.
   supplies a body and no collision and requires the presenter to walk with it, and its
   town, which supplies collision, requires no geometry body. The ground query's 60 degree
   slope limit is not part of the body.
+- Ground collision composition (October 10, 2026, plan slice B13): when the document
+  declares a `GroundCollision` and no `Collision`, the presenter leaves the nodes it covers
+  out of the geometry collision (`NativeSceneView.CreateGeometryCollisionProvider` with a node
+  policy over the presented scene's node indices) and walks the
+  `CompositeCameraCollisionProvider` of the two. The floor is the higher support of the two
+  within the body's step window: the ground source counts at any height (a floor without an
+  upper bound, which lifts a walker that fell below it, as Redguard's RG.EXE lifts Cyrus onto
+  its terrain); the geometry counts at most the step above the feet, where its own floor probe
+  starts, so its recovery ray's hit overhead (a bridge the walker passes under) is set aside
+  while the ground source has ground; where the ground source has none, the geometry's answer
+  is unchanged. Walls and ceilings are the geometry's alone, walked with the body, so a steep
+  terrain never stops the walker while a mesh standing on it does. The presenter reports the
+  composition as `WalkCollision` and the covered node count as `GroundCoveredNodeCount`; a
+  document whose models declare no member of the set leaves every node to the geometry. The
+  two existing modes are unchanged: no collision walks the shown geometry with the same call
+  as before, and a document's `Collision` replaces geometry collision entirely. The world
+  viewer probe presents the keep again with a ground source 24 units below its terrain slab
+  and requires the slab out of the geometry (no geometry floor over it, the source's floor
+  instead, where the keep's own geometry walk stands on the slab), the layered model's body
+  cube to stay walkable (its top, within the step, wins over the source), and the cube
+  standing on the slab to stop a walk.
 - Selection uses the presenter's own element domain (one occurrence per selectable placement,
   `MaterializedMarkerTargets.FromElements`, full 64-bit identities, scoped to the scene
   document, the entry's source generation and the composed document). A pick maps the picked

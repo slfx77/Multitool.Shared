@@ -209,6 +209,48 @@ public sealed class WorldSceneDocumentTests
         Assert.Throws<ArgumentNullException>(() => scene.ResolveWalkBody(null!));
     }
 
+    /// <summary>
+    ///     A document may declare a ground-only collision source (Redguard's terrain) instead of a full collision: it admits
+    ///     walking, keeps the walk body for the geometry part, and a document declaring both is refused in either
+    ///     initializer order; without it both existing modes keep their meaning.
+    /// </summary>
+    /// <remarks>
+    ///     Controls: walk admission reads the ground source's provider, so it ends when that provider stops sampling
+    ///     ground; a document with no collision still cannot walk, and a full collision alone still can.
+    /// </remarks>
+    [Fact]
+    public void GroundCollisionAdmitsWalkingAndExcludesAFullCollision()
+    {
+        var provider = new CameraMotionTestCollision { Ground = 0 };
+        var ground = new WorldSceneGroundCollision(provider, "scene.terrain");
+        var motion = new CameraMotionOptions(Vector3.UnitZ, 2, eyeHeight: 72, ceilingHeadroom: 45);
+        var body = new SceneWalkBody(144, 60, 32, 180, .1f);
+        var scene = new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown, Bounds())
+        {
+            GroundCollision = ground, MotionOptions = motion, WalkBody = body
+        };
+        Assert.Same(ground, scene.GroundCollision);
+        Assert.Null(scene.Collision);
+        Assert.True(scene.CanWalk);
+        Assert.Same(body, scene.ResolveWalkBody(motion));
+        provider.CanSampleGround = false;
+        Assert.False(scene.CanWalk);
+
+        var full = new CameraMotionTestCollision();
+        Assert.Throws<ArgumentException>(() => new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown,
+            Bounds()) { Collision = full, GroundCollision = ground });
+        Assert.Throws<ArgumentException>(() => new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown,
+            Bounds()) { GroundCollision = ground, Collision = full });
+
+        var none = new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown, Bounds());
+        Assert.Null(none.GroundCollision);
+        Assert.False(none.CanWalk);
+        var walled = new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown, Bounds()) { Collision = full };
+        Assert.Same(full, walled.Collision);
+        Assert.Null(walled.GroundCollision);
+        Assert.True(walled.CanWalk);
+    }
+
     /// <summary>Creates the north-up frame of a Z-up world.</summary>
     /// <returns>A mapped coordinate space.</returns>
     private static MapCoordinateSpace Frame()

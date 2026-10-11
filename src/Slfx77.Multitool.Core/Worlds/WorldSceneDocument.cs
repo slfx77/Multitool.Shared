@@ -25,6 +25,8 @@ public sealed class WorldSceneDocument
     private readonly IReadOnlyList<WorldSceneInstance> _instances = Array.Empty<WorldSceneInstance>();
     private readonly IReadOnlyList<WorldSceneLight> _lights = Array.Empty<WorldSceneLight>();
     private readonly IReadOnlyList<WorldSceneWaterPlane> _waterPlanes = Array.Empty<WorldSceneWaterPlane>();
+    private readonly ICameraCollisionProvider? _collision;
+    private readonly WorldSceneGroundCollision? _groundCollision;
     private readonly CameraMotionOptions? _motionOptions;
     private readonly SceneWalkBody? _walkBody;
 
@@ -152,7 +154,41 @@ public sealed class WorldSceneDocument
     public CameraPose? StartPose { get; init; }
 
     /// <summary>Gets the optional borrowed collision queries that admit walk mode; null limits a view to orbit and fly.</summary>
-    public ICameraCollisionProvider? Collision { get; init; }
+    /// <remarks>
+    ///     A view that walks with them uses them alone, in place of collision over its shown geometry. A document declares
+    ///     these or <see cref="GroundCollision" />, not both.
+    /// </remarks>
+    /// <exception cref="ArgumentException"><see cref="GroundCollision" /> is also set.</exception>
+    public ICameraCollisionProvider? Collision
+    {
+        get => _collision;
+        init
+        {
+            RequireOneCollision(value, _groundCollision, nameof(Collision));
+            _collision = value;
+        }
+    }
+
+    /// <summary>
+    ///     Gets the optional ground-only collision source, such as a terrain walked as a floor and never as a wall, which a
+    ///     view composes with collision over the rest of its shown geometry: the nodes of the source's layer set are left
+    ///     out of the geometry collision, the floor is the higher of the source's ground and the geometry's support within
+    ///     the walk body's step, and walls and ceilings are the geometry's, walked with the body
+    ///     <see cref="ResolveWalkBody" /> returns (<see cref="WorldSceneGroundCollision" />,
+    ///     <see cref="CompositeCameraCollisionProvider" />). Redguard's world documents walk their terrain this way: RG.EXE
+    ///     stops Cyrus at the statics and objects on its terrain, never at the terrain. Null keeps a view's collision as it
+    ///     was: <see cref="Collision" />, else the shown geometry alone.
+    /// </summary>
+    /// <exception cref="ArgumentException"><see cref="Collision" /> is also set.</exception>
+    public WorldSceneGroundCollision? GroundCollision
+    {
+        get => _groundCollision;
+        init
+        {
+            RequireOneCollision(_collision, value, nameof(GroundCollision));
+            _groundCollision = value;
+        }
+    }
 
     /// <summary>Gets the optional provider resolving model and sprite keys for the shared default renderer.</summary>
     public IWorldSceneContentProvider? Content { get; init; }
@@ -183,7 +219,8 @@ public sealed class WorldSceneDocument
     ///     the body it derives from the motion options (see <see cref="ResolveWalkBody" />): set it, with
     ///     <see cref="MotionOptions" />, when the game's own body is known (Battlespire stands its eye 72 units above the
     ///     feet on spheres up to radius 16 and steps under 30, read from the executable, where the derived body steps 35% of
-    ///     the eye height on a 24-unit radius). A view that uses <see cref="Collision" /> instead does not use it.
+    ///     the eye height on a 24-unit radius). A view that uses <see cref="Collision" /> instead does not use it; beside a
+    ///     <see cref="GroundCollision" /> it is the body of the geometry part.
     /// </summary>
     /// <exception cref="ArgumentException">The body's eye height differs from <see cref="MotionOptions" />' eye height.</exception>
     public SceneWalkBody? WalkBody
@@ -196,8 +233,11 @@ public sealed class WorldSceneDocument
         }
     }
 
-    /// <summary>Gets whether walk mode is available, which requires collision with ground sampling.</summary>
-    public bool CanWalk => CameraMotion.CanUseMode(CameraMotionMode.Walk, Collision);
+    /// <summary>
+    ///     Gets whether the document's own collision admits walk mode: <see cref="Collision" />, else the
+    ///     <see cref="GroundCollision" /> source, samples ground.
+    /// </summary>
+    public bool CanWalk => CameraMotion.CanUseMode(CameraMotionMode.Walk, _collision ?? _groundCollision?.Provider);
 
     /// <summary>Resolves the body a view's geometry collision walks with under the motion options the view uses.</summary>
     /// <param name="motion">The view's motion options: <see cref="MotionOptions" /> when set, else the defaults it derived.</param>
@@ -234,6 +274,19 @@ public sealed class WorldSceneDocument
             throw new InvalidDataException("A world scene chunk names a category that is not in the legend.");
         if (chunk.WaterPlanes.Count > 0 && !Coordinates.HasWorldMapping)
             throw new InvalidDataException("A world scene chunk has water but the scene has no world mapping.");
+    }
+
+    /// <summary>Rejects a document that declares both a full collision and a ground collision.</summary>
+    /// <param name="collision">The full collision, or null.</param>
+    /// <param name="ground">The ground collision, or null.</param>
+    /// <param name="parameter">The public name of the value being set.</param>
+    /// <exception cref="ArgumentException">Both are present.</exception>
+    private static void RequireOneCollision(ICameraCollisionProvider? collision, WorldSceneGroundCollision? ground,
+        string parameter)
+    {
+        if (collision is not null && ground is not null)
+            throw new ArgumentException("A world scene declares a full collision or a ground collision, not both.",
+                parameter);
     }
 
     /// <summary>Rejects motion options and a walk body that stand the eye at different heights.</summary>

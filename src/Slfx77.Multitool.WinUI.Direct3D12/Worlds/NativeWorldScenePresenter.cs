@@ -37,8 +37,9 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Worlds;
 ///     for it, nothing drawn changed), recorded in
 ///     <see cref="SourceLowerings" /> and noted the same way. The composed scene opens in
 ///     <see cref="NativeSceneView" /> with <see cref="NativeSceneCameraInput" /> scaled to the document's units (World tab
-///     constants for Bethesda units), the document's own collision for walking (else the shown geometry), and the
-///     document's start pose (else a view of the whole scene). <see cref="NativeSceneCameraControls" /> head the settings
+///     constants for Bethesda units), the document's own collision for walking (else the shown geometry, composed with
+///     the document's ground collision when it declares one: <see cref="WalkCollision" />), and the document's start
+///     pose (else a view of the whole scene). <see cref="NativeSceneCameraControls" /> head the settings
 ///     panel, followed by the display settings: faithful texture filtering, which presents every texture point sampled at
 ///     full resolution as the classic software renderers drew it (<see cref="WorldSceneTextureFiltering" />), and, when
 ///     the scene's models declare layer sets, one switch per set without alternatives (a dungeon's ceilings, for
@@ -205,6 +206,22 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     ///     <see cref="WorldSceneDocument.Collision" /> and while nothing is shown.
     /// </summary>
     public SceneWalkBody? WalkBody { get; private set; }
+
+    /// <summary>
+    ///     Gets the collision the shown scene walks with: the document's <see cref="WorldSceneDocument.Collision" />; else,
+    ///     when it declares a <see cref="WorldSceneDocument.GroundCollision" />, the
+    ///     <see cref="CompositeCameraCollisionProvider" /> of that source and the shown geometry without the nodes it covers;
+    ///     else the shown geometry. Null while nothing is shown. Borrowed: query it on the UI thread while its scene is
+    ///     shown; once the scene is replaced its geometry refuses queries.
+    /// </summary>
+    public ICameraCollisionProvider? WalkCollision => _bound ? _collision : null;
+
+    /// <summary>
+    ///     Gets the number of nodes of the shown scene that the document's ground collision covers and the geometry
+    ///     collision leaves out (<see cref="WorldSceneGroundCollision.FindCoveredNodes" />); zero without a ground
+    ///     collision, when no shown model declares its layer set, and while nothing is shown.
+    /// </summary>
+    public int GroundCoveredNodeCount { get; private set; }
 
     /// <summary>Gets whether textures are presented point sampled at full resolution (faithful texture filtering).</summary>
     public bool PointSampledTextures => _pointSampled;
@@ -378,14 +395,30 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
                       new InvalidOperationException("The native scene view could not prepare the composed scene.");
             SceneWalkBody? body = null;
             var collision = document.Collision;
+            var covered = 0;
             if (collision is null)
             {
                 body = document.ResolveWalkBody(motion);
-                collision = _view.CreateGeometryCollisionProvider(body,
-                    (float)Math.Max(document.Bounds.Radius * 4, motion.EyeHeight * 8d), 2_000_000, cancellationToken);
+                var distance = (float)Math.Max(document.Bounds.Radius * 4, motion.EyeHeight * 8d);
+                if (document.GroundCollision is { } ground)
+                {
+                    // The ground source walks its layer set as a floor only: the geometry collision leaves those nodes
+                    // out, and the composition takes the floor from both and walls and ceilings from the geometry.
+                    var nodes = ground.FindCoveredNodes(map, PlacedModels(document, composition), cancellationToken);
+                    covered = nodes.Count(static flag => flag);
+                    Func<int, bool>? uncovered = covered == 0 ? null : node => !nodes[node];
+                    var geometry = _view.CreateGeometryCollisionProvider(body, distance, 2_000_000, uncovered,
+                        cancellationToken);
+                    collision = new CompositeCameraCollisionProvider(ground.Provider, geometry, body);
+                }
+                else
+                {
+                    collision = _view.CreateGeometryCollisionProvider(body, distance, 2_000_000, cancellationToken);
+                }
             }
 
             WalkBody = body;
+            GroundCoveredNodeCount = covered;
             _motion = motion;
             _collision = collision;
             _appearance = appearance;
@@ -860,6 +893,27 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
             : Message("WorldScene.Empty");
     }
 
+    /// <summary>
+    ///     Lists the model each composed placement places, with its layer sets, for a ground collision's coverage: the
+    ///     model the composition lowered for the placement's key, or null for a model that declared no layer set.
+    /// </summary>
+    /// <param name="document">The scene document whose instances the composition placed.</param>
+    /// <param name="composition">The composition.</param>
+    /// <returns>One entry per composed placement, in placement order.</returns>
+    private static ModelDocument?[] PlacedModels(WorldSceneDocument document, WorldSceneModelComposer composition)
+    {
+        // Each lowering keeps the model exactly as the composition loaded it, layer sets included; its node indices are
+        // the placed document's.
+        var declared = composition.Layers.Where(static lowering => lowering.ModelKey is not null)
+            .ToDictionary(static lowering => lowering.ModelKey!, static lowering => lowering.Source,
+                StringComparer.Ordinal);
+        var placed = new ModelDocument?[composition.InstanceIndices.Count];
+        for (var placement = 0; placement < placed.Length; placement++)
+            placed[placement] =
+                declared.GetValueOrDefault(document.Instances[composition.InstanceIndices[placement]].ModelKey);
+        return placed;
+    }
+
     /// <summary>Forgets the shown scene's state for a new presentation or a clear.</summary>
     /// <param name="presentation">The new presentation, or null.</param>
     /// <param name="preparing">Whether a presentation is now being prepared.</param>
@@ -884,6 +938,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         LayerLowerings = [];
         SourceLowerings = [];
         WalkBody = null;
+        GroundCoveredNodeCount = 0;
         _presentationToken = CancellationToken.None;
         if (presentation is null) BuildLayerToggles();
         Publish();

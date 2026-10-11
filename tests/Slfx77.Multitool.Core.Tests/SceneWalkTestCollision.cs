@@ -19,12 +19,23 @@ internal sealed class SceneWalkTestCollision : ICameraCollisionProvider
     /// <param name="distance">Maximum floor/ceiling distance.</param>
     /// <param name="token">Fixture cancellation during preflight.</param>
     internal SceneWalkTestCollision(ScenePoseWorkspace pose, SceneWalkBody body, float distance,
-        CancellationToken token)
+        CancellationToken token) : this(pose, body, distance, null, token)
+    {
+    }
+
+    /// <summary>Borrows an already sampled scene and explicit body, walking only the nodes a policy admits.</summary>
+    /// <param name="pose">The unchanged real pose workspace.</param>
+    /// <param name="body">Validated body geometry.</param>
+    /// <param name="distance">Maximum floor/ceiling distance.</param>
+    /// <param name="includeNode">The production query's node policy; null admits every node.</param>
+    /// <param name="token">Fixture cancellation during preflight.</param>
+    internal SceneWalkTestCollision(ScenePoseWorkspace pose, SceneWalkBody body, float distance,
+        Func<int, bool>? includeNode, CancellationToken token)
     {
         _pose = pose;
         _body = body;
         _distance = distance;
-        _query = new SceneSurfaceQuery(pose, 32, token);
+        _query = new SceneSurfaceQuery(pose, 32, includeNode, token);
     }
 
     /// <summary>The fixture supplies actual floor geometry.</summary>

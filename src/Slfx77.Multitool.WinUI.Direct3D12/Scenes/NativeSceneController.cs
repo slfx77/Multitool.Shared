@@ -1632,7 +1632,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
     {
         var request = RequirePrepared();
         return new NativeSceneGeometryCollisionProvider(this, request, eyeHeight, maximumStepHeight,
-            maximumRayDistance, maximumTriangles, null, cancellationToken);
+            maximumRayDistance, maximumTriangles, null, null, cancellationToken);
     }
 
     /// <summary>Creates an explicitly dimensioned visual walk body tied to the current prepared source.</summary>
@@ -1644,10 +1644,24 @@ internal sealed class NativeSceneController : IAsyncDisposable
     internal ICameraCollisionProvider CreateGeometryCollisionProvider(SceneWalkBody body,
         float maximumRayDistance, int maximumTriangles, CancellationToken cancellationToken)
     {
+        return CreateGeometryCollisionProvider(body, maximumRayDistance, maximumTriangles, null, cancellationToken);
+    }
+
+    /// <summary>Creates an explicitly dimensioned visual walk body over the prepared source's admitted nodes.</summary>
+    /// <param name="body">Body dimensions and contact offset in document units.</param>
+    /// <param name="maximumRayDistance">Bounded ground and ceiling query length.</param>
+    /// <param name="maximumTriangles">Complete selected-geometry scan budget, counted over every node.</param>
+    /// <param name="includeNode">Optional node policy over the presented document's node indices; null admits every node.</param>
+    /// <param name="cancellationToken">Cancellation during provider preparation.</param>
+    /// <returns>A source-bound floor, ceiling and continuous wall provider.</returns>
+    internal ICameraCollisionProvider CreateGeometryCollisionProvider(SceneWalkBody body,
+        float maximumRayDistance, int maximumTriangles, Func<int, bool>? includeNode,
+        CancellationToken cancellationToken)
+    {
         ArgumentNullException.ThrowIfNull(body);
         var request = RequirePrepared();
         return new NativeSceneGeometryCollisionProvider(this, request, body.EyeHeight, body.MaximumStepHeight,
-            maximumRayDistance, maximumTriangles, body, cancellationToken);
+            maximumRayDistance, maximumTriangles, body, includeNode, cancellationToken);
     }
 
     /// <summary>Borrows the current complete pose for a synchronous collision query on the owning UI thread.</summary>

@@ -10,7 +10,32 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint - resolved input diagnostics and Neversoft adoption:**
+**Current checkpoint - Neversoft retained status and video metadata:**
+NMT `4ca04234` uses exact clean canonical Shared `42cdb1d3`. Models/Levels
+conversion and PNG/GIF results now retain resource keys, counts, paths and raw
+diagnostics through the existing guarded window status service. Video List mode
+shows explicit localized unknown duration/resolution/size; metadata and language
+updates refresh text/tooltips while original sorting and serialized fields stay.
+One application-only Release Full Windows build passes:334 warnings/0 errors,
+five fixed committed source files and unchanged qualified runtime/compiler
+references. Four inherited IDE0011 occurrences in one adapter are on unchanged
+lines; zero new scoped findings. The initial diagnostic matcher also included
+unchanged code-behind; its corrected classification uses the same build evidence.
+22 complete resource templates validate; this is static validation, not GUI
+execution. Scoped WinUI review has no introduced blocker. Five claims released;
+application source and child are clean, inherited staging/README remain intact.
+Actual live language/metadata/pseudo-localization and wider consumer/native,
+platform/quality/licensing/release acceptance remain open. ImageSharp3.2.0 needs
+an issued community key; the current3.1.12 pin and its five advisories stay.
+No GUI/GPU/WSL, routine backups/clones/payload copies or publication.
+[Evidence](docs/validation/nmt-model-video-localization-20261011.json),
+[dependency prerequisite](docs/dependency-imagesharp-20261011.md).
+Next: retain the same keyed terminal presentation for the existing character/
+animation export actions in `MeshConverterTabAnimationExporter.cs`; finish the
+NMT common-workflow handoff without treating queued native acceptance or advanced
+fidelity as complete. No new source claim is active yet.
+
+**Previous checkpoint - resolved input diagnostics and Neversoft adoption:**
 Canonical Shared `42cdb1d3`; NMT `9bd5e827` records and uses the exact clean pin.
 Historical source errors resolve only after successful exact claimant release;
 mixed, unknown, canceled and active request/control errors remain blockers.

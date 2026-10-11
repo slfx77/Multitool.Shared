@@ -10,7 +10,27 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint — ordinary DDM bounded companion preparation:** Canonical
+**Current checkpoint — failed mesh-input retirement:** Canonical NMT `03911c50`
+integrates `AssetInputRetirement.cs`, original audio projection, DDX preparation,
+preview workers, thumbnail root transfer and Models/Levels batch/PNG/GIF exports.
+Existing ordered owners retain failed prerequisites before the original source
+lease, including cancellation, stale requests and normalized per-item errors.
+An export action's first shutdown failure remains observable after actual worker
+drainage; later attempts can finish explicit input retirement without replaying
+that settled error. Full Release portable runtime314/0, final App-only Windows334/0
+and Tests-only620/0 pass;30 focused checks pass, twelve new, zero failures/skips
+and zero changed-file findings. Two deliberately failing test-fixture Dispose
+methods have narrow documented S3877 exceptions; initial findings are preserved.
+All fifteen source/test claims are released at the coordinated checkpoint.
+Shared runtime, exact clean `7f043f9a`, inherited staging/README/locks and peer
+renderer work remain unchanged. Native fault/replacement/reentry, preview task
+faults, cancellation callback latches and wider M1-M6/TB1-TB6/platform/quality/
+release acceptance remain open. Next: remaining NMT format/lifetime integration
+and coordinated Bethesda common-workflow adoption; the ownership request is pending.
+[Evidence](docs/validation/nmt-mesh-input-retirement-20261011.json),
+[consumer handoff](../NeversoftMultitool/docs/foundation-common-workflow-handoff-20261008.md).
+
+**Previous checkpoint — ordinary DDM bounded companion preparation:** Canonical
 NMT `d229f6cc` reuses the existing scoped DDX snapshot in `MeshModelParser.cs`;
 `DdmNativeSource.cs` retains the complete first-wins name catalog instead of unused
 encoded payload arrays. The source-model contract change is explicit. Original
@@ -21,10 +41,9 @@ and actual textured GLB readback after loose/archive input closure. Fixed commit
 sources and qualified references match the built payloads; zero changed-file
 findings remain. Initial test ambiguity and overload-order receipts are retained.
 Exact clean `7f043f9a`, Shared runtime and peer rendering ownership stay unchanged.
-The six source/test claims are released. Next implementation: collect existing
-failed mesh snapshot/cursor owners before preview, thumbnail and export error
-normalization, retiring them before their original source lease. That proposal is
-unapplied and unclaimed. Native/private-corpus/storage, platform, quality and
+The six source/test claims are released. The successor checkpoint above integrates
+failed mesh-input transfer and source-last retirement; native/private-corpus/
+storage, platform, quality and
 M1-M6/TB1-TB6 acceptance remain open.
 [Evidence](docs/validation/nmt-ordinary-ddm-snapshot-20261011.json),
 [contract and limits](../NeversoftMultitool/docs/formats/ddm-companion-preparation.md).

@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Runtime.ExceptionServices;
 using Microsoft.UI.Dispatching;
 using Slfx77.Multitool.Core.Caching;
 using Slfx77.Multitool.Core.Media;
@@ -10,6 +11,9 @@ namespace Slfx77.Multitool.WinUI.Images;
 ///     Lifecycle and request methods run on the owning UI thread. Decoders never wait for UI dispatch.
 ///     Cancellation callbacks execute synchronously and must not wait for this loader's retirement.
 ///     Cache statistics and pressure trimming may be called from any thread.
+///     Each decode receives its own token, linked to the source session's: recycling or resetting its tile cancels it
+///     while it runs. A canceled decode is neither cached nor published, even when the decoder ignored the token and
+///     returned normally.
 /// </remarks>
 public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable where TReference : notnull
 {
@@ -128,7 +132,10 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
     }
 
     /// <summary>Publishes a new source before canceling and draining the old source's decoder.</summary>
-    /// <param name="decode">Returns a fitted, owned RGBA buffer; expected format failures return null.</param>
+    /// <param name="decode">
+    ///     Returns a fitted, owned RGBA buffer; expected format failures return null. Its token is the decode's own,
+    ///     linked to <paramref name="cancellationToken" />.
+    /// </param>
     /// <param name="cancellationToken">The source snapshot's retirement token.</param>
     public void BeginSession(Func<TReference, int, CancellationToken, DecodedImage?> decode,
         CancellationToken cancellationToken = default)
@@ -144,12 +151,14 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
     /// <summary>Publishes a source whose bounded cached result includes image pixels and immutable diagnostic messages.</summary>
     /// <param name="decode">
     ///     Returns fitted pixels and messages, including messages from a persistent image-cache hit; null is
-    ///     a negative result.
+    ///     a negative result and <see cref="ThumbnailContent.Declined" /> a deliberate refusal with its reason. Its token
+    ///     is the decode's own, linked to <paramref name="cancellationToken" />.
     /// </param>
     /// <param name="cancellationToken">The source snapshot's retirement token.</param>
     /// <remarks>
     ///     Messages are cached and published under the same source and realization checks as pixels; producers never
-    ///     dispatch UI updates.
+    ///     dispatch UI updates. A declined result is cached and published as a failure is, but its tile shows its
+    ///     declined glyph and reason instead of the failure marker.
     /// </remarks>
     public void BeginContentSession(Func<TReference, int, CancellationToken, ThumbnailContent?> decode,
         CancellationToken cancellationToken = default)
@@ -232,6 +241,7 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
     }
 
     /// <summary>Queues one realized tile without duplicating an existing visual or pending request.</summary>
+    /// <remarks>A tile of an earlier source is reset first, which also cancels that source's decode for it.</remarks>
     public void Request(ThumbnailItem<TReference> item)
     {
         ArgumentNullException.ThrowIfNull(item);
@@ -296,8 +306,10 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
     /// <param name="session">The worker, decoder and bounded cache retained for this exact source generation.</param>
     /// <param name="item">The realized source occurrence requesting artwork.</param>
     /// <remarks>
-    ///     Expected data and external-decoder failures retain a null cache result until eviction or source refresh.
-    ///     Cancellation never publishes a failure marker. Unexpected faults remain observable through the worker.
+    ///     Expected data and external-decoder failures retain a null cache result until eviction or source refresh, and a
+    ///     declined result is retained the same way. Cancellation never publishes a failure marker. A decode its tile
+    ///     canceled is neither cached nor published and a failure it raised is obsolete; a tile realized again meanwhile
+    ///     is queued again. Unexpected faults remain observable through the worker.
     /// </remarks>
     private void Work(ThumbnailSession<TReference> session, ThumbnailItem<TReference> item)
     {
@@ -309,29 +321,30 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
 
         byte[]? bgra = null;
         ThumbnailContent? content = null;
-        var width = 0;
-        var height = 0;
+        ThumbnailDecode? decode = null;
         try
         {
             if (!session.Cache.TryGet(item.Reference, out content))
             {
                 session.Token.ThrowIfCancellationRequested();
-                content = session.Decode(item.Reference, _cellPixels, session.Token);
+                decode = new ThumbnailDecode(session.Token);
+                content = Decode(session, item, decode);
                 session.Token.ThrowIfCancellationRequested();
+                // A decoder that ignored or outran its tile's cancellation still produced nothing that tile wants.
+                decode.ThrowIfCanceled();
                 session.Cache.Set(item.Reference, content);
             }
 
-            var fitted = content?.Image;
-            if (fitted is not null)
-            {
-                width = fitted.Width;
-                height = fitted.Height;
-                bgra = BitmapHelper.ToPremultipliedBgra(fitted.Pixels.Span);
-            }
+            if (content?.Image is { } fitted) bgra = BitmapHelper.ToPremultipliedBgra(fitted.Pixels.Span);
         }
         catch (OperationCanceledException) when (session.Token.IsCancellationRequested)
         {
             item.EndRequest(session.Identity);
+            return;
+        }
+        catch (Exception) when (decode is { IsCanceled: true })
+        {
+            Abandon(session, item, decode);
             return;
         }
         catch (Exception error) when (error is InvalidDataException or ArgumentException or OverflowException
@@ -348,8 +361,64 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
             return;
         }
 
+        Publish(session, item, content, bgra);
+    }
+
+    /// <summary>Runs the decoder with its decode's own token, unless the tile was recycled before the decode began.</summary>
+    /// <param name="session">The source generation whose decoder runs.</param>
+    /// <param name="item">The realized tile, which can cancel the decode while it is published there.</param>
+    /// <param name="decode">The decode's cancellation, released when the decoder returns.</param>
+    /// <returns>The decoder's result.</returns>
+    /// <exception cref="OperationCanceledException">The tile was recycled before the decode began.</exception>
+    private ThumbnailContent? Decode(ThumbnailSession<TReference> session, ThumbnailItem<TReference> item,
+        ThumbnailDecode decode)
+    {
+        item.BeginDecode(decode);
+        try
+        {
+            // Read once the decode is published: a tile recycled meanwhile has either canceled it or is seen here.
+            if (!item.IsRealized) decode.Cancel();
+            decode.Token.ThrowIfCancellationRequested();
+            return session.Decode(item.Reference, _cellPixels, decode.Token);
+        }
+        finally
+        {
+            item.EndDecode(decode);
+            decode.Dispose();
+        }
+    }
+
+    /// <summary>Retires a request whose decode the tile canceled, queuing the tile again when it was realized again.</summary>
+    /// <param name="session">The source generation that served the request.</param>
+    /// <param name="item">The tile that canceled the decode.</param>
+    /// <param name="decode">The canceled decode.</param>
+    /// <exception cref="AggregateException">
+    ///     One of the decoder's cancellation callbacks failed on the presentation thread; like any decoder fault, the
+    ///     worker records it and releases the request, and the tile is requested again when it is next realized.
+    /// </exception>
+    private void Abandon(ThumbnailSession<TReference> session, ThumbnailItem<TReference> item, ThumbnailDecode decode)
+    {
+        if (decode.TakeCallbackFailure() is { } failure) ExceptionDispatchInfo.Throw(failure);
+        item.EndRequest(session.Identity);
+        // Released before realization is read: a tile realized again meanwhile either requests itself or is seen here.
+        if (!item.IsRealized || !ReferenceEquals(item.SessionIdentity, session.Identity) ||
+            !ReferenceEquals(Volatile.Read(ref _session), session)) return;
+        if (item.TryBeginRequest(session.Identity) && !session.Worker.Enqueue(item)) item.EndRequest(session.Identity);
+    }
+
+    /// <summary>Queues publication on the UI thread, where the source generation and realization are checked again.</summary>
+    /// <param name="session">The source generation that produced the content.</param>
+    /// <param name="item">The tile requesting artwork.</param>
+    /// <param name="content">The cached or new content, or null for a failure.</param>
+    /// <param name="bgra">The converted pixels of the content's image, or null when it has none.</param>
+    private void Publish(ThumbnailSession<TReference> session, ThumbnailItem<TReference> item, ThumbnailContent? content,
+        byte[]? bgra)
+    {
+        var width = content?.Image?.Width ?? 0;
+        var height = content?.Image?.Height ?? 0;
         var diagnostics = content?.Diagnostics;
         var mediaMetadata = content?.MediaMetadata;
+        var declineReason = content?.DeclineReason;
         if (!_dispatcher.TryEnqueue(() =>
             {
                 if (session.Token.IsCancellationRequested || !ReferenceEquals(Volatile.Read(ref _session), session)
@@ -362,7 +431,7 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
 
                 item.EndRequest(session.Identity);
                 item.SetThumbnail(bgra is null ? null : BitmapHelper.CreateFromBgra(width, height, bgra), _deviceScale,
-                    diagnostics, mediaMetadata);
+                    diagnostics, mediaMetadata, declineReason);
             })) item.EndRequest(session.Identity);
     }
 }

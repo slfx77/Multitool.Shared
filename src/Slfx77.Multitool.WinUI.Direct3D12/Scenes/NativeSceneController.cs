@@ -26,6 +26,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
     private readonly object _clickAuthority = new();
     private readonly ContentControl _host;
     private readonly HashSet<Task> _operations = [];
+    private readonly Dictionary<NativeSceneRequest, HashSet<Exception>> _requestCleanupFailures = [];
     private readonly HashSet<NativeSceneRequest> _requests = [];
     private readonly HashSet<NativeSceneCameraInput> _retiredCameraInputs = [];
     private bool _active = true;
@@ -45,6 +46,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
     private long _nextClickOrdinal;
     private long _nextIdentity;
     private bool _notificationQueued;
+    private bool _operationsDrained;
     private Task? _shutdown;
 
     /// <summary>Observes the stable host without acquiring a source or graphics device.</summary>
@@ -131,21 +133,31 @@ internal sealed class NativeSceneController : IAsyncDisposable
     }
 
     /// <summary>Publishes shutdown before callbacks, retires all requests and drains outstanding operations.</summary>
-    /// <returns>The same shutdown task, including any retained cleanup failure.</returns>
+    /// <returns>The active or successful task, or one explicit retry of retained requests after a settled failure.</returns>
+    /// <remarks>
+    ///     Admitted operations drain once. Their original tasks and the first shutdown retain their errors;
+    ///     subsequent attempts report remaining request ownership and permanent control-cleanup failures.
+    /// </remarks>
     public ValueTask DisposeAsync()
     {
         VerifyAccess();
         if (_capturing) throw new InvalidOperationException("Native scene retirement cannot reenter frame capture.");
-        if (_shutdown is not null) return new ValueTask(_shutdown);
-        _disposed = true;
-        _cameraCommand++;
+        if (_shutdown is { IsCompleted: false } or { IsCompletedSuccessfully: true })
+        {
+            return new ValueTask(_shutdown);
+        }
+        var initialize = !_disposed;
+        if (initialize)
+        {
+            _disposed = true;
+            _cameraCommand++;
+            _current = null;
+            _pendingPreparation = null;
+        }
+
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _shutdown = completion.Task;
-        _current = null;
-        _pendingPreparation = null;
-        SetInspectionSource(null);
-        _ = ShutdownAsync(completion, [.. _requests], [.. _operations]);
-        QueueState();
+        _ = ShutdownAsync(completion, [.. _requests], _operationsDrained ? [] : [.. _operations], initialize);
         return new ValueTask(completion.Task);
     }
 
@@ -1154,14 +1166,31 @@ internal sealed class NativeSceneController : IAsyncDisposable
         VerifyAccess();
         var failures = new List<Exception>();
         if (ReferenceEquals(_pendingPreparation, request)) _pendingPreparation = null;
-        if (ReferenceEquals(_current, request))
+        try
         {
-            _inspectionRetiringIdentity = request.Identity;
-            SetInspectionSource(null);
+            if (ReferenceEquals(_current, request))
+            {
+                _inspectionRetiringIdentity = request.Identity;
+                SetInspectionSource(null);
+            }
+        }
+        catch (Exception failure)
+        {
+            failures.Add(failure);
+            _cleanupFailures.Add(failure);
         }
 
         // Input cleanup cannot bypass the already registered native/source retirement operation.
-        if (_cameraInput is { } input && input.IsBoundTo(request)) input.InvalidateForLifecycle(true);
+        try
+        {
+            if (_cameraInput is { } input && input.IsBoundTo(request)) input.InvalidateForLifecycle(true);
+        }
+        catch (Exception failure)
+        {
+            failures.Add(failure);
+            _cleanupFailures.Add(failure);
+        }
+
         try
         {
             if (_cancellations.Remove(request, out var registration)) registration.Dispose();
@@ -1169,6 +1198,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
         catch (Exception failure)
         {
             failures.Add(failure);
+            _cleanupFailures.Add(failure);
         }
 
         var viewport = request.Viewport;
@@ -1185,6 +1215,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
         catch (Exception failure)
         {
             failures.Add(failure);
+            _cleanupFailures.Add(failure);
         }
 
         ValueTask retirement = default;
@@ -1195,6 +1226,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
         catch (Exception failure)
         {
             failures.Add(failure);
+            _cleanupFailures.Add(failure);
         }
 
         try
@@ -1204,6 +1236,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
         catch (Exception failure)
         {
             failures.Add(failure);
+            _cleanupFailures.Add(failure);
         }
 
         // A property callback failure must never bypass the already-started asynchronous source drain.
@@ -1214,12 +1247,31 @@ internal sealed class NativeSceneController : IAsyncDisposable
         catch (Exception failure)
         {
             failures.Add(failure);
+            if (!_requestCleanupFailures.TryGetValue(request, out var retained))
+            {
+                retained = new HashSet<Exception>(ReferenceEqualityComparer.Instance);
+                _requestCleanupFailures.Add(request, retained);
+            }
+
+            retained.Add(failure);
         }
 
         VerifyAccess();
-        if (request.IsRetired) _requests.Remove(request);
-        foreach (var failure in failures) _cleanupFailures.Add(failure);
-        QueueState();
+        if (request.IsRetired)
+        {
+            _requests.Remove(request);
+            _requestCleanupFailures.Remove(request);
+        }
+        try
+        {
+            QueueState();
+        }
+        catch (Exception failure)
+        {
+            failures.Add(failure);
+            _cleanupFailures.Add(failure);
+        }
+
         if (failures.Count != 0) throw new AggregateException("Native scene retirement failed.", failures);
     }
 
@@ -1449,7 +1501,8 @@ internal sealed class NativeSceneController : IAsyncDisposable
         while (pending.TryPop(out var current))
         {
             if (!visited.Add(current)) continue;
-            if (current is NativeSceneCleanupException || _cleanupFailures.Contains(current)) return true;
+            if (current is NativeSceneCleanupException || _cleanupFailures.Contains(current) ||
+                _requestCleanupFailures.Values.Any(retained => retained.Contains(current))) return true;
             if (current is AggregateException aggregate)
                 foreach (var inner in aggregate.InnerExceptions) pending.Push(inner);
             else if (current.InnerException is { } inner) pending.Push(inner);
@@ -1504,23 +1557,53 @@ internal sealed class NativeSceneController : IAsyncDisposable
     /// <param name="completion">Already published shutdown marker.</param>
     /// <param name="requests">Exact owned requests captured after rejecting new work.</param>
     /// <param name="operations">Earlier tracked source operations to drain.</param>
-    private async Task ShutdownAsync(TaskCompletionSource completion, NativeSceneRequest[] requests, Task[] operations)
+    /// <param name="initialize">Whether to retire controller bindings before the first complete operation drain.</param>
+    private async Task ShutdownAsync(TaskCompletionSource completion, NativeSceneRequest[] requests, Task[] operations,
+        bool initialize)
     {
-        if (_cameraInput is { } input)
+        if (initialize)
         {
-            _cameraInput = null;
-            _retiredCameraInputs.Add(input);
-        }
+            try
+            {
+                SetInspectionSource(null);
+            }
+            catch (Exception failure)
+            {
+                _cleanupFailures.Add(failure);
+            }
 
-        DrainCameraInputs();
-        Exception? activityFailure = null;
-        try
-        {
-            _activity.Dispose();
-        }
-        catch (Exception failure)
-        {
-            activityFailure = failure;
+            if (_cameraInput is { } input)
+            {
+                _cameraInput = null;
+                _retiredCameraInputs.Add(input);
+            }
+
+            try
+            {
+                DrainCameraInputs();
+            }
+            catch (Exception failure)
+            {
+                _cleanupFailures.Add(failure);
+            }
+
+            try
+            {
+                _activity.Dispose();
+            }
+            catch (Exception failure)
+            {
+                _cleanupFailures.Add(failure);
+            }
+
+            try
+            {
+                QueueState();
+            }
+            catch (Exception failure)
+            {
+                _cleanupFailures.Add(failure);
+            }
         }
 
         try
@@ -1536,16 +1619,36 @@ internal sealed class NativeSceneController : IAsyncDisposable
             {
                 AddFailures(failures, all.Exception ?? failure);
             }
+            finally
+            {
+                // WhenAll has settled every admitted worker and request even when its result is faulted.
+                _operationsDrained = true;
+            }
 
             // Native detachment may have released a previously failed pointer capture.
-            DrainCameraInputs();
+            if (initialize)
+            {
+                try
+                {
+                    DrainCameraInputs();
+                }
+                catch (Exception failure)
+                {
+                    _cleanupFailures.Add(failure);
+                }
+            }
             foreach (var pending in _retiredCameraInputs)
                 AddFailures(failures,
                     pending.Failure ?? new InvalidOperationException("Camera input cleanup remains pending."));
-            if (activityFailure is not null) AddFailures(failures, activityFailure);
+            if (_requests.Count != 0)
+                AddFailures(failures, new InvalidOperationException("Native scene requests remain retained after shutdown."));
             foreach (var failure in _cleanupFailures) AddFailures(failures, failure);
             if (failures.Count != 0)
                 throw new AggregateException("Native scene shutdown includes incomplete cleanup.", failures);
+            // The owned work has actually drained and every request released. Earlier callers keep
+            // their faulted tasks; the disposed control no longer needs to root their source graphs.
+            _preparationTail = Task.FromResult<Exception?>(null);
+            _failure = null;
             completion.TrySetResult();
         }
         catch (Exception failure)

@@ -13,11 +13,15 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 internal sealed class NativeSceneRequest : IAsyncDisposable
 {
     private readonly CancellationTokenSource _cancellation;
-    private readonly HashSet<Exception> _cleanupFailures = new(ReferenceEqualityComparer.Instance);
-    private readonly object _failureGate = new();
+    private readonly NativeSceneInputRetirement _inputRetirement = new();
     private readonly OwnedPreparation<PreparedScene> _preparation = new();
     private readonly int _thread = Environment.CurrentManagedThreadId;
     private readonly CancellationToken _token;
+    private bool _cancellationDisposed;
+    private NativeSceneInput? _failedPreparedInput;
+    private bool _nativeRetired;
+    private bool _nativeRetirementAttempted;
+    private bool _preparationDrained;
     private Task? _retirement;
     private bool _started;
 
@@ -54,24 +58,21 @@ internal sealed class NativeSceneRequest : IAsyncDisposable
     internal ScenePlaybackRenderer? Playback { get; private set; }
 
     /// <summary>Gets retained cleanup failure count independently of ordinary decoding failures.</summary>
-    internal int CleanupFailureCount
-    {
-        get
-        {
-            lock (_failureGate) return _cleanupFailures.Count;
-        }
-    }
+    internal int CleanupFailureCount => _inputRetirement.FailureCount;
 
     /// <summary>Publishes one retirement task before cancellation callbacks or native cleanup can reenter.</summary>
-    /// <returns>The same tracked operation for repeated calls, including its retained cleanup failures.</returns>
+    /// <returns>The shared active/successful operation, or a new attempt for a safely retained input failure.</returns>
     /// <remarks>
     ///     Call before the window destroys its native handle. A faulted task retains this request's
-    ///     graph and does not automatically retry a failed native or source release.
+    ///     graph. Explicit repeated disposal retries only pending inputs after actual preparation drainage and
+    ///     successful native retirement; unrelated/native failures never acquire retry permission.
     /// </remarks>
     public ValueTask DisposeAsync()
     {
         VerifyAccess();
-        if (_retirement is not null) return new ValueTask(_retirement);
+        if (_retirement is not null && (!_retirement.IsFaulted || !_nativeRetired ||
+                                        !_preparationDrained || !_inputRetirement.HasPendingInputs))
+            return new ValueTask(_retirement);
         IsRetiring = true;
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _retirement = completion.Task;
@@ -171,63 +172,66 @@ internal sealed class NativeSceneRequest : IAsyncDisposable
     internal void RetainCleanupFailure(Exception failure)
     {
         ArgumentNullException.ThrowIfNull(failure);
-        lock (_failureGate) _cleanupFailures.Add(failure);
+        _inputRetirement.Retain(failure);
     }
 
     /// <summary>Drains independent preparation and then releases the source only after every native dependent retires.</summary>
     /// <param name="completion">The already registered retirement operation.</param>
     private async Task RetireAsync(TaskCompletionSource completion)
     {
-        var nativeRetired = false;
         try
         {
-            try
+            if (!_nativeRetirementAttempted)
             {
-                _cancellation.Cancel();
-            }
-            catch (Exception failure)
-            {
-                RetainCleanupFailure(failure);
-            }
-
-            try
-            {
-                if (Viewport is not null)
+                _nativeRetirementAttempted = true;
+                try
                 {
-                    Viewport.Dispose();
-                    var session = Viewport.Session;
-                    if (session is not null && (!session.IsRetired || session.IsOperating ||
-                                                session.CleanupPending || session.RetirementPending ||
-                                                session.Surface is not null || session.Graphics is not null))
-                        throw new InvalidOperationException(
-                            "Native scene retirement remains incomplete; its source stays retained.");
+                    _cancellation.Cancel();
+                }
+                catch (Exception failure)
+                {
+                    RetainCleanupFailure(failure);
                 }
 
-                // Configure transfers ownership when it creates a session. Before that point the request owns the renderer directly.
-                if (Viewport?.Session is null) Playback?.Dispose();
-                nativeRetired = true;
-            }
-            catch (Exception failure)
-            {
-                RetainCleanupFailure(failure);
+                try
+                {
+                    if (Viewport is not null)
+                    {
+                        Viewport.Dispose();
+                        var session = Viewport.Session;
+                        if (session is not null && (!session.IsRetired || session.IsOperating ||
+                                                    session.CleanupPending || session.RetirementPending ||
+                                                    session.Surface is not null || session.Graphics is not null))
+                            throw new InvalidOperationException(
+                                "Native scene retirement remains incomplete; its source stays retained.");
+                    }
+
+                    // Configure transfers ownership when it creates a session. Before that point the request owns the renderer directly.
+                    if (Viewport?.Session is null) Playback?.Dispose();
+                    _nativeRetired = true;
+                }
+                catch (Exception failure)
+                {
+                    // A later empty session cannot prove that a failed callback detachment succeeded.
+                    RetainCleanupFailure(failure);
+                }
             }
 
-            try
-            {
-                await _preparation.DisposeAsync();
-            }
-            catch (Exception failure)
-            {
-                RetainCleanupFailure(failure);
-            }
-
-            VerifyAccess();
-            if (nativeRetired && Prepared is { } prepared)
+            if (!_preparationDrained)
             {
                 try
                 {
-                    await prepared.DisposeAsync();
-                    Prepared = null;
+                    var drainage = _preparation.DisposeAsync();
+                    try
+                    {
+                        await drainage;
+                    }
+                    finally
+                    {
+                        // OwnedPreparation observes every captured factory/result cleanup before its task settles,
+                        // including when that task reports a typed failed input or a cancellation callback error.
+                        _preparationDrained = true;
+                    }
                 }
                 catch (Exception failure)
                 {
@@ -235,11 +239,50 @@ internal sealed class NativeSceneRequest : IAsyncDisposable
                 }
             }
 
-            _cancellation.Dispose();
-            Exception[] failures;
-            lock (_failureGate) failures = [.. _cleanupFailures];
+            VerifyAccess();
+            if (_nativeRetired && _preparationDrained)
+            {
+                await _inputRetirement.ReleasePendingAsync(_preparationDrained, _nativeRetired);
+                if (_failedPreparedInput is { } failed && !_inputRetirement.Contains(failed))
+                {
+                    Prepared = null;
+                    _failedPreparedInput = null;
+                }
+
+                if (Prepared is { } prepared && _failedPreparedInput is null)
+                {
+                    try
+                    {
+                        await prepared.DisposeAsync();
+                        Prepared = null;
+                    }
+                    catch (NativeSceneCleanupException failure)
+                    {
+                        _failedPreparedInput = failure.FailedInput;
+                        RetainCleanupFailure(failure);
+                    }
+                    catch (Exception failure)
+                    {
+                        RetainCleanupFailure(failure);
+                    }
+                }
+            }
+
+            if (!_cancellationDisposed)
+            {
+                _cancellationDisposed = true;
+                _cancellation.Dispose();
+            }
+
+            var failures = _inputRetirement.SnapshotFailures();
             if (failures.Length != 0)
-                throw new AggregateException("Native scene request cleanup remains incomplete.", failures);
+            {
+                completion.TrySetException(new AggregateException("Native scene request cleanup remains incomplete.", failures));
+                return;
+            }
+
+            if (!_nativeRetired || !_preparationDrained || Prepared is not null)
+                throw new InvalidOperationException("Native scene request retirement remains incomplete.");
             IsRetired = true;
             completion.TrySetResult();
         }

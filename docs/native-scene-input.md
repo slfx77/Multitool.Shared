@@ -8,7 +8,9 @@ handle does not release the prepared scene's source. Each internal release attem
 completion task before any callback. Cleanup errors remain visible and retain the failed source owner.
 Public disposal and arbitrary `IAsyncDisposable` owners continue to observe their original failed task.
 The internal claimant route can retry a settled failure only when the exact retained source owner is
-the existing sealed `MediaInputOwner` or `MediaInputLease`. Their contracts preserve successfully
+the existing sealed `MediaInputOwner` or `MediaInputLease` and this exact input was claimed. A failure
+observed through public unclaimed disposal does not gain retry authority through a cleanup wrapper.
+Their contracts preserve successfully
 released prerequisites, ordered source-last release and final-reference authority. Active and
 successful attempts remain shared. `PreparedScene.DisposeAsync` uses this route after caller-proven
 native retirement; it cannot establish that proof itself.
@@ -48,8 +50,20 @@ propagates stale-result disposal errors; the caller must retain/report their typ
 Retaining such a failure is not proof that cleanup completed and does not authorize calling the
 underlying owner a second time. Never dispose `SourceOwner` directly. The claimant must first drain
 preparation and prove complete native retirement before retrying the input's internal release route.
-Request/controller/presenter failure latches still require integration; this source-release primitive
-does not establish end-to-end shutdown recovery.
+`NativeSceneRequest` registers typed failures before stale-factory suppression and keeps one unresolved
+entry per exact input. It drains the actual preparation task, including a faulted result, and requires
+successful viewport retirement with no native operation, pending cleanup, surface or graphics owner.
+When no viewport session acquired the renderer, direct renderer disposal must complete instead.
+Only then may explicit disposal retry a settled input failure. A failed native retirement or callback
+detachment never becomes a successful proof merely because a later session looks empty.
+
+The request resolves only a successfully released input's typed failure. Ordinary wrappers, empty
+aggregates and unrelated cleanup leaves remain blockers. Its controller retains failed requests and
+retries their exact owners; its presenter retires controls and drains admitted scene workers once,
+then forwards explicit retries through the same view. Historical worker errors remain on the first
+operation and its callers' tasks. Completed worker registries and obsolete source-error roots are
+cleared only after their actual drain; control failures remain retained. This implements the ownership
+path, but consumer adoption and native shutdown/source-replacement acceptance require separate checks.
 
 The prepared result owns no GPU object and cannot prove GPU completion. The view must register it
 alongside the partially configured renderer/session before any native callback and retain it through

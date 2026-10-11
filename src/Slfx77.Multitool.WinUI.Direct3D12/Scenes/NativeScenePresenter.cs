@@ -19,6 +19,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
 {
     private readonly NativeSceneAnimationControls _animationControls;
     private readonly NativeSceneCameraControls _cameraControls;
+    private readonly List<Exception> _controlRetirementFailures = [];
     private readonly TextBlock _details;
     private readonly NativeSceneDiagnosticControls? _diagnosticControls;
     private readonly NativeSceneCameraInput _input;
@@ -37,6 +38,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     private long _adoptedRequest;
     private BrowserSnapshot? _adoptedSource;
     private ScopedWindowWorkflowServices? _adoptedStatus;
+    private bool _controlRetirementStarted;
     private Task? _disposal;
     private bool _disposed;
     private ModelDocument? _expectedDocument;
@@ -45,6 +47,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     private Task? _latestSceneAttempt;
     private bool _legacyFollowsAuthoredCamera;
     private NativeSceneInspectionSnapshot? _legacyInspection;
+    private bool _nativeDisposalRecorded;
     private long _operation;
     private CancellationTokenSource? _pendingScene;
     private NativeScenePresentation? _presentation;
@@ -148,10 +151,15 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     ///     Publishes one retirement task before callbacks, then drains the view while its borrowed window graphics remain
     ///     alive.
     /// </summary>
-    /// <returns>The same complete retirement result for repeated callers, including cleanup failures.</returns>
+    /// <returns>The shared active or successful retirement, or an explicit retry through the retained native view.</returns>
+    /// <remarks>
+    ///     Controls and actual scene workers retire once. Settled worker failures remain on their original task;
+    ///     unrelated control failures remain blockers on every attempt. Only the native view retries its own retained
+    ///     cleanup through its existing request and source owners.
+    /// </remarks>
     public ValueTask DisposeAsync()
     {
-        if (_disposal is not null) return new ValueTask(_disposal);
+        if (_disposal is not null && !_disposal.IsFaulted && !_disposal.IsCanceled) return new ValueTask(_disposal);
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _disposal = completion.Task;
         _ = DisposeObservedAsync(completion);
@@ -964,126 +972,99 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         });
     }
 
-    /// <summary>Retires control bindings, input and native resources while preserving all cleanup failures.</summary>
+    /// <summary>Observes one view-retirement attempt after the actual control and scene-worker drain.</summary>
     /// <param name="completion">The already published shared retirement task.</param>
     private async Task DisposeObservedAsync(TaskCompletionSource completion)
     {
         try
         {
-            _disposed = true;
-            ++_operation;
-            ResetFailureObservation();
-            _layoutCompletion?.TrySetCanceled();
-            _input.ClickRequested -= OnClick;
-            _input.StateChanged -= OnCameraChanged;
-            _view.StateChanged -= OnStateChanged;
             List<Exception> failures = [];
-            try
-            {
-                ResetSceneSelection();
-            }
-            catch (Exception exception)
-            {
-                failures.Add(exception);
-            }
-
-            try
-            {
-                _sceneControls?.Dispose();
-            }
-            catch (Exception exception)
-            {
-                failures.Add(exception);
-            }
-
-            try
-            {
-                await Task.WhenAll(_sceneTasks.ToArray());
-            }
-            catch (Exception exception)
-            {
-                failures.Add(exception);
-            }
-
-            try
-            {
-                _diagnosticControls?.Dispose();
-            }
-            catch (Exception exception)
-            {
-                failures.Add(exception);
-            }
-
-            try
-            {
-                _mapCoordinator?.Dispose();
-            }
-            catch (Exception exception)
-            {
-                failures.Add(exception);
-            }
-
-            try
-            {
-                _inspectionControls?.Dispose();
-            }
-            catch (Exception exception)
-            {
-                failures.Add(exception);
-            }
-
-            try
-            {
-                _cameraControls.Dispose();
-            }
-            catch (Exception exception)
-            {
-                failures.Add(exception);
-            }
-
-            try
-            {
-                if (_renderControls is not null) await _renderControls.DisposeAsync();
-            }
-            catch (Exception exception)
-            {
-                failures.Add(exception);
-            }
-
-            try
-            {
-                _animationControls.Dispose();
-            }
-            catch (Exception exception)
-            {
-                failures.Add(exception);
-            }
-
-            try
-            {
-                _input.Dispose();
-            }
-            catch (Exception exception)
-            {
-                failures.Add(exception);
-            }
+            if (!_controlRetirementStarted) await RetireControlsAsync(failures);
 
             try
             {
                 await _view.DisposeAsync();
-                RecordState("native-disposed");
+                if (!_nativeDisposalRecorded)
+                {
+                    _nativeDisposalRecorded = true;
+                    ObserveControlRetirement(() => RecordState("native-disposed"));
+                }
             }
             catch (Exception exception)
             {
                 failures.Add(exception);
             }
 
+            failures.AddRange(_controlRetirementFailures);
             if (failures.Count != 0) throw new AggregateException("Native scene retirement failed.", failures);
             completion.TrySetResult();
         }
         catch (Exception exception)
         {
             completion.TrySetException(exception);
+        }
+    }
+
+    /// <summary>Closes control admission once and waits for every captured scene worker before retiring input bindings.</summary>
+    /// <param name="failures">First-attempt worker failures, reported after their actual combined drain settles.</param>
+    /// <returns>Completion after all control retirement actions and the captured workers have been observed.</returns>
+    private async Task RetireControlsAsync(List<Exception> failures)
+    {
+        _controlRetirementStarted = true;
+        _disposed = true;
+        ++_operation;
+        ObserveControlRetirement(ResetFailureObservation);
+        ObserveControlRetirement(() => _layoutCompletion?.TrySetCanceled());
+        ObserveControlRetirement(() => _input.ClickRequested -= OnClick);
+        ObserveControlRetirement(() => _input.StateChanged -= OnCameraChanged);
+        ObserveControlRetirement(() => _view.StateChanged -= OnStateChanged);
+        ObserveControlRetirement(ResetSceneSelection);
+        ObserveControlRetirement(() => _sceneControls?.Dispose());
+
+        var sceneDrain = Task.WhenAll(_sceneTasks.ToArray());
+        try
+        {
+            await sceneDrain;
+        }
+        catch (Exception exception)
+        {
+            failures.Add(sceneDrain.Exception ?? exception);
+        }
+        finally
+        {
+            // Admission is closed and WhenAll has settled every captured worker, including failures.
+            // Preserve original caller tasks without retaining their exception/source graphs here.
+            _sceneTasks.Clear();
+        }
+
+        ObserveControlRetirement(() => _diagnosticControls?.Dispose());
+        ObserveControlRetirement(() => _mapCoordinator?.Dispose());
+        ObserveControlRetirement(() => _inspectionControls?.Dispose());
+        ObserveControlRetirement(_cameraControls.Dispose);
+        try
+        {
+            if (_renderControls is not null) await _renderControls.DisposeAsync();
+        }
+        catch (Exception exception)
+        {
+            _controlRetirementFailures.Add(exception);
+        }
+
+        ObserveControlRetirement(_animationControls.Dispose);
+        ObserveControlRetirement(_input.Dispose);
+    }
+
+    /// <summary>Attempts one independent control action and preserves its failure on every later view-retirement retry.</summary>
+    /// <param name="retirement">The lifecycle, binding or diagnostic action invoked exactly once by its owning stage.</param>
+    private void ObserveControlRetirement(Action retirement)
+    {
+        try
+        {
+            retirement();
+        }
+        catch (Exception exception)
+        {
+            _controlRetirementFailures.Add(exception);
         }
     }
 }

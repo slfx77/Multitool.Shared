@@ -161,7 +161,7 @@ public sealed class NativeSceneInput : IAsyncDisposable
         {
             if (_claimed && !allowClaimed) return ValueTask.CompletedTask;
             if (_disposal is not null &&
-                (!allowClaimed || (!_disposal.IsFaulted && !_disposal.IsCanceled) ||
+                (!allowClaimed || !_claimed || (!_disposal.IsFaulted && !_disposal.IsCanceled) ||
                  _sourceOwner is not (MediaInputOwner or MediaInputLease)))
                 return new ValueTask(_disposal);
             completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

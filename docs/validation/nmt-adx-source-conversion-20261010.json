@@ -1,0 +1,193 @@
+{
+  "schema": "multitool.nmt-adx-source-conversion.v1",
+  "date": "2026-10-10",
+  "sourceCommit": "84942fb820ff5d18268856ff6e00a3b8fe92e7ae",
+  "sharedPin": "00a36cff690e2f58020b05b5f3768d8c7543df7e",
+  "scope": "Only unprepared nonphysical/renamed ADX conversion delegates complete encoded capture to the existing Shared owning snapshot.",
+  "preserved": [
+    "Original complete input admission and original source close before decoder/output; close-primary precedence and failure identities.",
+    "Existing Execute, public byte/file and prepared/same-stem physical routes; unchanged codec formulas, WAV bytes, output stems and result fields.",
+    "Caller-owned source/archive leases and existing complete decoded PCM allocations."
+  ],
+  "sourceIdentities": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioSourceInput.cs",
+      "finalSha256": "395a6398582c77859f30138faaacf4296eb43836286774fec9202f89c0f6755b",
+      "portableTestSourceSha256": "395a6398582c77859f30138faaacf4296eb43836286774fec9202f89c0f6755b",
+      "committedBlobSha256": "395a6398582c77859f30138faaacf4296eb43836286774fec9202f89c0f6755b",
+      "normalizedEqual": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/AdxDecoder.cs",
+      "finalSha256": "744b4c90a389d2c3699b576f2cbead91869d8b53d4d1fa53f89441e7ad08397a",
+      "portableTestSourceSha256": "744b4c90a389d2c3699b576f2cbead91869d8b53d4d1fa53f89441e7ad08397a",
+      "committedBlobSha256": "9f1c8b7279ca8c2d2f9fbb430e1cf795cd79821dd648cf134e9809bc1038ac85",
+      "normalizedEqual": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs",
+      "finalSha256": "690e53cb74542270065479116b30cd3be4e033341898db33c7bb4835580a7ef0",
+      "portableTestSourceSha256": "690e53cb74542270065479116b30cd3be4e033341898db33c7bb4835580a7ef0",
+      "committedBlobSha256": "690e53cb74542270065479116b30cd3be4e033341898db33c7bb4835580a7ef0",
+      "normalizedEqual": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AdxSourceConversionTests.cs",
+      "finalSha256": "7385f5f40ef518e7de142dbb0791640093c72a9b459491c8db7307ee3a949ee6",
+      "portableTestSourceSha256": "7385f5f40ef518e7de142dbb0791640093c72a9b459491c8db7307ee3a949ee6",
+      "committedBlobSha256": "7385f5f40ef518e7de142dbb0791640093c72a9b459491c8db7307ee3a949ee6",
+      "normalizedEqual": true
+    }
+  ],
+  "gates": [
+    {
+      "mode": "NmtPortableFull",
+      "receipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-source-conversion-draft-20261010\\NmtPortableFull-attempt1.json",
+      "receiptSha256": "0bf3d11c2f7cc9c8ce61415e5d28be387c47bca95d7ccb1bff9d85f73268b748",
+      "seconds": 240.0754011,
+      "warnings": 929,
+      "testEvidence": null,
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+          "sha256": "1579441c7c8ec400fd2d4b1fc877386fb330a074922431895638cc11e356065c"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+          "sha256": "34bbed8e4fe17b98e60280bf49dc17eee76b693835b77f2d3924d6e260718727"
+        }
+      ]
+    },
+    {
+      "mode": "NmtFocused",
+      "receipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-source-conversion-draft-20261010\\NmtFocused-attempt1.json",
+      "receiptSha256": "48840f979ad9233ee5c5457a5fbf460303126dae302b80edc8f8a169cd48b616",
+      "seconds": 8.1991802,
+      "warnings": null,
+      "testEvidence": {
+        "testCount": 31,
+        "missingClasses": [],
+        "failures": 0,
+        "skips": 0,
+        "error": null
+      },
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+          "sha256": "1579441c7c8ec400fd2d4b1fc877386fb330a074922431895638cc11e356065c"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+          "sha256": "34bbed8e4fe17b98e60280bf49dc17eee76b693835b77f2d3924d6e260718727"
+        }
+      ]
+    },
+    {
+      "mode": "NmtWindowsFull",
+      "receipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-source-conversion-draft-20261010\\NmtWindowsFull-attempt1.json",
+      "receiptSha256": "26e89c265470efb076f20bdff1f18802df0cf57a8a8346e52669ab9bd4e60550",
+      "seconds": 227.2065439,
+      "warnings": 335,
+      "testEvidence": null,
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.exe",
+          "sha256": "81b7d96d11a6772c1b63fda0229f61985bf336845da4ec0887c3b4947d7a58dd"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+          "sha256": "05aab5c32d04b56adf0868078951876614c0fd898b038184bb4fc5a87fc961e5"
+        }
+      ]
+    }
+  ],
+  "unchangedWindowsReferences": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+      "sha256": "bdc1476edb75dfab1b7002fd983dc9f2a32e2ef1cffc7de1707e8be89bfc82e6"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+      "sha256": "db2092f30de0471b91ceec43195e2261ad8eeea05e70c59c73237ce70a0b95ae"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "f32151fa9d01d0744297f4fd004974f7a6e3aefdafe457e7596c56443b708398"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "sha256": "0785ae97e230c3ac2e7b300c20b58bab3625f24eb23db70b4db0d93655282bbd"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+      "sha256": "644b6386f7a0864c91a57785d86282d4f80d5258646078a9f0ae93e08db9e3ff"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+      "sha256": "3dd7047c332da35977856fd7e7078f07b3a84738f9f6ce317eff2651ab99341c"
+    }
+  ],
+  "sourceReview": "Three modified private decoder methods gained behavior/parameter/result/failure XML documentation before all gates. No later source repair or assertion change was required.",
+  "draftManifestSha256": "f7fbbb2e7fb98a81952975a89a6f20abc3fd91758f8c0b6ed8277f5e2ab7461a",
+  "diagnostics": {
+    "introducedFinalScoped": 0,
+    "scoped": 0,
+    "fullDiagnosticDebtOpen": true
+  },
+  "review": "WinUI code-review skill: portable operation and owner only; no XAML, dispatcher, singleton, source/navigation owner or UI-thread changes. Existing GUI background and CLI operation entry points retain their lifetime.",
+  "limits": [
+    "Sources using base OpenRead may still allocate encoded bytes; compressed archive capture retains its existing preparation policy; decoded PCM arrays remain.",
+    "Tests use committed synthetic source helpers and exact WAV comparison; actual archive occurrence/oversized-entry admission is unrun.",
+    "Raw external-truncation wording and compressed malformed-source ordering follow existing OpenRead behavior, not universal legacy ReadEntry equivalence.",
+    "No native/private-corpus/OS temporary-storage-fault/benchmark or clean recursive/publish/platform/licensing/whole-program acceptance.",
+    "At pre-slice197f257d,71 inherited test paths and separate tools/docs remained unaccepted; selected checks do not qualify that redesign."
+  ],
+  "evidenceRetention": [
+    {
+      "original": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-source-conversion-draft-20261010\\NmtPortableFull-attempt1.log",
+      "gzip": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-source-conversion-draft-20261010\\NmtPortableFull-attempt1.log.gz",
+      "sha256": "f3963bc5769bf5fab10477a77ee8c7a5fd3d172b9c806c349cdc6c7022da05eb",
+      "beforeBytes": 743449,
+      "afterBytes": 24009
+    },
+    {
+      "original": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-source-conversion-draft-20261010\\NmtPortableFull-attempt1.stderr.log",
+      "gzip": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-source-conversion-draft-20261010\\NmtPortableFull-attempt1.stderr.log.gz",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "beforeBytes": 0,
+      "afterBytes": 20
+    },
+    {
+      "original": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-source-conversion-draft-20261010\\NmtFocused-attempt1.log",
+      "gzip": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-source-conversion-draft-20261010\\NmtFocused-attempt1.log.gz",
+      "sha256": "7aefcd21cd67a0266648bea7d54e368cd9c4a2be5b661a258db2db1f546d16e1",
+      "beforeBytes": 404,
+      "afterBytes": 267
+    },
+    {
+      "original": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-source-conversion-draft-20261010\\NmtFocused-attempt1.stderr.log",
+      "gzip": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-source-conversion-draft-20261010\\NmtFocused-attempt1.stderr.log.gz",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "beforeBytes": 0,
+      "afterBytes": 20
+    },
+    {
+      "original": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-source-conversion-draft-20261010\\NmtWindowsFull-attempt1.log",
+      "gzip": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-source-conversion-draft-20261010\\NmtWindowsFull-attempt1.log.gz",
+      "sha256": "211b447976be4694d31df8776803a4dca0a8bb822eb0e3d7767d4614cc096aa8",
+      "beforeBytes": 243322,
+      "afterBytes": 8803
+    },
+    {
+      "original": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-source-conversion-draft-20261010\\NmtWindowsFull-attempt1.stderr.log",
+      "gzip": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-source-conversion-draft-20261010\\NmtWindowsFull-attempt1.stderr.log.gz",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "beforeBytes": 0,
+      "afterBytes": 20
+    }
+  ],
+  "preservation": {
+    "inheritedIndexAndReadmeUnchanged": true,
+    "childClean": true
+  }
+}

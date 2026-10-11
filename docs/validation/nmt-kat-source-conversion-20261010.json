@@ -1,0 +1,329 @@
+{
+  "component": "NMT unprepared KAT source conversion",
+  "state": "scoped source and affected payload checkpoint",
+  "sourceCommit": "6c7c9155ade3030d398ab644ec4d48860210fcce",
+  "sourceParent": "6f9b207c882cf3deea47cad071320b0ac1d5b1bc",
+  "sharedPin": "00a36cff690e2f58020b05b5f3768d8c7543df7e",
+  "sourceCorrespondence": "All four committed/current LF-normalized blobs match pre-commit build rows.",
+  "sources": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/KatExtractor.cs",
+      "sha256": "832803c0d8657b53905d3c79ad34a0f944157e1b0b1aa184535e7d81e6c6bef1",
+      "normalizedSha256": "586110609616b09b41e1cc61b48b09f8ecb07d37079d3dc4ed765081a72dc25d",
+      "currentSha256": "832803c0d8657b53905d3c79ad34a0f944157e1b0b1aa184535e7d81e6c6bef1",
+      "committedBlobSha256": "586110609616b09b41e1cc61b48b09f8ecb07d37079d3dc4ed765081a72dc25d"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs",
+      "sha256": "afb3a54dd12a95b1fb585b55f7be593997fb7423d21c5deb3457ee6726297463",
+      "normalizedSha256": "afb3a54dd12a95b1fb585b55f7be593997fb7423d21c5deb3457ee6726297463",
+      "currentSha256": "afb3a54dd12a95b1fb585b55f7be593997fb7423d21c5deb3457ee6726297463",
+      "committedBlobSha256": "afb3a54dd12a95b1fb585b55f7be593997fb7423d21c5deb3457ee6726297463"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs",
+      "sha256": "79489a636a2d0399b89bcd244cd67be458452c0cd3333b6cdca4d6ff469d665f",
+      "normalizedSha256": "79489a636a2d0399b89bcd244cd67be458452c0cd3333b6cdca4d6ff469d665f",
+      "currentSha256": "79489a636a2d0399b89bcd244cd67be458452c0cd3333b6cdca4d6ff469d665f",
+      "committedBlobSha256": "79489a636a2d0399b89bcd244cd67be458452c0cd3333b6cdca4d6ff469d665f"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/KatSourceConversionTests.cs",
+      "sha256": "06c29663531a1a7f62825b1235f3c8915717098789311536d0afa49cc9762a79",
+      "normalizedSha256": "06c29663531a1a7f62825b1235f3c8915717098789311536d0afa49cc9762a79",
+      "currentSha256": "06c29663531a1a7f62825b1235f3c8915717098789311536d0afa49cc9762a79",
+      "committedBlobSha256": "06c29663531a1a7f62825b1235f3c8915717098789311536d0afa49cc9762a79"
+    }
+  ],
+  "gates": [
+    {
+      "mode": "NmtPortableFull",
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-kat-source-conversion-20261010\\NmtPortableFull-attempt1.json",
+        "sha256": "e7940172615e846e9ad1989c8807d68cb61d90f9cde24105ed19040df6df9efc",
+        "bytes": 2309
+      },
+      "seconds": 242.3923046,
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Framework",
+        "net10.0",
+        "-Property",
+        "Platform=AnyCPU",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "scopedDiagnostics": [],
+      "warnings": 929,
+      "errors": 0,
+      "analyzerProfile": "Full"
+    },
+    {
+      "mode": "NmtFocused",
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-kat-source-conversion-20261010\\NmtFocused-attempt1.json",
+        "sha256": "1ed3eeabcd37e3bf199ab4d377d8cfdfc10ffe78c5d2f999e30b00780660eeb5",
+        "bytes": 3134
+      },
+      "seconds": 7.7001073,
+      "arguments": [
+        "--max-threads",
+        "1",
+        "--fail-skips",
+        "on",
+        "--explicit",
+        "off",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.KatSourceConversionTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.KatExtractorTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.AudioConversionOperationTests",
+        "--results-directory",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-kat-source-conversion-20261010",
+        "--report-xunit-junit",
+        "--report-xunit-junit-filename",
+        "NmtFocused-attempt1.junit.xml"
+      ],
+      "scopedDiagnostics": [],
+      "passed": 37,
+      "failed": 0,
+      "skipped": 0,
+      "newCases": 14,
+      "classCounts": {
+        "NeversoftMultitool.Tests.Core.Formats.Audio.AudioConversionOperationTests": 11,
+        "NeversoftMultitool.Tests.Core.Formats.Audio.KatExtractorTests": 12,
+        "NeversoftMultitool.Tests.Core.Formats.Audio.KatSourceConversionTests": 14
+      },
+      "junit": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-kat-source-conversion-20261010\\NmtFocused-attempt1.junit.xml",
+        "sha256": "f315f9887feac896f058f1472c8f6f8d375e388b3d395ba22619b826e2d6e494",
+        "bytes": 9614
+      }
+    },
+    {
+      "mode": "NmtWindowsFull",
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-kat-source-conversion-20261010\\NmtWindowsFull-attempt1.json",
+        "sha256": "22979e301b213dab32753939ff539caf7b8d1eef925a311503246babc90b2c58",
+        "bytes": 2418
+      },
+      "seconds": 187.0352158,
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64;BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "scopedDiagnostics": [],
+      "warnings": 335,
+      "errors": 0,
+      "analyzerProfile": "Full",
+      "boundary": "App-only Full build; six existing Shared reference binaries unchanged."
+    }
+  ],
+  "payloads": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+      "sha256": "3380b843f9d27a95ac93ce0a186aaf2629d911fc47b9bc990b8d74153e473b81",
+      "bytes": 162816
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+      "sha256": "464feb39043569da0b10e49c1c0181026bb5a038f26c09c3005129c42e2181e0",
+      "bytes": 10104320
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.exe",
+      "sha256": "1494f8fb983bddc5e0193b673b4e6e5dc4f0c23895c858e43a862be4eb37140c",
+      "bytes": 492032
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+      "sha256": "dda8fad9f3c24ddaf0f823099818487e2c40b829b2d1f96ff6fb4759cd7b652f",
+      "bytes": 33424896
+    }
+  ],
+  "windowsReferences": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+      "sha256": "bdc1476edb75dfab1b7002fd983dc9f2a32e2ef1cffc7de1707e8be89bfc82e6"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+      "sha256": "db2092f30de0471b91ceec43195e2261ad8eeea05e70c59c73237ce70a0b95ae"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "f32151fa9d01d0744297f4fd004974f7a6e3aefdafe457e7596c56443b708398"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "sha256": "0785ae97e230c3ac2e7b300c20b58bab3625f24eb23db70b4db0d93655282bbd"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+      "sha256": "644b6386f7a0864c91a57785d86282d4f80d5258646078a9f0ae93e08db9e3ff"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+      "sha256": "3dd7047c332da35977856fd7e7078f07b3a84738f9f6ce317eff2651ab99341c"
+    }
+  ],
+  "preserved": {
+    "indexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "readmeSha256": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+    "cleanExactChild": true
+  },
+  "review": {
+    "kind": "bounded source review; no native execution",
+    "detectedBlockers": 0,
+    "ownership": "Complete encoded snapshot; original cursor closes before parsing/output; caller source/lease retained.",
+    "cancellation": "Preparation, table, entry and decode-loop checks; no final check after last publication; current WAV write is not interruptible.",
+    "outputs": "Complete table/range preflight, original names/skips; earlier outputs survive later failure/cancel; legacy failed result count remains zero.",
+    "routing": "Prepared payload and same-stem physical routes preserved. GUI delegates only raw nonphysical KAT without cue bindings; cue and audition byte routes remain."
+  },
+  "limitations": [
+    "No actual native GUI, private corpus, broad fidelity or release qualification.",
+    "Actual archive occurrence and >2 GB admission cases remain unqualified; existing guard retained.",
+    "Malformed-source compatibility is bounded by selected tests, not exhaustive.",
+    "AssetSource.OpenRead may buffer in existing source/container fallbacks.",
+    "Required table, per-entry encoded and decoded PCM arrays remain; full encoded snapshot uses temporary storage.",
+    "Storage exhaustion/fault and cleanup retry acceptance remain open.",
+    "The inherited 71 dirty test paths are not reconciled by this focused gate; overall migration remains open."
+  ],
+  "evidence": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-kat-source-conversion-20261010\\baseline.json",
+      "sha256": "0c19d03e7b4fec7bee6f2d6aea377532e15ce71d7c9186fd7d1af129574b350d",
+      "bytes": 795
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-kat-source-conversion-20261010\\build-source-hashes.json",
+      "sha256": "84782b3383cb6a02522258b2629f2c5404358cef7f22d96343912a6a299538de",
+      "bytes": 1082
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-kat-source-conversion-20261010\\windows-reference-hashes.json",
+      "sha256": "0cbcbb007b10977d5eb6fe83288b76a5dc46e9d398a9a90b7d28abd7a7d5159f",
+      "bytes": 1593
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-kat-source-conversion-20261010\\drivers-kat.ps1",
+      "sha256": "33f9e0f37f66fb45ee1d7687bfc8b272022f17dae9b917aa2e756746332b92d8",
+      "bytes": 7317
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-kat-source-conversion-20261010\\README.md",
+      "sha256": "d891ed237f816a79eb835710842951af251438f49899e2aa99600f7ba3c4dfe5",
+      "bytes": 2308
+    }
+  ],
+  "logs": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-kat-source-conversion-20261010\\NmtPortableFull-attempt1.log",
+      "sha256": "03d599ca3eeda8e1cf60290279380d00f0eded10326e4d485eb351689ea36074",
+      "bytes": 743450,
+      "originalRetained": false,
+      "currentPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-kat-source-conversion-20261010\\NmtPortableFull-attempt1.log.gz",
+      "gzip": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-kat-source-conversion-20261010\\NmtPortableFull-attempt1.log.gz",
+        "sha256": "542fbf41410d2b7bde79e4d60813129bfaadff6b0ceaf0f3486d82b1cbbbd6bb",
+        "bytes": 25554
+      }
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-kat-source-conversion-20261010\\NmtPortableFull-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "originalRetained": false,
+      "currentPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-kat-source-conversion-20261010\\NmtPortableFull-attempt1.stderr.log.gz",
+      "gzip": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-kat-source-conversion-20261010\\NmtPortableFull-attempt1.stderr.log.gz",
+        "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+        "bytes": 20
+      }
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-kat-source-conversion-20261010\\NmtFocused-attempt1.log",
+      "sha256": "05edd6d9685b2ac6562eed500fcc8ef27c5b624e74cf1a6631beac505cfa71ad",
+      "bytes": 398,
+      "originalRetained": false,
+      "currentPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-kat-source-conversion-20261010\\NmtFocused-attempt1.log.gz",
+      "gzip": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-kat-source-conversion-20261010\\NmtFocused-attempt1.log.gz",
+        "sha256": "d9032cb9cd4891949433cdbc8ad25791f026e2d1f588af54fd4502dc820497b9",
+        "bytes": 264
+      }
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-kat-source-conversion-20261010\\NmtFocused-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "originalRetained": false,
+      "currentPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-kat-source-conversion-20261010\\NmtFocused-attempt1.stderr.log.gz",
+      "gzip": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-kat-source-conversion-20261010\\NmtFocused-attempt1.stderr.log.gz",
+        "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+        "bytes": 20
+      }
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-kat-source-conversion-20261010\\NmtWindowsFull-attempt1.log",
+      "sha256": "280e17191bafa9ae048a8522bee374036cf6e0fcd99aab2f73c9ed8d6a46064c",
+      "bytes": 243321,
+      "originalRetained": false,
+      "currentPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-kat-source-conversion-20261010\\NmtWindowsFull-attempt1.log.gz",
+      "gzip": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-kat-source-conversion-20261010\\NmtWindowsFull-attempt1.log.gz",
+        "sha256": "2ac68fa47ec37878c109132ea912dc762eccd35cc65ef05fa3c8c805c1b2584e",
+        "bytes": 8733
+      }
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-kat-source-conversion-20261010\\NmtWindowsFull-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "originalRetained": false,
+      "currentPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-kat-source-conversion-20261010\\NmtWindowsFull-attempt1.stderr.log.gz",
+      "gzip": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-kat-source-conversion-20261010\\NmtWindowsFull-attempt1.stderr.log.gz",
+        "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+        "bytes": 20
+      }
+    }
+  ],
+  "guiRuns": 0,
+  "logStorage": {
+    "beforeBytes": 987169,
+    "afterBytes": 34611,
+    "bytesFreed": 952558,
+    "losslessRoundtripVerified": true,
+    "onlySixNamedTerminalLogs": true
+  }
+}

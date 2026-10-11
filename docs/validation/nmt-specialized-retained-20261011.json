@@ -1,0 +1,195 @@
+{
+  "component": "NMT specialized CLI retained model outputs",
+  "source": {
+    "repository": "NeversoftMultitool",
+    "branch": "migration/foundation-pin",
+    "commit": "1aeafe954a9e524fcec91a43db37115b13c25c28",
+    "sharedPin": "37bf7f6b376cf96b230a7b570daa237fd82b68bc",
+    "sharedRuntimeChanged": false,
+    "inputs": [
+      {
+        "path": "src/NeversoftMultitool/CLI/DdmCommand.cs",
+        "sha256": "ef68892c57384cbaa9f7ddfc481117d095cddd37a6db34177537b82605f7186e"
+      },
+      {
+        "path": "src/NeversoftMultitool/CLI/MeshCommand.cs",
+        "sha256": "475232961b52c52c581d804e1dcc8712a1e2e1267c676df874d158ef7c8774e1"
+      },
+      {
+        "path": "src/NeversoftMultitool/CLI/Ps2SceneCommand.cs",
+        "sha256": "a20b4a6d408c27df0b89f02dab1a7675dd203d558006df3b20861b88936404fb"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/CLI/DdmCommandTests.cs",
+        "sha256": "a61b6522b44411cb7c078d2fa25969efb4e1279c0d98e4299e78cd69b227edaf"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/CLI/MeshCommandPspCutTests.cs",
+        "sha256": "1ff7b32fff612f56671ccc059fd393f1a1d071ae9fb32eb841db2fdd57b24e75"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/CLI/Ps2SceneCommandTests.cs",
+        "sha256": "693f9fed9afae75c0e5702d35eaf08b18344603066a0d9acfe56c05c5b148f90"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/CLI/CliConsoleCapture.cs",
+        "sha256": "523a288511bdea72d130d9d898e88f8e39dac496e28b050efc98e165f7d5fe68"
+      }
+    ],
+    "builtInputsMatchCommittedSourceWithGitLineEndings": true
+  },
+  "implementation": {
+    "reporting": "Existing synchronous writer observer and sole reporter are used by placed/standalone DDM, authored PSP archive pairs and PS2 worldzones. Confirmed paths are copied per input; partial failures report relative outputs after each original error, while original cancellation is rethrown after reporting.",
+    "preserved": "Original per-route verbose/error policy, options/defaults, companions and ordered donors, complete-input/triangle counts and exits, DDM all-level continuation, PSP planner and finally disposal, worldzone empty-output-directory failure behavior. No parser/writer/operation framework replaced.",
+    "consoleCapture": "Existing synchronous test helper extracted unchanged; three capturing test classes share the existing nonparallel collection and restore the previous static console in finally.",
+    "complexityImpact": "O(P) path references per input for P confirmed outputs; reporter uses expected O(P + L) time and auxiliary space for total path text L, excluding console I/O. Parser/writer/planning costs unchanged. Full source-hashed callable review remains open."
+  },
+  "validation": {
+    "profile": "Release Full, locked no-restore. App-only Windows gate uses18 unchanged qualified project references; not clean recursive, GUI, platform or publish acceptance.",
+    "builds": [
+      {
+        "exitCode": 0,
+        "seconds": 252.2912913999753,
+        "warnings": 928,
+        "errors": 0,
+        "logSha256": "92f93f46964099bd0941013360b92887409275c36ddb807936858d58d9c3ec48",
+        "phase": "portable",
+        "introducedScopedFindings": 0,
+        "inheritedScopedOccurrences": 0
+      },
+      {
+        "exitCode": 0,
+        "seconds": 175.32787149999058,
+        "warnings": 333,
+        "errors": 0,
+        "logSha256": "286b685d0716fb716b5622e4198431cd3d49d2eca091322f8b3734964e933e04",
+        "phase": "windows-app",
+        "introducedScopedFindings": 0,
+        "inheritedScopedOccurrences": 0
+      }
+    ],
+    "tests": {
+      "total": 78,
+      "passed": 77,
+      "failed": 0,
+      "skipped": 1,
+      "classes": {
+        "NeversoftMultitool.Tests.CLI.Ps2SceneCommandTests": {
+          "total": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0
+        },
+        "NeversoftMultitool.Tests.CLI.MeshCommandPspCutTests": {
+          "total": 14,
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0
+        },
+        "NeversoftMultitool.Tests.CLI.DdmCommandTests": {
+          "total": 22,
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0
+        },
+        "NeversoftMultitool.Tests.CLI.MeshCommandGbaAnimationTests": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0
+        },
+        "NeversoftMultitool.Tests.CLI.MeshExportCliOptionsTests": {
+          "total": 3,
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0
+        },
+        "NeversoftMultitool.Tests.CLI.MeshCommandPspPakTests": {
+          "total": 10,
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0
+        },
+        "NeversoftMultitool.Tests.CLI.MeshCommandTests": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0
+        },
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.ModelExportServiceTests": {
+          "total": 19,
+          "passed": 18,
+          "failed": 0,
+          "skipped": 1
+        }
+      },
+      "newCases": [
+        {
+          "name": "NeversoftMultitool.Tests.CLI.Ps2SceneCommandTests.ExecuteWorldzone_BothWithMissingHelperReportsConfirmedGlbWithoutCompleteSummary",
+          "status": "passed"
+        },
+        {
+          "name": "NeversoftMultitool.Tests.CLI.MeshCommandPspCutTests.Execute_BothWithMissingHelperReportsConfirmedAuthoredSkinWithoutCompletingPair(verbose: True)",
+          "status": "passed"
+        },
+        {
+          "name": "NeversoftMultitool.Tests.CLI.MeshCommandPspCutTests.Execute_BothWithMissingHelperReportsConfirmedAuthoredSkinWithoutCompletingPair(verbose: False)",
+          "status": "passed"
+        },
+        {
+          "name": "NeversoftMultitool.Tests.CLI.DdmCommandTests.ExecuteAll_BothWriterFailureContinuesToLaterLevelAndRetainsItsOutput",
+          "status": "passed"
+        },
+        {
+          "name": "NeversoftMultitool.Tests.CLI.DdmCommandTests.Execute_BothWriterFailureRetainsOutputsFromPlacedOrStandaloneInputs(placed: False, verbose: True)",
+          "status": "passed"
+        },
+        {
+          "name": "NeversoftMultitool.Tests.CLI.DdmCommandTests.Execute_BothWriterFailureRetainsOutputsFromPlacedOrStandaloneInputs(placed: False, verbose: False)",
+          "status": "passed"
+        },
+        {
+          "name": "NeversoftMultitool.Tests.CLI.DdmCommandTests.Execute_BothWriterFailureRetainsOutputsFromPlacedOrStandaloneInputs(placed: True, verbose: True)",
+          "status": "passed"
+        },
+        {
+          "name": "NeversoftMultitool.Tests.CLI.DdmCommandTests.Execute_BothWriterFailureRetainsOutputsFromPlacedOrStandaloneInputs(placed: True, verbose: False)",
+          "status": "passed"
+        }
+      ],
+      "khronos": {
+        "validations": 32,
+        "errors": 0,
+        "warnings": 0,
+        "newOutputs": 13
+      },
+      "knownSkip": "Existing unconfigured Blender helper smoke",
+      "unchanged217ClipSweepRepeated": false
+    },
+    "testReruns": 0,
+    "qualifiedReferences": 18,
+    "originalWorldzoneRegressionAnd104ByteFixtureUnchanged": true,
+    "corpusSource": "One existing THAW PS2 z_sm worldzone is read in place; length/write time and exclusive read-only source reopening are checked. Existing PSP corpus and original synthetic Cut/DDM fixtures reused. No corpus copy or mutation.",
+    "review": "Independent focused review and scoped whitespace checks have no actionable findings. No introduced diagnostics or test corrections needed.",
+    "finalChangedFileFindings": 0
+  },
+  "preservation": {
+    "stagingPreserved": true,
+    "readmePreserved": true,
+    "recordedAndWorkingPinClean": true,
+    "peerSourceAndPinsUnchanged": true
+  },
+  "storage": {
+    "closedLogs": 6,
+    "originalBytes": 996706,
+    "gzipBytes": 35585,
+    "losslessRoundTripVerified": true,
+    "routinePayloadCopies": false
+  },
+  "openAcceptance": [
+    "Existing unconfigured Blender helper smoke remains skipped; runtime cancellation forwarding is source-reviewed and existing affected cancellation checks pass, without claiming all three specialized routes have controlled active-writer cancellation fixtures.",
+    "Valid GLB syntax, geometry/skin assertions and source-release checks do not establish native viewer, rendered appearance or animated export parity.",
+    "All M1-M6/TB1-TB6, deferred AWE, coordinated BMT/OTV, global diagnostics/graphs/callable coverage/licensing, clean builds/platforms/publishes and release readiness remain open."
+  ],
+  "next": "Expose existing DS source palette facts to the existing Shared native palette inspector, preserving source ownership, generation guards and original decode/transparency semantics. Candidate identified; not claimed/applied."
+}

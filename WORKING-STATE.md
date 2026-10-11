@@ -10,7 +10,24 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint - NMT batch CLI retained outputs:** NMT `a22c4568`
+**Current checkpoint - NMT specialized CLI retained outputs:** NMT `1aeafe95`
+uses exact clean Shared `37bf7f6b`, unchanged. Placed/standalone DDM, authored PSP
+archive pairs and PS2 worldzones use the existing writer observer and sole
+retained-output reporter. Original verbose/error policy, counts, exits,
+companions, DDM all-level continuation and archive disposal remain. All77 affected
+checks pass, eight new; one existing unconfigured Blender smoke is skipped.
+Thirty-two actual GLBs have zero Khronos issues. Full portable928/0 and App-only
+Windows333/0 introduce no changed-file findings; no test rerun was needed.
+The worldzone regression/104-byte fixture,18 references, inherited staging/README
+and exact pin remain unchanged; seven built inputs match committed source.
+[Evidence](docs/validation/nmt-specialized-retained-20261011.json).
+Next: retain DS source palettes and supply them to the existing Shared image
+palette inspector. This is identified, not claimed or implemented. Source-file
+claims are released after the mailbox checkpoint. Native/fidelity, deferred AWE,
+BMT coordination, OTV and full M1-M6/TB1-TB6/quality/licensing/platform/release
+remain open. No Shared runtime/pin/peer/R6, GUI/GPU/WSL or publication change.
+
+**Previous checkpoint - NMT batch CLI retained outputs:** NMT `a22c4568`
 uses exact clean Shared `37bf7f6b`, unchanged. Seven sibling commands reuse one
 reporter through the existing ExportFiles loop. Confirmed relative output paths
 survive later writer failure; later inputs continue. Original planning, counts,

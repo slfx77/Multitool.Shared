@@ -10,6 +10,21 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Current checkpoint — DFF declared texture sampling (October 11):** NMT
+`2f6f89da` retains original sampler declarations and prepares supported
+nearest/linear level-zero texture bindings through Shared. Separate material
+samplers survive image deduplication; missing UVs, correspondence gaps, mip
+provenance and unsupported state keep compatibility. Full Release portable and
+App-only Windows builds pass (929/334 warnings, zero errors), with187 affected
+checks passing and zero changed-file findings. Exact clean `7f043f9a` stays;
+canonical Shared runtime is unchanged. Native pixels and engine dictionary
+precedence remain open. Next scoped NMT work: bounded DFF thumbnail companion
+fingerprinting and a local recipe revision. Bethesda common-workflow coordination
+is still pending; no peer renderer/pin edit or R6 freeze. Inherited staging,
+README and source remain preserved; full M1-M6/TB1-TB6 stays active.
+[Evidence](docs/validation/nmt-dff-texture-sampling-20261011.json),
+[format policy](../NeversoftMultitool/docs/formats/renderware-native-textures.md).
+
 **Independent input/settings checkpoint (October 10):** NMT `7967c71d`
 uses captured native window services for six skeleton/rig/animation inputs and two
 Blender/MIDI settings pickers. Original filters, strict gates, catalogs, rig choices,

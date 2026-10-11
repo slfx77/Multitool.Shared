@@ -1,0 +1,280 @@
+{
+  "date": "2026-10-11",
+  "component": "DFF declared texture sampling in native model preparation",
+  "implementation": "Retained bounded source sampler; existing Shared per-material samplers and texture bindings reused",
+  "consumerIntegration": "Production NMT model adapter compiled; thumbnail companion route remains separate",
+  "acceptance": "187 focused portable/parser/export checks; native pixel and engine-cache parity remain open",
+  "sourceCommit": "2f6f89da4cdd714823f6ffde123ded1a22634e2b",
+  "parent": "03a2aa0ac209b55d76e13f3f1c8cf8b47b87f9a6",
+  "canonicalSharedBaseline": "f01955d9a7bd99ae463472e77c51c984dd6885da",
+  "exactSharedPin": "7f043f9a6e3964c86db6611feeb21b2505978022",
+  "sharedRuntimeChanged": false,
+  "sources": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/RenderWare/RwDffDataSections.cs",
+      "sha256": "eb5df78dd7607a2ae0a457e409e8e4f0a58119135548c9915f9a8bc210ebecf9",
+      "windowsCompiled": true,
+      "gitBlobSHA256": "bb4fb06db8eedfad373c452010b0cf04bf8b27261b562cc34b6d1dd67cc8afba",
+      "buildBytesMatchCommittedContent": true,
+      "portableCompiled": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/RenderWare/RwMaterial.cs",
+      "sha256": "e9e40b23d77fcc8001c5a99be42b1942543c3a0f8560a89e5d3dabc35db08161",
+      "windowsCompiled": true,
+      "gitBlobSHA256": "10aa8e5c75bb791ac10d9e0039936c501d0546ff44fb64f6f8e22ae51eeb44b4",
+      "buildBytesMatchCommittedContent": true,
+      "portableCompiled": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/RenderWare/RwTextureSampler.cs",
+      "sha256": "7bd5233fd0df6506cbd3b0436b39544d6e373a144c18e51cdf5c7893db836ae5",
+      "windowsCompiled": true,
+      "gitBlobSHA256": "7bd5233fd0df6506cbd3b0436b39544d6e373a144c18e51cdf5c7893db836ae5",
+      "buildBytesMatchCommittedContent": true,
+      "portableCompiled": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DdmNeutralSceneAdapter.cs",
+      "sha256": "4c1606d9f6d28217aa8dfb41da74fa3a2e4832a9e61f9d9237198ce42cf4c294",
+      "windowsCompiled": true,
+      "gitBlobSHA256": "75113cbb0f806918b0de50cc2709eda636c49f82d12fd4ccf51ab5e60a65b518",
+      "buildBytesMatchCommittedContent": true,
+      "portableCompiled": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/StaticDffNativePreviewTests.cs",
+      "sha256": "d291e416550419c2528c4199406c721675c50640ad8240cc76b477f07952ee4a",
+      "windowsCompiled": false,
+      "gitBlobSHA256": "9bee16448443ef63338ec0dc4e34a6aa239d860ebf7dd340af41488e19dc63fb",
+      "buildBytesMatchCommittedContent": true,
+      "portableCompiled": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/RenderWare/RwTextureSamplerTests.cs",
+      "sha256": "c3b63e86ca59e476cdf300b1a5f5ab7b56cafee4ac4605abe4099f55fe6bc6b2",
+      "windowsCompiled": false,
+      "gitBlobSHA256": "c3b63e86ca59e476cdf300b1a5f5ab7b56cafee4ac4605abe4099f55fe6bc6b2",
+      "buildBytesMatchCommittedContent": true,
+      "portableCompiled": true
+    }
+  ],
+  "inheritedStagingAndReadmePreserved": true,
+  "portableReleaseFull": {
+    "receipt": "TestOutput/nmt-dff-textures-20261011/NmtPortableTestsFullRepaired.json",
+    "exitCode": 0,
+    "seconds": 300.3624944,
+    "warnings": 929,
+    "errors": 0,
+    "inputsUnchanged": true,
+    "payloads": [
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\x64\\Release\\net10.0\\NeversoftMultitool.dll",
+        "sha256": "4287b0ae2bd1814ba2b6395959327255f0f902934ffd488509af9ba228e7cd61"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\x64\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+        "sha256": "0d2dffaec0e7cf6add5b848e56106cf6d6ae8c44c948bd10c8249d3dd4ea39c6"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "f28059c87b7a8d51120bab9632c235a88c0ecfcccab23f0596a38540a1e0005c"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+        "sha256": "f8c2edce0d731a3033e82cd17d0cf53bf970ea7dbd10448b574a7a2368a23880"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+        "sha256": "34e02678b50b75eb2db7f89f86991295ede0f14e200b4bd5e4a758095057dd95"
+      }
+    ],
+    "scope": "Affected Full Release compilation; not clean recursive checkout or release qualification"
+  },
+  "windowsAppOnlyReleaseFull": {
+    "receipt": "TestOutput/nmt-dff-textures-20261011/NmtWindowsFull.json",
+    "exitCode": 0,
+    "seconds": 254.3904922,
+    "warnings": 334,
+    "errors": 0,
+    "inputsUnchanged": true,
+    "payloads": [
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+        "sha256": "7e08ad1bcf03d36ef9b9875a9ff6f26f9ad12a443cd481007ceb697390eda1d3"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+        "sha256": "f28059c87b7a8d51120bab9632c235a88c0ecfcccab23f0596a38540a1e0005c"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+        "sha256": "f8c2edce0d731a3033e82cd17d0cf53bf970ea7dbd10448b574a7a2368a23880"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+        "sha256": "34e02678b50b75eb2db7f89f86991295ede0f14e200b4bd5e4a758095057dd95"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "sha256": "597b19b695a29056f79b24a8554a7f4ef98627f0095ed13b7442a48b9434af3d"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+        "sha256": "0d334c45e2083644fcdcc822552495fbb36bd01077b260a4522212c687f31c4b"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+        "sha256": "e40c0fd778b4b2c1533b61e58f542dedbda7207323d17f6843be6953d952bbf4"
+      }
+    ],
+    "scope": "Affected Full Release compilation; not clean recursive checkout or release qualification",
+    "unchangedQualifiedSharedReferences": [
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+        "sha256": "f28059c87b7a8d51120bab9632c235a88c0ecfcccab23f0596a38540a1e0005c"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+        "sha256": "f8c2edce0d731a3033e82cd17d0cf53bf970ea7dbd10448b574a7a2368a23880"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+        "sha256": "34e02678b50b75eb2db7f89f86991295ede0f14e200b4bd5e4a758095057dd95"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "sha256": "597b19b695a29056f79b24a8554a7f4ef98627f0095ed13b7442a48b9434af3d"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+        "sha256": "0d334c45e2083644fcdcc822552495fbb36bd01077b260a4522212c687f31c4b"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+        "sha256": "e40c0fd778b4b2c1533b61e58f542dedbda7207323d17f6843be6953d952bbf4"
+      }
+    ],
+    "referencesUnchanged": true,
+    "testSourcesNotCompiled": true
+  },
+  "diagnostics": {
+    "changedFileSignatures": 0,
+    "introducedScopedSignatures": 0,
+    "wholeTreeDebtCleared": false
+  },
+  "tests": {
+    "groups": [
+      {
+        "name": "TextureSampler",
+        "total": 28,
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 4.474199,
+        "payload": "0d2dffaec0e7cf6add5b848e56106cf6d6ae8c44c948bd10c8249d3dd4ea39c6"
+      },
+      {
+        "name": "StaticDff",
+        "total": 76,
+        "passed": 76,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 3.2509243,
+        "payload": "0d2dffaec0e7cf6add5b848e56106cf6d6ae8c44c948bd10c8249d3dd4ea39c6"
+      },
+      {
+        "name": "DdmNative",
+        "total": 24,
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 2.9638887,
+        "payload": "0d2dffaec0e7cf6add5b848e56106cf6d6ae8c44c948bd10c8249d3dd4ea39c6"
+      },
+      {
+        "name": "DdmScene",
+        "total": 17,
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 3.9637619,
+        "payload": "0d2dffaec0e7cf6add5b848e56106cf6d6ae8c44c948bd10c8249d3dd4ea39c6"
+      },
+      {
+        "name": "DdmPlaced",
+        "total": 11,
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 2.8695955,
+        "payload": "0d2dffaec0e7cf6add5b848e56106cf6d6ae8c44c948bd10c8249d3dd4ea39c6"
+      },
+      {
+        "name": "DffDataSections",
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 2.2776303,
+        "payload": "0d2dffaec0e7cf6add5b848e56106cf6d6ae8c44c948bd10c8249d3dd4ea39c6"
+      },
+      {
+        "name": "DffValidation",
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 2.5015149,
+        "payload": "0d2dffaec0e7cf6add5b848e56106cf6d6ae8c44c948bd10c8249d3dd4ea39c6"
+      },
+      {
+        "name": "DffCorpus",
+        "total": 23,
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 14.918047,
+        "payload": "0d2dffaec0e7cf6add5b848e56106cf6d6ae8c44c948bd10c8249d3dd4ea39c6"
+      }
+    ],
+    "total": 187,
+    "failed": 0,
+    "skipped": 0,
+    "limits": [
+      "Windows-host portable test execution; no native graphics/playback interaction or Linux published-binary claim.",
+      "Explicit DFF fixture/parser/export class included; no wider corpus rendering parity claim."
+    ]
+  },
+  "retainedHistoricalReceipts": [
+    {
+      "receipt": "TestOutput/nmt-dff-textures-20261011/NmtPortableTestsFull.json",
+      "status": "Initial missing test namespace import; failed build preserved"
+    },
+    {
+      "receipt": "TestOutput/nmt-dff-textures-20261011/NmtPortableTestsFullFinal.json",
+      "status": "Intermediate successful build before original-source admission repair; not final acceptance"
+    }
+  ],
+  "admittedPolicy": [
+    "DFF-declared nearest/linear level-zero filters",
+    "Explicit repeat/mirror/clamp axes, including V inheritance",
+    "One sampler per original material occurrence independently of image deduplication",
+    "Complete original UVs and source/prepared material correspondence required"
+  ],
+  "fallbackRetained": [
+    "Authored/generated mip preparation",
+    "Masks, border/unknown/reserved state and unsupported extensions",
+    "Missing source UVs or omitted/mismatched prepared image/binding/metadata",
+    "Skin, morph, animation and active effects"
+  ],
+  "compatibilityBoundary": "Out-of-range child chunks now stop at their declared bounds; intentional malformed-input hardening. Well-formed names, exporters, CLI and source ownership are unchanged.",
+  "remainingAcceptance": [
+    "Actual native pixels and private-corpus sampler/rendering parity",
+    "TXD cached-sampler/load-order and revision coverage",
+    "DFF thumbnail bounded companion fingerprinting and local recipe revision",
+    "Source replacement during image preparation; wider native lifecycle",
+    "Linux published-binary/macOS/recursive publish validation and full M1-M6/TB1-TB6 quality/release work"
+  ],
+  "formatPolicy": "../../../NeversoftMultitool/docs/formats/renderware-native-textures.md"
+}

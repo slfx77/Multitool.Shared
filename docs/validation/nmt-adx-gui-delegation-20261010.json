@@ -1,0 +1,471 @@
+{
+  "component": "NMT ADX GUI source delegation and failed audio input retirement",
+  "state": "Committed implementation and compiled consumer; bounded ownership checks pass; native acceptance open",
+  "sourceCommit": "d49b535f371e7eb9ba9cd7af670b7ccc41578548",
+  "parent": "46d0ca00a9d5e4a0c87e30ed5f0a0399f2fe4454",
+  "sharedPin": "00a36cff690e2f58020b05b5f3768d8c7543df7e",
+  "committedSourceHashesMatch": true,
+  "indexPreserved": true,
+  "readmePreserved": true,
+  "sources": [
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs",
+      "sha256": "e981126bd7a6c85486948b9dd9cfa99feb011bc0d69ab4aa66e1dc1f1d9676ff",
+      "normalizedSha256": "e981126bd7a6c85486948b9dd9cfa99feb011bc0d69ab4aa66e1dc1f1d9676ff",
+      "committedNormalizedSha256": "e981126bd7a6c85486948b9dd9cfa99feb011bc0d69ab4aa66e1dc1f1d9676ff"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs",
+      "sha256": "ac980dcf91501c21c6a93277c3659b1bda31f9cd810284c32d6cae63b0733767",
+      "normalizedSha256": "2792de5fd28ff7a55216234fdd455f865efeb14960b43ef52df4db77614c1364",
+      "committedNormalizedSha256": "2792de5fd28ff7a55216234fdd455f865efeb14960b43ef52df4db77614c1364"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioSourceInput.cs",
+      "sha256": "3646496bb353e892c9306dcca6d8dbaa43838493d3271d89e18e7190110c5bb7",
+      "normalizedSha256": "3646496bb353e892c9306dcca6d8dbaa43838493d3271d89e18e7190110c5bb7",
+      "committedNormalizedSha256": "3646496bb353e892c9306dcca6d8dbaa43838493d3271d89e18e7190110c5bb7"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTabConversionOperation.cs",
+      "sha256": "ebf79960c8bf731fa3e61365afe2659de924d21e92d0cd47796682f906c1e36e",
+      "normalizedSha256": "ebf79960c8bf731fa3e61365afe2659de924d21e92d0cd47796682f906c1e36e",
+      "committedNormalizedSha256": "ebf79960c8bf731fa3e61365afe2659de924d21e92d0cd47796682f906c1e36e"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTabConversionController.cs",
+      "sha256": "b7b79ab9c59008356ce822aa9c38aba3d2804abe19ae1881a7f37006aa7cd793",
+      "normalizedSha256": "ec4d795559e11752e9fd9a5342f28c2305ff637013c4c4dbe120f0d94f4e367d",
+      "committedNormalizedSha256": "ec4d795559e11752e9fd9a5342f28c2305ff637013c4c4dbe120f0d94f4e367d"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTabConversionBatch.cs",
+      "sha256": "474dca510500694d125cdb856bcf0ada37527c58c9d57340d99d3c5b8555fd62",
+      "normalizedSha256": "474dca510500694d125cdb856bcf0ada37527c58c9d57340d99d3c5b8555fd62",
+      "committedNormalizedSha256": "474dca510500694d125cdb856bcf0ada37527c58c9d57340d99d3c5b8555fd62"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AudioSourceRetirementTests.cs",
+      "sha256": "3ab735fcfc4893a63baf80089930566b3916a2b3cf2c8497858c476f4f7e1f32",
+      "normalizedSha256": "3ab735fcfc4893a63baf80089930566b3916a2b3cf2c8497858c476f4f7e1f32",
+      "committedNormalizedSha256": "3ab735fcfc4893a63baf80089930566b3916a2b3cf2c8497858c476f4f7e1f32"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AudioRetirementTestStream.cs",
+      "sha256": "1b2dab867de8587868db661976d971b5b827a968760ddf39bd03ed53dc65c172",
+      "normalizedSha256": "1b2dab867de8587868db661976d971b5b827a968760ddf39bd03ed53dc65c172",
+      "committedNormalizedSha256": "1b2dab867de8587868db661976d971b5b827a968760ddf39bd03ed53dc65c172"
+    }
+  ],
+  "gates": [
+    {
+      "mode": "NmtPortableFull",
+      "attempt": 1,
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-gui-delegation-20261010\\NmtPortableFull-attempt1.json",
+        "sha256": "cbedf2cad1190a0150b494ef3f199fcad3bccf3706a371ba299a4724fc309fbc"
+      },
+      "seconds": 245.6270783,
+      "exitCode": 0,
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Framework",
+        "net10.0",
+        "-Property",
+        "Platform=AnyCPU",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "warnings": 933,
+      "errors": 0,
+      "scopedDiagnostics": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\AudioSourceRetirementTests.cs(134,22): warning CA1861: Prefer 'static readonly' fields over constant array arguments if the called method is called repeatedly and is not mutating the passed array (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1861) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\AudioSourceRetirementTests.cs(164,22): warning CA1861: Prefer 'static readonly' fields over constant array arguments if the called method is called repeatedly and is not mutating the passed array (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1861) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\AudioSourceRetirementTests.cs(48,22): warning CA1861: Prefer 'static readonly' fields over constant array arguments if the called method is called repeatedly and is not mutating the passed array (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1861) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\AudioSourceRetirementTests.cs(53,22): warning CA1861: Prefer 'static readonly' fields over constant array arguments if the called method is called repeatedly and is not mutating the passed array (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1861) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]"
+      ],
+      "testEvidence": null,
+      "payloadAfter": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+          "sha256": "41412827a3266fa5e94461e1c13f995fe6b08ac36ab85850771620a6b0cc7373"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+          "sha256": "f20af33d1ee7af66f3f8d508b8f86e5b6740740163893215ce163a30c77c43aa"
+        }
+      ]
+    },
+    {
+      "mode": "NmtTestsFull",
+      "attempt": 1,
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-gui-delegation-20261010\\NmtTestsFull-attempt1.json",
+        "sha256": "c21545b2044b2a314a7faba918f8dcdd7e9ec51eb76f37d590bb55f4cfb209eb"
+      },
+      "seconds": 116.8809865,
+      "exitCode": 0,
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Framework",
+        "net10.0",
+        "-Property",
+        "Platform=AnyCPU;BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "warnings": 620,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "testEvidence": null,
+      "payloadAfter": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+          "sha256": "41412827a3266fa5e94461e1c13f995fe6b08ac36ab85850771620a6b0cc7373"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+          "sha256": "2c3a2ffab5df915f926d2acf2941877ec26384597db16d1ba6d2a793b9feef07"
+        }
+      ]
+    },
+    {
+      "mode": "NmtFocused",
+      "attempt": 1,
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-gui-delegation-20261010\\NmtFocused-attempt1.json",
+        "sha256": "ad985850efb0feadd58e8854165aa16bfd612251959dacfd2c2ccc1cc5811173"
+      },
+      "seconds": 15.641606,
+      "exitCode": -1073741571,
+      "arguments": [
+        "--max-threads",
+        "1",
+        "--fail-skips",
+        "on",
+        "--explicit",
+        "off",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.AudioSourceRetirementTests",
+        "--results-directory",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-gui-delegation-20261010",
+        "--report-xunit-junit",
+        "--report-xunit-junit-filename",
+        "NmtFocused-attempt1.junit.xml"
+      ],
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": [],
+      "testEvidence": {
+        "testCount": 0,
+        "missingClasses": [
+          "NeversoftMultitool.Tests.Core.Formats.Audio.AudioSourceRetirementTests"
+        ],
+        "failures": 0,
+        "skips": 0,
+        "error": "Cannot find path 'C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-gui-delegation-20261010\\NmtFocused-attempt1.junit.xml' because it does not exist."
+      },
+      "payloadAfter": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+          "sha256": "41412827a3266fa5e94461e1c13f995fe6b08ac36ab85850771620a6b0cc7373"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+          "sha256": "f20af33d1ee7af66f3f8d508b8f86e5b6740740163893215ce163a30c77c43aa"
+        }
+      ]
+    },
+    {
+      "mode": "NmtFocused",
+      "attempt": 2,
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-gui-delegation-20261010\\NmtFocused-attempt2.json",
+        "sha256": "e9a5192c9ed7059b758b836080b3c4c0a4c7bdc92fe2fa98a9e2cd85b9f902a4"
+      },
+      "seconds": 6.7235845,
+      "exitCode": 0,
+      "arguments": [
+        "--max-threads",
+        "1",
+        "--fail-skips",
+        "on",
+        "--explicit",
+        "off",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.AudioSourceRetirementTests",
+        "--results-directory",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-gui-delegation-20261010",
+        "--report-xunit-junit",
+        "--report-xunit-junit-filename",
+        "NmtFocused-attempt2.junit.xml"
+      ],
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": [],
+      "testEvidence": {
+        "testCount": 6,
+        "missingClasses": [],
+        "failures": 0,
+        "skips": 0,
+        "error": null
+      },
+      "payloadAfter": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+          "sha256": "41412827a3266fa5e94461e1c13f995fe6b08ac36ab85850771620a6b0cc7373"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+          "sha256": "2c3a2ffab5df915f926d2acf2941877ec26384597db16d1ba6d2a793b9feef07"
+        }
+      ]
+    },
+    {
+      "mode": "NmtWindowsFull",
+      "attempt": 1,
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-gui-delegation-20261010\\NmtWindowsFull-attempt1.json",
+        "sha256": "cc151b20f6f9af8b110a95a51fa51032d63627389cb80d98a1210b7d55acbcbb"
+      },
+      "seconds": 211.2289955,
+      "exitCode": 0,
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64;BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "warnings": 335,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "testEvidence": null,
+      "payloadAfter": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.exe",
+          "sha256": "a82880d9a8d3634d4a672bbf422420b75c76c5c775a7c064fb3f7d19ba32f922"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+          "sha256": "c19e1c634d7fcac923aee841b71a206adfd70ba9e5c29865bf2dc80ae14333d4"
+        }
+      ]
+    }
+  ],
+  "winuiReview": {
+    "scope": [
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs",
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs",
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTabConversionOperation.cs",
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTabConversionController.cs",
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTabConversionBatch.cs"
+    ],
+    "afterBuild": "NmtWindowsFull-attempt1.json",
+    "review": "winui-code-review",
+    "blockers": [],
+    "findings": [],
+    "evidence": [
+      "No XAML, controls, bindings, automation identifiers or styling changed.",
+      "Conversion remains in the existing background worker; its failure callback only appends to the captured sequential-worker list.",
+      "Admitted source lease exists before native row callbacks; failed input owners transfer before error/cancellation normalization and retire before the lease.",
+      "Preview retains failed source retirement before prepared files and the original source lease.",
+      "Physical/prepared routes, stems, row results, continue-on-error and own-job cancellation remain."
+    ],
+    "limits": [
+      "Native dispatcher, player, source replacement, shutdown and actual archive/corpus interactions remain unrun.",
+      "Repository-wide MVVM/localization/diagnostic debt is not cleared by this scoped review."
+    ]
+  },
+  "qualifiedUnchangedReferences": {
+    "portable": [
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+        "sha256": "62570186740900ba86d5fb0a225ea3011a3070ced25914c1ce44a1ec1ed3c182"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "a6b01aa343b31e833828facd5dbd87cd44861b453f1dd9e74c213df012593f3b"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+        "sha256": "b1c2eda3142e1fb8ebf0ca55614a94717aabaff17318f00aa9ee2edc8a1eaebb"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+        "sha256": "c569030a3cd441578b5bc6d243190ecbf3608acfb08d9c4b96b57548a247d9ed"
+      }
+    ],
+    "windows": [
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+        "sha256": "bdc1476edb75dfab1b7002fd983dc9f2a32e2ef1cffc7de1707e8be89bfc82e6"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+        "sha256": "db2092f30de0471b91ceec43195e2261ad8eeea05e70c59c73237ce70a0b95ae"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+        "sha256": "f32151fa9d01d0744297f4fd004974f7a6e3aefdafe457e7596c56443b708398"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "sha256": "0785ae97e230c3ac2e7b300c20b58bab3625f24eb23db70b4db0d93655282bbd"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+        "sha256": "644b6386f7a0864c91a57785d86282d4f80d5258646078a9f0ae93e08db9e3ff"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+        "sha256": "3dd7047c332da35977856fd7e7078f07b3a84738f9f6ce317eff2651ab99341c"
+      }
+    ]
+  },
+  "preservation": {
+    "indexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "readmeSha256": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+    "inherited71TestPaths": "Preserved and unaccepted; their broad redesign was not qualified by these six tests."
+  },
+  "behavior": [
+    "Nonphysical ADX export and audition delegate the qualified source operation without eagerly preparing a GUI payload array.",
+    "Existing capture/decoder/retirement method bodies, physical/prepared paths, output stems, per-row continuation and own-cancel policy remain.",
+    "Known retry markers project to one cached identity-deduplicated Shared ordered owner. Original inputs precede snapshots/temp owners.",
+    "Preview and export retain failed input owners ahead of independently borrowed original source leases. Export captures handles before exception/cancellation normalization; reset/shutdown retry them after workers drain."
+  ],
+  "retainedFailedAttempt": {
+    "focused1": "Stack overflow in the new test cursor caused by recursive MemoryStream span/array override dispatch; no test result was emitted. Corrected the byte-array override to invoke the base byte-array implementation.",
+    "portable1": "Four introduced CA1861 findings in new test assertion array literals; replaced with static readonly arrays without changing assertions.",
+    "productionSource": "Unchanged after initial portable runtime build; only the two test files changed before Tests-only rebuild and focused2."
+  },
+  "openAcceptance": [
+    "Native GUI archived ADX export/audition, cancellation, source replacement, dispatcher delivery and shutdown/retry interactions.",
+    "Actual archive occurrences, oversized entries, malformed/external-truncation source wording and private-corpus compatibility.",
+    "Injected OS temporary-file close/deletion failures; nested temporary-owner test covers published markers, not an OS storage fault.",
+    "Decoded PCM and any base AssetSource.OpenRead fallback payload allocations remain.",
+    "Repository-wide diagnostics, full callable reviews, platform publishes, fidelity and M1-M6/TB1-TB6 remain incomplete."
+  ],
+  "logArchives": [
+    {
+      "originalPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-gui-delegation-20261010\\NmtPortableFull-attempt1.log",
+      "sha256": "c07ea67afc53db248ff5341350025ad3a543a80d2922818f10948107bced8ba4",
+      "bytes": 747198,
+      "gzipPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-gui-delegation-20261010\\NmtPortableFull-attempt1.log.gz",
+      "gzipSha256": "da9f60c410e1cb2de0d634845db063e4660fc0b04b2efd737fc4d97f6e608a18",
+      "gzipBytes": 24979
+    },
+    {
+      "originalPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-gui-delegation-20261010\\NmtPortableFull-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-gui-delegation-20261010\\NmtPortableFull-attempt1.stderr.log.gz",
+      "gzipSha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "gzipBytes": 20
+    },
+    {
+      "originalPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-gui-delegation-20261010\\NmtTestsFull-attempt1.log",
+      "sha256": "51e2d73d2a5ad2a1909764f3a58c9cb30b465bdfd0fb49a781dbef1b7806a9f8",
+      "bytes": 499692,
+      "gzipPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-gui-delegation-20261010\\NmtTestsFull-attempt1.log.gz",
+      "gzipSha256": "7762c708e826eb95b0609954d0a9fde17af70a2d22e87c905218442acea5a92a",
+      "gzipBytes": 15246
+    },
+    {
+      "originalPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-gui-delegation-20261010\\NmtTestsFull-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-gui-delegation-20261010\\NmtTestsFull-attempt1.stderr.log.gz",
+      "gzipSha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "gzipBytes": 20
+    },
+    {
+      "originalPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-gui-delegation-20261010\\NmtFocused-attempt1.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-gui-delegation-20261010\\NmtFocused-attempt1.log.gz",
+      "gzipSha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "gzipBytes": 20
+    },
+    {
+      "originalPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-gui-delegation-20261010\\NmtFocused-attempt1.stderr.log",
+      "sha256": "6d98aa84057db12c737da3169627eb83f089a68078dfddd7ee78b2e4a3a32223",
+      "bytes": 1555079,
+      "gzipPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-gui-delegation-20261010\\NmtFocused-attempt1.stderr.log.gz",
+      "gzipSha256": "4d950da770fbffd10c79a39725ecaa3f597bbdfaa8accdf68da855e2adaf083b",
+      "gzipBytes": 10305
+    },
+    {
+      "originalPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-gui-delegation-20261010\\NmtFocused-attempt2.log",
+      "sha256": "3b63cffa69e9b26a691981e221572c6a1bd4e35dd416ceac1b1fbd5711040f63",
+      "bytes": 393,
+      "gzipPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-gui-delegation-20261010\\NmtFocused-attempt2.log.gz",
+      "gzipSha256": "61f0b4c6fbcbe4ce781bf3fcf4d3c05482d1176ae6caedc1599eaed0bee414fd",
+      "gzipBytes": 260
+    },
+    {
+      "originalPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-gui-delegation-20261010\\NmtFocused-attempt2.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-gui-delegation-20261010\\NmtFocused-attempt2.stderr.log.gz",
+      "gzipSha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "gzipBytes": 20
+    },
+    {
+      "originalPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-gui-delegation-20261010\\NmtWindowsFull-attempt1.log",
+      "sha256": "2dd9b1acd46fa6151f882704afac9c23255d5001e8dba50db9534f028e7464b2",
+      "bytes": 243322,
+      "gzipPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-gui-delegation-20261010\\NmtWindowsFull-attempt1.log.gz",
+      "gzipSha256": "974eea1384dddfe7c477de2fdae871f7cf455cbfe30b6558133e2e219203dab7",
+      "gzipBytes": 8869
+    },
+    {
+      "originalPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-gui-delegation-20261010\\NmtWindowsFull-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-gui-delegation-20261010\\NmtWindowsFull-attempt1.stderr.log.gz",
+      "gzipSha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "gzipBytes": 20
+    }
+  ],
+  "storage": {
+    "rawLogBytes": 3045684,
+    "gzipBytes": 59759,
+    "scope": "Only ten own finished logs compressed and byte-verified; original receipts, manifests and JUnit retained."
+  }
+}

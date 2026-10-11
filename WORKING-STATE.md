@@ -10,21 +10,27 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active implementation (October 10):** NMT KAT source conversion is committed at `6c7c9155`,
-exact clean Shared `00a36cff` unchanged. `KatExtractor.cs`, `AudioConversionOperation.cs`,
-`AudioConverterTabOperations.cs` and `KatSourceConversionTests.cs` are the four built/committed files.
-Raw nonphysical GUI banks without cue sheets delegate the same executable operation; one existing
-Shared capture closes original input before parsing/output. Prepared/physical/cue/audition routes stay.
-Full portable929/0, App-only Windows335/0 and37 focused passes (14 new); six unchanged references,
-zero scoped findings. [KAT evidence](docs/validation/nmt-kat-source-conversion-20261010.json).
-ADX `84942fb8` and placed-DDM `637120b7` remain qualified for their recorded source; their checks
-were not repeated. Next: finish GUI delegation for already qualified source converters and remaining
-common route implementation, with native acceptance deferred until access is available.
-Bethesda's thumbnail claim is respected; application/pin ownership remains coordinated.
+**Active implementation (October 10):** NMT ADX GUI source delegation and failed audio-input
+retirement are committed at `d49b535f`; exact clean Shared `00a36cff` is unchanged.
+The six runtime files are `AudioSourceInput.cs`, `AudioConverterTabOperations.cs`,
+`AudioConverterTab.xaml.cs` and the three `AudioConverterTabConversion*` controller/operation/batch
+files; two new retirement test files complete the checkpoint. Nonphysical ADX export/audition use
+the qualified source converter. Known failed cursors/snapshots retain their original source leases
+through Shared's ordered owners, including before export error/cancellation normalization.
+Reset/shutdown retries follow worker drainage. Existing decoder/capture methods and physical,
+prepared, naming, per-row continuation and own-cancel rules remain.
+Full portable933/0, repaired Tests-only620/0, App-only Windows335/0 and six focused passes;
+four portable and six Windows references unchanged, zero final scoped findings.
+The initial test-cursor stack overflow and four test findings are retained with their repair.
+[Evidence](docs/validation/nmt-adx-gui-delegation-20261010.json).
+KAT `6c7c9155`, ADX `84942fb8` and placed-DDM `637120b7` keep their source-bound receipts;
+their unchanged decoder tests were not repeated. Next: remaining NMT common source-processing
+and browser/media/native scene integration, with actual GUI acceptance deferred.
+Bethesda's application/pin ownership remains coordinated; no peer runtime paths were edited.
 The 71 inherited test paths and separate tools/docs remain preserved and unaccepted.
 Native/archive/oversized-entry/malformed-source/storage/corpus/benchmark and full
 M1-M6/TB1-TB6/fidelity/quality/platform/release acceptance remain open; no R6 freeze.
-Six finished KAT logs compacted losslessly from987,169 to34,611 bytes; other evidence is retained.
+Ten own finished logs compacted losslessly from3,045,684 to59,759 bytes; other evidence is retained.
 
 **Bounded headerless VAG/KVAG admission (October 10):** NMT `7728f9c6`, unchanged exact Shared `3a0ea1e2`. GUI/CLI discovery shares bounded complete-input admission, retaining codec/alignment/metadata and source ownership rules. Full runtime 1362/0, repaired Tests-only 620/0, App-only Windows 335/0 and 101 focused passes; 103 named inputs, six unchanged Shared references and zero introduced scoped findings. Native/real-game/OS storage acceptance and the full program remain open. [Evidence](docs/validation/nmt-vag-source-probe-20261010.json).
 

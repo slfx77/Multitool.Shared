@@ -10,7 +10,29 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint - NMT retained combined outputs:** NMT `c2267886`
+**Current checkpoint - NMT classic QB streaming:** NMT `55d38330` uses
+exact clean Shared `37bf7f6b`. Classic QB uses one existing token grammar through
+Shared range reads and a 64 KiB window. Sectioned QB remains an explicit buffered
+exception. Metadata, uncached detail and GUI/CLI export pass existing job tokens;
+source leases, source/operation owners and serialized output remain unchanged.
+177 affected checks pass, including 29 new cases and the existing QB corpus;
+43 revised test-call cases pass again. Initial Full portable939/0 introduced ten
+cross-call cancellation warnings; all ten were fixed in existing test calls.
+Final test-only620/0 retains eight preexisting touched-file TRG warnings; final
+App-only Full Windows334/0 has zero changed-file findings.18 qualified references
+are unchanged and compiled inputs match the committed13 source/test files.
+Fourteen paths including the existing application handoff are committed; all13
+source/test claims are released. Inherited QbFileTests changes and staging/README
+remain outside this commit. Five own closed logs compressed losslessly from
+1,497,734 to49,707bytes; no payload copies or routine backups.
+[Evidence](docs/validation/nmt-qb-streaming-20261011.json).
+Sectioned/legacy-source buffering, graph/decompiler costs, real streamed archive
+and native replacement/localization checks remain open. Next: NMT media preparation
+latency and first-frame readiness, alongside pending BMT canonical composition
+handover. No active source claim, R6 freeze or publication; full M1-M6/TB1-TB6,
+deferred AWE acceptance, fidelity, licensing, quality/platform/release remain open.
+
+**Previous checkpoint - NMT retained combined outputs:** NMT `c2267886`
 uses exact clean Shared `37bf7f6b`. Models/Levels retain each normally returned
 writer's paths before later Blender failure/cancellation; immutable results keep
 original errors and successful-item counts. Native completion does not count an

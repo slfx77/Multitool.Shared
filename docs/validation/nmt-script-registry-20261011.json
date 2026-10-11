@@ -1,0 +1,475 @@
+{
+  "component": "Executable QB/TRG script registration and actual GUI/CLI invocation",
+  "date": "2026-10-11",
+  "requirements": [
+    "M3 executable capability registry and shared processing",
+    "M2 actual consumer builds",
+    "M6 scoped changed-callable review"
+  ],
+  "source": {
+    "commit": "e9c74281beb6e8f83646c7980fbe70b114742851",
+    "buildBaseCommit": "bbbc7c054c82a3c80ebe72a0acd07303f997d3fd",
+    "sharedPin": "d9f9aec5b95a963504adb1a23f8ea981fdb08e57",
+    "inputs": [
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Script/ScriptExportOperations.cs",
+        "sha256": "46dca2a921e6f99000eda4f5f180d312405a1f1f643cd7f76798c9a6021ae39f"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/ApplicationOperations.cs",
+        "sha256": "5f4f061ce795fbd51311a5479c03cd7b88859d413fce1467788ddfe26edb8712"
+      },
+      {
+        "path": "src/NeversoftMultitool/CLI/QbCommand.cs",
+        "sha256": "8e0220acda5d50692a85d995ad0b23eaaf775c17b458aedae3239a4b959c412b"
+      },
+      {
+        "path": "src/NeversoftMultitool/CLI/TrgCommand.cs",
+        "sha256": "8b2c813e2fae3b00ac29bec3c26199c4ba317dd049ae9eb4afe0794bf2b3102b"
+      },
+      {
+        "path": "src/NeversoftMultitool/CLI/CapabilitiesCommand.cs",
+        "sha256": "5065ab2016db0bff277355ce8cfa3e1eeede12756920565034cd39bd0b30c6e3"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/ScriptDecompilerTabExporter.cs",
+        "sha256": "b440cf6c3b3b4f41a16f05228c1e2bbb462c7161ef72dff8c10ade13cebcb5c5"
+      },
+      {
+        "path": "src/NeversoftMultitool/Resources/Explore.en-US.json",
+        "sha256": "8dd9f4dad2a5cbc1e0362b2ee496a24fb5121e1988483f7e6dc1bc37ed52b7c7"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Script/ScriptExportOperationTests.cs",
+        "sha256": "ff0de55dd2928e461e08383fb9f3078e8b6e3374167bbfbe23790be9d0210b0e"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/CLI/CapabilitiesCommandTests.cs",
+        "sha256": "acf2ffb79cefcfaca0f659f973746170881ece37848ff8f79e59d908c5a328b0"
+      }
+    ],
+    "locks": [
+      {
+        "path": "src/NeversoftMultitool/packages.lock.json",
+        "sha256": "09af5773a40f3173114ccaaef756132bbaf5368c8b8269ddae0cf5b240725fa0"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/packages.lock.json",
+        "sha256": "109848538cca160e4c6b43366404120f31c00c22b2263820f065ce9e6a193ebc"
+      },
+      {
+        "path": "tools/research/gbc/windows-level-route-oracle/packages.lock.json",
+        "sha256": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a"
+      },
+      {
+        "path": "tools/validation/video-browser-retirement-probe/packages.lock.json",
+        "sha256": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d"
+      }
+    ],
+    "consumerArtifacts": [
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+        "bytes": 33568768,
+        "sha256": "cd5b17023da4f6fc1d00439151cf41ed5361cefe887188c37bf6e131ce0e49d8"
+      },
+      {
+        "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+        "bytes": 32140800,
+        "sha256": "9036a6f53dce7eeb5339fce7d50c84af2a958d0ae859123d5be452b848a8b96f"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+        "bytes": 10701312,
+        "sha256": "f9959aead6df5a5088917812257c95ad6b0d1721bdc73490fbf2c7172bd2bef3"
+      }
+    ],
+    "binding": "Frozen compiled application/test inputs match committed blobs and exact unchanged clean Shared pin. No clean-checkout, publish or native-interaction claim."
+  },
+  "implementation": "ApplicationOperations composes unchanged video registration with actual script.export and script.export.batch handlers. Existing QB/TRG CLI and retained GUI exporter invoke these typed registrations; one existing script handler backs item and Shared sequential batch. No new source, job, publication, codec or retirement owner.",
+  "compatibility": "Capability schema and video fields remain invariant; two actual managed script registrations are additive. Existing QB/TRG command names/options/defaults/counts/exit conventions, formatting, output paths, original cancellation/publication receipts and GUI callbacks remain. Codec catalog and installed availability are not claimed.",
+  "builds": {
+    "portable": {
+      "exitCode": 0,
+      "seconds": 239.31542970001465,
+      "warnings": 927,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedHead": true,
+        "nmtHead": true,
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peerSuffix": true,
+        "pin": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "58102329c8e72002c2d8930dbf5664c037f809d5c579a9b817e5502d2270044a"
+    },
+    "windows": {
+      "exitCode": 0,
+      "seconds": 243.3237313000136,
+      "warnings": 332,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedHead": true,
+        "nmtHead": true,
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peerSuffix": true,
+        "pin": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "b1eae2d11ee5ad708864cdc6543da904c9b228f62a5b5f8840e738055344cb01"
+    }
+  },
+  "testRun": {
+    "receipt": {
+      "exitCode": 0,
+      "seconds": 5.819376200030092,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedHead": true,
+        "nmtHead": true,
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peerSuffix": true,
+        "pin": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "0d119c1789d24ca51bbecb4caeb1539bd6d3e0e4f277758a7513b3cf463d55f3"
+    },
+    "summary": {
+      "tests": 27,
+      "passed": 27,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791762745815,
+      "stop": 1791762747365
+    },
+    "newCases": 4,
+    "scope": "ScriptExportOperationTests, unchanged QbCommandTests/TrgCommandTests and CapabilitiesCommandTests"
+  },
+  "cliSmoke": {
+    "cases": [
+      {
+        "platform": "portable",
+        "artifact": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+        "artifactSha256": "9036a6f53dce7eeb5339fce7d50c84af2a958d0ae859123d5be452b848a8b96f",
+        "cases": [
+          {
+            "arguments": [
+              "--no-gui",
+              "--help"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 12484,
+            "stdoutSha256": "6540cf69c0ab89fa395c644b11097b34548297379bf84eab83f623265dfad0a0",
+            "stderrBytes": 0,
+            "unchangedHelp": true
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 496,
+            "stdoutSha256": "67f8e3256f42b6756f153ff2935eca094a5fe17e294d615d20da4d4fc85b28be",
+            "stderrBytes": 0,
+            "report": {
+              "schemaVersion": 1,
+              "operations": [
+                {
+                  "id": "script.export",
+                  "displayNameKey": "Script.Export",
+                  "mediaKinds": [
+                    "script"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "script.export.batch",
+                  "displayNameKey": "Script.ExportBatch",
+                  "mediaKinds": [
+                    "script"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "video.convert.batch",
+                  "displayNameKey": "Video.Convert",
+                  "mediaKinds": [
+                    "video"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "ffmpeg"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities",
+              "--help"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 275,
+            "stdoutSha256": "3cd68b8b02f6ed09c322a624682a26a400eff95c5af15bf3577643b960fa6a56",
+            "stderrBytes": 0,
+            "unchangedHelp": true
+          }
+        ]
+      },
+      {
+        "platform": "windows",
+        "artifact": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+        "artifactSha256": "cd5b17023da4f6fc1d00439151cf41ed5361cefe887188c37bf6e131ce0e49d8",
+        "cases": [
+          {
+            "arguments": [
+              "--no-gui",
+              "--help"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 12484,
+            "stdoutSha256": "6540cf69c0ab89fa395c644b11097b34548297379bf84eab83f623265dfad0a0",
+            "stderrBytes": 0,
+            "unchangedHelp": true
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 496,
+            "stdoutSha256": "67f8e3256f42b6756f153ff2935eca094a5fe17e294d615d20da4d4fc85b28be",
+            "stderrBytes": 0,
+            "report": {
+              "schemaVersion": 1,
+              "operations": [
+                {
+                  "id": "script.export",
+                  "displayNameKey": "Script.Export",
+                  "mediaKinds": [
+                    "script"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "script.export.batch",
+                  "displayNameKey": "Script.ExportBatch",
+                  "mediaKinds": [
+                    "script"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "video.convert.batch",
+                  "displayNameKey": "Video.Convert",
+                  "mediaKinds": [
+                    "video"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "ffmpeg"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities",
+              "--help"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 275,
+            "stdoutSha256": "3cd68b8b02f6ed09c322a624682a26a400eff95c5af15bf3577643b960fa6a56",
+            "stderrBytes": 0,
+            "unchangedHelp": true
+          }
+        ]
+      }
+    ],
+    "desktopInteraction": false,
+    "publication": false
+  },
+  "review": {
+    "skill": "winui-code-review",
+    "reviewedAfterBuild": "windows.json",
+    "issues": [],
+    "inputs": [
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Script/ScriptExportOperations.cs",
+        "sha256": "46dca2a921e6f99000eda4f5f180d312405a1f1f643cd7f76798c9a6021ae39f"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/ApplicationOperations.cs",
+        "sha256": "5f4f061ce795fbd51311a5479c03cd7b88859d413fce1467788ddfe26edb8712"
+      },
+      {
+        "path": "src/NeversoftMultitool/CLI/QbCommand.cs",
+        "sha256": "8e0220acda5d50692a85d995ad0b23eaaf775c17b458aedae3239a4b959c412b"
+      },
+      {
+        "path": "src/NeversoftMultitool/CLI/TrgCommand.cs",
+        "sha256": "8b2c813e2fae3b00ac29bec3c26199c4ba317dd049ae9eb4afe0794bf2b3102b"
+      },
+      {
+        "path": "src/NeversoftMultitool/CLI/CapabilitiesCommand.cs",
+        "sha256": "5065ab2016db0bff277355ce8cfa3e1eeede12756920565034cd39bd0b30c6e3"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/ScriptDecompilerTabExporter.cs",
+        "sha256": "b440cf6c3b3b4f41a16f05228c1e2bbb462c7161ef72dff8c10ade13cebcb5c5"
+      },
+      {
+        "path": "src/NeversoftMultitool/Resources/Explore.en-US.json",
+        "sha256": "8dd9f4dad2a5cbc1e0362b2ee496a24fb5121e1988483f7e6dc1bc37ed52b7c7"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Script/ScriptExportOperationTests.cs",
+        "sha256": "ff0de55dd2928e461e08383fb9f3078e8b6e3374167bbfbe23790be9d0210b0e"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/CLI/CapabilitiesCommandTests.cs",
+        "sha256": "acf2ffb79cefcfaca0f659f973746170881ece37848ff8f79e59d908c5a328b0"
+      }
+    ],
+    "notes": [
+      "GUI invocation remains in the existing Task.Run/ExclusiveWorkflowOperation and source lease scope. Only typed executable dispatch changes; callback order, status, publication evidence, original tokens and failed-lease retirement remain.",
+      "No XAML, source/job/navigation owner, playback timer, view recreation, theme or accessibility changes. Existing captions are not changed by operation display-key additions.",
+      "Actual native script export and source-replacement presentation remain open. Existing CLI synchronous execution stays outside the UI path."
+    ],
+    "callableReviews": [
+      {
+        "members": "ApplicationOperations.Create and ScriptExportOperations.Register",
+        "bounds": "Create composes a fixed three registrations, O(1) managed state. Register adds two descriptors/handlers to a registry of M entries with O(log M) sorted-descriptor insertion and expected O(1) executable dictionary insertion; O(1) added state. Existing handler constructors create no source/job/process.",
+        "assumptions": "Expected dictionary operations; external allocation/runtime costs separate."
+      },
+      {
+        "members": "QbCommand.Execute, TrgCommand.Execute, CapabilitiesCommand.RunAsync, ScriptDecompilerTabExporter.ExportCapturedAsync and changed Task.Run callback",
+        "bounds": "New dispatch adds expected O(1) lookup per item and fixed registration state. Existing CLI traversal/output planning/parser/serializer/file-publication costs and O(F) captured file/request/result storage remain for F inputs. GUI uses the original Shared sequential batch and caller-owned lease; no extra traversal or input buffering. Capability serialization retains Shared costs in total descriptor/string size.",
+        "assumptions": "Parser, publication, native dispatcher and filesystem costs delegated to unchanged implementations; this is changed-dispatch review, not full parser complexity clearance."
+      },
+      {
+        "members": "Three new registry test methods, their four cases and new source/completed/assertion callbacks; updated capability descriptor assertions",
+        "bounds": "Fixed bounded fixtures, O(S) serializer/output byte comparisons for S fixture bytes, O(F) callback/request assertions for F<=3 inputs; external file/test-runner costs separate. Original regression methods unchanged.",
+        "assumptions": "No corpus scan or native interaction. Source changes invalidate these scoped reviews."
+      }
+    ],
+    "status": "Scoped source-hashed changed-callable review; full M6 callable and native acceptance remain open."
+  },
+  "preservation": {
+    "nmtIndex": true,
+    "sharedIndex": true,
+    "nmtReadme": true,
+    "sharedReadme": true,
+    "peerSuffix": true,
+    "cleanRecordedPin": true,
+    "locks": true
+  },
+  "storage": {
+    "closedLogs": [
+      {
+        "path": "TestOutput/nmt-script-registry-20261011/focused.log.gz",
+        "originalBytes": 1757,
+        "gzipBytes": 707,
+        "uncompressedSha256": "0d119c1789d24ca51bbecb4caeb1539bd6d3e0e4f277758a7513b3cf463d55f3"
+      },
+      {
+        "path": "TestOutput/nmt-script-registry-20261011/focused.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "uncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-script-registry-20261011/portable.log.gz",
+        "originalBytes": 742066,
+        "gzipBytes": 23964,
+        "uncompressedSha256": "58102329c8e72002c2d8930dbf5664c037f809d5c579a9b817e5502d2270044a"
+      },
+      {
+        "path": "TestOutput/nmt-script-registry-20261011/portable.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "uncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-script-registry-20261011/windows.log.gz",
+        "originalBytes": 241015,
+        "gzipBytes": 8482,
+        "uncompressedSha256": "b1eae2d11ee5ad708864cdc6543da904c9b228f62a5b5f8840e738055344cb01"
+      },
+      {
+        "path": "TestOutput/nmt-script-registry-20261011/windows.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "uncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "originalBytes": 984838,
+    "gzipBytes": 33213,
+    "payloadCopies": 0
+  },
+  "acceptance": {
+    "implementation": "Actual executable registrations and entry points committed",
+    "consumerIntegration": "Portable tests, Windows application compile, actual CLI payload smokes",
+    "open": [
+      "Native script export/source replacement/cancellation presentation interaction.",
+      "Audio and other conditional operation registration; complete codec/platform admission.",
+      "Global diagnostics, licensing, native/fidelity/platform publishes and full M1-M6/TB1-TB6."
+    ]
+  }
+}

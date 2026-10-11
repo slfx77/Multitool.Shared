@@ -8,20 +8,42 @@ Oregon Trail follows the applicable application passes.
 
 ## Current source and next action
 
-Canonical NMT `migration/foundation-pin`: `bbbc7c05`.
+Canonical NMT `migration/foundation-pin`: `e9c74281`.
 Recorded and clean working Shared pin: `d9f9aec5`.
-The native `Settings/WorkflowPathSelector.cs` and actual NMT composition are
-committed. No runtime edit or build remains active in this component.
+The native dependency controls and actual script registry/callers are committed.
+No runtime edits, build or test process remains active in this checkpoint.
+Shared runtime/pin stays unchanged.
 No renderer/R6/BMT source or pin claim; actual GUI acceptance remains deferred.
-Next: register the existing QB/TRG executable script operation for actual GUI/CLI
-invocation and capability reporting, preserving sources, cancellation, publication
-and command conventions. Audio codec-dependent capability admission stays separate.
+Next coding slice: truthful managed ADX executable registration through the existing
+audio handler, preserving input retirement and request-kind admission. Other audio
+formats keep their codec-dependent paths; existing Windows-first decoded-media
+contracts describe playback support, not universal conversion requirements.
 The owner declined the ImageSharp upgrade/key proposal; retain its current pin and
 consider alternatives/replacement when needed. Dependency review remains open.
 
 ## Last verified component
 
-NMT `bbbc7c05`: distinct retained native Blender options sit beside Models/Levels
+NMT `e9c74281`: actual GUI and QB/TRG CLI invoke registered `script.export` and
+`script.export.batch`. One existing script handler and Shared sequential processor
+preserve captured parses/sources, leases, tokens, callbacks, publication receipts,
+output planning and command conventions. Capability schema/video fields remain;
+two actual managed script entries are additive, not a complete operation catalog.
+
+- All27 selected checks pass without skips, four new registry cases; unchanged
+  QB/TRG compatibility and existing publication/cancellation regressions pass.
+- Full portable runtime/test927/0 and Windows App-only332/0 compile with no scoped
+  findings. Both actual CLI payloads preserve help/video fields and list scripts.
+  Scoped post-build WinUI review found no blocker; global diagnostics remain open.
+- Nine frozen runtime/test/catalog inputs match committed blobs and exact clean
+  pin. Inherited indexes/READMEs/locks and raw peer bytes are unchanged.
+- Closed own logs compress losslessly from984,838 to33,213 bytes. The preceding
+  successful CAS input copy (1,076,623 bytes) is retired; canonical mailbox remains.
+- Native script export/source replacement presentation, conditional operation
+  admission, fidelity/platform/quality/licensing/release and M1-M6/TB1-TB6 remain open.
+
+[Source-bound receipt](docs/validation/nmt-script-registry-20261011.json).
+
+Previous NMT `bbbc7c05`: distinct retained native Blender options sit beside Models/Levels
 export and MIDI options beside Audio output. Shared owns reusable presentation;
 the window retains settings, picker/admission, sources, jobs and preview lifetime.
 The mixed dependency overlay/global source command is removed. Global settings

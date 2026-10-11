@@ -1,0 +1,104 @@
+{
+  "date": "2026-10-10",
+  "component": "Neversoft shared layouts and live conversion outcomes",
+  "exactSharedPin": "8719c12c711335a918504a75862d664400697902",
+  "implementation": "Committed",
+  "consumerIntegration": "Compiled in canonical NMT",
+  "acceptance": "Native interaction remains open",
+  "checks": [
+    {
+      "component": "nmt-media-status-localization-20261010",
+      "sourceCommit": "8c5b831ba7b534087940a9eadd5c14b600215958",
+      "windowsReleaseFull": {
+        "warnings": 335,
+        "errors": 0,
+        "seconds": 225.3040164
+      },
+      "fixedInputs": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\AudioConverterTabConversionController.cs",
+          "sha256": "97dbbde370974582be670946bdc623f8d62a51913581338eac9ddf28a137cebd"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTabConversionController.cs",
+          "sha256": "b10f6eeabb8e0a4418bff04341427935c3b149aeb9abd713e5284cea8492feb8"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Resources\\Explore.en-US.json",
+          "sha256": "dfedbd02b99535694bcf84fd85ecaa73594227f529571cabff9e15e11630c674"
+        }
+      ],
+      "referencesUnchanged": true,
+      "scopedWarnings": [],
+      "introducedWarnings": [],
+      "payload": {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+        "sha256": "4784fad2c5b1a510d3c30ad4788f4a4fa347960713da82976a503d4b0060ca5a"
+      },
+      "buildReceipt": "TestOutput/nmt-media-status-localization-20261010/WindowsFull.json"
+    },
+    {
+      "component": "nmt-shared-model-level-layout-20261010",
+      "sourceCommit": "894a94a2a760d14899ff2be68e1930acf777b0c2",
+      "windowsReleaseFull": {
+        "warnings": 335,
+        "errors": 0,
+        "seconds": 241.7124152
+      },
+      "fixedInputs": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\AudioConverterTabConversionController.cs",
+          "sha256": "97dbbde370974582be670946bdc623f8d62a51913581338eac9ddf28a137cebd"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTabConversionController.cs",
+          "sha256": "b10f6eeabb8e0a4418bff04341427935c3b149aeb9abd713e5284cea8492feb8"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Resources\\Explore.en-US.json",
+          "sha256": "dfedbd02b99535694bcf84fd85ecaa73594227f529571cabff9e15e11630c674"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\MeshConverterTab.xaml",
+          "sha256": "20fe7be32151bdc4b7d63bdd18984790841b2aadcce2ab838d7c87869843bfb3"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\MeshConverterTab.xaml.cs",
+          "sha256": "7ff241e1d7a75ebad66d02b5d1a05f5c55399f77be7181af6178f4d07a4650b4"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\LevelsTab.xaml",
+          "sha256": "58c5a7995201dceed38ef3d43f3bf516dd89522b0b17c69cd7673495422e814c"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\LevelsTab.xaml.cs",
+          "sha256": "0f4dc203ebf2572b72e3acdfe9d170ceb129f79007b702b6d1912c32c24d9f76"
+        }
+      ],
+      "referencesUnchanged": true,
+      "scopedWarnings": [],
+      "introducedWarnings": [],
+      "payload": {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+        "sha256": "0d3e465ad247d14272745be5b8671fa3d8dd29ec95805ca682d8d1a5e4df85e9"
+      },
+      "buildReceipt": "TestOutput/nmt-shared-model-level-layout-20261010/WindowsFull.json"
+    }
+  ],
+  "review": "No introduced blocker. Shared workspace owns layout controllers, not body/source/job/preview owners.",
+  "retainedControls": {
+    "Models": 60,
+    "Levels": 47
+  },
+  "open": [
+    "Native resizing, keyboard and focus restoration, collapse/navigation/source continuity.",
+    "Live language changes during and after conversion, including inactive pane authority.",
+    "Deferred AWE acceptance, advanced fidelity and complete M1-M6/TB1-TB6 quality/platform/release gates."
+  ],
+  "notRun": [
+    "GUI launch/input/capture",
+    "Portable tests for unchanged processing",
+    "WSL"
+  ],
+  "preservation": "Inherited index, README, source and exact pin retained; no publication."
+}

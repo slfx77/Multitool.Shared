@@ -10,7 +10,18 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active implementation (October 10):** Presenter-owned camera retirement is committed in canonical
+**Current common presentation checkpoint (October 10):** NMT `894a94a2` replaces
+Models/Levels duplicate panel composition with pinned Shared BrowserWorkspace; `8c5b831b`
+uses live keyed Audio/Video conversion outcomes. Same body controls, widths, splitter IDs,
+source Reveal, preview/job owners and result policy; layout cleanup is retained explicitly.
+Both affected App-only Windows Release Full builds pass335/0 with six unchanged references,
+fixed source identities and no introduced scoped warnings. Exact clean Shared `8719c12c` stays.
+[Evidence](docs/validation/nmt-common-presentation-20261010.json).
+Native layout and language/job acceptance remain open; these are implementation checkpoints.
+Claims released. Next: Audio/Video shared workspace composition, then remaining NMT common
+integration. Deferred AWE acceptance and M1-M6/TB1-TB6/fidelity/quality/platform/release remain open.
+
+**Presenter retirement checkpoint:** Presenter-owned camera retirement is committed in canonical
 Shared at `d5d419fa`; NMT adoption/handoff `ebd776e0` records clean exact pin `8719c12c`
 over `23ea8347`. Existing RetiredResourceDisposal retains failed/deferred inputs;
 replacement drains before creating another input, and disposal publishes its shared attempt

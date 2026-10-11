@@ -3776,15 +3776,17 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current migration (October 11)
 
-Current NMT `fc9daaf5` uses exact clean Shared `37bf7f6b`. GBA and ordinary
-mesh CLI conversions report confirmed writer paths on partial failure/cancellation,
-retaining original errors/counts/exit and source owners.47 affected checks pass;
-13 Khronos outputs have zero issues. One existing Blender smoke is skipped and
-the unchanged217-clip sweep is not repeated. Final portable/test-only/Windows
-builds pass with zero changed-file findings; inherited diagnostic debt remains.
-The next source-only candidate shares this reporter with ExportFiles batch routes.
-BMT canonical composition handover, native/fidelity and full-program acceptance
-remain open. [Active source and evidence](../WORKING-STATE.md).
+Current NMT `a22c4568` uses exact clean Shared `37bf7f6b`. Seven common
+batch CLI commands now report confirmed relative outputs after later failure,
+continuing with other inputs while preserving counts, errors, cancellation and
+output planning. Combined latest checks:58 passes/one existing Blender skip,
+eight added cases and19 zero-issue Khronos validations. Initial test I/O findings
+and a stale positive layout fixture are repaired; original success assertions,
+strict malformed-layout rejection and the worldzone regression remain.
+Portable/test-only/Windows qualification passes; final scoped findings are zero,
+18 references remain fixed and built inputs match the application commit.
+Specialized DDM/PSP archive/worldzone observers, BMT canonical handover, native/
+fidelity and full-program acceptance remain open. [Active work](../WORKING-STATE.md).
 
 #### Current route dispositions
 
@@ -3814,6 +3816,7 @@ M1-M6, TB1-TB6, deferred AWE acceptance and shared fidelity remain active.
 
 | Component | Implementation | Consumer integration | Acceptance |
 | --- | --- | --- | --- |
+| Common batch CLI retained outputs | Existing synchronous publication observer and one reporter; per-input copied paths; original planners/dispatchers stay | NMTa22c4568, exact37bf7f6b; seven ExportFiles consumers; continuation, relative/mirrored paths, counts/errors/exit/cancellation preserved | Combined latest58 passes/one old Blender skip, eight new cases and19 Khronos zero-issue outputs. Invalid old positive layout fixture corrected; success assertions and strict malformed rejection retained. Initial portable936/0 with eight test findings repaired; final Tests-only620/0 and Windows333/0 have zero scoped findings.18 unchanged references and committed source correspondence. Specialized DDM/PSP/worldzone and native/global acceptance remain open. [Evidence](validation/nmt-mesh-batch-retained-20261011.json) |
 | GBA/ordinary mesh CLI retained outputs | Existing per-writer observer reaches per-clip and ordinary dispatch; copied confirmed paths report only partial outcomes | NMTfc9daaf5, exact37bf7f6b; original error/cancellation/count/exit/stems/order/source policy preserved; shared bounded validator reused |47 passes, five new;13 Khronos zero-issue outputs. One original unconfigured Blender smoke skipped;217-clip sweep not repeated. Final incremental portable313/0, Tests-only620/0, Windows333/0; zero scoped findings,18 unchanged references and committed input correspondence. Native/fidelity, other batch routes and global acceptance remain open. [Evidence](validation/nmt-gba-retained-cli-20261011.json) |
 | STR metadata census | Existing complete frame-sector census supplies original audio presence; separate search removed; bounded headers only | NMTf96b955e, exact37bf7f6b; standalone detection, timing/grouping, XA/predictor history, cancellation and source owners preserved |123 passes,20 new; original4,035-video manifest/331 STR accepted. Final Full portable928/0 and Windows333/0; zero introduced scoped findings, inherited40/17 occurrences,18 unchanged references and committed source correspondence. Native/A/V, malformed XA and global acceptance remain open. [Evidence](validation/nmt-str-metadata-20261011.json) |
 | VID1 startup | Existing queue target bounded by admitted capacity; validated headers/counts reused by existing Ogg/PCM producer; same native player clock | NMT6c6d838d, exact37bf7f6b; original packet bytes/granules, track support, seek/cancellation and source leases retained |156 passes,12 added; Full portable929/0, App-only Full Windows334/0, zero changed-file findings and18 unchanged references. Six built inputs match committed source. Native first displayed frame/A/V timing and wider codec/fidelity/quality/platform/release remain open. [Evidence](validation/nmt-vid1-startup-20261011.json) |

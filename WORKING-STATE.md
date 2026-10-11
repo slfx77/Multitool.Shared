@@ -10,7 +10,26 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint - NMT GBA CLI retained outputs:** NMT `fc9daaf5`
+**Current checkpoint - NMT batch CLI retained outputs:** NMT `a22c4568`
+uses exact clean Shared `37bf7f6b`, unchanged. Seven sibling commands reuse one
+reporter through the existing ExportFiles loop. Confirmed relative output paths
+survive later writer failure; later inputs continue. Original planning, counts,
+errors, defaults, exits and source owners remain; cancellation preserves its token.
+The combined latest checks have58 passes/one existing Blender skip, eight added
+cases and19 zero-issue Khronos validations. An invalid old positive PSX fixture
+is repaired with an existing valid layout while preserving success assertions;
+a separate malformed-layout rejection case passes. Production readers and the
+unchanged worldzone regression stay. Eight initial test I/O warnings are fixed;
+final test-only620/0 and App-only Windows333/0 have no scoped findings. Production
+source is unchanged from passing Full portable936/0;18 references and inherited
+staging/README remain fixed. Three built inputs match the four-path commit.
+[Evidence](docs/validation/nmt-mesh-batch-retained-20261011.json).
+Next: specialized DDM, PSP archive and worldzone retained-output adapters. No
+active source claim after mailbox release; no Shared runtime/pin/peer/R6 change.
+Native/fidelity, deferred AWE/BMT/OTV and full M1-M6/TB1-TB6/quality/licensing/
+platform/release remain open. No GUI/GPU/WSL, routine backups or publication.
+
+**Previous checkpoint - NMT GBA CLI retained outputs:** NMT `fc9daaf5`
 uses exact clean Shared `37bf7f6b`. The existing writer observer reaches both
 GBA clips and ordinary/static models. Partial failure or cancellation reports
 confirmed relative paths while retaining original errors, counts, exit, clip

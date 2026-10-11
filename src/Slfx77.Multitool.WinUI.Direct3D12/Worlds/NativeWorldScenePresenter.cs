@@ -179,6 +179,16 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     /// <summary>Gets the native view, for frame captures and diagnostics; its scene belongs to this presenter.</summary>
     public NativeSceneView SceneView => _view;
 
+    /// <summary>Gets the current scene's existing camera input, or null without a live matching binding.</summary>
+    /// <remarks>
+    ///     Borrowed on the window's UI thread for retained camera and inspection controls; this presenter remains its
+    ///     owner. Observe <see cref="StateChanged" /> and revalidate the view request and
+    ///     <see cref="NativeSceneCameraInput.BindingIdentity" /> after scene replacement or camera restoration.
+    ///     Consumers must not dispose this input or bind it to another scene.
+    /// </remarks>
+    public NativeSceneCameraInput? CameraInput => !_disposed && _bound &&
+        _input is { } input && input.IsBoundToView(_view) ? input : null;
+
     /// <summary>Gets whether the shown scene offers walking: the document's collision, or the shown geometry, samples ground.</summary>
     public bool CanWalk => _bound && _input is { IsBound: true } input && input.CanWalk;
 

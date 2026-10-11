@@ -10,7 +10,32 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint - NMT extraction and archived-video input:** NMT `a0526745`
+**Current checkpoint - NMT audio callers:** NMT `c48c2429` uses exact clean
+Shared `37bf7f6b`, unchanged. Renamed CLI ADX/AT3/KAT/VID and GUI ADX/uncued KAT
+export/ADX preparation reuse the existing source operations without caller arrays.
+Original stems, PCM, counts/errors/skips, source lifetime and cue-aware banks remain.
+Physical GUI AT3 keeps complete preparation: review caught its limited RIFF path
+fallback, and retaining the original route resolves that regression. Mobile probing
+and codec-internal arrays remain explicit.
+
+All 62 affected tests pass, 12 new. Full portable 929/0 had one test assertion
+finding, fixed with tests-only Full 620/0; Windows App-only 333/0 has no scoped
+finding. CLI/test inputs remain unchanged after their checks; the GUI-only repair
+was qualified by Windows. Three committed source inputs and 18 references match.
+The warmed ADX caller allocates 144,688 bytes with an 8 MiB encoded tail; this is
+an allocation regression, not total codec or peak-memory evidence. Four closed
+logs compress losslessly from 1,486,597 to 48,975 bytes.
+[Evidence](docs/validation/nmt-audio-callers-20261011.json).
+
+No source claim remains. Next candidate: reuse strict mobile-audio publication
+and process drainage, preserving exact MP3 recovery ranges, notices, errors and
+120-second deadline while adding cancellation/removing output-WAV buffering.
+No candidate source is edited or claimed. Physical GUI AT3/native acceptance,
+inherited reconciliation, deferred AWE/fidelity/BMT canonical handover/OTV and
+full M1-M6/TB1-TB6/quality/licensing/platform/release remain open. No Shared
+runtime/pin/peer/R6, GUI/GPU/WSL/routine backup/clone/worktree/publication change.
+
+**Previous checkpoint - NMT extraction and archived-video input:** NMT `a0526745`
 uses exact clean Shared `37bf7f6b`, unchanged. Public JAR extraction preflights
 through bounded copy/CRC validation and publishes complete files through existing
 Shared snapshots/staged export. Archived SFD/Bink conversion reuses Shared
@@ -26,13 +51,9 @@ repaired; test helpers are in matching files. Six committed built inputs and
 suffix remain preserved. Four closed logs compress losslessly from 1,737,589
 to 59,833 bytes. [Source-bound evidence](docs/validation/nmt-jar-media-20261011.json).
 
-No source claim remains after this checkpoint. Next: use existing streaming
-audio operations where CLI disambiguated stems and physical ADX/AT3/uncued KAT
-callers still supply encoded arrays. This candidate is read-only and unclaimed.
-Native GUI/real-codec/storage-fault acceptance, inherited source reconciliation,
-deferred AWE/fidelity/BMT canonical handover/OTV and full M1-M6/TB1-TB6/quality/
-licensing/platform/release remain open. No Shared runtime/pin/peer/R6, GUI/GPU/WSL,
-routine backup/clone/worktree/payload evidence copy or public publication change.
+This earlier receipt remains tied to its source; current audio integration is
+recorded above. Native GUI/real-codec/storage-fault acceptance, inherited source
+reconciliation and all unfinished program requirements remain open.
 
 **Previous checkpoint - NMT validated JAR entry streaming:** NMT `ddd5cdcf`
 uses exact clean Shared `37bf7f6b`, unchanged. JAR member streams reuse Shared's

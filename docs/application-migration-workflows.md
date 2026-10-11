@@ -3776,22 +3776,24 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current migration (October 11)
 
-Current NMT `a0526745` uses exact clean Shared `37bf7f6b`. Public JAR
-extraction now preflights without member-sized arrays and publishes through
-existing Shared snapshots/staged export. Archived SFD/Bink conversion streams
-into Shared process-input ownership, then reuses the existing path converter.
-Original naming, validation, callbacks, audio maps, progress and cancellation
-remain; staged publication and surfaced cleanup faults retain complete outputs.
-All 61 affected checks pass, 28 new. Final Full portable 928/0 and App-only
-Windows 333/0 introduce no scoped finding. Thirteen initial findings were
-repaired. Six committed built inputs and 18 references match; staging, READMEs,
-pin and raw peer suffix remain preserved. Four closed logs compress losslessly
-from 1,737,589 to 59,833 bytes. These tests verify deterministic source/converter
-pipeline behavior; real-codec/native/storage acceptance remains open.
-[Evidence](validation/nmt-jar-media-20261011.json).
-[Active work](../WORKING-STATE.md). Next candidate: audio callers supplying
-avoidable encoded arrays despite existing streaming operations. No source
-claim is active. Earlier integrations retain their source-bound receipts below.
+Current NMT `c48c2429` uses exact clean Shared `37bf7f6b`. Renamed CLI
+ADX/AT3/KAT/VID and GUI ADX/uncued KAT export/ADX preparation reuse existing
+source operations without caller payload arrays. Original names, PCM, counters,
+errors/skips, ownership and cue-aware banks remain. Physical GUI AT3 keeps its
+original full preparation after review found its path fallback's RIFF prefix
+regression; mobile probing and codec-internal buffers remain explicit.
+All62 affected tests pass,12 new. Full portable929/0 had one test assertion
+finding fixed with tests-only Full620/0; Windows App-only333/0 has no scoped
+finding. The GUI-only predicate repair was qualified by Windows; unchanged CLI
+and tests were not rerun. Three committed inputs and18 references match.
+Warmed caller allocation is144,688bytes for an8 MiB encoded tail, not a peak-memory
+benchmark. Four closed logs compress losslessly1,486,597 to48,975bytes.
+[Evidence](validation/nmt-audio-callers-20261011.json).
+[Active work](../WORKING-STATE.md). Next candidate: strict mobile publication,
+process cancellation and removal of output-WAV buffering while preserving MP3
+recovery/notice/error/deadline policy. No source claim remains. Earlier integrations
+retain their source-bound receipts below; native/fidelity/platform/full acceptance
+remain open.
 
 #### Current route dispositions
 

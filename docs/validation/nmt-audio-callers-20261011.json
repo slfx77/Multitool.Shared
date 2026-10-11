@@ -1,0 +1,210 @@
+{
+  "component": "NMT caller-side audio streaming",
+  "date": "2026-10-11",
+  "requirements": [
+    "M3 reuse existing GUI/CLI executable operations and bounded encoded transport",
+    "M6 affected input hashes, diagnostic repairs and scoped review; complete callable/quality coverage remains open"
+  ],
+  "source": {
+    "repository": "C:\\dev\\Multitool\\NeversoftMultitool",
+    "branch": "migration/foundation-pin",
+    "commit": "c48c24299f03192bd97d1118152a3004b678750d",
+    "sharedPin": "37bf7f6b376cf96b230a7b570daa237fd82b68bc",
+    "sharedRuntimeChanged": false,
+    "inputs": [
+      {
+        "path": "src/NeversoftMultitool/CLI/AudioCommand.cs",
+        "sha256": "736aeb4ce2666229dd1355c55f0266f57df6b3dc47a8d8470d62324bd1493937"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs",
+        "sha256": "63ddd4e7bc38fa54c88a8cd798f65de5baa50c4d9b4873f801b7fa8990efaa7e"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/CLI/AudioStreamingCommandTests.cs",
+        "sha256": "5fa39a4ca334f8ba320f644d1826f9df1ebe93943b9406ed8c0cd1c3ba021970"
+      }
+    ],
+    "builtInputsMatchCommittedGitContent": true,
+    "qualifiedReferenceCount": 18
+  },
+  "implementation": {
+    "state": "committed",
+    "consumerIntegration": "CLI dispatch plus production GUI adapter; native interaction acceptance outstanding",
+    "changes": [
+      "Renamed CLI ADX/AT3/uncued KAT delegates without encoded Payload to the existing AudioConversionOperation.",
+      "Renamed VID1 checks only four magic bytes, closes that cursor before conversion and preserves I/O failure versus format skip.",
+      "GUI ADX/uncued KAT exports and physical ADX preview delegate without encoded Payload.",
+      "Physical GUI AT3 retains the original complete-byte preparation because its physical decoder fallback probes only a RIFF prefix; archived AT3, native playback, cue-aware KAT/VAB and other decoders stay as before."
+    ],
+    "retained": [
+      "Original stems, defaults, PCM samples, skip/error text, counts/exits, source ownership, complete outputs beside malformed input and cancellation identity.",
+      "Game codec state machines, prepared/sample/bank arrays and existing Shared runtime/pin."
+    ]
+  },
+  "validation": {
+    "profile": "Release Full, locked existing assets/no restore, maintained build coordinator. Windows App-only uses unchanged qualified references.",
+    "builds": [
+      {
+        "exitCode": 0,
+        "seconds": 204.94004180002958,
+        "warnings": 929,
+        "errors": 0,
+        "changedFileDiagnostics": [
+          "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\CLI\\AudioStreamingCommandTests.cs(237,41): warning S3358: Extract this nested ternary operation into an independent statement. [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]"
+        ],
+        "inputsUnchanged": true,
+        "stagingPreserved": true,
+        "readmePreserved": true,
+        "referencesUnchanged": true,
+        "logSha256": "e9957128bdf56fea76ed05e76bb9f7444d55162a892d920b5628cf7637635b8b",
+        "phase": "portable",
+        "diagnosticClassification": {
+          "phase": "portable",
+          "inherited": [],
+          "introduced": [
+            {
+              "path": "tests/NeversoftMultitool.Tests/CLI/AudioStreamingCommandTests.cs",
+              "line": 237,
+              "column": 41,
+              "kind": "warning",
+              "code": "S3358",
+              "message": "Extract this nested ternary operation into an independent statement."
+            }
+          ]
+        }
+      },
+      {
+        "exitCode": 0,
+        "seconds": 90.5728382000234,
+        "warnings": 620,
+        "errors": 0,
+        "changedFileDiagnostics": [],
+        "inputsUnchanged": true,
+        "stagingPreserved": true,
+        "readmePreserved": true,
+        "referencesUnchanged": true,
+        "logSha256": "92779660349b4a231c1e3d8193239b02ea12ae962926ad817f82bcf1713a655e",
+        "phase": "tests-final",
+        "diagnosticClassification": {
+          "phase": "tests-final",
+          "inherited": [],
+          "introduced": []
+        }
+      },
+      {
+        "exitCode": 0,
+        "seconds": 176.29542799998308,
+        "warnings": 333,
+        "errors": 0,
+        "changedFileDiagnostics": [],
+        "inputsUnchanged": true,
+        "stagingPreserved": true,
+        "readmePreserved": true,
+        "referencesUnchanged": true,
+        "logSha256": "a69c8c2ce518ae79301cee541ed1136ff9591a471e9857583857fc408609a3d2",
+        "phase": "windows-app",
+        "diagnosticClassification": {
+          "phase": "windows-app",
+          "inherited": [],
+          "introduced": []
+        }
+      }
+    ],
+    "buildScope": "Portable qualified final CLI production; one S3358 test assertion was repaired and only tests rebuilt. Later GUI predicate repair was qualified by Windows; GUI is excluded from portable/tests projects, so those tests were not repeated.",
+    "tests": {
+      "tests": 62,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "new": 12,
+      "testSeconds": 1.91,
+      "executionReceipt": {
+        "exitCode": 0,
+        "seconds": 8.190135399985593,
+        "inputsUnchanged": true,
+        "inputs": [
+          {
+            "path": "src/NeversoftMultitool/CLI/AudioCommand.cs",
+            "sha256": "736aeb4ce2666229dd1355c55f0266f57df6b3dc47a8d8470d62324bd1493937"
+          },
+          {
+            "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs",
+            "sha256": "748fc4f07260ce2dd8b36f1c83c0148ea8ab48942159d0f9199b1a84c413abd3"
+          },
+          {
+            "path": "tests/NeversoftMultitool.Tests/CLI/AudioStreamingCommandTests.cs",
+            "sha256": "5fa39a4ca334f8ba320f644d1826f9df1ebe93943b9406ed8c0cd1c3ba021970"
+          }
+        ],
+        "logSha256": "2cd227dae19c8b8f0dc5f5335f8c6a11a7bce5f3287ec3d70e57547d2e41ec9a"
+      },
+      "xmlSha256": "0b1c84483123df5af16fad4f2080339d0be007943991993ee04f93bc722ca95b"
+    },
+    "allocationRegression": {
+      "route": "Warmed synchronous actual CLI with same-stem ADX/KAT inputs",
+      "encodedTailBytes": 8388608,
+      "observedCallerThreadAllocatedBytes": 144688,
+      "upperBoundBytes": 4194304,
+      "limits": "Fixture creation and source/output checks are outside measurement; this detects the removed caller array, not all-thread peak memory, frozen before/after throughput or decoded PCM limits."
+    },
+    "review": "Scoped review identified physical AT3 RIFF fallback regression; retaining original physical preparation resolved it. No remaining actionable changed-file findings. Existing GUI Task.Run/source leases remain.",
+    "closedLogs": [
+      {
+        "path": "TestOutput/nmt-audio-callers-20261011/portable.log.gz",
+        "originalBytes": 743361,
+        "compressedBytes": 24510,
+        "originalSha256": "e9957128bdf56fea76ed05e76bb9f7444d55162a892d920b5628cf7637635b8b",
+        "compressedSha256": "67edb15750efdc5e31772d6a12ca4f4950128a4fbe49930c93ed30510f04ee4a",
+        "losslessVerified": true
+      },
+      {
+        "path": "TestOutput/nmt-audio-callers-20261011/tests-final.log.gz",
+        "originalBytes": 499704,
+        "compressedBytes": 14797,
+        "originalSha256": "92779660349b4a231c1e3d8193239b02ea12ae962926ad817f82bcf1713a655e",
+        "compressedSha256": "e4ac0e5f304e4908a364e754e89dbd2a00139b8d2a6dbb2c36e19374b334405d",
+        "losslessVerified": true
+      },
+      {
+        "path": "TestOutput/nmt-audio-callers-20261011/tests.log.gz",
+        "originalBytes": 1773,
+        "compressedBytes": 781,
+        "originalSha256": "2cd227dae19c8b8f0dc5f5335f8c6a11a7bce5f3287ec3d70e57547d2e41ec9a",
+        "compressedSha256": "319dfb05da84525ec9b7d917895402c267d5b0521459fa7ef026963324d8a90b",
+        "losslessVerified": true
+      },
+      {
+        "path": "TestOutput/nmt-audio-callers-20261011/windows-app.log.gz",
+        "originalBytes": 241759,
+        "compressedBytes": 8887,
+        "originalSha256": "a69c8c2ce518ae79301cee541ed1136ff9591a471e9857583857fc408609a3d2",
+        "compressedSha256": "992cf38c3767d29976b2b021932a2147f96158d7c0f8004627f28f649d813ffc",
+        "losslessVerified": true
+      }
+    ],
+    "originalLogBytes": 1486597,
+    "compressedLogBytes": 48975
+  },
+  "preservation": {
+    "nmtIndexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "nmtReadmeSha256": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+    "sharedIndexSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "sharedReadmeSha256": "5af9d9625765e8c8685c02688bd44fe75019b19d208aa8b741148634db1ef6e1",
+    "peerSuffixSha256": "6ee14ce0d1fdd14bcfaa57d7914adf474e73f5fd3c3e464eef2465e10d077c56",
+    "pinUnchangedAndClean": true,
+    "inheritedChangesPreserved": true,
+    "newPayloadEvidenceCopies": 0
+  },
+  "remainingAcceptance": [
+    "Physical GUI AT3 complete preparation and codec fallback arrays; .ogg/mobile content probing arrays.",
+    "Native GUI interaction, source replacement/lifecycle and actual codec/platform acceptance.",
+    "Clean recursive restore/build/publish, Linux CLI and applicable macOS acceptance.",
+    "Inherited source reconciliation, deferred AWE/shared fidelity, BMT canonical handover, OTV and unfinished M1-M6/TB1-TB6/quality/licensing/release."
+  ],
+  "next": {
+    "candidate": "Mobile OGG/AMR/MP3 strict conversion/publication",
+    "claimed": false,
+    "direction": "Reuse exact existing recovered MP3 ranges, strict PCM16 publication/process drainage, original mobile errors/notices and 120-second deadline; pass cancellation and remove output-WAV array. Preserve the original encoded probe array until a separate streamed probe migration."
+  }
+}

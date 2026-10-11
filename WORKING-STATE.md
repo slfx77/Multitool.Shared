@@ -10,7 +10,26 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint — DFF thumbnail companion preparation (October 11):**
+**Current checkpoint — ordinary DDM bounded companion preparation:** Canonical
+NMT `d229f6cc` reuses the existing scoped DDX snapshot in `MeshModelParser.cs`;
+`DdmNativeSource.cs` retains the complete first-wins name catalog instead of unused
+encoded payload arrays. The source-model contract change is explicit. Original
+DDX admission and cursor closure precede LIT/material work; used decoded images
+remain document-owned. Full Release portable runtime314/0, App-only Windows334/0
+and final Tests-only620/0 pass;73 focused checks pass, including eight new cases
+and actual textured GLB readback after loose/archive input closure. Fixed committed
+sources and qualified references match the built payloads; zero changed-file
+findings remain. Initial test ambiguity and overload-order receipts are retained.
+Exact clean `7f043f9a`, Shared runtime and peer rendering ownership stay unchanged.
+The six source/test claims are released. Next implementation: collect existing
+failed mesh snapshot/cursor owners before preview, thumbnail and export error
+normalization, retiring them before their original source lease. That proposal is
+unapplied and unclaimed. Native/private-corpus/storage, platform, quality and
+M1-M6/TB1-TB6 acceptance remain open.
+[Evidence](docs/validation/nmt-ordinary-ddm-snapshot-20261011.json),
+[contract and limits](../NeversoftMultitool/docs/formats/ddm-companion-preparation.md).
+
+**Previous checkpoint — DFF thumbnail companion preparation (October 11):**
 Canonical NMT `dab86496` observes ordered companion searches and returned bytes
 through `MeshThumbnailIdentitySource.cs`, preserves resolution and the original
 archive fallback in `MeshCompanionResolver.cs`, and revises only the DFF cache

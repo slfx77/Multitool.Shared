@@ -8,18 +8,33 @@ application ownership. Oregon Trail follows Neversoft and Bethesda.
 
 ## Active source
 
-Canonical NMT `migration/foundation-pin`: `4ca18569`.
+Canonical NMT `migration/foundation-pin`: `5388fc68`.
 NMT recorded and working Shared pin: exact clean `37bf7f6b`, unchanged.
-Shared baseline for this slice: `fb12273b` (capability evidence record); no
+Shared baseline for this slice: `fcd401af` (archive discovery evidence record); no
 Shared runtime edit. Shared runtime edits belong in this canonical repository,
 not consumer submodule copies.
 
-The seven archive-video discovery source claims are released. No source edit or
-build is active. Next: select the remaining shared native presentation or operation
-gap from the current NMT route matrix, rather than repeating unaffected codec
-sweeps. No GUI interaction or BMT/pin/renderer/R6 edit is running.
+The seven archive discovery claims and single video status-display claim are
+released. No source edit/build is active. Next: continue remaining NMT common
+adoption from the current route matrix and batch deferred native archive/media/
+localization checks when desktop access is available. BMT canonical tool-tab
+handover remains pending; no BMT/pin/renderer/R6 claim or GUI interaction is active.
 
 ## Last verified component
+
+NMT `5388fc68`: video status cells, badges and full metadata reuse Audio/Bitmap
+catalog labels and Shared's existing refresh notifications. Pending remains blank
+in the table; status enums, source/checks/jobs/playback and CLI are unchanged.
+
+- One affected Full Windows build passes, 333 warnings/0 errors. Four shifted
+  findings match the preceding build; none introduced. Scoped WinUI review passes.
+- No mirrored tests or unchanged codec suites were run for this reversible
+  display change. Actual retained-row English/pseudo switching remains open.
+- The committed input and built application match; 18 references and inherited
+  staging/READMEs/pin/raw peer remain. Closed logs compress losslessly from
+  241,759 to 8,914 bytes; no payload copy.
+
+[Source-bound receipt](docs/validation/nmt-video-status-localization-20261011.json).
 
 NMT `4ca18569`: archive video discovery applies existing TGR/SMO gates through
 four/sixty-byte cursor reads. Unknown/forward SMO uses Shared's bounded snapshot;

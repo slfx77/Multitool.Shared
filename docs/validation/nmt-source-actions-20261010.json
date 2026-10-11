@@ -1,0 +1,142 @@
+{
+  "date": "2026-10-10",
+  "component": "Neversoft source-opening admission and source-identified navigation",
+  "sourceCommit": "9dfe0b26397ed56828de0c87b24ad1d68582bd61",
+  "exactSharedPin": "8719c12c711335a918504a75862d664400697902",
+  "implementation": "Committed",
+  "consumerIntegration": "Compiled in canonical NMT",
+  "acceptance": "Native interaction remains open",
+  "windowsReleaseFull": {
+    "warnings": 334,
+    "errors": 0,
+    "seconds": 211.5229215,
+    "buildReceipt": "TestOutput/nmt-source-actions-20261010/WindowsFullFinal.json",
+    "inputsUnchanged": true,
+    "referencesUnchanged": true,
+    "payload": {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+      "sha256": "d45c5875641cf1c7ff6cb8eba494796b018879704ceec00363935658c1b0628e"
+    }
+  },
+  "fixedInputs": [
+    {
+      "path": "src/NeversoftMultitool/App/ExploreWorkspace.cs",
+      "compiledSHA256": "d05b82991ec71a33a0c0f17129a427c51cad4fdefb8ce54d34a4c5d2110a41e3",
+      "committedBlobSHA256": "90884d1d19526865bffb35ddba158a0b6150ce299d79f1f743d29b0ff087082d"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/ExploreView.cs",
+      "compiledSHA256": "46904ba3353cc4ee88ed3820ac759ecf74c2927670b753335ee94f1c35439047",
+      "committedBlobSHA256": "9a048b3888e7330324c7f5967e3b02c0a094b571657bc8f748a072f51f2f655d"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/MainWindow.xaml.cs",
+      "compiledSHA256": "6a8a599e24b364d8f44d548ce33bc4a87182e9556c728a229d964fe097d8547f",
+      "committedBlobSHA256": "cf561d783fcb6259ab7c29905e24265819e6e2da11f4ba98ba90d928d6b9e0f7"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/IExploreSourceActions.cs",
+      "compiledSHA256": "9e708d4a9e3fcb82d3fbf24fc84c34f33138374651b04fbbab92849ab1190543",
+      "committedBlobSHA256": "04119d90af3bb2e3b9adf1bfd13762404368cc947c846a824555caeb7ebb3ceb"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/ExploreSourceRequest.cs",
+      "compiledSHA256": "16ef2f8ec09328a52d1a3902c2d30b83b5892b04c65e649b83ac9ac5826e0f64",
+      "committedBlobSHA256": "9a98c34a0a3b990251a5287aa3ad46a289a4aa7eb1ca0f1c5bc4c6b8d6ae01a1"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs",
+      "compiledSHA256": "c7acf63f620f638c807799896a6bd778a53f3ec6fd5d90718e1d224b88b59662",
+      "committedBlobSHA256": "bce887ee1ff24200ad93ced987d6bbd3bb4589dd066c6e21b34da7afcb0bf450"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTab.xaml.cs",
+      "compiledSHA256": "046458e270e51a15899f7e6d0856419e98970f5baaf3236a5c04aa4a76697503",
+      "committedBlobSHA256": "4c02556432f34821afea74abd7fe8da038737ff8d36ca38ef9df25d7182650f9"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/TextureTab.xaml.cs",
+      "compiledSHA256": "ee2d72b56bd54aab73c07831f60dd82179b2f5e67f2c6dc10e25c9f578d4f1b3",
+      "committedBlobSHA256": "c1dfc5fcd2d45215b0d4858978eb797ca7733795f867af36b07f4df19ac40747"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml.cs",
+      "compiledSHA256": "a1c9bdb5cdaddc7ff62790538ef5b9fdde257a6936f86101d7fc32149776db95",
+      "committedBlobSHA256": "ee9596d6951551f93e2a943161f4036a9707dafc4632da9b96ffa372d95c4e17"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/LevelsTab.xaml.cs",
+      "compiledSHA256": "e491fcc20bb3a287f272f2ea830d7d9ef72d9e67909cf477d666b1c22ec156b0",
+      "committedBlobSHA256": "6d95b87d49c9d8c756d3c54442dc94b89fbe064bcb4af801948861d24a6103cd"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/ScriptDecompilerTab.xaml.cs",
+      "compiledSHA256": "f24339e35788ae678815f7db6a0ffeeebf7cc949374c7ce6d1e4f0694b6367c8",
+      "committedBlobSHA256": "d9cdf52f4e0201705e065e00d6ce1fa8ee85524a4c39d4ecede783b75ca90032"
+    }
+  ],
+  "qualifiedReferences": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+      "sha256": "32258c61d56a7a9a9da7bd28814c3e75a52a80cbeb5f6e2eb8399459b13aeb33"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+      "sha256": "eb4d826a7b0a0cbd474a85ceb48796e9d3d4b2960ebe83109a549e754e28c658"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "8c297698ee8779bf08754cd583614b170a92d9b46251af0e68a5933415421d07"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "sha256": "971cc0b32006ad48ab616e00c3e67ac1ecd4a1a2ec46347ff0e2ce2b627c927f"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+      "sha256": "1748439c674ef39752c584dd4e19b17fcddb2f590b7b6765d84a323084a7bbbb"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+      "sha256": "97493baefab7c2cbc779d37eaef320ba4da44189e426478f8066396473379936"
+    }
+  ],
+  "scopedWarningSignatures": [
+    "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs: warning S6966: Await CancelAsync instead. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+    "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs: warning S4136: All 'LoadExploreFolderAsync' method overloads should be adjacent. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+    "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs: warning S8949: Pass the 'snapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+    "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs: warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+    "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs: warning S8949: Pass the 'this._conversionSnapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]"
+  ],
+  "introducedWarningSignatures": [],
+  "warningBaseline": "nmt-model-map-destinations-20261010/WindowsFullFinal.log.gz",
+  "review": "No introduced blocker in scoped source and final repair/navigation review. Existing workspace admission covers picker, adoption and leased continuation; exact returned snapshot prevents previous-source fallback. Source ownership clears before stale-adoption rejection. Owning window navigation retains original host/sidebar/status behavior.",
+  "initialBuild": {
+    "warnings": 336,
+    "errors": 0,
+    "buildReceipt": "TestOutput/nmt-source-actions-20261010/WindowsFull.json",
+    "repaired": "Introduced CS1587 on local-function XML comment replaced by a documented private predicate; final build also covers captured Levels-to-Models navigation."
+  },
+  "preserved": [
+    "Six source-opening panes borrow the same existing workspace exclusive operation; no parallel source, gate, session or navigation owner.",
+    "Original folder/archive filters, source-kind policy, scans and selected-file matching; source snapshots and leases retained through continuations.",
+    "Exact Shared runtime/catalog/pin and portable CLI unchanged. Independent rig/animation inputs retain separate ownership.",
+    "Inherited staging, README, unrelated source and raw peer mailbox section preserved."
+  ],
+  "repairs": [
+    "Caught source-open failure cannot satisfy Scripts selected-file continuation using the old snapshot.",
+    "Levels-to-Models navigation rejects mismatched, canceled, busy or closing source identities."
+  ],
+  "open": [
+    "Native picker/window ownership, dismissal, source replacement, selected-file focus, navigation, reentry and shutdown interaction.",
+    "Inherited post-publication cleanup/reentrant-close ownership edge and wider lifecycle acceptance; no complete recovery claim.",
+    "Separate character, skeleton, rig and animation input picker ownership and window-service adoption.",
+    "Full M1-M6/TB1-TB6, deferred AWE, fidelity, quality, platform and release readiness."
+  ],
+  "notRun": [
+    "GUI launch/input/capture",
+    "Unchanged portable tests",
+    "Restore/dependency builds",
+    "WSL/platform publishes"
+  ]
+}

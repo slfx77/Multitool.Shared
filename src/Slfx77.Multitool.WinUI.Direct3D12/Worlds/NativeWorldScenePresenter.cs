@@ -8,6 +8,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Inspection;
+using Slfx77.Multitool.Core.Lifetime;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Maps;
 using Slfx77.Multitool.Core.Models;
@@ -103,11 +104,13 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     private readonly List<(string Key, object?[] Arguments)> _notes = [];
     private readonly NativeWorldScenePresenterOptions _options;
     private readonly ToggleSwitch _pointSampling = new();
+    private readonly RetiredResourceDisposal _retiredInputs = new();
     private readonly Grid _root = new();
     private readonly StackPanel _settings = new() { Spacing = 8 };
     private readonly NativeSceneView _view = new();
     private NativeSceneAppearance? _appearance;
     private bool _bound;
+    private Exception? _cameraControlsFailure;
     private ICameraCollisionProvider? _collision;
     private WorldSceneModelComposer? _composition;
     private Task? _disposal;
@@ -286,19 +289,30 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     public event EventHandler? StateChanged;
 
     /// <summary>Retires the camera controls, the input and the native view, waiting for native retirement.</summary>
-    /// <returns>The same retirement for repeated calls, including any cleanup failure.</returns>
+    /// <returns>The current attempt while pending or successful; a failed attempt permits an explicit retry.</returns>
+    /// <remarks>
+    ///     Retries retain pending camera inputs. Camera-control disposal and lower-level native retirement failures
+    ///     remain reported when their owners cannot prove recovery; a retry does not establish native release.
+    /// </remarks>
     public ValueTask DisposeAsync()
     {
-        if (_disposal is not null) return new ValueTask(_disposal);
-        _disposed = true;
-        ++_operation;
-        _bound = false;
-        _ready = false;
-        _preparing = false;
-        SelectionChanged = null;
-        StateChanged = null;
-        _disposal = DisposeCoreAsync();
-        return new ValueTask(_disposal);
+        if (_disposal is { } current && (!current.IsCompleted || current.IsCompletedSuccessfully))
+            return new ValueTask(current);
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _disposal = completion.Task;
+        if (!_disposed)
+        {
+            _disposed = true;
+            ++_operation;
+            _bound = false;
+            _ready = false;
+            _preparing = false;
+            SelectionChanged = null;
+            StateChanged = null;
+        }
+
+        _ = CompleteDisposalAsync(completion);
+        return new ValueTask(completion.Task);
     }
 
     /// <inheritdoc />
@@ -618,16 +632,16 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     /// <returns>The input.</returns>
     private NativeSceneCameraInput EnsureInput(Vector3 worldUp)
     {
+        DrainRetiredInputs();
         var options = new NativeSceneCameraInputOptions(worldUp, WorldSceneCameraPlan.PolarMargin / 2,
             Math.PI - WorldSceneCameraPlan.PolarMargin / 2, _options.OrbitRadiansPerHeight,
             _options.WheelFactorPerDetent, _options.DragThresholdDip, true);
         if (_input is { } current && Vector3.Distance(_inputUp, options.WorldUp) <= 1e-6f) return current;
-        if (_input is { } previous)
+        if (_input is not null)
         {
-            previous.ClickRequested -= OnClick;
             _cameraControls.ClearBinding();
-            _input = null;
-            previous.Dispose();
+            RetireInput();
+            DrainRetiredInputs();
         }
 
         var input = new NativeSceneCameraInput(_view, options);
@@ -635,6 +649,28 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         _input = input;
         _inputUp = options.WorldUp;
         return input;
+    }
+
+    /// <summary>Transfers the current input before cleanup can fail or defer native capture release.</summary>
+    private void RetireInput()
+    {
+        if (_input is not { } input) return;
+        input.ClickRequested -= OnClick;
+        _retiredInputs.Add(() =>
+        {
+            input.Dispose();
+            if (input.HasPendingCleanup)
+                throw new InvalidOperationException("World scene camera input cleanup remains pending.");
+        }, "World scene camera input");
+        _input = null;
+    }
+
+    /// <summary>Retries already-retired inputs, rejecting replacement while any cleanup is still executing.</summary>
+    private void DrainRetiredInputs()
+    {
+        _retiredInputs.Dispose();
+        if (_retiredInputs.HasPending)
+            throw new InvalidOperationException("World scene camera input cleanup remains pending.");
     }
 
     /// <summary>Shows a selected placement as the native selection outline when the native picker's numbering is known.</summary>
@@ -1066,27 +1102,32 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         _view.StateChanged -= OnViewStateChanged;
         if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
         _localization = null;
+        if (_cameraControlsFailure is { } controlsFailure)
+        {
+            failures.Add(controlsFailure);
+        }
+        else
+        {
+            try
+            {
+                _cameraControls.Dispose();
+            }
+            catch (Exception failure)
+            {
+                // These controls mark themselves disposed before fallible native cleanup and cannot prove a retry.
+                _cameraControlsFailure = failure;
+                failures.Add(failure);
+            }
+        }
+
         try
         {
-            _cameraControls.Dispose();
+            RetireInput();
+            DrainRetiredInputs();
         }
         catch (Exception failure)
         {
             failures.Add(failure);
-        }
-
-        if (_input is { } input)
-        {
-            input.ClickRequested -= OnClick;
-            _input = null;
-            try
-            {
-                input.Dispose();
-            }
-            catch (Exception failure)
-            {
-                failures.Add(failure);
-            }
         }
 
         try
@@ -1099,5 +1140,20 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         }
 
         if (failures.Count != 0) throw new AggregateException("World scene presenter retirement failed.", failures);
+    }
+
+    /// <summary>Completes the already-published attempt without allowing cleanup callbacks to start a second drain.</summary>
+    /// <param name="completion">The current attempt retained by every concurrent or reentrant caller.</param>
+    private async Task CompleteDisposalAsync(TaskCompletionSource completion)
+    {
+        try
+        {
+            await DisposeCoreAsync();
+            completion.TrySetResult();
+        }
+        catch (Exception failure)
+        {
+            completion.TrySetException(failure);
+        }
     }
 }

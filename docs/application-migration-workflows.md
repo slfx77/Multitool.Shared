@@ -3776,20 +3776,22 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current migration (October 11)
 
-Current NMT `858a32eb` uses exact clean Shared `37bf7f6b`. Carved
-N64/GBA entry cursors reuse the existing bounded raw snapshot factory; array
-clones, ordinal errors, actual extents, occurrences, cancellation and source/lease
-owners remain.58 affected checks pass,27 new; Full portable928/0 and App-only
-Windows333/0 introduce no changed-file finding, with no gate rerun. Four committed
-built inputs and18 qualified references match. One warmed8 MiB opening allocates
-1,240bytes instead of8,388,696, taking11.942ms instead of2.085ms; bounded managed
-staging trades temporary disk and copy/hash latency, not complete memory/fidelity
-acceptance. Initial ROM materialization/carving and explicit array APIs remain.
-Native/storage-fault, BMT canonical handover, fidelity and full-program acceptance
-stay open. [Evidence](validation/nmt-carved-stream-20261011.json).
-[Active work](../WORKING-STATE.md). Next identified candidate: validated JAR entry
-streaming with original central-directory identity, length/CRC and limits; not
-claimed/applied. The preceding DS palette integration remains recorded at6252513a.
+Current NMT `ddd5cdcf` uses exact clean Shared `37bf7f6b`. JAR entry
+streams now reuse bounded generated snapshots and the existing owning cursor.
+One copy/CRC routine serves the retained array and captured paths. Original
+identity, limits, CRC/length errors, gate, membership and source ownership remain.
+All 82 affected checks pass, 13 new; the 11 original JAR regressions and 58
+raw/carved/file-stream cases affected by the factory change pass. Full portable
+928/0 and App-only Windows 333/0 introduce no scoped finding, with no gate rerun.
+Four committed built inputs and 18 references match. Current warmed 8 MiB JAR
+paths allocate 1,808 versus 8,389,096 bytes and take 15.500 versus 9.443 ms; this
+is not frozen pre-change, peak-memory or complete performance evidence. Original
+extraction, public arrays and nested buffering remain explicit. Native/storage,
+wider corpus/platform, BMT handover and full-program acceptance stay open.
+[Evidence](validation/nmt-jar-stream-20261011.json).
+[Active work](../WORKING-STATE.md). Review remaining public extraction and encoded
+media fallbacks before the next claim; no new candidate is active. Earlier DS and
+carved integrations retain their source-bound receipts below.
 
 #### Current route dispositions
 
@@ -3806,7 +3808,7 @@ The application handoff links here rather than maintaining another current plan.
 | Video | Shared native playback/posters/fallback ownership; application STR/VID1 codecs and operations; capacity-aware VID1 readiness and reused validated audio metadata | Malformed-XA compatibility buffering and codec fidelity | First frame, A/V timing, track/seek, replacement and drainage remain open |
 | Models | Shared browser/native host/inspection/jobs; portable GBA clips, staged Viewer GLBs and combined-output receipts | Richer materials/animation, within-clip accounting and actor appearance retain explicit adapter work | Native conversions/picking/thumbnails and animated GLB/Blender fidelity remain open |
 | Maps / Levels | Shared 2D layers, native world/inspection/camera presentation and source navigation | Unsupported world semantics and game rendering extensions retain compatibility | Picking/reveal, camera/focus continuity and source replacement remain open |
-| Archive / Unpack | Shared independent window services/search/progress and retained application operations | JAR and other buffered/public eager adapters; initial ROM/carver memory and extraction limits | Independent inputs, loaded cancellation/localization and storage-fault coverage remain open |
+| Archive / Unpack | Shared independent window services/search/progress and retained application operations | Public extraction and other eager adapters; initial ROM/carver memory and extraction limits | Independent inputs, loaded cancellation/localization and storage-fault coverage remain open |
 | Hash Reviewer | Shared BrowserWorkspace and image presentation; original candidate/search/paging adapters | No additional generic layout owner identified in this bounded review | Resize, focus, collapse during decode, language, theme and DPI remain open |
 | Quality / Release | Scoped source-bound checks and preserved Git checkpoints | Inherited-input reconciliation, dependency/licensing, callable reviews, graphs, duplicate/analyzer remediation | Clean recursive locked builds/publishes, Linux binaries and applicable macOS checks remain open |
 
@@ -3819,6 +3821,7 @@ M1-M6, TB1-TB6, deferred AWE acceptance and shared fidelity remain active.
 
 | Component | Implementation | Consumer integration | Acceptance |
 | --- | --- | --- | --- |
+| Validated JAR member streams | Shared generated snapshots and existing owning cursor; one copy/CRC and capture/retirement implementation | NMT ddd5cdcf, exact clean 37bf7f6b; original identity, limits, errors, gate and source/lease ownership remain | 82 passes, 13 new; all 11 original JAR and 58 affected stream regressions pass. Full portable 928/0 and Windows 333/0 have no scoped findings or rerun. Current array/snapshot allocation observations retain disk/decoder costs; extraction and other eager paths remain. Native, storage, broader corpus/platform/quality/release stay open. [Evidence](validation/nmt-jar-stream-20261011.json). |
 | Carved N64/GBA entry streams | Existing Shared bounded snapshot and borrowed-memory reader; one raw factory reused with buffered entries | NMT858a32eb, exact clean37bf7f6b; array copies, ordinal/extent/occurrence, logical seek, cancellation and one source owner remain |58 passes,27 new; Full portable928/0 and Windows333/0 have no scoped findings; no rerun. One warmed8 MiB observation reduces managed allocation while increasing copy/hash time; temporary disk remains O(N). Original carver/corpus sweeps unmodified/not repeated. Native/storage-fault, wider buffering, quality/platform/release remain open. [Evidence](validation/nmt-carved-stream-20261011.json). |
 | Specialized CLI retained outputs | Existing per-writer observer/reporter in placed/standalone DDM, authored PSP archives and PS2 worldzones; one extracted test console helper | NMT1aeafe95, exact clean37bf7f6b; original verbose/errors, counts/exits, companions, all-level continuation and source disposal stay |77 affected passes, eight new; one old Blender smoke skip.32 actual Khronos zero-issue validations. Full portable928/0 and App-only Windows333/0, zero scoped findings; no rerun. Original worldzone regression/fixture and18 references unchanged; seven built inputs match. Native/fidelity, clean platforms/publishes and global quality/licensing remain open. [Evidence](validation/nmt-specialized-retained-20261011.json) |
 | Common batch CLI retained outputs | Existing synchronous publication observer and one reporter; per-input copied paths; original planners/dispatchers stay | NMTa22c4568, exact37bf7f6b; seven ExportFiles consumers; continuation, relative/mirrored paths, counts/errors/exit/cancellation preserved | Combined latest58 passes/one old Blender skip, eight new cases and19 Khronos zero-issue outputs. Invalid old positive layout fixture corrected; success assertions and strict malformed rejection retained. Initial portable936/0 with eight test findings repaired; final Tests-only620/0 and Windows333/0 have zero scoped findings.18 unchanged references and committed source correspondence. Specialized adapters are qualified in the newer row above; native/global acceptance remains open. [Evidence](validation/nmt-mesh-batch-retained-20261011.json) |

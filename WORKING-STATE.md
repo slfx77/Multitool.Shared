@@ -10,7 +10,30 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint - NMT carved-entry streaming:** NMT `858a32eb`
+**Current checkpoint - NMT validated JAR entry streaming:** NMT `ddd5cdcf`
+uses exact clean Shared `37bf7f6b`, unchanged. JAR member streams reuse Shared's
+bounded generated snapshot and the existing owning cursor. One copy/CRC routine
+serves the preserved array API and captured cursor. Original member identity,
+limits, CRC/length errors, gate, membership and source/lease ownership remain.
+All 82 affected checks pass, including 13 new cases and all 11 original JAR
+regressions. The 58 raw/carved/file-stream cases repeat because their capture
+factory changed. Full portable 928/0 and App-only Windows 333/0 introduce no
+changed-file findings; no gate rerun was needed. Four committed built inputs and
+18 qualified references match; inherited indexes, READMEs, pin and raw peer
+suffix are preserved. One warmed 8 MiB JAR opening allocates 1,808 bytes versus
+8,389,096 through the retained current array API, taking 15.500 ms versus 9.443 ms.
+These are current-path observations, not frozen before/after or peak-memory
+measurements. Temporary disk, full validation and external decoder costs remain.
+Three closed logs compress losslessly from 985,986 to 34,013 bytes.
+[Source-bound evidence](docs/validation/nmt-jar-stream-20261011.json).
+Next: review public extraction and encoded media fallback gaps against the current
+matrix before claiming files. No next source claim is active. Native browsing,
+storage faults, broader corpus/platform, deferred AWE/fidelity/BMT canonical
+handover/OTV and full M1-M6/TB1-TB6/quality/licensing/release remain open.
+No Shared runtime/pin/peer/R6, GUI/GPU/WSL, routine backup/clone/worktree/corpus
+copy or publication change.
+
+**Previous checkpoint - NMT carved-entry streaming:** NMT `858a32eb`
 uses exact clean Shared `37bf7f6b`, unchanged. Carved N64/GBA OpenRead reuses the
 existing bounded raw capture factory, now shared with BufferArchiveFileSystem.
 Array clones, original ordinal errors, actual extents, occurrences, logical seek,
@@ -24,8 +47,8 @@ it is not a peak-memory or complete performance claim. Four committed built
 inputs and18 qualified references match; inherited indexes/READMEs/pin/raw peer
 suffix remain. Three closed logs compress losslessly985,629 to33,323bytes.
 [Source-bound evidence](docs/validation/nmt-carved-stream-20261011.json).
-Next identified gap: JAR validated entry streaming, preserving central-directory
-identity, member limits, length and CRC. This candidate is not claimed/applied.
+The successor checkpoint above integrates validated JAR member streaming; the
+original extraction and other eager paths remain explicit.
 Native browsing/storage-fault, deferred AWE/fidelity/BMT canonical handover/OTV
 and full M1-M6/TB1-TB6/quality/licensing/platform/release remain open. No Shared
 runtime/pin/peer/R6, GUI/GPU/WSL, routine backup/clone/worktree or publication change.

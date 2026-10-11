@@ -10,7 +10,7 @@ Oregon Trail follows the applicable application passes.
 
 Canonical NMT `migration/foundation-pin`: `38373dab`.
 Recorded and clean working Shared pin: `9a15962e`; runtime source unchanged.
-GOB source/test/handoff claims are ready for release; no runtime edit or heavy gate
+GOB source/test/handoff claims are released; no runtime edit or heavy gate
 is active. No BMT/renderer/R6 source or pin claim. Next: review the remaining NMT
 common workflow dispositions and actual operation registration before claiming
 another coherent implementation slice. Native GUI acceptance stays deferred.

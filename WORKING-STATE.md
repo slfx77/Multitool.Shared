@@ -10,7 +10,23 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint - NMT GBA export outcomes:** NMT `26fa5974` retains exact
+**Current checkpoint - Hash Reviewer shared layout:** NMT `15cd69bf`
+uses exact clean Shared `37bf7f6b`. Existing BrowserWorkspace owns its rounded
+image/candidate panels, splitter, collapse, keyboard and session-only layout.
+Original300-pixel initial image width, all22 named controls/four existing automation
+IDs and candidate ranking/search/paging/manual/dictionary/session behavior stay.
+Collapsing invalidates/cancels existing preview work; expansion reloads only the
+current hash. Borrowed localization and independent layout retirement preserve
+original worker ownership and the first cleanup failure. App-only Full Windows
+334/0, zero changed-file findings; fixed committed inputs and18 unchanged qualified
+references. Native resize/focus/collapse-during-decode/language/theme/DPI acceptance
+remains deferred. Two claims released; staging/README/source/other pins preserved.
+[Evidence](docs/validation/nmt-hash-reviewer-layout-20261011.json).
+Next: GBA Viewer GLB publication uses the existing Shared staged writer, preserving
+prior destinations across incomplete writes and confirmed results after cancellation.
+Combined GLB/Blender within-clip partial publication remains a separate gap.
+
+**Previous checkpoint - NMT GBA export outcomes:** NMT `26fa5974` retains exact
 clean Shared `37bf7f6b`. GUI and CLI execute one portable application clip operation
 with their original Viewer/Interchange intent, static poses, stems, filenames and
 writer/helper policy. Existing Shared sequencing captures skipped clips, confirmed

@@ -1,0 +1,144 @@
+{
+  "date": "2026-10-11",
+  "scope": "NMT Hash Reviewer shared native layout",
+  "nmtCommit": "15cd69bf062f5faea1b4f7607fc1e68201969c64",
+  "sharedRuntimeCommit": "37bf7f6b376cf96b230a7b570daa237fd82b68bc",
+  "sourceMatchesCommittedBuild": true,
+  "source": [
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/HashReviewerTab.xaml",
+      "sha256": "69499725b7d052a0a85cb8e8fdc23138e6bd6ccf4dfbe362a7498991f58238e5"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/HashReviewerTab.xaml.cs",
+      "sha256": "8d2adea0d2e4ec7704c23efba03aab3a8758a6a540489dd837509eaadd73dd77"
+    }
+  ],
+  "unchangedQualifiedReferences": [
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+      "sha256": "05c4de1e518cffb09fd6eb10b9bb53dd2753c5d76d28f5225c71a7fe92f96085"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "21307082f31dbfeefff73d6fe9a7b65c1d483cad721b798c8f323c2ced11687a"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "21307082f31dbfeefff73d6fe9a7b65c1d483cad721b798c8f323c2ced11687a"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.dll",
+      "sha256": "05c4de1e518cffb09fd6eb10b9bb53dd2753c5d76d28f5225c71a7fe92f96085"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "21307082f31dbfeefff73d6fe9a7b65c1d483cad721b798c8f323c2ced11687a"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.dll",
+      "sha256": "0e7fb7829315d8789b45fcd26e46346738ee97ff06c1cd7a6f66ca347c77a960"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.dll",
+      "sha256": "05c4de1e518cffb09fd6eb10b9bb53dd2753c5d76d28f5225c71a7fe92f96085"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "21307082f31dbfeefff73d6fe9a7b65c1d483cad721b798c8f323c2ced11687a"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "sha256": "c5556c5ca759ab7c07e734656d2d8464a93bb417d3509ce6be62aac3ac1d0a2f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+      "sha256": "7ec9cbbae11b7fa94b08268caa4d759239e045d7ea8d13dd01292576f5e21e99"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.dll",
+      "sha256": "0e7fb7829315d8789b45fcd26e46346738ee97ff06c1cd7a6f66ca347c77a960"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12.Shaders\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12.Shaders\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+      "sha256": "7ec9cbbae11b7fa94b08268caa4d759239e045d7ea8d13dd01292576f5e21e99"
+    }
+  ],
+  "staticPreservation": {
+    "retainedNamedControls": 22,
+    "retainedAutomationIds": 4,
+    "sourceHashes": {
+      "src\\NeversoftMultitool\\App\\Tabs\\HashReviewerTab.xaml": "69499725b7d052a0a85cb8e8fdc23138e6bd6ccf4dfbe362a7498991f58238e5",
+      "src\\NeversoftMultitool\\App\\Tabs\\HashReviewerTab.xaml.cs": "8d2adea0d2e4ec7704c23efba03aab3a8758a6a540489dd837509eaadd73dd77"
+    },
+    "nativeInteraction": "not performed"
+  },
+  "behavior": [
+    "Existing BrowserWorkspace replaces fixed original preview/candidate wrapper; rounded cards, splitter, collapse, keyboard and session-only width/state come from Shared",
+    "Original300-pixel initial image panel; central candidates noncollapsible, no inspector",
+    "All candidate ranking/search/paging/manual acceptance/dictionary/session and source/status workers remain",
+    "Collapsed image invalidates/cancels existing preview; expanded image reloads current original row without resetting candidate state; stale/hidden publications rejected",
+    "Borrowed live window localization; listener detached and independent layout retirement retains first failure across shutdown retries"
+  ],
+  "build": {
+    "exitCode": 0,
+    "seconds": 186.34496980003314,
+    "head": "26fa597441d0e319f436d508948dadb5cc9cbbcf",
+    "pin": "37bf7f6b376cf96b230a7b570daa237fd82b68bc",
+    "inputsUnchanged": true,
+    "changedInputs": [],
+    "preserved": true,
+    "warnings": 334,
+    "errors": 0,
+    "changedFileDiagnostics": [],
+    "logSha256": "c6ae3c85c189e55f9c7607dca2903a2d5c315c83418229357296822d52f13d61"
+  },
+  "review": "Scoped WinUI/design review found no introduced binding/lifecycle blocker; existing Shared control and Toolkit sample used",
+  "nativeInteraction": "not performed; resizing, focus, collapse during decoding, localization, theme/DPI and shutdown acceptance remain open",
+  "tests": "No redundant portable suite or mirrored tests for this UI-only extraction; Shared implementations unchanged",
+  "preserved": {
+    "stagedDiffSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "readmeSha256": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+    "otherPins": "untouched"
+  },
+  "closedLogCompression": [
+    {
+      "path": "windows-app.log",
+      "sha256": "c6ae3c85c189e55f9c7607dca2903a2d5c315c83418229357296822d52f13d61",
+      "bytes": 242491,
+      "compressedBytes": 8726
+    },
+    {
+      "path": "windows-app.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "compressedBytes": 20
+    }
+  ],
+  "next": "Replace Viewer GBA direct GLB publication with existing Shared staged publication; combined-writer within-clip outcomes remain separate",
+  "fullPlan": "M1-M6/TB1-TB6, deferred AWE, native/fidelity/dependency/platform/quality/licensing/release remain open"
+}

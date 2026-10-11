@@ -1,0 +1,456 @@
+{
+  "date": "2026-10-11",
+  "component": "Resolved scene input diagnostics and NMT preview adoption",
+  "sharedSourceCommit": "42cdb1d3a2e52e244a401fffc9c001d8358f3a7a",
+  "consumerSourceCommit": "9bd5e8271635ce3788184f396c4774b7857c0ac0",
+  "recordedAndWorkingSharedPin": "42cdb1d3a2e52e244a401fffc9c001d8358f3a7a",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInput.cs",
+      "sha256": "247cacc484ea00beeeebf156fad585f21cd5cb3035794b44454b6dc1fd795cfb",
+      "gitBlobSHA256": "247cacc484ea00beeeebf156fad585f21cd5cb3035794b44454b6dc1fd795cfb",
+      "exactByteMatch": true,
+      "matchAfterCheckoutLineEndingNormalization": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInputRetirement.cs",
+      "sha256": "9691c90025e75806d82c287efe57a56575fc8b1e1ef28f5d2271aacdfa4098d6",
+      "gitBlobSHA256": "9691c90025e75806d82c287efe57a56575fc8b1e1ef28f5d2271aacdfa4098d6",
+      "exactByteMatch": true,
+      "matchAfterCheckoutLineEndingNormalization": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneController.cs",
+      "sha256": "001a74c049c4fe30629fc6bb7db1d2c6f2ce84c78cfe81d0ef256862179f8512",
+      "gitBlobSHA256": "001a74c049c4fe30629fc6bb7db1d2c6f2ce84c78cfe81d0ef256862179f8512",
+      "exactByteMatch": true,
+      "matchAfterCheckoutLineEndingNormalization": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneView.cs",
+      "sha256": "bb6f4d6340f88fb42255fc9d3b2812e35abeb65d6e6742a7f6c13d633d4d5a83",
+      "gitBlobSHA256": "bb6f4d6340f88fb42255fc9d3b2812e35abeb65d6e6742a7f6c13d633d4d5a83",
+      "exactByteMatch": true,
+      "matchAfterCheckoutLineEndingNormalization": true
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/NativeSceneInputRetirementTests.cs",
+      "sha256": "6184b507999745320775d56133531d9dd75910b29542c5aad4446c08d088f1f5",
+      "gitBlobSHA256": "6184b507999745320775d56133531d9dd75910b29542c5aad4446c08d088f1f5",
+      "exactByteMatch": true,
+      "matchAfterCheckoutLineEndingNormalization": true
+    }
+  ],
+  "consumerSources": [
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabPreview.cs",
+      "sha256": "c289423f53933126d406ac829a2edfde4b9985eb5ccb28a81f177dcd9d757a78",
+      "gitBlobSHA256": "09ca281355c0fc88eafb0d758c061054f02b0c74a574164fb3d9c5c51751263e",
+      "exactByteMatch": false,
+      "matchAfterCheckoutLineEndingNormalization": true
+    }
+  ],
+  "implementation": "Successful exact claimed input release resolves only its historical typed failure. Mixed/unknown/canceled/control and active request failures remain blockers. Original tasks/errors stay observable; staging rechecks actual resolution.",
+  "consumerIntegration": "NMT drains real workers and model/world native owners before pruning resolved retirement tasks; all dependent source-release gates remain. Canonical source adopted through local fetch; no other pins moved.",
+  "acceptance": "48 Shared linked-source checks and45 NMT checks, including one real archive case and unchanged CLI worldzone exit1/empty-output-directory regression. Actual controller/GPU/GUI interaction, platform/publish and release readiness remain open.",
+  "builds": [
+    {
+      "path": "TestOutput/nmt-resolved-scene-cleanup-20261011/ResolvedSceneAssemblyFull.json",
+      "sha256": "e0218c58cfebb84f6d250e357d30521f64b594e8953e225dc675c00c2b05c652",
+      "seconds": 121.2262129,
+      "warnings": 649,
+      "errors": 0,
+      "payloads": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "sha256": "03d16b0644ab13609e89d4ddc72a282e6f212d659c623492ab6fcd992c8adbe7"
+      },
+      "projectReferenceBuildEnabled": null,
+      "sourcesAndPinsUnchanged": true
+    },
+    {
+      "path": "TestOutput/nmt-resolved-scene-cleanup-20261011/ResolvedSceneTestsFull.json",
+      "sha256": "90d1b453cd6629923b4e8532f85cf6833988dcaa3e52243087dfc7a06491c015",
+      "seconds": 25.1085433,
+      "warnings": 46,
+      "errors": 0,
+      "payloads": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.WinUI.Direct3D12.Tests\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.WinUI.Direct3D12.Tests.dll",
+        "sha256": "24084a356d5eecb2399d4e1305491373a1b4d5a4ec57486c9c22682a3713a71c"
+      },
+      "projectReferenceBuildEnabled": null,
+      "sourcesAndPinsUnchanged": true
+    },
+    {
+      "path": "TestOutput/nmt-resolved-scene-cleanup-20261011/NmtPortableRuntimeFullAttempt1.json",
+      "sha256": "a5178ed834fb28855244cb2fae2cef983f3201dc5da6cc31f2fcdc44612fb955",
+      "seconds": 223.275453,
+      "warnings": 747,
+      "errors": 0,
+      "payloads": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0\\NeversoftMultitool.dll",
+          "sha256": "0cb834d0caa0d15fe97ebd75e31aa9412e5987c3d2d51263f5d8491f93ebb4a3"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "sha256": "1799b14c871da6bb7be19a38fcda3e989467d2e41b8cd3c63d8db3125fb555e3"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+          "sha256": "61e9d78b9e4108e91fb29f0dafb6f2501f7b1e5f835d13885f71da99d69359a7"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+          "sha256": "a9167e87f6b7f037dc5edaee269fee11cf3b01007f24c2cf0bad0e48b0426775"
+        }
+      ],
+      "projectReferenceBuildEnabled": true,
+      "sourcesAndPinsUnchanged": true
+    },
+    {
+      "path": "TestOutput/nmt-resolved-scene-cleanup-20261011/NmtPortableTestsFullAttempt1.json",
+      "sha256": "283ff79f906aa449810661953e9df9a3618c8a75e1ea21d11f59b6e9ef2bd9f8",
+      "seconds": 131.2660925,
+      "warnings": 620,
+      "errors": 0,
+      "payloads": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\x64\\Release\\net10.0\\NeversoftMultitool.dll",
+          "sha256": "0cb834d0caa0d15fe97ebd75e31aa9412e5987c3d2d51263f5d8491f93ebb4a3"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\x64\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+          "sha256": "31815c0c0cf7a4732cbf2d363ff51d1416be2e0f8faf5a5a23b8242a62e51a30"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "sha256": "1799b14c871da6bb7be19a38fcda3e989467d2e41b8cd3c63d8db3125fb555e3"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+          "sha256": "61e9d78b9e4108e91fb29f0dafb6f2501f7b1e5f835d13885f71da99d69359a7"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+          "sha256": "a9167e87f6b7f037dc5edaee269fee11cf3b01007f24c2cf0bad0e48b0426775"
+        }
+      ],
+      "projectReferenceBuildEnabled": false,
+      "sourcesAndPinsUnchanged": true
+    },
+    {
+      "path": "TestOutput/nmt-resolved-scene-cleanup-20261011/NmtWindowsFullAttempt1.json",
+      "sha256": "be086b5177774bf706983ffe6091d42be9c0aae6ddc2b8f1453bd1733a7723f0",
+      "seconds": 322.9260229,
+      "warnings": 546,
+      "errors": 0,
+      "payloads": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+          "sha256": "e5f69a9db3ebd5e61c9235cd916d8d531f95328ba4b73f45fd7431cea00bf596"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+          "sha256": "1799b14c871da6bb7be19a38fcda3e989467d2e41b8cd3c63d8db3125fb555e3"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+          "sha256": "61e9d78b9e4108e91fb29f0dafb6f2501f7b1e5f835d13885f71da99d69359a7"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+          "sha256": "a9167e87f6b7f037dc5edaee269fee11cf3b01007f24c2cf0bad0e48b0426775"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+          "sha256": "4e5e4fe51ad3aedc6e99ddf0c0b146612acdd47b8c2fb59742467f75af510159"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+          "sha256": "12ad94ff0eead530fb786a5fd52916ca4dfa54782cd241f15f622a3d9931eefb"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+          "sha256": "df64d25be02eb345d6055e0e13bc59dda3d14a3d8d65308509458f63f3893e6e"
+        }
+      ],
+      "projectReferenceBuildEnabled": true,
+      "sourcesAndPinsUnchanged": true
+    },
+    {
+      "path": "TestOutput/nmt-resolved-scene-cleanup-20261011/NmtWindowsAppFullFinalAttempt1.json",
+      "sha256": "32f4540d31a2f4bab22fd16bfa93882de848c1d76ef50a4a903f7d99e98db09e",
+      "seconds": 242.2910872,
+      "warnings": 334,
+      "errors": 0,
+      "payloads": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+          "sha256": "d5a6af158f122057fe174466592524d04a701cd24c226f52cef5c1c47cc471b4"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+          "sha256": "1799b14c871da6bb7be19a38fcda3e989467d2e41b8cd3c63d8db3125fb555e3"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+          "sha256": "61e9d78b9e4108e91fb29f0dafb6f2501f7b1e5f835d13885f71da99d69359a7"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+          "sha256": "a9167e87f6b7f037dc5edaee269fee11cf3b01007f24c2cf0bad0e48b0426775"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+          "sha256": "4e5e4fe51ad3aedc6e99ddf0c0b146612acdd47b8c2fb59742467f75af510159"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+          "sha256": "12ad94ff0eead530fb786a5fd52916ca4dfa54782cd241f15f622a3d9931eefb"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+          "sha256": "df64d25be02eb345d6055e0e13bc59dda3d14a3d8d65308509458f63f3893e6e"
+        }
+      ],
+      "projectReferenceBuildEnabled": false,
+      "sourcesAndPinsUnchanged": true
+    }
+  ],
+  "checks": [
+    {
+      "path": "TestOutput/nmt-resolved-scene-cleanup-20261011/ResolvedSceneInputRetirement.json",
+      "sha256": "7dd47bec6b7377b9ac6a7551d10272c395806b88de2bad0813a67600f02ae01d",
+      "scope": "Shared actual linked input contracts; no GPU/controller execution",
+      "total": 19,
+      "failed": 0,
+      "succeeded": 19,
+      "skipped": 0
+    },
+    {
+      "path": "TestOutput/nmt-resolved-scene-cleanup-20261011/ResolvedSceneInputRetry.json",
+      "sha256": "14e33ba45e49c98fc84b43ce66eda2f236aed3cb66f83ff4e58723f93c577937",
+      "scope": "Shared actual linked input contracts; no GPU/controller execution",
+      "total": 8,
+      "failed": 0,
+      "succeeded": 8,
+      "skipped": 0
+    },
+    {
+      "path": "TestOutput/nmt-resolved-scene-cleanup-20261011/ResolvedSceneInput.json",
+      "sha256": "8151d024efebe687b0c04dd15b4c7fb179dd5d59bdaf2d780976268cfc22a1b1",
+      "scope": "Shared actual linked input contracts; no GPU/controller execution",
+      "total": 21,
+      "failed": 0,
+      "succeeded": 21,
+      "skipped": 0
+    },
+    {
+      "path": "TestOutput/nmt-resolved-scene-cleanup-20261011/AssetInputRetirementTestsAttempt2.json",
+      "sha256": "4c9d72927affde721a9008d27788b4421948fc0e0c27c2f37e0d7c1b445a3da9",
+      "scope": "AssetInputRetirementTests",
+      "total": 5,
+      "succeeded": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "path": "TestOutput/nmt-resolved-scene-cleanup-20261011/AudioConversionOperationTestsAttempt2.json",
+      "sha256": "286947ef14f5aabb59cc088af6b11d9872765d7659a15348c19e8236c5589878",
+      "scope": "AudioConversionOperationTests",
+      "total": 11,
+      "succeeded": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "path": "TestOutput/nmt-resolved-scene-cleanup-20261011/AudioSourceRetirementTestsAttempt2.json",
+      "sha256": "a28f60031f4d0efdac758cababb2fabd4ad370f6005a2471446394ff8a9a1ccc",
+      "scope": "AudioSourceRetirementTests",
+      "total": 6,
+      "succeeded": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "path": "TestOutput/nmt-resolved-scene-cleanup-20261011/DdmWorldDocumentSourceTestsAttempt2.json",
+      "sha256": "4b7283cd9af522b3f9dbf89d3a52113a8d637123ff56efbf216516f4b63a8654",
+      "scope": "DdmWorldDocumentSourceTests",
+      "total": 8,
+      "succeeded": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "path": "TestOutput/nmt-resolved-scene-cleanup-20261011/MeshConversionRetirementTestsAttempt2.json",
+      "sha256": "592c3e0da034c778897230529fdcdfad82ddcbbab01ad856542184867177fee3",
+      "scope": "MeshConversionRetirementTests",
+      "total": 3,
+      "succeeded": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "path": "TestOutput/nmt-resolved-scene-cleanup-20261011/MeshExportInputRetirementTestsAttempt2.json",
+      "sha256": "714ea751e4c271762746be050df5ae693586f6a73946802418c63893cd20bd16",
+      "scope": "MeshExportInputRetirementTests",
+      "total": 4,
+      "succeeded": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "path": "TestOutput/nmt-resolved-scene-cleanup-20261011/ThawWorldzoneArchiveOwnerPreludeTestsAttempt2.json",
+      "sha256": "72369646b64516f74dee824b9c2614ca96dc9ec6fbd4497a65480e295e12e1ca",
+      "scope": "ThawWorldzoneArchiveOwnerPreludeTests",
+      "total": 1,
+      "succeeded": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "path": "TestOutput/nmt-resolved-scene-cleanup-20261011/VideoConversionOperationTestsAttempt2.json",
+      "sha256": "8e8d21726ddb2dd798b4256ac56616660851994db1320b37ed48b66c95992465",
+      "scope": "VideoConversionOperationTests",
+      "total": 6,
+      "succeeded": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "path": "TestOutput/nmt-resolved-scene-cleanup-20261011/Ps2SceneCommandTestsAttempt1.json",
+      "sha256": "007ad858c00e1134932150edb11fc34476c213c5ab2501b2b1331daff76b4086",
+      "scope": "Ps2SceneCommandTests",
+      "total": 1,
+      "succeeded": 1,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "passed": 93,
+  "failed": 0,
+  "skipped": 0,
+  "scopedReview": {
+    "sharedIntroducedDiagnosticSignatures": [],
+    "sharedExistingSignatureCount": 10,
+    "consumerFinalChangedFileFindings": [],
+    "initialIDE0011": "New preview guard needed braces; final application-only Full build qualifies the corrected source against unchanged runtime and compiler references.",
+    "winuiReview": "No introduced blocker in owned lifecycle code. No XAML/navigation/appearance change. Inherited cancellation/control/event-detachment limitations remain.",
+    "complexity": [
+      {
+        "callable": "NativeSceneInput.IsSourceReleaseComplete",
+        "time": "O(1) excluding lock contention",
+        "space": "O(1)"
+      },
+      {
+        "callable": "IsResolvedFailure / IsResolvedSourceCleanupFailure",
+        "time": "O(V+E) expected, exception nodes/edges",
+        "space": "O(V+E)"
+      },
+      {
+        "callable": "ContainsCleanupFailure / DrainPreparationTailAsync",
+        "time": "O(V+E+V*R) expected; R retained request sets",
+        "space": "O(V+E)",
+        "externalCosts": "Prior task completion, UI dispatch, lock contention"
+      },
+      {
+        "callable": "RemoveResolvedSourceFailures",
+        "time": "O(F+T+sum(V+E)) expected; F failures/T retirement tasks",
+        "space": "O(T+largest exception graph)",
+        "externalCosts": "Native snapshot and existing worker/native/source retirement"
+      }
+    ],
+    "assumptions": "Reference identity hash operations average O(1); finite graphs; source hashes above conservatively invalidate scoped reviews on any file change. Full callable review coverage remains incomplete."
+  },
+  "initialAttempts": [
+    "JUnit filename rejected before test execution; corrected driver uses leaf filename plus results directory. Original receipt/script retained.",
+    "Final-App driver metadata-name preflight rejected before a build; corrected version checks projectReferenceBuildEnabled. Original driver retained."
+  ],
+  "preservation": {
+    "nmtStagedDiffSHA256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "nmtREADMEsha256": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+    "sharedREADMEsha256": "5af9d9625765e8c8685c02688bd44fe75019b19d208aa8b741148634db1ef6e1",
+    "oldPinReference": "refs/multitool/checkpoints/nmt-7f043f9a",
+    "oldPin": "7f043f9a6e3964c86db6611feeb21b2505978022",
+    "guiGpuWslPublicPushOrRoutineBackupCopies": false
+  },
+  "remaining": [
+    "Actual native source replacement/retry/reentry/shutdown and navigation acceptance",
+    "Unrelated cancellation/control/unknown failures remain source-retention blockers",
+    "Image dependency advisories and upgrade license-enforcement compatibility review",
+    "Clean recursive/platform publishes, global quality/licensing/release, all remaining M1-M6/TB1-TB6"
+  ],
+  "dependencyAdvisories": [
+    "https://github.com/advisories/GHSA-gwg2-r3hj-4w44",
+    "https://github.com/advisories/GHSA-j3p4-wp97-rph4",
+    "https://github.com/advisories/GHSA-j9gm-c75j-xc9q",
+    "https://github.com/advisories/GHSA-jjfr-hcj7-qf5w",
+    "https://github.com/advisories/GHSA-wmxv-xphr-5c9g"
+  ],
+  "upgradeReference": "https://github.com/SixLabors/ImageSharp/releases/tag/v3.2.0",
+  "storage": {
+    "files": [
+      {
+        "original": "DdmWorldDocumentSourceTestsAttempt1.log",
+        "originalSHA256": "9bf6f24a57598fe62e84cf6337a547b6ba4ff069689e5009bb2ea1c515f044be",
+        "originalBytes": 18260,
+        "compressed": "DdmWorldDocumentSourceTestsAttempt1.log.gz",
+        "compressedSHA256": "a23b98f5cbb703629065c073adad84c9c9dadd5b3e4b9a6798f19dcbf105d66d",
+        "compressedBytes": 4565
+      },
+      {
+        "original": "NmtPortableRuntimeFullAttempt1.log",
+        "originalSHA256": "7bcb0b40802ca5fabfa2ca1f4bdb632e7699916681bcd54cdce54152e10e5da9",
+        "originalBytes": 546534,
+        "compressed": "NmtPortableRuntimeFullAttempt1.log.gz",
+        "compressedSHA256": "91e2c82bef42179c5774ee63bf9ddc215e7d7b4ba506f2ff9c1761ece5f0c815",
+        "compressedBytes": 26714
+      },
+      {
+        "original": "NmtPortableTestsFullAttempt1.log",
+        "originalSHA256": "ff3d735f2e9a918d8eae52cfac88ad4c6d35f8df4c175db7124d7d066f1b9cec",
+        "originalBytes": 499717,
+        "compressed": "NmtPortableTestsFullAttempt1.log.gz",
+        "compressedSHA256": "55b8f8483d15610b7a213602b955812b475c12524529672314b5c37d6928df67",
+        "compressedBytes": 15038
+      },
+      {
+        "original": "NmtWindowsAppFullFinalAttempt1.log",
+        "originalSHA256": "bec1e6d8890ca82bab082edf488834ad42cb26b703fdf85e4c202e486c0b0355",
+        "originalBytes": 242488,
+        "compressed": "NmtWindowsAppFullFinalAttempt1.log.gz",
+        "compressedSHA256": "725177260ad812d542d63008cef06931f6490ca1cceefe2837f095a9da9b3392",
+        "compressedBytes": 8445
+      },
+      {
+        "original": "NmtWindowsFullAttempt1.log",
+        "originalSHA256": "97c05e6cbeefae98275d3c3b81d1923282f3d05080ab480a5d6686498c120908",
+        "originalBytes": 402015,
+        "compressed": "NmtWindowsFullAttempt1.log.gz",
+        "compressedSHA256": "0186c23a4fdebbc116345ae87ecbaf4288d2f4e6ee09218adfcd6f69166761e9",
+        "compressedBytes": 17193
+      },
+      {
+        "original": "ResolvedSceneAssemblyFull.log",
+        "originalSHA256": "3492f56e9a724a9c65a91bcbc90392c7655d43ab8e08a56ddb9d318ceeca105c",
+        "originalBytes": 382214,
+        "compressed": "ResolvedSceneAssemblyFull.log.gz",
+        "compressedSHA256": "1da7f9dcc84570e623397abeb18c794960d505ab45ac9e718fbd369d385f07ea",
+        "compressedBytes": 23487
+      },
+      {
+        "original": "ResolvedSceneTestsFull.log",
+        "originalSHA256": "bb42dd18a99a41e38ef630c9b41d48975e50f5c3da1b73e32ae6a3d1a66b580e",
+        "originalBytes": 32802,
+        "compressed": "ResolvedSceneTestsFull.log.gz",
+        "compressedSHA256": "d7e2f760005439c2b36e1c5568068d84c573098a4dfc40022e7ebdaf9e064fb6",
+        "compressedBytes": 1867
+      }
+    ],
+    "originalBytes": 2124030,
+    "compressedBytes": 97309,
+    "verifiedLossless": true,
+    "allToolHandlesTerminal": true,
+    "payloadsCopiedOrDeleted": false
+  }
+}

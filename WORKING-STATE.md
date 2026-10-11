@@ -10,26 +10,29 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current Shared checkpoint — scene shutdown retry:** Canonical Shared `9a41ed39`
-integrates mapped failed-input release through NativeSceneRequest, Controller and
-Presenter. Retries require actual preparation drainage and successful native
-retirement. Public unclaimed and arbitrary owners remain one-shot; unrelated
-control/native/detachment errors stay blockers. Admitted workers drain once;
-original failed tasks remain observable without successful controls retaining
-obsolete worker/source exception graphs. Initial Windows compile649/0 and final
-incremental native108/0 pass; final portable Tests46/0 and40 affected checks pass,
-eleven new, zero failures/skips. Three new test findings were corrected; eleven
-owned-file warning signatures and two unchanged exception-class findings remain
-inherited. Source bytes match the committed implementation. No consumer pin
-adopts this component: NMT remains `c8dab191` / exact clean `7f043f9a`, with its
-inherited staging/README preserved. Seven source/test claims are released. Next:
-reconcile NMT's historical preview retirement errors through narrow resolved-input
-evidence and review Shared staging-tail classification before consumer adoption.
-Native source replacement/fault/reentry, GUI, platform, quality and release
-acceptance remain open. Twenty closed own logs were compressed losslessly from
-523,783 to33,184 bytes; no payload copies or GUI/GPU/WSL action.
-[Evidence](docs/validation/native-scene-request-retirement-20261011.json),
-[ownership contract](docs/native-scene-input.md).
+**Current checkpoint - resolved input diagnostics and Neversoft adoption:**
+Canonical Shared `42cdb1d3`; NMT `9bd5e827` records and uses the exact clean pin.
+Historical source errors resolve only after successful exact claimant release;
+mixed, unknown, canceled and active request/control errors remain blockers.
+NMT drains real workers and native owners before pruning old retirement tasks,
+retaining source-release gates and original failed tasks. Shared native649/0 and
+portable Tests46/0 pass; NMT locked portable747/0, Tests620/0 and Windows546/0
+pass. One new IDE0011 guard finding was fixed; final application-only Windows
+334/0 uses unchanged freshly qualified runtime and compiler references.
+48 Shared plus45 NMT checks pass, zero failures/skips, including the unchanged
+CLI worldzone failure/empty-output regression and a real archive texture case.
+Final changed-file findings and new scoped Shared C# signatures: zero. Global
+diagnostic debt remains. Initial runner/metadata preflight rejections are retained;
+neither launched a failing application test. Compiled source matches committed
+content, accounting for NMT's ordinary checkout line ending conversion.
+Inherited staging/README/deletions and other pins remain. Old `7f043f9a` is
+retained by a local Git reference. Six source/test claims released. No GUI/GPU/WSL,
+routine backups/clones/payload copies or publication. Native interaction,
+platform/publish, quality/licensing and remaining M1-M6/TB1-TB6 stay open.
+Locked restore exposes existing ImageSharp advisories; a coherent update needs
+supported-version and license-enforcement review. Continue NMT common adoption
+and queued native acceptance.
+[Evidence](docs/validation/nmt-resolved-scene-cleanup-20261011.json).
 
 **Previous Shared checkpoint — prepared native input retry:** Canonical Shared
 `7781d658` allows the existing claimant route to retry settled failures only through

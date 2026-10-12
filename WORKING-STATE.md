@@ -9,6 +9,22 @@ shared-layout increment; this does not declare its application pass complete.
 
 ## Current source and next action
 
+Primary NMT `a7cc983d` retains exact clean Shared `82f2fa0a`. CUT extraction
+uses one captured source/TOC for naming, members and manifests, removing its
+second path read and member-sized arrays through existing Shared output helpers.
+Full portable311/0, final tests613/0 and Windows308/0 pass. All 33 runnable
+affected checks, including seven new cases, and an actual CLI extraction pass;
+three explicit corpus sweeps remain unrun. Two unchanged JSON trimming findings
+remain. The original fixture/harness failures are retained with passing successors.
+[Evidence](docs/validation/nmt-cut-captured-input-20261012.json).
+
+All owned jobs are terminal and the CUT claim is released. Original staging,
+README, locks and raw peer are preserved; terminal logs are losslessly compressed.
+One complete source capture, independent listing and QB/CIF metadata buffering
+remain explicit gaps. Next: remaining NMT/common adoption and deferred native
+acceptance. BMT's reservation remains pending its owner's pin; M1-M6/TB1-TB6
+and wider fidelity/quality/licensing/platform/release work remain active.
+
 Primary OTV `3f95b70f` adopts exact clean Shared `82f2fa0a`, after the inherited
 76-path source checkpoint `7aa4b487`. `BrowserWorkspace` replaces its manual
 cards, columns, splitter and discarded width clamp, retaining resource-language
@@ -25,7 +41,7 @@ Terminal logs are losslessly compressed. Next: remaining NMT and applicable OTV
 browser/media adoption, with native acceptance kept separate. BMT's two-path
 composition stays pending its owner's pin; full M1-M6/TB1-TB6 remain active.
 
-Current checkpoint: primary NMT `1503b6ff` adopts exact clean Shared
+Previous NMT checkpoint: primary NMT `1503b6ff` adopts exact clean Shared
 `82f2fa0a`. Audio, Bitmaps and Models join Textures and Video: all five gallery
 browsers use Shared's retained focus controller. Bitmap width replacement
 silently remaps the same occurrence with source-revision guards; Models preserve

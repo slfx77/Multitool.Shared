@@ -4274,6 +4274,15 @@ and logs remain in `TestOutput/nmt-reconciliation-20261007/`. The structured-scr
 
 ### Other consumer checkpoint descriptions
 
+The current NMT CUT increment `a7cc983d` keeps exact Shared82f2fa0a and reuses
+its borrowed-memory cursor/output ownership for member publication. Extraction
+captures once and uses the same bytes/TOC for names and manifest; its duplicate
+path read and member-sized arrays are removed. Full portable/test/Windows builds,
+33 affected checks and actual CLI extraction pass; three explicit corpus sweeps
+remain unrun. Whole-source capture, independent listing and QB/CIF parsing remain
+buffered; this does not close archive streaming or native/global acceptance.
+[Receipt](validation/nmt-cut-captured-input-20261012.json).
+
 These retained descriptions guide each consumer's migration; they are not a fresh
 source survey or claims that a Shared change has reached an unmodified pin.
 

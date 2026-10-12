@@ -1,0 +1,144 @@
+{
+  "date": "2026-10-12",
+  "scope": "NMT bounded physical FSB and archived late-platform conversion and audition",
+  "implementation": {
+    "commit": "961fce260ff5c9bd4329c6ed670275349f90f8fe",
+    "files": {
+      "src/NeversoftMultitool/Core/Formats/Audio/LatePlatformAudio.cs": "1eb48be86142f91666602b9d56bdeefa39b601a31acf15f07b9aa3c8c286a0da",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs": "4c4533596bf2e6b50ea3a156440903d3f10f3efa95026eaded8b5bdd5e41ee9f",
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs": "90a7432cf84c72350a59066311b40ff43a8764c882f9a3e74fa50ee36877053f",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/LatePlatformAudioConversionTests.cs": "cde3e95e2aa8ff1f105df1a234820e82fc6dff949ad3c97a99af17013def9e27",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AudioConversionOperationTests.cs": "a93ac5bf98e384892afec4252aadcab5a9ba8458d40cbb389482c6ba23c987bc"
+    },
+    "gitBlobs": {
+      "src/NeversoftMultitool/Core/Formats/Audio/LatePlatformAudio.cs": "e4819d84baf4178dc994536e11da2d6ae5941d09",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs": "6746a085cf62012e127b79ab8f9d9154fba2bf64",
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs": "d7b0b980ef54730a09326398768d07f5b882a4d0",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/LatePlatformAudioConversionTests.cs": "6e3a2afc12ca6b0e7b04357c9d869c561e200bda",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AudioConversionOperationTests.cs": "7cd67c78a47d5086381f1480c658f23263c5e7e8"
+    },
+    "behavior": [
+      "Preserve byte APIs and physical raw MP3/XMA paths",
+      "Retain exact original ranges; trim only accepted FSB MPEG padding",
+      "BCL64KiB copy and existing private-file owner replace complete encoded arrays",
+      "Preserve exact binary-alias diagnostic, strict PCM publication and completed outputs",
+      "Ordered process/output, staged writer/file, original cursor/snapshot, then caller source lease"
+    ]
+  },
+  "consumerIntegration": {
+    "sharedPin": "1fdede085d354beaf3769c5a8d7d92c0c9209a71",
+    "baseline": "316a2ef45b2cbabd3d50a506f10e978a0df99734",
+    "referencesRebuilt": false,
+    "restore": "Unchanged qualified locked dependency graph; no new restore or lock edit",
+    "guiInteraction": false
+  },
+  "acceptance": {
+    "focused": {
+      "tests": 141,
+      "passed": 139,
+      "failed": 0,
+      "pending": 2,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791806672012,
+      "stop": 1791806676043
+    },
+    "newCases": 16,
+    "explicitCorpusNotRun": [
+      "NeversoftMultitool.Tests.Core.Formats.Audio.LatePlatformAudioTests.Corpus_EachLateSingleStreamLayoutDecodesWithFfmpeg",
+      "NeversoftMultitool.Tests.Core.Formats.Audio.LatePlatformAudioTests.Corpus_All6534CompoundFilesAreExactlyClassified"
+    ],
+    "gates": {
+      "portable-app-final": {
+        "exitCode": 0,
+        "seconds": 186.31944310000108,
+        "warnings": 311,
+        "errors": 0,
+        "scopedDiagnostics": [
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\LatePlatformAudio.cs(694,73): warning S1244: Do not check floating point equality with exact values, use a range instead. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\LatePlatformAudio.cs(695,73): warning S1244: Do not check floating point equality with exact values, use a range instead. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]"
+        ],
+        "receipt": "TestOutput/nmt-late-platform-conversion-20261012/portable-app-final.json"
+      },
+      "portable-tests-final": {
+        "exitCode": 0,
+        "seconds": 301.4058211999982,
+        "warnings": 613,
+        "errors": 0,
+        "scopedDiagnostics": [],
+        "receipt": "TestOutput/nmt-late-platform-conversion-20261012/portable-tests-final.json"
+      },
+      "tests": {
+        "exitCode": 0,
+        "seconds": 12.258739799999603,
+        "warnings": null,
+        "errors": null,
+        "scopedDiagnostics": [],
+        "receipt": "TestOutput/nmt-late-platform-conversion-20261012/tests.json"
+      },
+      "windows": {
+        "exitCode": 0,
+        "seconds": 288.7725455,
+        "warnings": 311,
+        "errors": 0,
+        "scopedDiagnostics": [
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\LatePlatformAudio.cs(694,73): warning S1244: Do not check floating point equality with exact values, use a range instead. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\LatePlatformAudio.cs(695,73): warning S1244: Do not check floating point equality with exact values, use a range instead. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]"
+        ],
+        "receipt": "TestOutput/nmt-late-platform-conversion-20261012/windows.json"
+      }
+    },
+    "cli": {
+      "cases": 6,
+      "operations": 63,
+      "descriptorsAndHelpPreserved": true,
+      "artifacts": [
+        {
+          "platform": "portable",
+          "artifact": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+          "sha256": "64712ae50db1fdc68967520ee011824463e31bb348783d775ff88acb904e9359"
+        },
+        {
+          "platform": "windows",
+          "artifact": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+          "sha256": "31266907c8c73eee052d3f489a6f9b791f8c583648eed067d0f1b2abac5cd28a"
+        }
+      ]
+    },
+    "review": {
+      "runtime": "Focused independent runtime review: no actionable blocker; initial three runtime hashes recorded in initial-source.json",
+      "gui": "Post-Windows review commit-ready; exact UI/operation hashes unchanged, one fresh awaited writer close preserves ordering; no scoped finding",
+      "exception": "Adapter-owned private staging required because current Shared helper partial-cleanup failures expose no retryable private owner; BCL64KiB copy and existing TransactionalTemporaryFile reused",
+      "newCases": 16,
+      "initialFindings": [
+        "S4136 overload adjacency",
+        "S5034 writer ValueTask disposal"
+      ],
+      "successor": "portable-app-final.json: unchanged byte overload grouped; one fresh awaited writer close per helper call",
+      "initialTestFindings": [
+        "S6966 async fixture write",
+        "S6966 two sharing-handle disposals"
+      ],
+      "testSuccessor": "portable-tests-final.json: test-only direct awaited file I/O and disposal; runtime unchanged"
+    }
+  },
+  "successors": {
+    "portable-app.json": "portable-app-final.json: overload order and single fresh awaited disposal",
+    "portable-tests.json": "portable-tests-final.json: test-only awaited fixture I/O/disposal"
+  },
+  "logs": {
+    "originalBytes": 1711027,
+    "compressedBytes": 58327,
+    "verifiedLossless": true
+  },
+  "scratch": "TestOutput/nmt-late-platform-conversion-20261012",
+  "qualifiers": [
+    "Exactly two inherited S1244 header comparisons remain; no epsilon or suppression",
+    "Current Shared factories do not expose failed partial-file retry owners; existing adapter-owned private file is a narrow exception pending general hardening",
+    "Focused portable-target tests ran on Windows; Linux/macOS validation remains open",
+    "Native audition/export interaction, explicit corpus sweeps, richer codec/fidelity, callable/graph reviews and release gates remain open",
+    "No GUI, WSL, dependency upgrade, public publication, backup, clone or worktree"
+  ],
+  "wholeProgram": "M1-M6 and TB1-TB6 remain active"
+}

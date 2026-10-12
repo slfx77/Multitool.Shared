@@ -8,25 +8,29 @@ Oregon Trail follows the applicable application passes.
 
 ## Current source and next action
 
-NMT implementation checkpoint `6b9634e5` is committed in the primary checkout;
-recorded/working clean Shared pin remains exact `1fdede08`. Late-platform MPEG,
-single-stream FSB3 and XMA1 metadata now uses one strict borrowed span/stream
-parser with fixed buffers. Loose and archive admissions retain metadata rather
-than reading payloads again for rows/duration. XMA duration remains explicitly
-unknown. Existing source cursors/snapshots and ordered failed cleanup are reused.
+NMT implementation checkpoint `961fce26` is committed in the primary checkout;
+recorded/working clean Shared pin remains exact `1fdede08`. Physical FSB and
+archived late-platform conversion/audition now stage bounded original ranges.
+Only accepted MPEG padding is trimmed. Byte APIs, physical raw MP3/XMA routes,
+names, strict WAV validation/publication and exact protected-input checks remain.
+Existing owners retain process/output, prepared writer/file and original cursor/
+snapshot before the caller's source lease. General Shared partial-preparation
+owner hardening remains separate; this adapter uses its existing private-file
+owner and bounded BCL copy.
 
 | Component | Implementation | Consumer integration | Acceptance |
 | --- | --- | --- | --- |
-| Late-platform metadata | Nine source/test paths, committed `6b9634e5` | Full portable311/0, tests613/0, Windows311/0 at unchanged exact1fd pin | 99 pass,21 new; two explicit corpus sweeps unrun. Six actual CLI cases retain63 descriptors/help. Zero new scoped findings; two inherited exact-header S1244 warnings remain. Native/corpus checks open |
-| Scripts Contents | Shared native Details/Contents, committed `ae69731e` | Locked restores; portable846/0, tests613/0, Windows1057/0, references rebuilt | 76 affected plus3 compatibility pass,10 new; native interaction open |
-| PMF metadata | Previous `d9691763` | Portable312/0, tests619/0, Windows332/0 at its exact49 pin | 131 pass,19 new; three explicit corpus sweeps unrun. Native/corpus and remaining ATRAC buffers open |
+| Late-platform conversion/audition | Five source/test paths, committed `961fce26` | Full portable311/0, tests613/0, Windows311/0 at unchanged exact1fd pin | 139 pass,16 new; two explicit corpus sweeps unrun. Six CLI cases preserve63 descriptors/help. Zero new scoped findings; two inherited exact-header warnings remain. Native/corpus checks open |
+| Late-platform metadata | Previous `6b9634e5` | Portable311/0, tests613/0, Windows311/0 | 99 pass,21 new; native/corpus checks open |
+| Scripts Contents | Previous `ae69731e` | Locked portable846/0, tests613/0, Windows1057/0, references rebuilt | 76 affected plus3 compatibility pass,10 new; native interaction open |
+| PMF metadata | Previous `d9691763` | Portable312/0, tests619/0, Windows332/0 at its exact49 pin | 131 pass,19 new; three explicit corpus sweeps unrun |
 
-[Current source-bound receipt](docs/validation/nmt-late-platform-metadata-20261012.json).
-Final test-only and GUI format-only successors clear the initial new findings.
-Runtime source and built payloads bind to the checkpoint. Inherited staging,
-READMEs, locks and raw peer bytes are preserved. Closed logs were compressed
-losslessly; all builds/tests are terminal and the nine-path claim is released.
-Whole-payload FSB conversion/preview buffers remain the next implementation slice.
+[Current source-bound receipt](docs/validation/nmt-late-platform-conversion-20261012.json).
+Initial new runtime/test findings have passing scoped successors. Source and built
+payloads bind to the checkpoint. Inherited staging, READMEs, locks and raw peer
+bytes are preserved. Closed logs 1,711,027->58,327B are verified lossless;
+all builds/tests are terminal and the five-path claim is released. Continue the
+remaining NMT common workflow gaps; native, corpus and full rollout stay open.
 
 Active: peer-approved narrow BMT Archive Browser window/picker composition.
 Canonical Shared `3cf83f1b` adds the compatible picker start-location constructor;
@@ -75,7 +79,7 @@ currently a multiweek planning range with substantial uncertainty, not a promise
 
 Track functional closures separately from verification: PMF metadata is committed
 and consumer-built; exact Contents opening is a committed Shared prerequisite;
-Scripts and late-platform metadata integration are committed. Builds/tests qualify those
+Scripts, late-platform metadata and conversion integration are committed. Builds/tests qualify those
 changes but are not additional completed features. Use the existing route matrix
 for the next migration backlog. A rolling ETA needs estimated remaining tasks
 and an observed closure rate; research/fidelity and deferred GUI checks stay

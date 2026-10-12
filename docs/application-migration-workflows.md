@@ -3776,7 +3776,17 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current migration (October 11)
 
-Current NMT checkpoint `6b9634e5` retains exact clean Shared `1fdede08`.
+Current conversion/audition checkpoint `961fce26` retains exact clean1fd pin.
+Bounded original ranges and existing private-file/process/source ownership replace
+physical FSB and archived late-platform arrays. 139 affected cases/16new pass;
+two explicit corpus sweeps remain unrun. Portable/test/Windows builds and six CLI
+cases pass, with no new scoped finding and two inherited exact-header warnings.
+Native/corpus/global gates and Shared partial-preparation-owner hardening remain
+open. [Current evidence](validation/nmt-late-platform-conversion-20261012.json).
+
+Previous metadata checkpoint:
+
+Metadata checkpoint `6b9634e5` retains exact clean Shared `1fdede08`.
 Late-platform metadata uses one strict borrowed span/stream parser. Loose and
 archive scans retain labels and nullable duration; XMA unknown duration is prepared
 without re-probing. Bounded ranges/snapshots reuse existing cleanup ownership.
@@ -3784,7 +3794,7 @@ Full portable311/0, tests613/0 and Windows311/0 pass;99 affected cases/21new pas
 two explicit corpus sweeps unrun. Six CLI cases preserve63 descriptors/help.
 Initial new test/UI findings have passing successors; two inherited exact FSB
 header S1244 checks remain. Native/corpus acceptance stays open; whole-payload
-FSB conversion/preview buffering is the next source slice.
+FSB conversion/preview buffering is closed by the successor above.
 [Current evidence](validation/nmt-late-platform-metadata-20261012.json).
 
 Previous Scripts implementation:

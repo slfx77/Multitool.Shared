@@ -23,6 +23,12 @@ public sealed class MediaProcessResult
     /// <summary>Owned captured binary bytes exposed read-only; callers must validate exit status and content before use.</summary>
     public ReadOnlyMemory<byte> StandardOutput { get; }
 
+    /// <summary>
+    /// Bounded stdout diagnostic text from the owning stdin/stdout conversion profile, or empty for existing
+    /// binary-capture and stderr-only profiles. An omission marker names stdout when the retention budget is exceeded.
+    /// </summary>
+    public string StandardOutputText { get; internal init; } = string.Empty;
+
     /// <summary>Observed memory when execution limits were selected, otherwise null. Samples do not establish an exact peak.</summary>
     public MediaProcessMemoryUsage? MemoryUsage { get; internal init; }
 }

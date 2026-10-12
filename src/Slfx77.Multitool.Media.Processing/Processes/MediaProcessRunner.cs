@@ -9,7 +9,8 @@ namespace Slfx77.Multitool.Media.Processes;
 ///     The compatibility entry leaves inputs and outputs caller-owned; the owning entry accepts input lifetime.
 ///     By default quiet execution has no overall deadline;
 ///     optional execution limits add a deadline, memory admission and observation, and a Windows job. Completion
-///     grace begins after an output pipe reaches EOF or the parent exits. Redirected stdin is unsupported.
+///     grace begins after an output pipe reaches EOF or the parent exits. The compatibility entry does not accept
+///     redirected stdin; the owning diagnostic-pipe entry accepts one borrowed streaming producer.
 /// </remarks>
 public static class MediaProcessRunner
 {
@@ -46,6 +47,57 @@ public static class MediaProcessRunner
         var options = new StreamingMediaProcessOptions(completionGrace: completionGrace, diagnosticName: diagnosticName);
         var owner = await StreamingMediaProcess.StartConversionAsync(startInfo, options, inputOwner, cancellationToken)
             .ConfigureAwait(false);
+        return await CompleteOwnedAsync(owner, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Runs a streamed-input conversion while retaining bounded stdout and stderr diagnostics and input retirement.</summary>
+    /// <param name="startInfo">Hidden executable with literal ArgumentList entries and stdin, stdout and stderr redirected.</param>
+    /// <param name="produceStandardInput">
+    /// Produces the complete binary input through a borrowed pipe and returns a task promptly. The callback must honor
+    /// cancellation and retain neither the pipe nor input buffers after completion; this owner closes stdin afterward.
+    /// </param>
+    /// <param name="inputOwner">Input lifetime transferred after validation and the initial cancellation check.</param>
+    /// <param name="completionGrace">Grace after parent exit or actual diagnostic EOF; null selects thirty seconds.</param>
+    /// <param name="diagnosticName">Nonblank context for process failures; it does not change executable arguments.</param>
+    /// <param name="cancellationToken">Original caller cancellation, also initiating ordered retirement.</param>
+    /// <returns>The original exit code and bounded text diagnostics after producer, readers, process and input retire.</returns>
+    /// <exception cref="ArgumentNullException">The input producer is null.</exception>
+    /// <exception cref="ArgumentException">Launch settings or diagnostic context violate the owning pipe profile.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The completion grace is outside its supported range.</exception>
+    /// <exception cref="OperationCanceledException">The caller cancels; the original token is retained.</exception>
+    /// <exception cref="TimeoutException">Output does not complete after parent exit or diagnostic EOF.</exception>
+    /// <exception cref="IOException">Retirement fails; exception data retains the owner for explicit retry.</exception>
+    /// <remarks>
+    /// Nonzero exits remain results for the application to interpret. Each diagnostic stream uses the existing
+    /// prefix and suffix retention budget; StandardOutputText contains text and StandardOutput remains empty.
+    /// There is no whole-run timer, including after the producer finishes while the process remains quietly active.
+    /// Windows owns assigned descendants; the launch-to-assignment interval and non-Windows exited-parent orphans
+    /// remain unsupported.
+    /// Output publication must wait for retirement; failures carrying StreamingMediaProcess.Retirement retain output
+    /// stages and other prerequisites until that owner retires. Synchronous producers must supply their existing
+    /// worker boundary so launch can return and diagnostics can drain under backpressure.
+    /// </remarks>
+    public static async Task<MediaProcessResult> RunOwnedWithInputAsync(ProcessStartInfo startInfo,
+        Func<Stream, CancellationToken, Task> produceStandardInput,
+        IAsyncDisposable? inputOwner = null, TimeSpan? completionGrace = null, string diagnosticName = "Media",
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(produceStandardInput);
+        var options = new StreamingMediaProcessOptions(completionGrace: completionGrace, diagnosticName: diagnosticName);
+        var owner = await StreamingMediaProcess.StartDiagnosticConversionAsync(startInfo, produceStandardInput,
+            options, inputOwner, cancellationToken).ConfigureAwait(false);
+        return await CompleteOwnedAsync(owner, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Completes either owning conversion profile and preserves its original failure behind retryable retirement.</summary>
+    /// <param name="owner">The single existing process owner with its published producer and reader tasks.</param>
+    /// <param name="cancellationToken">The original conversion token forwarded without replacement.</param>
+    /// <returns>The original conversion result only after all owned process and input retirement succeeds.</returns>
+    /// <remarks>Processing failure takes precedence over cleanup failure; the same owner is attached before it escapes.</remarks>
+    private static async Task<MediaProcessResult> CompleteOwnedAsync(StreamingMediaProcess owner,
+        CancellationToken cancellationToken)
+    {
         ExceptionDispatchInfo? primaryFailure = null;
         MediaProcessResult? result = null;
         try

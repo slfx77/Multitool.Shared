@@ -9,10 +9,20 @@ internal sealed class ProcessDiagnosticBuffer
     private const int HalfCapacity = MediaProcessRunner.MaximumRetainedErrorCharacters / 2;
     private readonly Lock _gate = new();
     private readonly StringBuilder _head = new();
+    private readonly string _streamLabel;
     private char[]? _tail;
     private int _tailLength;
     private int _tailPosition;
     private long _totalLength;
+
+    /// <summary>Captures the diagnostic stream label without changing the existing prefix and suffix budgets.</summary>
+    /// <param name="streamLabel">The stream named by any omission marker; omitted retains the original stderr label.</param>
+    /// <exception cref="ArgumentException">The stream label is null, empty or whitespace.</exception>
+    internal ProcessDiagnosticBuffer(string streamLabel = "stderr")
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(streamLabel);
+        _streamLabel = streamLabel;
+    }
 
     /// <summary>Copies diagnostic text into the bounded prefix and circular suffix under one lock.</summary>
     /// <param name="text">The next decoded diagnostic characters; no reference to their storage is retained.</param>
@@ -46,7 +56,10 @@ internal sealed class ProcessDiagnosticBuffer
             var result = new StringBuilder(_head.ToString());
             var omitted = _totalLength - _head.Length - _tailLength;
             if (omitted > 0)
-                result.Append(CultureInfo.InvariantCulture, $"\n[stderr truncated; {omitted} characters omitted]\n");
+            {
+                result.Append(CultureInfo.InvariantCulture,
+                    $"\n[{_streamLabel} truncated; {omitted} characters omitted]\n");
+            }
             if (_tail != null)
             {
                 var start = _tailLength == HalfCapacity ? _tailPosition : 0;

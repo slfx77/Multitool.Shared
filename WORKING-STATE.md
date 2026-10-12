@@ -9,18 +9,21 @@ shared-layout increment; this does not declare its application pass complete.
 
 ## Current source and next action
 
-Primary NMT `a1c67e03` retains exact clean Shared `d16f3e87`. NDS browsing
-lists and reads members through one captured handle and extent. Existing Shared
-range/retirement owners preserve replacement identity, ordinary parse rejection
-and failed-cleanup ordering. No source array, disk snapshot, pin or CLI change.
-Full portable application/reference/test successor and Windows builds pass with
-zero edited-file findings; 40 focused cases/eight new plus three original carts
-pass. [Receipt](docs/validation/nmt-nds-captured-source-20261012.json).
+Primary NMT `388e15b2` retains exact clean Shared `d16f3e87`. PRE,
+Compressed PRE, PKR, DDX, BON, ZIP and CUT join NDS in one captured-handle
+listing/read route using existing stream parsers and Shared range/retirement
+owners. Original naming, PRE-empty null rejection, companions, nested routes and
+CLI contracts remain. No archive arrays, snapshots, parser or pin changes.
+Full portable/application/reference/test and Windows builds pass with no edited
+findings; 139 focused cases/eight new pass,15 explicit corpus cases remain unrun.
+[Receipt](docs/validation/nmt-captured-archive-sources-20261012.json).
 
-All owned jobs are terminal and this four-path claim is released. Original
-staging, README,46locks and raw peer are preserved. Next: continue remaining NMT
-archive-source and common workflow adoption. Native, fidelity, quality, licensing,
-platform/release and M1-M6/TB1-TB6 remain open; BMT reservation stays unchanged.
+All owned jobs are terminal and this four-path component claim is released.
+Original staging, README,46locks and raw peer are preserved; closed logs are
+compressed. Next: adopt shared output-folder controls in the remaining NMT
+Texture/Bitmap/Audio/Video/Archive panes, preserving their workflow policies.
+Native, fidelity, quality, licensing, platform/release and M1-M6/TB1-TB6 remain
+open; BMT reservation stays unchanged.
 
 Primary NMT `4b18e0d2` retains exact clean Shared `4c75810f`. NDS listing and
 extraction use bounded reads and one byte/stream metadata grammar, without ROM

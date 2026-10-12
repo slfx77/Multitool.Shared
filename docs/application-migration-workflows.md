@@ -3949,6 +3949,8 @@ NMT 4b18e0d2 retains exact Shared 4c75810f. NDS now uses one bounded byte/stream
 
 NMT 3e33de81 adopts exact Shared d16f3e87 for Scripts destination controls. The actual pane reuses shared editing, picker/validation, localization and automation, preserving automatic/manual defaults and captured job destinations. Canonical WinUI and all-reference consumer Windows builds pass; native interaction remains queued. [Receipt](validation/nmt-scripts-output-folder-20261012.json). NMT a1c67e03 closes the NDS listing/read generation gap with one captured handle and existing Shared ownership. Forty focused cases/eight new and three original cartridge cases pass; Full portable/test and Windows successors have no changed-file findings. [Receipt](validation/nmt-nds-captured-source-20261012.json). Wider native acceptance remains open.
 
+NMT 388e15b2 extends the same captured-handle route to PRE, Compressed PRE, PKR, DDX, BON, ZIP and CUT without parser changes or snapshots. Independent source ranges, metadata, both member APIs and empty-PRE rejection pass in 139 focused cases/eight new. Fifteen explicit corpus cases remain unrun. Full portable/test and Windows builds have no changed-file findings. [Receipt](validation/nmt-captured-archive-sources-20261012.json).
+
 | Destination | Shared implementation and consumer integration | Remaining implementation | Acceptance |
 | --- | --- | --- | --- |
 | Shell / Settings | Existing shell, sources, pickers, localization, session panels and window progress | Remaining domain strings; no additional generic shell owner identified | Live language/themes/DPI, pending pickers, reentry and shutdown remain open |

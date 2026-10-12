@@ -1,0 +1,473 @@
+{
+  "date": "2026-10-12",
+  "scope": "NMT bounded late-platform MPEG, single-stream FSB3 and XMA1 metadata through existing source ownership",
+  "implementation": {
+    "state": "committed",
+    "commit": "6b9634e50d160ad8090237b22f08d934bd839674",
+    "gitBlobs": {
+      "src/NeversoftMultitool/Core/Formats/Audio/LatePlatformAudio.cs": "e40ad8fc0ded4dd3237ab96f63737f49c080c0c2",
+      "src/NeversoftMultitool/Core/Formats/Audio/LatePlatformAudioReader.cs": "29fd104864c10babc9c4ba9b9dbd0fe1b56517b8",
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs": "fe6f70101dcea6d17eff0565bceccd2423550272",
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs": "fcb351c3591aa03552b87a2a65d6ed3997e7513d",
+      "src/NeversoftMultitool/App/Tabs/Models/AudioFileEntry.cs": "965df87801cd896aa9c8c93a0a54b4a217c80a49",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/LatePlatformAudioTests.cs": "ee9c8db8482614fbde3ed0727ee985e4fda59260",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/LatePlatformAudioSourceTests.cs": "528a6b455af9886ca5a651f9818345025613a261",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/LatePlatformAudioTestSource.cs": "e675c2129aab4678de1568015f56769cf778894a",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/LatePlatformAudioTestStream.cs": "2b72e8d666b72740d276f4b069ee08daed592786"
+    },
+    "sourceBound": true,
+    "exactPin": "1fdede085d354beaf3769c5a8d7d92c0c9209a71",
+    "inheritedStagingUnchanged": true,
+    "files": {
+      "src/NeversoftMultitool/Core/Formats/Audio/LatePlatformAudio.cs": "f3f1476c9648383770625c5328d80a9db9a53236c7491ef78111c701486239ba",
+      "src/NeversoftMultitool/Core/Formats/Audio/LatePlatformAudioReader.cs": "bb3c61e3f164cef103d8d1a2a80d8b82260ea0c21760400d9dd8a93f6db1a3cc",
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs": "6becf87495f63b3757627a6380058175154309b54692c249c3bd810394524b1b",
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs": "7e91736f0f858e0b02f47137a45ca43769abc8ed5c1847452e011266c19ca2e8",
+      "src/NeversoftMultitool/App/Tabs/Models/AudioFileEntry.cs": "a127bf50e9681b7b17abf549e3043aca56d092a679c72bc03bbafdae85ff4fe7",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/LatePlatformAudioTests.cs": "b876d6c79560e3a1aa251b0c517bbf4e75729be7fe7a6f06c8c4aa7db9a04a94",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/LatePlatformAudioSourceTests.cs": "4279977161bee514cf5d7daafc9e6a2245df6c86fba3dd08cd8d9f40e36b6435",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/LatePlatformAudioTestSource.cs": "6aca63d2e0f6dc465372b42f94e43a40dcfb43d719986ffdb142b3dc7cee88a1",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/LatePlatformAudioTestStream.cs": "cf7b93ce3257ba165233b9ce48f3c79496d2121ecece349fc2de4b91392cf238"
+    },
+    "behavior": [
+      "One strict borrowed span/stream parser; bounded fixed metadata buffers, no payload arrays",
+      "ProbeSource uses existing range or bounded disk-snapshot owner; file probes use FileStream",
+      "Loose and archive admissions retain exact format and nullable duration; XMA unknown duration is not re-probed",
+      "Preserve strict binary layout gates, public APIs, conversion behavior and retryable input-before-source retirement"
+    ]
+  },
+  "consumerIntegration": {
+    "state": "actual portable and Windows consumer builds",
+    "sharedPin": "1fdede085d354beaf3769c5a8d7d92c0c9209a71",
+    "guiInteraction": false,
+    "locksChanged": false,
+    "referencesRebuilt": false,
+    "restore": "No new restore required: unchanged dependency graph and exact pin reuse qualified locked reference payloads"
+  },
+  "acceptance": {
+    "focused": {
+      "tests": 101,
+      "passed": 99,
+      "failed": 0,
+      "pending": 2,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791803752668,
+      "stop": 1791803754580
+    },
+    "newCases": 21,
+    "explicitCorpusNotRun": [
+      "NeversoftMultitool.Tests.Core.Formats.Audio.LatePlatformAudioTests.Corpus_EachLateSingleStreamLayoutDecodesWithFfmpeg",
+      "NeversoftMultitool.Tests.Core.Formats.Audio.LatePlatformAudioTests.Corpus_All6534CompoundFilesAreExactlyClassified"
+    ],
+    "cli": {
+      "cases": [
+        {
+          "platform": "portable",
+          "artifact": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+          "artifactSha256": "5840adb26d6a816a3cb591fcb9d14173e2ab5b2cd22e7d8d78a2b075f8b22f43",
+          "cases": [
+            {
+              "arguments": [
+                "--no-gui",
+                "--help"
+              ],
+              "exitCode": 0,
+              "stdoutBytes": 12484,
+              "stdoutSha256": "6540cf69c0ab89fa395c644b11097b34548297379bf84eab83f623265dfad0a0",
+              "stderrBytes": 0,
+              "unchangedHelp": true
+            },
+            {
+              "arguments": [
+                "--no-gui",
+                "capabilities"
+              ],
+              "exitCode": 0,
+              "stdoutBytes": 10311,
+              "stdoutSha256": "7db3d0a397703dabb34c7abe1f9b3899e91b0b6dc26fb0dc36ea67f00581752a",
+              "stderrBytes": 0,
+              "all63DescriptorsPreserved": true
+            },
+            {
+              "arguments": [
+                "--no-gui",
+                "capabilities",
+                "--help"
+              ],
+              "exitCode": 0,
+              "stdoutBytes": 275,
+              "stdoutSha256": "3cd68b8b02f6ed09c322a624682a26a400eff95c5af15bf3577643b960fa6a56",
+              "stderrBytes": 0,
+              "unchangedHelp": true
+            }
+          ]
+        },
+        {
+          "platform": "windows",
+          "artifact": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+          "artifactSha256": "faf43629074d900f0e994283af03c2faf269bc68bb8cf4f32eb022d56ebc33f7",
+          "cases": [
+            {
+              "arguments": [
+                "--no-gui",
+                "--help"
+              ],
+              "exitCode": 0,
+              "stdoutBytes": 12484,
+              "stdoutSha256": "6540cf69c0ab89fa395c644b11097b34548297379bf84eab83f623265dfad0a0",
+              "stderrBytes": 0,
+              "unchangedHelp": true
+            },
+            {
+              "arguments": [
+                "--no-gui",
+                "capabilities"
+              ],
+              "exitCode": 0,
+              "stdoutBytes": 10311,
+              "stdoutSha256": "7db3d0a397703dabb34c7abe1f9b3899e91b0b6dc26fb0dc36ea67f00581752a",
+              "stderrBytes": 0,
+              "all63DescriptorsPreserved": true
+            },
+            {
+              "arguments": [
+                "--no-gui",
+                "capabilities",
+                "--help"
+              ],
+              "exitCode": 0,
+              "stdoutBytes": 275,
+              "stdoutSha256": "3cd68b8b02f6ed09c322a624682a26a400eff95c5af15bf3577643b960fa6a56",
+              "stderrBytes": 0,
+              "unchangedHelp": true
+            }
+          ]
+        }
+      ],
+      "desktopInteraction": false,
+      "publication": false
+    },
+    "gates": {
+      "portable-app": {
+        "phase": "portable-app",
+        "inputs": {
+          "src/NeversoftMultitool/Core/Formats/Audio/LatePlatformAudio.cs": "f3f1476c9648383770625c5328d80a9db9a53236c7491ef78111c701486239ba",
+          "src/NeversoftMultitool/Core/Formats/Audio/LatePlatformAudioReader.cs": "bb3c61e3f164cef103d8d1a2a80d8b82260ea0c21760400d9dd8a93f6db1a3cc"
+        },
+        "arguments": [
+          "pwsh",
+          "-NoProfile",
+          "-File",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+          "-Configuration",
+          "Release",
+          "-AnalyzerProfile",
+          "Full",
+          "-MaxNodes",
+          "1",
+          "-ShutdownAfter",
+          "-Project",
+          "src/NeversoftMultitool/NeversoftMultitool.csproj",
+          "-Framework",
+          "net10.0",
+          "-Property",
+          "RestoreLockedMode=true;BuildProjectReferences=false",
+          "-BuildArgs",
+          "--no-restore"
+        ],
+        "pin": "1fdede085d354beaf3769c5a8d7d92c0c9209a71",
+        "nmtHead": "26ee620a39f5e65d347ec260f365cb08c017223f",
+        "exitCode": 0,
+        "seconds": 237.99791319999713,
+        "warnings": 311,
+        "errors": 0,
+        "scopedDiagnostics": [
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\LatePlatformAudio.cs(427,73): warning S1244: Do not check floating point equality with exact values, use a range instead. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\LatePlatformAudio.cs(428,73): warning S1244: Do not check floating point equality with exact values, use a range instead. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]"
+        ],
+        "inputsUnchanged": true,
+        "preservation": {
+          "indexes": true,
+          "readmes": true,
+          "peer": true,
+          "locks": true,
+          "pin": true,
+          "submoduleClean": true
+        }
+      },
+      "portable-tests-final": {
+        "phase": "portable-tests-final",
+        "inputs": {
+          "tests/NeversoftMultitool.Tests/Core/Formats/Audio/LatePlatformAudioTests.cs": "b876d6c79560e3a1aa251b0c517bbf4e75729be7fe7a6f06c8c4aa7db9a04a94",
+          "tests/NeversoftMultitool.Tests/Core/Formats/Audio/LatePlatformAudioSourceTests.cs": "4279977161bee514cf5d7daafc9e6a2245df6c86fba3dd08cd8d9f40e36b6435",
+          "tests/NeversoftMultitool.Tests/Core/Formats/Audio/LatePlatformAudioTestSource.cs": "6aca63d2e0f6dc465372b42f94e43a40dcfb43d719986ffdb142b3dc7cee88a1",
+          "tests/NeversoftMultitool.Tests/Core/Formats/Audio/LatePlatformAudioTestStream.cs": "cf7b93ce3257ba165233b9ce48f3c79496d2121ecece349fc2de4b91392cf238"
+        },
+        "arguments": [
+          "pwsh",
+          "-NoProfile",
+          "-File",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+          "-Configuration",
+          "Release",
+          "-AnalyzerProfile",
+          "Full",
+          "-MaxNodes",
+          "1",
+          "-ShutdownAfter",
+          "-Project",
+          "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+          "-Framework",
+          "net10.0",
+          "-Property",
+          "RestoreLockedMode=true;BuildProjectReferences=false",
+          "-BuildArgs",
+          "--no-restore"
+        ],
+        "pin": "1fdede085d354beaf3769c5a8d7d92c0c9209a71",
+        "nmtHead": "26ee620a39f5e65d347ec260f365cb08c017223f",
+        "exitCode": 0,
+        "seconds": 154.06092329999956,
+        "warnings": 613,
+        "errors": 0,
+        "scopedDiagnostics": [],
+        "inputsUnchanged": true,
+        "preservation": {
+          "indexes": true,
+          "readmes": true,
+          "peer": true,
+          "locks": true,
+          "pin": true,
+          "submoduleClean": true
+        }
+      },
+      "tests-final": {
+        "phase": "tests-final",
+        "inputs": {
+          "src/NeversoftMultitool/Core/Formats/Audio/LatePlatformAudio.cs": "f3f1476c9648383770625c5328d80a9db9a53236c7491ef78111c701486239ba",
+          "src/NeversoftMultitool/Core/Formats/Audio/LatePlatformAudioReader.cs": "bb3c61e3f164cef103d8d1a2a80d8b82260ea0c21760400d9dd8a93f6db1a3cc",
+          "tests/NeversoftMultitool.Tests/Core/Formats/Audio/LatePlatformAudioTests.cs": "b876d6c79560e3a1aa251b0c517bbf4e75729be7fe7a6f06c8c4aa7db9a04a94",
+          "tests/NeversoftMultitool.Tests/Core/Formats/Audio/LatePlatformAudioSourceTests.cs": "4279977161bee514cf5d7daafc9e6a2245df6c86fba3dd08cd8d9f40e36b6435",
+          "tests/NeversoftMultitool.Tests/Core/Formats/Audio/LatePlatformAudioTestSource.cs": "6aca63d2e0f6dc465372b42f94e43a40dcfb43d719986ffdb142b3dc7cee88a1",
+          "tests/NeversoftMultitool.Tests/Core/Formats/Audio/LatePlatformAudioTestStream.cs": "cf7b93ce3257ba165233b9ce48f3c79496d2121ecece349fc2de4b91392cf238"
+        },
+        "arguments": [
+          "dotnet",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+          "--filter-class",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.LatePlatformAudioTests",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.LatePlatformAudioSourceTests",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.AudioDurationProbeTests",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.AudioSourceRetirementTests",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.AudioSourceReadStreamTests",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.StrictFfmpegAudioConverterTests",
+          "--explicit",
+          "off",
+          "--parallel",
+          "none",
+          "--timeout",
+          "10m",
+          "--progress",
+          "off",
+          "--no-ansi",
+          "--minimum-expected-tests",
+          "50",
+          "--report-xunit-ctrf",
+          "--report-xunit-ctrf-filename",
+          "tests-final.ctrf.json",
+          "--results-directory",
+          "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-late-platform-metadata-20261012"
+        ],
+        "pin": "1fdede085d354beaf3769c5a8d7d92c0c9209a71",
+        "nmtHead": "26ee620a39f5e65d347ec260f365cb08c017223f",
+        "exitCode": 0,
+        "seconds": 10.704927399998269,
+        "warnings": null,
+        "errors": null,
+        "scopedDiagnostics": [],
+        "inputsUnchanged": true,
+        "preservation": {
+          "indexes": true,
+          "readmes": true,
+          "peer": true,
+          "locks": true,
+          "pin": true,
+          "submoduleClean": true
+        }
+      },
+      "windows-final": {
+        "phase": "windows-final",
+        "inputs": {
+          "src/NeversoftMultitool/Core/Formats/Audio/LatePlatformAudio.cs": "f3f1476c9648383770625c5328d80a9db9a53236c7491ef78111c701486239ba",
+          "src/NeversoftMultitool/Core/Formats/Audio/LatePlatformAudioReader.cs": "bb3c61e3f164cef103d8d1a2a80d8b82260ea0c21760400d9dd8a93f6db1a3cc",
+          "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs": "6becf87495f63b3757627a6380058175154309b54692c249c3bd810394524b1b",
+          "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs": "7e91736f0f858e0b02f47137a45ca43769abc8ed5c1847452e011266c19ca2e8",
+          "src/NeversoftMultitool/App/Tabs/Models/AudioFileEntry.cs": "a127bf50e9681b7b17abf549e3043aca56d092a679c72bc03bbafdae85ff4fe7"
+        },
+        "arguments": [
+          "pwsh",
+          "-NoProfile",
+          "-File",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+          "-Configuration",
+          "Release",
+          "-AnalyzerProfile",
+          "Full",
+          "-MaxNodes",
+          "1",
+          "-ShutdownAfter",
+          "-Project",
+          "src/NeversoftMultitool/NeversoftMultitool.csproj",
+          "-Framework",
+          "net10.0-windows10.0.19041.0",
+          "-Property",
+          "Platform=x64;RestoreLockedMode=true;BuildProjectReferences=false",
+          "-BuildArgs",
+          "--no-restore"
+        ],
+        "pin": "1fdede085d354beaf3769c5a8d7d92c0c9209a71",
+        "nmtHead": "26ee620a39f5e65d347ec260f365cb08c017223f",
+        "exitCode": 0,
+        "seconds": 289.87801689999833,
+        "warnings": 311,
+        "errors": 0,
+        "scopedDiagnostics": [
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\LatePlatformAudio.cs(427,73): warning S1244: Do not check floating point equality with exact values, use a range instead. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\LatePlatformAudio.cs(428,73): warning S1244: Do not check floating point equality with exact values, use a range instead. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]"
+        ],
+        "inputsUnchanged": true,
+        "preservation": {
+          "indexes": true,
+          "readmes": true,
+          "peer": true,
+          "locks": true,
+          "pin": true,
+          "submoduleClean": true
+        }
+      }
+    },
+    "review": {
+      "runtimeSourceReview": "No regression found in unchanged strict MPEG/FSB/XMA gates, nullable XMA duration, exact failure/token identity or source/input retirement",
+      "legacyWarnings": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\LatePlatformAudio.cs(322,73): warning S1244: Do not check floating point equality with exact values, use a range instead. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\LatePlatformAudio.cs(323,73): warning S1244: Do not check floating point equality with exact values, use a range instead. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]"
+      ],
+      "legacyWarningScope": "Unchanged exact1f/10000f binary header validations; no epsilon change or suppression; retained quality context",
+      "finalTestSuccessor": "portable-tests-final.json",
+      "initialTestFindings": [
+        "S5034 test disposal assertion",
+        "S3358 test fixture selectors"
+      ],
+      "guiSuccessor": "windows-final.json",
+      "guiInitialFinding": "S3358 row-format nested ternary; now independent statements",
+      "guiReview": "Final format-only post-build review commit-ready; exact lazy priority and nullable metadata preserved"
+    }
+  },
+  "successors": {
+    "portable-tests.json": "portable-tests-final.json: test-only async helper and selector statements clear three new findings",
+    "windows.json": "windows-final.json: format-only GUI statements clear new S3358; runtime Core unchanged",
+    "tests.json": "tests-final.json qualifies the final test-only successor"
+  },
+  "qualifiers": [
+    "Production and Windows retain exactly two inherited S1244 exact FSB header comparisons; no epsilon or suppression added",
+    "Warning totals are not global quality clearance; the exact 17 upstream exception remains separate",
+    "Corpus sweeps, native interaction, conversion/renderer fidelity and platform publish gates remain open",
+    "Whole-payload FSB conversion/preview buffering is outside this metadata slice",
+    "Windows payload smoke uses --no-gui; no desktop interaction, WSL startup, publication or routine backup"
+  ],
+  "logs": {
+    "files": [
+      {
+        "file": "portable-app.log",
+        "sha256": "97ee964c1f1b04fff34139c6b051da782572b96690c17e08efe8316e82fecf44",
+        "originalBytes": 244560,
+        "compressedBytes": 9861
+      },
+      {
+        "file": "portable-app.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "originalBytes": 0,
+        "compressedBytes": 20
+      },
+      {
+        "file": "portable-tests-final.log",
+        "sha256": "ce59abf3d93c6d587994c623dc8cb71f09ca42159ea83d9be4d7fa0512a21eeb",
+        "originalBytes": 494194,
+        "compressedBytes": 14472
+      },
+      {
+        "file": "portable-tests-final.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "originalBytes": 0,
+        "compressedBytes": 20
+      },
+      {
+        "file": "portable-tests.log",
+        "sha256": "ca3ac6ce64c89084032933b44a133c848d2c139c1f4331617be1fcb7616d90c3",
+        "originalBytes": 496048,
+        "compressedBytes": 15131
+      },
+      {
+        "file": "portable-tests.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "originalBytes": 0,
+        "compressedBytes": 20
+      },
+      {
+        "file": "tests-final.log",
+        "sha256": "f1b3ba1467232de38bf510f2534cd353cc68b6e75e72966e576fe32d656e0b31",
+        "originalBytes": 743,
+        "compressedBytes": 395
+      },
+      {
+        "file": "tests-final.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "originalBytes": 0,
+        "compressedBytes": 20
+      },
+      {
+        "file": "tests.log",
+        "sha256": "6268cafb4f7eedcb0d2c8f1c315e5e3a9206bfe1a68ca5c94c003068a7df27fb",
+        "originalBytes": 737,
+        "compressedBytes": 390
+      },
+      {
+        "file": "tests.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "originalBytes": 0,
+        "compressedBytes": 20
+      },
+      {
+        "file": "windows-final.log",
+        "sha256": "791b4c25bb13d3dd8a1c2d4f75ca15410e2e0ad751023290ae20b7f348fada8b",
+        "originalBytes": 229939,
+        "compressedBytes": 8656
+      },
+      {
+        "file": "windows-final.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "originalBytes": 0,
+        "compressedBytes": 20
+      },
+      {
+        "file": "windows.log",
+        "sha256": "ec203c57c6b0829d01090347509661d62cd6b5d86070d82ac0424bb87f439bbf",
+        "originalBytes": 230581,
+        "compressedBytes": 8244
+      },
+      {
+        "file": "windows.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "originalBytes": 0,
+        "compressedBytes": 20
+      }
+    ],
+    "originalBytes": 1696802,
+    "compressedBytes": 57289,
+    "verifiedLossless": true
+  },
+  "scratch": "TestOutput/nmt-late-platform-metadata-20261012",
+  "wholeProgram": "M1-M6 and TB1-TB6 remain active"
+}

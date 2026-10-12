@@ -3776,7 +3776,20 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current migration (October 11)
 
-Current NMT implementation `ae69731e` adopts exact clean Shared `1fdede08`.
+Current NMT checkpoint `6b9634e5` retains exact clean Shared `1fdede08`.
+Late-platform metadata uses one strict borrowed span/stream parser. Loose and
+archive scans retain labels and nullable duration; XMA unknown duration is prepared
+without re-probing. Bounded ranges/snapshots reuse existing cleanup ownership.
+Full portable311/0, tests613/0 and Windows311/0 pass;99 affected cases/21new pass,
+two explicit corpus sweeps unrun. Six CLI cases preserve63 descriptors/help.
+Initial new test/UI findings have passing successors; two inherited exact FSB
+header S1244 checks remain. Native/corpus acceptance stays open; whole-payload
+FSB conversion/preview buffering is the next source slice.
+[Current evidence](validation/nmt-late-platform-metadata-20261012.json).
+
+Previous Scripts implementation:
+
+NMT implementation `ae69731e` adopts exact clean Shared `1fdede08`.
 Scripts now uses Shared's original-byte AssetContentView beside default Details.
 Captured lengths avoid payload probes; exact loose/nested/duplicate openers retain
 the existing source lease. Same-file node changes preserve page/search; language

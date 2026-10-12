@@ -30,15 +30,16 @@
     "unchangedBaseBlob": "971cc947722cf3496c1e58466e7c99309f7a0848",
     "qualifiedBaselinePin": "1fdede085d354beaf3769c5a8d7d92c0c9209a71",
     "qualifier": "Existing filter-parameter assertions retain exact behavior; S3236 remains recorded quality debt, not a new exception or broad clean claim",
-    "bmtPatchSha256": "2175efa7b87d576705d1d0dc48f4623772bfbe252263835034fdd14e7ff83fbd",
-    "bmt": "Unapplied/uncompiled; owner pin adoption and native acceptance pending"
+    "bmtPatchSha256": "b0e1b440e9daf7ef6f92a07bd0214e94d83b0690752351356705ee3e418c06a8",
+    "bmt": "Unapplied/uncompiled; owner pin adoption and native acceptance pending",
+    "closingFaultReview": "Added filtered catch only around each native picker await. Disposed/closing-host faults ignored; active-host faults and archive/parser/job errors unchanged. Independent scoped recommendation accepted; app remains unapplied/uncompiled."
   },
   "consumerIntegration": {
     "state": "awaiting coordinated BMT owner exact pin adoption; source patch prepared but unapplied",
     "baseline": "4964e49baf5b86bb6ae31256649626098cd14c7e",
     "baselinePin": "799ea467feac3a7873ff4a1b8713906bc68d3f9f",
     "requiredPin": "3cf83f1b0c78c2b44d73fe1d7ed2c71f04027af6",
-    "patchSha256": "2175efa7b87d576705d1d0dc48f4623772bfbe252263835034fdd14e7ff83fbd"
+    "patchSha256": "b0e1b440e9daf7ef6f92a07bd0214e94d83b0690752351356705ee3e418c06a8"
   },
   "acceptance": {
     "shared": "Windows compile and changed-hunk review; not runtime picker acceptance",

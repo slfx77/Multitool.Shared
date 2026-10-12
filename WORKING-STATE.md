@@ -8,26 +8,25 @@ Oregon Trail follows the applicable application passes.
 
 ## Current source and next action
 
-NMT implementation checkpoint `ae69731e` is committed in the primary checkout;
-recorded/working clean Shared pin is now exact `1fdede08`. Scripts instantiates
-Shared's native AssetContentView beside default Details. Original-byte opening
-uses the exact loose/nested/duplicate occurrence, captured nullable length and
-existing source lease. Same-file node changes retain page/search; live language
-updates keep the control. Obsolete work drains before source retirement and failed
-input cleanup remains retryable.
+NMT implementation checkpoint `6b9634e5` is committed in the primary checkout;
+recorded/working clean Shared pin remains exact `1fdede08`. Late-platform MPEG,
+single-stream FSB3 and XMA1 metadata now uses one strict borrowed span/stream
+parser with fixed buffers. Loose and archive admissions retain metadata rather
+than reading payloads again for rows/duration. XMA duration remains explicitly
+unknown. Existing source cursors/snapshots and ordered failed cleanup are reused.
 
 | Component | Implementation | Consumer integration | Acceptance |
 | --- | --- | --- | --- |
-| Scripts Contents | Ten source/test paths plus exact pin, committed `ae69731e` | Locked restores; Full portable846/0, test613/0 and Windows1057/0, references rebuilt; zero scoped findings | 76 affected plus3 compatibility pass,10 new; six CLI cases preserve63 descriptors/help. Post-build WinUI review has no scoped finding. Native keyboard/layout/language/source-replacement/shutdown checks remain open |
-| PMF metadata | Previous `d9691763` | Portable312/0, tests619/0, Windows332/0 at its exact49 pin | 131 pass,19 new; three explicit corpus sweeps unrun. Native/corpus and remaining ATRAC buffers stay open |
-| Exact opener prerequisite | Canonical Shared `1fdede08` | Adopted by current NMT Scripts | 28 focused/four new at its recorded source; consumer native checks remain open |
+| Late-platform metadata | Nine source/test paths, committed `6b9634e5` | Full portable311/0, tests613/0, Windows311/0 at unchanged exact1fd pin | 99 pass,21 new; two explicit corpus sweeps unrun. Six actual CLI cases retain63 descriptors/help. Zero new scoped findings; two inherited exact-header S1244 warnings remain. Native/corpus checks open |
+| Scripts Contents | Shared native Details/Contents, committed `ae69731e` | Locked restores; portable846/0, tests613/0, Windows1057/0, references rebuilt | 76 affected plus3 compatibility pass,10 new; native interaction open |
+| PMF metadata | Previous `d9691763` | Portable312/0, tests619/0, Windows332/0 at its exact49 pin | 131 pass,19 new; three explicit corpus sweeps unrun. Native/corpus and remaining ATRAC buffers open |
 
-[Current Scripts source-bound receipt](docs/validation/nmt-script-contents-20261012.json).
-Initial test compile failure has a test-only passing successor. Actual source,
-payloads and pin match the committed candidate; inherited staging, READMEs,
-locks and raw peer bytes are preserved. Closed logs2,363,063->96,399B were verified
-lossless, and the completed publication draft was removed. Current source edits,
-builds and tests are terminal; the ten-path Scripts claim is released.
+[Current source-bound receipt](docs/validation/nmt-late-platform-metadata-20261012.json).
+Final test-only and GUI format-only successors clear the initial new findings.
+Runtime source and built payloads bind to the checkpoint. Inherited staging,
+READMEs, locks and raw peer bytes are preserved. Closed logs were compressed
+losslessly; all builds/tests are terminal and the nine-path claim is released.
+Whole-payload FSB conversion/preview buffers remain the next implementation slice.
 
 Active: peer-approved narrow BMT Archive Browser window/picker composition.
 Canonical Shared `3cf83f1b` adds the compatible picker start-location constructor;
@@ -45,11 +44,11 @@ verification cycle; archive job/source retirement parity is outside this slice.
 [Current prerequisite receipt](docs/validation/bmt-window-composition-20261012.json).
 Closed logs310,237->19,906B verified lossless; inherited state and peer bytes intact.
 
-NMT remains the active migration; its next bounded metadata-buffering candidate is
-being mapped independently while the pin handover is pending. Earlier AWE
-interaction, codec/fidelity, other consumer adoption and full quality, licensing,
-platform and release gates remain open. Peer GLB summary results remain its own
-evidence, not this component's verification.
+The BMT patch now also rejects picker faults occurring after closure, with parsing
+and extraction outside that filtered catch; primary BMT remains unchanged.
+Earlier AWE interaction, codec/fidelity, other consumer adoption and full quality,
+licensing, platform and release gates remain open. Peer GLB summary results remain
+its own evidence, not this component's verification.
 
 ## Program-level progress
 
@@ -76,7 +75,7 @@ currently a multiweek planning range with substantial uncertainty, not a promise
 
 Track functional closures separately from verification: PMF metadata is committed
 and consumer-built; exact Contents opening is a committed Shared prerequisite;
-Scripts consumer integration is the current candidate. Builds/tests qualify those
+Scripts and late-platform metadata integration are committed. Builds/tests qualify those
 changes but are not additional completed features. Use the existing route matrix
 for the next migration backlog. A rolling ETA needs estimated remaining tasks
 and an observed closure rate; research/fidelity and deferred GUI checks stay

@@ -3776,23 +3776,24 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current migration (October 11)
 
-Current implementation checkpoint `345fd50f` keeps exact clean Shared
-`49beb855`. PMF conversion/audition now borrow source cursors/ranges or bounded
-snapshots instead of buffering complete movies; pending decoder retirement
-retains OMA, source and caller lease in order. Explicit payload and physical
-routes, ATRAC parsing and output conventions remain. Hash Reviewer now uses the
-actual Shared native property view with full selectable raw filenames and live
-localized type labels; candidate/session/search/paging behavior is retained.
+Current implementation checkpoint `d9691763` keeps exact clean Shared
+`49beb855`. PMF browsing metadata uses source cursors and reuses archived audio
+admission for duration. Exact occurrences, parser behavior and nullable results
+remain; failed cursor/snapshot retirement precedes borrowed source leases and
+retains identity across duplicate markers. The earlier conversion/Hash Reviewer
+adoption remains at [its own checkpoint](validation/nmt-pmf-hash-details-20261012.json).
 
-Implementation and compiled consumer integration exist. Portable312/0 and
-Windows332/0 have no changed-file findings; the final Windows terminal result is
-qualified separately from the obsolete peer guard. Six actual CLI cases preserve
-all63 descriptors/help. Scoped ownership/native code review finds no blocker.
-83 focused cases passed/15 new; three existing corpus sweeps were not selected.
-The final committed test helper passes Full619/0 with no changed-file findings;
-the current 83-case successor passes after memory admission. Native interaction, metadata-probe
-buffering, compressed-audio arrays and broader program gates remain separate.
-[Current source-bound record](validation/nmt-pmf-hash-details-20261012.json).
+Implementation is committed and consumer portable/Windows compilation passes:
+Full312/0, tests619/0, Windows332/0 with zero changed-file findings.131 focused
+cases pass,19 new; three explicit corpus sweeps were not selected. Six CLI cases
+preserve63 descriptors/help; post-build WinUI review has no scoped finding.
+[Current source-bound record](validation/nmt-pmf-metadata-20261012.json).
+Native metadata/replacement/shutdown, compressed ATRAC buffers and broader
+acceptance remain open. Next is the Shared original-byte Contents control in
+Scripts; exact-opening/lease prerequisite `1fdede08` is committed in canonical Shared.
+28 focused cases pass/four new, Core188/0/test326/0 with no scoped findings;
+deliberate consumer pin adoption and wiring remain pending.
+[Prerequisite receipt](validation/shared-content-opener-20261012.json).
 
 Previous static-DDM checkpoint:
 

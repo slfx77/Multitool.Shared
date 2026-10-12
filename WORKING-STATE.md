@@ -8,44 +8,36 @@ Oregon Trail follows the applicable application passes.
 
 ## Current source and next action
 
-NMT implementation checkpoint `345fd50f` in the canonical primary checkout;
-exact recorded/working clean Shared pin `49beb855` remains. No Shared runtime or
-submodule-copy edit, dependency upgrade, publication, WSL or routine backup.
+NMT implementation checkpoint `d9691763` is committed in the primary checkout;
+recorded/working clean Shared pin remains `49beb855`. PMF browsing metadata now
+uses source cursors and shares archive admission/duration results. Failed cursor
+and snapshot cleanup remains owned ahead of its source lease, including repeated
+markers and canceled metadata. Parser/ATRAC behavior and nullable duration remain.
 
-Current files: `PsmfAudioExtractor.cs`, `AudioConversionOperation.cs`,
-`AudioConverterTabOperations.cs`, `HashReviewerTab.xaml` and its code-behind,
-`Explore.en-US.json`, plus their two existing audio test files. The committed
-[source-bound record](docs/validation/nmt-pmf-hash-details-20261012.json) lists all
-exact paths and hashes. Inherited staging, READMEs, locks and peer bytes remain.
+| Component | Implementation | Consumer integration | Acceptance |
+| --- | --- | --- | --- |
+| PMF source metadata | Committed eight-path slice `d9691763` | Portable Full 312/0, test build 619/0, Windows 332/0; zero changed-file findings | 131 pass, 19 new; three explicit corpus sweeps not selected. Six CLI cases preserve 63 descriptors/help. Native archive/metadata/replacement/shutdown checks remain open |
+| Scripts Contents prerequisite | Committed three-path prerequisite `1fdede08` | Core Full 188/0 and tests 326/0, zero scoped findings. No NMT Scripts/pin adoption yet | 28 pass, four new; exact nested opener, canceled work/drainage and failed-lease retry. Consumer/native checks remain open |
 
-PMF conversion and audition now use the existing source ranges/snapshots rather
-than a whole movie array. Video packet bodies can be skipped; explicit payloads,
-physical paths and ATRAC/output conventions stay. Pending decoder retirement
-retains OMA, then source and caller lease. Hash Reviewer now instantiates Shared's
-native property view with full selectable filenames and live localized labels.
+No source edit or build/test/GUI is active. NMT current handoff `ac7b180f`
+contains implementation `d9691763`; canonical Shared `1fdede08` contains the
+reader prerequisite atop peer baseline `95bf7a58`. Its three source paths and
+NMT's eight PMF paths are released. NMT still pins `49beb855` deliberately.
 
-Portable Full compilation is 312 warnings/zero errors, Windows 332/zero; no
-changed-file findings. Windows' final compiler result is independently qualified
-after its old wrapper guard rejected a legitimate peer update. Original failure
-and source capture remain. Six actual CLI cases preserve all 63 descriptors/help.
-Scoped ownership and post-build WinUI review found no blocker.
+Next: wire NMT Scripts to the native Contents control after deliberate exact
+pin adoption and compatibility checks. Carry original captured length and
+occurrence, retain the existing source lease, keep Details as the default and
+preserve Contents position/search when only its selected script node changes.
+No Scripts implementation is claimed yet. [Shared prerequisite receipt](docs/validation/shared-content-opener-20261012.json).
 
-All 83 affected checks pass, including 15 new cases. Three existing explicit
-corpus sweeps were not selected. The exact committed test helper's Full build
-passes with 619 warnings/zero errors and zero changed-file findings; its focused
-successor closes the earlier S5034 attempts after memory admission. Original
-failures, peer transition and passing successors remain. No active gate or source
-edit; the eight component claims are released after this checkpoint.
-Next: continue actual NMT common workflow gaps, including source-backed PMF
-metadata probing. Do not repeat these qualified cohorts without changed code or
-a specific unresolved concern. Batch native acceptance on desktop availability.
-
-Native Hash Reviewer/PMF interaction, archive metadata-probe buffering,
-compressed-audio accumulation, advanced rendering/animation, other consumers,
-global quality/graphs/callable reviews/licensing/platform/release remain open.
-Desktop checks await explicit availability. Bethesda's new Shared GLB element-
-summary claim has been read and does not overlap these NMT paths; keep its bytes
-and pin ownership. All M1-M6/TB1-TB6 remain active.
+[PMF source-bound receipt](docs/validation/nmt-pmf-metadata-20261012.json).
+The earlier [PMF conversion/Hash Reviewer checkpoint](docs/validation/nmt-pmf-hash-details-20261012.json)
+and static-DDM receipts remain historical evidence for their own sources.
+Compressed ATRAC arrays, real codec/corpus/native acceptance, advanced fidelity,
+other consumer adoption, global quality/licensing/platform/release and full
+M1-M6/TB1-TB6 remain open. No foreground interaction, WSL, package upgrade,
+publication, clone, worktree or routine backup was performed. Inherited staging,
+READMEs, locks and peer bytes remain intact.
 
 ## Previous static-DDM component
 

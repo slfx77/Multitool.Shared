@@ -65,6 +65,14 @@ unchanged, so every schema-1 and schema-2 output stays byte-identical.
 - A row whose target has no index (the document) never groups, and neither does a degraded material row whose material
   carries render state: its render-state carrier is reserved per row and written from the full report.
 
+- Descriptions that differ only in SHA-256 tokens (64 lowercase hex characters between non-hex characters, such as the
+  payload hash a produced image's `image.produced-payload` row names) group under one `description` template holding
+  `{sha256}` in each token's place, and the group carries `descriptionValues`: `placeholder` (`{sha256}`) and `values`,
+  one array of tokens per target in target order (the order `indexRanges` expands to). Filling the placeholders in order
+  rebuilds each original description exactly. A description that already contains the text `{sha256}` is compared
+  exactly. Without this, every retail Brotherhood of Steel level above about 400 elements stayed over the reservation:
+  each produced image row is unique only by its hash.
+
 Consumers count represented features exactly as before: `rows.Count + sum(targets.count)` equals `sourceRowCount`.
 
 ## Work and acceptance

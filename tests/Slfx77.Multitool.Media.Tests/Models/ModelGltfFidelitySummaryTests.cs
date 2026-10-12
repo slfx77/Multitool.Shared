@@ -310,6 +310,51 @@ public sealed class ModelGltfFidelitySummaryTests
     }
 
     /// <summary>
+    ///     Claims that differ only in a per-target SHA-256 (a produced image's payload hash) group under one template; the
+    ///     tokens are kept in target order, so every original description is rebuilt exactly. A description that already
+    ///     holds the placeholder text is compared exactly and stays apart (the control).
+    /// </summary>
+    [Fact]
+    public void HashedClaimsGroupUnderOneTemplateAndRebuildExactly()
+    {
+        var rows = Enumerable.Range(0, RepeatedCount).Select(index => ElementRow(SceneElementKind.Image, index,
+            RepeatedDescription + " Selected SHA-256: " + Hash(index) + ". Original SHA-256: absent.")).ToList();
+        rows.Add(ElementRow(SceneElementKind.Image, RepeatedCount, "Literal " + ModelGltfFidelitySummary.HashPlaceholder));
+        rows.Add(ElementRow(SceneElementKind.Image, RepeatedCount + 1, "Literal " + ModelGltfFidelitySummary.HashPlaceholder));
+        var graph = Graph();
+        ModelGltfCarriers.Apply(graph, Source(1, imageCount: RepeatedCount + 2), rows,
+            TestContext.Current.CancellationToken);
+        var carrier = graph.Extras!["multitoolFidelity"]!;
+        AssertSummary(carrier, rows.Count, 3);
+        var groups = carrier["groups"]!.AsArray();
+        Assert.Equal(2, groups.Count);
+        var hashed = Assert.Single(groups, group => group!["descriptionValues"] is not null)!;
+        Assert.Equal(RepeatedCount, hashed["targets"]!["count"]!.GetValue<int>());
+        Assert.Equal(ModelGltfFidelitySummary.HashPlaceholder,
+            hashed["descriptionValues"]!["placeholder"]!.GetValue<string>());
+        var template = hashed["description"]!.GetValue<string>();
+        var values = hashed["descriptionValues"]!["values"]!.AsArray();
+        var indices = ExpandedIndices(hashed);
+        Assert.Equal(indices.Length, values.Count);
+        for (var position = 0; position < indices.Length; position++)
+        {
+            var rebuilt = template;
+            foreach (var token in values[position]!.AsArray())
+            {
+                var at = rebuilt.IndexOf(ModelGltfFidelitySummary.HashPlaceholder, StringComparison.Ordinal);
+                rebuilt = rebuilt[..at] + token!.GetValue<string>() +
+                          rebuilt[(at + ModelGltfFidelitySummary.HashPlaceholder.Length)..];
+            }
+
+            Assert.Equal(rows[indices[position]].Description, rebuilt);
+        }
+
+        var literal = Assert.Single(groups, group => group!["descriptionValues"] is null)!;
+        Assert.Equal("Literal " + ModelGltfFidelitySummary.HashPlaceholder, literal["description"]!.GetValue<string>());
+        Assert.Equal(rows.Count, RepresentedCount(carrier));
+    }
+
+    /// <summary>
     ///     Counts original rows represented by singletons and compact groups without equating groups with source
     ///     features.
     /// </summary>
@@ -410,6 +455,21 @@ public sealed class ModelGltfFidelitySummaryTests
             "test.reason", description ?? RepeatedDescription);
     }
 
+    /// <summary>A distinct lowercase SHA-256-shaped token for one target.</summary>
+    /// <param name="index">The target index.</param>
+    /// <returns>Sixty-four lowercase hex characters.</returns>
+    private static string Hash(int index)
+    {
+        return Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(BitConverter.GetBytes(index)));
+    }
+
+    /// <summary>A placeholder image; only its index is a fidelity target here.</summary>
+    /// <returns>An image whose bytes are never decoded by the carrier.</returns>
+    private static SceneImage PlaceholderImage()
+    {
+        return new SceneImage("image", [0x89, 0x50, 0x4E, 0x47]);
+    }
+
     /// <summary>A document of single-primitive meshes, the first <paramref name="authored" /> with authored normals.</summary>
     /// <param name="meshCount">The number of meshes.</param>
     /// <param name="authored">How many leading meshes declare authored normals; the rest declare a derived rule.</param>
@@ -453,9 +513,10 @@ public sealed class ModelGltfFidelitySummaryTests
     /// <param name="absolute">Whether to produce absolute positions with a measured loss in the last target.</param>
     /// <param name="materialCount">The number of plain materials.</param>
     /// <param name="renderState">Whether every material carries a render state.</param>
+    /// <param name="imageCount">The number of tiny placeholder images.</param>
     /// <returns>A structurally valid source document retaining authored target identity.</returns>
     private static ModelDocument Source(int targetCount, int primitiveCount = 1, int meshCount = 1,
-        bool absolute = false, int materialCount = 0, bool renderState = false)
+        bool absolute = false, int materialCount = 0, bool renderState = false, int imageCount = 0)
     {
         var targets = Enumerable.Range(0, targetCount).Select(index => absolute
             ? new SceneMorphTarget("frame", [], absolutePositions: index == targetCount - 1
@@ -476,6 +537,7 @@ public sealed class ModelGltfFidelitySummaryTests
             {
                 RenderState = renderState ? new SceneRenderState() : null
             }),
+            images: Enumerable.Range(0, imageCount).Select(_ => PlaceholderImage()),
             units: new SceneUnits(1, SceneValueProvenance.Authored),
             sourceBasis: new SceneSourceBasis(Vector3.UnitY, Vector3.UnitZ, SceneHandedness.RightHanded,
                 provenance: SceneValueProvenance.Authored));

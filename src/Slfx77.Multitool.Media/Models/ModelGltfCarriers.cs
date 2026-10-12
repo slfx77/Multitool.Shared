@@ -335,6 +335,9 @@ internal static class ModelGltfCarriers
                 // Includes the summary header, target descriptor and worst-case decimal Int32 range pairs.
                 Reserve(ref reserved, 512 + (long)group.Ranges.Count * 32);
                 if (group.NormalProvenance is { } normals) ReserveText(ref reserved, normals.RuleId);
+                // A token is 64 hex characters, quoted and separated; each target adds its own array.
+                if (group.DescriptionValues is { } values)
+                    Reserve(ref reserved, 128 + values.Sum(static target => 8 + (long)target.Count * 72));
             }
         }
 
@@ -878,6 +881,23 @@ internal static class ModelGltfCarriers
                 {
                     ["kind"] = normals.Kind.ToString(), ["ruleId"] = normals.RuleId
                 };
+            if (group.DescriptionValues is { } values)
+            {
+                var perTarget = new JsonArray();
+                foreach (var target in values)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    var tokens = new JsonArray();
+                    foreach (var value in target) tokens.Add(JsonValue.Create(value));
+                    perTarget.Add(tokens);
+                }
+
+                feature["descriptionValues"] = new JsonObject
+                {
+                    ["placeholder"] = ModelGltfFidelitySummary.HashPlaceholder, ["values"] = perTarget
+                };
+            }
+
             groups.Add(feature);
         }
 

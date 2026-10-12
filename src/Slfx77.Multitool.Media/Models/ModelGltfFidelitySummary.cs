@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Text;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using GroupKey =
@@ -20,6 +21,15 @@ namespace Slfx77.Multitool.Media.Models;
 /// </summary>
 internal sealed class ModelGltfFidelitySummary
 {
+    /// <summary>
+    ///     The slot an element group's description holds in place of each SHA-256 token (64 lowercase hex characters
+    ///     between non-hex characters) that differs between its targets; the group carries the tokens per target.
+    /// </summary>
+    internal const string HashPlaceholder = "{sha256}";
+
+    /// <summary>The length of a hex SHA-256 token.</summary>
+    private const int HashLength = 64;
+
     /// <summary>Retains a bounded projection of an already validated and sorted complete report.</summary>
     /// <param name="rows">Uncombined rows in their original stable order.</param>
     /// <param name="groups">Repeated declarations with exact nested target sets.</param>
@@ -97,6 +107,9 @@ internal sealed class ModelGltfFidelitySummary
     /// <remarks>
     ///     A row whose target has no index (the document) never groups. Unknown observations never become known through
     ///     another target's measurement, and a group's observed bound is the maximum known one, as for morph groups.
+    ///     Descriptions that differ only in SHA-256 tokens (a produced image's payload hash) group under one template with
+    ///     the tokens kept per target (<see cref="HashPlaceholder" />); a description that already contains the placeholder
+    ///     text is compared exactly.
     /// </remarks>
     internal static ModelGltfFidelitySummary CreateWithElements(IReadOnlyList<ModelFidelityRow> rows,
         Func<ModelFidelityRow, SceneNormalProvenance?> normalProvenance, Func<ModelFidelityRow, bool> keepSingle,
@@ -169,8 +182,60 @@ internal sealed class ModelGltfFidelitySummary
     private static ElementKey ElementKeyOf(ModelFidelityRow row, SceneNormalProvenance? provenance)
     {
         return (row.Target.Kind, row.Target.PrimitiveIndex ?? -1, row.FeatureId, row.Outcome, row.ReasonCode,
-            row.Description, row.Bounds?.Domain, row.Bounds?.Unit, row.Bounds?.MaximumError,
+            SplitHashes(row.Description).Template, row.Bounds?.Domain, row.Bounds?.Unit, row.Bounds?.MaximumError,
             row.Bounds?.ObservedError is not null, provenance?.Kind, provenance?.RuleId);
+    }
+
+    /// <summary>Replaces each SHA-256 token of a description with <see cref="HashPlaceholder" />, keeping the tokens.</summary>
+    /// <param name="description">The exact row description.</param>
+    /// <returns>The template and its tokens in order; the description itself and no tokens when it has none.</returns>
+    internal static (string Template, IReadOnlyList<string> Values) SplitHashes(string description)
+    {
+        if (description.Contains(HashPlaceholder, StringComparison.Ordinal)) return (description, []);
+        StringBuilder? template = null;
+        List<string>? values = null;
+        var copied = 0;
+        var index = 0;
+        while (index + HashLength <= description.Length)
+        {
+            if (IsHashAt(description, index))
+            {
+                template ??= new StringBuilder(description.Length);
+                values ??= [];
+                template.Append(description, copied, index - copied).Append(HashPlaceholder);
+                values.Add(description.Substring(index, HashLength));
+                index += HashLength;
+                copied = index;
+            }
+            else
+            {
+                index++;
+            }
+        }
+
+        if (template is null) return (description, []);
+        template.Append(description, copied, description.Length - copied);
+        return (template.ToString(), values!.AsReadOnly());
+    }
+
+    /// <summary>Whether exactly 64 lowercase hex characters, bounded by non-hex characters, start at an index.</summary>
+    private static bool IsHashAt(string text, int start)
+    {
+        if (start > 0 && IsHex(text[start - 1])) return false;
+        var end = start + HashLength;
+        if (end < text.Length && IsHex(text[end])) return false;
+        for (var index = start; index < end; index++)
+        {
+            if (!IsHex(text[index])) return false;
+        }
+
+        return true;
+    }
+
+    /// <summary>A lowercase hex digit.</summary>
+    private static bool IsHex(char value)
+    {
+        return value is >= '0' and <= '9' or >= 'a' and <= 'f';
     }
 
     /// <summary>Builds exact contiguous target-index ranges and the maximum of already established observations.</summary>
@@ -207,9 +272,22 @@ internal sealed class ModelGltfFidelitySummary
         var bounds = first.Bounds is { } original
             ? new ModelFidelityBounds(original.Domain, original.Unit, original.MaximumError, observed)
             : null;
+        var (template, firstValues) = SplitHashes(first.Description);
+        List<IReadOnlyList<string>>? values = null;
+        if (firstValues.Count > 0)
+        {
+            values = new List<IReadOnlyList<string>>(rows.Count);
+            foreach (var row in rows)
+            {
+                token.ThrowIfCancellationRequested();
+                values.Add(SplitHashes(row.Description).Values);
+            }
+        }
+
         var representative = new ModelFidelityRow(first.Target, first.FeatureId, first.Outcome,
-            first.ReasonCode, first.Description, bounds);
-        return new ModelGltfFidelityGroup(representative, rows.Count, ranges.AsReadOnly(), provenance);
+            first.ReasonCode, template, bounds);
+        return new ModelGltfFidelityGroup(representative, rows.Count, ranges.AsReadOnly(), provenance,
+            values?.AsReadOnly());
     }
 
     /// <summary>Forms an ordinal declaration key without replacing exact source text or accepted error budgets.</summary>

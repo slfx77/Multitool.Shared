@@ -90,6 +90,36 @@ public static class MediaProcessRunner
         return await CompleteOwnedAsync(owner, cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>Runs a file-input conversion with bounded diagnostic stdout and stderr and confirmed process retirement.</summary>
+    /// <param name="startInfo">Hidden executable with literal arguments, redirected stdout/stderr and no redirected stdin.</param>
+    /// <param name="inputOwner">Input lifetime transferred after policy validation, initial cancellation and optional memory admission.</param>
+    /// <param name="executionLimits">Optional whole-run deadline and memory policy; null retains untimed quiet conversion.</param>
+    /// <param name="completionGrace">Grace after parent exit or diagnostic EOF; null selects thirty seconds.</param>
+    /// <param name="diagnosticName">Stable nonblank failure context.</param>
+    /// <param name="cancellationToken">Original caller cancellation, preserved on failure.</param>
+    /// <returns>The original exit code, bounded diagnostic text and optional actual memory evidence after retirement.</returns>
+    /// <exception cref="ArgumentException">The launch or diagnostic policy is invalid.</exception>
+    /// <exception cref="OperationCanceledException">The original caller token is canceled.</exception>
+    /// <exception cref="TimeoutException">The explicit deadline or output-completion grace expires.</exception>
+    /// <exception cref="ProcessMemoryLimitException">Memory admission or observation rejects the operation.</exception>
+    /// <exception cref="IOException">Retirement failed; exception data retains the same process owner for retry.</exception>
+    /// <remarks>Nonzero exit remains a result. StandardOutput stays empty; StandardOutputText holds bounded text.
+    /// One streaming owner assigns and confirms drainage of the Windows job before releasing inputs. Playback and
+    /// legacy runner APIs remain unchanged. The launch-assignment gap and non-Windows exited-parent orphans remain unsupported.</remarks>
+    public static async Task<MediaProcessResult> RunOwnedDiagnosticsAsync(ProcessStartInfo startInfo,
+        IAsyncDisposable? inputOwner = null, MediaProcessExecutionLimits? executionLimits = null,
+        TimeSpan? completionGrace = null, string diagnosticName = "Media", CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var options = new StreamingMediaProcessOptions(completionGrace: completionGrace, diagnosticName: diagnosticName)
+        {
+            ExecutionLimits = executionLimits
+        };
+        var owner = await StreamingMediaProcess.StartDiagnosticConversionAsync(startInfo, options, inputOwner,
+            cancellationToken).ConfigureAwait(false);
+        return await CompleteOwnedAsync(owner, cancellationToken).ConfigureAwait(false);
+    }
+
     /// <summary>Completes either owning conversion profile and preserves its original failure behind retryable retirement.</summary>
     /// <param name="owner">The single existing process owner with its published producer and reader tasks.</param>
     /// <param name="cancellationToken">The original conversion token forwarded without replacement.</param>

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Diagnostics;
-using System.Text;
+using System.Globalization;
 using Slfx77.Multitool.Media.Processes;
 
 namespace Slfx77.Multitool.Media.Blender;
@@ -86,15 +86,13 @@ internal static class BlenderRun
         };
         foreach (var argument in BuildArguments(script, packagePath, stagedOutputPath))
             startInfo.ArgumentList.Add(argument);
-        var options = new MediaProcessOptions(MaximumStandardOutputBytes, diagnosticName: DiagnosticName)
-        {
-            ExecutionLimits = environment.ExecutionLimits
-        };
-        var result = await MediaProcessRunner.RunAsync(startInfo, options, cancellationToken).ConfigureAwait(false);
+        var result = await MediaProcessRunner.RunOwnedDiagnosticsAsync(startInfo,
+            executionLimits: environment.ExecutionLimits, diagnosticName: DiagnosticName,
+            cancellationToken: cancellationToken).ConfigureAwait(false);
         if (result.ExitCode != 0)
-            throw new InvalidDataException(FormattableString.Invariant(
+            throw new InvalidDataException(string.Create(CultureInfo.InvariantCulture,
                 $"Blender exited with code {result.ExitCode}. {Tail(result.StandardError)}"));
-        return new BlenderRunResult(result.StandardError, Encoding.UTF8.GetString(result.StandardOutput.Span),
+        return new BlenderRunResult(result.StandardError, result.StandardOutputText,
             result.MemoryUsage);
     }
 

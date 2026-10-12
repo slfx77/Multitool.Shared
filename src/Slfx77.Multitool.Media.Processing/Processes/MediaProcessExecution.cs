@@ -4,7 +4,7 @@ using Slfx77.Multitool.Core.Concurrency;
 
 namespace Slfx77.Multitool.Media.Processes;
 
-/// <summary>Owns the optional execution deadline, memory observer and Windows process job for one runner call.</summary>
+/// <summary>Owns optional execution observation and either owns or borrows the runner's Windows process job.</summary>
 internal sealed class MediaProcessExecution : IAsyncDisposable
 {
     private readonly CancellationTokenSource _deadline;
@@ -15,6 +15,7 @@ internal sealed class MediaProcessExecution : IAsyncDisposable
     private readonly CancellationTokenSource _monitorCancellation;
     private readonly ProcessMemoryWatchdog _watchdog;
     private WindowsJobObject? _job;
+    private bool _ownsJob;
     private Task? _monitor;
 
     /// <summary>Checks the OS capacity policy before starting the operation deadline.</summary>
@@ -79,6 +80,19 @@ internal sealed class MediaProcessExecution : IAsyncDisposable
     public void Attach(Process process)
     {
         if (OperatingSystem.IsWindows()) _job = WindowsJobObject.Assign(process, _limits.MaximumMemoryBytes);
+        _ownsJob = true;
+        _monitor = ObserveAsync(process);
+    }
+
+    /// <summary>Observes the exact process while borrowing its already-assigned job from the streaming lifecycle owner.</summary>
+    /// <param name="process">The exact process started and retired by the streaming owner.</param>
+    /// <param name="borrowedJob">The same assigned Windows job, or null when no job was assigned.</param>
+    /// <remarks>Observation never assigns another job, closes this handle or claims descendant retirement.</remarks>
+    internal void Attach(Process process, WindowsJobObject? borrowedJob)
+    {
+        ArgumentNullException.ThrowIfNull(process);
+        _job = borrowedJob;
+        _ownsJob = false;
         _monitor = ObserveAsync(process);
     }
 
@@ -102,10 +116,10 @@ internal sealed class MediaProcessExecution : IAsyncDisposable
         };
     }
 
-    /// <summary>Closes the job even if the parent exited, then joins canceled observation before process disposal.</summary>
+    /// <summary>Closes only a legacy owned job, then joins observation while leaving a borrowed job to its lifecycle owner.</summary>
     public async Task StopAsync()
     {
-        if (OperatingSystem.IsWindows()) _job?.Dispose();
+        if (_ownsJob && OperatingSystem.IsWindows()) _job?.Dispose();
         await _monitorCancellation.CancelAsync().ConfigureAwait(false);
         if (_monitor is not null) await _monitor.ConfigureAwait(false);
         _ = _failure.Task.Exception;

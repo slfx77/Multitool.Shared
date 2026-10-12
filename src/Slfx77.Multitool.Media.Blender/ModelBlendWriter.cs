@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: 0BSD
 
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Core.Models.Catalog;
 using Slfx77.Multitool.Core.Models.Export;
 using Slfx77.Multitool.Core.Settings;
 using Slfx77.Multitool.Media.Blender.Package;
 using Slfx77.Multitool.Media.Processing.Tools;
+using Slfx77.Multitool.Media.Processes;
 
 namespace Slfx77.Multitool.Media.Blender;
 
@@ -239,6 +241,17 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
             }
             return BlendOutputCommit.Commit(stagedPath, request.OutputPath, plan.Options.Overwrite, resolved,
                 run.StandardError, memory, cancellationToken);
+        }
+        catch (Exception failure) when (failure.Data[StreamingMediaProcess.RetirementDataKey] is IAsyncDisposable)
+        {
+            // A live writer retains its exact package and output stage. The caller's existing failure owner
+            // retries process retirement before these prerequisites; the original failure remains observable.
+            var process = (IAsyncDisposable)failure.Data[StreamingMediaProcess.RetirementDataKey]!;
+            failure.Data[StreamingMediaProcess.RetirementDataKey] = new MediaInputOwner(process,
+                new BlendWriteRetirement(stagedPath, temporaryDirectory));
+            stagedPath = null;
+            temporaryDirectory = null;
+            throw;
         }
         finally
         {

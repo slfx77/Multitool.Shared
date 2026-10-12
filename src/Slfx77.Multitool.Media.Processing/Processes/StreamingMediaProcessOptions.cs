@@ -35,4 +35,9 @@ public sealed class StreamingMediaProcessOptions
 
     /// <summary>The stable label used in process failures without changing executable arguments.</summary>
     public string DiagnosticName { get; }
+
+    /// <summary>Optional bounded-conversion admission, whole-run deadline and memory observation.</summary>
+    /// <remarks>Null preserves existing untimed playback and quiet conversion. Explicit limits include deliberate
+    /// pauses; callers should select them only for bounded operations. The streaming owner retains its single job.</remarks>
+    public MediaProcessExecutionLimits? ExecutionLimits { get; init; }
 }

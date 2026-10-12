@@ -6,9 +6,11 @@ namespace Slfx77.Multitool.Media.Processes;
 
 /// <summary>Owns a media process, bounded diagnostics, optional streamed input and optional prepared-input lease.</summary>
 /// <remarks>
-///     Redirected stdout is never captured or prefetched: caller reads provide operating-system pipe backpressure.
+///     Streaming stdout is never captured or prefetched: caller reads provide operating-system pipe backpressure.
+///     The owning diagnostic conversion profile drains stdout as bounded text instead of retaining binary payloads.
 ///     Managed storage excludes the caller's read buffer, optional callback queues and external native allocations.
-///     No deadline runs while the consumer is paused. Windows retains an assigned job until its active process
+///     By default no deadline runs while the consumer is paused; explicit execution limits opt into bounded conversion.
+///     Windows retains an assigned job until its active process
 ///     count reaches zero, including descendants after root exit. Assignment follows launch, so earlier children
 ///     are not retroactively captured. Other platforms target the exact live tree; exited-parent orphans are not rediscovered.
 /// </remarks>
@@ -28,6 +30,7 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
     private readonly CancellationTokenSource _ioCancellation;
     private readonly CancellationToken _ioToken;
     private readonly StreamingMediaProcessOptions _options;
+    private readonly MediaProcessExecution? _execution;
     private readonly StreamingMediaProcessOutput _output;
     private readonly TaskCompletionSource _pipeFailure = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly Process _process;
@@ -42,6 +45,9 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
     private Stream? _outputPipe;
     private StreamReader? _outputReader;
     private Task _outputCompletion = Task.CompletedTask;
+    private Task _executionObservation = Task.CompletedTask;
+    private Task _executionCompletion = Task.CompletedTask;
+    private Task? _executionStop;
     private Task<int>? _pendingRead;
     private bool _processRetired;
     private int _reading;
@@ -54,13 +60,16 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
     /// <param name="options">Demand-driven policies.</param>
     /// <param name="inputOwner">The transferred input lifetime, if any.</param>
     /// <param name="capturesOutputDiagnostics">Whether stdout is drained as bounded text by the owning conversion profile.</param>
+    /// <param name="execution">Optional already-admitted observation, borrowing this owner's process and job.</param>
     /// <param name="cancellationToken">The original lifetime token.</param>
     private StreamingMediaProcess(ProcessStartInfo startInfo, StreamingMediaProcessOptions options,
-        IAsyncDisposable? inputOwner, bool capturesOutputDiagnostics, CancellationToken cancellationToken)
+        IAsyncDisposable? inputOwner, bool capturesOutputDiagnostics, MediaProcessExecution? execution,
+        CancellationToken cancellationToken)
     {
         _process = new Process { StartInfo = startInfo, EnableRaisingEvents = true };
         _process.Exited += OnExited;
         _options = options;
+        _execution = execution;
         _inputOwner = inputOwner;
         _capturesOutputDiagnostics = capturesOutputDiagnostics;
         _callerCancellation = cancellationToken;
@@ -187,6 +196,16 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
             cancellationToken);
     }
 
+    /// <summary>Starts a file-input conversion with both output pipes drained as bounded diagnostic text and no stdin producer.</summary>
+    /// <param name="startInfo">Hidden literal-argument launch with stdout and stderr redirected, without redirected stdin.</param>
+    /// <param name="options">Existing completion policy and optional explicit execution limits.</param>
+    /// <param name="inputOwner">Input lifetime transferred after launch-policy validation and memory admission.</param>
+    /// <param name="cancellationToken">The original caller cancellation token.</param>
+    /// <returns>The existing streaming lifecycle owner, including its single retained process job.</returns>
+    internal static Task<StreamingMediaProcess> StartDiagnosticConversionAsync(ProcessStartInfo startInfo,
+        StreamingMediaProcessOptions options, IAsyncDisposable? inputOwner, CancellationToken cancellationToken)
+        => StartCoreAsync(startInfo, null, options, inputOwner, null, null, false, true, cancellationToken);
+
     /// <summary>Validates and launches the streaming or owning conversion output profiles without duplicating retirement.</summary>
     /// <param name="startInfo">Immutable launch configuration.</param>
     /// <param name="produceStandardInput">Optional streaming input producer.</param>
@@ -221,8 +240,8 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
             }
             else if (diagnosticOutput)
             {
-                profile = $"{options.DiagnosticName} owning pipe conversions require ArgumentList, UseShellExecute=false, " +
-                          "CreateNoWindow=true, redirected stdin/stdout/stderr, and an input producer.";
+                profile = $"{options.DiagnosticName} owning diagnostic conversions require ArgumentList, UseShellExecute=false, " +
+                          "CreateNoWindow=true, redirected stdout/stderr, and stdin redirected exactly when a producer is supplied.";
             }
             else
             {
@@ -232,17 +251,22 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
             throw new ArgumentException(profile, nameof(startInfo));
         }
 
-        var owner = new StreamingMediaProcess(startInfo, options, inputOwner, diagnosticOutput, cancellationToken);
+        var execution = options.ExecutionLimits is { } limits
+            ? new MediaProcessExecution(limits, options.DiagnosticName, cancellationToken) : null;
+        var owner = new StreamingMediaProcess(startInfo, options, inputOwner, diagnosticOutput, execution,
+            cancellationToken);
         try
         {
             cancellationToken.ThrowIfCancellationRequested();
+            if (execution?.DeadlineExpired == true) throw owner.CreateDeadlineFailure();
             owner._started = owner._process.Start();
             if (!owner._started)
                 throw new InvalidOperationException($"{options.DiagnosticName} process could not be started.");
             if (OperatingSystem.IsWindows())
             {
-                owner._job = WindowsJobObject.AssignIfRunning(owner._process, null);
+                owner._job = WindowsJobObject.AssignIfRunning(owner._process, options.ExecutionLimits?.MaximumMemoryBytes);
             }
+            execution?.Attach(owner._process, owner._job);
             if (owner._process.HasExited) owner._exit.TrySetResult();
             if (streamingOutput)
             {
@@ -268,6 +292,11 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
             ObserveInBackground(owner.MonitorPipeAsync(owner.StandardErrorCompletion));
             ObserveInBackground(owner.MonitorPipeAsync(owner._outputCompletion));
             ObserveInBackground(owner.MonitorPipeAsync(owner.StandardInputCompletion));
+            if (execution is not null)
+            {
+                owner._executionObservation = owner.MonitorExecutionAsync();
+                ObserveInBackground(owner._executionObservation);
+            }
             cancellationToken.ThrowIfCancellationRequested();
             return owner;
         }
@@ -423,12 +452,31 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
             .WaitAsync(_options.CompletionGrace, _ioToken).ConfigureAwait(false);
         await completed.ConfigureAwait(false);
         _callerCancellation.ThrowIfCancellationRequested();
+        MediaProcessMemoryUsage? memory = null;
+        if (_execution is not null)
+        {
+            if (_execution.Failure.IsCompleted) await _execution.Failure.ConfigureAwait(false);
+            if (_execution.DeadlineExpired) throw CreateDeadlineFailure();
+            var observations = _execution.CompleteObservationsAsync();
+            _executionCompletion = observations;
+            ObserveInBackground(observations);
+            try
+            {
+                memory = await observations.WaitAsync(_execution.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (_execution.DeadlineExpired && !_callerCancellation.IsCancellationRequested)
+            {
+                if (_execution.Failure.IsCompleted) await _execution.Failure.ConfigureAwait(false);
+                throw CreateDeadlineFailure();
+            }
+        }
         if (requireSuccess && _process.ExitCode != 0)
             throw new InvalidDataException($"{_options.DiagnosticName} process exited with code {_process.ExitCode}. " +
                                            StandardError);
         return new MediaProcessResult(_process.ExitCode, StandardError, Array.Empty<byte>())
         {
-            StandardOutputText = _outputDiagnostics.GetText()
+            StandardOutputText = _outputDiagnostics.GetText(),
+            MemoryUsage = memory
         };
     }
 
@@ -498,16 +546,61 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
         }
         catch (Exception failure)
         {
+            Exception primary;
             lock (_gate)
             {
                 if (_disposal != null) return;
-                _failure = ExceptionDispatchInfo.Capture(failure);
-                _pipeFailure.TrySetException(failure);
+                _failure ??= ExceptionDispatchInfo.Capture(failure);
+                primary = _failure.SourceException;
+                _pipeFailure.TrySetException(primary);
             }
 
-            await CleanupPreservingFailureAsync(failure).ConfigureAwait(false);
+            await CleanupPreservingFailureAsync(primary).ConfigureAwait(false);
         }
     }
+
+    /// <summary>Publishes deadline or watchdog failure before starting ordered cleanup, including when output is quiet.</summary>
+    /// <returns>Completion after policy observation stops or its failure has been retained by the existing lifecycle owner.</returns>
+    /// <remarks>Cleanup is observed separately so disposal can join this task without awaiting itself.</remarks>
+    private async Task MonitorExecutionAsync()
+    {
+        var execution = _execution!;
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(execution.Token, _ioToken);
+        Exception? failure = null;
+        try
+        {
+            var first = await Task.WhenAny(execution.Failure, Task.Delay(Timeout.InfiniteTimeSpan, stop.Token))
+                .ConfigureAwait(false);
+            await first.ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (_ioToken.IsCancellationRequested || _callerCancellation.IsCancellationRequested)
+        {
+            return;
+        }
+        catch (OperationCanceledException) when (execution.DeadlineExpired)
+        {
+            failure = CreateDeadlineFailure();
+        }
+        catch (Exception error)
+        {
+            failure = error;
+        }
+        if (failure is null) return;
+        Exception primary;
+        lock (_gate)
+        {
+            if (_disposal is not null) return;
+            _failure ??= ExceptionDispatchInfo.Capture(failure);
+            primary = _failure.SourceException;
+            _pipeFailure.TrySetException(primary);
+        }
+        ObserveInBackground(CleanupPreservingFailureAsync(primary));
+    }
+
+    /// <summary>Reports the explicit whole-run deadline without exposing an internal cancellation token.</summary>
+    /// <returns>The bounded operation's timeout including its retained diagnostic context.</returns>
+    private TimeoutException CreateDeadlineFailure()
+        => new($"{_options.DiagnosticName} process exceeded its whole-run deadline. {StandardError}");
 
     /// <summary>Drains assigned Windows processes or the live tree, then callbacks and readers, before releasing input.</summary>
     private async Task DisposeCoreAsync()
@@ -524,6 +617,21 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
         _registration.Unregister();
         _cancellationCallbacks ??= _ioCancellation.CancelAsync();
         Exception? cleanupFailure = null;
+        if (_execution is not null)
+        {
+            if (_executionStop is null || _executionStop.IsFaulted || _executionStop.IsCanceled)
+            {
+                _executionStop = _execution.StopAsync();
+                ObserveInBackground(_executionStop);
+            }
+            try { await _executionStop.WaitAsync(CleanupGrace, CancellationToken.None).ConfigureAwait(false); }
+            catch (Exception failure) { cleanupFailure ??= failure; }
+            try { await _executionCompletion.WaitAsync(CleanupGrace, CancellationToken.None).ConfigureAwait(false); }
+            catch (Exception failure)
+            {
+                if (!_executionCompletion.IsCompleted) cleanupFailure ??= failure;
+            }
+        }
         if (OperatingSystem.IsWindows() && _job is not null)
         {
             try
@@ -560,8 +668,10 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
         Task<int>? pending;
         lock (_gate) pending = _pendingRead;
         foreach (var operation in pending is null
-                     ? new[] { StandardErrorCompletion, _outputCompletion, StandardInputCompletion, _cancellationCallbacks }
-                     : new[] { StandardErrorCompletion, _outputCompletion, StandardInputCompletion, _cancellationCallbacks, pending })
+                     ? new[] { StandardErrorCompletion, _outputCompletion, StandardInputCompletion, _cancellationCallbacks,
+                         _executionObservation }
+                     : new[] { StandardErrorCompletion, _outputCompletion, StandardInputCompletion, _cancellationCallbacks,
+                         _executionObservation, pending })
         {
             try
             {
@@ -586,6 +696,7 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
         _process.Exited -= OnExited;
         _process.Dispose();
         _ioCancellation.Dispose();
+        if (_execution is not null) await _execution.DisposeAsync().ConfigureAwait(false);
         _processRetired = true;
         if (_inputOwner != null) await _inputOwner.DisposeAsync().ConfigureAwait(false);
         _inputRetired = true;

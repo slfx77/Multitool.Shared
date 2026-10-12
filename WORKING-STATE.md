@@ -8,24 +8,52 @@ Oregon Trail follows the applicable application passes.
 
 ## Current source and next action
 
-Canonical NMT `migration/foundation-pin`: `f008e41f`.
+Canonical NMT `migration/foundation-pin`: `00a681ef`.
 Recorded and clean working Shared pin: `d9f9aec5`.
-Archive, texture and bitmap executable-registry adoption and bitmap failed-input
-retirement are committed. All 27 component claims are released; no runtime edit,
-build or test process remains active. Shared runtime/pin is unchanged.
-Next: coalesce Models/Levels writer and GBA clip registry adoption, retaining
-per-job controllers, original documents/sources, publication receipts and CLI
-contracts. The existing animated GUI GLB Viewer payload also needs staged
-publication. Exact-file review/claim precedes edits; no such claim is active yet.
-Native interaction, conditional playback/operation registration and full
-M1-M6/TB1-TB6 remain open. Renderer/R6 and peer-controlled BMT paths/pins remain
-outside this scope; canonical BMT handover still awaits agreement.
-ImageSharp stays at its existing pin: the owner declined upgrade/key procurement;
-alternatives/replacement can be evaluated when needed. Dependency debt remains.
+Model/GBA registry adoption and atomic Viewer GLB publication are committed.
+All 19 component claims are released; no runtime edit/build/test remains active.
+Shared runtime/pin is unchanged. Native interaction and full M1-M6/TB1-TB6 remain open.
+Next: replace NMT's separate Blender process/pipe/publication lifecycle with
+existing Shared streaming process and owning transaction implementations. Retain
+exact legacy package/importer bytes, helper discovery, arguments and accounting;
+inspect specific ownership/cancellation boundaries and claim files before editing.
+This is actual implementation reuse; current registry adoption does not remove
+NMT's separate Blender package/importer. Static-DDM versioned-package adaptation
+requires a later admitted-profile parity pass; specialized paths remain.
+Renderer/R6/BMT source/pins are unclaimed; canonical BMT handover awaits agreement.
+ImageSharp remains at its current pin under the owner's decision.
 
 ## Last verified component
 
-NMT `f008e41f`: actual GUI/CLI archive, texture and bitmap calls now execute
+NMT `00a681ef`: Models/Levels, animated Blender and actual common CLI exports
+execute registered GLB/Blender/Both handlers with exact borrowed documents,
+requests/options/tokens and publication observers. GBA item/batch routes retain
+Viewer/Interchange, static poses, names and pre-canceled returned receipts; results
+and mutable controllers remain per job. Default GBA writers use general registration.
+
+Animated Viewer GLB keeps its existing graph/payload and now uses Shared staged
+publication, reused with GBA. Main-source alias validation and failed/canceled
+replacement preserve known source and prior destination; no postpublication check
+erases confirmed output. Companion protection beyond captured paths remains open.
+
+- 98 focused checks plus the separately configured original Blender 5.1 smoke pass;
+  all 15 new cases pass. Original skipped smoke and its configured successor remain.
+  Actual real GLBs/GBA static/Viewer, original worldzone regression and publication
+  fault/cancellation paths qualify integration, not full renderer/animation fidelity.
+- Full portable927/0 and Windows332/0 have no scoped findings; global debt remains.
+  Both actual CLI payloads preserve all 54 old descriptors/schema/help with63 total.
+  Post-build scoped WinUI review finds no blocker; native interaction remains open.
+- 18 frozen runtime/test/catalog inputs match committed blobs and both validated
+  builds, three artifacts and exact unchanged clean pin. Inherited indexes,
+  READMEs/locks and raw peer bytes remain. Closed own logs compress losslessly
+  from 986,428 to 34,620 bytes; no payload copy or routine backup.
+- Blender's legacy package/importer and process/publication duplication remains,
+  alongside native/global quality/fidelity/platform/licensing/release acceptance.
+  The complete program remains active.
+
+[Source-bound receipt](docs/validation/nmt-model-export-registry-20261011.json).
+
+Previous NMT `f008e41f`: actual GUI/CLI archive, texture and bitmap calls now execute
 17 archive, 15 texture and one bitmap registration through existing Shared
 infrastructure and original handlers. Conditional PAK/disc/NextGen routes retain
 legacy dispatch. Bitmap scalar dimensions preserve CLI reporting; original CLI

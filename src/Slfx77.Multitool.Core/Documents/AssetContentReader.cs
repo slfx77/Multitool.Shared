@@ -5,7 +5,7 @@ namespace Slfx77.Multitool.Core.Documents;
 
 /// <summary>Reads and searches bounded original byte windows through one serialized lazy source stream.</summary>
 /// <remarks>
-///     The browser session remains the source owner. This preview owns only its transferred dependency lease
+///     The existing application or browser lifetime remains the source owner. This preview owns only its transferred dependency lease
 ///     and one stream. Source replacement, reader retirement and individual calls cancel work; retirement drains every
 ///     admitted operation before releasing the stream and lease. Failed stream retirement retains both for an explicit
 ///     retry.
@@ -18,7 +18,8 @@ public sealed class AssetContentReader : IAsyncDisposable
     /// <summary>The inclusive byte-pattern limit for bounded first-match searches.</summary>
     public const int MaximumPatternBytes = 4096;
 
-    private readonly BrowserLease _lease;
+    private readonly IAsyncDisposable _lease;
+    private readonly Func<CancellationToken, ValueTask<Stream>> _openRead;
     private readonly CancellationTokenSource _lifetime;
     private readonly SemaphoreSlim _operationGate;
     private readonly object _stateGate = new();
@@ -41,25 +42,47 @@ public sealed class AssetContentReader : IAsyncDisposable
     /// <exception cref="ArgumentOutOfRangeException">The declared length is negative.</exception>
     /// <exception cref="OperationCanceledException">The supplied snapshot has already retired.</exception>
     public AssetContentReader(BrowserLease lease, AssetReference reference, long length)
+        : this(CreateBrowserOpener(lease, reference, length), lease, reference, length,
+            lease.Snapshot.CancellationToken)
     {
+    }
+
+    /// <summary>Retains an exact original input through an existing lease without introducing a browser source.</summary>
+    /// <param name="openRead">Opens a fresh independently owned readable cursor at original offset zero; invoked lazily and again when replay is needed.</param>
+    /// <param name="lease">An acquired dependency lease transferred only after successful construction; the caller retains it on rejection.</param>
+    /// <param name="reference">The unchanged source/path/occurrence identity captured by the caller for this exact opener.</param>
+    /// <param name="length">The nonnegative declared original byte length; construction does not open or read the input.</param>
+    /// <param name="sourceCancellation">The captured source-generation token, independent of individual read cancellation.</param>
+    /// <remarks>
+    ///     The caller binds the opener and identity to the same retained occurrence, including nested archive entries that
+    ///     the root browser source cannot open. The opener must remain valid until lease retirement and must not require
+    ///     a UI thread. The reader serializes opening and reads, drains them before disposal, and closes each cursor before
+    ///     releasing the dependency lease. Failed stream or lease retirement remains retryable on this reader.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">The opener, lease or reference is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The declared length is negative.</exception>
+    /// <exception cref="OperationCanceledException">The captured source generation has already retired.</exception>
+    public AssetContentReader(Func<CancellationToken, ValueTask<Stream>> openRead, IAsyncDisposable lease,
+        AssetReference reference, long length, CancellationToken sourceCancellation)
+    {
+        ArgumentNullException.ThrowIfNull(openRead);
         ArgumentNullException.ThrowIfNull(lease);
         ArgumentNullException.ThrowIfNull(reference);
         ArgumentOutOfRangeException.ThrowIfNegative(length);
-        if (!StringComparer.Ordinal.Equals(reference.SourceId, lease.Snapshot.Source.Id))
-            throw new ArgumentException("The asset reference belongs to another browser source.", nameof(reference));
-        lease.Snapshot.CancellationToken.ThrowIfCancellationRequested();
+        sourceCancellation.ThrowIfCancellationRequested();
         var operationGate = new SemaphoreSlim(1, 1);
         CancellationTokenSource? lifetime = null;
         try
         {
-            lifetime = CancellationTokenSource.CreateLinkedTokenSource(lease.Snapshot.CancellationToken);
+            lifetime = CancellationTokenSource.CreateLinkedTokenSource(sourceCancellation);
             lifetime.Token.ThrowIfCancellationRequested();
             _operationGate = operationGate;
             _lifetime = lifetime;
             Reference = reference;
             Length = length;
-            SourceCancellation = lease.Snapshot.CancellationToken;
+            SourceCancellation = sourceCancellation;
             _lease = lease;
+            _openRead = openRead;
         }
         catch
         {
@@ -79,10 +102,10 @@ public sealed class AssetContentReader : IAsyncDisposable
     public CancellationToken SourceCancellation { get; }
 
     /// <summary>Cancels and drains admitted operations before closing the stream and releasing the preview lease.</summary>
-    /// <returns>The shared retirement attempt. If stream disposal fails, a later call retries it while retaining its lease.</returns>
+    /// <returns>The shared retirement attempt. Failed stream or lease disposal is retried by a later call.</returns>
     /// <remarks>
     ///     New reads are rejected from the first call onward. A failed stream release never releases the source
-    ///     underneath that stream; callers must retain this reader until a subsequent retirement succeeds.
+    ///     underneath that stream; callers must retain this reader until both stream and lease retirement succeed.
     /// </remarks>
     public ValueTask DisposeAsync()
     {
@@ -208,6 +231,29 @@ public sealed class AssetContentReader : IAsyncDisposable
         }
     }
 
+    /// <summary>Preserves the browser constructor's strict admission before capturing its existing source opener.</summary>
+    /// <param name="lease">The existing browser dependency, still caller-owned during validation.</param>
+    /// <param name="reference">The complete original identity that must belong to the leased source.</param>
+    /// <param name="length">The declared original length, validated in the original argument order.</param>
+    /// <returns>A lazy opener retaining the same source and exact occurrence without acquiring another lease.</returns>
+    /// <exception cref="ArgumentNullException">The lease or reference is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The declared length is negative.</exception>
+    /// <exception cref="ArgumentException">The reference belongs to another source.</exception>
+    private static Func<CancellationToken, ValueTask<Stream>> CreateBrowserOpener(BrowserLease lease,
+        AssetReference reference, long length)
+    {
+        ArgumentNullException.ThrowIfNull(lease);
+        ArgumentNullException.ThrowIfNull(reference);
+        ArgumentOutOfRangeException.ThrowIfNegative(length);
+        var snapshot = lease.Snapshot;
+        if (!StringComparer.Ordinal.Equals(reference.SourceId, snapshot.Source.Id))
+        {
+            throw new ArgumentException("The asset reference belongs to another browser source.", nameof(reference));
+        }
+
+        return token => snapshot.Source.OpenReadAsync(reference, token);
+    }
+
     /// <summary>Links one call to the existing source and retirement lifetime before it can enter the serial queue.</summary>
     private CancellationTokenSource BeginOperation(CancellationToken cancellationToken)
     {
@@ -271,7 +317,7 @@ public sealed class AssetContentReader : IAsyncDisposable
         var transferred = false;
         try
         {
-            var stream = await _lease.Snapshot.Source.OpenReadAsync(Reference, streamCancellation.Token)
+            var stream = await _openRead(streamCancellation.Token)
                              .ConfigureAwait(false)
                          ?? throw new IOException("The asset source returned no readable stream.");
             _stream = stream;
@@ -340,7 +386,7 @@ public sealed class AssetContentReader : IAsyncDisposable
         _streamUnusable = false;
     }
 
-    /// <summary>Completes an already published retirement attempt, preserving source ownership if stream disposal fails.</summary>
+    /// <summary>Completes an already published retirement attempt, retaining unfinished stream or lease cleanup for retry.</summary>
     private async Task RetireAsync(Task drain, TaskCompletionSource completion)
     {
         Exception? cancellationFailure = null;
@@ -366,15 +412,12 @@ public sealed class AssetContentReader : IAsyncDisposable
                 throw;
             }
 
-            try
+            await _lease.DisposeAsync().ConfigureAwait(false);
+            _lifetime.Dispose();
+            _operationGate.Dispose();
+            lock (_stateGate)
             {
-                await _lease.DisposeAsync().ConfigureAwait(false);
-            }
-            finally
-            {
-                _lifetime.Dispose();
-                _operationGate.Dispose();
-                lock (_stateGate) _fullyRetired = true;
+                _fullyRetired = true;
             }
 
             if (cancellationFailure is not null) completion.TrySetException(cancellationFailure);

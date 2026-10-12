@@ -2,6 +2,7 @@ using System.Text;
 using Slfx77.Multitool.Core.Assets;
 using Slfx77.Multitool.Core.Browsing;
 using Slfx77.Multitool.Core.Documents;
+using Slfx77.Multitool.Core.Media;
 using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests.Documents;
@@ -270,6 +271,150 @@ public sealed class AssetContentReaderTests
         var owned = new AssetContentPage(1, 4, input);
         input[0] = 9;
         Assert.Equal(new byte[] { 1, 2 }, owned.Bytes.ToArray());
+    }
+
+    /// <summary>An exact nested opener retains the existing dependency graph without opening the root source or losing occurrence identity.</summary>
+    [Fact]
+    public async Task ExactOpenerReadsNestedOccurrenceUnderExistingInputLease()
+    {
+        var rootReference = new AssetReference("outer", "same.bin", "root:2");
+        var rootSource = new AssetContentReadTestSource(rootReference,
+            token => new AssetContentReadTestStream(32, _ => 255, true, token));
+        var reference = new AssetReference("nested", "same.bin", "outer:2/child:19");
+        var nestedSource = new AssetContentReadTestSource(reference,
+            token => new AssetContentReadTestStream(32, ByteAt, true, token));
+        await using var session = new BrowserSession();
+        await session.ReplaceAsync(rootSource, TestContext.Current.CancellationToken);
+        var browserLease = session.AcquireCurrent()!;
+        var sourceCancellation = browserLease.Snapshot.CancellationToken;
+        await using var owner = new MediaInputOwner(nestedSource, browserLease);
+        await using var reader = new AssetContentReader(token => nestedSource.OpenReadAsync(reference, token),
+            owner.AcquireLease(), reference, 32, sourceCancellation);
+        await owner.DisposeAsync();
+        Assert.Empty(rootSource.Streams);
+        Assert.Empty(nestedSource.Streams);
+        Assert.Equal(sourceCancellation, reader.SourceCancellation);
+        Assert.Same(reference, reader.Reference);
+
+        var page = await reader.ReadAsync(17, 3, TestContext.Current.CancellationToken);
+        Assert.Equal(new[] { ByteAt(17), ByteAt(18), ByteAt(19) }, page.Bytes.ToArray());
+        Assert.Same(reference, Assert.Single(nestedSource.OpenedReferences));
+        Assert.Equal(3, Assert.Single(nestedSource.Streams).BytesRead);
+        Assert.Empty(rootSource.OpenedReferences);
+        await session.DisposeAsync();
+        Assert.Equal(0, nestedSource.Disposals);
+        Assert.Equal(0, rootSource.Disposals);
+        await RetireAttemptAsync(reader);
+        Assert.Equal(1, nestedSource.Streams[0].Disposals);
+        Assert.Equal(1, nestedSource.Disposals);
+        Assert.Equal(1, rootSource.Disposals);
+    }
+
+    /// <summary>Captured source cancellation rejects queued reads while retirement drains an admitted read before releasing its existing lease.</summary>
+    [Fact]
+    public async Task ExactOpenerSourceCancellationDrainsReadBeforeInputRetirement()
+    {
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var reference = new AssetReference("nested", "same.bin", "outer:2/child:20");
+        var source = new AssetContentReadTestSource(reference, token =>
+            new AssetContentReadTestStream(32, ByteAt, false, token)
+                { ReadGate = gate.Task, DrainGateAfterCancellation = true });
+        using var sourceCancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        await using var owner = new MediaInputOwner(source);
+        await using var reader = new AssetContentReader(token => source.OpenReadAsync(reference, token),
+            owner.AcquireLease(), reference, 32, sourceCancellation.Token);
+        await owner.DisposeAsync();
+        var pending = reader.ReadAsync(0, 1, TestContext.Current.CancellationToken);
+        try
+        {
+            var stream = Assert.Single(source.Streams);
+            await stream.ReadStarted.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+            var queued = reader.ReadAsync(4, 1, TestContext.Current.CancellationToken);
+            await sourceCancellation.CancelAsync();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => queued);
+            var retirement = RetireAttemptAsync(reader);
+            Assert.False(retirement.IsCompleted);
+            Assert.False(pending.IsCompleted);
+            Assert.Equal(0, stream.Disposals);
+            Assert.Equal(0, source.Disposals);
+            gate.TrySetResult();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending);
+            await retirement.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+            Assert.Equal(1, stream.Disposals);
+            Assert.False(stream.DisposedDuringRead);
+            Assert.Equal(1, source.Disposals);
+            Assert.True(reader.SourceCancellation.IsCancellationRequested);
+        }
+        finally
+        {
+            gate.TrySetResult();
+        }
+    }
+
+    /// <summary>Invalid exact-opener construction neither opens the input nor takes ownership of the caller's dependency lease.</summary>
+    [Fact]
+    public async Task ExactOpenerConstructorRejectionLeavesLeaseWithCaller()
+    {
+        var reference = new AssetReference("nested", "same.bin", "outer:2/child:21");
+        var source = new AssetContentReadTestSource(reference,
+            token => new AssetContentReadTestStream(32, ByteAt, true, token));
+        await using var owner = new MediaInputOwner(source);
+        await using var lease = owner.AcquireLease();
+        await owner.DisposeAsync();
+        Func<CancellationToken, ValueTask<Stream>> openRead = token => source.OpenReadAsync(reference, token);
+        var sourceToken = TestContext.Current.CancellationToken;
+        Assert.Throws<ArgumentNullException>(() => new AssetContentReader(null!, lease, reference, 32, sourceToken));
+        Assert.Throws<ArgumentNullException>(() => new AssetContentReader(openRead, null!, reference, 32, sourceToken));
+        Assert.Throws<ArgumentNullException>(() => new AssetContentReader(openRead, lease, null!, 32, sourceToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new AssetContentReader(openRead, lease, reference, -1, sourceToken));
+        using var canceled = CancellationTokenSource.CreateLinkedTokenSource(sourceToken);
+        await canceled.CancelAsync();
+        var failure = Assert.Throws<OperationCanceledException>(() =>
+            new AssetContentReader(openRead, lease, reference, 32, canceled.Token));
+        Assert.Equal(canceled.Token, failure.CancellationToken);
+        Assert.Empty(source.Streams);
+        Assert.Equal(0, source.Disposals);
+        await lease.DisposeAsync();
+        Assert.Equal(1, source.Disposals);
+    }
+
+    /// <summary>Failed final dependency retirement preserves the original error and retries that same lease without re-closing its drained stream.</summary>
+    [Fact]
+    public async Task FailedExactOpenerLeaseRetirementRemainsRetryable()
+    {
+        var reference = new AssetReference("nested", "same.bin", "outer:2/child:22");
+        var source = new AssetContentReadTestSource(reference,
+            token => new AssetContentReadTestStream(32, ByteAt, true, token)) { DisposalFailures = 1 };
+        await using var owner = new MediaInputOwner(source);
+        await using var reader = new AssetContentReader(token => source.OpenReadAsync(reference, token),
+            owner.AcquireLease(), reference, 32, TestContext.Current.CancellationToken);
+        await owner.DisposeAsync();
+        await reader.ReadAsync(0, 1, TestContext.Current.CancellationToken);
+        var failedRetirement = RetireAttemptAsync(reader);
+        Assert.Same(source.DisposalFailure, await Assert.ThrowsAsync<IOException>(() => failedRetirement));
+        Assert.Equal(1, source.Disposals);
+        Assert.Equal(1, Assert.Single(source.Streams).Disposals);
+        await Assert.ThrowsAsync<ObjectDisposedException>(() =>
+            reader.ReadAsync(0, 1, TestContext.Current.CancellationToken));
+
+        var retry = RetireAttemptAsync(reader);
+        Assert.NotSame(failedRetirement, retry);
+        await retry;
+        Assert.True(failedRetirement.IsFaulted);
+        Assert.Same(source.DisposalFailure, await Assert.ThrowsAsync<IOException>(() => failedRetirement));
+        Assert.Equal(2, source.Disposals);
+        Assert.Equal(1, source.Streams[0].Disposals);
+        await RetireAttemptAsync(reader);
+        Assert.Equal(2, source.Disposals);
+        Assert.Equal(1, source.Streams[0].Disposals);
+    }
+
+    /// <summary>Consumes the fresh value task from one explicit reader retirement attempt exactly once.</summary>
+    /// <param name="reader">The same retained reader whose active, failed or completed retirement is being observed.</param>
+    /// <returns>The task for this attempt, preserving any original failure for assertions after a later retry.</returns>
+    private static Task RetireAttemptAsync(AssetContentReader reader)
+    {
+        return reader.DisposeAsync().AsTask();
     }
 
     /// <summary>Generates a deterministic byte using the full original offset without allocating an input.</summary>

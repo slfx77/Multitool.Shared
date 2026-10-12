@@ -16,8 +16,14 @@ internal sealed class AssetContentReadTestSource(
     /// <summary>The complete references actually passed to the source.</summary>
     internal List<AssetReference> OpenedReferences { get; } = [];
 
-    /// <summary>The number of source retirements.</summary>
+    /// <summary>The number of source retirement attempts.</summary>
     internal int Disposals { get; private set; }
+
+    /// <summary>The number of upcoming source retirement failures before release succeeds.</summary>
+    internal int DisposalFailures { get; set; }
+
+    /// <summary>The exact transient failure returned by an unsuccessful source retirement.</summary>
+    internal IOException DisposalFailure { get; } = new("Injected source retirement failure.");
 
     /// <summary>The exact source identity.</summary>
     public string Id => expected.SourceId;
@@ -56,10 +62,16 @@ internal sealed class AssetContentReadTestSource(
     }
 
     /// <summary>Records source retirement independently of the streams retained by the reader.</summary>
-    /// <returns>Completed retirement.</returns>
+    /// <returns>Completed retirement, or the exact configured transient source failure.</returns>
     public ValueTask DisposeAsync()
     {
         Disposals++;
+        if (DisposalFailures > 0)
+        {
+            DisposalFailures--;
+            return ValueTask.FromException(DisposalFailure);
+        }
+
         return ValueTask.CompletedTask;
     }
 }

@@ -144,6 +144,50 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         }
     }
 
+    /// <summary>Restores a retained current occurrence synchronously without requesting another preview.</summary>
+    /// <returns>Whether the still-current exact retained item is selected in the native projection.</returns>
+    /// <remarks>Call on the owning UI thread before an explicit reveal requests scrolling or keyboard focus.
+    /// This bypasses transient selection-suppression and mount checks, but still requires current-source admission,
+    /// exact native item membership and unchanged focus authority. It does not explicitly scroll or focus the view.
+    /// Hidden items, cleared focus and retired sources return false without changing retained focus.</remarks>
+    public bool RestorePreviewFocus()
+    {
+        if (_disposed || _previewFocusedItem is not { } focused)
+        {
+            return false;
+        }
+        return RestorePreviewFocus(_previewFocusRevision, focused, false);
+    }
+
+    /// <summary>Rebinds retained preview focus when its presentation wrapper changes for the same source occurrence.</summary>
+    /// <param name="previous">The exact currently retained wrapper, including a hidden or unmounted item.</param>
+    /// <param name="replacement">The new wrapper already installed in the adapter's current-source membership.</param>
+    /// <returns>Whether the unchanged retained occurrence was rebound to the admitted replacement.</returns>
+    /// <exception cref="ArgumentNullException">Either wrapper is null.</exception>
+    /// <remarks>The caller proves that both wrappers represent the same original asset and archive occurrence.
+    /// The current-item predicate must independently reject source retirement; transient selection suppression is
+    /// not consulted. Rebinding invalidates queued old-wrapper restoration and emits no preview notification.
+    /// Visibility and mounting do not prevent semantic rebinding; native selection restores after publication.</remarks>
+    public bool RebindPreviewFocus(ThumbnailTile previous, ThumbnailTile replacement)
+    {
+        ArgumentNullException.ThrowIfNull(previous);
+        ArgumentNullException.ThrowIfNull(replacement);
+        if (_disposed || _previewItemCurrent is not { } current || !ReferenceEquals(_previewFocusedItem, previous))
+        {
+            return false;
+        }
+        var revision = _previewFocusRevision;
+        if (!current(replacement) || _disposed || revision != _previewFocusRevision ||
+            !ReferenceEquals(_previewFocusedItem, previous))
+        {
+            return false;
+        }
+        InvalidatePreviewFocusRestore();
+        _previewFocusedItem = replacement;
+        QueuePreviewFocusRestore();
+        return true;
+    }
+
     /// <summary>Coalesces native selection restoration after the current projection or layout finishes updating.</summary>
     /// <remarks>The owning UI queue restores only a still-current, visible exact item reference. A newer selection,
     /// clear, reconfiguration, unload or disposal invalidates the queued request. Restoration does not explicitly
@@ -158,7 +202,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         }
         var revision = _previewFocusRevision;
         _queuedPreviewFocusRevision = revision;
-        if (!DispatcherQueue.TryEnqueue(() => RestorePreviewFocus(revision, focused)) &&
+        if (!DispatcherQueue.TryEnqueue(() => RestorePreviewFocus(revision, focused, true)) &&
             _queuedPreviewFocusRevision == revision)
         {
             _queuedPreviewFocusRevision = null;
@@ -190,23 +234,25 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     /// <summary>Restores only the queued item's still-current visible reference without dispatching another preview.</summary>
     /// <param name="revision">The source, configuration and focus revision captured before queue admission.</param>
     /// <param name="focused">The exact retained item captured for this restoration.</param>
-    private void RestorePreviewFocus(long revision, ThumbnailTile focused)
+    /// <param name="isQueued">Whether transient publication and unmounted views must defer restoration.</param>
+    /// <returns>Whether the same still-current retained item is selected after native notification completes.</returns>
+    private bool RestorePreviewFocus(long revision, ThumbnailTile focused, bool isQueued)
     {
         if (_queuedPreviewFocusRevision == revision)
         {
             _queuedPreviewFocusRevision = null;
         }
-        if (_disposed || _previewFocusUnmounted || revision != _previewFocusRevision ||
-            !ReferenceEquals(_previewFocusedItem, focused) || !Tiles.IsLoaded ||
-            _previewSelectionSuppressed is not { } suppressed || _previewItemCurrent is not { } current)
+        if (_disposed || revision != _previewFocusRevision || !ReferenceEquals(_previewFocusedItem, focused) ||
+            _previewSelectionSuppressed is not { } suppressed || _previewItemCurrent is not { } current ||
+            (isQueued && (_previewFocusUnmounted || !Tiles.IsLoaded)))
         {
-            return;
+            return false;
         }
-        if (suppressed() || _disposed || revision != _previewFocusRevision || !current(focused) ||
+        if ((isQueued && suppressed()) || _disposed || revision != _previewFocusRevision || !current(focused) ||
             _disposed || revision != _previewFocusRevision || !ContainsNativePreviewItem(focused) ||
             !ReferenceEquals(_previewFocusedItem, focused))
         {
-            return;
+            return false;
         }
         var previousRestore = _restoringPreviewFocus;
         _restoringPreviewFocus = true;
@@ -218,6 +264,8 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         {
             _restoringPreviewFocus = previousRestore;
         }
+        return !_disposed && revision == _previewFocusRevision && ReferenceEquals(_previewFocusedItem, focused)
+            && ReferenceEquals(Tiles.SelectedItem, focused);
     }
 
     /// <summary>Requires exact native item identity instead of comparing names or an item's overridden equality.</summary>

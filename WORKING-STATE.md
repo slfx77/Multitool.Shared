@@ -2,11 +2,28 @@
 
 Updated October 12, 2026. Complete M1-M6, original requirement identifiers and
 TB1-TB6. Implementation, consumer integration and acceptance remain separate.
-Neversoft is the active migration; advanced Shared fidelity and deferred AWE
-acceptance proceed independently. Bethesda retains coordinated ownership;
-Oregon Trail follows the applicable application passes.
+Neversoft common migration continues; advanced Shared fidelity and deferred AWE
+acceptance proceed independently. Bethesda retains coordinated ownership.
+Oregon Trail's existing integration now has a complete checkpoint and a narrow
+shared-layout increment; this does not declare its application pass complete.
 
 ## Current source and next action
+
+Primary OTV `3f95b70f` adopts exact clean Shared `82f2fa0a`, after the inherited
+76-path source checkpoint `7aa4b487`. `BrowserWorkspace` replaces its manual
+cards, columns, splitter and discarded width clamp, retaining resource-language
+identity, category export checks and native image/audio contents. Its tracked
+wrapper now uses the pinned maintained build coordinator. Full portable189/0
+and Windows358/0, locked solution restore, 28 existing focused tests and two
+actual CLI smoke cases pass; no edited-page findings. Existing diagnostic debt
+and native startup, resizing, collapse/focus, flyout and language interaction
+remain open. [Evidence](docs/validation/otv-workspace-adoption-20261012.json).
+
+All owned jobs are terminal; the OTV reconciliation/layout/build/pin claim is
+released. Original README, staging, licenses/research and raw peer are preserved.
+Terminal logs are losslessly compressed. Next: remaining NMT and applicable OTV
+browser/media adoption, with native acceptance kept separate. BMT's two-path
+composition stays pending its owner's pin; full M1-M6/TB1-TB6 remain active.
 
 Current checkpoint: primary NMT `1503b6ff` adopts exact clean Shared
 `82f2fa0a`. Audio, Bitmaps and Models join Textures and Video: all five gallery

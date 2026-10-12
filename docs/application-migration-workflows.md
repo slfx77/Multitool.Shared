@@ -4281,7 +4281,16 @@ source survey or claims that a Shared change has reached an unmodified pin.
 | --- | --- | --- |
 | Neversoft | `NativeMediaPreview` in Audio/Video; `ImagePreviewControl` in Texture/Bitmap/Levels; Video/Textures/Bitmaps `BrowserFilterToolbar`, `ThumbnailGallery` and shared thumbnail worker/cache; Audio/STR/VID1/converted-MP4 `NativeMediaSession`, with progressive Audio waveform; common shell/settings/source controls; the local `FileTableBehavior` facade forwards sorting/sizing/copying to Shared | Remaining browser composition, options/progress and player/preparation/retirement ownership; `ModelViewerControl` and animation controls; game decoders and source interpretation remain adapters. Video, Textures, Audio and Bitmaps have snapshot-aware Explore callbacks; VID1 uses Shared with equivalent queue/preroll. Bitmap jobs/preview use Shared scheduling. Scripts now borrows the full DDX/BON/ZIP/CUT filesystem with independent export leases and shared detail scheduling/presentation with exact links and live labels; sortable-header localization remains; root cleanup retries are integrated at dda61723 |
 | Bethesda | Common shell/settings/source controls, presentation lifecycle and shared style aliases; asset/dialogue audio use `NativeMediaPreview` and `NativeMediaSession`; `AssetTreeSelection` uses `AssetCheckSelection<AssetNode>`; native asset previews use `NativeViewport` | Asset gallery/tree/cache/loading, image/frame-video controls; native game rendering/maps and domain tables/toolbars; dialogue identity and LIP inspection remain adapters |
-| Oregon Trail | Common shell/settings/source controls and `WindowLifetime`; `AssetCheckSelection<ScanNode>` and `CheckBoxState.Value`; `ImagePreviewControl` with continuous zoom; `NativeMediaPreview` for WAVE; `ExternalPlaybackTransport` for MCI | Tree/filter/table presentation, text inspection and conversion actions; image decoding and MCI source ownership remain adapters |
+| Oregon Trail | Common shell/settings/source controls and `WindowLifetime`; `AssetCheckSelection<ScanNode>` and `CheckBoxState.Value`; `ImagePreviewControl` with continuous zoom; `NativeMediaPreview` for WAVE; `ExternalPlaybackTransport` for MCI; primary3f95b70f/exact82f2fa0a now instantiates `BrowserWorkspace` and retires its manual split layout | Tree/filter/table/gallery/search presentation, text inspection and conversion actions; image decoding and MCI source ownership remain adapters. Category Actions remain export checks. Native layout interaction remains unverified |
+
+The primary Oregon Trail source is now captured in `7aa4b487` before deliberate
+layout adoption at `3f95b70f`, rather than represented by a pin-only checkpoint.
+Shared layout **implementation and consumer integration are committed**; Full
+portable/Windows builds, locked solution restore, 28 existing focused tests and
+actual help/capability commands pass. **Native acceptance remains open** for
+startup, resizing/DPI, collapsed-panel keyboard focus, flyouts and live language.
+This closes the duplicate layout slice, not OTV's browser/media/domain or final
+quality/platform/release work. [Receipt](validation/otv-workspace-adoption-20261012.json).
 
 | Area | Neversoft | Bethesda | Oregon Trail |
 | --- | --- | --- | --- |

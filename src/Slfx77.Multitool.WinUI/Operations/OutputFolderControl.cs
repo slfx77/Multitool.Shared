@@ -34,6 +34,7 @@ public sealed partial class OutputFolderControl : UserControl
 
     private bool _initialized;
     private bool _picking;
+    private string _notifiedPath = string.Empty;
 
     /// <summary>Creates retained native inputs using the application's inherited styles.</summary>
     public OutputFolderControl()
@@ -60,11 +61,22 @@ public sealed partial class OutputFolderControl : UserControl
     public string Path
     {
         get => _path.Text;
-        set => _path.Text = value ?? string.Empty;
+        set
+        {
+            _path.Text = value ?? string.Empty;
+            NotifyPathChanged();
+        }
     }
 
     /// <summary>Forwards the native browse command; the application owns asynchronous picking and late-result checks.</summary>
     public event RoutedEventHandler? BrowseRequested;
+
+    /// <summary>Reports changes to the retained path so borrowing workflows can update destination admission.</summary>
+    /// <remarks>Native edits, programmatic assignments and accepted picker results use the same notification.
+    /// Programmatic assignments notify before returning; a later native notification for the same value is
+    /// suppressed. The borrowing workflow owns automatic-default and manual-override policy. Caption and
+    /// language changes do not change the path or raise this event.</remarks>
+    public event EventHandler? PathChanged;
 
     /// <summary>Captures the typed destination, using the window picker only when the field is blank.</summary>
     /// <param name="pickFolder">The existing window-owned picker callback.</param>
@@ -195,6 +207,17 @@ public sealed partial class OutputFolderControl : UserControl
     private void OnPathChanged(object sender, TextChangedEventArgs args)
     {
         _validation.Visibility = Visibility.Collapsed;
+        NotifyPathChanged();
+    }
+
+    /// <summary>Reports each current path value once, preserving synchronous programmatic default assignments.</summary>
+    /// <remarks>Record the value before notifying so reentrant edits report their new value without a stale replay.</remarks>
+    private void NotifyPathChanged()
+    {
+        var path = _path.Text;
+        if (string.Equals(path, _notifiedPath, StringComparison.Ordinal)) return;
+        _notifiedPath = path;
+        PathChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Forwards one native click without taking ownership of picker or job behavior.</summary>

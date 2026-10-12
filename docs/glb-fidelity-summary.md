@@ -42,6 +42,31 @@ material render-state carriers use the full report. Animation carriers, Blender
 packages, source documents, geometry, source identities and CLI fields are
 unchanged. No animation identities are inferred from feature-name strings.
 
+## Element groups (schema 3)
+
+A document can repeat claims over many elements rather than many morph targets: BMT's Brotherhood of Steel level
+reader composes one node, mesh, primitive, material and image per drawn element, so a retail level plans about nine
+rows per element (3,711 for its first level, about 24 KB of reservation per element) and every level exceeded the
+reservation even after morph grouping, which finds nothing to group there.
+
+When the morph-only summary groups nothing or still exceeds the reservation, the writer builds a second summary that
+keeps the morph groups and also groups rows of the other indexed target kinds. A carrier the morph-only summary fits is
+unchanged, so every schema-1 and schema-2 output stays byte-identical.
+
+- `schemaVersion` is `3` when any element group is present (still `mode: Summarized`).
+- An element group's `targets` holds `kind` (`Material`, `Image`, `Primitive`, `Node` and so on), `count`,
+  `primitiveIndex` (the fixed primitive index of a primitive group, else null) and `indexRanges`: inclusive, ordered,
+  disjoint `[first, last]` ranges of the original target `index` (the mesh index of a primitive group). There is no
+  single `index` and no `morphTargetRanges`.
+- Rows combine only when kind, primitive index (for primitives), feature, outcome, reason, exact description, bound
+  presence, domain, unit, accepted maximum, known/unknown measurement state and source-normal provenance all match. The
+  observed bound is the maximum known observation, as for morph groups. A group of `geometry/source-normal-provenance`
+  rows carries the common `sourceNormalProvenance` its targets share.
+- A row whose target has no index (the document) never groups, and neither does a degraded material row whose material
+  carries render state: its render-state carrier is reserved per row and written from the full report.
+
+Consumers count represented features exactly as before: `rows.Count + sum(targets.count)` equals `sourceRowCount`.
+
 ## Work and acceptance
 
 Implementation lives in `ModelGltfCarriers`, `ModelGltfFidelitySummary` and

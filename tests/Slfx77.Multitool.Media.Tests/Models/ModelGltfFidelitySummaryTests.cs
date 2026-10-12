@@ -209,6 +209,107 @@ public sealed class ModelGltfFidelitySummaryTests
     }
 
     /// <summary>
+    ///     Repeated claims over other target kinds group only when the morph-only summary cannot fit: one schema-3 group with
+    ///     exact sparse index ranges, a different claim on a skipped index kept as its own row, every row still represented.
+    /// </summary>
+    [Fact]
+    public void RepeatedElementClaimsGroupByIndexRangesAsSchemaThree()
+    {
+        int[] skipped = [7, 8, 900];
+        var grouped = Enumerable.Range(0, RepeatedCount).Where(index => !skipped.Contains(index)).ToArray();
+        var rows = grouped.Select(index => ElementRow(SceneElementKind.Material, index)).ToList();
+        rows.Add(ElementRow(SceneElementKind.Material, 7, "Different claim."));
+        var graph = Graph();
+        ModelGltfCarriers.Apply(graph, Source(1, materialCount: RepeatedCount), rows,
+            TestContext.Current.CancellationToken);
+        var carrier = graph.Extras!["multitoolFidelity"]!;
+        AssertSummary(carrier, rows.Count, 3);
+        var group = Assert.Single(carrier["groups"]!.AsArray())!;
+        Assert.Equal("Material", group["targets"]!["kind"]!.GetValue<string>());
+        Assert.Null(group["targets"]!["index"]);
+        Assert.Null(group["targets"]!["morphTargetRanges"]);
+        Assert.Equal(grouped.Length, group["targets"]!["count"]!.GetValue<int>());
+        Assert.Equal(grouped, ExpandedIndices(group));
+        Assert.Equal(3, group["targets"]!["indexRanges"]!.AsArray().Count);
+        var single = Assert.Single(carrier["rows"]!.AsArray())!;
+        Assert.Equal(7, single["target"]!["index"]!.GetValue<int>());
+        Assert.Equal("Different claim.", single["description"]!.GetValue<string>());
+        Assert.Equal(rows.Count, RepresentedCount(carrier));
+    }
+
+    /// <summary>A morph summary that fits keeps its schema-2 form; repeated element claims beside it stay single rows.</summary>
+    [Fact]
+    public void MorphSummaryThatFitsKeepsSchemaTwoAndSingleElementRows()
+    {
+        var rows = RepeatedRows().ToList();
+        rows.Add(ElementRow(SceneElementKind.Material, 0, "Same claim."));
+        rows.Add(ElementRow(SceneElementKind.Material, 1, "Same claim."));
+        var graph = Graph();
+        ModelGltfCarriers.Apply(graph, Source(RepeatedCount, materialCount: 2), rows,
+            TestContext.Current.CancellationToken);
+        var carrier = graph.Extras!["multitoolFidelity"]!;
+        AssertSummary(carrier, rows.Count);
+        Assert.All(carrier["groups"]!.AsArray(),
+            group => Assert.Equal("MorphTarget", group!["targets"]!["kind"]!.GetValue<string>()));
+        Assert.Equal(2, carrier["rows"]!.AsArray()
+            .Count(row => row!["target"]!["kind"]!.GetValue<string>() == "Material"));
+        Assert.Equal(rows.Count, RepresentedCount(carrier));
+    }
+
+    /// <summary>
+    ///     A primitive group keeps one primitive index and ranges over meshes, and the source-normal provenance both splits
+    ///     groups and travels with each one.
+    /// </summary>
+    [Fact]
+    public void PrimitiveGroupsKeepPrimitiveIndexAndNormalProvenance()
+    {
+        const string feature = "geometry/source-normal-provenance";
+        var half = RepeatedCount / 2;
+        var rows = Enumerable.Range(0, RepeatedCount)
+            .Select(mesh => ElementRow(SceneElementKind.Primitive, mesh, feature: feature, primitive: 0)).ToArray();
+        var graph = Graph();
+        ModelGltfCarriers.Apply(graph, ProvenanceSource(RepeatedCount, half), rows,
+            TestContext.Current.CancellationToken);
+        var carrier = graph.Extras!["multitoolFidelity"]!;
+        AssertSummary(carrier, rows.Length, 3);
+        var groups = carrier["groups"]!.AsArray();
+        Assert.Equal(2, groups.Count);
+        Assert.All(groups, group =>
+        {
+            Assert.Equal("Primitive", group!["targets"]!["kind"]!.GetValue<string>());
+            Assert.Equal(0, group["targets"]!["primitiveIndex"]!.GetValue<int>());
+        });
+        var authored = Assert.Single(groups,
+            group => group!["sourceNormalProvenance"]!["kind"]!.GetValue<string>() == "Authored")!;
+        Assert.Equal(Enumerable.Range(0, half), ExpandedIndices(authored));
+        var derived = Assert.Single(groups,
+            group => group!["sourceNormalProvenance"]!["kind"]!.GetValue<string>() == "DerivedSmooth")!;
+        Assert.Equal("test.smooth", derived["sourceNormalProvenance"]!["ruleId"]!.GetValue<string>());
+        Assert.Equal(Enumerable.Range(half, RepeatedCount - half), ExpandedIndices(derived));
+        Assert.Equal(rows.Length, RepresentedCount(carrier));
+    }
+
+    /// <summary>
+    ///     A degraded material carrying render state is reserved per row, so it never joins a group: such a carrier stays
+    ///     refused and unchanged, while the same claims over materials without render state group (the control).
+    /// </summary>
+    [Fact]
+    public void RenderStateMaterialsNeverGroup()
+    {
+        var rows = Enumerable.Range(0, RepeatedCount)
+            .Select(index => ElementRow(SceneElementKind.Material, index)).ToArray();
+        var graph = Graph();
+        var before = graph.Extras!.ToJsonString();
+        Assert.Throws<NotSupportedException>(() => ModelGltfCarriers.Apply(graph,
+            Source(1, materialCount: RepeatedCount, renderState: true), rows, TestContext.Current.CancellationToken));
+        Assert.Equal(before, graph.Extras!.ToJsonString());
+
+        ModelGltfCarriers.Apply(graph, Source(1, materialCount: RepeatedCount), rows,
+            TestContext.Current.CancellationToken);
+        AssertSummary(graph.Extras!["multitoolFidelity"]!, rows.Length, 3);
+    }
+
+    /// <summary>
     ///     Counts original rows represented by singletons and compact groups without equating groups with source
     ///     features.
     /// </summary>
@@ -223,9 +324,10 @@ public sealed class ModelGltfFidelitySummaryTests
     /// <summary>Checks the explicit version boundary and complete source-row count of a summarized carrier.</summary>
     /// <param name="carrier">The emitted fidelity object.</param>
     /// <param name="count">The complete original report size.</param>
-    private static void AssertSummary(JsonNode carrier, int count)
+    /// <param name="schema">The expected schema: 2 for morph groups only, 3 once element groups are present.</param>
+    private static void AssertSummary(JsonNode carrier, int count, int schema = 2)
     {
-        Assert.Equal(2, carrier["schemaVersion"]!.GetValue<int>());
+        Assert.Equal(schema, carrier["schemaVersion"]!.GetValue<int>());
         Assert.Equal("Summarized", carrier["mode"]!.GetValue<string>());
         Assert.Equal(count, carrier["sourceRowCount"]!.GetValue<int>());
         Assert.NotEmpty(carrier["groups"]!.AsArray());
@@ -237,6 +339,17 @@ public sealed class ModelGltfFidelitySummaryTests
     private static int[] ExpandedTargets(JsonNode group)
     {
         return group["targets"]!["morphTargetRanges"]!.AsArray()
+            .SelectMany(range => Enumerable.Range(range![0]!.GetValue<int>(),
+                range[1]!.GetValue<int>() - range[0]!.GetValue<int>() + 1))
+            .ToArray();
+    }
+
+    /// <summary>Expands an element group's inclusive index ranges.</summary>
+    /// <param name="group">One emitted element evidence group.</param>
+    /// <returns>Every represented target index in stored order.</returns>
+    private static int[] ExpandedIndices(JsonNode group)
+    {
+        return group["targets"]!["indexRanges"]!.AsArray()
             .SelectMany(range => Enumerable.Range(range![0]!.GetValue<int>(),
                 range[1]!.GetValue<int>() - range[0]!.GetValue<int>() + 1))
             .ToArray();
@@ -283,6 +396,47 @@ public sealed class ModelGltfFidelitySummaryTests
             bounds);
     }
 
+    /// <summary>Creates one claim over a non-morph target large enough, repeated, to exceed the reservation.</summary>
+    /// <param name="kind">The target kind.</param>
+    /// <param name="index">The target index (the mesh index of a primitive).</param>
+    /// <param name="description">The exact claim text.</param>
+    /// <param name="feature">The feature within that target.</param>
+    /// <param name="primitive">The primitive index of a primitive target, else null.</param>
+    /// <returns>One validated row.</returns>
+    private static ModelFidelityRow ElementRow(SceneElementKind kind, int index, string? description = null,
+        string feature = "element", int? primitive = null)
+    {
+        return new ModelFidelityRow(new SceneElementRef(kind, index, primitive), feature, ModelFidelityOutcome.Degraded,
+            "test.reason", description ?? RepeatedDescription);
+    }
+
+    /// <summary>A document of single-primitive meshes, the first <paramref name="authored" /> with authored normals.</summary>
+    /// <param name="meshCount">The number of meshes.</param>
+    /// <param name="authored">How many leading meshes declare authored normals; the rest declare a derived rule.</param>
+    /// <returns>A source whose primitives carry normal provenance.</returns>
+    private static ModelDocument ProvenanceSource(int meshCount, int authored)
+    {
+        var meshes = Enumerable.Range(0, meshCount).Select(index => new SceneMesh("mesh",
+        [
+            new ScenePrimitive("triangle",
+            [
+                new SceneVertex(new Vector3(1, 0, 0), Vector3.UnitX, Vector4.One, Vector2.Zero),
+                new SceneVertex(new Vector3(1, 1, 0), Vector3.UnitX, Vector4.One, Vector2.UnitX),
+                new SceneVertex(new Vector3(1, 0, 1), Vector3.UnitX, Vector4.One, Vector2.UnitY)
+            ], [0, 1, 2])
+            {
+                NormalProvenance = index < authored
+                    ? new SceneNormalProvenance(SceneNormalProvenanceKind.Authored)
+                    : new SceneNormalProvenance(SceneNormalProvenanceKind.DerivedSmooth, "test.smooth")
+            }
+        ]));
+        return new ModelDocument("synthetic", "fidelity summary", [new SceneDefinition("scene", [0])],
+            [new SceneNode("node", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)],
+            meshes, units: new SceneUnits(1, SceneValueProvenance.Authored),
+            sourceBasis: new SceneSourceBasis(Vector3.UnitY, Vector3.UnitZ, SceneHandedness.RightHanded,
+                provenance: SceneValueProvenance.Authored));
+    }
+
     /// <summary>Creates a preexisting root marker to verify metadata replacement remains atomic.</summary>
     /// <returns>A fresh graph with observable existing extras.</returns>
     private static ModelRoot Graph()
@@ -297,9 +451,11 @@ public sealed class ModelGltfFidelitySummaryTests
     /// <param name="primitiveCount">The number of distinct indexed primitives in each mesh.</param>
     /// <param name="meshCount">The number of distinct indexed meshes.</param>
     /// <param name="absolute">Whether to produce absolute positions with a measured loss in the last target.</param>
+    /// <param name="materialCount">The number of plain materials.</param>
+    /// <param name="renderState">Whether every material carries a render state.</param>
     /// <returns>A structurally valid source document retaining authored target identity.</returns>
     private static ModelDocument Source(int targetCount, int primitiveCount = 1, int meshCount = 1,
-        bool absolute = false)
+        bool absolute = false, int materialCount = 0, bool renderState = false)
     {
         var targets = Enumerable.Range(0, targetCount).Select(index => absolute
             ? new SceneMorphTarget("frame", [], absolutePositions: index == targetCount - 1
@@ -315,7 +471,12 @@ public sealed class ModelGltfFidelitySummaryTests
         var mesh = new SceneMesh("mesh", Enumerable.Repeat(primitive, primitiveCount));
         return new ModelDocument("synthetic", "fidelity summary", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)],
-            Enumerable.Repeat(mesh, meshCount), units: new SceneUnits(1, SceneValueProvenance.Authored),
+            Enumerable.Repeat(mesh, meshCount),
+            materials: Enumerable.Range(0, materialCount).Select(index => new SceneMaterial("material", Vector4.One)
+            {
+                RenderState = renderState ? new SceneRenderState() : null
+            }),
+            units: new SceneUnits(1, SceneValueProvenance.Authored),
             sourceBasis: new SceneSourceBasis(Vector3.UnitY, Vector3.UnitZ, SceneHandedness.RightHanded,
                 provenance: SceneValueProvenance.Authored));
     }

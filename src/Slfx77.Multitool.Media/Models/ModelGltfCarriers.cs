@@ -196,11 +196,18 @@ internal static class ModelGltfCarriers
         }
         catch (NotSupportedException)
         {
+            // All other carriers undergo the same reservation again. Compaction changes only repeated fidelity. The
+            // morph-only summary comes first, so every carrier it fits keeps its exact schema-2 form; element groups are
+            // used only when it does not fit (or groups nothing).
             summary = ModelGltfFidelitySummary.Create(rows, cancellationToken);
-            if (summary.Groups.Count == 0) throw;
-            // All other carriers undergo the same reservation again. Compaction changes only repeated fidelity.
-            ReserveMetadata(source, summary.Rows, layers, affineNodes, billboardEvidence, cancellationToken,
-                summary.Groups);
+            if (!TryReserveSummary(source, summary, layers, affineNodes, billboardEvidence, cancellationToken))
+            {
+                summary = ModelGltfFidelitySummary.CreateWithElements(rows, row => NormalProvenance(source, row),
+                    row => ReservesRenderState(source, row), cancellationToken);
+                if (summary.Groups.Count == 0) throw;
+                ReserveMetadata(source, summary.Rows, layers, affineNodes, billboardEvidence, cancellationToken,
+                    summary.Groups);
+            }
         }
 
         var extras = new JsonObject
@@ -234,6 +241,44 @@ internal static class ModelGltfCarriers
             throw new NotSupportedException("The GLB metadata exceeds the four MiB carrier budget.");
         cancellationToken.ThrowIfCancellationRequested();
         graph.Extras = extras;
+    }
+
+    /// <summary>Reserves a summary's carriers, reporting an oversized or empty summary instead of throwing.</summary>
+    /// <param name="source">The original metadata source.</param>
+    /// <param name="summary">The candidate summary.</param>
+    /// <param name="layers">Optional actual output selection.</param>
+    /// <param name="affineNodes">Optional source matrices and helper identities.</param>
+    /// <param name="billboardEvidence">The bounded exact-text billboard table.</param>
+    /// <param name="cancellationToken">Cancellation observed for each row and layer.</param>
+    /// <returns>True when the summary groups something and fits the carrier budget.</returns>
+    private static bool TryReserveSummary(ModelDocument source, ModelGltfFidelitySummary summary,
+        ModelGltfLayerPlan? layers, IReadOnlyDictionary<int, ModelGltfAffineNode>? affineNodes,
+        ModelGltfBillboardEvidence billboardEvidence, CancellationToken cancellationToken)
+    {
+        if (summary.Groups.Count == 0) return false;
+        try
+        {
+            ReserveMetadata(source, summary.Rows, layers, affineNodes, billboardEvidence, cancellationToken,
+                summary.Groups);
+            return true;
+        }
+        catch (NotSupportedException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    ///     Whether a row adds a material render-state reservation of its own (a degraded material with render state),
+    ///     which only an ungrouped row is charged, so such a row never joins an element group.
+    /// </summary>
+    /// <param name="source">The original document.</param>
+    /// <param name="row">A validated fidelity row.</param>
+    /// <returns>True for a degraded material row whose material carries render state.</returns>
+    private static bool ReservesRenderState(ModelDocument source, ModelFidelityRow row)
+    {
+        return row.Target.Kind == SceneElementKind.Material && row.Outcome == ModelFidelityOutcome.Degraded &&
+               source.Materials[row.Target.Index!.Value].RenderState is not null;
     }
 
     /// <summary>Bounds source text, collection overhead and worst-case JSON escaping before allocating a JSON tree.</summary>
@@ -289,6 +334,7 @@ internal static class ModelGltfCarriers
                 ReserveFidelityRow(ref reserved, group.Row);
                 // Includes the summary header, target descriptor and worst-case decimal Int32 range pairs.
                 Reserve(ref reserved, 512 + (long)group.Ranges.Count * 32);
+                if (group.NormalProvenance is { } normals) ReserveText(ref reserved, normals.RuleId);
             }
         }
 
@@ -799,7 +845,7 @@ internal static class ModelGltfCarriers
             ["sourceProvenance"] = source.SourceProvenance is null ? "Unknown" : "ReaderSupplied", ["rows"] = features
         };
         if (summary is null) return result;
-        result["schemaVersion"] = 2;
+        result["schemaVersion"] = summary.Groups.Any(static group => group.IsElementGroup) ? 3 : 2;
         result["mode"] = "Summarized";
         result["sourceRowCount"] = summary.SourceRowCount;
         var groups = new JsonArray();
@@ -815,12 +861,23 @@ internal static class ModelGltfCarriers
 
             var feature = FidelityRow(group.Row);
             feature.Remove("target");
-            feature["targets"] = new JsonObject
-            {
-                ["kind"] = group.Row.Target.Kind.ToString(), ["index"] = group.Row.Target.Index,
-                ["primitiveIndex"] = group.Row.Target.PrimitiveIndex, ["count"] = group.TargetCount,
-                ["morphTargetRanges"] = ranges
-            };
+            feature["targets"] = group.IsElementGroup
+                ? new JsonObject
+                {
+                    ["kind"] = group.Row.Target.Kind.ToString(), ["primitiveIndex"] = group.Row.Target.PrimitiveIndex,
+                    ["count"] = group.TargetCount, ["indexRanges"] = ranges
+                }
+                : new JsonObject
+                {
+                    ["kind"] = group.Row.Target.Kind.ToString(), ["index"] = group.Row.Target.Index,
+                    ["primitiveIndex"] = group.Row.Target.PrimitiveIndex, ["count"] = group.TargetCount,
+                    ["morphTargetRanges"] = ranges
+                };
+            if (group.NormalProvenance is { } normals)
+                feature["sourceNormalProvenance"] = new JsonObject
+                {
+                    ["kind"] = normals.Kind.ToString(), ["ruleId"] = normals.RuleId
+                };
             groups.Add(feature);
         }
 

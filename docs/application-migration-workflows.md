@@ -3776,23 +3776,38 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current migration (October 11)
 
-Current NMT `4986ed91` uses exact recorded and clean Shared `eca28fb0`. Its
-Blender helper now uses the existing Shared streaming process and NMT's owning
-transaction. Standard input streams; output diagnostics are bounded. Processes,
-producers and readers drain before stages/prepared inputs/source leases. Failed
-retirement stays command/workflow-owned and retryable; animation shutdown defers
-its selected-source completion wait until export retirement succeeds. Legacy
-package/importer bytes, helper arguments, stage names and accounting remain.
-All52 Shared and95 NMT checks pass,17new, including the configured original
-Blender 5.1 smoke. Final portable312/0 and Windows332/0 have zero scoped findings;
-existing global warnings remain. Windows qualifies the actual rebuilt x64
-Processing reference. Initial failures and named successors remain recorded.
-Both actual CLI payloads preserve all63 descriptors/schema/help. Real Windows
-boombox conversion produces an842,812-byte GLB and1,163,148-byte Blender file;
-this qualifies process integration, not rendered fidelity.21 frozen inputs,
-five artifacts, exact pin and post-build WinUI review are bound. Native/global
-acceptance remains open.
-[Evidence](validation/nmt-blender-lifecycle-20261011.json).
+Current NMT `baebc2f5` contains source checkpoint `24bd80bc` and exact
+recorded/clean Shared `49beb855`. Its default Blender exporter uses Shared for
+strict ordinary opaque/unlit DDM; explicit unsupported profiles retain specialized
+recipes and processing failures never trigger fallback. Original source normals,
+hierarchy, textures, naming/accounting and ownership remain.
+
+All 77 Shared and 91 NMT affected cases pass without skips (31 new). Configured
+Blender 5.1 reopens an independently authored triangle and the exact THPS2X
+boombox, checking source geometry/winding/normals/UV/color, bindings, original
+packed PNGs and complete RGBA. A deliberate compatibility repair preserves opaque
+source alpha instead of the legacy PS2 luminance heuristic. Every legacy RGB byte
+is exact; all generated-alpha deviations follow that explicit rule. Source
+geometry/data acceptance does not establish original-game framebuffer parity.
+
+Portable312/0, tests620/0 and Windows332/0 have no scoped findings; global debt
+remains. Both actual CLI payloads retain all63 descriptors/schema/help. Actual
+standalone-source Windows export writes GLB876,848B/Blender2,805,257B; a saved-file
+front render is available. The original placed CLI reference remains separate and
+unchanged. All24 frozen implementation/test inputs match committed blobs; locks
+and actual artifacts are bound. Overbroad input captures have explicit actual-
+compilation qualifiers; original receipts are preserved. The final memory-
+admission failure has a named passing retry.
+
+Models retains complete immutable per-item warnings after partial failure/cancel;
+Shared native details display bounded256-line pages with localized labels,
+automation IDs and navigation dismissal. Presentation holds no sources/leases.
+Native keyboard/resize/theme/localization and export-retirement interaction remain
+open. The richer inverse-executable lifetime, specialized formats, advanced
+animation/rendering and global/platform/licensing/release gates remain open.
+ImageSharp3.1.12 stays; no key or dependency upgrade.
+[Evidence](validation/nmt-static-ddm-blender-20261011.json).
+[Actual saved-file render](../TestOutput/nmt-static-ddm-blender-20261011/boombox-front-review.png).
 
 Earlier NMT `00a681ef` uses exact clean Shared `d9f9aec5`. Nine model/GBA
 GLB/Blender/Both executable registrations reach actual Models/Levels, animated
@@ -3808,12 +3823,11 @@ fields/schema/help with63 operations.18 hashes/three artifacts and post-build Wi
 review qualify this component; native/global gates remain open.
 [Evidence](validation/nmt-model-export-registry-20261011.json).
 
-Next real extraction: strictly admitted ordinary static-DDM -> Shared's versioned
-Blender writer/package/importer. Verify real saved-file geometry, hierarchy,
-stored normals, colors and textures against retained legacy output. Process reuse
-does not complete package/importer extraction. Preserve specialized PSX/PS2/PSP
-and unsupported DDM paths; processing faults must not silently trigger fallback.
-Exact source review and claim precede edits. Renderer/peer/R6 paths remain unclaimed.
+Next component: reconcile remaining NMT common presentation/operation gaps against
+its applicable workflow checklist, preserving specialized viewers until native
+parity qualifies. Desktop acceptance is batched when the owner makes it available.
+Renderer/peer/R6 paths remain unclaimed; current source-exact static DDM does not
+complete advanced rendering or the six-milestone program.
 
 Earlier NMT `f008e41f`:17 archive/15 texture/one bitmap registrations and actual
 GUI/CLI dispatch, original conditional routes and bitmap retirement retained.

@@ -1,6 +1,6 @@
 # Current implementation work
 
-Updated October 11, 2026. Complete M1-M6, original requirement identifiers and
+Updated October 12, 2026. Complete M1-M6, original requirement identifiers and
 TB1-TB6. Implementation, consumer integration and acceptance remain separate.
 Neversoft is the active migration; advanced Shared fidelity and deferred AWE
 acceptance proceed independently. Bethesda retains coordinated ownership;
@@ -8,32 +8,50 @@ Oregon Trail follows the applicable application passes.
 
 ## Current source and next action
 
-Canonical Shared runtime: `eca28fb0` (streamed-input owning process entry).
-Canonical NMT `migration/foundation-pin`: `4986ed91`, committed in the main
-checkout with exact recorded and clean working Shared pin `eca28fb0`.
+Canonical Shared runtime `49beb855`; canonical NMT `migration/foundation-pin`
+`baebc2f5` contains implementation `24bd80bc` and exact recorded/working clean
+Shared pin `49beb855`. Code lives in the canonical primary checkouts. ImageSharp
+remains3.1.12, with no upgrade/key. Inherited staging, READMEs, unrelated locks and
+raw Bethesda coordination bytes remain preserved.
 
-Completed component: NMT's Blender process/pipe and staged-publication lifecycle
-reuse, DDX failure projection, command/workflow retirement and retryable animation
-pane shutdown. Legacy package/importer bytes, rigs, helper arguments and output
-accounting remain. All 147 affected checks pass, 17 new, including configured
-Blender 5.1. Shared Full687/0, final portable312/0 and Windows332/0 have no scoped
-findings; global debt remains. Both actual CLI payloads retain all63 descriptors,
-schema and help. A real Windows THPS2X boombox conversion writes an 842,812-byte
-GLB and 1,163,148-byte Blender file. This is process integration, not rendered
-geometry/material/animation acceptance. Initial failed gates retain their named
-passing successors. Native GUI export/replacement/cleanup checks remain open.
+Current component complete for implementation and focused data integration:
+strict ordinary static-DDM Shared Blender writer/package/importer adoption,
+bounded diagnostic process ownership, retryable stage/package retention, and
+complete native per-item diagnostics with256-line paging/navigation dismissal.
+Specialized sources retain existing exporters; faults never select a fallback.
+Copied presentation holds no source/handler/lease.
 
-21 frozen source/test inputs match committed blobs; five built artifacts, exact
-pin and post-build WinUI review are recorded. Inherited indexes, READMEs, locks
-and raw peer bytes remain unchanged. Closed own logs compress losslessly from
-2,742,229 to 114,047 bytes; two small real-model outputs remain for next parity.
-[Source-bound receipt](docs/validation/nmt-blender-lifecycle-20261011.json).
+All168 distinct affected checks pass,31new; actual Blender5.1 saved-file checks
+verify source geometry/winding/normals/UV/color/material/hierarchy, exact packed
+original PNGs and complete decoded RGBA. Legacy luminance alpha synthesis on
+opaque DDM is an explicit compatibility repair; every RGB byte remains exact and
+all legacy alpha deviations are accounted. Original placed reference remains
+unchanged and separate. Initial failed gates and the final physical-memory
+admission failure have named passing successors; no test tolerance is loosened.
 
-No active runtime edit/build/test, GUI interaction, renderer/R6/BMT source/pin,
-public push or release is claimed at this checkpoint.
-Next after this component: actual static-DDM versioned Blender package/importer
-adoption, retaining specialized game recipes until corresponding parity passes.
-The complete M1-M6/TB1-TB6 program remains active.
+Final Full portable312/0, tests620/0 and Windows332/0 have no scoped findings.
+Existing global debt and exact17 upstream exception remain separate. Both actual
+CLI payloads preserve all63 descriptors/schema/help. Actual standalone-source
+Windows export produces GLB876,848B/Blend2,805,257B; the temporary input pair is
+removed. A640x480 front render of that actual Blender file is available.
+24 frozen source/test inputs match committed blobs, with exact locks/pins and
+three built payloads. Actual-compilation qualifiers explain earlier overbroad
+captures of unrelated test/UI inputs rather than rerunning unchanged code.
+[Source-bound receipt](docs/validation/nmt-static-ddm-blender-20261011.json).
+[Actual static Blender render](TestOutput/nmt-static-ddm-blender-20261011/boombox-front-review.png).
+
+Acceptance still open: native diagnostics/keyboard/resize/theme/localization,
+source replacement/cancel/retirement interaction, original-game framebuffer and
+advanced scene/animation fidelity, richer inverse-executable ownership, platform
+publishes, global quality/graphs/callable reviews and licensing. No desktop
+interaction, renderer/R6/BMT changes, publication, WSL, backup, clone or worktree
+is claimed. The full M1-M6/TB1-TB6 program remains active.
+
+Next action: continue NMT's remaining common workflow implementation using the
+existing checklist; do not repeat these qualified cohorts without changed code
+or a specific unresolved concern. Batch native acceptance on explicit desktop
+availability. Advanced Shared fidelity and deferred AWE acceptance remain
+independent; Bethesda handover retains its recorded ownership.
 
 ## Last verified component
 

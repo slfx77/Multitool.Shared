@@ -8,7 +8,21 @@ Oregon Trail follows the applicable application passes.
 
 ## Current source and next action
 
-Current checkpoint: primary NMT `7837fcf1` adopts exact clean Shared
+Current checkpoint: primary NMT `1503b6ff` adopts exact clean Shared
+`82f2fa0a`. Audio, Bitmaps and Models join Textures and Video: all five gallery
+browsers use Shared's retained focus controller. Bitmap width replacement
+silently remaps the same occurrence with source-revision guards; Models preserve
+selection-before-scroll reveal. Shared WinUI537/0 and actual NMT Windows1054/0
+pass with no new changed-hunk findings. Three unchanged Shared loops remain.
+Native interaction acceptance is still open; portable checks were not repeated.
+[Evidence](docs/validation/shared-gallery-focus-followup-20261012.json).
+
+All owned jobs are terminal and the five-path batch claim is released. Original
+staging, README, locks and peer bytes are preserved; closed logs compressed.
+Next: remaining NMT common workflow gaps and deferred native acceptance. BMT
+composition remains pending its owner's pin; all M1-M6/TB1-TB6 stay active.
+
+Previous checkpoint: primary NMT `7837fcf1` adopts exact clean Shared
 `118eb9a8`. Textures and Video now reuse ThumbnailGallery's retained preview
 focus, exact identity, queued-restoration guards and lifecycle; their duplicated
 handlers are removed. Filters retain hidden focus without replay; explicit source
@@ -23,9 +37,8 @@ Windows builds and six CLI checks pass. Existing quality debt remains.
 [Evidence](docs/validation/shared-input-retirement-20261012.json).
 
 All owned builds/checks are terminal; original staging, README, locks and peer
-bytes remain preserved. Closed logs are losslessly compressed. No active gallery
-source claim. Next: remaining common NMT browser behavior, including applicable
-retained-focus adapters, before format-specific gaps. BMT composition remains
+bytes remain preserved. Closed logs are losslessly compressed. The successor above completes all five NMT gallery-focus adapters; broader
+workflow and native acceptance remains open. BMT composition remains
 pending its owner's deliberate pin; native/fidelity/global release gates remain.
 
 Previous checkpoint: primary NMT `f8a93354` keeps exact Shared

@@ -8,22 +8,44 @@ Oregon Trail follows the applicable application passes.
 
 ## Current source and next action
 
-Canonical NMT `migration/foundation-pin`: `e9c74281`.
+Canonical NMT `migration/foundation-pin`: `89dc6a3e`.
 Recorded and clean working Shared pin: `d9f9aec5`.
-The native dependency controls and actual script registry/callers are committed.
-No runtime edits, build or test process remains active in this checkpoint.
-Shared runtime/pin stays unchanged.
+Native dependency controls, script registrations and coalesced managed audio
+registrations/callers are committed. No runtime edit, build or test process remains
+active in this checkpoint. Shared runtime/pin stays unchanged.
 No renderer/R6/BMT source or pin claim; actual GUI acceptance remains deferred.
-Next coding slice: truthful managed ADX executable registration through the existing
-audio handler, preserving input retirement and request-kind admission. Other audio
-formats keep their codec-dependent paths; existing Windows-first decoded-media
-contracts describe playback support, not universal conversion requirements.
+Next: coalesce actual archive/bitmap/texture executable-registry adoption where
+existing handlers and their requirements permit it; first identify exact callers,
+test overrides and lifetime boundaries. These files remain unclaimed. Conditional
+audio and Windows-first/BYOC playback admission stay separate open work.
 The owner declined the ImageSharp upgrade/key proposal; retain its current pin and
 consider alternatives/replacement when needed. Dependency review remains open.
 
 ## Last verified component
 
-NMT `e9c74281`: actual GUI and QB/TRG CLI invoke registered `script.export` and
+NMT `89dc6a3e`: common GUI/CLI inner audio dispatch executes registered managed
+formats through one admission-adapter type and the unchanged handler. Seventeen
+managed families plus companion-dependent SEQ join the registry together. WAV is
+container copy, PSS keeps codec admission, and synthesis notices remain. Only a
+matched item registration is constructed; conditional formats keep legacy paths.
+CLI retirement, GUI workers/leases, bank/cue defaults, payloads and tokens remain.
+
+- All94 selected checks pass without skips, seven new cases. Borrowed sources,
+  VAB defaults, exact WAV containers/case, prepared payload/rates, foreign admission,
+  cancellation, conditional companions and existing retirement/CLI/script pass.
+- Full portable runtime/test927/0 and Windows App-only332/0 compile with no scoped
+  findings. Both actual CLI payloads report21 entries,18 audio additions, preserving
+  schema, original video/script fields and help. Post-build WinUI review passes.
+- Eight frozen runtime/test/catalog blobs match source, three consumer artifacts
+  and exact unchanged clean pin. Inherited indexes/READMEs/locks/raw peer remain.
+- Closed own logs compress losslessly from984,698 to34,567 bytes; own successful
+  CAS input retired immediately, no payload copy or routine backup.
+- Native export/source replacement, conditional operations, existing buffering and
+  cancellation limits, global warnings/quality/fidelity/platform/release stay open.
+
+[Source-bound receipt](docs/validation/nmt-managed-audio-registry-20261011.json).
+
+Previous NMT `e9c74281`: actual GUI and QB/TRG CLI invoke registered `script.export` and
 `script.export.batch`. One existing script handler and Shared sequential processor
 preserve captured parses/sources, leases, tokens, callbacks, publication receipts,
 output planning and command conventions. Capability schema/video fields remain;

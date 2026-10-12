@@ -8,7 +8,30 @@ Oregon Trail follows the applicable application passes.
 
 ## Current source and next action
 
-Current checkpoint: primary NMT `b3ab31d0` keeps exact clean Shared
+Active Shared extraction: `Core/Media/MediaInputRetirement.cs` and its two
+`Core.Tests/Media/MediaInputRetirement*` files. The generic marker collector
+uses existing ordered ownership; application schemas and synchronous adapters
+remain outside Core. Runtime Full188/0 passes with zero scoped findings.
+Five API tests are authored; the PascalCase naming correction is compiling
+in the live tests-build-names gate. NMT's adapter and exact4f pin are untouched.
+
+Current checkpoint: primary NMT `f8a93354` keeps exact Shared
+`4f881c59`. The unused duplicate VID1 native delivery bridge
+and startup predicate are removed; active codec/provider and Shared playback
+remain unchanged. The three production anchor assertions are retained; only
+the obsolete ten-case legacy-start theory is retired. Three source/test paths
+and the application handoff form this committed checkpoint.
+
+Full portable/test/Windows builds pass without scoped findings. The existing
+affected cohort reports 27 passes and 6 actual CLI compatibility cases
+preserve descriptors/help. No new tests, native GUI, codec or fidelity claim.
+Original staging/README/locks/peer remain preserved. All M1-M6/TB1-TB6 remain.
+[Source-bound receipt](docs/validation/nmt-vid1-bridge-retirement-20261012.json).
+Next: Shared MediaInputRetirement extraction remains active under its separate
+three-path claim; this record does not release or modify that claim. Native,
+fidelity, other consumers and quality/platform/release acceptance remain open.
+
+Previous checkpoint: primary NMT `b3ab31d0` keeps exact clean Shared
 `4f881c59`. Sectioned QB uses borrowed ranges without a complete encoded array;
 DTRZ uses Shared bounded snapshots and owning publication. Original complete
 source admission, grammar, size limits, partial outputs and cleanup ordering stay.
@@ -22,8 +45,7 @@ broader fidelity, other consumers and full quality/platform/release remain open.
 Original staging/README/locks/peer are preserved. Closed logs are compressed
 losslessly; no corpus extraction copies or GUI/WSL/publication were used.
 [Source-bound receipt](docs/validation/nmt-script-archive-streaming-20261012.json).
-Next: retire the unused duplicate VID1 native delivery bridge; keep the active
-application codec and Shared playback ownership. No active QB/DTRZ source claim.
+The VID1 successor above retires that duplicate bridge. No active QB/DTRZ source claim.
 
 Previous checkpoint: primary NMT `4b58e2c0` keeps exact clean Shared
 `4f881c59`. Twelve source/test paths plus the handoff are committed together.

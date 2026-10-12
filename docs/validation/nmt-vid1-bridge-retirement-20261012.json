@@ -1,0 +1,97 @@
+{
+  "date": "2026-10-12",
+  "scope": "Retire the unused duplicate VID1 native bridge and startup predicate",
+  "consumerCommit": "f8a933549f7b9288379343cb8e2ca03d06e740fc",
+  "sharedPin": "4f881c599cc679d6ecf3862fc9b899881288ea60",
+  "sourceSha256": {
+    "src/NeversoftMultitool/Core/Formats/Vid1/Vid1MediaSource.cs": null,
+    "src/NeversoftMultitool/Core/Formats/Vid1/Vid1StartupSeekPolicy.cs": null,
+    "tests/NeversoftMultitool.Tests/Core/Formats/Vid1/Vid1StartupPolicyTests.cs": "a3dc4d12e9c2c7139fca0790ce01958b693798f9ab72180fbf44333166b056e4"
+  },
+  "gitBlobs": {
+    "src/NeversoftMultitool/Core/Formats/Vid1/Vid1MediaSource.cs": null,
+    "src/NeversoftMultitool/Core/Formats/Vid1/Vid1StartupSeekPolicy.cs": null,
+    "tests/NeversoftMultitool.Tests/Core/Formats/Vid1/Vid1StartupPolicyTests.cs": "9e9c9b7def6824d147aeefd9e5bc47c81e5aa187"
+  },
+  "builds": {
+    "portable-app": {
+      "exitCode": 0,
+      "warnings": 311,
+      "errors": 0,
+      "inputsUnchanged": true,
+      "receipt": "portable-app.json",
+      "receiptSha256": "ef070403a472f48a6e1d727047d2cd6c1142615d7405906e6db2ce9d28f6df96"
+    },
+    "portable-tests": {
+      "exitCode": 0,
+      "warnings": 613,
+      "errors": 0,
+      "inputsUnchanged": true,
+      "receipt": "portable-tests.json",
+      "receiptSha256": "22952033bf157bf29eef67b29d10b6bc5e74a7cfede6c01c8afd94f2dba379cf"
+    },
+    "windows": {
+      "exitCode": 0,
+      "warnings": 311,
+      "errors": 0,
+      "inputsUnchanged": true,
+      "receipt": "windows.json",
+      "receiptSha256": "1be3160ff894a51fc0794d1bdacff7f54c6c6182353906175103ec30fda5976f"
+    },
+    "tests": {
+      "exitCode": 0,
+      "warnings": null,
+      "errors": null,
+      "inputsUnchanged": true,
+      "receipt": "tests.json",
+      "receiptSha256": "691c7ea84ee2c34700bb824d5f2de6a0474d9b6b8b3ba2491f8b1f52c6f531a1"
+    }
+  },
+  "tests": {
+    "summary": {
+      "tests": 27,
+      "passed": 27,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791826911253,
+      "stop": 1791826934581
+    },
+    "retainedAnchorCases": 3,
+    "newCases": 0,
+    "removedObsoleteTheoryCases": 10,
+    "receipt": "tests.ctrf.json"
+  },
+  "cliCompatibility": {
+    "actualCases": 6,
+    "descriptorsAndHelpPreserved": true,
+    "receipt": "cli-smoke.json"
+  },
+  "preservation": {
+    "indexes": true,
+    "readmes": true,
+    "locks": true,
+    "peer": true,
+    "pin": true,
+    "submoduleClean": true
+  },
+  "behavior": [
+    "Active VID1 decoder/provider and Shared native sample delivery remain unchanged",
+    "Three production anchor assertions remain; obsolete ten-case legacy predicate theory is removed",
+    "No new player framework, codec, source owner or CLI contract"
+  ],
+  "acceptanceOpen": [
+    "Native startup, clocks, seek, source replacement and shutdown",
+    "GUI interaction and broader video/animation fidelity",
+    "Other consumers and repository-wide quality/licensing/platform/release readiness"
+  ],
+  "allM1ThroughM6AndTb1ThroughTb6RemainActive": true,
+  "activeSharedMediaInputRetirementClaimPreserved": true,
+  "desktopInteraction": false,
+  "wsl": false,
+  "publication": false,
+  "sourceBinding": "Exact working states, including null deletions, match terminal gates and committed blobs; original receipts retain precommit HEAD.",
+  "evidenceDirectory": "TestOutput/nmt-vid1-bridge-retirement-20261012"
+}

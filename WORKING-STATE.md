@@ -30,13 +30,15 @@ after its old wrapper guard rejected a legitimate peer update. Original failure
 and source capture remain. Six actual CLI cases preserve all 63 descriptors/help.
 Scoped ownership and post-build WinUI review found no blocker.
 
-83 affected checks passed, including all 15 new cases; three existing explicit
-corpus sweeps were not selected. The latest test-only Task helper is committed,
-but its final Full compilation/run remains pending. The existing gate
-`portable-tests-retry-task-api` (exec session 25195) waits for default memory
-admission; latest availability was 0.58 GiB physical/2.66 GiB commit headroom.
-Next: finish that gate, run the affected cohort, and append its honest successor.
-Do not repeat application builds or the qualified static-DDM cohort.
+All 83 affected checks pass, including 15 new cases. Three existing explicit
+corpus sweeps were not selected. The exact committed test helper's Full build
+passes with 619 warnings/zero errors and zero changed-file findings; its focused
+successor closes the earlier S5034 attempts after memory admission. Original
+failures, peer transition and passing successors remain. No active gate or source
+edit; the eight component claims are released after this checkpoint.
+Next: continue actual NMT common workflow gaps, including source-backed PMF
+metadata probing. Do not repeat these qualified cohorts without changed code or
+a specific unresolved concern. Batch native acceptance on desktop availability.
 
 Native Hash Reviewer/PMF interaction, archive metadata-probe buffering,
 compressed-audio accumulation, advanced rendering/animation, other consumers,

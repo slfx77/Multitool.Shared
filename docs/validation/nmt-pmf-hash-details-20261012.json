@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-12T07:54:30.573800+00:00",
+  "updatedAt": "2026-10-12T08:00:59.365367+00:00",
   "applicationImplementationCommit": "345fd50f8405aff7209e456232cc2c3f7ba4a8d0",
   "sharedRuntimePin": "49beb8553b140467873a39de9f1a6d28ef24b74e",
   "sources": [
@@ -69,25 +69,26 @@
     "portableBuild": "portable-app-s3358-fix.json: 312 warnings, zero errors and scoped findings",
     "windowsBuild": "windows-peer-reviewed.json: terminal success, 332 warnings, zero errors/scoped findings; original wrapper exited 1 only for obsolete peer hash; child numeric exit not serialized",
     "cli": "cli-smoke.json: six actual cases, all 63 descriptors and help byte-preserved",
-    "scopedReviews": "scoped-review.json: no ownership/WinUI blocker"
+    "scopedReviews": "scoped-review.json: no ownership/WinUI blocker",
+    "testCompilation": "619 warnings/zero errors and changed-file findings"
   },
   "tests": {
-    "qualifiedRun": "tests-initial.ctrf.json",
+    "qualifiedRun": "tests-final.ctrf.json",
     "passed": 83,
     "failed": 0,
     "explicitCorpusSweepsNotSelected": 3,
     "newCasesPassed": 15,
-    "currentHelperStatus": "RetireAttemptAsync Task helper committed but final Full build/run still pending; preceding same retry assertions passed, repeated-disposal analyzer finding remains in historical compile receipts",
-    "pendingGate": "portable-tests-retry-task-api",
-    "unifiedExecSessionId": 25195,
-    "reason": "Memory admission; latest observed 0.58 GiB physical and 2.66 GiB current commit headroom"
+    "currentHelperStatus": "Committed RetireAttemptAsync helper Full compilation and affected runtime cohort pass; no suppression, tolerance or assertion reduction",
+    "build": "portable-tests-retry-task-api.json: 619 warnings, zero errors/scoped findings",
+    "historicalRuns": "All initial failures/S5034 attempts and initial83 passing cases retained; final helper resolves repeated-attempt consumption shape"
   },
   "history": [
     "Initial runtime S3358 repaired and passing successor",
     "Test missing fixture namespace and S8969 repaired; original failing compile retained",
     "Repeated-disposal S5034 attempts retained; final Task helper pending",
     "Windows IDE0011 repaired; successful compiler result independently qualified after legitimate peer update",
-    "One test build attempt stopped before launch on old peer guard; accepted peer transition recorded"
+    "One test build attempt stopped before launch on old peer guard; accepted peer transition recorded",
+    "Final Task API helper Full619/0 and tests83/0 close the earlier S5034 attempts after memory admission; no remaining focused implementation/test blocker"
   ],
   "peerTransition": {
     "originalPeerSha256": "6ee14ce0d1fdd14bcfaa57d7914adf474e73f5fd3c3e464eef2465e10d077c56",
@@ -97,7 +98,6 @@
     "blockedAttempt": "portable-tests-task-fix did not launch because it observed the new peer suffix before admission."
   },
   "remaining": [
-    "Final current test helper Full compilation and focused run",
     "Native Hash Reviewer keyboard/copy/long filenames/resize/themes/pseudo-localization",
     "Native PMF conversion/audition/cancellation/source replacement and real codec/playback",
     "Archived metadata probing still may buffer full PMF; compressed ATRAC arrays remain",
@@ -111,12 +111,20 @@
   "backupOrPayloadCopy": false,
   "programComplete": false,
   "storageRetention": {
-    "rawBytes": 2972821,
-    "compressedBytes": 97441,
-    "activeFinalGateExcluded": true,
+    "rawBytes": 3472805,
+    "compressedBytes": 113191,
+    "activeFinalGateExcluded": false,
     "record": "TestOutput/nmt-pmf-hash-details-20261012/closed-log-retention.json"
   },
-  "historicalLogSuffix": ".log.gz; compression verified against original bytes; active final gate untouched",
-  "applicationCheckpoint": "8e73656c",
-  "coordinationCheckpoint": "98c3600d31187c8bf6bcb605aa36b7ac9a586007dc64d74e48588254fe935bb2"
+  "historicalLogSuffix": ".log.gz; all terminal logs compressed and verified against original bytes",
+  "applicationCheckpoint": "4f3ab2a5b2606b2bf1dde43be2897b363453464b",
+  "coordinationCheckpoint": "2e31dadc9c428119a2cdc012d8cd3b79510934269962db97c3b6c356ac3c08a3",
+  "acceptanceStates": {
+    "implementation": "complete for this scoped slice",
+    "compiledConsumerAndFocusedIntegration": "qualified",
+    "nativeInteraction": "pending",
+    "wholeApplicationMigration": "incomplete",
+    "releaseReadiness": "incomplete"
+  },
+  "claimsReleased": true
 }

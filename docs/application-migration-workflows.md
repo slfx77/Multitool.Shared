@@ -3789,8 +3789,8 @@ Windows332/0 have no changed-file findings; the final Windows terminal result is
 qualified separately from the obsolete peer guard. Six actual CLI cases preserve
 all63 descriptors/help. Scoped ownership/native code review finds no blocker.
 83 focused cases passed/15 new; three existing corpus sweeps were not selected.
-The final test-only Task helper's Full build/run is pending memory admission, so
-current test-helper acceptance remains open. Native interaction, metadata-probe
+The final committed test helper passes Full619/0 with no changed-file findings;
+the current 83-case successor passes after memory admission. Native interaction, metadata-probe
 buffering, compressed-audio arrays and broader program gates remain separate.
 [Current source-bound record](validation/nmt-pmf-hash-details-20261012.json).
 

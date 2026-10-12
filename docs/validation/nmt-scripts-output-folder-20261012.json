@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "generatedUtc": "2026-10-12T23:07:56.490928+00:00",
+  "component": "Shared output-folder notification and NMT Scripts destination adoption",
+  "applicationCommit": "3e33de811122b3e60cf7b188961b6cd9b55ceaf8",
+  "applicationBaseline": "4b18e0d277b2f20db4fb1c889d7985276da2a60d",
+  "sharedCommit": "d16f3e877dac595ae1ad47bdb86cb174aa04b916",
+  "sharedBaseline": "7eee080a83985271aeef01a2eec2ae7dad043256",
+  "previousPin": "4c75810f992457f1d9540cccafd6758e0164bd45",
+  "implementation": "committed",
+  "consumerIntegration": "actual Windows reference graph built",
+  "acceptance": "Build/source evidence only; native interaction remains queued",
+  "sourceFiles": {
+    "Shared/src/Slfx77.Multitool.WinUI/Operations/OutputFolderControl.cs": {
+      "sha256": "42d9cdbec698e11776b06997a93ed770959ad64eb68623e084f3b845bf218e39",
+      "builtSha256": "42d9cdbec698e11776b06997a93ed770959ad64eb68623e084f3b845bf218e39",
+      "gitBlob": "2400a9fb77c5ef0bd98525cb1711a2dfd9c069c3"
+    },
+    "NMT/src/NeversoftMultitool/App/Tabs/ScriptDecompilerTab.xaml": {
+      "sha256": "3eacb7cc97f74e4d00a2ce38e7fbd519f0468f74147366821d79d39ef99e0fe2",
+      "builtSha256": "3eacb7cc97f74e4d00a2ce38e7fbd519f0468f74147366821d79d39ef99e0fe2",
+      "gitBlob": "8fb9f628c72677452d282acf91580bc26bfd2d27"
+    },
+    "NMT/src/NeversoftMultitool/App/Tabs/ScriptDecompilerTab.xaml.cs": {
+      "sha256": "5338402f04b7550058f659dd4e7c731fc44fe964724343b779b3b547969645a4",
+      "builtSha256": "3d17312a37876bc63ffa09b9fd4b0a2bec8d36b1071b88eb9cd12dd530caca9c",
+      "gitBlob": "735f72fb5fcf032813df13a429a736a8a1645c54"
+    }
+  },
+  "documentationDelta": {
+    "artifact": "documentation-delta.json",
+    "sha256": "52169ba2a5b890e9e2cf1f9ca61a95088de0488300a1735067d02713420ac01f",
+    "builtSha256": "3d17312a37876bc63ffa09b9fd4b0a2bec8d36b1071b88eb9cd12dd530caca9c",
+    "committedSha256": "5338402f04b7550058f659dd4e7c731fc44fe964724343b779b3b547969645a4",
+    "exactXmlReplacementReconstructsBuiltBytes": true
+  },
+  "builds": {
+    "shared-winui.json": {
+      "sha256": "357b7728c7db0965b414fecb9e131984687ad3ffd01d8b467769915a55566b18",
+      "warnings": 104,
+      "errors": 0,
+      "seconds": 66.12437140000111,
+      "sourceFrozen": true,
+      "preservationPassed": true,
+      "referencePolicy": "Prequalified cached references"
+    },
+    "windows.json": {
+      "sha256": "d99ec8453e1cbad41ac0dce702739e4d881f7fcca2dc9efc8027dbb36ca3636b",
+      "warnings": 1054,
+      "errors": 0,
+      "seconds": 328.28686110000126,
+      "sourceFrozen": true,
+      "preservationPassed": true,
+      "referencePolicy": "Consumer references rebuilt"
+    }
+  },
+  "preservation": {
+    "indexes": true,
+    "readmes": true,
+    "locks": true,
+    "peer": true,
+    "pin": true,
+    "submoduleClean": true
+  },
+  "sourceComparison": {
+    "sharedCoreMediaUnchanged": true,
+    "nmtCoreCliUnchanged": true,
+    "scope": "Named Git source paths at recorded commits; no new portable/platform execution"
+  },
+  "behavior": [
+    "Shared PathChanged handles immediate setters and deduplicates native TextChanged",
+    "Typed/manual output reaches the actual captured job; auto defaults stop after manual override",
+    "Existing picker/disposal and source-generation checks remain before queue admission"
+  ],
+  "postBuildWinuiReview": "passed by root-confirmed review",
+  "newTestsPortableBuildsCorpusRuns": false,
+  "nativePending": [
+    "Auto defaults and manual same-path choice",
+    "Typed relative-path validation",
+    "Live language without field/session replacement",
+    "Exact job destination/source capture",
+    "Picker dismissal and closing",
+    "Themes, DPI and keyboard focus"
+  ],
+  "remaining": "NDS filesystem captured-handle follow-up is queued, not completed; full M1-M6/TB1-TB6, fidelity, quality/licensing and platform/release work remain",
+  "handoff": "NeversoftMultitool/docs/foundation-scripts-output-folder-20261012.md",
+  "publication": "No GUI launch, WSL, Linux/macOS publish, public push or release"
+}

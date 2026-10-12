@@ -3947,6 +3947,8 @@ The application handoff links here rather than maintaining another current plan.
 
 NMT 4b18e0d2 retains exact Shared 4c75810f. NDS now uses one bounded byte/stream metadata grammar and the existing CUT snapshot/retirement holder; actual GUI/CLI jobs retain original bytes through source replacement and output aliases. Full portable/test/Windows builds, 81 ordinary cases including 20 new cases, three original DS carts and exact six-file CLI extraction pass. Three CUT sweeps and native/global acceptance remain open. [Receipt](validation/nmt-nds-streaming-20261012.json).
 
+NMT 3e33de81 adopts exact Shared d16f3e87 for Scripts destination controls. The actual pane reuses shared editing, picker/validation, localization and automation, preserving automatic/manual defaults and captured job destinations. Canonical WinUI and all-reference consumer Windows builds pass; native interaction remains queued. [Receipt](validation/nmt-scripts-output-folder-20261012.json). The NDS listing/read handle-generation gap is the next source-integrity task.
+
 | Destination | Shared implementation and consumer integration | Remaining implementation | Acceptance |
 | --- | --- | --- | --- |
 | Shell / Settings | Existing shell, sources, pickers, localization, session panels and window progress | Remaining domain strings; no additional generic shell owner identified | Live language/themes/DPI, pending pickers, reentry and shutdown remain open |

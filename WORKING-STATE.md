@@ -9,6 +9,25 @@ shared-layout increment; this does not declare its application pass complete.
 
 ## Current source and next action
 
+Primary NMT `3e33de81` records exact clean Shared `d16f3e87`. Scripts instantiates
+the existing shared `OutputFolderControl` in place of its duplicated label,
+read-only destination and wide Browse button. Path-change notifications update
+typed destination admission; automatic defaults, same-path manual choices and
+captured export jobs remain independent. Subscriber retirement and native picking
+use the existing owners. Canonical WinUI104/0 and actual all-reference NMT
+Windows1054/0 pass with no changed-file findings; post-build WinUI review is ready.
+One XML parameter description is corrected through an explicit comment-only
+source-hash delta; executable code is unchanged. [Receipt](docs/validation/nmt-scripts-output-folder-20261012.json).
+
+All owned jobs are terminal; this component's claims are released. Original
+staging, README,46locks and raw peer remain preserved. No new tests, portable
+rebuild, corpus sweep or GUI launch was needed for this GUI-only delta. Native
+typed/default/picker/job/language/layout acceptance remains queued. Next: repair
+the confirmed NDS browsing gap where listing and member reads reopen different
+file generations, then continue the remaining NMT common migration. M1-M6/TB1-TB6
+and wider fidelity/quality/licensing/platform/release obligations remain active;
+BMT's two-path reservation stays pending its owner's pin.
+
 Primary NMT `4b18e0d2` retains exact clean Shared `4c75810f`. NDS listing and
 extraction use bounded reads and one byte/stream metadata grammar, without ROM
 or member arrays. GUI/CLI jobs retain one stable input; the existing CUT snapshot

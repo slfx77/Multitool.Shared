@@ -1,0 +1,135 @@
+{
+  "sharedRuntimeCommit": "118eb9a8a94b1e0835e3e6a1b5cfb073da533140",
+  "sharedSourceSha256": "ffcae4d9961eda204e9da05876b936e5e4fdd5ae37e401d15dd90c590254af97",
+  "consumerSourceSha256": {
+    "src/NeversoftMultitool/App/Tabs/TextureBrowserPresentation.cs": "a1061692ee12b51f0df9a5004b344eec95cf225a7cfb791894c2d27839b7b245",
+    "src/NeversoftMultitool/App/Tabs/VideoBrowserPresentation.cs": "263828d82712fcf09d561ef849866d703e4cc818873c2978b6ee433675c1505f"
+  },
+  "builds": {
+    "sharedWinUI": {
+      "exitCode": 0,
+      "warnings": 537,
+      "errors": 0,
+      "sourceUnchanged": true
+    },
+    "consumerWindows": {
+      "exitCode": 0,
+      "warnings": 1054,
+      "errors": 0,
+      "inputsUnchanged": true
+    }
+  },
+  "inheritedGalleryDiagnostics": [
+    "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Browsing\\ThumbnailGallery.xaml.cs(909,31): warning S3267: Loops should be simplified using the \"Where\" LINQ method [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Slfx77.Multitool.WinUI.csproj]",
+    "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Browsing\\ThumbnailGallery.xaml.cs(919,30): warning S3267: Loops should be simplified using the \"Where\" LINQ method [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Slfx77.Multitool.WinUI.csproj]",
+    "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Browsing\\ThumbnailGallery.xaml.cs(1098,30): warning S3267: Loops should be simplified using the \"Where\" LINQ method [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Slfx77.Multitool.WinUI.csproj]"
+  ],
+  "inheritedConsumerDiagnostics": [
+    {
+      "finding": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoBrowserPresentation.cs(75,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+      "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserPresentation.cs",
+      "currentLine": 75,
+      "baselineLine": 74,
+      "unchangedCode": "if (_localization is not null) return;"
+    },
+    {
+      "finding": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoBrowserPresentation.cs(91,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+      "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserPresentation.cs",
+      "currentLine": 91,
+      "baselineLine": 90,
+      "unchangedCode": "if (_cache is not null && !ReferenceEquals(_cache, cache))"
+    },
+    {
+      "finding": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoBrowserPresentation.cs(121,21): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+      "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserPresentation.cs",
+      "currentLine": 121,
+      "baselineLine": 120,
+      "unchangedCode": "if (SupportsPoster(entry.FileName) &&"
+    },
+    {
+      "finding": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoBrowserPresentation.cs(140,13): warning IDE0011: Add braces to 'foreach' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+      "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserPresentation.cs",
+      "currentLine": 140,
+      "baselineLine": 139,
+      "unchangedCode": "foreach (var entry in items)"
+    },
+    {
+      "finding": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoBrowserPresentation.cs(178,13): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+      "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserPresentation.cs",
+      "currentLine": 178,
+      "baselineLine": 177,
+      "unchangedCode": "if (extension.Equals(\".str\", StringComparison.OrdinalIgnoreCase))"
+    },
+    {
+      "finding": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoBrowserPresentation.cs(180,18): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+      "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserPresentation.cs",
+      "currentLine": 180,
+      "baselineLine": 179,
+      "unchangedCode": "else if (extension.Equals(\".vid\", StringComparison.OrdinalIgnoreCase))"
+    },
+    {
+      "finding": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoBrowserPresentation.cs(182,13): warning IDE0011: Add braces to 'else' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+      "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserPresentation.cs",
+      "currentLine": 182,
+      "baselineLine": 181,
+      "unchangedCode": "else"
+    },
+    {
+      "finding": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoBrowserPresentation.cs(205,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+      "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserPresentation.cs",
+      "currentLine": 205,
+      "baselineLine": 204,
+      "unchangedCode": "if (!_disposed && tile is VideoBrowserTile video && video.CanRequestThumbnail && _tileMembership.Contains(video))"
+    },
+    {
+      "finding": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoBrowserPresentation.cs(238,13): warning IDE0011: Add braces to 'foreach' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+      "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserPresentation.cs",
+      "currentLine": 238,
+      "baselineLine": 238,
+      "unchangedCode": "foreach (var tile in _tiles) tile.Dispose();"
+    },
+    {
+      "finding": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoBrowserPresentation.cs(311,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+      "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserPresentation.cs",
+      "currentLine": 311,
+      "baselineLine": 311,
+      "unchangedCode": "if (_disposed || _updatingTypes) return;"
+    },
+    {
+      "finding": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoBrowserPresentation.cs(334,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+      "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserPresentation.cs",
+      "currentLine": 334,
+      "baselineLine": 341,
+      "unchangedCode": "if (_disposed || _localization is null) return;"
+    },
+    {
+      "finding": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoBrowserPresentation.cs(337,9): warning IDE0011: Add braces to 'foreach' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+      "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserPresentation.cs",
+      "currentLine": 337,
+      "baselineLine": 344,
+      "unchangedCode": "foreach (var tile in _tiles) tile.SetDisplayCatalog(language.Catalog, shared);"
+    },
+    {
+      "finding": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoBrowserPresentation.cs(375,13): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+      "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserPresentation.cs",
+      "currentLine": 375,
+      "baselineLine": 382,
+      "unchangedCode": "if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;"
+    }
+  ],
+  "newChangedHunkDiagnostics": [],
+  "behavior": [
+    "One retained gallery preview focus and semantic event",
+    "Reference identity and revision guards reject stale queued restoration",
+    "Hidden focus and export checks remain independent",
+    "Explicit source clearing; retained unload focus; callbacks released on disposal"
+  ],
+  "portableChecks": "Not repeated: this component changes native control and App-only adapters; preceding Core adoption remains separately qualified.",
+  "acceptanceOpen": [
+    "Actual native filter/mode/keyboard/locale/replacement/shutdown interaction",
+    "Other consumers and repository-wide quality/platform/release qualification"
+  ],
+  "desktopInteraction": false,
+  "evidenceDirectory": "TestOutput/shared-gallery-focus-20261012",
+  "consumerCommit": "7837fcf17c502db285c95fc2f776b5d1377eb3e4"
+}

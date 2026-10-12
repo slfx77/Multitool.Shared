@@ -8,19 +8,25 @@ Oregon Trail follows the applicable application passes.
 
 ## Current source and next action
 
-Current checkpoint: primary NMT `6bf67ad2` adopts exact clean Shared
-`04a4559d`. Shared Core owns the failure-marker collector; the NMT adapter
-removes 117 lines of common logic while preserving its schemas and synchronous
-adapter. Five API and 57 unchanged consumer cases pass. Portable/test/Windows
-builds and six CLI checks pass with no changed-file findings; inherited debt remains.
+Current checkpoint: primary NMT `7837fcf1` adopts exact clean Shared
+`118eb9a8`. Textures and Video now reuse ThumbnailGallery's retained preview
+focus, exact identity, queued-restoration guards and lifecycle; their duplicated
+handlers are removed. Filters retain hidden focus without replay; explicit source
+replacement clears it. Shared WinUI537/0 and NMT Windows1054/0 pass with no new
+changed-hunk findings. Three unchanged Shared loop findings and thirteen unchanged
+Video style findings remain. Native interaction acceptance is pending.
+[Evidence](docs/validation/shared-gallery-focus-20261012.json).
+
+Previous checkpoint NMT `6bf67ad2` / Shared `04a4559d` adopts the shared
+failure-marker collector: five API and 57 unchanged consumer cases, portable/test/
+Windows builds and six CLI checks pass. Existing quality debt remains.
 [Evidence](docs/validation/shared-input-retirement-20261012.json).
 
-Active implementation: only canonical Shared ThumbnailGallery.xaml.cs owns the
-new retained preview-focus behavior. A two-file NMT adoption patch is prepared
-but unapplied. Initial WinUI compile passes; one new loop diagnostic is being
-repaired, with three unchanged loop findings retained. Consumer source/pin stay
-at the checkpoint above. BMT composition remains pending its owner's pin.
-Native interaction, fidelity and quality/platform/release acceptance stay open.
+All owned builds/checks are terminal; original staging, README, locks and peer
+bytes remain preserved. Closed logs are losslessly compressed. No active gallery
+source claim. Next: remaining common NMT browser behavior, including applicable
+retained-focus adapters, before format-specific gaps. BMT composition remains
+pending its owner's deliberate pin; native/fidelity/global release gates remain.
 
 Previous checkpoint: primary NMT `f8a93354` keeps exact Shared
 `4f881c59`. The unused duplicate VID1 native delivery bridge

@@ -3776,15 +3776,31 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current migration (October 11)
 
-Current NMT `89dc6a3e` uses exact clean Shared `d9f9aec5`. Existing common GUI/CLI
-audio inner dispatch invokes18 registered managed/companion routes through one
-format-admission adapter and the unchanged handler. Seventeen families are managed;
-SEQ declares VAB, WAV is copy, PSS codec limits/synthesis notices remain. Conditional
-formats keep legacy dispatch and original retirement/source/payload/default behavior.
-All94 selected checks pass, seven new, no skips. Portable927/0 and Windows332/0
-compile without scoped findings; actual CLI payloads preserve schema/script/video
-fields/help with21 total entries. Native interaction, conditional operations and
-global buffering/fidelity/quality/platform/release acceptance remain open.
+Current NMT `f008e41f` uses exact clean Shared `d9f9aec5`. Actual archive,
+texture and bitmap GUI/CLI callers execute33 additive registrations through
+existing Shared infrastructure and unchanged handlers. Conditional PAK/disc/NextGen
+routes retain legacy dispatch. Bitmap retains scalar CLI metadata and original
+fail-stop/recoverable policies; terminal results and job-local cancellation
+observation keep failed inner owners ahead of source after worker/presentation
+drain. Pane and embedded-command retirement remains explicitly retryable.
+109 focused cases and the original separately enabled real-game TIFF check pass,
+21new. Initial S6966/S1854 were repaired with narrow successor gates; final tests
+620/0 and Windows332/0 have no scoped findings. Actual two-payload CLI smokes
+retain21 descriptors/schema/help with54 entries; bitmap/archive output smokes pass.
+Scoped review,26 source hashes and three artifacts qualify this component. Native
+interaction, conditional/buffering/fidelity/global quality/platform/release remain
+open. [Evidence](validation/nmt-extraction-bitmap-registry-20261011.json).
+
+Next common extraction: Models/Levels writer and GBA clip registry adoption at
+actual GUI/CLI boundaries, with original documents/rigs/sources, dual-output
+publication receipts and per-job controllers preserved. Existing animated GUI GLB
+Viewer payload publication also needs staging; interchange export cannot substitute
+for that route. Source review and exact claims precede edits.
+
+Earlier NMT `89dc6a3e`: managed/companion audio inner dispatch is committed through
+one format-admission adapter;17 families plus SEQ/VAB, WAV copy and PSS limits.
+All94 selected checks pass, seven new; portable927/0 and Windows332/0 had no scoped
+findings. Original retirement/source/payload/default behavior remains.
 [Evidence](validation/nmt-managed-audio-registry-20261011.json).
 
 Earlier NMT `e9c74281` uses exact Shared `d9f9aec5`. Existing GUI/QB/TRG
@@ -3863,6 +3879,7 @@ M1-M6, TB1-TB6, deferred AWE acceptance and shared fidelity remain active.
 | GOB entry snapshots / extraction | Existing Shared generated snapshot and staged output reused; one application chunk copier retains game checksums/trailers/order/2GB limit and array API | NMT `38373dab`, exact unchanged9a15962e; actual archive-source OpenRead and GUI/CLI extraction share it | All50 checks pass,18new, three actual DS configuration entries; four unchanged corpus sweeps unrun. Initial portable931/0 has four test-token findings, fixed via tests-only620/0; Windows App-only332/0, zero scoped findings. Four committed inputs, artifacts,18 qualified references preserved. Per-chunk/parent memory, native storage/source replacement, platform/quality/release remain open. [Evidence](validation/nmt-gob-cursors-20261011.json). |
 | Contextual dependency options | Shared native wrapping path/status/browse/reset control; native retained expanders and capped MIDI scrolling | NMT `bbbc7c05`, exact clean Shared `d9f9aec5`; Models/Levels export and Audio output use actual controls and existing window owners | Actual Shared and consumer builds pass; nullable repair qualified by final Windows332/0 and portable745/0 with no scoped findings. Both CLI payloads retain help/capability output. Native layout/focus/pickers/language acceptance and global warning/platform/release obligations remain open. [Evidence](validation/nmt-workflow-dependencies-20261011.json). |
 | Executable script registration | Existing script handler and Shared sequential batch registered; application composes them with unchanged video registration | NMT `e9c74281`, exact unchanged clean `d9f9aec5`; actual GUI/QB/TRG CLI typed invocation and capability reporting | All27 selected checks pass, four new, no skips; portable927/0 and Windows332/0 with no scoped findings. Actual payload smokes preserve help/schema/video and add scripts. Sources, callbacks, outputs and cancellation receipts remain. Native interaction, conditional audio/other registration and global fidelity/quality/platform/release remain open. [Evidence](validation/nmt-script-registry-20261011.json). |
+| Archive/texture/bitmap registrations and cleanup | Existing handlers,17 archive/15 texture/one bitmap operation; conditional routes preserved; scalar CLI metadata and marked-input ownership retained | NMT `f008e41f`, exact unchanged clean `d9f9aec5`; actual GUI/CLI inner dispatch, worker/presentation drain and pane/command retry |109 focused plus one original real-game TIFF case pass,21new. Narrow finding repairs; final tests620/0/Windows332/0, zero scoped findings. Both CLI payloads retain old21 fields/help with54 entries; two output smokes pass.26 source hashes/three artifacts and post-build WinUI review qualify source; native/global gates remain open. [Evidence](validation/nmt-extraction-bitmap-registry-20261011.json). |
 | Managed audio registrations | One format-admission adapter and unchanged audio handler;17 managed families plus SEQ/VAB requirement registered together, WAV copy explicit | NMT `89dc6a3e`, exact unchanged clean `d9f9aec5`; actual common GUI/CLI inner dispatch and capability composition | All94 checks pass, seven new, no skips. Portable927/0 and Windows332/0, zero scoped findings; both actual CLI payloads retain schema/help/script/video and report21 entries. Rate/payload/source/companion/cancellation/retirement behavior preserved. Native interaction, conditional/buffering/fidelity/global quality/platform/release remain open. [Evidence](validation/nmt-managed-audio-registry-20261011.json). |
 | Owning audio conversion integration | Shared `9a15962e` owns stderr-only process lifetime; existing ordered owners retain actual stages, prepared inputs and borrowed sources | NMT `e49f4394` records clean exact pin and integrates Strict/mobile/actual CLI routes; legacy runner and transaction contracts remain | All148 checks pass,28new, including two real golden-PCM cases; corrected portable927/0, tests-only620/0 and Windows976/0, zero scoped findings. Sixteen inputs/artifacts/18 references bound; inherited staging/locks/peer preserved. Three existing cleanup cases strengthened for accepted retention order; initial failures retained. Unmarked cleanup, native/platform/quality/release remain open. [Evidence](validation/nmt-owned-conversion-20261011.json). |
 | Owning ordinary conversion entry | Shared `9a15962e`: existing StreamingMediaProcess owns stderr-only conversion; original nonzero results, grace timing, cancellation and retry marker retained | NMT adoption now recorded at `e49f4394`, above | 48 passes, six new; corrected affected Full458/0, no scoped findings after two initial finally-throw findings repaired. Four inputs/payload match; legacy runner and orphan regression unchanged. Inherited-stderr, native/platform/release gates remain open. [Evidence](validation/owning-conversion-runner-20261011.json). |

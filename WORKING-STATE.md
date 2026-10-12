@@ -8,22 +8,50 @@ Oregon Trail follows the applicable application passes.
 
 ## Current source and next action
 
-Canonical NMT `migration/foundation-pin`: `89dc6a3e`.
+Canonical NMT `migration/foundation-pin`: `f008e41f`.
 Recorded and clean working Shared pin: `d9f9aec5`.
-Native dependency controls, script registrations and coalesced managed audio
-registrations/callers are committed. No runtime edit, build or test process remains
-active in this checkpoint. Shared runtime/pin stays unchanged.
-No renderer/R6/BMT source or pin claim; actual GUI acceptance remains deferred.
-Next: coalesce actual archive/bitmap/texture executable-registry adoption where
-existing handlers and their requirements permit it; first identify exact callers,
-test overrides and lifetime boundaries. These files remain unclaimed. Conditional
-audio and Windows-first/BYOC playback admission stay separate open work.
-The owner declined the ImageSharp upgrade/key proposal; retain its current pin and
-consider alternatives/replacement when needed. Dependency review remains open.
+Archive, texture and bitmap executable-registry adoption and bitmap failed-input
+retirement are committed. All27 component claims are released; no runtime edit,
+build or test process remains active. Shared runtime/pin is unchanged.
+Next: coalesce Models/Levels writer and GBA clip registry adoption, retaining
+per-job controllers, original documents/sources, publication receipts and CLI
+contracts. The existing animated GUI GLB Viewer payload also needs staged
+publication. Exact-file review/claim precedes edits; no such claim is active yet.
+Native interaction, conditional playback/operation registration and full
+M1-M6/TB1-TB6 remain open. Renderer/R6 and peer-controlled BMT paths/pins remain
+outside this scope; canonical BMT handover still awaits agreement.
+ImageSharp stays at its existing pin: the owner declined upgrade/key procurement;
+alternatives/replacement can be evaluated when needed. Dependency debt remains.
 
 ## Last verified component
 
-NMT `89dc6a3e`: common GUI/CLI inner audio dispatch executes registered managed
+NMT `f008e41f`: actual GUI/CLI archive, texture and bitmap calls now execute
+17 archive,15 texture and one bitmap registration through existing Shared
+infrastructure and original handlers. Conditional PAK/disc/NextGen routes retain
+legacy dispatch. Bitmap scalar dimensions preserve CLI reporting; original CLI
+fail-stop and GUI recoverable-item policy remain. Marked failures and cancellation
+retain input owners before source leases after worker/presentation drain, including
+skipped callbacks. Failed retirement stays retryable in pane/command ownership.
+
+-109 focused checks and one separately enabled original real-game TIFF check pass;
+  21 cases are new. Initial fixture S6966/dead-assignment S1854 were repaired with
+  narrow successor gates. Final tests620/0 and Windows332/0 have no scoped findings;
+  initial portable928/0 and Windows333/0 remain recorded, global debt remains open.
+- Both actual CLI payloads preserve all21 preceding descriptors/schema/help and
+  report54 entries. Two actual bitmap/archive workflow smoke outputs pass.
+  Post-build scoped WinUI review finds no blocker; native interaction is unverified.
+-26 frozen source/test/catalog inputs match committed source and their respective
+  validated builds; three artifacts and exact unchanged clean pin are bound.
+  Inherited indexes/READMEs/locks/raw peer bytes remain unchanged.
+- Closed own logs compress losslessly from1,729,491 to59,191 bytes; own successful
+  CAS input retired, no build payload copy or routine backup.
+- Native export/replacement/cleanup retry, conditional registration, existing
+  buffering/cancellation limits and wider fidelity/quality/platform/licensing/release
+  remain open. The complete program remains active.
+
+[Source-bound receipt](docs/validation/nmt-extraction-bitmap-registry-20261011.json).
+
+Previous NMT `89dc6a3e`: common GUI/CLI inner audio dispatch executes registered managed
 formats through one admission-adapter type and the unchanged handler. Seventeen
 managed families plus companion-dependent SEQ join the registry together. WAV is
 container copy, PSS keeps codec admission, and synthesis notices remain. Only a

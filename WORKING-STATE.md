@@ -8,7 +8,25 @@ Oregon Trail follows the applicable application passes.
 
 ## Current source and next action
 
-Current checkpoint: NMT `7f26565a` adopts exact clean Shared `4f881c59`.
+Current checkpoint: primary NMT `4b58e2c0` keeps exact clean Shared
+`4f881c59`. Twelve source/test paths plus the handoff are committed together.
+VAGp/raw SPU/chunk-interleaved stereo/KVAG conversion and metadata use bounded
+source paths, Shared WAV/output ownership and retained predictor state. GUI
+scan/rows/metadata/export/audition and normal or renamed CLI avoid automatic
+VAG/KVAG payload arrays. Six-byte classification preserves competing mobile
+signatures, KVAG DAT extent/64 MiB admission and extensionless policy.
+
+Full portable311/0, tests613/0 and Windows311/0 pass with zero scoped findings.
+All170 affected checks pass,35new including one real archived Zodiac song and
+two additional independent all-nibble checks. Six CLI compatibility cases and
+two actual conversions/12 exact-sample outputs pass. Native interaction and
+broader codec/corpus, remaining buffering, fidelity and release gates remain open.
+All jobs are terminal; original staging/README/locks/raw peer are preserved.
+Removed24 disposable synthetic files/3,542,474B; closed logs2,412,289->85,730B
+are verified lossless. [Source-bound receipt](docs/validation/nmt-vag-streaming-20261012.json).
+Next: remaining NMT common workflow gaps. No active VAG source/build claim.
+
+Previous checkpoint: NMT `7f26565a` adopts exact clean Shared `4f881c59`.
 Shared owns one output-writer lifecycle; PCM removes its local implementation
 and SND reuses it. SND conversion uses bounded windows with retained engine
 state, exact odd counts and its decoded-RIFF discriminator. Loose-path and GUI
@@ -24,7 +42,7 @@ sample outputs pass. Sixteen other explicit corpus cases remain unselected.
 All jobs are terminal; source and pin are committed, original staging/README/
 locks/peer are preserved and closed logs are losslessly compressed.
 [Source-bound receipt](docs/validation/nmt-snd-streaming-20261012.json).
-Next: remaining VAG source buffering and applicable common workflow gaps.
+The VAG successor above closes that source/classification gap; other workflow work remains.
 Native interaction, broader corpus/fidelity, quality and release readiness remain open.
 
 Previous checkpoint: NMT `be3d762f` probes Xbox PCM metadata through bounded

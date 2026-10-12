@@ -218,8 +218,8 @@ public sealed class MediaProcessInputFileTests
         var owner = await MediaProcessInputFile.CreateAsync(input, 3, parent, TestContext.Current.CancellationToken);
         try
         {
-            var first = owner.DisposeAsync().AsTask();
-            var second = owner.DisposeAsync().AsTask();
+            var first = GetDisposalTask(owner);
+            var second = GetDisposalTask(owner);
             Assert.Same(first, second);
             await Task.WhenAll(first, second);
             Assert.Empty(Directory.GetFileSystemEntries(parent));
@@ -243,16 +243,21 @@ public sealed class MediaProcessInputFileTests
         await File.WriteAllTextAsync(sibling, "unexpected", TestContext.Current.CancellationToken);
         try
         {
-            var first = owner.DisposeAsync().AsTask();
+            var first = GetDisposalTask(owner);
             await Assert.ThrowsAnyAsync<IOException>(() => first);
-            Assert.Same(first, owner.DisposeAsync().AsTask());
+            var retry = GetDisposalTask(owner);
+            Assert.NotSame(first, retry);
+            await Assert.ThrowsAnyAsync<IOException>(() => retry);
             Assert.False(File.Exists(owner.Path));
             Assert.Equal("unexpected", await File.ReadAllTextAsync(sibling, TestContext.Current.CancellationToken));
+            File.Delete(sibling);
+            await owner.DisposeAsync();
+            Assert.False(Directory.Exists(directory));
         }
         finally
         {
-            File.Delete(sibling);
-            Directory.Delete(directory, false);
+            if (File.Exists(sibling)) File.Delete(sibling);
+            if (Directory.Exists(directory)) Directory.Delete(directory, false);
         }
     }
 
@@ -310,11 +315,273 @@ public sealed class MediaProcessInputFileTests
     public async Task PreCancellationPrecedesArgumentValidation()
     {
         using var cancellation = new CancellationTokenSource();
-        cancellation.Cancel();
+        await cancellation.CancelAsync();
         var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            MediaProcessInputFile.CreateAsync(null!, -1, cancellation.Token).AsTask());
+            CreateLegacyAsync(null!, -1, cancellation.Token));
         Assert.Equal(cancellation.Token, error.CancellationToken);
         await Assert.ThrowsAsync<ArgumentNullException>(() =>
-            MediaProcessInputFile.CreateAsync(null!, 0, TestContext.Current.CancellationToken).AsTask());
+            CreateLegacyAsync(null!, 0, TestContext.Current.CancellationToken));
+    }
+
+    /// <summary>Typed inputs preserve exact bounded bytes and sharing protection inside a caller-owned output area.</summary>
+    /// <param name="extension">The supported filename hint, preserved verbatim.</param>
+    [Theory]
+    [InlineData(".mp3")]
+    [InlineData(".fsb")]
+    [InlineData(".XMA")]
+    public async Task TypedInputLivesInCallerAreaAndPreservesParent(string extension)
+    {
+        var parent = Directory.CreateTempSubdirectory("multitool-typed-input-test-").FullName;
+        var marker = Path.Combine(parent, "keep.txt");
+        await File.WriteAllTextAsync(marker, "caller-owned", TestContext.Current.CancellationToken);
+        var bytes = Enumerable.Range(0, 2 * 65536 + 31).Select(value => (byte)(value * 73)).ToArray();
+        using var input = new MediaProcessInputTestStream(bytes, 1001, canSeek: false);
+        var owner = await MediaProcessInputFile.CreateWithExtensionAsync(input, bytes.Length, extension, parent,
+            TestContext.Current.CancellationToken);
+        var directory = Path.GetDirectoryName(owner.Path)!;
+        try
+        {
+            Assert.Equal(parent, Path.GetDirectoryName(directory));
+            Assert.Equal("input" + extension, Path.GetFileName(owner.Path));
+            Assert.Equal(bytes.Length, owner.Length);
+            Assert.Equal(bytes, await File.ReadAllBytesAsync(owner.Path, TestContext.Current.CancellationToken));
+            Assert.Equal(65536, input.MaximumRequested);
+            Assert.False(input.WasDisposed);
+            using var reader = new FileStream(owner.Path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            Assert.Equal(owner.Length - 1, reader.Seek(-1, SeekOrigin.End));
+            Assert.Equal(bytes[^1], reader.ReadByte());
+            if (!OperatingSystem.IsWindows())
+            {
+                Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite, File.GetUnixFileMode(owner.Path));
+                Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute,
+                    File.GetUnixFileMode(directory));
+            }
+        }
+        finally
+        {
+            await owner.DisposeAsync();
+            Assert.False(Directory.Exists(directory));
+            Assert.Equal(new[] { marker }, Directory.GetFileSystemEntries(parent));
+            File.Delete(marker);
+            Directory.Delete(parent, false);
+        }
+    }
+
+    /// <summary>Unsafe filename hints fail without reading input or allocating a private child.</summary>
+    /// <param name="extension">An invalid extension that must not become a path.</param>
+    [Theory]
+    [InlineData("")]
+    [InlineData(".")]
+    [InlineData("../mp3")]
+    [InlineData(".mp3/other")]
+    [InlineData(".x-ma")]
+    public async Task InvalidTypedExtensionFailsBeforeInputOrStorage(string extension)
+    {
+        var parent = Directory.CreateTempSubdirectory("multitool-typed-input-test-").FullName;
+        using var input = new MediaProcessInputTestStream([1]);
+        try
+        {
+            await Assert.ThrowsAnyAsync<ArgumentException>(() => CreateTypedAsync(input, 1, extension, parent,
+                TestContext.Current.CancellationToken));
+            Assert.Equal(0, input.BytesRead);
+            Assert.Empty(Directory.GetFileSystemEntries(parent));
+            Assert.False(input.WasDisposed);
+        }
+        finally
+        {
+            Directory.Delete(parent, false);
+        }
+    }
+
+    /// <summary>Typed pre-cancellation preserves old precedence even when input and extension declarations are invalid.</summary>
+    [Fact]
+    public async Task TypedPreCancellationWinsBeforeNewArgumentValidation()
+    {
+        using var cancellation = new CancellationTokenSource();
+        await cancellation.CancelAsync();
+        var actual = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            CreateTypedAsync(null!, -1, "invalid", null, cancellation.Token));
+        Assert.Equal(cancellation.Token, actual.CancellationToken);
+    }
+
+    /// <summary>Real partial-copy cleanup failure preserves source identity or cancellation data and retains only its exact child.</summary>
+    /// <param name="cancel">Whether interruption uses a foreign-token cancellation after canceling the caller.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task PartialCopyCleanupFailureRetainsRetryOwnerAndOriginalFailure(bool cancel)
+    {
+        var parent = Directory.CreateTempSubdirectory("multitool-partial-input-test-").FullName;
+        using var cancellation = new CancellationTokenSource();
+        using var input = new MediaProcessInputTestStream(new byte[17], 3, canSeek: false);
+        var failure = new IOException("Original process-input copy failure.");
+        string? child = null;
+        string? path = null;
+        string? sibling = null;
+        input.AfterRead = () =>
+        {
+            if (input.BytesRead < 6) return;
+            child = Assert.Single(Directory.GetDirectories(parent));
+            path = Assert.Single(Directory.GetFiles(child));
+            sibling = Path.Combine(child, "keep.txt");
+            File.WriteAllText(sibling, "unexpected");
+            InterruptCopy(cancel, cancellation, failure);
+        };
+        try
+        {
+            var actual = await Assert.ThrowsAnyAsync<Exception>(() =>
+                CreateTypedAsync(input, 17, ".mp3", parent, cancellation.Token));
+            if (cancel)
+            {
+                Assert.Equal(cancellation.Token, Assert.IsType<OperationCanceledException>(actual).CancellationToken);
+            }
+            else
+            {
+                Assert.Same(failure, actual);
+            }
+            Assert.IsAssignableFrom<IOException>(actual.Data["MediaProcessInputFile.CleanupFailure"]);
+            Assert.Equal(path, actual.Data[MediaProcessInputFile.PreparedInputPathDataKey]);
+            var retirement = Assert.IsAssignableFrom<IAsyncDisposable>(actual.Data[StreamingMediaProcess.RetirementDataKey]);
+            Assert.NotNull(child);
+            Assert.NotNull(sibling);
+            Assert.False(File.Exists(path));
+            Assert.True(Directory.Exists(child));
+            Assert.Equal("unexpected", await File.ReadAllTextAsync(sibling, TestContext.Current.CancellationToken));
+            Assert.False(input.WasDisposed);
+            File.Delete(sibling);
+            await retirement.DisposeAsync();
+            Assert.False(Directory.Exists(child));
+            Assert.Empty(Directory.GetFileSystemEntries(parent));
+            Assert.False(input.WasDisposed);
+        }
+        finally
+        {
+            if (sibling is not null && File.Exists(sibling)) File.Delete(sibling);
+            if (child is not null && Directory.Exists(child)) Directory.Delete(child, false);
+            Directory.Delete(parent, false);
+        }
+    }
+
+    /// <summary>Marked source failure keeps a partial writer and file until the existing upstream owner actually retires.</summary>
+    [Fact]
+    public async Task ExistingUpstreamOwnerRetiresBeforePartialWriterAndStorage()
+    {
+        var parent = Directory.CreateTempSubdirectory("multitool-marked-input-test-").FullName;
+        using var input = new MediaProcessInputTestStream(new byte[17], 3, canSeek: false);
+        string? child = null;
+        string? path = null;
+        var upstream = new StreamingMediaProcessTestLease(() =>
+        {
+            Assert.True(File.Exists(path));
+            Assert.True(Directory.Exists(child));
+        });
+        var failure = new IOException("Marked source is still draining.");
+        failure.Data[StreamingMediaProcess.RetirementDataKey] = upstream;
+        input.AfterRead = () =>
+        {
+            if (input.BytesRead < 6) return;
+            child = Assert.Single(Directory.GetDirectories(parent));
+            path = Assert.Single(Directory.GetFiles(child));
+            throw failure;
+        };
+        IAsyncDisposable? retained = null;
+        try
+        {
+            var actual = await Assert.ThrowsAsync<IOException>(() =>
+                CreateTypedAsync(input, 17, ".fsb", parent, TestContext.Current.CancellationToken));
+            Assert.Same(failure, actual);
+            Assert.Equal(path, actual.Data[MediaProcessInputFile.PreparedInputPathDataKey]);
+            retained = Assert.IsAssignableFrom<IAsyncDisposable>(actual.Data[StreamingMediaProcess.RetirementDataKey]);
+            Assert.NotSame(upstream, retained);
+            Assert.Equal(0, upstream.Disposals);
+            Assert.True(File.Exists(path));
+            Assert.True(Directory.Exists(child));
+            Assert.False(input.WasDisposed);
+            await retained.DisposeAsync();
+            Assert.Equal(1, upstream.Disposals);
+            Assert.False(File.Exists(path));
+            Assert.False(Directory.Exists(child));
+            Assert.Empty(Directory.GetFileSystemEntries(parent));
+            Assert.False(input.WasDisposed);
+        }
+        finally
+        {
+            if (retained is not null) await retained.DisposeAsync();
+            Directory.Delete(parent, false);
+        }
+    }
+
+    /// <summary>A real child reader can delay exact file deletion; retry closes only remaining storage and preserves its caller parent.</summary>
+    [Fact]
+    public async Task ChildSharingFailureRetainsFileUntilExplicitRetry()
+    {
+        Assert.SkipWhen(!OperatingSystem.IsWindows(), "This fixture requires Windows sharing-denial semantics.");
+        var parent = Directory.CreateTempSubdirectory("multitool-sharing-input-test-").FullName;
+        using var input = new MemoryStream([1, 2, 3]);
+        var owner = await MediaProcessInputFile.CreateWithExtensionAsync(input, 3, ".xma", parent,
+            TestContext.Current.CancellationToken);
+        var path = owner.Path;
+        var directory = Path.GetDirectoryName(path)!;
+        FileStream? held = new(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        try
+        {
+            var first = GetDisposalTask(owner);
+            await Assert.ThrowsAsync<IOException>(() => first);
+            Assert.True(File.Exists(path));
+            Assert.True(Directory.Exists(directory));
+            await held.DisposeAsync();
+            held = null;
+            var retry = GetDisposalTask(owner);
+            Assert.NotSame(first, retry);
+            await retry;
+            Assert.False(File.Exists(path));
+            Assert.False(Directory.Exists(directory));
+            Assert.True(input.CanRead);
+            Assert.Empty(Directory.GetFileSystemEntries(parent));
+        }
+        finally
+        {
+            if (held is not null) await held.DisposeAsync();
+            await owner.DisposeAsync();
+            Directory.Delete(parent, false);
+        }
+    }
+
+    /// <summary>Consumes one fresh disposal ValueTask and preserves its underlying Task for identity assertions.</summary>
+    /// <param name="owner">The input owner whose current retirement attempt is requested.</param>
+    /// <returns>The actual retirement task without an asynchronous wrapper.</returns>
+    private static Task GetDisposalTask(MediaProcessInputFile owner) => owner.DisposeAsync().AsTask();
+
+    /// <summary>Awaits one fresh legacy preparation to preserve cancellation and argument-failure precedence.</summary>
+    /// <param name="input">The borrowed test source.</param>
+    /// <param name="limit">The inclusive cap.</param>
+    /// <param name="token">The original test request token.</param>
+    /// <returns>The actual factory owner, or its unchanged failure.</returns>
+    private static async Task<MediaProcessInputFile> CreateLegacyAsync(Stream input, long limit, CancellationToken token) =>
+        await MediaProcessInputFile.CreateAsync(input, limit, token);
+
+    /// <summary>Awaits a fresh typed preparation to keep test failure assertions from reusing a consumed ValueTask.</summary>
+    /// <param name="input">The borrowed test source.</param>
+    /// <param name="limit">The inclusive cap.</param>
+    /// <param name="extension">The native filename hint.</param>
+    /// <param name="parent">The optional existing caller directory.</param>
+    /// <param name="token">The original test request token.</param>
+    /// <returns>The actual factory owner, or its unchanged failure.</returns>
+    private static async Task<MediaProcessInputFile> CreateTypedAsync(Stream input, long limit, string extension,
+        string? parent, CancellationToken token) =>
+        await MediaProcessInputFile.CreateWithExtensionAsync(input, limit, extension, parent, token);
+
+    /// <summary>Interrupts the synchronous source callback with controlled original or foreign-token cancellation behavior.</summary>
+    /// <param name="cancel">Whether to cancel the caller and throw a foreign-token exception.</param>
+    /// <param name="cancellation">The original caller's cancellation source.</param>
+    /// <param name="failure">The exact original I/O failure used by the other case.</param>
+    private static void InterruptCopy(bool cancel, CancellationTokenSource cancellation, IOException failure)
+    {
+        if (cancel)
+        {
+            cancellation.Cancel();
+            throw new OperationCanceledException(CancellationToken.None);
+        }
+        throw failure;
     }
 }

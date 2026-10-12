@@ -1,4 +1,4 @@
-using System.Runtime.ExceptionServices;
+using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.Media.Processes;
 
@@ -12,22 +12,20 @@ namespace Slfx77.Multitool.Media.Processes;
 public sealed class MediaProcessInputFile : IAsyncDisposable
 {
     private const int CopyBufferBytes = 64 * 1024;
-    private readonly string _directory;
-    private readonly object _disposeGate = new();
-    private readonly FileStream _readHandle;
-    private Task? _disposeTask;
+    private readonly MediaInputOwner _retirement;
+
+    /// <summary>Identifies the exact exclusively created input file retained after failed preparation cleanup.</summary>
+    public const string PreparedInputPathDataKey = "MediaProcessInputFile.PreparedInputPath";
 
     /// <summary>Publishes a flushed file whose retained read handle already protects ordinary Windows sharing.</summary>
     /// <param name="path">The exact exclusively created input pathname.</param>
-    /// <param name="directory">The exact exclusively created containing directory.</param>
     /// <param name="length">The copied byte count.</param>
-    /// <param name="readHandle">The read-only handle transferred to this owner.</param>
-    private MediaProcessInputFile(string path, string directory, long length, FileStream readHandle)
+    /// <param name="retirement">The read-only handle followed by its exact file and empty directory.</param>
+    private MediaProcessInputFile(string path, long length, MediaInputOwner retirement)
     {
         Path = path;
         Length = length;
-        _directory = directory;
-        _readHandle = readHandle;
+        _retirement = retirement;
     }
 
     /// <summary>Gets the fixed-basename input pathname, valid until disposal begins.</summary>
@@ -37,20 +35,13 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
     public long Length { get; }
 
     /// <summary>Closes the retained read handle and removes only this owner's exact file and empty directory.</summary>
-    /// <returns>The same cleanup completion for repeated or concurrent disposal calls, including its failure.</returns>
+    /// <returns>The same active or successful cleanup completion; a completed failure admits an explicit new retry.</returns>
     /// <exception cref="IOException">A child still holds incompatible access or temporary storage cannot be removed.</exception>
     /// <remarks>
     ///     No child is terminated here. Await owned processes before disposal; unexpected directory entries remain
     ///     intact.
     /// </remarks>
-    public ValueTask DisposeAsync()
-    {
-        lock (_disposeGate)
-        {
-            _disposeTask ??= CleanupAsync(null, _readHandle, Path, _directory);
-            return new ValueTask(_disposeTask);
-        }
-    }
+    public ValueTask DisposeAsync() => _retirement.DisposeAsync();
 
     /// <summary>Copies a borrowed readable source from its current position without buffering the entire payload.</summary>
     /// <param name="borrowedInput">Readable, already protected input; may be forward-only and remains open after copying.</param>
@@ -85,8 +76,42 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
     /// <param name="cancellationToken">The request lifetime.</param>
     /// <returns>A flushed child-readable input owner; the supplied parent is never deleted.</returns>
     /// <remarks>The exclusive private directory is moved beneath the parent before copying; a cross-volume move may fail.</remarks>
-    internal static async ValueTask<MediaProcessInputFile> CreateAsync(Stream borrowedInput, long maximumBytes,
+    internal static ValueTask<MediaProcessInputFile> CreateAsync(Stream borrowedInput, long maximumBytes,
         string? temporaryParent, CancellationToken cancellationToken = default)
+    {
+        return CreateCoreAsync(borrowedInput, maximumBytes, ".bin", temporaryParent, false, cancellationToken);
+    }
+
+    /// <summary>Copies bounded input into a typed private file beneath the caller's output area or the system temporary area.</summary>
+    /// <param name="borrowedInput">The readable protected source, left open and advanced only by bounded reads.</param>
+    /// <param name="maximumBytes">The inclusive nonnegative copied-byte limit.</param>
+    /// <param name="extension">A period followed by one to sixteen ASCII letters or digits, used only as a decoder filename hint.</param>
+    /// <param name="parentDirectory">An existing caller-owned parent on any volume, or null for the default temporary area.</param>
+    /// <param name="cancellationToken">Cancels preparation and prevents publication after observed cancellation.</param>
+    /// <returns>An owner retaining ordinary Windows read-only sharing protection and private Unix storage permissions.</returns>
+    /// <exception cref="ArgumentException">The source, extension or copied-byte declaration is invalid.</exception>
+    /// <exception cref="InvalidDataException">The remaining input exceeds the inclusive copied-byte limit.</exception>
+    /// <exception cref="IOException">Preparation or owned-input cleanup fails.</exception>
+    /// <exception cref="OperationCanceledException">The original caller token is canceled.</exception>
+    /// <remarks>The supplied parent is never deleted. A new private child is created directly on its volume.
+    /// Failed cleanup retains ordered prerequisites under StreamingMediaProcess.RetirementDataKey, with an independent
+    /// cleanup diagnostic and the exact adopted file under PreparedInputPathDataKey. The borrowed input remains caller-owned.</remarks>
+    public static ValueTask<MediaProcessInputFile> CreateWithExtensionAsync(Stream borrowedInput, long maximumBytes,
+        string extension, string? parentDirectory = null, CancellationToken cancellationToken = default)
+    {
+        return CreateCoreAsync(borrowedInput, maximumBytes, extension, parentDirectory, true, cancellationToken);
+    }
+
+    /// <summary>Uses the existing bounded copier while retaining exact partial storage and failed handle releases.</summary>
+    /// <param name="borrowedInput">The protected source whose ownership remains with its caller.</param>
+    /// <param name="maximumBytes">The existing inclusive copy cap.</param>
+    /// <param name="extension">The validated filename hint.</param>
+    /// <param name="parentDirectory">An optional existing caller-owned parent.</param>
+    /// <param name="createInParent">Whether to create directly in that parent instead of retaining the legacy test-parent move.</param>
+    /// <param name="cancellationToken">The original preparation lifetime.</param>
+    /// <returns>The flushed read-protected file owner.</returns>
+    private static async ValueTask<MediaProcessInputFile> CreateCoreAsync(Stream borrowedInput, long maximumBytes,
+        string extension, string? parentDirectory, bool createInParent, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(borrowedInput);
@@ -95,26 +120,57 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
         {
             throw new ArgumentException("A process input must be readable.", nameof(borrowedInput));
         }
+        ValidateExtension(extension);
 
         string? directory = null;
         string? path = null;
         FileStream? copyHandle = null;
         FileStream? readHandle = null;
+        MediaProcessInputFileStorage? storage = null;
         var ownsFile = false;
+        var copyCloseAttempted = false;
         try
         {
-            // On Unix the runtime uses mkdtemp, creating the directory with user-only permissions.
-            directory = Directory.CreateTempSubdirectory("multitool-media-input-").FullName;
-            if (temporaryParent is not null)
+            if (createInParent && parentDirectory is not null)
             {
-                var destination = System.IO.Path.Combine(System.IO.Path.GetFullPath(temporaryParent),
+                var parent = System.IO.Path.GetFullPath(parentDirectory);
+                if (!Directory.Exists(parent))
+                {
+                    throw new DirectoryNotFoundException("The process input parent directory does not exist.");
+                }
+                var candidate = System.IO.Path.Combine(parent, $"multitool-media-input-{Guid.NewGuid():N}");
+                if (Directory.Exists(candidate))
+                {
+                    throw new IOException("The private process input directory already exists.");
+                }
+                if (OperatingSystem.IsWindows())
+                {
+                    Directory.CreateDirectory(candidate);
+                }
+                else
+                {
+                    Directory.CreateDirectory(candidate, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+                }
+                directory = candidate;
+                storage = new MediaProcessInputFileStorage(directory);
+            }
+            else
+            {
+                // The default retains the runtime's private mkdtemp directory and the original input.bin contract.
+                directory = Directory.CreateTempSubdirectory("multitool-media-input-").FullName;
+                storage = new MediaProcessInputFileStorage(directory);
+            }
+            if (!createInParent && parentDirectory is not null)
+            {
+                var destination = System.IO.Path.Combine(System.IO.Path.GetFullPath(parentDirectory),
                     System.IO.Path.GetFileName(directory));
                 Directory.Move(directory, destination);
                 directory = destination;
+                storage = new MediaProcessInputFileStorage(directory);
             }
 
             cancellationToken.ThrowIfCancellationRequested();
-            path = System.IO.Path.Combine(directory, "input.bin");
+            path = System.IO.Path.Combine(directory, "input" + extension);
             var options = new FileStreamOptions
             {
                 Mode = FileMode.CreateNew,
@@ -127,9 +183,11 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
                 options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
             copyHandle = new FileStream(path, options);
             ownsFile = true;
+            storage.AdoptFile(path);
             var length = await CopyAsync(borrowedInput, copyHandle, maximumBytes, cancellationToken)
                 .ConfigureAwait(false);
             await copyHandle.FlushAsync(cancellationToken).ConfigureAwait(false);
+            copyCloseAttempted = true;
             await copyHandle.DisposeAsync().ConfigureAwait(false);
             copyHandle = null;
             cancellationToken.ThrowIfCancellationRequested();
@@ -137,21 +195,43 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
             readHandle = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read,
                 CopyBufferBytes, FileOptions.Asynchronous | FileOptions.RandomAccess);
             cancellationToken.ThrowIfCancellationRequested();
-            return new MediaProcessInputFile(path, directory, length, readHandle);
+            return new MediaProcessInputFile(path, length, new MediaInputOwner(readHandle, storage));
         }
         catch (Exception failure)
         {
-            try
+            var prerequisites = new List<IAsyncDisposable>(3);
+            if (copyHandle is not null) prerequisites.Add(copyHandle);
+            if (readHandle is not null) prerequisites.Add(readHandle);
+            if (storage is not null) prerequisites.Add(storage);
+            var retirement = new MediaInputOwner([.. prerequisites]);
+            var retained = (copyHandle is not null && copyCloseAttempted)
+                || failure.Data[StreamingMediaProcess.RetirementDataKey] is IAsyncDisposable;
+            if (!retained)
             {
-                await CleanupAsync(copyHandle, readHandle, ownsFile ? path : null, directory).ConfigureAwait(false);
+                try
+                {
+                    await retirement.DisposeAsync().ConfigureAwait(false);
+                }
+                catch (Exception cleanupFailure)
+                {
+                    failure.Data["MediaProcessInputFile.CleanupFailure"] = cleanupFailure;
+                    retained = true;
+                }
             }
-            catch (Exception cleanupFailure)
+            if (retained)
             {
-                failure.Data["MediaProcessInputFile.CleanupFailure"] = cleanupFailure;
+                RetainFailedInput(failure, retirement, ownsFile ? path : null);
             }
 
             if (cancellationToken.IsCancellationRequested)
-                throw new OperationCanceledException("Process input copying was canceled.", failure, cancellationToken);
+            {
+                var canceled = new OperationCanceledException("Process input copying was canceled.", failure, cancellationToken);
+                foreach (var key in failure.Data.Keys)
+                {
+                    canceled.Data[key] = failure.Data[key];
+                }
+                throw canceled;
+            }
             throw;
         }
     }
@@ -182,52 +262,43 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
         }
     }
 
-    /// <summary>Attempts every owned cleanup step and rethrows the first cleanup error after the remaining attempts.</summary>
-    /// <param name="copyHandle">A partially completed writer, when creation failed.</param>
-    /// <param name="readHandle">An acquired child-readable handle, when present.</param>
-    /// <param name="path">The exact file only when exclusive creation succeeded.</param>
-    /// <param name="directory">The exclusively created directory, deleted only if empty.</param>
-    /// <returns>Completion of handle release and exact-path deletion.</returns>
-    private static async Task CleanupAsync(FileStream? copyHandle, FileStream? readHandle, string? path,
-        string? directory)
+    /// <summary>Rejects filename hints that could create a different directory entry or unsafe extension.</summary>
+    /// <param name="extension">The requested period and one to sixteen ASCII letters or digits.</param>
+    /// <exception cref="ArgumentException">The hint is empty or contains other characters.</exception>
+    private static void ValidateExtension(string extension)
     {
-        Exception? failure = null;
-        try
+        ArgumentException.ThrowIfNullOrWhiteSpace(extension);
+        if (extension.Length is < 2 or > 17 || extension[0] != '.')
         {
-            if (copyHandle is not null) await copyHandle.DisposeAsync().ConfigureAwait(false);
+            throw new ArgumentException("A period followed by one to sixteen ASCII letters or digits is required.", nameof(extension));
         }
-        catch (Exception error)
+        foreach (var character in extension.AsSpan(1))
         {
-            failure = error;
+            if (!char.IsAsciiLetterOrDigit(character))
+            {
+                throw new ArgumentException("The process input extension contains an unsupported character.", nameof(extension));
+            }
         }
+    }
 
-        try
+    /// <summary>Appends exact failed preparation prerequisites without replacing an existing upstream owner.</summary>
+    /// <param name="failure">The original failure, whose identity remains unchanged.</param>
+    /// <param name="retirement">Handles followed by the exact owned file and private directory.</param>
+    /// <param name="path">The input path only when exclusive file creation succeeded.</param>
+    private static void RetainFailedInput(Exception failure, IAsyncDisposable retirement, string? path)
+    {
+        if (failure.Data[StreamingMediaProcess.RetirementDataKey] is IAsyncDisposable upstream
+            && !ReferenceEquals(upstream, retirement))
         {
-            if (readHandle is not null) await readHandle.DisposeAsync().ConfigureAwait(false);
+            failure.Data[StreamingMediaProcess.RetirementDataKey] = new MediaInputOwner(upstream, retirement);
         }
-        catch (Exception error)
+        else
         {
-            failure ??= error;
+            failure.Data[StreamingMediaProcess.RetirementDataKey] = retirement;
         }
-
-        try
+        if (path is not null)
         {
-            if (path is not null) File.Delete(path);
+            failure.Data[PreparedInputPathDataKey] = path;
         }
-        catch (Exception error)
-        {
-            failure ??= error;
-        }
-
-        try
-        {
-            if (directory is not null) Directory.Delete(directory, false);
-        }
-        catch (Exception error)
-        {
-            failure ??= error;
-        }
-
-        if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
     }
 }

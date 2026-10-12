@@ -8,7 +8,24 @@ Oregon Trail follows the applicable application passes.
 
 ## Current source and next action
 
-Current checkpoint: primary NMT `4b58e2c0` keeps exact clean Shared
+Current checkpoint: primary NMT `b3ab31d0` keeps exact clean Shared
+`4f881c59`. Sectioned QB uses borrowed ranges without a complete encoded array;
+DTRZ uses Shared bounded snapshots and owning publication. Original complete
+source admission, grammar, size limits, partial outputs and cleanup ordering stay.
+Existing GUI/CLI operations adopt both paths. Eight source/test paths and the
+handoff are committed together.
+
+Full portable/test/Windows builds pass with zero scoped findings.166 affected
+cases/25new, five bounded actual-corpus checks, three CLI integrations and six
+compatibility cases pass. Six explicit corpus cases remain unselected. Native,
+broader fidelity, other consumers and full quality/platform/release remain open.
+Original staging/README/locks/peer are preserved. Closed logs are compressed
+losslessly; no corpus extraction copies or GUI/WSL/publication were used.
+[Source-bound receipt](docs/validation/nmt-script-archive-streaming-20261012.json).
+Next: retire the unused duplicate VID1 native delivery bridge; keep the active
+application codec and Shared playback ownership. No active QB/DTRZ source claim.
+
+Previous checkpoint: primary NMT `4b58e2c0` keeps exact clean Shared
 `4f881c59`. Twelve source/test paths plus the handoff are committed together.
 VAGp/raw SPU/chunk-interleaved stereo/KVAG conversion and metadata use bounded
 source paths, Shared WAV/output ownership and retained predictor state. GUI

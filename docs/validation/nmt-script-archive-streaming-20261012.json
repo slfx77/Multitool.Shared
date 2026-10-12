@@ -1,0 +1,931 @@
+{
+  "date": "2026-10-12",
+  "scope": "NMT sectioned QB source parsing and bounded DTRZ extraction",
+  "implementation": {
+    "sharedPin": "4f881c599cc679d6ecf3862fc9b899881288ea60",
+    "inputsSha256": {
+      "src/NeversoftMultitool/Core/Formats/Qb/QbFile.cs": "47fe3293c6913fc4e983189ebc76a53afd08c28f54366154ae42d96f83a7498f",
+      "src/NeversoftMultitool/Core/Formats/Qb/QbSectionParser.cs": "bc4b0c3d832a40f2c7f26bd61cc13e468c2cc628d22687bb6c79e1491e3da214",
+      "src/NeversoftMultitool/Core/Formats/Archives/DtrzArchive.cs": "f7479ee6fb4b9c06e89051a7d286e58c211cf681a7cdbbaa7b137106a388865f",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Qb/QbSectionStreamTests.cs": "48e94c16c00d786c7185019709664843f0d45659177f57e5b3a42d2d4aa96acc",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Qb/QbSectionTestStream.cs": "eacbaa6351d9589cd88467e0b14e5f5b1e926362a729bfad1cd41fbd75bd6d9a",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Archives/DtrzStreamExtractionTests.cs": "ecc8a818f632dae6cae19704496f1a099e86d51c38496d69bd8cf14bf1555df1",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Archives/DtrzExtractionTestStream.cs": "c851de95bc7cbf392d18fd78d433491dec11a65e8a52d5e62451222c62b23ed6",
+      "src/NeversoftMultitool/Core/Formats/Script/ScriptAssetParser.cs": "50b2a37e5733459df7bec35fdee82abd0632e571b50c5984589c980415d45230"
+    },
+    "inheritedIndexPreserved": true,
+    "readmeExcluded": true,
+    "nmtCommit": "b3ab31d055297115d01620243b86a4b4fcab5f0f",
+    "gitBlobs": {
+      "src/NeversoftMultitool/Core/Formats/Qb/QbFile.cs": "e5fe4e70a06c5fc0ffdadde99d83116baa12751d",
+      "src/NeversoftMultitool/Core/Formats/Qb/QbSectionParser.cs": "72fd940eeddfff2b82099c5dbe4b7e823829811c",
+      "src/NeversoftMultitool/Core/Formats/Archives/DtrzArchive.cs": "72c6fbc89635e8f4783e978dcceb965846babe5d",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Qb/QbSectionStreamTests.cs": "3ed57cf7e0e76a7f303a9baf70d7fbda0ccc15b0",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Qb/QbSectionTestStream.cs": "5d7a40b4ba17b78c13707ae43f221253365b5a59",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Archives/DtrzStreamExtractionTests.cs": "9705a3dacd6c35e65f04b29e8fe435328c98c5b5",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Archives/DtrzExtractionTestStream.cs": "9d2100ae0e5fd7e8f124ea088ef9702b26ef33db",
+      "src/NeversoftMultitool/Core/Formats/Script/ScriptAssetParser.cs": "6095ebefc12d6d75f7fc48998c24a4997042f7f5"
+    }
+  },
+  "behavior": [
+    "No complete sectioned QB encoded array; original captured extent is validated in bounded windows",
+    "Preserve original token/pointer/declared-size rules and existing StringW single-byte interpretation",
+    "DTRZ validates complete encoded ranges and exact decoded sizes into Shared generated snapshots",
+    "Shared owning publication preserves successful members and prior destinations on later failure",
+    "Existing GUI/CLI operations reuse the same parsers and extraction; callers retain their sources",
+    "Promote existing failed snapshot owners behind upstream decoder work before source retirement"
+  ],
+  "builds": {
+    "portable-app-final": {
+      "phase": "portable-app-final",
+      "inputs": {
+        "src/NeversoftMultitool/Core/Formats/Qb/QbFile.cs": "47fe3293c6913fc4e983189ebc76a53afd08c28f54366154ae42d96f83a7498f",
+        "src/NeversoftMultitool/Core/Formats/Qb/QbSectionParser.cs": "bc4b0c3d832a40f2c7f26bd61cc13e468c2cc628d22687bb6c79e1491e3da214",
+        "src/NeversoftMultitool/Core/Formats/Archives/DtrzArchive.cs": "f7479ee6fb4b9c06e89051a7d286e58c211cf681a7cdbbaa7b137106a388865f",
+        "src/NeversoftMultitool/Core/Formats/Script/ScriptAssetParser.cs": "50b2a37e5733459df7bec35fdee82abd0632e571b50c5984589c980415d45230"
+      },
+      "arguments": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Framework",
+        "net10.0",
+        "-Property",
+        "RestoreLockedMode=true;BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "pin": "4f881c599cc679d6ecf3862fc9b899881288ea60",
+      "nmtHead": "4b58e2c0c84af15ad7ad43f54e8d9dee887aa759",
+      "exitCode": 0,
+      "seconds": 203.26364950000425,
+      "warnings": 311,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true
+      }
+    },
+    "portable-tests-cursor-fix": {
+      "phase": "portable-tests-cursor-fix",
+      "inputs": {
+        "tests/NeversoftMultitool.Tests/Core/Formats/Qb/QbSectionStreamTests.cs": "48e94c16c00d786c7185019709664843f0d45659177f57e5b3a42d2d4aa96acc",
+        "tests/NeversoftMultitool.Tests/Core/Formats/Qb/QbSectionTestStream.cs": "eacbaa6351d9589cd88467e0b14e5f5b1e926362a729bfad1cd41fbd75bd6d9a",
+        "tests/NeversoftMultitool.Tests/Core/Formats/Archives/DtrzStreamExtractionTests.cs": "ecc8a818f632dae6cae19704496f1a099e86d51c38496d69bd8cf14bf1555df1",
+        "tests/NeversoftMultitool.Tests/Core/Formats/Archives/DtrzExtractionTestStream.cs": "c851de95bc7cbf392d18fd78d433491dec11a65e8a52d5e62451222c62b23ed6"
+      },
+      "arguments": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Framework",
+        "net10.0",
+        "-Property",
+        "RestoreLockedMode=true;BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "pin": "4f881c599cc679d6ecf3862fc9b899881288ea60",
+      "nmtHead": "4b58e2c0c84af15ad7ad43f54e8d9dee887aa759",
+      "exitCode": 0,
+      "seconds": 196.89398169999913,
+      "warnings": 613,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true
+      }
+    },
+    "windows": {
+      "phase": "windows",
+      "inputs": {
+        "src/NeversoftMultitool/Core/Formats/Qb/QbFile.cs": "47fe3293c6913fc4e983189ebc76a53afd08c28f54366154ae42d96f83a7498f",
+        "src/NeversoftMultitool/Core/Formats/Qb/QbSectionParser.cs": "bc4b0c3d832a40f2c7f26bd61cc13e468c2cc628d22687bb6c79e1491e3da214",
+        "src/NeversoftMultitool/Core/Formats/Archives/DtrzArchive.cs": "f7479ee6fb4b9c06e89051a7d286e58c211cf681a7cdbbaa7b137106a388865f",
+        "src/NeversoftMultitool/Core/Formats/Script/ScriptAssetParser.cs": "50b2a37e5733459df7bec35fdee82abd0632e571b50c5984589c980415d45230"
+      },
+      "arguments": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64;RestoreLockedMode=true;BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "pin": "4f881c599cc679d6ecf3862fc9b899881288ea60",
+      "nmtHead": "4b58e2c0c84af15ad7ad43f54e8d9dee887aa759",
+      "exitCode": 0,
+      "seconds": 284.65842890000204,
+      "warnings": 311,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true
+      }
+    },
+    "tests-final": {
+      "phase": "tests-final",
+      "inputs": {
+        "src/NeversoftMultitool/Core/Formats/Qb/QbFile.cs": "47fe3293c6913fc4e983189ebc76a53afd08c28f54366154ae42d96f83a7498f",
+        "src/NeversoftMultitool/Core/Formats/Qb/QbSectionParser.cs": "bc4b0c3d832a40f2c7f26bd61cc13e468c2cc628d22687bb6c79e1491e3da214",
+        "src/NeversoftMultitool/Core/Formats/Archives/DtrzArchive.cs": "f7479ee6fb4b9c06e89051a7d286e58c211cf681a7cdbbaa7b137106a388865f",
+        "tests/NeversoftMultitool.Tests/Core/Formats/Qb/QbSectionStreamTests.cs": "48e94c16c00d786c7185019709664843f0d45659177f57e5b3a42d2d4aa96acc",
+        "tests/NeversoftMultitool.Tests/Core/Formats/Qb/QbSectionTestStream.cs": "eacbaa6351d9589cd88467e0b14e5f5b1e926362a729bfad1cd41fbd75bd6d9a",
+        "tests/NeversoftMultitool.Tests/Core/Formats/Archives/DtrzStreamExtractionTests.cs": "ecc8a818f632dae6cae19704496f1a099e86d51c38496d69bd8cf14bf1555df1",
+        "tests/NeversoftMultitool.Tests/Core/Formats/Archives/DtrzExtractionTestStream.cs": "c851de95bc7cbf392d18fd78d433491dec11a65e8a52d5e62451222c62b23ed6",
+        "src/NeversoftMultitool/Core/Formats/Script/ScriptAssetParser.cs": "50b2a37e5733459df7bec35fdee82abd0632e571b50c5984589c980415d45230"
+      },
+      "arguments": [
+        "dotnet",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Qb.*",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.DtrzArchiveTests",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.DtrzStreamExtractionTests",
+        "NeversoftMultitool.Tests.Core.Formats.Script.ScriptAssetParserTests",
+        "NeversoftMultitool.Tests.Core.Formats.Script.ScriptExportOperationTests",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.ArchiveExtractionOperationTests",
+        "--explicit",
+        "off",
+        "--parallel",
+        "none",
+        "--timeout",
+        "10m",
+        "--progress",
+        "off",
+        "--no-ansi",
+        "--minimum-expected-tests",
+        "50",
+        "--report-xunit-ctrf",
+        "--report-xunit-ctrf-filename",
+        "tests-final.ctrf.json",
+        "--results-directory",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-script-archive-streaming-20261012"
+      ],
+      "pin": "4f881c599cc679d6ecf3862fc9b899881288ea60",
+      "nmtHead": "4b58e2c0c84af15ad7ad43f54e8d9dee887aa759",
+      "exitCode": 0,
+      "seconds": 13.340642499999376,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true
+      }
+    }
+  },
+  "tests": {
+    "affected": {
+      "tests": 172,
+      "passed": 166,
+      "failed": 0,
+      "pending": 6,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791825572457,
+      "stop": 1791825576912
+    },
+    "newCases": 25,
+    "allocationBounds": [
+      "16 MiB virtual encoded QB allocates below 2 MiB",
+      "4 MiB expanded DTRZ allocates below 2 MiB"
+    ],
+    "sixExplicitCorpusCasesUnselected": true
+  },
+  "cliCompatibility": {
+    "cases": [
+      {
+        "platform": "portable",
+        "artifact": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+        "artifactSha256": "fcd09be9dea4b66ab4bc3f054c3ff9e83bdf3bf4db47d7d852afd730fd125776",
+        "cases": [
+          {
+            "arguments": [
+              "--no-gui",
+              "--help"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 12484,
+            "stdoutSha256": "6540cf69c0ab89fa395c644b11097b34548297379bf84eab83f623265dfad0a0",
+            "stderrBytes": 0,
+            "unchangedHelp": true
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 10311,
+            "stdoutSha256": "7db3d0a397703dabb34c7abe1f9b3899e91b0b6dc26fb0dc36ea67f00581752a",
+            "stderrBytes": 0,
+            "all63DescriptorsPreserved": true
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities",
+              "--help"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 275,
+            "stdoutSha256": "3cd68b8b02f6ed09c322a624682a26a400eff95c5af15bf3577643b960fa6a56",
+            "stderrBytes": 0,
+            "unchangedHelp": true
+          }
+        ]
+      },
+      {
+        "platform": "windows",
+        "artifact": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+        "artifactSha256": "f23e29cb200a5111353277ec587ad8197f00998b87130822eb526b9e2e5c9b56",
+        "cases": [
+          {
+            "arguments": [
+              "--no-gui",
+              "--help"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 12484,
+            "stdoutSha256": "6540cf69c0ab89fa395c644b11097b34548297379bf84eab83f623265dfad0a0",
+            "stderrBytes": 0,
+            "unchangedHelp": true
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 10311,
+            "stdoutSha256": "7db3d0a397703dabb34c7abe1f9b3899e91b0b6dc26fb0dc36ea67f00581752a",
+            "stderrBytes": 0,
+            "all63DescriptorsPreserved": true
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities",
+              "--help"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 275,
+            "stdoutSha256": "3cd68b8b02f6ed09c322a624682a26a400eff95c5af15bf3577643b960fa6a56",
+            "stderrBytes": 0,
+            "unchangedHelp": true
+          }
+        ]
+      }
+    ],
+    "desktopInteraction": false,
+    "publication": false
+  },
+  "cliIntegration": {
+    "ok": true,
+    "assembly": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+    "assemblySha256": "fcd09be9dea4b66ab4bc3f054c3ff9e83bdf3bf4db47d7d852afd730fd125776",
+    "scriptSha256": "b2bfc4a203d44fcc19e25aeea8467709b5e2e31c7fcc3ac38cae56a14d19b879",
+    "runs": [
+      {
+        "name": "four-sectioned-qb-variants",
+        "command": [
+          "dotnet",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+          "qb",
+          "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-script-archive-streaming-20261012\\cli-fixtures\\qb",
+          "--output",
+          "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-script-archive-streaming-20261012\\cli-fixtures\\qb-output",
+          "--verbose"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 2.490939499999513,
+        "stdout": "  _   _                                               __   _     \r\n | \\ | |   ___  __   __   ___   _ __   ___    ___    / _| | |_   \r\n |  \\| |  / _ \\ \\ \\ / /  / _ \\ | '__| / __|  / _ \\  | |_  | __|  \r\n | |\\  | |  __/  \\ V /  |  __/ | |    \\__ \\ | (_) | |  _| | |_   \r\n |_| \\_|  \\___|   \\_/    \\___| |_|    |___/  \\___/  |_|    \\__|  \r\n                                                                 \r\n  __  __           _   _     _   _                     _ \r\n |  \\/  |  _   _  | | | |_  (_) | |_    ___     ___   | |\r\n | |\\/| | | | | | | | | __| | | | __|  / _ \\   / _ \\  | |\r\n | |  | | | |_| | | | | |_  | | | |_  | (_) | | (_) | | |\r\n |_|  |_|  \\__,_| |_|  \\__| |_|  \\__|  \\___/   \\___/  |_|\r\n                                                         \r\nNeversoft Game Data Extraction Utilities - CLI Mode\r\n\r\nFound 4 QB file(s)\r\n  new-be.qb: 0 scripts, 1 globals, 0/1 names resolved\r\n  new-le.qb: 0 scripts, 1 globals, 0/1 names resolved\r\n  old-be.qb: 0 scripts, 1 globals, 0/1 names resolved\r\n  old-le.qb: 0 scripts, 1 globals, 0/1 names resolved\r\nDecompiled 4/4 files (0 scripts, 4 globals) in 0.78s \u2014 0.0% names resolved\r\n",
+        "stderr": "",
+        "stdoutSha256": "9be28a0621c99c15a53577986881c14f6c8b52a8a72918bbd6d9372119509320",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "two-dtrz-members",
+        "command": [
+          "dotnet",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+          "archive",
+          "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-script-archive-streaming-20261012\\cli-fixtures\\fixture.dz",
+          "--output",
+          "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-script-archive-streaming-20261012\\cli-fixtures\\archive-output",
+          "--verbose"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 0.44701780000468716,
+        "stdout": "  _   _                                               __   _     \r\n | \\ | |   ___  __   __   ___   _ __   ___    ___    / _| | |_   \r\n |  \\| |  / _ \\ \\ \\ / /  / _ \\ | '__| / __|  / _ \\  | |_  | __|  \r\n | |\\  | |  __/  \\ V /  |  __/ | |    \\__ \\ | (_) | |  _| | |_   \r\n |_| \\_|  \\___|   \\_/    \\___| |_|    |___/  \\___/  |_|    \\__|  \r\n                                                                 \r\n  __  __           _   _     _   _                     _ \r\n |  \\/  |  _   _  | | | |_  (_) | |_    ___     ___   | |\r\n | |\\/| | | | | | | | | __| | | | __|  / _ \\   / _ \\  | |\r\n | |  | | | |_| | | | | |_  | | | |_  | (_) | | (_) | | |\r\n |_|  |_|  \\__,_| |_|  \\__| |_|  \\__|  \\___/   \\___/  |_|\r\n                                                         \r\nNeversoft Game Data Extraction Utilities - CLI Mode\r\n\r\nN-Gage DTRZ archive detected\r\nFound 2 files\r\n  [1/2] boards/first.bin\r\n  [2/2] boards/second.txt\r\nExtracted 2 files in 0.10s\r\n",
+        "stderr": "",
+        "stdoutSha256": "5d0123c5819b43ae97bf5bb4e3df4003c16b04b207084c8a5d9a74f4d23760fc",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "dtrz-later-member-size-failure",
+        "command": [
+          "dotnet",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+          "archive",
+          "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-script-archive-streaming-20261012\\cli-fixtures\\bad-later.dz",
+          "--output",
+          "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-script-archive-streaming-20261012\\cli-fixtures\\bad-output",
+          "--verbose"
+        ],
+        "exitCode": 1,
+        "elapsedSeconds": 0.5383277000000817,
+        "stdout": "  _   _                                               __   _     \r\n | \\ | |   ___  __   __   ___   _ __   ___    ___    / _| | |_   \r\n |  \\| |  / _ \\ \\ \\ / /  / _ \\ | '__| / __|  / _ \\  | |_  | __|  \r\n | |\\  | |  __/  \\ V /  |  __/ | |    \\__ \\ | (_) | |  _| | |_   \r\n |_| \\_|  \\___|   \\_/    \\___| |_|    |___/  \\___/  |_|    \\__|  \r\n                                                                 \r\n  __  __           _   _     _   _                     _ \r\n |  \\/  |  _   _  | | | |_  (_) | |_    ___     ___   | |\r\n | |\\/| | | | | | | | | __| | | | __|  / _ \\   / _ \\  | |\r\n | |  | | | |_| | | | | |_  | | | |_  | (_) | | (_) | | |\r\n |_|  |_|  \\__,_| |_|  \\__| |_|  \\__|  \\___/   \\___/  |_|\r\n                                                         \r\nNeversoft Game Data Extraction Utilities - CLI Mode\r\n\r\nN-Gage DTRZ archive detected\r\nFound 2 files\r\n  [1/2] boards/first.bin\r\nError: Invalid DTRZ archive: entry 'second.txt' decoded longer than declared\r\n",
+        "stderr": "",
+        "stdoutSha256": "2e13ba6eab48a9ea02a82b2f4c1a437d96e42162217715060982788fb08fa3b5",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "outputs": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-script-archive-streaming-20261012\\cli-fixtures\\qb-output\\old-le.q",
+        "length": 20,
+        "sha256": "213a97b5d8b151b8fc582cd273c44895087b7b813977cdc8856421f1ae3db203"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-script-archive-streaming-20261012\\cli-fixtures\\qb-output\\new-le.q",
+        "length": 20,
+        "sha256": "492e00ff6ff85162eadb2096e51e0a7c4ff18240f6c71dcbe233961426e82e9c"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-script-archive-streaming-20261012\\cli-fixtures\\qb-output\\old-be.q",
+        "length": 22,
+        "sha256": "03bb3447ae7069436c6e89b7d919c4920cc2d148dee6b8c6300c329c9a76bc75"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-script-archive-streaming-20261012\\cli-fixtures\\qb-output\\new-be.q",
+        "length": 25,
+        "sha256": "0214432988c8e4e52aa6dd69fb7b4563a90da29d533f7458e46b842e6362231c"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-script-archive-streaming-20261012\\cli-fixtures\\archive-output\\fixture\\boards\\first.bin",
+        "length": 14,
+        "sha256": "39dd488602f3e77ffe36d23cdbabc332cbb9ce742d9d33cbb39b21787e22b4ac"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-script-archive-streaming-20261012\\cli-fixtures\\archive-output\\fixture\\boards\\second.txt",
+        "length": 29,
+        "sha256": "137963d4f41fca5c68c97743c591140fd11e74b70e6fdab021bb10b1d90c0844"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-script-archive-streaming-20261012\\cli-fixtures\\bad-output\\bad-later\\boards\\first.bin",
+        "length": 14,
+        "sha256": "39dd488602f3e77ffe36d23cdbabc332cbb9ce742d9d33cbb39b21787e22b4ac"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-script-archive-streaming-20261012\\cli-fixtures\\bad-output\\bad-later\\boards\\second.txt",
+        "length": 40,
+        "sha256": "eb5255852d2b8a813f40ae6ac68f8d939e88b8c21ff9dbd7c6cc1501b923b4e0"
+      }
+    ],
+    "limits": [
+      "Synthetic real-CLI integration, not private-corpus or native GUI acceptance.",
+      "QB and archive commands expose no JSON-output option; serialized CLI field checks are not applicable.",
+      "Tiny CLI invocations have no deterministic natural cancellation boundary; cancellation remains a direct-test gate.",
+      "No source or output text normalization is applied; platform-native source line endings are asserted exactly."
+    ]
+  },
+  "boundedCorpus": {
+    "artifact": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+    "artifactSha256": "fcd09be9dea4b66ab4bc3f054c3ff9e83bdf3bf4db47d7d852afd730fd125776",
+    "cases": [
+      {
+        "kind": "sectioned-qb",
+        "archive": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's American Wasteland (2005-8-22, PS2 - Final)\\DATAP\\cutscenes\\bh_11\\ps2\\bh_11_main\\bh_11_main.pak.ps2",
+        "member": "cutscenes/bh_11/ps2/bh_11_main/bh_11_cam_pak_info.qb.ps2",
+        "sourceBytes": 336,
+        "tokens": 30,
+        "globals": 1,
+        "scripts": 0,
+        "finalCursor": 336,
+        "borrowedCursorPreserved": true,
+        "knownFieldsAndReferencesPreserved": true
+      },
+      {
+        "kind": "sectioned-qb",
+        "archive": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's American Wasteland (2005-8-22, GC - Final)\\cutscenes\\BH_11\\ngc\\bh_11_main\\bh_11_main.apk.ngc",
+        "member": "cutscenes/bh_11/ngc/bh_11_main/bh_11_cam_pak_info.qb.ngc",
+        "sourceBytes": 336,
+        "tokens": 30,
+        "globals": 1,
+        "scripts": 0,
+        "finalCursor": 336,
+        "borrowedCursorPreserved": true,
+        "knownFieldsAndReferencesPreserved": true
+      },
+      {
+        "kind": "sectioned-qb",
+        "archive": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's American Wasteland (2005-8-22, PS2 - Final)\\DATAP\\cutscenes\\bh_11\\ps2\\bh_11_main\\bh_11_main.pak.ps2",
+        "member": "cutscenes/bh_11/ps2/bh_11_main/bh_11_main_scripts.qb.ps2",
+        "sourceBytes": 15964,
+        "tokens": 2836,
+        "globals": 1,
+        "scripts": 1,
+        "finalCursor": 15964,
+        "borrowedCursorPreserved": true,
+        "knownFieldsAndReferencesPreserved": true
+      },
+      {
+        "kind": "sectioned-qb",
+        "archive": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's American Wasteland (2005-8-22, GC - Final)\\cutscenes\\BH_11\\ngc\\bh_11_main\\bh_11_main.apk.ngc",
+        "member": "cutscenes/bh_11/ngc/bh_11_main/bh_11_main_scripts.qb.ngc",
+        "sourceBytes": 16068,
+        "tokens": 2859,
+        "globals": 1,
+        "scripts": 1,
+        "finalCursor": 16068,
+        "borrowedCursorPreserved": true,
+        "knownFieldsAndReferencesPreserved": true
+      },
+      {
+        "kind": "dtrz",
+        "archive": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater (2003-10-1, N-Gage - Final)\\Contents\\system\\apps\\tonyhawk\\game_data.dz",
+        "member": "levarrow_sm.bmp",
+        "decodedBytes": 428,
+        "expectedSha256": "911c8f5ee1091b9b3adfae71acf9393773c8d998a879f6ebe01586d421d6899a",
+        "sourceAdapterAndExtractionProducerMatch": true,
+        "independence": "Python zlib raw DEFLATE",
+        "fullExtractionPublication": "not exercised"
+      }
+    ],
+    "cleanupManifest": {
+      "retainedMetadataFiles": [
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-script-archive-streaming-20261012\\corpus-smoke.json"
+      ],
+      "createdPayloadFiles": []
+    },
+    "desktopInteraction": false,
+    "fullArchiveExtraction": false,
+    "publication": false,
+    "archiveHashesObservedAfterExecution": {
+      "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's American Wasteland (2005-8-22, GC - Final)\\cutscenes\\BH_11\\ngc\\bh_11_main\\bh_11_main.apk.ngc": "e60e2062d85dd0eaffda31f350e7681a1c396081c2284b60638143ea9c9b9a51",
+      "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's American Wasteland (2005-8-22, PS2 - Final)\\DATAP\\cutscenes\\bh_11\\ps2\\bh_11_main\\bh_11_main.pak.ps2": "60cd95635936bead07bc396a69c9dd164f6082cec4e783a73962e9277ead0757",
+      "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater (2003-10-1, N-Gage - Final)\\Contents\\system\\apps\\tonyhawk\\game_data.dz": "25d08de1eae83489e96d9dde76291bb3f0bfc82df0627ba9cec4e34a48738eaa"
+    }
+  },
+  "historicalAttempts": {
+    "portable-app": {
+      "phase": "portable-app",
+      "inputs": {
+        "src/NeversoftMultitool/Core/Formats/Qb/QbFile.cs": "47fe3293c6913fc4e983189ebc76a53afd08c28f54366154ae42d96f83a7498f",
+        "src/NeversoftMultitool/Core/Formats/Qb/QbSectionParser.cs": "bc4b0c3d832a40f2c7f26bd61cc13e468c2cc628d22687bb6c79e1491e3da214",
+        "src/NeversoftMultitool/Core/Formats/Archives/DtrzArchive.cs": "80f9cfa2e118329282f7878567135ab444ed36cf56b2b8805febb43ddd53b9fc",
+        "src/NeversoftMultitool/Core/Formats/Script/ScriptAssetParser.cs": "50b2a37e5733459df7bec35fdee82abd0632e571b50c5984589c980415d45230"
+      },
+      "arguments": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Framework",
+        "net10.0",
+        "-Property",
+        "RestoreLockedMode=true;BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "pin": "4f881c599cc679d6ecf3862fc9b899881288ea60",
+      "nmtHead": "4b58e2c0c84af15ad7ad43f54e8d9dee887aa759",
+      "exitCode": 0,
+      "seconds": 205.73173600000155,
+      "warnings": 311,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true
+      }
+    },
+    "portable-tests": {
+      "phase": "portable-tests",
+      "inputs": {
+        "tests/NeversoftMultitool.Tests/Core/Formats/Qb/QbSectionStreamTests.cs": "48e94c16c00d786c7185019709664843f0d45659177f57e5b3a42d2d4aa96acc",
+        "tests/NeversoftMultitool.Tests/Core/Formats/Qb/QbSectionTestStream.cs": "eacbaa6351d9589cd88467e0b14e5f5b1e926362a729bfad1cd41fbd75bd6d9a",
+        "tests/NeversoftMultitool.Tests/Core/Formats/Archives/DtrzStreamExtractionTests.cs": "c15b67b2e1088e7ce78f83868d9252d622c3ed89a6847e1781eacae6dd7b5633",
+        "tests/NeversoftMultitool.Tests/Core/Formats/Archives/DtrzExtractionTestStream.cs": "c75ed6d1112a4c71a40235b321c0bb1e43f3e278d2434635c360522474b71d58"
+      },
+      "arguments": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Framework",
+        "net10.0",
+        "-Property",
+        "RestoreLockedMode=true;BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "pin": "4f881c599cc679d6ecf3862fc9b899881288ea60",
+      "nmtHead": "4b58e2c0c84af15ad7ad43f54e8d9dee887aa759",
+      "exitCode": 0,
+      "seconds": 144.28515509999852,
+      "warnings": 613,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true
+      }
+    },
+    "portable-tests-final": {
+      "phase": "portable-tests-final",
+      "inputs": {
+        "tests/NeversoftMultitool.Tests/Core/Formats/Qb/QbSectionStreamTests.cs": "48e94c16c00d786c7185019709664843f0d45659177f57e5b3a42d2d4aa96acc",
+        "tests/NeversoftMultitool.Tests/Core/Formats/Qb/QbSectionTestStream.cs": "eacbaa6351d9589cd88467e0b14e5f5b1e926362a729bfad1cd41fbd75bd6d9a",
+        "tests/NeversoftMultitool.Tests/Core/Formats/Archives/DtrzStreamExtractionTests.cs": "6db79f7bbf9ad949778b25356cb6f91c53c62d80f8771830ed842c1be21b8214",
+        "tests/NeversoftMultitool.Tests/Core/Formats/Archives/DtrzExtractionTestStream.cs": "c508a97d9a3f0aeeca2912642b235f9df08ea03afced1150c7ccd810498cc2d7"
+      },
+      "arguments": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Framework",
+        "net10.0",
+        "-Property",
+        "RestoreLockedMode=true;BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "pin": "4f881c599cc679d6ecf3862fc9b899881288ea60",
+      "nmtHead": "4b58e2c0c84af15ad7ad43f54e8d9dee887aa759",
+      "exitCode": 0,
+      "seconds": 133.42489270000078,
+      "warnings": 613,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true
+      }
+    },
+    "tests": {
+      "phase": "tests",
+      "inputs": {
+        "src/NeversoftMultitool/Core/Formats/Qb/QbFile.cs": "47fe3293c6913fc4e983189ebc76a53afd08c28f54366154ae42d96f83a7498f",
+        "src/NeversoftMultitool/Core/Formats/Qb/QbSectionParser.cs": "bc4b0c3d832a40f2c7f26bd61cc13e468c2cc628d22687bb6c79e1491e3da214",
+        "src/NeversoftMultitool/Core/Formats/Archives/DtrzArchive.cs": "f7479ee6fb4b9c06e89051a7d286e58c211cf681a7cdbbaa7b137106a388865f",
+        "tests/NeversoftMultitool.Tests/Core/Formats/Qb/QbSectionStreamTests.cs": "48e94c16c00d786c7185019709664843f0d45659177f57e5b3a42d2d4aa96acc",
+        "tests/NeversoftMultitool.Tests/Core/Formats/Qb/QbSectionTestStream.cs": "eacbaa6351d9589cd88467e0b14e5f5b1e926362a729bfad1cd41fbd75bd6d9a",
+        "tests/NeversoftMultitool.Tests/Core/Formats/Archives/DtrzStreamExtractionTests.cs": "6db79f7bbf9ad949778b25356cb6f91c53c62d80f8771830ed842c1be21b8214",
+        "tests/NeversoftMultitool.Tests/Core/Formats/Archives/DtrzExtractionTestStream.cs": "c508a97d9a3f0aeeca2912642b235f9df08ea03afced1150c7ccd810498cc2d7",
+        "src/NeversoftMultitool/Core/Formats/Script/ScriptAssetParser.cs": "50b2a37e5733459df7bec35fdee82abd0632e571b50c5984589c980415d45230"
+      },
+      "arguments": [
+        "dotnet",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Qb.*",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.DtrzArchiveTests",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.DtrzStreamExtractionTests",
+        "NeversoftMultitool.Tests.Core.Formats.Script.ScriptAssetParserTests",
+        "NeversoftMultitool.Tests.Core.Formats.Script.ScriptExportOperationTests",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.ArchiveExtractionOperationTests",
+        "--explicit",
+        "off",
+        "--parallel",
+        "none",
+        "--timeout",
+        "10m",
+        "--progress",
+        "off",
+        "--no-ansi",
+        "--minimum-expected-tests",
+        "50",
+        "--report-xunit-ctrf",
+        "--report-xunit-ctrf-filename",
+        "tests.ctrf.json",
+        "--results-directory",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-script-archive-streaming-20261012"
+      ],
+      "pin": "4f881c599cc679d6ecf3862fc9b899881288ea60",
+      "nmtHead": "4b58e2c0c84af15ad7ad43f54e8d9dee887aa759",
+      "exitCode": 2,
+      "seconds": 12.557494300002872,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true
+      }
+    }
+  },
+  "corrections": [
+    "Initial successful runtime build predates full encoded-range and snapshot-marker fixes",
+    "A new test expected the tail cursor rather than the restored borrowed cursor; exact tail failure is now independently recorded",
+    "Two scratch PowerShell reflection-binding failures precede the passing real-source smoke"
+  ],
+  "sourceBinding": "Working bytes are frozen; Git-filtered source IDs match the committed consumer. Gates retain their original precommit HEAD and actual source hashes.",
+  "restore": "Unchanged exact clean Shared 4f881c59 and committed locks; qualified dependency graph reused without restore",
+  "acceptanceOpen": [
+    "Native Scripts/Archives replacement, cancellation, keyboard, language and shutdown interaction",
+    "Full original-corpus archive publication and broader malformed/revision coverage",
+    "Explicit byte APIs, legacy backend buffering and required parsed document/body allocations",
+    "Other consumers, advanced fidelity, repository-wide quality/licensing and platform/release gates"
+  ],
+  "allM1ThroughM6AndTb1ThroughTb6RemainActive": true,
+  "desktopInteraction": false,
+  "wsl": false,
+  "publication": false,
+  "storage": {
+    "closedLogs": [
+      {
+        "path": "portable-app-final.log",
+        "bytes": 244560,
+        "compressedBytes": 9508,
+        "sha256": "26e706fe5579c3b8cdf9f4bafc6bc2136e6b8b0bb444380194c0beefeeec7b1f",
+        "verifiedLossless": true
+      },
+      {
+        "path": "portable-app-final.stderr.log",
+        "bytes": 0,
+        "compressedBytes": 20,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "verifiedLossless": true
+      },
+      {
+        "path": "portable-app.log",
+        "bytes": 244560,
+        "compressedBytes": 10201,
+        "sha256": "c6c1ec1e77eb4babdc96f028f038f77653d9be14739480d27ca8ff45cafcae00",
+        "verifiedLossless": true
+      },
+      {
+        "path": "portable-app.stderr.log",
+        "bytes": 0,
+        "compressedBytes": 20,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "verifiedLossless": true
+      },
+      {
+        "path": "portable-tests-cursor-fix.log",
+        "bytes": 494190,
+        "compressedBytes": 15216,
+        "sha256": "f2dc05bd421041154bfa799e6c9b45ab697ab8dda138e291c53f38d41cf00136",
+        "verifiedLossless": true
+      },
+      {
+        "path": "portable-tests-cursor-fix.stderr.log",
+        "bytes": 0,
+        "compressedBytes": 20,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "verifiedLossless": true
+      },
+      {
+        "path": "portable-tests-final.log",
+        "bytes": 494194,
+        "compressedBytes": 14446,
+        "sha256": "0eddb4c564080b69355034949cd15f8e2ff2a6bcb75cba369130ae69e1686f17",
+        "verifiedLossless": true
+      },
+      {
+        "path": "portable-tests-final.stderr.log",
+        "bytes": 0,
+        "compressedBytes": 20,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "verifiedLossless": true
+      },
+      {
+        "path": "portable-tests.log",
+        "bytes": 494193,
+        "compressedBytes": 14600,
+        "sha256": "c16f7a4b3582492da5476bcac3d75b53ca2d159eb9b437e68408dcb3b1b731c9",
+        "verifiedLossless": true
+      },
+      {
+        "path": "portable-tests.stderr.log",
+        "bytes": 0,
+        "compressedBytes": 20,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "verifiedLossless": true
+      },
+      {
+        "path": "tests-final.log",
+        "bytes": 1624,
+        "compressedBytes": 612,
+        "sha256": "8c8081981b2c30f6e59f33a0c619e8dd2506448ecbe2c5b3a26dc8879d07253e",
+        "verifiedLossless": true
+      },
+      {
+        "path": "tests-final.stderr.log",
+        "bytes": 0,
+        "compressedBytes": 20,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "verifiedLossless": true
+      },
+      {
+        "path": "tests.log",
+        "bytes": 2528,
+        "compressedBytes": 934,
+        "sha256": "f18af266d4d3f4d4199d201dabfca2db8cb223927d4225b905a89c1e92c182de",
+        "verifiedLossless": true
+      },
+      {
+        "path": "tests.stderr.log",
+        "bytes": 0,
+        "compressedBytes": 20,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "verifiedLossless": true
+      },
+      {
+        "path": "windows.log",
+        "bytes": 229938,
+        "compressedBytes": 8267,
+        "sha256": "242142586a0395e21b1823a2eef4230a4fc8acaad1b72be982712a1a7da8023a",
+        "verifiedLossless": true
+      },
+      {
+        "path": "windows.stderr.log",
+        "bytes": 0,
+        "compressedBytes": 20,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "verifiedLossless": true
+      }
+    ],
+    "removedSyntheticFiles": [
+      {
+        "path": "cli-fixtures\\qb\\old-le.qb",
+        "bytes": 48,
+        "sha256": "c69dae492d126b4c3627c3b31d3d2eba007f871f5861adf345d4289d2306ecd9"
+      },
+      {
+        "path": "cli-fixtures\\qb\\new-le.qb",
+        "bytes": 48,
+        "sha256": "2bfb1c70c625af2b41f2df50527f960cb0cf2f62bacea941681acecb43161d57"
+      },
+      {
+        "path": "cli-fixtures\\qb\\old-be.qb",
+        "bytes": 48,
+        "sha256": "8e544b10b1541b7b231674756db483954154dc0c77964805df8b68416cc9558d"
+      },
+      {
+        "path": "cli-fixtures\\qb\\new-be.qb",
+        "bytes": 48,
+        "sha256": "1f09c22fab86f4d784646b2ddd2cdd6eab2b3fdf6353d5027e0637e5934a3fdb"
+      },
+      {
+        "path": "cli-fixtures\\fixture.dz",
+        "bytes": 152,
+        "sha256": "5b154b1981e2ec8e7251cd17c4f04d9b16a38503c36ea3f0e1ed66618070a2c3"
+      },
+      {
+        "path": "cli-fixtures\\bad-later.dz",
+        "bytes": 152,
+        "sha256": "23503934a87686246ac330048c25bc9c4b4d0498aa281dc7689e7c6b86ec15ae"
+      },
+      {
+        "path": "cli-fixtures\\qb-output\\old-le.q",
+        "bytes": 20,
+        "sha256": "213a97b5d8b151b8fc582cd273c44895087b7b813977cdc8856421f1ae3db203"
+      },
+      {
+        "path": "cli-fixtures\\qb-output\\new-le.q",
+        "bytes": 20,
+        "sha256": "492e00ff6ff85162eadb2096e51e0a7c4ff18240f6c71dcbe233961426e82e9c"
+      },
+      {
+        "path": "cli-fixtures\\qb-output\\old-be.q",
+        "bytes": 22,
+        "sha256": "03bb3447ae7069436c6e89b7d919c4920cc2d148dee6b8c6300c329c9a76bc75"
+      },
+      {
+        "path": "cli-fixtures\\qb-output\\new-be.q",
+        "bytes": 25,
+        "sha256": "0214432988c8e4e52aa6dd69fb7b4563a90da29d533f7458e46b842e6362231c"
+      },
+      {
+        "path": "cli-fixtures\\archive-output\\fixture\\boards\\first.bin",
+        "bytes": 14,
+        "sha256": "39dd488602f3e77ffe36d23cdbabc332cbb9ce742d9d33cbb39b21787e22b4ac"
+      },
+      {
+        "path": "cli-fixtures\\archive-output\\fixture\\boards\\second.txt",
+        "bytes": 29,
+        "sha256": "137963d4f41fca5c68c97743c591140fd11e74b70e6fdab021bb10b1d90c0844"
+      },
+      {
+        "path": "cli-fixtures\\bad-output\\bad-later\\boards\\first.bin",
+        "bytes": 14,
+        "sha256": "39dd488602f3e77ffe36d23cdbabc332cbb9ce742d9d33cbb39b21787e22b4ac"
+      },
+      {
+        "path": "cli-fixtures\\bad-output\\bad-later\\boards\\second.txt",
+        "bytes": 40,
+        "sha256": "eb5255852d2b8a813f40ae6ac68f8d939e88b8c21ff9dbd7c6cc1501b923b4e0"
+      }
+    ],
+    "noCorpusPayloadCopies": true
+  }
+}

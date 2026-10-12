@@ -9,20 +9,31 @@ shared-layout increment; this does not declare its application pass complete.
 
 ## Current source and next action
 
-Primary NMT `a7cc983d` retains exact clean Shared `82f2fa0a`. CUT extraction
-uses one captured source/TOC for naming, members and manifests, removing its
-second path read and member-sized arrays through existing Shared output helpers.
-Full portable311/0, final tests613/0 and Windows308/0 pass. All 33 runnable
-affected checks, including seven new cases, and an actual CLI extraction pass;
-three explicit corpus sweeps remain unrun. Two unchanged JSON trimming findings
-remain. The original fixture/harness failures are retained with passing successors.
-[Evidence](docs/validation/nmt-cut-captured-input-20261012.json).
+Primary NMT `2918d0c1` adopts clean exact Shared `4c75810f`. CUT listing,
+members, names and metadata use bounded streams; CIFstruct has one span/stream
+grammar. Actual retained GUI/CLI operations keep original bytes in one bounded,
+delete-on-close snapshot, closing the original before output/alias replacement.
+Public listing and borrowed streams remain uncopied. Shared owns source-failure
+observation; NMT audio is its thin compatibility facade.
 
-All owned jobs are terminal and the CUT claim is released. Original staging,
-README, locks and raw peer are preserved; terminal logs are losslessly compressed.
-One complete source capture, independent listing and QB/CIF metadata buffering
-remain explicit gaps. Next: remaining NMT/common adoption and deferred native
-acceptance. BMT's reservation remains pending its owner's pin; M1-M6/TB1-TB6
+Shared Full runtime188/0 and tests326/0, six API cases pass. Final consumer Full
+portable311/0, tests613/0 and Windows308/0 pass; 94 runnable cases/35 new pass,
+three explicit corpus sweeps remain unrun. Actual CLI preserves members/manifest
+and exits0; malformed CUT retains1. Two unchanged portable JSON trimming findings
+remain. Source/retirement review and scoped post-build WinUI review pass.
+[Source-bound receipt](docs/validation/nmt-cut-streaming-20261012.json).
+
+All owned jobs are terminal. Earlier held-handle alias failures and new findings
+have qualified successors; existing assertions remain unchanged. Original staging,
+README, locks and raw peer are preserved. The CUT/observer claims are released;
+30 closed logs are verified losslessly compressed from3,636,000 to157,204 bytes.
+Next: remaining NMT common migration and
+deferred native acceptance. BMT's reservation stays pending its owner's pin.
+
+The previous single-capture checkpoint passes Full portable/test/Windows,
+33 affected checks and actual CLI extraction; three explicit corpus sweeps remain
+unrun. [Retained evidence](docs/validation/nmt-cut-captured-input-20261012.json).
+The successor above validates its committed source and exact pin. M1-M6/TB1-TB6
 and wider fidelity/quality/licensing/platform/release work remain active.
 
 Primary OTV `3f95b70f` adopts exact clean Shared `82f2fa0a`, after the inherited

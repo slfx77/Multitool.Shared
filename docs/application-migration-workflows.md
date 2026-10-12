@@ -4274,14 +4274,16 @@ and logs remain in `TestOutput/nmt-reconciliation-20261007/`. The structured-scr
 
 ### Other consumer checkpoint descriptions
 
-The current NMT CUT increment `a7cc983d` keeps exact Shared82f2fa0a and reuses
-its borrowed-memory cursor/output ownership for member publication. Extraction
-captures once and uses the same bytes/TOC for names and manifest; its duplicate
-path read and member-sized arrays are removed. Full portable/test/Windows builds,
-33 affected checks and actual CLI extraction pass; three explicit corpus sweeps
-remain unrun. Whole-source capture, independent listing and QB/CIF parsing remain
-buffered; this does not close archive streaming or native/global acceptance.
-[Receipt](validation/nmt-cut-captured-input-20261012.json).
+The current NMT CUT increment `2918d0c1` adopts exact Shared4c75810f. Listing,
+names, members and metadata use bounded streams; CIFstruct shares its span/stream
+grammar. Physical/retained operations use one delete-on-close snapshot and close
+the original before Windows alias replacement. Shared source observation also
+replaces NMT's audio implementation with a thin facade. Final Full portable/test/
+Windows builds, 94 runnable cases/35 new and actual CLI checks pass; three explicit
+corpus sweeps remain unrun. The earlier held-handle alias failures have passing
+successors with their assertions unchanged. Other eager adapters, native/global
+acceptance and full NMT migration remain open.
+[Receipt](validation/nmt-cut-streaming-20261012.json).
 
 These retained descriptions guide each consumer's migration; they are not a fresh
 source survey or claims that a Shared change has reached an unmodified pin.

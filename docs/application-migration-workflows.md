@@ -3776,7 +3776,25 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current migration (October 11)
 
-Current NMT `00a681ef` uses exact clean Shared `d9f9aec5`. Nine model/GBA
+Current NMT `4986ed91` uses exact recorded and clean Shared `eca28fb0`. Its
+Blender helper now uses the existing Shared streaming process and NMT's owning
+transaction. Standard input streams; output diagnostics are bounded. Processes,
+producers and readers drain before stages/prepared inputs/source leases. Failed
+retirement stays command/workflow-owned and retryable; animation shutdown defers
+its selected-source completion wait until export retirement succeeds. Legacy
+package/importer bytes, helper arguments, stage names and accounting remain.
+All52 Shared and95 NMT checks pass,17new, including the configured original
+Blender 5.1 smoke. Final portable312/0 and Windows332/0 have zero scoped findings;
+existing global warnings remain. Windows qualifies the actual rebuilt x64
+Processing reference. Initial failures and named successors remain recorded.
+Both actual CLI payloads preserve all63 descriptors/schema/help. Real Windows
+boombox conversion produces an842,812-byte GLB and1,163,148-byte Blender file;
+this qualifies process integration, not rendered fidelity.21 frozen inputs,
+five artifacts, exact pin and post-build WinUI review are bound. Native/global
+acceptance remains open.
+[Evidence](validation/nmt-blender-lifecycle-20261011.json).
+
+Earlier NMT `00a681ef` uses exact clean Shared `d9f9aec5`. Nine model/GBA
 GLB/Blender/Both executable registrations reach actual Models/Levels, animated
 Blender and common CLI callers. Borrowed documents/options/rigs/sources/tokens,
 publication observers and partial results remain; GBA Viewer/Interchange, names,
@@ -3790,11 +3808,11 @@ fields/schema/help with63 operations.18 hashes/three artifacts and post-build Wi
 review qualify this component; native/global gates remain open.
 [Evidence](validation/nmt-model-export-registry-20261011.json).
 
-Next real extraction: NMT Blender process/pipe/publication lifecycle -> existing
-Shared streaming process and owning transaction helpers, preserving exact package,
-importer, literal arguments and accounting. Registry adoption does not complete
-Blender implementation reuse. Later ordinary static-DDM profile admission to
-Shared's versioned package/importer requires parity; specialized paths remain.
+Next real extraction: strictly admitted ordinary static-DDM -> Shared's versioned
+Blender writer/package/importer. Verify real saved-file geometry, hierarchy,
+stored normals, colors and textures against retained legacy output. Process reuse
+does not complete package/importer extraction. Preserve specialized PSX/PS2/PSP
+and unsupported DDM paths; processing faults must not silently trigger fallback.
 Exact source review and claim precede edits. Renderer/peer/R6 paths remain unclaimed.
 
 Earlier NMT `f008e41f`:17 archive/15 texture/one bitmap registrations and actual
@@ -3885,6 +3903,7 @@ M1-M6, TB1-TB6, deferred AWE acceptance and shared fidelity remain active.
 | GOB entry snapshots / extraction | Existing Shared generated snapshot and staged output reused; one application chunk copier retains game checksums/trailers/order/2GB limit and array API | NMT `38373dab`, exact unchanged9a15962e; actual archive-source OpenRead and GUI/CLI extraction share it | All50 checks pass,18new, three actual DS configuration entries; four unchanged corpus sweeps unrun. Initial portable931/0 has four test-token findings, fixed via tests-only620/0; Windows App-only332/0, zero scoped findings. Four committed inputs, artifacts,18 qualified references preserved. Per-chunk/parent memory, native storage/source replacement, platform/quality/release remain open. [Evidence](validation/nmt-gob-cursors-20261011.json). |
 | Contextual dependency options | Shared native wrapping path/status/browse/reset control; native retained expanders and capped MIDI scrolling | NMT `bbbc7c05`, exact clean Shared `d9f9aec5`; Models/Levels export and Audio output use actual controls and existing window owners | Actual Shared and consumer builds pass; nullable repair qualified by final Windows332/0 and portable745/0 with no scoped findings. Both CLI payloads retain help/capability output. Native layout/focus/pickers/language acceptance and global warning/platform/release obligations remain open. [Evidence](validation/nmt-workflow-dependencies-20261011.json). |
 | Executable script registration | Existing script handler and Shared sequential batch registered; application composes them with unchanged video registration | NMT `e9c74281`, exact unchanged clean `d9f9aec5`; actual GUI/QB/TRG CLI typed invocation and capability reporting | All27 selected checks pass, four new, no skips; portable927/0 and Windows332/0 with no scoped findings. Actual payload smokes preserve help/schema/video and add scripts. Sources, callbacks, outputs and cancellation receipts remain. Native interaction, conditional audio/other registration and global fidelity/quality/platform/release remain open. [Evidence](validation/nmt-script-registry-20261011.json). |
+| Blender process and retirement lifecycle | Existing Shared streaming process with streamed input and bounded diagnostics; owning transaction, DDX input projection and command/workflow retry; deferred animation teardown | NMT `4986ed91`, exact recorded/clean `eca28fb0`; actual GUI/CLI Blender callers retain package/importer, arguments, stages and output accounting |52 Shared +95 NMT pass,17new including configured Blender. Final portable312/0 and Windows332/0, zero scoped findings; all63 descriptors/help/schema retained. Real Windows boombox outputs,21 frozen inputs/five artifacts/post-build review bound. Modern writer/package reuse, native interaction, fidelity/global gates remain open. [Evidence](validation/nmt-blender-lifecycle-20261011.json). |
 | Model/GBA registration and Viewer publication | Existing shared registry/writers, nine GLB/Blender/Both routes; exact original documents/options/observers/GBA policies; shared staged Viewer payload and known source guard | NMT `00a681ef`, exact unchanged clean `d9f9aec5`; actual Models/Levels/animation/CLI callers and per-job state retained |98 focused + original configured Blender 5.1 smoke pass,15new. Portable927/0/Windows332/0, zero scoped findings; actual old54/schema/help preserved with63 entries.18 sources/three artifacts/post-build review bound; native, specialized Blender reuse and global gates open. [Evidence](validation/nmt-model-export-registry-20261011.json). |
 | Archive/texture/bitmap registrations and cleanup | Existing handlers,17 archive/15 texture/one bitmap operation; conditional routes preserved; scalar CLI metadata and marked-input ownership retained | NMT `f008e41f`, exact unchanged clean `d9f9aec5`; actual GUI/CLI inner dispatch, worker/presentation drain and pane/command retry |109 focused plus one original real-game TIFF case pass,21new. Narrow finding repairs; final tests620/0/Windows332/0, zero scoped findings. Both CLI payloads retain old21 fields/help with54 entries; two output smokes pass.26 source hashes/three artifacts and post-build WinUI review qualify source; native/global gates remain open. [Evidence](validation/nmt-extraction-bitmap-registry-20261011.json). |
 | Managed audio registrations | One format-admission adapter and unchanged audio handler;17 managed families plus SEQ/VAB requirement registered together, WAV copy explicit | NMT `89dc6a3e`, exact unchanged clean `d9f9aec5`; actual common GUI/CLI inner dispatch and capability composition | All94 checks pass, seven new, no skips. Portable927/0 and Windows332/0, zero scoped findings; both actual CLI payloads retain schema/help/script/video and report21 entries. Rate/payload/source/companion/cancellation/retirement behavior preserved. Native interaction, conditional/buffering/fidelity/global quality/platform/release remain open. [Evidence](validation/nmt-managed-audio-registry-20261011.json). |

@@ -8,20 +8,32 @@ Oregon Trail follows the applicable application passes.
 
 ## Current source and next action
 
-Canonical NMT `migration/foundation-pin`: `00a681ef`.
-Recorded and clean working Shared pin: `d9f9aec5`.
-Model/GBA registry adoption and atomic Viewer GLB publication are committed.
-All 19 component claims are released; no runtime edit/build/test remains active.
-Shared runtime/pin is unchanged. Native interaction and full M1-M6/TB1-TB6 remain open.
-Next: replace NMT's separate Blender process/pipe/publication lifecycle with
-existing Shared streaming process and owning transaction implementations. Retain
-exact legacy package/importer bytes, helper discovery, arguments and accounting;
-inspect specific ownership/cancellation boundaries and claim files before editing.
-This is actual implementation reuse; current registry adoption does not remove
-NMT's separate Blender package/importer. Static-DDM versioned-package adaptation
-requires a later admitted-profile parity pass; specialized paths remain.
-Renderer/R6/BMT source/pins are unclaimed; canonical BMT handover awaits agreement.
-ImageSharp remains at its current pin under the owner's decision.
+Canonical Shared runtime: `eca28fb0` (streamed-input owning process entry).
+Canonical NMT `migration/foundation-pin`: `4986ed91`, committed in the main
+checkout with exact recorded and clean working Shared pin `eca28fb0`.
+
+Completed component: NMT's Blender process/pipe and staged-publication lifecycle
+reuse, DDX failure projection, command/workflow retirement and retryable animation
+pane shutdown. Legacy package/importer bytes, rigs, helper arguments and output
+accounting remain. All 147 affected checks pass, 17 new, including configured
+Blender 5.1. Shared Full687/0, final portable312/0 and Windows332/0 have no scoped
+findings; global debt remains. Both actual CLI payloads retain all63 descriptors,
+schema and help. A real Windows THPS2X boombox conversion writes an 842,812-byte
+GLB and 1,163,148-byte Blender file. This is process integration, not rendered
+geometry/material/animation acceptance. Initial failed gates retain their named
+passing successors. Native GUI export/replacement/cleanup checks remain open.
+
+21 frozen source/test inputs match committed blobs; five built artifacts, exact
+pin and post-build WinUI review are recorded. Inherited indexes, READMEs, locks
+and raw peer bytes remain unchanged. Closed own logs compress losslessly from
+2,742,229 to 114,047 bytes; two small real-model outputs remain for next parity.
+[Source-bound receipt](docs/validation/nmt-blender-lifecycle-20261011.json).
+
+No active runtime edit/build/test, GUI interaction, renderer/R6/BMT source/pin,
+public push or release is claimed at this checkpoint.
+Next after this component: actual static-DDM versioned Blender package/importer
+adoption, retaining specialized game recipes until corresponding parity passes.
+The complete M1-M6/TB1-TB6 program remains active.
 
 ## Last verified component
 
@@ -47,7 +59,8 @@ erases confirmed output. Companion protection beyond captured paths remains open
   builds, three artifacts and exact unchanged clean pin. Inherited indexes,
   READMEs/locks and raw peer bytes remain. Closed own logs compress losslessly
   from 986,428 to 34,620 bytes; no payload copy or routine backup.
-- Blender's legacy package/importer and process/publication duplication remains,
+- Blender's legacy package/importer duplication remains (process/publication
+  lifecycle extraction is qualified in the later checkpoint above),
   alongside native/global quality/fidelity/platform/licensing/release acceptance.
   The complete program remains active.
 

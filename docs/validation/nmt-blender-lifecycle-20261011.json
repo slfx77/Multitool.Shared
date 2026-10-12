@@ -1,0 +1,2855 @@
+{
+  "component": "NMT Blender process, pipe and staged publication lifecycle reuse",
+  "date": "2026-10-11",
+  "requirements": [
+    "M3 shared processing and failure/source ownership",
+    "M2 actual consumer builds",
+    "M6 scoped callable and WinUI review"
+  ],
+  "source": {
+    "applicationCommit": "4986ed91e811837cc74ad6938cbd9e39ef184f0c",
+    "buildBaseCommit": "00a681ef8eb2f2ab9bd96e7afa7d8cde6206316c",
+    "sharedRuntimeCommit": "eca28fb02adef056464ceab5d345f34df7eea5b6",
+    "sharedPin": "eca28fb02adef056464ceab5d345f34df7eea5b6",
+    "inputs": [
+      {
+        "repository": "Multitool.Shared",
+        "path": "src/Slfx77.Multitool.Media.Processing/Processes/MediaProcessRunner.cs",
+        "sha256": "e26bf0bbc089a535c931430f1655c6ce5da70ef598b070ad3a86754c10d41d55",
+        "committedBlob": "59aa1b9b8a884d3298518056326be6cff064ca17"
+      },
+      {
+        "repository": "Multitool.Shared",
+        "path": "src/Slfx77.Multitool.Media.Processing/Processes/StreamingMediaProcess.cs",
+        "sha256": "372c5def2323bb84ee25cb70e311ae1e5fb2e1c52114938d58faac48d8c4ab25",
+        "committedBlob": "7a098f9e83b3493c1101ec86e31f9570d206d3a5"
+      },
+      {
+        "repository": "Multitool.Shared",
+        "path": "src/Slfx77.Multitool.Media.Processing/Processes/MediaProcessResult.cs",
+        "sha256": "dd3df2135afc380e5d7584de167a3e523b3ab9c744843a6fc999a04765be2468",
+        "committedBlob": "417d5f34d1bad1d44519cd5a3232bd31fe8837ef"
+      },
+      {
+        "repository": "Multitool.Shared",
+        "path": "src/Slfx77.Multitool.Media.Processing/Processes/ProcessDiagnosticBuffer.cs",
+        "sha256": "1af8a423999c0f573e4ff9ee4aaf557f8bb5fd4fff487508d3aa7af9cd968558",
+        "committedBlob": "6e7b8833f7baaf17781b73894c569f7f76739edd"
+      },
+      {
+        "repository": "Multitool.Shared",
+        "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessPipeConversionTests.cs",
+        "sha256": "f09b84445be5f6ccfc2021f993f735ba06966758c46ea206783cce3634eb4c25",
+        "committedBlob": "01bb3b391fd906d429644a131a082f2a6a307b56"
+      },
+      {
+        "repository": "NeversoftMultitool",
+        "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/BlendModelExporter.cs",
+        "sha256": "9221d254a4320996f8172e891d6c52d8720d0875bd13c21a4e1e7e08ecb6356f",
+        "committedBlob": "c8619f68e473b6519eaae7f014bae0378aea8b6d"
+      },
+      {
+        "repository": "NeversoftMultitool",
+        "path": "src/NeversoftMultitool/Core/BinaryIO/TransactionalOutputFile.cs",
+        "sha256": "2ee8427fbd32e14d4166571c22d811efe06fff43381b9bf55af186af08f4a4ce",
+        "committedBlob": "3c4212bcb3f4292435bf13128ad21864ea74051d"
+      },
+      {
+        "repository": "NeversoftMultitool",
+        "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DdxCompanionTextureCache.cs",
+        "sha256": "ba6ca528572bf5cc128e66629fb423a3ba876d99cd8b73cd2fc058358fcee782",
+        "committedBlob": "8c08b9130316ad57acc7554d984f66ecd3557888"
+      },
+      {
+        "repository": "NeversoftMultitool",
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/BlendModelExporterOutputTests.cs",
+        "sha256": "c45dee4f02e5dbe4594caede3daafbdf03cfa136617d8fadc260dd833a77bafe",
+        "committedBlob": "776c53a6a277e6810b1c43f9e2f8b20f8ba5bac2"
+      },
+      {
+        "repository": "NeversoftMultitool",
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/BlendModelExporterRetirementTests.cs",
+        "sha256": "13d5885e54f9f7d4517936e4600d6465148f123506e8cab74a2d05f0bf84a263",
+        "committedBlob": "27685cc2a64401dcdef3a0d8d54e2d7004fe5933"
+      },
+      {
+        "repository": "NeversoftMultitool",
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/BlendModelExporterRetirementTestOwner.cs",
+        "sha256": "f3ebef913bcb499eedee0cbfe389787d0714aad9a0cf45910278536201d72e76",
+        "committedBlob": "e960b43892c426d83576a986e6015403a902f767"
+      },
+      {
+        "repository": "NeversoftMultitool",
+        "path": "src/NeversoftMultitool/CLI/MeshExportCliOptions.cs",
+        "sha256": "810688368e74d1ea31948e554cfc8b3674d9742af21a0f347f947ce7edd52a88",
+        "committedBlob": "28f83d300232a52202f0aece45546f905364bb54"
+      },
+      {
+        "repository": "NeversoftMultitool",
+        "path": "src/NeversoftMultitool/CLI/MeshCommand.cs",
+        "sha256": "d034352ad1a17e2efee381689a42cf56e244e6281689ac2e4392af09ea131812",
+        "committedBlob": "40a23110fa76a51fa98146421c8243902aa03f4d"
+      },
+      {
+        "repository": "NeversoftMultitool",
+        "path": "src/NeversoftMultitool/CLI/DdmCommand.cs",
+        "sha256": "83327c40bcdd7bca1178ae7c967e64157f4d1ad1b96b4f5a1217d68dbee95807",
+        "committedBlob": "0b6943c52954cc8e7bf82d61642c0326f927bfca"
+      },
+      {
+        "repository": "NeversoftMultitool",
+        "path": "src/NeversoftMultitool/CLI/Ps2SceneCommand.cs",
+        "sha256": "bcff5fc4fd9c133f1ea034b8611602a867beb674d7d3f889570d61ed9755b729",
+        "committedBlob": "e4e528c0dfb1c2f5f8fdcf7f2bba364ebdb0357e"
+      },
+      {
+        "repository": "NeversoftMultitool",
+        "path": "tests/NeversoftMultitool.Tests/CLI/MeshExportCliRetirementTests.cs",
+        "sha256": "19f418b27a76cf8560d0be74d6f641835b6bc5062123434accabc66a90fec409",
+        "committedBlob": "bf3b857e1e55cabcdcba83506ad16302e99e2400"
+      },
+      {
+        "repository": "NeversoftMultitool",
+        "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabAnimationExporter.cs",
+        "sha256": "e5ae0466d74a221c42a46a9f7c726f3c61ee288ec48895dbe50c752d6e2658ce",
+        "committedBlob": "b7cfd86b33e9fcbe79a7c225b8d549f0beae3499"
+      },
+      {
+        "repository": "NeversoftMultitool",
+        "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml.cs",
+        "sha256": "142dfe379de1c308ca17979766330116a9a4776d2d169f0f7bc6159d9801aa91",
+        "committedBlob": "520125cd0a215e3a946e725b629a8b94af341edd"
+      },
+      {
+        "repository": "NeversoftMultitool",
+        "path": "src/NeversoftMultitool/CLI/SkaCommand.cs",
+        "sha256": "b1edb67bff3c59ea3774fe7b319fa4dec8e5915771de0fb8911a15a7bf46a988",
+        "committedBlob": "e0c29232fb2ee4e0f75dac0be32479f646a72693"
+      },
+      {
+        "repository": "NeversoftMultitool",
+        "path": "src/NeversoftMultitool/CLI/PsxAnimExportRunner.cs",
+        "sha256": "97fd26135708e3c40b5b4b38e611d2bb675a00155dc5864dbfe031ee817a9ad0",
+        "committedBlob": "3f1851c7d8c2fd414bcd27e8002ec31d3d4dd1ff"
+      },
+      {
+        "repository": "NeversoftMultitool",
+        "path": "src/NeversoftMultitool/Program.cs",
+        "sha256": "0d8c080a3098d7755d10b7bd41899a777945aa7d334c65f5dd79885db94b7910",
+        "committedBlob": "309febc88dd5ac47f8eac23baefff5708b9a1008"
+      }
+    ],
+    "locks": {
+      "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\packages.lock.json": "dc0112232d7683d04d69bfcabb890a1a020c473a7476ed6aa2e553bb05720f9e",
+      "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\packages.lock.json": "a3a7e052c43e05f451b61d51cb85977767546225ec66fc4906b1ce4c960a28b4",
+      "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\packages.lock.json": "2bf79dd1f5d5ced8ac4d6fb2412bb7bf37a25adc7564b5325085d645c63ed329",
+      "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\packages.lock.json": "a87bf5fb0fbe52f66776a3a12323c90821bdb2120e12e1dd3d67199f7bba6550",
+      "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\packages.lock.json": "725d91da97e6b3ff65c09aa657351f60bbef3af69661838f5386a3f890627177",
+      "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12.Shaders\\packages.lock.json": "8a7a046fd8208ada32d2b9d186b1452f091765ab5180cd4f92324a9fa4262272",
+      "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\packages.lock.json": "2371232aedfe698f181cd7e3abc36bde2e75e7d1a7249dd180719e848c68d3c2",
+      "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\packages.lock.json": "47602abe44492cf764e3633d9dac1848fe2e8f082fc3ad2638e2f22d7d5d4348",
+      "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\packages.lock.json": "eaac4c9f2c117a74baa2f5da5248035043ba61477849713cd330cc122540da58",
+      "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.DevTools.Tests\\packages.lock.json": "4e5da3380db93c7a6d8363779b6043d7586d036bdb7d54eea7f88f9c09770d28",
+      "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Blender.Tests\\packages.lock.json": "121451e2148623716270213e69561506f4aa2a3e45626c31b7f9fc6fd014a6e6",
+      "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\packages.lock.json": "b911f9a3da002c6aefee8b219da8988daba5a15105aa7f70ef1023e895dda4e4",
+      "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.WinUI.Direct3D12.Tests\\packages.lock.json": "547558885f2d02720def72886b5a41c3ac443b057f422d492f05c368f17b19cc",
+      "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.WinUI.Tests\\packages.lock.json": "c9b49520aef07c34406e3208624c0953d6abefadb2077c067d255b6c3baa17cc",
+      "C:\\dev\\Multitool\\Multitool.Shared\\third_party\\SharpGLTF\\packages.lock.json": "a29c6aa8cfb81874ff8bb78dc369d7416f28c9b8cc47e99592bfc019b20c41eb",
+      "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\packages.lock.json": "ed6cb3ad465aebc0371f2e1add520099e3cead1c07a5dc782d793796f86a09ff",
+      "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.NativeRendering.Sample\\packages.lock.json": "06e6fd422ad8c1951707e060e611e36bc86582a6574d662aebe8b3ec8202135c",
+      "C:\\dev\\Multitool\\Multitool.Shared\\tools\\benchmarks\\Selection\\packages.lock.json": "8a4749c8b68662cf582be4fa46e392ae4a2bebfd5c95c60db3e365106a7013bd",
+      "C:\\dev\\Multitool\\Multitool.Shared\\tools\\validation\\neutral-scene-consumer\\packages.lock.json": "a43748e0dbdf58b4010ac4917cdd7e37d3a9e90011de5428f8a60d608c2471bb",
+      "C:\\dev\\Multitool\\Multitool.Shared\\tools\\validation\\package-consumer\\packages.lock.json": "e23215db27ed745dbed65ef8f33c3c644cfbfdbb32e28063874080a862f134ab",
+      "C:\\dev\\Multitool\\Multitool.Shared\\tools\\validation\\thumbnail-cache-worker\\packages.lock.json": "8a4749c8b68662cf582be4fa46e392ae4a2bebfd5c95c60db3e365106a7013bd",
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\packages.lock.json": "09af5773a40f3173114ccaaef756132bbaf5368c8b8269ddae0cf5b240725fa0",
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\packages.lock.json": "109848538cca160e4c6b43366404120f31c00c22b2263820f065ce9e6a193ebc",
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\research\\gbc\\windows-level-route-oracle\\packages.lock.json": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a",
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\validation\\video-browser-retirement-probe\\packages.lock.json": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d"
+    },
+    "artifacts": [
+      {
+        "repository": "NeversoftMultitool",
+        "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+        "bytes": 32177664,
+        "sha256": "24b579c4381cd73e876b2e3ec95bc31ccc3f18569dd21fdaf7dadbf79136c117"
+      },
+      {
+        "repository": "NeversoftMultitool",
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+        "bytes": 33608192,
+        "sha256": "5cc3f91719a24b613b7c49c405e2f58f55513bfd03addc738318b8502a81d8d4"
+      },
+      {
+        "repository": "NeversoftMultitool",
+        "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+        "bytes": 10803712,
+        "sha256": "12d07997abc01a12dc12743c3cb5ba7038fa42346887bf8350e004cc4bbf2ec7"
+      },
+      {
+        "repository": "NeversoftMultitool",
+        "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/bin/x64/Release/net10.0/Slfx77.Multitool.Media.Processing.dll",
+        "bytes": 117248,
+        "sha256": "7a5e50021fa706c7a4f1700ff7dd77acb29275d9d4b89f89f7de798f482f3e7b"
+      },
+      {
+        "repository": "Multitool.Shared",
+        "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.dll",
+        "bytes": 3664896,
+        "sha256": "3eebc92f6f69876373b11bb412767c4a20610e511320179c3c8ef4f7f25a8463"
+      }
+    ],
+    "binding": "Frozen actual compiled inputs match current committed blobs; exact recorded and clean working submodule match. Candidate builds precede documentation-only application checkpoint."
+  },
+  "implementation": "The existing StreamingMediaProcess owns streamed stdin, bounded stdout/stderr diagnostics and producer/readers. NMT reuses it and its existing owning output transaction; process and diagnostics drain before stage/prepared inputs/source leases. Failed retirement reaches existing command/workflow owners. Animation pane teardown defers the selected-source Completion wait until export retirement succeeds.",
+  "compatibility": "Legacy package/importer, helper discovery, literal arguments, .tmp.blend stages, CLI fields/defaults/help, rigs/payloads and accounting remain. Ordinary failures clean stages; pending owners retain prerequisites. The existing non-Blender transaction keeps its original exception precedence.",
+  "gates": [
+    {
+      "phase": "shared-build",
+      "arguments": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\tools\\scripts\\build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "tests/Slfx77.Multitool.Media.Tests/Slfx77.Multitool.Media.Tests.csproj",
+        "-Framework",
+        "net10.0",
+        "-Property",
+        "RestoreLockedMode=true",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 216.97729629999958,
+      "warnings": 687,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peer": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "773615e1281346a6d5b2c23a5811de3ba2a4f6724416827a14321fc6f3fb5727"
+    },
+    {
+      "phase": "shared-tests",
+      "arguments": [
+        "dotnet",
+        "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.dll",
+        "--filter-class",
+        "Slfx77.Multitool.Media.Tests.Processes.MediaProcessPipeConversionTests",
+        "Slfx77.Multitool.Media.Tests.Processes.MediaProcessOwnedRunnerTests",
+        "Slfx77.Multitool.Media.Tests.Processes.StreamingMediaProcessInputTests",
+        "Slfx77.Multitool.Media.Tests.Processes.MediaProcessRunnerTests",
+        "Slfx77.Multitool.Media.Tests.Processes.StreamingMediaProcessTests",
+        "--explicit",
+        "on",
+        "--parallel",
+        "none",
+        "--timeout",
+        "10m",
+        "--progress",
+        "off",
+        "--no-ansi",
+        "--minimum-expected-tests",
+        "30",
+        "--report-xunit-ctrf",
+        "--report-xunit-ctrf-filename",
+        "shared-tests.ctrf.json",
+        "--results-directory",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-blender-lifecycle-20261011"
+      ],
+      "exitCode": 5,
+      "seconds": 2.8691097000264563,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peer": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "42fab1e36ececf812117c8b0298181e69e0ae479067c0f1b21fd1cd30e8d9c96"
+    },
+    {
+      "phase": "shared-tests-final",
+      "arguments": [
+        "dotnet",
+        "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.dll",
+        "--filter-class",
+        "Slfx77.Multitool.Media.Tests.Processes.MediaProcessPipeConversionTests",
+        "Slfx77.Multitool.Media.Tests.Processes.MediaProcessOwnedRunnerTests",
+        "Slfx77.Multitool.Media.Tests.Processes.StreamingMediaProcessInputTests",
+        "Slfx77.Multitool.Media.Tests.Processes.MediaProcessRunnerTests",
+        "Slfx77.Multitool.Media.Tests.Processes.StreamingMediaProcessTests",
+        "--explicit",
+        "on",
+        "--parallel",
+        "none",
+        "--timeout",
+        "10m",
+        "--no-ansi",
+        "--minimum-expected-tests",
+        "30",
+        "--results-directory",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-blender-lifecycle-20261011",
+        "--report-xunit-trx",
+        "--report-xunit-trx-filename",
+        "shared-tests-final.trx"
+      ],
+      "exitCode": 0,
+      "seconds": 83.7170543000102,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peer": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "b4be5cafebff0cdd08438e38b3a6dc3d2d478642b4633ead5cb2e2d35cd9ecec"
+    },
+    {
+      "phase": "nmt-build",
+      "arguments": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Framework",
+        "net10.0",
+        "-Property",
+        "RestoreLockedMode=true",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 564.077858500008,
+      "warnings": 1362,
+      "errors": 0,
+      "scopedDiagnostics": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Mesh\\Conversion\\BlendModelExporterRetirementTests.cs(78,27): warning CA1859: Change type of variable 'retained' from 'System.IAsyncDisposable?' to 'Slfx77.Multitool.Core.Media.MediaInputOwner?' for improved performance (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1859) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Mesh\\Conversion\\BlendModelExporterRetirementTests.cs(151,27): warning CA1859: Change type of variable 'retained' from 'System.IAsyncDisposable?' to 'Slfx77.Multitool.Core.Media.MediaInputOwner?' for improved performance (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1859) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]"
+      ],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peer": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "c472e8194608a26c9c3a1dd11718663ff2ddca8072ab55d6b1ad5ed78ec762f1"
+    },
+    {
+      "phase": "nmt-tests-build-final",
+      "arguments": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Framework",
+        "net10.0",
+        "-Property",
+        "RestoreLockedMode=true;BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 227.5779654000071,
+      "warnings": 620,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peer": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "fc9fd7af2e890252eabf8b64709a94437c5aac90dd57e27f1233d65e5fd197e3"
+    },
+    {
+      "phase": "nmt-tests",
+      "arguments": [
+        "dotnet",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.BlendModelExporterOutputTests",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.BlendModelExporterRetirementTests",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.ModelExportServiceTests",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.MeshConversionBatchOperationTests",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdxCompanionTextureCacheTests",
+        "NeversoftMultitool.Tests.Core.BinaryIO.TransactionalOutputRetirementTests",
+        "NeversoftMultitool.Tests.CLI.MeshExportCliRetirementTests",
+        "NeversoftMultitool.Tests.CLI.MeshExportCliOptionsTests",
+        "NeversoftMultitool.Tests.CLI.MeshCommandTests",
+        "NeversoftMultitool.Tests.CLI.DdmCommandTests",
+        "NeversoftMultitool.Tests.CLI.Ps2SceneCommandTests",
+        "NeversoftMultitool.Tests.CLI.SkaCommandTests",
+        "NeversoftMultitool.Tests.CLI.PsxAnimCommandTests",
+        "--explicit",
+        "on",
+        "--parallel",
+        "none",
+        "--timeout",
+        "10m",
+        "--progress",
+        "off",
+        "--no-ansi",
+        "--minimum-expected-tests",
+        "30",
+        "--report-xunit-ctrf",
+        "--report-xunit-ctrf-filename",
+        "nmt-tests.ctrf.json",
+        "--results-directory",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-blender-lifecycle-20261011"
+      ],
+      "exitCode": 2,
+      "seconds": 44.5577560000238,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peer": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "0bd9a66cf8d2d29d104f03ec4a694114e6c2f6812db1e70798929eae5f1b020d"
+    },
+    {
+      "phase": "nmt-portable-repair",
+      "arguments": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Development",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Framework",
+        "net10.0",
+        "-Property",
+        "RestoreLockedMode=true;BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 1,
+      "seconds": 7.63850459997775,
+      "warnings": 0,
+      "errors": 1,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peer": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "fb805f0b4ab74b15ffcde3b2d4845749b432f49da5568198b993629a637592e9"
+    },
+    {
+      "phase": "nmt-portable-repair-final",
+      "arguments": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Framework",
+        "net10.0",
+        "-Property",
+        "RestoreLockedMode=true;BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 326.392457799986,
+      "warnings": 312,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peer": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "8d58519f77f79690dee8c3f4c6106e4e758c907fc9ef3d5929791f168970bd44"
+    },
+    {
+      "phase": "nmt-tests-bind-repair",
+      "arguments": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Framework",
+        "net10.0",
+        "-Property",
+        "RestoreLockedMode=true;BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 13.261707299971022,
+      "warnings": 5,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peer": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "ee2a768603be175516750acbe1664ab8d824cf8c211466831afaed8d7c8f9a66"
+    },
+    {
+      "phase": "nmt-tests-final",
+      "arguments": [
+        "dotnet",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.BlendModelExporterOutputTests",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.BlendModelExporterRetirementTests",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.ModelExportServiceTests",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.MeshConversionBatchOperationTests",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdxCompanionTextureCacheTests",
+        "NeversoftMultitool.Tests.Core.BinaryIO.TransactionalOutputRetirementTests",
+        "NeversoftMultitool.Tests.CLI.MeshExportCliRetirementTests",
+        "NeversoftMultitool.Tests.CLI.MeshExportCliOptionsTests",
+        "NeversoftMultitool.Tests.CLI.MeshCommandTests",
+        "NeversoftMultitool.Tests.CLI.DdmCommandTests",
+        "NeversoftMultitool.Tests.CLI.Ps2SceneCommandTests",
+        "NeversoftMultitool.Tests.CLI.SkaCommandTests",
+        "NeversoftMultitool.Tests.CLI.PsxAnimCommandTests",
+        "--explicit",
+        "on",
+        "--parallel",
+        "none",
+        "--timeout",
+        "10m",
+        "--progress",
+        "off",
+        "--no-ansi",
+        "--minimum-expected-tests",
+        "30",
+        "--report-xunit-ctrf",
+        "--report-xunit-ctrf-filename",
+        "nmt-tests-final.ctrf.json",
+        "--results-directory",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-blender-lifecycle-20261011"
+      ],
+      "exitCode": 0,
+      "seconds": 53.70035200001439,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peer": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "ba20d2da88d24cfb584e2ce7d40583df624ea1e6970f51fa624eb74d4a60ad39"
+    },
+    {
+      "phase": "windows",
+      "arguments": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64;RestoreLockedMode=true;BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 1,
+      "seconds": 286.61563660000684,
+      "warnings": 1,
+      "errors": 393,
+      "scopedDiagnostics": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Mesh\\Conversion\\BlendModelExporter.cs(137,41): error CS0117: 'MediaProcessRunner' does not contain a definition for 'RunOwnedWithInputAsync' [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]"
+      ],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peer": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "2a55a7b76ef72b7b336f51a90559495f5224777acc0ed3f89f380437e1a37096"
+    },
+    {
+      "phase": "windows-processing-ref",
+      "arguments": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/Slfx77.Multitool.Media.Processing.csproj",
+        "-Framework",
+        "net10.0",
+        "-Property",
+        "Platform=x64;RestoreLockedMode=true;BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 237.40368230000604,
+      "warnings": 3,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peer": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "557886a78219c145f24837c4eba17b47b34f0e2eaeb5d93cac739a3cf387931e"
+    },
+    {
+      "phase": "windows-final",
+      "arguments": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64;RestoreLockedMode=true;BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 530.4572877000319,
+      "warnings": 332,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peer": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "42e25566898e2228dc565a584742f320b7db13b8aa80950ad8f9670b3aa364af"
+    }
+  ],
+  "tests": {
+    "shared": {
+      "total": "52",
+      "executed": "52",
+      "passed": "52",
+      "failed": "0",
+      "error": "0",
+      "timeout": "0",
+      "aborted": "0",
+      "inconclusive": "0",
+      "passedButRunAborted": "0",
+      "notRunnable": "0",
+      "notExecuted": "0",
+      "disconnected": "0",
+      "warning": "0",
+      "completed": "0",
+      "inProgress": "0",
+      "pending": "0"
+    },
+    "nmt": {
+      "tests": 95,
+      "passed": 95,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791773748618,
+      "stop": 1791773796648
+    },
+    "newSharedCases": 7,
+    "newNmtCases": 10,
+    "configuredBlenderSmoke": "Original Blender 5.1 test included in final 95/95 cohort, no separate rerun",
+    "unchangedRegression": "Existing locked-stage test is byte-identical; its initial failure drove the narrow transaction-profile repair."
+  },
+  "initialFailures": [
+    "Shared runner arguments invalid before tests; corrected runner passed without rebuild.",
+    "NMT initial 94/95 detected changed locked-stage exception precedence; unchanged regression passes after new extension-only preservation.",
+    "Attempted Development/no-restore repair lacked that profile assets and failed before compile; returned to matching Full profile.",
+    "Windows app-only build resolved stale x64 Processing DLL, missing new method, followed by 393 XAML cascades. Built the actual x64 Processing reference then final Windows passed."
+  ],
+  "warningDelta": {
+    "initialPortable": 1362,
+    "previousCachedGraph": 927,
+    "nmtProductionUnchanged": 307,
+    "previouslyUnemittedSharedImported": 433,
+    "newTestFindingsRepaired": 2,
+    "newImportedSharpGLTFFindings": 41,
+    "exception": "Only the already documented exact 17 upstream warnings retain their exception; 41 newly emitted imported findings do not expand it. Global debt remains open."
+  },
+  "cli": {
+    "cases": [
+      {
+        "platform": "portable",
+        "artifact": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+        "artifactSha256": "24b579c4381cd73e876b2e3ec95bc31ccc3f18569dd21fdaf7dadbf79136c117",
+        "cases": [
+          {
+            "arguments": [
+              "--no-gui",
+              "--help"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 12484,
+            "stdoutSha256": "6540cf69c0ab89fa395c644b11097b34548297379bf84eab83f623265dfad0a0",
+            "stderrBytes": 0,
+            "unchangedHelp": true
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 10311,
+            "stdoutSha256": "7db3d0a397703dabb34c7abe1f9b3899e91b0b6dc26fb0dc36ea67f00581752a",
+            "stderrBytes": 0,
+            "report": {
+              "schemaVersion": 1,
+              "operations": [
+                {
+                  "id": "archive.extract.bon",
+                  "displayNameKey": "Archive.Extract.Bon",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.compressed-pre",
+                  "displayNameKey": "Archive.Extract.CompressedPre",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.cut",
+                  "displayNameKey": "Archive.Extract.Cut",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.ddx",
+                  "displayNameKey": "Archive.Extract.Ddx",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.dtrz",
+                  "displayNameKey": "Archive.Extract.Dtrz",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.gba",
+                  "displayNameKey": "Archive.Extract.Gba",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.gob",
+                  "displayNameKey": "Archive.Extract.Gob",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "gfc-companion"
+                  ]
+                },
+                {
+                  "id": "archive.extract.j2me-resource",
+                  "displayNameKey": "Archive.Extract.J2meResource",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.jamdat",
+                  "displayNameKey": "Archive.Extract.Jamdat",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.jar",
+                  "displayNameKey": "Archive.Extract.Jar",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.n64",
+                  "displayNameKey": "Archive.Extract.N64",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.nds",
+                  "displayNameKey": "Archive.Extract.Nds",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.pkr",
+                  "displayNameKey": "Archive.Extract.Pkr",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.pre",
+                  "displayNameKey": "Archive.Extract.Pre",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.wad",
+                  "displayNameKey": "Archive.Extract.Wad",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "hed-companion"
+                  ]
+                },
+                {
+                  "id": "archive.extract.zip",
+                  "displayNameKey": "Archive.Extract.Zip",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.zodiac",
+                  "displayNameKey": "Archive.Extract.Zodiac",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.adx",
+                  "displayNameKey": "Audio.Convert.ADX",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.dsp",
+                  "displayNameKey": "Audio.Convert.DSP",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.hwas",
+                  "displayNameKey": "Audio.Convert.HWAS",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.kat",
+                  "displayNameKey": "Audio.Convert.KAT",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.kvag",
+                  "displayNameKey": "Audio.Convert.KVAG",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.ota",
+                  "displayNameKey": "Audio.Convert.OTA",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.pcm",
+                  "displayNameKey": "Audio.Convert.PCM",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.pss",
+                  "displayNameKey": "Audio.Convert.PSS",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.seq",
+                  "displayNameKey": "Audio.Convert.SEQ",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "vab-companion"
+                  ]
+                },
+                {
+                  "id": "audio.convert.smaf",
+                  "displayNameKey": "Audio.Convert.SMAF",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.snd",
+                  "displayNameKey": "Audio.Convert.SND",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.strm",
+                  "displayNameKey": "Audio.Convert.STRM",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.swav",
+                  "displayNameKey": "Audio.Convert.SWAV",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.vab",
+                  "displayNameKey": "Audio.Convert.VAB",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.vag",
+                  "displayNameKey": "Audio.Convert.VAG",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.xa",
+                  "displayNameKey": "Audio.Convert.XA",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.zodiac-sfx",
+                  "displayNameKey": "Audio.Convert.ZodiacSfx",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.copy.wav",
+                  "displayNameKey": "Audio.Copy.WAV",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "bitmap.convert",
+                  "displayNameKey": "Bitmap.Convert",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "model.export.blend",
+                  "displayNameKey": "Model.Export.Blend",
+                  "mediaKinds": [
+                    "model"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "blender"
+                  ]
+                },
+                {
+                  "id": "model.export.both",
+                  "displayNameKey": "Model.Export.Both",
+                  "mediaKinds": [
+                    "model"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "blender"
+                  ]
+                },
+                {
+                  "id": "model.export.gba-clip.blend",
+                  "displayNameKey": "Model.Export.GbaClip.Blend",
+                  "mediaKinds": [
+                    "model"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "blender"
+                  ]
+                },
+                {
+                  "id": "model.export.gba-clip.both",
+                  "displayNameKey": "Model.Export.GbaClip.Both",
+                  "mediaKinds": [
+                    "model"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "blender"
+                  ]
+                },
+                {
+                  "id": "model.export.gba-clip.glb",
+                  "displayNameKey": "Model.Export.GbaClip.Glb",
+                  "mediaKinds": [
+                    "model"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "model.export.gba-clips.blend",
+                  "displayNameKey": "Model.Export.GbaClips.Blend",
+                  "mediaKinds": [
+                    "model"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "blender"
+                  ]
+                },
+                {
+                  "id": "model.export.gba-clips.both",
+                  "displayNameKey": "Model.Export.GbaClips.Both",
+                  "mediaKinds": [
+                    "model"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "blender"
+                  ]
+                },
+                {
+                  "id": "model.export.gba-clips.glb",
+                  "displayNameKey": "Model.Export.GbaClips.Glb",
+                  "mediaKinds": [
+                    "model"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "model.export.glb",
+                  "displayNameKey": "Model.Export.Glb",
+                  "mediaKinds": [
+                    "model"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "script.export",
+                  "displayNameKey": "Script.Export",
+                  "mediaKinds": [
+                    "script"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "script.export.batch",
+                  "displayNameKey": "Script.ExportBatch",
+                  "mediaKinds": [
+                    "script"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.fnt",
+                  "displayNameKey": "Texture.Extract.Fnt",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.gba-image",
+                  "displayNameKey": "Texture.Extract.GbaImage",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.gbc-images",
+                  "displayNameKey": "Texture.Extract.GbcImages",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.infospace-images",
+                  "displayNameKey": "Texture.Extract.InfospaceImages",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.n64-tex",
+                  "displayNameKey": "Texture.Extract.N64Tex",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.nds-texture-bank",
+                  "displayNameKey": "Texture.Extract.NdsTextureBank",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "nds-texture-companions"
+                  ]
+                },
+                {
+                  "id": "texture.extract.ngc-tex",
+                  "displayNameKey": "Texture.Extract.NgcTex",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.ps2-tex",
+                  "displayNameKey": "Texture.Extract.Ps2Tex",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.ps3-img",
+                  "displayNameKey": "Texture.Extract.Ps3Img",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "ps3-vram-companion"
+                  ]
+                },
+                {
+                  "id": "texture.extract.psx",
+                  "displayNameKey": "Texture.Extract.Psx",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.pvr",
+                  "displayNameKey": "Texture.Extract.Pvr",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.standard-image",
+                  "displayNameKey": "Texture.Extract.StandardImage",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.thps4-pc-dat-img",
+                  "displayNameKey": "Texture.Extract.Thps4PcDatImg",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.xbx-img",
+                  "displayNameKey": "Texture.Extract.XbxImg",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.xbx-tex",
+                  "displayNameKey": "Texture.Extract.XbxTex",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "video.convert.batch",
+                  "displayNameKey": "Video.Convert",
+                  "mediaKinds": [
+                    "video"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "ffmpeg"
+                  ]
+                }
+              ]
+            },
+            "all63DescriptorsPreserved": true
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities",
+              "--help"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 275,
+            "stdoutSha256": "3cd68b8b02f6ed09c322a624682a26a400eff95c5af15bf3577643b960fa6a56",
+            "stderrBytes": 0,
+            "unchangedHelp": true
+          }
+        ]
+      },
+      {
+        "platform": "windows",
+        "artifact": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+        "artifactSha256": "5cc3f91719a24b613b7c49c405e2f58f55513bfd03addc738318b8502a81d8d4",
+        "cases": [
+          {
+            "arguments": [
+              "--no-gui",
+              "--help"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 12484,
+            "stdoutSha256": "6540cf69c0ab89fa395c644b11097b34548297379bf84eab83f623265dfad0a0",
+            "stderrBytes": 0,
+            "unchangedHelp": true
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 10311,
+            "stdoutSha256": "7db3d0a397703dabb34c7abe1f9b3899e91b0b6dc26fb0dc36ea67f00581752a",
+            "stderrBytes": 0,
+            "report": {
+              "schemaVersion": 1,
+              "operations": [
+                {
+                  "id": "archive.extract.bon",
+                  "displayNameKey": "Archive.Extract.Bon",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.compressed-pre",
+                  "displayNameKey": "Archive.Extract.CompressedPre",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.cut",
+                  "displayNameKey": "Archive.Extract.Cut",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.ddx",
+                  "displayNameKey": "Archive.Extract.Ddx",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.dtrz",
+                  "displayNameKey": "Archive.Extract.Dtrz",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.gba",
+                  "displayNameKey": "Archive.Extract.Gba",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.gob",
+                  "displayNameKey": "Archive.Extract.Gob",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "gfc-companion"
+                  ]
+                },
+                {
+                  "id": "archive.extract.j2me-resource",
+                  "displayNameKey": "Archive.Extract.J2meResource",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.jamdat",
+                  "displayNameKey": "Archive.Extract.Jamdat",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.jar",
+                  "displayNameKey": "Archive.Extract.Jar",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.n64",
+                  "displayNameKey": "Archive.Extract.N64",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.nds",
+                  "displayNameKey": "Archive.Extract.Nds",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.pkr",
+                  "displayNameKey": "Archive.Extract.Pkr",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.pre",
+                  "displayNameKey": "Archive.Extract.Pre",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.wad",
+                  "displayNameKey": "Archive.Extract.Wad",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "hed-companion"
+                  ]
+                },
+                {
+                  "id": "archive.extract.zip",
+                  "displayNameKey": "Archive.Extract.Zip",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.zodiac",
+                  "displayNameKey": "Archive.Extract.Zodiac",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.adx",
+                  "displayNameKey": "Audio.Convert.ADX",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.dsp",
+                  "displayNameKey": "Audio.Convert.DSP",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.hwas",
+                  "displayNameKey": "Audio.Convert.HWAS",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.kat",
+                  "displayNameKey": "Audio.Convert.KAT",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.kvag",
+                  "displayNameKey": "Audio.Convert.KVAG",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.ota",
+                  "displayNameKey": "Audio.Convert.OTA",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.pcm",
+                  "displayNameKey": "Audio.Convert.PCM",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.pss",
+                  "displayNameKey": "Audio.Convert.PSS",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.seq",
+                  "displayNameKey": "Audio.Convert.SEQ",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "vab-companion"
+                  ]
+                },
+                {
+                  "id": "audio.convert.smaf",
+                  "displayNameKey": "Audio.Convert.SMAF",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.snd",
+                  "displayNameKey": "Audio.Convert.SND",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.strm",
+                  "displayNameKey": "Audio.Convert.STRM",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.swav",
+                  "displayNameKey": "Audio.Convert.SWAV",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.vab",
+                  "displayNameKey": "Audio.Convert.VAB",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.vag",
+                  "displayNameKey": "Audio.Convert.VAG",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.xa",
+                  "displayNameKey": "Audio.Convert.XA",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.zodiac-sfx",
+                  "displayNameKey": "Audio.Convert.ZodiacSfx",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.copy.wav",
+                  "displayNameKey": "Audio.Copy.WAV",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "bitmap.convert",
+                  "displayNameKey": "Bitmap.Convert",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "model.export.blend",
+                  "displayNameKey": "Model.Export.Blend",
+                  "mediaKinds": [
+                    "model"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "blender"
+                  ]
+                },
+                {
+                  "id": "model.export.both",
+                  "displayNameKey": "Model.Export.Both",
+                  "mediaKinds": [
+                    "model"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "blender"
+                  ]
+                },
+                {
+                  "id": "model.export.gba-clip.blend",
+                  "displayNameKey": "Model.Export.GbaClip.Blend",
+                  "mediaKinds": [
+                    "model"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "blender"
+                  ]
+                },
+                {
+                  "id": "model.export.gba-clip.both",
+                  "displayNameKey": "Model.Export.GbaClip.Both",
+                  "mediaKinds": [
+                    "model"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "blender"
+                  ]
+                },
+                {
+                  "id": "model.export.gba-clip.glb",
+                  "displayNameKey": "Model.Export.GbaClip.Glb",
+                  "mediaKinds": [
+                    "model"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "model.export.gba-clips.blend",
+                  "displayNameKey": "Model.Export.GbaClips.Blend",
+                  "mediaKinds": [
+                    "model"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "blender"
+                  ]
+                },
+                {
+                  "id": "model.export.gba-clips.both",
+                  "displayNameKey": "Model.Export.GbaClips.Both",
+                  "mediaKinds": [
+                    "model"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "blender"
+                  ]
+                },
+                {
+                  "id": "model.export.gba-clips.glb",
+                  "displayNameKey": "Model.Export.GbaClips.Glb",
+                  "mediaKinds": [
+                    "model"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "model.export.glb",
+                  "displayNameKey": "Model.Export.Glb",
+                  "mediaKinds": [
+                    "model"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "script.export",
+                  "displayNameKey": "Script.Export",
+                  "mediaKinds": [
+                    "script"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "script.export.batch",
+                  "displayNameKey": "Script.ExportBatch",
+                  "mediaKinds": [
+                    "script"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.fnt",
+                  "displayNameKey": "Texture.Extract.Fnt",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.gba-image",
+                  "displayNameKey": "Texture.Extract.GbaImage",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.gbc-images",
+                  "displayNameKey": "Texture.Extract.GbcImages",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.infospace-images",
+                  "displayNameKey": "Texture.Extract.InfospaceImages",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.n64-tex",
+                  "displayNameKey": "Texture.Extract.N64Tex",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.nds-texture-bank",
+                  "displayNameKey": "Texture.Extract.NdsTextureBank",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "nds-texture-companions"
+                  ]
+                },
+                {
+                  "id": "texture.extract.ngc-tex",
+                  "displayNameKey": "Texture.Extract.NgcTex",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.ps2-tex",
+                  "displayNameKey": "Texture.Extract.Ps2Tex",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.ps3-img",
+                  "displayNameKey": "Texture.Extract.Ps3Img",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "ps3-vram-companion"
+                  ]
+                },
+                {
+                  "id": "texture.extract.psx",
+                  "displayNameKey": "Texture.Extract.Psx",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.pvr",
+                  "displayNameKey": "Texture.Extract.Pvr",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.standard-image",
+                  "displayNameKey": "Texture.Extract.StandardImage",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.thps4-pc-dat-img",
+                  "displayNameKey": "Texture.Extract.Thps4PcDatImg",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.xbx-img",
+                  "displayNameKey": "Texture.Extract.XbxImg",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.xbx-tex",
+                  "displayNameKey": "Texture.Extract.XbxTex",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "video.convert.batch",
+                  "displayNameKey": "Video.Convert",
+                  "mediaKinds": [
+                    "video"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "ffmpeg"
+                  ]
+                }
+              ]
+            },
+            "all63DescriptorsPreserved": true
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities",
+              "--help"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 275,
+            "stdoutSha256": "3cd68b8b02f6ed09c322a624682a26a400eff95c5af15bf3577643b960fa6a56",
+            "stderrBytes": 0,
+            "unchangedHelp": true
+          }
+        ]
+      }
+    ],
+    "desktopInteraction": false,
+    "publication": false
+  },
+  "realWindowsConversion": {
+    "arguments": [
+      "dotnet",
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+      "--no-gui",
+      "mesh",
+      "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend\\bboombox.DDM",
+      "-o",
+      "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-blender-lifecycle-20261011\\real-ddm-windows",
+      "--format",
+      "both",
+      "--blender-helper",
+      "C:/Program Files/Blender Foundation/Blender 5.1/blender.exe"
+    ],
+    "exitCode": 0,
+    "seconds": 21.78178849996766,
+    "source": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend\\bboombox.DDM",
+    "sourceSha256": "cc7d4bd98dda52cb6f5788148597bc40ee1d2e8339036c70531e137725563e02",
+    "sourceUnchanged": true,
+    "artifactSha256": "5cc3f91719a24b613b7c49c405e2f58f55513bfd03addc738318b8502a81d8d4",
+    "outputs": [
+      {
+        "name": "bboombox.blend",
+        "bytes": 1163148,
+        "sha256": "73476977a63265b1b514a2fb0340d2270f03a77f68728285fee401238e881b0e"
+      },
+      {
+        "name": "bboombox.glb",
+        "bytes": 842812,
+        "sha256": "0941bea192b2e4dce9bce2df986c13cd9522ba0bf9a2dcd6f3faeccae18ea175"
+      }
+    ],
+    "desktopInteraction": false,
+    "nativeRenderedEvidence": false,
+    "interpretation": "Real Windows legacy-package conversion confirms new process bridge/target payload, not full visual or animation fidelity."
+  },
+  "winuiReview": {
+    "skill": "winui-code-review",
+    "timing": "After successful Windows compilation, before application commit",
+    "result": "No introduced Error or Warning in the changed GUI lifecycle paths",
+    "files": [
+      {
+        "repository": "NeversoftMultitool",
+        "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabAnimationExporter.cs",
+        "sha256": "e5ae0466d74a221c42a46a9f7c726f3c61ee288ec48895dbe50c752d6e2658ce",
+        "committedBlob": "b7cfd86b33e9fcbe79a7c225b8d549f0beae3499"
+      },
+      {
+        "repository": "NeversoftMultitool",
+        "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml.cs",
+        "sha256": "142dfe379de1c308ca17979766330116a9a4776d2d169f0f7bc6159d9801aa91",
+        "committedBlob": "520125cd0a215e3a946e725b629a8b94af341edd"
+      }
+    ],
+    "scope": "Existing worker scheduling, marked failure capture before normalization, process/stage/input/selected-source retirement order, retryable deferred animation teardown; no new XAML/control/binding or style changes.",
+    "open": "Native picker cancellation/close, source replacement during export, failed-cleanup shutdown/retry, focus and language interaction."
+  },
+  "preservation": {
+    "sharedIndex": true,
+    "nmtIndex": true,
+    "sharedReadme": true,
+    "nmtReadme": true,
+    "peerSuffix": true,
+    "cleanSubmodule": true,
+    "workingPin": true,
+    "frozenInputs": true,
+    "locks": true
+  },
+  "logRetention": {
+    "logs": [
+      {
+        "path": "shared-build.log",
+        "bytes": 425841,
+        "sha256": "773615e1281346a6d5b2c23a5811de3ba2a4f6724416827a14321fc6f3fb5727",
+        "compressedBytes": 22931
+      },
+      {
+        "path": "shared-build.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "compressedBytes": 20
+      },
+      {
+        "path": "shared-tests.log",
+        "bytes": 13859,
+        "sha256": "42fab1e36ececf812117c8b0298181e69e0ae479067c0f1b21fd1cd30e8d9c96",
+        "compressedBytes": 3479
+      },
+      {
+        "path": "shared-tests.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "compressedBytes": 20
+      },
+      {
+        "path": "shared-tests-final.log",
+        "bytes": 5614,
+        "sha256": "b4be5cafebff0cdd08438e38b3a6dc3d2d478642b4633ead5cb2e2d35cd9ecec",
+        "compressedBytes": 1241
+      },
+      {
+        "path": "shared-tests-final.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "compressedBytes": 20
+      },
+      {
+        "path": "nmt-build.log",
+        "bytes": 1038013,
+        "sha256": "c472e8194608a26c9c3a1dd11718663ff2ddca8072ab55d6b1ad5ed78ec762f1",
+        "compressedBytes": 40226
+      },
+      {
+        "path": "nmt-build.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "compressedBytes": 20
+      },
+      {
+        "path": "nmt-tests-build-final.log",
+        "bytes": 499703,
+        "sha256": "fc9fd7af2e890252eabf8b64709a94437c5aac90dd57e27f1233d65e5fd197e3",
+        "compressedBytes": 14560
+      },
+      {
+        "path": "nmt-tests-build-final.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "compressedBytes": 20
+      },
+      {
+        "path": "nmt-tests.log",
+        "bytes": 5307,
+        "sha256": "0bd9a66cf8d2d29d104f03ec4a694114e6c2f6812db1e70798929eae5f1b020d",
+        "compressedBytes": 1531
+      },
+      {
+        "path": "nmt-tests.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "compressedBytes": 20
+      },
+      {
+        "path": "nmt-portable-repair.log",
+        "bytes": 1414,
+        "sha256": "fb805f0b4ab74b15ffcde3b2d4845749b432f49da5568198b993629a637592e9",
+        "compressedBytes": 548
+      },
+      {
+        "path": "nmt-portable-repair.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "compressedBytes": 20
+      },
+      {
+        "path": "nmt-portable-repair-final.log",
+        "bytes": 244961,
+        "sha256": "8d58519f77f79690dee8c3f4c6106e4e758c907fc9ef3d5929791f168970bd44",
+        "compressedBytes": 10340
+      },
+      {
+        "path": "nmt-portable-repair-final.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "compressedBytes": 20
+      },
+      {
+        "path": "nmt-tests-bind-repair.log",
+        "bytes": 3389,
+        "sha256": "ee2a768603be175516750acbe1664ab8d824cf8c211466831afaed8d7c8f9a66",
+        "compressedBytes": 627
+      },
+      {
+        "path": "nmt-tests-bind-repair.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "compressedBytes": 20
+      },
+      {
+        "path": "nmt-tests-final.log",
+        "bytes": 3048,
+        "sha256": "ba20d2da88d24cfb584e2ce7d40583df624ea1e6970f51fa624eb74d4a60ad39",
+        "compressedBytes": 1057
+      },
+      {
+        "path": "nmt-tests-final.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "compressedBytes": 20
+      },
+      {
+        "path": "windows.log",
+        "bytes": 256147,
+        "sha256": "2a55a7b76ef72b7b336f51a90559495f5224777acc0ed3f89f380437e1a37096",
+        "compressedBytes": 7271
+      },
+      {
+        "path": "windows.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "compressedBytes": 20
+      },
+      {
+        "path": "windows-processing-ref.log",
+        "sha256": "557886a78219c145f24837c4eba17b47b34f0e2eaeb5d93cac739a3cf387931e",
+        "originalBytes": 3038,
+        "retainedBytes": 620
+      },
+      {
+        "path": "windows-processing-ref.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "originalBytes": 0,
+        "retainedBytes": 20
+      },
+      {
+        "path": "windows-final.log",
+        "sha256": "42e25566898e2228dc565a584742f320b7db13b8aa80950ad8f9670b3aa364af",
+        "originalBytes": 241016,
+        "retainedBytes": 9018
+      },
+      {
+        "path": "windows-final.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "originalBytes": 0,
+        "retainedBytes": 20
+      },
+      {
+        "path": "real-ddm-windows.log",
+        "sha256": "02834f14177291d395eb5e23697e9ca73d82f82367a287d8a4160a54497c3562",
+        "originalBytes": 879,
+        "retainedBytes": 318
+      },
+      {
+        "path": "real-ddm-windows.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "originalBytes": 0,
+        "retainedBytes": 20
+      }
+    ],
+    "originalBytes": 2742229,
+    "retainedBytes": 114047,
+    "openBuild": null,
+    "payloadCopies": 0,
+    "purposefulOutputs": "Two real-model outputs retained for next saved-file writer parity, not build payload copies."
+  },
+  "openAcceptance": [
+    "Native GUI export, picker, replacement, cancellation and retirement retry",
+    "Modern Shared writer/package/importer adoption and real saved-file parity",
+    "Advanced animation/material/renderer fidelity and additional companion alias protection",
+    "Clean recursive builds, final publishes, Linux/macOS, global diagnostics/graphs/callable coverage and licensing"
+  ],
+  "next": "Strictly admitted ordinary static-DDM adapter into Shared ModelBlendWriter/versioned package/importer. Preserve specialized PSX/PS2/PSP and unsupported DDM paths; faults do not silently fall back.",
+  "programComplete": false,
+  "desktopInteraction": false,
+  "publicPublication": false
+}

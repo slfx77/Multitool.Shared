@@ -57,6 +57,13 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     private bool _requestsThumbnailsInList;
     private Func<ContextRequestedEventArgs, MenuFlyoutItemBase?>? _tableCopyItem;
     private BrowserViewMode _viewMode = BrowserViewMode.Thumbnails;
+    private Func<bool>? _previewSelectionSuppressed;
+    private Predicate<ThumbnailTile>? _previewItemCurrent;
+    private ThumbnailTile? _previewFocusedItem;
+    private long _previewFocusRevision;
+    private long? _queuedPreviewFocusRevision;
+    private bool _restoringPreviewFocus;
+    private bool _previewFocusUnmounted;
 
     /// <summary>Creates the retained native gallery, tile template, recycling and context-gesture subscriptions.</summary>
     public ThumbnailGallery()
@@ -79,6 +86,154 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
 
     /// <summary>The native view used for source binding, preview focus, keyboard navigation and scrolling.</summary>
     public GridView ItemsView => Tiles;
+
+    /// <summary>The retained preview item, including a focused item temporarily hidden by a visibility filter.</summary>
+    /// <remarks>Export checks, keyboard focus, decoding and source ownership remain with their existing owners.
+    /// No item is retained until preview-focus behavior is configured and a native selection is admitted.</remarks>
+    public ThumbnailTile? PreviewFocusedItem => _previewFocusedItem;
+
+    /// <summary>Reports one newly admitted preview item after its exact reference has become the retained focus.</summary>
+    /// <remarks>Restoration, deselection, filtering, clearing and repeated selection of the same item do not report
+    /// another preview request. Consumer notification failures propagate after focus has been committed.</remarks>
+    public event EventHandler<ThumbnailTile>? PreviewFocusChanged;
+
+    /// <summary>Adopts the native gallery's preview selection while borrowing application-specific admission rules.</summary>
+    /// <param name="isSelectionSuppressed">Whether a projection, type update or retired adapter must ignore transient selection.</param>
+    /// <param name="isCurrentItem">Checks exact current-source membership; it must not reject an item merely because search hides it.</param>
+    /// <exception cref="ArgumentNullException">An admission callback is null.</exception>
+    /// <exception cref="ObjectDisposedException">The gallery is retired.</exception>
+    /// <remarks>Call on the owning UI thread after the adapter and its projection exist. Existing consumers remain
+    /// unchanged unless they configure this behavior and replace their own native preview-selection handlers.
+    /// Reconfiguration replaces borrowed callbacks and invalidates queued restoration without dispatching an
+    /// initial preview. Source replacement must explicitly call ClearPreviewFocus; projection resets retain focus.</remarks>
+    public void ConfigurePreviewFocus(Func<bool> isSelectionSuppressed, Predicate<ThumbnailTile> isCurrentItem)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        ArgumentNullException.ThrowIfNull(isSelectionSuppressed);
+        ArgumentNullException.ThrowIfNull(isCurrentItem);
+        var alreadyConfigured = _previewSelectionSuppressed is not null;
+        InvalidatePreviewFocusRestore();
+        _previewSelectionSuppressed = isSelectionSuppressed;
+        _previewItemCurrent = isCurrentItem;
+        if (!alreadyConfigured)
+        {
+            Tiles.SelectionChanged += OnPreviewSelectionChanged;
+        }
+    }
+
+    /// <summary>Drops preview focus and native selection on explicit source replacement without requesting a preview.</summary>
+    /// <remarks>Call on the owning UI thread before releasing old adapter items. This does not change export checks,
+    /// playback or scrolling. A retired gallery is already clear, so repeated post-disposal calls are harmless.</remarks>
+    public void ClearPreviewFocus()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+        InvalidatePreviewFocusRestore();
+        _previewFocusedItem = null;
+        var previousRestore = _restoringPreviewFocus;
+        _restoringPreviewFocus = true;
+        try
+        {
+            Tiles.SelectedItem = null;
+        }
+        finally
+        {
+            _restoringPreviewFocus = previousRestore;
+        }
+    }
+
+    /// <summary>Coalesces native selection restoration after the current projection or layout finishes updating.</summary>
+    /// <remarks>The owning UI queue restores only a still-current, visible exact item reference. A newer selection,
+    /// clear, reconfiguration, unload or disposal invalidates the queued request. Restoration does not explicitly
+    /// move keyboard focus or request scrolling; native selection behavior is retained. No preview notification is
+    /// repeated. Unmounted galleries restore after their next load.</remarks>
+    public void QueuePreviewFocusRestore()
+    {
+        if (_disposed || _previewFocusUnmounted || _previewSelectionSuppressed is null ||
+            _previewFocusedItem is not { } focused || _queuedPreviewFocusRevision == _previewFocusRevision)
+        {
+            return;
+        }
+        var revision = _previewFocusRevision;
+        _queuedPreviewFocusRevision = revision;
+        if (!DispatcherQueue.TryEnqueue(() => RestorePreviewFocus(revision, focused)) &&
+            _queuedPreviewFocusRevision == revision)
+        {
+            _queuedPreviewFocusRevision = null;
+        }
+    }
+
+    /// <summary>Rejects transient native choices and commits one admitted exact-reference preview before notification.</summary>
+    /// <param name="sender">The retained native item view.</param>
+    /// <param name="args">The native selection notification, independent of export check changes.</param>
+    private void OnPreviewSelectionChanged(object sender, SelectionChangedEventArgs args)
+    {
+        if (_disposed || _previewFocusUnmounted || _restoringPreviewFocus ||
+            _previewSelectionSuppressed is not { } suppressed || _previewItemCurrent is not { } current ||
+            Tiles.SelectedItem is not ThumbnailTile item || ReferenceEquals(item, _previewFocusedItem))
+        {
+            return;
+        }
+        var revision = _previewFocusRevision;
+        if (suppressed() || _disposed || revision != _previewFocusRevision || !current(item) ||
+            _disposed || revision != _previewFocusRevision || !ReferenceEquals(Tiles.SelectedItem, item))
+        {
+            return;
+        }
+        InvalidatePreviewFocusRestore();
+        _previewFocusedItem = item;
+        PreviewFocusChanged?.Invoke(this, item);
+    }
+
+    /// <summary>Restores only the queued item's still-current visible reference without dispatching another preview.</summary>
+    /// <param name="revision">The source, configuration and focus revision captured before queue admission.</param>
+    /// <param name="focused">The exact retained item captured for this restoration.</param>
+    private void RestorePreviewFocus(long revision, ThumbnailTile focused)
+    {
+        if (_queuedPreviewFocusRevision == revision)
+        {
+            _queuedPreviewFocusRevision = null;
+        }
+        if (_disposed || _previewFocusUnmounted || revision != _previewFocusRevision ||
+            !ReferenceEquals(_previewFocusedItem, focused) || !Tiles.IsLoaded ||
+            _previewSelectionSuppressed is not { } suppressed || _previewItemCurrent is not { } current)
+        {
+            return;
+        }
+        if (suppressed() || _disposed || revision != _previewFocusRevision || !current(focused) ||
+            _disposed || revision != _previewFocusRevision || !ContainsNativePreviewItem(focused) ||
+            !ReferenceEquals(_previewFocusedItem, focused))
+        {
+            return;
+        }
+        var previousRestore = _restoringPreviewFocus;
+        _restoringPreviewFocus = true;
+        try
+        {
+            Tiles.SelectedItem = focused;
+        }
+        finally
+        {
+            _restoringPreviewFocus = previousRestore;
+        }
+    }
+
+    /// <summary>Requires exact native item identity instead of comparing names or an item's overridden equality.</summary>
+    /// <param name="focused">The retained source occurrence, which may currently be hidden.</param>
+    /// <returns>Whether this exact object is present in the native projection.</returns>
+    private bool ContainsNativePreviewItem(ThumbnailTile focused)
+    {
+        return Tiles.Items.Any(item => ReferenceEquals(item, focused));
+    }
+
+    /// <summary>Invalidates pending restoration while leaving semantic focus to its explicit caller.</summary>
+    private void InvalidatePreviewFocusRestore()
+    {
+        _previewFocusRevision++;
+        _queuedPreviewFocusRevision = null;
+    }
 
     /// <summary>Provides an application's column schema while reusing the gallery's native table and lifecycle.</summary>
     /// <remarks>
@@ -153,6 +308,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
             RestoreScrollAfterLayout(_verticalOffsets[(int)value],
                 value == BrowserViewMode.List ? _listHorizontalOffset : 0);
             ViewModeChanged?.Invoke(this, EventArgs.Empty);
+            QueuePreviewFocusRestore();
         }
     }
 
@@ -187,6 +343,12 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     {
         if (_disposed) return;
         _disposed = true;
+        InvalidatePreviewFocusRestore();
+        Tiles.SelectionChanged -= OnPreviewSelectionChanged;
+        _previewFocusedItem = null;
+        _previewSelectionSuppressed = null;
+        _previewItemCurrent = null;
+        PreviewFocusChanged = null;
         CancelScrollRestore();
         Tiles.ContainerContentChanging -= OnContainerContentChanging;
         Tiles.ContextRequested -= OnTilesContextRequested;
@@ -305,13 +467,17 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         {
             return;
         }
+        _previewFocusUnmounted = false;
         ObserveScrollViewer();
         UpdateTableViewport();
+        QueuePreviewFocusRestore();
     }
 
     /// <summary>Detaches template events while the retained gallery is unmounted.</summary>
     private void OnTilesUnloaded(object sender, RoutedEventArgs args)
     {
+        _previewFocusUnmounted = true;
+        InvalidatePreviewFocusRestore();
         DetachScrollViewer();
     }
 
@@ -731,6 +897,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         _groupMembers = CollectGroupMembers(_groups, _groupMembers);
         ObserveGroupLeaves();
         ReleaseAbsentGroupTiles();
+        QueuePreviewFocusRestore();
     }
 
     /// <summary>Updates only changed leaf memberships, preserving unrelated groups' realized artwork.</summary>
@@ -743,6 +910,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
             if (ReferenceEquals(group.Items, sender))
                 _groupMembers[group] = new HashSet<ThumbnailTile>(group.Items, ReferenceEqualityComparer.Instance);
         ReleaseAbsentGroupTiles();
+        QueuePreviewFocusRestore();
     }
 
     /// <summary>Releases removed bitmap references while retaining any tile still visible in another group.</summary>
@@ -902,6 +1070,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         ResetScrollPositions();
         _observedSource = _groupView is null ? Tiles.ItemsSource as INotifyCollectionChanged : null;
         if (_observedSource is not null) _observedSource.CollectionChanged += OnItemsChanged;
+        QueuePreviewFocusRestore();
     }
 
     /// <summary>Releases removed or reset items even when the platform reuses their containers without a recycle notification.</summary>
@@ -910,6 +1079,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     private void OnItemsChanged(object? sender, NotifyCollectionChangedEventArgs args)
     {
         if (_disposed || !ReferenceEquals(sender, _observedSource)) return;
+        QueuePreviewFocusRestore();
         if (args.Action == NotifyCollectionChangedAction.Reset)
         {
             ReleaseRealizedTiles();

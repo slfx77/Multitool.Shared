@@ -3945,6 +3945,8 @@ This is the concise application view. Detailed component receipts below remain
 bound to their recorded source; later repairs do not make old checks current.
 The application handoff links here rather than maintaining another current plan.
 
+NMT 4b18e0d2 retains exact Shared 4c75810f. NDS now uses one bounded byte/stream metadata grammar and the existing CUT snapshot/retirement holder; actual GUI/CLI jobs retain original bytes through source replacement and output aliases. Full portable/test/Windows builds, 81 ordinary cases including 20 new cases, three original DS carts and exact six-file CLI extraction pass. Three CUT sweeps and native/global acceptance remain open. [Receipt](validation/nmt-nds-streaming-20261012.json).
+
 | Destination | Shared implementation and consumer integration | Remaining implementation | Acceptance |
 | --- | --- | --- | --- |
 | Shell / Settings | Existing shell, sources, pickers, localization, session panels and window progress | Remaining domain strings; no additional generic shell owner identified | Live language/themes/DPI, pending pickers, reentry and shutdown remain open |
@@ -3954,7 +3956,7 @@ The application handoff links here rather than maintaining another current plan.
 | Video | Shared native playback/posters/fallback ownership; application STR/VID1 codecs/operations with unused VID1 bridge retired; capacity-aware readiness, reused audio metadata, bounded archived SFD/Bink conversion input and bounded TGR/SMO discovery | Malformed-XA compatibility buffering, internally buffering sources and codec fidelity | First frame, A/V timing, track/seek, archive scan/replacement and drainage remain open |
 | Models | Shared browser/native host/inspection/jobs; portable GBA clips, staged Viewer GLBs and combined-output receipts | Richer materials/animation, within-clip accounting and actor appearance retain explicit adapter work | Native conversions/picking/thumbnails and animated GLB/Blender fidelity remain open |
 | Maps / Levels | Shared 2D layers, native world/inspection/camera presentation and source navigation | Unsupported world semantics and game rendering extensions retain compatibility | Picking/reveal, camera/focus continuity and source replacement remain open |
-| Archive / Unpack | Shared independent window services/search/progress, retained application operations, bounded staged JAR/GOB/DTRZ extraction with original validation and partial-success rules | Other eager adapters; initial ROM/carver memory and extraction limits | Independent inputs, loaded cancellation/localization and storage-fault coverage remain open |
+| Archive / Unpack | Shared independent window services/search/progress, retained application operations, bounded staged JAR/GOB/DTRZ/NDS extraction with original validation and partial-success rules | Other eager adapters; initial ROM/carver memory and extraction limits | Independent inputs, loaded cancellation/localization and storage-fault coverage remain open |
 | Hash Reviewer | Shared BrowserWorkspace and image presentation; original candidate/search/paging adapters | No additional generic layout owner identified in this bounded review | Resize, focus, collapse during decode, language, theme and DPI remain open |
 | Quality / Release | Scoped source-bound checks and preserved Git checkpoints | Inherited-input reconciliation, dependency/licensing, callable reviews, graphs, duplicate/analyzer remediation | Clean recursive locked builds/publishes, Linux binaries and applicable macOS checks remain open |
 

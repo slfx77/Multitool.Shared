@@ -9,6 +9,29 @@ shared-layout increment; this does not declare its application pass complete.
 
 ## Current source and next action
 
+Primary NMT `4b18e0d2` retains exact clean Shared `4c75810f`. NDS listing and
+extraction use bounded reads and one byte/stream metadata grammar, without ROM
+or member arrays. GUI/CLI jobs retain one stable input; the existing CUT snapshot
+and retirement holder is generalized and reused. Listing and borrowed APIs remain
+uncopied; owning extraction closes the original before output aliases replace it.
+Original Nitro, overlay, header, naming, size and cancellation rules remain.
+
+Full portable311/0, tests614/0 and Windows308/0 pass. The affected ordinary cohort
+has81passes/20new; three original Sk8land/DHJ/PG cartridge checks pass separately,
+for84unique passes. Three CUT sweeps remain unrun. Actual CLI preserves six exact
+files, banners/counters and valid0/malformed1 exits; synthetic inputs are removed.
+The initial missing-import failure has a qualified successor. No introduced scoped
+findings; two old portable JSON trimming findings remain. S112/CA2201 have one
+narrow malformed-offset exception preserving the byte API, with a passing regression.
+Post-build WinUI review is ready. [Source-bound receipt](docs/validation/nmt-nds-streaming-20261012.json).
+
+All owned jobs are terminal; NDS component claims are released. Source/handoff are
+committed, with original staging, README,46locks and raw peer preserved. Next:
+remaining NMT common migration and native acceptance. BMT's two-path reservation
+stays pending its owner's pin. M1-M6/TB1-TB6, wider fidelity, quality, licensing,
+platform publishing and release work remain active. The earlier CUT checkpoint
+below remains source-bound historical evidence.
+
 Primary NMT `2918d0c1` adopts clean exact Shared `4c75810f`. CUT listing,
 members, names and metadata use bounded streams; CIFstruct has one span/stream
 grammar. Actual retained GUI/CLI operations keep original bytes in one bounded,

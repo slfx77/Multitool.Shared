@@ -3776,24 +3776,29 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current migration (October 11)
 
-Current implementation checkpoint `d9691763` keeps exact clean Shared
-`49beb855`. PMF browsing metadata uses source cursors and reuses archived audio
-admission for duration. Exact occurrences, parser behavior and nullable results
-remain; failed cursor/snapshot retirement precedes borrowed source leases and
-retains identity across duplicate markers. The earlier conversion/Hash Reviewer
-adoption remains at [its own checkpoint](validation/nmt-pmf-hash-details-20261012.json).
+Current NMT implementation `ae69731e` adopts exact clean Shared `1fdede08`.
+Scripts now uses Shared's original-byte AssetContentView beside default Details.
+Captured lengths avoid payload probes; exact loose/nested/duplicate openers retain
+the existing source lease. Same-file node changes preserve page/search; language
+changes retain the native control. Failed opening/reader retirement remains owned
+before source retirement, including canceled and obsolete work.
 
-Implementation is committed and consumer portable/Windows compilation passes:
-Full312/0, tests619/0, Windows332/0 with zero changed-file findings.131 focused
-cases pass,19 new; three explicit corpus sweeps were not selected. Six CLI cases
-preserve63 descriptors/help; post-build WinUI review has no scoped finding.
-[Current source-bound record](validation/nmt-pmf-metadata-20261012.json).
-Native metadata/replacement/shutdown, compressed ATRAC buffers and broader
-acceptance remain open. Next is the Shared original-byte Contents control in
-Scripts; exact-opening/lease prerequisite `1fdede08` is committed in canonical Shared.
-28 focused cases pass/four new, Core188/0/test326/0 with no scoped findings;
-deliberate consumer pin adoption and wiring remain pending.
-[Prerequisite receipt](validation/shared-content-opener-20261012.json).
+Locked restores pass with unchanged locks. Full portable846/0, tests613/0 and
+Windows1057/0 (references rebuilt) have zero scoped findings.76 affected plus3
+compatibility cases pass,10 new; six actual CLI cases retain63 descriptors/help.
+Post-build WinUI review has no scoped finding. Native interaction, keyboard/DPI,
+language continuity and source replacement/shutdown remain open. Existing warning
+debt remains; vulnerability data was unavailable, not audit-clear.
+[Current source-bound receipt](validation/nmt-script-contents-20261012.json).
+
+PMF metadata remains committed at `d9691763`: source cursors, shared archive
+admission/duration and ordered retry ownership qualified131 cases/19new; three
+explicit corpus sweeps were not selected. See [its own receipt](validation/nmt-pmf-metadata-20261012.json).
+The [exact-opener prerequisite](validation/shared-content-opener-20261012.json)
+is now integrated; its28 focused cases/fournew remain evidence for that source.
+Next is the peer-offered narrow BMT Archive Browser composition, with preserved
+picker defaults. NMT encoded/corpus/native and complete fidelity/quality/licensing/
+platform/release gates remain open; no BMT source claim is active yet.
 
 Previous static-DDM checkpoint:
 
@@ -3916,7 +3921,7 @@ The application handoff links here rather than maintaining another current plan.
 | Destination | Shared implementation and consumer integration | Remaining implementation | Acceptance |
 | --- | --- | --- | --- |
 | Shell / Settings | Existing shell, sources, pickers, localization, session panels and window progress | Remaining domain strings; no additional generic shell owner identified | Live language/themes/DPI, pending pickers, reentry and shutdown remain open |
-| Data / Scripts | Shared structured layout/search/details, staged exports and bounded classic QB reads; existing source/job cancellation | Sectioned and legacy-source buffering, parsed-graph/decompiler costs | Real streamed archive/native replacement, large-input, keyboard and localized checks remain open |
+| Data / Scripts | Shared structured layout/search/details, exact original-byte Contents with retained source ownership, staged exports and bounded classic QB reads; existing source/job cancellation | Sectioned and legacy-source buffering, parsed-graph/decompiler costs | Real streamed archive/native replacement, large-input, keyboard and localized checks remain open |
 | Textures / Bitmaps | Shared browsers, List/Thumbnail/search/checks, image controls, exact DS source palettes and portable jobs | Format-specific buffering, decoder latency and applicable fidelity | Source/companion/cache, mip/frame/channel, cancellation and retirement coverage remains open |
 | Audio | Shared native transport/waveforms, ordered owning process/stage/input/source retirement, portable operations and progress | Remaining encoded fallback paths and codec revisions | Native clocks, sound-bank rendering, archives and large-batch cancellation remain open |
 | Video | Shared native playback/posters/fallback ownership; application STR/VID1 codecs/operations; capacity-aware readiness, reused audio metadata, bounded archived SFD/Bink conversion input and bounded TGR/SMO discovery | Malformed-XA compatibility buffering, internally buffering sources and codec fidelity | First frame, A/V timing, track/seek, archive scan/replacement and drainage remain open |

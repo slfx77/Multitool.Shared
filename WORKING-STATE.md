@@ -8,36 +8,65 @@ Oregon Trail follows the applicable application passes.
 
 ## Current source and next action
 
-NMT implementation checkpoint `d9691763` is committed in the primary checkout;
-recorded/working clean Shared pin remains `49beb855`. PMF browsing metadata now
-uses source cursors and shares archive admission/duration results. Failed cursor
-and snapshot cleanup remains owned ahead of its source lease, including repeated
-markers and canceled metadata. Parser/ATRAC behavior and nullable duration remain.
+NMT implementation checkpoint `ae69731e` is committed in the primary checkout;
+recorded/working clean Shared pin is now exact `1fdede08`. Scripts instantiates
+Shared's native AssetContentView beside default Details. Original-byte opening
+uses the exact loose/nested/duplicate occurrence, captured nullable length and
+existing source lease. Same-file node changes retain page/search; live language
+updates keep the control. Obsolete work drains before source retirement and failed
+input cleanup remains retryable.
 
 | Component | Implementation | Consumer integration | Acceptance |
 | --- | --- | --- | --- |
-| PMF source metadata | Committed eight-path slice `d9691763` | Portable Full 312/0, test build 619/0, Windows 332/0; zero changed-file findings | 131 pass, 19 new; three explicit corpus sweeps not selected. Six CLI cases preserve 63 descriptors/help. Native archive/metadata/replacement/shutdown checks remain open |
-| Scripts Contents prerequisite | Committed three-path prerequisite `1fdede08` | Core Full 188/0 and tests 326/0, zero scoped findings. No NMT Scripts/pin adoption yet | 28 pass, four new; exact nested opener, canceled work/drainage and failed-lease retry. Consumer/native checks remain open |
+| Scripts Contents | Ten source/test paths plus exact pin, committed `ae69731e` | Locked restores; Full portable846/0, test613/0 and Windows1057/0, references rebuilt; zero scoped findings | 76 affected plus3 compatibility pass,10 new; six CLI cases preserve63 descriptors/help. Post-build WinUI review has no scoped finding. Native keyboard/layout/language/source-replacement/shutdown checks remain open |
+| PMF metadata | Previous `d9691763` | Portable312/0, tests619/0, Windows332/0 at its exact49 pin | 131 pass,19 new; three explicit corpus sweeps unrun. Native/corpus and remaining ATRAC buffers stay open |
+| Exact opener prerequisite | Canonical Shared `1fdede08` | Adopted by current NMT Scripts | 28 focused/four new at its recorded source; consumer native checks remain open |
 
-No source edit or build/test/GUI is active. NMT current handoff `ac7b180f`
-contains implementation `d9691763`; canonical Shared `1fdede08` contains the
-reader prerequisite atop peer baseline `95bf7a58`. Its three source paths and
-NMT's eight PMF paths are released. NMT still pins `49beb855` deliberately.
+[Current Scripts source-bound receipt](docs/validation/nmt-script-contents-20261012.json).
+Initial test compile failure has a test-only passing successor. Actual source,
+payloads and pin match the committed candidate; inherited staging, READMEs,
+locks and raw peer bytes are preserved. Closed logs2,363,063->96,399B were verified
+lossless, and the completed publication draft was removed. Current source edits,
+builds and tests are terminal; the ten-path Scripts claim is released.
 
-Next: wire NMT Scripts to the native Contents control after deliberate exact
-pin adoption and compatibility checks. Carry original captured length and
-occurrence, retain the existing source lease, keep Details as the default and
-preserve Contents position/search when only its selected script node changes.
-No Scripts implementation is claimed yet. [Shared prerequisite receipt](docs/validation/shared-content-opener-20261012.json).
+Next: narrow BMT Archive Browser window/picker composition offered by the peer,
+using existing Shared services and preserving DocumentsLibrary defaults. Its two
+application paths and the required one-file Shared picker option are mapped but
+unclaimed and unedited. NMT remains the active migration; earlier AWE interaction,
+encoded buffering, codec/fidelity, other consumer adoption and full quality,
+licensing, platform and release gates remain open. Peer BMT4964e49b/Shared799ea467
+GLB summary results remain its own evidence, not this component's verification.
 
-[PMF source-bound receipt](docs/validation/nmt-pmf-metadata-20261012.json).
-The earlier [PMF conversion/Hash Reviewer checkpoint](docs/validation/nmt-pmf-hash-details-20261012.json)
-and static-DDM receipts remain historical evidence for their own sources.
-Compressed ATRAC arrays, real codec/corpus/native acceptance, advanced fidelity,
-other consumer adoption, global quality/licensing/platform/release and full
-M1-M6/TB1-TB6 remain open. No foreground interaction, WSL, package upgrade,
-publication, clone, worktree or routine backup was performed. Inherited staging,
-READMEs, locks and peer bytes remain intact.
+## Program-level progress
+
+October 12 status: the independent applications now have a maintained shared
+native foundation. AWE's applicable common implementation is integrated across
+nine destinations; NMT is the active migration. Bethesda and OTV retain earlier
+shared integrations and their own substantial domain implementations, with their
+full remaining migration passes still open. No milestone is fully accepted
+across all four applications.
+
+| Milestone | Established implementation | Main remaining work |
+| --- | --- | --- |
+| M1 preservation | Canonical Git, checkpoints, original-note traceability and active records | Remaining inherited-source reconciliation and stale ledger states |
+| M2 builds/shell | Exact submodules/project references, native shell/styles/settings/localization/lifetimes | Other consumer adoption, full interaction checks and platform publishes |
+| M3 browsing/media/jobs | Shared browsing, images, transport, waveforms, thumbnails/cache and executable jobs | Remaining NMT/BMT/OTV adoption, buffering and codec/lifecycle gaps |
+| M4 scenes/maps/portraits | Native renderer/camera/inspection/maps/capture and applicable AWE/NMT adoption | Richer material/animation/game-shader parity and remaining consumers |
+| M5 domain features | Shared details/content, AWE scripts/dialogue, retained Bethesda records/actors/recovery | Full domain adoption, synchronized actor playback and Skyrim adapters |
+| M6 quality/rollout | DevTools, scoped analyzer/complexity/benchmark/licensing work | Repository-wide coverage, distribution audit and final platform readiness |
+
+The original ledger contains 36 requirement IDs plus TB1-TB6: 42 unequal scope
+buckets. Their historical prose is not a current completed-item count. No
+reliable overall percentage or date follows from those rows. Full completion is
+currently a multiweek planning range with substantial uncertainty, not a promise.
+
+Track functional closures separately from verification: PMF metadata is committed
+and consumer-built; exact Contents opening is a committed Shared prerequisite;
+Scripts consumer integration is the current candidate. Builds/tests qualify those
+changes but are not additional completed features. Use the existing route matrix
+for the next migration backlog. A rolling ETA needs estimated remaining tasks
+and an observed closure rate; research/fidelity and deferred GUI checks stay
+separate. This status does not replace the approved six-milestone program.
 
 ## Previous static-DDM component
 

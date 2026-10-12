@@ -1,0 +1,76 @@
+{
+  "sharedRuntimeCommit": "04a4559d90fdf834ac8d6dffaca976e3df4a5e2f",
+  "builds": {
+    "runtime": {
+      "exitCode": 0,
+      "warnings": 188,
+      "errors": 0
+    },
+    "tests-build-names": {
+      "exitCode": 0,
+      "warnings": 326,
+      "errors": 0
+    },
+    "tests-mtp": {
+      "exitCode": 0,
+      "warnings": null,
+      "errors": null
+    },
+    "portable-app": {
+      "exitCode": 0,
+      "warnings": 846,
+      "errors": 0
+    },
+    "portable-tests": {
+      "exitCode": 0,
+      "warnings": 613,
+      "errors": 0
+    },
+    "tests-consumer": {
+      "exitCode": 0,
+      "warnings": null,
+      "errors": null
+    },
+    "windows": {
+      "exitCode": 0,
+      "warnings": 1057,
+      "errors": 0
+    }
+  },
+  "coreTests": {
+    "tests": 5,
+    "passed": 5,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1791827788008,
+    "stop": 1791827788462
+  },
+  "unchangedConsumerTests": {
+    "tests": 57,
+    "passed": 57,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1791829662633,
+    "stop": 1791829666164
+  },
+  "cliCompatibility": {
+    "cases": 6,
+    "descriptors": 63,
+    "helpPreserved": true
+  },
+  "adapterSha256": "f9c82a98f1e5ab473cb50adbc1c30600104deff26d4671846801ead619bc287d",
+  "sourceBinding": "Terminal affected checks match owned source; not a complete clean-release input closure.",
+  "acceptanceOpen": [
+    "Native replacement/shutdown interaction",
+    "Other consumers",
+    "Repository-wide quality, licensing and platform/release qualification"
+  ],
+  "evidenceDirectory": "TestOutput/shared-input-retirement-20261012",
+  "consumerCommit": "6bf67ad2066d587005aecfff6652a15e24b2d18b"
+}

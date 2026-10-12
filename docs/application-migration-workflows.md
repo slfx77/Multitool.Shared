@@ -3796,9 +3796,13 @@ admission/duration and ordered retry ownership qualified131 cases/19new; three
 explicit corpus sweeps were not selected. See [its own receipt](validation/nmt-pmf-metadata-20261012.json).
 The [exact-opener prerequisite](validation/shared-content-opener-20261012.json)
 is now integrated; its28 focused cases/fournew remain evidence for that source.
-Next is the peer-offered narrow BMT Archive Browser composition, with preserved
-picker defaults. NMT encoded/corpus/native and complete fidelity/quality/licensing/
-platform/release gates remain open; no BMT source claim is active yet.
+Next is the peer-offered narrow BMT Archive Browser composition. Shared prerequisite
+`3cf83f1b` preserves DocumentsLibrary through a compatible native service constructor;
+Windows Full537/0 and scoped review have no new changed-hunk finding. The BMT two-path
+patch is prepared but unapplied, awaiting its owner's exact pin adoption and consumer
+checks. [Current prerequisite evidence](validation/bmt-window-composition-20261012.json).
+NMT encoded/corpus/native and complete fidelity/quality/licensing/platform/release
+gates remain open; this composition does not complete archive job/source retirement.
 
 Previous static-DDM checkpoint:
 

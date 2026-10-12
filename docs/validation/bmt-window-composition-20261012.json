@@ -1,0 +1,74 @@
+{
+  "date": "2026-10-12",
+  "scope": "Compatible native workflow picker starting-location configuration; BMT Archive Browser composition prerequisite",
+  "implementation": {
+    "commit": "3cf83f1b0c78c2b44d73fe1d7ed2c71f04027af6",
+    "blob": "2062c9d2068fa3e0112670889b1ca373a26bdaa4",
+    "sourceHash": "553ff39d66b281f9c3acdf3789c8d843c4570c36f74ab567cf1091be5fd025d6",
+    "bmtPinUnchanged": true,
+    "sourceBound": true
+  },
+  "build": {
+    "exitCode": 0,
+    "seconds": 137.24678900000072,
+    "warnings": 537,
+    "errors": 0,
+    "scopedDiagnostics": [
+      "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Workflows\\WindowWorkflowServices.cs(178,66): warning S3236: Remove this argument from the method call; it hides the caller information. [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Slfx77.Multitool.WinUI.csproj]",
+      "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Workflows\\WindowWorkflowServices.cs(210,66): warning S3236: Remove this argument from the method call; it hides the caller information. [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Slfx77.Multitool.WinUI.csproj]"
+    ],
+    "sourceHash": "553ff39d66b281f9c3acdf3789c8d843c4570c36f74ab567cf1091be5fd025d6",
+    "sourceUnchanged": true
+  },
+  "postBuildReview": {
+    "state": "post-build review no new changed-hunk findings",
+    "sourceHash": "553ff39d66b281f9c3acdf3789c8d843c4570c36f74ab567cf1091be5fd025d6",
+    "preExistingWarnings": [
+      "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Workflows\\WindowWorkflowServices.cs(151,66): warning S3236: Remove this argument from the method call; it hides the caller information. [C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Slfx77.Multitool.WinUI.csproj]",
+      "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Workflows\\WindowWorkflowServices.cs(183,66): warning S3236: Remove this argument from the method call; it hides the caller information. [C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Slfx77.Multitool.WinUI.csproj]"
+    ],
+    "unchangedBaseBlob": "971cc947722cf3496c1e58466e7c99309f7a0848",
+    "qualifiedBaselinePin": "1fdede085d354beaf3769c5a8d7d92c0c9209a71",
+    "qualifier": "Existing filter-parameter assertions retain exact behavior; S3236 remains recorded quality debt, not a new exception or broad clean claim",
+    "bmtPatchSha256": "2175efa7b87d576705d1d0dc48f4623772bfbe252263835034fdd14e7ff83fbd",
+    "bmt": "Unapplied/uncompiled; owner pin adoption and native acceptance pending"
+  },
+  "consumerIntegration": {
+    "state": "awaiting coordinated BMT owner exact pin adoption; source patch prepared but unapplied",
+    "baseline": "4964e49baf5b86bb6ae31256649626098cd14c7e",
+    "baselinePin": "799ea467feac3a7873ff4a1b8713906bc68d3f9f",
+    "requiredPin": "3cf83f1b0c78c2b44d73fe1d7ed2c71f04027af6",
+    "patchSha256": "2175efa7b87d576705d1d0dc48f4623772bfbe252263835034fdd14e7ff83fbd"
+  },
+  "acceptance": {
+    "shared": "Windows compile and changed-hunk review; not runtime picker acceptance",
+    "pending": [
+      "BMT exact pin and two application source hunks",
+      "Actual BMT consumer build and owner native picker/closing checks",
+      "Archive source/job lifecycle parity and global quality/platform/release"
+    ]
+  },
+  "artifact": {
+    "path": "src/Slfx77.Multitool.WinUI/bin/x64/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.dll",
+    "sha256": "bf890698d5fc85165cc5d5eb27d413897a6e427b0ef9e967dcc003bf705817ab"
+  },
+  "preservation": {
+    "locks": true,
+    "readmes": true,
+    "indexes": true,
+    "bmtSourceUntouched": true
+  },
+  "logs": {
+    "originalBytes": 310237,
+    "gzipBytes": 19906,
+    "losslessVerified": true
+  },
+  "scratch": "TestOutput/bmt-window-composition-20261012",
+  "qualifiers": [
+    "No restore performed; existing graph used with no-restore and exact dependencies retained",
+    "No extra mirrored-setter tests; native behavior remains a consumer acceptance gate",
+    "No GUI, dependency upgrade, WSL, publication, new clone/worktree or routine backup",
+    "Shared source changed only in canonical repository; BMT pin owned by peer"
+  ],
+  "wholeProgram": "M1-M6/TB1-TB6 remains active"
+}

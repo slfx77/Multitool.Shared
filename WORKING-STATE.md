@@ -29,13 +29,27 @@ locks and raw peer bytes are preserved. Closed logs2,363,063->96,399B were verif
 lossless, and the completed publication draft was removed. Current source edits,
 builds and tests are terminal; the ten-path Scripts claim is released.
 
-Next: narrow BMT Archive Browser window/picker composition offered by the peer,
-using existing Shared services and preserving DocumentsLibrary defaults. Its two
-application paths and the required one-file Shared picker option are mapped but
-unclaimed and unedited. NMT remains the active migration; earlier AWE interaction,
-encoded buffering, codec/fidelity, other consumer adoption and full quality,
-licensing, platform and release gates remain open. Peer BMT4964e49b/Shared799ea467
-GLB summary results remain its own evidence, not this component's verification.
+Active: peer-approved narrow BMT Archive Browser window/picker composition.
+Canonical Shared `3cf83f1b` adds the compatible picker start-location constructor;
+Windows Full537/0 and post-build review have no new changed-hunk finding. Two
+unchanged S3236 filter assertions remain recorded quality debt. Its source claim
+is released; the primary BMT two-path constructor/picker claim remains owned.
+
+The reviewable `TestOutput/bmt-window-composition-20261012/bmt-composition.patch`
+is prepared but unapplied. BMT main4964e49b and working/recorded799ea467 pin remain
+unchanged until its owner deliberately adopts exact3cf83f1b. Then apply only
+`BsaExtractorTab.xaml.cs` and its MainWindow constructor/service wiring, preserving
+DocumentsLibrary, existing archive inputs/algorithms/jobs and closing-result guards.
+BMT builds/native picker and closing checks remain pending in its owner's existing
+verification cycle; archive job/source retirement parity is outside this slice.
+[Current prerequisite receipt](docs/validation/bmt-window-composition-20261012.json).
+Closed logs310,237->19,906B verified lossless; inherited state and peer bytes intact.
+
+NMT remains the active migration; its next bounded metadata-buffering candidate is
+being mapped independently while the pin handover is pending. Earlier AWE
+interaction, codec/fidelity, other consumer adoption and full quality, licensing,
+platform and release gates remain open. Peer GLB summary results remain its own
+evidence, not this component's verification.
 
 ## Program-level progress
 

@@ -8,7 +8,22 @@ Oregon Trail follows the applicable application passes.
 
 ## Current source and next action
 
-Current checkpoint: NMT `d32be326` adopts clean exact Shared `6d6c50c6`.
+Current checkpoint: NMT `69cb456d` streams Xbox PCM through the existing
+audio operation. GUI conversion/audition and normal/renamed CLI no longer
+prebuffer this route. Bounded complete blocks reuse the original decoder,
+exact RIFF/PCM rules, Shared source snapshots/WAV serialization and owning
+publication. Explicit byte APIs keep priority; exact `6d6c50c6` pin is unchanged.
+
+Full portable311/0, tests613/0 and Windows311/0 pass with zero scoped findings.
+120 affected tests/22new pass; nine explicit corpus tests unrun. Six CLI
+compatibility cases and four actual conversions/six exact-sample outputs pass.
+[Source-bound receipt](docs/validation/nmt-xbox-pcm-streaming-20261012.json).
+All source is committed; jobs are terminal, original staging/README/locks/peer
+are preserved and closed logs losslessly compressed. No active runtime claim.
+Next: remaining PCM metadata probing and encoded-source buffering. Native/corpus
+and full migration/quality/platform readiness remain open.
+
+Previous checkpoint: NMT `d32be326` adopts clean exact Shared `6d6c50c6`.
 Shared owns typed bounded process-input staging and ordered retryable exact
 cleanup; NMT removes its local implementation while preserving codec rules,
 byte/raw routes, outputs and retained original inputs. Full portable846/0,
@@ -19,9 +34,8 @@ pass. Zero new scoped findings; inherited diagnostics remain.
 [Source-bound adoption receipt](docs/validation/shared-process-input-owner-20261012.json).
 All jobs are terminal; source and exact pin are committed in canonical checkouts.
 Original staging, READMEs, locks and raw peer are preserved. Closed logs are
-losslessly compressed. Native/corpus and full rollout remain open. Next code
-gap: bounded Xbox PCM source conversion plus actual GUI conversion/audition
-dispatch. No new claim or edits for that next slice yet.
+losslessly compressed. Native/corpus and full rollout remain open. The source-conversion successor above closes this former code gap; metadata
+and other buffering paths remain separate.
 
 Previous NMT implementation checkpoint `961fce26` is committed in the primary checkout;
 recorded/working clean Shared pin remains exact `1fdede08`. Physical FSB and

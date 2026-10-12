@@ -1,0 +1,121 @@
+{
+  "date": "2026-10-12",
+  "scope": "NMT bounded Xbox PCM source conversion with GUI audition/export and actual CLI routing",
+  "implementation": {
+    "commit": "69cb456d5c35723d5b2c320c420d75fb7ab05247",
+    "sharedPin": "6d6c50c64ef90b755adb9a7113a289b530d869f9",
+    "inputsSha256": {
+      "src/NeversoftMultitool/Core/BinaryIO/RiffWaveReader.cs": "237f07c515b9e3b999ce2d5d8ef6417ce68cc24582f3901e014f5934e0d11197",
+      "src/NeversoftMultitool/Core/Formats/Audio/XboxPcmDecoder.cs": "619a67be7208d6fe0a66fe29123036f37d9c12c01ad089fc65e4460b811fee37",
+      "src/NeversoftMultitool/Core/Formats/Audio/XboxImaAdpcm.cs": "8785d1bdd7f5bb2e150053497f2a1e87d2ce64c3aca51dcb9d2e79db7f5fc697",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs": "7a81a3d53960e4de5e14eaff7cf81325dc8451679f282ff8767391956af47022",
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs": "0027a88e379dc3ed2e6b6128ffc9259c8ac5c35c4e9e98f956bb6d4cb0c87327",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/XboxPcmSourceConversionTests.cs": "b5042240cbc02dd1572397247a3a69032fd7d18bf12063364913c929f87b5312",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/XboxPcmBlockTestStream.cs": "39db91d2f1b31e2523f96657ba89fe95579162efb2d138c51431dadcbaeff9b1",
+      "src/NeversoftMultitool/CLI/AudioCommand.cs": "54794983f054591ae92daaa2119337bb49a3c84de66eba69581f2baad05c2d46"
+    },
+    "gitBlobs": {
+      "src/NeversoftMultitool/Core/BinaryIO/RiffWaveReader.cs": "74bdbd8a04fe4bfbe5752f182f1d5085e7bd7609",
+      "src/NeversoftMultitool/Core/Formats/Audio/XboxPcmDecoder.cs": "f908ba969ff45ed1aa8a7cb7e620bc15523c3632",
+      "src/NeversoftMultitool/Core/Formats/Audio/XboxImaAdpcm.cs": "d1b31d95c61b33fb17593a03b34ebd9c0164d1c1",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs": "1237288668db3a020b61be8ae49db5c18e8b7a4b",
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs": "ab75c480a042c5f6dcd28408316dbe4d3a0d4326",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/XboxPcmSourceConversionTests.cs": "48173670bab85035250de72031ec3f5dff45aa55",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/XboxPcmBlockTestStream.cs": "affb48c44366fdfc8672ff0660cafe37ea7cb777",
+      "src/NeversoftMultitool/CLI/AudioCommand.cs": "7a68832c31f2566f1b897923362bf1458da27e2a"
+    },
+    "behavior": [
+      "Reuse shared source/snapshot lifetime and WAV serialization",
+      "Reuse actual Xbox ADPCM algorithm in bounded integral windows with absolute block diagnostics",
+      "Preserve RIFF quirks, exact samples, tail truncation, existing byte APIs and decoded byte-size cap",
+      "GUI conversion/audition and normal/renamed CLI bypass automatic PCM payload buffering",
+      "Prepared bytes retain priority; prior outputs survive malformed input and cancellation; retained writers precede stage/source cleanup"
+    ]
+  },
+  "builds": {
+    "portable-app-final": {
+      "exitCode": 0,
+      "seconds": 220.11885849999817,
+      "warnings": 311,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true
+    },
+    "portable-tests-final": {
+      "exitCode": 0,
+      "seconds": 141.76312590000452,
+      "warnings": 613,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true
+    },
+    "tests-final": {
+      "exitCode": 0,
+      "seconds": 9.49154190000263,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true
+    },
+    "windows": {
+      "exitCode": 0,
+      "seconds": 260.808251800001,
+      "warnings": 311,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true
+    }
+  },
+  "tests": {
+    "tests": 129,
+    "passed": 120,
+    "failed": 0,
+    "pending": 9,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1791813559064,
+    "stop": 1791813560663
+  },
+  "newCases": 22,
+  "cli": {
+    "compatibilityCases": 6,
+    "descriptors": 63,
+    "unchangedHelpAndDescriptors": true,
+    "conversions": 4,
+    "exactSampleOutputs": 6,
+    "normalAndDisambiguatedNames": true,
+    "actualCasesFile": "TestOutput/nmt-xbox-pcm-streaming-20261012/pcm-cli-conversion.json",
+    "actualCasesSha256": "4fc9108ea40e56875a4a3590b0c9b204fe586576671a9ab03a723f7bc55b7ae8"
+  },
+  "payloadSha256": {
+    "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll": "844918557b2b0659734d89b6e1c419d1e6c53db87807af5d89247dfb069bc5fb",
+    "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll": "c239a46bb9c93b351c52c131eafe54c421c72b1b7379790fa9db39f0d50c77e2"
+  },
+  "preservation": {
+    "indexes": true,
+    "readmes": true,
+    "peer": true,
+    "locks": true,
+    "pin": true,
+    "submoduleClean": true
+  },
+  "review": "Scoped WinUI/runtime review commit-ready after matching Windows build; no GUI interaction.",
+  "historicalAttempts": [
+    "Initial portable320/0 had9 scoped findings; batch brace/size-helper successor311/0 hasnone",
+    "Initial tests614/0 hadone async fixture-copy finding; final613/0 hasnone",
+    "Initial CLI fixture assumed recursive discovery; corrected top-directory PCM/WAV collision without runtime change"
+  ],
+  "closedLogs": {
+    "rawBytes": 1720031,
+    "gzipBytes": 61136,
+    "manifest": "TestOutput/nmt-xbox-pcm-streaming-20261012/closed-log-manifest.json",
+    "sha256": "50c714b885052b61e3b9bdda321d29c194fa3e5c88093b168a39dc02bfab55c5"
+  },
+  "open": [
+    "Nine explicit corpus tests unrun",
+    "Actual native PCM audition/export/cancellation and real-corpus evidence",
+    "Legacy PCM metadata and explicit byte/path APIs or eager source backends may still buffer",
+    "All M1-M6/TB1-TB6 broader fidelity, quality/licensing/platform/publish acceptance remains open"
+  ]
+}

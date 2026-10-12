@@ -1,0 +1,122 @@
+{
+  "updatedAt": "2026-10-12T07:54:30.573800+00:00",
+  "applicationImplementationCommit": "345fd50f8405aff7209e456232cc2c3f7ba4a8d0",
+  "sharedRuntimePin": "49beb8553b140467873a39de9f1a6d28ef24b74e",
+  "sources": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/PsmfAudioExtractor.cs",
+      "rawSha256": "38c4cd469271107287fd44f3f5534672113ff8ac21083bb99785b50e97e90d86",
+      "gitBlobSha256": "f434d07eab94a5ec5799096f0709c06185df99363dd32588edb48098b32b2c42",
+      "matchesCommittedAfterLineEndingNormalization": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs",
+      "rawSha256": "9e6e4e5ba978df53167c4d3c8ba87833099708aebdad6418c776eca41f80a478",
+      "gitBlobSha256": "6a921c957752acf6c4d0276020936d77b6fe483e427644438b56b0ec060b4264",
+      "matchesCommittedAfterLineEndingNormalization": true
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs",
+      "rawSha256": "b4ffa88a97fafa36481532429bb096e76348c1074bd3faad6c34861571e34841",
+      "gitBlobSha256": "ab0f2d56925bf7d8e6c5a9bf9540a78b3877a40cee8e4ee6344cbe76b83bd157",
+      "matchesCommittedAfterLineEndingNormalization": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/PsmfAudioExtractorTests.cs",
+      "rawSha256": "b8f0009a155508b3510940de0b38639948a99fdc3f3409497b00a9fdc9607504",
+      "gitBlobSha256": "8667c1eb108b7098c2d61c39799ba0d2e47ad333a49a2441cdb2e800ec127342",
+      "matchesCommittedAfterLineEndingNormalization": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AudioConversionOperationTests.cs",
+      "rawSha256": "1c4397d96bfdfa1012b6a6ac19ea7d972b9b84e5bf6056e967ff827f4958a1c9",
+      "gitBlobSha256": "150ad2ce3f2a09a0115e1304179bd2a40369019157a7d78d79968fb86922ad70",
+      "matchesCommittedAfterLineEndingNormalization": true
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/HashReviewerTab.xaml",
+      "rawSha256": "9ca53600046088aa5688486b82850a2ee0adf95de775390eb5266f330ff7801d",
+      "gitBlobSha256": "9ca53600046088aa5688486b82850a2ee0adf95de775390eb5266f330ff7801d",
+      "matchesCommittedAfterLineEndingNormalization": true
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/HashReviewerTab.xaml.cs",
+      "rawSha256": "c4b47a57e684d7ee2bbb16e4a0551f567ee83e73bceabcd2dd2dbe779586788a",
+      "gitBlobSha256": "a256d7f874dc9c40ae0f95e90134d9b2645b4f7a8106073b7d92e3dd75764f15",
+      "matchesCommittedAfterLineEndingNormalization": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Resources/Explore.en-US.json",
+      "rawSha256": "c181cc48c80186f9dc494e3fe03279e0239a3393b0228261835aa0a9baf5007b",
+      "gitBlobSha256": "cbac2a3865127a8b60d587f93b7ab99147096f4f0302cf7cdd02d4673d943bee",
+      "matchesCommittedAfterLineEndingNormalization": true
+    }
+  ],
+  "preservation": {
+    "indexes": true,
+    "readmes": true,
+    "locks": true,
+    "pin": true,
+    "submoduleClean": true
+  },
+  "implementation": [
+    "PMF conversion/audition source cursors with skipped video bodies and bounded forward snapshots",
+    "Explicit payloads, physical routes, ATRAC parsing and output conventions preserved",
+    "OMA retirement behind pending decoder/output stage, then source and caller lease",
+    "Native shared Hash Reviewer properties, complete filenames and live localized known type labels"
+  ],
+  "integration": {
+    "portableBuild": "portable-app-s3358-fix.json: 312 warnings, zero errors and scoped findings",
+    "windowsBuild": "windows-peer-reviewed.json: terminal success, 332 warnings, zero errors/scoped findings; original wrapper exited 1 only for obsolete peer hash; child numeric exit not serialized",
+    "cli": "cli-smoke.json: six actual cases, all 63 descriptors and help byte-preserved",
+    "scopedReviews": "scoped-review.json: no ownership/WinUI blocker"
+  },
+  "tests": {
+    "qualifiedRun": "tests-initial.ctrf.json",
+    "passed": 83,
+    "failed": 0,
+    "explicitCorpusSweepsNotSelected": 3,
+    "newCasesPassed": 15,
+    "currentHelperStatus": "RetireAttemptAsync Task helper committed but final Full build/run still pending; preceding same retry assertions passed, repeated-disposal analyzer finding remains in historical compile receipts",
+    "pendingGate": "portable-tests-retry-task-api",
+    "unifiedExecSessionId": 25195,
+    "reason": "Memory admission; latest observed 0.58 GiB physical and 2.66 GiB current commit headroom"
+  },
+  "history": [
+    "Initial runtime S3358 repaired and passing successor",
+    "Test missing fixture namespace and S8969 repaired; original failing compile retained",
+    "Repeated-disposal S5034 attempts retained; final Task helper pending",
+    "Windows IDE0011 repaired; successful compiler result independently qualified after legitimate peer update",
+    "One test build attempt stopped before launch on old peer guard; accepted peer transition recorded"
+  ],
+  "peerTransition": {
+    "originalPeerSha256": "6ee14ce0d1fdd14bcfaa57d7914adf474e73f5fd3c3e464eef2465e10d077c56",
+    "acceptedPeerSha256": "1ac5e925448997cd5c5dbbd0d0f030e5f05c2d0138285add8a7327b9e94726d6",
+    "readAt": "2026-10-12T07:30:54.053739+00:00",
+    "reason": "External Bethesda claim for Shared GLB fidelity element-row grouping; no overlap with the eight NMT paths. Canonical a828fcf5 baseline and NMT49beb855 pin unchanged. Original bytes retained by peer; foundation does not edit peer suffix.",
+    "blockedAttempt": "portable-tests-task-fix did not launch because it observed the new peer suffix before admission."
+  },
+  "remaining": [
+    "Final current test helper Full compilation and focused run",
+    "Native Hash Reviewer keyboard/copy/long filenames/resize/themes/pseudo-localization",
+    "Native PMF conversion/audition/cancellation/source replacement and real codec/playback",
+    "Archived metadata probing still may buffer full PMF; compressed ATRAC arrays remain",
+    "Advanced fidelity, other consumers, global quality/callable reviews/graphs/licensing/platform publishes/release"
+  ],
+  "desktopInteraction": false,
+  "sharedRuntimeChanged": false,
+  "submoduleEdited": false,
+  "publication": false,
+  "wslStarted": false,
+  "backupOrPayloadCopy": false,
+  "programComplete": false,
+  "storageRetention": {
+    "rawBytes": 2972821,
+    "compressedBytes": 97441,
+    "activeFinalGateExcluded": true,
+    "record": "TestOutput/nmt-pmf-hash-details-20261012/closed-log-retention.json"
+  },
+  "historicalLogSuffix": ".log.gz; compression verified against original bytes; active final gate untouched",
+  "applicationCheckpoint": "8e73656c",
+  "coordinationCheckpoint": "98c3600d31187c8bf6bcb605aa36b7ac9a586007dc64d74e48588254fe935bb2"
+}

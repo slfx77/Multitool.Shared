@@ -8,6 +8,45 @@ Oregon Trail follows the applicable application passes.
 
 ## Current source and next action
 
+NMT implementation checkpoint `345fd50f` in the canonical primary checkout;
+exact recorded/working clean Shared pin `49beb855` remains. No Shared runtime or
+submodule-copy edit, dependency upgrade, publication, WSL or routine backup.
+
+Current files: `PsmfAudioExtractor.cs`, `AudioConversionOperation.cs`,
+`AudioConverterTabOperations.cs`, `HashReviewerTab.xaml` and its code-behind,
+`Explore.en-US.json`, plus their two existing audio test files. The committed
+[source-bound record](docs/validation/nmt-pmf-hash-details-20261012.json) lists all
+exact paths and hashes. Inherited staging, READMEs, locks and peer bytes remain.
+
+PMF conversion and audition now use the existing source ranges/snapshots rather
+than a whole movie array. Video packet bodies can be skipped; explicit payloads,
+physical paths and ATRAC/output conventions stay. Pending decoder retirement
+retains OMA, then source and caller lease. Hash Reviewer now instantiates Shared's
+native property view with full selectable filenames and live localized labels.
+
+Portable Full compilation is 312 warnings/zero errors, Windows 332/zero; no
+changed-file findings. Windows' final compiler result is independently qualified
+after its old wrapper guard rejected a legitimate peer update. Original failure
+and source capture remain. Six actual CLI cases preserve all 63 descriptors/help.
+Scoped ownership and post-build WinUI review found no blocker.
+
+83 affected checks passed, including all 15 new cases; three existing explicit
+corpus sweeps were not selected. The latest test-only Task helper is committed,
+but its final Full compilation/run remains pending. The existing gate
+`portable-tests-retry-task-api` (exec session 25195) waits for default memory
+admission; latest availability was 0.58 GiB physical/2.66 GiB commit headroom.
+Next: finish that gate, run the affected cohort, and append its honest successor.
+Do not repeat application builds or the qualified static-DDM cohort.
+
+Native Hash Reviewer/PMF interaction, archive metadata-probe buffering,
+compressed-audio accumulation, advanced rendering/animation, other consumers,
+global quality/graphs/callable reviews/licensing/platform/release remain open.
+Desktop checks await explicit availability. Bethesda's new Shared GLB element-
+summary claim has been read and does not overlap these NMT paths; keep its bytes
+and pin ownership. All M1-M6/TB1-TB6 remain active.
+
+## Previous static-DDM component
+
 Canonical Shared runtime `49beb855`; canonical NMT `migration/foundation-pin`
 `baebc2f5` contains implementation `24bd80bc` and exact recorded/working clean
 Shared pin `49beb855`. Code lives in the canonical primary checkouts. ImageSharp
@@ -53,7 +92,7 @@ or a specific unresolved concern. Batch native acceptance on explicit desktop
 availability. Advanced Shared fidelity and deferred AWE acceptance remain
 independent; Bethesda handover retains its recorded ownership.
 
-## Last verified component
+## Earlier verified components
 
 NMT `00a681ef`: Models/Levels, animated Blender and actual common CLI exports
 execute registered GLB/Blender/Both handlers with exact borrowed documents,

@@ -3776,6 +3776,26 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current migration (October 11)
 
+Current implementation checkpoint `345fd50f` keeps exact clean Shared
+`49beb855`. PMF conversion/audition now borrow source cursors/ranges or bounded
+snapshots instead of buffering complete movies; pending decoder retirement
+retains OMA, source and caller lease in order. Explicit payload and physical
+routes, ATRAC parsing and output conventions remain. Hash Reviewer now uses the
+actual Shared native property view with full selectable raw filenames and live
+localized type labels; candidate/session/search/paging behavior is retained.
+
+Implementation and compiled consumer integration exist. Portable312/0 and
+Windows332/0 have no changed-file findings; the final Windows terminal result is
+qualified separately from the obsolete peer guard. Six actual CLI cases preserve
+all63 descriptors/help. Scoped ownership/native code review finds no blocker.
+83 focused cases passed/15 new; three existing corpus sweeps were not selected.
+The final test-only Task helper's Full build/run is pending memory admission, so
+current test-helper acceptance remains open. Native interaction, metadata-probe
+buffering, compressed-audio arrays and broader program gates remain separate.
+[Current source-bound record](validation/nmt-pmf-hash-details-20261012.json).
+
+Previous static-DDM checkpoint:
+
 Current NMT `baebc2f5` contains source checkpoint `24bd80bc` and exact
 recorded/clean Shared `49beb855`. Its default Blender exporter uses Shared for
 strict ordinary opaque/unlit DDM; explicit unsupported profiles retain specialized

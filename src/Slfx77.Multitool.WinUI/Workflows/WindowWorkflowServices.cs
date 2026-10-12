@@ -28,6 +28,7 @@ public sealed class WindowWorkflowServices : IWindowWorkflowServices
     private readonly Action<string, Exception> _reportFailure;
     private readonly Action<string> _setStatus;
     private readonly Action<string, object?[]> _setStatusResource;
+    private readonly PickerLocationId? _suggestedStartLocation;
     private readonly nint _windowHandle;
 
     /// <summary>Captures one native picker owner and borrows its existing application services.</summary>
@@ -61,6 +62,28 @@ public sealed class WindowWorkflowServices : IWindowWorkflowServices
         _setStatus = setStatus;
         _setStatusResource = setStatusResource;
         _reportFailure = reportFailure;
+    }
+
+    /// <summary>Captures native window services with a suggested starting location for file and folder pickers.</summary>
+    /// <param name="window">The live window whose native handle will own every picker.</param>
+    /// <param name="localization">The existing controller owned by that window.</param>
+    /// <param name="setStatus">Receives raw status text synchronously on the calling thread.</param>
+    /// <param name="setStatusResource">Receives the original resource key and values without translation.</param>
+    /// <param name="reportFailure">Receives the workflow identifier and original failure.</param>
+    /// <param name="suggestedStartLocation">The native starting-location suggestion applied to file and folder pickers.</param>
+    /// <remarks>This overload changes neither save picking nor borrowed owner lifetimes. Existing constructors retain the native picker's default location policy.</remarks>
+    /// <exception cref="ArgumentNullException">A borrowed owner or callback is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The starting location is not a defined native picker location.</exception>
+    /// <exception cref="InvalidOperationException">Construction is off the window's UI thread or its native handle is unavailable.</exception>
+    public WindowWorkflowServices(Window window, LocalizationController localization,
+        Action<string> setStatus, Action<string, object?[]> setStatusResource,
+        Action<string, Exception> reportFailure, PickerLocationId suggestedStartLocation)
+        : this(window, localization, setStatus, setStatusResource, reportFailure)
+    {
+        if (!Enum.IsDefined(suggestedStartLocation))
+            throw new ArgumentOutOfRangeException(nameof(suggestedStartLocation), suggestedStartLocation,
+                "The picker starting location is not defined.");
+        _suggestedStartLocation = suggestedStartLocation;
     }
 
     /// <summary>Borrows this window's progress owner and configures its existing live display language.</summary>
@@ -125,6 +148,8 @@ public sealed class WindowWorkflowServices : IWindowWorkflowServices
     {
         VerifyPickerThread();
         var picker = new FolderPicker();
+        if (_suggestedStartLocation is { } startLocation)
+            picker.SuggestedStartLocation = startLocation;
         picker.FileTypeFilter.Add("*");
         InitializeWithWindow.Initialize(picker, _windowHandle);
         var folder = await picker.PickSingleFolderAsync();
@@ -146,6 +171,8 @@ public sealed class WindowWorkflowServices : IWindowWorkflowServices
 
         VerifyPickerThread();
         var picker = new FileOpenPicker();
+        if (_suggestedStartLocation is { } startLocation)
+            picker.SuggestedStartLocation = startLocation;
         foreach (var extension in extensions)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(extension, nameof(extensions));

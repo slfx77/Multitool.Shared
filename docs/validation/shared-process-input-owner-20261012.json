@@ -1,0 +1,528 @@
+{
+  "date": "2026-10-12",
+  "scope": "Shared typed process-input staging and actual NMT late-platform adoption",
+  "shared": {
+    "commit": "6d6c50c64ef90b755adb9a7113a289b530d869f9",
+    "files": {
+      "src/Slfx77.Multitool.Media.Processing/Processes/MediaProcessInputFile.cs": {
+        "workingSha256": "222d51100c15c0450dd7dcb95289139705c7462854cb9f196e0a50a68d35762a",
+        "gitBlob": "612adf53edeecbbf645adcaf0def676472cac15d"
+      },
+      "src/Slfx77.Multitool.Media.Processing/Processes/MediaProcessInputFileStorage.cs": {
+        "workingSha256": "5a51d906d724f77fa61e3417a226d2841c0a91ba478bda3020ac42fdbb33c3af",
+        "gitBlob": "fc82fd199c41ff6e9d6fab67ffe51fc18b2aad09"
+      },
+      "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs": {
+        "workingSha256": "3061b1ac187ab87c8498a6faaf7630a6254216a2fc8131cc9cf6c739e5036472",
+        "gitBlob": "300bb9eca90b8cca2c6de8b778276ecd4eb15bcd"
+      }
+    },
+    "compatibilityRepair": "Completed failed disposal permits explicit retry; active/success task sharing and existing factories/default input.bin remain."
+  },
+  "neversoft": {
+    "commit": "d32be3267f17c3ecd3939ee8ab69786c917bff60",
+    "sharedPin": "6d6c50c64ef90b755adb9a7113a289b530d869f9",
+    "files": {
+      "src/NeversoftMultitool/Core/Formats/Audio/LatePlatformAudio.cs": {
+        "workingSha256": "269fcde6529e5d3cc59402930991e5c9842f6702dd2a726fe0982055d8f763e4",
+        "gitBlob": "13c427712190c729309ef2d5a10b20d26a26abfc"
+      },
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/LatePlatformAudioConversionTests.cs": {
+        "workingSha256": "6027ed6dc16357afbab87ecc3ded964042d6f0866675d0f074e61fd21677e198",
+        "gitBlob": "643f232b1c4ce005a691e1cf67e68b5863f23903"
+      }
+    },
+    "behavior": [
+      "Replace adapter-local writer/stage with Shared owning typed staging",
+      "Keep bounded original ranges, exact accepted MPEG padding, byte APIs and raw physical MP3/XMA",
+      "Preserve strict output publication, alias checks, stem/results and ordered source retirement"
+    ],
+    "referencesRebuilt": true,
+    "locksChanged": false,
+    "guiInteraction": false
+  },
+  "qualification": {
+    "runtime-final": {
+      "exitCode": 0,
+      "seconds": 19.50323539999954,
+      "warnings": 3,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true
+      }
+    },
+    "test-build-cleanup-successor": {
+      "exitCode": 0,
+      "seconds": 44.56269180000163,
+      "warnings": 250,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true
+      }
+    },
+    "tests-cleanup-successor": {
+      "exitCode": 0,
+      "seconds": 5.60667839999951,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true
+      }
+    },
+    "nmt-restore-app": {
+      "exitCode": 0,
+      "seconds": 7.325771899999381,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true,
+        "submoduleCommittedLocks": true,
+        "frozenAdoption": true
+      }
+    },
+    "nmt-restore-tests": {
+      "exitCode": 0,
+      "seconds": 7.130708400000003,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true,
+        "submoduleCommittedLocks": true,
+        "frozenAdoption": true
+      }
+    },
+    "nmt-portable-app": {
+      "exitCode": 0,
+      "seconds": 249.65618209999957,
+      "warnings": 846,
+      "errors": 0,
+      "scopedDiagnostics": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\LatePlatformAudio.cs(649,73): warning S1244: Do not check floating point equality with exact values, use a range instead. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\LatePlatformAudio.cs(650,73): warning S1244: Do not check floating point equality with exact values, use a range instead. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]"
+      ],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true,
+        "submoduleCommittedLocks": true,
+        "frozenAdoption": true
+      }
+    },
+    "nmt-portable-tests": {
+      "exitCode": 0,
+      "seconds": 141.96730789999856,
+      "warnings": 613,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true,
+        "submoduleCommittedLocks": true,
+        "frozenAdoption": true
+      }
+    },
+    "nmt-tests": {
+      "exitCode": 0,
+      "seconds": 13.197978199998033,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true,
+        "submoduleCommittedLocks": true,
+        "frozenAdoption": true
+      }
+    },
+    "nmt-windows": {
+      "exitCode": 0,
+      "seconds": 331.8479659000004,
+      "warnings": 1057,
+      "errors": 0,
+      "scopedDiagnostics": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\LatePlatformAudio.cs(649,73): warning S1244: Do not check floating point equality with exact values, use a range instead. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\LatePlatformAudio.cs(650,73): warning S1244: Do not check floating point equality with exact values, use a range instead. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]"
+      ],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true,
+        "submoduleCommittedLocks": true,
+        "frozenAdoption": true
+      }
+    },
+    "nmt-smoke": {
+      "exitCode": 0,
+      "seconds": 7.763589199999842,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true,
+        "submoduleCommittedLocks": true,
+        "frozenAdoption": true
+      }
+    }
+  },
+  "focused": {
+    "shared": {
+      "tests": 46,
+      "passed": 46,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791810287161,
+      "stop": 1791810287783
+    },
+    "nmt": {
+      "tests": 141,
+      "passed": 139,
+      "failed": 0,
+      "pending": 2,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791810870038,
+      "stop": 1791810874963
+    }
+  },
+  "cli": {
+    "cases": [
+      {
+        "platform": "portable",
+        "artifact": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+        "artifactSha256": "5dee8c305fe07c03734c1024e5274011d6dbc84dd0d10beb0a79f1cde5e9d593",
+        "cases": [
+          {
+            "arguments": [
+              "--no-gui",
+              "--help"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 12484,
+            "stdoutSha256": "6540cf69c0ab89fa395c644b11097b34548297379bf84eab83f623265dfad0a0",
+            "stderrBytes": 0,
+            "unchangedHelp": true
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 10311,
+            "stdoutSha256": "7db3d0a397703dabb34c7abe1f9b3899e91b0b6dc26fb0dc36ea67f00581752a",
+            "stderrBytes": 0,
+            "all63DescriptorsPreserved": true
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities",
+              "--help"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 275,
+            "stdoutSha256": "3cd68b8b02f6ed09c322a624682a26a400eff95c5af15bf3577643b960fa6a56",
+            "stderrBytes": 0,
+            "unchangedHelp": true
+          }
+        ]
+      },
+      {
+        "platform": "windows",
+        "artifact": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+        "artifactSha256": "ef0498cd2fab905689a379de5ba680f455bf5eeca2e55f81c9c69225ed8772db",
+        "cases": [
+          {
+            "arguments": [
+              "--no-gui",
+              "--help"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 12484,
+            "stdoutSha256": "6540cf69c0ab89fa395c644b11097b34548297379bf84eab83f623265dfad0a0",
+            "stderrBytes": 0,
+            "unchangedHelp": true
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 10311,
+            "stdoutSha256": "7db3d0a397703dabb34c7abe1f9b3899e91b0b6dc26fb0dc36ea67f00581752a",
+            "stderrBytes": 0,
+            "all63DescriptorsPreserved": true
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities",
+              "--help"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 275,
+            "stdoutSha256": "3cd68b8b02f6ed09c322a624682a26a400eff95c5af15bf3577643b960fa6a56",
+            "stderrBytes": 0,
+            "unchangedHelp": true
+          }
+        ]
+      }
+    ],
+    "desktopInteraction": false,
+    "publication": false
+  },
+  "payloadSha256": {
+    "src\\Slfx77.Multitool.Media.Processing\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll": "4368561e586cdbbe93091d47529b0dd9ca970a0a0d8a6ed0c1a76272283c37f1",
+    "tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.dll": "27682f2c1268a1bde0f618d8bc20843568f6a154e73d830db135be40aadef6e0",
+    "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll": "5dee8c305fe07c03734c1024e5274011d6dbc84dd0d10beb0a79f1cde5e9d593",
+    "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll": "ef0498cd2fab905689a379de5ba680f455bf5eeca2e55f81c9c69225ed8772db"
+  },
+  "historicalFailures": [
+    "Initial test build used stale Media DLL missing committed HashPlaceholder; rebuilt dependency201/0",
+    "Shared3.2.2 runner required current CTRF flags; NMT4.0.0 runner unchanged",
+    "Three test failures were redundant Windows deletion after successful directory cleanup; two finally guards repaired; runtime unchanged"
+  ],
+  "diagnosticQualification": "When AudioSourceInput restores a distinct original read failure, private-path diagnostics remain on retained FollowupFailure.Data; retirement ownership remains on the primary failure.",
+  "qualityBoundary": "No new changed-code finding; two inherited exact FSB S1244 comparisons remain. Full dependency/application diagnostics are not cleared.",
+  "closedLogs": {
+    "dependency-current.log": {
+      "sha256": "a913b80bd03c603af43a531280e9f6d08344c26f98ce7387a9c0dd6af833e05a",
+      "rawBytes": 114848,
+      "gzipBytes": 7180
+    },
+    "dependency-current.stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rawBytes": 0,
+      "gzipBytes": 20
+    },
+    "nmt-portable-app.log": {
+      "sha256": "356698eae1c6bca015f77156295c0a7d7236fa64f96482fd221e728e42f717e1",
+      "rawBytes": 611881,
+      "gzipBytes": 29850
+    },
+    "nmt-portable-app.stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rawBytes": 0,
+      "gzipBytes": 20
+    },
+    "nmt-portable-tests.log": {
+      "sha256": "e002c54bb58391508155c8664fbb60473fb4f4043967804753e963bd8bfd5b9d",
+      "rawBytes": 494194,
+      "gzipBytes": 14242
+    },
+    "nmt-portable-tests.stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rawBytes": 0,
+      "gzipBytes": 20
+    },
+    "nmt-restore-app.log": {
+      "sha256": "36d4e5675842ee352cbd1e670696f9b430559896ae3b4fb0ef56148f32431ff7",
+      "rawBytes": 3128,
+      "gzipBytes": 553
+    },
+    "nmt-restore-app.stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rawBytes": 0,
+      "gzipBytes": 20
+    },
+    "nmt-restore-tests.log": {
+      "sha256": "592793e669ed4fd4d6135b8e83c39eaeb16871d70fd47022715474a62268d886",
+      "rawBytes": 3240,
+      "gzipBytes": 561
+    },
+    "nmt-restore-tests.stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rawBytes": 0,
+      "gzipBytes": 20
+    },
+    "nmt-smoke.log": {
+      "sha256": "a139b296cf55cefa55060e650730d3b1eb0d1f054c7dfddde5581380d69186e8",
+      "rawBytes": 75,
+      "gzipBytes": 89
+    },
+    "nmt-smoke.stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rawBytes": 0,
+      "gzipBytes": 20
+    },
+    "nmt-tests.log": {
+      "sha256": "bb70f6f098b7f40859dfdab58d48979c0be3b48c62d3638aa24026bfe26d7a50",
+      "rawBytes": 742,
+      "gzipBytes": 394
+    },
+    "nmt-tests.stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rawBytes": 0,
+      "gzipBytes": 20
+    },
+    "nmt-windows.log": {
+      "sha256": "46705b61a97db6d0fa43963072f94f84807ce3d61b94a6dc02df04fd960c34b5",
+      "rawBytes": 749913,
+      "gzipBytes": 35724
+    },
+    "nmt-windows.stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rawBytes": 0,
+      "gzipBytes": 20
+    },
+    "runtime-final.log": {
+      "sha256": "22673ee2f7d1599be8f8df2da119bbde6463cee9cba70967dd99be63397b2541",
+      "rawBytes": 2659,
+      "gzipBytes": 596
+    },
+    "runtime-final.stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rawBytes": 0,
+      "gzipBytes": 20
+    },
+    "runtime.log": {
+      "sha256": "4d10c691c44d166551f6f1e07b177299b02c5883a4bf2dbf6b1f94a4859a242c",
+      "rawBytes": 2659,
+      "gzipBytes": 597
+    },
+    "runtime.stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rawBytes": 0,
+      "gzipBytes": 20
+    },
+    "test-build-cleanup-successor.log": {
+      "sha256": "3e97976c8f7da6504d2cadf53acc2bab038403d7c0b078ec038aba47de4e3053",
+      "rawBytes": 174024,
+      "gzipBytes": 8117
+    },
+    "test-build-cleanup-successor.stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rawBytes": 0,
+      "gzipBytes": 20
+    },
+    "test-build-final.log": {
+      "sha256": "48f3d83f900d806dd62a31ce0ae88127aabef492d77c1cd3910606af0acd8965",
+      "rawBytes": 174023,
+      "gzipBytes": 7924
+    },
+    "test-build-final.stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rawBytes": 0,
+      "gzipBytes": 20
+    },
+    "test-build.log": {
+      "sha256": "14a10bdb91bafa92e0615f486a49c33d9a504375f872d1dde37708e78de21f9b",
+      "rawBytes": 180614,
+      "gzipBytes": 8408
+    },
+    "test-build.stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rawBytes": 0,
+      "gzipBytes": 20
+    },
+    "tests-cleanup-successor.log": {
+      "sha256": "b877fc52aa573abcf201a5728d2ece8b0e9a6b602266e588a42491c59d394ed7",
+      "rawBytes": 502,
+      "gzipBytes": 324
+    },
+    "tests-cleanup-successor.stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rawBytes": 0,
+      "gzipBytes": 20
+    },
+    "tests-final.log": {
+      "sha256": "42fab1e36ececf812117c8b0298181e69e0ae479067c0f1b21fd1cd30e8d9c96",
+      "rawBytes": 13859,
+      "gzipBytes": 3479
+    },
+    "tests-final.stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rawBytes": 0,
+      "gzipBytes": 20
+    },
+    "tests-report-successor.log": {
+      "sha256": "f0e16f0d977135d0a0e766b3985cf082350f1e39932849286281c68921c31309",
+      "rawBytes": 13774,
+      "gzipBytes": 3462
+    },
+    "tests-report-successor.stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rawBytes": 0,
+      "gzipBytes": 20
+    },
+    "tests-runner-successor.log": {
+      "sha256": "59345b1186e6974d1299874772ed3ae134665a9ef69494648408190dd0dc2527",
+      "rawBytes": 3217,
+      "gzipBytes": 784
+    },
+    "tests-runner-successor.stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rawBytes": 0,
+      "gzipBytes": 20
+    }
+  },
+  "open": [
+    "Two explicit NMT corpus sweeps unrun",
+    "Native pane/source-replacement and private-corpus acceptance",
+    "Linux/macOS/publish, full quality/licensing and M1-M6/TB1-TB6 remain open"
+  ]
+}

@@ -8,15 +8,29 @@ Oregon Trail follows the applicable application passes.
 
 ## Current source and next action
 
-NMT implementation checkpoint `961fce26` is committed in the primary checkout;
+Current checkpoint: NMT `d32be326` adopts clean exact Shared `6d6c50c6`.
+Shared owns typed bounded process-input staging and ordered retryable exact
+cleanup; NMT removes its local implementation while preserving codec rules,
+byte/raw routes, outputs and retained original inputs. Full portable846/0,
+tests613/0 and Windows1057/0 pass with references rebuilt;139 affected tests
+and six CLI cases pass. Shared runtime3/0, tests250/0 and46 affected checks
+pass. Zero new scoped findings; inherited diagnostics remain.
+
+[Source-bound adoption receipt](docs/validation/shared-process-input-owner-20261012.json).
+All jobs are terminal; source and exact pin are committed in canonical checkouts.
+Original staging, READMEs, locks and raw peer are preserved. Closed logs are
+losslessly compressed. Native/corpus and full rollout remain open. Next code
+gap: bounded Xbox PCM source conversion plus actual GUI conversion/audition
+dispatch. No new claim or edits for that next slice yet.
+
+Previous NMT implementation checkpoint `961fce26` is committed in the primary checkout;
 recorded/working clean Shared pin remains exact `1fdede08`. Physical FSB and
 archived late-platform conversion/audition now stage bounded original ranges.
 Only accepted MPEG padding is trimmed. Byte APIs, physical raw MP3/XMA routes,
 names, strict WAV validation/publication and exact protected-input checks remain.
 Existing owners retain process/output, prepared writer/file and original cursor/
-snapshot before the caller's source lease. General Shared partial-preparation
-owner hardening remains separate; this adapter uses its existing private-file
-owner and bounded BCL copy.
+snapshot before the caller's source lease. The current successor above replaces this adapter-local stage with Shared.
+General Core PreparedMediaFile/StagedStreamExport hardening remains separate.
 
 | Component | Implementation | Consumer integration | Acceptance |
 | --- | --- | --- | --- |

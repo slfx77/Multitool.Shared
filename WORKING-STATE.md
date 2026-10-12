@@ -8,7 +8,26 @@ Oregon Trail follows the applicable application passes.
 
 ## Current source and next action
 
-Current checkpoint: NMT `be3d762f` probes Xbox PCM metadata through bounded
+Current checkpoint: NMT `7f26565a` adopts exact clean Shared `4f881c59`.
+Shared owns one output-writer lifecycle; PCM removes its local implementation
+and SND reuses it. SND conversion uses bounded windows with retained engine
+state, exact odd counts and its decoded-RIFF discriminator. Loose-path and GUI
+metadata use bounded headers; forward SND uses the existing bounded snapshot to
+establish its complete extent. GUI export/audition and normal/renamed CLI now
+delegate to source operations; prepared bytes retain precedence.
+
+Locked restores, Full portable846/0, tests613/0 and Windows1057/0 pass with
+zero scoped findings. Shared runtime3/0, tests250/0 and10 checks pass. NMT178
+ordinary cases and2 real-source executable-oracle cases pass, including25 new
+synthetic cases. Six CLI compatibility cases and4 actual conversions/6 exact
+sample outputs pass. Sixteen other explicit corpus cases remain unselected.
+All jobs are terminal; source and pin are committed, original staging/README/
+locks/peer are preserved and closed logs are losslessly compressed.
+[Source-bound receipt](docs/validation/nmt-snd-streaming-20261012.json).
+Next: remaining VAG source buffering and applicable common workflow gaps.
+Native interaction, broader corpus/fidelity, quality and release readiness remain open.
+
+Previous checkpoint: NMT `be3d762f` probes Xbox PCM metadata through bounded
 source reads. Seekable inputs read only headers; forward inputs verify the first
 declared data extent without payload arrays or snapshots. Existing RIFF rules,
 duration and source retirement are reused. The GUI metadata worker delegates to
@@ -20,7 +39,7 @@ Full portable311/0, tests613/0 and Windows311/0 pass with zero scoped findings.
 CLI cases preserve63 descriptors/help. All jobs are terminal; source is committed,
 original staging/README/locks/peer are preserved and closed logs are losslessly
 compressed. [Source-bound receipt](docs/validation/nmt-pcm-metadata-20261012.json).
-Next: bounded SND source conversion/metadata and actual workflow adoption. Native,
+The SND successor above closes that source conversion/metadata gap. Native,
 corpus, advanced fidelity, quality and platform release readiness remain open.
 
 Previous checkpoint: NMT `69cb456d` streams Xbox PCM through the existing

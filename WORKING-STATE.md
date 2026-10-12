@@ -8,7 +8,22 @@ Oregon Trail follows the applicable application passes.
 
 ## Current source and next action
 
-Current checkpoint: NMT `69cb456d` streams Xbox PCM through the existing
+Current checkpoint: NMT `be3d762f` probes Xbox PCM metadata through bounded
+source reads. Seekable inputs read only headers; forward inputs verify the first
+declared data extent without payload arrays or snapshots. Existing RIFF rules,
+duration and source retirement are reused. The GUI metadata worker delegates to
+the portable probe while retaining its existing lease and publication guards.
+Exact clean Shared `6d6c50c6` is unchanged.
+
+Full portable311/0, tests613/0 and Windows311/0 pass with zero scoped findings.
+149 affected cases/15new pass; nine explicit corpus tests are unrun. Six actual
+CLI cases preserve63 descriptors/help. All jobs are terminal; source is committed,
+original staging/README/locks/peer are preserved and closed logs are losslessly
+compressed. [Source-bound receipt](docs/validation/nmt-pcm-metadata-20261012.json).
+Next: bounded SND source conversion/metadata and actual workflow adoption. Native,
+corpus, advanced fidelity, quality and platform release readiness remain open.
+
+Previous checkpoint: NMT `69cb456d` streams Xbox PCM through the existing
 audio operation. GUI conversion/audition and normal/renamed CLI no longer
 prebuffer this route. Bounded complete blocks reuse the original decoder,
 exact RIFF/PCM rules, Shared source snapshots/WAV serialization and owning
@@ -20,8 +35,8 @@ compatibility cases and four actual conversions/six exact-sample outputs pass.
 [Source-bound receipt](docs/validation/nmt-xbox-pcm-streaming-20261012.json).
 All source is committed; jobs are terminal, original staging/README/locks/peer
 are preserved and closed logs losslessly compressed. No active runtime claim.
-Next: remaining PCM metadata probing and encoded-source buffering. Native/corpus
-and full migration/quality/platform readiness remain open.
+The source-metadata successor above closes the former PCM metadata gap; other
+encoded-source buffering and native/corpus/migration readiness remain open.
 
 Previous checkpoint: NMT `d32be326` adopts clean exact Shared `6d6c50c6`.
 Shared owns typed bounded process-input staging and ordered retryable exact

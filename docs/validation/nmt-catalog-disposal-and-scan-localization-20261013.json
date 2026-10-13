@@ -1,0 +1,262 @@
+{
+  "schemaVersion": 1,
+  "state": "focused-qualified-committed",
+  "date": "2026-10-13",
+  "scope": "Successful synchronous source-rig/script catalog disposal retries and localized mesh/level scan status.",
+  "applicationCommit": "7d5dd3bae5d8c598114a663424eefa90f9acfb0f",
+  "componentCommits": {
+    "catalogDisposal": "029d77255cab4d667bb33a825105f254fee46178",
+    "scanLocalization": "7d5dd3bae5d8c598114a663424eefa90f9acfb0f"
+  },
+  "baseCommit": "1d76b6d69cadf8718948c1986a6a282c7501189c",
+  "sharedCommit": "8e7fe705633ae390a5d8cc657ba3fdddcb800bf8",
+  "committedBlobs": {
+    "src/NeversoftMultitool/Core/Formats/AssetInputRetirement.cs": {
+      "component": "catalogDisposal",
+      "gitBlob": "35c13e5390bd1fd77fb99e00ea2ce4a2a47ab483",
+      "committedBytesSha256": "17f5a4ede45c8755b69be9c72ebc4086f4dd16b8a4183517837ba6426b19e329"
+    },
+    "src/NeversoftMultitool/Core/Formats/Animation/ArchiveSourceRigCatalog.cs": {
+      "component": "catalogDisposal",
+      "gitBlob": "177c19f058becb51b21a7ed0407865545cf211ca",
+      "committedBytesSha256": "c63fef9f8f795f43561325d1bee6efae63675fdc54fd6e5b8580f3d85eb9b423"
+    },
+    "src/NeversoftMultitool/Core/Formats/Script/ScriptArchiveCatalog.cs": {
+      "component": "catalogDisposal",
+      "gitBlob": "0cfe91ebcd35d98e258b72c38ea2ff73a72d73b6",
+      "committedBytesSha256": "d97ccb958d0c590bf1857169ff1da8067e36ac78254a430705762f48da9a3888"
+    },
+    "tests/NeversoftMultitool.Tests/Core/Formats/Animation/ArchiveAnimationCatalogTestArchive.cs": {
+      "component": "catalogDisposal",
+      "gitBlob": "95f9ab846fde9d1bbff980222237ed4761d9ad28",
+      "committedBytesSha256": "1127baf720cdafff76ca8fcfe58621eca50e49650ccb1cb1264852d23986b7ab"
+    },
+    "tests/NeversoftMultitool.Tests/Core/Formats/Archives/CatalogDisposalRetirementTests.cs": {
+      "component": "catalogDisposal",
+      "gitBlob": "a7215e5f837a17ce5bc355e6e2175b7b26d0b208",
+      "committedBytesSha256": "230548611a54c8eb84da6eac87184c71d306d8c4ff4f5c9f8e20cace98ee8fbc"
+    },
+    "docs/catalog-disposal-retirement-20261013.md": {
+      "component": "catalogDisposal",
+      "gitBlob": "8e58d38d18470d8b088a2cc7a58dd0783db87fb0",
+      "committedBytesSha256": "48f40084fe75e47982f55c298495b72e0d2e6eb2da012e9e9ac1494a80462bfa"
+    },
+    "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml.cs": {
+      "component": "scanLocalization",
+      "gitBlob": "5e0efb5cc7e1f49055878dfd943490dbff7749e3",
+      "committedBytesSha256": "5f156e116dbd695a5b5d293f5de322238622ad4759efac63429f83aff0b34cd0"
+    },
+    "src/NeversoftMultitool/App/Tabs/LevelsTab.xaml.cs": {
+      "component": "scanLocalization",
+      "gitBlob": "721664a032d1cf28fc611226d9c2a11e9711fff0",
+      "committedBytesSha256": "d1195dc7e8dcffb510d8b59a5e5437019ff0eac9628176b7d7c4705e92c2e4f5"
+    },
+    "src/NeversoftMultitool/App/Tabs/MeshTabScanSession.cs": {
+      "component": "scanLocalization",
+      "gitBlob": "e0e98b70cfb7ab4a0d1e4c2c97685cec16e37255",
+      "committedBytesSha256": "d90955e02fb70688e49df10f81f394bb5c97525d5575a86b2f00e6b1a9e344ed"
+    },
+    "src/NeversoftMultitool/Resources/Explore.en-US.json": {
+      "component": "scanLocalization",
+      "gitBlob": "8ff45b316135ca6be9c70085b210ee196c602273",
+      "committedBytesSha256": "8d13b6203ac7fa1b89028ca7e524be710caa74076089eae94de8270b7bb185e2"
+    },
+    "docs/mesh-scan-localization-20261013.md": {
+      "component": "scanLocalization",
+      "gitBlob": "c6e9477cbed979fa76dc8d8571e6995d75cd786e",
+      "committedBytesSha256": "92b707c3051e9b8ebb7beee70c443106507849cecebe7126737cb9e6c701c25a"
+    }
+  },
+  "qualifiedCheckoutSourceSha256": {
+    "src/NeversoftMultitool/Core/Formats/AssetInputRetirement.cs": "b0b5fc51d6505bf15dfecfb3c29486c1818fc6b99826bb1f10d0f6ebb6739c68",
+    "src/NeversoftMultitool/Core/Formats/Animation/ArchiveSourceRigCatalog.cs": "7e2b438310abba0223cc120dbe049ae46046f491cbc9319c472e28195eb099f1",
+    "src/NeversoftMultitool/Core/Formats/Script/ScriptArchiveCatalog.cs": "a1989aba1bef93303424ad76ffacef539cf628696c7a912021e19c100b5cca5b",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Animation/ArchiveAnimationCatalogTestArchive.cs": "1127baf720cdafff76ca8fcfe58621eca50e49650ccb1cb1264852d23986b7ab",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Archives/CatalogDisposalRetirementTests.cs": "230548611a54c8eb84da6eac87184c71d306d8c4ff4f5c9f8e20cace98ee8fbc",
+    "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml.cs": "a805a1b2f5723f3486b1b27fa0ff69b806ec4e2e89769a7d65383637ac13ca1c",
+    "src/NeversoftMultitool/App/Tabs/LevelsTab.xaml.cs": "bf7b61e70447a27d6855fedfb074216e0a4db5048dfab115845b5ddbce3f6456",
+    "src/NeversoftMultitool/App/Tabs/MeshTabScanSession.cs": "4f3b73b9bb398af8815f9cad6a15e70cc34e2f7d9379c1fda3823eee38c751b2",
+    "src/NeversoftMultitool/Resources/Explore.en-US.json": "4f5eebf963381ee00146f3f2cca83a343d6f94fdac321f13007dee5854e15647"
+  },
+  "sourceHashBasis": "Exact nine qualified checkout byte streams; eleven committed blobs verified separately after CRLF/LF normalization.",
+  "preservedIndexDiffSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+  "buildPolicy": {
+    "configuration": "Release",
+    "analyzerProfile": "Full",
+    "isolated": true,
+    "maxNodes": 1,
+    "restoreLockedMode": true
+  },
+  "builds": {
+    "portable": {
+      "warnings": 921,
+      "errors": 0,
+      "elapsed": "00:05:06.58"
+    },
+    "windows": {
+      "warnings": 311,
+      "errors": 0,
+      "elapsed": "00:05:45.06"
+    }
+  },
+  "tests": {
+    "selected": 88,
+    "passed": 87,
+    "failed": 0,
+    "notRun": [
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Animation.ArchiveSourceRigCatalogTests.RealThawGcCompoundArchive_RigMapsAfterCatalogDisposal",
+        "status": "pending"
+      }
+    ],
+    "newCasesPassed": 8,
+    "allEightNewCasesPresentAndPassed": true,
+    "newCases": [
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Archives.CatalogDisposalRetirementTests.FailedDisposalResumesAtOriginalArchive(route: \"script\", failureStage: 1)",
+        "status": "passed"
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Archives.CatalogDisposalRetirementTests.FailedDisposalResumesAtOriginalArchive(route: \"rig\", failureStage: 0)",
+        "status": "passed"
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Archives.CatalogDisposalRetirementTests.ReentrantDisposalAndRetryDoNotRequireContextPumping(route: \"script\")",
+        "status": "passed"
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Archives.CatalogDisposalRetirementTests.FailedDisposalResumesAtOriginalArchive(route: \"script\", failureStage: 0)",
+        "status": "passed"
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Archives.CatalogDisposalRetirementTests.FailedDisposalResumesAtOriginalArchive(route: \"script\", failureStage: 2)",
+        "status": "passed"
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Archives.CatalogDisposalRetirementTests.ReentrantDisposalAndRetryDoNotRequireContextPumping(route: \"rig\")",
+        "status": "passed"
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Archives.CatalogDisposalRetirementTests.FailedDisposalResumesAtOriginalArchive(route: \"rig\", failureStage: 1)",
+        "status": "passed"
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Archives.CatalogDisposalRetirementTests.FailedDisposalResumesAtOriginalArchive(route: \"rig\", failureStage: 2)",
+        "status": "passed"
+      }
+    ]
+  },
+  "diagnostics": {
+    "scopedCount": 0,
+    "newIdentityCount": 0,
+    "comparison": "Complete portable and Windows logs versus prior catalog-admission successor; origin, severity, code and message identities, ignoring source line/column only.",
+    "environment": "Existing NU1900 vulnerability-service availability warnings retained; no audit settings changed."
+  },
+  "payloads": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+      "bytes": 32287232,
+      "sha256": "c289a9f64f1e1acff4f113656d4b5a6212043aae38bd478a927418b54a95e761"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+      "bytes": 11480576,
+      "sha256": "445737f4c2b95281891a24f83de84a681793f6a43c3502026dd42b079ccca55c"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+      "bytes": 32287232,
+      "sha256": "c289a9f64f1e1acff4f113656d4b5a6212043aae38bd478a927418b54a95e761"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "bytes": 2697216,
+      "sha256": "59eec141e7800269a4a63271c0c154cfe20e14561bd596e9f9402192e71feb70"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+      "bytes": 1556480,
+      "sha256": "d0992580a021a6c7d5bfa148ed2b9b94c3b7003bd05898987eb3384a05dbacf7"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+      "bytes": 33731072,
+      "sha256": "7aa0e09f26a1ea3eb71c555203fc47eaef55acd1e873dba37ca692424d1e4747"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.exe",
+      "bytes": 492032,
+      "sha256": "cfebfbcbbac13d628a972101dfef8a9f9d5940050b214771e9a43eb5b3b00d66"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.deps.json",
+      "bytes": 64681,
+      "sha256": "18c261e594522df9e9872698f97e9d3f9cab9370797276eadcffe0c8b3d18843"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.runtimeconfig.json",
+      "bytes": 431,
+      "sha256": "564edfad8990e994033caba1fbfc6d7b10e935cdb4842f9c9a6225a4c09f70aa"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+      "bytes": 2697216,
+      "sha256": "59eec141e7800269a4a63271c0c154cfe20e14561bd596e9f9402192e71feb70"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+      "bytes": 1556480,
+      "sha256": "d0992580a021a6c7d5bfa148ed2b9b94c3b7003bd05898987eb3384a05dbacf7"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+      "bytes": 1100800,
+      "sha256": "d6141dcaec06a698ef2a10948f15cda79f48b8b2d46fa6d3c4baa5df7c219adb"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-catalog-disposal-20261013\\qualification.json",
+      "sha256": "19e38f887a0428175301fae775ed1dfb8b90f72931903e79688485d6cfe99f23"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-catalog-disposal-20261013\\source.json",
+      "sha256": "a08f77ac41a147dc19008e5028e6c75b5e76606c03430ac05483650715cbd3ce"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-catalog-disposal-20261013\\tests.json",
+      "sha256": "67277dd81b53a0b2e80b4ad841c6ca073c2ce7b744207d8939152fe81c9000c1"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-catalog-disposal-20261013\\portable.log.gz",
+      "sha256": "2e21541e2b9a76a1acbf2a8fdb06b0a75d9b4182c634e23f488176ee910bd95a",
+      "originalPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-catalog-disposal-20261013\\portable.log",
+      "originalSha256": "c600b9e8c3f4b6827257fe90d88114cadf26e526827c70b89eb811cd7752cfd9"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-catalog-disposal-20261013\\tests.log.gz",
+      "sha256": "06189fb14115bd4a52f82fd5df0d0429e82b1e79d3a04c1ad019e847b18ae2a4",
+      "originalPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-catalog-disposal-20261013\\tests.log",
+      "originalSha256": "f6257a3edec50eeeda56aa5ceb86ca740bd4b6717d2e22a3214efb0a61c387c9"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-catalog-disposal-20261013\\windows.log.gz",
+      "sha256": "88e257a34ec502cc380e504c541e2ca02938cc381dca83d489a5d35756962b0f",
+      "originalPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-catalog-disposal-20261013\\windows.log",
+      "originalSha256": "07a397ba119d80bf4debfee794da246ae39bfd90fd1c25fac45759420c20169f"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-catalog-disposal-20261013\\publish-receipt.py",
+      "sha256": "b8bc9cf9d5314c7e799db59073a05a2350cd2d4cecafae1ecb4d105bc929cdd0"
+    }
+  ],
+  "limits": [
+    "No native interaction or full corpus qualification.",
+    "Callers must retain failing catalog instances and explicitly retry cleanup.",
+    "No broader decoder/parser cancellation, thread-safety or CUT/NDS/SDAT admission-policy change."
+  ],
+  "logArchiveMap": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-catalog-disposal-20261013\\log-archives.json",
+    "sha256": "12577fb850425240a6c291fbb3394892b9bdf791a19071fb0bf130588a5dbdea"
+  }
+}

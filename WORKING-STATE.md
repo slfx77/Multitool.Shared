@@ -6,11 +6,16 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
-- **NMT successful catalog disposal is being implemented.** The two synchronous
-  rig/script catalogs now reuse Shared ordered retirement and permit explicit
-  retry after a child fails, without closing its parent early. Active files are
-  the two catalogs, `AssetInputRetirement`, the focused disposal test and its
-  existing archive fixture. Qualification and a separate checkpoint are next.
+- **NMT catalog disposal and live scan captions are committed:** disposal
+  `029d7725`, localization `7d5dd3ba`, exact Shared `8e7fe705`. The
+  two synchronous rig/script catalogs reuse Shared ordered retirement and permit
+  retry after a child fails, without closing its parent early. Models/Levels now
+  retain resource keys for scan status and empty guidance through existing live
+  bindings. Full locked portable 921 and Windows 311 existing warnings, zero
+  errors; zero scoped diagnostics or new whole-log identities. All 87 executed
+  cases pass, including eight new disposal cases; one private-corpus case is not
+  run. Callers must retain failing catalogs for explicit cleanup retry. Native
+  language/navigation checks remain. [Combined receipt](docs/validation/nmt-catalog-disposal-and-scan-localization-20261013.json).
 
 - **OTV staging retirement is committed:** `1c26f06a`, exact Shared `d7080cce`.
   Original execution failures and installed outputs survive cleanup failure;
@@ -26,8 +31,9 @@ are separate; no milestone is accepted across all four applications.
   cases pass, including 13 new; one explicit private-corpus case is not run.
   Full locked portable/test 921 and Windows 311 warnings, zero errors, with no
   scoped diagnostics or new whole-log identities. Seven source/test/doc paths
-  committed; inherited staging preserved. CUT/NDS/SDAT preparation and successful
-  synchronous catalog disposal retain their documented limitations.
+  committed; inherited staging preserved. CUT/NDS/SDAT preparation retains its
+  documented limitations; successful synchronous disposal retry is superseded
+  by `029d7725` above.
   [Receipt](docs/validation/nmt-catalog-retirement-20261013.json).
 - **NMT nested-capture cancellation is committed:** `1ee5ac27`, exact Shared
   `8e7fe705`. Request/source cancellation reaches bounded JAR preparation; nine
@@ -65,7 +71,11 @@ are separate; no milestone is accepted across all four applications.
   committed-consumer evidence; no full conversion retry or tolerance change.
   Initial helper compilation included older generated artifacts; its corrected
   exclusion ran successfully on the same payload. Further fidelity work must
-  target the remaining bound, independently of application migration.
+  target the remaining bound, independently of application migration. Next is
+  one bounded point/window diagnostic on the centered payload: separate center
+  defect, point remainder and parent remainder at winning cuts 2 and 6. Existing
+  axis totals do not isolate the excess, so no further production refinement or
+  complete conversion retry is justified yet.
   [Current result](docs/validation/reporter-centered-point-20261013.json).
 - **Shared projection implementation is committed:** `031417f7` keeps quaternion
   correlation through parent projection; all rounding, fallback, source owners,
@@ -84,7 +94,7 @@ These are local source/pin observations, not fresh acceptance of each consumer.
 | Consumer | Implementation checkpoint and exact Shared pin | Remaining gates |
 | --- | --- | --- |
 | AWE | `908407a` (adoption `9c4f7a29f0ce7418d103db9bf5962ea7f744af74`) / `da83f2583700f082e2bc29583fec741c03979aca`; nine destinations have applicable common adoption. | Deferred native interaction, additional verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
-| Neversoft | `1d76b6d69cadf8718948c1986a6a282c7501189c` / `8e7fe705633ae390a5d8cc657ba3fdddcb800bf8`; failed catalog admission owns ordered retry prerequisites and forwards cancellation; bounded nested JAR snapshots and malformed STR preparation remain. Preserve inherited staged/deleted/research files. | Successful sync catalog disposal retries, native interaction, remaining codec/buffering and game rendering semantics; licensing, quality and platform readiness. |
+| Neversoft | `7d5dd3bae5d8c598114a663424eefa90f9acfb0f` / `8e7fe705633ae390a5d8cc657ba3fdddcb800bf8`; catalog admission and successful sync disposal retain ordered cleanup retries; mesh/level scan captions use live localization; bounded nested JAR snapshots and malformed STR preparation remain. Preserve inherited staged/deleted/research files. | Native interaction, explicit retry by callers retaining failed catalogs, remaining codec/buffering and game rendering semantics; licensing, quality and platform readiness. |
 | Oregon Trail | Runtime `1c26f06a154fe1548b3611729a70a09b6ff1c6cc` / `d7080cceff754bc0c04a9a83447a235b52aa6022`; source/check/browser/media/document/job adoption, streamed bank preparation and ordered conversion staging retirement. | Native acceptance, including cleanup retry/close; whole DLS/decoded-bank allocations, synchronous boundaries, replay seek, lazy original paths and quality/platform readiness. |
 | Bethesda | Last peer-published checkpoint `7e156f7d` / `206d7629`, October13 16:30; cycles 11-13, picker and earlier Foundation adoption committed. | Peer-owned cycle14 and shutdown work, richer shared/domain adoption, native checks and program gates. This is the mailbox checkpoint, not a new survey of its working tree. |
 
@@ -99,7 +109,7 @@ OTV [SF2 streaming](docs/validation/otv-sf2-streaming-20261013.json) and
 The [OTV handoff](../OTWINRe/docs/foundation-workspace-adoption-20261012.md)
 retains its remaining native batch and processing limitations.
 
-AWE, Shared, NMT catalog and OTV staging qualification jobs are terminal; OTV staging retirement is committed at `1c26f06a` and NMT catalog retirement at `1d76b6d6`.
+AWE, Shared, NMT catalog/scan-localization and OTV staging qualification jobs are terminal; OTV staging retirement is committed at `1c26f06a`, NMT catalog disposal at `029d7725` and live scan captions at `7d5dd3ba`.
 Closed logs are compressed, except the
 small portable log required by the current Reporter provenance chain. No payload
 copies, GUI, WSL or publication occurred. ImageSharp remains 3.1.12 under the

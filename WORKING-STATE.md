@@ -49,8 +49,8 @@ The unchanged benchmark measures the 20,000-row reverse sort at 182 ms before
 and 48 ms after. Additional allocation is about 2 MB; sparse changes remain slower
 in this small shared-machine sample. This is not native GUI performance acceptance.
 [Receipt and full measurements](docs/validation/shared-table-reconciliation-20261013.json).
-No application pin moved. Next: the Bethesda owner accepts/commits the eight held
-application sources and deliberately adopts a Shared successor, after which
+No application pin moved for this Shared change. The Bethesda owner committed the
+eight application sources and will deliberately adopt a Shared successor, after which
 Foundation can apply the prepared native picker adapters. Keep remaining common
 implementation moving independently of that coordination and native acceptance.
 
@@ -66,14 +66,15 @@ adopts the exact Shared commit after its current acceptance/commit cycle; then
 Foundation can refresh the prepared Archive Browser picker wiring and use the
 same services for recovery Documents/Computer starts and multiple CSV inputs.
 
-Ready for peer acceptance: MainWindow's recovery-service wiring and Repacker,
+Committed in Bethesda `d96e0ca0`: MainWindow's recovery-service wiring and Repacker,
 DMP-to-ESM and BatchMode now use Shared window status/progress at exact799ea467.
 The final Release Windows/Development isolated build passes798warnings/0errors
 in7m19s, with zero introduced findings. Four S8949 findings map to unchanged
 statements. The initial five introduced findings have a passing successor.
 Queued updates reject retired jobs and window closure; original picker bodies,
 processing, options and ordering are retained. Whole-job shutdown, dynamic phase
-localization and native interaction remain open. See the
+localization and the remaining native checks remain open; the peer's October 13
+interaction run is recorded in the canonical mailbox with its unresolved results. See the
 [receipt](docs/validation/bmt-recovery-services-20261013.json) and
 [scoped callable review](docs/complexity/bmt-recovery-services-20261013.json).
 The peer owns final GUI checks and application commit; the four earlier archive

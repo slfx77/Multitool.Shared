@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 1,
+  "state": "focused-qualified-committed",
+  "date": "2026-10-13",
+  "scope": "Failed nested-admission ownership and cancellation forwarding in animation/source-rig/script catalogs; existing Shared retry owners and thirteen focused new cases. No pin, GUI or successful sync-disposal redesign.",
+  "applicationCommit": "1d76b6d69cadf8718948c1986a6a282c7501189c",
+  "baseCommit": "1ee5ac27c37c381dfbae2f285b0d03bd529f614f",
+  "sharedCommit": "8e7fe705633ae390a5d8cc657ba3fdddcb800bf8",
+  "committedBlobs": {
+    "docs/catalog-admission-retirement-20261013.md": {
+      "gitBlob": "4fac2d4c1fb5a84d3c56df8f7e62f5d52868f3eb",
+      "committedBytesSha256": "255d2c78a6999d944b4a63d3ca5cb94cf8965672d5f4694cbf2d900da592b18d"
+    },
+    "docs/catalog-admission-retirement-complexity-20261013.json": {
+      "gitBlob": "7e2932518bb13b778afeb71753fcd8e58bafb8e1",
+      "committedBytesSha256": "523b84acba249f83934ce568f12aaedc426c2f29d6ddee96fd11d9a390d29fef"
+    },
+    "src/NeversoftMultitool/Core/Formats/Animation/ArchiveAnimationCatalog.cs": {
+      "gitBlob": "1cd9d3faff798639b7cf8363d5550ffc9908e5f5",
+      "committedBytesSha256": "f7cce1133c2af3d54a6eca472a8daea7cee06b70a1ee280d89152c819e1bbae7"
+    },
+    "src/NeversoftMultitool/Core/Formats/Animation/ArchiveSourceRigCatalog.cs": {
+      "gitBlob": "02f7709faa40f0e7bb32d78d7c8d9db88359715b",
+      "committedBytesSha256": "56b023c0a23400aefd2c5749a6d0e807ff21a1d30657105b292af79e1cdb59d8"
+    },
+    "src/NeversoftMultitool/Core/Formats/AssetInputRetirement.cs": {
+      "gitBlob": "2ea25af0d05daeb0d77682622ee0aedaf06e317e",
+      "committedBytesSha256": "fc8538cff0b0b34bdcb8df7b21e43bfdcbc537e3cbe8a7fb11ef132b0c85a21e"
+    },
+    "src/NeversoftMultitool/Core/Formats/Script/ScriptArchiveCatalog.cs": {
+      "gitBlob": "d2223fb441ddff2ab665fd94434db0634e3b840c",
+      "committedBytesSha256": "54ede2a21c3ab9b8b89a1527b3555e7904557b6dbb5c979e937efda7671e13fd"
+    },
+    "tests/NeversoftMultitool.Tests/Core/Formats/Archives/CatalogAdmissionRetirementTests.cs": {
+      "gitBlob": "823a8a52e59d5583668f4f0b2d02d8565233506d",
+      "committedBytesSha256": "73546a5c172efe826bc2f82d6eb3958a8161d8a9198d075a44f0cc8c8337642d"
+    }
+  },
+  "qualifiedCheckoutSourceSha256": {
+    "src/NeversoftMultitool/Core/Formats/Animation/ArchiveAnimationCatalog.cs": "e0ac0dd0d33c491ddd678053bf00df47389068bfc0cf70fc124d6fb48ebfc4a0",
+    "src/NeversoftMultitool/Core/Formats/Animation/ArchiveSourceRigCatalog.cs": "89ab040e725740d9b25bb4dd88e701b0b55500ef48cc7b411ad6f7fbf514b70e",
+    "src/NeversoftMultitool/Core/Formats/Script/ScriptArchiveCatalog.cs": "2176a45b00ffe06c0b684b4adbc5f59062c61b70b8f900b17df5e3b9773bf94a",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Archives/CatalogAdmissionRetirementTests.cs": "e2b903097108236a9344cefa1430e994ffad097446bb04ec8660b957809b8ff3",
+    "src/NeversoftMultitool/Core/Formats/AssetInputRetirement.cs": "48d65a8b2b24a5bffc50302671c53db89f5e0d5a8341aac0506570d0b99e316b"
+  },
+  "sourceHashBasis": "SHA256 of exact five compiled/tested checkout byte streams. All seven committed files match current checkout content after CRLF/LF normalization; Git blob identities and committed-byte SHA256 are recorded separately.",
+  "preservedIndexDiffSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+  "builds": {
+    "portable": {
+      "warnings": 921,
+      "errors": 0,
+      "elapsed": "00:05:06.43",
+      "exitCode": 0,
+      "analyzerProfile": "Full",
+      "configuration": "Release",
+      "isolated": true,
+      "maxNodes": 1,
+      "restoreLockedMode": true,
+      "log": "portable-successor.log.gz"
+    },
+    "windows": {
+      "warnings": 311,
+      "errors": 0,
+      "elapsed": "00:04:12.99",
+      "exitCode": 0,
+      "analyzerProfile": "Full",
+      "configuration": "Release",
+      "isolated": true,
+      "maxNodes": 1,
+      "restoreLockedMode": true,
+      "log": "windows-successor.log.gz"
+    }
+  },
+  "tests": {
+    "selected": 65,
+    "passed": 64,
+    "failed": 0,
+    "notRun": 1,
+    "newCasesPassed": 13,
+    "newCaseMethods": {
+      "ActualNestedCaptureRetainsCursorBeforeParent": 6,
+      "MarkedAdmissionPrecedesReturnedChildrenAndRoot": 3,
+      "SynchronousFailedDiscoveryDoesNotRequireContextPumping": 2,
+      "ImmediateCleanupFailurePreservesOriginalAndRetryOwner": 2
+    },
+    "notRunCase": "NeversoftMultitool.Tests.Core.Formats.Animation.ArchiveSourceRigCatalogTests.RealThawGcCompoundArchive_RigMapsAfterCatalogDisposal",
+    "notRunReason": "Not run (due to explicit test filtering)",
+    "reportRepresentation": "CTRF pending=1; console skipped=1. This existing explicit private-corpus case is not counted as passed.",
+    "report": "tests-successor.json"
+  },
+  "diagnostics": {
+    "scopedDiagnostics": [],
+    "newWholeLogIdentities": [],
+    "comparison": "Complete initial versus successor portable and Windows logs, including project/restore warnings. Source positions ignored; original aggregate retains target-framework project suffixes where present.",
+    "existingDebt": "921 portable and 311 Windows warnings remain; no overall zero-warning or whole-program acceptance claim."
+  },
+  "initialCandidate": {
+    "portable": {
+      "warnings": 926,
+      "errors": 0,
+      "elapsed": "00:04:49.93"
+    },
+    "windows": {
+      "warnings": 314,
+      "errors": 0,
+      "elapsed": "00:04:26.57"
+    },
+    "testsPassed": 64,
+    "testsNotRun": 1,
+    "newCasesPassed": 13,
+    "introducedSourceFindings": 5,
+    "corrections": [
+      "Runtime S5034: one private awaited Task retirement bridge.",
+      "Two CA1859 findings: concrete List parameters for sole catalog projection callers.",
+      "Test S5034: one awaited Task bridge for failed-disposal assertions.",
+      "Test S3928: invalid route inside the assertion lambda throws InvalidOperationException."
+    ],
+    "note": "Initial logs/results are retained as earlier-source evidence and do not substitute for successor qualification."
+  },
+  "qualifiedPayloadSha256": {
+    "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll": "030b3ef4f9b73992919b2587e3b46539c8a8e92c4d07de1c457ef9bffb37bdc6",
+    "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.deps.json": "567d7653a23e26e6263879f4dcfb7cd4fd12cbd4ab2c4ac11c6a542c4e844db9",
+    "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.runtimeconfig.json": "82fcedce639b9b526038e19603e50138249920c3a01116878cf58d7073b7a248",
+    "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll": "ac428c8da1471c47800daaed5b5d6deb1e3fc06d2d2cdd75401f14f4e872b924",
+    "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.deps.json": "3283687a52da6ac022d771d2687cce64e17fc55b3e8cff38929cd2d8c9a41144",
+    "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.runtimeconfig.json": "c230a317a54dd960bcbeb5f347f52e18dc665a26f7efda2159fced9a5ac7e097",
+    "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.dll": "030b3ef4f9b73992919b2587e3b46539c8a8e92c4d07de1c457ef9bffb37bdc6",
+    "tests/NeversoftMultitool.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.dll": "59eec141e7800269a4a63271c0c154cfe20e14561bd596e9f9402192e71feb70",
+    "tests/NeversoftMultitool.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.dll": "d0992580a021a6c7d5bfa148ed2b9b94c3b7003bd05898987eb3384a05dbacf7",
+    "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll": "2f7d64e45857649b9468ade38f4a1354907f9aa9212546effda91949e7f7f704",
+    "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.exe": "44f02c7bf28073297a979bd136ce51bbbd6afa6c8e78b471573cefeb89040c2c",
+    "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.deps.json": "18c261e594522df9e9872698f97e9d3f9cab9370797276eadcffe0c8b3d18843",
+    "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.runtimeconfig.json": "564edfad8990e994033caba1fbfc6d7b10e935cdb4842f9c9a6225a4c09f70aa",
+    "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.dll": "59eec141e7800269a4a63271c0c154cfe20e14561bd596e9f9402192e71feb70",
+    "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.dll": "d0992580a021a6c7d5bfa148ed2b9b94c3b7003bd05898987eb3384a05dbacf7",
+    "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll": "d6141dcaec06a698ef2a10948f15cda79f48b8b2d46fa6d3c4baa5df7c219adb"
+  },
+  "payloadBasis": "Selected application, actual test-copy, Windows and relevant Shared/runtime-binding payloads captured after all successor phases terminated; not a full deployment inventory.",
+  "portableApplicationMatchesTestCopy": true,
+  "evidence": [
+    {
+      "path": "TestOutput/nmt-catalog-retirement-20261013/qualification-successor.json",
+      "sha256": "71c151020fbbbec914c15afce0db1d677c58b6247b78a83b1fc2d6431d3b6986"
+    },
+    {
+      "path": "TestOutput/nmt-catalog-retirement-20261013/commit.json",
+      "sha256": "d9db5a10fc30ebd84c6a856914ef06d35a3ef393246da10948c43270e9ab1196"
+    },
+    {
+      "path": "TestOutput/nmt-catalog-retirement-20261013/commit-paths.json",
+      "sha256": "7995d4e99b26fda72b3a08e03ea174cf22b44cc98258010626fc6d7b17d5f899"
+    },
+    {
+      "path": "TestOutput/nmt-catalog-retirement-20261013/source-successor.json",
+      "sha256": "3ceed2cf2771d8e53761d7d376549ba8def11185301b279d314a2f00284e0f82"
+    },
+    {
+      "path": "TestOutput/nmt-catalog-retirement-20261013/commands-successor.json",
+      "sha256": "f1528b33ce0c21885ce5c1fadb79f14d69545591ed355910797cb66d4a4247b7"
+    },
+    {
+      "path": "TestOutput/nmt-catalog-retirement-20261013/tests-successor.json",
+      "sha256": "79479174933b337e64a9d324c686720fe541db26ba16631a8ac63d10694290b1"
+    },
+    {
+      "path": "TestOutput/nmt-catalog-retirement-20261013/phases.jsonl",
+      "sha256": "7f78e17f9ce530efac217104248bcc7e0328bcfe1b4928df4d6423be38b0dfea"
+    },
+    {
+      "path": "TestOutput/nmt-catalog-retirement-20261013/aggregate-successor.py",
+      "sha256": "44bc7cf000884f05a31e1cf5506d144a31dc8ccf2b0d4282a8a48162e50f389e"
+    },
+    {
+      "path": "TestOutput/nmt-catalog-retirement-20261013/log-archives.json",
+      "sha256": "f3854eb2df37a7f29db6e401406040c5d92c73b065ba0c8dec2bf0129f5a31c7"
+    }
+  ],
+  "limits": [
+    "CUT/NDS/SDAT retain explicit noncancellable snapshot preparation; nested non-JAR parsers and synchronous ZIP metadata retain their existing cancellation boundaries.",
+    "Successful sync catalog Dispose still sets disposed before reverse cleanup; this component adds no new retry guarantee to that separate path.",
+    "Callers must retain and explicitly retire/retry failure owners; no unbounded automatic recovery for abandoned exceptions.",
+    "Native interaction, broad corpus acceptance, parser preemption, benchmarks and release readiness remain separate. Inherited working/staged changes are preserved."
+  ]
+}

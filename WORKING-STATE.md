@@ -9,6 +9,20 @@ shared-layout increment; this does not declare its application pass complete.
 
 ## Current source and next action
 
+Oregon Trail search and visibility filters are committed in primary `OTWINRe`
+as `b393ec74`, retaining exact Shared `82f2fa0a`. The native resource tree now
+instantiates Shared's toolbar, type checkboxes and hierarchy filter. Original
+category export checks, source-language identities, node wrappers, expansion and
+logical preview focus remain separate from visibility. All 15 focused tests pass
+(eight new); portable and Windows Release/Full builds pass, with 1 and 113 existing
+warnings respectively and no changed-file findings. Native interaction remains
+pending; compilation/source review does not establish selection-event timing.
+[Source-bound receipt](docs/validation/otv-browser-search-20261013.json).
+Next OTV common work: list/thumbnail presentation and cached producers, then
+waveforms and remaining operation/domain adoption. The DMP log repair requires
+held Bethesda source and waits for the peer's acceptance/commits; no BMT source
+or consumer pin changed in this slice.
+
 Shared selected-table reconciliation is implemented with indexed occurrence
 nodes: expected O((N + M) log(N + M)) managed work replaces repeated identity
 searches and array shifts. References, duplicate/null occurrences, exact changes

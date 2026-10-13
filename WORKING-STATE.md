@@ -6,18 +6,19 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
-- **NMT nested-capture cancellation follow-up is in progress.** Extend existing
-  archive interfaces/backend, JAR admission, snapshot preparation and
-  `ExploreSourceLifetime` so request/source replacement cancellation reaches the
-  bounded copy. Retain old signatures, injected openers, registration/retirement
-  ordering and independent admitted jobs. Focused cancellation tests accompany
-  these six source files; exact Shared `8e7fe705` stays.
-- **Centered projected defect is committed:** `da83f258` retains common point/parent
-  uncertainty in the error expression, with the old bound as fallback. Full locked
-  build: 764 warnings, zero errors, no changed-file findings. All 54 focused tests
-  pass, including two strengthened interval-input discriminators. Next: exact AWE
-  adoption and one unchanged reduced Reporter window; no actual Reporter
-  improvement is asserted. [Receipt](docs/validation/native-centered-point-20261013.json).
+- **NMT nested-capture cancellation follow-up is frozen for final qualification.**
+  Request/source cancellation reaches bounded JAR preparation. Nine ordinary
+  callers also forward their existing tokens. CUT/NDS/SDAT and three background
+  catalogs preserve their old admission boundaries; those catalogs still need
+  ownership of failed-admission cleanup prerequisites before their cancellation
+  can safely expand. Earlier source passed 105 affected cases; final caller edits
+  are now building. Exact Shared `8e7fe705` stays; inherited staging is preserved.
+- **Centered projected defect and AWE adoption are committed:** Shared `da83f258`,
+  AWE adoption `9c4f7a2`, outcome `908407a`. All 54 Shared and eight consumer tests
+  pass; Full locked Shared 764 / AWE portable 550 / Windows 254 warnings, zero
+  errors and no changed-runtime findings. Existing warning debt remains.
+  [Shared receipt](docs/validation/native-centered-point-20261013.json),
+  [consumer receipt](docs/validation/awe-centered-point-adoption-20261013.json).
 - **NMT nested JAR admission is committed:** `6da042ac`, exact Shared `8e7fe705`.
   Existing Shared snapshot ownership replaces its complete managed package array;
   original identity, size/depth validation, independent child reads and cleanup
@@ -32,19 +33,14 @@ are separate; no milestone is accepted across all four applications.
   All 39 affected tests pass (nine new), no skips. Full locked portable/test 921
   and Windows 311 warnings, zero errors; no changed-file findings. Unrelated index
   preserved. [Receipt](docs/validation/nmt-str-raw-streaming-20261013.json).
-- **AWE projected-point adoption is committed:** runtime adoption `d2378f6`,
-  outcome documentation `10b2ea8`, exact Shared `031417f7`. Application code and
-  locks unchanged. Full locked portable 550 / Windows 254 warnings, zero errors;
-  eight affected model/export tests pass. [Receipt](docs/validation/awe-projected-point-adoption-20261013.json).
-- **Reporter remains declined:** the same 116-time reduced window is unchanged
-  at `0.0005443616238551727` against `0.0005`, node 42 / primitive 0 / vertex 137.
-  No full conversion retry. The new projection proof passes its targeted cases
-  but does not improve this limiting point. The bounded six-edge diagnostic
-  confirms all four rotation edges execute
-  the projection path, but none narrows its existing mapped defect. Translation-only
-  edges retain their existing path. Shared-input dependence is the next targeted
-  investigation; this result does not justify another complete conversion.
-  [Current diagnostic](docs/validation/reporter-projected-local-20261013.json).
+- **Reporter improves but remains declined:** the original 116-time reduced
+  window decreases from `0.0005443616238551727` to `0.0005242160845453473` (3.70%),
+  still above `0.0005`, at node 42 / primitive 0 / vertex 137. This is current
+  committed-consumer evidence; no full conversion retry or tolerance change.
+  Initial helper compilation included older generated artifacts; its corrected
+  exclusion ran successfully on the same payload. Further fidelity work must
+  target the remaining bound, independently of application migration.
+  [Current result](docs/validation/reporter-centered-point-20261013.json).
 - **Shared projection implementation is committed:** `031417f7` keeps quaternion
   correlation through parent projection; all rounding, fallback, source owners,
   tolerances and work limits remain. Full locked build 764 warnings/zero errors;
@@ -61,7 +57,7 @@ These are local source/pin observations, not fresh acceptance of each consumer.
 
 | Consumer | Implementation checkpoint and exact Shared pin | Remaining gates |
 | --- | --- | --- |
-| AWE | `10b2ea8` (adoption `d2378f65c6b352f892e1a905ddd4ab978d4ec43f`) / `031417f7d6739c13407820186e103a5d57fbb077`; nine destinations have applicable common adoption. | Deferred native interaction, additional verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
+| AWE | `908407a` (adoption `9c4f7a29f0ce7418d103db9bf5962ea7f744af74`) / `da83f2583700f082e2bc29583fec741c03979aca`; nine destinations have applicable common adoption. | Deferred native interaction, additional verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
 | Neversoft | `6da042acb0781573a62c48c8164bcfa5c72fe8c8` / `8e7fe705633ae390a5d8cc657ba3fdddcb800bf8`; nested JAR snapshots and bounded malformed STR scratch preparation; mobile/GBC test checkpoints committed. Preserve remaining inherited staged/deleted/research files. | Native interaction, remaining codec/buffering and game rendering semantics; licensing, quality and platform readiness. |
 | Oregon Trail | Runtime `026b58aaa751f7df53bbfd66148473b32367739c` / `d7080cceff754bc0c04a9a83447a235b52aa6022`; source/check/browser/media/document/job adoption and streamed bank preparation. | Native acceptance; whole DLS/decoded-bank allocations, synchronous boundaries, replay seek, lazy original paths and quality/platform readiness. |
 | Bethesda | Last peer-published checkpoint `9314db76` / `206d7629`, October13 06:50; picker and earlier Foundation adoption committed. | Peer-owned cycle13 and shutdown work, richer shared/domain adoption, native checks and program gates. This is the mailbox checkpoint, not a new survey of its working tree. |
@@ -77,7 +73,8 @@ OTV [SF2 streaming](docs/validation/otv-sf2-streaming-20261013.json) and
 The [OTV handoff](../OTWINRe/docs/foundation-workspace-adoption-20261012.md)
 retains its remaining native batch and processing limitations.
 
-Completed consumer jobs are terminal. Closed logs are compressed, except the
+AWE and Shared jobs are terminal; the NMT cancellation successor is qualifying.
+Closed logs are compressed, except the
 small portable log required by the current Reporter provenance chain. No payload
 copies, GUI, WSL or publication occurred. ImageSharp remains 3.1.12 under the
 owner's no-upgrade decision; existing diagnostics remain quality debt.

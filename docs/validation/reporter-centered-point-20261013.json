@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-13",
+  "scope": "Actual committed AWE centered successor; original reduced Reporter window only",
+  "applicationCommit": "9c4f7a29f0ce7418d103db9bf5962ea7f744af74",
+  "sharedCommit": "da83f2583700f082e2bc29583fec741c03979aca",
+  "buildApplicationCommit": "10b2ea820b754c981c5116610659ca0b914a0357",
+  "diagnosticCompleted": true,
+  "windowVerdict": "declined",
+  "windowAdmitted": false,
+  "windowBits": [
+    "00000000",
+    "345A740F"
+  ],
+  "requestedKeyCount": 116,
+  "positionBound": 0.0005242160845453473,
+  "requiredMaximumPositionBound": 0.0005,
+  "previousObservedBound": 0.0005443616238551727,
+  "absoluteReduction": 2.014553930982548e-05,
+  "percentReduction": 3.7007640559146386,
+  "previousReceipt": "reporter-projected-point-20261013.json",
+  "normalDegrees": 0.0017031809850144555,
+  "rawNormalLengthChange": 0.00021293592602755765,
+  "node": 42,
+  "primitive": 0,
+  "vertex": 137,
+  "elapsedSeconds": 5.1550842,
+  "peakWorkingSetBytes": 109445120,
+  "run": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\centered-point-successor-2\\run.json",
+    "bytes": 3606,
+    "sha256": "4c8043720ea7e210527df46e1762d17dff5100ed1394b73cec8568414615b980"
+  },
+  "result": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\centered-point-successor-2\\probe.json",
+    "bytes": 25499,
+    "sha256": "efcf6de4e3b8dfdb6b783bc9db56e1e431cf0eeafa6e01d64b1862cfe78dfdfe"
+  },
+  "payload": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\centered-point-successor-2\\candidate-payload.json",
+    "bytes": 279283,
+    "sha256": "99ed4cd7cb95e51838b804c7c5169175533f799fd215e1514df66300dbf419db"
+  },
+  "runner": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\run-successor-20261013.ps1",
+    "bytes": 18982,
+    "sha256": "492e324f10158987b1b7afdd26cdc83993d462929c9cbae1bad4ba163ff477e9"
+  },
+  "initialAttempt": {
+    "run": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\centered-point-successor-1\\run.json",
+      "bytes": 2892,
+      "sha256": "28e797f9f99898605083d2699b3ba787bc7d292e8ca7627a71d6706863d60ad2"
+    },
+    "outcome": "Helper compilation rejected nested generated artifact sources before model execution. The successor adds the artifact exclusion already used by the other runner; application source/payload is unchanged."
+  },
+  "remaining": "The bound is tighter but still above .0005. No full conversion retry, tolerance/work-limit change, GUI or complete animated export acceptance.",
+  "closedLogs": [
+    {
+      "original": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\centered-point-successor-1\\build.log",
+        "bytes": 10270,
+        "sha256": "a22c654ea555777cad8061d00b74361f1093568c0961bbea0a5403ebe12d0a03"
+      },
+      "compressed": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\centered-point-successor-1\\build.log.gz",
+        "bytes": 549,
+        "sha256": "952f42e86a7077644bce29a3f35edb94acda308433fd0a1b35f980d91e1d8a37"
+      }
+    },
+    {
+      "original": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\centered-point-successor-1\\restore.log",
+        "bytes": 84,
+        "sha256": "45ab0d9e5e66fe079e7986fab1cc63d29d3074c73df00cd1197c7b930bcc9c05"
+      },
+      "compressed": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\centered-point-successor-1\\restore.log.gz",
+        "bytes": 87,
+        "sha256": "9731897ec7efa56ecdca0622a3ba319bdcf7280ef531e992f7f52fba2ea48de4"
+      }
+    },
+    {
+      "original": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\centered-point-successor-2\\build.log",
+        "bytes": 368,
+        "sha256": "f1edbdeac4b1bfec0f8614f8f9ba3308134c4c65b6a6403256f2068ea51c043a"
+      },
+      "compressed": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\centered-point-successor-2\\build.log.gz",
+        "bytes": 209,
+        "sha256": "5f2a70d69f72191d0c151ba51416ceaafa42eaca37bdd7926b097d504abd27d8"
+      }
+    },
+    {
+      "original": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\centered-point-successor-2\\restore.log",
+        "bytes": 84,
+        "sha256": "45ab0d9e5e66fe079e7986fab1cc63d29d3074c73df00cd1197c7b930bcc9c05"
+      },
+      "compressed": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\centered-point-successor-2\\restore.log.gz",
+        "bytes": 87,
+        "sha256": "9731897ec7efa56ecdca0622a3ba319bdcf7280ef531e992f7f52fba2ea48de4"
+      }
+    },
+    {
+      "original": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\centered-point-successor-2\\run.log",
+        "bytes": 114,
+        "sha256": "e795b2c4bb41f58f3e10a1bef208682f963f80ca0c5a958dd8abbad1ef81dd4d"
+      },
+      "compressed": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\centered-point-successor-2\\run.log.gz",
+        "bytes": 120,
+        "sha256": "d03b983a588caee7a06f65f949368bf27b25d04dde1b43e8f08546c11ff628ee"
+      }
+    }
+  ]
+}

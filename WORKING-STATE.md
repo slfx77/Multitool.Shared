@@ -9,6 +9,18 @@ shared-layout increment; this does not declare its application pass complete.
 
 ## Current source and next action
 
+Oregon Trail's loose and embedded WAVE previews now use Shared's owning native
+session, Windows-first preparation and progressive cached waveform in primary
+`OTWINRe` commit `dfdea4e9`, retaining exact clean Shared `82f2fa0a`.
+Separate source leases survive preparation and drain; failed cleanup retains its
+owners without overwriting a new preview. Raw player ownership and the extra
+WinRT memory copy are removed. All 13 focused cases pass (eight new); final
+portable/Windows Release Full builds pass with 6/21 warnings, zero errors and no
+introduced findings. [Source-bound receipt](docs/validation/otv-waveforms-20261013.json).
+Native playback/waveform interaction remains pending; embedded extraction still
+buffers the original module/payload and MIDI remains on its existing adapter.
+Next OTV work: remaining operations/domain and MIDI adoption.
+
 Oregon Trail's resource browser now adopts Shared thumbnail mode in primary
 `OTWINRe` commit `1b283210`, retaining exact clean Shared `82f2fa0a`.
 List/tree and gallery share search, visibility, original recursive checks and
@@ -21,10 +33,12 @@ Windows Release/Full builds pass, 6/21 warnings, no new changed-file findings.
 [Source-bound receipt](docs/validation/otv-thumbnails-20261013.json).
 Native interaction remains pending. Legacy resource renderers still allocate
 internally and render before disk-cache lookup; this is not full memory/performance
-qualification. Next: shared native WAVE session/waveforms, then remaining
-operation/domain adoption. Bethesda's eight submitted files remain with its
-acceptance/commit cycle; DMP logging and native picker adoption wait for that
-owner's coordinated source/pin checkpoint.
+qualification. Bethesda's eight submitted files remain with its acceptance/commit
+cycle. Its latest GUI run confirms a three-job process non-exit; source review
+does not establish an introduced cause. The saved DMP cancel capture says Canceled
+despite the original Complete caption. Close-call latency was not measured by the
+harness. Recovery shutdown/cancel responsiveness and native picker adoption remain
+open with that owner's coordinated source/pin checkpoint.
 
 Shared selected-table reconciliation is implemented with indexed occurrence
 nodes: expected O((N + M) log(N + M)) managed work replaces repeated identity

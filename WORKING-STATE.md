@@ -9,19 +9,22 @@ shared-layout increment; this does not declare its application pass complete.
 
 ## Current source and next action
 
-Oregon Trail search and visibility filters are committed in primary `OTWINRe`
-as `b393ec74`, retaining exact Shared `82f2fa0a`. The native resource tree now
-instantiates Shared's toolbar, type checkboxes and hierarchy filter. Original
-category export checks, source-language identities, node wrappers, expansion and
-logical preview focus remain separate from visibility. All 15 focused tests pass
-(eight new); portable and Windows Release/Full builds pass, with 1 and 113 existing
-warnings respectively and no changed-file findings. Native interaction remains
-pending; compilation/source review does not establish selection-event timing.
-[Source-bound receipt](docs/validation/otv-browser-search-20261013.json).
-Next OTV common work: list/thumbnail presentation and cached producers, then
-waveforms and remaining operation/domain adoption. The DMP log repair requires
-held Bethesda source and waits for the peer's acceptance/commits; no BMT source
-or consumer pin changed in this slice.
+Oregon Trail's resource browser now adopts Shared thumbnail mode in primary
+`OTWINRe` commit `1b283210`, retaining exact clean Shared `82f2fa0a`.
+List/tree and gallery share search, visibility, original recursive checks and
+preview focus; view preference persists and scrolling stays separate. Image
+producers preserve language and resolved palette content in bounded cached output;
+audio tiles show inspected duration or an explicit unknown with music-note fallback.
+Replacement waits for obsolete thumbnail work to drain before admitting a new
+source-owned worker. All 22 focused cases pass (seven new); final portable and
+Windows Release/Full builds pass, 6/21 warnings, no new changed-file findings.
+[Source-bound receipt](docs/validation/otv-thumbnails-20261013.json).
+Native interaction remains pending. Legacy resource renderers still allocate
+internally and render before disk-cache lookup; this is not full memory/performance
+qualification. Next: shared native WAVE session/waveforms, then remaining
+operation/domain adoption. Bethesda's eight submitted files remain with its
+acceptance/commit cycle; DMP logging and native picker adoption wait for that
+owner's coordinated source/pin checkpoint.
 
 Shared selected-table reconciliation is implemented with indexed occurrence
 nodes: expected O((N + M) log(N + M)) managed work replaces repeated identity

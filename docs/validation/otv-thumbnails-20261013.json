@@ -1,0 +1,118 @@
+{
+  "component": "OTV shared thumbnail adoption",
+  "date": "2026-10-13",
+  "application": "C:\\dev\\Multitool\\OTWINRe",
+  "base": "b393ec747a712b4569b2158643efabd7c4874bfc",
+  "checkpoint": "33e4ff1fcd0eb25c5cb07924837f3d858b57b2fe",
+  "shared_pin": "82f2fa0a4fe42b67d060a2c30e52be33ac8afd8f",
+  "implementation": "Actual Shared gallery, view settings, bounded worker and 512 MiB cache instantiated by the resource browser. Original tree remains List mode; original resource renderers and check controller remain adapters.",
+  "integration": "Exact node/language identities, independent focus/checks, mode scrolling and live labels retained in source. Prior worker drain gates a replacement loader; source lease transfers to Shared loader.",
+  "source_sha256": {
+    "src/OregonTrailViewer/App/MainWindow.xaml.cs": "c861cec478b081f43b1312b0aef18aa6606ae6ed1ebdd887d921e071e1a04e60",
+    "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml": "abb023559aa3cf5a09a880c6054f76be83e446b830f01003072910bd627f5c6c",
+    "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs": "a5bcc5fdd2b519049ba733411b9dab09e9f0f7b24f0d879d2ac55988bd2b4d6d",
+    "src/OregonTrailViewer/App/Pages/BatchConverterPage.Thumbnails.cs": "c4dd7c9236aa643654d52c4736b075c1b18fd2e96bb46e93f62d47fb45c818fd",
+    "src/OregonTrailViewer/App/ScanBrowserTile.cs": "0ac165c914c8f3dd3eb8624cbd9ad8877b5a84194761f43daf0e18207bb55fb9",
+    "src/OregonTrailViewer/Core/Browsing/ScanThumbnailProducer.cs": "53dd176a4021e46704bc7baee74dfc2265265e600669f8a4361c04ba6c4bd3b0",
+    "src/OregonTrailViewer/Core/Browsing/ScanThumbnailRenderStream.cs": "983d0146d9325272a5724e8549ccbb633195f87bc01a5527cf1d3cb73beb301b",
+    "src/OregonTrailViewer/OregonTrailViewer.csproj": "6481d470422464f94d66748bc22bab49c47bc6dc5c4a1d1f95f4ef1bc3b6e5ea",
+    "src/OregonTrailViewer/Resources/en-US.json": "c03924f7d3f6ee14f61b81408949655653cb8524e561f5a2046bb20d575284b6",
+    "src/OregonTrailViewer/packages.lock.json": "977a395cd9eb34510659c0ad6ac8ae68a01b13ce3cae3ffa60fc7db3131b9566",
+    "tests/OregonTrailViewer.Tests/Core/ScanThumbnailProducerTests.cs": "59ee215e6b15f2ca8384a7f5b5f1fc00e5fe37f744dd1e43347c0ecbacb28e51",
+    "tests/OregonTrailViewer.Tests/packages.lock.json": "bf15ef22a3ac77ba06c02f40a2f3240fbeb4554b0aabe5e51c9e02ecda829ca3"
+  },
+  "build_profile": "Release, Full analyzers, isolated, locked dependencies, maintained coordinator; no GUI/WSL",
+  "builds": {
+    "portable.log": {
+      "log": "TestOutput/otv-thumbnails-20261013/portable.log.gz",
+      "raw_sha256": "14ad1fcd5160a8a497801c657a4b4b1148e38c04ac9fcd146b5dd9edf74009ce",
+      "raw_bytes": 114913,
+      "gzip_bytes": 9647,
+      "warnings": 32,
+      "errors": 0,
+      "elapsed": "00:00:25.16",
+      "application_findings": []
+    },
+    "portable-final.log": {
+      "log": "TestOutput/otv-thumbnails-20261013/portable-final.log.gz",
+      "raw_sha256": "96cd16b5ad97a8e4db0938d13b6dff01772d4a091fba1dff2dfc4cd0f7441fd5",
+      "raw_bytes": 43309,
+      "gzip_bytes": 4672,
+      "warnings": 6,
+      "errors": 0,
+      "elapsed": "00:00:08.55",
+      "application_findings": []
+    },
+    "windows.log": {
+      "log": "TestOutput/otv-thumbnails-20261013/windows.log.gz",
+      "raw_sha256": "d832c040879699447fa19464ab97127ab808850d9d628240e5e8707c655f7f9e",
+      "raw_bytes": 197548,
+      "gzip_bytes": 16769,
+      "warnings": 22,
+      "errors": 0,
+      "elapsed": "00:00:57.95",
+      "application_findings": [
+        "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\App\\Pages\\BatchConverterPage.Thumbnails.cs(232,19): warning S3358: Extract this nested ternary operation into an independent statement. (https://rules.sonarsource.com/csharp/RSPEC-3358) [C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\OregonTrailViewer.csproj::TargetFramework=net10.0-windows10.0.19041.0]"
+      ]
+    },
+    "windows-final.log": {
+      "log": "TestOutput/otv-thumbnails-20261013/windows-final.log.gz",
+      "raw_sha256": "e5d31058bb6974f0db51e5b181250e3222de5e77ad269a035275f3186b40def8",
+      "raw_bytes": 196199,
+      "gzip_bytes": 16299,
+      "warnings": 21,
+      "errors": 0,
+      "elapsed": "00:00:57.67",
+      "application_findings": []
+    }
+  },
+  "tests": {
+    "classes": [
+      "ScanThumbnailProducerTests",
+      "ScanBrowserProjectionTests",
+      "ScanCheckSelectionTests"
+    ],
+    "passed": 22,
+    "failed": 0,
+    "skipped": 0,
+    "new": 7,
+    "artifact": "TestOutput/otv-thumbnails-20261013/focused.ctrf.json",
+    "sha256": "b87d82be808247f1fbf887caaa902e02b531c1484900655bc10e7be125fd696c"
+  },
+  "payloads": {
+    "src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.dll": {
+      "sha256": "8255d9c17b10738f47794965336d28b31ae78c97e376ea18d77e5db93f5262de",
+      "bytes": 239616
+    },
+    "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/OregonTrailViewer.dll": {
+      "sha256": "3aa646a960f82fbe813d227d13ae27ae660ecf57e236724c8ec8655ca0dc6a24",
+      "bytes": 524800
+    },
+    "tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.dll": {
+      "sha256": "48a08f31c55be54bddd389cb208d081375c7541ba8ad978fab3d2a7ca83895eb",
+      "bytes": 175104
+    }
+  },
+  "review": {
+    "winui": "Scoped post-build review: native event wiring, virtualization, metadata/accessibility binding, source/check/language retention and drain ownership. One new nested-expression finding and test cancellation-token findings fixed without suppressions. No new changed-file findings in final builds. JSON catalogs and existing tree bindings retained.",
+    "costs": "N original nodes, V visible nodes, E encoded bytes capped at64MiB, P decoded pixels capped at16Mi, M MIDI bytes capped at8MiB, C cell pixels<=1024. Tile/projection preparation O(N+V) managed time/storage plus original tree sorting/native notification costs. Exact membership expected O(1). Per-image identity O(E), fitting/decoding codec-dependent O(P+C^2) typical and O(E+P+C^2) storage; legacy render/companion costs external and not fully bounded. Metadata formatting linear in field characters. MIDI parsing linear in admitted events/bytes plus library event ordering. WAVE header work follows chunk count; no loose PCM body copy. Retirement waits for admitted decoder and source disposal, no new worker until completion. This scoped review does not clear whole-repository callable coverage."
+  },
+  "notices": "Existing Shared Media/Core/SharpGLTF notices observed in actual portable output; declared package versions unchanged. Not a complete distribution audit.",
+  "pending": [
+    "Native keyboard/accessibility/tooltips, localization/theme/DPI and source-replacement interaction",
+    "Original resource renderers allocate internally before output admission and render before persistent lookup",
+    "Audio waveforms and shared native media-session adoption",
+    "Text/property/processing adoption, global diagnostics/licensing/platform/publish gates"
+  ],
+  "preserved": [
+    "Inherited README/untracked docs/licenses/scripts",
+    "Exact clean Shared submodule",
+    "All peer-controlled Bethesda source and GUI window"
+  ],
+  "storage": {
+    "raw_log_bytes": 551969,
+    "compressed_log_bytes": 47387,
+    "policy": "Closed logs verified lossless before raw removal; synthetic test fixtures removed by tests; no backup or payload copy"
+  },
+  "implementation_checkpoint": "1b2832104c03e3e8ef773c27e80761a6c756ed8a"
+}

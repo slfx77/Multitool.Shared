@@ -24,6 +24,8 @@ internal static class DisplayProperty
             ("Header", ComboBox) => ComboBox.HeaderProperty,
             ("Header", TextBox) => TextBox.HeaderProperty,
             ("Header", ToggleSwitch) => ToggleSwitch.HeaderProperty,
+            ("OnContent", ToggleSwitch) => ToggleSwitch.OnContentProperty,
+            ("OffContent", ToggleSwitch) => ToggleSwitch.OffContentProperty,
             ("Header", NumberBox) => NumberBox.HeaderProperty,
             ("Header", Expander) => Expander.HeaderProperty,
             ("Header", TabViewItem) => TabViewItem.HeaderProperty,

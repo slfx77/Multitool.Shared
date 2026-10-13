@@ -113,6 +113,7 @@ internal sealed class DeferredLocalizationProbeWindow : Window, IAsyncDisposable
         {
             await _ancestorLoaded.Task.WaitAsync(TimeSpan.FromSeconds(5));
             RunCase("ancestor-loaded", CheckAncestorLoaded);
+            RunCase("toggle-content", CheckToggleContent);
             RunCase("detached-closed-menu", CheckDetachedMenu);
             RunCase("copied-arguments", CheckCopiedArguments);
             RunCase("last-declaration-wins", CheckRepeatedDeclaration);
@@ -184,6 +185,33 @@ internal sealed class DeferredLocalizationProbeWindow : Window, IAsyncDisposable
         Require(_ancestorTarget.Text == "Alpha", "Loaded adoption must resolve the pending resource.");
         _first.Language.SetLanguage("fr-FR");
         Require(_ancestorTarget.Text == "Un", "The same loaded target must refresh without replacement.");
+    }
+
+    /// <summary>Refreshes both native toggle captions while preserving the existing toggle and its state.</summary>
+    private void CheckToggleContent()
+    {
+        var identity = new object();
+        var target = new ToggleSwitch
+        {
+            OnContent = "raw on", OffContent = "raw off", IsOn = true, IsEnabled = false, Tag = identity
+        };
+        var toggled = 0;
+        target.Toggled += (_, _) => toggled++;
+        DisplayLocalization.BindKeys(target, "OnContent=First;OffContent=Second");
+        Require(Equals(target.OnContent, "raw on") && Equals(target.OffContent, "raw off"),
+            "Unowned toggle declarations must preserve their original captions.");
+        DisplayLocalization.SetContext(target, _first);
+        Require(Equals(target.OnContent, "Alpha") && Equals(target.OffContent, "Beta"),
+            "Both toggle captions must resolve through the explicit native vocabulary.");
+        _first.Language.SetLanguage("fr-FR");
+        Require(Equals(target.OnContent, "Un") && Equals(target.OffContent, "Deux"),
+            "Both captions must refresh on the same native toggle.");
+        Require(target.IsOn && !target.IsEnabled && ReferenceEquals(target.Tag, identity) && toggled == 0,
+            "Caption refresh must preserve toggle state, enabled state and caller identity without raising Toggled.");
+        DisplayLocalization.SetRaw(target, ToggleSwitch.OffContentProperty, "explicit off");
+        _first.Language.SetLanguage("en-US");
+        Require(Equals(target.OnContent, "Alpha") && Equals(target.OffContent, "explicit off"),
+            "Replacing one caption must leave the other live while retiring the replaced binding.");
     }
 
     /// <summary>Checks explicit localization of detached menu items before their flyout has ever opened.</summary>

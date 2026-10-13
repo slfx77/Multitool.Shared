@@ -39,7 +39,11 @@
       "log": {
         "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-signed-prefix-adoption-20261013\\windows-build.log",
         "bytes": 180216,
-        "sha256": "4e0d10225562284ef5a500e1b4ff544dbc830778f78024da0b6bcf26c86e861d"
+        "sha256": "4e0d10225562284ef5a500e1b4ff544dbc830778f78024da0b6bcf26c86e861d",
+        "compressedPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-signed-prefix-adoption-20261013\\windows-build.log.gz",
+        "compressedBytes": 10471,
+        "compressedSha256": "8080003e99cf0b56b29d74525dee187fff413bdddfcb20188489fdbfd80fd5a1",
+        "rawRetained": false
       }
     }
   ],

@@ -1,0 +1,235 @@
+{
+  "scope": "Direct selected-channel XA GUI playback through existing Windows-first native owner, optional FFmpeg and application decoded provider; no full WAV prerequisite",
+  "applicationCommit": "94114081e515c95a6b83fb956ba58b5d058ab9d8",
+  "baseCommit": "10611c6b31323a4d59ad0797910d22ad3bb7353b",
+  "sharedCommit": "2d7a030488c7f160999dcb4ad1fb986488a701a2",
+  "sharedPinChanged": false,
+  "unrelatedIndexPreserved": true,
+  "builtSource": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/XaPlaybackPreparation.cs",
+      "bytes": 6112,
+      "sha256": "9f6a0c63c816ffb3569159a10b5712444a250ffc14bfb2970791a173f5eed012"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/XaPcmCursor.cs",
+      "bytes": 13032,
+      "sha256": "62263c661a46f7bd7b585294de7daefa2d8bf2646634f6098f5920c3d8f023f4"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/XaDecodedMediaDecoder.cs",
+      "bytes": 8073,
+      "sha256": "a73aba7bc9861ffc80ea5b4db3d7f6d9a6193cce3d4c098702caddcd9542d038"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/XaMediaDecoderProvider.cs",
+      "bytes": 4184,
+      "sha256": "22a3442a9f54debd8b2465cd0c3a61c31d25fbabab3cf881a64fb94a94d04e5f"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/MainWindow.xaml.cs",
+      "bytes": 43585,
+      "sha256": "719a01fb16282738b6639b5dd30db1c92413b5d096f514bfd494f2fd72f160d2"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs",
+      "bytes": 92451,
+      "sha256": "59c52b55c2a7b9d75c4aa7c3301dbfcc283e6178d0216e40acf86a65eb77dfd9"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/XaPcmCursorTests.cs",
+      "bytes": 8125,
+      "sha256": "41ec46fe59f844102096122067b0eeec0e18c075fa381336cff0a88c6ba69b4c"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/XaDecodedMediaDecoderTests.cs",
+      "bytes": 6224,
+      "sha256": "8c60114cb29a9f953942c86a9a0e107de51367aa05ddc356284ed40c224ef31d"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/XaMediaDecoderProviderTests.cs",
+      "bytes": 6903,
+      "sha256": "29b403981ef3b86b34ffc43b0cbc7b315bbccaad0b5ea40b11d01030e476e102"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/XaPlaybackPreparationTests.cs",
+      "bytes": 9359,
+      "sha256": "ec3a0fa89ab6b6fc41b3d9bda5223cf33627e1abfebfc6405f060c3876e5eeb7"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/XaPlaybackTestData.cs",
+      "bytes": 3215,
+      "sha256": "c77bcde8b05b6e15cfc8d564750a64a40c7f04803b72774c875d1e1bc8f2b6e8"
+    }
+  ],
+  "sourceManifest": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-playback-20261013\\source.json",
+    "bytes": 2426,
+    "sha256": "13b08e9798faabeceb495251951278ffa2bd4ece53a05da6066a31f3b2dee009"
+  },
+  "initialSourceManifest": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-playback-20261013\\source-initial.json",
+    "bytes": 2426,
+    "sha256": "a067f04cdccc27f19390567e820c97267583863c4359214565982b3c2ba9e0fc"
+  },
+  "commit": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-playback-20261013\\commit.json",
+    "bytes": 1153,
+    "sha256": "6d839bbdeddf8ea5ee8c11dfeb5b2c45f90cf9939d9ec497c1f635efbd014103"
+  },
+  "builds": [
+    {
+      "stage": "initial",
+      "framework": "net10.0",
+      "configuration": "Release",
+      "analyzerProfile": "Full",
+      "isolated": true,
+      "maxNodes": 1,
+      "restoreLockedMode": true,
+      "warnings": 924,
+      "errors": 0,
+      "elapsed": "00:03:45.07",
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-playback-20261013\\portable-build.log",
+        "bytes": 743146,
+        "sha256": "e67da93c5f5db55b768acba5597b08ea77eb6e3c24e5e65b3b8d5cba96be8c65",
+        "compressedPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-playback-20261013\\portable-build.log.gz",
+        "compressedBytes": 25154,
+        "compressedSha256": "527bfd993ed5f8cacaee9432f0777563e0bdfe75208e05912e4d6414ef48d3ac",
+        "rawRetained": false
+      }
+    },
+    {
+      "stage": "final",
+      "framework": "net10.0",
+      "configuration": "Release",
+      "analyzerProfile": "Full",
+      "isolated": true,
+      "maxNodes": 1,
+      "restoreLockedMode": true,
+      "warnings": 921,
+      "errors": 0,
+      "elapsed": "00:04:57.96",
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-playback-20261013\\portable-final-build.log",
+        "bytes": 740506,
+        "sha256": "bfffcbc7ad338eb869f20e9a7bbcf66662f4f5fb1332b0fb9d5504dd85be6e25",
+        "compressedPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-playback-20261013\\portable-final-build.log.gz",
+        "compressedBytes": 24962,
+        "compressedSha256": "c92b0cec43131773ebbd99e907288a803c19969adcb52b36c5043bf69f1fa924",
+        "rawRetained": false
+      }
+    },
+    {
+      "stage": "final",
+      "framework": "net10.0-windows10.0.19041.0",
+      "configuration": "Release",
+      "analyzerProfile": "Full",
+      "isolated": true,
+      "maxNodes": 1,
+      "restoreLockedMode": true,
+      "warnings": 311,
+      "errors": 0,
+      "elapsed": "00:04:30.38",
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-playback-20261013\\windows-build.log",
+        "bytes": 236678,
+        "sha256": "0c055cb21ed760d7b5adaacce2e9a88c4b571f72339270c6954ec56fdb44e7d6",
+        "compressedPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-playback-20261013\\windows-build.log.gz",
+        "compressedBytes": 9545,
+        "compressedSha256": "45fc5b3f0dbcd8f78bdd7bff58408cd2f1a76c38a9a595639c2a6d055e354032",
+        "rawRetained": false
+      }
+    }
+  ],
+  "tests": [
+    {
+      "stage": "initial",
+      "summary": {
+        "tests": 40,
+        "passed": 40,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1791915856377,
+        "stop": 1791915857053
+      },
+      "report": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-playback-20261013\\initial-tests.json",
+        "bytes": 39868,
+        "sha256": "89ee3256a0c6079469f0b85e3d78744500730054bc01c3b545c11f15e3249a63"
+      },
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-playback-20261013\\initial-tests.log",
+        "bytes": 377,
+        "sha256": "58410be8cc6003b605c0755e099b1ff322c65af739233be52d10ab6a5f97378b",
+        "compressedPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-playback-20261013\\initial-tests.log.gz",
+        "compressedBytes": 250,
+        "compressedSha256": "6d61049e4c2ae23b739eb26305387356490f2b346629d1dc2d1373138db6bd2d",
+        "rawRetained": false
+      }
+    },
+    {
+      "stage": "final",
+      "summary": {
+        "tests": 40,
+        "passed": 40,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1791916197984,
+        "stop": 1791916198774
+      },
+      "report": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-playback-20261013\\tests.json",
+        "bytes": 39871,
+        "sha256": "7a7338aa4884bf9306724b30127d5a6e2ee21f8b4ecd3225c98d72dcf6087226"
+      },
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-playback-20261013\\tests.log",
+        "bytes": 369,
+        "sha256": "0f6e4f8162f0e0f8922d415ac51ac632c733c5e80059def3abba5c2cdd4c5d6f",
+        "compressedPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-playback-20261013\\tests.log.gz",
+        "compressedBytes": 245,
+        "compressedSha256": "1aa1215beb5ed31782492de45e63fd76bcd683e4ab6208e268057fc38d1b8420",
+        "rawRetained": false
+      }
+    }
+  ],
+  "payloads": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+      "bytes": 32268800,
+      "sha256": "8872b61f83c4962c8050500661c2245620b6dc795bdb05abff3c3c7cb6f7f68d"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+      "bytes": 33712640,
+      "sha256": "bf8529d23248cc5e7df5032a92bed431e23eeae9aaedd1fc75dfe2776ab65689"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+      "bytes": 11372544,
+      "sha256": "dd426e8209404171d7b56a0e1a359143eecdf90c9ba7989a0e1c834461eb70b7"
+    }
+  ],
+  "changedFileDiagnostics": [],
+  "introducedFindingsCorrected": [
+    "S3358 preparation nested conditional",
+    "CA2012 preparation ValueTask wait",
+    "S3358 test nested conditional"
+  ],
+  "review": "Scoped independent preparation/GUI and decoder/cursor/provider reviews found no remaining actionable issue; source-close cancellation identified during test authoring was fixed before builds.",
+  "remaining": [
+    "Native playback/listening/scrubbing and actual-corpus fidelity acceptance",
+    "Full encoded scanning/staging before first frame; replay-cost seeks",
+    "Archive OpenRead and legacy byte/path buffering; per-group decoder allocations",
+    "Application-codec persistent waveform envelope identity; independent waveform decoding remains available",
+    "Fixed four-bit coding00/01/04/05 and legacy raw stereo37800 only; eight-bit, reserved/emphasis and changing coding not supported by application adapter",
+    "Existing diagnostic debt, platform publishes, licensing and all other program gates"
+  ]
+}

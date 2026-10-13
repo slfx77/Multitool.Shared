@@ -2,11 +2,14 @@
 
 Current October 13 successor: AWE `60da120` adopts exact `af51f8d6`; affected
 Full portable/Windows builds and eight conversion tests pass. The actual original
-Reporter reduced window remains declined at0.0005443616238551727 vs0.0005.
+Reporter reduced window remains declined at 0.0005443616238551727 against 0.0005.
 See [active work](../WORKING-STATE.md) and
 [source-bound result](validation/reporter-signed-prefix-20261013.json).
-NMT direct XA decoded playback is in implementation, beyond its committed staged
-WAV preview; existing route and acceptance gaps remain open.
+NMT `94114081` completes direct XA decoded playback implementation using existing
+Windows-first Shared ownership, without a completed WAV prerequisite. All 40
+focused cases and affected Full locked portable/Windows builds pass; native
+interaction and corpus acceptance remain open. See
+[the source-bound receipt](validation/nmt-xa-playback-20261013.json).
 
 Each application has an independent migration workflow, source checkpoint and
 acceptance record. Common components have one implementation owner in Shared;

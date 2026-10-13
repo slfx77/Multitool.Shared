@@ -6,34 +6,38 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
-- **Active implementation:** direct XA BYOC playback in primary NMT. Exact encoded
-  channel preparation now feeds the existing Windows-first player/fallback chain;
-  the bounded decoder, replay seeking and focused tests are being completed.
-  No Shared runtime/pin or BMT source/desktop changes. Current NMT paths:
-  Core/Formats/Audio/Xa{PlaybackPreparation,PcmCursor,DecodedMediaDecoder,MediaDecoderProvider}.cs,
-  App/MainWindow.xaml.cs, App/Tabs/AudioConverterTab.xaml.cs and focused XA tests.
+- **Next implementation:** add existing waveform-analysis identity to NMT's managed
+  XA/STR decoders so their independent waveform sessions can use Shared's persistent
+  envelope cache. The provider/key/ownership interfaces already exist. VID1 also
+  needs the actual FFmpeg executable fingerprint; reuse Shared's implementation
+  through a narrow API rather than copying executable validation. No new claim yet.
+- **NMT direct XA playback committed:** `94114081` keeps exact `2d7a0304`.
+  GUI playback uses selected original encoded sectors, then existing Windows-first,
+  optional FFmpeg and bounded application decoding. Shared retains the player,
+  clock, independent waveform cursors and source retirement. Forty focused tests
+  pass; Full locked portable 921 / Windows 311 warnings, zero errors. Three new
+  analyzer findings have corrected passing successors; changed files have none.
+  No native interaction or actual-corpus codec acceptance is claimed.
+  [Adoption](../NeversoftMultitool/docs/xa-streaming-20261013.md),
+  [receipt](docs/validation/nmt-xa-playback-20261013.json).
 - **AWE signed hierarchy adoption committed:** `60da120` / exact `af51f8d6`.
-  Application source and locks unchanged; Full locked portable550/Windows254
+  Application source and locks unchanged; Full locked portable 550 / Windows 254
   warnings, zero errors; eight affected native conversion tests pass. Existing
   warning debt and native acceptance remain. [Receipt](docs/validation/awe-signed-prefix-adoption-20261013.json).
-- **Reporter current result:** the original116-time reduced window on this
-  committed consumer declines at0.0005443616238551727 vs0.0005, node42/primitive0/
-  vertex137. Prior8ca4 result was0.0005493007181828437. Signed prefix reduces X/Z
+- **Reporter current result:** the original 116-time reduced window on this
+  committed consumer declines at 0.0005443616238551727 against 0.0005, node 42 / primitive 0 /
+  vertex 137. Prior 8ca4 result was 0.0005493007181828437. Signed prefix reduces X/Z
   hierarchy terms but does not qualify the export; no complete conversion retry.
   [Receipt](docs/validation/reporter-signed-prefix-20261013.json).
 - **Signed hierarchy implementation:** `af51f8d6` retains final-axis signed
   defects across edges/cuts with unchanged rounding, fallback, owners and limits.
-  All68 affected Shared tests pass, including two new cases; Full198/0.
+  All 68 affected Shared tests pass, including two new cases; Full 198 warnings / zero errors.
   [Receipt](docs/validation/native-signed-prefix-20261013.json).
-- **NMT XA discovery/preview committed:** `10611c6b` extends `d32968d9` bounded
-  conversion to one source-backed channel/duration probe and parent/selected
-  preview preparation. All 73 executed cases pass (21 new); one explicit corpus
-  case not run. Full locked portable/Windows builds pass (921/414 warnings, zero
-  errors), with no changed-file diagnostics. Exact `2d7a0304` pin and unrelated
-  staging stay unchanged. Preview still completes a WAV before playback; direct
-  XA BYOC playback, legacy byte/path buffering and native acceptance remain open.
-  [Adoption](../NeversoftMultitool/docs/xa-streaming-20261013.md),
-  [receipt](docs/validation/nmt-xa-preview-20261013.json).
+- **NMT earlier XA conversion/discovery:** `d32968d9` / `10611c6b` retain
+  bounded source conversion, channel/duration probing and legacy preview APIs.
+  Those historical receipts remain unchanged; the current direct playback removes
+  the GUI's completed-WAV prerequisite. Encoded staging, replay seeks, archive
+  buffering, public byte/path conversion and per-group allocations remain limits.
 - **Shared native point refinement completed:** `SceneHierarchyPointComparison.cs`
   reuses the existing SSE point helper inside the local error calculation. All 66
   affected tests pass; the two new cases reject the predecessor. Full build:
@@ -60,7 +64,7 @@ These are local source/pin observations, not fresh acceptance of each consumer.
 | Consumer | Implementation checkpoint and exact Shared pin | Remaining gates |
 | --- | --- | --- |
 | AWE | `60da120c37aabc4e1b657e809068afe482e74303` / `af51f8d6241dc066c89645387cc69762baa675cb`; nine destinations have applicable common adoption. | Deferred native interaction, additional verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
-| Neversoft | `10611c6b31323a4d59ad0797910d22ad3bb7353b` / `2d7a030488c7f160999dcb4ad1fb986488a701a2`; common handoff, XA conversion, discovery and staged preview streaming committed. Preserve inherited staged/deleted/research files. | Native interaction, remaining codec/buffering and game rendering semantics; licensing, quality and platform readiness. |
+| Neversoft | `94114081e515c95a6b83fb956ba58b5d058ab9d8` / `2d7a030488c7f160999dcb4ad1fb986488a701a2`; common handoff, XA conversion/discovery and direct decoded playback committed. Preserve inherited staged/deleted/research files. | Native interaction, remaining codec/buffering and game rendering semantics; licensing, quality and platform readiness. |
 | Oregon Trail | Runtime `026b58aaa751f7df53bbfd66148473b32367739c` / `d7080cceff754bc0c04a9a83447a235b52aa6022`; source/check/browser/media/document/job adoption and streamed bank preparation. | Native acceptance; whole DLS/decoded-bank allocations, synchronous boundaries, replay seek, lazy original paths and quality/platform readiness. |
 | Bethesda | Last peer-published checkpoint `9314db76` / `206d7629`, October13 06:50; picker and earlier Foundation adoption committed. | Peer-owned cycle13 and shutdown work, richer shared/domain adoption, native checks and program gates. This is the mailbox checkpoint, not a new survey of its working tree. |
 
@@ -80,8 +84,8 @@ preserves prior bank/meta; retry succeeds. Complete DLS/model allocations, cache
 lock waiting and separate SF2/meta publication remain limitations.
 [Receipt](docs/validation/otv-dls-cancellation-20261013.json).
 
-Build/test jobs from the completed components are terminal; the current NMT
-XA implementation claim remains active. Closed logs are compressed. Existing diagnostics remain quality debt;
+All Foundation build/test/probe jobs from these components are terminal and
+implementation claims are released. Closed logs are compressed. Existing diagnostics remain quality debt;
 ImageSharp remains3.1.12 under the owner's no-upgrade decision.
 
 ## Remaining program work

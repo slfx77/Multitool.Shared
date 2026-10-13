@@ -8,67 +8,60 @@ Shared fidelity remain separate from release readiness.
 
 ## Current source and next action
 
-**Committed:** OTV `052e68e` adopts exact clean Shared
-`5c506e5a95fa3b8ac754387c9e16b25206d69e34`. Its hierarchical Assets list now uses
-Shared headers, column resizing/autofit, indentation-aware sizing and cell copy.
-Shared explicitly borrows TreeView; flat source/filter APIs cannot replace the
-native node projection. The original sibling policy, wrappers, expansion, checks,
-preview focus and thumbnail order remain application-owned. Superseded local
-header/glyph handling and nested comparer declarations are removed.
+**Committed:** OTV adoption `0ef2bea`, handoff `51c9062`, exact clean Shared
+`d7080cceff754bc0c04a9a83447a235b52aa6022`. Existing table controls now support
+keyboard column copying through ContextRequested. Named nonempty text columns
+use live localized captions and captured values. Native text-editing menus,
+pointer cell copying, gallery single-popup ownership and original preview/check
+selection remain. Removed/recycled rows are rejected before clipboard writes;
+gallery callbacks cannot open a menu against replaced source membership.
 
-All nine focused sibling-order/topology/check cases pass. Full portable build:
-6 warnings/0 errors. Final settled-pin Windows build: 558 warnings/0 errors after
-rebuilding dependencies, with no diagnostics in changed source. Scoped post-build
-review found no remaining introduced code issue. The native table probe compiles;
-it has not run. Deep/narrow/RTL layout, resizing, recycling, check focus, copy and
-remount require native acceptance. Existing horizontal scrolling policy stays;
-no complete layout or application acceptance is claimed.
+Shared ControlGallery Full build: 952 warnings/0 errors. Actual OTV Full Windows
+build against the already settled pin: 558 warnings/0 errors. No introduced
+changed-line diagnostic; three loop-style findings in untouched Gallery methods
+remain, alongside existing repository diagnostic debt. Scoped pre-build review
+fixed editor exclusion after keyboard focus fallback before compilation. Native
+probes were extended and compiled, not run. Portable processing is unchanged and
+was not retested. [Source/payload receipt](docs/validation/otv-keyboard-copy-20261013.json).
 
-[Source/payload receipt](docs/validation/otv-hierarchical-table-20261013.json)
-records initial findings and corrected successors. The first consumer build
-started four seconds before checkout completed and is preliminary; final
-qualification used the already settled exact pin. Final minimum bookkeeping was
-compiled in the actual consumer; the earlier Gallery build preceded that one-line
-correction. All own jobs are terminal. Five closed logs were compressed losslessly
-from 3,529,725 to 294,511 bytes. No GUI/WSL, backup, public push or BMT edit/pin move.
+All own jobs are terminal. Two logs were compressed losslessly from 2,043,252 to
+167,535 bytes. No GUI, WSL, backup, public push or BMT source/pin change. Runtime
+and probe claims are released. The actual application needs keyboard origin,
+unselected row/check focus, native editor menus, clipboard activation after
+replacement, live captions, gallery composition/disposal and remount acceptance.
 
-**Next implementation:** keyboard-accessible copy commands in the existing Shared
-table behavior, whose standalone cell-copy route currently handles pointer right
-clicks. No source claim for that component yet. OTV native acceptance remains
-queued under Bethesda's desktop ownership. Current route/acceptance handoff:
-[OTV handoff](../OTWINRe/docs/foundation-workspace-adoption-20261012.md).
+**Next substantive implementation:** stream generated SF2 sample data into the
+existing Shared snapshot during OTV DLS bank preparation, preserving public
+byte-array APIs and serialized bytes. The present writer constructs several
+complete PCM/bank buffers. No source claim or edit yet; the DLS parser and parsed
+sample representations remain separate memory limits. Native acceptance stays
+queued under Bethesda's desktop ownership. [OTV route/acceptance handoff](../OTWINRe/docs/foundation-workspace-adoption-20261012.md).
 
 ## Accepted component checkpoints and remaining gates
 
 | Consumer | Current recorded implementation | Remaining work |
 | --- | --- | --- |
-| Oregon Trail | `052e68e` / exact `5c506e5a`: preceding common workflows plus Shared hierarchical table interactions; original tree/check/focus owners remain. | Native acceptance, keyboard table-copy accessibility, decoder/bank memory and cancellation limits; quality/licensing/platform/release gates. |
+| Oregon Trail | `51c9062` / exact `d7080cce`: shared common workflows, hierarchical tables and keyboard copying; original source/check/focus owners remain. | Native acceptance, bank/decoder allocation and cancellation limits, replay seek and lazy payload paths; quality/licensing/platform/release gates. |
 | Neversoft | Recorded common handoff `631d74ae` / exact `2d7a0304`. | Deferred native integration and qualified renderer/fidelity adoption; final quality/platform/release gates. |
 | Bethesda | Peer picker commit `9314db76` / exact `206d7629`; Foundation reservation released. | Peer owns cycle13, comparable three-job close observation and desktop. Native picker acceptance remains open. Do not move its pin or edit peer-owned paths. |
 | AWE / Shared fidelity | Prior common handoff and qualified components remain source-specific evidence below. | Deferred native acceptance, advanced animation/material/export fidelity and final program gates remain open. |
 
 Recent prior OTV evidence (do not repeat unchanged checks):
 
+- [Hierarchical table](docs/validation/otv-hierarchical-table-20261013.json):
+  9/9 portable cases; native deep/narrow/RTL alignment, resizing and recycling open.
+- [Extraction/results](docs/validation/otv-originals-retained-results-20261013.json):
+  37 distinct cases; completed and interrupted output presentation adopted.
 - [MIDI bank retention](docs/validation/otv-midi-bank-20261013.json): 34/34,
-  Full portable6/0 and Windows21/0. Available Windows gm.dls included, no skips.
-- [Data table/metadata](docs/validation/otv-catalog-presentation-20261013.json):
-  25/25; [prepared thumbnails](docs/validation/otv-prepared-thumbnails-20261013.json):
-  41/41. Both Full builds pass; native acceptance remains pending.
-- [Resource/converter streams](docs/validation/otv-converter-cancellation-20261013.json)
-  and [window services](docs/validation/otv-window-context-20261013.json) retain
-  their recorded source/payload evidence.
+  including available Windows gm.dls; parsed-bank allocation remains.
+- [Data presentation](docs/validation/otv-catalog-presentation-20261013.json),
+  [thumbnails](docs/validation/otv-prepared-thumbnails-20261013.json) and
+  [streams](docs/validation/otv-converter-cancellation-20261013.json) retain their
+  recorded source, checks and unresolved memory/lifecycle boundaries.
 
-PE/NE resource snapshots avoid whole-module copies. DLS and parsed bank/image
-representations still allocate complete inputs; parser cancellation boundaries,
-MIDI replay seek cost and lazy source path opening remain explicit. Thumbnail
-cache hits avoid rendering but still prepare and hash source/palette inputs.
-No complete migration, memory/performance or release claim follows from these
-component builds. The earlier redundant 304 MiB explicit-Platform output remains
-because tool policy blocked deletion; its recorded inventory is preserved.
-
-The sections below are historical checkpoints and plan references, not competing
-current-source records. Old claims, pins and next actions do not override this
-section or the live canonical mailbox.
+The earlier redundant 304 MiB explicit-Platform output remains because tool
+policy blocked deletion; its recorded inventory is preserved. Historical
+checkpoints below do not override this section or the live canonical mailbox.
 
 ## Historical scoped checkpoints
 

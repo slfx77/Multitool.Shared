@@ -1,0 +1,167 @@
+{
+  "scope": "NMT source-backed XA duration/channel discovery and staged parent/selected-channel preview; no new codec math, dependency or pin",
+  "applicationCommit": "10611c6b31323a4d59ad0797910d22ad3bb7353b",
+  "sharedPin": "2d7a030488c7f160999dcb4ad1fb986488a701a2",
+  "source": {
+    "applicationBase": "d32968d99632096b1d1bbc3f300308cd297da49f",
+    "sharedPin": "2d7a030488c7f160999dcb4ad1fb986488a701a2",
+    "files": [
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Audio/XaExtractor.cs",
+        "bytes": 8947,
+        "sha256": "fc5ff014596dad54d435c4ff31e48f6d43f827477d7ca29b7f2e55587abe28be"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Audio/XaStreamConverter.cs",
+        "bytes": 14878,
+        "sha256": "802b33440d02037dddc945acdfcc26186bed97792f0e1466bff89d384d20f1e8"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioDurationProbe.cs",
+        "bytes": 11255,
+        "sha256": "137e994d3a12b0d1c022bfb9ae46aef32fd04bed87009bc9b446cbbf8ddb57e5"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Audio/XaSourceMetadata.cs",
+        "bytes": 1265,
+        "sha256": "7820af9cfc44ed8e760484216f6e611e9c41ef74b2a9feb6d5cc394c5c97b049"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs",
+        "bytes": 46045,
+        "sha256": "73468ba9a4bb6e21d5b5c42b54a1732e9e92eec12ce0de5d40154e51c8822524"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs",
+        "bytes": 91550,
+        "sha256": "c3035b5003027e701eeb0b7f9b3e15fbefb4b9dd43645dfe741a1e87adb6d97f"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/XaSourcePreviewTests.cs",
+        "bytes": 15868,
+        "sha256": "b08057366274975c0464af93473c5b7290b9c17f471ff4b1c00776e984bed5e6"
+      }
+    ],
+    "note": "One GUI-only XML comment corrected during portable build; GUI sources are excluded from net10.0. Windows build uses these final hashes."
+  },
+  "unrelatedIndexPreserved": true,
+  "buildPolicy": {
+    "configuration": "Release",
+    "analyzerProfile": "Full",
+    "restoreLockedMode": true,
+    "isolated": true,
+    "maxNodes": 1,
+    "minimumPhysicalGiB": 1,
+    "minimumCurrentCommitHeadroomGiB": 4
+  },
+  "builds": [
+    {
+      "kind": "portable/test",
+      "warnings": 921,
+      "errors": 0,
+      "seconds": 257.21,
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-preview-20261013\\portable-build.log",
+        "bytes": 740506,
+        "sha256": "e4ddba346b509397cf570eeecbdb030f75fb726d37f1f5aa08e11460876d8f9f",
+        "archive": {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-preview-20261013\\portable-build.log.gz",
+          "bytes": 24510,
+          "sha256": "84e6cf41828bcba2d89ee95ae69d31e33dffdc97fadf7f98a78544bae7013c59"
+        }
+      }
+    },
+    {
+      "kind": "Windows 19041",
+      "warnings": 414,
+      "errors": 0,
+      "seconds": 256.1,
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-preview-20261013\\windows-build.log",
+        "bytes": 313926,
+        "sha256": "acaa1823991573dacb1f8153ad0bdfa7e7b7e7c1ff4259ff99b770b6d9fed2b0",
+        "archive": {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-preview-20261013\\windows-build.log.gz",
+          "bytes": 14149,
+          "sha256": "3aadc53fd5f6cc26ad7bc713f70cc432221847730d7c8e3c3d9b14ca274e4a0c"
+        }
+      }
+    }
+  ],
+  "tests": {
+    "summary": {
+      "tests": 74,
+      "passed": 73,
+      "failed": 0,
+      "pending": 1,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791913574665,
+      "stop": 1791913576749
+    },
+    "newXaPreviewCases": 21,
+    "notRun": [
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.XaExtractorTests.EnumerateChannels_RepresentativeSample_FindsMultipleChannels",
+        "reason": "Not run (due to explicit test filtering)"
+      }
+    ],
+    "report": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-preview-20261013\\tests.json",
+      "bytes": 71063,
+      "sha256": "4ec57888e00771f0be1246b4010f9e2127df5db8515d17d8e341ee47d155de9f"
+    },
+    "log": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-preview-20261013\\tests.log",
+      "bytes": 626,
+      "sha256": "80171f6ed0ad21d2d7559c71d78ea3ad3d72f3b42f1e160965c9072b4dd770ec",
+      "archive": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-preview-20261013\\tests.log.gz",
+        "bytes": 389,
+        "sha256": "3c77bc1b1616dcbf2dee431727b9723cc03b6f0c812a9f3f3f0e790f3bc8c832"
+      }
+    },
+    "initialInvocation": {
+      "reason": "Report filename must not contain a path; rejected before execution. Corrected with results-directory.",
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-preview-20261013\\test-invocation-error.log",
+        "bytes": 18145,
+        "sha256": "d5c5340985c9ec3db45be3839d18cdd86a6f36a17e959fae664a1fe79c2b8ff8",
+        "archive": {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-preview-20261013\\test-invocation-error.log.gz",
+          "bytes": 4563,
+          "sha256": "fd20bad916b53520f508ec414250e933d58a6a6589e86cb015404578d6e49458"
+        }
+      }
+    }
+  },
+  "payloads": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+      "bytes": 32259072,
+      "sha256": "b5db55c1f18cc930ee4201ad231173146a532c00e1447f612000e497414a3d80"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+      "bytes": 33701376,
+      "sha256": "fa2afebe7e9a6365e5f552f5c0bbe5a9d41456c4181f389f9614beee3789c8f6"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+      "bytes": 11338240,
+      "sha256": "3430783709b1bb5f74c8bd968b5b1392ad5b7059f4cb75d95000a2e4dfaadd68"
+    }
+  ],
+  "review": {
+    "introducedChangedFileDiagnostics": 0,
+    "scopedWinUiReview": "No introduced finding; one stale GUI XML comment corrected before Windows compilation. Off-thread metadata/preparation and existing lease/retirement owners remain."
+  },
+  "limits": [
+    "Staged WAV must complete before playback; direct XA BYOC sample playback remains outstanding.",
+    "Forward-only inputs use O(N) disk snapshots; completed preview WAV uses O(P) disk.",
+    "Legacy public byte/path conversion buffers and per-group decoder allocations remain.",
+    "One explicit corpus test not run; native interaction and clean-checkout/platform release validation pending.",
+    "Existing analyzer and dependency advisory debt remains; incremental warning totals do not establish debt clearance."
+  ]
+}

@@ -6,20 +6,32 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
+- **Next:** adopt canonical signed hierarchy refinement `af51f8d6` in AWE, build
+  its identified portable payload and run the existing reduced Reporter window.
+  The existing harness needs no edits; pass the new Shared commit explicitly.
+  No full conversion retry until the reduced result qualifies. Native acceptance
+  stays queued while Bethesda owns desktop interaction.
+- **Signed hierarchy refinement committed:** `af51f8d6` retains final-axis signed
+  defects across edges and completed cuts with unchanged separate rounding,
+  original fallback, source owners and work/tolerance limits. All 68 affected
+  tests pass (two new); final Full build 198 warnings/zero errors, no changed-file
+  diagnostics after the private token-order repair. No consumer adoption or new
+  Reporter result is claimed. [Receipt](docs/validation/native-signed-prefix-20261013.json).
 - **AWE Shared adoption committed:** `09fe818` adopts exact `8ca4cda8` with
   unchanged application source/dependency locks. Full locked portable and Windows
   builds pass (550/358 warnings, zero errors); all 140 affected synthetic tests
   pass without skips. Native interaction and complete export fidelity stay open.
   [Adoption](../AweMultitool/docs/shared-adoption-20261013.md),
   [receipt](docs/validation/awe-shared-adoption-20261013.json).
-- **NMT standalone XA conversion committed:** `d32968d9` uses bounded source/PCM
-  conversion through existing input ownership and staged output in GUI and CLI.
-  All 17 new cases pass; affected cohort 81 passed, one explicit corpus case not
-  run. Full locked portable/Windows builds pass (921/626 warnings, zero errors),
-  with no changed-file diagnostics. Exact `2d7a0304` pin and legacy byte APIs stay.
-  Discovery/channel preview buffering and native acceptance remain open.
+- **NMT XA discovery/preview committed:** `10611c6b` extends `d32968d9` bounded
+  conversion to one source-backed channel/duration probe and parent/selected
+  preview preparation. All 73 executed cases pass (21 new); one explicit corpus
+  case not run. Full locked portable/Windows builds pass (921/414 warnings, zero
+  errors), with no changed-file diagnostics. Exact `2d7a0304` pin and unrelated
+  staging stay unchanged. Preview still completes a WAV before playback; direct
+  XA BYOC playback, legacy byte/path buffering and native acceptance remain open.
   [Adoption](../NeversoftMultitool/docs/xa-streaming-20261013.md),
-  [receipt](docs/validation/nmt-xa-streaming-20261013.json).
+  [receipt](docs/validation/nmt-xa-preview-20261013.json).
 - **Shared native point refinement completed:** `SceneHierarchyPointComparison.cs`
   reuses the existing SSE point helper inside the local error calculation. All 66
   affected tests pass; the two new cases reject the predecessor. Full build:
@@ -31,8 +43,8 @@ are separate; no milestone is accepted across all four applications.
   and window. It declines with conservative position bound 0.0005493007181828437
   against 0.0005 (node 42, primitive 0, vertex 137). This supersedes the old
   payload's bound as the current observation; intervening changes are not isolated
-  to the latest refinement. No full conversion or tolerance change. Next inspect
-  the retained local/world contributions before another implementation change.
+  to the latest refinement. No full conversion or tolerance change. The signed-prefix successor is committed and locally tested; a fresh actual
+  AWE payload and the same reduced window must establish its effect.
   [Receipt](docs/validation/reporter-current-window-20261013.json).
 - **Shared animation regression repaired:** all 20 affected cases pass on the
   current Full portable build (683 warnings, zero errors). The test now checks the
@@ -54,7 +66,7 @@ These are local source/pin observations, not fresh acceptance of each consumer.
 | Consumer | Implementation checkpoint and exact Shared pin | Remaining gates |
 | --- | --- | --- |
 | AWE | `09fe81880270fcaf3e89bcb8650774ee23187e0b` / `8ca4cda810833e69aeb63a541ca95ca92c9605e4`; nine destinations have applicable common adoption. | Deferred native interaction, additional verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
-| Neversoft | `d32968d99632096b1d1bbc3f300308cd297da49f` / `2d7a030488c7f160999dcb4ad1fb986488a701a2`; common handoff and standalone XA streaming committed. Preserve inherited staged/deleted/research files. | Native interaction, remaining codec/buffering and game rendering semantics; licensing, quality and platform readiness. |
+| Neversoft | `10611c6b31323a4d59ad0797910d22ad3bb7353b` / `2d7a030488c7f160999dcb4ad1fb986488a701a2`; common handoff, XA conversion, discovery and staged preview streaming committed. Preserve inherited staged/deleted/research files. | Native interaction, remaining codec/buffering and game rendering semantics; licensing, quality and platform readiness. |
 | Oregon Trail | Runtime `026b58aaa751f7df53bbfd66148473b32367739c` / `d7080cceff754bc0c04a9a83447a235b52aa6022`; source/check/browser/media/document/job adoption and streamed bank preparation. | Native acceptance; whole DLS/decoded-bank allocations, synchronous boundaries, replay seek, lazy original paths and quality/platform readiness. |
 | Bethesda | Last peer-published checkpoint `9314db76` / `206d7629`, October13 06:50; picker and earlier Foundation adoption committed. | Peer-owned cycle13 and shutdown work, richer shared/domain adoption, native checks and program gates. This is the mailbox checkpoint, not a new survey of its working tree. |
 

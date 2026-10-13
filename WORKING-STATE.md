@@ -9,8 +9,16 @@ shared-layout increment; this does not declare its application pass complete.
 
 ## Current source and next action
 
-Oregon Trail primary `OTWINRe` is at `a728edb`, retaining exact clean Shared
+Oregon Trail primary `OTWINRe` is at `2af4078`, retaining exact clean Shared
 `bb4f49dd6c0ca9631eba6629595fa6deda9e51f4`. Its latest common-control adoption covers:
+
+- Conversion now invokes the registered `otv.convert` in GUI and CLI. Shared
+  `OwnedSequentialJob` owns GUI cancellation and source retirement; original
+  whole-batch grouping, text outputs, paths, failures and CLI contracts remain.
+  Checks/options are captured before the picker and stale progress is rejected.
+  All 14 cases pass (seven new); Full portable/Windows builds pass 6/21 warnings,
+  zero errors and no introduced findings. Native interaction remains pending.
+  [Receipt](docs/validation/otv-operations-20261013.json).
 
 - Data now uses Shared `AssetContentView`/`AssetContentReader` for original loose
   and PE/NE resource bytes, with text/hex pages, search and encoding selection.
@@ -43,10 +51,9 @@ adopted paths remains pending. Existing diagnostic debt is not cleared by these
 component builds. Legacy resource extraction/rendering still allocates internally,
 and artwork renders before persistent-cache lookup. MIDI preview bounds encoded
 inputs, not all parser allocations; replay seek costs grow with target position.
-Next OTV work: shared executable batch-operation and job ownership. GUI and CLI
-already call the same conversion engine; preserve its whole-batch grouping, text
-aggregation, output conventions and source-independent execution while replacing
-the page's manual job lifetime. No complete migration,
+Next OTV work: original-byte extraction is still CLI-only. Expose extraction of
+the selected Data entry through the same executable operation and Shared lifetime,
+preserving original language identity, output names, overwrite and CLI behavior. No complete migration,
 memory/performance or release claim. Initial explicit-Platform build output
 (304 MiB) remains because tool policy blocked cleanup; the inventory is in
 `TestOutput/otv-content-20261013/redundant-output-inventory.json`. Final qualified

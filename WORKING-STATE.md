@@ -9,6 +9,15 @@ shared-layout increment; this does not declare its application pass complete.
 
 ## Current source and next action
 
+**Active candidate:** Bethesda Archive Browser picker adoption in primary
+`d70d9063` / exact Shared `206d7629`. Only `App/Tabs/BsaExtractorTab.xaml.cs`
+and five constructor service-wiring lines in `App/MainWindow.xaml.cs` are edited.
+Both native pickers now borrow the original window services and retain
+DocumentsLibrary, filters and late-closing guards. Existing archive projection,
+processing and recovery ownership remain unchanged. Scoped source review found
+no introduced defect; peer-owned build/native acceptance is pending. Sources are
+held at the posted hashes, with no compiled claim yet.
+
 Oregon Trail primary `OTWINRe` is at `2bfdea6`, retaining exact clean Shared
 `bb4f49dd6c0ca9631eba6629595fa6deda9e51f4`. Its latest common-control adoption covers:
 
@@ -73,8 +82,8 @@ Bethesda committed the eight submitted source files as `f0ef89e5`, `21edc484` an
 `d96e0ca0`, preserving their acceptance gaps. The peer retains its comparable
 three-job shutdown investigation and deliberate Shared pin adoption. Process
 non-exit is confirmed but its introduced cause is unproved; saved DMP evidence
-shows cancellation despite the original Complete caption. Foundation awaits the
-owner's pin-ready checkpoint before native picker edits.
+shows cancellation despite the original Complete caption. The owner posted pin-ready
+`d70d9063` / `206d7629`; the refreshed two-file picker candidate is now applied.
 
 Shared selected-table reconciliation is implemented with indexed occurrence
 nodes: expected O((N + M) log(N + M)) managed work replaces repeated identity
@@ -88,8 +97,8 @@ and 48 ms after. Additional allocation is about 2 MB; sparse changes remain slow
 in this small shared-machine sample. This is not native GUI performance acceptance.
 [Receipt and full measurements](docs/validation/shared-table-reconciliation-20261013.json).
 No application pin moved for this Shared change. The Bethesda owner committed the
-eight application sources and will deliberately adopt a Shared successor, after which
-Foundation can apply the prepared native picker adapters. Keep remaining common
+eight application sources and adopted Shared `206d7629`; Foundation has applied
+the refreshed native picker adapters for its next scoped acceptance. Keep remaining common
 implementation moving independently of that coordination and native acceptance.
 
 Shared native picker support is ready for deliberate consumer adoption:
@@ -99,10 +108,9 @@ Release WinUI build with Full analyzers passes537warnings/0errors in2m02s;
 zero introduced findings, with two original filter assertions retained. Existing
 defaults, filter ordering and captured HWND/thread ownership remain intact.
 [Receipt](docs/validation/shared-picker-requests-20261013.json). Native dialog
-interaction and application wiring remain pending. The active Bethesda owner
-adopts the exact Shared commit after its current acceptance/commit cycle; then
-Foundation can refresh the prepared Archive Browser picker wiring and use the
-same services for recovery Documents/Computer starts and multiple CSV inputs.
+interaction remains pending. Archive Browser wiring is applied against the
+owner's committed `206d7629` pin. Recovery Documents/Computer starts and multiple
+CSV inputs remain a separate component.
 
 Committed in Bethesda `d96e0ca0`: MainWindow's recovery-service wiring and Repacker,
 DMP-to-ESM and BatchMode now use Shared window status/progress at exact799ea467.
@@ -115,10 +123,10 @@ localization and the remaining native checks remain open; the peer's October 13
 interaction run is recorded in the canonical mailbox with its unresolved results. See the
 [receipt](docs/validation/bmt-recovery-services-20261013.json) and
 [scoped callable review](docs/complexity/bmt-recovery-services-20261013.json).
-The peer owns final GUI checks and application commit; the four earlier archive
-and converter-scan sources remain held unchanged as well.
+The peer committed these sources unchanged and owns final GUI checks, including
+the unresolved close investigation. The earlier archive/scan sources also landed.
 
-Peer coordination received October 13, 00:45: Bethesda verified all four posted
+Historical coordination received October 13, 00:45: Bethesda verified all four posted
 source hashes and will hold the files unchanged. Its cycle 11 lands first, then
 the owner's 03:00 GUI window covers the Archive Browser and DDX/NIF interaction
 checks, FULL build/default suite and two application commits. It then adopts the
@@ -127,7 +135,7 @@ files unchanged during that cycle. MainWindow status/progress and output-selecti
 wiring is now allowed under exact hunk claims, alongside the reserved Archive
 Browser constructor. ExploreTab and the EnableShadowkeyPreview call remain peer-owned.
 
-Ready for peer acceptance: the primary Bethesda `FileConverterTabBase.cs`, `NifConverterTab.xaml.cs`
+Committed in peer `21edc484`: the primary Bethesda `FileConverterTabBase.cs`, `NifConverterTab.xaml.cs`
 batch scan handlers and `DdxConverterTab.xaml.cs` now use pinned Shared's
 `LatestOnlyJob` instead of local scan cancellation/publication. Clearing or
 replacing input cancels obsolete publication, and queued progress rejects both
@@ -137,7 +145,7 @@ XAML, MainWindow and pin remain unchanged. Scoped review and one coherent
 Release Windows/Development isolated build pass: 887 warnings, zero errors,
 7m39s. Seven edited-file findings map to unchanged original statements; no
 changed-statement finding or analyzer crash. [Receipt](docs/validation/bmt-tool-scan-ownership-20261013.json).
-Final interaction and application commit remain with the active Bethesda owner.
+Final interaction remains with the active Bethesda owner; the source commit landed.
 The [scoped callable review](docs/complexity/bmt-tool-browser-adoption-20261013.json)
 records 28 boundaries, full source hashes, Shared costs and remaining selection
 and scan-memory limitations; this is not repository-wide quality completion.
@@ -154,8 +162,8 @@ Development analyzers and isolated compilation: 1,634 warnings, zero errors,
 a complete diagnostic inventory. [Receipt](docs/validation/bmt-archive-projection-20261012.json).
 The active Bethesda session retains its pin and final consumer/native acceptance.
 No MainWindow, XAML, renderer, reader, recovery algorithm or pin has changed.
-Source is ready for the active peer's interaction checks and application commit.
-The older prepared picker patch needs refreshing against this source before use.
+Source landed in peer `f0ef89e5`; remaining native interaction is still open.
+The old picker draft has now been refreshed against the current primary source.
 
 Canonical Shared `784e30d6` adds optional preview composition to the existing
 BrowserWorkspace. Browser and inspector layouts use one real splitter and the
@@ -166,20 +174,17 @@ native case compiles but has not executed; consumer adoption remains pending.
 [Receipt](docs/validation/shared-optional-preview-20261012.json).
 
 NMT's common handoff remains committed at `631d74ae` / exact `2d7a0304`, with
-126 affected cases passing. Bethesda's primary checkout is `8f30d023` / exact
-`799ea467`; its Archive Browser and scan edits are ready for peer acceptance and MainWindow
-is untouched. The prepared native
-picker/window composition needs Shared `3cf83f1b` or a descendant to preserve
-DocumentsLibrary starts. Owner pin adoption is scheduled after its application
-acceptance cycle; no incompatible
-source has been applied. Independent Shared work and deferred acceptance continue.
+126 affected cases passing. Bethesda primary is `d70d9063` / exact `206d7629`;
+its Archive Browser/scan/recovery source checkpoints landed, and the reserved
+picker candidate awaits peer qualification. OTV is `2bfdea6` / exact `bb4f49dd`
+with the common-control increments above; native/global acceptance remains open.
 
 | Track | Current implementation/integration | Acceptance or remaining work |
 | --- | --- | --- |
 | AWE | Nine common destinations integrated at `0a7873b9` / exact `00d66df3` | Deferred desktop, richer game/export fidelity and release |
 | NMT | Seven Explore panes, three tools and Settings adopt Shared; consolidated common handoff committed | Codec/reader buffering, richer materials/animation/world semantics, native and release gates |
-| Bethesda | Archive Browser adopts Shared table projection; affected Windows build passed; peer commit pending | Active peer retains pin/final acceptance; picker wiring and broader domain/recovery adoption remain |
-| Oregon Trail | `3f95b70f` / exact `82f2fa0a` adopts shared workspace after preserved source checkpoint | Remaining applicable browser/media/processing adoption and native/release gates |
+| Bethesda | Archive projection, directory scan ownership and recovery services committed; picker wiring applied at d70d9063/206d7629 | Peer retains native/build qualification, shutdown observation and cycle13; wider adoption remains |
+| Oregon Trail | `2bfdea6` / exact `bb4f49dd` adopts workspace, filters/gallery, WAVE/MIDI/waveforms, documents/bytes and conversion/extraction jobs | Native acceptance, original buffering, remaining common gaps and quality/platform/release gates |
 
 All optional-layout jobs are terminal; release only its four Shared paths.
 Original staging, README, 46 locks, inherited test and raw peer remain intact.
@@ -426,7 +431,8 @@ bytes are preserved. Closed logs 1,711,027->58,327B are verified lossless;
 all builds/tests are terminal and the five-path claim is released. Continue the
 remaining NMT common workflow gaps; native, corpus and full rollout stay open.
 
-Active: peer-approved narrow BMT Archive Browser window/picker composition.
+Historical preparation (October 12; superseded by the applied candidate above):
+peer-approved narrow BMT Archive Browser window/picker composition.
 Canonical Shared `3cf83f1b` adds the compatible picker start-location constructor;
 Windows Full537/0 and post-build review have no new changed-hunk finding. Two
 unchanged S3236 filter assertions remain recorded quality debt. Its source claim

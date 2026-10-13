@@ -1,0 +1,22 @@
+{
+  "component": "Bethesda Archive Browser window-owned native pickers",
+  "base": "d70d90632b32beaa7abd3eafec8c6722507e59d5",
+  "shared_pin": "206d76290d1e19424f518f04a018fa1c4104f2d5",
+  "state": "Applied in primary checkout; not compiled or committed by Foundation. Peer owns build/native acceptance and application checkpoint.",
+  "source_sha256": {
+    "src/BethesdaMultitool/App/Tabs/BsaExtractorTab.xaml.cs": "3230c4c3fc511fec5d68f527c997974568735801d3acbdd0b08c0758c5a5c456",
+    "src/BethesdaMultitool/App/MainWindow.xaml.cs": "4f023b6bde6d02fc6b763ef493954a70cc2dc3eb043dfa911220e9c2ede95f59"
+  },
+  "scope": [
+    "BsaExtractorTab borrows IWindowWorkflowServices and original-window closing predicate; file and output pickers retain filters and DocumentsLibrary through the pinned implementation.",
+    "MainWindow adds only five constructor wiring lines. Existing disposed/projection teardown, visible-only extraction, archive algorithms and recovery/Explore/shutdown code remain unchanged."
+  ],
+  "validation": {
+    "diff_check": "passed",
+    "shared_prerequisite": "docs/validation/shared-picker-requests-20261013.json",
+    "consumer_build": "pending peer",
+    "native": "pending peer; no Foundation desktop interaction",
+    "source_review": "Scoped WinUI source review found no introduced defect; not a post-build or native acceptance claim."
+  },
+  "ownership": "Bethesda keeps cycle13, pin and comparable three-job shutdown observation. No additional broad suite requested."
+}

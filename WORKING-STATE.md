@@ -6,6 +6,18 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
+- **NMT nested-capture cancellation follow-up is in progress.** Extend existing
+  archive interfaces/backend, JAR admission, snapshot preparation and
+  `ExploreSourceLifetime` so request/source replacement cancellation reaches the
+  bounded copy. Retain old signatures, injected openers, registration/retirement
+  ordering and independent admitted jobs. Focused cancellation tests accompany
+  these six source files; exact Shared `8e7fe705` stays.
+- **Centered projected defect is committed:** `da83f258` retains common point/parent
+  uncertainty in the error expression, with the old bound as fallback. Full locked
+  build: 764 warnings, zero errors, no changed-file findings. All 54 focused tests
+  pass, including two strengthened interval-input discriminators. Next: exact AWE
+  adoption and one unchanged reduced Reporter window; no actual Reporter
+  improvement is asserted. [Receipt](docs/validation/native-centered-point-20261013.json).
 - **NMT nested JAR admission is committed:** `6da042ac`, exact Shared `8e7fe705`.
   Existing Shared snapshot ownership replaces its complete managed package array;
   original identity, size/depth validation, independent child reads and cleanup

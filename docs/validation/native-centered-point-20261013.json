@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-13",
+  "runtimeCommit": "da83f2583700f082e2bc29583fec741c03979aca",
+  "buildBaseCommit": "1f2e4646e739d6211456ceb25c011c592b5ff0b0",
+  "sourceState": "Frozen candidate built before runtime commit; source hashes unchanged after qualification.",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+      "sha256": "3dae3afe0fb0ed7f67a08216acc059cee42262ff8a5831de54bd955788c2a87d",
+      "committedBlob": "44e655527984a697f2e13d814e890fba225a9113"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2LocalDefectComparisonTests.cs",
+      "sha256": "e27c45c388a76b33b9e29750691ba9d8d7d731fcc97e54bbfb96a0bc7f73fac0",
+      "committedBlob": "791510a6a87db98d85b56120956a6b6ed182afd1"
+    }
+  ],
+  "build": {
+    "profile": "Full",
+    "locked": true,
+    "isolated": true,
+    "maxNodes": 1,
+    "warnings": 764,
+    "errors": 0,
+    "changedFileDiagnostics": 0,
+    "elapsed": "00:01:27.16"
+  },
+  "tests": {
+    "passed": 54,
+    "failed": 0,
+    "skipped": 0,
+    "strengthenedIntervalCases": 2,
+    "report": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\centered-native-point-20261013\\tests.json",
+      "bytes": 35989,
+      "sha256": "e46bb7192158aaa39bd425efc53705884a6f566c7f415f6f66f8d7fa95360f73"
+    }
+  },
+  "logs": [
+    {
+      "original": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\centered-native-point-20261013\\build.log",
+        "bytes": 448908,
+        "sha256": "03a7eba173bfb151edd55ab1ba09c0b0e2f41fdb8547cf956c9929320f2198bf"
+      },
+      "compressed": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\centered-native-point-20261013\\build.log.gz",
+        "bytes": 27270,
+        "sha256": "9aef51d878668ad68bb550834ef7a0b446ee9bd0088a650ee64752598b7e7a6b"
+      }
+    },
+    {
+      "original": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\centered-native-point-20261013\\tests.log",
+        "bytes": 472,
+        "sha256": "16754f4f1803de0f8b8b3ce2d21505a2c5605d2d4357f39aceb56a1084013be2"
+      },
+      "compressed": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\centered-native-point-20261013\\tests.log.gz",
+        "bytes": 312,
+        "sha256": "c35b688cafa91052a8bc7a01952972db22aa5c9d3c5c083e475fa9d2aaa73fc9"
+      }
+    }
+  ],
+  "behavior": "Exact centered point/local-difference/parent decomposition retains shared input dependence before atomic intersection with the existing bound. Native rounding, fallback, cancellation, source ownership, work limits and tolerances remain.",
+  "remaining": "No AWE adoption or actual Reporter improvement yet. Full animated conversion, native GUI and program acceptance remain open."
+}

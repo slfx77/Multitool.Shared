@@ -9,7 +9,18 @@ shared-layout increment; this does not declare its application pass complete.
 
 ## Current source and next action
 
-**Active candidate:** Bethesda Archive Browser picker adoption in primary
+**Last completed implementation:** Oregon Trail compact resource capture is
+committed in primary `OTWINRe` as `ff0d4a3`, retaining exact Shared `bb4f49dd`.
+PE/NE metadata uses Shared bounded readers; only referenced resource ranges are
+captured, preserving old readers across source overwrite/deletion. Small captures
+use at most one MiB payload memory; larger captures use Shared delete-on-close
+storage with a 64 KiB copy buffer. All 45 affected cases (six new) pass; Full
+portable and Windows builds pass with six/21 existing warnings and zero errors.
+No introduced diagnostics remain. Individual resource/decoder arrays remain;
+public cancellation and stream-returning resource access are the next preparation
+work. Native acceptance is pending. [Receipt](docs/validation/otv-resource-capture-20261013.json).
+
+**Held for peer acceptance:** Bethesda Archive Browser picker adoption in primary
 `d70d9063` / exact Shared `206d7629`. Only `App/Tabs/BsaExtractorTab.xaml.cs`
 and five constructor service-wiring lines in `App/MainWindow.xaml.cs` are edited.
 Both native pickers now borrow the original window services and retain
@@ -18,7 +29,7 @@ processing and recovery ownership remain unchanged. Scoped source review found
 no introduced defect; peer-owned build/native acceptance is pending. Sources are
 held at the posted hashes, with no compiled claim yet.
 
-Oregon Trail primary `OTWINRe` is at `2bfdea6`, retaining exact clean Shared
+Oregon Trail primary `OTWINRe` is at `ff0d4a3`, retaining exact clean Shared
 `bb4f49dd6c0ca9631eba6629595fa6deda9e51f4`. Its latest common-control adoption covers:
 
 - Data now exposes **Extract original...**, explicit overwrite and cancellation
@@ -65,14 +76,14 @@ Oregon Trail primary `OTWINRe` is at `2bfdea6`, retaining exact clean Shared
 
 Scoped post-build WinUI reviews are complete; native interaction across these
 adopted paths remains pending. Existing diagnostic debt is not cleared by these
-component builds. Legacy resource extraction/rendering still allocates internally,
+component builds. Whole-module arrays are removed; selected resource extraction/rendering still allocates internally,
 and artwork renders before persistent-cache lookup. MIDI preview bounds encoded
 inputs, not all parser allocations; replay seek costs grow with target position.
 Next integration: Bethesda posted pin-ready `d70d9063` / Shared `206d7629` at
-05:52 October 13. Refresh the reserved Archive Browser DocumentsLibrary picker
-and MainWindow service-wiring draft under an exact-file mailbox claim. Peer keeps
-cycle 13 and the three-job shutdown observation. OTV native acceptance, original
-buffering and any remaining common workflow gaps stay open. No complete migration,
+05:52 October 13. The reserved Archive Browser DocumentsLibrary picker
+and MainWindow service-wiring candidate is ready at posted hashes. Peer keeps
+cycle 13 and the three-job shutdown observation. OTV native acceptance, remaining resource/decoder
+buffering and common workflow gaps stay open. No complete migration,
 memory/performance or release claim. Initial explicit-Platform build output
 (304 MiB) remains because tool policy blocked cleanup; the inventory is in
 `TestOutput/otv-content-20261013/redundant-output-inventory.json`. Final qualified
@@ -176,7 +187,7 @@ native case compiles but has not executed; consumer adoption remains pending.
 NMT's common handoff remains committed at `631d74ae` / exact `2d7a0304`, with
 126 affected cases passing. Bethesda primary is `d70d9063` / exact `206d7629`;
 its Archive Browser/scan/recovery source checkpoints landed, and the reserved
-picker candidate awaits peer qualification. OTV is `2bfdea6` / exact `bb4f49dd`
+picker candidate awaits peer qualification. OTV is `ff0d4a3` / exact `bb4f49dd`
 with the common-control increments above; native/global acceptance remains open.
 
 | Track | Current implementation/integration | Acceptance or remaining work |
@@ -184,7 +195,7 @@ with the common-control increments above; native/global acceptance remains open.
 | AWE | Nine common destinations integrated at `0a7873b9` / exact `00d66df3` | Deferred desktop, richer game/export fidelity and release |
 | NMT | Seven Explore panes, three tools and Settings adopt Shared; consolidated common handoff committed | Codec/reader buffering, richer materials/animation/world semantics, native and release gates |
 | Bethesda | Archive projection, directory scan ownership and recovery services committed; picker wiring applied at d70d9063/206d7629 | Peer retains native/build qualification, shutdown observation and cycle13; wider adoption remains |
-| Oregon Trail | `2bfdea6` / exact `bb4f49dd` adopts workspace, filters/gallery, WAVE/MIDI/waveforms, documents/bytes and conversion/extraction jobs | Native acceptance, original buffering, remaining common gaps and quality/platform/release gates |
+| Oregon Trail | `ff0d4a3` / exact `bb4f49dd` adopts workspace, filters/gallery, WAVE/MIDI/waveforms, documents/bytes, conversion/extraction jobs and compact PE/NE capture | Native acceptance, resource/decoder buffers, cancellation, remaining common gaps and quality/platform/release gates |
 
 All optional-layout jobs are terminal; release only its four Shared paths.
 Original staging, README, 46 locks, inherited test and raw peer remain intact.

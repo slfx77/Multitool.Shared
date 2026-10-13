@@ -9,29 +9,36 @@ shared-layout increment; this does not declare its application pass complete.
 
 ## Current source and next action
 
-**Last completed implementation:** Oregon Trail converter cancellation and streamed
-embedded WAVE are committed in primary `OTWINRe` as `64061c8`, retaining exact
-clean Shared `15601f485f127168fd977e191800b4b88430a880`. Embedded WAVE playback
-staging, gallery inspection and conversion reuse the owning resource cursor and
-Shared bounded staging instead of another complete payload array. Image, palette,
-text/CSV, manifest and loose-file converters now receive existing request tokens
-from batch jobs, native image previews, thumbnails and structured documents.
+**Last completed implementation:** Oregon Trail window-owned services are committed
+in primary `OTWINRe` as `44ff2f5`, retaining exact clean Shared
+`15601f485f127168fd977e191800b4b88430a880`. MainWindow composes pinned native
+picker/status/localization services; Assets borrows the original BrowserSession
+and closing predicate. Source, Data extraction, conversion and MIDI-bank pickers
+use Shared. `MainWindow.Instance` and the duplicate picker helper are removed.
+Wildcard filters, default locations, persistent panes, source/job leases and live
+status remain; late picker and preview results cannot target a closing window.
 
-All 76 affected cases and four real-game NE conversion checks pass without skips
-(ten new cases). Final Full portable/Windows builds pass (6/21 existing warnings,
-zero errors), with no introduced diagnostics. Forty-eight legacy test calls only
-add tokens; original assertions/input/gating remain. Scoped post-build GUI review
-passes; native interaction remains open. Closed logs were losslessly compressed
-from 384,157 to 29,621 bytes.
+Final Windows Release/Full compilation passes (21 existing warnings, zero errors),
+with no introduced diagnostics; a private-field CA1859 finding has a passing
+successor. Scoped post-build review passes. These GUI paths are excluded from
+the portable target, so its unchanged tests were not repeated. Native picker,
+closing, language and multi-window isolation acceptance remain open. Closed logs
+were compressed losslessly from 398,043 to 33,752 bytes.
+[Receipt](docs/validation/otv-window-context-20261013.json).
+
+**Next action:** move OTV thumbnail cache lookup ahead of expensive resource
+rendering by reusing the exact prepared resource/companion inputs for identity
+and rendering. Current producer renders before lookup to preserve palette
+invalidation; retain that correctness, occurrence/language identity, bounded
+workers and the 512 MiB disk budget. Native acceptance stays coordinated with
+Bethesda, which owns desktop/cycle13 and the shutdown observation. Shared fidelity,
+global quality, licensing and platform/release work remain open.
+
+The preceding converter increment `64061c8` removes embedded WAVE payload copies
+and forwards tokens through conversion/preview helpers. Its 76 affected plus four
+real-NE checks and portable/Windows builds pass. Synchronous image/icon/native
+copy boundaries and decoder arrays remain explicit limits.
 [Receipt](docs/validation/otv-converter-cancellation-20261013.json).
-
-**Next action:** finish the remaining common OTV integration and acceptance
-checklist, particularly its window-owned workflow context and deferred native
-interaction. Coordinate desktop access with Bethesda, which owns cycle13 and
-the shutdown observation. No Shared runtime, dependency or pin changed in this
-increment. Synchronous image-library, icon-mask and native loose-file copying
-observe cancellation at boundaries. Decoder arrays, lazy path opening, global
-quality/licensing and platform/release checks remain open; the full goal is active.
 
 The prior resource-stream checkpoint `11b4e08` / `15601f48` retains independent
 resource cursors, ordered retirement and original-byte Data inspection/extraction.
@@ -51,7 +58,7 @@ these are peer build/test results, not a new Foundation run. Native open/cancel/
 output/late-close checks remain unverified. The file reservation is released;
 Bethesda still owns cycle13, the comparable three-job close observation and desktop.
 
-Oregon Trail primary `OTWINRe` is at `64061c8`, retaining exact clean Shared
+Oregon Trail primary `OTWINRe` is at `44ff2f5`, retaining exact clean Shared
 `15601f485f127168fd977e191800b4b88430a880`. Its latest common-control adoption covers:
 
 - Data now exposes **Extract original...**, explicit overwrite and cancellation

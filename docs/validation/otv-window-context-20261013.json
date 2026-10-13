@@ -1,0 +1,61 @@
+{
+  "component": "OTV window-owned source and workflow services",
+  "date": "2026-10-13",
+  "base": "64061c8fb8520e69785f6db68280ceca099c083e",
+  "shared_pin": "15601f485f127168fd977e191800b4b88430a880",
+  "source_sha256": {
+    "src/OregonTrailViewer/App/MainWindow.xaml.cs": "dc2588ad5a2a1a47f29c7c7d3463859b41651526fc9094fcc68b12a8ebf70828",
+    "src/OregonTrailViewer/App/MainWindow.Extraction.cs": "f9072560bf1b38b983d43673e3f7e18d1c4f460ae17b7ccc8f92ded779fe2934",
+    "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs": "f9123220f1e8ace450c7c4d3d44fe154be3f534eb6aa3b83104ad7842ec62513",
+    "src/OregonTrailViewer/App/Pages/BatchConverterPage.Conversion.cs": "1506d6c2c44a50aee0a2fd37d3b33db4a14e03664ef0cae2d804c91846c02bb7",
+    "src/OregonTrailViewer/App/Pages/BatchConverterPage.Midi.cs": "3d54eb4de9e261ae15d6d4806571d7d0ab8e01411d14f81562b92cfb182b3765"
+  },
+  "deleted_paths": [
+    "src/OregonTrailViewer/App/Controls/FolderPickerHelper.cs"
+  ],
+  "payload_sha256": {
+    "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/OregonTrailViewer.dll": "13d29824da55ee7f27697f886b763c8d8cd67fc075d86c3ed57e7ab11a90e7fc"
+  },
+  "implementation": "MainWindow composes pinned WindowWorkflowServices bound to the original native handle and language/status callbacks. Assets borrows the existing BrowserSession, IWindowWorkflowServices and closing predicate. MainWindow.Instance and duplicated native picker helper removed; source, Data extraction, batch output and MIDI bank selection use Shared pickers.",
+  "validation": {
+    "profile": "Release/Full isolated via maintained coordinator, existing locked graph --no-restore",
+    "windows_initial": {
+      "warnings": 22,
+      "errors": 0,
+      "seconds": 55.22,
+      "introduced": "CA1859 on the private MainWindow service field; repaired with concrete composition type while the pane retains the interface."
+    },
+    "windows_final": {
+      "warnings": 21,
+      "errors": 0,
+      "seconds": 58.62
+    },
+    "introduced_findings_remaining": 0,
+    "post_build_review": "No actionable introduced defects found. Configuration precedes shell setup; original session/localization/handle retained, second-owner assignment rejected, picker and preview/status late results guarded, job/page leases drain before workspace disposal. Concrete private-field repair has passing successor.",
+    "portable_scope": "No portable source changed. All six implementation paths are under App, excluded by the net10.0 Compile Remove rule. Existing portable/test evidence retained as historical; suite not repeated.",
+    "native": "Not launched or controlled; Bethesda peer retains desktop ownership. Native picker, close-during-picker, language and multi-window isolation acceptance remain open."
+  },
+  "preserved": [
+    "Wildcard file/folder filters and native default starting location",
+    "Persistent panes, source selection/generation, checkbox export selection and independent jobs",
+    "Live resource-keyed status and existing localization controller",
+    "Existing shutdown, source lease and processing ownership; no additional service lifecycle or framework",
+    "Exact Shared pin, locks, package versions and CLI behavior"
+  ],
+  "logs": [
+    {
+      "path": "TestOutput/otv-window-context-20261013/windows.log.gz",
+      "original_bytes": 199624,
+      "compressed_bytes": 17078,
+      "original_sha256": "5cefde7cf328249aca92173f3dd59230f36cf252124732bf30ab045814cad0e6"
+    },
+    {
+      "path": "TestOutput/otv-window-context-20261013/windows-final.log.gz",
+      "original_bytes": 198419,
+      "compressed_bytes": 16674,
+      "original_sha256": "919ea4bfc1ae9d0afe2a68cd1645138870b469b1bb87ea9fb2d0bd9e94ab258c"
+    }
+  ],
+  "checkpoint": "44ff2f51491a0a98237b03412fe6ef2b1b691bfb",
+  "committed_source_matches_qualified_source": true
+}

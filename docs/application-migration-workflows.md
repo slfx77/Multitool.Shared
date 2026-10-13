@@ -1,6 +1,9 @@
 # Application migration workflows
 
-Current October 13 successor: AWE `60da120` adopts exact `af51f8d6`; affected
+The [active-work record](../WORKING-STATE.md) holds current commits, pins and next
+actions. The following receipts describe earlier source-bound increments.
+
+Earlier October 13 successor: AWE `60da120` adopts exact `af51f8d6`; affected
 Full portable/Windows builds and eight conversion tests pass. The actual original
 Reporter reduced window remains declined at 0.0005443616238551727 against 0.0005.
 See [active work](../WORKING-STATE.md) and

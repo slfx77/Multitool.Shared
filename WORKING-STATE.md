@@ -6,12 +6,14 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
-- **NMT nested JAR admission is in progress.** Current files:
-  `ArchiveFileSystemBase.cs`, `JarArchiveFileSystem.cs` and new
-  `NestedJarCapturedInputTests.cs`. Replace the complete nested-package byte array
-  with existing Shared snapshot ownership. Keep source-read order, identity,
-  size/depth limits, parent independence and retryable retirement. No Shared pin
-  change. Source review and tests are being completed before a focused build.
+- **NMT nested JAR admission is committed:** `6da042ac`, exact Shared `8e7fe705`.
+  Existing Shared snapshot ownership replaces its complete managed package array;
+  original identity, size/depth validation, independent child reads and cleanup
+  retries remain. All 56 affected tests pass (14 new), no skips. Full locked
+  portable/test 921 and Windows 311 warnings, zero errors and no changed-file
+  findings. The initial test-helper recursion and two analyzer findings have a
+  passing successor. Inherited staging is preserved; native acceptance remains
+  open. [Receipt](docs/validation/nmt-nested-jar-20261013.json).
 - **NMT STR fallback is committed:** runtime `e7b0ce62`, separate inherited GBC
   fixture-path checkpoint `fbebabf7`, exact Shared `8e7fe705`. Fixed cross-sector
   groups replace complete encoded/PCM buffers; existing valid XA behavior remains.
@@ -25,9 +27,12 @@ are separate; no milestone is accepted across all four applications.
 - **Reporter remains declined:** the same 116-time reduced window is unchanged
   at `0.0005443616238551727` against `0.0005`, node 42 / primitive 0 / vertex 137.
   No full conversion retry. The new projection proof passes its targeted cases
-  but does not improve this limiting point. Before another numerical change,
-  inspect the six visited edges using one bounded existing point diagnostic;
-  dispatch/candidate-selection evidence is currently absent. [Result](docs/validation/reporter-projected-point-20261013.json).
+  but does not improve this limiting point. The bounded six-edge diagnostic
+  confirms all four rotation edges execute
+  the projection path, but none narrows its existing mapped defect. Translation-only
+  edges retain their existing path. Shared-input dependence is the next targeted
+  investigation; this result does not justify another complete conversion.
+  [Current diagnostic](docs/validation/reporter-projected-local-20261013.json).
 - **Shared projection implementation is committed:** `031417f7` keeps quaternion
   correlation through parent projection; all rounding, fallback, source owners,
   tolerances and work limits remain. Full locked build 764 warnings/zero errors;
@@ -45,7 +50,7 @@ These are local source/pin observations, not fresh acceptance of each consumer.
 | Consumer | Implementation checkpoint and exact Shared pin | Remaining gates |
 | --- | --- | --- |
 | AWE | `10b2ea8` (adoption `d2378f65c6b352f892e1a905ddd4ab978d4ec43f`) / `031417f7d6739c13407820186e103a5d57fbb077`; nine destinations have applicable common adoption. | Deferred native interaction, additional verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
-| Neversoft | `fbebabf7747ac4deef6222e6db2a87655a4cb4fe` / `8e7fe705633ae390a5d8cc657ba3fdddcb800bf8`; runtime `e7b0ce62` bounds malformed STR scratch preparation; mobile/GBC test checkpoints committed. Preserve remaining inherited staged/deleted/research files. | Native interaction, remaining codec/buffering and game rendering semantics; licensing, quality and platform readiness. |
+| Neversoft | `6da042acb0781573a62c48c8164bcfa5c72fe8c8` / `8e7fe705633ae390a5d8cc657ba3fdddcb800bf8`; nested JAR snapshots and bounded malformed STR scratch preparation; mobile/GBC test checkpoints committed. Preserve remaining inherited staged/deleted/research files. | Native interaction, remaining codec/buffering and game rendering semantics; licensing, quality and platform readiness. |
 | Oregon Trail | Runtime `026b58aaa751f7df53bbfd66148473b32367739c` / `d7080cceff754bc0c04a9a83447a235b52aa6022`; source/check/browser/media/document/job adoption and streamed bank preparation. | Native acceptance; whole DLS/decoded-bank allocations, synchronous boundaries, replay seek, lazy original paths and quality/platform readiness. |
 | Bethesda | Last peer-published checkpoint `9314db76` / `206d7629`, October13 06:50; picker and earlier Foundation adoption committed. | Peer-owned cycle13 and shutdown work, richer shared/domain adoption, native checks and program gates. This is the mailbox checkpoint, not a new survey of its working tree. |
 

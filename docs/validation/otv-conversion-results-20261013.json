@@ -1,0 +1,78 @@
+{
+  "component": "OTV explicit conversion overwrite and completed per-item results",
+  "date": "2026-10-13",
+  "base": "0d4d67059aefcd11fb3799df7ee71e286562208d",
+  "checkpoint": "6d91638246f521b61feb9bc1ddd2dcbed565c069",
+  "shared_pin": "15601f485f127168fd977e191800b4b88430a880",
+  "source_sha256": {
+    "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml": "2cda4c5d31d20d826370b2ace339ca15ce06317e518ce88bc2c37547fca7d431",
+    "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs": "25fbaca9fc7b23b2d066ae2349fc8458514afc5b0730902d912d3f03f08c2e46",
+    "src/OregonTrailViewer/App/Pages/BatchConverterPage.Conversion.cs": "567d8659693b89399c33f6998612ed672c50458f095f7bf18280c27a8ed5bf2f",
+    "src/OregonTrailViewer/App/Controls/ConversionResultsView.xaml": "8f703d881730e954fe0176e612c821db1e6d2814a18c71f2f86fe935801b0bfa",
+    "src/OregonTrailViewer/App/Controls/ConversionResultsView.xaml.cs": "a119042ed6f7f4d51077fa33bbea5871c6077bc09df7868a1afcebdb69e3c5a2",
+    "src/OregonTrailViewer/Core/Presentation/ConversionResultRow.cs": "c31ec40ad556887f83cb14817a2c30a5160c708210e6aadd4b1eda6e1f055cdc",
+    "src/OregonTrailViewer/Core/Presentation/ConversionResultPreparation.cs": "1581a224df8c04132238b9e4276ee296ded4ef23d26a93a3080b18ad401e5793",
+    "src/OregonTrailViewer/Resources/en-US.json": "428c8a3a6af307859df782d3c5087a96966b77c0ebbc40a499fccf4d77d1f234",
+    "tests/OregonTrailViewer.Tests/Core/ConversionResultPreparationTests.cs": "c9ffd27af90c968a04fcfc630ca8139962a2078e0ee2b30a1c0bf6f00cc5bc9e"
+  },
+  "payload_sha256": {
+    "src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.dll": "2245bf266588d45727497c2ff58a0b442f18aa1038107e194a21e4d83546cdf5",
+    "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/OregonTrailViewer.dll": "782e8924cd1a2addd4578ff977e77d30c1e473a8e5b525fcc1a48ffae16fb9ed",
+    "tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.dll": "fff9c8dd93ebcb67ed87bf3e7ac3251743dbe3d124225eba347ac3615ae0eed4"
+  },
+  "committed_source_matches_qualified_source": true,
+  "implementation": "GUI captures existing overwrite policy before its output picker and uses the existing registered batch operation. Detached completed rows retain exact catalog identity, language, paths and errors. Pinned Shared native table behavior supplies sorting, sizing and copying, with live labels, captured source/output roots and independent preview/selection ownership.",
+  "validation": {
+    "profile": "Release/Full isolated maintained coordinator; existing locked graph --no-restore",
+    "portable": {
+      "warnings": 6,
+      "errors": 0,
+      "seconds": 37.35
+    },
+    "windows": {
+      "warnings": 21,
+      "errors": 0,
+      "seconds": 92.36
+    },
+    "tests": {
+      "tests": 14,
+      "passed": 14,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791898742388,
+      "stop": 1791898744284
+    },
+    "new_cases": 3,
+    "introduced_findings_remaining": 0,
+    "coverage": [
+      "Default collisions retain original bytes; explicit captured overwrite replaces them without masking failed items.",
+      "Numeric/named resource and language identities, shared output paths, exact errors and detached values survive later source/result changes.",
+      "Original batch grouping, source retention/cancellation, sound-bank option behavior and CLI compatibility checks pass."
+    ],
+    "post_build_review": "No remaining actionable introduced finding. Review-caught late cancel during completed-result copying fixed before Windows build. Native binding/recycling, lifetime, localization and accessible metadata reviewed statically.",
+    "native": "Not run; Bethesda retains desktop/cycle13/shutdown ownership.",
+    "portable_payload_note": "Portable compilation/tests preceded GUI-only and string-catalog changes; tested portable result adapter and engine sources match this checkpoint. Windows build includes final controls/catalog."
+  },
+  "limits": [
+    "Only completed batches provide a result list. Canceled/faulted batches retain installed files but do not yet expose accumulated per-item outcomes.",
+    "Checked multi-original extraction and hierarchy-aware Assets table adoption remain implementation work.",
+    "Native interaction, layout, keyboard, screen-reader and live-language acceptance remain pending; Shared fidelity, quality/licensing/platform/release gates remain open."
+  ],
+  "logs": [
+    {
+      "path": "TestOutput/otv-conversion-results-20261013/portable.log.gz",
+      "original_bytes": 74117,
+      "compressed_bytes": 6350,
+      "original_sha256": "ac58485496c39efd47a39800723beb2aaf49b90ff695b2b30658c8d9a35fe2d2"
+    },
+    {
+      "path": "TestOutput/otv-conversion-results-20261013/windows.log.gz",
+      "original_bytes": 207908,
+      "compressed_bytes": 17431,
+      "original_sha256": "b73f4b5f0d678cbd2fa2c246be13737a00182034e36304f8ad6f75705b42ac2f"
+    }
+  ]
+}

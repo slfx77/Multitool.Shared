@@ -2,257 +2,64 @@
 
 Updated October 13, 2026. Complete M1-M6, original requirement identifiers and
 TB1-TB6. Implementation, consumer integration and acceptance remain separate.
-Neversoft's common handoff is committed. Foundation is completing Oregon Trail's
-common workflows while Bethesda retains coordinated ownership of its application.
-Advanced Shared fidelity and deferred acceptance proceed independently. These
-checkpoints do not declare the application passes or release readiness complete.
+Foundation is completing Oregon Trail common workflows. Bethesda retains its
+application, desktop and cycle13/shutdown work. AWE/NMT handoffs and advanced
+Shared fidelity remain separate from release readiness.
 
 ## Current source and next action
 
-**Last completed implementation:** Oregon Trail MIDI bank retention is committed
-in primary `OTWINRe` as `0d4d670`, retaining exact clean Shared
-`15601f485f127168fd977e191800b4b88430a880`. Conversion prepares one private parsed
-bank before the first item and uses an independent synthesizer per MIDI. Bank
-replacement/deletion cannot change later items; ordinary bank failures remain
-per-MIDI results while other formats and completed outputs survive.
+**Last completed component:** Oregon Trail `6d91638` / exact clean Shared
+`15601f485f127168fd977e191800b4b88430a880` exposes conversion overwrite and completed
+per-item results. The GUI captures the existing overwrite option before its
+folder picker; detached result rows keep exact catalog/language identity, output
+paths and errors. Pinned Shared native table behavior supplies sorting, resizing
+and copying, with live labels and captured source/output roots. Results remain
+independent of preview selection and source navigation.
 
-Playback reuses the same preparation adapter. Shared snapshots release original
-files before parsing and retire before returning parsed data; SF2 no longer needs
-an extra whole encoded-bank array. DLS keeps its existing memory parser/converter.
-Preview bounds, waveform content identity fields, options, defaults and output
-quantization remain. Conversion gains no new input-size restriction. Capture is
-at execution start after the output picker, not while that picker is open.
+All 14 affected cases pass (three new), with no skips. Full portable and Windows
+builds pass with 6/21 existing warnings, zero errors and no introduced findings.
+Scoped post-build review passes; a late-cancellation display race was fixed
+before the Windows build. Native interaction remains pending under Bethesda's
+desktop reservation. [Receipt](docs/validation/otv-conversion-results-20261013.json).
+Source claim released; all own builds/tests are terminal and closed logs are
+compressed. No Shared runtime/pin/dependency or Bethesda source changed.
 
-All 34 affected cases pass, including ten new portable SF2/DLS cases and the
-available Windows gm.dls playback/replay case, without skips. Release/Full
-portable and Windows builds pass with 6/21 existing warnings, zero errors and no
-introduced findings. Scoped review passes; native acceptance remains open.
-[Receipt](docs/validation/otv-midi-bank-20261013.json).
+**Next implementation:** checked multi-original extraction independent of preview
+focus; then the remaining hierarchy-aware Assets table adoption. Current route
+and deferred native acceptance checklist:
+[OTV handoff](../OTWINRe/docs/foundation-workspace-adoption-20261012.md).
 
-**Next action:** consolidate OTV's common-workflow handoff against the current
-routes, retaining explicit remaining implementation and native acceptance gaps.
-Coordinate a bounded native batch with Bethesda, which owns desktop/cycle13 and
-the shutdown observation. Shared fidelity, global quality, licensing and
-platform/release work remain active; this does not complete OTV or the program.
+## Accepted component checkpoints and remaining gates
 
-The preceding Data catalog checkpoint `b1df10f` adopts Shared search/table and
-metadata presentation while retaining original preview focus and exact JSON.
-Its 25 affected cases and Full builds passed; native interaction/layout remain
-unverified. [Receipt](docs/validation/otv-catalog-presentation-20261013.json).
-
-The preceding thumbnail checkpoint `10ec7c9` uses the same prepared resource
-bytes, palette colors and decoder parameters for cache identity and rendering;
-cache hits avoid rendering/PNG work. Its 41 affected cases and Full builds passed.
-Five synthetic cold/warm requests measured 539.693/131.178 ms; this is cache
-behavior at that source, not prior-version or total-memory evidence.
-[Receipt](docs/validation/otv-prepared-thumbnails-20261013.json).
-
-The prior window-service checkpoint `44ff2f5` removes MainWindow.Instance and the
-duplicate picker helper through directly injected Shared services, original
-BrowserSession and closing predicate. Its Windows21/0 and scoped review passed;
-native picker/closing/language/multi-window isolation acceptance remains open.
-[Receipt](docs/validation/otv-window-context-20261013.json).
-
-The preceding converter increment `64061c8` removes embedded WAVE payload copies
-and forwards tokens through conversion/preview helpers. Its 76 affected plus four
-real-NE checks and portable/Windows builds pass. Synchronous image/icon/native
-copy boundaries and decoder arrays remain explicit limits.
-[Receipt](docs/validation/otv-converter-cancellation-20261013.json).
-
-The prior resource-stream checkpoint `11b4e08` / `15601f48` retains independent
-resource cursors, ordered retirement and original-byte Data inspection/extraction.
-Its Shared26/OTV58/two real-NE checks remain historical evidence for that source.
-[Prior receipt](docs/validation/otv-resource-streams-20261013.json).
-
-The preceding compact resource-capture checkpoint remains `ff0d4a3` / `bb4f49dd`:
-metadata and captured resource union replace whole-module arrays; <=1 MiB uses
-memory, larger captures use delete-on-close storage and a 64 KiB copying buffer.
-[Historical receipt](docs/validation/otv-resource-capture-20261013.json).
-
-**Bethesda picker integration landed:** peer commit `9314db76` includes the two
-reserved Archive Browser/window sources, retaining exact `206d7629`. The peer
-reports its Full Development build and 31,779 default tests passed, with no
-warnings on touched lines. Foundation inspected the committed path set and pin;
-these are peer build/test results, not a new Foundation run. Native open/cancel/
-output/late-close checks remain unverified. The file reservation is released;
-Bethesda still owns cycle13, the comparable three-job close observation and desktop.
-
-Oregon Trail primary `OTWINRe` is at `0d4d670`, retaining exact clean Shared
-`15601f485f127168fd977e191800b4b88430a880`. Its latest common-control adoption covers:
-
-- Data now exposes **Extract original...**, explicit overwrite and cancellation
-  through the same registered `otv.extract` used by CLI. Shared export presentation
-  and job ownership retain the captured entry/source independently of preview and
-  conversion checks. Original bytes, language IDs, paths and CLI behavior stay.
-  All 20 affected cases pass (six new); Full portable/Windows pass 6/21 warnings,
-  zero errors and no introduced findings. Native interaction remains pending.
-  [Receipt](docs/validation/otv-extraction-20261013.json).
-
-- Conversion now invokes the registered `otv.convert` in GUI and CLI. Shared
-  `OwnedSequentialJob` owns GUI cancellation and source retirement; original
-  whole-batch grouping, text outputs, paths, failures and CLI contracts remain.
-  Checks/options are captured before the picker and stale progress is rejected.
-  All 14 cases pass (seven new); Full portable/Windows builds pass 6/21 warnings,
-  zero errors and no introduced findings. Native interaction remains pending.
-  [Receipt](docs/validation/otv-operations-20261013.json).
-
-- Data now uses Shared `AssetContentView`/`AssetContentReader` for original loose
-  and PE/NE resource bytes, with text/hex pages, search and encoding selection.
-  Metadata remains in an expandable panel; shared layout owns the splitter and
-  session-only panel state. Exact catalog identity and source lease span worker
-  opening and retirement. All 11 cases and Full portable/Windows builds pass
-  (6/21 warnings, zero errors); no introduced findings remain. Native acceptance
-  is queued. [Receipt](docs/validation/otv-content-20261013.json).
-- MIDI uses the same native player/clock/transport as WAVE, with contextual SF2/DLS
-  inputs, independent cached waveform cursors and bounded replay seeking. Shared
-  owns replay and the one WAVE writer; OTV retains MeltySynth and bank interpretation.
-  Separate MCI playback is removed. All 13 focused cases pass (nine new and four
-  unchanged export cases), as do Full portable/Windows builds with 6/125 warnings
-  and zero errors. Shared prerequisite passes 44 cases and its Full builds. Native
-  playback/interaction remains queued. [Receipt](docs/validation/otv-midi-20261013.json).
-- Shared tree/gallery filtering, thumbnail workers and 512 MiB cache; 22 focused
-  cases pass. Original recursive checks, preview focus, language/palette identities
-  and separate mode scrolling remain. [Receipt](docs/validation/otv-thumbnails-20261013.json).
-- Shared owning WAVE session, Windows-first preparation and progressive cached
-  waveform; 13 focused cases pass. Separate source leases survive playback/analysis
-  drain; raw player ownership and extra WinRT copy are removed.
-  [Receipt](docs/validation/otv-waveforms-20261013.json).
-- Shared structured-details presentation for string blocks and RCDATA prose;
-  15 focused cases pass. Original IDs, parser/layout/language and text remain;
-  worker preparation rejects stale results/errors. Local display templates and
-  row type are removed. [Receipt](docs/validation/otv-documents-20261013.json).
-
-Scoped post-build WinUI reviews are complete; native interaction across these
-adopted paths remains pending. Existing diagnostic debt is not cleared by these
-component builds. Whole-module arrays are removed; selected resource extraction/rendering still allocates internally,
-and artwork renders before persistent-cache lookup. MIDI preview bounds encoded
-inputs, not all parser allocations; replay seek costs grow with target position.
-Next integration: Bethesda posted pin-ready `d70d9063` / Shared `206d7629` at
-05:52 October 13. The reserved Archive Browser DocumentsLibrary picker
-and MainWindow service-wiring candidate is ready at posted hashes. Peer keeps
-cycle 13 and the three-job shutdown observation. OTV native acceptance, remaining resource/decoder
-buffering and common workflow gaps stay open. No complete migration,
-memory/performance or release claim. Initial explicit-Platform build output
-(304 MiB) remains because tool policy blocked cleanup; the inventory is in
-`TestOutput/otv-content-20261013/redundant-output-inventory.json`. Final qualified
-GUI output uses the usual Release Windows path.
-
-Bethesda committed the eight submitted source files as `f0ef89e5`, `21edc484` and
-`d96e0ca0`, preserving their acceptance gaps. The peer retains its comparable
-three-job shutdown investigation and deliberate Shared pin adoption. Process
-non-exit is confirmed but its introduced cause is unproved; saved DMP evidence
-shows cancellation despite the original Complete caption. The owner posted pin-ready
-`d70d9063` / `206d7629`; the refreshed two-file picker candidate is now applied.
-
-Shared selected-table reconciliation is implemented with indexed occurrence
-nodes: expected O((N + M) log(N + M)) managed work replaces repeated identity
-searches and array shifts. References, duplicate/null occurrences, exact changes
-and intermediate list access are retained; nested rebuilds and disposal stop
-obsolete publication. All 26 focused cases pass, including seven new cases.
-Affected locked Development/Release builds pass with no new unsuppressed findings;
-one field-scoped S1450 exception documents required reentrant completion state.
-The unchanged benchmark measures the 20,000-row reverse sort at 182 ms before
-and 48 ms after. Additional allocation is about 2 MB; sparse changes remain slower
-in this small shared-machine sample. This is not native GUI performance acceptance.
-[Receipt and full measurements](docs/validation/shared-table-reconciliation-20261013.json).
-No application pin moved for this Shared change. The Bethesda owner committed the
-eight application sources and adopted Shared `206d7629`; Foundation has applied
-the refreshed native picker adapters for its next scoped acceptance. Keep remaining common
-implementation moving independently of that coordination and native acceptance.
-
-Shared native picker support is ready for deliberate consumer adoption:
-`IWindowWorkflowServices.cs` and `WindowWorkflowServices.cs` provide multiple-file
-selection and per-request folder/file starting locations. The affected x64
-Release WinUI build with Full analyzers passes537warnings/0errors in2m02s;
-zero introduced findings, with two original filter assertions retained. Existing
-defaults, filter ordering and captured HWND/thread ownership remain intact.
-[Receipt](docs/validation/shared-picker-requests-20261013.json). Native dialog
-interaction remains pending. Archive Browser wiring is applied against the
-owner's committed `206d7629` pin. Recovery Documents/Computer starts and multiple
-CSV inputs remain a separate component.
-
-Committed in Bethesda `d96e0ca0`: MainWindow's recovery-service wiring and Repacker,
-DMP-to-ESM and BatchMode now use Shared window status/progress at exact799ea467.
-The final Release Windows/Development isolated build passes798warnings/0errors
-in7m19s, with zero introduced findings. Four S8949 findings map to unchanged
-statements. The initial five introduced findings have a passing successor.
-Queued updates reject retired jobs and window closure; original picker bodies,
-processing, options and ordering are retained. Whole-job shutdown, dynamic phase
-localization and the remaining native checks remain open; the peer's October 13
-interaction run is recorded in the canonical mailbox with its unresolved results. See the
-[receipt](docs/validation/bmt-recovery-services-20261013.json) and
-[scoped callable review](docs/complexity/bmt-recovery-services-20261013.json).
-The peer committed these sources unchanged and owns final GUI checks, including
-the unresolved close investigation. The earlier archive/scan sources also landed.
-
-Historical coordination received October 13, 00:45: Bethesda verified all four posted
-source hashes and will hold the files unchanged. Its cycle 11 lands first, then
-the owner's 03:00 GUI window covers the Archive Browser and DDX/NIF interaction
-checks, FULL build/default suite and two application commits. It then adopts the
-canonical Shared tip and posts the committed pin. Foundation keeps these four
-files unchanged during that cycle. MainWindow status/progress and output-selection
-wiring is now allowed under exact hunk claims, alongside the reserved Archive
-Browser constructor. ExploreTab and the EnableShadowkeyPreview call remain peer-owned.
-
-Committed in peer `21edc484`: the primary Bethesda `FileConverterTabBase.cs`, `NifConverterTab.xaml.cs`
-batch scan handlers and `DdxConverterTab.xaml.cs` now use pinned Shared's
-`LatestOnlyJob` instead of local scan cancellation/publication. Clearing or
-replacing input cancels obsolete publication, and queued progress rejects both
-obsolete and completed preparation. Recoverable directory I/O/access failures
-report their original message and install no rows. NIF viewer, codecs, conversions,
-XAML, MainWindow and pin remain unchanged. Scoped review and one coherent
-Release Windows/Development isolated build pass: 887 warnings, zero errors,
-7m39s. Seven edited-file findings map to unchanged original statements; no
-changed-statement finding or analyzer crash. [Receipt](docs/validation/bmt-tool-scan-ownership-20261013.json).
-Final interaction remains with the active Bethesda owner; the source commit landed.
-The [scoped callable review](docs/complexity/bmt-tool-browser-adoption-20261013.json)
-records 28 boundaries, full source hashes, Shared costs and remaining selection
-and scan-memory limitations; this is not repository-wide quality completion.
-
-Bethesda Archive Browser now uses the existing Shared `SortedTableView` in its
-reserved primary `BsaExtractorTab.xaml.cs`. Local filtered-list rebuilding and
-sorting are removed. Original row identities, hidden checks and visible-only
-selection/statistics/extraction are retained. Natural filename ordering and live
-active-column sorting are deliberate GUI changes; CLI behavior is unchanged.
-Projection and row subscriptions retire on disposal/replacement. The one affected
-Windows application build passed through the maintained coordinator with
-Development analyzers and isolated compilation: 1,634 warnings, zero errors,
-12m28s. Scoped review found no regression. Truncated native child emission is not
-a complete diagnostic inventory. [Receipt](docs/validation/bmt-archive-projection-20261012.json).
-The active Bethesda session retains its pin and final consumer/native acceptance.
-No MainWindow, XAML, renderer, reader, recovery algorithm or pin has changed.
-Source landed in peer `f0ef89e5`; remaining native interaction is still open.
-The old picker draft has now been refreshed against the current primary source.
-
-Canonical Shared `784e30d6` adds optional preview composition to the existing
-BrowserWorkspace. Browser and inspector layouts use one real splitter and the
-existing collapse/width owners, without reserving an empty preview column. Default
-three-column behavior is preserved. Full WinUI 104/0 and native-probe 298/0 builds
-pass; 34 mapped findings are unchanged, with zero introduced diagnostics. The new
-native case compiles but has not executed; consumer adoption remains pending.
-[Receipt](docs/validation/shared-optional-preview-20261012.json).
-
-NMT's common handoff remains committed at `631d74ae` / exact `2d7a0304`, with
-126 affected cases passing. Bethesda primary is `d70d9063` / exact `206d7629`;
-its Archive Browser/scan/recovery source checkpoints landed, and the reserved
-picker candidate awaits peer qualification. OTV is `ff0d4a3` / exact `bb4f49dd`
-with the common-control increments above; native/global acceptance remains open.
-
-| Track | Current implementation/integration | Acceptance or remaining work |
+| Consumer | Current recorded implementation | Remaining work |
 | --- | --- | --- |
-| AWE | Nine common destinations integrated at `0a7873b9` / exact `00d66df3` | Deferred desktop, richer game/export fidelity and release |
-| NMT | Seven Explore panes, three tools and Settings adopt Shared; consolidated common handoff committed | Codec/reader buffering, richer materials/animation/world semantics, native and release gates |
-| Bethesda | Archive projection, directory scan ownership and recovery services committed; picker wiring applied at d70d9063/206d7629 | Peer retains native/build qualification, shutdown observation and cycle13; wider adoption remains |
-| Oregon Trail | `ff0d4a3` / exact `bb4f49dd` adopts workspace, filters/gallery, WAVE/MIDI/waveforms, documents/bytes, conversion/extraction jobs and compact PE/NE capture | Native acceptance, resource/decoder buffers, cancellation, remaining common gaps and quality/platform/release gates |
+| Oregon Trail | `6d91638` / exact `15601f48`: shared shell, layout, window services, filters/gallery/cache, Data table/metadata/bytes, image/native WAVE/MIDI/waveforms and registered conversion/extraction jobs. One private bank per conversion job is captured before progress and reused through independent synthesizers. | Checked batch originals; hierarchical table adoption; cancellation result reporting; native acceptance, decoder/bank memory and cancellation limits; quality/licensing/platform/release gates. |
+| Neversoft | Recorded common handoff `631d74ae` / exact `2d7a0304`. | Deferred native integration and qualified renderer/fidelity adoption; final quality/platform/release gates. |
+| Bethesda | Peer picker commit `9314db76` / exact `206d7629`; Foundation reservation released. | Peer owns cycle13, comparable three-job close observation and desktop. Native picker acceptance remains open. Do not move its pin or edit peer-owned paths. |
+| AWE / Shared fidelity | Prior common handoff and qualified components remain source-specific evidence below. | Deferred native acceptance, advanced animation/material/export fidelity and final program gates remain open. |
 
-All optional-layout jobs are terminal; release only its four Shared paths.
-Original staging, README, 46 locks, inherited test and raw peer remain intact.
-Next: the Bethesda owner checks and commits these four exact source files.
-Coordinate its
-required pin, then its confirmed Archive Browser picker composition within its reserved
-BsaExtractorTab.xaml.cs and MainWindow constructor/service-wiring hunk. Advanced
-Shared fidelity and deferred acceptance proceed independently. Full M1–M6/TB1–TB6,
-quality/licensing/platform/release and independent recovery obligations remain open.
+Recent prior OTV evidence (do not repeat unchanged checks):
+
+- [MIDI bank retention](docs/validation/otv-midi-bank-20261013.json): 34/34,
+  Full portable6/0 and Windows21/0. Available Windows gm.dls included, no skips.
+- [Data table/metadata](docs/validation/otv-catalog-presentation-20261013.json):
+  25/25; [prepared thumbnails](docs/validation/otv-prepared-thumbnails-20261013.json):
+  41/41. Both Full builds pass; native acceptance remains pending.
+- [Resource/converter streams](docs/validation/otv-converter-cancellation-20261013.json)
+  and [window services](docs/validation/otv-window-context-20261013.json) retain
+  their recorded source/payload evidence.
+
+PE/NE resource snapshots avoid whole-module copies. DLS and parsed bank/image
+representations still allocate complete inputs; parser cancellation boundaries,
+MIDI replay seek cost and lazy source path opening remain explicit. Thumbnail
+cache hits avoid rendering but still prepare and hash source/palette inputs.
+No complete migration, memory/performance or release claim follows from these
+component builds. The earlier redundant 304 MiB explicit-Platform output remains
+because tool policy blocked deletion; its recorded inventory is preserved.
+
+The sections below are historical checkpoints and plan references, not competing
+current-source records. Old claims, pins and next actions do not override this
+section or the live canonical mailbox.
 
 ## Historical scoped checkpoints
 

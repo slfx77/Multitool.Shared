@@ -9,6 +9,14 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+Current checkpoints and next actions are maintained in [WORKING-STATE.md](../WORKING-STATE.md).
+The detailed entries below retain their historical source and acceptance scope.
+
+| October 13 increment | Implementation | Consumer integration | Acceptance |
+| --- | --- | --- | --- |
+| NMT XA discovery and preview | `10611c6b`: bounded metadata/selected-channel preparation through existing owners and decoder | Actual GUI callers compiled; exact Shared `2d7a0304` retained | 73 tests pass (21 new), one explicit corpus case not run; portable/Windows builds pass. Native interaction and direct decoded-sample XA playback remain open. [Receipt](validation/nmt-xa-preview-20261013.json) |
+| Signed native hierarchy defects | Canonical `af51f8d6`: signed final-axis prefix/cut combination with independent rounding and original fallback | Not yet adopted by AWE; other consumer pins unchanged | 68 focused tests pass (two new), Full build passes. Fresh actual-consumer reduced Reporter check is next; no animated export acceptance. [Receipt](validation/native-signed-prefix-20261013.json) |
+
 **Neversoft Bink metadata checkpoint (October 10):** `2fef7ca2`
 captures seven runtime/test/GUI paths. Strict DEE/SMO metadata uses existing source
 ownership, bounded header/index reads and one final-byte check instead of whole

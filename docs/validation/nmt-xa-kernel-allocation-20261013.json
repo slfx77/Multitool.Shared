@@ -1,0 +1,474 @@
+{
+  "scope": "NMT XA fixed scratch allocation and separate inherited mobile regression checkpoint; no Shared runtime or pin change",
+  "applicationCommit": "88c2d65539842f13d2361e82ca076b7b7c634461",
+  "runtimeCommit": "b62a86a10cd71145e1fee779fbce0b6ce9c85d0b",
+  "baseCommit": "65a36ba1f777a8b02378a7dc4f0b92ae4ec92a6d",
+  "sharedCommit": "8e7fe705633ae390a5d8cc657ba3fdddcb800bf8",
+  "unrelatedIndexPreserved": true,
+  "source": {
+    "src/NeversoftMultitool/Core/Formats/Audio/XaDecoder.cs": "aaca6d92699370d834b7b96f894883c744b02c7981d275915436055995b6c37b",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/XaSoundGroupCompatibilityTests.cs": "2a509839a4116fe70964599de46f094e6f2e547d109267b2fa6707b29d2e9016",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/XaSoundGroupCompatibilityFixture.cs": "8ba059da8c787f03d241cc7fca525a9c56e8a4ba1763cf034b3594546c674286",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/XaSoundGroupDecode.cs": "00873b18e5592e7d9def7a4354792381144c345ab93bcc6ee54a6a3bd21da8c5"
+  },
+  "mobileSource": {
+    "tests/NeversoftMultitool.Tests/Helpers/PackageGoldens.cs": "518824638a3721623e8df1cd2899a331f96ddaf7deab1f9008e7f7a20fe38e36",
+    "tests/NeversoftMultitool.Tests/Helpers/PackageGoldensTests.cs": "8521b6e6f7fa4c82ce387cfe69196eeefd14e84babf015bd191b6711813cca82",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Mobile/P8BodyFileTests.cs": "d77e5def56844833a49559ec95260e2c49b89d02c408f68e4711e4ad9eb32986",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Mobile/P8PoseFileTests.cs": "ab5f7b44286be851a1200d4a73702fba7ca58b27ccaff8365094e7d02ee85300",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Mobile/P8SceneFileTests.cs": "f83c5ace2cc628c3fcdca6c8ebdb5ceb78dd0b324d9cbb269c5bda58187454b2",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Texture/InfospaceImageBankTests.cs": "e66e6c620513cc7852691a94f1cf09c97acad4ab0dc0d18e865a36a54904e308",
+    "tests/NeversoftMultitool.Tests/GoldenFiles/P8BodyPackages.json": "0a4588a54ac9a31f8a478f4fe19de1e2cec0dd5951eb7ad59346031003977d4c",
+    "tests/NeversoftMultitool.Tests/GoldenFiles/P8PosePackages.json": "4183e91ca04764212b1d3782be8cbfc88589220240e195729f10f0fd3a41414f",
+    "tests/NeversoftMultitool.Tests/GoldenFiles/P8ScenePackages.json": "59eb1874c7bdad9772a56c7a0855eb98b4d3605c55b017fa16561ca1b6b5633b",
+    "tests/NeversoftMultitool.Tests/GoldenFiles/P8SceneGeneratedSlopes.json": "9e2945529128ee8f1250a36e98d88cf5e03d3f7f33cfb0763ce779c1cda07eda",
+    "tests/NeversoftMultitool.Tests/GoldenFiles/InfospaceImageBankPackages.json": "d8c773fb43b3b51e88f53a1b30d43fa70849301786fcb567539d45d3b14e5bc4",
+    "docs/formats/mobile-corpus-scope.md": "60f62ce2bd37dbd6eddbf53f3e75519caf10b229742bec2fcd1c7db539e3a701"
+  },
+  "sourceManifests": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\xa-kernel-allocation-20261013\\source.json",
+      "bytes": 1425,
+      "sha256": "45c935146f787d24495c6f7838505ee959038ac37747116cbfab977d4dc7c762"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\xa-kernel-allocation-20261013\\source-final.json",
+      "bytes": 1558,
+      "sha256": "2954bcbf9a0820807452ddc62efe9b46cc322116919d2e12a003807d5d03c4ed"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\xa-kernel-allocation-20261013\\package-source.json",
+      "bytes": 1983,
+      "sha256": "a708b50cad3c8aec35d2ade8bb0ee0db2d70824cab23ef6160a8732ee512bf89"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\xa-kernel-allocation-20261013\\commit.json",
+      "bytes": 636,
+      "sha256": "6ed97552b249cf0b4263ebc8bc781649792e233b89db7e6de296e573cb7a8053"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\xa-kernel-allocation-20261013\\package-commit.json",
+      "bytes": 1188,
+      "sha256": "740761f1b965aa220a5df81d33db7ba295ee1127321467c962f1c645fa290e24"
+    }
+  ],
+  "predecessor": {
+    "CapturedUtc": "2026-10-13T19:11:20.324703+00:00",
+    "Payload": {
+      "Path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+      "Length": 32276992,
+      "LastWriteTimeUtc": "2026-10-13T18:53:33.5719942Z",
+      "Sha256": "495F151DB1AB3C825AF414DA772F57D03B2BD6E8B0AD9288A971D6354BBF7B26",
+      "Mvid": "45513274-f6f3-4198-bf03-4deb06be08d0",
+      "InformationalVersion": "1.3.4+94114081e515c95a6b83fb956ba58b5d058ab9d8"
+    },
+    "Runtime": ".NET 10.0.12",
+    "OSDescription": "Microsoft Windows 10.0.26300",
+    "ProcessArchitecture": 1,
+    "InputSha256": "50E4057FE9C8E318DB6B8AD993050D1AADC24C064E35E0506BEB9A6F83CC89C8",
+    "GroupsPerCorpus": 64,
+    "WarmupGroups": 1024,
+    "MeasurementNote": "Typed delegate; caller-owned history and preallocated output; Clear per group; hashing outside measured loop; wall time diagnostic only.",
+    "Results": [
+      {
+        "Stereo": false,
+        "PcmHash": "AA3D8DD7DCDF992FD74BE7D5D7A1AFB766EC875FFF26D96194A577FF597920E6",
+        "HistoryHash": "C9A949E206B5F0B7FFEFDC8E0DAE6A86D7F448FFCD6093DC8AAD1A1E4DBF4713",
+        "SampleCount": 14342,
+        "Measurements": [
+          {
+            "Groups": 4096,
+            "AllocatedBytes": 5832704,
+            "BytesPerGroup": 1424,
+            "NanosecondsPerGroup": 2987.4755859375
+          },
+          {
+            "Groups": 4096,
+            "AllocatedBytes": 5832704,
+            "BytesPerGroup": 1424,
+            "NanosecondsPerGroup": 3078.1005859375
+          },
+          {
+            "Groups": 4096,
+            "AllocatedBytes": 5832704,
+            "BytesPerGroup": 1424,
+            "NanosecondsPerGroup": 2546.38671875
+          },
+          {
+            "Groups": 4096,
+            "AllocatedBytes": 5832704,
+            "BytesPerGroup": 1424,
+            "NanosecondsPerGroup": 3614.599609375
+          },
+          {
+            "Groups": 4096,
+            "AllocatedBytes": 5832704,
+            "BytesPerGroup": 1424,
+            "NanosecondsPerGroup": 2865.771484375
+          },
+          {
+            "Groups": 4096,
+            "AllocatedBytes": 5832704,
+            "BytesPerGroup": 1424,
+            "NanosecondsPerGroup": 2826.220703125
+          },
+          {
+            "Groups": 4096,
+            "AllocatedBytes": 5832704,
+            "BytesPerGroup": 1424,
+            "NanosecondsPerGroup": 3292.3583984375
+          }
+        ]
+      },
+      {
+        "Stereo": true,
+        "PcmHash": "E1B0DC31DBAB3F7E2B8C993EEB3EB42C426CB4B4B71237197DD831387B75583B",
+        "HistoryHash": "3A819D5DFED836EFD3C5DC74169E97B3E1A889626E42FA0722C7F2A99C419463",
+        "SampleCount": 14342,
+        "Measurements": [
+          {
+            "Groups": 4096,
+            "AllocatedBytes": 5832704,
+            "BytesPerGroup": 1424,
+            "NanosecondsPerGroup": 2587.5732421875
+          },
+          {
+            "Groups": 4096,
+            "AllocatedBytes": 5832704,
+            "BytesPerGroup": 1424,
+            "NanosecondsPerGroup": 2217.5048828125
+          },
+          {
+            "Groups": 4096,
+            "AllocatedBytes": 5832704,
+            "BytesPerGroup": 1424,
+            "NanosecondsPerGroup": 2161.2060546875
+          },
+          {
+            "Groups": 4096,
+            "AllocatedBytes": 5832704,
+            "BytesPerGroup": 1424,
+            "NanosecondsPerGroup": 2598.14453125
+          },
+          {
+            "Groups": 4096,
+            "AllocatedBytes": 5832704,
+            "BytesPerGroup": 1424,
+            "NanosecondsPerGroup": 2772.5341796875
+          },
+          {
+            "Groups": 4096,
+            "AllocatedBytes": 5832704,
+            "BytesPerGroup": 1424,
+            "NanosecondsPerGroup": 2483.1298828125
+          },
+          {
+            "Groups": 4096,
+            "AllocatedBytes": 5832704,
+            "BytesPerGroup": 1424,
+            "NanosecondsPerGroup": 2184.716796875
+          }
+        ]
+      }
+    ]
+  },
+  "successor": {
+    "CapturedUtc": "2026-10-13T19:23:01.8263522+00:00",
+    "Payload": {
+      "Path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+      "Length": 32276992,
+      "LastWriteTimeUtc": "2026-10-13T19:17:43.7877047Z",
+      "Sha256": "1CF7C909FA1573F17EC21D49D438F9FAAC86D5D5CB34D4117F55C626AB6E55C4",
+      "Mvid": "59522f46-a85c-4080-a010-89bf94f4fd79",
+      "InformationalVersion": "1.3.4+65a36ba1f777a8b02378a7dc4f0b92ae4ec92a6d"
+    },
+    "Runtime": ".NET 10.0.12",
+    "OSDescription": "Microsoft Windows 10.0.26300",
+    "ProcessArchitecture": 1,
+    "InputSha256": "50E4057FE9C8E318DB6B8AD993050D1AADC24C064E35E0506BEB9A6F83CC89C8",
+    "GroupsPerCorpus": 64,
+    "WarmupGroups": 1024,
+    "MeasurementNote": "Typed delegate; caller-owned history and preallocated output; Clear per group; hashing outside measured loop; wall time diagnostic only.",
+    "Results": [
+      {
+        "Stereo": false,
+        "PcmHash": "AA3D8DD7DCDF992FD74BE7D5D7A1AFB766EC875FFF26D96194A577FF597920E6",
+        "HistoryHash": "C9A949E206B5F0B7FFEFDC8E0DAE6A86D7F448FFCD6093DC8AAD1A1E4DBF4713",
+        "SampleCount": 14342,
+        "Measurements": [
+          {
+            "Groups": 4096,
+            "AllocatedBytes": 0,
+            "BytesPerGroup": 0,
+            "NanosecondsPerGroup": 1500.927734375
+          },
+          {
+            "Groups": 4096,
+            "AllocatedBytes": 0,
+            "BytesPerGroup": 0,
+            "NanosecondsPerGroup": 1619.7998046875
+          },
+          {
+            "Groups": 4096,
+            "AllocatedBytes": 0,
+            "BytesPerGroup": 0,
+            "NanosecondsPerGroup": 1944.4091796875
+          },
+          {
+            "Groups": 4096,
+            "AllocatedBytes": 0,
+            "BytesPerGroup": 0,
+            "NanosecondsPerGroup": 1762.744140625
+          },
+          {
+            "Groups": 4096,
+            "AllocatedBytes": 0,
+            "BytesPerGroup": 0,
+            "NanosecondsPerGroup": 1843.505859375
+          },
+          {
+            "Groups": 4096,
+            "AllocatedBytes": 0,
+            "BytesPerGroup": 0,
+            "NanosecondsPerGroup": 1636.669921875
+          },
+          {
+            "Groups": 4096,
+            "AllocatedBytes": 0,
+            "BytesPerGroup": 0,
+            "NanosecondsPerGroup": 1656.3232421875
+          }
+        ]
+      },
+      {
+        "Stereo": true,
+        "PcmHash": "E1B0DC31DBAB3F7E2B8C993EEB3EB42C426CB4B4B71237197DD831387B75583B",
+        "HistoryHash": "3A819D5DFED836EFD3C5DC74169E97B3E1A889626E42FA0722C7F2A99C419463",
+        "SampleCount": 14342,
+        "Measurements": [
+          {
+            "Groups": 4096,
+            "AllocatedBytes": 0,
+            "BytesPerGroup": 0,
+            "NanosecondsPerGroup": 1616.943359375
+          },
+          {
+            "Groups": 4096,
+            "AllocatedBytes": 0,
+            "BytesPerGroup": 0,
+            "NanosecondsPerGroup": 1672.6318359375
+          },
+          {
+            "Groups": 4096,
+            "AllocatedBytes": 0,
+            "BytesPerGroup": 0,
+            "NanosecondsPerGroup": 1724.4140625
+          },
+          {
+            "Groups": 4096,
+            "AllocatedBytes": 0,
+            "BytesPerGroup": 0,
+            "NanosecondsPerGroup": 1883.6181640625
+          },
+          {
+            "Groups": 4096,
+            "AllocatedBytes": 0,
+            "BytesPerGroup": 0,
+            "NanosecondsPerGroup": 1688.6474609375
+          },
+          {
+            "Groups": 4096,
+            "AllocatedBytes": 0,
+            "BytesPerGroup": 0,
+            "NanosecondsPerGroup": 1638.8427734375
+          },
+          {
+            "Groups": 4096,
+            "AllocatedBytes": 0,
+            "BytesPerGroup": 0,
+            "NanosecondsPerGroup": 1645.751953125
+          }
+        ]
+      }
+    ]
+  },
+  "builds": [
+    {
+      "framework": "net10.0",
+      "projectReferencesBuilt": true,
+      "configuration": "Release",
+      "analyzerProfile": "Full",
+      "isolated": true,
+      "maxNodes": 1,
+      "restoreLockedMode": true,
+      "warnings": 921,
+      "errors": 0,
+      "elapsed": "00:04:19.41",
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\xa-kernel-allocation-20261013\\portable-build.log",
+        "bytes": 740505,
+        "sha256": "403ce6a8d1d330b73dfae284914a4e5c8bc3338abd4d367dc38e9b6412b9c5b9",
+        "compressedPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\xa-kernel-allocation-20261013\\portable-build.log.gz",
+        "compressedBytes": 24797,
+        "compressedSha256": "40e5253e4180b7a97859b3fc6112f6eea7bd1aa375c152f8ea6644bbc115abe6",
+        "rawRetained": false
+      }
+    },
+    {
+      "framework": "net10.0-windows10.0.19041.0",
+      "projectReferencesBuilt": true,
+      "configuration": "Release",
+      "analyzerProfile": "Full",
+      "isolated": true,
+      "maxNodes": 1,
+      "restoreLockedMode": true,
+      "warnings": 311,
+      "errors": 0,
+      "elapsed": "00:03:56.81",
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\xa-kernel-allocation-20261013\\windows-build.log",
+        "bytes": 236678,
+        "sha256": "2de2c799ff8df4b186de687370732317cdf201aee9a6a342b386202694b383ce",
+        "compressedPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\xa-kernel-allocation-20261013\\windows-build.log.gz",
+        "compressedBytes": 9646,
+        "compressedSha256": "20a1c8205d5b25eabcb0c1fae448d76dd31051d0e7fe377694b58601855af6d2",
+        "rawRetained": false
+      }
+    },
+    {
+      "framework": "net10.0",
+      "projectReferencesBuilt": false,
+      "configuration": "Release",
+      "analyzerProfile": "Full",
+      "isolated": true,
+      "maxNodes": 1,
+      "restoreLockedMode": true,
+      "warnings": 614,
+      "errors": 0,
+      "elapsed": "00:01:43.27",
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\xa-kernel-allocation-20261013\\tests-build-final.log",
+        "bytes": 497957,
+        "sha256": "8eddcbb90153d156c64b03a02ebe9c06cb0fc7c1dd70b8dd5640758716d50a7f",
+        "compressedPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\xa-kernel-allocation-20261013\\tests-build-final.log.gz",
+        "compressedBytes": 15067,
+        "compressedSha256": "a9615f93a46cac63a6e5a873abf15d1ce1ccb57d3a12455c34cd69be63ba8af2",
+        "rawRetained": false
+      }
+    }
+  ],
+  "tests": {
+    "initial": {
+      "tests": 114,
+      "passed": 113,
+      "failed": 1,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791919352031,
+      "stop": 1791919353583
+    },
+    "final": {
+      "tests": 191,
+      "passed": 191,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791919891487,
+      "stop": 1791919899989
+    },
+    "xaStrCases": 114,
+    "mobileCases": 77,
+    "newXaCases": 4,
+    "newMobileHelperCases": 14,
+    "reports": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\xa-kernel-allocation-20261013\\tests.json",
+        "bytes": 110496,
+        "sha256": "715e5f6e69e528c9d7a73f85419f716c1783f9af8f6dd675201b16d28281fd93"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\xa-kernel-allocation-20261013\\tests-final.json",
+        "bytes": 181142,
+        "sha256": "8563412001d7d23e3b28ebffc389986829e50b8ac97d62528097bb950ee37237"
+      }
+    ],
+    "correction": "Initial runner-thread stereo allocation measurement observed7160bytes. Dedicated thread avoids flowing runner context; unchanged warmup/workload and exact zero assertion pass. No sample rejection or tolerance."
+  },
+  "logs": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\xa-kernel-allocation-20261013\\predecessor.log",
+      "bytes": 3893,
+      "sha256": "d1e948b66eedf143a212fd2b09c0f841a77e682dd07cac4fab52295e890d7d06",
+      "compressedPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\xa-kernel-allocation-20261013\\predecessor.log.gz",
+      "compressedBytes": 1059,
+      "compressedSha256": "1f5771cd21442fe54cb31f75753c78ab614b0be1c23c1b7d21539fa1d7452245",
+      "rawRetained": false
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\xa-kernel-allocation-20261013\\probe-build.log",
+      "bytes": 333,
+      "sha256": "fc82a4d1f1c06d1dd6d1419f49ba6cf48827750cbcff75e58fcfdfa221834366",
+      "compressedPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\xa-kernel-allocation-20261013\\probe-build.log.gz",
+      "compressedBytes": 257,
+      "compressedSha256": "eb5c3473e9d27879c9249fcaf7827e65254162590277a38b0ae28da787c28b0f",
+      "rawRetained": false
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\xa-kernel-allocation-20261013\\successor-runner.log",
+      "bytes": 3767,
+      "sha256": "7c41e1cfff76bc1ff1abfd5982cf6ef0fd390e9c4ba3f0b9498f410295fbb986",
+      "compressedPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\xa-kernel-allocation-20261013\\successor-runner.log.gz",
+      "compressedBytes": 1036,
+      "compressedSha256": "dffeb06b0bf5aa7cc54b3ea5a45207f65d1fa83d27afe9ea067a93d7d9adca71",
+      "rawRetained": false
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\xa-kernel-allocation-20261013\\successor.log",
+      "bytes": 3767,
+      "sha256": "7c41e1cfff76bc1ff1abfd5982cf6ef0fd390e9c4ba3f0b9498f410295fbb986",
+      "compressedPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\xa-kernel-allocation-20261013\\successor.log.gz",
+      "compressedBytes": 1036,
+      "compressedSha256": "dffeb06b0bf5aa7cc54b3ea5a45207f65d1fa83d27afe9ea067a93d7d9adca71",
+      "rawRetained": false
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\xa-kernel-allocation-20261013\\tests-final.log",
+      "bytes": 460,
+      "sha256": "d6f8917f5f337e6be2625ca77784ac064604fbe6f104dcfb4c6901fdf5a59469",
+      "compressedPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\xa-kernel-allocation-20261013\\tests-final.log.gz",
+      "compressedBytes": 298,
+      "compressedSha256": "8a9f720006c688823c435d27be261ac9be3942892e258ec3b2a9ea035e7becb2",
+      "rawRetained": false
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\xa-kernel-allocation-20261013\\tests.log",
+      "bytes": 1248,
+      "sha256": "053a850f1711b7c2882113b0ec8095e880545b6b8de56f5d1c79d4e5c319a3b7",
+      "compressedPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\xa-kernel-allocation-20261013\\tests.log.gz",
+      "compressedBytes": 585,
+      "compressedSha256": "5e310c6e5357104ec4d31de689815b0973e343c7312de5b2933b18cc1057d9c9",
+      "rawRetained": false
+    }
+  ],
+  "windowsPayload": {
+    "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+    "bytes": 33721344,
+    "sha256": "c979485b95857bf68d32d1460d49b5e11bc32abb51b6c661afbe7a92d16fced3"
+  },
+  "testPayload": {
+    "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+    "bytes": 11422208,
+    "sha256": "cf17fd96a43125ccfe80957dde516c7514d7d7d29e2bc9db50f88e72e47ba49e"
+  },
+  "limitations": [
+    "Actual predecessor DLL embeds94114081, successor embeds65a36ba1; source manifests identify uncommitted build inputs. Kernel predecessor unchanged at65a36ba1.",
+    "Wall times diagnostic only; allocation evidence is bounded calling-thread kernel work, not total playback memory.",
+    "Current mobile52P8/115combined/30slopes differs from historical88/164/51; independent historical aggregate parity is not established. Five inherited golden files unchanged; no reference generation.",
+    "Inherited warnings including NU1900 vulnerability-feed failures and shared AnyCPU Win2D warnings remain quality debt; no changed-file findings.",
+    "Native GUI, real-codec playback fidelity, platform publishes and the full M1-M6/TB1-TB6 program remain open."
+  ]
+}

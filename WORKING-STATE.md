@@ -16,10 +16,25 @@ are separate; no milestone is accepted across all four applications.
   affected identity tests pass. Existing warnings and native acceptance remain.
   [Receipt](docs/validation/nmt-codec-waveform-identity-20261013.json),
   [adoption](../NeversoftMultitool/docs/codec-waveform-identity-20261013.md).
-- **Next implementation:** replace per-group scratch arrays in the existing NMT
-  `XaDecoder.DecodeSoundGroup` kernel with fixed scratch storage, preserving its
-  arithmetic and interleaving for both playback and conversion. Read-only design
-  completed; no source claim or implementation yet. All own jobs are terminal.
+- **NMT XA allocation committed:** `b62a86a1` retains exact `8e7fe705`.
+  The common XA/STR decoder kernel uses fixed stack scratch; exact mono/stereo PCM
+  and predictor-history hashes match the actual predecessor. All fourteen bounded
+  successor measurements allocate zero scratch bytes versus 1,424 bytes/group.
+  Full portable/Windows builds pass (921/311 warnings, zero errors). Corrected
+  focused tests pass; the initial runner-thread allocation failure is retained.
+  [Receipt](docs/validation/nmt-xa-kernel-allocation-20261013.json),
+  [implementation](../NeversoftMultitool/docs/xa-kernel-allocation-20261013.md).
+- **NMT inherited test checkpoint committed:** `88c2d655` preserves mobile-layout
+  callers and five unchanged golden files, and repairs complete selected-output
+  checking and duplicate-reference rejection. Tests no longer overwrite references.
+  The combined run passes all191 cases (114 XA/STR, 77 mobile; 18 new), no skips;
+  test-only Full build614 warnings/zero errors, no changed-file findings.
+  Current52P8/115combined packages are distinct from historical88/164; historical
+  oracle parity remains unproven. [Scope](../NeversoftMultitool/docs/mobile-golden-checkpoint-20261013.md).
+- **Next:** continue remaining inherited test/tool checkpoints without folding in
+  unrelated staged deletions or release README changes. Primary NMT production
+  source and its Shared pin are now clean; no source edits or heavy jobs are active.
+  Remaining codec/buffering, native acceptance and advanced fidelity work stay open.
 - **NMT direct XA playback committed:** `94114081` keeps exact `2d7a0304`.
   GUI playback uses selected original encoded sectors, then existing Windows-first,
   optional FFmpeg and bounded application decoding. Shared retains the player,
@@ -73,7 +88,7 @@ These are local source/pin observations, not fresh acceptance of each consumer.
 | Consumer | Implementation checkpoint and exact Shared pin | Remaining gates |
 | --- | --- | --- |
 | AWE | `60da120c37aabc4e1b657e809068afe482e74303` / `af51f8d6241dc066c89645387cc69762baa675cb`; nine destinations have applicable common adoption. | Deferred native interaction, additional verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
-| Neversoft | `65a36ba1f777a8b02378a7dc4f0b92ae4ec92a6d` / `8e7fe705633ae390a5d8cc657ba3fdddcb800bf8`; common handoff, XA conversion/discovery/direct playback and codec waveform identity committed. Preserve inherited staged/deleted/research files. | Native interaction, remaining codec/buffering and game rendering semantics; licensing, quality and platform readiness. |
+| Neversoft | `88c2d65539842f13d2361e82ca076b7b7c634461` / `8e7fe705633ae390a5d8cc657ba3fdddcb800bf8`; runtime `b62a86a1` removes XA kernel scratch allocations; mobile test checkpoint committed. Preserve remaining inherited staged/deleted/research files. | Native interaction, remaining codec/buffering and game rendering semantics; licensing, quality and platform readiness. |
 | Oregon Trail | Runtime `026b58aaa751f7df53bbfd66148473b32367739c` / `d7080cceff754bc0c04a9a83447a235b52aa6022`; source/check/browser/media/document/job adoption and streamed bank preparation. | Native acceptance; whole DLS/decoded-bank allocations, synchronous boundaries, replay seek, lazy original paths and quality/platform readiness. |
 | Bethesda | Last peer-published checkpoint `9314db76` / `206d7629`, October13 06:50; picker and earlier Foundation adoption committed. | Peer-owned cycle13 and shutdown work, richer shared/domain adoption, native checks and program gates. This is the mailbox checkpoint, not a new survey of its working tree. |
 

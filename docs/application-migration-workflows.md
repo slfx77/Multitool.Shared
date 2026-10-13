@@ -13,6 +13,12 @@ Native interaction and corpus acceptance remain open. See
 [the current receipt](validation/nmt-codec-waveform-identity-20261013.json).
 Earlier direct XA playback remains recorded in
 [its receipt](validation/nmt-xa-playback-20261013.json).
+NMT runtime `b62a86a1` then removes per-group XA decoder scratch allocations with
+exact predecessor PCM/history preserved; `88c2d655` checkpoints the inherited mobile
+tests and repairs complete expected-output checks. All191 affected cases pass,
+Full portable/Windows and final test-only builds pass. Existing diagnostics and
+historical mobile-corpus parity remain open. The Shared pin remains `8e7fe705`.
+See [source-bound allocation and test checkpoint](validation/nmt-xa-kernel-allocation-20261013.json).
 
 Each application has an independent migration workflow, source checkpoint and
 acceptance record. Common components have one implementation owner in Shared;

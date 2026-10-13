@@ -2,41 +2,43 @@
 
 Updated October 13, 2026. Complete M1-M6, original requirement identifiers and
 TB1-TB6. Implementation, consumer integration and acceptance remain separate.
-Neversoft's common handoff is committed; Bethesda adoption is next. Advanced Shared
-fidelity and deferred application acceptance proceed independently. Bethesda retains coordinated ownership.
-Oregon Trail's existing integration now has a complete checkpoint and a narrow
-shared-layout increment; this does not declare its application pass complete.
+Neversoft's common handoff is committed. Foundation is completing Oregon Trail's
+common workflows while Bethesda retains coordinated ownership of its application.
+Advanced Shared fidelity and deferred acceptance proceed independently. These
+checkpoints do not declare the application passes or release readiness complete.
 
 ## Current source and next action
 
-**Last completed implementation:** Oregon Trail prepared thumbnails are committed
-in primary `OTWINRe` as `10ec7c9`, retaining exact clean Shared
-`15601f485f127168fd977e191800b4b88430a880`. Original bitmap, raw bitmap, standard
-DIB, cursor and icon adapters capture the selected payload, resolved palette
-colors and decoder parameters. Cache keys use those same inputs before rendering;
-only a miss renders, encodes, decodes and fits. Original converters share this
-preparation without hashing, preserving language, masks, padding and PNG output.
-Source/occurrence/kind/extent identity, cancellation and the 512 MiB cache remain.
+**Last completed implementation:** Oregon Trail Data catalog presentation is
+committed in primary `OTWINRe` as `b1df10f`, retaining exact clean Shared
+`15601f485f127168fd977e191800b4b88430a880`. Shared search, sorting, column sizing
+and copying present original catalog entries. Filtering/sorting retain logical
+preview and extraction selection; source replacement rejects retired references.
+Shared `StructuredDetailsView` presents localized properties and the exact
+original JSON, preserving numeric/named IDs and resource-language identity.
+The existing source, reader, extraction and localization owners remain.
 
-All 41 affected cases pass, including 14 new cases and original game image checks.
-The first run passed 38; a too-large benchmark PE fixture was repaired using the
-existing NE builder, and that successor plus two real-NE conversions pass. Final
-Release/Full portable and Windows builds pass with 6/21 existing warnings and zero
-errors; two initial hash-loop findings have a passing successor. Scoped post-build
-review confirms unchanged shared workers/source lease retirement. No GUI launched.
+All 25 affected cases pass, including four new metadata cases. Final Release/Full
+portable and Windows builds pass with 6/21 existing warnings, zero errors and no
+introduced findings. Initial test allocation, code and immutable-row binding
+findings have passing successors. Scoped post-build review passes. No GUI was
+launched; native interaction and layout remain unverified.
+[Receipt](docs/validation/otv-catalog-presentation-20261013.json).
 
-Five cold/warm requests for a 1024x768 resource fitted to 128 pixels measured
-539.693/131.178 ms and 29,729,768/8,664,784 calling-thread allocated bytes.
-This is a bounded cache-miss/hit comparison, not previous-version timing or a
-peak-memory bound. Resource capture and decoder allocations remain explicit.
+**Next action:** retain explicit MIDI sound-bank inputs across conversion jobs
+using existing Shared snapshot ownership, then reconcile OTV's common-workflow
+handoff and bounded native acceptance batch. Preserve original GUI/CLI output,
+source/check ownership and partial-success behavior. Coordinate desktop work
+with Bethesda, which owns cycle13 and the shutdown observation. Shared fidelity,
+global quality, licensing and platform/release work remain active; this does
+not complete OTV or the six-milestone program.
+
+The preceding thumbnail checkpoint `10ec7c9` uses the same prepared resource
+bytes, palette colors and decoder parameters for cache identity and rendering;
+cache hits avoid rendering/PNG work. Its 41 affected cases and Full builds passed.
+Five synthetic cold/warm requests measured 539.693/131.178 ms; this is cache
+behavior at that source, not prior-version or total-memory evidence.
 [Receipt](docs/validation/otv-prepared-thumbnails-20261013.json).
-
-**Next action:** reconcile OTV's remaining common-workflow checklist into its
-application handoff and a bounded native acceptance batch; carry actual missing
-implementation forward separately from GUI-only gaps. Coordinate that batch
-with Bethesda, which owns desktop/cycle13 and the shutdown observation. Shared
-fidelity, global quality, licensing and platform/release work remain active;
-this component does not complete OTV or the six-milestone program.
 
 The prior window-service checkpoint `44ff2f5` removes MainWindow.Instance and the
 duplicate picker helper through directly injected Shared services, original
@@ -68,7 +70,7 @@ these are peer build/test results, not a new Foundation run. Native open/cancel/
 output/late-close checks remain unverified. The file reservation is released;
 Bethesda still owns cycle13, the comparable three-job close observation and desktop.
 
-Oregon Trail primary `OTWINRe` is at `44ff2f5`, retaining exact clean Shared
+Oregon Trail primary `OTWINRe` is at `b1df10f`, retaining exact clean Shared
 `15601f485f127168fd977e191800b4b88430a880`. Its latest common-control adoption covers:
 
 - Data now exposes **Extract original...**, explicit overwrite and cancellation

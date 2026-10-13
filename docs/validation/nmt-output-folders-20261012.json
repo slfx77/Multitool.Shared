@@ -1,0 +1,72 @@
+{
+  "component": "Five shared NMT output folder controls",
+  "sourceCommit": "2c045137e322279ea3d9014008b259c9f718442f",
+  "previousCommit": "388e15b2b12a327d6a2c3eaa7a50a6f9ac5ffb33",
+  "sharedPin": "2f7d09ae71113daf61503137d9f6fb747c2c5b64",
+  "previousPin": "d16f3e877dac595ae1ad47bdb86cb174aa04b916",
+  "sourceHashes": {
+    "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml": "5adc2b8559564178344299e56aae793ffb651b2209b1a72e445f033e35f55187",
+    "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs": "7a4be02ad0786440f455c94aee1c26d9270044a2f5fcf911fffa248e5a2d519e",
+    "src/NeversoftMultitool/App/Tabs/VideoConverterTab.xaml": "3b02f0a55fd81830d723d186087e5e09a3bb126167357e1e483ca15f17ff5721",
+    "src/NeversoftMultitool/App/Tabs/VideoConverterTab.xaml.cs": "6cf3dd054058739af36e9af61171a1ae197c827c261eb19324c595ba01b1d24b",
+    "src/NeversoftMultitool/App/Tabs/BitmapConverterTab.xaml": "7839a185c41d5981b8435cfa813816686991a1ef4f834fc07c3bb4c1d4aa6b68",
+    "src/NeversoftMultitool/App/Tabs/BitmapConverterTab.xaml.cs": "30149c54f2ea2646a65666b65f6e956bc2e43e0bc67e741ab6a84d24f813708c",
+    "src/NeversoftMultitool/App/Tabs/TextureTab.xaml": "918f0d7df855352d5b1dedb8170e92f54bc3f04cd2ca08d8eb92f5ef998a047f",
+    "src/NeversoftMultitool/App/Tabs/TextureTab.xaml.cs": "656f277f67e5beecc873d97ff00dfba734f12cd45c422842ac199ea4b480b3d4",
+    "src/NeversoftMultitool/App/Tabs/ArchiveExtractorTab.xaml": "a34b9c101360b5cec3991028743b7e19caa278b350004f92688aa3a77e0bd9a4",
+    "src/NeversoftMultitool/App/Tabs/ArchiveExtractorTab.xaml.cs": "1fe1f33e968ee29793c4ef0f2dd02e226c254b867fbbaa023169997fbdd4e93c"
+  },
+  "sharedSourceHashes": {
+    "src/Slfx77.Multitool.WinUI/Operations/OutputFolderControl.cs": "bb8a17ac9d8e2f983048ddd9b11fa9047bb4bf5ff174124b345b15370946c5df"
+  },
+  "adoption": "Fetched the missing commit object directly from the canonical local repository; no public operation",
+  "gates": {
+    "shared-winui": {
+      "exitCode": 0,
+      "seconds": 70.83395129999553,
+      "warnings": 104,
+      "errors": 0,
+      "inputsUnchanged": true,
+      "pinUnchanged": true
+    },
+    "windows": {
+      "exitCode": 0,
+      "seconds": 408.0714619999926,
+      "warnings": 1054,
+      "errors": 0,
+      "inputsUnchanged": true,
+      "pinUnchanged": true
+    }
+  },
+  "review": {
+    "shared": "Post-build API review passed; defaults and existing two-argument method preserved",
+    "audioVideoArchive": "Post-build scoped WinUI review passed; no introduced blocker",
+    "bitmapTexture": "Post-build scoped WinUI review passed; no introduced blocker"
+  },
+  "diagnostics": {
+    "existingVideo": 9,
+    "introduced": 0,
+    "baseline": "nmt-captured-archive-sources-20261012/windows.log.gz"
+  },
+  "preservation": {
+    "indexes": true,
+    "readmes": true,
+    "locks": true,
+    "peer": true,
+    "pin": true,
+    "submoduleClean": true
+  },
+  "nativeAcceptance": [
+    "typed and invalid paths",
+    "automatic and same-path manual choices",
+    "picker replacement/disposal",
+    "active-job destination retention",
+    "navigation/language state",
+    "keyboard/theme/DPI/layout"
+  ],
+  "scope": "GUI-only adoption; no tests, portable rebuild, corpus or GUI launch",
+  "limits": [
+    "Local source-bound builds, not clean-recursive release qualification",
+    "Full migration, fidelity, quality, licensing and platform/release checks remain open"
+  ]
+}

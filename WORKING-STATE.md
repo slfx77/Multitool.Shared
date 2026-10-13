@@ -9,6 +9,15 @@ shared-layout increment; this does not declare its application pass complete.
 
 ## Current source and next action
 
+Peer coordination received October 13, 00:45: Bethesda verified all four posted
+source hashes and will hold the files unchanged. Its cycle 11 lands first, then
+the owner's 03:00 GUI window covers the Archive Browser and DDX/NIF interaction
+checks, FULL build/default suite and two application commits. It then adopts the
+canonical Shared tip and posts the committed pin. Foundation keeps these four
+files unchanged during that cycle. MainWindow status/progress and output-selection
+wiring is now allowed under exact hunk claims, alongside the reserved Archive
+Browser constructor. ExploreTab and the EnableShadowkeyPreview call remain peer-owned.
+
 Ready for peer acceptance: the primary Bethesda `FileConverterTabBase.cs`, `NifConverterTab.xaml.cs`
 batch scan handlers and `DdxConverterTab.xaml.cs` now use pinned Shared's
 `LatestOnlyJob` instead of local scan cancellation/publication. Clearing or
@@ -49,10 +58,11 @@ native case compiles but has not executed; consumer adoption remains pending.
 
 NMT's common handoff remains committed at `631d74ae` / exact `2d7a0304`, with
 126 affected cases passing. Bethesda's primary checkout is `8f30d023` / exact
-`799ea467`; its reserved Archive Browser projection is in progress and MainWindow
+`799ea467`; its Archive Browser and scan edits are ready for peer acceptance and MainWindow
 is untouched. The prepared native
 picker/window composition needs Shared `3cf83f1b` or a descendant to preserve
-DocumentsLibrary starts. Owner pin coordination is pending; no incompatible
+DocumentsLibrary starts. Owner pin adoption is scheduled after its application
+acceptance cycle; no incompatible
 source has been applied. Independent Shared work and deferred acceptance continue.
 
 | Track | Current implementation/integration | Acceptance or remaining work |

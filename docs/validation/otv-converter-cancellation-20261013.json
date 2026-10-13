@@ -1,0 +1,128 @@
+{
+  "component": "OTV converter cancellation and streamed embedded WAVE",
+  "date": "2026-10-13",
+  "base": "11b4e087b5398f4217bf931c6a381fb11fb06175",
+  "shared_pin": "15601f485f127168fd977e191800b4b88430a880",
+  "source_sha256": {
+    "src/OregonTrailViewer/App/ImagePreviewDecoder.cs": "445662b0a600f39573539bd8326ff50fd88b877f818c3973c15d9d7fb0f5febe",
+    "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs": "e49814f3a4ce79cdc331edbf563e7fef785dc453f420fcf39235bb9f2a04adaf",
+    "src/OregonTrailViewer/Core/Browsing/ScanThumbnailProducer.cs": "337262755934ce7a4a7ecef34f7827902b4a2346a94c97f5ff4c9b107b827eb1",
+    "src/OregonTrailViewer/Core/Converters/BatchConverter.cs": "9f79696952875bce947f0465eca5b56e12d99713fc7b6a2ffc8ab1c9b19a9b97",
+    "src/OregonTrailViewer/Core/Converters/BitmapResourceConverter.cs": "9c63d0c236299024123c728d3e2282516a5117283f7614edd183614a51d8ced5",
+    "src/OregonTrailViewer/Core/Converters/CursorConverter.cs": "3ea5668fa29b84378cf7acbce8b24d915b8285ec5d17bd467e5128e2462945a4",
+    "src/OregonTrailViewer/Core/Converters/EmbeddedWaveConverter.cs": "bb8dd9672f628c6e2469cd1f083abcf2d0dd66e99b86b07e99b9025ab90b232e",
+    "src/OregonTrailViewer/Core/Converters/IconConverter.cs": "e043fdcf9bc3ff06eb897954e4b4a449dfc01c0726bd15a4516366248e78ab59",
+    "src/OregonTrailViewer/Core/Converters/LooseBmpConverter.cs": "a41c642cba912c5806cd605177dd871a6ae946f4ecaf104fd4ad990c697d0e39",
+    "src/OregonTrailViewer/Core/Converters/PalettedImageRenderer.cs": "24a8e16927a8446a0a0f575c0d0b1599ac3e08fa7dddd741c2eab8bf1be2b54c",
+    "src/OregonTrailViewer/Core/Converters/RawBitmapConverter.cs": "a816e726d5557612e1d85abef91a5ecb64a971a5c08c7bbe956de4db6c6624bb",
+    "src/OregonTrailViewer/Core/Converters/RawBitmapManifestWriter.cs": "a48651ab3b350a4e2164d0a5c953f6e0ee4668819a5704831c3151dde406f8d0",
+    "src/OregonTrailViewer/Core/Converters/RcDataTextConverter.cs": "a702595a4710e81d4dacff2ed328e9dc1eb1b4a593c509fc0a0d981eef455fa3",
+    "src/OregonTrailViewer/Core/Converters/StandardBitmapConverter.cs": "149122a4b1c597db6c88c018391de67b0c03443719b78fc1731c82e33635688e",
+    "src/OregonTrailViewer/Core/Converters/StringTableConverter.cs": "ceaa58abb7c0770781407af0126427ddc7361a551b306c34687e64529a956a8c",
+    "src/OregonTrailViewer/Core/Converters/WaveAudioConverter.cs": "046f13f643d3ec031a9554cd28537fb18b0f9dd603ba55cfbc201f5f05db1fd7",
+    "src/OregonTrailViewer/Core/Playback/ScanWavePreparation.cs": "22ec8073c67522c8f7d9341d87539acee3f71231de7a211e825df45adcbc250f",
+    "src/OregonTrailViewer/Core/Presentation/ScanDocumentPreparation.cs": "4a59948dc7e27089882575db859f26a1a42c2f54c33b50050ea4182f2cbaa2d2",
+    "tests/OregonTrailViewer.Tests/Core/CursorConverterTests.cs": "00e4ede6e8b20f698719331cf98b1c794e3483290158d4cad4dbc3eec7129471",
+    "tests/OregonTrailViewer.Tests/Core/EmbeddedWaveConverterTests.cs": "3b229ec0c02ca81c142408f44fd2b9945a994a56f12bbe3c9e6516e4a6171880",
+    "tests/OregonTrailViewer.Tests/Core/NeSampleSmokeTests.cs": "3a0153b52f1d18ed335bc0b5193c179eff516d2bd9f62919d89896de2607724e",
+    "tests/OregonTrailViewer.Tests/Core/PaletteIdentityTests.cs": "e6655aff0e312b73f9147e31350cdf41fccdcdd4b74b2ddb3ca5d51a31968315",
+    "tests/OregonTrailViewer.Tests/Core/RawBitmapConverterTests.cs": "506d2910e49f49b8bde31f653ad9735f69fc1f88d772f6060044090f2a7321c8",
+    "tests/OregonTrailViewer.Tests/Core/RawBitmapManifestWriterTests.cs": "d27ecc229d999e2130fc1a09ad3a35c2d95bdbf931181ca0ad67c03d358d3960",
+    "tests/OregonTrailViewer.Tests/Core/RcDataTextConverterTests.cs": "15f9ae075cc17998a3e31b294461aa8111a1f6c46481a5f25ec89358fc22cb8b",
+    "tests/OregonTrailViewer.Tests/Core/StringTableConverterTests.cs": "6d2c2d46a06f45f756741daf32f316690a1fcb07e1d7766ad7ba677e8bdc77ae",
+    "tests/OregonTrailViewer.Tests/Core/WaveAudioConverterTests.cs": "679222f9c47644821f24e57616b6c26dab95e4cb4115eb817756f13f666b82e2",
+    "tests/OregonTrailViewer.Tests/Core/ConverterCancellationTests.cs": "97f1efe2e4a4ae92b480de8201dedaf4777909caf9682be6a75aa69a40d0a90b",
+    "tests/OregonTrailViewer.Tests/Core/EmbeddedWaveStreamTests.cs": "f833813a167ad4abd606f40b8430d5c72d327409128c7d46049f1fd379de4eb4",
+    "tests/OregonTrailViewer.Tests/Core/ConverterCancellationTestStream.cs": "7954e82928f1fb9899daacdbb2a6ee8a4464e25359f0fb9d560c1cb9618bd787",
+    "tests/OregonTrailViewer.Tests/Core/ConverterCancellationProgress.cs": "28cf11819dc23e1a542044eb74f841b509960509593331d745af49f77a4eed0e"
+  },
+  "payload_sha256": {
+    "src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.dll": "7172dabb8ffe4be1ae7ab89f95249eb941ae60fe0b2e8f2894e08f0842319ceb",
+    "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/OregonTrailViewer.dll": "a0feb6fc629084a9940c1cbf526bfddd20dba7351df5e14daea7406e82f24001",
+    "tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.dll": "58f659ad572f49e374393985195afed095f1c3072a7f4c30ebb24beb8e69743b"
+  },
+  "implementation": "Existing owning resource cursors now serve embedded WAVE staging, inspection and conversion. Existing request tokens reach image/palette/text/manifest/converter adapters and GUI/thumbnail delegates; Shared already owns stream retirement, bounded staging and job lifetime. No new runtime, dependency or pin in Shared.",
+  "validation": {
+    "profile": "Release/Full isolated through maintained build coordinator, existing locked graph --no-restore; native GUI not launched",
+    "portable_initial": {
+      "warnings": 54,
+      "errors": 0,
+      "seconds": 34.14,
+      "introduced": "48 test-only xUnit1051 invocations exposed by new cancellation overloads; repaired with token-only arguments, all original assertions/input/gating retained."
+    },
+    "portable_final": {
+      "warnings": 6,
+      "errors": 0,
+      "seconds": 20.52
+    },
+    "windows": {
+      "warnings": 21,
+      "errors": 0,
+      "seconds": 52.46
+    },
+    "introduced_findings_remaining": 0,
+    "focused_tests": {
+      "focused": {
+        "summary": {
+          "tests": 76,
+          "passed": 76,
+          "failed": 0,
+          "pending": 0,
+          "skipped": 0,
+          "other": 0,
+          "suites": 1,
+          "start": 1791893673256,
+          "stop": 1791893677635
+        },
+        "receipt": "TestOutput/otv-converter-cancellation-20261013/focused.ctrf.json",
+        "sha256": "12030903974a2ce31499f8439010406b41d3e034b77149596c3f543ac507e247"
+      },
+      "real-ne": {
+        "summary": {
+          "tests": 4,
+          "passed": 4,
+          "failed": 0,
+          "pending": 0,
+          "skipped": 0,
+          "other": 0,
+          "suites": 1,
+          "start": 1791893692206,
+          "stop": 1791893693910
+        },
+        "receipt": "TestOutput/otv-converter-cancellation-20261013/real-ne.ctrf.json",
+        "sha256": "16e104bbfbc5d30fa83d5656efbdb5361881bdc2f4db9ac42d325c7d10876451"
+      }
+    },
+    "post_build_gui_review": "No introduced defect found in the two delegate/token changes: worker-backed rendering, retained source lease, native UI-thread completion and stale source/selection checks remain. No native interaction claim.",
+    "compatibility_review": "Retained native File.Copy for loose WAVE with cancellation before/after; avoids hand-reimplementing metadata, alias and overwrite semantics. Resource names/languages/NE allocation padding, CSV encoding/grouping, palettes and first-frame policy retained."
+  },
+  "limits": [
+    "Resource capture remains synchronous and captures the indexed payload union; opening retains that read, not an earlier folder-scan snapshot.",
+    "Legacy image/text decoders and explicit LoadBytes may still allocate full resource arrays; this is not a total-memory bound.",
+    "Image-library, icon-mask, encoding and native loose-WAVE copy operations observe cancellation at surrounding boundaries, not throughout all CPU/native calls.",
+    "Batch cancellation preserves already installed sources and retires staging; direct converter APIs retain their existing nontransactional output behavior.",
+    "Native GUI, broader performance/quality/licensing and Linux/macOS/release acceptance remain open."
+  ],
+  "logs": [
+    {
+      "path": "TestOutput/otv-converter-cancellation-20261013/portable.log.gz",
+      "original_bytes": 112464,
+      "compressed_bytes": 6919,
+      "original_sha256": "7d41294098a2f8f12e8b1ca964df853efbe4ee37e7caebc1b923eba96d7a0d78"
+    },
+    {
+      "path": "TestOutput/otv-converter-cancellation-20261013/portable-final.log.gz",
+      "original_bytes": 73063,
+      "compressed_bytes": 5914,
+      "original_sha256": "4180340291542ac51a7f73e4b860ca0a59f2695225a5315b4f0b5d912702bbd2"
+    },
+    {
+      "path": "TestOutput/otv-converter-cancellation-20261013/windows.log.gz",
+      "original_bytes": 198630,
+      "compressed_bytes": 16788,
+      "original_sha256": "e2ef65afd8bd26f5a452ad6c6d331f87b42b709771c6db6e865a49ee03e185fd"
+    }
+  ],
+  "checkpoint": "64061c8fb8520e69785f6db68280ceca099c083e",
+  "committed_source_matches_qualified_source": true
+}

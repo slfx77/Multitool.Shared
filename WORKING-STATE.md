@@ -9,44 +9,49 @@ shared-layout increment; this does not declare its application pass complete.
 
 ## Current source and next action
 
-**Last completed implementation:** Oregon Trail cancellable resource streams are
-committed in primary `OTWINRe` as `11b4e08`, adopting exact clean Shared
-`15601f485f127168fd977e191800b4b88430a880`. Shared owns independent snapshot cursors
-and ordered stream/prerequisite retirement. OTV's original-byte Data inspector and
-extractor now stream captured resources without another resource-sized array.
-PE/NE loading, scans and string-table preparation propagate cancellation; original
-API overloads, IDs/languages, NE padding, extraction paths and staging remain.
+**Last completed implementation:** Oregon Trail converter cancellation and streamed
+embedded WAVE are committed in primary `OTWINRe` as `64061c8`, retaining exact
+clean Shared `15601f485f127168fd977e191800b4b88430a880`. Embedded WAVE playback
+staging, gallery inspection and conversion reuse the owning resource cursor and
+Shared bounded staging instead of another complete payload array. Image, palette,
+text/CSV, manifest and loose-file converters now receive existing request tokens
+from batch jobs, native image previews, thumbnails and structured documents.
 
-All 26 Shared cases, 58 focused OTV cases and two affected real-game NE checks pass.
-Final Full portable/Windows builds pass (6/125 existing warnings, zero errors), with
-no diagnostics in changed files. An initial premature pin/build attempt and repaired
-token/disposal diagnostics remain recorded. Scoped post-build review found no
-introduced actionable defect. Native interaction and global readiness remain open.
-[Receipt](docs/validation/otv-resource-streams-20261013.json).
+All 76 affected cases and four real-game NE conversion checks pass without skips
+(ten new cases). Final Full portable/Windows builds pass (6/21 existing warnings,
+zero errors), with no introduced diagnostics. Forty-eight legacy test calls only
+add tokens; original assertions/input/gating remain. Scoped post-build GUI review
+passes; native interaction remains open. Closed logs were losslessly compressed
+from 384,157 to 29,621 bytes.
+[Receipt](docs/validation/otv-converter-cancellation-20261013.json).
 
-**Next implementation:** carry existing cancellation through embedded WAVE/RCDATA
-helpers, use owning resource streams where they avoid a further payload copy, then
-address renderer/palette and batch conversion helper chains. Keep current output,
-language and quantization behavior. Legacy decoder arrays, lazy path opening and
-broader source-snapshot integration remain explicit limits. All own jobs are
-terminal; closed logs were compressed losslessly from 2,123,064 to 179,917 bytes.
-No competing desktop activity or additional payload copies.
+**Next action:** finish the remaining common OTV integration and acceptance
+checklist, particularly its window-owned workflow context and deferred native
+interaction. Coordinate desktop access with Bethesda, which owns cycle13 and
+the shutdown observation. No Shared runtime, dependency or pin changed in this
+increment. Synchronous image-library, icon-mask and native loose-file copying
+observe cancellation at boundaries. Decoder arrays, lazy path opening, global
+quality/licensing and platform/release checks remain open; the full goal is active.
+
+The prior resource-stream checkpoint `11b4e08` / `15601f48` retains independent
+resource cursors, ordered retirement and original-byte Data inspection/extraction.
+Its Shared26/OTV58/two real-NE checks remain historical evidence for that source.
+[Prior receipt](docs/validation/otv-resource-streams-20261013.json).
 
 The preceding compact resource-capture checkpoint remains `ff0d4a3` / `bb4f49dd`:
 metadata and captured resource union replace whole-module arrays; <=1 MiB uses
 memory, larger captures use delete-on-close storage and a 64 KiB copying buffer.
 [Historical receipt](docs/validation/otv-resource-capture-20261013.json).
 
-**Held for peer acceptance:** Bethesda Archive Browser picker adoption in primary
-`d70d9063` / exact Shared `206d7629`. Only `App/Tabs/BsaExtractorTab.xaml.cs`
-and five constructor service-wiring lines in `App/MainWindow.xaml.cs` are edited.
-Both native pickers now borrow the original window services and retain
-DocumentsLibrary, filters and late-closing guards. Existing archive projection,
-processing and recovery ownership remain unchanged. Scoped source review found
-no introduced defect; peer-owned build/native acceptance is pending. Sources are
-held at the posted hashes, with no compiled claim yet.
+**Bethesda picker integration landed:** peer commit `9314db76` includes the two
+reserved Archive Browser/window sources, retaining exact `206d7629`. The peer
+reports its Full Development build and 31,779 default tests passed, with no
+warnings on touched lines. Foundation inspected the committed path set and pin;
+these are peer build/test results, not a new Foundation run. Native open/cancel/
+output/late-close checks remain unverified. The file reservation is released;
+Bethesda still owns cycle13, the comparable three-job close observation and desktop.
 
-Oregon Trail primary `OTWINRe` is at `11b4e08`, retaining exact clean Shared
+Oregon Trail primary `OTWINRe` is at `64061c8`, retaining exact clean Shared
 `15601f485f127168fd977e191800b4b88430a880`. Its latest common-control adoption covers:
 
 - Data now exposes **Extract original...**, explicit overwrite and cancellation

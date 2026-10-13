@@ -254,7 +254,8 @@ public static class SceneHierarchyArithmeticCertificate
             }
             token.ThrowIfCancellationRequested();
             return SceneHierarchyPointComparison.TryCreateDestination(reference, SceneHierarchyArithmetic.Envelope(local),
-                parent, outputTransform, contributions, roundoff);
+                parent, outputTransform, contributions, roundoff,
+                node.DestinationFactors.Count == 1 ? node.DestinationFactors[0].TrsPointEvidence : null);
         }
         catch (NotSupportedException)
         {

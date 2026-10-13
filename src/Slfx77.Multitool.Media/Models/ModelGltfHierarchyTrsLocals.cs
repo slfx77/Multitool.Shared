@@ -24,7 +24,7 @@ internal static class ModelGltfHierarchyTrsLocals
         var initial = true;
         foreach (var window in Windows(tracks, first, last, token))
             Accumulate(rest, tracks, written, window.First, window.Last,
-                source, destination, maximum, ref initial, token);
+                source, destination, maximum, ref initial, null, token);
         token.ThrowIfCancellationRequested();
         return new SceneHierarchyConversionNode(parent, new SceneAffineMatrixEnvelope(source), maximum,
             [new SceneAffineMatrixEnvelope(destination)], node.WorldComposition);
@@ -51,12 +51,15 @@ internal static class ModelGltfHierarchyTrsLocals
         if (node.LocalTrs is not { } rest)
             throw new NotSupportedException("Ordinary animated hierarchy nodes require their authored TRS rest.");
         var destination = new B[16];
+        var pointOperands = new ModelGltfTrsPointOperands();
         var initial = true;
         foreach (var window in Windows(tracks, first, last, token))
             Accumulate(rest, tracks, tracks, window.First, window.Last,
-                null, destination, null, ref initial, token);
+                null, destination, null, ref initial, pointOperands, token);
         token.ThrowIfCancellationRequested();
-        return new SceneAffineMatrixEnvelope(destination);
+        var result = pointOperands.Attach(new SceneAffineMatrixEnvelope(destination));
+        token.ThrowIfCancellationRequested();
+        return result;
     }
 
     /// <summary>Partitions identical keyed playback into boundary points and their stored-time interiors.</summary>
@@ -113,6 +116,7 @@ internal static class ModelGltfHierarchyTrsLocals
     /// <param name="destination">Accumulated destination local matrix images.</param>
     /// <param name="maximum">Accumulated comparison bounds, or null with an omitted source output.</param>
     /// <param name="initial">Whether this branch initializes rather than widens the accumulators.</param>
+    /// <param name="pointOperands">Optional fixed-storage union of actual written operands for this destination window.</param>
     /// <param name="token">Cancels optional bounded source-matrix enumeration before merging the branch.</param>
     /// <exception cref="NotSupportedException">The original complete local proof cannot establish finite admitted arithmetic.</exception>
     /// <exception cref="OperationCanceledException">Cancellation is requested during the optional refinement.</exception>
@@ -120,7 +124,7 @@ internal static class ModelGltfHierarchyTrsLocals
         "The bounded accumulator keeps source and destination evidence buffers and publication state explicit; no sampler or ownership context is hidden.")]
     private static void Accumulate(SceneTrs rest, IReadOnlyList<SceneTransformTrack> tracks,
         IReadOnlyList<SceneTransformTrack> written, float first, float last, B[]? source, B[] destination,
-        double[]? maximum, ref bool initial, CancellationToken token)
+        double[]? maximum, ref bool initial, ModelGltfTrsPointOperands? pointOperands, CancellationToken token)
     {
         var translation = Vector(Find(tracks, SceneTransformProperty.Translation), rest.Translation, first, last);
         var scale = Vector(Find(tracks, SceneTransformProperty.Scale), rest.Scale, first, last);
@@ -138,6 +142,7 @@ internal static class ModelGltfHierarchyTrsLocals
             translation.SourceImages, scale.SourceImages, out sourceImages);
         var hasTargetImage = ModelGltfHierarchyTrsImages.TryEnclose(targetQuaternion,
             translation.DestinationImages, scale.DestinationImages, out var targetImages);
+        pointOperands?.Include(targetQuaternion, translation.DestinationImages, scale.DestinationImages, hasTargetImage);
         if (hasSourceImage && rawSource.Length == 4)
             sourceImages = ModelGltfHierarchyTrsImages.RefineNormalizedSource(sourceImages, rawSource,
                 translation.SourceImages, scale.SourceImages, token);

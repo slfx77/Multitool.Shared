@@ -11,6 +11,28 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// Work and storage are constant per local; failed optional images leave the original proof intact.</remarks>
 public static class SceneTrsLocalImages
 {
+    /// <summary>Retains actual written TRS operands beside an unchanged, completely admitted local matrix.</summary>
+    /// <param name="original">The existing finite matrix enclosure for this same executed local.</param>
+    /// <param name="rotation">Four actual stored quaternion ranges after the destination's sampling and sanitation.</param>
+    /// <param name="translation">Three actual stored translation ranges from the same complete window.</param>
+    /// <param name="scale">Three actual stored diagonal-scale ranges from the same complete window.</param>
+    /// <returns>An immutable enriched envelope, or the identical original when optional evidence is unsupported.</returns>
+    /// <exception cref="ArgumentNullException">A required owner or operand collection is null.</exception>
+    /// <remarks>The caller establishes correspondence with the original local and covers every window branch.
+    /// This factory copies ten operands and retains existing matrix/scale construction losses; it does not
+    /// normalize a quaternion, sample a track, change matrix bounds, or establish source/written correlation.
+    /// Work and storage are O(1). Unsupported shapes, nonfinite domains or arithmetic retain the original.</remarks>
+    public static SceneAffineMatrixEnvelope WithPointEvidence(SceneAffineMatrixEnvelope original,
+        IReadOnlyList<B> rotation, IReadOnlyList<B> translation, IReadOnlyList<B> scale)
+    {
+        ArgumentNullException.ThrowIfNull(original);
+        ArgumentNullException.ThrowIfNull(rotation);
+        ArgumentNullException.ThrowIfNull(translation);
+        ArgumentNullException.ThrowIfNull(scale);
+        var evidence = SceneTrsPointEvidence.TryCreate(rotation, translation, scale);
+        return evidence is null ? original : new SceneAffineMatrixEnvelope(original, evidence);
+    }
+
     /// <summary>Constructs stored local images without recentering them on a common ideal matrix.</summary>
     /// <param name="rotation">Four actual Float32 quaternion component envelopes after normalization, if any.</param>
     /// <param name="translation">Three actual stored translation envelopes.</param>
@@ -106,7 +128,7 @@ public static class SceneTrsLocalImages
     /// <param name="value">A finite enclosure known to contain the actual stored operand.</param>
     /// <returns>Inclusive Float32 endpoints with no new arithmetic store or rounding assumption.</returns>
     /// <exception cref="NotSupportedException">The envelope is nonfinite or contains no finite Float32 operand.</exception>
-    private static B Stored(B value)
+    internal static B Stored(B value)
     {
         if (!double.IsFinite(value.Low) || !double.IsFinite(value.High) || value.Magnitude() > float.MaxValue)
             throw new NotSupportedException("An animated TRS operand has no finite stored image.");

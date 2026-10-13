@@ -28,8 +28,20 @@ public sealed class SceneAffineMatrixEnvelope
         Components = Array.AsReadOnly(copy);
     }
 
+    /// <summary>Shares an unchanged admitted matrix while retaining its producer's privately owned actual TRS operands.</summary>
+    /// <param name="original">The complete matrix envelope, whose components remain unchanged.</param>
+    /// <param name="evidence">Optional point evidence created from the same executed local.</param>
+    internal SceneAffineMatrixEnvelope(SceneAffineMatrixEnvelope original, SceneTrsPointEvidence evidence)
+    {
+        Components = original.Components;
+        TrsPointEvidence = evidence;
+    }
+
     /// <summary>Immutable row-major intervals; they describe a whole parameter window, not just sampled keys.</summary>
     public IReadOnlyList<SceneClockInterval> Components { get; }
+
+    /// <summary>Optional actual-operand evidence for this exact local; arbitrary matrix construction supplies none.</summary>
+    internal SceneTrsPointEvidence? TrsPointEvidence { get; }
 
     /// <summary>Retains the exact Float32 components of one static affine matrix.</summary>
     /// <param name="matrix">A finite row-vector affine matrix.</param>

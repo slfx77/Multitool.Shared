@@ -9,6 +9,21 @@ shared-layout increment; this does not declare its application pass complete.
 
 ## Current source and next action
 
+Ready for peer acceptance: the primary Bethesda `FileConverterTabBase.cs`, `NifConverterTab.xaml.cs`
+batch scan handlers and `DdxConverterTab.xaml.cs` now use pinned Shared's
+`LatestOnlyJob` instead of local scan cancellation/publication. Clearing or
+replacing input cancels obsolete publication, and queued progress rejects both
+obsolete and completed preparation. Recoverable directory I/O/access failures
+report their original message and install no rows. NIF viewer, codecs, conversions,
+XAML, MainWindow and pin remain unchanged. Scoped review and one coherent
+Release Windows/Development isolated build pass: 887 warnings, zero errors,
+7m39s. Seven edited-file findings map to unchanged original statements; no
+changed-statement finding or analyzer crash. [Receipt](docs/validation/bmt-tool-scan-ownership-20261013.json).
+Final interaction and application commit remain with the active Bethesda owner.
+The [scoped callable review](docs/complexity/bmt-tool-browser-adoption-20261013.json)
+records 28 boundaries, full source hashes, Shared costs and remaining selection
+and scan-memory limitations; this is not repository-wide quality completion.
+
 Bethesda Archive Browser now uses the existing Shared `SortedTableView` in its
 reserved primary `BsaExtractorTab.xaml.cs`. Local filtered-list rebuilding and
 sorting are removed. Original row identities, hidden checks and visible-only
@@ -49,8 +64,8 @@ source has been applied. Independent Shared work and deferred acceptance continu
 
 All optional-layout jobs are terminal; release only its four Shared paths.
 Original staging, README, 46 locks, inherited test and raw peer remain intact.
-Next: hand off the exact Archive Browser source to the Bethesda owner; migrate
-DDX/NIF directory scan ownership through existing Shared jobs. Coordinate its
+Next: the Bethesda owner checks and commits these four exact source files.
+Coordinate its
 required pin, then its confirmed Archive Browser picker composition within its reserved
 BsaExtractorTab.xaml.cs and MainWindow constructor/service-wiring hunk. Advanced
 Shared fidelity and deferred acceptance proceed independently. Full M1–M6/TB1–TB6,

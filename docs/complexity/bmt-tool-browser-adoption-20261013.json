@@ -1,0 +1,648 @@
+{
+  "schemaVersion": 1,
+  "title": "BMT tool-browser adoption: scoped source review",
+  "status": "scoped-source-reviewed; build, analyzer, test and native results belong to separate root receipts",
+  "scope": "Only changed or newly documented callable boundaries in the four specified BMT tab files, plus changed construction initializers. Nested lambdas are charged to enclosing callables. Untouched NIF viewer callables and repository-wide callables are excluded.",
+  "basis": "Working-tree git diff against the current checkout index, reviewed 2026-10-13. This is not a complete census, compiler callable ID inventory, runtime benchmark or program completion receipt.",
+  "schemaBasis": [
+    "docs/complexity/nmt-table-extraction-v1.json",
+    "docs/complexity/table-ordering-fixes-v1.json"
+  ],
+  "hashDefinition": "sourceSHA256 and workingTreeSourceSha256 are full SHA-256 of physical whole-file bytes, not LF-normalized or callable hashes. Any change to an identified source file invalidates its scoped review until rechecked.",
+  "sources": [
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/BsaExtractorTab.xaml.cs",
+      "sourceSHA256": "977876695b5be7728a8fa81a7ed46294285d07a179a1630f694c96b85a636046"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/FileConverterTabBase.cs",
+      "sourceSHA256": "b7ddc8f3bd66653c67c580f81ef9ec1ce47865433cb761401afc22a24c3dee35"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/NifConverterTab.xaml.cs",
+      "sourceSHA256": "095250cbf2e2237180582b1fb202c4876a8cb3a2c73ccedf9cdc0b244aaf45ca"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/DdxConverterTab.xaml.cs",
+      "sourceSHA256": "07491f8831951204affe080cfa142d30099288f53b3bdfdbd3bfbf9659dfda4f"
+    }
+  ],
+  "variables": {
+    "O": "Previously owned source-row count before clearing/replacement.",
+    "N": "Current source rows or recursively matched scan files.",
+    "V": "Currently visible BSA rows, at most N.",
+    "S": "Currently visible checked BSA rows, at most V.",
+    "U": "Distinct nonempty archive extensions, at most N.",
+    "L": "Maximum compared row/query/path text length.",
+    "P": "Total characters retained in discovered full paths and per-entry relative paths.",
+    "D": "Filesystem entries/directories visited by recursive enumeration.",
+    "G": "Shared parent/single-row groups, at most N; BSA has G=N.",
+    "K": "Shared public-property path characters; fixed property names in this adoption.",
+    "J": "Hash collision/lookup work per identity or distinct-key operation; expected O(1), no collision-free guarantee.",
+    "R": "All admitted, not-yet-retired scan requests, including superseded/waiting requests.",
+    "C": "Actual inner ParallelWork header-worker admission; independent of LatestOnlyJob's one preparation slot.",
+    "Header": "Fixed header-read bytes for the chosen NIF/DDX format scanner.",
+    "Q": "Queued scan-progress callbacks retained before dispatch; proportional to N in the worst case.",
+    "External": "Named external I/O, native/UI, event, archive, extraction, conversion or scheduler costs (H_*); includes delay and external auxiliary storage."
+  },
+  "assumptions": [
+    "Source and presentation access is serialized on the UI thread; the supplied Shared scheduler defers callbacks. Borrowed source rows preserve identity.",
+    "Bounds describe scoped managed work/live auxiliary storage, not process RSS, native buffers, filesystem caches, delayed GC or full extraction/conversion memory.",
+    "S_table/T_table, cancellation, waiting and publication are accounted below rather than treated as constant-time library calls.",
+    "Source-inspected dependency hashes identify canonical Shared files and the BMT scanner read for this review. They do not prove which Shared assembly a separate build consumed.",
+    "No source edits, tests, builds, GUI runs, network access, compiler metadata inventories or runtime measurements were performed by this review."
+  ],
+  "externalCosts": [
+    {
+      "name": "T_table / S_table",
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortedTableView.cs",
+      "sourceSHA256": "ed625248d07542a51fa5caf3274451daaabf4a4cf82a9c1cf3517ce1886e8ae5",
+      "time": "O(N*J + N*K + G*log(G+1)*(L+1) + N^2) plus caller predicate, getters, comparisons and event/native costs.",
+      "auxiliarySpace": "O(N + G + K + L) managed projection/group/key/subscription temporaries, excluding borrowed row/path objects and native subscriber storage.",
+      "assumptionsAndExternalCosts": "BuildSortGroups traverses all source rows; BSA uses single-row groups. Filtering evaluates group parents. Natural/classified text comparison is O(L), not O(1); numeric/bool/status comparison is fixed-sized here. Selected-row identity reconciliation can use repeated linear searches/list shifts, giving the conservative N^2 term. With no retained preview selection, one Reset avoids reconciliation; dispatch may coalesce queued rebuilds, while explicit filter/sort calls rebuild synchronously.",
+      "reviewStatus": "external cost source-inspected; no separate callable census"
+    },
+    {
+      "name": "Natural comparison",
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Core/Presentation/NaturalStringComparer.cs",
+      "sourceSHA256": "86ea308896c540ac80222175b6b5813d3dc15fa6a9c677ed52d16872df198ab1",
+      "time": "O(L) per comparison.",
+      "auxiliarySpace": "O(1) natural comparer state; DisplayValueComparer classification can allocate O(L) parsing strings/arrays.",
+      "assumptionsAndExternalCosts": "ASCII digit runs and invariant case folding are scanned; leading-zero ties use later segments/length. BSA path/folder names use this policy via DisplayValueComparer; custom getter/comparable costs remain external.",
+      "reviewStatus": "external cost source-inspected; no benchmark"
+    },
+    {
+      "name": "Display comparison classification",
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Core/Presentation/DisplayValueComparer.cs",
+      "sourceSHA256": "25ebe4c0766f43614185cff9f781d3e6efe571c02e8b7f7f7b27388e78128e11",
+      "time": "O(L) string classification/parsing/comparison + custom comparable/getter costs.",
+      "auxiliarySpace": "O(L) temporary parsing storage.",
+      "assumptionsAndExternalCosts": "Per-value text/byte/duration classification precedes natural text ordering. This review does not claim total-order correctness for arbitrary custom objects.",
+      "reviewStatus": "external cost source-inspected"
+    },
+    {
+      "name": "T_job / T_cancel / T_shutdown",
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Core/Concurrency/LatestOnlyJob.cs",
+      "sourceSHA256": "db84121a0a3e301a7ba307983c9c33025283b19074047a7e6c237fde761edcd0",
+      "time": "Expected O(1) request bookkeeping, cancellation-current check and publication-current check (worst hash operations depend on R), plus synchronous cancellation callbacks, semaphore/lock contention, preparation and publication. Shutdown snapshots/drains R pending tasks: O(R) bookkeeping plus completion wait.",
+      "auxiliarySpace": "O(R) pending task/token/state storage and O(R) shutdown snapshot; preparation/result/publication storage is additional.",
+      "assumptionsAndExternalCosts": "Cancel removes current publication rights before invoking callbacks. RunOnContextAsync awaits a cancellable slot, prepares, then conditionally publishes on the captured context under the gate. Publication callback time is not bounded by coordinator bookkeeping. One slot bounds active preparations only; inner ParallelWork, all N paths/entries, waiting requests, native dispatch queues and uncooperative cancellation remain additional. Dispose starts shutdown without waiting; no finite I/O/wait/drain wall-time bound is asserted.",
+      "reviewStatus": "external cost source-inspected; cancellation/wait/publication accounted separately"
+    },
+    {
+      "name": "T_nif_scan",
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/NifConverterWorkflowService.cs",
+      "sourceSHA256": "63d83c4ec486faa8b6714782c3d467d655fd3b07a660adbf19916e8abaaffd17",
+      "time": "O(D + P + N*Header + Q) managed scan work + filesystem/header I/O, ParallelWork scheduling and queued Progress callbacks.",
+      "auxiliarySpace": "O(N + P + C*Header + Q) paths/entry array/header-worker/progress storage plus external enumeration buffers.",
+      "assumptionsAndExternalCosts": "Read only ScanNifEntriesAsync and its header-read dependency to bound the changed adapter. Recursive ToList materializes all full paths before cancellation is checked; each entry retains a relative path. Header reads are fixed-sized; publication makes additional reference vectors. No untouched viewer callables are reviewed.",
+      "reviewStatus": "external scan cost source-inspected; not a newly authored callable review"
+    }
+  ],
+  "callables": [
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/BsaExtractorTab.xaml.cs",
+      "line": 42,
+      "name": "BsaExtractorTab",
+      "signature": "public BsaExtractorTab()",
+      "kind": "constructor_declaration",
+      "workingTreeSourceSha256": "977876695b5be7728a8fa81a7ed46294285d07a179a1630f694c96b85a636046",
+      "inputSizeVariables": [
+        "N",
+        "G",
+        "L",
+        "K",
+        "J"
+      ],
+      "time": "O(1) local setup + two empty-source T_table passes + H_native.",
+      "auxiliarySpace": "O(1) managed setup at construction + S_table + H_native.",
+      "assumptionsAndExternalCosts": "The source is empty during construction (N=0). Newly authored dispatch/selected-item lambdas are charged here: each invocation has O(1) local work plus dispatcher/native access; later rebuild work is T_table.",
+      "reviewStatus": "scoped-source-reviewed; compiler IDs and runtime benchmarks not produced"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/BsaExtractorTab.xaml.cs",
+      "line": 58,
+      "name": "Dispose",
+      "signature": "public void Dispose()",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "977876695b5be7728a8fa81a7ed46294285d07a179a1630f694c96b85a636046",
+      "inputSizeVariables": [
+        "N"
+      ],
+      "time": "O(N) row unsubscribe work + Shared table unsubscribe work + H_resource + H_native.",
+      "auxiliarySpace": "O(1) local state; retained table/source storage is not a claim of immediate reclamation.",
+      "assumptionsAndExternalCosts": "Idempotent synchronous entry point. Shared table subscription removal is O(N) plus event accessors. Reader/CTS disposal costs are external; archive load and extraction are not drained.",
+      "reviewStatus": "scoped-source-reviewed; compiler IDs and runtime benchmarks not produced"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/BsaExtractorTab.xaml.cs",
+      "line": 74,
+      "name": "ReleaseRowSubscriptions",
+      "signature": "private void ReleaseRowSubscriptions()",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "977876695b5be7728a8fa81a7ed46294285d07a179a1630f694c96b85a636046",
+      "inputSizeVariables": [
+        "N"
+      ],
+      "time": "O(N) + H_events.",
+      "auxiliarySpace": "O(1) local iterator state.",
+      "assumptionsAndExternalCosts": "Unsubscribes one tab handler per source row; event accessor/subscriber implementation costs remain external.",
+      "reviewStatus": "scoped-source-reviewed; compiler IDs and runtime benchmarks not produced"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/BsaExtractorTab.xaml.cs",
+      "line": 85,
+      "name": "FilesView_ProjectionChanged",
+      "signature": "private void FilesView_ProjectionChanged(object? sender, EventArgs e)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "977876695b5be7728a8fa81a7ed46294285d07a179a1630f694c96b85a636046",
+      "inputSizeVariables": [
+        "V",
+        "S"
+      ],
+      "time": "O(V + S) + H_native.",
+      "auxiliarySpace": "O(S) selected-reference list.",
+      "assumptionsAndExternalCosts": "Calls UpdateSelectionStats after a notifying Shared rebuild. The originating T_table pass is accounted separately.",
+      "reviewStatus": "scoped-source-reviewed; compiler IDs and runtime benchmarks not produced"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/BsaExtractorTab.xaml.cs",
+      "line": 93,
+      "name": "File_PropertyChanged",
+      "signature": "private void File_PropertyChanged(object? sender, PropertyChangedEventArgs e)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "977876695b5be7728a8fa81a7ed46294285d07a179a1630f694c96b85a636046",
+      "inputSizeVariables": [
+        "V",
+        "S"
+      ],
+      "time": "O(V + S) when IsSelected changes; O(1) otherwise + H_native.",
+      "auxiliarySpace": "O(S) for selection changes; O(1) otherwise.",
+      "assumptionsAndExternalCosts": "Existing callback body received authored documentation; its unchanged linear selection scan remains part of the adoption boundary.",
+      "reviewStatus": "scoped-source-reviewed; compiler IDs and runtime benchmarks not produced"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/BsaExtractorTab.xaml.cs",
+      "line": 101,
+      "name": "UpdateEmptyState",
+      "signature": "private void UpdateEmptyState()",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "977876695b5be7728a8fa81a7ed46294285d07a179a1630f694c96b85a636046",
+      "inputSizeVariables": [
+        "V"
+      ],
+      "time": "O(V) worst-case Any traversal + H_native.",
+      "auxiliarySpace": "O(1) iterator/state.",
+      "assumptionsAndExternalCosts": "Any short-circuits; scans only when an archive is present and extraction is idle. Newly authored predicate is charged to this callable.",
+      "reviewStatus": "scoped-source-reviewed; compiler IDs and runtime benchmarks not produced"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/BsaExtractorTab.xaml.cs",
+      "line": 129,
+      "name": "LoadBsaAsync",
+      "signature": "private async Task LoadBsaAsync(string path)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "977876695b5be7728a8fa81a7ed46294285d07a179a1630f694c96b85a636046",
+      "inputSizeVariables": [
+        "O",
+        "N",
+        "U",
+        "L",
+        "J"
+      ],
+      "time": "O(O + N*(L + J) + U*log(U+1)*L + N*U*L) local work + H_archive + T_table + H_events + H_native.",
+      "auxiliarySpace": "O(N + U) row/reference/extension containers plus retained archive/path storage and S_table.",
+      "assumptionsAndExternalCosts": "The changed retirement call is O(O); full enclosing callable is recorded. Existing archive open/list materialization, folder statistics and native dialogs are external. Extension counts still rescan all N rows for each of U extensions; distinct hashing is exposed by J. Observable additions can queue a deferred Shared rebuild; synchronous ApplyFilters also rebuilds. Existing Task.Run and LINQ lambdas are charged here, without reviewing archive parser internals.",
+      "reviewStatus": "scoped-source-reviewed; compiler IDs and runtime benchmarks not produced"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/BsaExtractorTab.xaml.cs",
+      "line": 242,
+      "name": "ApplyFilters",
+      "signature": "private void ApplyFilters(bool updateSort = false)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "977876695b5be7728a8fa81a7ed46294285d07a179a1630f694c96b85a636046",
+      "inputSizeVariables": [
+        "N",
+        "V",
+        "S",
+        "L",
+        "G",
+        "K",
+        "J"
+      ],
+      "time": "O(L + N*L^2 + V + S) predicate/stat work + T_table (one pass, or two when updateSort) + H_native.",
+      "auxiliarySpace": "O(L + S) local filter/selection state + S_table.",
+      "assumptionsAndExternalCosts": "The new row-filter lambda captures two strings and is charged here. L bounds both folder text and query; O(L^2) conservatively allows substring matching work per row. BSA rows are ungrouped (G=N); Shared nevertheless builds single-row groups. Predicates preserve row identity; the projection and selected-reference list still allocate.",
+      "reviewStatus": "scoped-source-reviewed; compiler IDs and runtime benchmarks not produced"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/BsaExtractorTab.xaml.cs",
+      "line": 278,
+      "name": "GetSortProperty",
+      "signature": "private static string GetSortProperty(string column)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "977876695b5be7728a8fa81a7ed46294285d07a179a1630f694c96b85a636046",
+      "inputSizeVariables": [],
+      "time": "O(1) for the finite fixed-length header keys.",
+      "auxiliarySpace": "O(1).",
+      "assumptionsAndExternalCosts": "Returns fixed property-name strings; unknown keys return the empty name.",
+      "reviewStatus": "scoped-source-reviewed; compiler IDs and runtime benchmarks not produced"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/BsaExtractorTab.xaml.cs",
+      "line": 292,
+      "name": "UpdateSelectionStats",
+      "signature": "private void UpdateSelectionStats()",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "977876695b5be7728a8fa81a7ed46294285d07a179a1630f694c96b85a636046",
+      "inputSizeVariables": [
+        "V",
+        "S"
+      ],
+      "time": "O(V + S) + H_native.",
+      "auxiliarySpace": "O(S) selected-reference list.",
+      "assumptionsAndExternalCosts": "Where/ToList scans all visible rows and Sum scans selected rows. New LINQ lambdas are charged here. This adoption does not maintain incremental selection totals.",
+      "reviewStatus": "scoped-source-reviewed; compiler IDs and runtime benchmarks not produced"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/BsaExtractorTab.xaml.cs",
+      "line": 319,
+      "name": "SelectAllButton_Click",
+      "signature": "private void SelectAllButton_Click(object sender, RoutedEventArgs e)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "977876695b5be7728a8fa81a7ed46294285d07a179a1630f694c96b85a636046",
+      "inputSizeVariables": [
+        "V",
+        "S"
+      ],
+      "time": "O(V^2) worst-case local work + H_events + H_native.",
+      "auxiliarySpace": "O(V) peak scoped temporary selected references; cumulative allocations can be O(V^2) excluding GC lag.",
+      "assumptionsAndExternalCosts": "Each changed checkbox synchronously raises File_PropertyChanged and repeats the O(V) statistics scan. Unchanged values skip notification. Hidden checks and preview focus are independent.",
+      "reviewStatus": "scoped-source-reviewed; compiler IDs and runtime benchmarks not produced"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/BsaExtractorTab.xaml.cs",
+      "line": 330,
+      "name": "SelectNoneButton_Click",
+      "signature": "private void SelectNoneButton_Click(object sender, RoutedEventArgs e)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "977876695b5be7728a8fa81a7ed46294285d07a179a1630f694c96b85a636046",
+      "inputSizeVariables": [
+        "V",
+        "S"
+      ],
+      "time": "O(V^2) worst-case local work + H_events + H_native.",
+      "auxiliarySpace": "O(V) peak scoped temporary selected references; cumulative allocations can be O(V^2) excluding GC lag.",
+      "assumptionsAndExternalCosts": "Same repeated statistics path as select-all; no batching or incremental-total correction is claimed.",
+      "reviewStatus": "scoped-source-reviewed; compiler IDs and runtime benchmarks not produced"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/BsaExtractorTab.xaml.cs",
+      "line": 451,
+      "name": "ToggleSort",
+      "signature": "private void ToggleSort(string column, FontIcon icon)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "977876695b5be7728a8fa81a7ed46294285d07a179a1630f694c96b85a636046",
+      "inputSizeVariables": [
+        "N",
+        "V",
+        "S",
+        "L",
+        "G",
+        "K",
+        "J"
+      ],
+      "time": "O(1) header work + ApplyFilters(true) bounds.",
+      "auxiliarySpace": "O(1) header state + ApplyFilters temporary/projection bounds.",
+      "assumptionsAndExternalCosts": "Five fixed icons are reset; filter and sort each request a Shared rebuild. Natural comparison and identity reconciliation are T_table.",
+      "reviewStatus": "scoped-source-reviewed; compiler IDs and runtime benchmarks not produced"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/BsaExtractorTab.xaml.cs",
+      "line": 476,
+      "name": "ExtractButton_Click",
+      "signature": "private async void ExtractButton_Click(object sender, RoutedEventArgs e)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "977876695b5be7728a8fa81a7ed46294285d07a179a1630f694c96b85a636046",
+      "inputSizeVariables": [
+        "V",
+        "S"
+      ],
+      "time": "O(V + S) local snapshot/status work + H_extract + H_conversion + H_native + any queued T_table passes.",
+      "auxiliarySpace": "O(S) borrowed-row snapshot plus external extraction/conversion/projection storage.",
+      "assumptionsAndExternalCosts": "Changed snapshot enumerates the current visible checked rows once and materializes references. Existing catch-filter lambda is charged to this enclosing callable. Picker/dialog waits, archive bytes, decode/conversion buffers, worker scheduling and engine callbacks are external. Status notifications may queue Shared rebuilds while Status is the active sort; the review does not bound that pipeline by the snapshot cost.",
+      "reviewStatus": "scoped-source-reviewed; compiler IDs and runtime benchmarks not produced"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/FileConverterTabBase.cs",
+      "line": 27,
+      "name": "ScanJob.get",
+      "signature": "protected LatestOnlyJob ScanJob => _scanJob",
+      "kind": "property_declaration",
+      "workingTreeSourceSha256": "b7ddc8f3bd66653c67c580f81ef9ec1ce47865433cb761401afc22a24c3dee35",
+      "inputSizeVariables": [],
+      "time": "O(1).",
+      "auxiliarySpace": "O(1).",
+      "assumptionsAndExternalCosts": "New explicit expression-bodied getter returns the borrowed scan-owner reference.",
+      "reviewStatus": "scoped-source-reviewed; compiler IDs and runtime benchmarks not produced"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/FileConverterTabBase.cs",
+      "line": 50,
+      "name": "Dispose",
+      "signature": "public void Dispose()",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "b7ddc8f3bd66653c67c580f81ef9ec1ce47865433cb761401afc22a24c3dee35",
+      "inputSizeVariables": [
+        "R"
+      ],
+      "time": "O(1) local dispatch/finalization suppression + derived Dispose(bool) cost.",
+      "auxiliarySpace": "O(1) local state + derived/shutdown storage.",
+      "assumptionsAndExternalCosts": "Newly authored documentation clarifies the existing virtual dispatch. Untouched NIF viewer retirement in a derived override is an external cost, not reviewed here.",
+      "reviewStatus": "scoped-source-reviewed; compiler IDs and runtime benchmarks not produced"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/FileConverterTabBase.cs",
+      "line": 59,
+      "name": "Dispose",
+      "signature": "protected virtual void Dispose(bool disposing)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "b7ddc8f3bd66653c67c580f81ef9ec1ce47865433cb761401afc22a24c3dee35",
+      "inputSizeVariables": [
+        "R"
+      ],
+      "time": "O(1) local work + T_shutdown(R) + H_resource.",
+      "auxiliarySpace": "O(1) local state + O(R) shutdown snapshot/state.",
+      "assumptionsAndExternalCosts": "Managed retirement is idempotent. LatestOnlyJob.Dispose starts cancellation/drain and returns without waiting; conversion CTS disposal does not drain conversion or viewer jobs.",
+      "reviewStatus": "scoped-source-reviewed; compiler IDs and runtime benchmarks not produced"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/FileConverterTabBase.cs",
+      "line": 116,
+      "name": "ClearFileList",
+      "signature": "protected void ClearFileList()",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "b7ddc8f3bd66653c67c580f81ef9ec1ce47865433cb761401afc22a24c3dee35",
+      "inputSizeVariables": [
+        "O",
+        "R"
+      ],
+      "time": "O(O) list clearing + T_cancel + H_native.",
+      "auxiliarySpace": "O(1) local replacement state; old rows/buffers and pending scan storage can remain until owners/GC retire them.",
+      "assumptionsAndExternalCosts": "AllFiles.Clear clears references; TrimExcess removes unused list capacity. Subsequent count/button scans see the new empty Files list. Native ItemsSource retirement, cancellation callbacks and independent conversion inputs are external.",
+      "reviewStatus": "scoped-source-reviewed; compiler IDs and runtime benchmarks not produced"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/NifConverterTab.xaml.cs",
+      "line": 116,
+      "name": "InputDirectoryTextBox_TextChanged",
+      "signature": "private async void InputDirectoryTextBox_TextChanged(object sender, TextChangedEventArgs e)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "095250cbf2e2237180582b1fb202c4876a8cb3a2c73ccedf9cdc0b244aaf45ca",
+      "inputSizeVariables": [
+        "L",
+        "O",
+        "N",
+        "D",
+        "P",
+        "R",
+        "C",
+        "Q"
+      ],
+      "time": "O(L) local path work + H_fs + ScanForNifFilesAsync or ClearFileList bounds.",
+      "auxiliarySpace": "O(L) path state + selected scan/clear bounds.",
+      "assumptionsAndExternalCosts": "Disposed guard is O(1). Directory.Exists and native text notifications are external; this handler awaits the complete request lifecycle.",
+      "reviewStatus": "scoped-source-reviewed; compiler IDs and runtime benchmarks not produced"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/NifConverterTab.xaml.cs",
+      "line": 154,
+      "name": "ScanForNifFilesAsync",
+      "signature": "private async Task ScanForNifFilesAsync(string directory)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "095250cbf2e2237180582b1fb202c4876a8cb3a2c73ccedf9cdc0b244aaf45ca",
+      "inputSizeVariables": [
+        "O",
+        "N",
+        "D",
+        "P",
+        "R",
+        "C",
+        "Q"
+      ],
+      "time": "O(O + N) local clear/publication work + T_job + T_nif_scan + H_native.",
+      "auxiliarySpace": "O(N) publication reference vectors + scanner O(N + P + C*Header + Q) + O(R) coordinator state.",
+      "assumptionsAndExternalCosts": "New prepare, canReport, publication and count lambdas are charged here. Current publication calls unchanged OnScanComplete: AddRange and a second list copy, then selected/count predicates each scan rows. Failures can leave no rows. Guard/finally logging and native presentation costs are external. maximumConcurrency=1 limits active preparation only.",
+      "reviewStatus": "scoped-source-reviewed; compiler IDs and runtime benchmarks not produced"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/NifConverterTab.xaml.cs",
+      "line": 218,
+      "name": "ScanAndCreateNifEntriesAsync",
+      "signature": "private async Task<NifFileEntry[]> ScanAndCreateNifEntriesAsync(string directory, Func<bool> canReport, CancellationToken cancellationToken)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "095250cbf2e2237180582b1fb202c4876a8cb3a2c73ccedf9cdc0b244aaf45ca",
+      "inputSizeVariables": [
+        "N",
+        "D",
+        "P",
+        "C",
+        "Q"
+      ],
+      "time": "O(Q) local progress callbacks + T_nif_scan + H_native.",
+      "auxiliarySpace": "O(1) local progress owner plus scanner O(N + P + C*Header + Q).",
+      "assumptionsAndExternalCosts": "New guarded progress lambda is charged here; each callback tests canReport and updates a fixed set of controls. The unchanged workflow scanner is an external source-inspected dependency, not another reviewed callable or a viewer review.",
+      "reviewStatus": "scoped-source-reviewed; compiler IDs and runtime benchmarks not produced"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/DdxConverterTab.xaml.cs",
+      "line": 26,
+      "name": "DdxConverterTab",
+      "signature": "public DdxConverterTab()",
+      "kind": "constructor_declaration",
+      "workingTreeSourceSha256": "07491f8831951204affe080cfa142d30099288f53b3bdfdbd3bfbf9659dfda4f",
+      "inputSizeVariables": [],
+      "time": "O(1) changed scan-owner initialization + H_native.",
+      "auxiliarySpace": "O(1) changed managed setup + H_native.",
+      "assumptionsAndExternalCosts": "Constructor body is untouched; entry accounts only for the new LatestOnlyJob(maximumConcurrency: 1) field initialization executed during construction. Existing XAML/context-menu setup is external.",
+      "reviewStatus": "scoped-source-reviewed; compiler IDs and runtime benchmarks not produced"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/DdxConverterTab.xaml.cs",
+      "line": 42,
+      "name": "Dispose",
+      "signature": "public void Dispose()",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "07491f8831951204affe080cfa142d30099288f53b3bdfdbd3bfbf9659dfda4f",
+      "inputSizeVariables": [
+        "R"
+      ],
+      "time": "O(1) local work + T_shutdown(R) + H_resource.",
+      "auxiliarySpace": "O(1) local state + O(R) shutdown snapshot/state.",
+      "assumptionsAndExternalCosts": "Idempotent synchronous retirement starts cancellation/drain without awaiting it; CTS disposal does not drain conversions or native pickers.",
+      "reviewStatus": "scoped-source-reviewed; compiler IDs and runtime benchmarks not produced"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/DdxConverterTab.xaml.cs",
+      "line": 128,
+      "name": "InputDirectoryTextBox_TextChanged",
+      "signature": "private async void InputDirectoryTextBox_TextChanged(object sender, TextChangedEventArgs e)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "07491f8831951204affe080cfa142d30099288f53b3bdfdbd3bfbf9659dfda4f",
+      "inputSizeVariables": [
+        "L",
+        "O",
+        "N",
+        "D",
+        "P",
+        "R",
+        "C",
+        "Q"
+      ],
+      "time": "O(L) local path work + H_fs + ScanForDdxFilesAsync or ClearScannedFiles bounds.",
+      "auxiliarySpace": "O(L) path state + selected scan/clear bounds.",
+      "assumptionsAndExternalCosts": "Disposed guard is O(1). Directory.Exists and native text notifications are external; the valid-directory branch awaits the request lifecycle.",
+      "reviewStatus": "scoped-source-reviewed; compiler IDs and runtime benchmarks not produced"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/DdxConverterTab.xaml.cs",
+      "line": 165,
+      "name": "ClearScannedFiles",
+      "signature": "private void ClearScannedFiles()",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "07491f8831951204affe080cfa142d30099288f53b3bdfdbd3bfbf9659dfda4f",
+      "inputSizeVariables": [
+        "O",
+        "R"
+      ],
+      "time": "O(O) list clearing + T_cancel + H_native.",
+      "auxiliarySpace": "O(1) local replacement state; pending scan storage and discarded rows can outlive this call.",
+      "assumptionsAndExternalCosts": "Clear/TrimExcess resets the source list and row vector. Count/button scans run over the replacement empty list. Conversion resource ownership is independent.",
+      "reviewStatus": "scoped-source-reviewed; compiler IDs and runtime benchmarks not produced"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/DdxConverterTab.xaml.cs",
+      "line": 190,
+      "name": "ScanForDdxFilesAsync",
+      "signature": "private async Task ScanForDdxFilesAsync(string directory)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "07491f8831951204affe080cfa142d30099288f53b3bdfdbd3bfbf9659dfda4f",
+      "inputSizeVariables": [
+        "O",
+        "N",
+        "D",
+        "P",
+        "R",
+        "C",
+        "Q"
+      ],
+      "time": "O(O + N) local clear/publication/count work + T_job + ScanAndCreateDdxEntriesAsync bounds + H_native.",
+      "auxiliarySpace": "O(N) publication reference vectors + scanner O(N + P + C*Header + Q) + O(R) coordinator state.",
+      "assumptionsAndExternalCosts": "New prepare, canReport, publication and format-count lambdas are charged here. Publication AddRange and the second row-vector copy are linear; selection-count/Any and XDO/XDR counts remain repeated linear passes. A single active scan still owns every discovered path and its entry array.",
+      "reviewStatus": "scoped-source-reviewed; compiler IDs and runtime benchmarks not produced"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/DdxConverterTab.xaml.cs",
+      "line": 264,
+      "name": "ScanAndCreateDdxEntriesAsync",
+      "signature": "private async Task<DdxFileEntry[]> ScanAndCreateDdxEntriesAsync(string directory, Func<bool> canReport, CancellationToken cancellationToken)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "07491f8831951204affe080cfa142d30099288f53b3bdfdbd3bfbf9659dfda4f",
+      "inputSizeVariables": [
+        "N",
+        "D",
+        "P",
+        "C",
+        "Q"
+      ],
+      "time": "O(D + P + N*Header + Q) managed traversal/path/header/progress work + H_fs + H_parallel + H_native.",
+      "auxiliarySpace": "O(N + P + C*Header + Q) managed paths/entries/header workers/queued closures; filesystem enumeration buffers are external.",
+      "assumptionsAndExternalCosts": "Task.Run, ParallelWork index and queued progress lambdas are charged here. EnumerateFiles(...AllDirectories).ToArray retains all full paths before checking cancellation; each entry also retains a relative path. Header is the fixed header-read size; C is independently admitted DoubleCores worker concurrency. Reports are queued every 100 processed files plus the final report; Q grows with N. Cancellation can wait for enumeration or a header I/O operation; no wall-time bound is claimed.",
+      "reviewStatus": "scoped-source-reviewed; compiler IDs and runtime benchmarks not produced"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/DdxConverterTab.xaml.cs",
+      "line": 342,
+      "name": "InitializeScanProgress",
+      "signature": "private void InitializeScanProgress(int fileCount, Func<bool> canReport)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "07491f8831951204affe080cfa142d30099288f53b3bdfdbd3bfbf9659dfda4f",
+      "inputSizeVariables": [
+        "Q"
+      ],
+      "time": "O(1) local enqueue and accepted callback work + H_native.",
+      "auxiliarySpace": "O(1) closure/queued callback per invocation.",
+      "assumptionsAndExternalCosts": "New canReport guard is charged with the enclosing queued lambda. Enqueue refusal and delay are dispatcher behavior; this callable does not own the total pending dispatcher queue.",
+      "reviewStatus": "scoped-source-reviewed; compiler IDs and runtime benchmarks not produced"
+    }
+  ],
+  "constructionAccounting": [
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/FileConverterTabBase.cs",
+      "line": 19,
+      "signature": "FileConverterTabBase<TEntry> instance construction: new LatestOnlyJob(maximumConcurrency: 1) field initializer",
+      "workingTreeSourceSha256": "b7ddc8f3bd66653c67c580f81ef9ec1ce47865433cb761401afc22a24c3dee35",
+      "inputSizeVariables": [],
+      "time": "O(1) changed managed initialization + existing base construction costs.",
+      "auxiliarySpace": "O(1) changed owner/lock/hash-set/semaphore setup.",
+      "assumptionsAndExternalCosts": "The class declares no explicit constructor. This records the changed initializer without inventing a compiler callable ID or claiming an implicit-constructor census.",
+      "reviewStatus": "scoped-source-reviewed"
+    }
+  ],
+  "generatedAccounting": [
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/FileConverterTabBase.cs",
+      "line": 30,
+      "name": "ScanOwnerDisposed",
+      "kind": "new auto-property",
+      "accounting": "Generated get/private-set are fixed field access. No explicit accessor body or compiler callable ID was authored or inventoried."
+    }
+  ],
+  "warnings": [
+    "BSA checkbox selection totals still repeat visible-row scans and allocate selected-reference lists; select-all/select-none can cause O(V^2) local work. The table adoption has not corrected this.",
+    "Archive extension option counts still scan all rows per distinct extension. NIF/DDX publication also uses repeated linear count/Any passes.",
+    "maximumConcurrency: 1 does not bound total bytes: source scans retain O(N + P) paths/entries, inner workers have independent concurrency, and pending requests/progress callbacks add storage.",
+    "Synchronous Dispose starts retirement; it is not evidence that scan, archive, conversion, viewer or native-picker work has completed."
+  ],
+  "limits": "Scoped review only. No complete callable census, compiler callable IDs, runtime benchmarks, whole-repository review or validation-completion claim. Separate build/test/native receipts must establish their own exact consumed source/assembly state."
+}

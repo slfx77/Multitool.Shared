@@ -2,25 +2,27 @@
 
 Updated October 12, 2026. Complete M1-M6, original requirement identifiers and
 TB1-TB6. Implementation, consumer integration and acceptance remain separate.
-Neversoft common migration continues; advanced Shared fidelity and deferred AWE
-acceptance proceed independently. Bethesda retains coordinated ownership.
+Neversoft's common handoff is committed; Bethesda adoption is next. Advanced Shared
+fidelity and deferred application acceptance proceed independently. Bethesda retains coordinated ownership.
 Oregon Trail's existing integration now has a complete checkpoint and a narrow
 shared-layout increment; this does not declare its application pass complete.
 
 ## Current source and next action
 
-Primary NMT `631d74ae` records exact clean Shared `2d7a0304`. The existing
-bounded VAG source probe replaces extensionless classification's full-file array.
-Models/Levels selector/toggle, animation, skeleton and visibility captions use
-live immutable resources and the injected window owner, without replacing controls
-or changing source, rig, selection, camera, playback or jobs.
+Canonical Shared `784e30d6` adds optional preview composition to the existing
+BrowserWorkspace. Browser and inspector layouts use one real splitter and the
+existing collapse/width owners, without reserving an empty preview column. Default
+three-column behavior is preserved. Full WinUI 104/0 and native-probe 298/0 builds
+pass; 34 mapped findings are unchanged, with zero introduced diagnostics. The new
+native case compiles but has not executed; consumer adoption remains pending.
+[Receipt](docs/validation/shared-optional-preview-20261012.json).
 
-Full coherent portable/test and all-reference Windows builds pass; 126 affected
-checks pass, including 15 new cases. No changed-file diagnostics or remaining scoped WinUI-review
-finding. Existing 1,456 portable/test and 1,054 Windows warnings remain quality debt.
-The App-only owner correction is excluded from portable compilation and qualified
-by Windows. Native toggle declaration probe compiles; desktop execution is queued.
-[Receipt](docs/validation/nmt-common-probe-localization-20261012.json).
+NMT's common handoff remains committed at `631d74ae` / exact `2d7a0304`, with
+126 affected cases passing. Bethesda's primary checkout is `8f30d023` / exact
+`799ea467`; its reserved two source paths remain untouched. The prepared native
+picker/window composition needs Shared `3cf83f1b` or a descendant to preserve
+DocumentsLibrary starts. Owner pin coordination is pending; no incompatible
+source has been applied. Independent Shared work and deferred acceptance continue.
 
 | Track | Current implementation/integration | Acceptance or remaining work |
 | --- | --- | --- |
@@ -29,9 +31,9 @@ by Windows. Native toggle declaration probe compiles; desktop execution is queue
 | Bethesda | Rich application/domain progress; confirmed two-path Archive Browser composition reservation | Foundation's next application adoption; preserve owner pin and all domain/recovery behavior |
 | Oregon Trail | `3f95b70f` / exact `82f2fa0a` adopts shared workspace after preserved source checkpoint | Remaining applicable browser/media/processing adoption and native/release gates |
 
-All batch jobs are terminal; only its source/test/pin claims are released.
+All optional-layout jobs are terminal; release only its four Shared paths.
 Original staging, README, 46 locks, inherited test and raw peer remain intact.
-Next: Bethesda's confirmed Archive Browser composition, limited to its reserved
+Next: coordinate Bethesda's required pin, then its confirmed Archive Browser composition within its reserved
 BsaExtractorTab.xaml.cs and MainWindow constructor/service-wiring hunk. Advanced
 Shared fidelity and deferred acceptance proceed independently. Full M1–M6/TB1–TB6,
 quality/licensing/platform/release and independent recovery obligations remain open.

@@ -1,0 +1,99 @@
+{
+  "scope": "Native quaternion correlation retained through parent projection; no tolerance or work-limit changes",
+  "sharedCommit": "031417f7d6739c13407820186e103a5d57fbb077",
+  "baseCommit": "816cc6fb3aaa25adde615f8e5897cdb7c6b3624c",
+  "source": {
+    "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SsePointImages.cs": "f53c83e60543e688865a1a6590e5a06c27717125f5e7c53d8308acf5abd52609",
+    "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs": "4a62197f51b0d0ab93aeb7f7a2ebdc018384ec67c0750ba00aef419ccd97005e",
+    "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2LocalDefectComparisonTests.cs": "31abf39d62d0a9e873b30250bd616c705734d5d0d9504f63ec553698d78c07a6"
+  },
+  "build": {
+    "profile": "Full locked net10.0 Core.Tests",
+    "warnings": 764,
+    "errors": 0,
+    "changedFileFindings": 0,
+    "elapsed": "00:01:21.27"
+  },
+  "tests": {
+    "tests": 54,
+    "passed": 54,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1791922090084,
+    "stop": 1791922091279
+  },
+  "newCases": 7,
+  "testClasses": [
+    "SceneGranny2LocalDefectComparisonTests",
+    "SceneGranny2SsePointImagesTests",
+    "SceneGranny2NormalizedPointImageTests",
+    "SceneGranny2PointImageTests"
+  ],
+  "testLaunchCorrections": [
+    "An initial dotnet test invocation ignored VSTest filters and selected a stale Development payload; canceled, no acceptance attributed.",
+    "First direct Full-payload invocation rejected report/progress options from a different runner revision; no tests executed.",
+    "Qualified direct Full-payload invocation uses its supported CTRF/no-progress options, all 54 selected cases passed."
+  ],
+  "evidence": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\projected-native-point-20261013\\source.json",
+      "bytes": 540,
+      "sha256": "03a0fec2519d5712ba51a1d56edd8b657f0114e4675fd3b79e6a102d24b9db8a"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\projected-native-point-20261013\\commit.json",
+      "bytes": 665,
+      "sha256": "cf11266a0f689deb15a2984e17911367f9428bf4c74a2d2a90438b12288052ec"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\projected-native-point-20261013\\tests-qualified.json",
+      "bytes": 35984,
+      "sha256": "e5630db52df4cba6933899f9b5f6b2e1a58a0f64c9460a30fba0409c8c272386"
+    }
+  ],
+  "logs": [
+    {
+      "originalName": "build.log",
+      "originalBytes": 448908,
+      "originalSha256": "5bae95693ee54fbb2d9aac8a12be9ed8419c9d7932ee27e0f3a3b87ecf7c887d",
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\projected-native-point-20261013\\build.log.gz",
+      "bytes": 27469,
+      "sha256": "9237bfad5fba6bf9a31d628c32bca7974f4a88e372f49c24bdc61965b690bbec"
+    },
+    {
+      "originalName": "tests-final.log",
+      "originalBytes": 13858,
+      "originalSha256": "22d6cff8608c6cde43509b09de95d7749caf3d0a70bf9115b6336ff951bcd173",
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\projected-native-point-20261013\\tests-final.log.gz",
+      "bytes": 3477,
+      "sha256": "45cde3d30cf272c7e26ca6c84a61f9bb113c1ad5335def2c3db1dc6e9da80163"
+    },
+    {
+      "originalName": "tests-qualified.log",
+      "originalBytes": 483,
+      "originalSha256": "b16ff2afb599166b4d7b76a6c1b2eec3e68fe67fd047a0e0048be7c45a576066",
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\projected-native-point-20261013\\tests-qualified.log.gz",
+      "bytes": 320,
+      "sha256": "2efc25af6a2274708f09016d60bfc53791abffaa668d9248b319b30f205b1a75"
+    },
+    {
+      "originalName": "tests.log",
+      "originalBytes": 618,
+      "originalSha256": "c0e62ff8188116740ceddc4034bc21867057a6569e186542392d5424b752ea6d",
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\projected-native-point-20261013\\tests.log.gz",
+      "bytes": 334,
+      "sha256": "cbe1310b43f209f29c84558c614c425250a49c4a35bc4b098bcb5a31a33b5eae"
+    }
+  ],
+  "preserved": [
+    "Source provenance and frame dispatch",
+    "Complete native and destination world-rounding charges",
+    "Finite/disjoint atomic fallback",
+    "Cancellation, traversal/work limits and current tolerances",
+    "Interval point and parent coefficients treated independently"
+  ],
+  "remaining": "Actual AWE adoption and unchanged reduced Reporter check pending. Complete animated export, rendering parity and native acceptance remain open."
+}

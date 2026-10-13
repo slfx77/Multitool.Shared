@@ -31,10 +31,25 @@ are separate; no milestone is accepted across all four applications.
   test-only Full build614 warnings/zero errors, no changed-file findings.
   Current52P8/115combined packages are distinct from historical88/164; historical
   oracle parity remains unproven. [Scope](../NeversoftMultitool/docs/mobile-golden-checkpoint-20261013.md).
-- **Next:** continue remaining inherited test/tool checkpoints without folding in
-  unrelated staged deletions or release README changes. Primary NMT production
-  source and its Shared pin are now clean; no source edits or heavy jobs are active.
-  Remaining codec/buffering, native acceptance and advanced fidelity work stay open.
+- **NMT malformed STR streaming committed:** `e7b0ce62` replaces complete
+  encoded/PCM fallback buffers with fixed cross-sector raw groups. Synchronous
+  staged output preserves source-error order, prior scratch files and the existing
+  video-only fallback. All 39 affected tests pass, nine new, no skips. Full locked
+  portable/test 921 and Windows 311 warnings, zero errors; no changed-file findings.
+  Separate `fbebabf7` captures two inherited GBC fixture-path changes with every
+  reference value unchanged. Exact Shared `8e7fe705` and unrelated index remain.
+  [Receipt](docs/validation/nmt-str-raw-streaming-20261013.json),
+  [implementation](../NeversoftMultitool/docs/str-raw-streaming-20261013.md).
+- **Projected native point contraction committed:** canonical `031417f7` retains
+  common quaternion dependence through the parent projection before enclosing the
+  local defect. Rounding charges, fallback, owners, limits and tolerances remain.
+  All 54 affected tests pass, seven new; Full locked build 764 warnings/zero errors,
+  none in changed files. [Receipt](docs/validation/native-projected-point-20261013.json),
+  [callable review](docs/complexity/projected-native-point.json).
+- **In progress:** AWE adoption of exact `031417f7`, followed by one original
+  116-time reduced Reporter window. Portable/Windows builds and affected consumer
+  tests qualify the pin first. Application code and locks are unchanged; Reporter
+  improvement is unproven. No full conversion retry or desktop interaction.
 - **NMT direct XA playback committed:** `94114081` keeps exact `2d7a0304`.
   GUI playback uses selected original encoded sectors, then existing Windows-first,
   optional FFmpeg and bounded application decoding. Shared retains the player,
@@ -88,7 +103,7 @@ These are local source/pin observations, not fresh acceptance of each consumer.
 | Consumer | Implementation checkpoint and exact Shared pin | Remaining gates |
 | --- | --- | --- |
 | AWE | `60da120c37aabc4e1b657e809068afe482e74303` / `af51f8d6241dc066c89645387cc69762baa675cb`; nine destinations have applicable common adoption. | Deferred native interaction, additional verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
-| Neversoft | `88c2d65539842f13d2361e82ca076b7b7c634461` / `8e7fe705633ae390a5d8cc657ba3fdddcb800bf8`; runtime `b62a86a1` removes XA kernel scratch allocations; mobile test checkpoint committed. Preserve remaining inherited staged/deleted/research files. | Native interaction, remaining codec/buffering and game rendering semantics; licensing, quality and platform readiness. |
+| Neversoft | `fbebabf7747ac4deef6222e6db2a87655a4cb4fe` / `8e7fe705633ae390a5d8cc657ba3fdddcb800bf8`; runtime `e7b0ce62` bounds malformed STR scratch preparation; mobile/GBC test checkpoints committed. Preserve remaining inherited staged/deleted/research files. | Native interaction, remaining codec/buffering and game rendering semantics; licensing, quality and platform readiness. |
 | Oregon Trail | Runtime `026b58aaa751f7df53bbfd66148473b32367739c` / `d7080cceff754bc0c04a9a83447a235b52aa6022`; source/check/browser/media/document/job adoption and streamed bank preparation. | Native acceptance; whole DLS/decoded-bank allocations, synchronous boundaries, replay seek, lazy original paths and quality/platform readiness. |
 | Bethesda | Last peer-published checkpoint `9314db76` / `206d7629`, October13 06:50; picker and earlier Foundation adoption committed. | Peer-owned cycle13 and shutdown work, richer shared/domain adoption, native checks and program gates. This is the mailbox checkpoint, not a new survey of its working tree. |
 
@@ -108,8 +123,8 @@ preserves prior bank/meta; retry succeeds. Complete DLS/model allocations, cache
 lock waiting and separate SF2/meta publication remain limitations.
 [Receipt](docs/validation/otv-dls-cancellation-20261013.json).
 
-All Foundation build/test/probe jobs from these components are terminal and
-implementation claims are released. Closed logs are compressed. Existing diagnostics remain quality debt;
+Completed consumer jobs are terminal and their implementation claims are released.
+Its AWE adoption and reduced check remain active as listed above. Closed logs are compressed. Existing diagnostics remain quality debt;
 ImageSharp remains3.1.12 under the owner's no-upgrade decision.
 
 ## Remaining program work

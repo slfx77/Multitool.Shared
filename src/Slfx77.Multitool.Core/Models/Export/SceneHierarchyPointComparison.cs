@@ -528,7 +528,11 @@ internal sealed class SceneHierarchyPointComparison
         var parentReference = _parent?._destinationReference ?? _output?.IdealSourceTransform;
         if (parentReference is null) localDifference.CopyTo(difference);
         else if (!TransformPoint(localDifference, parentReference, difference)) return false;
-        else RefineNativeProjectedDifference(frame, point, nativeLocal, parentReference, difference, token);
+        else
+        {
+            RefineNativeProjectedDifference(frame, point, nativeLocal, parentReference, difference, token);
+            RefineNativeCenteredDifference(frame, point, nativeLocal, parentReference, localDifference, difference, token);
+        }
         for (var axis = 0; axis < 3; axis++)
         {
             var rounding = 0d;
@@ -658,6 +662,158 @@ internal sealed class SceneHierarchyPointComparison
         }
         token.ThrowIfCancellationRequested();
         completed.CopyTo(difference);
+    }
+
+    /// <summary>Preserves shared point and parent coefficients by centering a complete projected native defect.</summary>
+    /// <param name="frame">The admitted source frame behind the actual native local coefficients.</param>
+    /// <param name="point">Four descendant coefficients with exact homogeneous one.</param>
+    /// <param name="nativeLocal">Sixteen admitted actual stored native local coefficients.</param>
+    /// <param name="parentReference">The qualified parent whose linear part maps the local defect into final axes.</param>
+    /// <param name="localDifference">The completed enclosure E = p*(L-N), including local translation.</param>
+    /// <param name="difference">The completed mapped defect, including any prior independent-image intersection.</param>
+    /// <param name="token">Cancels before arithmetic, the native query and atomic four-lane publication.</param>
+    /// <remarks>For finite chosen centers p0 and C0, dp = p-p0 and dC = C-C0 give the exact identity
+    /// p*(L-N)*C = (p0*L-p0*N)*C0 + dp*(L-N)*C0 + E*dC. Only the first term subtracts full images;
+    /// its native image retains quaternion dependence at constant point and parent coefficients. The remainders
+    /// retain the original coefficient-wise defect and completed E, so common point and parent uncertainty is
+    /// not charged independently to the full written and native images. No time correlation is assumed.
+    /// The homogeneous point remainder is zero; parent translation cancels, while native local translation
+    /// remains in the center and E. Original world-operation losses stay outside this exact-real identity.
+    /// Every lane must be finite and intersect the completed bound before any lane is replaced. Exact point
+    /// and parent coefficients reuse the preceding projected query without a duplicate native contraction.</remarks>
+    private void RefineNativeCenteredDifference(SceneGranny2FrameBounds frame, ReadOnlySpan<Bound> point,
+        ReadOnlySpan<Bound> nativeLocal, SceneAffineMatrixEnvelope parentReference, ReadOnlySpan<Bound> localDifference,
+        Span<Bound> difference, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (BitConverter.DoubleToInt64Bits(point[3].Low) != BitConverter.DoubleToInt64Bits(1d) ||
+            BitConverter.DoubleToInt64Bits(point[3].High) != BitConverter.DoubleToInt64Bits(1d) || !Finite(difference[3])) return;
+        Span<Bound> pointCenter = stackalloc Bound[4];
+        Span<Bound> pointRemainder = stackalloc Bound[3];
+        if (!TryCenterNativeCoefficients(point[..3], pointCenter[..3], pointRemainder, out var exactPoint)) return;
+        pointCenter[3] = Bound.Exact(1);
+        Span<Bound> projection = stackalloc Bound[9];
+        Span<Bound> projectionCenter = stackalloc Bound[9];
+        Span<Bound> projectionRemainder = stackalloc Bound[9];
+        for (var row = 0; row < 3; row++)
+            for (var axis = 0; axis < 3; axis++) projection[row * 3 + axis] = parentReference.Components[row * 4 + axis];
+        Span<Bound> centeredDifference = stackalloc Bound[3];
+        if (!TryCenterNativeCoefficients(projection, projectionCenter, projectionRemainder, out var exactProjection) ||
+            (exactPoint && exactProjection)) return;
+        if (!TryCenteredNativeProjection(frame, pointCenter, nativeLocal, projectionCenter, centeredDifference, token)) return;
+        Span<Bound> localRemainder = stackalloc Bound[3];
+        if (!TryNativeLinearRemainder(pointRemainder, nativeLocal, localRemainder)) return;
+        Span<Bound> completed = stackalloc Bound[4];
+        for (var axis = 0; axis < 3; axis++)
+        {
+            var candidate = centeredDifference[axis];
+            for (var row = 0; row < 3; row++)
+                candidate += localRemainder[row] * projectionCenter[row * 3 + axis] +
+                    localDifference[row] * projectionRemainder[row * 3 + axis];
+            if (!Finite(candidate) || !Finite(difference[axis])) return;
+            var low = Math.Max(difference[axis].Low, candidate.Low);
+            var high = Math.Min(difference[axis].High, candidate.High);
+            if (low > high) return;
+            completed[axis] = Bound.FromBounds(low, high);
+        }
+        completed[3] = difference[3];
+        token.ThrowIfCancellationRequested();
+        completed.CopyTo(difference);
+    }
+
+    /// <summary>Splits three or nine finite independent coefficients into fixed constants and outward remainders.</summary>
+    /// <param name="values">The original point or linear-projection intervals.</param>
+    /// <param name="centers">Separate scratch receiving finite binary64 constants.</param>
+    /// <param name="remainders">Separate scratch enclosing each original value minus its chosen constant.</param>
+    /// <param name="allExact">Whether every successfully split interval had bit-identical endpoints.</param>
+    /// <returns>Whether all private coefficients completed finitely.</returns>
+    /// <remarks>The chosen center need not equal an exact source value. Bit-identical endpoints retain an exact zero
+    /// remainder; halving before addition avoids overflowing a finite midpoint.</remarks>
+    private static bool TryCenterNativeCoefficients(ReadOnlySpan<Bound> values, Span<Bound> centers,
+        Span<Bound> remainders, out bool allExact)
+    {
+        allExact = true;
+        for (var lane = 0; lane < values.Length; lane++)
+        {
+            var value = values[lane];
+            if (!Finite(value)) return false;
+            var exact = BitConverter.DoubleToInt64Bits(value.Low) == BitConverter.DoubleToInt64Bits(value.High);
+            allExact &= exact;
+            var center = Bound.Exact(exact ? value.Low : value.Low * .5 + value.High * .5);
+            var remainder = exact ? Bound.Exact(0) : value - center;
+            if (!Finite(center) || !Finite(remainder)) return false;
+            centers[lane] = center;
+            remainders[lane] = remainder;
+        }
+        return true;
+    }
+
+    /// <summary>Contracts the signed written-minus-native image at fixed point and parent-linear centers.</summary>
+    /// <param name="frame">The admitted frame supplying native quaternion and normalization evidence.</param>
+    /// <param name="point">Four constant point lanes, including exact homogeneous one.</param>
+    /// <param name="nativeLocal">Sixteen actual stored native local coefficient enclosures.</param>
+    /// <param name="projection">Nine constant row-major parent-linear coefficients.</param>
+    /// <param name="difference">Three private scratch lanes receiving the complete centered defect.</param>
+    /// <param name="token">Cancels the existing native projected query.</param>
+    /// <returns>Whether all centered images and their signed difference completed finitely.</returns>
+    private bool TryCenteredNativeProjection(SceneGranny2FrameBounds frame, ReadOnlySpan<Bound> point,
+        ReadOnlySpan<Bound> nativeLocal, ReadOnlySpan<Bound> projection, Span<Bound> difference, CancellationToken token)
+    {
+        Span<Bound> nativePoint = stackalloc Bound[3];
+        for (var axis = 0; axis < 3; axis++)
+        {
+            var value = nativeLocal[12 + axis];
+            for (var row = 0; row < 3; row++) value += point[row] * nativeLocal[row * 4 + axis];
+            if (!Finite(value)) return false;
+            nativePoint[axis] = value;
+        }
+        Span<Bound> projectedNative = stackalloc Bound[3];
+        if (!TryNativeLinearProjection(nativePoint, projection, projectedNative) ||
+            !SceneGranny2SsePointImages.TryContractProjected(frame, point[..3], projection, projectedNative, token)) return false;
+        Span<Bound> writtenPoint = stackalloc Bound[4];
+        if (!TransformPoint(point, _sourceLocal, writtenPoint) ||
+            !TryNativeLinearProjection(writtenPoint, projection, difference)) return false;
+        for (var axis = 0; axis < 3; axis++)
+        {
+            difference[axis] -= projectedNative[axis];
+            if (!Finite(difference[axis])) return false;
+        }
+        return true;
+    }
+
+    /// <summary>Contracts the point remainder against the original written-minus-native linear coefficients.</summary>
+    /// <param name="pointRemainder">Three point offsets whose homogeneous lane is structurally zero.</param>
+    /// <param name="nativeLocal">Sixteen admitted native coefficients; translation is excluded by the zero homogeneous lane.</param>
+    /// <param name="result">Three private scratch lanes receiving dp*(L-N).</param>
+    /// <returns>Whether every complete local remainder is finite.</returns>
+    private bool TryNativeLinearRemainder(ReadOnlySpan<Bound> pointRemainder, ReadOnlySpan<Bound> nativeLocal, Span<Bound> result)
+    {
+        for (var axis = 0; axis < 3; axis++)
+        {
+            var sum = Bound.Exact(0);
+            for (var row = 0; row < 3; row++)
+                sum += pointRemainder[row] * (_sourceLocal.Components[row * 4 + axis] - nativeLocal[row * 4 + axis]);
+            if (!Finite(sum)) return false;
+            result[axis] = sum;
+        }
+        return true;
+    }
+
+    /// <summary>Maps three private exact-real lanes through a fixed-size parent-linear enclosure.</summary>
+    /// <param name="point">At least three spatial lanes; any homogeneous lane is excluded.</param>
+    /// <param name="projection">Nine row-major linear coefficients, with no parent translation.</param>
+    /// <param name="result">Three separate scratch lanes; partial results are discarded on failure.</param>
+    /// <returns>Whether all three projected dots completed finitely.</returns>
+    private static bool TryNativeLinearProjection(ReadOnlySpan<Bound> point, ReadOnlySpan<Bound> projection, Span<Bound> result)
+    {
+        for (var axis = 0; axis < 3; axis++)
+        {
+            var sum = Bound.Exact(0);
+            for (var row = 0; row < 3; row++) sum += point[row] * projection[row * 3 + axis];
+            if (!Finite(sum)) return false;
+            result[axis] = sum;
+        }
+        return true;
     }
 
     /// <summary>Rejects nonfinite or unordered optional exact-real coefficient images.</summary>

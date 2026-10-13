@@ -128,6 +128,15 @@ public sealed class SceneGranny2LocalDefectComparisonTests
             Assert.True(errors[1] < independentlyMappedFloor,
                 $"Projected Y: complete bound {errors[1]:R}, independent-axis floor {independentlyMappedFloor:R}.");
         }
+        else
+        {
+            // Independently mapping the old signed Y/Z boxes can choose low W for Y and high W for Z.
+            // Their positive endpoints alone cost this floor at maximum x and shear, before any rounding.
+            // The centered defect must improve the complete bound despite both independent input ranges.
+            var independentlyMappedFloor = mismatch + point[0].High * ((.5 - low) + shear.High * (high - .5));
+            Assert.True(errors[1] < independentlyMappedFloor,
+                $"Interval projected Y: complete bound {errors[1]:R}, independent-axis floor {independentlyMappedFloor:R}.");
+        }
         for (var axis = 0; axis < 3; axis++) Assert.InRange(errors[axis], 0, original[axis]);
         foreach (var x in Samples(point[0]))
             foreach (var coefficient in Samples(shear))
@@ -140,7 +149,7 @@ public sealed class SceneGranny2LocalDefectComparisonTests
                     var sample = Frame(translation, new Quaternion(.5f, .5f, .5f, w), precision);
                     var source = Map(Apply(samplePoint, sample.ComposeWorld(Matrix4x4.Identity, token)), sampleOutput);
                     for (var axis = 0; axis < 3; axis++) Assert.InRange(Math.Abs(destination[axis] - source[axis]), 0, errors[axis]);
-                    if (!intervalInputs && BitConverter.SingleToInt32Bits(w) == BitConverter.SingleToInt32Bits(.5f))
+                    if (BitConverter.SingleToInt32Bits(w) == BitConverter.SingleToInt32Bits(.5f))
                         Assert.Equal(mismatch, Math.Abs(destination[1] - source[1]));
                 }
             }

@@ -3953,6 +3953,8 @@ NMT 388e15b2 extends the same captured-handle route to PRE, Compressed PRE, PKR,
 
 NMT 2c045137 adopts exact Shared 2f7d09ae for all five remaining output-folder footers, joining Scripts. Actual Shared controls own editing, picking, validation and localization; default/manual policies and captured jobs remain in adapters. Bitmap legacy IDs are preserved. Canonical WinUI and all-reference Windows builds and post-build WinUI reviews pass; nine inherited Video diagnostics remain, none introduced. Native interaction stays queued. [Receipt](validation/nmt-output-folders-20261012.json).
 
+NMT 993566a1 retains exact Shared 2f7d09ae and integrates bounded SDAT browsing/extraction through existing source owners, stream readers and staged output. NDS/CUT reuse the unchanged admission loop. Full portable/test/Windows and 132 affected cases/34 new pass, including one bounded original metadata fixture. No introduced diagnostics; native/global acceptance remains open. [Receipt](validation/nmt-sdat-streaming-20261012.json).
+
 | Destination | Shared implementation and consumer integration | Remaining implementation | Acceptance |
 | --- | --- | --- | --- |
 | Shell / Settings | Existing shell, sources, pickers, localization, session panels and window progress | Remaining domain strings; no additional generic shell owner identified | Live language/themes/DPI, pending pickers, reentry and shutdown remain open |

@@ -9,22 +9,22 @@ shared-layout increment; this does not declare its application pass complete.
 
 ## Current source and next action
 
-Primary NMT `2c045137` adopts exact clean Shared `2f7d09ae`. Audio,
-Video, Bitmap, Texture and Archive join Scripts in the actual shared output-folder
-control. Duplicated fields/labels/wide Browse are removed; editing, picking,
-validation and localization are shared. Default/manual/same-path policies,
-captured jobs, source leases, options and Bitmap legacy IDs remain intact.
-Canonical WinUI104/0 and all-reference consumer Windows1054/0 pass; post-build
-WinUI reviews are ready. Nine Video findings match the prior build,0 introduced.
-[Receipt](docs/validation/nmt-output-folders-20261012.json).
+Primary NMT `993566a1` retains exact clean Shared `2f7d09ae`. SDAT
+browsing uses one retained source handle and a common byte/stream metadata
+grammar. Extraction replaces archive/member arrays with existing bounded owned
+preparation and Shared staged copies; NDS/CUT reuse the identical admission loop.
+Names, FAT order, cursor ownership, output aliases and cancellation/partial-success
+rules stay intact. Full portable/test/Windows pass; 132 affected cases,
+34 new, including one original metadata fixture. No introduced findings;
+two unchanged CUT trimming warnings remain. [Receipt](docs/validation/nmt-sdat-streaming-20261012.json).
 
-All owned jobs are terminal and this component claim is released. Original
-staging, README,46locks and raw peer are preserved; closed logs are compressed.
-Native typed/default/picker/job/language/layout acceptance remains queued. No
-portable code, tests, corpus or GUI launch was needed for this GUI-only change.
-Next: remaining NMT common implementation and its consolidated adoption handoff,
-keeping native acceptance and advanced fidelity separate. M1-M6/TB1-TB6 and wider
-quality/licensing/platform/release obligations stay open; BMT reservation remains.
+All component jobs are terminal and its claim is released. Original staging,
+README,46locks and raw peer are preserved; logs are compressed. No GUI launch,
+full soundtrack sweep or Shared pin change. The previous output-folder adoption
+remains committed at `2c045137`; its native acceptance is pending.
+Next: remaining NMT common implementation and consolidated adoption handoff.
+Deferred GUI/fidelity/quality/licensing/platform/release and M1-M6/TB1-TB6 stay
+open; BMT reservation remains unchanged.
 
 Primary NMT `4b18e0d2` retains exact clean Shared `4c75810f`. NDS listing and
 extraction use bounded reads and one byte/stream metadata grammar, without ROM

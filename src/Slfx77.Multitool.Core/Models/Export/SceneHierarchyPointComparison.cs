@@ -439,7 +439,8 @@ internal sealed class SceneHierarchyPointComparison
                 !ReferenceEquals(cursor._parent._sourceDocumentWorld, pose.WorldMatrices[parent])) return false;
             if (!cursor._destinationLocalRoundoff ||
                 !SceneGranny2WorldPointImages.TryPrepareLocal(pose, node, nativeLocal, nativeRoundoff, token)) break;
-            if (!cursor.AccumulateNative(current, nativeLocal, nativeRoundoff, prefix, prefixDiagnostics, step) ||
+            if (!cursor.AccumulateNative(current, nativeLocal, nativeRoundoff, prefix, prefixDiagnostics, step,
+                    pose.NativeFrames[node]!, token) ||
                 !TransformPoint(current, cursor._sourceLocal, next)) break;
             if (parent < 0)
             {
@@ -482,10 +483,15 @@ internal sealed class SceneHierarchyPointComparison
     /// <param name="prefix">Private accumulated complete local-defect magnitudes and execution losses.</param>
     /// <param name="diagnostics">Private running execution-loss attribution.</param>
     /// <param name="step">The current original ancestor depth.</param>
+    /// <param name="frame">The same source owner's admitted frame used to prepare the native local coefficients.</param>
+    /// <param name="token">Cancels optional point contraction before any completed result is published.</param>
     /// <returns>Whether every updated private axis remains finite.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
+        "The exact admitted native frame and cancellation token accompany the existing explicit proof and diagnostic spans.")]
     private bool AccumulateNative(ReadOnlySpan<Bound> point, ReadOnlySpan<Bound> nativeLocal,
         ReadOnlySpan<double> nativeRoundoff, Span<double> prefix,
-        Span<SceneHierarchyPointAxisAttribution> diagnostics, int step)
+        Span<SceneHierarchyPointAxisAttribution> diagnostics, int step, SceneGranny2FrameBounds frame,
+        CancellationToken token)
     {
         Span<Bound> localDifference = stackalloc Bound[4];
         Span<Bound> difference = stackalloc Bound[4];
@@ -502,6 +508,7 @@ internal sealed class SceneHierarchyPointComparison
             if (!Finite(sum)) return false;
             localDifference[axis] = sum;
         }
+        RefineNativeLocalDifference(frame, point, nativeLocal, localDifference, token);
         var parentReference = _parent?._destinationReference ?? _output?.IdealSourceTransform;
         if (parentReference is null) localDifference.CopyTo(difference);
         else if (!TransformPoint(localDifference, parentReference, difference)) return false;
@@ -533,6 +540,49 @@ internal sealed class SceneHierarchyPointComparison
             };
         }
         return true;
+    }
+
+    /// <summary>Intersects a completed local defect with the difference of complete written and correlated native point images.</summary>
+    /// <param name="frame">The unchanged admitted source frame that supplied the native stored basis and translation.</param>
+    /// <param name="point">Four exact-real descendant coefficients with homogeneous one.</param>
+    /// <param name="nativeLocal">Sixteen already admitted actual stored native local coefficients.</param>
+    /// <param name="localDifference">The complete original q*(L-N) image; its homogeneous zero remains unchanged.</param>
+    /// <param name="token">Cancels before arithmetic, native contraction and atomic publication.</param>
+    /// <remarks>The native point proof retains quaternion and normalization dependence across basis rows.
+    /// Its image includes stored-basis uncertainty, while both original world-operation losses remain separate
+    /// in AccumulateNative. No shared source/written time relation is assumed. The old coefficient-wise defect
+    /// retains its shared-point cancellation whenever this optional image is wider or unavailable. Fixed scratch
+    /// and constant work stay within the existing ancestor visit; no point store or retained owner is introduced.</remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Exact homogeneous one is required to include the native translation once without discarding coordinate uncertainty.")]
+    private void RefineNativeLocalDifference(SceneGranny2FrameBounds frame, ReadOnlySpan<Bound> point,
+        ReadOnlySpan<Bound> nativeLocal, Span<Bound> localDifference, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (!point[3].Low.Equals(1d) || !point[3].High.Equals(1d)) return;
+        Span<Bound> nativePoint = stackalloc Bound[3];
+        for (var axis = 0; axis < nativePoint.Length; axis++)
+        {
+            var value = nativeLocal[12 + axis];
+            for (var row = 0; row < 3; row++) value += point[row] * nativeLocal[row * 4 + axis];
+            if (!Finite(value)) return;
+            nativePoint[axis] = value;
+        }
+        if (!SceneGranny2SsePointImages.TryContract(frame, point[..3], nativePoint, token)) return;
+        Span<Bound> writtenPoint = stackalloc Bound[4];
+        if (!TransformPoint(point, _sourceLocal, writtenPoint)) return;
+        Span<Bound> completed = stackalloc Bound[3];
+        for (var axis = 0; axis < completed.Length; axis++)
+        {
+            var candidate = writtenPoint[axis] - nativePoint[axis];
+            if (!Finite(candidate)) return;
+            var low = Math.Max(localDifference[axis].Low, candidate.Low);
+            var high = Math.Min(localDifference[axis].High, candidate.High);
+            if (low > high) return;
+            completed[axis] = Bound.FromBounds(low, high);
+        }
+        token.ThrowIfCancellationRequested();
+        completed.CopyTo(localDifference);
     }
 
     /// <summary>Rejects nonfinite or unordered optional exact-real coefficient images.</summary>

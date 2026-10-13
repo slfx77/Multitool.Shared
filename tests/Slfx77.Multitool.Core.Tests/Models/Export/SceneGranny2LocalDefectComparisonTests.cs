@@ -13,6 +13,66 @@ public sealed class SceneGranny2LocalDefectComparisonTests
 {
     private static readonly Matrix4x4 IdealOutput = Matrix4x4.CreateScale(2, -.5f, 1.5f);
     private static readonly int[] Slots = [0, 0, 0, 0];
+    private static readonly int[] RootParent = [-1];
+
+    /// <summary>A complete hierarchy comparison retains quaternion cancellation while enclosing every stored scalar-component sample.</summary>
+    /// <param name="precision">The original native PC24 or PC53 frame policy.</param>
+    [Theory]
+    [InlineData(SceneGranny2Precision.Pc24)]
+    [InlineData(SceneGranny2Precision.Pc53)]
+    public void NativeQuaternionPointImageImprovesCompleteHierarchyBound(SceneGranny2Precision precision)
+    {
+        var token = TestContext.Current.CancellationToken;
+        const double mismatch = 1d / 1048576;
+        var translation = new Vector3(1, -2, .25f);
+        var frame = Frame(translation, new Quaternion(.5f, .5f, .5f, .5f), precision);
+        var low = BitConverter.Int32BitsToSingle(BitConverter.SingleToInt32Bits(.5f) - 16);
+        var high = BitConverter.Int32BitsToSingle(BitConverter.SingleToInt32Bits(.5f) + 16);
+        var lanes = SceneGranny2FrameBounds.FromFrame(frame, token).Lanes.ToArray();
+        lanes[6] = Bound.FromBounds(low, high);
+        var bounds = new SceneGranny2FrameBounds(lanes, frame.Components, precision);
+        var local = SceneGranny2TransformBounds.BuildLocalComposite(bounds, token);
+        var identity = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+        var worldLanes = SceneGranny2TransformBounds.ComposeWorld(bounds, identity, token).Components.ToArray();
+        // Widen only the valid source-world enclosure so completed matrix cuts cannot hide the local improvement.
+        for (var lane = 0; lane < worldLanes.Length; lane++)
+            if ((lane & 3) != 3) worldLanes[lane] = Bound.FromBounds(worldLanes[lane].Low - 1, worldLanes[lane].High + 1);
+        var world = new SceneAffineMatrixEnvelope(worldLanes);
+        var document = new ModelDocument("granny2", "parallel native point hierarchy",
+            [new SceneDefinition("scene", [0])], [new SceneNode("root", frame)], []);
+        var pose = new SceneSourcePoseEnclosure(document, null, 0, 1, [local], [world], [], [bounds], RootParent);
+        var written = frame.ComposeWorld(Matrix4x4.Identity, token);
+        written.M41 += (float)mismatch;
+        written.M42 += (float)mismatch;
+        written.M43 += (float)mismatch;
+        var hierarchy = SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(pose.WorldMatrices,
+            [new SceneHierarchyDestinationNode(null, [SceneAffineMatrixEnvelope.FromMatrix(written)])], null, token);
+        var comparison = Assert.IsType<SceneHierarchyPointComparison>(hierarchy[0].DestinationPointComparison);
+        Bound[] point = [Bound.Exact(1), Bound.Exact(1), Bound.Exact(1), Bound.Exact(1)];
+        var errors = new double[3];
+        Assert.True(comparison.TryEnclose(point, null, errors, token));
+
+        Assert.True(comparison.TryContractNative(pose, 0, point, null, errors, [], [], token));
+
+        // Each old independent-column dot adds (.5 + w) and (.5 - w). Their unrelated
+        // endpoints alone cost high-low, before rounding; the written translation adds mismatch.
+        var coefficientOnlyFloor = (double)high - low + mismatch;
+        for (var axis = 0; axis < 3; axis++)
+            Assert.True(errors[axis] < coefficientOnlyFloor,
+                $"Axis {axis}: complete bound {errors[axis]:R}, coefficient-only floor {coefficientOnlyFloor:R}.");
+        var destination = Apply(Vector3.One, written);
+        for (var w = low; w <= high; w = MathF.BitIncrement(w))
+        {
+            var sample = Frame(translation, new Quaternion(.5f, .5f, .5f, w), precision);
+            var source = Apply(Vector3.One, sample.ComposeWorld(Matrix4x4.Identity, token));
+            for (var axis = 0; axis < 3; axis++)
+            {
+                var actual = Math.Abs(destination[axis] - source[axis]);
+                Assert.InRange(actual, 0, errors[axis]);
+                if (BitConverter.SingleToInt32Bits(w) == BitConverter.SingleToInt32Bits(.5f)) Assert.Equal(mismatch, actual);
+            }
+        }
+    }
 
     /// <summary>Shared point uncertainty cancels locally while actual nonunit native samples remain enclosed.</summary>
     /// <param name="precision">The unchanged source arithmetic policy.</param>

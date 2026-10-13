@@ -6,12 +6,19 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
-- **Reporter export fidelity:** implementing optional native point correlation inside
-  `SceneHierarchyPointComparison.cs`, with focused tests in
-  `SceneGranny2LocalDefectComparisonTests.cs`. Reuse the existing SSE point helper;
-  preserve original source ownership, rounding, limits and fallback. The October 7
-  bound of 0.000554290153025817 exceeds 0.0005 at its recorded source, not a fresh
-  current-head result. Reduced-window verification follows the focused regression.
+- **Shared native point refinement completed:** `SceneHierarchyPointComparison.cs`
+  reuses the existing SSE point helper inside the local error calculation. All 66
+  affected tests pass; the two new cases reject the predecessor. Full build:
+  514 warnings, zero errors, no changed-file diagnostics. Source ownership,
+  rounding charges, tolerances and work limits remain unchanged.
+  [Receipt](docs/validation/native-local-point-20261013.json).
+- **Reporter export fidelity remains open:** the retained node 33 diagnostic
+  reproduced the original local interval bits but showed zero improvement from
+  the stored-quaternion branch. It lacks the original raw-normalization evidence
+  and cannot establish complete-window behavior. Next prepare a current source-
+  bound reduced window with the original 116 key times, then measure its bound
+  before any full conversion retry. The historical October 7 bound remains
+  0.000554290153025817 against 0.0005; no new full-window result is claimed.
 - **Shared animation regression repaired:** all 20 affected cases pass on the
   current Full portable build (683 warnings, zero errors). The test now checks the
   exact identity-child reset, complete parent timeline and equivalent transforms;

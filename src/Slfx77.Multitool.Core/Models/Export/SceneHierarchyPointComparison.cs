@@ -528,6 +528,7 @@ internal sealed class SceneHierarchyPointComparison
         var parentReference = _parent?._destinationReference ?? _output?.IdealSourceTransform;
         if (parentReference is null) localDifference.CopyTo(difference);
         else if (!TransformPoint(localDifference, parentReference, difference)) return false;
+        else RefineNativeProjectedDifference(frame, point, nativeLocal, parentReference, difference, token);
         for (var axis = 0; axis < 3; axis++)
         {
             var rounding = 0d;
@@ -601,6 +602,62 @@ internal sealed class SceneHierarchyPointComparison
         }
         token.ThrowIfCancellationRequested();
         completed.CopyTo(localDifference);
+    }
+
+    /// <summary>Retains quaternion correlation through the complete parent projection of a native local defect.</summary>
+    /// <param name="frame">The same admitted source frame that supplied the stored native local.</param>
+    /// <param name="point">Four descendant coefficient ranges with exact homogeneous one.</param>
+    /// <param name="nativeLocal">Sixteen already admitted native local coefficients.</param>
+    /// <param name="parentReference">The qualified source parent in final axes, or the identical ideal output root.</param>
+    /// <param name="difference">The completed mapped written-minus-native defect, with homogeneous zero.</param>
+    /// <param name="token">Cancels arithmetic and atomic publication.</param>
+    /// <remarks>Only the parent's linear part acts on a local difference. The native point retains its original
+    /// local translation, while the identical parent translation cancels algebraically before either image is
+    /// enclosed. Independent point, parent and written coefficients acquire no assumed relationship to the native
+    /// quaternion. Stored-basis losses remain inside the native point image; both world-operation losses remain
+    /// unchanged in AccumulateNative. An unavailable, nonfinite or disjoint candidate retains all completed lanes.</remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Exact homogeneous one includes the native local translation once without discarding coordinate uncertainty.")]
+    private void RefineNativeProjectedDifference(SceneGranny2FrameBounds frame, ReadOnlySpan<Bound> point,
+        ReadOnlySpan<Bound> nativeLocal, SceneAffineMatrixEnvelope parentReference, Span<Bound> difference,
+        CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (!point[3].Low.Equals(1d) || !point[3].High.Equals(1d)) return;
+        Span<Bound> nativePoint = stackalloc Bound[4];
+        Span<Bound> projectedNative = stackalloc Bound[4];
+        Span<Bound> projection = stackalloc Bound[9];
+        for (var axis = 0; axis < 3; axis++)
+        {
+            var value = nativeLocal[12 + axis];
+            for (var row = 0; row < 3; row++)
+            {
+                value += point[row] * nativeLocal[row * 4 + axis];
+                projection[row * 3 + axis] = parentReference.Components[row * 4 + axis];
+            }
+            if (!Finite(value)) return;
+            nativePoint[axis] = value;
+        }
+        nativePoint[3] = Bound.Exact(0);
+        if (!TransformPoint(nativePoint, parentReference, projectedNative) ||
+            !SceneGranny2SsePointImages.TryContractProjected(frame, point[..3], projection, projectedNative[..3], token)) return;
+        Span<Bound> writtenPoint = stackalloc Bound[4];
+        Span<Bound> projectedWritten = stackalloc Bound[4];
+        if (!TransformPoint(point, _sourceLocal, writtenPoint)) return;
+        writtenPoint[3] = Bound.Exact(0);
+        if (!TransformPoint(writtenPoint, parentReference, projectedWritten)) return;
+        Span<Bound> completed = stackalloc Bound[3];
+        for (var axis = 0; axis < 3; axis++)
+        {
+            var candidate = projectedWritten[axis] - projectedNative[axis];
+            if (!Finite(candidate)) return;
+            var low = Math.Max(difference[axis].Low, candidate.Low);
+            var high = Math.Min(difference[axis].High, candidate.High);
+            if (low > high) return;
+            completed[axis] = Bound.FromBounds(low, high);
+        }
+        token.ThrowIfCancellationRequested();
+        completed.CopyTo(difference);
     }
 
     /// <summary>Rejects nonfinite or unordered optional exact-real coefficient images.</summary>

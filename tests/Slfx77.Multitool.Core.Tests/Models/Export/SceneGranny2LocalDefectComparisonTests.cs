@@ -74,6 +74,149 @@ public sealed class SceneGranny2LocalDefectComparisonTests
         }
     }
 
+    /// <summary>A complete hierarchy retains opposite quaternion responses until after a mixed-axis output projection.</summary>
+    /// <param name="precision">The unchanged native PC24 or PC53 frame policy.</param>
+    /// <param name="intervalInputs">Varies point and output coefficients independently to check the full Cartesian enclosure.</param>
+    [Theory]
+    [InlineData(SceneGranny2Precision.Pc24, false)]
+    [InlineData(SceneGranny2Precision.Pc53, false)]
+    [InlineData(SceneGranny2Precision.Pc24, true)]
+    [InlineData(SceneGranny2Precision.Pc53, true)]
+    public void ProjectedQuaternionPointImageRetainsCrossAxisCancellation(SceneGranny2Precision precision, bool intervalInputs)
+    {
+        var token = TestContext.Current.CancellationToken;
+        const double mismatch = 1d / 1048576;
+        var translation = new Vector3(1, -2, .25f);
+        var frame = Frame(translation, new Quaternion(.5f, .5f, .5f, .5f), precision);
+        var low = BitConverter.Int32BitsToSingle(BitConverter.SingleToInt32Bits(.5f) - 16);
+        var high = BitConverter.Int32BitsToSingle(BitConverter.SingleToInt32Bits(.5f) + 16);
+        var lanes = SceneGranny2FrameBounds.FromFrame(frame, token).Lanes.ToArray();
+        lanes[6] = Bound.FromBounds(low, high);
+        var bounds = new SceneGranny2FrameBounds(lanes, frame.Components, precision);
+        var local = SceneGranny2TransformBounds.BuildLocalComposite(bounds, token);
+        var identity = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+        var worldLanes = SceneGranny2TransformBounds.ComposeWorld(bounds, identity, token).Components.ToArray();
+        // The same valid widening as the local-coordinate fixture keeps complete world cuts from hiding the defect.
+        for (var lane = 0; lane < worldLanes.Length; lane++)
+            if ((lane & 3) != 3) worldLanes[lane] = Bound.FromBounds(worldLanes[lane].Low - 1, worldLanes[lane].High + 1);
+        var world = new SceneAffineMatrixEnvelope(worldLanes);
+        var document = new ModelDocument("granny2", "projected native point hierarchy",
+            [new SceneDefinition("scene", [0])], [new SceneNode("root", frame)], []);
+        var pose = new SceneSourcePoseEnclosure(document, null, 0, 1, [local], [world], [], [bounds], RootParent);
+        var written = frame.ComposeWorld(Matrix4x4.Identity, token);
+        written.M42 += (float)mismatch;
+        var shear = intervalInputs ? Bound.FromBounds(.875, 1.125) : Bound.Exact(1);
+        var projected = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity with { M32 = 1 }).Components.ToArray();
+        projected[9] = shear;
+        var outputImage = new SceneAffineMatrixEnvelope(projected);
+        var output = new SceneHierarchyOutputTransform(outputImage, outputImage, new double[16]);
+        var hierarchy = SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(pose.WorldMatrices,
+            [new SceneHierarchyDestinationNode(null, [SceneAffineMatrixEnvelope.FromMatrix(written)])], output, token);
+        var comparison = Assert.IsType<SceneHierarchyPointComparison>(hierarchy[0].DestinationPointComparison);
+        Bound[] point = [intervalInputs ? Bound.FromBounds(.75, 1.25) : Bound.Exact(1), Bound.Exact(0), Bound.Exact(0), Bound.Exact(1)];
+        var errors = new double[3];
+        Assert.True(comparison.TryEnclose(point, output, errors, token));
+        var original = errors.ToArray();
+
+        Assert.True(comparison.TryContractNative(pose, 0, point, output, errors, [], [], token));
+
+        if (!intervalInputs)
+        {
+            // UnitX gives native Y=.5+w and Z=.5-w. Y'=Y+Z cancels w before rounding;
+            // independently boxed local axes cost high-low, plus the real written translation mismatch.
+            var independentlyMappedFloor = (double)high - low + mismatch;
+            Assert.True(errors[1] < independentlyMappedFloor,
+                $"Projected Y: complete bound {errors[1]:R}, independent-axis floor {independentlyMappedFloor:R}.");
+        }
+        for (var axis = 0; axis < 3; axis++) Assert.InRange(errors[axis], 0, original[axis]);
+        foreach (var x in Samples(point[0]))
+            foreach (var coefficient in Samples(shear))
+            {
+                var samplePoint = new Vector3(x, 0, 0);
+                var sampleOutput = Matrix4x4.Identity with { M32 = coefficient };
+                var destination = Apply(samplePoint, written * sampleOutput);
+                for (var w = low; w <= high; w = MathF.BitIncrement(w))
+                {
+                    var sample = Frame(translation, new Quaternion(.5f, .5f, .5f, w), precision);
+                    var source = Map(Apply(samplePoint, sample.ComposeWorld(Matrix4x4.Identity, token)), sampleOutput);
+                    for (var axis = 0; axis < 3; axis++) Assert.InRange(Math.Abs(destination[axis] - source[axis]), 0, errors[axis]);
+                    if (!intervalInputs && BitConverter.SingleToInt32Bits(w) == BitConverter.SingleToInt32Bits(.5f))
+                        Assert.Equal(mismatch, Math.Abs(destination[1] - source[1]));
+                }
+            }
+    }
+
+    /// <summary>A qualified normalized source remains enclosed after projection with independent point and output uncertainty.</summary>
+    /// <param name="precision">The source sampler and finalizer's original arithmetic policy.</param>
+    [Theory]
+    [InlineData(SceneGranny2Precision.Pc24)]
+    [InlineData(SceneGranny2Precision.Pc53)]
+    public void ProjectedNormalizedSourceContainsExecutedSamples(SceneGranny2Precision precision)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var z = Around(-.6787619f);
+        var w = Around(.7343584f);
+        var source = new SceneGranny2SrtCurve(SceneGrannySrt.Identity, null,
+            new SceneGrannyCurve(1, 4, [0, 1], [0, 0, (float)z.Low, (float)w.Low, 0, 0, (float)z.High, (float)w.High]),
+            null, precision, precision, token);
+        var frame = SceneGranny2SrtBounds.EncloseDefined(source, .25f, .75f, token);
+        Assert.NotNull(frame.NormalizedRotationEvidence);
+        var plain = new SceneGranny2FrameBounds(frame.Lanes, frame.Components, frame.Precision,
+            frame.RotationSigns, [], frame.SseRotationImage!.ToArray());
+        Bound[] point = [Bound.FromBounds(.75, 1.25), Bound.Exact(-.5), Bound.Exact(.25), Bound.Exact(1)];
+        var shear = Bound.FromBounds(.875, 1.125);
+        var matrix = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity with { M32 = 1 }).Components.ToArray();
+        matrix[9] = shear;
+        Bound[] projection = [matrix[0], matrix[1], matrix[2], matrix[4], matrix[5], matrix[6], matrix[8], matrix[9], matrix[10]];
+        var world = SceneGranny2TransformBounds.ComposeWorld(frame, SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity), token);
+        var nativePoint = new Bound[4];
+        var mapped = new Bound[4];
+        Assert.True(SceneHierarchyPointComparison.TransformPoint(point, world, nativePoint));
+        Assert.True(SceneHierarchyPointComparison.TransformPoint(nativePoint, new SceneAffineMatrixEnvelope(matrix), mapped));
+        var original = mapped[..3];
+        var result = original.ToArray();
+        Assert.True(SceneGranny2SsePointImages.TryContractProjected(plain, point.AsSpan(0, 3), projection, original, token));
+        Assert.True(SceneGranny2SsePointImages.TryContractProjected(frame, point.AsSpan(0, 3), projection, result, token));
+        for (var axis = 0; axis < 3; axis++)
+        {
+            Assert.True(result[axis].Low >= original[axis].Low);
+            Assert.True(result[axis].High <= original[axis].High);
+        }
+        foreach (var time in Samples(Bound.FromBounds(.25, .75)))
+            foreach (var x in Samples(point[0]))
+                foreach (var coefficient in Samples(shear))
+                {
+                    var actual = Map(Apply(new Vector3(x, -.5f, .25f), source.SampleFrame(time, token)
+                        .ComposeWorld(Matrix4x4.Identity, token)), Matrix4x4.Identity with { M32 = coefficient });
+                    for (var axis = 0; axis < 3; axis++) Assert.InRange(actual[axis], result[axis].Low, result[axis].High);
+                }
+    }
+
+    /// <summary>Invalid optional projected images and cancellation preserve every already completed result lane.</summary>
+    [Fact]
+    public void ProjectedPointFailuresRemainAtomic()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var frame = SceneGranny2FrameBounds.FromFrame(Frame(Vector3.Zero, Quaternion.Identity, SceneGranny2Precision.Pc53), token);
+        Bound[] point = [Bound.Exact(1), Bound.Exact(0), Bound.Exact(0)];
+        Bound[] projection = [Bound.Exact(1), Bound.Exact(0), Bound.Exact(0),
+            Bound.Exact(0), Bound.Exact(1), Bound.Exact(0), Bound.Exact(0), Bound.Exact(1), Bound.Exact(1)];
+        Bound[] disjoint = [Bound.FromBounds(-100, 100), Bound.FromBounds(-100, 100), Bound.Exact(1000)];
+        var before = disjoint.ToArray();
+        Assert.False(SceneGranny2SsePointImages.TryContractProjected(frame, point, projection, disjoint, token));
+        Assert.Equal(before, disjoint);
+        projection[0] = Bound.Exact(double.NaN);
+        Assert.False(SceneGranny2SsePointImages.TryContractProjected(frame, point, projection, disjoint, token));
+        Assert.Equal(before, disjoint);
+        Assert.Throws<ArgumentException>(() => SceneGranny2SsePointImages.TryContractProjected(frame,
+            point, new Bound[8], disjoint, token));
+        var canceled = new CancellationToken(true);
+        var failure = Assert.Throws<OperationCanceledException>(() => SceneGranny2SsePointImages.TryContractProjected(frame,
+            point, projection, disjoint, canceled));
+        Assert.Equal(canceled, failure.CancellationToken);
+        Assert.Equal(before, disjoint);
+    }
+
     /// <summary>Shared point uncertainty cancels locally while actual nonunit native samples remain enclosed.</summary>
     /// <param name="precision">The unchanged source arithmetic policy.</param>
     [Theory]

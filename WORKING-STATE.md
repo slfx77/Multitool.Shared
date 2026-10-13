@@ -13,8 +13,11 @@ are separate; no milestone is accepted across all four applications.
   550/Windows 254 warnings, zero final errors and no introduced scoped findings.
   The original reduced Reporter window remains BITWISE UNCHANGED at
   `0.0005242160845453473`, above `0.0005`; no full conversion was rerun. Next is
-  one bounded diagnostic distinguishing absent evidence from a nonwinning
-  contraction, before another production change.
+  bounded two-factor implementation: the diagnostic proves all six visited
+  edges have two animated, enriched factors, but the comparison admits only
+  one. The Core candidate will retain both factors for optional refinement without
+  changing existing factor/world roundoff. This candidate is not yet compiled
+  or accepted. [Attribution](docs/validation/reporter-written-point-attribution-20261013.json).
   [Shared receipt](docs/validation/written-trs-point-evidence-20261013.json),
   [AWE receipt](docs/validation/awe-written-trs-point-adoption-20261013.json),
   [Reporter outcome](docs/validation/reporter-written-trs-point-20261013.json).
@@ -39,9 +42,10 @@ are separate; no milestone is accepted across all four applications.
   cleanup across UI/CLI cancellation and ordinary per-archive errors before
   forwarding tokens through physical CUT/NDS/SDAT snapshot preparation. Preserve
   successful outputs, parser-first borrowed APIs and existing CLI exit behavior.
-  AWE adoption is committed; the bounded Reporter diagnostic briefly owns the
-  serialized slot. Recursive Unpack source preparation proceeds independently
-  with no acceptance claim.
+  Eleven scoped source/test/doc paths are frozen after independent review;
+  a queued-Cancel owner race was corrected before qualification. Full locked
+  portable tests and Windows compilation are next; no native acceptance is
+  claimed. NMT owns the serialized build slot while Shared source work proceeds.
 
 - **NMT catalog disposal and live scan captions are committed:** disposal
   `029d7725`, localization `7d5dd3ba`, exact Shared `8e7fe705`. The
@@ -150,7 +154,7 @@ OTV [SF2 streaming](docs/validation/otv-sf2-streaming-20261013.json) and
 The [OTV handoff](../OTWINRe/docs/foundation-workspace-adoption-20261012.md)
 retains its remaining native batch and processing limitations.
 
-AWE, Shared, NMT catalog/scan-localization and OTV staging qualification jobs are terminal; OTV staging retirement is committed at `1c26f06a`, NMT catalog disposal at `029d7725` and live scan captions at `7d5dd3ba`.
+The preceding AWE/Shared and NMT/OTV qualification jobs are terminal. The current recursive NMT Unpack qualification owns the build slot; two-factor Shared code is being prepared separately.
 Closed logs are compressed, except the
 small portable log required by the current Reporter provenance chain. No payload
 copies, GUI, WSL or publication occurred. ImageSharp remains 3.1.12 under the

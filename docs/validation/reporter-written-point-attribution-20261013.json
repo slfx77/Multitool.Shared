@@ -1,0 +1,268 @@
+{
+  "recordedUtc": "2026-10-13T23:49:00.525159+00:00",
+  "scope": "One original Reporter window and point, six edges; diagnostic only, no conversion rerun or production build.",
+  "applicationCommit": "ec686b7d4088890ef4093bcadf88c104107f36f5",
+  "sharedCommit": "c5e1f03797dfad08271d2d121a4618f0b915174b",
+  "passed": true,
+  "conversionAccepted": false,
+  "positionBound": 0.0005242160845453473,
+  "threshold": 0.0005,
+  "elapsedSeconds": 4.7370046,
+  "peakWorkingSetBytes": 105230336,
+  "cause": "All six destination edges have two enriched animated factors. The comparison admits written point evidence only for a single factor, so neither projected path invokes written contraction. This establishes absent comparison evidence, not proof that a two-factor contraction will improve the bound.",
+  "edges": [
+    {
+      "sourceNode": 34,
+      "name": "Bip01 R Forearm",
+      "factorCount": 2,
+      "comparisonHasPointEvidence": false,
+      "factors": [
+        {
+          "writtenNode": 68,
+          "name": "Bip01 R Forearm",
+          "trackCount": 1,
+          "trackProperties": [
+            "Rotation"
+          ],
+          "hasTrsRest": true,
+          "staticRestOwner": false,
+          "completedIsStaticRest": false,
+          "completedHasPointEvidence": true,
+          "comparisonSharesEvidence": false
+        },
+        {
+          "writtenNode": 69,
+          "name": "multitool affine/34",
+          "trackCount": 3,
+          "trackProperties": [
+            "Rotation",
+            "Scale",
+            "Translation"
+          ],
+          "hasTrsRest": true,
+          "staticRestOwner": false,
+          "completedIsStaticRest": false,
+          "completedHasPointEvidence": true,
+          "comparisonSharesEvidence": false
+        }
+      ],
+      "rotation": null,
+      "translation": null,
+      "scale": null,
+      "matrixErrors": null
+    },
+    {
+      "sourceNode": 33,
+      "name": "Bip01 R UpperArm",
+      "factorCount": 2,
+      "comparisonHasPointEvidence": false,
+      "factors": [
+        {
+          "writtenNode": 66,
+          "name": "Bip01 R UpperArm",
+          "trackCount": 1,
+          "trackProperties": [
+            "Rotation"
+          ],
+          "hasTrsRest": true,
+          "staticRestOwner": false,
+          "completedIsStaticRest": false,
+          "completedHasPointEvidence": true,
+          "comparisonSharesEvidence": false
+        },
+        {
+          "writtenNode": 67,
+          "name": "multitool affine/33",
+          "trackCount": 3,
+          "trackProperties": [
+            "Rotation",
+            "Scale",
+            "Translation"
+          ],
+          "hasTrsRest": true,
+          "staticRestOwner": false,
+          "completedIsStaticRest": false,
+          "completedHasPointEvidence": true,
+          "comparisonSharesEvidence": false
+        }
+      ],
+      "rotation": null,
+      "translation": null,
+      "scale": null,
+      "matrixErrors": null
+    },
+    {
+      "sourceNode": 32,
+      "name": "Bip01 R Clavicle",
+      "factorCount": 2,
+      "comparisonHasPointEvidence": false,
+      "factors": [
+        {
+          "writtenNode": 64,
+          "name": "Bip01 R Clavicle",
+          "trackCount": 1,
+          "trackProperties": [
+            "Rotation"
+          ],
+          "hasTrsRest": true,
+          "staticRestOwner": false,
+          "completedIsStaticRest": false,
+          "completedHasPointEvidence": true,
+          "comparisonSharesEvidence": false
+        },
+        {
+          "writtenNode": 65,
+          "name": "multitool affine/32",
+          "trackCount": 3,
+          "trackProperties": [
+            "Rotation",
+            "Scale",
+            "Translation"
+          ],
+          "hasTrsRest": true,
+          "staticRestOwner": false,
+          "completedIsStaticRest": false,
+          "completedHasPointEvidence": true,
+          "comparisonSharesEvidence": false
+        }
+      ],
+      "rotation": null,
+      "translation": null,
+      "scale": null,
+      "matrixErrors": null
+    },
+    {
+      "sourceNode": 4,
+      "name": "Bip01 Neck",
+      "factorCount": 2,
+      "comparisonHasPointEvidence": false,
+      "factors": [
+        {
+          "writtenNode": 8,
+          "name": "Bip01 Neck",
+          "trackCount": 1,
+          "trackProperties": [
+            "Rotation"
+          ],
+          "hasTrsRest": true,
+          "staticRestOwner": false,
+          "completedIsStaticRest": false,
+          "completedHasPointEvidence": true,
+          "comparisonSharesEvidence": false
+        },
+        {
+          "writtenNode": 9,
+          "name": "multitool affine/4",
+          "trackCount": 3,
+          "trackProperties": [
+            "Rotation",
+            "Scale",
+            "Translation"
+          ],
+          "hasTrsRest": true,
+          "staticRestOwner": false,
+          "completedIsStaticRest": false,
+          "completedHasPointEvidence": true,
+          "comparisonSharesEvidence": false
+        }
+      ],
+      "rotation": null,
+      "translation": null,
+      "scale": null,
+      "matrixErrors": null
+    },
+    {
+      "sourceNode": 3,
+      "name": "Bip01 Spine1",
+      "factorCount": 2,
+      "comparisonHasPointEvidence": false,
+      "factors": [
+        {
+          "writtenNode": 6,
+          "name": "Bip01 Spine1",
+          "trackCount": 1,
+          "trackProperties": [
+            "Rotation"
+          ],
+          "hasTrsRest": true,
+          "staticRestOwner": false,
+          "completedIsStaticRest": false,
+          "completedHasPointEvidence": true,
+          "comparisonSharesEvidence": false
+        },
+        {
+          "writtenNode": 7,
+          "name": "multitool affine/3",
+          "trackCount": 3,
+          "trackProperties": [
+            "Rotation",
+            "Scale",
+            "Translation"
+          ],
+          "hasTrsRest": true,
+          "staticRestOwner": false,
+          "completedIsStaticRest": false,
+          "completedHasPointEvidence": true,
+          "comparisonSharesEvidence": false
+        }
+      ],
+      "rotation": null,
+      "translation": null,
+      "scale": null,
+      "matrixErrors": null
+    },
+    {
+      "sourceNode": 2,
+      "name": "Bip01 Spine",
+      "factorCount": 2,
+      "comparisonHasPointEvidence": false,
+      "factors": [
+        {
+          "writtenNode": 4,
+          "name": "Bip01 Spine",
+          "trackCount": 1,
+          "trackProperties": [
+            "Rotation"
+          ],
+          "hasTrsRest": true,
+          "staticRestOwner": false,
+          "completedIsStaticRest": false,
+          "completedHasPointEvidence": true,
+          "comparisonSharesEvidence": false
+        },
+        {
+          "writtenNode": 5,
+          "name": "multitool affine/2",
+          "trackCount": 3,
+          "trackProperties": [
+            "Rotation",
+            "Scale",
+            "Translation"
+          ],
+          "hasTrsRest": true,
+          "staticRestOwner": false,
+          "completedIsStaticRest": false,
+          "completedHasPointEvidence": true,
+          "comparisonSharesEvidence": false
+        }
+      ],
+      "rotation": null,
+      "translation": null,
+      "scale": null,
+      "matrixErrors": null
+    }
+  ],
+  "nextImplementation": "Preserve the existing single-factor path and add bounded two-factor projected point evidence; keep original factor/world roundoff and independent clocks.",
+  "evidence": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\written-point-attribution-1\\probe.json",
+      "bytes": 111417,
+      "sha256": "09bdb6952774be2521ff8a35f40e730b15e18f9e7e15589d160401ca45797d08"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\written-point-attribution-1\\run.json",
+      "bytes": 6322,
+      "sha256": "b4c0aed9a3598eca5cc9c488f64369d0d707ae5ee3e3df77b884192888949a2e"
+    }
+  ]
+}

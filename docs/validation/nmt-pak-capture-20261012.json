@@ -1,0 +1,112 @@
+{
+  "component": "Captured PAK main, companion and wrapped reload sources",
+  "sourceCommit": "ce25765da03f75c68a51eabe2c829659fe0b0cf1",
+  "previousCommit": "1271091ae533d9f8991d91e31142d23082c478e2",
+  "sharedPin": "2f7d09ae71113daf61503137d9f6fb747c2c5b64",
+  "sourceHashes": {
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystem.cs": "a7bc0273a62ddb09673cbc39c266da4f4a5659106983fd73a074a0ead30f5748",
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/FileArchiveFileSystem.cs": "1ba8827e88f092be460d596afad6c9cbb8159c6c4cb12090739cf49b889e2c7c",
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/BufferArchiveFileSystem.cs": "28c32cca0d401797afb7a5eec71fd70f353260d9e3c17706933420f55b4d1b57",
+    "src/NeversoftMultitool/Core/Formats/Archives/PakArchivePreparation.cs": "7eba20a1a32402d141fcd285ceda73cb9ba8856f7f5d3778649b0e40108b4d4e",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/PakCapturedFileSourceTests.cs": "5fe3cdfe1b52b6af126bc712274048113ff09869e25f5ea4f430ee15d3d8ddb5",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/PakWrappedCapturedSourceTests.cs": "711ea83dd69cf62458697dd87ad5d9ad2466af23afe88ab797260132daf0f351",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/BufferArchiveInputOwnerTests.cs": "9eae859195629eae0e064f2539fabce88023718a7d148d542113ed0da59f15a4"
+  },
+  "gates": {
+    "test-build-qualified": {
+      "exitCode": 0,
+      "seconds": 220.2037946000055,
+      "warnings": 311,
+      "errors": 0,
+      "inputsUnchanged": true,
+      "payloadAfter": {
+        "tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll": "950997b02f68f7b7f6f2eaf52b5bf033d0d1df58117a06c2f1a500e44c949ff7",
+        "src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll": "c999deee62950cab1b6d484767cf1be29b937e3ffe236c56fdef08463246eb88"
+      }
+    },
+    "focused": {
+      "exitCode": 0,
+      "seconds": 9.968618300001253,
+      "warnings": null,
+      "errors": null,
+      "inputsUnchanged": true,
+      "payloadAfter": {
+        "tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll": "950997b02f68f7b7f6f2eaf52b5bf033d0d1df58117a06c2f1a500e44c949ff7",
+        "src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll": "c999deee62950cab1b6d484767cf1be29b937e3ffe236c56fdef08463246eb88"
+      }
+    },
+    "windows": {
+      "exitCode": 0,
+      "seconds": 274.7429974000115,
+      "warnings": 308,
+      "errors": 0,
+      "inputsUnchanged": true,
+      "payloadAfter": {
+        "tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll": "950997b02f68f7b7f6f2eaf52b5bf033d0d1df58117a06c2f1a500e44c949ff7",
+        "src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll": "c999deee62950cab1b6d484767cf1be29b937e3ffe236c56fdef08463246eb88",
+        "src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll": "05e63a6fd7758ecf47a4f82a6d050ff565dc3a32c318f5a08ea81464c33a0f45",
+        "src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll": "4dc0e9771fa133980ffd4d19ac8483ad1501c64706d4811febfdcfd6031fe295"
+      }
+    }
+  },
+  "tests": {
+    "tests": 160,
+    "passed": 139,
+    "failed": 0,
+    "pending": 21,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1791857623830,
+    "stop": 1791857628055
+  },
+  "newPassingCases": 20,
+  "selectedClasses": [
+    "Core.Formats.ArchiveFs.PakCapturedFileSourceTests",
+    "Core.Formats.ArchiveFs.PakWrappedCapturedSourceTests",
+    "Core.Formats.ArchiveFs.BufferArchiveInputOwnerTests",
+    "Core.Formats.Archives.PakRetainedStreamingTests",
+    "Core.Formats.Archives.PakDeflateRetainedStreamingTests",
+    "Core.Formats.Archives.PakCompressedBrowsingStreamingTests",
+    "Core.Formats.Archives.PakArchiveTests",
+    "Core.Formats.Archives.PakArchiveXenTests",
+    "Core.Formats.Archives.PakArchiveMetadataTests",
+    "Core.Formats.Archives.PakNameCollisionTests",
+    "Core.Formats.ArchiveFs.BufferRawEntrySnapshotTests",
+    "Core.Formats.ArchiveFs.BufferPkrStreamTests",
+    "Core.Formats.ArchiveFs.FileArchiveFileSystemConstructorCleanupTests",
+    "Core.Formats.ArchiveFs.ArchiveFileStreamTests",
+    "Core.Formats.ArchiveFs.ArchiveFileSystemTryOpenValidationTests",
+    "Core.ArchiveFileSystemRetirementTests",
+    "Core.Formats.Archives.ExploreSourceLifetimeTests",
+    "CLI.RetainedPakCommandTests"
+  ],
+  "diagnostics": {
+    "introduced": 0,
+    "remainingGlobalDebt": true
+  },
+  "initialAttempts": [
+    "test-build.json",
+    "test-build-final.json",
+    "test-build-combined.json",
+    "focused-initial.json"
+  ],
+  "exceptions": [
+    "S1215 is narrowly suppressed around test-only forced collection that verifies decoded arrays are not strongly retained"
+  ],
+  "preservation": {
+    "indexes": true,
+    "readmes": true,
+    "locks": true,
+    "peer": true,
+    "pin": true,
+    "recordedPin": true,
+    "submoduleClean": true
+  },
+  "limits": [
+    "Native interaction remains pending",
+    "Local builds do not establish clean-recursive or platform publication",
+    "Explicit corpus and complete archive extraction unselected",
+    "Remaining M1-M6/TB1-TB6 work remains active"
+  ]
+}

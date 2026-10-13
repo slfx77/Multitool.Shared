@@ -3955,6 +3955,8 @@ NMT 2c045137 adopts exact Shared 2f7d09ae for all five remaining output-folder f
 
 NMT 993566a1 retains exact Shared 2f7d09ae and integrates bounded SDAT browsing/extraction through existing source owners, stream readers and staged output. NDS/CUT reuse the unchanged admission loop. Full portable/test/Windows and 132 affected cases/34 new pass, including one bounded original metadata fixture. No introduced diagnostics; native/global acceptance remains open. [Receipt](validation/nmt-sdat-streaming-20261012.json).
 
+NMT 7ae245e5 retains exact Shared2f7d09ae and captures WAD/HED and J2ME/Zodiac sources through existing readers and owners. Complete ordered HED selection and retirement-before-publication are retained; borrowed mobile inputs preserve cursor/lifetime. Full portable/test graph, Windows and 197 affected/11 new cases pass,0 introduced scoped findings. Native/global acceptance remains open. [Receipt](validation/nmt-companion-capture-20261012.json).
+
 | Destination | Shared implementation and consumer integration | Remaining implementation | Acceptance |
 | --- | --- | --- | --- |
 | Shell / Settings | Existing shell, sources, pickers, localization, session panels and window progress | Remaining domain strings; no additional generic shell owner identified | Live language/themes/DPI, pending pickers, reentry and shutdown remain open |

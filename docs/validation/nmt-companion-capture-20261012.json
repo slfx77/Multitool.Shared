@@ -1,0 +1,85 @@
+{
+  "component": "Captured WAD companions and mobile archive sources",
+  "sourceCommit": "7ae245e549171fa5c47fd8e02af5db1c7b7144a6",
+  "previousCommit": "993566a12057f4f7b0162155d83803706e83985d",
+  "sharedPin": "2f7d09ae71113daf61503137d9f6fb747c2c5b64",
+  "sourceHashes": {
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystem.cs": "377566814fe9bcb5fbf5665db45368847b85447f80cc2e1e73fe5520765c726d",
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/FileArchiveFileSystem.cs": "eb514ab2e0e5f24a0ec176b858ebf2c163206f2025a9a5beea7f4b55c8b56309",
+    "src/NeversoftMultitool/Core/Formats/Archives/RetainedArchiveCompanion.cs": "94a9f523d9e2affea1bf3e9c0cbe8dec9769dfa06e0176a1bb06fd8c39c0c7fb",
+    "src/NeversoftMultitool/Core/Formats/Archives/J2MeResourceArchive.cs": "55c27c33edf9ef40f65f0907378e834c4d233560b053cc27bff09b9c3eaf7915",
+    "src/NeversoftMultitool/Core/Formats/Archives/ZodiacArchive.cs": "1dd085ec8260259c7c037b3a87b81dd21dfd0747678b052e0734e8615b0993ab",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/WadCapturedFileSourceTests.cs": "37df8e58d1e3b1bd7108cfa997a926e50b15428993cb897f41b45e3e95c024d3",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/MobileCapturedFileSourceTests.cs": "b6ff693f84055f3a866be982be6d8ee33cdadd090bb527e2002c8d6b6f49c0a6",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/WadCompanionTestStream.cs": "af09e13d5b66690714133296f3b2bedef6578bc8f63756cf97c82ac7a4e7b7cf",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Archives/WadLanguageIndexRoutingTests.cs": "d421cd957836d1628ba2fd73a63f73bb20b92e2e98815ae7b55739522acb636f"
+  },
+  "gates": {
+    "test-build": {
+      "exitCode": 0,
+      "seconds": 416.64002019999316,
+      "warnings": 1456,
+      "errors": 0,
+      "inputsUnchanged": true
+    },
+    "test-build-routing": {
+      "exitCode": 0,
+      "seconds": 177.38074649999908,
+      "warnings": 614,
+      "errors": 0,
+      "inputsUnchanged": true
+    },
+    "focused-routing": {
+      "exitCode": 0,
+      "seconds": 11.07724589999998,
+      "warnings": null,
+      "errors": null,
+      "inputsUnchanged": true
+    },
+    "windows": {
+      "exitCode": 0,
+      "seconds": 323.5625931999966,
+      "warnings": 308,
+      "errors": 0,
+      "inputsUnchanged": true
+    }
+  },
+  "tests": {
+    "focused-routing": {
+      "tests": 204,
+      "passed": 197,
+      "failed": 0,
+      "pending": 5,
+      "skipped": 2,
+      "other": 0,
+      "suites": 1,
+      "start": 1791855233058,
+      "stop": 1791855238859
+    }
+  },
+  "newPassingCases": 11,
+  "totalPassingCases": 197,
+  "diagnostics": {
+    "introduced": 0,
+    "remainingGlobalDebt": true
+  },
+  "initialAttempts": [
+    "portable-app.json",
+    "focused.json"
+  ],
+  "review": "Root source/ownership review and unchanged-parser tests qualify the captured-source adapters",
+  "preservation": {
+    "indexes": true,
+    "readmes": true,
+    "locks": true,
+    "peer": true,
+    "pin": true,
+    "recordedPin": true,
+    "submoduleClean": true
+  },
+  "limits": [
+    "Native GUI interaction remains pending",
+    "Local builds do not establish clean-recursive or platform publication",
+    "Remaining codecs, rendering fidelity, quality/licensing and full M1-M6/TB1-TB6 remain open"
+  ]
+}

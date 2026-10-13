@@ -9,22 +9,21 @@ shared-layout increment; this does not declare its application pass complete.
 
 ## Current source and next action
 
-Primary NMT `993566a1` retains exact clean Shared `2f7d09ae`. SDAT
-browsing uses one retained source handle and a common byte/stream metadata
-grammar. Extraction replaces archive/member arrays with existing bounded owned
-preparation and Shared staged copies; NDS/CUT reuse the identical admission loop.
-Names, FAT order, cursor ownership, output aliases and cancellation/partial-success
-rules stay intact. Full portable/test/Windows pass; 132 affected cases,
-34 new, including one original metadata fixture. No introduced findings;
-two unchanged CUT trimming warnings remain. [Receipt](docs/validation/nmt-sdat-streaming-20261012.json).
+Primary NMT `7ae245e5` retains exact clean Shared `2f7d09ae`. WAD
+browsing now uses one primary and its complete ordered HED selection through
+existing parsers/owners. HED retirement completes before publication; failed
+indexes retain the primary for retry. J2ME/Zodiac join captured-source browsing
+with borrowed cursor/lifetime preserved. Full portable/test graph and Windows
+pass, 197 affected cases/11 new; no introduced scoped findings.
+[Receipt](docs/validation/nmt-companion-capture-20261012.json).
 
-All component jobs are terminal and its claim is released. Original staging,
-README,46locks and raw peer are preserved; logs are compressed. No GUI launch,
-full soundtrack sweep or Shared pin change. The previous output-folder adoption
-remains committed at `2c045137`; its native acceptance is pending.
-Next: remaining NMT common implementation and consolidated adoption handoff.
-Deferred GUI/fidelity/quality/licensing/platform/release and M1-M6/TB1-TB6 stay
-open; BMT reservation remains unchanged.
+All owned jobs are terminal and this component claim is released. Original
+staging, README,46locks and raw peer are preserved; logs are compressed. The
+previous SDAT and output-folder checkpoints remain committed at `993566a1` and
+`2c045137`. Native acceptance remains pending. Next: PAK raw/wrapped primary and
+companion capture, then remaining common integration and its consolidated handoff.
+JAMDAT, advanced fidelity, quality/licensing/platform/release and M1-M6/TB1-TB6
+remain open; BMT reservation is unchanged.
 
 Primary NMT `4b18e0d2` retains exact clean Shared `4c75810f`. NDS listing and
 extraction use bounded reads and one byte/stream metadata grammar, without ROM

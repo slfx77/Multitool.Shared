@@ -146,12 +146,19 @@ public sealed class WindowWorkflowServices : IWindowWorkflowServices
     /// <exception cref="InvalidOperationException">The call is outside the owning UI thread.</exception>
     public async Task<string?> PickFolderAsync()
     {
-        VerifyPickerThread();
-        var picker = new FolderPicker();
-        if (_suggestedStartLocation is { } startLocation)
-            picker.SuggestedStartLocation = startLocation;
-        picker.FileTypeFilter.Add("*");
-        InitializeWithWindow.Initialize(picker, _windowHandle);
+        var picker = CreateFolderPicker(_suggestedStartLocation);
+        var folder = await picker.PickSingleFolderAsync();
+        return folder?.Path;
+    }
+
+    /// <summary>Shows the stock folder picker with a starting-location suggestion for this request.</summary>
+    /// <param name="suggestedStartLocation">The native suggestion, without changing the constructor's default.</param>
+    /// <returns>The selected folder path, or null when the picker is dismissed.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The starting location is not a defined native picker location.</exception>
+    /// <exception cref="InvalidOperationException">The call is outside the owning UI thread.</exception>
+    public async Task<string?> PickFolderAsync(PickerLocationId suggestedStartLocation)
+    {
+        var picker = CreateFolderPicker(suggestedStartLocation);
         var folder = await picker.PickSingleFolderAsync();
         return folder?.Path;
     }
@@ -165,24 +172,55 @@ public sealed class WindowWorkflowServices : IWindowWorkflowServices
     /// <exception cref="InvalidOperationException">The call is outside the owning UI thread.</exception>
     public async Task<string?> PickFileAsync(IReadOnlyList<string> extensions)
     {
-        ArgumentNullException.ThrowIfNull(extensions);
-        if (extensions.Count == 0)
-            throw new ArgumentException("At least one file extension filter is required.", nameof(extensions));
-
-        VerifyPickerThread();
-        var picker = new FileOpenPicker();
-        if (_suggestedStartLocation is { } startLocation)
-            picker.SuggestedStartLocation = startLocation;
-        foreach (var extension in extensions)
-        {
-            ArgumentException.ThrowIfNullOrWhiteSpace(extension, nameof(extensions));
-            picker.FileTypeFilter.Add(extension);
-        }
-
-        InitializeWithWindow.Initialize(picker, _windowHandle);
+        var picker = CreateFilePicker(extensions, _suggestedStartLocation);
         var file = await picker.PickSingleFileAsync();
         return file?.Path;
     }
+
+    /// <summary>Shows the stock file picker with filters and a starting-location suggestion for this request.</summary>
+    /// <param name="extensions">A nonempty list of nonblank native file filters.</param>
+    /// <param name="suggestedStartLocation">The native suggestion, without changing the constructor's default.</param>
+    /// <returns>The selected file path, or null when the picker is dismissed.</returns>
+    /// <remarks>WinRT validates extension syntax. The caller retains source-opening and format-admission policy.</remarks>
+    /// <exception cref="ArgumentNullException">The filter list or a filter is null.</exception>
+    /// <exception cref="ArgumentException">The list is empty or a filter is blank.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The starting location is not a defined native picker location.</exception>
+    /// <exception cref="InvalidOperationException">The call is outside the owning UI thread.</exception>
+    public async Task<string?> PickFileAsync(IReadOnlyList<string> extensions, PickerLocationId suggestedStartLocation)
+    {
+        var picker = CreateFilePicker(extensions, suggestedStartLocation);
+        var file = await picker.PickSingleFileAsync();
+        return file?.Path;
+    }
+
+    /// <summary>Gets the multiple-file selection capability supplied by this native window owner.</summary>
+    public bool SupportsMultipleFilePicker => true;
+
+    /// <summary>Gets whether native folder and file pickers accept a starting location for each request.</summary>
+    public bool SupportsPickerStartLocation => true;
+
+    /// <summary>Shows the stock multiple-file picker using the constructor's starting-location policy.</summary>
+    /// <param name="extensions">A nonempty list of nonblank native file filters.</param>
+    /// <returns>The selected paths in native returned order, or an empty list on dismissal.</returns>
+    /// <remarks>WinRT validates extension syntax. Filters and returned selection order are preserved.</remarks>
+    /// <exception cref="ArgumentNullException">The filter list or a filter is null.</exception>
+    /// <exception cref="ArgumentException">The list is empty or a filter is blank.</exception>
+    /// <exception cref="InvalidOperationException">The call is outside the owning UI thread.</exception>
+    public Task<IReadOnlyList<string>> PickMultipleFilesAsync(IReadOnlyList<string> extensions) =>
+        PickMultipleFilesCoreAsync(extensions, _suggestedStartLocation);
+
+    /// <summary>Shows the stock multiple-file picker with filters and a request-specific starting location.</summary>
+    /// <param name="extensions">A nonempty list of nonblank native file filters.</param>
+    /// <param name="suggestedStartLocation">The native suggestion, without changing the constructor's default.</param>
+    /// <returns>The selected paths in native returned order, or an empty list on dismissal.</returns>
+    /// <remarks>WinRT validates extension syntax. Filters and returned selection order are preserved.</remarks>
+    /// <exception cref="ArgumentNullException">The filter list or a filter is null.</exception>
+    /// <exception cref="ArgumentException">The list is empty or a filter is blank.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The starting location is not a defined native picker location.</exception>
+    /// <exception cref="InvalidOperationException">The call is outside the owning UI thread.</exception>
+    public Task<IReadOnlyList<string>> PickMultipleFilesAsync(IReadOnlyList<string> extensions,
+        PickerLocationId suggestedStartLocation) =>
+        PickMultipleFilesCoreAsync(extensions, suggestedStartLocation);
 
     /// <summary>Gets the save capability supplied by this native window owner.</summary>
     public bool SupportsSaveFilePicker => true;
@@ -257,6 +295,85 @@ public sealed class WindowWorkflowServices : IWindowWorkflowServices
         ArgumentException.ThrowIfNullOrWhiteSpace(workflow);
         ArgumentNullException.ThrowIfNull(exception);
         _reportFailure(workflow, exception);
+    }
+
+    /// <summary>Creates a folder picker owned by the captured window with the existing wildcard filter.</summary>
+    /// <param name="suggestedStartLocation">The optional native suggestion; null preserves the native default.</param>
+    /// <returns>The initialized picker, ready for a single-folder request.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The supplied location is not defined.</exception>
+    /// <exception cref="InvalidOperationException">The call is outside the owning UI thread.</exception>
+    private FolderPicker CreateFolderPicker(PickerLocationId? suggestedStartLocation)
+    {
+        VerifyPickerThread();
+        VerifyPickerStartLocation(suggestedStartLocation);
+        var picker = new FolderPicker();
+        if (suggestedStartLocation is { } startLocation)
+            picker.SuggestedStartLocation = startLocation;
+        picker.FileTypeFilter.Add("*");
+        InitializeWithWindow.Initialize(picker, _windowHandle);
+        return picker;
+    }
+
+    /// <summary>Creates an owned file picker while retaining the original filter-validation precedence.</summary>
+    /// <param name="extensions">The caller's unchanged native filters, in their original order.</param>
+    /// <param name="suggestedStartLocation">The optional native suggestion; null preserves the native default.</param>
+    /// <returns>The initialized picker for either single-file or multiple-file selection.</returns>
+    /// <remarks>Null or empty collections fail before thread verification; individual filters fail afterward.</remarks>
+    /// <exception cref="ArgumentNullException">The filter list or a filter is null.</exception>
+    /// <exception cref="ArgumentException">The list is empty or a filter is blank.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The supplied location is not defined.</exception>
+    /// <exception cref="InvalidOperationException">The call is outside the owning UI thread.</exception>
+    private FileOpenPicker CreateFilePicker(IReadOnlyList<string> extensions, PickerLocationId? suggestedStartLocation)
+    {
+        ArgumentNullException.ThrowIfNull(extensions);
+        if (extensions.Count == 0)
+            throw new ArgumentException("At least one file extension filter is required.", nameof(extensions));
+
+        VerifyPickerThread();
+        VerifyPickerStartLocation(suggestedStartLocation);
+        var picker = new FileOpenPicker();
+        if (suggestedStartLocation is { } startLocation)
+            picker.SuggestedStartLocation = startLocation;
+        foreach (var extension in extensions)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(extension, nameof(extensions));
+            picker.FileTypeFilter.Add(extension);
+        }
+
+        InitializeWithWindow.Initialize(picker, _windowHandle);
+        return picker;
+    }
+
+    /// <summary>Copies the stock picker's selected paths without sorting or dropping selected files.</summary>
+    /// <param name="extensions">The caller's unchanged native extension filters.</param>
+    /// <param name="suggestedStartLocation">The constructor default or this request's native suggestion.</param>
+    /// <returns>A path list in native returned order, including an empty list on dismissal.</returns>
+    /// <exception cref="ArgumentNullException">The filter list or a filter is null.</exception>
+    /// <exception cref="ArgumentException">The list is empty or a filter is blank.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The supplied location is not defined.</exception>
+    /// <exception cref="InvalidOperationException">The call is outside the owning UI thread.</exception>
+    private async Task<IReadOnlyList<string>> PickMultipleFilesCoreAsync(IReadOnlyList<string> extensions,
+        PickerLocationId? suggestedStartLocation)
+    {
+        var picker = CreateFilePicker(extensions, suggestedStartLocation);
+        var files = await picker.PickMultipleFilesAsync();
+        if (files.Count == 0)
+            return Array.Empty<string>();
+
+        var paths = new string[files.Count];
+        for (var index = 0; index < files.Count; index++)
+            paths[index] = files[index].Path;
+        return paths;
+    }
+
+    /// <summary>Rejects undefined native starting locations while allowing an unchanged native default.</summary>
+    /// <param name="suggestedStartLocation">The optional starting-location suggestion.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The supplied location is not defined.</exception>
+    private static void VerifyPickerStartLocation(PickerLocationId? suggestedStartLocation)
+    {
+        if (suggestedStartLocation is { } startLocation && !Enum.IsDefined(startLocation))
+            throw new ArgumentOutOfRangeException(nameof(suggestedStartLocation), startLocation,
+                "The picker starting location is not defined.");
     }
 
     /// <summary>Rejects cross-thread native picker construction and invocation.</summary>

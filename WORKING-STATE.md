@@ -9,11 +9,17 @@ shared-layout increment; this does not declare its application pass complete.
 
 ## Current source and next action
 
-Active implementation: canonical Shared's `IWindowWorkflowServices.cs` and
-`WindowWorkflowServices.cs` now provide native multiple-file selection and
-per-request folder/file starting locations. The two-file candidate is frozen;
-one affected Full-analyzer WinUI build is running. Application picker adoption
-waits for the active Bethesda owner's deliberate Shared pin update.
+Shared native picker support is ready for deliberate consumer adoption:
+`IWindowWorkflowServices.cs` and `WindowWorkflowServices.cs` provide multiple-file
+selection and per-request folder/file starting locations. The affected x64
+Release WinUI build with Full analyzers passes537warnings/0errors in2m02s;
+zero introduced findings, with two original filter assertions retained. Existing
+defaults, filter ordering and captured HWND/thread ownership remain intact.
+[Receipt](docs/validation/shared-picker-requests-20261013.json). Native dialog
+interaction and application wiring remain pending. The active Bethesda owner
+adopts the exact Shared commit after its current acceptance/commit cycle; then
+Foundation can refresh the prepared Archive Browser picker wiring and use the
+same services for recovery Documents/Computer starts and multiple CSV inputs.
 
 Ready for peer acceptance: MainWindow's recovery-service wiring and Repacker,
 DMP-to-ESM and BatchMode now use Shared window status/progress at exact799ea467.

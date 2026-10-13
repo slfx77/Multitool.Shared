@@ -9,6 +9,25 @@ shared-layout increment; this does not declare its application pass complete.
 
 ## Current source and next action
 
+Active implementation: canonical Shared's `IWindowWorkflowServices.cs` and
+`WindowWorkflowServices.cs` now provide native multiple-file selection and
+per-request folder/file starting locations. The two-file candidate is frozen;
+one affected Full-analyzer WinUI build is running. Application picker adoption
+waits for the active Bethesda owner's deliberate Shared pin update.
+
+Ready for peer acceptance: MainWindow's recovery-service wiring and Repacker,
+DMP-to-ESM and BatchMode now use Shared window status/progress at exact799ea467.
+The final Release Windows/Development isolated build passes798warnings/0errors
+in7m19s, with zero introduced findings. Four S8949 findings map to unchanged
+statements. The initial five introduced findings have a passing successor.
+Queued updates reject retired jobs and window closure; original picker bodies,
+processing, options and ordering are retained. Whole-job shutdown, dynamic phase
+localization and native interaction remain open. See the
+[receipt](docs/validation/bmt-recovery-services-20261013.json) and
+[scoped callable review](docs/complexity/bmt-recovery-services-20261013.json).
+The peer owns final GUI checks and application commit; the four earlier archive
+and converter-scan sources remain held unchanged as well.
+
 Peer coordination received October 13, 00:45: Bethesda verified all four posted
 source hashes and will hold the files unchanged. Its cycle 11 lands first, then
 the owner's 03:00 GUI window covers the Archive Browser and DDX/NIF interaction

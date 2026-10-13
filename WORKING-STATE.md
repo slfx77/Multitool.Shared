@@ -12,10 +12,14 @@ are separate; no milestone is accepted across all four applications.
   pass without skips. Native interaction and complete export fidelity stay open.
   [Adoption](../AweMultitool/docs/shared-adoption-20261013.md),
   [receipt](docs/validation/awe-shared-adoption-20261013.json).
-- **NMT standalone XA conversion in progress:** bounded source/PCM conversion
-  through existing input ownership and staged output; application adapter and
-  focused compatibility tests only. Preserve supplied-payload priority, complete
-  subheader admission, channel names/order and legacy raw fallback. No pin change.
+- **NMT standalone XA conversion committed:** `d32968d9` uses bounded source/PCM
+  conversion through existing input ownership and staged output in GUI and CLI.
+  All 17 new cases pass; affected cohort 81 passed, one explicit corpus case not
+  run. Full locked portable/Windows builds pass (921/626 warnings, zero errors),
+  with no changed-file diagnostics. Exact `2d7a0304` pin and legacy byte APIs stay.
+  Discovery/channel preview buffering and native acceptance remain open.
+  [Adoption](../NeversoftMultitool/docs/xa-streaming-20261013.md),
+  [receipt](docs/validation/nmt-xa-streaming-20261013.json).
 - **Shared native point refinement completed:** `SceneHierarchyPointComparison.cs`
   reuses the existing SSE point helper inside the local error calculation. All 66
   affected tests pass; the two new cases reject the predecessor. Full build:
@@ -50,7 +54,7 @@ These are local source/pin observations, not fresh acceptance of each consumer.
 | Consumer | Implementation checkpoint and exact Shared pin | Remaining gates |
 | --- | --- | --- |
 | AWE | `09fe81880270fcaf3e89bcb8650774ee23187e0b` / `8ca4cda810833e69aeb63a541ca95ca92c9605e4`; nine destinations have applicable common adoption. | Deferred native interaction, additional verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
-| Neversoft | `631d74aef53db5a031e7f33a5951aa2f3e0b5b97` / `2d7a030488c7f160999dcb4ad1fb986488a701a2`; common handoff committed. Preserve inherited staged/deleted/research files. | Native interaction, remaining codec/buffering and game rendering semantics; licensing, quality and platform readiness. |
+| Neversoft | `d32968d99632096b1d1bbc3f300308cd297da49f` / `2d7a030488c7f160999dcb4ad1fb986488a701a2`; common handoff and standalone XA streaming committed. Preserve inherited staged/deleted/research files. | Native interaction, remaining codec/buffering and game rendering semantics; licensing, quality and platform readiness. |
 | Oregon Trail | Runtime `026b58aaa751f7df53bbfd66148473b32367739c` / `d7080cceff754bc0c04a9a83447a235b52aa6022`; source/check/browser/media/document/job adoption and streamed bank preparation. | Native acceptance; whole DLS/decoded-bank allocations, synchronous boundaries, replay seek, lazy original paths and quality/platform readiness. |
 | Bethesda | Last peer-published checkpoint `9314db76` / `206d7629`, October13 06:50; picker and earlier Foundation adoption committed. | Peer-owned cycle13 and shutdown work, richer shared/domain adoption, native checks and program gates. This is the mailbox checkpoint, not a new survey of its working tree. |
 

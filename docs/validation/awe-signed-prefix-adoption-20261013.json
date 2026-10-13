@@ -1,0 +1,91 @@
+{
+  "scope": "AWE exact signed-hierarchy Shared adoption; affected builds and model tests, no native GUI or complete animated fidelity acceptance",
+  "applicationCommit": "60da120c37aabc4e1b657e809068afe482e74303",
+  "buildApplicationCommit": "09fe81880270fcaf3e89bcb8650774ee23187e0b",
+  "applicationImplementationCommit": "01ad8c6605ddc12e8448a354b741d9374426abd8",
+  "sharedCommit": "af51f8d6241dc066c89645387cc69762baa675cb",
+  "previousSharedCommit": "8ca4cda810833e69aeb63a541ca95ca92c9605e4",
+  "applicationSourceChanged": false,
+  "dependencyLocksChanged": false,
+  "builds": [
+    {
+      "target": "tests/AweMultitool.Tests/AweMultitool.Tests.csproj",
+      "framework": "net10.0",
+      "configuration": "Release",
+      "analyzerProfile": "Full",
+      "isolated": true,
+      "maxNodes": 1,
+      "restoreLockedMode": true,
+      "warnings": 550,
+      "errors": 0,
+      "elapsed": "00:02:11.92",
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-signed-prefix-adoption-20261013\\portable-build.log",
+        "bytes": 370466,
+        "sha256": "0445cc606c1b44a6734bebcb6ef47182a8e9ca628233db09a85d419dfd4b9a35"
+      }
+    },
+    {
+      "target": "src/AweMultitool/AweMultitool.csproj",
+      "framework": "net10.0-windows10.0.26100.0",
+      "configuration": "Release",
+      "analyzerProfile": "Full",
+      "isolated": true,
+      "maxNodes": 1,
+      "restoreLockedMode": true,
+      "warnings": 254,
+      "errors": 0,
+      "elapsed": "00:02:46.54",
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-signed-prefix-adoption-20261013\\windows-build.log",
+        "bytes": 180216,
+        "sha256": "4e0d10225562284ef5a500e1b4ff544dbc830778f78024da0b6bcf26c86e861d"
+      }
+    }
+  ],
+  "tests": {
+    "summary": {
+      "tests": 8,
+      "passed": 8,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791914607791,
+      "stop": 1791914672967
+    },
+    "report": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-signed-prefix-adoption-20261013\\tests.json",
+      "bytes": 9338,
+      "sha256": "b1e43222915d6665ecda3237e846a4afaf3a12188386c9983d2f79ea567ab1a3"
+    },
+    "log": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-signed-prefix-adoption-20261013\\tests.log",
+      "bytes": 364,
+      "sha256": "2be4df55ad46daf74209f6b0c3458aaa44456ba887ee4537f8c2d804adea6d42"
+    }
+  },
+  "payloads": [
+    {
+      "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.dll",
+      "bytes": 2351104,
+      "sha256": "a02e9a9e8ce80ee886d83f9411ecde425c62f441784ad0fe5972a6a22387e774"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "bytes": 2697216,
+      "sha256": "77c80c2b3f855ca3505c31fbbc183de37ea0445107388775622460ea0ca3ce7f"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+      "bytes": 1554944,
+      "sha256": "d9f514829a91c1e2b440e6ce0a470af09089db5ab940d5a12dc044f1a6fec628"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.Tests.dll",
+      "bytes": 4710912,
+      "sha256": "465da8f21bf43db549a5bf63d2da0592049d82683a6d105e200af980dc9d5efa"
+    }
+  ]
+}

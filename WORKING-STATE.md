@@ -6,23 +6,25 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
-- **Next:** adopt canonical signed hierarchy refinement `af51f8d6` in AWE, build
-  its identified portable payload and run the existing reduced Reporter window.
-  The existing harness needs no edits; pass the new Shared commit explicitly.
-  No full conversion retry until the reduced result qualifies. Native acceptance
-  stays queued while Bethesda owns desktop interaction.
-- **Signed hierarchy refinement committed:** `af51f8d6` retains final-axis signed
-  defects across edges and completed cuts with unchanged separate rounding,
-  original fallback, source owners and work/tolerance limits. All 68 affected
-  tests pass (two new); final Full build 198 warnings/zero errors, no changed-file
-  diagnostics after the private token-order repair. No consumer adoption or new
-  Reporter result is claimed. [Receipt](docs/validation/native-signed-prefix-20261013.json).
-- **AWE Shared adoption committed:** `09fe818` adopts exact `8ca4cda8` with
-  unchanged application source/dependency locks. Full locked portable and Windows
-  builds pass (550/358 warnings, zero errors); all 140 affected synthetic tests
-  pass without skips. Native interaction and complete export fidelity stay open.
-  [Adoption](../AweMultitool/docs/shared-adoption-20261013.md),
-  [receipt](docs/validation/awe-shared-adoption-20261013.json).
+- **Active implementation:** direct XA BYOC playback in primary NMT. Exact encoded
+  channel preparation now feeds the existing Windows-first player/fallback chain;
+  the bounded decoder, replay seeking and focused tests are being completed.
+  No Shared runtime/pin or BMT source/desktop changes. Current NMT paths:
+  Core/Formats/Audio/Xa{PlaybackPreparation,PcmCursor,DecodedMediaDecoder,MediaDecoderProvider}.cs,
+  App/MainWindow.xaml.cs, App/Tabs/AudioConverterTab.xaml.cs and focused XA tests.
+- **AWE signed hierarchy adoption committed:** `60da120` / exact `af51f8d6`.
+  Application source and locks unchanged; Full locked portable550/Windows254
+  warnings, zero errors; eight affected native conversion tests pass. Existing
+  warning debt and native acceptance remain. [Receipt](docs/validation/awe-signed-prefix-adoption-20261013.json).
+- **Reporter current result:** the original116-time reduced window on this
+  committed consumer declines at0.0005443616238551727 vs0.0005, node42/primitive0/
+  vertex137. Prior8ca4 result was0.0005493007181828437. Signed prefix reduces X/Z
+  hierarchy terms but does not qualify the export; no complete conversion retry.
+  [Receipt](docs/validation/reporter-signed-prefix-20261013.json).
+- **Signed hierarchy implementation:** `af51f8d6` retains final-axis signed
+  defects across edges/cuts with unchanged rounding, fallback, owners and limits.
+  All68 affected Shared tests pass, including two new cases; Full198/0.
+  [Receipt](docs/validation/native-signed-prefix-20261013.json).
 - **NMT XA discovery/preview committed:** `10611c6b` extends `d32968d9` bounded
   conversion to one source-backed channel/duration probe and parent/selected
   preview preparation. All 73 executed cases pass (21 new); one explicit corpus
@@ -38,14 +40,6 @@ are separate; no milestone is accepted across all four applications.
   514 warnings, zero errors, no changed-file diagnostics. Source ownership,
   rounding charges, tolerances and work limits remain unchanged.
   [Receipt](docs/validation/native-local-point-20261013.json).
-- **Reporter export fidelity remains open:** a current reduced-window check on
-  committed AWE `09fe818` / Shared `8ca4cda8` retains the original 116 key times
-  and window. It declines with conservative position bound 0.0005493007181828437
-  against 0.0005 (node 42, primitive 0, vertex 137). This supersedes the old
-  payload's bound as the current observation; intervening changes are not isolated
-  to the latest refinement. No full conversion or tolerance change. The signed-prefix successor is committed and locally tested; a fresh actual
-  AWE payload and the same reduced window must establish its effect.
-  [Receipt](docs/validation/reporter-current-window-20261013.json).
 - **Shared animation regression repaired:** all 20 affected cases pass on the
   current Full portable build (683 warnings, zero errors). The test now checks the
   exact identity-child reset, complete parent timeline and equivalent transforms;
@@ -65,7 +59,7 @@ These are local source/pin observations, not fresh acceptance of each consumer.
 
 | Consumer | Implementation checkpoint and exact Shared pin | Remaining gates |
 | --- | --- | --- |
-| AWE | `09fe81880270fcaf3e89bcb8650774ee23187e0b` / `8ca4cda810833e69aeb63a541ca95ca92c9605e4`; nine destinations have applicable common adoption. | Deferred native interaction, additional verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
+| AWE | `60da120c37aabc4e1b657e809068afe482e74303` / `af51f8d6241dc066c89645387cc69762baa675cb`; nine destinations have applicable common adoption. | Deferred native interaction, additional verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
 | Neversoft | `10611c6b31323a4d59ad0797910d22ad3bb7353b` / `2d7a030488c7f160999dcb4ad1fb986488a701a2`; common handoff, XA conversion, discovery and staged preview streaming committed. Preserve inherited staged/deleted/research files. | Native interaction, remaining codec/buffering and game rendering semantics; licensing, quality and platform readiness. |
 | Oregon Trail | Runtime `026b58aaa751f7df53bbfd66148473b32367739c` / `d7080cceff754bc0c04a9a83447a235b52aa6022`; source/check/browser/media/document/job adoption and streamed bank preparation. | Native acceptance; whole DLS/decoded-bank allocations, synchronous boundaries, replay seek, lazy original paths and quality/platform readiness. |
 | Bethesda | Last peer-published checkpoint `9314db76` / `206d7629`, October13 06:50; picker and earlier Foundation adoption committed. | Peer-owned cycle13 and shutdown work, richer shared/domain adoption, native checks and program gates. This is the mailbox checkpoint, not a new survey of its working tree. |
@@ -86,8 +80,8 @@ preserves prior bank/meta; retry succeeds. Complete DLS/model allocations, cache
 lock waiting and separate SF2/meta publication remain limitations.
 [Receipt](docs/validation/otv-dls-cancellation-20261013.json).
 
-All Foundation build/test jobs from those components are terminal and claims are
-released. Closed logs are compressed. Existing diagnostics remain quality debt;
+Build/test jobs from the completed components are terminal; the current NMT
+XA implementation claim remains active. Closed logs are compressed. Existing diagnostics remain quality debt;
 ImageSharp remains3.1.12 under the owner's no-upgrade decision.
 
 ## Remaining program work

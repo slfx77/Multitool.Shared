@@ -1,5 +1,13 @@
 # Application migration workflows
 
+Current October 13 successor: AWE `60da120` adopts exact `af51f8d6`; affected
+Full portable/Windows builds and eight conversion tests pass. The actual original
+Reporter reduced window remains declined at0.0005443616238551727 vs0.0005.
+See [active work](../WORKING-STATE.md) and
+[source-bound result](validation/reporter-signed-prefix-20261013.json).
+NMT direct XA decoded playback is in implementation, beyond its committed staged
+WAV preview; existing route and acceptance gaps remain open.
+
 Each application has an independent migration workflow, source checkpoint and
 acceptance record. Common components have one implementation owner in Shared;
 application work adopts that implementation through adapters. A successful gallery

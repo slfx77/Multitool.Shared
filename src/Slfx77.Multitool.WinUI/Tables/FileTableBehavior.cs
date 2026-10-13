@@ -41,6 +41,10 @@ public sealed class FileTableBehavior : DependencyObject
     public static readonly DependencyProperty ItemsViewProperty = DependencyProperty.RegisterAttached(
         "ItemsView", typeof(ListViewBase), typeof(FileTableBehavior), new PropertyMetadata(null));
 
+    /// <summary>Provides a native hierarchy whose node projection remains owned by TreeView and its application.</summary>
+    public static readonly DependencyProperty TreeViewProperty = DependencyProperty.RegisterAttached(
+        "TreeView", typeof(TreeView), typeof(FileTableBehavior), new PropertyMetadata(null));
+
     /// <summary>Creates an attached-behavior declaration without owning a native table.</summary>
     public FileTableBehavior()
     {
@@ -143,6 +147,41 @@ public sealed class FileTableBehavior : DependencyObject
     public static void SetItemsView(DependencyObject element, ListViewBase? value)
     {
         element.SetValue(ItemsViewProperty, value);
+    }
+
+    /// <summary>Reads the explicitly borrowed native hierarchy, if any.</summary>
+    /// <param name="element">The table host.</param>
+    /// <returns>The original tree; its root nodes and internal projection are never replaced by this behavior.</returns>
+    public static TreeView? GetTreeView(DependencyObject element) => element.GetValue(TreeViewProperty) as TreeView;
+
+    /// <summary>Supplies a tree before enabling the host; native indentation is included in column sizing.</summary>
+    /// <param name="element">The table host, containing this tree and its schema header.</param>
+    /// <param name="value">The original tree, or null to use ordinary list composition.</param>
+    /// <remarks>
+    ///     SetSource and SetRowFilter are unavailable for a tree. Its owner filters and sorts siblings through
+    ///     SetSortRequestedHandler, retaining the tree's own node, expansion and selection identities.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">The host is already enabled.</exception>
+    public static void SetTreeView(DependencyObject element, TreeView? value)
+    {
+        if (GetIsEnabled(element)) throw new InvalidOperationException("Compose the tree before enabling its table.");
+        element.SetValue(TreeViewProperty, value);
+    }
+
+    /// <summary>Delegates native tree sorting to its owner while retaining shared headers, sizing and copying.</summary>
+    /// <param name="host">An enabled table with an explicitly supplied TreeView.</param>
+    /// <param name="handler">Synchronous presentation-thread callback receiving property and ascending direction;
+    /// return true only after applying the requested sibling order, or null to disable header sorting.</param>
+    /// <param name="currentProperty">The already applied invariant key, or null for no active sort.</param>
+    /// <param name="ascending">The already applied direction.</param>
+    /// <remarks>Registration does not sort. Rejected requests retain the prior indicator. Disable releases the callback.</remarks>
+    /// <exception cref="InvalidOperationException">The host is disabled or has no explicit native tree.</exception>
+    public static void SetSortRequestedHandler(Grid host, Func<string, bool, bool>? handler,
+        string? currentProperty = null, bool ascending = true)
+    {
+        if (!Tables.TryGetValue(host, out var state) || GetTreeView(host) is null)
+            throw new InvalidOperationException("Enable an explicitly composed tree table before assigning its sort callback.");
+        state.SetSortRequestedHandler(handler, currentProperty, ascending);
     }
 
     /// <summary>Changes only displayed rows; grouping and existing source/export order remain application-owned.</summary>

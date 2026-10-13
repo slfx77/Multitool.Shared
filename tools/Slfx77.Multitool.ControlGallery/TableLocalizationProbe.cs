@@ -5,8 +5,10 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Slfx77.Multitool.WinUI.Localization;
 using Slfx77.Multitool.WinUI.Tables;
+using Windows.Foundation;
 using DisplayLocalization = Slfx77.Multitool.WinUI.Localization.Localization;
 
 namespace Slfx77.Multitool.ControlGallery;
@@ -113,6 +115,241 @@ internal sealed class TableLocalizationProbe : IDisposable
             mount.Children.Remove(headersOnly._host);
             localization.Language.SetLanguage("en-US");
         }
+        await CheckTreeAsync(mount, localization, observations, require);
+    }
+
+    /// <summary>Checks delegated native tree sorting without surrendering its flattened source, original nodes or checks.</summary>
+    /// <param name="mount">The existing native probe panel.</param>
+    /// <param name="localization">The borrowed English and French fixture vocabulary.</param>
+    /// <param name="observations">Diagnostic state retained with the existing table probe report.</param>
+    /// <param name="require">The window's counted assertion callback.</param>
+    /// <returns>Completion after sorting, localization, resizing and remounting the same native tree.</returns>
+    private static async Task CheckTreeAsync(Panel mount, LocalizationController localization,
+        List<object> observations, Action<bool, string> require)
+    {
+        var host = new Grid { Height = 200 };
+        var header = new Grid();
+        var key = new Button { HorizontalAlignment = HorizontalAlignment.Stretch };
+        var value = new Button { HorizontalAlignment = HorizontalAlignment.Stretch };
+        var tree = new TreeView { SelectionMode = TreeViewSelectionMode.Single };
+        var style = new Style { TargetType = typeof(TreeViewItem) };
+        style.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch));
+        tree.ItemContainerStyle = style;
+        var parent = CreateTreeNode("Folder", "parent");
+        var first = CreateTreeNode("B", "2");
+        var second = CreateTreeNode("A", "1");
+        parent.Node.Children.Add(first.Node);
+        parent.Node.Children.Add(second.Node);
+        parent.Node.IsExpanded = true;
+        tree.RootNodes.Add(parent.Node);
+        Grid[] rows = [parent.Row, first.Row, second.Row];
+        host.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        host.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(176) });
+        header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        Grid.SetColumn(value, 1);
+        Grid.SetRow(tree, 1);
+        header.Children.Add(key);
+        header.Children.Add(value);
+        host.Children.Add(header);
+        host.Children.Add(tree);
+        DisplayLocalization.SetContext(host, localization);
+        localization.Bind(key, ContentControl.ContentProperty, "First");
+        localization.Bind(value, ContentControl.ContentProperty, "Second");
+        AutomationProperties.SetAutomationId(key, "TableLocalization.Tree.Key");
+        AutomationProperties.SetAutomationId(value, "TableLocalization.Tree.Value");
+        AutomationProperties.SetAutomationId(tree, "TableLocalization.Tree.Rows");
+        FileTableBehavior.SetSortProperty(key, "DisplayName");
+        FileTableBehavior.SetSortProperty(value, "Kind");
+        FileTableBehavior.SetHeader(host, header);
+        FileTableBehavior.SetTreeView(host, tree);
+        FileTableBehavior.SetIsEnabled(host, true);
+        var requests = new List<(string Property, bool Ascending)>();
+        FileTableBehavior.SetSortRequestedHandler(host, (property, ascending) =>
+        {
+            requests.Add((property, ascending));
+            if (property != "DisplayName") return false;
+            var selected = tree.SelectedNode;
+            parent.Node.Children.Clear();
+            parent.Node.Children.Add(ascending ? second.Node : first.Node);
+            parent.Node.Children.Add(ascending ? first.Node : second.Node);
+            tree.SelectedNode = selected;
+            return true;
+        }, currentProperty: "Kind", ascending: false);
+        try
+        {
+            RequireTreeProjectionRejected(() => FileTableBehavior.SetSource(host, new object[] { first.Node }), require);
+            RequireTreeProjectionRejected(() => FileTableBehavior.SetRowFilter(host, _ => true), require);
+            mount.Children.Add(host);
+            await WaitForAsync(() => tree.IsLoaded && rows.All(row => row.ActualWidth > 0));
+            var native = NativeDescendants(tree).OfType<ListViewBase>().Single();
+            var flattened = native.ItemsSource;
+            require(flattened is not null, "The mounted tree must expose its own native flattened source.");
+            require(key.Content as string == "Alpha" && value.Content as string == "Beta ▼",
+                "The initial delegated sort state must decorate the existing localized header.");
+            tree.SelectedNode = first.Node;
+            Toggle(first.Check);
+            await WaitForAsync(() => first.Check.IsChecked == true);
+            RequireTreeProjectionRejected(() => FileTableBehavior.SetSource(host, new object[] { second.Node }), require);
+            RequireTreeProjectionRejected(() => FileTableBehavior.SetRowFilter(host, null), require);
+            Observe("mounted");
+
+            Invoke(key);
+            await WaitForAsync(() => requests.Count == 1);
+            require(requests[0] == ("DisplayName", true) && ReferenceEquals(parent.Node.Children[0], second.Node) &&
+                    ReferenceEquals(parent.Node.Children[1], first.Node),
+                "An accepted header request must reorder only the owner's original sibling nodes.");
+            require(key.Content as string == "Alpha ▲" && value.Content as string == "Beta",
+                "Only the accepted delegated sort may update the header glyph.");
+            CheckOwnership();
+
+            Invoke(value);
+            await WaitForAsync(() => requests.Count == 2);
+            require(requests[1] == ("Kind", true) && key.Content as string == "Alpha ▲" && value.Content as string == "Beta" &&
+                    ReferenceEquals(parent.Node.Children[0], second.Node),
+                "A rejected delegated request must retain the accepted glyph, direction and sibling order.");
+            CheckOwnership();
+
+            header.ColumnDefinitions[0].Width = new GridLength(256);
+            await AdvanceAsync(mount);
+            await WaitForAsync(() => TreeColumnsAligned(header, rows));
+            Observe("resized-ascending");
+            require(TreeColumnsAligned(header, rows),
+                "The parent and both indented child rows must align their second column with the resized header.");
+            Invoke(key);
+            await WaitForAsync(() => requests.Count == 3);
+            require(requests[2] == ("DisplayName", false) && ReferenceEquals(parent.Node.Children[0], first.Node) &&
+                    ReferenceEquals(parent.Node.Children[1], second.Node),
+                "The next accepted request must reverse the last accepted direction, ignoring the rejected request.");
+            var widths = header.ColumnDefinitions.Select(column => column.Width).ToArray();
+            localization.Language.SetLanguage("fr-FR");
+            await AdvanceAsync(mount);
+            Observe("sorted-french");
+            require(key.Content as string == "Un ▼" && value.Content as string == "Deux" && requests.Count == 3,
+                "A language change must localize tree headers without sorting or losing the accepted direction.");
+            CheckOwnership();
+
+            mount.Children.Remove(host);
+            await WaitForAsync(() => !host.IsLoaded);
+            localization.Language.SetLanguage("en-US");
+            mount.Children.Add(host);
+            await WaitForAsync(() => host.IsLoaded && key.Content as string == "Alpha ▼");
+            await AdvanceAsync(mount);
+            Observe("remounted-english");
+            require(value.Content as string == "Beta" && header.ColumnDefinitions.Select(column => column.Width).SequenceEqual(widths),
+                "Remount must restore localized tree captions and retain the user's column widths.");
+            CheckOwnership();
+            Invoke(key);
+            await WaitForAsync(() => requests.Count >= 4);
+            await AdvanceAsync(mount);
+            require(requests.Count == 4 && requests[3] == ("DisplayName", true) && key.Content as string == "Alpha ▲",
+                "Remount must attach exactly one delegated header handler and retain its direction state.");
+            CheckOwnership();
+            await WaitForAsync(() => TreeColumnsAligned(header, rows));
+            Observe("remounted-sorted");
+            FileTableBehavior.SetIsEnabled(host, false);
+            Invoke(key);
+            await AdvanceAsync(mount);
+            require(requests.Count == 4 && ReferenceEquals(native.ItemsSource, flattened),
+                "Disabling tree table behavior must release header callbacks without replacing the native flattened source.");
+
+            // Check native ownership and original node, row, selection and check references after each interaction.
+            void CheckOwnership()
+            {
+                require(ReferenceEquals(native.ItemsSource, flattened) && ReferenceEquals(tree.RootNodes[0], parent.Node) &&
+                        parent.Node.Children.Count == 2 && parent.Node.IsExpanded && ReferenceEquals(tree.SelectedNode, first.Node) &&
+                        ReferenceEquals(parent.Node.Content, parent.Row) && ReferenceEquals(first.Node.Content, first.Row) &&
+                        ReferenceEquals(second.Node.Content, second.Row) && first.Check.IsChecked == true &&
+                        second.Check.IsChecked == false && parent.Check.IsChecked == false,
+                    "Tree tables must preserve native flattened source, expansion, original nodes, content, selected node and independent checks.");
+            }
+
+            // <summary>Records real native identities and column geometry without presenting compilation as native acceptance.</summary>
+            // <param name="stage">The bounded tree-table scenario stage.</param>
+            void Observe(string stage)
+            {
+                observations.Add(new
+                {
+                    table = "explicit-tree", stage,
+                    requests = requests.Select(request => new { request.Property, request.Ascending }).ToArray(),
+                    nativeSourceRetained = ReferenceEquals(native.ItemsSource, flattened),
+                    selectedOriginal = ReferenceEquals(tree.SelectedNode, first.Node),
+                    firstChecked = first.Check.IsChecked, secondChecked = second.Check.IsChecked,
+                    firstContent = key.Content?.ToString(), secondContent = value.Content?.ToString(),
+                    headerBoundary = header.ColumnDefinitions[0].ActualWidth,
+                    rowBoundaries = rows.Select(row => row.Children.OfType<TextBlock>().Single()
+                        .TransformToVisual(header).TransformPoint(new Point()).X).ToArray(),
+                    aligned = TreeColumnsAligned(header, rows)
+                });
+            }
+        }
+        finally
+        {
+            FileTableBehavior.SetIsEnabled(host, false);
+            mount.Children.Remove(host);
+            localization.Language.SetLanguage("en-US");
+        }
+    }
+
+    /// <summary>Builds one native tree node with a marked schema Grid and an independent real checkbox.</summary>
+    /// <param name="name">The deterministic first-column fixture caption.</param>
+    /// <param name="kind">The deterministic second-column fixture caption.</param>
+    /// <returns>The exact original node, schema row and check retained across sibling reordering.</returns>
+    private static (TreeViewNode Node, Grid Row, CheckBox Check) CreateTreeNode(string name, string kind)
+    {
+        var row = new Grid { MinHeight = 32 };
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(176) });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        var check = new CheckBox { Content = name };
+        var value = new TextBlock { Text = kind, VerticalAlignment = VerticalAlignment.Center };
+        AutomationProperties.SetAutomationId(check, "TableLocalization.Tree.Check." + name);
+        AutomationProperties.SetName(check, name);
+        Grid.SetColumn(value, 1);
+        row.Children.Add(check);
+        row.Children.Add(value);
+        FileTableBehavior.SetIsRow(row, true);
+        return (new TreeViewNode { Content = row }, row, check);
+    }
+
+    /// <summary>Requires a flat projection API to reject explicit tree mode before changing its native source.</summary>
+    /// <param name="action">The prohibited source or filter request.</param>
+    /// <param name="require">The existing counted assertion callback.</param>
+    private static void RequireTreeProjectionRejected(Action action, Action<bool, string> require)
+    {
+        var rejected = false;
+        try { action(); }
+        catch (InvalidOperationException) { rejected = true; }
+        require(rejected, "Explicit tree tables must reject shared flat-source and row-filter replacement.");
+    }
+
+    /// <summary>Measures the second cell's actual header-relative position, including native parent or child indentation.</summary>
+    /// <param name="header">The mounted native header Grid.</param>
+    /// <param name="rows">The three original realized schema rows.</param>
+    /// <returns>Whether all realized boundaries agree within one device-independent pixel.</returns>
+    private static bool TreeColumnsAligned(Grid header, Grid[] rows) => header.ActualWidth > 0 &&
+        rows.All(row => row.ActualWidth > 0 && Math.Abs(row.Children.OfType<TextBlock>().Single()
+            .TransformToVisual(header).TransformPoint(new Point()).X - header.ColumnDefinitions[0].ActualWidth) <= 1);
+
+    /// <summary>Walks the existing visual tree to inspect the TreeView's native flattened ListView.</summary>
+    /// <param name="root">The mounted native subtree.</param>
+    /// <returns>The root and its original visual descendants without changing their parentage.</returns>
+    private static IEnumerable<DependencyObject> NativeDescendants(DependencyObject root)
+    {
+        yield return root;
+        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++)
+            foreach (var descendant in NativeDescendants(VisualTreeHelper.GetChild(root, index)))
+                yield return descendant;
+    }
+
+    /// <summary>Toggles the existing native checkbox without physical pointer or keyboard input.</summary>
+    /// <param name="check">The mounted original checkbox.</param>
+    private static void Toggle(CheckBox check)
+    {
+        var peer = FrameworkElementAutomationPeer.CreatePeerForElement(check)
+            ?? throw new InvalidOperationException("The mounted tree checkbox has no native automation peer.");
+        if (peer.GetPattern(PatternInterface.Toggle) is not IToggleProvider toggle)
+            throw new InvalidOperationException("The mounted tree checkbox has no native Toggle provider.");
+        toggle.Toggle();
     }
 
     /// <summary>Detaches the mounted behavior while leaving controller disposal to the probe window.</summary>

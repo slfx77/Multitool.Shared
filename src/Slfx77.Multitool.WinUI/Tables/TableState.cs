@@ -31,6 +31,7 @@ internal sealed class TableState : IDisposable
     private readonly Func<ContextRequestedEventArgs, MenuFlyoutItemBase?> _galleryCopyItem;
     private readonly List<HeaderRegistration> _headers = [];
     private readonly HashSet<LocalizationController> _languageOwners = [];
+    private readonly HashSet<Grid> _treeRows = new(ReferenceEqualityComparer.Instance);
 
     private readonly Grid _host;
     private readonly List<GridSplitter> _splitters = [];
@@ -48,6 +49,11 @@ internal sealed class TableState : IDisposable
     private bool _started;
     private IStringCatalog _strings = SharedStrings.Create(CultureInfo.GetCultureInfo("en-US"));
     private bool _syncQueued;
+    private TreeView? _treeView;
+    private Func<string, bool, bool>? _sortRequested;
+    private double? _treeFirstColumnMinimum;
+    private double _treeAppliedMinimum;
+    private long? _treeFlowDirectionToken;
 
     /// <summary>Borrows a native host; mounting attaches interactions to its current header and item view.</summary>
     /// <param name="host">The existing native table host.</param>
@@ -99,6 +105,7 @@ internal sealed class TableState : IDisposable
 
         _enabled = false;
         ProjectionChangedHandler = null;
+        _sortRequested = null;
         _host.Loaded -= Host_Loaded;
         _host.Unloaded -= Host_Unloaded;
         Stop();
@@ -158,8 +165,12 @@ internal sealed class TableState : IDisposable
             return;
         }
 
-        _listView = GetItemsView(_host) ?? _host.Children.OfType<ListViewBase>().FirstOrDefault()
-            ?? FindDescendant<ListViewBase>(_host);
+        _treeView = GetTreeView(_host);
+        _treeView?.ApplyTemplate();
+        _listView = _treeView is not null
+            ? FindDescendant<ListViewBase>(_treeView)
+            : GetItemsView(_host) ?? _host.Children.OfType<ListViewBase>().FirstOrDefault()
+                ?? FindDescendant<ListViewBase>(_host);
         _header = GetHeader(_host) ?? _host.Children.OfType<Grid>()
                 .FirstOrDefault(grid => grid.ColumnDefinitions.Count > 1)
             ?? FindDescendant<Grid>(_host, grid => grid.ColumnDefinitions.Count > 1 && !GetIsRow(grid));
@@ -186,6 +197,8 @@ internal sealed class TableState : IDisposable
         _header.SizeChanged += Header_SizeChanged;
         _listView.ContainerContentChanging += ListView_ContainerContentChanging;
         _listView.RightTapped += ListView_RightTapped;
+        if (_treeView is not null)
+            _treeFlowDirectionToken = _host.RegisterPropertyChangedCallback(FrameworkElement.FlowDirectionProperty, ColumnWidthChanged);
         AttachGallery();
         QueueColumnSync();
     }
@@ -247,6 +260,14 @@ internal sealed class TableState : IDisposable
         }
         _gallery = null;
         RestoreGalleryRowWidths();
+        foreach (var row in _treeRows.ToArray()) DetachTreeRow(row);
+        if (_header is not null && _treeFirstColumnMinimum is { } minimum &&
+            Math.Abs(_header.ColumnDefinitions[0].MinWidth - _treeAppliedMinimum) < 0.000001)
+            _header.ColumnDefinitions[0].MinWidth = minimum;
+        _treeFirstColumnMinimum = null;
+        if (_treeFlowDirectionToken is { } flowToken)
+            _host.UnregisterPropertyChangedCallback(FrameworkElement.FlowDirectionProperty, flowToken);
+        _treeFlowDirectionToken = null;
 
         foreach (var registration in _headers)
         {
@@ -374,7 +395,7 @@ internal sealed class TableState : IDisposable
         {
             desiredWidth = Math.Max(
                 desiredWidth,
-                MeasureColumnContents(row, columnIndex, false));
+                MeasureColumnContents(row, columnIndex, false) + (columnIndex == 0 ? GetTreeRowInset(row) : 0));
         }
 
         desiredWidth = Math.Max(desiredWidth, MeasureSourceContents(columnIndex));
@@ -425,7 +446,7 @@ internal sealed class TableState : IDisposable
     /// <param name="columnIndex">The zero-based header column to inspect or resize.</param>
     private double MeasureSourceContents(int columnIndex)
     {
-        if (_listView == null)
+        if (_listView == null || _treeView is not null)
         {
             return 0;
         }
@@ -581,7 +602,7 @@ internal sealed class TableState : IDisposable
     /// <param name="args">The current native notification.</param>
     private void ListView_ContainerContentChanging(ListViewBase sender, ContainerContentChangingEventArgs args)
     {
-        if (!args.InRecycleQueue)
+        if (!args.InRecycleQueue || _treeView is not null)
         {
             QueueColumnSync();
         }
@@ -617,6 +638,7 @@ internal sealed class TableState : IDisposable
         var rows = DescendantsAndSelf(_listView).OfType<Grid>()
             .Where(row => GetIsRow(row) && row.ColumnDefinitions.Count == _header.ColumnDefinitions.Count).ToArray();
         var galleryTable = UpdateGalleryLayout(rows);
+        UpdateTreeRows(rows);
         var currentRows = new HashSet<Grid>(rows, ReferenceEqualityComparer.Instance);
         foreach (var oldRow in _galleryRowWidths.Keys.Where(row => !galleryTable || !currentRows.Contains(row)).ToArray())
         {
@@ -635,7 +657,8 @@ internal sealed class TableState : IDisposable
             var columns = row.ColumnDefinitions;
             for (var index = 0; index < widths.Length - (galleryTable ? 0 : 1); index++)
             {
-                columns[index].Width = new GridLength(widths[index], GridUnitType.Pixel);
+                var inset = index == 0 ? GetTreeRowInset(row) : 0;
+                columns[index].Width = new GridLength(Math.Max(0, widths[index] - inset), GridUnitType.Pixel);
             }
 
             if (galleryTable)
@@ -657,6 +680,75 @@ internal sealed class TableState : IDisposable
                 columns[^1].Width = new GridLength(1, GridUnitType.Star);
             }
         }
+    }
+
+    /// <summary>Accounts for native tree indentation without depending on an SDK template-part name or depth constant.</summary>
+    /// <param name="row">A currently realized schema row.</param>
+    /// <returns>The leading distance between the header and row cell origins, in device-independent pixels.</returns>
+    private double GetTreeRowInset(Grid row)
+    {
+        if (_treeView is null || _header is null || row.ActualWidth <= 0 ||
+            row.XamlRoot is null || !ReferenceEquals(row.XamlRoot, _header.XamlRoot) ||
+            FindAncestor(row, element => ReferenceEquals(element, _treeView)) is null)
+            return 0;
+        var bounds = row.TransformToVisual(_header).TransformBounds(new Rect(0, 0, row.ActualWidth, row.ActualHeight));
+        return Math.Max(0, _header.FlowDirection == FlowDirection.RightToLeft
+            ? _header.ActualWidth - _header.Padding.Right - bounds.Right + row.Padding.Right
+            : bounds.Left + row.Padding.Left - _header.Padding.Left);
+    }
+
+    /// <summary>Tracks only realized tree rows and reserves their indentation before fitting the first column.</summary>
+    /// <param name="rows">The current matching native rows; no source nodes are retained by this tracking.</param>
+    private void UpdateTreeRows(Grid[] rows)
+    {
+        if (_treeView is null || _header is null) return;
+        var current = new HashSet<Grid>(rows, ReferenceEqualityComparer.Instance);
+        foreach (var row in _treeRows.Where(row => !current.Contains(row)).ToArray()) DetachTreeRow(row);
+        var column = _header.ColumnDefinitions[0];
+        _treeFirstColumnMinimum ??= column.MinWidth;
+        var minimum = _treeFirstColumnMinimum.Value;
+        foreach (var row in rows)
+        {
+            if (_treeRows.Add(row))
+            {
+                row.Loaded += TreeRow_Loaded;
+                row.Unloaded += TreeRow_Unloaded;
+                row.SizeChanged += TreeRow_SizeChanged;
+            }
+            minimum = Math.Max(minimum, GetTreeRowInset(row) + row.ColumnDefinitions[0].MinWidth);
+        }
+        _treeAppliedMinimum = Math.Min(column.MaxWidth, minimum);
+        if (Math.Abs(column.MinWidth - _treeAppliedMinimum) > 0.1) column.MinWidth = _treeAppliedMinimum;
+        _treeAppliedMinimum = column.MinWidth;
+    }
+
+    /// <summary>Reconciles indentation after a retained row enters the native tree.</summary>
+    /// <param name="sender">The mounted schema row.</param>
+    /// <param name="args">The native load notification.</param>
+    private void TreeRow_Loaded(object sender, RoutedEventArgs args) => QueueColumnSync();
+
+    /// <summary>Releases rows removed by collapse, filtering or source replacement, including the final realized row.</summary>
+    /// <param name="sender">The retiring schema row.</param>
+    /// <param name="args">The native unload notification.</param>
+    private void TreeRow_Unloaded(object sender, RoutedEventArgs args)
+    {
+        if (sender is Grid row) DetachTreeRow(row);
+        QueueColumnSync();
+    }
+
+    /// <summary>Reconciles indentation when native recycling or depth changes alter a row's available width.</summary>
+    /// <param name="sender">The resized schema row.</param>
+    /// <param name="args">The native size notification.</param>
+    private void TreeRow_SizeChanged(object sender, SizeChangedEventArgs args) => QueueColumnSync();
+
+    /// <summary>Releases layout subscriptions when a tree row is recycled or the table is unmounted.</summary>
+    /// <param name="row">A previously tracked native row.</param>
+    private void DetachTreeRow(Grid row)
+    {
+        row.Loaded -= TreeRow_Loaded;
+        row.Unloaded -= TreeRow_Unloaded;
+        row.SizeChanged -= TreeRow_SizeChanged;
+        _treeRows.Remove(row);
     }
 
     /// <summary>Derives scrollable schema space from retained GridLengths rather than overwriting user widths.</summary>
@@ -815,6 +907,7 @@ internal sealed class TableState : IDisposable
     /// <param name="filter">The parent-row predicate, or null to include every source group.</param>
     public void SetRowFilter(Predicate<object?>? filter)
     {
+        EnsureListProjectionAllowed();
         _rowFilter = filter;
         if (_sortedView is not null) _sortedView.SetRowFilter(filter);
         else if (filter is not null) EnsureSortedView();
@@ -825,6 +918,7 @@ internal sealed class TableState : IDisposable
     public void SetSource(IList source)
     {
         ArgumentNullException.ThrowIfNull(source);
+        EnsureListProjectionAllowed();
         if (_listView is null)
         {
             _sourceItems = source;
@@ -889,6 +983,7 @@ internal sealed class TableState : IDisposable
     /// <param name="ascending">Whether comparison order is ascending.</param>
     private bool SortItems(string property, bool ascending)
     {
+        if (_treeView is not null) return _sortRequested?.Invoke(property, ascending) == true;
         if (_listView == null)
         {
             return false;
@@ -918,6 +1013,7 @@ internal sealed class TableState : IDisposable
     /// </summary>
     private SortedTableView? EnsureSortedView()
     {
+        EnsureListProjectionAllowed();
         if (_sortedView != null)
         {
             return _sortedView;
@@ -936,6 +1032,26 @@ internal sealed class TableState : IDisposable
 
         SetSource(source);
         return _sortedView;
+    }
+
+    /// <summary>Rejects flat projection APIs before they could replace the native tree's private flattened node list.</summary>
+    /// <exception cref="InvalidOperationException">The host borrows a native hierarchy.</exception>
+    private void EnsureListProjectionAllowed()
+    {
+        if (GetTreeView(_host) is not null)
+            throw new InvalidOperationException("A tree table's owner must filter and sort its original nodes.");
+    }
+
+    /// <summary>Retains the tree owner's sort callback and already applied key without reordering nodes.</summary>
+    /// <param name="handler">The owner callback, or null to disable sorting.</param>
+    /// <param name="property">The current invariant key, or null.</param>
+    /// <param name="ascending">The current direction.</param>
+    public void SetSortRequestedHandler(Func<string, bool, bool>? handler, string? property, bool ascending)
+    {
+        _sortRequested = handler;
+        _sortProperty = property;
+        _ascending = ascending;
+        UpdateHeaderIndicators();
     }
 
     /// <summary>Refreshes header text and accessibility descriptions without changing sort keys or rows.</summary>
@@ -1005,7 +1121,7 @@ internal sealed class TableState : IDisposable
         var row = FindAncestor(source, element => element is Grid grid && GetIsRow(grid)) as Grid;
         var value = row == null
             ? GetDisplayedString(FindAncestor(source, IsTextualElement))
-            : GetCellValue(row, e.GetPosition(row));
+            : GetCellValue(row, e.GetPosition(row), _treeView is not null);
         if (string.IsNullOrEmpty(value))
         {
             return;
@@ -1079,14 +1195,16 @@ internal sealed class TableState : IDisposable
     /// <summary>Finds the pointer column and returns the first available displayed text from a cell spanning that column.</summary>
     /// <param name="row">The native Grid containing schema cells.</param>
     /// <param name="point">The pointer position relative to that row.</param>
-    private static string? GetCellValue(Grid row, Point point)
+    /// <param name="treeRow">Whether the leading cell combines a tree's selection check and label.</param>
+    private static string? GetCellValue(Grid row, Point point, bool treeRow = false)
     {
         if (row.ColumnDefinitions.Count == 0)
         {
             return GetDisplayedString(row);
         }
 
-        var x = Math.Max(0, point.X - row.Padding.Left);
+        var x = Math.Max(0, row.FlowDirection == FlowDirection.RightToLeft
+            ? row.ActualWidth - row.Padding.Right - point.X : point.X - row.Padding.Left);
         var columnIndex = row.ColumnDefinitions.Count - 1;
         var edge = 0d;
         for (var index = 0; index < row.ColumnDefinitions.Count; index++)
@@ -1097,6 +1215,7 @@ internal sealed class TableState : IDisposable
                 columnIndex = index;
                 break;
             }
+            edge += row.ColumnSpacing;
         }
 
         foreach (var cell in row.Children.Where(child =>
@@ -1111,7 +1230,13 @@ internal sealed class TableState : IDisposable
                      return columnIndex >= first && columnIndex <= last;
                  }))
         {
-            var value = GetDisplayedString(cell);
+            // A tree's leading cell may contain a check action beside its filename. Copy its displayed
+            // label, retaining the existing check-state fallback for a checkbox-only column.
+            var label = treeRow && columnIndex == 0 && !IsTextualElement(cell)
+                ? DescendantsAndSelf(cell).FirstOrDefault(element =>
+                    element is TextBlock { Text.Length: > 0 } or TextBox { Text.Length: > 0 })
+                : null;
+            var value = GetDisplayedString(label ?? cell);
             if (!string.IsNullOrEmpty(value))
             {
                 return value;

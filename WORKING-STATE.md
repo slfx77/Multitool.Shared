@@ -9,8 +9,16 @@ shared-layout increment; this does not declare its application pass complete.
 
 ## Current source and next action
 
-Oregon Trail primary `OTWINRe` is at `2af4078`, retaining exact clean Shared
+Oregon Trail primary `OTWINRe` is at `2bfdea6`, retaining exact clean Shared
 `bb4f49dd6c0ca9631eba6629595fa6deda9e51f4`. Its latest common-control adoption covers:
+
+- Data now exposes **Extract original...**, explicit overwrite and cancellation
+  through the same registered `otv.extract` used by CLI. Shared export presentation
+  and job ownership retain the captured entry/source independently of preview and
+  conversion checks. Original bytes, language IDs, paths and CLI behavior stay.
+  All 20 affected cases pass (six new); Full portable/Windows pass 6/21 warnings,
+  zero errors and no introduced findings. Native interaction remains pending.
+  [Receipt](docs/validation/otv-extraction-20261013.json).
 
 - Conversion now invokes the registered `otv.convert` in GUI and CLI. Shared
   `OwnedSequentialJob` owns GUI cancellation and source retirement; original
@@ -51,9 +59,11 @@ adopted paths remains pending. Existing diagnostic debt is not cleared by these
 component builds. Legacy resource extraction/rendering still allocates internally,
 and artwork renders before persistent-cache lookup. MIDI preview bounds encoded
 inputs, not all parser allocations; replay seek costs grow with target position.
-Next OTV work: original-byte extraction is still CLI-only. Expose extraction of
-the selected Data entry through the same executable operation and Shared lifetime,
-preserving original language identity, output names, overwrite and CLI behavior. No complete migration,
+Next integration: Bethesda posted pin-ready `d70d9063` / Shared `206d7629` at
+05:52 October 13. Refresh the reserved Archive Browser DocumentsLibrary picker
+and MainWindow service-wiring draft under an exact-file mailbox claim. Peer keeps
+cycle 13 and the three-job shutdown observation. OTV native acceptance, original
+buffering and any remaining common workflow gaps stay open. No complete migration,
 memory/performance or release claim. Initial explicit-Platform build output
 (304 MiB) remains because tool policy blocked cleanup; the inventory is in
 `TestOutput/otv-content-20261013/redundant-output-inventory.json`. Final qualified

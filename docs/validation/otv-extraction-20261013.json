@@ -1,0 +1,76 @@
+{
+  "component": "OTV original-byte GUI extraction and registered operation",
+  "date": "2026-10-13",
+  "checkpoint": "2bfdea65041a5d9ddf312b97e178b06855b35986",
+  "base": "2af4078ec2ece31bcef641acf65ae15f7c51e4c8",
+  "shared_pin": "bb4f49dd6c0ca9631eba6629595fa6deda9e51f4",
+  "implementation": "Data exposes Extract original, explicit overwrite and cancel for the selected catalog entry, independent of conversion checkboxes. GUI and CLI invoke otv.extract; the original AssetExtractor is unchanged. Shared ExportJobPresenter owns native status/progress/cancellation and job/source retirement. Captured entry/options survive picker and source changes.",
+  "source_sha256": {
+    "src/OregonTrailViewer/App/MainWindow.Data.cs": "63bf63389c772ab931965aba60e7561b462f3f28649d98ffb0871a6fbd513f17",
+    "src/OregonTrailViewer/App/MainWindow.Extraction.cs": "834a6996a8149db458caacb4b0a56cf3af456134e0c4b02b26780159ac84b440",
+    "src/OregonTrailViewer/CLI/ViewerCli.cs": "ef581e064d74f29cb00ca59ca337bc5477c9a2a84e9b2f7decf48c236fd54f99",
+    "src/OregonTrailViewer/Core/Operations/AssetExtractionRequest.cs": "7274b053ab6ebfcbb6e6ec97c6784e9c5556ab5f0c088ef0fe5c0907b05f5e7a",
+    "src/OregonTrailViewer/Core/Operations/AssetExtractionOperation.cs": "3a73f0fc317882413c09446c7347a7629cd848f678b1a887a057e85038dbabf2",
+    "src/OregonTrailViewer/Core/Operations/OregonOperations.cs": "72eea5213db97c6a326bcabe3796926c4af99927c2e78a8579043f498a2a3f6e",
+    "src/OregonTrailViewer/Resources/en-US.json": "7f5384718650da8bfd4cd0923f88a89507610373d94b06129384c0444897f704",
+    "tests/OregonTrailViewer.Tests/Core/AssetExtractionOperationTests.cs": "381a910821208a2c2bedb4fb0706274fe7aefff5cef530bddc1e534cd7d46adf",
+    "docs/foundation-extraction-20261013.md": "a21b462e5b9147166cedd915eb9beaa151fb993f63fb616225f32508fac4f961"
+  },
+  "payload_sha256": {
+    "src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.dll": "53e6005f8fe2aac38c7cead6911319a051738f7ad1fb8c055bf46d9030495d87",
+    "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/OregonTrailViewer.dll": "9bbdb31b7f2e9b56f1f809fc5a0a5f1bf4c492097d0773ad37b630af021f4e35",
+    "tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.dll": "e64be61bf5623191834e0bc6190e940bd1f02c65a8308c293bb1dea36098e7bb"
+  },
+  "committed_source_matches_qualified_source": true,
+  "validation": {
+    "profile": "Release/Full, isolated, locked existing graph, normal project output; no GUI launch",
+    "portable": {
+      "warnings": 6,
+      "errors": 0,
+      "seconds": 22.63
+    },
+    "windows": {
+      "warnings": 21,
+      "errors": 0,
+      "seconds": 38.3
+    },
+    "focused": {
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "new_cases": 6,
+      "receipt": "TestOutput/otv-extraction-20261013/focused.ctrf.json",
+      "sha256": "4465178a3e57e7bd300f88168ddc96c18f5f99b1818859f3bf813b2e59cbe883"
+    },
+    "review": "Scoped post-build WinUI review complete. Unbounded long-path status found and fixed using selectable keyboard-accessible 96-DIP status scroller. Final Windows qualifies GUI and added localization key; portable operation/test source unchanged after pass. No introduced diagnostics; existing debt remains."
+  },
+  "logs": {
+    "portable.log": {
+      "path": "TestOutput/otv-extraction-20261013/portable.log.gz",
+      "bytes": 73427,
+      "sha256": "aa84055fe45a2f12bded98dfcf313c8a57fde4e5200ff7a1543829bb2acf7550",
+      "gzip_bytes": 6045,
+      "gzip_sha256": "57df6f3866228ba12370523639dcdd66f9334c00ee04c55247469bbe476156de"
+    },
+    "windows.log": {
+      "path": "TestOutput/otv-extraction-20261013/windows.log.gz",
+      "bytes": 198502,
+      "sha256": "718de0f6c40ec0c4888a187cb1f40b431a7b7b01a88f6aac111293339e9a82ab",
+      "gzip_bytes": 16752,
+      "gzip_sha256": "2d593fce2337bb12f07e2b82f9bb2f55f150280114a26273b92b3b40cc31d7cf"
+    },
+    "windows-final.log": {
+      "path": "TestOutput/otv-extraction-20261013/windows-final.log.gz",
+      "bytes": 198439,
+      "sha256": "8e210eaf8b8f99b5d958f0f5f29584afe3226c4def6a7a9401a9a7c444ecaa7a",
+      "gzip_bytes": 16677,
+      "gzip_sha256": "c06cf45166effc0c926e03d15dc7e9e2ba4f63bc158619e126a9cf6a71645768"
+    }
+  },
+  "remaining": [
+    "Native picker/cancel/close/source replacement, keyboard/scroll/accessibility/DPI/localization acceptance.",
+    "Catalog lifetime is retained, but original files open lazily; embedded module/resource arrays and existing cancellation granularity remain.",
+    "One-entry Data extraction does not claim original-byte GUI batch selection; quality/platform/release gates remain."
+  ],
+  "handoff": "OTWINRe/docs/foundation-extraction-20261013.md"
+}

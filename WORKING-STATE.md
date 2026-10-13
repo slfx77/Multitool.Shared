@@ -8,32 +8,43 @@ Shared fidelity remain separate from release readiness.
 
 ## Current source and next action
 
-**Last completed component:** Oregon Trail `6d91638` / exact clean Shared
-`15601f485f127168fd977e191800b4b88430a880` exposes conversion overwrite and completed
-per-item results. The GUI captures the existing overwrite option before its
-folder picker; detached result rows keep exact catalog/language identity, output
-paths and errors. Pinned Shared native table behavior supplies sorting, resizing
-and copying, with live labels and captured source/output roots. Results remain
-independent of preview selection and source navigation.
+**Current checkpoint:** Oregon Trail `8ff0462` / exact clean Shared
+`15601f485f127168fd977e191800b4b88430a880` adds checked original extraction and
+retained conversion results on cancellation/faults. Catalog checks use Shared
+selection independently of preview and conversion intent. Header checks affect
+visible entries while preserving hidden checks. Extraction captures original
+membership/options before the picker, retains the source through Shared job drain,
+keeps successful files and reports individual failures.
 
-All 14 affected cases pass (three new), with no skips. Full portable and Windows
-builds pass with 6/21 existing warnings, zero errors and no introduced findings.
-Scoped post-build review passes; a late-cancellation display race was fixed
-before the Windows build. Native interaction remains pending under Bethesda's
-desktop reservation. [Receipt](docs/validation/otv-conversion-results-20261013.json).
-Source claim released; all own builds/tests are terminal and closed logs are
-compressed. No Shared runtime/pin/dependency or Bethesda source changed.
+The original grouped converter supplies confirmed outcome chunks after final
+output installation. The GUI presents retained rows before canceled/faulted status;
+complete returned lists take precedence. Public APIs, CLI output/exit behavior,
+grouped CSVs, manifests and the existing job/source owners stay unchanged.
 
-**Next implementation:** checked multi-original extraction independent of preview
-focus; then the remaining hierarchy-aware Assets table adoption. Current route
-and deferred native acceptance checklist:
+Both affected test sets pass: 21 extraction/selection/CLI cases and 20 conversion/
+results/CLI cases, 37 distinct cases including 17 new cases. Final Full portable
+and Windows builds pass with 6/21 existing warnings, zero errors. Scoped post-build
+WinUI review passes; two generated-XAML instance handlers retain a documented,
+method-scoped analyzer exception. Initial failures/findings have passing successors.
+[Source/payload receipt](docs/validation/otv-originals-retained-results-20261013.json).
+
+All own build/test jobs are terminal. Closed logs were compressed losslessly from
+808,527 to 69,962 bytes. No Shared runtime/pin/dependency, BMT source, GUI input,
+WSL, backup or payload copy changed. Native acceptance remains pending under
+Bethesda's desktop reservation; source and job leases do not freeze every loose
+payload byte before the picker.
+
+**Next implementation:** adopt shared table sizing/cell copying for the remaining
+hierarchical Assets list while preserving sibling order, expansion, focus and
+category conversion checks. No source claim for that component yet. Current route
+and deferred native checklist:
 [OTV handoff](../OTWINRe/docs/foundation-workspace-adoption-20261012.md).
 
 ## Accepted component checkpoints and remaining gates
 
 | Consumer | Current recorded implementation | Remaining work |
 | --- | --- | --- |
-| Oregon Trail | `6d91638` / exact `15601f48`: shared shell, layout, window services, filters/gallery/cache, Data table/metadata/bytes, image/native WAVE/MIDI/waveforms and registered conversion/extraction jobs. One private bank per conversion job is captured before progress and reused through independent synthesizers. | Checked batch originals; hierarchical table adoption; cancellation result reporting; native acceptance, decoder/bank memory and cancellation limits; quality/licensing/platform/release gates. |
+| Oregon Trail | `8ff0462` / exact `15601f48`: shared shell, layout, window services, filters/gallery/cache, Data table/metadata/bytes, image/native WAVE/MIDI/waveforms and registered conversion/extraction jobs. One private bank per conversion job is captured before progress and reused through independent synthesizers. | Hierarchical table adoption; native acceptance, decoder/bank memory and cancellation limits; quality/licensing/platform/release gates. |
 | Neversoft | Recorded common handoff `631d74ae` / exact `2d7a0304`. | Deferred native integration and qualified renderer/fidelity adoption; final quality/platform/release gates. |
 | Bethesda | Peer picker commit `9314db76` / exact `206d7629`; Foundation reservation released. | Peer owns cycle13, comparable three-job close observation and desktop. Native picker acceptance remains open. Do not move its pin or edit peer-owned paths. |
 | AWE / Shared fidelity | Prior common handoff and qualified components remain source-specific evidence below. | Deferred native acceptance, advanced animation/material/export fidelity and final program gates remain open. |

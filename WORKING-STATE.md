@@ -6,14 +6,18 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
-- **Written TRS point bounds are qualified in canonical Shared:** actual
-  written quaternion/translation/scale operands now refine single-factor point
-  images while retaining matrix/scale rounding and independent native clocks.
-  The fixed retained evidence is included in the existing memory budget.
-  Full locked Core 764 / Media 260 warnings, zero final errors and no scoped
-  findings; 69 Core and 48 Media cases pass, including 12 new. AWE adoption and
-  the reduced Reporter probe are next; tolerance and full conversion are unchanged.
-  [Receipt](docs/validation/written-trs-point-evidence-20261013.json).
+- **Written TRS point bounds and AWE adoption are committed:** canonical
+  `c5e1f037`, AWE `ec686b7` / exact `c5e1f037`. Fixed retained operands preserve
+  matrix/scale rounding and independent native clocks. Shared 69 Core + 48 Media
+  tests and eight AWE cases pass; Full locked Shared 764/260 and AWE portable
+  550/Windows 254 warnings, zero final errors and no introduced scoped findings.
+  The original reduced Reporter window remains BITWISE UNCHANGED at
+  `0.0005242160845453473`, above `0.0005`; no full conversion was rerun. Next is
+  one bounded diagnostic distinguishing absent evidence from a nonwinning
+  contraction, before another production change.
+  [Shared receipt](docs/validation/written-trs-point-evidence-20261013.json),
+  [AWE receipt](docs/validation/awe-written-trs-point-adoption-20261013.json),
+  [Reporter outcome](docs/validation/reporter-written-trs-point-20261013.json).
 
 - **NMT export/status localization is committed:** `2aa65e87`, exact Shared
   `8e7fe705`. Models/Levels export, map-layer and render-size messages now retain
@@ -35,8 +39,9 @@ are separate; no milestone is accepted across all four applications.
   cleanup across UI/CLI cancellation and ordinary per-archive errors before
   forwarding tokens through physical CUT/NDS/SDAT snapshot preparation. Preserve
   successful outputs, parser-first borrowed APIs and existing CLI exit behavior.
-  AWE exact `c5e1f037` adoption currently owns the serialized build slot; recursive
-  Unpack source preparation proceeds independently with no acceptance claim.
+  AWE adoption is committed; the bounded Reporter diagnostic briefly owns the
+  serialized slot. Recursive Unpack source preparation proceeds independently
+  with no acceptance claim.
 
 - **NMT catalog disposal and live scan captions are committed:** disposal
   `029d7725`, localization `7d5dd3ba`, exact Shared `8e7fe705`. The

@@ -1,0 +1,55 @@
+{
+  "recordedUtc": "2026-10-13T23:41:29.030744+00:00",
+  "scope": "Original116-time reduced Reporter window only; no complete conversion or changed tolerance.",
+  "applicationCommit": "ec686b7d4088890ef4093bcadf88c104107f36f5",
+  "sharedCommit": "c5e1f03797dfad08271d2d121a4618f0b915174b",
+  "probeCompleted": true,
+  "conversionAccepted": false,
+  "verdict": "declined",
+  "node": 42,
+  "primitive": 0,
+  "vertex": 137,
+  "windowBits": [
+    "00000000",
+    "345A740F"
+  ],
+  "requestedTimeCount": 116,
+  "positionBound": 0.0005242160845453473,
+  "previousPositionBound": 0.0005242160845453473,
+  "threshold": 0.0005,
+  "elapsedSeconds": 4.7863512,
+  "peakWorkingSetBytes": 109821952,
+  "interpretation": "Bound is bitwise unchanged. Qualified optional TRS proof does not improve this case; determine actual evidence presence and whether its contraction wins before any next production edit.",
+  "evidence": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\written-trs-point-successor-1\\probe.json",
+      "bytes": 25501,
+      "sha256": "740564ccde465df1daaa641f9394dcd2348594a5732548a9bc7177c42b1ea197"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\written-trs-point-successor-1\\run.json",
+      "bytes": 3629,
+      "sha256": "34ec084889a2e011411457e80610a9fb8bf87edcfae71a2a67143ed1e843054e"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\written-trs-point-successor-1\\candidate-payload.json",
+      "bytes": 288137,
+      "sha256": "0139bb59e0ccb46533033b0ad269db39ec9c02ee2c4b55a56e46886cc3b68b51"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\written-trs-point-successor-1\\restore.log",
+      "bytes": 84,
+      "sha256": "45ab0d9e5e66fe079e7986fab1cc63d29d3074c73df00cd1197c7b930bcc9c05"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\written-trs-point-successor-1\\build.log",
+      "bytes": 368,
+      "sha256": "b177311ce459c3702fc6ab719cf6beaf9c04d80bdefb3d5cfca772b854a87022"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\written-trs-point-successor-1\\run.log",
+      "bytes": 117,
+      "sha256": "2419299318b7812e4fa8ce3d5792021e75d46119dcd2f97ddbbe52b61b974510"
+    }
+  ]
+}

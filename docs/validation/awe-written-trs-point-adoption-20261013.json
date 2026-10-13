@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "applicationBuildCommit": "908407a0878a70be0c1ded4349e8a6e5fad702fa",
+  "sharedCommit": "c5e1f03797dfad08271d2d121a4618f0b915174b",
+  "profile": "Full",
+  "locked": true,
+  "isolated": true,
+  "maxNodes": 1,
+  "portable": {
+    "warnings": 550,
+    "errors": 0,
+    "elapsed": "00:03:05.01",
+    "priorUniqueWarnings": 364,
+    "currentUniqueWarnings": 364,
+    "introducedWarningIdentities": 0,
+    "scopedDiagnostics": 0
+  },
+  "windows": {
+    "warnings": 254,
+    "errors": 0,
+    "elapsed": "00:03:04.87",
+    "priorUniqueWarnings": 180,
+    "currentUniqueWarnings": 180,
+    "introducedWarningIdentities": 0,
+    "scopedDiagnostics": 0
+  },
+  "tests": {
+    "tests": 8,
+    "passed": 8,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1791934361157,
+    "stop": 1791934446473
+  },
+  "sourceLocksAndPortablePayloadUnchanged": true,
+  "reporterProbeRun": false,
+  "artifacts": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-written-trs-point-adoption-20261013\\source.json",
+      "bytes": 5774,
+      "sha256": "39b29687d41d06848c010004f2d5764270d876704916835592937f19cefa0b6f"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-written-trs-point-adoption-20261013\\qualify.ps1",
+      "bytes": 5212,
+      "sha256": "3a91f1e91932fbfd4e641a6db3f802e8702d87a3561525bf84db040c3c33c43d"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-written-trs-point-adoption-20261013\\portable-build.log",
+      "bytes": 370466,
+      "sha256": "b2aae07d6a870cfca828f5f0672e3820c7fc568ee988010f04a910d744ddc4bd"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-written-trs-point-adoption-20261013\\tests.log",
+      "bytes": 368,
+      "sha256": "b81c97a9b1163a456776cdd521738dae1a80a5dd8a1ae137040f4bb9baf0bd95"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-written-trs-point-adoption-20261013\\tests.json",
+      "bytes": 9339,
+      "sha256": "76d02c6c538eba7751115597acba6c4041c927b2c161dd98464bfb69e4929f60"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-written-trs-point-adoption-20261013\\windows-build.log",
+      "bytes": 180216,
+      "sha256": "340bc2941b44403900eefbf39857823ff72495fb90e7eb044ae2290349aee7c9"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-written-trs-point-adoption-20261013\\payloads.json",
+      "bytes": 2421,
+      "sha256": "7474a0f9fe53613c51336a0d11a7d6d6806f33a5694e4590fcea8d92b5e323cf"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-written-trs-point-adoption-20261013\\phases.jsonl",
+      "bytes": 247,
+      "sha256": "82547d120170bf5a9b991d7fddccacb6f2125b59d0de3eb01b1fff4dd9c4d8da"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-written-trs-point-adoption-20261013\\complete.json",
+      "bytes": 415,
+      "sha256": "1b14985313649bae366e96a4b26a44b0f6c32307bf561a8b2016abf509f338ff"
+    }
+  ],
+  "implementationCommit": "ec686b7d4088890ef4093bcadf88c104107f36f5"
+}

@@ -1,5 +1,10 @@
 # AWE common implementation handoff
 
+Current adoption: [October 13 checkpoint](../../AweMultitool/docs/shared-adoption-20261013.md)
+records AWE `09fe818` / Shared `8ca4cda8`, locked portable/Windows builds and
+140 passing affected tests. The October 7 source and evidence below remain a
+historical checkpoint; deferred GUI and fidelity gates are still open.
+
 October 7, 2026. This is a checkpoint within the existing six-milestone program,
 not a replacement plan or a declaration that AWE is fully migrated. The current
 [route matrix](application-migration-workflows.md#awe-route-dispositions) separates

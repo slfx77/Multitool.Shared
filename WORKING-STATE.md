@@ -6,6 +6,16 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
+- **AWE Shared adoption committed:** `09fe818` adopts exact `8ca4cda8` with
+  unchanged application source/dependency locks. Full locked portable and Windows
+  builds pass (550/358 warnings, zero errors); all 140 affected synthetic tests
+  pass without skips. Native interaction and complete export fidelity stay open.
+  [Adoption](../AweMultitool/docs/shared-adoption-20261013.md),
+  [receipt](docs/validation/awe-shared-adoption-20261013.json).
+- **NMT standalone XA conversion in progress:** bounded source/PCM conversion
+  through existing input ownership and staged output; application adapter and
+  focused compatibility tests only. Preserve supplied-payload priority, complete
+  subheader admission, channel names/order and legacy raw fallback. No pin change.
 - **Shared native point refinement completed:** `SceneHierarchyPointComparison.cs`
   reuses the existing SSE point helper inside the local error calculation. All 66
   affected tests pass; the two new cases reject the predecessor. Full build:
@@ -38,7 +48,7 @@ These are local source/pin observations, not fresh acceptance of each consumer.
 
 | Consumer | Implementation checkpoint and exact Shared pin | Remaining gates |
 | --- | --- | --- |
-| AWE | `01ad8c6605ddc12e8448a354b741d9374426abd8` / `69c3d9f7fa4917ce633c6ae56f3c89e8993a7029`; nine destinations have applicable common adoption. | Deferred native interaction, additional verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
+| AWE | `09fe81880270fcaf3e89bcb8650774ee23187e0b` / `8ca4cda810833e69aeb63a541ca95ca92c9605e4`; nine destinations have applicable common adoption. | Deferred native interaction, additional verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
 | Neversoft | `631d74aef53db5a031e7f33a5951aa2f3e0b5b97` / `2d7a030488c7f160999dcb4ad1fb986488a701a2`; common handoff committed. Preserve inherited staged/deleted/research files. | Native interaction, remaining codec/buffering and game rendering semantics; licensing, quality and platform readiness. |
 | Oregon Trail | Runtime `026b58aaa751f7df53bbfd66148473b32367739c` / `d7080cceff754bc0c04a9a83447a235b52aa6022`; source/check/browser/media/document/job adoption and streamed bank preparation. | Native acceptance; whole DLS/decoded-bank allocations, synchronous boundaries, replay seek, lazy original paths and quality/platform readiness. |
 | Bethesda | Last peer-published checkpoint `9314db76` / `206d7629`, October13 06:50; picker and earlier Foundation adoption committed. | Peer-owned cycle13 and shutdown work, richer shared/domain adoption, native checks and program gates. This is the mailbox checkpoint, not a new survey of its working tree. |

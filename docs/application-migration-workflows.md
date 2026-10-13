@@ -3774,9 +3774,23 @@ relabel those routes as missing extraction. In particular, Audio's deliberate
 catalog-reload cancellation is a workflow policy, not proof of a source-ownership
 defect; changing it would require preserving visible job status and cancellation.
 
-### Neversoft current migration (October 11)
+### Neversoft current common implementation checkpoint (October 12)
 
-Current conversion/audition checkpoint `961fce26` retains exact clean1fd pin.
+Primary `631d74ae` records exact clean Shared `2d7a0304`. Seven Explore panes,
+three independent tools and Settings adopt the common foundation; the current
+[consolidated handoff](../../NeversoftMultitool/docs/foundation-common-workflow-handoff-20261008.md)
+separates applicable common integration from remaining adapters and acceptance.
+Bounded extensionless audio classification and live Models/Levels/animation/rig/
+visibility captions are committed. Full portable/test and all-reference Windows
+builds and 126 affected cases, including 15 new cases, pass with zero changed-file diagnostics.
+Native interaction, richer game fidelity, remaining format-reader buffering,
+quality/licensing/platform/release and full M1–M6/TB1–TB6 remain open. The current
+bounded route review found no additional missing common owner and supports the
+next application pass. [Receipt](validation/nmt-common-probe-localization-20261012.json).
+
+Historical late-platform checkpoint:
+
+Earlier conversion/audition checkpoint `961fce26` retains exact clean1fd pin.
 Bounded original ranges and existing private-file/process/source ownership replace
 physical FSB and archived late-platform arrays. 139 affected cases/16new pass;
 two explicit corpus sweeps remain unrun. Portable/test/Windows builds and six CLI

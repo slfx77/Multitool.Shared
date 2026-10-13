@@ -1,0 +1,164 @@
+{
+  "component": "Bounded headerless audio classification and native live captions",
+  "date": "2026-10-12",
+  "applicationCommit": "631d74aef53db5a031e7f33a5951aa2f3e0b5b97",
+  "sharedImplementationCommit": "2d7a030488c7f160999dcb4ad1fb986488a701a2",
+  "recordedAndWorkingPin": "2d7a030488c7f160999dcb4ad1fb986488a701a2",
+  "sources": {
+    "src/NeversoftMultitool/Core/FormatProbeAudio.cs": "b95a6ef36f52eeed8a736a4e4ab9c11095465b1e47010185d449117015526693",
+    "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml": "497789df0269b7508b644e92ba2147a8a4702fcaa0599fd314577ef158348293",
+    "src/NeversoftMultitool/App/Tabs/LevelsTab.xaml": "478cc3debda134ae8cd2b8bd788ceca3ab98661642d873dd16e3580ef13bc848",
+    "src/NeversoftMultitool/App/Tabs/MeshConverterTabAnimationPanel.cs": "dfc80dde062434fb5ab44e7238e50d4387f38d5e480dcfacc31caf28dc3134c7",
+    "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml.cs": "2a09588592f4f1f2d9ed3a4ece4b0346a5308bdbc6acf180775b581ad97cf7bb",
+    "src/NeversoftMultitool/Resources/Explore.en-US.json": "093f5118fe918ad0c3bff227634cc6cd870f4f6f0371a9880ccf2ac9fb93d0fe",
+    "tests/NeversoftMultitool.Tests/Core/FormatProbeHeaderlessAudioTests.cs": "533f9ece006aab9e3e30d98c1024db67a87923675325d96513f0f1198b7dc728"
+  },
+  "builds": {
+    "winui": {
+      "exitCode": 0,
+      "seconds": 65.56938329999684,
+      "warnings": 104,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true
+    },
+    "gallery": {
+      "exitCode": 0,
+      "seconds": 84.14021019999927,
+      "warnings": 298,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true
+    },
+    "test-build": {
+      "exitCode": 0,
+      "seconds": 314.04500850000477,
+      "warnings": 1456,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true
+    },
+    "windows": {
+      "exitCode": 0,
+      "seconds": 342.18483309999283,
+      "warnings": 1054,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true
+    }
+  },
+  "testSummary": {
+    "tests": 126,
+    "passed": 126,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1791862888230,
+    "stop": 1791862890779
+  },
+  "newPublicRoutingCases": 15,
+  "portableScope": {
+    "policy": "The final caption-owner correction changes only App code excluded by the net10.0 project item group; the final Windows build qualifies it. All compiled portable/test inputs remain unchanged.",
+    "excludedDelta": "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml.cs",
+    "testPayloadUnchanged": true
+  },
+  "behavior": [
+    "Uses the existing bounded fully admitted VAG probe, preserving alignment, RIFF/extension/DSP precedence, invariant diagnostics and marked retirement.",
+    "Native selector/toggle, animation, skeleton and visibility captions retain immutable display expressions and the injected window owner.",
+    "Source, rig, selection, camera, clock and operation guards remain unchanged."
+  ],
+  "postBuildWinUiReview": "No introduced finding; unnecessary newly added singleton fallback removed and qualified by final Windows compilation.",
+  "preservation": {
+    "indexes": true,
+    "readmes": true,
+    "inheritedTests": true,
+    "locks": true,
+    "peer": true,
+    "pin": true,
+    "recordedPin": true,
+    "submoduleClean": true
+  },
+  "preservationAfterCommit": {
+    "originalIndexes": true,
+    "readmes": true,
+    "all46Locks": true,
+    "rawPeerSha256": "9be82a17ad657391a1caefcdd71299a5e8749a6ee31dd137f54ef11a7705de81",
+    "committedSourcesMatchBuiltText": true
+  },
+  "acceptance": {
+    "implementation": "Committed in canonical Shared and primary NMT with exact submodule adoption.",
+    "consumerIntegration": "Actual portable/test and all-reference Windows builds pass; current common-workflow handoff committed.",
+    "nativeInteraction": "Queued: language switching, retained state, keyboard, inspector width, themes/DPI; native toggle probe only compiled.",
+    "remaining": "Game-specific codec/buffering, rendering and animation fidelity, broader corpus, quality/licensing, clean recursive/platform publish and release gates remain open."
+  },
+  "nextAction": "Begin confirmed Bethesda Archive Browser composition using its reserved two source paths; coordinate pin/verification with its owner.",
+  "evidenceDirectory": "TestOutput/nmt-common-probe-localization-20261012",
+  "publication": "No GUI launch, WSL, public push, package or release.",
+  "retention": {
+    "policy": "Terminal logs losslessly compressed; source, receipts, corpora and built payloads preserved.",
+    "logs": [
+      {
+        "file": "focused.log.gz",
+        "originalBytes": 392,
+        "compressedBytes": 271,
+        "sha256": "48c60d0b780c62cf099f75834da2ed9a0330377ee7927cbb28fef9ffd80eaf08"
+      },
+      {
+        "file": "focused.stderr.log.gz",
+        "originalBytes": 0,
+        "compressedBytes": 39,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "file": "gallery.log.gz",
+        "originalBytes": 185950,
+        "compressedBytes": 9327,
+        "sha256": "f09bafeb184c1444146a7e10afd9d537e69a8a1cc92cee6cc357b235905c4ded"
+      },
+      {
+        "file": "gallery.stderr.log.gz",
+        "originalBytes": 0,
+        "compressedBytes": 39,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "file": "test-build.log.gz",
+        "originalBytes": 1104286,
+        "compressedBytes": 44252,
+        "sha256": "b50d98c2f2c101d2d9ba0c12b149607562c081add83a6bb0a6569015ee5b64cc"
+      },
+      {
+        "file": "test-build.stderr.log.gz",
+        "originalBytes": 0,
+        "compressedBytes": 42,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "file": "windows.log.gz",
+        "originalBytes": 747708,
+        "compressedBytes": 36186,
+        "sha256": "5e867ec424675d6974d8e237bd57979e66ead9e3a9211fd32b488fb2aa61b6d0"
+      },
+      {
+        "file": "windows.stderr.log.gz",
+        "originalBytes": 0,
+        "compressedBytes": 39,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "file": "winui.log.gz",
+        "originalBytes": 60727,
+        "compressedBytes": 3359,
+        "sha256": "4d9e5afd5f0ca883f79351381209718d81303d159eb4f0c60cf29b3ec545c3fb"
+      },
+      {
+        "file": "winui.stderr.log.gz",
+        "originalBytes": 0,
+        "compressedBytes": 37,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ]
+  }
+}

@@ -9,21 +9,32 @@ shared-layout increment; this does not declare its application pass complete.
 
 ## Current source and next action
 
-Primary NMT `2735da66` retains exact clean Shared `2f7d09ae`. DTRZ
-uses its original stream grammar through the captured-primary factory; metadata
-and both member APIs share one original handle/extent after path replacement.
-The final independent path-listing fallback is removed. Borrowed listing preserves
-cursor/lifetime on success and failure; existing grammar, DEFLATE and ownership remain.
-Full portable/test and Windows builds pass; 92 affected/5 new cases pass with
-no introduced component findings. Existing assertions/inherited tests are preserved.
-[Receipt](docs/validation/nmt-dtrz-capture-20261012.json).
+Primary NMT `631d74ae` records exact clean Shared `2d7a0304`. The existing
+bounded VAG source probe replaces extensionless classification's full-file array.
+Models/Levels selector/toggle, animation, skeleton and visibility captions use
+live immutable resources and the injected window owner, without replacing controls
+or changing source, rig, selection, camera, playback or jobs.
 
-All component jobs are terminal; four source/test paths are committed/released.
-Original staging, README,46locks, inherited test and raw peer remain intact.
-JAMDAT and PAK captures are committed at `17a8b10e` and `ce25765d`. Next: remaining
-NMT common processing gaps and consolidated handoff; common shell/browser controls
-are integrated, with native interaction queued. Fidelity, quality/licensing/platform/
-release and M1-M6/TB1-TB6 remain open; BMT reservation is unchanged.
+Full coherent portable/test and all-reference Windows builds pass; 126 affected
+checks pass, including 15 new cases. No changed-file diagnostics or remaining scoped WinUI-review
+finding. Existing 1,456 portable/test and 1,054 Windows warnings remain quality debt.
+The App-only owner correction is excluded from portable compilation and qualified
+by Windows. Native toggle declaration probe compiles; desktop execution is queued.
+[Receipt](docs/validation/nmt-common-probe-localization-20261012.json).
+
+| Track | Current implementation/integration | Acceptance or remaining work |
+| --- | --- | --- |
+| AWE | Nine common destinations integrated at `0a7873b9` / exact `00d66df3` | Deferred desktop, richer game/export fidelity and release |
+| NMT | Seven Explore panes, three tools and Settings adopt Shared; consolidated common handoff committed | Codec/reader buffering, richer materials/animation/world semantics, native and release gates |
+| Bethesda | Rich application/domain progress; confirmed two-path Archive Browser composition reservation | Foundation's next application adoption; preserve owner pin and all domain/recovery behavior |
+| Oregon Trail | `3f95b70f` / exact `82f2fa0a` adopts shared workspace after preserved source checkpoint | Remaining applicable browser/media/processing adoption and native/release gates |
+
+All batch jobs are terminal; only its source/test/pin claims are released.
+Original staging, README, 46 locks, inherited test and raw peer remain intact.
+Next: Bethesda's confirmed Archive Browser composition, limited to its reserved
+BsaExtractorTab.xaml.cs and MainWindow constructor/service-wiring hunk. Advanced
+Shared fidelity and deferred acceptance proceed independently. Full M1–M6/TB1–TB6,
+quality/licensing/platform/release and independent recovery obligations remain open.
 
 ## Historical scoped checkpoints
 

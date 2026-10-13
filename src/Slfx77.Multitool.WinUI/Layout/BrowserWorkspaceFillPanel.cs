@@ -8,6 +8,9 @@ public enum BrowserWorkspaceFillPanel
     /// <summary>The middle preview fills between the fixed browser and optional inspector.</summary>
     Preview,
 
-    /// <summary>The right inspector fills after the browser and middle navigation panes.</summary>
-    Inspector
+    /// <summary>The right inspector fills after the browser and optional middle navigation pane.</summary>
+    Inspector,
+
+    /// <summary>The browser fills beside the inspector when the workspace has no preview.</summary>
+    Browser
 }

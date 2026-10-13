@@ -11,7 +11,7 @@
     <Grid x:Name="ColumnsGrid">
         <Grid.ColumnDefinitions>
             <ColumnDefinition x:Name="LeftColumn" Width="320" MinWidth="220" />
-            <ColumnDefinition Width="8" />
+            <ColumnDefinition x:Name="LeftGapColumn" Width="8" />
             <ColumnDefinition x:Name="CenterColumn" Width="*" MinWidth="320" />
             <ColumnDefinition x:Name="RightGapColumn" Width="8" />
             <ColumnDefinition x:Name="RightColumn" Width="340" MinWidth="260" />

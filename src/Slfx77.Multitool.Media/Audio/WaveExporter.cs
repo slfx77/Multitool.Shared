@@ -16,45 +16,112 @@ public static class WaveExporter
     /// <param name="output">A writable, seekable stream retained by the caller.</param>
     /// <param name="cancellationToken">Cancels conversion between blocks.</param>
     /// <returns>The number of audio frames written.</returns>
-    public static async Task<long> ExportAsync(IAudioSource source, Stream output,
+    public static Task<long> ExportAsync(IAudioSource source, Stream output,
         CancellationToken cancellationToken = default)
+    {
+        return ExportAsync(source, output, Pcm16Quantization.RoundedAsymmetric, cancellationToken);
+    }
+
+    /// <summary>Writes interleaved PCM16 WAVE with an explicit conversion policy and patches its final lengths.</summary>
+    /// <param name="source">The normalized PCM source, retained by the caller.</param>
+    /// <param name="output">A writable, seekable stream retained by the caller.</param>
+    /// <param name="quantization">The sample scaling, clipping and rounding policy.</param>
+    /// <param name="cancellationToken">Cancels conversion between blocks and asynchronous writes.</param>
+    /// <returns>The number of audio frames written.</returns>
+    public static Task<long> ExportAsync(IAudioSource source, Stream output, Pcm16Quantization quantization,
+        CancellationToken cancellationToken = default)
+    {
+        return ExportPcm16Async(source, output, quantization, null, cancellationToken);
+    }
+
+    /// <summary>Writes exactly a known number of PCM16 frames without seeking or querying the output position or length.</summary>
+    /// <param name="source">The normalized PCM source, retained by the caller and read only through the requested extent.</param>
+    /// <param name="output">A borrowed writable stream, including a forward-only destination.</param>
+    /// <param name="sampleFrames">Nonnegative exact frame count whose complete payload fits the RIFF length field.</param>
+    /// <param name="quantization">The sample scaling, clipping and rounding policy.</param>
+    /// <param name="cancellationToken">Cancels conversion between blocks and asynchronous writes.</param>
+    /// <returns>The requested frame count after its entire payload has been written.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The format, frame count or conversion policy is invalid.</exception>
+    /// <exception cref="EndOfStreamException">The source ends before supplying the requested complete frames.</exception>
+    /// <remarks>
+    ///     Validates the declared RIFF extent before any output or source read. Reads request at most 4096 frames,
+    ///     including an exactly bounded final block. Neither participant is flushed or disposed; failures retain
+    ///     partial output for the caller's existing publication owner to discard.
+    /// </remarks>
+    public static Task<long> WritePcm16Async(IAudioSource source, Stream output, long sampleFrames,
+        Pcm16Quantization quantization, CancellationToken cancellationToken = default)
+    {
+        return ExportPcm16Async(source, output, quantization, sampleFrames, cancellationToken);
+    }
+
+    /// <summary>Streams both length-patched and predeclared PCM16 output through the same header and conversion loop.</summary>
+    /// <param name="source">The borrowed normalized source.</param>
+    /// <param name="output">The borrowed output, seekable only when no exact extent is supplied.</param>
+    /// <param name="quantization">The explicit conversion policy.</param>
+    /// <param name="sampleFrames">The exact frame extent, or null to stream through EOF and patch the header.</param>
+    /// <param name="cancellationToken">Cancellation forwarded to every read and write.</param>
+    /// <returns>The number of complete frames written.</returns>
+    private static async Task<long> ExportPcm16Async(IAudioSource source, Stream output,
+        Pcm16Quantization quantization, long? sampleFrames, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(output);
-        if (!output.CanWrite || !output.CanSeek)
-            throw new ArgumentException("WAVE output must be writable and seekable.", nameof(output));
+        if (!output.CanWrite || (sampleFrames == null && !output.CanSeek))
+            throw new ArgumentException(sampleFrames == null
+                ? "WAVE output must be writable and seekable."
+                : "WAVE output must be writable.", nameof(output));
 
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(source.SampleRate);
         ArgumentOutOfRangeException.ThrowIfLessThan(source.Channels, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(source.Channels, 32);
+        if (quantization is not (Pcm16Quantization.RoundedAsymmetric or Pcm16Quantization.Truncate32767))
+            throw new ArgumentOutOfRangeException(nameof(quantization));
         var channels = source.Channels;
         var byteRate = checked((uint)source.SampleRate * (uint)channels * 2);
-        var origin = output.Position;
+        long? expectedSamples = null;
+        if (sampleFrames is { } frames)
+        {
+            if (frames < 0) throw new ArgumentOutOfRangeException(nameof(sampleFrames));
+            if (frames > (uint.MaxValue - 36L) / (channels * 2))
+                throw new ArgumentOutOfRangeException(nameof(sampleFrames), "PCM payload exceeds the WAV RIFF size limit.");
+            expectedSamples = frames * channels;
+        }
+        var origin = sampleFrames == null ? output.Position : 0;
         var header = new byte[PcmHeaderLength];
+        var declaredBytes = checked((uint)(expectedSamples.GetValueOrDefault() * 2));
         WriteHeader(header, new PcmWaveFormat((ushort)channels, (uint)source.SampleRate,
-            byteRate, (ushort)(channels * 2), 16), 0, 0);
+            byteRate, (ushort)(channels * 2), 16), declaredBytes, sampleFrames == null ? 0 : declaredBytes + 36);
         await output.WriteAsync(header, cancellationToken).ConfigureAwait(false);
 
         var samples = new float[4096 * channels];
         var pcm = new byte[samples.Length * 2];
         long totalSamples = 0;
-        while (true)
+        while (expectedSamples == null || totalSamples < expectedSamples.Value)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var count = await source.ReadAsync(samples, cancellationToken).ConfigureAwait(false);
-            if (count < 0 || count > samples.Length || count % channels != 0)
+            var requested = expectedSamples is { } total
+                ? (int)Math.Min(samples.Length, total - totalSamples)
+                : samples.Length;
+            var count = await source.ReadAsync(samples.AsMemory(0, requested), cancellationToken).ConfigureAwait(false);
+            if (count < 0 || count > requested || count % channels != 0)
                 throw new InvalidDataException("The decoder returned an invalid PCM sample count.");
 
-            if (count == 0) break;
+            if (count == 0)
+            {
+                if (expectedSamples != null)
+                    throw new EndOfStreamException("The source ended before supplying the declared PCM frame count.");
+                break;
+            }
 
             totalSamples += count;
             if (totalSamples * 2 > uint.MaxValue - 36)
                 throw new InvalidDataException("PCM output exceeds the RIFF WAVE size limit.");
 
-            ConvertSamples(samples, pcm, count);
+            ConvertSamples(samples, pcm, count, quantization);
             await output.WriteAsync(pcm.AsMemory(0, count * 2), cancellationToken).ConfigureAwait(false);
         }
 
+        if (sampleFrames != null) return totalSamples / channels;
         var end = output.Position;
         BinaryPrimitives.WriteUInt32LittleEndian(header.AsSpan(4), checked((uint)(totalSamples * 2 + 36)));
         BinaryPrimitives.WriteUInt32LittleEndian(header.AsSpan(40), checked((uint)(totalSamples * 2)));
@@ -446,16 +513,25 @@ public static class WaveExporter
         BinaryPrimitives.WriteUInt32LittleEndian(output[40..], audioLength);
     }
 
-    /// <summary>Clips finite normalized samples to little-endian PCM16, replacing nonfinite samples with silence.</summary>
+    /// <summary>Converts normalized samples to little-endian PCM16 using the caller's explicit compatibility policy.</summary>
     /// <param name="samples">Borrowed normalized interleaved samples.</param>
     /// <param name="pcm">Destination with at least two bytes per selected sample.</param>
     /// <param name="count">The number of validated samples to convert.</param>
-    private static void ConvertSamples(float[] samples, byte[] pcm, int count)
+    /// <param name="quantization">The validated sample conversion policy.</param>
+    private static void ConvertSamples(float[] samples, byte[] pcm, int count, Pcm16Quantization quantization)
     {
         for (var index = 0; index < count; index++)
         {
-            var sample = float.IsFinite(samples[index]) ? Math.Clamp(samples[index], -1f, 1f) : 0f;
-            var value = (short)MathF.Round(sample * (sample < 0f ? 32768f : 32767f));
+            short value;
+            if (quantization == Pcm16Quantization.Truncate32767)
+            {
+                value = (short)Math.Clamp(samples[index] * 32767f, short.MinValue, short.MaxValue);
+            }
+            else
+            {
+                var sample = float.IsFinite(samples[index]) ? Math.Clamp(samples[index], -1f, 1f) : 0f;
+                value = (short)MathF.Round(sample * (sample < 0f ? 32768f : 32767f));
+            }
             BinaryPrimitives.WriteInt16LittleEndian(pcm.AsSpan(index * 2), value);
         }
     }

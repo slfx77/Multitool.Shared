@@ -9,6 +9,19 @@ namespace Slfx77.Multitool.WinUI.Playback;
 /// </summary>
 public static class WindowsFirstMediaInput
 {
+    /// <summary>Prepares a caller-selected decoding interpretation that platform codecs cannot supply.</summary>
+    /// <param name="input">The immutable encoded input with its original occurrence identity.</param>
+    /// <param name="inputOwner">Ownership transfers on entry, including cancellation and failed admission.</param>
+    /// <param name="providers">Providers implementing the explicit interpretation, such as a selected MIDI sound bank.</param>
+    /// <param name="waveformCache">Optional persistence keyed by the actual decoder and its admitted dependencies.</param>
+    /// <param name="cancellationToken">Cancels source preparation and retains prerequisite-safe retirement.</param>
+    /// <returns>A source for the same native player, transport, bounded delivery and independent waveform owner.</returns>
+    /// <remarks>Ordinary media still uses CreateAsync and Windows-first admission. This path is for explicit interpretation options that a native file source cannot honor.</remarks>
+    public static Task<PreparedMediaInput> CreateDecodedAsync(MediaDecoderInput input, IAsyncDisposable inputOwner,
+        DecodedMediaProviderChain providers, MediaWaveformCacheOptions? waveformCache = null,
+        CancellationToken cancellationToken = default) =>
+        PrepareDecodedAsync(input, inputOwner, providers, waveformCache, cancellationToken);
+
     /// <summary>The exception-data key retaining a preparation cleanup failure without replacing the original error.</summary>
     public const string CleanupFailureDataKey = "WindowsFirstMediaInput.CleanupFailure";
 

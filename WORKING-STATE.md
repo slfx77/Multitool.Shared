@@ -8,43 +8,41 @@ Shared fidelity remain separate from release readiness.
 
 ## Current source and next action
 
-**Current checkpoint:** Oregon Trail `8ff0462` / exact clean Shared
-`15601f485f127168fd977e191800b4b88430a880` adds checked original extraction and
-retained conversion results on cancellation/faults. Catalog checks use Shared
-selection independently of preview and conversion intent. Header checks affect
-visible entries while preserving hidden checks. Extraction captures original
-membership/options before the picker, retains the source through Shared job drain,
-keeps successful files and reports individual failures.
+**Committed:** OTV `052e68e` adopts exact clean Shared
+`5c506e5a95fa3b8ac754387c9e16b25206d69e34`. Its hierarchical Assets list now uses
+Shared headers, column resizing/autofit, indentation-aware sizing and cell copy.
+Shared explicitly borrows TreeView; flat source/filter APIs cannot replace the
+native node projection. The original sibling policy, wrappers, expansion, checks,
+preview focus and thumbnail order remain application-owned. Superseded local
+header/glyph handling and nested comparer declarations are removed.
 
-The original grouped converter supplies confirmed outcome chunks after final
-output installation. The GUI presents retained rows before canceled/faulted status;
-complete returned lists take precedence. Public APIs, CLI output/exit behavior,
-grouped CSVs, manifests and the existing job/source owners stay unchanged.
+All nine focused sibling-order/topology/check cases pass. Full portable build:
+6 warnings/0 errors. Final settled-pin Windows build: 558 warnings/0 errors after
+rebuilding dependencies, with no diagnostics in changed source. Scoped post-build
+review found no remaining introduced code issue. The native table probe compiles;
+it has not run. Deep/narrow/RTL layout, resizing, recycling, check focus, copy and
+remount require native acceptance. Existing horizontal scrolling policy stays;
+no complete layout or application acceptance is claimed.
 
-Both affected test sets pass: 21 extraction/selection/CLI cases and 20 conversion/
-results/CLI cases, 37 distinct cases including 17 new cases. Final Full portable
-and Windows builds pass with 6/21 existing warnings, zero errors. Scoped post-build
-WinUI review passes; two generated-XAML instance handlers retain a documented,
-method-scoped analyzer exception. Initial failures/findings have passing successors.
-[Source/payload receipt](docs/validation/otv-originals-retained-results-20261013.json).
+[Source/payload receipt](docs/validation/otv-hierarchical-table-20261013.json)
+records initial findings and corrected successors. The first consumer build
+started four seconds before checkout completed and is preliminary; final
+qualification used the already settled exact pin. Final minimum bookkeeping was
+compiled in the actual consumer; the earlier Gallery build preceded that one-line
+correction. All own jobs are terminal. Five closed logs were compressed losslessly
+from 3,529,725 to 294,511 bytes. No GUI/WSL, backup, public push or BMT edit/pin move.
 
-All own build/test jobs are terminal. Closed logs were compressed losslessly from
-808,527 to 69,962 bytes. No Shared runtime/pin/dependency, BMT source, GUI input,
-WSL, backup or payload copy changed. Native acceptance remains pending under
-Bethesda's desktop reservation; source and job leases do not freeze every loose
-payload byte before the picker.
-
-**Next implementation:** adopt shared table sizing/cell copying for the remaining
-hierarchical Assets list while preserving sibling order, expansion, focus and
-category conversion checks. No source claim for that component yet. Current route
-and deferred native checklist:
+**Next implementation:** keyboard-accessible copy commands in the existing Shared
+table behavior, whose standalone cell-copy route currently handles pointer right
+clicks. No source claim for that component yet. OTV native acceptance remains
+queued under Bethesda's desktop ownership. Current route/acceptance handoff:
 [OTV handoff](../OTWINRe/docs/foundation-workspace-adoption-20261012.md).
 
 ## Accepted component checkpoints and remaining gates
 
 | Consumer | Current recorded implementation | Remaining work |
 | --- | --- | --- |
-| Oregon Trail | `8ff0462` / exact `15601f48`: shared shell, layout, window services, filters/gallery/cache, Data table/metadata/bytes, image/native WAVE/MIDI/waveforms and registered conversion/extraction jobs. One private bank per conversion job is captured before progress and reused through independent synthesizers. | Hierarchical table adoption; native acceptance, decoder/bank memory and cancellation limits; quality/licensing/platform/release gates. |
+| Oregon Trail | `052e68e` / exact `5c506e5a`: preceding common workflows plus Shared hierarchical table interactions; original tree/check/focus owners remain. | Native acceptance, keyboard table-copy accessibility, decoder/bank memory and cancellation limits; quality/licensing/platform/release gates. |
 | Neversoft | Recorded common handoff `631d74ae` / exact `2d7a0304`. | Deferred native integration and qualified renderer/fidelity adoption; final quality/platform/release gates. |
 | Bethesda | Peer picker commit `9314db76` / exact `206d7629`; Foundation reservation released. | Peer owns cycle13, comparable three-job close observation and desktop. Native picker acceptance remains open. Do not move its pin or edit peer-owned paths. |
 | AWE / Shared fidelity | Prior common handoff and qualified components remain source-specific evidence below. | Deferred native acceptance, advanced animation/material/export fidelity and final program gates remain open. |

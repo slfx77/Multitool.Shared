@@ -9,9 +9,16 @@ shared-layout increment; this does not declare its application pass complete.
 
 ## Current source and next action
 
-Oregon Trail primary `OTWINRe` is at `330bf0e`, adopting exact clean Shared
+Oregon Trail primary `OTWINRe` is at `a728edb`, retaining exact clean Shared
 `bb4f49dd6c0ca9631eba6629595fa6deda9e51f4`. Its latest common-control adoption covers:
 
+- Data now uses Shared `AssetContentView`/`AssetContentReader` for original loose
+  and PE/NE resource bytes, with text/hex pages, search and encoding selection.
+  Metadata remains in an expandable panel; shared layout owns the splitter and
+  session-only panel state. Exact catalog identity and source lease span worker
+  opening and retirement. All 11 cases and Full portable/Windows builds pass
+  (6/21 warnings, zero errors); no introduced findings remain. Native acceptance
+  is queued. [Receipt](docs/validation/otv-content-20261013.json).
 - MIDI uses the same native player/clock/transport as WAVE, with contextual SF2/DLS
   inputs, independent cached waveform cursors and bounded replay seeking. Shared
   owns replay and the one WAVE writer; OTV retains MeltySynth and bank interpretation.
@@ -36,8 +43,14 @@ adopted paths remains pending. Existing diagnostic debt is not cleared by these
 component builds. Legacy resource extraction/rendering still allocates internally,
 and artwork renders before persistent-cache lookup. MIDI preview bounds encoded
 inputs, not all parser allocations; replay seek costs grow with target position.
-Next OTV work: raw text/hex and remaining operations. No complete migration,
-memory/performance or release claim.
+Next OTV work: shared executable batch-operation and job ownership. GUI and CLI
+already call the same conversion engine; preserve its whole-batch grouping, text
+aggregation, output conventions and source-independent execution while replacing
+the page's manual job lifetime. No complete migration,
+memory/performance or release claim. Initial explicit-Platform build output
+(304 MiB) remains because tool policy blocked cleanup; the inventory is in
+`TestOutput/otv-content-20261013/redundant-output-inventory.json`. Final qualified
+GUI output uses the usual Release Windows path.
 
 Bethesda committed the eight submitted source files as `f0ef89e5`, `21edc484` and
 `d96e0ca0`, preserving their acceptance gaps. The peer retains its comparable

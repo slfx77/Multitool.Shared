@@ -6,13 +6,16 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
-- **NMT nested-capture cancellation follow-up is frozen for final qualification.**
-  Request/source cancellation reaches bounded JAR preparation. Nine ordinary
-  callers also forward their existing tokens. CUT/NDS/SDAT and three background
-  catalogs preserve their old admission boundaries; those catalogs still need
-  ownership of failed-admission cleanup prerequisites before their cancellation
-  can safely expand. Earlier source passed 105 affected cases; final caller edits
-  are now building. Exact Shared `8e7fe705` stays; inherited staging is preserved.
+- **NMT nested-capture cancellation is committed:** `1ee5ac27`, exact Shared
+  `8e7fe705`. Request/source cancellation reaches bounded JAR preparation; nine
+  ordinary callers forward their tokens. All 105 affected cases pass, no skips.
+  Final Full locked portable and Windows builds each report 311 warnings and zero
+  errors; unchanged tests retain their Full 614/0 compilation evidence. Complete
+  warning comparison finds no new identities. CUT/NDS/SDAT and three catalogs
+  retain legacy admission; catalog failed-admission prerequisite ownership remains
+  open, including its existing I/O-failure path. Only Mobile's token hunk was
+  committed; inherited working changes and staging remain preserved.
+  [Receipt](docs/validation/nmt-nested-cancellation-20261013.json).
 - **Centered projected defect and AWE adoption are committed:** Shared `da83f258`,
   AWE adoption `9c4f7a2`, outcome `908407a`. All 54 Shared and eight consumer tests
   pass; Full locked Shared 764 / AWE portable 550 / Windows 254 warnings, zero
@@ -58,7 +61,7 @@ These are local source/pin observations, not fresh acceptance of each consumer.
 | Consumer | Implementation checkpoint and exact Shared pin | Remaining gates |
 | --- | --- | --- |
 | AWE | `908407a` (adoption `9c4f7a29f0ce7418d103db9bf5962ea7f744af74`) / `da83f2583700f082e2bc29583fec741c03979aca`; nine destinations have applicable common adoption. | Deferred native interaction, additional verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
-| Neversoft | `6da042acb0781573a62c48c8164bcfa5c72fe8c8` / `8e7fe705633ae390a5d8cc657ba3fdddcb800bf8`; nested JAR snapshots and bounded malformed STR scratch preparation; mobile/GBC test checkpoints committed. Preserve remaining inherited staged/deleted/research files. | Native interaction, remaining codec/buffering and game rendering semantics; licensing, quality and platform readiness. |
+| Neversoft | `1ee5ac27c37c381dfbae2f285b0d03bd529f614f` / `8e7fe705633ae390a5d8cc657ba3fdddcb800bf8`; bounded nested JAR admission cancellation, independent snapshots and malformed STR preparation; mobile/GBC checkpoints retained. Preserve remaining inherited staged/deleted/research files. | Catalog failed-admission prerequisite ownership, native interaction, remaining codec/buffering and game rendering semantics; licensing, quality and platform readiness. |
 | Oregon Trail | Runtime `026b58aaa751f7df53bbfd66148473b32367739c` / `d7080cceff754bc0c04a9a83447a235b52aa6022`; source/check/browser/media/document/job adoption and streamed bank preparation. | Native acceptance; whole DLS/decoded-bank allocations, synchronous boundaries, replay seek, lazy original paths and quality/platform readiness. |
 | Bethesda | Last peer-published checkpoint `9314db76` / `206d7629`, October13 06:50; picker and earlier Foundation adoption committed. | Peer-owned cycle13 and shutdown work, richer shared/domain adoption, native checks and program gates. This is the mailbox checkpoint, not a new survey of its working tree. |
 
@@ -73,7 +76,7 @@ OTV [SF2 streaming](docs/validation/otv-sf2-streaming-20261013.json) and
 The [OTV handoff](../OTWINRe/docs/foundation-workspace-adoption-20261012.md)
 retains its remaining native batch and processing limitations.
 
-AWE and Shared jobs are terminal; the NMT cancellation successor is qualifying.
+AWE, Shared and NMT qualification jobs are terminal; the NMT cancellation checkpoint is committed.
 Closed logs are compressed, except the
 small portable log required by the current Reporter provenance chain. No payload
 copies, GUI, WSL or publication occurred. ImageSharp remains 3.1.12 under the

@@ -43,7 +43,7 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
     private readonly Grid _header = new();
     private readonly Button _kindHeader = new() { Content = "Kind" };
     private readonly Button _nameHeader = new() { Content = "Name" };
-    private readonly List<bool> _observed = [];
+    private readonly List<(bool Handled, bool HasPosition)> _observed = [];
     private readonly TypedEventHandler<UIElement, ContextRequestedEventArgs> _observer;
     private readonly bool _physicalInput;
     private readonly List<ThumbnailContextRequestedEventArgs> _raised = [];
@@ -643,12 +643,13 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
         await ScrollToAsync(false);
         _gallery.ItemsView.SelectedItem = _current[0];
         var target = await ContainerAsync(_current[2]);
+        var state = State();
         var gesture = await GestureAsync(() => ShowContextMenuAsync(target), true);
         if (!Check("automation-gesture-reaches-item-view", gesture.Reached,
                 "AutomationPeer.ShowContextMenu raised no ContextRequested; the automation cases cannot run.")) return;
         Check("automation-no-subscriber-retains-table-copy",
-            gesture.MenusBefore == 0 && gesture.Raised == 0 && !gesture.Handled &&
-            gesture.Menus == 1 && gesture.Items.Count == 1 && IsTableCopy(gesture.Items[0], string.Empty),
+            gesture.MenusBefore == 0 && gesture.Raised == 0 && gesture.Handled && gesture.Keyboard &&
+            gesture.Menus == 1 && gesture.Items.Count == 1 && IsKeyboardCopy(gesture.Items[0], _current[2]) && State() == state,
             JsonSerializer.Serialize(new
             {
                 gesture.MenusBefore, gesture.Menus, gesture.Handled, gesture.Raised, gesture.Reached,
@@ -668,8 +669,9 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
 
         _addCommands = false;
         target = await ContainerAsync(_current[2]);
-        gesture = await GestureAsync(() => ShowContextMenuAsync(target), false);
-        Check("empty-commands-open-nothing", gesture.Raised == 1 && gesture.Menus == 0 && !gesture.Handled);
+        gesture = await GestureAsync(() => ShowContextMenuAsync(target), true);
+        Check("empty-commands-retain-keyboard-table-copy", gesture.Raised == 1 && gesture.Menus == 1 && gesture.Handled &&
+            gesture.Keyboard && gesture.Items.Count == 1 && IsKeyboardCopy(gesture.Items[0], _current[2]));
         _addCommands = true;
 
         var retired = await ContainerAsync(_current[3]);
@@ -707,7 +709,8 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
             string.Create(CultureInfo.InvariantCulture, $"menus={gesture.Menus}"));
         Check(prefix + "-automation-arguments", gesture.Raised == 1 && ReferenceEquals(_raised[^1].Tile, tile) &&
                                                 _raised[^1].ViewMode == mode);
-        Check(prefix + "-automation-commands-without-copy", IsCommands(gesture.Items),
+        Check(prefix + "-automation-menu-composition", gesture.Keyboard &&
+            (mode == BrowserViewMode.List ? IsKeyboardMerged(gesture.Items, tile) : IsCommands(gesture.Items)),
             string.Create(CultureInfo.InvariantCulture, $"items={gesture.Items.Count}"));
         if (full)
         {
@@ -784,12 +787,12 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
             var container = await ContainerAsync(tile);
             gesture = await GestureAsync(() => PressKeyAsync(container, GalleryContextProbeInput.F10Key, true), true);
             Check("list-shift-f10-focused-container", gesture.Raised == 1 && gesture.Menus == 1 &&
-                ReferenceEquals(_raised[^1].Tile, tile) && IsCommands(gesture.Items));
+                gesture.Keyboard && ReferenceEquals(_raised[^1].Tile, tile) && IsKeyboardMerged(gesture.Items, tile));
             Check("list-shift-f10-beside-container", Touches(gesture.Bounds, ElementBounds(container)),
                 string.Create(CultureInfo.InvariantCulture, $"menu={gesture.Bounds}; container={ElementBounds(container)}"));
             gesture = await GestureAsync(() => PressKeyAsync(container, GalleryContextProbeInput.MenuKey, false), true);
             Check("list-menu-key-focused-container", gesture.Raised == 1 && gesture.Menus == 1 &&
-                ReferenceEquals(_raised[^1].Tile, tile) && IsCommands(gesture.Items));
+                gesture.Keyboard && ReferenceEquals(_raised[^1].Tile, tile) && IsKeyboardMerged(gesture.Items, tile));
         }
         finally
         {
@@ -797,7 +800,7 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
         }
     }
 
-    /// <summary>Checks that a disposed gallery opens nothing, even for a late subscriber, and returns the table's menu.</summary>
+    /// <summary>Checks that a disposed gallery ignores late subscribers and returns both keyboard and pointer menus to its table.</summary>
     /// <returns>Completion after one check, or two on the physical route.</returns>
     private async Task RunDisposalCasesAsync()
     {
@@ -805,9 +808,11 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
         _gallery.Dispose();
         // A late subscriber must not revive the retired gallery's menu.
         _gallery.ItemContextRequested += OnItemContextRequested;
-        var gesture = await GestureAsync(() => ShowContextMenuAsync(target), false);
-        Check("disposed-gallery-opens-nothing",
-            gesture.Raised == 0 && gesture.Menus == 0 && !gesture.Handled && gesture.Reached,
+        var state = State();
+        var gesture = await GestureAsync(() => ShowContextMenuAsync(target), true);
+        Check("disposed-gallery-returns-keyboard-table-copy",
+            gesture.Raised == 0 && gesture.Menus == 1 && gesture.Handled && gesture.Keyboard &&
+            gesture.Items.Count == 1 && IsKeyboardCopy(gesture.Items[0], _current[1]) && State() == state,
             string.Create(CultureInfo.InvariantCulture, $"reached={gesture.Reached}; menus={gesture.Menus}"));
         if (!_physicalInput || !OwnsForeground()) return;
         gesture = await GestureAsync(() => RightClickAsync(target), true);
@@ -819,7 +824,7 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
     /// <param name="gesture">Raises the gesture; physical input is delivered asynchronously.</param>
     /// <param name="expectMenu">Whether to wait for a menu before the common settling interval.</param>
     /// <returns>The observation; every menu it found has been closed.</returns>
-    private async Task<(int Raised, int Menus, List<MenuFlyoutItemBase> Items, Rect Bounds, bool Reached, bool Handled, int MenusBefore)>
+    private async Task<(int Raised, int Menus, List<MenuFlyoutItemBase> Items, Rect Bounds, bool Reached, bool Handled, int MenusBefore, bool Keyboard)>
         GestureAsync(Func<Task> gesture, bool expectMenu)
     {
         var menusBefore = OpenMenus().Count;
@@ -839,9 +844,10 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
         }
 
         var reached = _observed.Count > observed;
-        var handled = _observed.Skip(observed).Any(value => value);
+        var handled = _observed.Skip(observed).Any(value => value.Handled);
+        var keyboard = reached && _observed.Skip(observed).All(value => !value.HasPosition);
         await CloseMenusAsync();
-        return (_raised.Count - raised, menus.Count, items, bounds, reached, handled, menusBefore);
+        return (_raised.Count - raised, menus.Count, items, bounds, reached, handled, menusBefore, keyboard);
     }
 
     /// <summary>Raises a keyboard-equivalent context gesture through the element's own automation peer.</summary>
@@ -979,6 +985,21 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
     private bool IsMerged(List<MenuFlyoutItemBase> items, string copied) =>
         items.Count == _commands.Length + 2 && IsCommands(items.GetRange(0, _commands.Length)) &&
         items[^2] is MenuFlyoutSeparator && IsTableCopy(items[^1], copied);
+
+    /// <summary>Requires application commands and one table-owned keyboard metadata submenu in the same native menu.</summary>
+    /// <param name="items">The open menu's entries.</param>
+    /// <param name="tile">The original gesture target, independent of preview selection.</param>
+    /// <returns>Whether the exact commands precede the separator and correctly captured metadata.</returns>
+    private bool IsKeyboardMerged(List<MenuFlyoutItemBase> items, GalleryContextProbeTile tile) =>
+        items.Count == _commands.Length + 2 && IsCommands(items.GetRange(0, _commands.Length)) &&
+        items[^2] is MenuFlyoutSeparator && IsKeyboardCopy(items[^1], tile);
+
+    /// <summary>Checks the named metadata and exact payloads retained by this gallery's keyboard Copy submenu.</summary>
+    /// <param name="item">The native table entry.</param>
+    /// <param name="tile">The exact original gesture target.</param>
+    /// <returns>Whether both metadata columns expose their captured original values.</returns>
+    private static bool IsKeyboardCopy(MenuFlyoutItemBase item, GalleryContextProbeTile tile) =>
+        TableLocalizationProbe.IsKeyboardCopy(item, CopyCaption, [(0, "Name", tile.DisplayName), (1, "Kind", tile.Kind)]);
 
     /// <summary>Reports whether an entry is the table's localized Copy with the expected help text.</summary>
     /// <param name="item">The menu entry.</param>
@@ -1253,7 +1274,7 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
     /// <param name="sender">The item view.</param>
     /// <param name="args">The gesture after the gallery's handler ran.</param>
     private void OnObservedContextRequested(UIElement sender, ContextRequestedEventArgs args) =>
-        _observed.Add(args.Handled);
+        _observed.Add((args.Handled, args.TryGetPosition(sender, out _)));
 
     /// <summary>Creates the two sortable header columns whose widths the table copies into each row.</summary>
     private void BuildHeader()

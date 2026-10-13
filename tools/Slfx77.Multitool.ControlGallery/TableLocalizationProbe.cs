@@ -5,7 +5,9 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.WinUI.Localization;
 using Slfx77.Multitool.WinUI.Tables;
 using Windows.Foundation;
@@ -38,6 +40,7 @@ internal sealed class TableLocalizationProbe : IDisposable
     {
         _localization = localization;
         _name = hostContext ? "host-context" : "header-context-only";
+        _items.ItemTemplate = (DataTemplate)new GalleryContextProbeResources()["GalleryContextProbeRowTemplate"];
         _host.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         _host.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         _header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(176) });
@@ -93,11 +96,14 @@ internal sealed class TableLocalizationProbe : IDisposable
             var headersSource = headersOnly._items.ItemsSource;
             var ownedWidths = owned.Widths();
             var headersWidths = headersOnly.Widths();
+            await owned.CheckKeyboardCopyAsync("Alpha", "Beta", observations, require);
+            owned.Check(ownedSource, ownedWidths, "Alpha", "Beta", require);
 
             localization.Language.SetLanguage("fr-FR");
             await AdvanceAsync(mount);
             owned.Observe("sorted-french", observations);
             headersOnly.Observe("sorted-french", observations);
+            await headersOnly.CheckKeyboardCopyAsync("Un", "Deux", observations, require);
             owned.Check(ownedSource, ownedWidths, "Un", "Deux", require);
             headersOnly.Check(headersSource, headersWidths, "Un", "Deux", require);
 
@@ -193,6 +199,24 @@ internal sealed class TableLocalizationProbe : IDisposable
             RequireTreeProjectionRejected(() => FileTableBehavior.SetSource(host, new object[] { second.Node }), require);
             RequireTreeProjectionRejected(() => FileTableBehavior.SetRowFilter(host, null), require);
             Observe("mounted");
+            await CheckKeyboardCopyAsync(second.Check, localization,
+                [(0, "Alpha", "A"), (1, "Beta", "1")], observations, require);
+            CheckOwnership();
+            var metadata = second.Row.Children.OfType<TextBlock>().Single();
+            try
+            {
+                metadata.Text = string.Empty;
+                await CheckKeyboardCopyAsync(second.Check, localization, [(0, "Alpha", "A")], observations, require);
+                metadata.Text = "1";
+                second.Check.Content = null;
+                await CheckKeyboardCopyAsync(second.Check, localization, [(1, "Beta", "1")], observations, require);
+            }
+            finally
+            {
+                metadata.Text = "1";
+                second.Check.Content = "A";
+            }
+            CheckOwnership();
 
             Invoke(key);
             await WaitForAsync(() => requests.Count == 1);
@@ -227,6 +251,8 @@ internal sealed class TableLocalizationProbe : IDisposable
             Observe("sorted-french");
             require(key.Content as string == "Un ▼" && value.Content as string == "Deux" && requests.Count == 3,
                 "A language change must localize tree headers without sorting or losing the accepted direction.");
+            await CheckKeyboardCopyAsync(second.Check, localization,
+                [(0, "Un", "A"), (1, "Deux", "1")], observations, require);
             CheckOwnership();
 
             mount.Children.Remove(host);
@@ -290,6 +316,81 @@ internal sealed class TableLocalizationProbe : IDisposable
             localization.Language.SetLanguage("en-US");
         }
     }
+
+    /// <summary>Requests metadata from an unselected list row without changing its source or preview selection.</summary>
+    /// <param name="first">The localized first column caption without its sort glyph.</param>
+    /// <param name="second">The localized second column caption.</param>
+    /// <param name="observations">The existing report's bounded observations.</param>
+    /// <param name="require">The existing counted assertion callback.</param>
+    /// <returns>Completion after the native menu is inspected and dismissed.</returns>
+    private async Task CheckKeyboardCopyAsync(string first, string second, List<object> observations, Action<bool, string> require)
+    {
+        _items.ScrollIntoView(_rows[1]);
+        await WaitForAsync(() => _items.ContainerFromItem(_rows[1]) is ListViewItem { IsLoaded: true });
+        await CheckKeyboardCopyAsync((FrameworkElement)_items.ContainerFromItem(_rows[1]), _localization,
+            [(0, first, "A"), (1, second, "1")], observations, require);
+    }
+
+    /// <summary>Inspects one actual positionless context gesture's metadata submenu without writing to the clipboard.</summary>
+    /// <param name="target">The current unselected row container or native child checkbox.</param>
+    /// <param name="localization">The borrowed live display vocabulary.</param>
+    /// <param name="expected">Visible nonempty textual columns and their exact captured values.</param>
+    /// <param name="observations">The report's bounded observations.</param>
+    /// <param name="require">The existing counted assertion callback.</param>
+    /// <returns>Completion after inspecting and closing the single native menu.</returns>
+    private static async Task CheckKeyboardCopyAsync(FrameworkElement target, LocalizationController localization,
+        (int Index, string Caption, string Value)[] expected, List<object> observations, Action<bool, string> require)
+    {
+        var root = target.XamlRoot ?? throw new InvalidOperationException("The keyboard Copy target is not mounted.");
+        bool? hasPosition = null;
+        TypedEventHandler<UIElement, ContextRequestedEventArgs> observer = (sender, args) =>
+            hasPosition = args.TryGetPosition(target, out _);
+        target.AddHandler(UIElement.ContextRequestedEvent, observer, true);
+        try
+        {
+            require(VisualTreeHelper.GetOpenPopupsForXamlRoot(root).Count == 0,
+                "A keyboard Copy probe must start without another native popup.");
+            var peer = FrameworkElementAutomationPeer.CreatePeerForElement(target)
+                ?? throw new InvalidOperationException("The keyboard Copy target has no native automation peer.");
+            peer.ShowContextMenu();
+            await WaitForAsync(() => VisualTreeHelper.GetOpenPopupsForXamlRoot(root).Count > 0);
+            await AdvanceAsync(target);
+            var menus = VisualTreeHelper.GetOpenPopupsForXamlRoot(root)
+                .Where(popup => popup.Child is not null)
+                .SelectMany(popup => NativeDescendants(popup.Child!)).OfType<MenuFlyoutPresenter>().ToArray();
+            var items = menus.Length == 1 ? menus[0].Items.OfType<MenuFlyoutItemBase>().ToArray() : [];
+            var copyCaption = SharedStrings.Create(localization.Language.Culture, localization.Language.IsPseudoLocalized)
+                .GetString("Table.Copy");
+            observations.Add(new
+            {
+                table = "keyboard-copy", language = localization.Language.Culture.Name,
+                target = AutomationProperties.GetAutomationId(target), hasPosition, menus = menus.Length,
+                columns = items.OfType<MenuFlyoutSubItem>().SelectMany(item => item.Items).OfType<MenuFlyoutItem>()
+                    .Select(item => new { item.Text, id = AutomationProperties.GetAutomationId(item), value = AutomationProperties.GetHelpText(item) }).ToArray()
+            });
+            require(hasPosition == false && menus.Length == 1 && items.Length == 1 && IsKeyboardCopy(items[0], copyCaption, expected),
+                "Keyboard Copy must expose one submenu with localized column names, stable IDs and exact nonempty textual values.");
+        }
+        finally
+        {
+            target.RemoveHandler(UIElement.ContextRequestedEvent, observer);
+            foreach (var popup in VisualTreeHelper.GetOpenPopupsForXamlRoot(root)) popup.IsOpen = false;
+            await WaitForAsync(() => VisualTreeHelper.GetOpenPopupsForXamlRoot(root).Count == 0);
+        }
+    }
+
+    /// <summary>Checks native keyboard metadata menu objects shared by the standalone and composed gallery probes.</summary>
+    /// <param name="item">The table's single root menu entry.</param>
+    /// <param name="caption">The localized Copy caption.</param>
+    /// <param name="expected">The named schema columns and exact captured values.</param>
+    /// <returns>Whether the submenu contains precisely the expected named metadata entries.</returns>
+    internal static bool IsKeyboardCopy(MenuFlyoutItemBase item, string caption,
+        (int Index, string Caption, string Value)[] expected) =>
+        item is MenuFlyoutSubItem copy && copy.Text == caption &&
+        AutomationProperties.GetAutomationId(copy) == "Table.Copy.Columns" && copy.Items.Count == expected.Length &&
+        copy.Items.Zip(expected).All(pair => pair.First is MenuFlyoutItem column && column.Text == pair.Second.Caption &&
+            AutomationProperties.GetAutomationId(column) == "Table.Copy.Column." + pair.Second.Index &&
+            AutomationProperties.GetHelpText(column) == pair.Second.Value);
 
     /// <summary>Builds one native tree node with a marked schema Grid and an independent real checkbox.</summary>
     /// <param name="name">The deterministic first-column fixture caption.</param>

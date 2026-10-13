@@ -196,7 +196,7 @@ internal sealed class TableState : IDisposable
 
         _header.SizeChanged += Header_SizeChanged;
         _listView.ContainerContentChanging += ListView_ContainerContentChanging;
-        _listView.RightTapped += ListView_RightTapped;
+        _listView.ContextRequested += ListView_ContextRequested;
         if (_treeView is not null)
             _treeFlowDirectionToken = _host.RegisterPropertyChangedCallback(FrameworkElement.FlowDirectionProperty, ColumnWidthChanged);
         AttachGallery();
@@ -246,7 +246,7 @@ internal sealed class TableState : IDisposable
         if (_listView != null)
         {
             _listView.ContainerContentChanging -= ListView_ContainerContentChanging;
-            _listView.RightTapped -= ListView_RightTapped;
+            _listView.ContextRequested -= ListView_ContextRequested;
         }
 
         _gallery?.DetachTableCopy(_galleryCopyItem);
@@ -1103,92 +1103,167 @@ internal sealed class TableState : IDisposable
         }
     }
 
-    /// <summary>Opens a localized Copy action for the actual cell under the pointer without changing its text payload.</summary>
+    /// <summary>Opens cell or keyboard column copying without changing focus, selection or export checks.</summary>
     /// <param name="sender">The existing object raising the notification.</param>
     /// <param name="e">The current native or collection notification.</param>
     /// <remarks>
     ///     A gallery whose application adds item commands composes the one menu for its tiles and asks for this Copy
     ///     through <see cref="CreateGalleryCopyItem" />, so the table opens nothing there.
     /// </remarks>
-    private void ListView_RightTapped(object sender, RightTappedRoutedEventArgs e)
+    private void ListView_ContextRequested(UIElement sender, ContextRequestedEventArgs e)
     {
-        if (_listView == null || e.OriginalSource is not DependencyObject source ||
+        if (e.Handled || e.OriginalSource is not DependencyObject source ||
             _gallery?.HandlesItemContext(source) == true)
         {
             return;
         }
 
-        var row = FindAncestor(source, element => element is Grid grid && GetIsRow(grid)) as Grid;
-        var value = row == null
-            ? GetDisplayedString(FindAncestor(source, IsTextualElement))
-            : GetCellValue(row, e.GetPosition(row), _treeView is not null);
-        if (string.IsNullOrEmpty(value))
-        {
-            return;
-        }
-
-        var anchor = (FrameworkElement?)row ??
-                     FindAncestor(source, element => element is FrameworkElement) as FrameworkElement;
-        if (anchor == null)
-        {
-            return;
-        }
+        var target = ResolveCopyTarget(e);
+        if (target is not { } current || CreateContextCopy(e, current.Row, current.IsCurrent) is not { } copy) return;
+        if (copy is MenuFlyoutItem) AutomationProperties.SetHelpText(copy, string.Empty);
 
         var flyout = new MenuFlyout();
-        flyout.Items.Add(CreateCopyItem(value));
-        flyout.ShowAt(anchor, new FlyoutShowOptions
-        {
-            Position = e.GetPosition(anchor),
-            ShowMode = FlyoutShowMode.Transient
-        });
+        flyout.Items.Add(copy);
+        var options = new FlyoutShowOptions { ShowMode = FlyoutShowMode.Transient };
+        if (e.TryGetPosition(current.Anchor, out var position)) options.Position = position;
+        flyout.ShowAt(current.Anchor, options);
         e.Handled = true;
     }
 
-    /// <summary>Creates the table's localized Copy item for the cell under a gallery-composed pointer gesture.</summary>
+    /// <summary>Creates cell or column copying inside the gallery's single composed context menu.</summary>
     /// <param name="args">The gallery's validated gesture on one of its current tiles.</param>
     /// <returns>
-    ///     The Copy item, whose help text is the exact value it copies, or null for a keyboard gesture, which names no
-    ///     cell, or when no text lies under the pointer.
+    ///     One cell action or a column submenu, with exact captured values in help text; null for a retired or empty row.
     /// </returns>
-    private MenuFlyoutItem? CreateGalleryCopyItem(ContextRequestedEventArgs args)
+    private MenuFlyoutItemBase? CreateGalleryCopyItem(ContextRequestedEventArgs args)
     {
-        if (!_started || _listView == null || args.OriginalSource is not DependencyObject source ||
-            !args.TryGetPosition(_listView, out _))
+        return ResolveCopyTarget(args) is { } target ? CreateContextCopy(args, target.Row, target.IsCurrent) : null;
+    }
+
+    /// <summary>Resolves only a realized current row and captures its identity for later clipboard activation.</summary>
+    /// <param name="args">The native context gesture; keyboard gestures carry no position.</param>
+    /// <returns>The current container, marked row and retirement check, or null without changing the native view.</returns>
+    private (FrameworkElement Anchor, Grid? Row, Func<bool> IsCurrent)? ResolveCopyTarget(ContextRequestedEventArgs args)
+    {
+        if (!_started || IsUpdating || _listView is not { } view ||
+            args.OriginalSource is not DependencyObject source) return null;
+
+        DependencyObject? targetSource = source;
+        // Only a gesture on the owning view itself may fall back to its selected realized row.
+        if (!args.TryGetPosition(view, out _) && (ReferenceEquals(source, view) || ReferenceEquals(source, _treeView)))
         {
+            var focused = FocusManager.GetFocusedElement(_host.XamlRoot) as DependencyObject;
+            if (ReferenceEquals(focused, view) || _treeView is not null && ReferenceEquals(focused, _treeView))
+                targetSource = view.SelectedItem is { } selected ? view.ContainerFromItem(selected) : null;
+            else
+                targetSource = focused;
+        }
+
+        if (FindAncestor(targetSource, element => element is TextBox or RichEditBox or PasswordBox or
+            TextBlock { IsTextSelectionEnabled: true }) is not null) return null;
+        var container = FindAncestor(targetSource, element => element is SelectorItem or TreeViewItem) as FrameworkElement;
+        if (container is null || !container.IsLoaded) return null;
+        var index = view.IndexFromContainer(container);
+        if (index < 0 || !ReferenceEquals(view.ContainerFromIndex(index), container)) return null;
+        var item = view.ItemFromContainer(container);
+        if (item is null) return null;
+        var row = FindAncestor(targetSource, element => element is Grid grid && GetIsRow(grid)) as Grid
+            ?? FindDescendant<Grid>(container, GetIsRow);
+        if (row is not null && !ReferenceEquals(FindAncestor(row, element => element is SelectorItem or TreeViewItem), container))
             return null;
-        }
-
-        string? value = null;
-        if (FindAncestor(source, element => element is Grid grid && GetIsRow(grid)) is not Grid row)
+        var tree = _treeView;
+        var node = tree?.NodeFromContainer(container);
+        var rowContext = row?.DataContext;
+        bool IsCurrent()
         {
-            value = GetDisplayedString(FindAncestor(source, IsTextualElement));
+            if (!_started || IsUpdating || !ReferenceEquals(_listView, view) || !container.IsLoaded ||
+                !ReferenceEquals(view.ItemFromContainer(container), item) ||
+                !ReferenceEquals(view.ContainerFromItem(item), container) ||
+                (row is not null && (!row.IsLoaded || !ReferenceEquals(row.DataContext, rowContext) ||
+                    !ReferenceEquals(FindAncestor(row, element => element is SelectorItem or TreeViewItem), container)))) return false;
+            if (tree is not null)
+                return node is not null && ReferenceEquals(_treeView, tree) &&
+                    ReferenceEquals(tree.NodeFromContainer(container), node) &&
+                    ReferenceEquals(tree.ContainerFromNode(node), container) && IsAttachedNode(tree, node) &&
+                    (row is null || ReferenceEquals(row, node.Content) || ReferenceEquals(rowContext, node.Content) ||
+                        ReferenceEquals(rowContext, node));
+            return (row is null || ReferenceEquals(row, item) || ReferenceEquals(rowContext, item)) &&
+                (_sourceItems is null || _sourceItems.Cast<object?>().Any(candidate => ReferenceEquals(candidate, item))) &&
+                (_gallery is null || _gallery.IsCurrentTableItem(container, item));
         }
-        else if (args.TryGetPosition(row, out var point))
-        {
-            value = GetCellValue(row, point);
-        }
+        return IsCurrent() ? (container, row, IsCurrent) : null;
+    }
 
-        if (string.IsNullOrEmpty(value))
+    /// <summary>Checks exact native parent membership without expanding, realizing or selecting tree nodes.</summary>
+    /// <param name="tree">The borrowed hierarchy owner.</param>
+    /// <param name="node">The node captured for this gesture.</param>
+    private static bool IsAttachedNode(TreeView tree, TreeViewNode node)
+    {
+        while (true)
         {
-            return null;
+            if (tree.RootNodes.Any(root => ReferenceEquals(root, node))) return true;
+            if (node.Parent is not { } parent || !parent.Children.Any(child => ReferenceEquals(child, node))) return false;
+            node = parent;
         }
+    }
 
-        // Beside the application's own copy commands, the help text tells which value this Copy takes.
-        var copyItem = CreateCopyItem(value);
-        AutomationProperties.SetHelpText(copyItem, value);
-        return copyItem;
+    /// <summary>Captures displayed cell text for pointer input or offers named columns for keyboard input.</summary>
+    /// <param name="args">The original native gesture.</param>
+    /// <param name="row">The current marked schema row, if present.</param>
+    /// <param name="isCurrent">Rejects retired or recycled targets when a captured command is invoked.</param>
+    private MenuFlyoutItemBase? CreateContextCopy(ContextRequestedEventArgs args, Grid? row, Func<bool> isCurrent)
+    {
+        if (_listView is not { } view) return null;
+        if (!args.TryGetPosition(view, out _)) return row is null ? null : CreateColumnCopy(row, isCurrent);
+        var value = row is not null && args.TryGetPosition(row, out var point)
+            ? GetCellValue(row, point, _treeView is not null)
+            : GetDisplayedString(FindAncestor(args.OriginalSource as DependencyObject, IsTextualElement));
+        return string.IsNullOrEmpty(value) ? null : CreateCopyItem(value, isCurrent);
+    }
+
+    /// <summary>Offers each named textual column with a frozen payload and live localized caption.</summary>
+    /// <param name="row">The realized schema row; checkbox-only columns are omitted.</param>
+    /// <param name="isCurrent">The captured row's native ownership check.</param>
+    private MenuFlyoutSubItem? CreateColumnCopy(Grid row, Func<bool> isCurrent)
+    {
+        var menu = new MenuFlyoutSubItem { Text = _strings.GetString("Table.Copy") };
+        AutomationProperties.SetAutomationId(menu, "Table.Copy.Columns");
+        if (_localization is { } localization)
+            localization.Bind(menu, MenuFlyoutSubItem.TextProperty, catalog =>
+                SharedStrings.Create(catalog.Culture, localization.Language.IsPseudoLocalized).GetString("Table.Copy"));
+        foreach (var header in _headers)
+        {
+            var cell = FindAncestor(header.Button, element => ReferenceEquals(VisualTreeHelper.GetParent(element), _header));
+            if (cell is not FrameworkElement headerCell) continue;
+            var column = Grid.GetColumn(headerCell);
+            if (GetColumnValue(row, column, _treeView is not null, textOnly: true) is not { Length: > 0 } value) continue;
+            var entry = new MenuFlyoutItem
+            {
+                Text = header.Localization?.Resolve(header.Button, ContentControl.ContentProperty, header.Label) ?? header.Label
+            };
+            if (header.Localization is { } owner)
+                owner.Bind(entry, MenuFlyoutItem.TextProperty, catalog =>
+                    owner.Resolve(header.Button, ContentControl.ContentProperty, header.Label, catalog));
+            AutomationProperties.SetAutomationId(entry, $"Table.Copy.Column.{column}");
+            AutomationProperties.SetHelpText(entry, value);
+            entry.Click += (_, _) => { if (isCurrent()) CopyText(value); };
+            menu.Items.Add(entry);
+        }
+        return menu.Items.Count == 0 ? null : menu;
     }
 
     /// <summary>Creates the localized Copy item that follows the display language and copies one exact value.</summary>
     /// <param name="value">The displayed cell text captured when the gesture occurred.</param>
+    /// <param name="isCurrent">Rejects retired or recycled source rows before touching the clipboard.</param>
     /// <returns>A new, unparented menu item.</returns>
-    private MenuFlyoutItem CreateCopyItem(string value)
+    private MenuFlyoutItem CreateCopyItem(string value, Func<bool> isCurrent)
     {
         var copyItem = new MenuFlyoutItem { Text = _strings.GetString("Table.Copy") };
         if (_localization is { } localization)
             localization.Bind(copyItem, MenuFlyoutItem.TextProperty, catalog =>
                 SharedStrings.Create(catalog.Culture, localization.Language.IsPseudoLocalized).GetString("Table.Copy"));
-        copyItem.Click += (_, _) => CopyText(value);
+        AutomationProperties.SetHelpText(copyItem, value);
+        copyItem.Click += (_, _) => { if (isCurrent()) CopyText(value); };
         return copyItem;
     }
 
@@ -1218,6 +1293,16 @@ internal sealed class TableState : IDisposable
             edge += row.ColumnSpacing;
         }
 
+        return GetColumnValue(row, columnIndex, treeRow, textOnly: false);
+    }
+
+    /// <summary>Reads a displayed column, optionally omitting bare checkbox state tokens for keyboard copying.</summary>
+    /// <param name="row">The realized schema grid.</param>
+    /// <param name="columnIndex">The logical column independent of reading direction.</param>
+    /// <param name="treeRow">Whether the first cell combines a selection check and filename.</param>
+    /// <param name="textOnly">Whether only textual content, excluding bare check state, is eligible.</param>
+    private static string? GetColumnValue(Grid row, int columnIndex, bool treeRow, bool textOnly)
+    {
         foreach (var cell in row.Children.Where(child =>
                  {
                      if (child is not FrameworkElement element)
@@ -1236,7 +1321,14 @@ internal sealed class TableState : IDisposable
                 ? DescendantsAndSelf(cell).FirstOrDefault(element =>
                     element is TextBlock { Text.Length: > 0 } or TextBox { Text.Length: > 0 })
                 : null;
-            var value = GetDisplayedString(label ?? cell);
+            var value = textOnly && cell is ToggleButton toggle
+                ? toggle.Content switch
+                {
+                    string content => content,
+                    DependencyObject content => GetDisplayedString(content),
+                    _ => null
+                }
+                : GetDisplayedString(label ?? cell);
             if (!string.IsNullOrEmpty(value))
             {
                 return value;

@@ -811,8 +811,9 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
             !TryFindCurrentTile(args.OriginalSource as FrameworkElement, out var tile, out var container)) return;
         var request = new ThumbnailContextRequestedEventArgs(tile, _viewMode);
         ItemContextRequested?.Invoke(this, request);
-        // A handler may dispose the gallery; a retired view opens nothing.
-        if (_disposed) return;
+        // Handlers may dispose the gallery or replace its source before the menu is composed.
+        if (_disposed || !TryFindCurrentTile(args.OriginalSource as FrameworkElement, out var current, out var currentContainer) ||
+            !ReferenceEquals(current, tile) || !ReferenceEquals(currentContainer, container)) return;
         var cellCopy = _viewMode == BrowserViewMode.List ? _tableCopyItem?.Invoke(args) : null;
         var entries = ComposeContextMenu(request.Items, cellCopy);
         if (entries.Count == 0) return;
@@ -846,7 +847,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
 
     /// <summary>Orders one gesture's menu: application commands, then a separator and the table's cell Copy.</summary>
     /// <param name="commands">The handlers' entries, in the order they were added.</param>
-    /// <param name="cellCopy">The owning table's Copy for the cell under the pointer, or null.</param>
+    /// <param name="cellCopy">The owning table's pointer cell action or keyboard column submenu, or null.</param>
     /// <returns>The entries to show; empty when neither the application nor the table offers one.</returns>
     /// <exception cref="InvalidOperationException">A handler added a null entry.</exception>
     /// <remarks>A table Copy alone keeps the table's own one-item menu when the application adds nothing.</remarks>
@@ -868,7 +869,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     }
 
     /// <summary>Accepts the cell Copy factory of a mounted shared table whose item view is this gallery's.</summary>
-    /// <param name="factory">Creates the table's localized Copy item for a pointer gesture, or returns null.</param>
+    /// <param name="factory">Creates localized cell or keyboard column copying, or returns null.</param>
     /// <remarks>Only List-mode gestures that this gallery composes call the factory.</remarks>
     internal void AttachTableCopy(Func<ContextRequestedEventArgs, MenuFlyoutItemBase?> factory)
     {
@@ -892,6 +893,16 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     {
         return !_disposed && ItemContextRequested is not null && source is FrameworkElement element &&
                IsCurrentVisual(element, out var container) && container is not null;
+    }
+
+    /// <summary>Validates a table's captured row against current tile membership, including deferred group updates.</summary>
+    /// <param name="container">The realized native row captured when the menu opened.</param>
+    /// <param name="item">The exact tile object whose displayed text was captured.</param>
+    /// <returns>Whether the row still holds that tile. A disposed gallery leaves its existing native rows to the table.</returns>
+    internal bool IsCurrentTableItem(FrameworkElement container, object item)
+    {
+        return _disposed || TryFindCurrentTile(container, out var tile, out var current) &&
+            ReferenceEquals(tile, item) && ReferenceEquals(current, container);
     }
 
     /// <summary>Checks committed source membership even if native recycling has not caught up with a replacement.</summary>

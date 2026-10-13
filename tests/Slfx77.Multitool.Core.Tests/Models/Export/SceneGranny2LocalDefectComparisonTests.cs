@@ -99,6 +99,51 @@ public sealed class SceneGranny2LocalDefectComparisonTests
         Assert.Equal(original, Baseline(fixture, comparison, point));
     }
 
+    /// <summary>Opposing final-axis local defects cancel across edges or a completed cut while independent world rounding remains.</summary>
+    /// <param name="stopAtRoot">Uses an unsupported native root edge so only the completed signed ancestor cut can finish the proof.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void OpposingNativeDefectsRetainWorldRounding(bool stopAtRoot)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var (pose, frames, hierarchy, writtenWorld) = OpposingDefects(stopAtRoot);
+        var comparison = Assert.IsType<SceneHierarchyPointComparison>(hierarchy[^1].DestinationPointComparison);
+        Bound[] point = [Bound.Exact(0), Bound.Exact(0), Bound.Exact(0), Bound.Exact(1)];
+        var errors = new double[3];
+        Assert.True(comparison.TryEnclose(point, null, errors, token));
+        var original = errors.ToArray();
+        var cuts = new int[3];
+        var diagnostics = new SceneHierarchyPointAxisAttribution[3];
+
+        Assert.True(comparison.TryContractNative(pose, 1, point, null, errors, cuts, diagnostics, token));
+
+        var sourceWorld = frames[1].ComposeWorld(frames[0].ComposeWorld(Matrix4x4.Identity, token), token);
+        var source = Apply(Vector3.Zero, sourceWorld);
+        var destination = Apply(Vector3.Zero, writtenWorld);
+        Assert.NotEqual(source[0], destination[0]);
+        for (var axis = 0; axis < 3; axis++)
+        {
+            // The old unsigned native traversal charges both opposing unit defects. Widened source-world
+            // translations prevent its independent world-image cuts from already proving their cancellation.
+            Assert.True(errors[axis] < .01 && errors[axis] < original[axis] / 10,
+                $"Axis {axis}: signed {errors[axis]:R}, prior completed image {original[axis]:R}.");
+            Assert.True(diagnostics[axis].DescendantRoundoff > 0);
+            Assert.InRange(diagnostics[axis].DescendantRoundoff, 0, errors[axis]);
+            Assert.InRange(Math.Abs(destination[axis] - source[axis]), 0, errors[axis]);
+            Assert.Equal(stopAtRoot ? 1 : -1, cuts[axis]);
+            Assert.Equal(stopAtRoot ? SceneHierarchyPointBoundKind.NativeSignedPrefixCut :
+                SceneHierarchyPointBoundKind.SignedLocalTraversal, diagnostics[axis].Kind);
+            if (stopAtRoot)
+            {
+                Assert.Equal(diagnostics[axis].DescendantRoundoff, diagnostics[axis].Prefix);
+                Assert.True(diagnostics[axis].HasSignedDifference);
+                Assert.Equal(Math.Max(Math.Abs(diagnostics[axis].SignedDifferenceLow),
+                    Math.Abs(diagnostics[axis].SignedDifferenceHigh)), diagnostics[axis].Tail);
+            }
+        }
+    }
+
     /// <summary>A real destination-root translation survives the cancellation of matching native local factors.</summary>
     /// <param name="precision">The unchanged source arithmetic policy.</param>
     [Theory]
@@ -212,6 +257,54 @@ public sealed class SceneGranny2LocalDefectComparisonTests
             if (depth == 257) Assert.Null(hierarchy[^1].DestinationPointComparison);
             else Assert.NotNull(hierarchy[^1].DestinationPointComparison);
         }
+    }
+
+    /// <summary>Creates two opposing translation defects, retaining actual native frames and nonzero stored-world arithmetic.</summary>
+    /// <param name="stopAtRoot">Admits the root's complete world image but excludes its scale/shear edge from optional native traversal.</param>
+    /// <returns>The original pose and frames, completed hierarchy evidence and an independently executed destination world.</returns>
+    /// <remarks>Only translation enclosures are widened. Both edges retain the native identity basis,
+    /// so the opposite local defects cancel without assuming shared interval endpoints.
+    /// A widened root disables its cut in the full-traversal case; the other case ends at its narrow completed cut.</remarks>
+    private static (SceneSourcePoseEnclosure Pose, SceneGranny2Frame[] Frames,
+        IReadOnlyList<SceneHierarchyNodeError> Hierarchy, Matrix4x4 WrittenWorld) OpposingDefects(bool stopAtRoot)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var precision = SceneGranny2Precision.Pc24;
+        var rootTranslation = new Vector3(1f / 5, 1f / 3, -1f / 7);
+        var rootComponents = SceneGranny2TransformComponents.Translation |
+            (stopAtRoot ? SceneGranny2TransformComponents.ScaleShear : SceneGranny2TransformComponents.None);
+        SceneGranny2Frame[] frames =
+        [
+            new(new SceneGrannySrt(rootTranslation, Quaternion.Identity, Matrix4x4.Identity), rootComponents, precision),
+            new(new SceneGrannySrt(new Vector3(.5f), Quaternion.Identity, Matrix4x4.Identity),
+                SceneGranny2TransformComponents.Translation, precision)
+        ];
+        var bounds = frames.Select(frame => SceneGranny2FrameBounds.FromFrame(frame, token)).ToArray();
+        var locals = bounds.Select(frame => SceneGranny2TransformBounds.BuildLocalComposite(frame, token)).ToArray();
+        var rootWorld = SceneGranny2TransformBounds.ComposeWorld(bounds[0],
+            SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity), token);
+        SceneAffineMatrixEnvelope[] worlds = [rootWorld,
+            SceneGranny2TransformBounds.ComposeWorld(bounds[1], rootWorld, token)];
+        for (var index = stopAtRoot ? 1 : 0; index < worlds.Length; index++)
+        {
+            var lanes = worlds[index].Components.ToArray();
+            for (var axis = 0; axis < 3; axis++)
+                lanes[12 + axis] = Bound.FromBounds(lanes[12 + axis].Low - 1, lanes[12 + axis].High + 1);
+            worlds[index] = new SceneAffineMatrixEnvelope(lanes);
+        }
+        var document = new ModelDocument("granny2", "opposing native edge defects",
+            [new SceneDefinition("scene", [0])],
+            [new SceneNode("root", frames[0], [1]), new SceneNode("leaf", frames[1])], []);
+        var pose = new SceneSourcePoseEnclosure(document, null, 0, 1, locals, worlds, [], bounds, new[] { -1, 0 });
+        var writtenRoot = Matrix4x4.CreateTranslation(rootTranslation + Vector3.One);
+        var writtenLeaf = Matrix4x4.CreateTranslation(new Vector3(-.5f));
+        SceneHierarchyDestinationNode[] destination =
+        [
+            new(null, [SceneAffineMatrixEnvelope.FromMatrix(writtenRoot)]),
+            new(0, [SceneAffineMatrixEnvelope.FromMatrix(writtenLeaf)])
+        ];
+        var hierarchy = SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(worlds, destination, null, token);
+        return (pose, frames, hierarchy, writtenLeaf * writtenRoot);
     }
 
     /// <summary>Builds native nonunit frames and deliberately widens valid world bounds to isolate shared-point correlation.</summary>

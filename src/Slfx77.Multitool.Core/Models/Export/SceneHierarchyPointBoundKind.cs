@@ -18,5 +18,8 @@ public enum SceneHierarchyPointBoundKind
     /// <summary>A qualified destination path was compared directly through a completed ancestor runtime image.</summary>
     DestinationPath,
     /// <summary>A qualified destination path was compared directly after its full root and optional ideal output.</summary>
-    DestinationRoot
+    DestinationRoot,
+    /// <summary>Signed native descendant defects and a completed signed ancestor cut were combined before magnitude,
+    /// with descendant world rounding separate.</summary>
+    NativeSignedPrefixCut
 }

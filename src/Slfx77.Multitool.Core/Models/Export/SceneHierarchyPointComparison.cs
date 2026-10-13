@@ -389,7 +389,8 @@ internal sealed class SceneHierarchyPointComparison
     /// <returns>Whether at least one complete native candidate strictly improves the admitted original proof.</returns>
     /// <remarks>The caller completes the original traversal first. With actual native coefficients N, destination
     /// coefficients L and ideal output O, D-S*O = L*(Dp-Sp*O)+(L-N)*Sp*O+ed-es*O. Signed point contraction
-    /// precedes each local magnitude; both independently executed world errors remain charged. Native basis
+    /// precedes each local magnitude; a separate optional prefix retains signed final-axis defects through
+    /// a completed signed cut or the full root. Both independently executed world errors remain charged. Native basis
     /// uncertainty belongs to N, while native world rounding is mapped only once through O. Unsupported native
     /// edges stop at an already completed ancestor cut. Wrong provenance discards this entire optional query.
     /// Fixed scratch and at most MaximumDepth visits require a separately prepaid walk; no point result is cached.</remarks>
@@ -417,11 +418,15 @@ internal sealed class SceneHierarchyPointComparison
         Span<Bound> nativeLocal = stackalloc Bound[16];
         Span<double> nativeRoundoff = stackalloc double[16];
         Span<double> prefix = stackalloc double[3];
+        Span<Bound> signedPrefix = stackalloc Bound[3];
+        Span<double> prefixRoundoff = stackalloc double[3];
         Span<double> best = stackalloc double[3];
         Span<int> bestSteps = stackalloc int[3];
         Span<SceneHierarchyPointAxisAttribution> prefixDiagnostics = stackalloc SceneHierarchyPointAxisAttribution[3];
         Span<SceneHierarchyPointAxisAttribution> bestDiagnostics = stackalloc SceneHierarchyPointAxisAttribution[3];
         prefix.Clear();
+        signedPrefix.Clear();
+        prefixRoundoff.Clear();
         best.Fill(double.PositiveInfinity);
         bestSteps.Fill(-1);
         prefixDiagnostics.Fill(new SceneHierarchyPointAxisAttribution { LargestLocalRoundoffDepth = -1 });
@@ -433,24 +438,33 @@ internal sealed class SceneHierarchyPointComparison
             token.ThrowIfCancellationRequested();
             if (!ReferenceEquals(cursor._output, output) ||
                 !ReferenceEquals(cursor._sourceDocumentWorld, pose.WorldMatrices[node])) return false;
-            cursor.RefineCompletedCut(current, prefix, best, bestSteps, step, prefixDiagnostics, bestDiagnostics);
+            cursor.RefineCompletedCut(current, prefix, best, bestSteps, step, prefixDiagnostics, bestDiagnostics,
+                signedPrefix, prefixRoundoff);
             var parent = pose.GetParentIndex(node);
             if (parent < 0 ? cursor._parent is not null : cursor._parent is null ||
                 !ReferenceEquals(cursor._parent._sourceDocumentWorld, pose.WorldMatrices[parent])) return false;
             if (!cursor._destinationLocalRoundoff ||
                 !SceneGranny2WorldPointImages.TryPrepareLocal(pose, node, nativeLocal, nativeRoundoff, token)) break;
             if (!cursor.AccumulateNative(current, nativeLocal, nativeRoundoff, prefix, prefixDiagnostics, step,
-                    pose.NativeFrames[node]!, token) ||
+                    pose.NativeFrames[node]!, signedPrefix, prefixRoundoff, token) ||
                 !TransformPoint(current, cursor._sourceLocal, next)) break;
             if (parent < 0)
             {
                 for (var axis = 0; axis < 3; axis++)
                 {
                     var full = prefix[axis];
+                    var signedFull = Finite(signedPrefix[axis])
+                        ? SceneHierarchyArithmetic.Sum(signedPrefix[axis].Magnitude(), prefixRoundoff[axis])
+                        : double.PositiveInfinity;
                     if (output is not null)
                         for (var row = 0; row < 4; row++)
-                            full = SceneHierarchyArithmetic.Sum(full, SceneHierarchyArithmetic.Product(
-                                next[row].Magnitude(), output.MaximumRootComponentErrors[row * 4 + axis]));
+                        {
+                            var rootLoss = SceneHierarchyArithmetic.Product(
+                                next[row].Magnitude(), output.MaximumRootComponentErrors[row * 4 + axis]);
+                            full = SceneHierarchyArithmetic.Sum(full, rootLoss);
+                            signedFull = SceneHierarchyArithmetic.Sum(signedFull, rootLoss);
+                        }
+                    if (double.IsFinite(full) && double.IsFinite(signedFull)) full = Math.Min(full, signedFull);
                     if (!double.IsFinite(full) || full >= best[axis]) continue;
                     best[axis] = full;
                     bestSteps[axis] = -1;
@@ -485,13 +499,15 @@ internal sealed class SceneHierarchyPointComparison
     /// <param name="step">The current original ancestor depth.</param>
     /// <param name="frame">The same source owner's admitted frame used to prepare the native local coefficients.</param>
     /// <param name="token">Cancels optional point contraction before any completed result is published.</param>
+    /// <param name="signedPrefix">Private sum of complete local defects already mapped into final comparison axes.</param>
+    /// <param name="prefixRoundoff">Private sum of the same independent world losses charged to the unsigned prefix.</param>
     /// <returns>Whether every updated private axis remains finite.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
         "The exact admitted native frame and cancellation token accompany the existing explicit proof and diagnostic spans.")]
     private bool AccumulateNative(ReadOnlySpan<Bound> point, ReadOnlySpan<Bound> nativeLocal,
         ReadOnlySpan<double> nativeRoundoff, Span<double> prefix,
         Span<SceneHierarchyPointAxisAttribution> diagnostics, int step, SceneGranny2FrameBounds frame,
-        CancellationToken token)
+        Span<Bound> signedPrefix, Span<double> prefixRoundoff, CancellationToken token)
     {
         Span<Bound> localDifference = stackalloc Bound[4];
         Span<Bound> difference = stackalloc Bound[4];
@@ -534,6 +550,8 @@ internal sealed class SceneHierarchyPointComparison
             prefix[axis] = SceneHierarchyArithmetic.Sum(prefix[axis],
                 SceneHierarchyArithmetic.Sum(difference[axis].Magnitude(), rounding));
             if (!double.IsFinite(prefix[axis])) return false;
+            signedPrefix[axis] += difference[axis];
+            prefixRoundoff[axis] = SceneHierarchyArithmetic.Sum(prefixRoundoff[axis], rounding);
             diagnostics[axis] = diagnostics[axis] with
             {
                 DescendantRoundoff = SceneHierarchyArithmetic.Sum(diagnostics[axis].DescendantRoundoff, rounding)
@@ -716,20 +734,28 @@ internal sealed class SceneHierarchyPointComparison
     /// <param name="step">The current traversal step, zero at the queried node.</param>
     /// <param name="prefixDiagnostics">Empty, or the existing prefix's qualified local-rounding descriptions.</param>
     /// <param name="bestDiagnostics">Empty, or private descriptions for the same complete cut minima.</param>
+    /// <param name="signedPrefix">Empty, or native strict-descendant defects summed in the same final axes as the signed cut.</param>
+    /// <param name="prefixRoundoff">Empty, or only those descendants' unchanged independent source and destination world losses.</param>
     /// <remarks>The current node's complete matrix comparison already includes its local, ancestor and output-root
     /// losses. Each cut is evaluated before its local charge, and is published only if the original traversal succeeds.
-    /// Signed destination differences retain cancellation only within this complete remaining tail; they never
-    /// cancel the separately charged descendant prefix. A strictly smaller finite candidate replaces the minimum.
+    /// The original signed cut charges the complete unsigned descendant prefix. A separately qualified native
+    /// prefix may instead add its signed defects to the signed cut before taking a magnitude, with every
+    /// descendant world loss still charged separately. No relationship between interval operands is inferred.
+    /// A strictly smaller finite candidate replaces the minimum; all original candidates remain available.
     /// The descriptive component tail is summed separately from zero; its different addition order never changes
     /// the original bound's row-by-row accumulation onto the prefix.</remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
+        "Optional fixed-size signed proof spans accompany the unchanged unsigned proof and attribution without retained storage.")]
     private void RefineCompletedCut(ReadOnlySpan<Bound> point, ReadOnlySpan<double> prefix, Span<double> best,
         Span<int> bestSteps, int step, ReadOnlySpan<SceneHierarchyPointAxisAttribution> prefixDiagnostics,
-        Span<SceneHierarchyPointAxisAttribution> bestDiagnostics)
+        Span<SceneHierarchyPointAxisAttribution> bestDiagnostics, ReadOnlySpan<Bound> signedPrefix = default,
+        ReadOnlySpan<double> prefixRoundoff = default)
     {
         if (_completedMatrixComparison is not { } comparison) return;
         for (var axis = 0; axis < 3; axis++)
         {
             var candidate = prefix[axis];
+            var diagnosticPrefix = prefix[axis];
             var tail = 0d;
             var kind = SceneHierarchyPointBoundKind.ComponentCut;
             Bound? signedDifference = null;
@@ -750,12 +776,26 @@ internal sealed class SceneHierarchyPointComparison
                     signedDifference = difference;
                 }
                 candidate = Math.Min(candidate, signedCandidate);
+                if (!signedPrefix.IsEmpty && Finite(signedPrefix[axis]) &&
+                    double.IsFinite(candidate) && double.IsFinite(signedTail))
+                {
+                    var combined = signedPrefix[axis] + difference;
+                    var combinedCandidate = SceneHierarchyArithmetic.Sum(prefixRoundoff[axis], combined.Magnitude());
+                    if (Finite(combined) && double.IsFinite(combinedCandidate) && combinedCandidate < candidate)
+                    {
+                        candidate = combinedCandidate;
+                        kind = SceneHierarchyPointBoundKind.NativeSignedPrefixCut;
+                        diagnosticPrefix = prefixRoundoff[axis];
+                        tail = combined.Magnitude();
+                        signedDifference = combined;
+                    }
+                }
             }
             if (!double.IsFinite(candidate) || candidate >= best[axis]) continue;
             best[axis] = candidate;
             bestSteps[axis] = step;
             if (!bestDiagnostics.IsEmpty)
-                bestDiagnostics[axis] = Describe(prefixDiagnostics[axis], kind, step, prefix[axis], tail, signedDifference);
+                bestDiagnostics[axis] = Describe(prefixDiagnostics[axis], kind, step, diagnosticPrefix, tail, signedDifference);
         }
     }
 

@@ -12,10 +12,15 @@ internal static class SelectionBenchmark
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
     /// <summary>Writes measurements, allocation totals and result checksums as JSON.</summary>
-    /// <param name="args">Optional positive asset count followed by a positive iteration count.</param>
+    /// <param name="args">Optional positive asset count and iteration count, or table followed by row and iteration counts.</param>
     /// <returns>Zero when every case returns its expected result; invalid arguments or behavior throw.</returns>
     private static int Main(string[] args)
     {
+        if (args.Length > 0 && string.Equals(args[0], "table", StringComparison.Ordinal))
+        {
+            return TableProjectionBenchmark.Run(args[1..]);
+        }
+
         var count = args.Length > 0 ? int.Parse(args[0], System.Globalization.CultureInfo.InvariantCulture) : 50000;
         var iterations = args.Length > 1 ? int.Parse(args[1], System.Globalization.CultureInfo.InvariantCulture) : 7;
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(count);

@@ -22,11 +22,16 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
 
     private readonly IList _source;
     private readonly Func<Action, bool> _tryEnqueue;
+    private TableRowSequence? _activeRows;
     private bool _ascending = true;
+    [SuppressMessage("Major Code Smell", "S1450:Private fields only used as local variables in methods should become local variables",
+        Justification = "Nested reentrant rebuilds share the latest successful completion until the outermost publication unwinds.")]
+    private bool _completionPending;
     private bool _disposed;
     private Predicate<object?>? _filter;
     private List<object?> _items = [];
     private string _property = "";
+    private long _publicationVersion;
     private bool _rebuildQueued;
     private int _updating;
 
@@ -76,6 +81,7 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
         }
 
         _disposed = true;
+        _completionPending = false;
         if (_source is INotifyCollectionChanged observable)
         {
             observable.CollectionChanged -= Source_CollectionChanged;
@@ -90,7 +96,10 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
     }
 
     /// <summary>The number of rows in the current displayed projection.</summary>
-    public int Count => _items.Count;
+    public int Count => _activeRows?.Count ?? _items.Count;
+
+    /// <summary>The currently displayed references, including every intermediate selected-row notification.</summary>
+    private IEnumerable<object?> CurrentItems => _activeRows is { } rows ? rows : _items;
 
     /// <summary>Indicates that callers cannot mutate source or projection through this IList.</summary>
     public bool IsReadOnly => true;
@@ -109,7 +118,7 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
     /// <exception cref="NotSupportedException">The caller requests mutation through this read-only view.</exception>
     public object? this[int index]
     {
-        get => _items[index];
+        get => _activeRows is { } rows ? rows[index] : _items[index];
         set => throw new NotSupportedException();
     }
 
@@ -117,14 +126,14 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
     /// <param name="value">The existing row reference or display text.</param>
     public bool Contains(object? value)
     {
-        return _items.Contains(value);
+        return _activeRows is { } rows ? rows.IndexOf(value) >= 0 : _items.Contains(value);
     }
 
     /// <summary>Finds a projected row using the original list equality semantics.</summary>
     /// <param name="value">The existing row reference or display text.</param>
     public int IndexOf(object? value)
     {
-        return _items.IndexOf(value);
+        return _activeRows?.IndexOf(value) ?? _items.IndexOf(value);
     }
 
     /// <summary>Copies projected references into the caller array without cloning source rows.</summary>
@@ -132,13 +141,13 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
     /// <param name="index">The zero-based destination or projected row index.</param>
     public void CopyTo(Array array, int index)
     {
-        ((ICollection)_items).CopyTo(array, index);
+        ((ICollection)(_activeRows?.ToList() ?? _items)).CopyTo(array, index);
     }
 
     /// <summary>Enumerates the current projected reference list without exposing mutation.</summary>
     public IEnumerator GetEnumerator()
     {
-        return _items.GetEnumerator();
+        return CurrentItems.GetEnumerator();
     }
 
     /// <summary>Rejects insertion through this read-only projection.</summary>
@@ -279,44 +288,76 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
             return;
         }
 
+        var publicationVersion = ++_publicationVersion;
+        _completionPending = false;
         _updating++;
         try
         {
-            RebuildProjection(raiseChanged, preserveByMoves);
+            RebuildProjection(raiseChanged, preserveByMoves, publicationVersion);
+            if (IsCurrentPublication(publicationVersion)) _completionPending = raiseChanged;
         }
         finally
         {
             _updating--;
         }
 
-        if (raiseChanged && !_disposed && !IsUpdating) ProjectionChanged?.Invoke(this, EventArgs.Empty);
+        if (!_disposed && !IsUpdating && _completionPending)
+        {
+            _completionPending = false;
+            ProjectionChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>Rejects a publication after disposal or a newer synchronous sort/filter rebuild takes ownership.</summary>
+    /// <param name="publicationVersion">The rebuild generation that is preparing or publishing rows.</param>
+    private bool IsCurrentPublication(long publicationVersion)
+    {
+        return !_disposed && publicationVersion == _publicationVersion;
     }
 
     /// <summary>Computes the complete projection and emits collection changes inside the owner's publication interval.</summary>
     /// <param name="raiseChanged">Whether native consumers receive collection notifications.</param>
     /// <param name="preserveByMoves">Whether a surviving selected reference uses moves instead of a reset.</param>
-    private void RebuildProjection(bool raiseChanged, bool preserveByMoves)
+    /// <param name="publicationVersion">The generation that owns this preparation and its notifications.</param>
+    private void RebuildProjection(bool raiseChanged, bool preserveByMoves, long publicationVersion)
     {
+        var filter = _filter;
+        var property = _property;
+        var ascending = _ascending;
         RefreshItemSubscriptions();
         var groups = BuildSortGroups(_source.Cast<object?>().ToList());
+        if (!IsCurrentPublication(publicationVersion)) return;
         // Filter whole groups on their parent row so children always
         // follow their parent; single-row tables filter per row since
         // every row is its own group.
-        if (_filter != null)
+        if (filter != null)
         {
-            groups = groups.Where(group => _filter(group.SortItem)).ToList();
+            var filteredGroups = new List<SortGroup>(groups.Count);
+            foreach (var group in groups)
+            {
+                var included = filter(group.SortItem);
+                if (!IsCurrentPublication(publicationVersion)) return;
+                if (included) filteredGroups.Add(group);
+            }
+
+            groups = filteredGroups;
         }
 
         List<object?> newItems;
-        if (!string.IsNullOrEmpty(_property))
+        if (!string.IsNullOrEmpty(property))
         {
-            var keyedGroups = groups
-                .Select(group => new KeyedSortGroup(group, TablePropertyValue.Get(group.SortItem, _property)))
-                .ToList();
+            var keyedGroups = new List<KeyedSortGroup>(groups.Count);
+            foreach (var group in groups)
+            {
+                var value = TablePropertyValue.Get(group.SortItem, property);
+                if (!IsCurrentPublication(publicationVersion)) return;
+                keyedGroups.Add(new KeyedSortGroup(group, value));
+            }
+
             keyedGroups.Sort((left, right) =>
             {
                 var comparison = DisplayValueComparer.Instance.Compare(left.Value, right.Value);
-                if (!_ascending)
+                if (!ascending)
                 {
                     comparison = -comparison;
                 }
@@ -332,8 +373,10 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
             newItems = groups.SelectMany(group => group.Items).ToList();
         }
 
+        if (!IsCurrentPublication(publicationVersion)) return;
         if (!raiseChanged)
         {
+            _activeRows = null;
             _items = newItems;
             return;
         }
@@ -345,15 +388,17 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
         // selected so ListView receives Move/Add/Remove notifications
         // and keeps selection; use one efficient Reset otherwise.
         var selected = _getSelectedItem();
+        if (!IsCurrentPublication(publicationVersion)) return;
         if (preserveByMoves &&
             selected != null &&
-            _items.Any(item => ReferenceEquals(item, selected)) &&
+            CurrentItems.Any(item => ReferenceEquals(item, selected)) &&
             newItems.Any(item => ReferenceEquals(item, selected)))
         {
-            ReconcileItems(newItems);
+            ReconcileItems(newItems, publicationVersion);
         }
         else
         {
+            _activeRows = null;
             _items = newItems;
             CollectionChanged?.Invoke(
                 this,
@@ -366,80 +411,116 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
     ///     multiplicity.
     /// </summary>
     /// <param name="desired">The complete desired sequence, retaining source object identities and repeated occurrences.</param>
-    private void ReconcileItems(List<object?> desired)
+    /// <param name="publicationVersion">The generation that owns these intermediate row changes.</param>
+    private void ReconcileItems(List<object?> desired, long publicationVersion)
     {
+        if (CurrentItems.SequenceEqual(desired, ReferenceEqualityComparer.Instance)) return;
+
         // Remove vanished rows first. Otherwise a single removal near
         // the top would be expressed as a Move for every following row.
         var desiredItems = desired
             .Where(static item => item != null)
             .ToHashSet(ReferenceEqualityComparer.Instance);
-        for (var index = _items.Count - 1; index >= 0; index--)
+        var retainsNull = desired.Contains(null);
+        var rows = new TableRowSequence(_activeRows?.ToList() ?? _items);
+        _activeRows = rows;
+        try
         {
-            var item = _items[index];
-            if (item != null && desiredItems.Contains(item))
+            var backward = rows.Count == 0 ? null : rows.GetNode(rows.Count - 1);
+            for (var index = rows.Count - 1; index >= 0; index--)
             {
-                continue;
-            }
+                var node = backward!;
+                backward = TableRowSequence.GetPrevious(node);
+                var item = node.Item;
+                if (item == null ? retainsNull : desiredItems.Contains(item)) continue;
 
-            if (item == null && desired.Contains(null))
-            {
-                continue;
-            }
-
-            _items.RemoveAt(index);
-            CollectionChanged?.Invoke(
-                this,
-                new NotifyCollectionChangedEventArgs(
-                    NotifyCollectionChangedAction.Remove,
-                    item,
-                    index));
-        }
-
-        for (var targetIndex = 0; targetIndex < desired.Count; targetIndex++)
-        {
-            var desiredItem = desired[targetIndex];
-            if (targetIndex < _items.Count &&
-                ReferenceEquals(_items[targetIndex], desiredItem))
-            {
-                continue;
-            }
-
-            var currentIndex = IndexOfReference(desiredItem, targetIndex + 1);
-            if (currentIndex >= 0)
-            {
-                var moved = _items[currentIndex];
-                _items.RemoveAt(currentIndex);
-                _items.Insert(targetIndex, moved);
+                rows.Remove(node);
                 CollectionChanged?.Invoke(
                     this,
                     new NotifyCollectionChangedEventArgs(
-                        NotifyCollectionChangedAction.Move,
-                        moved,
-                        targetIndex,
-                        currentIndex));
+                        NotifyCollectionChangedAction.Remove,
+                        item,
+                        index));
+                if (!IsCurrentPublication(publicationVersion)) return;
             }
-            else
+
+            // Moving a consumed occurrence into the completed prefix never changes
+            // the relative order of the remaining occurrences of any reference.
+            // Occurrence chains therefore preserve the donor's first remaining match.
+            var occurrences = new Dictionary<object, TableRowSequenceNode?>(rows.Count, ReferenceEqualityComparer.Instance);
+            TableRowSequenceNode? nullHead = null;
+            backward = rows.Count == 0 ? null : rows.GetNode(rows.Count - 1);
+            for (var node = backward; node != null; node = TableRowSequence.GetPrevious(node))
             {
-                _items.Insert(targetIndex, desiredItem);
+                if (node.Item is not { } item)
+                {
+                    node.NextOccurrence = nullHead;
+                    nullHead = node;
+                    continue;
+                }
+
+                node.NextOccurrence = occurrences.GetValueOrDefault(item);
+                occurrences[item] = node;
+            }
+
+            for (var targetIndex = 0; targetIndex < desired.Count; targetIndex++)
+            {
+                var desiredItem = desired[targetIndex];
+                var node = desiredItem == null ? nullHead : occurrences.GetValueOrDefault(desiredItem);
+                if (node != null)
+                {
+                    if (desiredItem == null) nullHead = node.NextOccurrence;
+                    else occurrences[desiredItem] = node.NextOccurrence;
+                    node.NextOccurrence = null;
+                    var currentIndex = TableRowSequence.GetIndex(node);
+                    if (currentIndex == targetIndex) continue;
+
+                    rows.Remove(node);
+                    rows.Insert(targetIndex, node);
+                    CollectionChanged?.Invoke(
+                        this,
+                        new NotifyCollectionChangedEventArgs(
+                            NotifyCollectionChangedAction.Move,
+                            node.Item,
+                            targetIndex,
+                            currentIndex));
+                }
+                else
+                {
+                    rows.Insert(targetIndex, new TableRowSequenceNode(desiredItem));
+                    CollectionChanged?.Invoke(
+                        this,
+                        new NotifyCollectionChangedEventArgs(
+                            NotifyCollectionChangedAction.Add,
+                            desiredItem,
+                            targetIndex));
+                }
+
+                if (!IsCurrentPublication(publicationVersion)) return;
+            }
+
+            for (var index = rows.Count - 1; index >= desired.Count; index--)
+            {
+                var node = rows.GetNode(index);
+                rows.Remove(node);
                 CollectionChanged?.Invoke(
                     this,
                     new NotifyCollectionChangedEventArgs(
-                        NotifyCollectionChangedAction.Add,
-                        desiredItem,
-                        targetIndex));
+                        NotifyCollectionChangedAction.Remove,
+                        node.Item,
+                        index));
+                if (!IsCurrentPublication(publicationVersion)) return;
             }
         }
-
-        for (var index = _items.Count - 1; index >= desired.Count; index--)
+        finally
         {
-            var removed = _items[index];
-            _items.RemoveAt(index);
-            CollectionChanged?.Invoke(
-                this,
-                new NotifyCollectionChangedEventArgs(
-                    NotifyCollectionChangedAction.Remove,
-                    removed,
-                    index));
+            // A nested rebuild may already have installed its own completed rows.
+            // Materialize only the sequence that this publication still owns.
+            if (ReferenceEquals(_activeRows, rows))
+            {
+                _items = rows.ToList();
+                _activeRows = null;
+            }
         }
     }
 
@@ -468,22 +549,6 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
         }
 
         return groups;
-    }
-
-    /// <summary>Finds the first exact object reference at or after the requested projected index.</summary>
-    /// <param name="value">The existing row reference or display text.</param>
-    /// <param name="startIndex">The first projected index eligible for a match.</param>
-    private int IndexOfReference(object? value, int startIndex)
-    {
-        for (var index = Math.Max(0, startIndex); index < _items.Count; index++)
-        {
-            if (ReferenceEquals(_items[index], value))
-            {
-                return index;
-            }
-        }
-
-        return -1;
     }
 
     /// <summary>Reconciles notifying source items by exact object identity, including distinct value-equal rows.</summary>

@@ -9,6 +9,22 @@ shared-layout increment; this does not declare its application pass complete.
 
 ## Current source and next action
 
+Shared selected-table reconciliation is implemented with indexed occurrence
+nodes: expected O((N + M) log(N + M)) managed work replaces repeated identity
+searches and array shifts. References, duplicate/null occurrences, exact changes
+and intermediate list access are retained; nested rebuilds and disposal stop
+obsolete publication. All 26 focused cases pass, including seven new cases.
+Affected locked Development/Release builds pass with no new unsuppressed findings;
+one field-scoped S1450 exception documents required reentrant completion state.
+The unchanged benchmark measures the 20,000-row reverse sort at 182 ms before
+and 48 ms after. Additional allocation is about 2 MB; sparse changes remain slower
+in this small shared-machine sample. This is not native GUI performance acceptance.
+[Receipt and full measurements](docs/validation/shared-table-reconciliation-20261013.json).
+No application pin moved. Next: the Bethesda owner accepts/commits the eight held
+application sources and deliberately adopts a Shared successor, after which
+Foundation can apply the prepared native picker adapters. Keep remaining common
+implementation moving independently of that coordination and native acceptance.
+
 Shared native picker support is ready for deliberate consumer adoption:
 `IWindowWorkflowServices.cs` and `WindowWorkflowServices.cs` provide multiple-file
 selection and per-request folder/file starting locations. The affected x64

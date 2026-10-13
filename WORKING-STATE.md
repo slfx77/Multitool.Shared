@@ -9,21 +9,21 @@ shared-layout increment; this does not declare its application pass complete.
 
 ## Current source and next action
 
-Primary NMT `17a8b10e` retains exact clean Shared `2f7d09ae`. JAMDAT
-browsing captures the original primary and header-selected numeric companions
-once; listing, members and weak reloads reuse those same streams. Public chunk
-selection and parser rules remain. Existing owners retain failed prerequisites
-before companions/cursor/main; no joined array is permanently cached.
-Full portable/test and Windows builds pass; 67 affected/8 new cases pass with
-no introduced component findings. Existing corpus-test edits are byte-preserved.
-[Receipt](docs/validation/nmt-jamdat-capture-20261012.json).
+Primary NMT `2735da66` retains exact clean Shared `2f7d09ae`. DTRZ
+uses its original stream grammar through the captured-primary factory; metadata
+and both member APIs share one original handle/extent after path replacement.
+The final independent path-listing fallback is removed. Borrowed listing preserves
+cursor/lifetime on success and failure; existing grammar, DEFLATE and ownership remain.
+Full portable/test and Windows builds pass; 92 affected/5 new cases pass with
+no introduced component findings. Existing assertions/inherited tests are preserved.
+[Receipt](docs/validation/nmt-dtrz-capture-20261012.json).
 
-All component jobs are terminal and five source/test paths are committed/released.
+All component jobs are terminal; four source/test paths are committed/released.
 Original staging, README,46locks, inherited test and raw peer remain intact.
-PAK capture is committed at `ce25765d`. Next: remaining NMT common integration and
-its consolidated handoff; native acceptance remains queued. Advanced fidelity,
-quality/licensing/platform/release and M1-M6/TB1-TB6 remain open; BMT reservation
-is unchanged. Joined JAMDAT data retains its existing 64 MiB parser limit.
+JAMDAT and PAK captures are committed at `17a8b10e` and `ce25765d`. Next: remaining
+NMT common processing gaps and consolidated handoff; common shell/browser controls
+are integrated, with native interaction queued. Fidelity, quality/licensing/platform/
+release and M1-M6/TB1-TB6 remain open; BMT reservation is unchanged.
 
 ## Historical scoped checkpoints
 

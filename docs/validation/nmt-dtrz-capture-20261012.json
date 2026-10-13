@@ -1,0 +1,84 @@
+{
+  "component": "Captured DTRZ primary metadata and member reads",
+  "sourceCommit": "2735da66b343668682fb7b9fd08ba840b13abe67",
+  "previousCommit": "17a8b10e9fef383f8436344288817aff197d5c72",
+  "sharedPin": "2f7d09ae71113daf61503137d9f6fb747c2c5b64",
+  "sourceHashes": {
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystem.cs": "0cd72105b8413cf56c775aa3510cfc59ef8b844d1bfe0b6c64f07142bbec93e3",
+    "src/NeversoftMultitool/Core/Formats/Archives/DtrzArchive.cs": "1b9c8b6e29718a056ab05291deae91e40fe202d654ff0a8cdf0f4acacb05b4dd",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Archives/DtrzStreamExtractionTests.cs": "b786d6e753fec46e3310e9e3655b0a767114b8cb6ad1561472b515e6fe4e9ddc",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/DtrzCapturedFileSourceTests.cs": "cdae96b6610a314eb9b3f396c07c787d30c1db979df15cd0456535d4d16ac6e7"
+  },
+  "gates": {
+    "test-build": {
+      "exitCode": 0,
+      "seconds": 292.74502070000744,
+      "warnings": 921,
+      "errors": 0,
+      "inputsUnchanged": true,
+      "payloadAfter": {
+        "tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll": "3ab2e54359b1557f3797d7d358b0e8bf4959f5b0653f83f245e16b8493844b99",
+        "src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll": "507de07ad7ba1b861be1db08ebb639907b0f5b17bee497d047ca0ec9774a49b3"
+      }
+    },
+    "focused": {
+      "exitCode": 0,
+      "seconds": 7.686629199990421,
+      "warnings": null,
+      "errors": null,
+      "inputsUnchanged": true,
+      "payloadAfter": {
+        "tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll": "3ab2e54359b1557f3797d7d358b0e8bf4959f5b0653f83f245e16b8493844b99",
+        "src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll": "507de07ad7ba1b861be1db08ebb639907b0f5b17bee497d047ca0ec9774a49b3"
+      }
+    },
+    "windows": {
+      "exitCode": 0,
+      "seconds": 289.94129799999064,
+      "warnings": 308,
+      "errors": 0,
+      "inputsUnchanged": true,
+      "payloadAfter": {
+        "tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll": "3ab2e54359b1557f3797d7d358b0e8bf4959f5b0653f83f245e16b8493844b99",
+        "src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll": "507de07ad7ba1b861be1db08ebb639907b0f5b17bee497d047ca0ec9774a49b3",
+        "src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll": "a3e11cb6b00036dbbc7ea5b2ec7620e70e16a7e72affb86a52f6638da450ad56",
+        "src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll": "4dc0e9771fa133980ffd4d19ac8483ad1501c64706d4811febfdcfd6031fe295"
+      }
+    }
+  },
+  "tests": {
+    "tests": 92,
+    "passed": 92,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1791860460561,
+    "stop": 1791860463263
+  },
+  "newPassingCases": 5,
+  "diagnostics": {
+    "introduced": 0,
+    "remainingGlobalDebt": true
+  },
+  "preservation": {
+    "indexes": true,
+    "readmes": true,
+    "fixtureVisibilityOnly": true,
+    "inheritedTests": true,
+    "locks": true,
+    "peer": true,
+    "pin": true,
+    "recordedPin": true,
+    "submoduleClean": true
+  },
+  "inheritedTestHashes": {
+    "tests/NeversoftMultitool.Tests/Core/Formats/Archives/JamdatArchiveTests.cs": "1fe65aafe964169993d73196f0ee764ef29fe7b4a7ec225354a22d82320ca2c8"
+  },
+  "limits": [
+    "Native interaction remains pending",
+    "Explicit corpus unselected",
+    "Other processing/fidelity/quality/licensing/platform and full M1-M6/TB1-TB6 remain open"
+  ]
+}

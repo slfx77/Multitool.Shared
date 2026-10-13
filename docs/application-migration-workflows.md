@@ -3961,6 +3961,8 @@ NMT `ce25765d` at exact Shared `2f7d09ae` captures PAK main/PAB sources, preserv
 
 NMT `17a8b10e` at exact Shared `2f7d09ae` captures original JAMDAT numeric chunks for listing, members and weak reloads through existing owners. Public/parser rules and inherited corpus-test bytes remain. Full portable/test and Windows builds plus 67 affected/8 new cases pass, no introduced findings; native/global acceptance remains open. [Receipt](validation/nmt-jamdat-capture-20261012.json).
 
+NMT `2735da66` at exact Shared `2f7d09ae` reuses original DTRZ stream grammar through captured primary listing/member reads; the independent path fallback is removed. Full portable/test and Windows builds plus 92 affected/5 new cases pass, no introduced findings. Borrowed cursor/lifetime and original assertions remain; native/global acceptance stays open. [Receipt](validation/nmt-dtrz-capture-20261012.json).
+
 | Destination | Shared implementation and consumer integration | Remaining implementation | Acceptance |
 | --- | --- | --- | --- |
 | Shell / Settings | Existing shell, sources, pickers, localization, session panels and window progress | Remaining domain strings; no additional generic shell owner identified | Live language/themes/DPI, pending pickers, reentry and shutdown remain open |

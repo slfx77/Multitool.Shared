@@ -23,11 +23,20 @@ are separate; no milestone is accepted across all four applications.
   language-switch acceptance remains open.
   [Receipt](docs/validation/nmt-export-status-localization-20261013.json).
 
-- **NMT retained CUT/NDS admission cancellation is being implemented:** the
-  existing extraction owner will pass its request token into snapshot preparation,
-  retaining failed cleanup prerequisites before source retirement. Broader physical
-  CUT/NDS/SDAT wrappers keep their recorded ownership limitations. No successor
-  build or consumer acceptance is claimed yet.
+- **NMT retained CUT/NDS cancellation is committed:** `b216617b`, exact
+  Shared `8e7fe705`. Request cancellation reaches bounded snapshot capture;
+  already admitted jobs keep independent lifetime. All 63 focused cases pass,
+  including six new; final Full test-only 614 and Windows 311 existing warnings,
+  zero errors and no introduced diagnostic identities. Initial portable 923/0
+  includes two corrected test-only findings. Inherited staging is preserved.
+  [Receipt](docs/validation/nmt-retained-snapshot-cancellation-20261013.json).
+
+- **Recursive NMT Unpack is the next active implementation:** retain failed
+  cleanup across UI/CLI cancellation and ordinary per-archive errors before
+  forwarding tokens through physical CUT/NDS/SDAT snapshot preparation. Preserve
+  successful outputs, parser-first borrowed APIs and existing CLI exit behavior.
+  AWE exact `c5e1f037` adoption currently owns the serialized build slot; recursive
+  Unpack source preparation proceeds independently with no acceptance claim.
 
 - **NMT catalog disposal and live scan captions are committed:** disposal
   `029d7725`, localization `7d5dd3ba`, exact Shared `8e7fe705`. The

@@ -9,9 +9,16 @@ shared-layout increment; this does not declare its application pass complete.
 
 ## Current source and next action
 
-Oregon Trail primary `OTWINRe` is at `e2108e46`, retaining exact clean Shared
-`82f2fa0a`. Its latest common-control adoption covers:
+Oregon Trail primary `OTWINRe` is at `330bf0e`, adopting exact clean Shared
+`bb4f49dd6c0ca9631eba6629595fa6deda9e51f4`. Its latest common-control adoption covers:
 
+- MIDI uses the same native player/clock/transport as WAVE, with contextual SF2/DLS
+  inputs, independent cached waveform cursors and bounded replay seeking. Shared
+  owns replay and the one WAVE writer; OTV retains MeltySynth and bank interpretation.
+  Separate MCI playback is removed. All 13 focused cases pass (nine new and four
+  unchanged export cases), as do Full portable/Windows builds with 6/125 warnings
+  and zero errors. Shared prerequisite passes 44 cases and its Full builds. Native
+  playback/interaction remains queued. [Receipt](docs/validation/otv-midi-20261013.json).
 - Shared tree/gallery filtering, thumbnail workers and 512 MiB cache; 22 focused
   cases pass. Original recursive checks, preview focus, language/palette identities
   and separate mode scrolling remain. [Receipt](docs/validation/otv-thumbnails-20261013.json).
@@ -24,12 +31,13 @@ Oregon Trail primary `OTWINRe` is at `e2108e46`, retaining exact clean Shared
   worker preparation rejects stale results/errors. Local display templates and
   row type are removed. [Receipt](docs/validation/otv-documents-20261013.json).
 
-The final document candidate passes Release/Full portable and Windows builds with
-6/21 warnings, zero errors and no introduced findings; scoped WinUI review is
-complete. Native interaction across these adopted paths remains pending. Legacy
-resource extraction/rendering still allocates internally, and artwork renders
-before persistent-cache lookup. Next OTV work: raw text/hex, remaining operations
-and MIDI adoption. No complete migration, memory/performance or release claim.
+Scoped post-build WinUI reviews are complete; native interaction across these
+adopted paths remains pending. Existing diagnostic debt is not cleared by these
+component builds. Legacy resource extraction/rendering still allocates internally,
+and artwork renders before persistent-cache lookup. MIDI preview bounds encoded
+inputs, not all parser allocations; replay seek costs grow with target position.
+Next OTV work: raw text/hex and remaining operations. No complete migration,
+memory/performance or release claim.
 
 Bethesda committed the eight submitted source files as `f0ef89e5`, `21edc484` and
 `d96e0ca0`, preserving their acceptance gaps. The peer retains its comparable

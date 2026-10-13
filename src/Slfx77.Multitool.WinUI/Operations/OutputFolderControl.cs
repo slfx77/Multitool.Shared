@@ -142,18 +142,32 @@ public sealed partial class OutputFolderControl : UserControl
     /// <exception cref="ArgumentException">The automation prefix is blank.</exception>
     /// <exception cref="InvalidOperationException">This control has already been initialized.</exception>
     public void Initialize(LocalizationController localization, string automationPrefix)
+        => Initialize(localization, automationPrefix, null, null);
+
+    /// <summary>Binds native captions while preserving any existing path and Browse automation identities.</summary>
+    /// <param name="localization">The existing window-owned localization controller.</param>
+    /// <param name="automationPrefix">The stable prefix used for validation and unspecified identifiers.</param>
+    /// <param name="pathAutomationId">The existing path identifier, or null to derive it from the prefix.</param>
+    /// <param name="browseAutomationId">The existing Browse identifier, or null to derive it from the prefix.</param>
+    /// <exception cref="ArgumentNullException">The localization controller is null.</exception>
+    /// <exception cref="ArgumentException">The prefix or a supplied identifier is blank.</exception>
+    /// <exception cref="InvalidOperationException">This control has already been initialized.</exception>
+    public void Initialize(LocalizationController localization, string automationPrefix,
+        string? pathAutomationId, string? browseAutomationId)
     {
         ArgumentNullException.ThrowIfNull(localization);
         ArgumentException.ThrowIfNullOrWhiteSpace(automationPrefix);
         if (_initialized) throw new InvalidOperationException("The output folder control is already initialized.");
+        if (pathAutomationId is not null) ArgumentException.ThrowIfNullOrWhiteSpace(pathAutomationId);
+        if (browseAutomationId is not null) ArgumentException.ThrowIfNullOrWhiteSpace(browseAutomationId);
         Bind(_path, TextBox.HeaderProperty, "OutputFolder.Label", localization);
         Bind(_path, TextBox.PlaceholderTextProperty, "OutputFolder.Placeholder", localization);
         Bind(_path, AutomationProperties.NameProperty, "OutputFolder.Label", localization);
         Bind(_browse, AutomationProperties.NameProperty, "OutputFolder.Browse", localization);
         Bind(_browse, ToolTipService.ToolTipProperty, "OutputFolder.Browse", localization);
         Bind(_validation, TextBlock.TextProperty, "OutputFolder.AbsolutePathRequired", localization);
-        AutomationProperties.SetAutomationId(_path, automationPrefix + ".Path");
-        AutomationProperties.SetAutomationId(_browse, automationPrefix + ".Browse");
+        AutomationProperties.SetAutomationId(_path, pathAutomationId ?? automationPrefix + ".Path");
+        AutomationProperties.SetAutomationId(_browse, browseAutomationId ?? automationPrefix + ".Browse");
         AutomationProperties.SetAutomationId(_validation, automationPrefix + ".Validation");
         _initialized = true;
     }

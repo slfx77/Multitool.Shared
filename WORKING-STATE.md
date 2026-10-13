@@ -1,6 +1,6 @@
 # Current implementation work
 
-Updated October 12, 2026. Complete M1-M6, original requirement identifiers and
+Updated October 13, 2026. Complete M1-M6, original requirement identifiers and
 TB1-TB6. Implementation, consumer integration and acceptance remain separate.
 Neversoft's common handoff is committed; Bethesda adoption is next. Advanced Shared
 fidelity and deferred application acceptance proceed independently. Bethesda retains coordinated ownership.
@@ -8,6 +8,21 @@ Oregon Trail's existing integration now has a complete checkpoint and a narrow
 shared-layout increment; this does not declare its application pass complete.
 
 ## Current source and next action
+
+Bethesda Archive Browser now uses the existing Shared `SortedTableView` in its
+reserved primary `BsaExtractorTab.xaml.cs`. Local filtered-list rebuilding and
+sorting are removed. Original row identities, hidden checks and visible-only
+selection/statistics/extraction are retained. Natural filename ordering and live
+active-column sorting are deliberate GUI changes; CLI behavior is unchanged.
+Projection and row subscriptions retire on disposal/replacement. The one affected
+Windows application build passed through the maintained coordinator with
+Development analyzers and isolated compilation: 1,634 warnings, zero errors,
+12m28s. Scoped review found no regression. Truncated native child emission is not
+a complete diagnostic inventory. [Receipt](docs/validation/bmt-archive-projection-20261012.json).
+The active Bethesda session retains its pin and final consumer/native acceptance.
+No MainWindow, XAML, renderer, reader, recovery algorithm or pin has changed.
+Source is ready for the active peer's interaction checks and application commit.
+The older prepared picker patch needs refreshing against this source before use.
 
 Canonical Shared `784e30d6` adds optional preview composition to the existing
 BrowserWorkspace. Browser and inspector layouts use one real splitter and the
@@ -19,7 +34,8 @@ native case compiles but has not executed; consumer adoption remains pending.
 
 NMT's common handoff remains committed at `631d74ae` / exact `2d7a0304`, with
 126 affected cases passing. Bethesda's primary checkout is `8f30d023` / exact
-`799ea467`; its reserved two source paths remain untouched. The prepared native
+`799ea467`; its reserved Archive Browser projection is in progress and MainWindow
+is untouched. The prepared native
 picker/window composition needs Shared `3cf83f1b` or a descendant to preserve
 DocumentsLibrary starts. Owner pin coordination is pending; no incompatible
 source has been applied. Independent Shared work and deferred acceptance continue.
@@ -28,12 +44,14 @@ source has been applied. Independent Shared work and deferred acceptance continu
 | --- | --- | --- |
 | AWE | Nine common destinations integrated at `0a7873b9` / exact `00d66df3` | Deferred desktop, richer game/export fidelity and release |
 | NMT | Seven Explore panes, three tools and Settings adopt Shared; consolidated common handoff committed | Codec/reader buffering, richer materials/animation/world semantics, native and release gates |
-| Bethesda | Rich application/domain progress; confirmed two-path Archive Browser composition reservation | Foundation's next application adoption; preserve owner pin and all domain/recovery behavior |
+| Bethesda | Archive Browser adopts Shared table projection; affected Windows build passed; peer commit pending | Active peer retains pin/final acceptance; picker wiring and broader domain/recovery adoption remain |
 | Oregon Trail | `3f95b70f` / exact `82f2fa0a` adopts shared workspace after preserved source checkpoint | Remaining applicable browser/media/processing adoption and native/release gates |
 
 All optional-layout jobs are terminal; release only its four Shared paths.
 Original staging, README, 46 locks, inherited test and raw peer remain intact.
-Next: coordinate Bethesda's required pin, then its confirmed Archive Browser composition within its reserved
+Next: hand off the exact Archive Browser source to the Bethesda owner; migrate
+DDX/NIF directory scan ownership through existing Shared jobs. Coordinate its
+required pin, then its confirmed Archive Browser picker composition within its reserved
 BsaExtractorTab.xaml.cs and MainWindow constructor/service-wiring hunk. Advanced
 Shared fidelity and deferred acceptance proceed independently. Full M1–M6/TB1–TB6,
 quality/licensing/platform/release and independent recovery obligations remain open.
@@ -300,7 +318,7 @@ its own evidence, not this component's verification.
 
 October 12 status: the independent applications now have a maintained shared
 native foundation. AWE's applicable common implementation is integrated across
-nine destinations; NMT is the active migration. Bethesda and OTV retain earlier
+nine destinations; NMT's common handoff is also committed. Bethesda and OTV retain earlier
 shared integrations and their own substantial domain implementations, with their
 full remaining migration passes still open. No milestone is fully accepted
 across all four applications.

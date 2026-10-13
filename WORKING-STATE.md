@@ -8,36 +8,37 @@ Shared fidelity remain separate from release readiness.
 
 ## Current source and next action
 
-**Committed:** OTV `55314ae` retains exact clean Shared `d7080cce`.
-SF2 output now writes to borrowed forward-only streams with bounded PCM writes
-and cancellation. Existing byte-array output retains predecessor bytes and uses
-one final allocation. DLS playback uses the existing Shared generated snapshot
-and content hash instead of another complete encoded bank and hashing pass.
+**Committed:** OTV `026b58a` retains exact clean Shared `d7080cce`.
+The existing DLS parser now observes cancellation through chunk/model walks and
+before publishing results. The default Windows bank cache streams through Shared's
+staged writer; failed replacement keeps the previous bank and metadata. Original
+APIs, parsed data, cache paths, fingerprints and ordinary errors remain.
 
-All 41 affected tests pass without skips (12 new). Full portable and actual
+All 55 affected tests pass without skips (10 new). Full portable and actual
 Windows consumer builds pass with 6 and 21 warnings respectively, zero errors,
-and no diagnostics in the seven changed source/test files. Existing diagnostic
-debt remains. For an unchanged 132,264-byte bank, calling-thread writer allocation
-fell from 929,384 to 138,320 bytes; streaming to Stream.Null allocated 5,968 bytes.
-These measurements exclude total/peak playback memory.
-[Source/payload receipt](docs/validation/otv-sf2-streaming-20261013.json).
+and no diagnostics in changed files. Initial test-token warnings have corrected
+successors; explicit legacy-overload comparisons retain narrow documented
+exceptions. Existing repository diagnostic debt remains.
+[Source/payload receipt](docs/validation/otv-dls-cancellation-20261013.json).
 
-All own build/test jobs are terminal. Two closed logs were compressed losslessly
-from 287,979 to 25,922 bytes. No GUI, WSL, backup, public push or
-BMT source/pin change. Native keyboard/table/playback and earlier acceptance
-remain queued under Bethesda's desktop ownership.
+All own build/test jobs are terminal; source claims are ready for release.
+Three closed logs were compressed losslessly from 353,952 to 29,353 bytes.
+No GUI, WSL, backup, publication or BMT source/pin changes. Prior SF2 serialization
+allocation evidence remains at its [recorded source](docs/validation/otv-sf2-streaming-20261013.json).
 
-**Next:** cancellation inside OTV's existing DLS parser, preserving public APIs,
-borrowed memory slices, original format/error behavior and retry. Whole DLS input,
-sample-model copies, parsed-bank allocations and coarse SF2 metadata-builder
-cancellation remain explicit limits. No new parser or Shared runtime is planned.
+**Next:** finish the OTV common-workflow handoff and its coordinated native
+acceptance queue, then continue independent Shared fidelity/remaining adapter work.
+No new source claim is active. Whole DLS/sample-model/decoded-bank allocations,
+synchronous public Load reads, cache-lock waiting, separate bank/metadata publication,
+replay seek and lazy payload paths remain explicit limits. Native table/playback
+and earlier acceptance remain queued under Bethesda's desktop ownership.
 [OTV route/acceptance handoff](../OTWINRe/docs/foundation-workspace-adoption-20261012.md).
 
 ## Accepted component checkpoints and remaining gates
 
 | Consumer | Current recorded implementation | Remaining work |
 | --- | --- | --- |
-| Oregon Trail | `55314ae` / exact `d7080cce`: shared common workflows, hierarchical/keyboard tables and streamed sound-bank generation; original source/check/focus owners remain. | Native acceptance, bank/decoder allocation and cancellation limits, replay seek and lazy payload paths; quality/licensing/platform/release gates. |
+| Oregon Trail | `026b58a` / exact `d7080cce`: shared common workflows, hierarchical/keyboard tables, streamed bank generation and cancellable DLS parsing; original source/check/focus owners remain. | Native acceptance, bank/decoder allocation and cancellation limits, replay seek and lazy payload paths; quality/licensing/platform/release gates. |
 | Neversoft | Recorded common handoff `631d74ae` / exact `2d7a0304`. | Deferred native integration and qualified renderer/fidelity adoption; final quality/platform/release gates. |
 | Bethesda | Peer picker commit `9314db76` / exact `206d7629`; Foundation reservation released. | Peer owns cycle13, comparable three-job close observation and desktop. Native picker acceptance remains open. Do not move its pin or edit peer-owned paths. |
 | AWE / Shared fidelity | Prior common handoff and qualified components remain source-specific evidence below. | Deferred native acceptance, advanced animation/material/export fidelity and final program gates remain open. |

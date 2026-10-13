@@ -1,0 +1,182 @@
+{
+  "date": "2026-10-13",
+  "component": "OTV DLS parser cancellation and staged default-bank cache",
+  "applicationCommit": "026b58aaa751f7df53bbfd66148473b32367739c",
+  "applicationBase": "55314aea57eb13dc729375899737bd95d7d32051",
+  "recordedPin": "d7080cceff754bc0c04a9a83447a235b52aa6022",
+  "workingPin": "d7080cceff754bc0c04a9a83447a235b52aa6022",
+  "committedSourceMatches": true,
+  "implementation": "committed",
+  "consumerIntegration": "committed and actual Windows consumer compiled",
+  "nativeAcceptance": "pending; Bethesda owns desktop",
+  "sources": [
+    {
+      "path": "src/OregonTrailViewer/Core/Dls/DlsArticulation.cs",
+      "gitBlob": "4045f5fd3269d28d41cb6b1fd52d4e009c4e4348",
+      "sha256": "257b24438c65ff1ab5411a9bdccc8747f3871090ad92e56e8264a72a096e8aab"
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/Dls/DlsInstrument.cs",
+      "gitBlob": "ced394d33406b6d1982726978f1d64fcec44d277",
+      "sha256": "65d9d480a2fbd67e677634efccd32c4a6638b65d34de1f12803517c28514ba6e"
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/Dls/DlsRegion.cs",
+      "gitBlob": "7c52c092a52a061a8172b4762b45a831b2da6e8a",
+      "sha256": "ce23ed350d6d49a84893db96e62cfd3b98f5f3ed9e278cc89703bd6dac5d13fd"
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/Dls/DlsSample.cs",
+      "gitBlob": "92171d88d438c03496d61999228545a24f161a98",
+      "sha256": "5d82435a930669ce19e57c3184b9b0ec420326b7b80d804ec822cf6ed002fe43"
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/Dls/DownloadableSounds.cs",
+      "gitBlob": "e50f6a64b7271cb4df77bb5bdc833f3245b3c5bd",
+      "sha256": "760b613f82b32b9250b82e19a247d6e6bcaeda90cc5a293f07ff9d0bee136fe2"
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/Dls/RiffChunk.cs",
+      "gitBlob": "53cf395e242ebe5dc57831cd6cdc579859314db8",
+      "sha256": "6c57189a7f8e65182787b6dbf140bd9fea7ed1f849e350d8c25e524307337724"
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/Playback/MidiSoundBank.cs",
+      "gitBlob": "7a6528337983097e8ad6dda3916e088b31da4303",
+      "sha256": "8907b230e50ff1883db5114f54f2a73094ffde1066e34a08fb855d8e60de9bfe"
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/SoundFontCache.cs",
+      "gitBlob": "fcf7d2a7434f9e4464d98fe3e908ed12dfef30a4",
+      "sha256": "4e8d545bc0a48cc473b355fbd9dc7116064a9325bd6b06e611e6ab97e688f20b"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/CancelingDlsMemory.cs",
+      "gitBlob": "32572a3d700ef2557cf3f0c35bf302b2a6770db0",
+      "sha256": "420c3be99098fa3af94e5b766babb8bb61f848f546458637cc911c56640833ec"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/DlsCancellationTests.cs",
+      "gitBlob": "43900134508f9260ebea242c39bf3d8348f5ea0c",
+      "sha256": "aa3ae32adf506c6862f2742368237b83235aa44f14442828ee8d54623f6b31a4"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/DlsToSf2IntegrationTests.cs",
+      "gitBlob": "be680061a666c201d35c0869fc72b37dc74e9a1a",
+      "sha256": "1c83ae50c073aa39ba628eca62aa59fd612155e2f386479dd1107a279ac14005"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/DownloadableSoundsTests.cs",
+      "gitBlob": "783be67598bdfbc5e08a696ce7396e517833d9a0",
+      "sha256": "1cd739d52bed0231429b28959b106e3ff85dc890feddeafef3063f67ddaf08e3"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/MidiSoundBankStreamingTests.cs",
+      "gitBlob": "68345e19413d8c077a5d6393913e9420af9db4b2",
+      "sha256": "a95891a7fb9853914375f25f1c795ed02098cdb939e66933167675c3dea07cde"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/SoundFontCacheStreamingTests.cs",
+      "gitBlob": "b927cb29292d419592353256d44f4d17479d18d0",
+      "sha256": "0fbb66e7befaae160c12790b3f64f5aec6e009bce902878cdc92c316f4ee0d9e"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/SoundFontCacheTests.cs",
+      "gitBlob": "ca1927110a761c9cbb733712727a59dd34b0f6b7",
+      "sha256": "f2ebba666c131b1c71af6f200679155405da532a2b2327b169bbb9256c5f0131"
+    }
+  ],
+  "payloads": [
+    {
+      "path": "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\bin\\Release\\net10.0\\OregonTrailViewer.dll",
+      "bytes": 291840,
+      "sha256": "bf4d03cd571913b5ff85c8e7c1440602e685d79c2228c1318459fca706a80ca6"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\bin\\Release\\net10.0\\OregonTrailViewer.Tests.dll",
+      "bytes": 519680,
+      "sha256": "26e2ad47cfece6d34690872ddc2c02d6ca4426b9e087876a6591c201d7f06edd"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\OregonTrailViewer.dll",
+      "bytes": 660480,
+      "sha256": "74dfe47faaddc655dc9844a7d88fe34554a0d217aa8de0ecb80f11a0e30e945f"
+    }
+  ],
+  "checks": {
+    "portableFull": {
+      "warnings": 6,
+      "errors": 0,
+      "elapsedSeconds": 13.61,
+      "log": "portable-final.log.gz"
+    },
+    "windowsFull": {
+      "warnings": 21,
+      "errors": 0,
+      "elapsedSeconds": 42.07,
+      "log": "windows.log.gz"
+    },
+    "changedFileDiagnostics": [],
+    "initialPortable": {
+      "warnings": 40,
+      "errors": 0,
+      "log": "portable.log.gz",
+      "disposition": "Test callers corrected to pass test tokens; intentional original-overload comparisons retain narrow documented xUnit1051 exceptions."
+    },
+    "focusedTests": {
+      "tests": 55,
+      "passed": 55,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791907965785,
+      "stop": 1791907968099
+    },
+    "newCases": 10,
+    "testReport": "tests/dls-focused.json",
+    "profile": "Full, Release, isolated, locked no-restore, one node"
+  },
+  "existingDiagnosticDebt": "ImageSharp3.1.12 advisories and untouched ScanThumbnailProducerTests xUnit1051 remain; no dependency upgrade.",
+  "review": "Scoped source review found no concrete introduced defect before validation. Four existing test files only pass tokens; no assertions, inputs or fixture gates changed.",
+  "behavior": [
+    "Existing parser signatures remain as wrappers; borrowed samples, ordering, default values, original errors and tolerant tails remain.",
+    "Deterministic custom-memory cancellation sweep verifies no result publication and successful retry; no timing-based test.",
+    "Default cache uses pinned Shared StagedStreamExport and streamed converter; cancellation reaches reads, parser and prepublication work.",
+    "Original gm.sf2/.meta paths, length/time fingerprint, cached-hit and missing-source policies remain. Locked Windows destination preserves old bank/metadata; retry succeeds."
+  ],
+  "evidenceDirectory": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-dls-cancellation-20261013",
+  "pending": [
+    "Whole encoded DLS/sample-model/decoded bank allocations",
+    "Synchronous public DownloadableSounds.Load file read and existing cache-lock waiting",
+    "SF2 and metadata are separate files; no two-file atomicity guarantee",
+    "Cancellation during one already-borrowed Span is not timing-tested",
+    "Native playback/replacement/shutdown and earlier GUI acceptance",
+    "M1-M6/TB1-TB6 quality, licensing and platform/release gates"
+  ],
+  "storage": [
+    {
+      "path": "portable.log.gz",
+      "originalBytes": 101998,
+      "retainedBytes": 7140,
+      "sha256": "2636eaa498ba1a9fcf9258772a3e5886f85129088cd534d0a3afdc91dee1aadb",
+      "lossless": true
+    },
+    {
+      "path": "portable-final.log.gz",
+      "originalBytes": 44639,
+      "retainedBytes": 4959,
+      "sha256": "79c3dd35182d9348ea238e2f524df395bbb4a143506279b681ecdddf9e8e842f",
+      "lossless": true
+    },
+    {
+      "path": "windows.log.gz",
+      "originalBytes": 207315,
+      "retainedBytes": 17254,
+      "sha256": "4fa6c5a99f323fcbaff3d81c69f24682eee58d02e3a65516f5bd80ff7079abd2",
+      "lossless": true
+    }
+  ],
+  "scope": "No Shared runtime/pin/dependency, CLI contract, BMT source, desktop, WSL, backup or publication changes."
+}

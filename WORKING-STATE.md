@@ -9,30 +9,40 @@ shared-layout increment; this does not declare its application pass complete.
 
 ## Current source and next action
 
-**Last completed implementation:** Oregon Trail window-owned services are committed
-in primary `OTWINRe` as `44ff2f5`, retaining exact clean Shared
-`15601f485f127168fd977e191800b4b88430a880`. MainWindow composes pinned native
-picker/status/localization services; Assets borrows the original BrowserSession
-and closing predicate. Source, Data extraction, conversion and MIDI-bank pickers
-use Shared. `MainWindow.Instance` and the duplicate picker helper are removed.
-Wildcard filters, default locations, persistent panes, source/job leases and live
-status remain; late picker and preview results cannot target a closing window.
+**Last completed implementation:** Oregon Trail prepared thumbnails are committed
+in primary `OTWINRe` as `10ec7c9`, retaining exact clean Shared
+`15601f485f127168fd977e191800b4b88430a880`. Original bitmap, raw bitmap, standard
+DIB, cursor and icon adapters capture the selected payload, resolved palette
+colors and decoder parameters. Cache keys use those same inputs before rendering;
+only a miss renders, encodes, decodes and fits. Original converters share this
+preparation without hashing, preserving language, masks, padding and PNG output.
+Source/occurrence/kind/extent identity, cancellation and the 512 MiB cache remain.
 
-Final Windows Release/Full compilation passes (21 existing warnings, zero errors),
-with no introduced diagnostics; a private-field CA1859 finding has a passing
-successor. Scoped post-build review passes. These GUI paths are excluded from
-the portable target, so its unchanged tests were not repeated. Native picker,
-closing, language and multi-window isolation acceptance remain open. Closed logs
-were compressed losslessly from 398,043 to 33,752 bytes.
+All 41 affected cases pass, including 14 new cases and original game image checks.
+The first run passed 38; a too-large benchmark PE fixture was repaired using the
+existing NE builder, and that successor plus two real-NE conversions pass. Final
+Release/Full portable and Windows builds pass with 6/21 existing warnings and zero
+errors; two initial hash-loop findings have a passing successor. Scoped post-build
+review confirms unchanged shared workers/source lease retirement. No GUI launched.
+
+Five cold/warm requests for a 1024x768 resource fitted to 128 pixels measured
+539.693/131.178 ms and 29,729,768/8,664,784 calling-thread allocated bytes.
+This is a bounded cache-miss/hit comparison, not previous-version timing or a
+peak-memory bound. Resource capture and decoder allocations remain explicit.
+[Receipt](docs/validation/otv-prepared-thumbnails-20261013.json).
+
+**Next action:** reconcile OTV's remaining common-workflow checklist into its
+application handoff and a bounded native acceptance batch; carry actual missing
+implementation forward separately from GUI-only gaps. Coordinate that batch
+with Bethesda, which owns desktop/cycle13 and the shutdown observation. Shared
+fidelity, global quality, licensing and platform/release work remain active;
+this component does not complete OTV or the six-milestone program.
+
+The prior window-service checkpoint `44ff2f5` removes MainWindow.Instance and the
+duplicate picker helper through directly injected Shared services, original
+BrowserSession and closing predicate. Its Windows21/0 and scoped review passed;
+native picker/closing/language/multi-window isolation acceptance remains open.
 [Receipt](docs/validation/otv-window-context-20261013.json).
-
-**Next action:** move OTV thumbnail cache lookup ahead of expensive resource
-rendering by reusing the exact prepared resource/companion inputs for identity
-and rendering. Current producer renders before lookup to preserve palette
-invalidation; retain that correctness, occurrence/language identity, bounded
-workers and the 512 MiB disk budget. Native acceptance stays coordinated with
-Bethesda, which owns desktop/cycle13 and the shutdown observation. Shared fidelity,
-global quality, licensing and platform/release work remain open.
 
 The preceding converter increment `64061c8` removes embedded WAVE payload copies
 and forwards tokens through conversion/preview helpers. Its 76 affected plus four

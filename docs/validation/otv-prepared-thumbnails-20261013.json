@@ -1,0 +1,120 @@
+{
+  "component": "OTV resource thumbnail preparation before persistent cache lookup",
+  "date": "2026-10-13",
+  "base": "44ff2f51491a0a98237b03412fe6ef2b1b691bfb",
+  "checkpoint": "10ec7c9ff221bbd4f956dff4a702827eb05c8446",
+  "shared_pin": "15601f485f127168fd977e191800b4b88430a880",
+  "committed_source_matches_qualified_source": true,
+  "source_sha256": {
+    "src/OregonTrailViewer/Core/Browsing/ScanThumbnailProducer.cs": "da111759f274be8dcc6c1585673e00c563063ddcc49a8461d1d8eddb4987002d",
+    "src/OregonTrailViewer/Core/Converters/BitmapResourceConverter.cs": "92bcdd1c720f9ad70900cd93ec26421be1c0793e2540be124ad5a8f5b21ba459",
+    "src/OregonTrailViewer/Core/Converters/CursorConverter.cs": "6731ed1212a4232a44a89cad87a42b329dba3f15f28c306e53a7ce5476750f1f",
+    "src/OregonTrailViewer/Core/Converters/IconConverter.cs": "20a57c6d42255ecbb7d43d06c4dad0c38ab60063f515b841039e7f427a2d174e",
+    "src/OregonTrailViewer/Core/Converters/PreparedResourceImage.cs": "24308b367835abe4446306a040de3078631b07e78b31c5125788ceb2b87f09d1",
+    "src/OregonTrailViewer/Core/Converters/RawBitmapConverter.cs": "9f25352115f86f363ea6c6f06240a9d2d9f02a8cc65640111ad1eb1bdaf8e05d",
+    "src/OregonTrailViewer/Core/Converters/StandardBitmapConverter.cs": "e3a988df1439db5559321b0d1b9ddd898a2e3256f3148c12bcadef5d79207d84",
+    "tests/OregonTrailViewer.Tests/Core/PreparedResourceImageTests.cs": "c32ab63ee3c4ca201c23b866cd5671559503943334e08b2b1f1788cdba508d09",
+    "tests/OregonTrailViewer.Tests/Core/ScanThumbnailProducerTests.cs": "5adc4e2211c743009727505e1c2228dca4783e782fa44bef6bd63e53ee4b0cb5"
+  },
+  "payload_sha256": {
+    "src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.dll": "811417248dd54ab4ba550b90d3bceaea60bd116a61c904f3feb5d6b71199066e",
+    "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/OregonTrailViewer.dll": "cb3fff60a0d89bb108a92abbe81a62049e2b5e9db763c8c5e74294d06c7462f6",
+    "tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.dll": "7c1bee7a5c8c895ffd3b5496fbe8069eb74fbf48edd765a83977b92a64658514"
+  },
+  "implementation": "Original five image converters prepare exact selected bytes, palette colors and decoder parameters once. The producer hashes these inputs before cache lookup and renders/encodes only a miss. Same prepared inputs feed ordinary decoders; ordinary conversion does not hash. Recipe v2 includes source, occurrence, kind and fitting extent. Shared runtime/pin/dependencies unchanged.",
+  "validation": {
+    "profile": "Release/Full isolated maintained coordinator; existing locked graph --no-restore",
+    "windows_initial": {
+      "warnings": 23,
+      "errors": 0,
+      "seconds": 55.83,
+      "introduced": "Two S127 loop-counter findings, repaired using equivalent while loops."
+    },
+    "windows_final": {
+      "warnings": 21,
+      "errors": 0,
+      "seconds": 54.25
+    },
+    "portable_initial": {
+      "warnings": 6,
+      "errors": 0,
+      "seconds": 19.49
+    },
+    "portable_final": {
+      "warnings": 6,
+      "errors": 0,
+      "seconds": 16.83
+    },
+    "tests": {
+      "initial": {
+        "tests": 39,
+        "passed": 38,
+        "failed": 1,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1791895386613,
+        "stop": 1791895388875
+      },
+      "successor_and_ne": {
+        "tests": 3,
+        "passed": 3,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1791895516586,
+        "stop": 1791895518869
+      },
+      "unique_passed": 41,
+      "new_cases": 14,
+      "explanation": "Initial 38 pass; one new benchmark fixture exceeded PeFixtures fixed buffer. Reused the existing NE builder; only this changed test and two real-game NE conversions ran after the tests-only successor build. All 41 unique tests now pass without skips; original assertions unchanged."
+    },
+    "introduced_findings_remaining": 0,
+    "post_build_review": "No actionable introduced defects. Prepared payloads are independent arrays, palettes are copied, hashing loops preserve bounds/cancellation; unchanged WinUI caller uses shared dedicated workers and retains source leases through drain.",
+    "native": "No GUI interaction; Bethesda owns desktop/cycle13/shutdown. Native acceptance remains open."
+  },
+  "benchmark": {
+    "measuredRequests": 5,
+    "width": 1024,
+    "height": 768,
+    "cellPixels": 128,
+    "coldMilliseconds": 539.693,
+    "warmMilliseconds": 131.178,
+    "coldCurrentThreadAllocatedBytes": 29729768,
+    "warmCurrentThreadAllocatedBytes": 8664784
+  },
+  "benchmark_scope": "Five measured cold/warm pairs after one warmup pair; synthetic NE resource 1024x768 fitted to 128; exact cached pixels compared. Calling-thread allocations only; not previous-version timing, total managed allocations or peak memory.",
+  "remaining": [
+    "Resource capture and selected payload arrays still occur before lookup; synchronous decoder allocation limits remain.",
+    "Native GUI acceptance, global quality, remaining application migration/fidelity, licensing and platform/release validation remain open."
+  ],
+  "logs": [
+    {
+      "path": "TestOutput/otv-prepared-thumbnails-20261013/windows.log.gz",
+      "original_bytes": 200187,
+      "compressed_bytes": 17026,
+      "original_sha256": "0d1b139a5147fb57c32496b3b15d9f76d1ff3696e9a78b37c7fddb39fb6f3bfa"
+    },
+    {
+      "path": "TestOutput/otv-prepared-thumbnails-20261013/portable.log.gz",
+      "original_bytes": 73812,
+      "compressed_bytes": 6158,
+      "original_sha256": "3dd624bbbbbb71308fc0d36c27be9da6f377111dca4c3bba1840a0ea33743915"
+    },
+    {
+      "path": "TestOutput/otv-prepared-thumbnails-20261013/portable-final.log.gz",
+      "original_bytes": 44146,
+      "compressed_bytes": 4862,
+      "original_sha256": "bfcd8946419170b5f4afdab71894d612dc7eb23d7358ab5fcc84388a28591d4e"
+    },
+    {
+      "path": "TestOutput/otv-prepared-thumbnails-20261013/windows-final.log.gz",
+      "original_bytes": 198588,
+      "compressed_bytes": 16706,
+      "original_sha256": "e0e1a6b2b8d27cf6aad6b6ed9986ea83d5fa2f348a83391ef8370c13adc47936"
+    }
+  ]
+}

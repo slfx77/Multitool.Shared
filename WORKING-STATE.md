@@ -6,11 +6,20 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
-- **Next implementation:** add existing waveform-analysis identity to NMT's managed
-  XA/STR decoders so their independent waveform sessions can use Shared's persistent
-  envelope cache. The provider/key/ownership interfaces already exist. VID1 also
-  needs the actual FFmpeg executable fingerprint; reuse Shared's implementation
-  through a narrow API rather than copying executable validation. No new claim yet.
+- **NMT codec waveform identity committed:** `65a36ba1` adopts exact canonical
+  `8e7fe705`. XA/STR and qualified VID1 audio now enable existing Shared persistent
+  waveform caching; unknown dependency evidence remains uncached. Shared owns
+  hashing, storage, playback and retirement. Full locked portable/Windows builds
+  pass (1,461/522 warnings, zero errors); 121 executed affected tests pass, one
+  explicit corpus case is not run. All 16 new cases pass again after test-only
+  analyzer corrections; final changed-file diagnostics are zero. Shared's 34
+  affected identity tests pass. Existing warnings and native acceptance remain.
+  [Receipt](docs/validation/nmt-codec-waveform-identity-20261013.json),
+  [adoption](../NeversoftMultitool/docs/codec-waveform-identity-20261013.md).
+- **Next implementation:** replace per-group scratch arrays in the existing NMT
+  `XaDecoder.DecodeSoundGroup` kernel with fixed scratch storage, preserving its
+  arithmetic and interleaving for both playback and conversion. Read-only design
+  completed; no source claim or implementation yet. All own jobs are terminal.
 - **NMT direct XA playback committed:** `94114081` keeps exact `2d7a0304`.
   GUI playback uses selected original encoded sectors, then existing Windows-first,
   optional FFmpeg and bounded application decoding. Shared retains the player,
@@ -64,7 +73,7 @@ These are local source/pin observations, not fresh acceptance of each consumer.
 | Consumer | Implementation checkpoint and exact Shared pin | Remaining gates |
 | --- | --- | --- |
 | AWE | `60da120c37aabc4e1b657e809068afe482e74303` / `af51f8d6241dc066c89645387cc69762baa675cb`; nine destinations have applicable common adoption. | Deferred native interaction, additional verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
-| Neversoft | `94114081e515c95a6b83fb956ba58b5d058ab9d8` / `2d7a030488c7f160999dcb4ad1fb986488a701a2`; common handoff, XA conversion/discovery and direct decoded playback committed. Preserve inherited staged/deleted/research files. | Native interaction, remaining codec/buffering and game rendering semantics; licensing, quality and platform readiness. |
+| Neversoft | `65a36ba1f777a8b02378a7dc4f0b92ae4ec92a6d` / `8e7fe705633ae390a5d8cc657ba3fdddcb800bf8`; common handoff, XA conversion/discovery/direct playback and codec waveform identity committed. Preserve inherited staged/deleted/research files. | Native interaction, remaining codec/buffering and game rendering semantics; licensing, quality and platform readiness. |
 | Oregon Trail | Runtime `026b58aaa751f7df53bbfd66148473b32367739c` / `d7080cceff754bc0c04a9a83447a235b52aa6022`; source/check/browser/media/document/job adoption and streamed bank preparation. | Native acceptance; whole DLS/decoded-bank allocations, synchronous boundaries, replay seek, lazy original paths and quality/platform readiness. |
 | Bethesda | Last peer-published checkpoint `9314db76` / `206d7629`, October13 06:50; picker and earlier Foundation adoption committed. | Peer-owned cycle13 and shutdown work, richer shared/domain adoption, native checks and program gates. This is the mailbox checkpoint, not a new survey of its working tree. |
 

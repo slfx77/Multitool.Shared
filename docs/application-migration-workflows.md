@@ -5,11 +5,14 @@ Full portable/Windows builds and eight conversion tests pass. The actual origina
 Reporter reduced window remains declined at 0.0005443616238551727 against 0.0005.
 See [active work](../WORKING-STATE.md) and
 [source-bound result](validation/reporter-signed-prefix-20261013.json).
-NMT `94114081` completes direct XA decoded playback implementation using existing
-Windows-first Shared ownership, without a completed WAV prerequisite. All 40
-focused cases and affected Full locked portable/Windows builds pass; native
-interaction and corpus acceptance remain open. See
-[the source-bound receipt](validation/nmt-xa-playback-20261013.json).
+NMT `65a36ba1` adopts exact Shared `8e7fe705`, adding persistent waveform identity
+for XA/STR and qualified VID1 audio through existing cache/playback ownership.
+Full portable/Windows builds pass; 121 executed affected tests pass, one explicit
+corpus case is not run. All 16 new cases pass again after test-only analyzer fixes.
+Native interaction and corpus acceptance remain open. See
+[the current receipt](validation/nmt-codec-waveform-identity-20261013.json).
+Earlier direct XA playback remains recorded in
+[its receipt](validation/nmt-xa-playback-20261013.json).
 
 Each application has an independent migration workflow, source checkpoint and
 acceptance record. Common components have one implementation owner in Shared;
@@ -23,7 +26,7 @@ a claim that four complete automated migration pipelines already exist.
 Current checkpoints and next actions are maintained in [WORKING-STATE.md](../WORKING-STATE.md).
 The detailed entries below retain their historical source and acceptance scope.
 
-| October 13 increment | Implementation | Consumer integration | Acceptance |
+| Earlier October 13 increment (historical source state) | Implementation | Consumer integration | Acceptance |
 | --- | --- | --- | --- |
 | NMT XA discovery and preview | `10611c6b`: bounded metadata/selected-channel preparation through existing owners and decoder | Actual GUI callers compiled; exact Shared `2d7a0304` retained | 73 tests pass (21 new), one explicit corpus case not run; portable/Windows builds pass. Native interaction and direct decoded-sample XA playback remain open. [Receipt](validation/nmt-xa-preview-20261013.json) |
 | Signed native hierarchy defects | Canonical `af51f8d6`: signed final-axis prefix/cut combination with independent rounding and original fallback | Not yet adopted by AWE; other consumer pins unchanged | 68 focused tests pass (two new), Full build passes. Fresh actual-consumer reduced Reporter check is next; no animated export acceptance. [Receipt](validation/native-signed-prefix-20261013.json) |

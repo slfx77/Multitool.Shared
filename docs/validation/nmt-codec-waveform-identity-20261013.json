@@ -1,0 +1,261 @@
+{
+  "scope": "Persistent waveform identity for NMT XA/STR and qualified VID1 audio through existing Shared cache and lifetime owners",
+  "applicationCommit": "65a36ba1f777a8b02378a7dc4f0b92ae4ec92a6d",
+  "sharedCommit": "8e7fe705633ae390a5d8cc657ba3fdddcb800bf8",
+  "unrelatedIndexPreserved": true,
+  "builtSourceUnchanged": true,
+  "ownedPaths": [
+    "src/NeversoftMultitool/Core/Formats/Audio/ManagedAudioAnalysisIdentity.cs",
+    "src/NeversoftMultitool/Core/Formats/Audio/XaDecodedMediaDecoder.cs",
+    "src/NeversoftMultitool/Core/Formats/Video/StrDecodedMediaDecoder.cs",
+    "src/NeversoftMultitool/Core/Formats/Vid1/Vid1PreparedAudio.cs",
+    "src/NeversoftMultitool/Core/Formats/Vid1/Vid1DecodedMediaDecoder.cs",
+    "src/NeversoftMultitool/Core/Formats/Vid1/Vid1MediaDecoderProvider.cs",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/ManagedAudioAnalysisIdentityTests.cs",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Vid1/Vid1AudioAnalysisIdentityTests.cs",
+    "shared/Multitool.Shared",
+    "docs/codec-waveform-identity-20261013.md",
+    "docs/foundation-common-workflow-handoff-20261008.md"
+  ],
+  "previousSharedCommit": "2d7a030488c7f160999dcb4ad1fb986488a701a2",
+  "applicationBaseCommit": "94114081e515c95a6b83fb956ba58b5d058ab9d8",
+  "sharedBaseCommit": "7c83bfa1b6c6bcebaa6668877b794250623eea16",
+  "sharedSource": {
+    "src/Slfx77.Multitool.Media/Playback/FfmpegDecoderFingerprint.cs": "d23a234cab3adebcf1849d1e1a7f254ac0d4c1493384f382c4484ba11a40c95a",
+    "tests/Slfx77.Multitool.Media.Tests/FfmpegDecoderFingerprintTests.cs": "3e97b5a786fdefd44c25348374919891655f835fde8f489bd97b9f95cf5cf00d"
+  },
+  "applicationSource": {
+    "src/NeversoftMultitool/Core/Formats/Audio/ManagedAudioAnalysisIdentity.cs": "def1bcc6996d05cf85362a20def54eb0d50690139a786e6fb87eca50e918335d",
+    "src/NeversoftMultitool/Core/Formats/Audio/XaDecodedMediaDecoder.cs": "7ca68922022d94aba9311bd30f08449df243fdbae1a01d382673ef5a9a71464e",
+    "src/NeversoftMultitool/Core/Formats/Video/StrDecodedMediaDecoder.cs": "049148b7b849c0c0ec21416eebae478636d48ac0808dbcd4fa4c06f22f72359f",
+    "src/NeversoftMultitool/Core/Formats/Vid1/Vid1PreparedAudio.cs": "8ca431d62d83d872672988f02851bba224c3810a79aad84926f7e9c5b07a3394",
+    "src/NeversoftMultitool/Core/Formats/Vid1/Vid1DecodedMediaDecoder.cs": "776eb488971b61292ae3f0ccc0089d65702cd73ee2c02008e47a65a66a9d08d5",
+    "src/NeversoftMultitool/Core/Formats/Vid1/Vid1MediaDecoderProvider.cs": "970e21dfd0ca07cf395a5deb3448bc922d91069db17ba81d1da5b615c54a2b68",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/ManagedAudioAnalysisIdentityTests.cs": "2b0e1038ef987fd03c0c31a222722735c1fe562b5e364a84005b0eee3c35d074",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Vid1/Vid1AudioAnalysisIdentityTests.cs": "2013681c04ca8f4ee24749053051750e2a505311004f79c9dcdee03fd3724610"
+  },
+  "sourceManifests": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\codec-waveform-identity-20261013\\shared-source.json",
+      "bytes": 420,
+      "sha256": "eafa79160f87f063d422c1bc7fe79f70aba19e85b24ab231556a3feeba8c598d"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\codec-waveform-identity-20261013\\nmt-source-initial.json",
+      "bytes": 2348,
+      "sha256": "6107e73090bdb9792ac3fec0ebf02b0d976386e9031dd79b50992c8717b390ed"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\codec-waveform-identity-20261013\\nmt-source.json",
+      "bytes": 2348,
+      "sha256": "941913e5d97b6edeefdc9200b200f0ad0adc6d99ba33d5fe19657ca2f7bf8555"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\codec-waveform-identity-20261013\\nmt-commit.json",
+      "bytes": 1012,
+      "sha256": "4e02c4dab3983460d07dbba19b22fe127e36c95d4d1c491cece0c05d00b51690"
+    }
+  ],
+  "buildPolicy": {
+    "configuration": "Release",
+    "analyzerProfile": "Full",
+    "restoreLockedMode": true,
+    "isolated": true,
+    "maxNodes": 1,
+    "ownHeavyJobs": 1,
+    "windowsPhysicalFloorGiB": 1,
+    "windowsCurrentCommitHeadroomGiB": 4
+  },
+  "builds": [
+    {
+      "stage": "shared-build",
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\codec-waveform-identity-20261013\\shared-build.log",
+      "bytes": 432134,
+      "sha256": "51475daa2efbc045a5b7bdc47da88a8fda34070b1b2f702d085636ae61e08fe9",
+      "compressedPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\codec-waveform-identity-20261013\\shared-build.log.gz",
+      "compressedBytes": 23853,
+      "compressedSha256": "1a1e90230ef21a331a85dbc49b9b48d83d355977d0811867dabbce18ec15c43c",
+      "rawRetained": false,
+      "warnings": 694,
+      "errors": 0,
+      "elapsed": "00:01:21.08"
+    },
+    {
+      "stage": "shared-build-final",
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\codec-waveform-identity-20261013\\shared-build-final.log",
+      "bytes": 182514,
+      "sha256": "edde399cb521a5fcf93ff5ba079db7b2dbcc3f45f0737ddc06b90a7af4f5667b",
+      "compressedPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\codec-waveform-identity-20261013\\shared-build-final.log.gz",
+      "compressedBytes": 8604,
+      "compressedSha256": "b21897defb8aa640aabda4b337bcfa3819563bf42ea726dc80a7f410664685e7",
+      "rawRetained": false,
+      "warnings": 260,
+      "errors": 0,
+      "elapsed": "00:00:27.76"
+    },
+    {
+      "stage": "nmt-portable-build",
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\codec-waveform-identity-20261013\\nmt-portable-build.log",
+      "bytes": 1110376,
+      "sha256": "17f90db013be17be0d3f9995be9aef9f5d31e87e491b6d9f90bc59e3b74703c4",
+      "compressedPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\codec-waveform-identity-20261013\\nmt-portable-build.log.gz",
+      "compressedBytes": 44197,
+      "compressedSha256": "223394da15d4ae8a6c1391cc64895fe7e860f86ab7c4306c35e0981aea6198f4",
+      "rawRetained": false,
+      "warnings": 1461,
+      "errors": 0,
+      "elapsed": "00:05:10.64"
+    },
+    {
+      "stage": "nmt-windows-build",
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\codec-waveform-identity-20261013\\nmt-windows-build.log",
+      "bytes": 387593,
+      "sha256": "17a0a91ae5b4d7f33f27a76e8aebe946a2daf57156d44c7f13dc46b5df1fbaed",
+      "compressedPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\codec-waveform-identity-20261013\\nmt-windows-build.log.gz",
+      "compressedBytes": 18541,
+      "compressedSha256": "5a76c8c68e6a62e448858cce01b360c8abc51cd4a4b4a8f1894f01616ae4c583",
+      "rawRetained": false,
+      "warnings": 522,
+      "errors": 0,
+      "elapsed": "00:05:12.33"
+    },
+    {
+      "stage": "nmt-test-build-final",
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\codec-waveform-identity-20261013\\nmt-test-build-final.log",
+      "bytes": 497959,
+      "sha256": "678040ec8991bd73538da60836327ac160ae18c69d660dfee63f3f81711f18c9",
+      "compressedPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\codec-waveform-identity-20261013\\nmt-test-build-final.log.gz",
+      "compressedBytes": 15818,
+      "compressedSha256": "b6d09aaf874c467092bc09e39b8b153ab31c78153eaef4dec1eae147ed2b7681",
+      "rawRetained": false,
+      "warnings": 614,
+      "errors": 0,
+      "elapsed": "00:01:36.42"
+    }
+  ],
+  "tests": [
+    {
+      "stage": "shared-tests",
+      "summary": {
+        "tests": 34,
+        "passed": 34,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1791917352946,
+        "stop": 1791917353225
+      },
+      "report": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\codec-waveform-identity-20261013\\shared-tests.json",
+        "bytes": 21685,
+        "sha256": "b5fd99376e81b4da2f915cbe4528eb1a87c28b830da59cfe542b33ce18386f80"
+      },
+      "notRun": []
+    },
+    {
+      "stage": "nmt-tests",
+      "summary": {
+        "tests": 122,
+        "passed": 121,
+        "failed": 0,
+        "pending": 1,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1791917722213,
+        "stop": 1791917724981
+      },
+      "report": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\codec-waveform-identity-20261013\\nmt-tests.json",
+        "bytes": 120206,
+        "sha256": "494e930d646c55df010c17b3fb808fd41f394dff97f6cd1ff2fa8dd3ea856647"
+      },
+      "notRun": [
+        {
+          "name": "NeversoftMultitool.Tests.CLI.Ps2SceneCommandTests.ExecuteWorldzone_BothWithMissingHelperReportsConfirmedGlbWithoutCompleteSummary",
+          "status": "pending",
+          "message": "Not run (due to explicit test filtering)"
+        }
+      ]
+    },
+    {
+      "stage": "nmt-tests-final",
+      "summary": {
+        "tests": 16,
+        "passed": 16,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1791918192906,
+        "stop": 1791918193629
+      },
+      "report": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\codec-waveform-identity-20261013\\nmt-tests-final.json",
+        "bytes": 17098,
+        "sha256": "89c0d2364f673b49cbc3de275dfe9ef6c78b040976a9b3f7bd655b2af3e02db2"
+      },
+      "notRun": []
+    }
+  ],
+  "testLogs": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\codec-waveform-identity-20261013\\shared-tests.log",
+      "bytes": 483,
+      "sha256": "d695e2856faf0932e4973c517f7b984cc674e0229b30c73d84ce3d0728bebb90",
+      "compressedPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\codec-waveform-identity-20261013\\shared-tests.log.gz",
+      "compressedBytes": 316,
+      "compressedSha256": "150488756fe728df26763a7321796c6e83930f98687cfca2054c22152aa501c3",
+      "rawRetained": false
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\codec-waveform-identity-20261013\\nmt-tests.log",
+      "bytes": 702,
+      "sha256": "8e74888a9322a101e09b040ca719e36680b65890cbe1bc881577dee20190cc4c",
+      "compressedPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\codec-waveform-identity-20261013\\nmt-tests.log.gz",
+      "compressedBytes": 442,
+      "compressedSha256": "226652792aa44125eeac3ab474ad82fbe5f6c8be9e0c76850bdcb9aa84e6b7ea",
+      "rawRetained": false
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\codec-waveform-identity-20261013\\nmt-tests-final.log",
+      "bytes": 387,
+      "sha256": "a6fb7f20578130bc8348fcd8b1fc9b03bbf54498ce2fea9387ab527c1119c1d7",
+      "compressedPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\codec-waveform-identity-20261013\\nmt-tests-final.log.gz",
+      "compressedBytes": 256,
+      "compressedSha256": "da326f69daa6892636a8af990e9941f0fc297cfc93f8f521b13a1049e12c342b",
+      "rawRetained": false
+    }
+  ],
+  "corrections": [
+    "One Shared test S6966 corrected before final build and 34 passing checks.",
+    "Five NMT test-only findings S3358/S5034/CA1861 corrected; final test project rebuilt with BuildProjectReferences=false against unchanged qualified runtime, then all16 new cases pass.",
+    "Final changed-file diagnostics zero; repository-wide diagnostics remain debt."
+  ],
+  "adoptionIncludes": [
+    "Owned resource cursors and independent snapshot reads",
+    "Bounded PCM replay and explicit WAVE conversion policies",
+    "Native table and browser workspace improvements",
+    "Native picker request options",
+    "Signed hierarchy export-bound refinements"
+  ],
+  "acceptance": {
+    "implementation": "committed",
+    "consumerIntegration": "portable and Windows builds passed; affected portable tests passed",
+    "nativeInteraction": "pending under peer desktop ownership",
+    "realCodecCorpus": "not established by synthetic fixtures",
+    "otherPlatforms": "not run",
+    "dependencyAudit": "NU1900 vulnerability-feed retrieval failed; existing ImageSharp pin preserved",
+    "fullProgram": "active, incomplete"
+  },
+  "limits": [
+    "Unknown, missing, shim or incomplete FFmpeg identity leaves waveform preparation uncached.",
+    "Returned keys cannot be retroactively revoked after executable replacement within the same analysis.",
+    "No waveform/player/cache ownership duplication; no input reads or seeks during identity lookup.",
+    "Existing source buffering, replay costs, native acceptance and rendering/export fidelity remain open."
+  ],
+  "review": "Focused source and lifetime review found no actionable regression."
+}

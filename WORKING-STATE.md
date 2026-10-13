@@ -9,36 +9,34 @@ shared-layout increment; this does not declare its application pass complete.
 
 ## Current source and next action
 
-Oregon Trail's loose and embedded WAVE previews now use Shared's owning native
-session, Windows-first preparation and progressive cached waveform in primary
-`OTWINRe` commit `dfdea4e9`, retaining exact clean Shared `82f2fa0a`.
-Separate source leases survive preparation and drain; failed cleanup retains its
-owners without overwriting a new preview. Raw player ownership and the extra
-WinRT memory copy are removed. All 13 focused cases pass (eight new); final
-portable/Windows Release Full builds pass with 6/21 warnings, zero errors and no
-introduced findings. [Source-bound receipt](docs/validation/otv-waveforms-20261013.json).
-Native playback/waveform interaction remains pending; embedded extraction still
-buffers the original module/payload and MIDI remains on its existing adapter.
-Next OTV work: remaining operations/domain and MIDI adoption.
+Oregon Trail primary `OTWINRe` is at `e2108e46`, retaining exact clean Shared
+`82f2fa0a`. Its latest common-control adoption covers:
 
-Oregon Trail's resource browser now adopts Shared thumbnail mode in primary
-`OTWINRe` commit `1b283210`, retaining exact clean Shared `82f2fa0a`.
-List/tree and gallery share search, visibility, original recursive checks and
-preview focus; view preference persists and scrolling stays separate. Image
-producers preserve language and resolved palette content in bounded cached output;
-audio tiles show inspected duration or an explicit unknown with music-note fallback.
-Replacement waits for obsolete thumbnail work to drain before admitting a new
-source-owned worker. All 22 focused cases pass (seven new); final portable and
-Windows Release/Full builds pass, 6/21 warnings, no new changed-file findings.
-[Source-bound receipt](docs/validation/otv-thumbnails-20261013.json).
-Native interaction remains pending. Legacy resource renderers still allocate
-internally and render before disk-cache lookup; this is not full memory/performance
-qualification. Bethesda's eight submitted files remain with its acceptance/commit
-cycle. Its latest GUI run confirms a three-job process non-exit; source review
-does not establish an introduced cause. The saved DMP cancel capture says Canceled
-despite the original Complete caption. Close-call latency was not measured by the
-harness. Recovery shutdown/cancel responsiveness and native picker adoption remain
-open with that owner's coordinated source/pin checkpoint.
+- Shared tree/gallery filtering, thumbnail workers and 512 MiB cache; 22 focused
+  cases pass. Original recursive checks, preview focus, language/palette identities
+  and separate mode scrolling remain. [Receipt](docs/validation/otv-thumbnails-20261013.json).
+- Shared owning WAVE session, Windows-first preparation and progressive cached
+  waveform; 13 focused cases pass. Separate source leases survive playback/analysis
+  drain; raw player ownership and extra WinRT copy are removed.
+  [Receipt](docs/validation/otv-waveforms-20261013.json).
+- Shared structured-details presentation for string blocks and RCDATA prose;
+  15 focused cases pass. Original IDs, parser/layout/language and text remain;
+  worker preparation rejects stale results/errors. Local display templates and
+  row type are removed. [Receipt](docs/validation/otv-documents-20261013.json).
+
+The final document candidate passes Release/Full portable and Windows builds with
+6/21 warnings, zero errors and no introduced findings; scoped WinUI review is
+complete. Native interaction across these adopted paths remains pending. Legacy
+resource extraction/rendering still allocates internally, and artwork renders
+before persistent-cache lookup. Next OTV work: raw text/hex, remaining operations
+and MIDI adoption. No complete migration, memory/performance or release claim.
+
+Bethesda committed the eight submitted source files as `f0ef89e5`, `21edc484` and
+`d96e0ca0`, preserving their acceptance gaps. The peer retains its comparable
+three-job shutdown investigation and deliberate Shared pin adoption. Process
+non-exit is confirmed but its introduced cause is unproved; saved DMP evidence
+shows cancellation despite the original Complete caption. Foundation awaits the
+owner's pin-ready checkpoint before native picker edits.
 
 Shared selected-table reconciliation is implemented with indexed occurrence
 nodes: expected O((N + M) log(N + M)) managed work replaces repeated identity

@@ -1,0 +1,107 @@
+{
+  "component": "OTV shared structured resource presentation",
+  "date": "2026-10-13",
+  "application": "C:\\dev\\Multitool\\OTWINRe",
+  "base": "dfdea4e962c12f51bcb793e2fc5dfcaf681f8705",
+  "checkpoint": "e2108e461344b49748e36e01c269e7a00054692d",
+  "shared_pin": "82f2fa0a4fe42b67d060a2c30e52be33ac8afd8f",
+  "implementation": "Actual Shared StructuredDetailsView replaces local string-list/template, prose scroll surface and StringPreviewRow. Original PE/NE parsers, resource language/layout, IDs/order and Windows-1252 text interpretation remain adapters.",
+  "integration": "Existing preview lease spans background reading; operation/snapshot checks reject stale results and errors. Document identity includes exact source, generation and original node. Shared source-cancellation and localization retain copied values without a new source owner. Redundant external title hides for documents.",
+  "source_sha256": {
+    "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml": "821e72c5949521ceedcd11c01990f8309011ae59c9e7bafcc1fb1675b5b9bc76",
+    "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs": "dd073a3866b711c8e0cc534a90928dc5e72800c21d253727a9edfb8f0d40fe3d",
+    "src/OregonTrailViewer/Core/Presentation/ScanDocumentPreparation.cs": "a0d680afc4a2f5f59f44eee1ff1c162d74c79c89e1e440e6b3df7aa54a83a25d",
+    "tests/OregonTrailViewer.Tests/Core/ScanDocumentPreparationTests.cs": "0a99cb82570bad49c1f95e7c1e48c7c8a1bc9e8da8811364e11a9f02d55f86d9"
+  },
+  "build_profile": "Release, Full, isolated, locked existing graph, maintained coordinator; no GUI/WSL",
+  "builds": {
+    "portable-final.log": {
+      "log": "TestOutput/otv-documents-20261013/portable-final.log.gz",
+      "raw_sha256": "2674d8e8d38a864e0fd1443073e5c92d6e19fd7025014a1d38ab37347425e120",
+      "raw_bytes": 43614,
+      "gzip_bytes": 4724,
+      "warnings": 6,
+      "errors": 0,
+      "elapsed": "00:00:07.85",
+      "application_findings": [
+        "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\Core\\ScanThumbnailProducerTests.cs(64,42): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\OregonTrailViewer.Tests.csproj]"
+      ]
+    },
+    "portable.log": {
+      "log": "TestOutput/otv-documents-20261013/portable.log.gz",
+      "raw_sha256": "cf7ae86ae8b1fa558a7fb315884223184f27379126d213a3715e3cc89a9e5968",
+      "raw_bytes": 76285,
+      "gzip_bytes": 6153,
+      "warnings": 10,
+      "errors": 0,
+      "elapsed": "00:00:15.83",
+      "application_findings": [
+        "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\Core\\ScanDocumentPreparationTests.cs(49,22): warning CA1861: Prefer 'static readonly' fields over constant array arguments if the called method is called repeatedly and is not mutating the passed array (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1861) [C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\OregonTrailViewer.Tests.csproj]",
+        "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\Core\\ScanDocumentPreparationTests.cs(50,22): warning CA1861: Prefer 'static readonly' fields over constant array arguments if the called method is called repeatedly and is not mutating the passed array (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1861) [C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\OregonTrailViewer.Tests.csproj]",
+        "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\Core\\ScanDocumentPreparationTests.cs(87,22): warning CA1861: Prefer 'static readonly' fields over constant array arguments if the called method is called repeatedly and is not mutating the passed array (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1861) [C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\OregonTrailViewer.Tests.csproj]",
+        "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\Core\\ScanDocumentPreparationTests.cs(88,22): warning CA1861: Prefer 'static readonly' fields over constant array arguments if the called method is called repeatedly and is not mutating the passed array (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1861) [C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\OregonTrailViewer.Tests.csproj]",
+        "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\Core\\ScanThumbnailProducerTests.cs(64,42): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\OregonTrailViewer.Tests.csproj]"
+      ]
+    },
+    "windows.log": {
+      "log": "TestOutput/otv-documents-20261013/windows.log.gz",
+      "raw_sha256": "04dcbdc37d08a440d2691e982d6e2349b73394d0ec7306d0a97bdce0e4763d65",
+      "raw_bytes": 197287,
+      "gzip_bytes": 16591,
+      "warnings": 21,
+      "errors": 0,
+      "elapsed": "00:00:46.54",
+      "application_findings": []
+    }
+  },
+  "tests": {
+    "classes": [
+      "ScanDocumentPreparationTests",
+      "StringTableConverterTests",
+      "RcDataTextConverterTests"
+    ],
+    "passed": 15,
+    "failed": 0,
+    "skipped": 0,
+    "new": 6,
+    "artifact": "TestOutput/otv-documents-20261013/focused-final.ctrf.json",
+    "sha256": "9b755484b4c3130ce6c7b4c908fa9fe8628471115842c8f0f2b1c5dec251364b"
+  },
+  "payloads": {
+    "src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.dll": {
+      "sha256": "535d19e971600e06a4811ee6bac057168d43479a737dd35d19b8f6b5c0674b11",
+      "bytes": 246784
+    },
+    "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/OregonTrailViewer.dll": {
+      "sha256": "36e9d48e60125f89bdbfc7d5973a8ced0529d86054a1068029fbc1c767ec9386",
+      "bytes": 531968
+    },
+    "tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.dll": {
+      "sha256": "d86c448e112ece77c3b8d0ec4451c462fab931d75f69d892b740ad05bd0a647d",
+      "bytes": 208896
+    }
+  },
+  "review": {
+    "winui": "Scoped post-build review found no actionable introduced defect; runtime/UI hashes remained unchanged throughout. Existing window localization context, copied data, lease/cancellation boundaries, late error rejection and disposal checked. Native acceptance is separate.",
+    "diagnostics": "Initial four test-only CA1861 findings repaired with shared expected constants; final successor has no introduced findings. Existing xUnit1051 in unchanged thumbnail tests and wider diagnostic debt remain.",
+    "costs": "M module bytes, E resource bytes, C decoded characters and R emitted strings: original loader/parser costs remain external and buffer M/E. Adapter adds O(C+R) copying/formatting and O(C+R) retained display data; current string-block parser admits at most 16 slots. Worker cancellation is checked around synchronous parsing, not within it. UI uses pinned recycled rows; native layout cost remains unmeasured. Full per-callable complexity coverage remains open."
+  },
+  "pending": [
+    "Native copy/keyboard/accessibility, layout/DPI, theme/language and replacement/navigation checks",
+    "Raw text/hex paging and search",
+    "Whole-module/resource buffering in original extraction",
+    "MIDI and remaining executable-operation adoption",
+    "Repository-wide quality/licensing/platform/publish gates"
+  ],
+  "preserved": [
+    "Converters, CLI, export checks and original data interpretation",
+    "Inherited README/untracked docs/licenses/scripts",
+    "Exact clean Shared pin and dependencies",
+    "Peer-owned Bethesda source/pin and shutdown investigation"
+  ],
+  "storage": {
+    "raw_log_bytes": 317186,
+    "compressed_log_bytes": 27468,
+    "policy": "Closed logs verified lossless before removal; tests remove fixtures; no backup or payload copy"
+  }
+}

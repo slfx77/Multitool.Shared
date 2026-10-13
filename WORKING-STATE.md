@@ -9,16 +9,33 @@ shared-layout increment; this does not declare its application pass complete.
 
 ## Current source and next action
 
-**Last completed implementation:** Oregon Trail compact resource capture is
-committed in primary `OTWINRe` as `ff0d4a3`, retaining exact Shared `bb4f49dd`.
-PE/NE metadata uses Shared bounded readers; only referenced resource ranges are
-captured, preserving old readers across source overwrite/deletion. Small captures
-use at most one MiB payload memory; larger captures use Shared delete-on-close
-storage with a 64 KiB copy buffer. All 45 affected cases (six new) pass; Full
-portable and Windows builds pass with six/21 existing warnings and zero errors.
-No introduced diagnostics remain. Individual resource/decoder arrays remain;
-public cancellation and stream-returning resource access are the next preparation
-work. Native acceptance is pending. [Receipt](docs/validation/otv-resource-capture-20261013.json).
+**Last completed implementation:** Oregon Trail cancellable resource streams are
+committed in primary `OTWINRe` as `11b4e08`, adopting exact clean Shared
+`15601f485f127168fd977e191800b4b88430a880`. Shared owns independent snapshot cursors
+and ordered stream/prerequisite retirement. OTV's original-byte Data inspector and
+extractor now stream captured resources without another resource-sized array.
+PE/NE loading, scans and string-table preparation propagate cancellation; original
+API overloads, IDs/languages, NE padding, extraction paths and staging remain.
+
+All 26 Shared cases, 58 focused OTV cases and two affected real-game NE checks pass.
+Final Full portable/Windows builds pass (6/125 existing warnings, zero errors), with
+no diagnostics in changed files. An initial premature pin/build attempt and repaired
+token/disposal diagnostics remain recorded. Scoped post-build review found no
+introduced actionable defect. Native interaction and global readiness remain open.
+[Receipt](docs/validation/otv-resource-streams-20261013.json).
+
+**Next implementation:** carry existing cancellation through embedded WAVE/RCDATA
+helpers, use owning resource streams where they avoid a further payload copy, then
+address renderer/palette and batch conversion helper chains. Keep current output,
+language and quantization behavior. Legacy decoder arrays, lazy path opening and
+broader source-snapshot integration remain explicit limits. All own jobs are
+terminal; closed logs were compressed losslessly from 2,123,064 to 179,917 bytes.
+No competing desktop activity or additional payload copies.
+
+The preceding compact resource-capture checkpoint remains `ff0d4a3` / `bb4f49dd`:
+metadata and captured resource union replace whole-module arrays; <=1 MiB uses
+memory, larger captures use delete-on-close storage and a 64 KiB copying buffer.
+[Historical receipt](docs/validation/otv-resource-capture-20261013.json).
 
 **Held for peer acceptance:** Bethesda Archive Browser picker adoption in primary
 `d70d9063` / exact Shared `206d7629`. Only `App/Tabs/BsaExtractorTab.xaml.cs`
@@ -29,8 +46,8 @@ processing and recovery ownership remain unchanged. Scoped source review found
 no introduced defect; peer-owned build/native acceptance is pending. Sources are
 held at the posted hashes, with no compiled claim yet.
 
-Oregon Trail primary `OTWINRe` is at `ff0d4a3`, retaining exact clean Shared
-`bb4f49dd6c0ca9631eba6629595fa6deda9e51f4`. Its latest common-control adoption covers:
+Oregon Trail primary `OTWINRe` is at `11b4e08`, retaining exact clean Shared
+`15601f485f127168fd977e191800b4b88430a880`. Its latest common-control adoption covers:
 
 - Data now exposes **Extract original...**, explicit overwrite and cancellation
   through the same registered `otv.extract` used by CLI. Shared export presentation

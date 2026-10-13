@@ -1,0 +1,176 @@
+{
+  "component": "OTV cancellable original-resource streams",
+  "date": "2026-10-13",
+  "base": "ff0d4a3dfac97daed5fca72cc38252e2127dac75",
+  "shared_pin": "15601f485f127168fd977e191800b4b88430a880",
+  "source_sha256": {
+    "src/OregonTrailViewer/Core/AssetCatalog.cs": "f7838c952e59b6180edec7b89edb35e9f5335619ad04d69de74f62d447f66569",
+    "src/OregonTrailViewer/Core/AssetExtractor.cs": "3215e2d304ba10f2da41060f9fb824b488424a56d1c4fd481da77e8784d327ea",
+    "src/OregonTrailViewer/Core/Browsing/OregonAssetSource.cs": "1aaa411588417337129bd1ee3dc129e2bf6989b85913cf717b91ee8ef527f156",
+    "src/OregonTrailViewer/Core/GameFolderScanner.cs": "be24699639ea7961257eaf2027937c5ddb702484ab47657ec2a4e0ecdff7fe97",
+    "src/OregonTrailViewer/Core/IResourceContainer.cs": "ecbc8075ded94a3ef11792f9fe8d09f1337f1bf485b950f130245004e49c7ba6",
+    "src/OregonTrailViewer/Core/LanguageResourceContainer.cs": "eb544e88412008b83f2b9c709431716544eef8496f5f8cff29a3c63a1822e0d5",
+    "src/OregonTrailViewer/Core/NeResources.cs": "33020a34f56af59058a3840b4f1ed9c5ea4e5391a0857d68721591efd7f821f1",
+    "src/OregonTrailViewer/Core/PeResources.cs": "3ca39916d3eba325684def38569ba8e54ed75dc9d119b43ec84ae5dfee22431b",
+    "src/OregonTrailViewer/Core/Presentation/CatalogContentPreparation.cs": "5392898ae4c4e9cf1e383ded38ceffb75f4c9dea256f00bcf49981a7148c102a",
+    "src/OregonTrailViewer/Core/Presentation/ScanDocumentPreparation.cs": "3d6bc1488a2e0ffa29bdc2e117d684841765dcdaef746f82abcf2b33f3babff8",
+    "src/OregonTrailViewer/Core/ResourceContainer.cs": "895b4a312422ae4dc98d480fde8f588f5b7adb8472e413418898c1b02d3a7614",
+    "src/OregonTrailViewer/Core/ResourcePayloadStore.cs": "3b44d73ed36be592f86b1268c6086257b484f7f5fb1ee06837765549edc78443",
+    "tests/OregonTrailViewer.Tests/Core/NeResourcesTests.cs": "fb35adacaaf47e847bbc23157b79de5d06e7be35586504ee430bf0e682351cc4",
+    "tests/OregonTrailViewer.Tests/Core/NeSampleSmokeTests.cs": "af75240c493b25641f53997bd568265d117b1b0ed653f98b6116eccc0affbfff",
+    "tests/OregonTrailViewer.Tests/Core/PaletteIdentityTests.cs": "5b1d2aa8921ab54930788fc2759778b2f953904125caa0cadd7590b5756c0d52",
+    "tests/OregonTrailViewer.Tests/Core/PortableResourceTests.cs": "4576a60eda84e043b4d5f44f0500d354c418faa7df51f92d5e937e8d6014bdef",
+    "tests/OregonTrailViewer.Tests/Core/ResourceCaptureTests.cs": "7a8026bc1100081b245ab53296c851626d9734422e7e3f5df2ebd936de9c5b5a",
+    "tests/OregonTrailViewer.Tests/Core/ResourceReadStreamTests.cs": "67e00a9a7676a426b2155acd956093053d495d0a6cfc8f9961749596482a9aaf",
+    "tests/OregonTrailViewer.Tests/Core/ResourceReadTestStream.cs": "473124c236c11045a16615e3e715f2aff6a14e02ae2f4490c1ddda42c64bf0fa"
+  },
+  "checkpoint": "11b4e087b5398f4217bf931c6a381fb11fb06175",
+  "committed_source_matches_qualified_source": true,
+  "implementation": "Shared independent snapshot cursors and ordered OwnedReadStream; OTV PE/NE borrowed resource cursors, owning factory, original-byte inspection/extraction and cancellable metadata/capture. Existing APIs, identities, languages, NE padding and output conventions retained.",
+  "shared_source_sha256": {
+    "src/Slfx77.Multitool.Core/IO/OwnedReadStream.cs": "45e3f1dc9dc6b5952b7a96c0a680d14007bbe535c6002ad5f0f74ad25c241f72",
+    "src/Slfx77.Multitool.Core/IO/SeekableInputSnapshot.cs": "9ccdc976ad0867bb544a7ef7065aa55fd66ef91295dee959717b27c42f8bfaec",
+    "tests/Slfx77.Multitool.Core.Tests/IO/OwnedReadStreamTests.cs": "e49979701a8c7b61000adbbcc5c5d2981d91383634513f27b964cd22ebe3c9b0",
+    "tests/Slfx77.Multitool.Core.Tests/IO/OwnedReadTestStream.cs": "4801b9a49e64d6ee7a9577d28e2d2a4e08a753ccbc8777de8d8cd347a72dcf9d"
+  },
+  "payload_sha256": {
+    "src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.dll": "55acc16ca64ac71f374030199d8c5dee2a8e0ceae3bbcaeb2d93794db68d1f10",
+    "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/OregonTrailViewer.dll": "982bc140bcd38c55158cc1c5144ad4df45dc0f508b8e3774eda0bbeae33e3c45",
+    "tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.dll": "f9f771e2a8756d185a96b10b19d19255864472ab03567cc8d635e1bf674807f6"
+  },
+  "validation": {
+    "profile": "Release/Full isolated, maintained coordinator, existing locked graph --no-restore; native GUI not launched",
+    "shared_core_initial": {
+      "warnings": 189,
+      "errors": 0,
+      "seconds": 30.96,
+      "introduced": "CA2215 base disposal repaired before combined test build"
+    },
+    "shared_tests_initial": {
+      "warnings": 761,
+      "errors": 0,
+      "seconds": 112.29,
+      "introduced": "Two test-only S6966 calls repaired before successor"
+    },
+    "shared_tests_final": {
+      "warnings": 326,
+      "errors": 0,
+      "seconds": 47.41,
+      "scope": "Incremental successor; unchanged reference diagnostics not recounted"
+    },
+    "consumer_sequencing_failure": {
+      "warnings": 9,
+      "errors": 2,
+      "seconds": 14.3,
+      "reason": "Root started the build before asynchronous local pin update finished; old Core could not resolve new APIs. Not candidate qualification."
+    },
+    "portable_pinned_initial": {
+      "warnings": 465,
+      "errors": 0,
+      "seconds": 82.71,
+      "introduced": "Four CA2016 producer calls and 22 xUnit1051 legacy test invocations repaired; original test assertions retained."
+    },
+    "portable_final": {
+      "warnings": 6,
+      "errors": 0,
+      "seconds": 23.96
+    },
+    "windows": {
+      "warnings": 125,
+      "errors": 0,
+      "seconds": 107.35
+    },
+    "shared_focused": {
+      "tests": 26,
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "receipt": "TestOutput/otv-resource-streams-20261013/shared-focused.ctrf.json",
+      "sha256": "80de50bc21f5a72a48938e26ede0c15f93d2b141116ff673cd754b1aefbd8eb5"
+    },
+    "otv_focused": {
+      "tests": 58,
+      "passed": 58,
+      "failed": 0,
+      "skipped": 0,
+      "receipt": "TestOutput/otv-resource-streams-20261013/otv-focused.ctrf.json",
+      "sha256": "b1825950bda68b6b9d06789bc972b3a779b595d2b46ec38c6d90caa56c5ee21b"
+    },
+    "affected_ne_corpus": {
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "receipt": "TestOutput/otv-resource-streams-20261013/otv-ne-smoke.ctrf.json",
+      "sha256": "668666694d99f7ede8e449f4f75c769fe15275e784d31fff5859e8bedfe74107"
+    },
+    "changed_file_diagnostics": [],
+    "review": "Scoped post-build source/lifetime/worker-call review found no actionable introduced defect. No XAML or controls changed. A proposed cleanup-marker issue was withdrawn: no concrete throwing retirement path exists for current built-in private, synchronous, unbuffered owners under serialized lifetime; same snapshot behavior predates this batch. No global quality clearance."
+  },
+  "behavior_evidence": [
+    "Original PE language/named resources survive same-path rewrite through factory and actual catalog streams.",
+    "NE original allocation padding and established extraction suffix retained.",
+    "Opening 256 KiB and >2 MiB captured payload cursors allocates at most 64 KiB after warmup, excluding initial capture/decoder allocations.",
+    "Cancellation after actual header/table/payload reads preserves exact token and borrowed input position; large capture cancels within its bounded copy.",
+    "Independent snapshot positions, admission/per-read cancellation and generic cursor-before-owner retry behavior pass."
+  ],
+  "logs": {
+    "shared-core.log": {
+      "path": "TestOutput/otv-resource-streams-20261013/shared-core.log.gz",
+      "bytes": 168119,
+      "sha256": "2d751e11c7ee1de09169b83dc9b1bcaab51e22e6324f5fbb6905e099ba85481b",
+      "gzip_bytes": 15881,
+      "gzip_sha256": "9fa47ca00eae02de87165ed6dcb062aad53c3a485b92234af52d545cbd57ab84"
+    },
+    "shared-tests.log": {
+      "path": "TestOutput/otv-resource-streams-20261013/shared-tests.log.gz",
+      "bytes": 674124,
+      "sha256": "c439eb1cfa193aa7b5bd9015e747426b2d2437ac93e9aa84e3c528c23a8066f4",
+      "gzip_bytes": 55030,
+      "gzip_sha256": "29c2568e5361ca19cea24c2b4874a45720e46f3e56611da42e90a13848f9cf3c"
+    },
+    "shared-tests-final.log": {
+      "path": "TestOutput/otv-resource-streams-20261013/shared-tests-final.log.gz",
+      "bytes": 254863,
+      "sha256": "7bba1eb4af650cbcee4f2951039a2412b24b44e45121aa0bbee124442ef5f72f",
+      "gzip_bytes": 20337,
+      "gzip_sha256": "222be25a58dfc7923a98b9be4b2926f7bf1d1f2b35d77ec1071fd8711c0214ba"
+    },
+    "portable.log": {
+      "path": "TestOutput/otv-resource-streams-20261013/portable.log.gz",
+      "bytes": 43976,
+      "sha256": "35d3fc6218ec3e4bcaf3a913f2c358882574fa61ba84ee8cdbe182dfa84750fb",
+      "gzip_bytes": 4895,
+      "gzip_sha256": "1ab575965ff3a198a5f2c9b78de1f4c2154b087ef7acde54c206c09b495c60a4"
+    },
+    "portable-pinned.log": {
+      "path": "TestOutput/otv-resource-streams-20261013/portable-pinned.log.gz",
+      "bytes": 543480,
+      "sha256": "9726077cf3c67c681c43f9a9d9f5dafc436c88a24269a15f02b5fcdae5c8695c",
+      "gzip_bytes": 44369,
+      "gzip_sha256": "144fc16dcb22c71335d6f8fd885024ad06a893b19d4ffb7ee4b9763b4237b1d9"
+    },
+    "portable-final.log": {
+      "path": "TestOutput/otv-resource-streams-20261013/portable-final.log.gz",
+      "bytes": 72912,
+      "sha256": "ae3903b4cbb43d08b0198ab6a3bd2830bacdf1158e143f8532d7097caac820da",
+      "gzip_bytes": 5891,
+      "gzip_sha256": "9cd0a0be51e8a906009c2ef631d7a7dac4a802883200ff4f2896fbb8c657b703"
+    },
+    "windows.log": {
+      "path": "TestOutput/otv-resource-streams-20261013/windows.log.gz",
+      "bytes": 365590,
+      "sha256": "e1e6abc52f802c084ae937c7c22e2a52578ff8d42519b1d12bf829f2a681158b",
+      "gzip_bytes": 33514,
+      "gzip_sha256": "d1d6811777734d398e413647a80dd4976ddbf47d337fc8db0be8eb1e0258cd0f"
+    }
+  },
+  "remaining": [
+    "Capture remains synchronous and proportional in temporary storage to readable indexed resource union; metadata scales with entries and names.",
+    "Legacy byte/decoder APIs can allocate full resources. Embedded WAVE, RCDATA, renderer/palette and conversion helper chains need further cancellation/stream integration.",
+    "Catalog paths are opened lazily: opened streams capture their bytes, not the original earlier scan state.",
+    "General failed-admission marker retention at UI boundaries is deferred hardening; no reachable introduced built-in cleanup failure was demonstrated.",
+    "Native workflow interaction, real-game performance beyond the two NE checks, global quality/licensing and platform/publish readiness remain open."
+  ],
+  "handoff": "OTWINRe/docs/foundation-resource-capture-20261013.md"
+}

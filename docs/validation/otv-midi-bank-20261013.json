@@ -1,0 +1,77 @@
+{
+  "component": "OTV retained MIDI sound bank for conversion and playback",
+  "date": "2026-10-13",
+  "base": "b1df10ff4b3f75ea5a66b9e03f0a25a213559e97",
+  "shared_pin": "15601f485f127168fd977e191800b4b88430a880",
+  "source_sha256": {
+    "src/OregonTrailViewer/Core/Converters/BatchConverter.cs": "7997d4c3c733002baf9c9467c22503d6069513911544b9c6fb53ff4181ccf0ae",
+    "src/OregonTrailViewer/Core/Converters/MidiToWavConverter.cs": "e34e61f1671bae5ada9aa0423349102a64b3720e80cd8d399b3cf6c0aa6656b4",
+    "src/OregonTrailViewer/Core/Playback/MidiSynthesisInput.cs": "ea3611b8c1a565d8762a9b2f48bbee92359c36d008ec115e8c2f302d210c8519",
+    "src/OregonTrailViewer/Core/Playback/MidiSoundBank.cs": "01f45577f59e214ef5b560cc8020cf50feebd1b8bf305c1664f746078fad5b48",
+    "tests/OregonTrailViewer.Tests/Core/MidiBatchBankTests.cs": "ba46aeb9ac04c2843729ec252efa86086534a18baa5959adb7931e6f8568ba3d",
+    "tests/OregonTrailViewer.Tests/Core/MidiBatchBankFixture.cs": "1ade2a69b54698791295262e803bfa28af175dc4d7d1e9d2fc317f1f4b2c9d28"
+  },
+  "payload_sha256": {
+    "src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.dll": "ee081b934dbb0f507a436793574d5471a0207232bb81fdf66d0d5950c291619d",
+    "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/OregonTrailViewer.dll": "5d042596e780f850e49df81c22a017d9bf2eee7260ef9be42931a7d337a2f8b9",
+    "tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.dll": "f1bb2a77d47c1c07b17f2782d7c4ca7f54adb85a51bb285989aa4e88b51dda71"
+  },
+  "checkpoint": "0d4d67059aefcd11fb3799df7ee71e286562208d",
+  "committed_source_matches_qualified_source": true,
+  "implementation": "MIDI batches prepare one private parsed bank before the first progress callback and use fresh synthesizers per item. Shared SeekableInputSnapshot captures encoded input and retires before returning the parsed bank. SF2 parses directly from a cancellation-aware stream; DLS reuses its existing memory parser/converter. Playback uses the same adapter and preserves its content identity fields. GUI/CLI execution, source ownership and exact Shared pin unchanged.",
+  "validation": {
+    "profile": "Release/Full isolated maintained coordinator, existing locked graph --no-restore",
+    "portable": {
+      "warnings": 6,
+      "errors": 0,
+      "seconds": 28.23
+    },
+    "windows": {
+      "warnings": 21,
+      "errors": 0,
+      "seconds": 72.49
+    },
+    "introduced_findings_remaining": 0,
+    "tests": {
+      "tests": 34,
+      "passed": 34,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791897772984,
+      "stop": 1791897775365
+    },
+    "new_cases": 10,
+    "coverage": [
+      "SF2 and portable DLS bank replacement/deletion after admission preserve exact original WAV bytes for both MIDI items.",
+      "Fresh batches use the replaced bank; missing/malformed banks remain per-MIDI failures alongside successful WAVE output.",
+      "No-MIDI and mutually exclusive option behavior remain compatible; cancellation preserves completed groups and its token.",
+      "Existing independent playback/waveform cursors, exact replay seeks, content identity, bounded synthesis, original group outputs and CLI contracts pass.",
+      "Windows gm.dls exists at C:/Windows/system32/drivers/gm.dls (3440660 bytes); its playback/replay/analysis case passed without skipping."
+    ],
+    "post_build_review": "No demonstrated ownership, source-lifetime, parser, waveform identity or option-compatibility defect in scoped review. New GUI code was not introduced.",
+    "native": "Not run; Bethesda retains desktop/cycle13/shutdown ownership."
+  },
+  "limits": [
+    "Bank capture begins when execution starts, after the GUI output picker; it does not freeze the file while the picker is open.",
+    "DLS and parsed SoundFont representations still allocate whole inputs; synchronous parser/converter stages observe cancellation at existing boundaries.",
+    "Preview limits remain 16 MiB MIDI and 512 MiB bank; conversion adds no new input-size ceiling.",
+    "Native acceptance, remaining common workflows, Shared fidelity, quality/licensing and platform/release validation remain open."
+  ],
+  "logs": [
+    {
+      "path": "TestOutput/otv-midi-bank-20261013/portable.log.gz",
+      "original_bytes": 73977,
+      "compressed_bytes": 6325,
+      "original_sha256": "196dee0da32a1d37fcc39b4ebc3c8851402450d6d2f8c012e827a4e3d7533956"
+    },
+    {
+      "path": "TestOutput/otv-midi-bank-20261013/windows.log.gz",
+      "original_bytes": 202654,
+      "compressed_bytes": 16971,
+      "original_sha256": "7ff837212332361cec84e34461c5e3083fc8474521dba178f627de95410b1f0a"
+    }
+  ]
+}

@@ -9,29 +9,36 @@ checkpoints do not declare the application passes or release readiness complete.
 
 ## Current source and next action
 
-**Last completed implementation:** Oregon Trail Data catalog presentation is
-committed in primary `OTWINRe` as `b1df10f`, retaining exact clean Shared
-`15601f485f127168fd977e191800b4b88430a880`. Shared search, sorting, column sizing
-and copying present original catalog entries. Filtering/sorting retain logical
-preview and extraction selection; source replacement rejects retired references.
-Shared `StructuredDetailsView` presents localized properties and the exact
-original JSON, preserving numeric/named IDs and resource-language identity.
-The existing source, reader, extraction and localization owners remain.
+**Last completed implementation:** Oregon Trail MIDI bank retention is committed
+in primary `OTWINRe` as `0d4d670`, retaining exact clean Shared
+`15601f485f127168fd977e191800b4b88430a880`. Conversion prepares one private parsed
+bank before the first item and uses an independent synthesizer per MIDI. Bank
+replacement/deletion cannot change later items; ordinary bank failures remain
+per-MIDI results while other formats and completed outputs survive.
 
-All 25 affected cases pass, including four new metadata cases. Final Release/Full
+Playback reuses the same preparation adapter. Shared snapshots release original
+files before parsing and retire before returning parsed data; SF2 no longer needs
+an extra whole encoded-bank array. DLS keeps its existing memory parser/converter.
+Preview bounds, waveform content identity fields, options, defaults and output
+quantization remain. Conversion gains no new input-size restriction. Capture is
+at execution start after the output picker, not while that picker is open.
+
+All 34 affected cases pass, including ten new portable SF2/DLS cases and the
+available Windows gm.dls playback/replay case, without skips. Release/Full
 portable and Windows builds pass with 6/21 existing warnings, zero errors and no
-introduced findings. Initial test allocation, code and immutable-row binding
-findings have passing successors. Scoped post-build review passes. No GUI was
-launched; native interaction and layout remain unverified.
-[Receipt](docs/validation/otv-catalog-presentation-20261013.json).
+introduced findings. Scoped review passes; native acceptance remains open.
+[Receipt](docs/validation/otv-midi-bank-20261013.json).
 
-**Next action:** retain explicit MIDI sound-bank inputs across conversion jobs
-using existing Shared snapshot ownership, then reconcile OTV's common-workflow
-handoff and bounded native acceptance batch. Preserve original GUI/CLI output,
-source/check ownership and partial-success behavior. Coordinate desktop work
-with Bethesda, which owns cycle13 and the shutdown observation. Shared fidelity,
-global quality, licensing and platform/release work remain active; this does
-not complete OTV or the six-milestone program.
+**Next action:** consolidate OTV's common-workflow handoff against the current
+routes, retaining explicit remaining implementation and native acceptance gaps.
+Coordinate a bounded native batch with Bethesda, which owns desktop/cycle13 and
+the shutdown observation. Shared fidelity, global quality, licensing and
+platform/release work remain active; this does not complete OTV or the program.
+
+The preceding Data catalog checkpoint `b1df10f` adopts Shared search/table and
+metadata presentation while retaining original preview focus and exact JSON.
+Its 25 affected cases and Full builds passed; native interaction/layout remain
+unverified. [Receipt](docs/validation/otv-catalog-presentation-20261013.json).
 
 The preceding thumbnail checkpoint `10ec7c9` uses the same prepared resource
 bytes, palette colors and decoder parameters for cache identity and rendering;
@@ -70,7 +77,7 @@ these are peer build/test results, not a new Foundation run. Native open/cancel/
 output/late-close checks remain unverified. The file reservation is released;
 Bethesda still owns cycle13, the comparable three-job close observation and desktop.
 
-Oregon Trail primary `OTWINRe` is at `b1df10f`, retaining exact clean Shared
+Oregon Trail primary `OTWINRe` is at `0d4d670`, retaining exact clean Shared
 `15601f485f127168fd977e191800b4b88430a880`. Its latest common-control adoption covers:
 
 - Data now exposes **Extract original...**, explicit overwrite and cancellation

@@ -44,6 +44,23 @@ public sealed class SeekableInputSnapshot : IDisposable
     /// <summary>Gets the lowercase SHA-256 of the copied bytes, which remains available after disposal.</summary>
     public string Sha256 { get; }
 
+    /// <summary>Opens an independent bounded cursor without copying bytes or moving the original snapshot cursor.</summary>
+    /// <param name="offset">The first captured byte exposed by the cursor.</param>
+    /// <param name="length">The number of captured bytes exposed by the cursor.</param>
+    /// <param name="cancellationToken">Cancels admission; subsequent reads accept their own tokens.</param>
+    /// <returns>A caller-owned cursor borrowing this snapshot's backing handle.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The requested range exceeds the captured extent.</exception>
+    /// <exception cref="ObjectDisposedException">This snapshot has been retired.</exception>
+    /// <remarks>
+    /// Keep this snapshot alive until the cursor is disposed and its reads finish. Separate cursors
+    /// use independent file offsets and may read concurrently; this method adds no ownership lease.
+    /// </remarks>
+    public Stream OpenRead(long offset, long length, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return new ReadOnlyFileRangeStream(_owner.SafeFileHandle, offset, length);
+    }
+
     /// <summary>Closes the borrowed cursor and private temporary file; repeated disposal is harmless.</summary>
     /// <remarks>The input supplied to <see cref="Create" /> is never closed. Do not dispose while a snapshot read is pending.</remarks>
     public void Dispose()

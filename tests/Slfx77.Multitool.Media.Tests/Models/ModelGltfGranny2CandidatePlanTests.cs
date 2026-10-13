@@ -55,8 +55,63 @@ public sealed class ModelGltfGranny2CandidatePlanTests
         Assert.All(plan.Fidelity, static row => Assert.StartsWith("animation.singleton-matrix-", row.ReasonCode, StringComparison.Ordinal));
         var channels = ModelGltfGrannySrtAnimation.Channels(candidate, 0, plan, [], token).ToArray();
         Assert.Equal(8, channels.Length);
-        Assert.All(channels.Where(static channel => channel.NodeIndex == 0 || channel.NodeIndex == 2),
+        var child = Assert.Single(channels, static channel => channel.NodeIndex == 0);
+        Assert.Equal(SceneTransformProperty.Rotation, child.Property);
+        Assert.Equal(raw.Factors.Times[0], Assert.Single(child.Times));
+        Assert.Equal(new float[] { 0, 0, 0, 1 }.Select(BitConverter.SingleToInt32Bits),
+            child.Values.Select(BitConverter.SingleToInt32Bits));
+        var identity = new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
+        Assert.All(raw.Factors.Children, factor => Assert.Equal(identity, factor));
+        var parents = channels.Where(static channel => channel.NodeIndex == 2).ToArray();
+        Assert.Equal(3, parents.Length);
+        Assert.All(parents,
             channel => Assert.Equal(raw.Factors.Times, channel.Times));
+        AssertFactorPlayback(raw.Factors, plan.Recipes[0], child, parents, token);
+    }
+
+    /// <summary>Compares emitted compact channels with independently expanded factor keys at endpoints and interior times.</summary>
+    /// <param name="factors">The unchanged unqualified factors; their playback does not establish native source fidelity.</param>
+    /// <param name="recipe">The retained child and helper rest transforms.</param>
+    /// <param name="child">The emitted identity reset on the original node.</param>
+    /// <param name="parents">The emitted complete helper channels.</param>
+    /// <param name="token">Cancels scene preparation and pose sampling.</param>
+    private static void AssertFactorPlayback(ModelGltfAnimatedAffineResult factors, ModelGltfAffineNode recipe,
+        SceneTransformTrack child, IReadOnlyList<SceneTransformTrack> parents, CancellationToken token)
+    {
+        SceneTransformTrack[] expanded =
+        [
+            new(0, SceneTransformProperty.Rotation, factors.Times,
+                factors.Children.SelectMany(static factor => new[]
+                    { factor.Rotation.X, factor.Rotation.Y, factor.Rotation.Z, factor.Rotation.W })),
+            new(1, SceneTransformProperty.Rotation, factors.Times,
+                factors.Parents.SelectMany(static factor => new[]
+                    { factor.Rotation.X, factor.Rotation.Y, factor.Rotation.Z, factor.Rotation.W })),
+            new(1, SceneTransformProperty.Scale, factors.Times,
+                factors.Parents.SelectMany(static factor => new[] { factor.Scale.X, factor.Scale.Y, factor.Scale.Z })),
+            new(1, SceneTransformProperty.Translation, factors.Times,
+                factors.Parents.SelectMany(static factor => new[]
+                    { factor.Translation.X, factor.Translation.Y, factor.Translation.Z }))
+        ];
+        var compact = new[] { child }.Concat(parents).Select(channel => new SceneTransformTrack(
+            channel.NodeIndex == child.NodeIndex ? 0 : 1, channel.Property,
+            channel.Times, channel.Values, channel.Interpolation)).ToArray();
+        SceneNode[] nodes = [new("child", recipe.Child), new("helper", recipe.Parent, [0])];
+        var expectedDocument = new ModelDocument("fixture", "expanded factors", [new SceneDefinition("scene", [1])],
+            nodes, [], animations: [new SceneAnimation("factors", [], transformTracks: expanded, durationSeconds: SourceTimes[^1])]);
+        var actualDocument = new ModelDocument("fixture", "compact factors", expectedDocument.Scenes,
+            nodes, [], animations: [new SceneAnimation("factors", [], transformTracks: compact, durationSeconds: SourceTimes[^1])]);
+        var expectedEvaluator = ScenePoseEvaluator.CreateSourceSpace(expectedDocument, token);
+        var actualEvaluator = ScenePoseEvaluator.CreateSourceSpace(actualDocument, token);
+        var expectedPose = expectedEvaluator.CreateWorkspace(0, token);
+        var actualPose = actualEvaluator.CreateWorkspace(0, token);
+        foreach (var seconds in factors.Times.Concat(AdditionalTimes).Concat(MoreTimes).Append(float.Epsilon).Distinct().Order())
+        {
+            expectedEvaluator.EvaluateClip(expectedPose, 0, seconds, token);
+            actualEvaluator.EvaluateClip(actualPose, 0, seconds, token);
+            Assert.Equal(Matrix4x4.Identity, actualPose.LocalMatrices.Span[0]);
+            Assert.Equal(expectedPose.LocalMatrices.Span[1], actualPose.LocalMatrices.Span[1]);
+            Assert.Equal(expectedPose.WorldMatrices.Span[0], actualPose.WorldMatrices.Span[0]);
+        }
     }
 
     /// <summary>Successive native resampling retains actual input keys and unrelated tracks while leaving prior helper plans intact.</summary>

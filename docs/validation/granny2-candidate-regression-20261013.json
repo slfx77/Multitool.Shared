@@ -1,0 +1,94 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-13",
+  "baseCommit": "0dbe34e61e8b37662cb4805b146b36a5270af9b3",
+  "status": "test-only-correction-build-and-20-focused-cases-pass",
+  "scope": "Replace a stale all-channel key-count assertion with exact identity-reset, complete parent-timeline and independently expanded factor-playback checks. Preserve source ownership, unqualified native candidate boundaries, singleton certification and all existing limits. No runtime change.",
+  "sources": [
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2CandidatePlanTests.cs",
+      "sha256": "EF06B6C5E7921EF52E1663B555908DCBC72E5418A2341145B3B88795FF17B6CC",
+      "role": "Only modified test source; hash binds the uncommitted candidate to this build and run."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGrannySrtChannelSharingTests.cs",
+      "sha256": "C91782C131AFD7A7DBDCF4A7440C0B2D44202D860FA98BE83FA44F0D1E543BCB",
+      "role": "Unchanged neighboring regression coverage."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGrannySrtAnimation.cs",
+      "sha256": "9DCAD27A2887C60E0B05AD01EAA5D41A5FF4AA0D4DCF833CE4BA88773FAD09BD",
+      "role": "Unchanged production emission and exact identity-child compaction."
+    }
+  ],
+  "priorDiagnostic": {
+    "path": "TestOutput/granny2-candidate-regression-20261013/diagnostic-before.json",
+    "sha256": "B14E2902733DD8CBAF0EB0D167A89F28455C481410BFDD9A2510E2BCCCD990B8",
+    "result": "One selected case failed at line 58: child times expected [0,1], actual [0]; earlier ownership and certification checks passed.",
+    "cause": "Production commit 6d19ba3cf0e429a98b91f3a81121a3bdf68ac882 intentionally retained one identity reset key while preserving parent keys. The test's storage assertion predated that change.",
+    "currentness": "Diagnostic used existing 206d7629 payloads, not a current-head build. Relevant production and pre-edit test files were unchanged from that payload commit to 0dbe34e6. Exact command, failure, payload hashes/timestamps and initial zero-match filter attempt are preserved in the linked evidence."
+  },
+  "build": {
+    "command": "dotnet build C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Slfx77.Multitool.Media.Tests.csproj -m:1 -nodeReuse:false -c Release -p:TargetFramework=net10.0 -p:Platform=AnyCPU --no-restore -p:AnalyzerProfile=Full -p:SkipAnalyzers=false -p:UseSharedCompilation=false",
+    "profile": "Release net10.0 AnyCPU; Full analyzers; isolated serial compiler; existing restore assets",
+    "admission": "Default coordinator admission: slot 2/2, physical available 4.82 GiB with 1 GiB minimum, commit headroom 15.24 GiB with 4 GiB minimum; no lowered limits.",
+    "warnings": 683,
+    "errors": 0,
+    "elapsedSeconds": 75.98,
+    "coordinatorLog": {
+      "path": "TestOutput/granny2-candidate-regression-20261013/build.log",
+      "sha256": "138C9028C0641829D3031045DB6A693F3648F52241CE1C76C12321574F31C7DB"
+    },
+    "capturedOutput": {
+      "path": "TestOutput/granny2-candidate-regression-20261013/build-output-final.log",
+      "sha256": "2DB2689E6201D3E0529023B119E16306A9C446787D3C49A856F55B64FEBB4A85"
+    },
+    "diagnosticReview": "No ModelGltfGranny2CandidatePlanTests.cs diagnostic appears in captured output. The coordinator log contains only admission and command lines because the child redirected handle bypassed it. Captured output itself contains a 14601-token elision inside the repeated warning summary: 479 warning lines remain after Build succeeded, followed by the authoritative 683-warning/0-error total. Visible-output review only; no complete warning inventory or global analyzer clearance."
+  },
+  "tests": {
+    "command": "Import-Module ./tools/scripts/Multitool.Build.psm1 -Force; $taskLease = Enter-MultitoolBuildSlot -RepoRoot (Get-Location).Path -TimeoutSeconds 120; try { & dotnet ./tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.dll --filter-class '*ModelGltfGranny2CandidatePlanTests' --filter-class '*ModelGltfGrannySrtChannelSharingTests' --max-threads 1 --minimum-expected-tests 2 --report-ctrf --report-ctrf-filename granny2-candidate.json --results-directory TestOutput/granny2-candidate-regression-20261013 *> TestOutput/granny2-candidate-regression-20261013/tests.log; $taskExit = $LASTEXITCODE } finally { Exit-MultitoolBuildSlot $taskLease }; Get-Content TestOutput/granny2-candidate-regression-20261013/tests.log -Tail 22; exit $taskExit",
+    "workingDirectory": "C:/dev/Multitool/Multitool.Shared",
+    "admission": "Default coordinator thresholds; one test worker; no overrides.",
+    "exitCode": 0,
+    "path": "TestOutput/granny2-candidate-regression-20261013/granny2-candidate.json",
+    "sha256": "CD6AD430604EA3D17B54DA3337935F4A83B93ABE980FA865D4C77A0830B8D4A5",
+    "logPath": "TestOutput/granny2-candidate-regression-20261013/tests.log",
+    "logSha256": "BE3D2AC661B6E20969ADEC7F46B723775229834EC4FF5CBC6D9D3A5A74558177",
+    "total": 20,
+    "passed": 20,
+    "failed": 0,
+    "skipped": 0,
+    "candidatePlanCases": 15,
+    "channelSharingCases": 5,
+    "runnerDurationSeconds": 2.617,
+    "coverage": [
+      "Original source identities, native candidates without source qualification, singleton certification and unchanged refinement/cancellation/work allowances.",
+      "Bit-exact identity reset and complete parent timelines; exact local/world matrix equality against independently expanded factors at every retained key plus epsilon and quarter/half/three-quarter times.",
+      "Unchanged neighboring synthetic tests: nonidentity channels, rest reset/restoration, partition sharing and actual in-memory GLB serialization/readback."
+    ]
+  },
+  "payloads": [
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.dll",
+      "sha256": "50531743F322590C3B2BC2A20548E10FF92247C6E9D32C95A759D6A9D7373903",
+      "lastWriteTimeUtc": "2026-10-13T16:29:50.3768637Z"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+      "sha256": "662A8EE172718409103C19DEC78060E0CE182E655037F2A9E547B089246FDC06",
+      "lastWriteTimeUtc": "2026-10-13T16:29:25.2628165Z"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+      "sha256": "112953A1851011E79024814D8C64E584DD28B4C63AFDE307C48B4204455E6427",
+      "lastWriteTimeUtc": "2026-10-13T16:29:01.0893292Z"
+    }
+  ],
+  "payloadVersion": "All three report 0.1.0-preview.20260910.1+0dbe34e61e8b37662cb4805b146b36a5270af9b3; the modified test is additionally bound by its source hash above.",
+  "limits": [
+    "Test-only correction and stronger assertions; no runtime, renderer, reader, exporter, tolerance, allowance or dependency change.",
+    "Twenty bounded synthetic cases, not the full Media suite, private-corpus/Reporter fidelity, new real-model conversion, GUI/native interaction or platform/release acceptance.",
+    "Raw native candidates remain unqualified until independent complete source-to-written geometry admission; factor playback equivalence does not establish that fidelity.",
+    "Existing analyzer and broader rendering/export/acceptance debt remains open. Peer source, pins, desktop ownership and unrelated working-tree changes were preserved."
+  ]
+}

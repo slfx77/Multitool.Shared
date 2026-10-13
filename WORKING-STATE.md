@@ -1,610 +1,96 @@
 # Current implementation work
 
-Updated October 13, 2026. Complete M1-M6, original requirement identifiers and
-TB1-TB6. Implementation, consumer integration and acceptance remain separate.
-Foundation is completing Oregon Trail common workflows. Bethesda retains its
-application, desktop and cycle13/shutdown work. AWE/NMT handoffs and advanced
-Shared fidelity remain separate from release readiness.
+Updated October 13, 2026. The full M1-M6 program, original requirement IDs and
+TB1-TB6 remain active. Common implementation, consumer integration and acceptance
+are separate; no milestone is accepted across all four applications.
 
-## Current source and next action
+## Active work
 
-**Committed:** OTV `026b58a` retains exact clean Shared `d7080cce`.
-The existing DLS parser now observes cancellation through chunk/model walks and
-before publishing results. The default Windows bank cache streams through Shared's
-staged writer; failed replacement keeps the previous bank and metadata. Original
-APIs, parsed data, cache paths, fingerprints and ordinary errors remain.
+- **Reporter export fidelity:** implementing optional native point correlation inside
+  `SceneHierarchyPointComparison.cs`, with focused tests in
+  `SceneGranny2LocalDefectComparisonTests.cs`. Reuse the existing SSE point helper;
+  preserve original source ownership, rounding, limits and fallback. The October 7
+  bound of 0.000554290153025817 exceeds 0.0005 at its recorded source, not a fresh
+  current-head result. Reduced-window verification follows the focused regression.
+- **Shared animation regression repaired:** all 20 affected cases pass on the
+  current Full portable build (683 warnings, zero errors). The test now checks the
+  exact identity-child reset, complete parent timeline and equivalent transforms;
+  it retains original ownership checks. Runtime behavior is unchanged. Captured
+  compiler output is partially elided; existing diagnostics remain debt.
+  [Receipt](docs/validation/granny2-candidate-regression-20261013.json).
+- **OTV common handoff:** the existing [route/acceptance handoff](../OTWINRe/docs/foundation-workspace-adoption-20261012.md)
+  separates adopted common components, remaining adapter limits and the native
+  acceptance batch. Current processing implementation is committed; OTV handoff commit `045c251` records the remaining native batch.
+- **Bethesda:** its session retains application source/pin, cycle13, comparable
+  three-job shutdown observation and desktop. Read the live [mailbox](INTER-SESSION.md)
+  before coordination. No Foundation desktop interaction or BMT edits are active.
 
-All 55 affected tests pass without skips (10 new). Full portable and actual
-Windows consumer builds pass with 6 and 21 warnings respectively, zero errors,
-and no diagnostics in changed files. Initial test-token warnings have corrected
-successors; explicit legacy-overload comparisons retain narrow documented
-exceptions. Existing repository diagnostic debt remains.
-[Source/payload receipt](docs/validation/otv-dls-cancellation-20261013.json).
+## Consumer checkpoints
 
-All own build/test jobs are terminal; source claims are ready for release.
-Three closed logs were compressed losslessly from 353,952 to 29,353 bytes.
-No GUI, WSL, backup, publication or BMT source/pin changes. Prior SF2 serialization
-allocation evidence remains at its [recorded source](docs/validation/otv-sf2-streaming-20261013.json).
+These are local source/pin observations, not fresh acceptance of each consumer.
 
-**Next:** finish the OTV common-workflow handoff and its coordinated native
-acceptance queue, then continue independent Shared fidelity/remaining adapter work.
-No new source claim is active. Whole DLS/sample-model/decoded-bank allocations,
-synchronous public Load reads, cache-lock waiting, separate bank/metadata publication,
-replay seek and lazy payload paths remain explicit limits. Native table/playback
-and earlier acceptance remain queued under Bethesda's desktop ownership.
-[OTV route/acceptance handoff](../OTWINRe/docs/foundation-workspace-adoption-20261012.md).
-
-## Accepted component checkpoints and remaining gates
-
-| Consumer | Current recorded implementation | Remaining work |
+| Consumer | Implementation checkpoint and exact Shared pin | Remaining gates |
 | --- | --- | --- |
-| Oregon Trail | `026b58a` / exact `d7080cce`: shared common workflows, hierarchical/keyboard tables, streamed bank generation and cancellable DLS parsing; original source/check/focus owners remain. | Native acceptance, bank/decoder allocation and cancellation limits, replay seek and lazy payload paths; quality/licensing/platform/release gates. |
-| Neversoft | Recorded common handoff `631d74ae` / exact `2d7a0304`. | Deferred native integration and qualified renderer/fidelity adoption; final quality/platform/release gates. |
-| Bethesda | Peer picker commit `9314db76` / exact `206d7629`; Foundation reservation released. | Peer owns cycle13, comparable three-job close observation and desktop. Native picker acceptance remains open. Do not move its pin or edit peer-owned paths. |
-| AWE / Shared fidelity | Prior common handoff and qualified components remain source-specific evidence below. | Deferred native acceptance, advanced animation/material/export fidelity and final program gates remain open. |
-
-Recent prior OTV evidence (do not repeat unchanged checks):
-
-- [Hierarchical table](docs/validation/otv-hierarchical-table-20261013.json):
-  9/9 portable cases; native deep/narrow/RTL alignment, resizing and recycling open.
-- [Extraction/results](docs/validation/otv-originals-retained-results-20261013.json):
-  37 distinct cases; completed and interrupted output presentation adopted.
-- [MIDI bank retention](docs/validation/otv-midi-bank-20261013.json): 34/34,
-  including available Windows gm.dls; parsed-bank allocation remains.
-- [Data presentation](docs/validation/otv-catalog-presentation-20261013.json),
-  [thumbnails](docs/validation/otv-prepared-thumbnails-20261013.json) and
-  [streams](docs/validation/otv-converter-cancellation-20261013.json) retain their
-  recorded source, checks and unresolved memory/lifecycle boundaries.
-
-The earlier redundant 304 MiB explicit-Platform output remains because tool
-policy blocked deletion; its recorded inventory is preserved. Historical
-checkpoints below do not override this section or the live canonical mailbox.
-
-## Historical scoped checkpoints
-
-Primary NMT `4b18e0d2` retains exact clean Shared `4c75810f`. NDS listing and
-extraction use bounded reads and one byte/stream metadata grammar, without ROM
-or member arrays. GUI/CLI jobs retain one stable input; the existing CUT snapshot
-and retirement holder is generalized and reused. Listing and borrowed APIs remain
-uncopied; owning extraction closes the original before output aliases replace it.
-Original Nitro, overlay, header, naming, size and cancellation rules remain.
-
-Full portable311/0, tests614/0 and Windows308/0 pass. The affected ordinary cohort
-has81passes/20new; three original Sk8land/DHJ/PG cartridge checks pass separately,
-for84unique passes. Three CUT sweeps remain unrun. Actual CLI preserves six exact
-files, banners/counters and valid0/malformed1 exits; synthetic inputs are removed.
-The initial missing-import failure has a qualified successor. No introduced scoped
-findings; two old portable JSON trimming findings remain. S112/CA2201 have one
-narrow malformed-offset exception preserving the byte API, with a passing regression.
-Post-build WinUI review is ready. [Source-bound receipt](docs/validation/nmt-nds-streaming-20261012.json).
-
-All owned jobs are terminal; NDS component claims are released. Source/handoff are
-committed, with original staging, README,46locks and raw peer preserved. Next:
-remaining NMT common migration and native acceptance. BMT's two-path reservation
-stays pending its owner's pin. M1-M6/TB1-TB6, wider fidelity, quality, licensing,
-platform publishing and release work remain active. The earlier CUT checkpoint
-below remains source-bound historical evidence.
-
-Primary NMT `2918d0c1` adopts clean exact Shared `4c75810f`. CUT listing,
-members, names and metadata use bounded streams; CIFstruct has one span/stream
-grammar. Actual retained GUI/CLI operations keep original bytes in one bounded,
-delete-on-close snapshot, closing the original before output/alias replacement.
-Public listing and borrowed streams remain uncopied. Shared owns source-failure
-observation; NMT audio is its thin compatibility facade.
-
-Shared Full runtime188/0 and tests326/0, six API cases pass. Final consumer Full
-portable311/0, tests613/0 and Windows308/0 pass; 94 runnable cases/35 new pass,
-three explicit corpus sweeps remain unrun. Actual CLI preserves members/manifest
-and exits0; malformed CUT retains1. Two unchanged portable JSON trimming findings
-remain. Source/retirement review and scoped post-build WinUI review pass.
-[Source-bound receipt](docs/validation/nmt-cut-streaming-20261012.json).
-
-All owned jobs are terminal. Earlier held-handle alias failures and new findings
-have qualified successors; existing assertions remain unchanged. Original staging,
-README, locks and raw peer are preserved. The CUT/observer claims are released;
-30 closed logs are verified losslessly compressed from3,636,000 to157,204 bytes.
-Next: remaining NMT common migration and
-deferred native acceptance. BMT's reservation stays pending its owner's pin.
-
-The previous single-capture checkpoint passes Full portable/test/Windows,
-33 affected checks and actual CLI extraction; three explicit corpus sweeps remain
-unrun. [Retained evidence](docs/validation/nmt-cut-captured-input-20261012.json).
-The successor above validates its committed source and exact pin. M1-M6/TB1-TB6
-and wider fidelity/quality/licensing/platform/release work remain active.
-
-Primary OTV `3f95b70f` adopts exact clean Shared `82f2fa0a`, after the inherited
-76-path source checkpoint `7aa4b487`. `BrowserWorkspace` replaces its manual
-cards, columns, splitter and discarded width clamp, retaining resource-language
-identity, category export checks and native image/audio contents. Its tracked
-wrapper now uses the pinned maintained build coordinator. Full portable189/0
-and Windows358/0, locked solution restore, 28 existing focused tests and two
-actual CLI smoke cases pass; no edited-page findings. Existing diagnostic debt
-and native startup, resizing, collapse/focus, flyout and language interaction
-remain open. [Evidence](docs/validation/otv-workspace-adoption-20261012.json).
-
-All owned jobs are terminal; the OTV reconciliation/layout/build/pin claim is
-released. Original README, staging, licenses/research and raw peer are preserved.
-Terminal logs are losslessly compressed. Next: remaining NMT and applicable OTV
-browser/media adoption, with native acceptance kept separate. BMT's two-path
-composition stays pending its owner's pin; full M1-M6/TB1-TB6 remain active.
-
-Previous NMT checkpoint: primary NMT `1503b6ff` adopts exact clean Shared
-`82f2fa0a`. Audio, Bitmaps and Models join Textures and Video: all five gallery
-browsers use Shared's retained focus controller. Bitmap width replacement
-silently remaps the same occurrence with source-revision guards; Models preserve
-selection-before-scroll reveal. Shared WinUI537/0 and actual NMT Windows1054/0
-pass with no new changed-hunk findings. Three unchanged Shared loops remain.
-Native interaction acceptance is still open; portable checks were not repeated.
-[Evidence](docs/validation/shared-gallery-focus-followup-20261012.json).
-
-All owned jobs are terminal and the five-path batch claim is released. Original
-staging, README, locks and peer bytes are preserved; closed logs compressed.
-Next: remaining NMT common workflow gaps and deferred native acceptance. BMT
-composition remains pending its owner's pin; all M1-M6/TB1-TB6 stay active.
-
-Previous checkpoint: primary NMT `7837fcf1` adopts exact clean Shared
-`118eb9a8`. Textures and Video now reuse ThumbnailGallery's retained preview
-focus, exact identity, queued-restoration guards and lifecycle; their duplicated
-handlers are removed. Filters retain hidden focus without replay; explicit source
-replacement clears it. Shared WinUI537/0 and NMT Windows1054/0 pass with no new
-changed-hunk findings. Three unchanged Shared loop findings and thirteen unchanged
-Video style findings remain. Native interaction acceptance is pending.
-[Evidence](docs/validation/shared-gallery-focus-20261012.json).
-
-Previous checkpoint NMT `6bf67ad2` / Shared `04a4559d` adopts the shared
-failure-marker collector: five API and 57 unchanged consumer cases, portable/test/
-Windows builds and six CLI checks pass. Existing quality debt remains.
-[Evidence](docs/validation/shared-input-retirement-20261012.json).
-
-All owned builds/checks are terminal; original staging, README, locks and peer
-bytes remain preserved. Closed logs are losslessly compressed. The successor above completes all five NMT gallery-focus adapters; broader
-workflow and native acceptance remains open. BMT composition remains
-pending its owner's deliberate pin; native/fidelity/global release gates remain.
-
-Previous checkpoint: primary NMT `f8a93354` keeps exact Shared
-`4f881c59`. The unused duplicate VID1 native delivery bridge
-and startup predicate are removed; active codec/provider and Shared playback
-remain unchanged. The three production anchor assertions are retained; only
-the obsolete ten-case legacy-start theory is retired. Three source/test paths
-and the application handoff form this committed checkpoint.
-
-Full portable/test/Windows builds pass without scoped findings. The existing
-affected cohort reports 27 passes and 6 actual CLI compatibility cases
-preserve descriptors/help. No new tests, native GUI, codec or fidelity claim.
-Original staging/README/locks/peer remain preserved. All M1-M6/TB1-TB6 remain.
-[Source-bound receipt](docs/validation/nmt-vid1-bridge-retirement-20261012.json).
-The successor above completes this Shared collector adoption. Native,
-fidelity, other consumers and quality/platform/release acceptance remain open.
-
-Previous checkpoint: primary NMT `b3ab31d0` keeps exact clean Shared
-`4f881c59`. Sectioned QB uses borrowed ranges without a complete encoded array;
-DTRZ uses Shared bounded snapshots and owning publication. Original complete
-source admission, grammar, size limits, partial outputs and cleanup ordering stay.
-Existing GUI/CLI operations adopt both paths. Eight source/test paths and the
-handoff are committed together.
-
-Full portable/test/Windows builds pass with zero scoped findings.166 affected
-cases/25new, five bounded actual-corpus checks, three CLI integrations and six
-compatibility cases pass. Six explicit corpus cases remain unselected. Native,
-broader fidelity, other consumers and full quality/platform/release remain open.
-Original staging/README/locks/peer are preserved. Closed logs are compressed
-losslessly; no corpus extraction copies or GUI/WSL/publication were used.
-[Source-bound receipt](docs/validation/nmt-script-archive-streaming-20261012.json).
-The VID1 successor above retires that duplicate bridge. No active QB/DTRZ source claim.
-
-Previous checkpoint: primary NMT `4b58e2c0` keeps exact clean Shared
-`4f881c59`. Twelve source/test paths plus the handoff are committed together.
-VAGp/raw SPU/chunk-interleaved stereo/KVAG conversion and metadata use bounded
-source paths, Shared WAV/output ownership and retained predictor state. GUI
-scan/rows/metadata/export/audition and normal or renamed CLI avoid automatic
-VAG/KVAG payload arrays. Six-byte classification preserves competing mobile
-signatures, KVAG DAT extent/64 MiB admission and extensionless policy.
-
-Full portable311/0, tests613/0 and Windows311/0 pass with zero scoped findings.
-All170 affected checks pass,35new including one real archived Zodiac song and
-two additional independent all-nibble checks. Six CLI compatibility cases and
-two actual conversions/12 exact-sample outputs pass. Native interaction and
-broader codec/corpus, remaining buffering, fidelity and release gates remain open.
-All jobs are terminal; original staging/README/locks/raw peer are preserved.
-Removed24 disposable synthetic files/3,542,474B; closed logs2,412,289->85,730B
-are verified lossless. [Source-bound receipt](docs/validation/nmt-vag-streaming-20261012.json).
-Next: remaining NMT common workflow gaps. No active VAG source/build claim.
-
-Previous checkpoint: NMT `7f26565a` adopts exact clean Shared `4f881c59`.
-Shared owns one output-writer lifecycle; PCM removes its local implementation
-and SND reuses it. SND conversion uses bounded windows with retained engine
-state, exact odd counts and its decoded-RIFF discriminator. Loose-path and GUI
-metadata use bounded headers; forward SND uses the existing bounded snapshot to
-establish its complete extent. GUI export/audition and normal/renamed CLI now
-delegate to source operations; prepared bytes retain precedence.
-
-Locked restores, Full portable846/0, tests613/0 and Windows1057/0 pass with
-zero scoped findings. Shared runtime3/0, tests250/0 and10 checks pass. NMT178
-ordinary cases and2 real-source executable-oracle cases pass, including25 new
-synthetic cases. Six CLI compatibility cases and4 actual conversions/6 exact
-sample outputs pass. Sixteen other explicit corpus cases remain unselected.
-All jobs are terminal; source and pin are committed, original staging/README/
-locks/peer are preserved and closed logs are losslessly compressed.
-[Source-bound receipt](docs/validation/nmt-snd-streaming-20261012.json).
-The VAG successor above closes that source/classification gap; other workflow work remains.
-Native interaction, broader corpus/fidelity, quality and release readiness remain open.
-
-Previous checkpoint: NMT `be3d762f` probes Xbox PCM metadata through bounded
-source reads. Seekable inputs read only headers; forward inputs verify the first
-declared data extent without payload arrays or snapshots. Existing RIFF rules,
-duration and source retirement are reused. The GUI metadata worker delegates to
-the portable probe while retaining its existing lease and publication guards.
-Exact clean Shared `6d6c50c6` is unchanged.
-
-Full portable311/0, tests613/0 and Windows311/0 pass with zero scoped findings.
-149 affected cases/15new pass; nine explicit corpus tests are unrun. Six actual
-CLI cases preserve63 descriptors/help. All jobs are terminal; source is committed,
-original staging/README/locks/peer are preserved and closed logs are losslessly
-compressed. [Source-bound receipt](docs/validation/nmt-pcm-metadata-20261012.json).
-The SND successor above closes that source conversion/metadata gap. Native,
-corpus, advanced fidelity, quality and platform release readiness remain open.
-
-Previous checkpoint: NMT `69cb456d` streams Xbox PCM through the existing
-audio operation. GUI conversion/audition and normal/renamed CLI no longer
-prebuffer this route. Bounded complete blocks reuse the original decoder,
-exact RIFF/PCM rules, Shared source snapshots/WAV serialization and owning
-publication. Explicit byte APIs keep priority; exact `6d6c50c6` pin is unchanged.
-
-Full portable311/0, tests613/0 and Windows311/0 pass with zero scoped findings.
-120 affected tests/22new pass; nine explicit corpus tests unrun. Six CLI
-compatibility cases and four actual conversions/six exact-sample outputs pass.
-[Source-bound receipt](docs/validation/nmt-xbox-pcm-streaming-20261012.json).
-All source is committed; jobs are terminal, original staging/README/locks/peer
-are preserved and closed logs losslessly compressed. No active runtime claim.
-The source-metadata successor above closes the former PCM metadata gap; other
-encoded-source buffering and native/corpus/migration readiness remain open.
-
-Previous checkpoint: NMT `d32be326` adopts clean exact Shared `6d6c50c6`.
-Shared owns typed bounded process-input staging and ordered retryable exact
-cleanup; NMT removes its local implementation while preserving codec rules,
-byte/raw routes, outputs and retained original inputs. Full portable846/0,
-tests613/0 and Windows1057/0 pass with references rebuilt;139 affected tests
-and six CLI cases pass. Shared runtime3/0, tests250/0 and46 affected checks
-pass. Zero new scoped findings; inherited diagnostics remain.
-
-[Source-bound adoption receipt](docs/validation/shared-process-input-owner-20261012.json).
-All jobs are terminal; source and exact pin are committed in canonical checkouts.
-Original staging, READMEs, locks and raw peer are preserved. Closed logs are
-losslessly compressed. Native/corpus and full rollout remain open. The source-conversion successor above closes this former code gap; metadata
-and other buffering paths remain separate.
-
-Previous NMT implementation checkpoint `961fce26` is committed in the primary checkout;
-recorded/working clean Shared pin remains exact `1fdede08`. Physical FSB and
-archived late-platform conversion/audition now stage bounded original ranges.
-Only accepted MPEG padding is trimmed. Byte APIs, physical raw MP3/XMA routes,
-names, strict WAV validation/publication and exact protected-input checks remain.
-Existing owners retain process/output, prepared writer/file and original cursor/
-snapshot before the caller's source lease. The current successor above replaces this adapter-local stage with Shared.
-General Core PreparedMediaFile/StagedStreamExport hardening remains separate.
-
-| Component | Implementation | Consumer integration | Acceptance |
-| --- | --- | --- | --- |
-| Late-platform conversion/audition | Five source/test paths, committed `961fce26` | Full portable311/0, tests613/0, Windows311/0 at unchanged exact1fd pin | 139 pass,16 new; two explicit corpus sweeps unrun. Six CLI cases preserve63 descriptors/help. Zero new scoped findings; two inherited exact-header warnings remain. Native/corpus checks open |
-| Late-platform metadata | Previous `6b9634e5` | Portable311/0, tests613/0, Windows311/0 | 99 pass,21 new; native/corpus checks open |
-| Scripts Contents | Previous `ae69731e` | Locked portable846/0, tests613/0, Windows1057/0, references rebuilt | 76 affected plus3 compatibility pass,10 new; native interaction open |
-| PMF metadata | Previous `d9691763` | Portable312/0, tests619/0, Windows332/0 at its exact49 pin | 131 pass,19 new; three explicit corpus sweeps unrun |
-
-[Current source-bound receipt](docs/validation/nmt-late-platform-conversion-20261012.json).
-Initial new runtime/test findings have passing scoped successors. Source and built
-payloads bind to the checkpoint. Inherited staging, READMEs, locks and raw peer
-bytes are preserved. Closed logs 1,711,027->58,327B are verified lossless;
-all builds/tests are terminal and the five-path claim is released. Continue the
-remaining NMT common workflow gaps; native, corpus and full rollout stay open.
-
-Historical preparation (October 12; superseded by the applied candidate above):
-peer-approved narrow BMT Archive Browser window/picker composition.
-Canonical Shared `3cf83f1b` adds the compatible picker start-location constructor;
-Windows Full537/0 and post-build review have no new changed-hunk finding. Two
-unchanged S3236 filter assertions remain recorded quality debt. Its source claim
-is released; the primary BMT two-path constructor/picker claim remains owned.
-
-The reviewable `TestOutput/bmt-window-composition-20261012/bmt-composition.patch`
-is prepared but unapplied. BMT main4964e49b and working/recorded799ea467 pin remain
-unchanged until its owner deliberately adopts exact3cf83f1b. Then apply only
-`BsaExtractorTab.xaml.cs` and its MainWindow constructor/service wiring, preserving
-DocumentsLibrary, existing archive inputs/algorithms/jobs and closing-result guards.
-BMT builds/native picker and closing checks remain pending in its owner's existing
-verification cycle; archive job/source retirement parity is outside this slice.
-[Current prerequisite receipt](docs/validation/bmt-window-composition-20261012.json).
-Closed logs310,237->19,906B verified lossless; inherited state and peer bytes intact.
-
-The BMT patch now also rejects picker faults occurring after closure, with parsing
-and extraction outside that filtered catch; primary BMT remains unchanged.
-Earlier AWE interaction, codec/fidelity, other consumer adoption and full quality,
-licensing, platform and release gates remain open. Peer GLB summary results remain
-its own evidence, not this component's verification.
-
-## Program-level progress
-
-October 12 status: the independent applications now have a maintained shared
-native foundation. AWE's applicable common implementation is integrated across
-nine destinations; NMT's common handoff is also committed. Bethesda and OTV retain earlier
-shared integrations and their own substantial domain implementations, with their
-full remaining migration passes still open. No milestone is fully accepted
-across all four applications.
-
-| Milestone | Established implementation | Main remaining work |
-| --- | --- | --- |
-| M1 preservation | Canonical Git, checkpoints, original-note traceability and active records | Remaining inherited-source reconciliation and stale ledger states |
-| M2 builds/shell | Exact submodules/project references, native shell/styles/settings/localization/lifetimes | Other consumer adoption, full interaction checks and platform publishes |
-| M3 browsing/media/jobs | Shared browsing, images, transport, waveforms, thumbnails/cache and executable jobs | Remaining NMT/BMT/OTV adoption, buffering and codec/lifecycle gaps |
-| M4 scenes/maps/portraits | Native renderer/camera/inspection/maps/capture and applicable AWE/NMT adoption | Richer material/animation/game-shader parity and remaining consumers |
-| M5 domain features | Shared details/content, AWE scripts/dialogue, retained Bethesda records/actors/recovery | Full domain adoption, synchronized actor playback and Skyrim adapters |
-| M6 quality/rollout | DevTools, scoped analyzer/complexity/benchmark/licensing work | Repository-wide coverage, distribution audit and final platform readiness |
-
-The original ledger contains 36 requirement IDs plus TB1-TB6: 42 unequal scope
-buckets. Their historical prose is not a current completed-item count. No
-reliable overall percentage or date follows from those rows. Full completion is
-currently a multiweek planning range with substantial uncertainty, not a promise.
-
-Track functional closures separately from verification: PMF metadata is committed
-and consumer-built; exact Contents opening is a committed Shared prerequisite;
-Scripts, late-platform metadata and conversion integration are committed. Builds/tests qualify those
-changes but are not additional completed features. Use the existing route matrix
-for the next migration backlog. A rolling ETA needs estimated remaining tasks
-and an observed closure rate; research/fidelity and deferred GUI checks stay
-separate. This status does not replace the approved six-milestone program.
-
-## Previous static-DDM component
-
-Canonical Shared runtime `49beb855`; canonical NMT `migration/foundation-pin`
-`baebc2f5` contains implementation `24bd80bc` and exact recorded/working clean
-Shared pin `49beb855`. Code lives in the canonical primary checkouts. ImageSharp
-remains3.1.12, with no upgrade/key. Inherited staging, READMEs, unrelated locks and
-raw Bethesda coordination bytes remain preserved.
-
-Current component complete for implementation and focused data integration:
-strict ordinary static-DDM Shared Blender writer/package/importer adoption,
-bounded diagnostic process ownership, retryable stage/package retention, and
-complete native per-item diagnostics with256-line paging/navigation dismissal.
-Specialized sources retain existing exporters; faults never select a fallback.
-Copied presentation holds no source/handler/lease.
-
-All168 distinct affected checks pass,31new; actual Blender5.1 saved-file checks
-verify source geometry/winding/normals/UV/color/material/hierarchy, exact packed
-original PNGs and complete decoded RGBA. Legacy luminance alpha synthesis on
-opaque DDM is an explicit compatibility repair; every RGB byte remains exact and
-all legacy alpha deviations are accounted. Original placed reference remains
-unchanged and separate. Initial failed gates and the final physical-memory
-admission failure have named passing successors; no test tolerance is loosened.
-
-Final Full portable312/0, tests620/0 and Windows332/0 have no scoped findings.
-Existing global debt and exact17 upstream exception remain separate. Both actual
-CLI payloads preserve all63 descriptors/schema/help. Actual standalone-source
-Windows export produces GLB876,848B/Blend2,805,257B; the temporary input pair is
-removed. A640x480 front render of that actual Blender file is available.
-24 frozen source/test inputs match committed blobs, with exact locks/pins and
-three built payloads. Actual-compilation qualifiers explain earlier overbroad
-captures of unrelated test/UI inputs rather than rerunning unchanged code.
-[Source-bound receipt](docs/validation/nmt-static-ddm-blender-20261011.json).
-[Actual static Blender render](TestOutput/nmt-static-ddm-blender-20261011/boombox-front-review.png).
-
-Acceptance still open: native diagnostics/keyboard/resize/theme/localization,
-source replacement/cancel/retirement interaction, original-game framebuffer and
-advanced scene/animation fidelity, richer inverse-executable ownership, platform
-publishes, global quality/graphs/callable reviews and licensing. No desktop
-interaction, renderer/R6/BMT changes, publication, WSL, backup, clone or worktree
-is claimed. The full M1-M6/TB1-TB6 program remains active.
-
-Next action: continue NMT's remaining common workflow implementation using the
-existing checklist; do not repeat these qualified cohorts without changed code
-or a specific unresolved concern. Batch native acceptance on explicit desktop
-availability. Advanced Shared fidelity and deferred AWE acceptance remain
-independent; Bethesda handover retains its recorded ownership.
-
-## Earlier verified components
-
-NMT `00a681ef`: Models/Levels, animated Blender and actual common CLI exports
-execute registered GLB/Blender/Both handlers with exact borrowed documents,
-requests/options/tokens and publication observers. GBA item/batch routes retain
-Viewer/Interchange, static poses, names and pre-canceled returned receipts; results
-and mutable controllers remain per job. Default GBA writers use general registration.
-
-Animated Viewer GLB keeps its existing graph/payload and now uses Shared staged
-publication, reused with GBA. Main-source alias validation and failed/canceled
-replacement preserve known source and prior destination; no postpublication check
-erases confirmed output. Companion protection beyond captured paths remains open.
-
-- 98 focused checks plus the separately configured original Blender 5.1 smoke pass;
-  all 15 new cases pass. Original skipped smoke and its configured successor remain.
-  Actual real GLBs/GBA static/Viewer, original worldzone regression and publication
-  fault/cancellation paths qualify integration, not full renderer/animation fidelity.
-- Full portable927/0 and Windows332/0 have no scoped findings; global debt remains.
-  Both actual CLI payloads preserve all 54 old descriptors/schema/help with63 total.
-  Post-build scoped WinUI review finds no blocker; native interaction remains open.
-- 18 frozen runtime/test/catalog inputs match committed blobs and both validated
-  builds, three artifacts and exact unchanged clean pin. Inherited indexes,
-  READMEs/locks and raw peer bytes remain. Closed own logs compress losslessly
-  from 986,428 to 34,620 bytes; no payload copy or routine backup.
-- Blender's legacy package/importer duplication remains (process/publication
-  lifecycle extraction is qualified in the later checkpoint above),
-  alongside native/global quality/fidelity/platform/licensing/release acceptance.
-  The complete program remains active.
-
-[Source-bound receipt](docs/validation/nmt-model-export-registry-20261011.json).
-
-Previous NMT `f008e41f`: actual GUI/CLI archive, texture and bitmap calls now execute
-17 archive, 15 texture and one bitmap registration through existing Shared
-infrastructure and original handlers. Conditional PAK/disc/NextGen routes retain
-legacy dispatch. Bitmap scalar dimensions preserve CLI reporting; original CLI
-fail-stop and GUI recoverable-item policy remain. Marked failures and cancellation
-retain input owners before source leases after worker/presentation drain, including
-skipped callbacks. Failed retirement stays retryable in pane/command ownership.
-
-- 109 focused checks and one separately enabled original real-game TIFF check pass;
-  21 cases are new. Initial fixture S6966/dead-assignment S1854 were repaired with
-  narrow successor gates. Final tests620/0 and Windows332/0 have no scoped findings;
-  initial portable928/0 and Windows333/0 remain recorded, global debt remains open.
-- Both actual CLI payloads preserve all 21 preceding descriptors/schema/help and
-  report 54 entries. Two actual bitmap/archive workflow smoke outputs pass.
-  Post-build scoped WinUI review finds no blocker; native interaction is unverified.
-- 26 frozen source/test/catalog inputs match committed source and their respective
-  validated builds; three artifacts and exact unchanged clean pin are bound.
-  Inherited indexes/READMEs/locks/raw peer bytes remain unchanged.
-- Closed own logs compress losslessly from 1,729,491 to 59,191 bytes; own successful
-  CAS input retired, no build payload copy or routine backup.
-- Native export/replacement/cleanup retry, conditional registration, existing
-  buffering/cancellation limits and wider fidelity/quality/platform/licensing/release
-  remain open. The complete program remains active.
-
-[Source-bound receipt](docs/validation/nmt-extraction-bitmap-registry-20261011.json).
-
-Previous NMT `89dc6a3e`: common GUI/CLI inner audio dispatch executes registered managed
-formats through one admission-adapter type and the unchanged handler. Seventeen
-managed families plus companion-dependent SEQ join the registry together. WAV is
-container copy, PSS keeps codec admission, and synthesis notices remain. Only a
-matched item registration is constructed; conditional formats keep legacy paths.
-CLI retirement, GUI workers/leases, bank/cue defaults, payloads and tokens remain.
-
-- All94 selected checks pass without skips, seven new cases. Borrowed sources,
-  VAB defaults, exact WAV containers/case, prepared payload/rates, foreign admission,
-  cancellation, conditional companions and existing retirement/CLI/script pass.
-- Full portable runtime/test927/0 and Windows App-only332/0 compile with no scoped
-  findings. Both actual CLI payloads report21 entries,18 audio additions, preserving
-  schema, original video/script fields and help. Post-build WinUI review passes.
-- Eight frozen runtime/test/catalog blobs match source, three consumer artifacts
-  and exact unchanged clean pin. Inherited indexes/READMEs/locks/raw peer remain.
-- Closed own logs compress losslessly from984,698 to34,567 bytes; own successful
-  CAS input retired immediately, no payload copy or routine backup.
-- Native export/source replacement, conditional operations, existing buffering and
-  cancellation limits, global warnings/quality/fidelity/platform/release stay open.
-
-[Source-bound receipt](docs/validation/nmt-managed-audio-registry-20261011.json).
-
-Previous NMT `e9c74281`: actual GUI and QB/TRG CLI invoke registered `script.export` and
-`script.export.batch`. One existing script handler and Shared sequential processor
-preserve captured parses/sources, leases, tokens, callbacks, publication receipts,
-output planning and command conventions. Capability schema/video fields remain;
-two actual managed script entries are additive, not a complete operation catalog.
-
-- All27 selected checks pass without skips, four new registry cases; unchanged
-  QB/TRG compatibility and existing publication/cancellation regressions pass.
-- Full portable runtime/test927/0 and Windows App-only332/0 compile with no scoped
-  findings. Both actual CLI payloads preserve help/video fields and list scripts.
-  Scoped post-build WinUI review found no blocker; global diagnostics remain open.
-- Nine frozen runtime/test/catalog inputs match committed blobs and exact clean
-  pin. Inherited indexes/READMEs/locks and raw peer bytes are unchanged.
-- Closed own logs compress losslessly from984,838 to33,213 bytes. The preceding
-  successful CAS input copy (1,076,623 bytes) is retired; canonical mailbox remains.
-- Native script export/source replacement presentation, conditional operation
-  admission, fidelity/platform/quality/licensing/release and M1-M6/TB1-TB6 remain open.
-
-[Source-bound receipt](docs/validation/nmt-script-registry-20261011.json).
-
-Previous NMT `bbbc7c05`: distinct retained native Blender options sit beside Models/Levels
-export and MIDI options beside Audio output. Shared owns reusable presentation;
-the window retains settings, picker/admission, sources, jobs and preview lifetime.
-The mixed dependency overlay/global source command is removed. Global settings
-contain theme/language; expansion remains session-only and MIDI content scrolls.
-
-- Shared537/0 and initial Windows978/0 compile. One new nullable finding repaired;
-  final Windows App-only332/0 and actual portable745/0 have no scoped findings.
-- Both payloads pass no-GUI CLI smokes with unchanged root help and capability
-  schema/operations. Scoped post-build WinUI review found no blocker.
-- Ten frozen application inputs match committed blobs and exact clean pin; actual
-  Shared WinUI and patched SharpGLTF Release copies/notices match build outputs.
-  Inherited staging, READMEs, locks and raw peer bytes remain unchanged.
-- Closed own logs compress losslessly from1,780,566 to88,713 bytes; no payload copy.
-- Native resizing/long strings/High Contrast, keyboard focus, picker cancellation,
-  reentry/close and retained preview/language interaction remain open. Build/manual
-  review does not establish GUI acceptance, warning clearance or release readiness.
-
-[Source-bound receipt](docs/validation/nmt-workflow-dependencies-20261011.json).
-
-Previous NMT `38373dab`: one validated GOB chunk copier supplies Shared's independent
-seekable snapshots and the existing staged publisher for actual archive-source
-browsing and GUI/CLI extraction. The complete reconstructed array remains only
-in the explicit compatibility byte API. Checksums, trailers, chain order,
-2GB limit, names/counts/callbacks remain. Failed later publication preserves the
-prior destination and completed outputs; protected-source aliases are now rejected.
-
-- All50 executed checks pass,18new, including actual streamed configuration bytes
-  from each of the three DS carts. Four unchanged corpus sweeps remain unrun.
-- Full portable931/0 had four new test-token findings. Corrected tests-only620/0
-  and Windows application-only332/0 have no scoped findings; production stayed
-  unchanged during the test repair. Existing diagnostic debt remains open.
-- Four frozen source/test inputs match committed blobs, three consumer artifacts
-  and18 unchanged qualified references. Exact pin, inherited staging, READMEs,
-  locks and raw peer bytes remain. No clean-checkout/publish or native GUI claim.
-- Closed own logs compress losslessly from1,489,862 to50,199 bytes; no payload copy.
-- Codec scratch still scales with individual chunks, and nested parent/index
-  memory remains. Native source replacement/storage faults, full buffering/fidelity,
-  platform/quality/licensing/release acceptance remain open.
-
-[Source-bound receipt](docs/validation/nmt-gob-cursors-20261011.json).
-
-Previous NMT `e49f4394` integrates owning Strict/mobile/CLI process retirement
-with process -> stage -> private input -> source ordering. All148 selected checks
-pass,28new, including two identified AMR/Vorbis golden-PCM cases. Legacy contracts
-and worldzone/orphan regressions remain. Actual Full portable/Windows compiles
-pass; unmarked cleanup, native interaction and global readiness stay open.
-[Receipt](docs/validation/nmt-owned-conversion-20261011.json).
-Earlier components retain their source-bound receipts in
-[the current matrix](docs/application-migration-workflows.md#neversoft-current-migration-october-11).
-
-## Next application work and open gates
-
-Use the [current NMT route dispositions and component receipts](docs/application-migration-workflows.md#neversoft-current-migration-october-11)
-for the remaining common implementation and native interaction checks. Avoid
-repeating unchanged corpus sweeps. The async retirement repair addresses a
-concrete source-lease fault; assigned-job streaming retirement is now qualified
-in canonical Shared and adopted by NMT. Its explicit owning conversion entry
-now reaches Strict/mobile callers and their stages; unmarked input-cleanup paths
-retain their separate existing failure boundary.
-The inherited NMT inventory
-contains research, tests/goldens, documentation and maintained tools; no inherited
-dirty GUI/reader/media runtime implementation remains. Preserve its staged
-deletions and root README; do not mass-commit unrelated research as acceptance.
-
-BMT Archive Browser picker adoption is proposed for `BsaExtractorTab.xaml.cs`
-and its exact `MainWindow.xaml.cs` service-wiring hunk. Canonical checkout and
-hunk ownership still need peer agreement. No BMT source, pin, renderer or R6 work
-is claimed. Read the live [coordination mailbox](INTER-SESSION.md) before edits.
-
-| Milestone | Remaining program work |
+| AWE | `01ad8c6605ddc12e8448a354b741d9374426abd8` / `69c3d9f7fa4917ce633c6ae56f3c89e8993a7029`; nine destinations have applicable common adoption. | Deferred native interaction, additional verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
+| Neversoft | `631d74aef53db5a031e7f33a5951aa2f3e0b5b97` / `2d7a030488c7f160999dcb4ad1fb986488a701a2`; common handoff committed. Preserve inherited staged/deleted/research files. | Native interaction, remaining codec/buffering and game rendering semantics; licensing, quality and platform readiness. |
+| Oregon Trail | Runtime `026b58aaa751f7df53bbfd66148473b32367739c` / `d7080cceff754bc0c04a9a83447a235b52aa6022`; source/check/browser/media/document/job adoption and streamed bank preparation. | Native acceptance; whole DLS/decoded-bank allocations, synchronous boundaries, replay seek, lazy original paths and quality/platform readiness. |
+| Bethesda | Last peer-published checkpoint `9314db76` / `206d7629`, October13 06:50; picker and earlier Foundation adoption committed. | Peer-owned cycle13 and shutdown work, richer shared/domain adoption, native checks and program gates. This is the mailbox checkpoint, not a new survey of its working tree. |
+
+## Latest verified implementation
+
+OTV `55314ae` streams SF2 generation through existing Shared input ownership,
+retaining public byte-array APIs and exact predecessor output hashes. For the
+same132264-byte fixture, calling-thread writer allocation fell from929384 to
+138320 bytes; streaming serialization allocated5968. This is not peak/total
+playback memory. [Receipt](docs/validation/otv-sf2-streaming-20261013.json).
+
+OTV `026b58a` propagates DLS cancellation through model walks and uses Shared
+staged output for the default Windows bank cache. All55 affected tests pass,
+10new, no skips. Full portable6warnings/0errors and Windows21/0; no changed-file
+diagnostics. Original cache paths/fingerprint/errors remain. Failed replacement
+preserves prior bank/meta; retry succeeds. Complete DLS/model allocations, cache
+lock waiting and separate SF2/meta publication remain limitations.
+[Receipt](docs/validation/otv-dls-cancellation-20261013.json).
+
+All Foundation build/test jobs from those components are terminal and claims are
+released. Closed logs are compressed. Existing diagnostics remain quality debt;
+ImageSharp remains3.1.12 under the owner's no-upgrade decision.
+
+## Remaining program work
+
+| Milestone | Main remaining work |
 | --- | --- |
-| M1 preservation/traceability | Reconcile inherited application changes; retain original sources, requirement IDs, staging and historical evidence. |
-| M2 builds/shell | Remaining consumer adoption and locked recursive builds/publishes; live localization, shared layouts and settings acceptance. |
-| M3 browsing/media/operations | Remaining shared workflow extraction, checked/folder/archive jobs, custom-codec native qualification, ownership and bounded-memory coverage. |
-| M4 scenes/maps/portraits | Material/animation/world fidelity, BYOS, picking, focus and capture parity; actor and prop portrait requirements. |
-| M5 domain/recovery | Bethesda/other applicable records, actors, dialogue, sidecars and independent recovery; portable Oregon Trail processing. |
-| M6 quality/rollout | Diagnostics, graphs, callable reviews, documentation, duplicate removal, benchmarks, eligible 0BSD licensing and Windows/Linux/macOS readiness. |
+| M1 preservation/traceability | Reconcile remaining inherited source and stale ledger states; retain original notes, exact pins and historical evidence. |
+| M2 builds/shell | Consumer interaction acceptance, locked recursive restores/builds, Windows publishes and applicable portable-platform checks. |
+| M3 browsing/media/jobs | Remaining source/codec buffering and lifecycle gaps; actual GUI acceptance and independent recovery integration. |
+| M4 scenes/maps/portraits | Material/animation/game-shader fidelity, world rendering, capture/picking/focus parity and remaining consumer adapters. |
+| M5 domain features | Remaining records/characters/dialogue adoption, synchronized FO3/FNV playback, Skyrim adapters/sidecars and other verified bindings. |
+| M6 quality/rollout | Repository-wide diagnostics, callable reviews, graphs, documentation, duplication, performance, ownership/distribution audit and final release gates. |
 
-No route is declared complete by a source-only or focused component gate. Keep
-missing fixtures/platforms, deferred desktop acceptance and fidelity gaps explicit.
-GLB and Blender remain independent; preserve complete clips and bounded loss
-reporting. Bethesda is the rendering reference; AWE is the visual-design reference.
+The original ledger has36 requirement IDs plusTB1-TB6:42 unequal-scope buckets.
+Their prose and commit counts are not a defensible completed-item percentage or
+ETA. Complete output/readback and native evidence remain required wherever the
+plan specifies them. Do not treat discovery, metadata or a placeholder as fidelity.
 
-## Plan and historical evidence
+## Authoritative references and working rules
 
-- [Current execution model and accepted revisions](docs/serial-application-migration.md)
-- [Complete application/component matrix](docs/application-migration-workflows.md)
-- [Six-milestone completion program](docs/completion-program-2026-09-12.md)
-- [AWE common implementation handoff](docs/awe-common-implementation-handoff-20261007.md)
-- [Shared requirement ledger](docs/shared-foundation.md)
-- [Thumbnail/waveform additions](docs/browser-thumbnail-waveform-scope.md)
-- [Export design and ownership](docs/model-export-coordination.md)
-- [Original application notes](../Feedback/BMT-NMT-AMT_Notes.txt) and [thumbnail notes](../Feedback/npc_thumbs.txt)
-- [Original sources and consolidated handoff](docs/foundation-handoff-2026-09-22.md)
-- [Earlier checkpoint history](WORKING-HISTORY.md)
+- [Execution model](docs/serial-application-migration.md), [component matrix](docs/application-migration-workflows.md),
+  [six-milestone program](docs/completion-program-2026-09-12.md),
+  [requirements ledger](docs/shared-foundation.md) and [thumbnail additions](docs/browser-thumbnail-waveform-scope.md).
+- [AWE handoff](docs/awe-common-implementation-handoff-20261007.md),
+  [NMT handoff](../NeversoftMultitool/docs/foundation-common-workflow-handoff-20261008.md),
+  [OTV handoff](../OTWINRe/docs/foundation-workspace-adoption-20261012.md),
+  [export coordination](docs/model-export-coordination.md) and [live mailbox](INTER-SESSION.md).
+- Original [application notes](../Feedback/BMT-NMT-AMT_Notes.txt) and
+  [thumbnail notes](../Feedback/npc_thumbs.txt). Accepted corrections take precedence.
 
-The superseded 4,991-line active record remains intact in Git at `c6a41f9b`:
-`git show c6a41f9b:WORKING-STATE.md`. Its results belong to their recorded source,
-not today's payload. Current component receipts remain in the workflow matrix.
-Keep this file limited to active files, exact checkpoints, last verified result
-and next action; do not accumulate another chronological ledger here.
+Use canonical checkouts and explicit-path commits; preserve unrelated dirt,
+staging, deletions, private corpora and peer ownership. No routine backups,
+clones/worktrees, payload copies, implicit WSL or publication. Source must stay
+fixed during its build/test. Batch native checks only with desktop availability.
+Never access tcrf.net or any subdomain. Public pushes/releases remain separate.
 
-## Operating constraints
-
-Use canonical checkouts and ordinary explicit-path Git checkpoints. Preserve
-dirty/staged files, intentional deletions, private corpora and peer ownership.
-No routine backups, clones/worktrees, payload copies or implicit WSL startup.
-Do not mutate source during its build/test. Batch desktop checks only when
-available; do not launch windows or steal focus during use. Compress closed own
-logs and remove disposable outputs. Public pushes, hosting, packages and releases
-remain separate operations. Never access tcrf.net or any subdomain.
+Historical results retain their own source and receipts in the component matrix.
+The preceding expanded record is preserved in Git:
+`git show 0dbe34e6:WORKING-STATE.md`. Older history remains in
+[WORKING-HISTORY.md](WORKING-HISTORY.md). Keep this file concise and current.

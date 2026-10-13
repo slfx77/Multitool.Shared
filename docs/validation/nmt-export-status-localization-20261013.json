@@ -1,0 +1,277 @@
+{
+  "capturedUtc": "2026-10-13T23:07:12.121644+00:00",
+  "state": "terminal focused qualification",
+  "accepted": true,
+  "baseCommit": "7d5dd3bae5d8c598114a663424eefa90f9acfb0f",
+  "sharedPin": "8e7fe705633ae390a5d8cc657ba3fdddcb800bf8",
+  "preservedIndexDiffSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+  "source": {
+    "src/NeversoftMultitool/App/Tabs/LevelsTab.xaml.cs": "351e3b04a88e829003a2c862dfb5b126b320bc3c1dfdaf095121952fa20df543",
+    "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml.cs": "ff4909d4528f2d2bc50bf22b6c76b2887423aae7d813be8fa3181a94143950db",
+    "src/NeversoftMultitool/Resources/Explore.en-US.json": "b55f8a65be39aa6547d3a1eacfb6e0bc2877058ce970d5c33a35ddc4b8147a7c"
+  },
+  "phases": [
+    {
+      "finishedUtc": "2026-10-13T23:00:28.4125940+00:00",
+      "exitCode": 0,
+      "startedUtc": "2026-10-13T22:52:30.3991006+00:00",
+      "name": "portable"
+    },
+    {
+      "finishedUtc": "2026-10-13T23:00:36.7547115+00:00",
+      "exitCode": 0,
+      "startedUtc": "2026-10-13T23:00:29.5428104+00:00",
+      "name": "tests"
+    },
+    {
+      "startedUtc": "2026-10-13T23:00:52.7286299+00:00",
+      "exitCode": 0,
+      "name": "windows",
+      "finishedUtc": "2026-10-13T23:06:59.3752578+00:00"
+    }
+  ],
+  "builds": {
+    "portable": {
+      "warnings": 921,
+      "errors": 0,
+      "elapsed": "00:07:49.48"
+    },
+    "windows": {
+      "warnings": 311,
+      "errors": 0,
+      "elapsed": "00:06:01.69"
+    }
+  },
+  "tests": {
+    "summary": {
+      "tests": 24,
+      "passed": 24,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791932435267,
+      "stop": 1791932436161
+    },
+    "statuses": {
+      "passed": 24
+    },
+    "classes": {
+      "NeversoftMultitool.Tests.Core.Formats.Script.ScriptDocumentAdapterTests": 12,
+      "NeversoftMultitool.Tests.Core.ExploreArchiveSourceTests": 3,
+      "NeversoftMultitool.Tests.Core.Rendering.Level2d.Level2DMapAdapterTests": 9
+    }
+  },
+  "resourceValidation": {
+    "tools": "System.Text.Json.JsonDocument and System.Text.CompositeFormat.Parse",
+    "catalogKeys": 667,
+    "resourcePath": "src/NeversoftMultitool/Resources/Explore.en-US.json",
+    "malformedCompositeFormats": 0,
+    "newKeys": [
+      {
+        "minimumArguments": 1,
+        "key": "Status.MeshExportFailed"
+      },
+      {
+        "minimumArguments": 0,
+        "key": "Status.MeshExportCanceled"
+      },
+      {
+        "minimumArguments": 0,
+        "key": "Status.MeshConversionNoChecked"
+      },
+      {
+        "minimumArguments": 0,
+        "key": "Levels.Render.ExportImage"
+      },
+      {
+        "minimumArguments": 0,
+        "key": "Levels.Render.SelectLevel"
+      },
+      {
+        "minimumArguments": 3,
+        "key": "Levels.Render.OutputSize"
+      },
+      {
+        "minimumArguments": 0,
+        "key": "Levels.Export.InvalidWorldzoneScale"
+      },
+      {
+        "minimumArguments": 0,
+        "key": "Levels.Export.EmptyView"
+      },
+      {
+        "minimumArguments": 3,
+        "key": "Levels.Export.ImageWritten"
+      },
+      {
+        "minimumArguments": 4,
+        "key": "Levels.Map.Ready"
+      },
+      {
+        "minimumArguments": 2,
+        "key": "Levels.Map.Empty"
+      },
+      {
+        "minimumArguments": 0,
+        "key": "Levels.Layer.Art"
+      },
+      {
+        "minimumArguments": 0,
+        "key": "Levels.Layer.CollisionHeightfield"
+      },
+      {
+        "minimumArguments": 0,
+        "key": "Levels.Layer.CollisionOverArt"
+      },
+      {
+        "minimumArguments": 0,
+        "key": "Levels.Layer.CollisionDiagnostic"
+      }
+    ],
+    "duplicateKeys": 0,
+    "sourceSha256": "b55f8a65be39aa6547d3a1eacfb6e0bc2877058ce970d5c33a35ddc4b8147a7c"
+  },
+  "diagnostics": {
+    "scoped": [],
+    "newIdentities": [],
+    "newAuditAvailabilityIdentities": []
+  },
+  "payloads": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+      "bytes": 32288256,
+      "sha256": "468d1332c997bf4508d53a684df7ce0b9847c03365b241c791c21103004984b5"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+      "bytes": 11480576,
+      "sha256": "8059a29f96f0c2469f3512c1f45d234bd4b09708cf838ccc7d97a59e6d876e4d"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+      "bytes": 32288256,
+      "sha256": "468d1332c997bf4508d53a684df7ce0b9847c03365b241c791c21103004984b5"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "bytes": 2697216,
+      "sha256": "59eec141e7800269a4a63271c0c154cfe20e14561bd596e9f9402192e71feb70"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+      "bytes": 1556480,
+      "sha256": "d0992580a021a6c7d5bfa148ed2b9b94c3b7003bd05898987eb3384a05dbacf7"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+      "bytes": 33732096,
+      "sha256": "28797d33dd242282689fa9ba4e0dfb7d9a9de7e1c609d52ae0dddb49d0ff309d"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.exe",
+      "bytes": 492032,
+      "sha256": "d5b76e202a74dffc3bafb8980f312223785668f1a4e00669f49bb2186468d4f6"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.deps.json",
+      "bytes": 64681,
+      "sha256": "18c261e594522df9e9872698f97e9d3f9cab9370797276eadcffe0c8b3d18843"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.runtimeconfig.json",
+      "bytes": 431,
+      "sha256": "564edfad8990e994033caba1fbfc6d7b10e935cdb4842f9c9a6225a4c09f70aa"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+      "bytes": 2697216,
+      "sha256": "59eec141e7800269a4a63271c0c154cfe20e14561bd596e9f9402192e71feb70"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+      "bytes": 1556480,
+      "sha256": "d0992580a021a6c7d5bfa148ed2b9b94c3b7003bd05898987eb3384a05dbacf7"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+      "bytes": 1100800,
+      "sha256": "d6141dcaec06a698ef2a10948f15cda79f48b8b2d46fa6d3c4baa5df7c219adb"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-export-status-localization-20261013\\source.json",
+      "bytes": 733,
+      "sha256": "7f05b351ba51363da9f331432ca0724f85670eaa59c057c7107a70b93dd8fce1"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-export-status-localization-20261013\\resource-validation.json",
+      "bytes": 1659,
+      "sha256": "143c360abb61604bea9ecc7a3551d6709b40c2928619f24b1571b53a3448df1f"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-export-status-localization-20261013\\validate-resources.ps1",
+      "bytes": 2155,
+      "sha256": "aec1705caa9aba2f76d0cc9195c009581956719807cccd21a09d1ca37a24a2f2"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-export-status-localization-20261013\\qualify.ps1",
+      "bytes": 3737,
+      "sha256": "0129bb3699100294d3a2ee7709c49af03eb0ae69e08d77d4599728d99c4c971d"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-export-status-localization-20261013\\aggregate.py",
+      "bytes": 6737,
+      "sha256": "c8c3717f5a5b57230eff887bd9f4c63d76d4aa1abc2e2b2e992b95c74fae20bc"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-export-status-localization-20261013\\phases.jsonl",
+      "bytes": 395,
+      "sha256": "9094bff21b62766f4731549ee5fcc1164a50e3ce5ef81db0cfdd821e46de6453"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-export-status-localization-20261013\\portable.log",
+      "bytes": 740506,
+      "sha256": "60a8bc652fc61df123cf377986429144f4acef441c1aa8fe686cfb19f0a10b5a"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-export-status-localization-20261013\\portable-command.json",
+      "bytes": 438,
+      "sha256": "6bcc3c8d5dc8e7b581d427fd780d120810e039585967ac3998c8e3508b5bc8cf"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-export-status-localization-20261013\\tests.log",
+      "bytes": 384,
+      "sha256": "91522ba15337735469f11d1c43a28e4f1c25aa2abff52b02042526f081bf26e7"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-export-status-localization-20261013\\tests.json",
+      "bytes": 23976,
+      "sha256": "8da0aa380357b29c0b41ad9b13f98d49c6179469dc3569e2133e8cb911d5db1b"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-export-status-localization-20261013\\tests-command.json",
+      "bytes": 841,
+      "sha256": "67ad64e7c25098cebda9e36ca75122324c3ca24c0ac2d472d2319c61668fadaf"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-export-status-localization-20261013\\windows.log",
+      "bytes": 236678,
+      "sha256": "dfe9c3c3c13764ca75e83b1d8da8c54ad97dc5ff30a42184f9ef98fe674944ee"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-export-status-localization-20261013\\windows-command.json",
+      "bytes": 444,
+      "sha256": "339029ed08dec2720c7e5bc4805b17285dd8ea5acc65f7971731d95384b9f7dc"
+    }
+  ],
+  "limits": [
+    "No native GUI, live-language switching or full corpus run.",
+    "No new tests added for reversible resource moves; existing catalog/pseudo-localization/map tests executed.",
+    "Layer identities, source/selection ownership, export policy and cancellation guards are unchanged."
+  ],
+  "implementationCommit": "2aa65e87d53ff4783b4d94a13aeeeb6e908856eb",
+  "acceptance": "Focused builds and tests passed; native language-switch acceptance remains open."
+}

@@ -6,6 +6,29 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
+- **Written TRS point bounds are qualified in canonical Shared:** actual
+  written quaternion/translation/scale operands now refine single-factor point
+  images while retaining matrix/scale rounding and independent native clocks.
+  The fixed retained evidence is included in the existing memory budget.
+  Full locked Core 764 / Media 260 warnings, zero final errors and no scoped
+  findings; 69 Core and 48 Media cases pass, including 12 new. AWE adoption and
+  the reduced Reporter probe are next; tolerance and full conversion are unchanged.
+  [Receipt](docs/validation/written-trs-point-evidence-20261013.json).
+
+- **NMT export/status localization is committed:** `2aa65e87`, exact Shared
+  `8e7fe705`. Models/Levels export, map-layer and render-size messages now retain
+  live resource bindings. Full locked portable 921 and Windows 311 warnings,
+  zero errors; 24/24 focused tests pass and 15 new resource formats are valid.
+  No introduced diagnostic identities; inherited staging preserved. Native
+  language-switch acceptance remains open.
+  [Receipt](docs/validation/nmt-export-status-localization-20261013.json).
+
+- **NMT retained CUT/NDS admission cancellation is being implemented:** the
+  existing extraction owner will pass its request token into snapshot preparation,
+  retaining failed cleanup prerequisites before source retirement. Broader physical
+  CUT/NDS/SDAT wrappers keep their recorded ownership limitations. No successor
+  build or consumer acceptance is claimed yet.
+
 - **NMT catalog disposal and live scan captions are committed:** disposal
   `029d7725`, localization `7d5dd3ba`, exact Shared `8e7fe705`. The
   two synchronous rig/script catalogs reuse Shared ordered retirement and permit
@@ -72,10 +95,14 @@ are separate; no milestone is accepted across all four applications.
   Initial helper compilation included older generated artifacts; its corrected
   exclusion ran successfully on the same payload. Further fidelity work must
   target the remaining bound, independently of application migration. Next is
-  one bounded point/window diagnostic on the centered payload: separate center
-  defect, point remainder and parent remainder at winning cuts 2 and 6. Existing
-  axis totals do not isolate the excess, so no further production refinement or
-  complete conversion retry is justified yet.
+  a coupled written/native rotation proof or separately tighter written-factor
+  point image. The bounded diagnostic now reproduces cuts 2/6 bitwise: the upper-arm
+  center defect dominates (up to 7.39e-5); point and parent remainders are at most
+  1.99e-11 and 1.69e-10. Current owners do not establish a written/native operand
+  relationship. No further native-only refinement or complete retry is justified.
+  The [attribution receipt](docs/validation/reporter-centered-attribution-20261013.json)
+  records the optional-proof fallback correction and one diagnostic snapshot alias;
+  the independent pre-centered field remains available in the same result.
   [Current result](docs/validation/reporter-centered-point-20261013.json).
 - **Shared projection implementation is committed:** `031417f7` keeps quaternion
   correlation through parent projection; all rounding, fallback, source owners,

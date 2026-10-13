@@ -1,0 +1,85 @@
+{
+  "component": "Captured JAMDAT numeric chunks and weak reloads",
+  "sourceCommit": "17a8b10e9fef383f8436344288817aff197d5c72",
+  "previousCommit": "ce25765da03f75c68a51eabe2c829659fe0b0cf1",
+  "sharedPin": "2f7d09ae71113daf61503137d9f6fb747c2c5b64",
+  "sourceHashes": {
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystem.cs": "31af62cc48c3efbca4a46a823448af0b111ccb4538425e1c180b90d0f38792c1",
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/FileArchiveFileSystem.cs": "68f7aefc19b757face71eaa7097b82de03116cc2abad562e3f316d5deed68690",
+    "src/NeversoftMultitool/Core/Formats/Archives/JamdatArchive.cs": "9d58e5f1308d4a3ea1259be1c4b845f751544c3cbb5fb27a519ffbeb136d5f8a",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/JamdatCapturedFileSourceTests.cs": "5ef17d91e59f17fb1c7cb19d89f29749d5878b22719409347d31173334c33016",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Archives/JamdatArchiveFixture.cs": "d228cf634c644d73243df1d8100cd16fc0a45afdc853b2254c213b6f58309802"
+  },
+  "gates": {
+    "test-build": {
+      "exitCode": 0,
+      "seconds": 293.7431097999943,
+      "warnings": 921,
+      "errors": 0,
+      "inputsUnchanged": true,
+      "payloadAfter": {
+        "tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll": "713ec3d252ca6e9931832e0f5ec69b5f1238d019a673dd880014f88f2581621d",
+        "src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll": "2c4f11aee027e942d19fcba9f46ac366a6335c53c5562f7214ee6bcba3637f21"
+      }
+    },
+    "focused": {
+      "exitCode": 0,
+      "seconds": 7.340851500004646,
+      "warnings": null,
+      "errors": null,
+      "inputsUnchanged": true,
+      "payloadAfter": {
+        "tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll": "713ec3d252ca6e9931832e0f5ec69b5f1238d019a673dd880014f88f2581621d",
+        "src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll": "2c4f11aee027e942d19fcba9f46ac366a6335c53c5562f7214ee6bcba3637f21"
+      }
+    },
+    "windows": {
+      "exitCode": 0,
+      "seconds": 260.70727030000126,
+      "warnings": 308,
+      "errors": 0,
+      "inputsUnchanged": true,
+      "payloadAfter": {
+        "tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll": "713ec3d252ca6e9931832e0f5ec69b5f1238d019a673dd880014f88f2581621d",
+        "src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll": "2c4f11aee027e942d19fcba9f46ac366a6335c53c5562f7214ee6bcba3637f21",
+        "src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll": "f2daf407082f077ec382a97b359eb6b5cc7df5046a8fac765bd96bfab311b904",
+        "src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll": "4dc0e9771fa133980ffd4d19ac8483ad1501c64706d4811febfdcfd6031fe295"
+      }
+    }
+  },
+  "tests": {
+    "tests": 68,
+    "passed": 67,
+    "failed": 0,
+    "pending": 1,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1791859237238,
+    "stop": 1791859238851
+  },
+  "newPassingCases": 8,
+  "diagnostics": {
+    "introduced": 0,
+    "remainingGlobalDebt": true
+  },
+  "preservation": {
+    "indexes": true,
+    "readmes": true,
+    "inheritedTests": true,
+    "locks": true,
+    "peer": true,
+    "pin": true,
+    "recordedPin": true,
+    "submoduleClean": true
+  },
+  "inheritedTestHashes": {
+    "tests/NeversoftMultitool.Tests/Core/Formats/Archives/JamdatArchiveTests.cs": "1fe65aafe964169993d73196f0ee764ef29fe7b4a7ec225354a22d82320ca2c8"
+  },
+  "limits": [
+    "Native interaction remains pending",
+    "Existing 64 MiB joined-buffer parser remains",
+    "Explicit corpus unselected",
+    "Clean-recursive/platform publication and full M1-M6/TB1-TB6 remain open"
+  ]
+}

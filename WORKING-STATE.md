@@ -9,21 +9,21 @@ shared-layout increment; this does not declare its application pass complete.
 
 ## Current source and next action
 
-Primary NMT `ce25765d` retains exact clean Shared `2f7d09ae`. PAK
-browsing now retains original main/PAB handles for metadata, members and weak
-wrapped reloads. Original parsers, platform names, stub policy, coordinates and
-empty semantics remain. Failed prerequisites retire before captured inputs;
-buffer-owner cleanup is retryable, while borrowed nested behavior is unchanged.
-Full combined portable/test and Windows builds pass; 139 affected/20 new
-cases pass with no introduced component findings.
-[Receipt](docs/validation/nmt-pak-capture-20261012.json).
+Primary NMT `17a8b10e` retains exact clean Shared `2f7d09ae`. JAMDAT
+browsing captures the original primary and header-selected numeric companions
+once; listing, members and weak reloads reuse those same streams. Public chunk
+selection and parser rules remain. Existing owners retain failed prerequisites
+before companions/cursor/main; no joined array is permanently cached.
+Full portable/test and Windows builds pass; 67 affected/8 new cases pass with
+no introduced component findings. Existing corpus-test edits are byte-preserved.
+[Receipt](docs/validation/nmt-jamdat-capture-20261012.json).
 
-All owned jobs are terminal; the seven source/test paths are committed and released.
-Original staging, README,46locks and raw peer are preserved. Previous companion,
-SDAT and output-folder batches remain committed. Next: JAMDAT captured chunks and
-remaining common integration, then the consolidated NMT handoff. Native acceptance,
-advanced fidelity, quality/licensing/platform/release and M1-M6/TB1-TB6 remain open;
-BMT's composition reservation is unchanged.
+All component jobs are terminal and five source/test paths are committed/released.
+Original staging, README,46locks, inherited test and raw peer remain intact.
+PAK capture is committed at `ce25765d`. Next: remaining NMT common integration and
+its consolidated handoff; native acceptance remains queued. Advanced fidelity,
+quality/licensing/platform/release and M1-M6/TB1-TB6 remain open; BMT reservation
+is unchanged. Joined JAMDAT data retains its existing 64 MiB parser limit.
 
 ## Historical scoped checkpoints
 

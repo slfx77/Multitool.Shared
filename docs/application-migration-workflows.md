@@ -3959,6 +3959,8 @@ NMT 7ae245e5 retains exact Shared2f7d09ae and captures WAD/HED and J2ME/Zodiac s
 
 NMT `ce25765d` at exact Shared `2f7d09ae` captures PAK main/PAB sources, preserving raw ranges and weak wrapped reloads through existing preparation/owners. Full portable/test and Windows builds plus 139 affected/20 new cases pass, with no introduced scoped findings. Native/global acceptance remains open. [Receipt](validation/nmt-pak-capture-20261012.json).
 
+NMT `17a8b10e` at exact Shared `2f7d09ae` captures original JAMDAT numeric chunks for listing, members and weak reloads through existing owners. Public/parser rules and inherited corpus-test bytes remain. Full portable/test and Windows builds plus 67 affected/8 new cases pass, no introduced findings; native/global acceptance remains open. [Receipt](validation/nmt-jamdat-capture-20261012.json).
+
 | Destination | Shared implementation and consumer integration | Remaining implementation | Acceptance |
 | --- | --- | --- | --- |
 | Shell / Settings | Existing shell, sources, pickers, localization, session panels and window progress | Remaining domain strings; no additional generic shell owner identified | Live language/themes/DPI, pending pickers, reentry and shutdown remain open |

@@ -1,0 +1,218 @@
+{
+  "date": "2026-10-13",
+  "component": "OTV streamed SF2 serialization and generated DLS playback bank",
+  "applicationCommit": "55314aea57eb13dc729375899737bd95d7d32051",
+  "applicationBase": "51c906263aa38c2b6d4c48162f592c9d31bf5719",
+  "recordedPin": "d7080cceff754bc0c04a9a83447a235b52aa6022",
+  "workingPin": "d7080cceff754bc0c04a9a83447a235b52aa6022",
+  "committedSourceMatches": true,
+  "implementation": "committed",
+  "consumerIntegration": "committed and actual Windows consumer compiled",
+  "nativeAcceptance": "pending; Bethesda owns desktop",
+  "sources": [
+    {
+      "path": "src/OregonTrailViewer/Core/Sf2/Sf2Writer.cs",
+      "gitBlob": "5315cfbbc32334680d898fd8afc4a1d23ea9e927",
+      "sha256": "bcdfe15e2fb26c05ead6c5d601564a8fec286b8280b4715b38565fd2d6f5fc00"
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/Dls/DlsToSf2Converter.cs",
+      "gitBlob": "6c1f1f9d2b1e6aedf62958881d85853a7cbecd52",
+      "sha256": "1c6032d91ae2ca663ae68b2ce3ebe9a661af7716bac5631c06396f7608d7e3f7"
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/Playback/MidiSoundBank.cs",
+      "gitBlob": "89fb61a0f6553d240024483833ef0b81652b4ec0",
+      "sha256": "2e733ad0747f16a0623131820525936251fad08285f65bc7533c23b05ab8f3cd"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/Sf2StreamingTests.cs",
+      "gitBlob": "12f481207dfcb8c397fe09e45296d249a1c5efa2",
+      "sha256": "2529754ce940d1564565d93b17f0216c7686c205894d3151714c38602ad0792a"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/Sf2StreamingFixture.cs",
+      "gitBlob": "64adb9feab6875654c92fd4de03b8d7c82e7c7de",
+      "sha256": "a68b4e796cc84f586f1853d695d78d4dcb82b58bd791482e3e7c4c385db38a73"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/BorrowedWriteTestStream.cs",
+      "gitBlob": "def538f6decdf8fb01d8d3ce79c27f6588860d0e",
+      "sha256": "aea89cef3366048ba9d174103707dc5e8dff4efc492772145d33bbac64ce8e35"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/MidiSoundBankStreamingTests.cs",
+      "gitBlob": "654a56668d8091eb23d58cd0f0a6ac4ef9c25259",
+      "sha256": "3f6d10c1fece9d82f69184b294a1d0ea51b12ed6fe96cff3abb7951f03949125"
+    }
+  ],
+  "payloads": [
+    {
+      "path": "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\bin\\Release\\net10.0\\OregonTrailViewer.dll",
+      "bytes": 289280,
+      "sha256": "58a25749a92c7aa56e49359927bf1360bda3ce00a865f32dbeaea9f7bdc063a0"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\bin\\Release\\net10.0\\OregonTrailViewer.Tests.dll",
+      "bytes": 504320,
+      "sha256": "25cbc67e988f24c38897dd9ba4bd2fba340c9c70403b84098fcf7c9216f28e2f"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\OregonTrailViewer.dll",
+      "bytes": 657920,
+      "sha256": "b7bbdf45b25537246be4b6a6fa6ceafd25220b45e2d7e59446aa6fff16ff2048"
+    }
+  ],
+  "checks": {
+    "portableFull": {
+      "warnings": 6,
+      "errors": 0,
+      "elapsedSeconds": 22.95,
+      "log": "portable.log.gz"
+    },
+    "windowsFull": {
+      "warnings": 21,
+      "errors": 0,
+      "elapsedSeconds": 47.28,
+      "log": "windows.log.gz"
+    },
+    "changedFileDiagnostics": [],
+    "focusedTests": {
+      "tests": 41,
+      "passed": 41,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791906691755,
+      "stop": 1791906693938
+    },
+    "newCases": 12,
+    "testReport": "tests/sf2-focused.json",
+    "profile": "Full, Release, isolated, locked no-restore, one node"
+  },
+  "predecessor": {
+    "CapturedUtc": "2026-10-13T15:42:51.0847714Z",
+    "Framework": ".NET 10.0.12",
+    "AssemblySha256": "8A6B2A01A56C5C629E1D46FCC23B27339B1EAF2D888248FFDBAE8656A0C47F67",
+    "ModuleVersionId": "e9d6f1a9-4cef-4ac0-b978-bda020d66fae",
+    "ExistingWriteOverloads": 1,
+    "Cases": [
+      {
+        "Fixture": "empty",
+        "Length": 350,
+        "Sha256": "81EC5FE039F621B65D34B6DB2D7F9DF913C63E140B60877AE5D0B4796E64A175"
+      },
+      {
+        "Fixture": "minimal",
+        "Length": 566,
+        "Sha256": "65667F7C9146F5D44D89AF35D15196A07942590D7FC95BC0EAFF70782EEA2D74"
+      },
+      {
+        "Fixture": "multi",
+        "Length": 132264,
+        "Sha256": "970C5C2D4A25682ACFAC5A949A35F840D4FE643A4203BC0B81E7F3C4241B80E1"
+      },
+      {
+        "Fixture": "odd",
+        "Length": 842,
+        "Sha256": "9061873928C277D0B4230A48444A0ACEBCA92AA725D52428DABC9F5B9A806822"
+      }
+    ]
+  },
+  "allocation": {
+    "before": {
+      "Fixture": "multi",
+      "Method": "C# loop brackets MethodInfo.Invoke with GC.GetAllocatedBytesForCurrentThread; MethodInfo, argument array, model and result counters are prepared outside the bracket. Results retained only through GC.KeepAlive.",
+      "WarmupCalls": 3,
+      "MeasuredCalls": 7,
+      "IncludesReflectionOverhead": true,
+      "IncludesPowerShellInvocationOrPipelineOverhead": false,
+      "OutputValidation": {
+        "Length": 132264,
+        "Sha256": "970C5C2D4A25682ACFAC5A949A35F840D4FE643A4203BC0B81E7F3C4241B80E1"
+      },
+      "Modes": [
+        {
+          "Mode": "byte[]",
+          "MedianBytesPerCall": 929384,
+          "AllocatedBytes": [
+            929384,
+            929384,
+            929384,
+            929384,
+            929384,
+            929384,
+            929384
+          ]
+        }
+      ]
+    },
+    "after": {
+      "Fixture": "multi",
+      "Method": "C# loop brackets MethodInfo.Invoke with GC.GetAllocatedBytesForCurrentThread; MethodInfo, argument array, model and result counters are prepared outside the bracket. Results retained only through GC.KeepAlive.",
+      "WarmupCalls": 3,
+      "MeasuredCalls": 7,
+      "IncludesReflectionOverhead": true,
+      "IncludesPowerShellInvocationOrPipelineOverhead": false,
+      "OutputValidation": {
+        "Length": 132264,
+        "Sha256": "970C5C2D4A25682ACFAC5A949A35F840D4FE643A4203BC0B81E7F3C4241B80E1"
+      },
+      "Modes": [
+        {
+          "Mode": "byte[]",
+          "MedianBytesPerCall": 138320,
+          "AllocatedBytes": [
+            138320,
+            138320,
+            138320,
+            138320,
+            138320,
+            138320,
+            138320
+          ]
+        },
+        {
+          "Mode": "Stream.Null",
+          "MedianBytesPerCall": 5968,
+          "AllocatedBytes": [
+            5968,
+            5968,
+            5968,
+            5968,
+            5968,
+            5968,
+            5968
+          ]
+        }
+      ]
+    },
+    "scope": "Calling-thread writer allocation only; not peak or total playback memory. Fixture created outside measured calls; three warmups and seven calls."
+  },
+  "evidenceDirectory": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-sf2-streaming-20261013",
+  "pending": [
+    "Whole DLS parse input, per-sample PCM/model copies and parsed MeltySynth bank allocations",
+    "Cancellation inside DLS parsing and coarse SF2 metadata builders",
+    "Native playback/replacement/shutdown acceptance",
+    "M1-M6/TB1-TB6 quality, licensing and platform/release gates"
+  ],
+  "storage": [
+    {
+      "path": "portable.log.gz",
+      "originalBytes": 80667,
+      "retainedBytes": 8671,
+      "sha256": "8027564258f150edc3f83e2a0b32ce68e4736c9b491a6f480010f12b9e7f9052",
+      "lossless": true
+    },
+    {
+      "path": "windows.log.gz",
+      "originalBytes": 207312,
+      "retainedBytes": 17251,
+      "sha256": "5e27d721ada288fc2326d788b2979b7e26213592879a77c202bedd0dd60968d6",
+      "lossless": true
+    }
+  ],
+  "scope": "No Shared runtime, pin, dependency, CLI contract, BMT source, desktop, WSL, backup or publication changes. Existing diagnostic debt remains."
+}

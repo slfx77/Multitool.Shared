@@ -8,40 +8,36 @@ Shared fidelity remain separate from release readiness.
 
 ## Current source and next action
 
-**Committed:** OTV adoption `0ef2bea`, handoff `51c9062`, exact clean Shared
-`d7080cceff754bc0c04a9a83447a235b52aa6022`. Existing table controls now support
-keyboard column copying through ContextRequested. Named nonempty text columns
-use live localized captions and captured values. Native text-editing menus,
-pointer cell copying, gallery single-popup ownership and original preview/check
-selection remain. Removed/recycled rows are rejected before clipboard writes;
-gallery callbacks cannot open a menu against replaced source membership.
+**Committed:** OTV `55314ae` retains exact clean Shared `d7080cce`.
+SF2 output now writes to borrowed forward-only streams with bounded PCM writes
+and cancellation. Existing byte-array output retains predecessor bytes and uses
+one final allocation. DLS playback uses the existing Shared generated snapshot
+and content hash instead of another complete encoded bank and hashing pass.
 
-Shared ControlGallery Full build: 952 warnings/0 errors. Actual OTV Full Windows
-build against the already settled pin: 558 warnings/0 errors. No introduced
-changed-line diagnostic; three loop-style findings in untouched Gallery methods
-remain, alongside existing repository diagnostic debt. Scoped pre-build review
-fixed editor exclusion after keyboard focus fallback before compilation. Native
-probes were extended and compiled, not run. Portable processing is unchanged and
-was not retested. [Source/payload receipt](docs/validation/otv-keyboard-copy-20261013.json).
+All 41 affected tests pass without skips (12 new). Full portable and actual
+Windows consumer builds pass with 6 and 21 warnings respectively, zero errors,
+and no diagnostics in the seven changed source/test files. Existing diagnostic
+debt remains. For an unchanged 132,264-byte bank, calling-thread writer allocation
+fell from 929,384 to 138,320 bytes; streaming to Stream.Null allocated 5,968 bytes.
+These measurements exclude total/peak playback memory.
+[Source/payload receipt](docs/validation/otv-sf2-streaming-20261013.json).
 
-All own jobs are terminal. Two logs were compressed losslessly from 2,043,252 to
-167,535 bytes. No GUI, WSL, backup, public push or BMT source/pin change. Runtime
-and probe claims are released. The actual application needs keyboard origin,
-unselected row/check focus, native editor menus, clipboard activation after
-replacement, live captions, gallery composition/disposal and remount acceptance.
+All own build/test jobs are terminal. Two closed logs were compressed losslessly
+from 287,979 to 25,922 bytes. No GUI, WSL, backup, public push or
+BMT source/pin change. Native keyboard/table/playback and earlier acceptance
+remain queued under Bethesda's desktop ownership.
 
-**Next substantive implementation:** stream generated SF2 sample data into the
-existing Shared snapshot during OTV DLS bank preparation, preserving public
-byte-array APIs and serialized bytes. The present writer constructs several
-complete PCM/bank buffers. No source claim or edit yet; the DLS parser and parsed
-sample representations remain separate memory limits. Native acceptance stays
-queued under Bethesda's desktop ownership. [OTV route/acceptance handoff](../OTWINRe/docs/foundation-workspace-adoption-20261012.md).
+**Next:** cancellation inside OTV's existing DLS parser, preserving public APIs,
+borrowed memory slices, original format/error behavior and retry. Whole DLS input,
+sample-model copies, parsed-bank allocations and coarse SF2 metadata-builder
+cancellation remain explicit limits. No new parser or Shared runtime is planned.
+[OTV route/acceptance handoff](../OTWINRe/docs/foundation-workspace-adoption-20261012.md).
 
 ## Accepted component checkpoints and remaining gates
 
 | Consumer | Current recorded implementation | Remaining work |
 | --- | --- | --- |
-| Oregon Trail | `51c9062` / exact `d7080cce`: shared common workflows, hierarchical tables and keyboard copying; original source/check/focus owners remain. | Native acceptance, bank/decoder allocation and cancellation limits, replay seek and lazy payload paths; quality/licensing/platform/release gates. |
+| Oregon Trail | `55314ae` / exact `d7080cce`: shared common workflows, hierarchical/keyboard tables and streamed sound-bank generation; original source/check/focus owners remain. | Native acceptance, bank/decoder allocation and cancellation limits, replay seek and lazy payload paths; quality/licensing/platform/release gates. |
 | Neversoft | Recorded common handoff `631d74ae` / exact `2d7a0304`. | Deferred native integration and qualified renderer/fidelity adoption; final quality/platform/release gates. |
 | Bethesda | Peer picker commit `9314db76` / exact `206d7629`; Foundation reservation released. | Peer owns cycle13, comparable three-job close observation and desktop. Native picker acceptance remains open. Do not move its pin or edit peer-owned paths. |
 | AWE / Shared fidelity | Prior common handoff and qualified components remain source-specific evidence below. | Deferred native acceptance, advanced animation/material/export fidelity and final program gates remain open. |

@@ -74,3 +74,15 @@ dependency; ImageSharp retains its own license and distribution notice in
 cancellation handling are covered by the root 0BSD license. Encoded analysis
 uses the existing separately licensed ImageSharp dependency; it copies no
 third-party decoder implementation and preserves root-frame alpha semantics.
+
+## PSP GE tiled byte layout
+
+`PspGeTextureLayout.cs` extracts the owned fixed 16-byte by 8-row byte-address
+calculation from NMT `8f0d1e39863c3e2d4bc0684d0890101421b2278b`,
+`Core/Formats/Mesh/Psp/PspGeTextureDecoder.cs` (source SHA-256
+`b558153834933448309ad3abeacee72699162b9eb091f9cd6fce966a2a27fbf7`).
+The implementation entered NMT in `6db409ee`; the later `209b1b4a` change is
+formatting. This extraction contains no palette, image codec, SDK code or PS2
+mapping tables. The scoped owned-source review applies the root 0BSD license
+under the owner's permissive-licensing authorization. NMT retains a delegating
+compatibility helper; game-specific pitch and pixel interpretation remain there.

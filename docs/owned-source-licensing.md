@@ -452,3 +452,17 @@ The extracted arithmetic and new Shared validation/cancellation use root 0BSD;
 AWE keeps only a domain adapter. The existing Core nearest-neighbor implementation
 is reused for enlargement. No donor application license is copied or imposed on
 this helper, and unrelated imported dependencies keep their existing terms.
+
+## NMT PSP GE address extraction - October 13, 2026
+
+Media's `Images/PspGeTextureLayout.cs` moves the checked integer address
+calculation from NMT `Core/Formats/Mesh/Psp/PspGeTextureDecoder.cs` at
+`8f0d1e39863c3e2d4bc0684d0890101421b2278b`. The donor source SHA-256 is
+`b558153834933448309ad3abeacee72699162b9eb091f9cd6fce966a2a27fbf7`.
+Its history begins with the application's `6db409ee` PSP implementation and
+`209b1b4a` formatting; the inspected helper has no imported source or separate
+attribution. It contains only the fixed tile-address arithmetic. The owner's
+existing authorization applies 0BSD to this owned extraction and its new tests.
+NMT's committed root license is MIT; a pending root-license edit is not relied on
+as evidence or committed by this extraction. Neither whole application terms
+nor PS2 GS/THUG/PCSX2-derived implementations are covered by this scoped review.

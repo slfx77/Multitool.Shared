@@ -6,9 +6,38 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
-Current consumer checkpoint: NMT `5f222974` / exact Shared `8ba069e7`.
-Both extraction batches are committed; Foundation build/test jobs are terminal.
-The next NMT source batch is not yet claimed.
+- **Retained workflow and JAR ownership committed.** Shared `00bb2af7` with
+  test successor `6218a86a`; NMT `ab5c560c` pins exact `6218a86a`. The Models
+  action now delegates source leases, stable prerequisite receivers, action
+  draining and retryable cleanup to Shared `RetainedWorkflowOperation`.
+  Independent Archive JAR listing and extraction borrow the same retained input.
+  CUT/NDS keep composite-only retirement; JAR's declared ZIP source-cause link
+  preserves failed prerequisite cleanup ahead of source release.
+  All 27 Shared/91 consumer cases pass, including nine/15 new cases. Final Full
+  locked portable/Windows builds pass: 921/522 emitted warnings, zero errors,
+  no introduced warning identities or scoped findings. Incremental dependency
+  output does not clear existing diagnostic debt. Initial test-only analyzer
+  findings and ZIP exception expectations have passing corrected successors;
+  the cohort's actual marker-retention gap was fixed before adoption.
+  Source, locks, inherited staging and root README are preserved. Scoped WinUI
+  review passed; GUI acceptance, clean recursive release/platform builds and
+  full M1-M6 acceptance remain open. All Foundation qualification jobs terminal.
+  [Receipt](docs/validation/nmt-retained-workflows-20261014.json),
+  [API](docs/retained-workflow-operation.md).
+
+- **Next coding batch: Models/Levels PNG and GIF sequencing.** An unapplied,
+  unbuilt five-file patch is prepared in
+  `TestOutput/nmt-render-batch-20261014/nmt-render-batch.patch`. It replaces
+  duplicate loops with existing Shared sequencing, retains partial published
+  outputs and reconciles native status counts. Eleven injected-renderer cases
+  are written but unrun; source review corrected worker/status failure loss.
+  It will be applied after this checkpoint's records commit. Native rendering,
+  naming and outer source ownership stay with their current adapters.
+
+Current consumer checkpoint: NMT `ab5c560c` / exact Shared `6218a86a`.
+No Foundation heavy job or desktop interaction is active. BMT source/pin,
+map sampling, walker state, layered rendering, shutdown and desktop remain
+peer-owned. All six milestones and TB1-TB6 remain active.
 
 - **WORLD geometry extraction and NMT adoption committed:** Shared
   `bafe4090fc75224737a9260ec664d225900fbed3`; NMT

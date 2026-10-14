@@ -63,7 +63,7 @@ The next NMT source batch is not yet claimed.
 - **PS2 upload mapping and NMT adoption committed.** Shared
   `8ba069e7327c998505b51c24199d23cb373dc9c3`; NMT
   `5f22297497a7387648aff7455cd79b4bf586372f` pins that exact commit. Three
-  upload mapping implementations execute Shared; 587 lines of superseded local
+  upload mapping implementations execute Shared; 585 source lines of superseded local
   kernels/tables were removed from NMT. Game eligibility, caches, upload-format
   precedence and pixel-copy behavior remain application policy. All 20 Shared
   cases and 118 executed existing consumer cases pass; 16 opt-in cases are

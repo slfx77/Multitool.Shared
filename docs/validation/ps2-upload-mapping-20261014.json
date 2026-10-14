@@ -71,5 +71,13 @@
   ],
   "qualificationStage": "portable-and-Windows",
   "nmtAdoption": "5f22297497a7387648aff7455cd79b4bf586372f",
-  "evidence": "TestOutput/ps2-upload-mapping-20261014"
+  "evidence": "TestOutput/ps2-upload-mapping-20261014",
+  "sourceDiff": {
+    "twoMappingWrappers": {
+      "addedLines": 47,
+      "deletedLines": 585,
+      "netLinesRemoved": 538
+    },
+    "measurement": "git show --numstat5f222974 for the two source paths; initial587commit-wide deletions included two documentation/gitlink lines."
+  }
 }

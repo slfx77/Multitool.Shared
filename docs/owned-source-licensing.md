@@ -506,3 +506,15 @@ tests adapt the owned NMT/BMT bodies identified with commit and source hashes in
 The owner's authorization applies root 0BSD to this extraction. No separately
 attributed imported implementation was found in these narrow bodies. This does
 not resolve PS2 GS/THUG/PCSX2 provenance or relicense either application wholesale.
+
+### PS2 upload mapping transfer - October 14, 2026
+
+The owner authorized transferring the existing THUG-derived mapping kernels into
+Shared. `Images/Ps2GsPageMappingBuilder.cs` and `Ps2GsVramMappingBuilder.cs` retain
+imported provenance and are excluded from root 0BSD. The new facade and authored
+tests use 0BSD. Exact committed donors and the local original's hash are in
+[the scoped notice](../src/Slfx77.Multitool.Media/Images/Ps2GsUploadMapping.NOTICE.md).
+No original license grant was found in the inspected local files; distribution
+terms remain an explicit open item. The pending NMT root-license edit is not
+used as evidence. PCSX2-influenced address/Z code and BMT's independent BoS
+implementation are outside this transfer.

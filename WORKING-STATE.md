@@ -24,16 +24,36 @@ are separate; no milestone is accepted across all four applications.
   BMT's modern reader is separately staged; actual adoption and strict admission
   remain peer-owned. Its raw material-window addition issue was relayed.
 
-- **Next active source candidate: shared FRAME LIST decoder.** Five new files:
-  `Media/RenderWare/{RenderWareFrame,RenderWareFrameReader,RenderWareFrameListReader,RenderWareFrameListView}.cs`
-  and `Media.Tests/RenderWareFrameReaderTests.cs`. Written and source-reviewed;
-  not compiled, tested, committed or adopted. The decoder preserves raw matrices,
-  parents, flags and suffixes without imposing either application's hierarchy
-  rules. Next: finish scoped provenance, qualify Shared, preserve NMT's physical
-  prefix salvage in its adapter, then adopt an exact tested pin. Evidence/source
-  hashes: `TestOutput/renderware-world-20261014/frame-candidate.json`.
-  No NMT frame-source edit yet. BMT source/pin, layered materials and desktop
-  remain peer-owned. WORLD source claims are released; FRAME claim stays active.
+- **FRAME decoder and NMT adoption committed.** Shared
+  `9d68e1ba008c659a05fd5711440399f8f34ffb21`; NMT
+  `347684aef43bf01043a3e159240e7d10d8208f64` pins that exact commit. The shared
+  bounded 56-byte decoder preserves matrices, parents and raw flags. NMT retains
+  count limits, physical-prefix salvage, cursors, diagnostic priority and owned
+  arrays. All 23 Shared and 163 executed consumer cases pass, including 18 new
+  compatibility cases; two opt-in cases remain unrun. Full locked portable and
+  Windows builds pass with 1,456/522 warnings, zero errors and no new warning
+  identities or scoped findings. Shared Full Media: 693/0. Source, locks and
+  inherited staging are preserved. Existing diagnostics/advisory debt and
+  GUI/GPU, clean recursive release and platform acceptance remain open.
+  [Receipt](docs/validation/renderware-frames-20261014.json).
+  All Foundation build jobs are terminal. FRAME source claims released;
+  BMT adapter/pin adoption remains peer-owned.
+
+- **Active batch: GEOMETRY prefix and morph extraction.** Three canonical
+  `Media/RenderWare/RenderWareGeometryPrefix{Layout,Reader,View}.cs` files and
+  21 prefix test cases are written but uncompiled. Explicit layout selects
+  surface properties, colors and all UV sets; Shared bounds the prefix and
+  preserves raw values and the morph suffix. The next three morph types and
+  tests are being written, retaining raw presence words and bounded arrays.
+  Primary NMT `RwDffFile.ParseGeometry` now contains the unqualified prefix
+  adapter; its compatibility file contains 11 initial cases. The morph adapter
+  and further malformed-input cases are in progress. Both preserve existing
+  raw-version selection, physical salvage and morph failure/cursor policies.
+  These changes are not in NMT's recorded pin and are not acceptance evidence.
+  Qualify the entire prefix/morph batch once, then deliberately adopt its exact
+  Shared commit. No extra whole-consumer builds between individual helpers.
+  Exact claims are in the canonical mailbox; BMT source/pin, layered materials,
+  camera/walker state, shutdown and desktop remain peer-owned.
 
 - **Shared RenderWare readers and NMT adoption are committed:** canonical
   `443d8b50`; NMT `29c59b66` pins that exact commit. DFF/BSP/TXD header reading

@@ -14,6 +14,8 @@ public sealed class SceneTrsPointEvidenceTests
     private static readonly Matrix4x4 Projection = Matrix4x4.Identity with { M32 = 1 };
     private static readonly Vector3 Translation = new(1, -2, .25f);
     private static readonly int[] RootParent = [-1];
+    private static readonly int[] PairParents = [-1, 0];
+    private static readonly Vector3 HelperTranslation = new(.25f, -.5f, .75f);
     private const float Mismatch = 1f / 1048576;
 
     /// <summary>Opposite W responses cancel before boxing while actual ordinary matrix and scale stores remain enclosed.</summary>
@@ -153,6 +155,94 @@ public sealed class SceneTrsPointEvidenceTests
             foreach (var nativeW in Samples(sourceQ[3]))
                 foreach (var writtenW in Samples(writtenQ[3]))
                     AssertExecutedComparison(precision, x, nativeW, writtenW, after, token);
+    }
+
+    /// <summary>Two enriched child factors refine the actual parent-chain comparison without changing its executed world products.</summary>
+    /// <param name="precision">The independent native source precision.</param>
+    [Theory]
+    [InlineData(SceneGranny2Precision.Pc24)]
+    [InlineData(SceneGranny2Precision.Pc53)]
+    public void TwoWrittenFactorsImproveActualParentChain(SceneGranny2Precision precision)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var sourceQ = QuaternionBox(16);
+        var writtenQ = QuaternionBox(64);
+        var pose = ParentPose(sourceQ, precision, token);
+        var childTranslation = Translation - HelperTranslation + new Vector3(0, Mismatch, 0);
+        Bound[] childT = [Bound.Exact(childTranslation.X), Bound.Exact(childTranslation.Y), Bound.Exact(childTranslation.Z)];
+        Bound[] helperT = [Bound.Exact(HelperTranslation.X), Bound.Exact(HelperTranslation.Y), Bound.Exact(HelperTranslation.Z)];
+        Bound[] identityQ = [Bound.Exact(0), Bound.Exact(0), Bound.Exact(0), Bound.Exact(1)];
+        Bound[] scale = [Bound.Exact(1), Bound.Exact(1), Bound.Exact(1)];
+        var child = Local(writtenQ, childT, scale);
+        var helper = Local(identityQ, helperT, scale);
+        var outputImage = SceneAffineMatrixEnvelope.FromMatrix(Projection);
+        var output = new SceneHierarchyOutputTransform(outputImage, outputImage, new double[16]);
+        Bound[] point = [Bound.Exact(1), Bound.Exact(0), Bound.Exact(0), Bound.Exact(1)];
+        var before = ParentHierarchyBound(pose, child, helper, output, point, token);
+        var after = ParentHierarchyBound(pose, SceneTrsLocalImages.WithPointEvidence(child, writtenQ, childT, scale),
+            SceneTrsLocalImages.WithPointEvidence(helper, identityQ, helperT, scale), output, point, token);
+
+        Assert.True(after[1] < before[1], $"Two-factor bound {after[1]:R}; original {before[1]:R}.");
+        for (var axis = 0; axis < 3; axis++) Assert.InRange(after[axis], 0, before[axis]);
+        var parent = Matrix4x4.CreateTranslation(HelperTranslation);
+        var second = Matrix4x4.CreateTranslation(HelperTranslation);
+        foreach (var nativeW in Samples(sourceQ[3]))
+            foreach (var writtenW in Samples(writtenQ[3]))
+            {
+                var native = Frame(new Quaternion(.5f, .5f, .5f, nativeW), precision).ComposeWorld(parent, token);
+                var first = Matrix4x4.CreateFromQuaternion(new Quaternion(.5f, .5f, .5f, writtenW)) *
+                    Matrix4x4.CreateTranslation(childTranslation);
+                var written = first * (second * (parent * Projection));
+                var sourcePoint = Map(Apply(Vector3.UnitX, native), Projection);
+                var writtenPoint = Apply(Vector3.UnitX, written);
+                for (var axis = 0; axis < 3; axis++)
+                    Assert.InRange(Math.Abs(writtenPoint[axis] - sourcePoint[axis]), 0, after[axis]);
+                if (BitConverter.SingleToInt32Bits(nativeW) == BitConverter.SingleToInt32Bits(.5f) &&
+                    BitConverter.SingleToInt32Bits(writtenW) == BitConverter.SingleToInt32Bits(.5f))
+                    Assert.Equal((double)Mismatch, Math.Abs(writtenPoint[1] - sourcePoint[1]));
+            }
+    }
+
+    /// <summary>Retains a real native parent while widening the leaf world cut to expose complete local-chain contraction.</summary>
+    /// <param name="q">The child's native quaternion window.</param><param name="precision">Native arithmetic precision.</param>
+    /// <param name="token">The test cancellation token.</param><returns>The admitted two-node native pose.</returns>
+    private static SceneSourcePoseEnclosure ParentPose(Bound[] q, SceneGranny2Precision precision, CancellationToken token)
+    {
+        var parentFrame = new SceneGranny2Frame(new SceneGrannySrt(HelperTranslation, Quaternion.Identity, Matrix4x4.Identity),
+            SceneGranny2TransformComponents.Translation, precision);
+        var parentBounds = SceneGranny2FrameBounds.FromFrame(parentFrame, token);
+        var parentLocal = SceneGranny2TransformBounds.BuildLocalComposite(parentBounds, token);
+        var parentWorld = SceneGranny2TransformBounds.ComposeWorld(parentBounds,
+            SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity), token);
+        var childFrame = Frame(new Quaternion(.5f, .5f, .5f, .5f), precision);
+        var lanes = SceneGranny2FrameBounds.FromFrame(childFrame, token).Lanes.ToArray();
+        for (var lane = 0; lane < q.Length; lane++) lanes[3 + lane] = q[lane];
+        var childBounds = new SceneGranny2FrameBounds(lanes, childFrame.Components, precision);
+        var childLocal = SceneGranny2TransformBounds.BuildLocalComposite(childBounds, token);
+        var childWorld = SceneGranny2TransformBounds.ComposeWorld(childBounds, parentWorld, token).Components.ToArray();
+        for (var lane = 0; lane < childWorld.Length; lane++)
+            if ((lane & 3) != 3) childWorld[lane] = Bound.FromBounds(childWorld[lane].Low - 1, childWorld[lane].High + 1);
+        var document = new ModelDocument("granny2", "two written factors", [new SceneDefinition("scene", [0])],
+            [new SceneNode("parent", parentFrame, [1]), new SceneNode("child", childFrame)], []);
+        return new SceneSourcePoseEnclosure(document, null, 0, 1, [parentLocal, childLocal],
+            [parentWorld, new SceneAffineMatrixEnvelope(childWorld)], [], [parentBounds, childBounds], PairParents);
+    }
+
+    /// <summary>Runs the real two-node certificate with two executed factors before the existing written parent.</summary>
+    /// <param name="pose">The matching original source pose.</param><param name="first">Actual child factor.</param>
+    /// <param name="second">Actual helper factor.</param><param name="output">Shared output identity.</param>
+    /// <param name="point">The queried point.</param><param name="token">The test cancellation token.</param>
+    /// <returns>The complete three-axis native comparison.</returns>
+    private static double[] ParentHierarchyBound(SceneSourcePoseEnclosure pose, SceneAffineMatrixEnvelope first,
+        SceneAffineMatrixEnvelope second, SceneHierarchyOutputTransform output, Bound[] point, CancellationToken token)
+    {
+        var hierarchy = SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(pose.WorldMatrices,
+            [new SceneHierarchyDestinationNode(null, [pose.LocalMatrices[0]]), new SceneHierarchyDestinationNode(0, [first, second])], output, token);
+        var comparison = Assert.IsType<SceneHierarchyPointComparison>(hierarchy[1].DestinationPointComparison);
+        var errors = new double[3];
+        Assert.True(comparison.TryEnclose(point, output, errors, token));
+        Assert.True(comparison.TryContractNative(pose, 1, point, output, errors, [], [], token));
+        return errors;
     }
 
     /// <summary>Checks one independently chosen native/written execution and retains the deliberate translation mismatch.</summary>

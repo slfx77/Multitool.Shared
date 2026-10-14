@@ -43,6 +43,7 @@ internal sealed class SceneHierarchyPointComparison
     private readonly SceneAffineMatrixEnvelope? _sourceDocumentWorld;
     private readonly bool _destinationLocalRoundoff;
     private readonly SceneTrsPointEvidence? _writtenPointEvidence;
+    private readonly SceneTrsFactorPointEvidence? _writtenFactorPointEvidence;
 
     /// <summary>Owns a copy of finite local bounds and shares only immutable evidence from this same phase.</summary>
     /// <param name="sourceLocal">Source local image or folded destination-local coefficients for the separate destination recurrence.</param>
@@ -51,11 +52,11 @@ internal sealed class SceneHierarchyPointComparison
     /// <param name="localContributions">Sixteen finite nonnegative node-local losses, or separately qualified rounding, with an exact zero affine border.</param>
     /// <param name="destinationReference">Exact reference owner for destination-only evidence; null for source-runtime comparison.</param>
     /// <param name="destinationLocalRoundoff">Whether the existing array contains rounding alone after exact reconstruction of the original contributions was checked.</param>
-    /// <param name="writtenPointEvidence">Optional actual TRS operands from the sole unchanged destination factor.</param>
+    /// <param name="writtenPointEvidence">Optional actual operands for one factor or ordered owners for exactly two enriched factors.</param>
     private SceneHierarchyPointComparison(SceneAffineMatrixEnvelope sourceLocal, SceneHierarchyPointComparison? parent,
         SceneHierarchyOutputTransform? output, ReadOnlySpan<double> localContributions,
         SceneAffineMatrixEnvelope? destinationReference = null, bool destinationLocalRoundoff = false,
-        SceneTrsPointEvidence? writtenPointEvidence = null)
+        (SceneTrsPointEvidence? Single, SceneTrsFactorPointEvidence? Pair) writtenPointEvidence = default)
     {
         _sourceLocal = sourceLocal;
         _parent = parent;
@@ -64,7 +65,8 @@ internal sealed class SceneHierarchyPointComparison
         _depth = (parent?._depth ?? 0) + 1;
         _destinationReference = destinationReference;
         _destinationLocalRoundoff = destinationLocalRoundoff;
-        _writtenPointEvidence = writtenPointEvidence;
+        _writtenPointEvidence = writtenPointEvidence.Single;
+        _writtenFactorPointEvidence = writtenPointEvidence.Pair;
     }
 
     /// <summary>Shares existing immutable recurrence evidence and owns the completed matrix comparison snapshot.</summary>
@@ -86,6 +88,7 @@ internal sealed class SceneHierarchyPointComparison
         _sourceDocumentWorld = sourceDocumentWorld ?? source._sourceDocumentWorld;
         _destinationLocalRoundoff = source._destinationLocalRoundoff;
         _writtenPointEvidence = source._writtenPointEvidence;
+        _writtenFactorPointEvidence = source._writtenFactorPointEvidence;
     }
 
     /// <summary>Creates optional phase evidence only for a complete bounded chain with finite local contributions.</summary>
@@ -125,7 +128,7 @@ internal sealed class SceneHierarchyPointComparison
     /// <param name="output">The identical ideal-source and actual-destination output owner.</param>
     /// <param name="contributions">The original complete component contributions, admitted before optional separation.</param>
     /// <param name="roundoff">Empty, or sixteen independently proved errors of the completed factor execution relative to its exact product over actual parent operands.</param>
-    /// <param name="writtenPointEvidence">Actual-operand evidence from one unchanged destination factor, never a folded multi-factor substitute.</param>
+    /// <param name="writtenPointEvidence">Actual-operand evidence for one factor or original ordered owners for precisely two factors.</param>
     /// <returns>The original recurrence, optionally retaining only rounding in its existing array when every original contribution reconstructs exactly.</returns>
     /// <remarks>Parent identities, depth and all original contribution checks remain mandatory. Invalid separate
     /// rounding or a reconstruction mismatch retains the original array meaning. No error is obtained by subtracting
@@ -133,7 +136,8 @@ internal sealed class SceneHierarchyPointComparison
     /// already retained. Preparation takes constant work after the caller's bounded factor folding.</remarks>
     internal static SceneHierarchyPointComparison? TryCreateDestination(SceneAffineMatrixEnvelope reference,
         SceneAffineMatrixEnvelope local, SceneHierarchyNodeError? parent, SceneHierarchyOutputTransform? output,
-        ReadOnlySpan<double> contributions, ReadOnlySpan<double> roundoff, SceneTrsPointEvidence? writtenPointEvidence = null)
+        ReadOnlySpan<double> contributions, ReadOnlySpan<double> roundoff,
+        (SceneTrsPointEvidence? Single, SceneTrsFactorPointEvidence? Pair) writtenPointEvidence = default)
     {
         var previous = parent?.DestinationPointComparison;
         if (parent is not null && (previous is null || previous._depth >= MaximumDepth ||
@@ -658,6 +662,7 @@ internal sealed class SceneHierarchyPointComparison
         writtenPoint[3] = Bound.Exact(0);
         if (!TransformPoint(writtenPoint, parentReference, projectedWritten)) return;
         _writtenPointEvidence?.TryContractProjected(point[..3], projection, projectedWritten[..3], token);
+        _writtenFactorPointEvidence?.TryContractProjected(point[..3], projection, projectedWritten[..3], token);
         Span<Bound> completed = stackalloc Bound[3];
         for (var axis = 0; axis < 3; axis++)
         {
@@ -782,6 +787,7 @@ internal sealed class SceneHierarchyPointComparison
         if (!TransformPoint(point, _sourceLocal, writtenPoint) ||
             !TryNativeLinearProjection(writtenPoint, projection, difference)) return false;
         _writtenPointEvidence?.TryContractProjected(point[..3], projection, difference, token);
+        _writtenFactorPointEvidence?.TryContractProjected(point[..3], projection, difference, token);
         for (var axis = 0; axis < 3; axis++)
         {
             difference[axis] -= projectedNative[axis];

@@ -6,18 +6,30 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
-- **Written TRS point bounds and AWE adoption are committed:** canonical
+- **Two-factor written TRS refinement and AWE adoption are committed:** Shared
+  `ba194480`, AWE `aa5b7f53` / exact `ba194480`. Full locked Core 764 / Media
+  260 warnings, zero errors; 75 Core + 48 Media cases pass, six new, without
+  scoped diagnostics. AWE portable 550 / Windows 254 warnings, zero errors;
+  eight conversion tests pass and no warning identities were introduced.
+  The original Reporter window still declines at `0.0005242160844955159`, above
+  `0.0005`. The reduction of `4.983e-14` is negligible; this is not a Reporter
+  fix. All jobs are terminal; no full conversion was rerun. Next fidelity work
+  needs evidence for the remaining complete-point uncertainty before another
+  algorithm change; common consumer work remains independent.
+  [Shared proof](docs/written-two-factor-point-evidence-20261013.md),
+  [AWE adoption](docs/validation/awe-two-factor-point-adoption-20261013.json),
+  [Reporter outcome](docs/validation/reporter-two-factor-point-20261013.json).
+
+- **Previous single-factor TRS checkpoint:** canonical
   `c5e1f037`, AWE `ec686b7` / exact `c5e1f037`. Fixed retained operands preserve
   matrix/scale rounding and independent native clocks. Shared 69 Core + 48 Media
   tests and eight AWE cases pass; Full locked Shared 764/260 and AWE portable
   550/Windows 254 warnings, zero final errors and no introduced scoped findings.
   The original reduced Reporter window remains BITWISE UNCHANGED at
-  `0.0005242160845453473`, above `0.0005`; no full conversion was rerun. Next is
-  bounded two-factor implementation: the diagnostic proves all six visited
-  edges have two animated, enriched factors, but the comparison admits only
-  one. The Core candidate will retain both factors for optional refinement without
-  changing existing factor/world roundoff. This candidate is not yet compiled
-  or accepted. [Attribution](docs/validation/reporter-written-point-attribution-20261013.json).
+  `0.0005242160845453473`, above `0.0005`; no full conversion was rerun. The
+  diagnostic proves all six visited edges have two animated, enriched factors,
+  but that comparison admitted only one. The qualified two-factor implementation
+  above makes the evidence applicable; its actual Reporter effect is negligible. [Attribution](docs/validation/reporter-written-point-attribution-20261013.json).
   [Shared receipt](docs/validation/written-trs-point-evidence-20261013.json),
   [AWE receipt](docs/validation/awe-written-trs-point-adoption-20261013.json),
   [Reporter outcome](docs/validation/reporter-written-trs-point-20261013.json).
@@ -138,8 +150,8 @@ These are local source/pin observations, not fresh acceptance of each consumer.
 
 | Consumer | Implementation checkpoint and exact Shared pin | Remaining gates |
 | --- | --- | --- |
-| AWE | `908407a` (adoption `9c4f7a29f0ce7418d103db9bf5962ea7f744af74`) / `da83f2583700f082e2bc29583fec741c03979aca`; nine destinations have applicable common adoption. | Deferred native interaction, additional verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
-| Neversoft | `7d5dd3bae5d8c598114a663424eefa90f9acfb0f` / `8e7fe705633ae390a5d8cc657ba3fdddcb800bf8`; catalog admission and successful sync disposal retain ordered cleanup retries; mesh/level scan captions use live localization; bounded nested JAR snapshots and malformed STR preparation remain. Preserve inherited staged/deleted/research files. | Native interaction, explicit retry by callers retaining failed catalogs, remaining codec/buffering and game rendering semantics; licensing, quality and platform readiness. |
+| AWE | `aa5b7f53b1d904ff60a8e04e8e5347893dbeb71b` / `ba1944809b0c989d2366c680bd1f48ac44eca81c`; nine destinations have applicable common adoption; two-factor refinement is qualified but Reporter still declines. | Deferred native interaction, verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
+| Neversoft | `ecc70b161c4e3887b135f9f6e13f74df9c9444c8` / `8e7fe705633ae390a5d8cc657ba3fdddcb800bf8`; recursive and retained CUT/NDS/SDAT capture cancellation, retryable cleanup, live scan/export captions and earlier shared adoption. Inherited staging and research are preserved. | Native interaction, remaining codec/buffering and game rendering semantics; licensing, quality and platform readiness. |
 | Oregon Trail | Runtime `1c26f06a154fe1548b3611729a70a09b6ff1c6cc` / `d7080cceff754bc0c04a9a83447a235b52aa6022`; source/check/browser/media/document/job adoption, streamed bank preparation and ordered conversion staging retirement. | Native acceptance, including cleanup retry/close; whole DLS/decoded-bank allocations, synchronous boundaries, replay seek, lazy original paths and quality/platform readiness. |
 | Bethesda | Last peer-published checkpoint `7e156f7d` / `206d7629`, October13 16:30; cycles 11-13, picker and earlier Foundation adoption committed. | Peer-owned cycle14 and shutdown work, richer shared/domain adoption, native checks and program gates. This is the mailbox checkpoint, not a new survey of its working tree. |
 
@@ -154,7 +166,7 @@ OTV [SF2 streaming](docs/validation/otv-sf2-streaming-20261013.json) and
 The [OTV handoff](../OTWINRe/docs/foundation-workspace-adoption-20261012.md)
 retains its remaining native batch and processing limitations.
 
-The preceding AWE/Shared and NMT/OTV qualification jobs are terminal. Recursive NMT Unpack is committed; the frozen two-factor Shared code now owns the build slot for Core and Media qualification.
+The preceding AWE/Shared and NMT/OTV qualification jobs are terminal. Recursive NMT Unpack, Shared two-factor qualification and AWE adoption are committed; all Foundation jobs are terminal. Reporter acceptance remains open.
 Closed logs are compressed, except the
 small portable log required by the current Reporter provenance chain. No payload
 copies, GUI, WSL or publication occurred. ImageSharp remains 3.1.12 under the

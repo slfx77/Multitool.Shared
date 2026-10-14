@@ -37,8 +37,12 @@ Full locked isolated Core and Media builds passed (764 and 260 existing
 warnings, zero errors). All 75 Core and 48 Media cases passed, including six
 new cases, with no skips or scoped diagnostics. Frozen source hashes are
 unchanged. [Exact qualification](validation/written-two-factor-point-evidence-20261013.json)
-records the source and commands. Consumer adoption and Reporter measurement
-remain separate pending steps. Tests cover independent factor, point and projection
+records the source and commands. AWE `aa5b7f53` adopted exact `ba194480`;
+portable and Windows builds and eight conversion tests passed. The original
+Reporter window still declines at `0.0005242160844955159` against `0.0005`; the
+`4.983e-14` reduction is negligible. [Consumer qualification](validation/awe-two-factor-point-adoption-20261013.json)
+and [Reporter measurement](validation/reporter-two-factor-point-20261013.json)
+record that separate outcome. No complete conversion was rerun. Tests cover independent factor, point and projection
 choices; both translations and negative/nonuniform scale; ordered parent-chain
 execution at PC24 and PC53 precision; and unsupported, disjoint, nonfinite and
 canceled fallback. These checks alone do not establish an improved Reporter
